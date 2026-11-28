@@ -67,6 +67,7 @@ main() {
     echo "max=$(setting MAX_USAGE 90)"
     echo "wait=$(setting WAIT_MINUTES 25)"
     echo "turns=$(setting MAX_TURNS 150)"
+    echo "chain=$(setting CHAIN true)"
     echo "model=$(setting MODEL "")"
     echo "skip=$(setting SKIP_LABELS "")"
     echo "only=$(setting ONLY_LABELS "")"

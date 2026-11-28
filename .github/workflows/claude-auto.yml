@@ -59,6 +59,7 @@ jobs:
       issue: ${{ steps.pick.outputs.issue }}
       model: ${{ steps.rules.outputs.model }}
       turns: ${{ steps.rules.outputs.turns }}
+      chain: ${{ steps.rules.outputs.chain }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -270,3 +271,19 @@ jobs:
             ${{ needs.pick.outputs.model && format('--model {0}', needs.pick.outputs.model) || '' }}
             --max-turns ${{ needs.pick.outputs.turns || '150' }}
             --allowedTools "Bash(node tools/codemap/codemap.mjs:*),Bash(./gradlew:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Read,Edit,Write,Glob,Grep"
+
+  # Back to back (Nora 2026-11-28): when a scheduled pick finishes (fixed or not), start this person's next run at once
+  # instead of waiting for the next half hour. That run checks hours, on/off and usage again, so the chain stops by
+  # itself at the limit or with nothing left to pick. CLAUDE_<WHO>_CHAIN=false turns it off. A workflow_dispatch made
+  # with the run's own token is one of the events GITHUB_TOKEN may trigger.
+  next:
+    needs: [pick, claude]
+    if: always() && needs.pick.outputs.issue != '' && inputs.issue == '' && needs.pick.outputs.chain != 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run claude-auto.yml --ref "${{ github.event.repository.default_branch }}" -f who="$WHO"

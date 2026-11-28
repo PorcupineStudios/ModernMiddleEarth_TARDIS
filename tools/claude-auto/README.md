@@ -16,6 +16,7 @@ The person's own value wins, then the shared one, then the default.
 | `WAIT_MINUTES` | `25` | If the blocking window resets within this many minutes, wait for it instead of skipping. |
 | `MODEL` | the action's default | Model for the worker, e.g. `claude-sonnet-5-5`. |
 | `MAX_TURNS` | `150` | Most turns the worker may take on one issue. |
+| `CHAIN` | `true` | After a scheduled run works an issue, start the next run right away instead of waiting for the half hour. `false` waits. |
 | `SKIP_LABELS` | none | Comma list: never pick an issue with any of these labels, e.g. `story,question`. |
 | `ONLY_LABELS` | none | Comma list: pick only issues with at least one of these labels. |
 | `PRIORITY_LABELS` | none | Comma list in order: issues with an earlier label go first, e.g. `crash,bug`. Reserved `for:<name>` issues still come before all of these. |
