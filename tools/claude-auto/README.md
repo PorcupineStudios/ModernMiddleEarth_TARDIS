@@ -13,6 +13,7 @@ The person's own value wins, then the shared one, then the default.
 | `HOURS` | always | When scheduled runs may start, e.g. `Mon-Fri 18-23; Sat,Sun 9-22`. Rules split by `;`, each `<days> <from>-<to>` in whole hours, `to` not included; `22-2` runs past midnight. Days: `Mon-Fri`, `Sat,Sun`, `Mon,Wed-Fri`; no hours means all day. A run started by hand on an issue ignores this. |
 | `TIMEZONE` | `America/Chicago` | The time zone `HOURS` is read in (any tz name, e.g. `Europe/London`). |
 | `MAX_USAGE` | `90` | Start nothing while the 5-hour or weekly window is at this percent or more. |
+| `WEEK_MAX_USAGE` | `MAX_USAGE` | A separate limit for the weekly window only; `MAX_USAGE` then covers the 5-hour one. |
 | `WAIT_MINUTES` | `25` | If the blocking window resets within this many minutes, wait for it instead of skipping. |
 | `MODEL` | the action's default | Model for the worker, e.g. `claude-sonnet-5-5`. |
 | `MAX_TURNS` | `150` | Most turns the worker may take on one issue. |
