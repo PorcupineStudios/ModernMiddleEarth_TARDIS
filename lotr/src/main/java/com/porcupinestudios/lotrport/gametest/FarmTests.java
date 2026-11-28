@@ -66,9 +66,21 @@ public final class FarmTests {
     }
 
     @GameTest(template = "empty", batch = "farming")
+    public static void berryBushNeedsGround(GameTestHelper helper) {
+        BlockPos bush = new BlockPos(1, 3, 1);
+        helper.assertFalse(block("blueberry_bush").defaultBlockState().canSurvive(helper.getLevel(),
+                helper.absolutePos(bush)), "a bush survives in mid-air");
+        helper.setBlock(bush.below(), Blocks.GRASS_BLOCK);
+        helper.assertTrue(block("blueberry_bush").defaultBlockState().canSurvive(helper.getLevel(),
+                helper.absolutePos(bush)), "a bush does not survive on grass");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "farming")
     public static void berriesAndCornPicked(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos bush = new BlockPos(1, 2, 1);
+        helper.setBlock(bush.below(), Blocks.GRASS_BLOCK);
         helper.setBlock(bush, block("blueberry_bush"));
         helper.assertTrue(((BerryBushBlock) block("blueberry_bush")).hasBerries(), "the ripe bush has no berries");
         use(helper, player, bush);

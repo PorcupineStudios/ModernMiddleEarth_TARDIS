@@ -2,6 +2,10 @@ package com.porcupinestudios.lotrport.content.farm;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,6 +41,20 @@ public class BerryBushBlock extends Block implements BonemealableBlock {
     @Override
     protected MapCodec<? extends Block> codec() {
         return simpleCodec(p -> new BerryBushBlock(p, ripe, bare, berries, hasBerries));
+    }
+
+    /** Needs soil below, so worldgen's would_survive filter rejects mid-air spots and the bush drops when its ground goes. */
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(BlockTags.DIRT) || below.is(Blocks.FARMLAND) || below.getBlock() instanceof BerryBushBlock;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction dir, BlockState other, LevelAccessor level,
+            BlockPos pos, BlockPos otherPos) {
+        return dir == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState()
+                : super.updateShape(state, dir, other, level, pos, otherPos);
     }
 
     public boolean hasBerries() {
