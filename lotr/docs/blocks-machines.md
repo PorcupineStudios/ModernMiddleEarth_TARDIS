@@ -21,7 +21,8 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 - Gates (`content/GateBlock`): use or redstone opens/shuts the whole gate (same block, same axis, in its plane, max 64);
   with a bow in hand the click shoots (LOTR); with a block it works the gate, sneak to place (Aaron 2026-11-16). Open gates have no collision and draw
   their frame (they used to render as air: "right-clicking deletes it"). Dwarven doors (`full`) are whole blocks while
-  shut; they have no LOTR texture of their own to frame, so they keep a plain panel (`gates_without_frame`). LOTR's
+  shut and draw nothing when open (the doorway is clear; the outline stays a full block so they can be clicked shut).
+  They used to open to a plain 4 px panel that read as a sliver (issue #107). LOTR's
   gate sounds aren't ported: vanilla wooden/iron door sounds.
 - NPCs open gates (Aaron 2026-11-04, unlike LOTR, for colonists): a shut upright gate is `DOOR_WOOD_CLOSED` to the
   pathfinder, `LotrNpc` navigation opens doors, `npc/OpenGateGoal` opens a gate on its path and shuts it once through

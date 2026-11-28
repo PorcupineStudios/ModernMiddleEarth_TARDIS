@@ -124,11 +124,14 @@ public final class ConnectedModel implements IDynamicBakedModel {
     }
 
     private List<List<BakedQuad>> bake(long mask, boolean open, Direction.Axis axis, boolean gate) {
-        float[] box = box(gate && !(shape.equals("full_gate") && !open), axis);
         List<List<BakedQuad>> quads = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
             quads.add(new ArrayList<>());
         }
+        if (gate && open && shape.equals("full_gate")) {
+            return quads; // an open dwarven door leaves the doorway clear (a 4 px panel read as a sliver, not a door)
+        }
+        float[] box = box(gate, axis);
         for (Direction face : Direction.values()) {
             int bits = (int) (mask >> (face.ordinal() * 9)) & 0x1FF;
             if ((bits & HIDDEN) != 0) {
