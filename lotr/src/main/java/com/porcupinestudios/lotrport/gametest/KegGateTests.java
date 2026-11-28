@@ -92,6 +92,23 @@ public final class KegGateTests {
     }
 
     @GameTest(template = "empty")
+    public static void dwarvenDoorOpensAndShuts(GameTestHelper helper) {
+        Block door = BuiltInRegistries.BLOCK.get(LotrPort.id("ithildin_dwarven_door"));
+        helper.assertTrue(door instanceof GateBlock, "ithildin_dwarven_door is not a gate");
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(pos, door.defaultBlockState().setValue(GateBlock.FACING, Direction.NORTH), 3);
+        BlockState shut = level.getBlockState(pos);
+        helper.assertFalse(shut.getCollisionShape(level, pos).isEmpty(), "a shut dwarven door doesn't block");
+        helper.assertTrue(GateBlock.setOpen(level, pos, true), "the dwarven door didn't open");
+        BlockState open = level.getBlockState(pos);
+        helper.assertTrue(open.getCollisionShape(level, pos).isEmpty(), "an open dwarven door still blocks");
+        helper.assertFalse(open.getShape(level, pos).isEmpty(), "an open dwarven door can't be clicked shut");
+        helper.assertTrue(GateBlock.setOpen(level, pos, false), "the dwarven door didn't shut");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void kegsBrewPourAndPipe(GameTestHelper helper) {
         Block kegBlock = BuiltInRegistries.BLOCK.get(LotrPort.id("keg"));
         helper.assertTrue(kegBlock instanceof KegBlock, "keg is not a keg");
