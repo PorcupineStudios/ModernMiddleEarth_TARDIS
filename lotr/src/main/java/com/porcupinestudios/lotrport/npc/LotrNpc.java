@@ -278,6 +278,8 @@ public class LotrNpc extends PathfinderMob implements net.minecraft.world.entity
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new SpearGoals.Charge(this));
+        goalSelector.addGoal(1, new SpearGoals.Throw(this));
         goalSelector.addGoal(1, new WeaponMeleeGoal());
         goalSelector.addGoal(2, new FollowOwnerGoal());
         goalSelector.addGoal(4, new OpenDoorGoal(this, true));

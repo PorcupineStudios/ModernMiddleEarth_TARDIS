@@ -41,6 +41,8 @@ SETTINGS = {
     # point of npcRangedAccuracy (1.21's shoot() spreads 0.0172275 per point)
     "npc_arrow_speed": 1.3, "npc_arrow_speed_per_block": 0.0125, "npc_bolt_speed": 1.0,
     "npc_bolt_speed_per_block": 0.0009375, "npc_spread_scale": 0.4354,
+    "npc_spear_min": 5.0, "npc_spear_max": 16.0, "npc_spear_cooldown": 60,
+    "npc_lance_range": 24.0, "npc_lance_speed": 1.5,
     "npc_flee_distance": 5.0, "npc_flee_min": 8, "npc_flee_max": 16, "npc_flee_speed": 1.5, "npc_stop_after": 20,
 }
 
