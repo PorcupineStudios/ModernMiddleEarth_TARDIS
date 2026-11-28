@@ -12,12 +12,26 @@ name: Claude (scheduled)
 # and starts nothing while it's at the limit, so the schedule pauses itself and picks up again after the reset (the
 # usage step below). To switch it off: Actions > Claude (scheduled) > Disable workflow (or gh workflow disable).
 # While a run works an issue (up to 90 min), at most one more waits in the concurrency group; later ones are dropped.
+#
+# Two people's Claude accounts (2026-11-28): the owner's (secret CLAUDE_CODE_OAUTH_TOKEN, runs at 7 and 37 past) and a
+# friend's (secret CLAUDE_CODE_OAUTH_TOKEN_FRIEND, saved by the friend, runs at 22 and 52 past; skipped while unset).
+# Each uses only its own account and pauses at its own usage limit; neither token is used for the other's runs.
+# Names: repository variables CLAUDE_OWNER_NAME and CLAUDE_FRIEND_NAME. Rules: an issue labelled for:<name> is picked
+# only by that person's Claude, which takes its own reserved issues first; any other free issue goes to whichever run
+# comes first; the picked issue is labelled by:<name> and the PR says whose Claude did it.
 on:
   schedule:
     # 7 and 37 past, away from the top of the hour when GitHub's scheduler runs late
     - cron: '7,37 * * * *'
+    # the friend's account, between the owner's runs
+    - cron: '22,52 * * * *'
   workflow_dispatch:
     inputs:
+      who:
+        description: Whose Claude account runs it
+        type: choice
+        options: [owner, friend]
+        default: owner
       issue:
         description: Issue number (empty picks the next one)
         required: false
@@ -26,8 +40,14 @@ on:
         type: boolean
         default: false
 
+# one queue per account, so one person's long run never holds up the other's
 concurrency:
-  group: claude-auto
+  group: claude-auto-${{ (github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && 'friend' || 'owner' }}
+
+env:
+  WHO: ${{ (github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && 'friend' || 'owner' }}
+  NAME: ${{ ((github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && (vars.CLAUDE_FRIEND_NAME || 'friend')) || vars.CLAUDE_OWNER_NAME || 'owner' }}
+  OTHER: ${{ ((github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && (vars.CLAUDE_OWNER_NAME || 'owner')) || vars.CLAUDE_FRIEND_NAME || 'friend' }}
 
 jobs:
   pick:
@@ -45,11 +65,18 @@ jobs:
       # started by hand with an issue number always goes ahead. If no event comes back, the run goes ahead and says so.
       - id: usage
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          HAS_FRIEND_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND != '' }}
           MAX: ${{ vars.CLAUDE_MAX_USAGE || '90' }}
           WAIT_MINUTES: ${{ vars.CLAUDE_WAIT_MINUTES || '25' }}
           GIVEN: ${{ inputs.issue }}
         run: |
+          echo "Account: $NAME ($WHO)"; echo "Account: $NAME" >> "$GITHUB_STEP_SUMMARY"
+          # without the friend's own token, never fall back to the owner's
+          if [ "$WHO" = friend ] && [ "$HAS_FRIEND_TOKEN" != true ]; then
+            echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN_FRIEND saved yet: the friend's runs are off."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           npm install -g --silent @anthropic-ai/claude-code
           claude -p "Reply with the word OK." --model haiku --max-turns 1 --output-format stream-json --verbose \
             > probe.jsonl 2> probe.err || echo "the usage probe exited $?: $(head -c 300 probe.err)"
@@ -103,17 +130,21 @@ jobs:
             gh api --paginate "repos/$GH_REPO/git/matching-refs/heads/claude/issue-" --jq '.[].ref' \
               | sed -n 's|^refs/heads/claude/issue-\([0-9]*\).*|\1|p' | sort -u > taken.txt
             echo "Issues with a Claude branch: $(tr '\n' ' ' < taken.txt)"
-            n=$(gh issue list --state open --limit 500 --json number,labels,closedByPullRequestsReferences --jq '
+            # reserved for this person first (for:<name>), never one reserved for the other, then valid reports, oldest first
+            n=$(gh issue list --state open --limit 500 --json number,labels,closedByPullRequestsReferences               | jq -r --arg mine "for:$NAME" --arg theirs "for:$OTHER" '
               [ .[] | (.labels | map(.name)) as $l
                 | select(($l | index("claude") | not) and ($l | index("claude-tried") | not))
+                | select($l | index($theirs) | not)
                 | select(($l | index("from-game") | not) or ($l | index("valid")))
                 | select((.closedByPullRequestsReferences | length) == 0)
-                | {number, order: (if $l | index("from-game") then 0 else 1 end)} ]
-              | sort_by(.order, .number) | .[].number' | grep -vxF -f taken.txt | head -n 1)
+                | {number, mine: (if $l | index($mine) then 0 else 1 end),
+                   order: (if $l | index("from-game") then 0 else 1 end)} ]
+              | sort_by(.mine, .order, .number) | .[].number' | grep -vxF -f taken.txt | head -n 1)
           fi
           if [ -z "$n" ]; then echo "No issue to work."; exit 0; fi
           case "$n" in *[!0-9]*) echo "::error::Not an issue number: $n"; exit 1;; esac
-          gh issue edit "$n" --add-label claude-tried
+          gh label create "by:$NAME" --color c5def5 --description "Worked by $NAME's Claude" --force > /dev/null
+          gh issue edit "$n" --add-label claude-tried --add-label "by:$NAME"
           echo "Picked issue #$n"
           echo "issue=$n" >> "$GITHUB_OUTPUT"
 
@@ -148,7 +179,7 @@ jobs:
         continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             You are the organizer for issue #${{ needs.pick.outputs.issue }} of ${{ github.repository }}. Do not fix
             anything and change no file except .claude-brief.md. Read the issue with
@@ -184,9 +215,10 @@ jobs:
       - name: Claude Code
         uses: anthropics/claude-code-action@v1
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
-            Work on issue #${{ needs.pick.outputs.issue }} of ${{ github.repository }}. Read it with
+            You are ${{ env.NAME }}'s Claude: say so in the PR body ("Worked by ${{ env.NAME }}'s Claude") and in your
+            issue comment. Work on issue #${{ needs.pick.outputs.issue }} of ${{ github.repository }}. Read it with
             `gh issue view ${{ needs.pick.outputs.issue }} --comments`.
 
             Start from .claude-brief.md if it exists: the organizer's map of the files, data and tests this issue
