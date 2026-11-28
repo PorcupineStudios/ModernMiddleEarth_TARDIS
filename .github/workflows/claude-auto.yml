@@ -54,9 +54,21 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
+      contents: read
     outputs:
       issue: ${{ steps.pick.outputs.issue }}
+      model: ${{ steps.rules.outputs.model }}
+      turns: ${{ steps.rules.outputs.turns }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/claude-auto
+      # On/off, hours, limits, model and label rules from repository variables: tools/claude-auto/README.md
+      - id: rules
+        env:
+          VARS: ${{ toJSON(vars) }}
+          GIVEN: ${{ inputs.issue }}
+        run: bash tools/claude-auto/rules.sh
       # Plan usage, read from Claude Code itself (Aaron 2026-11-28): one tiny Haiku prompt (about $0.0015) in
       # stream-json mode, whose rate_limit_event gives each window's use (unifiedWindows.five_hour / seven_day,
       # utilization 0-1, resetsAt in Unix seconds; undocumented, seen in CI 2026-11-28). A scheduled run starts no issue
@@ -64,11 +76,12 @@ jobs:
       # window that blocks it resets within CLAUDE_WAIT_MINUTES (default 25), it waits for the reset instead. A run
       # started by hand with an issue number always goes ahead. If no event comes back, the run goes ahead and says so.
       - id: usage
+        if: steps.rules.outputs.ok == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HAS_FRIEND_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND != '' }}
-          MAX: ${{ vars.CLAUDE_MAX_USAGE || '90' }}
-          WAIT_MINUTES: ${{ vars.CLAUDE_WAIT_MINUTES || '25' }}
+          MAX: ${{ steps.rules.outputs.max }}
+          WAIT_MINUTES: ${{ steps.rules.outputs.wait }}
           GIVEN: ${{ inputs.issue }}
         run: |
           echo "Account: $NAME ($WHO)"; echo "Account: $NAME" >> "$GITHUB_STEP_SUMMARY"
@@ -121,6 +134,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           GIVEN: ${{ inputs.issue }}
+          SKIP: ${{ steps.rules.outputs.skip }}
+          ONLY: ${{ steps.rules.outputs.only }}
+          PRIORITY: ${{ steps.rules.outputs.priority }}
         run: |
           n="$GIVEN"
           # shellcheck disable=SC2016 # $l below is a jq variable, not a shell one
@@ -130,16 +146,24 @@ jobs:
             gh api --paginate "repos/$GH_REPO/git/matching-refs/heads/claude/issue-" --jq '.[].ref' \
               | sed -n 's|^refs/heads/claude/issue-\([0-9]*\).*|\1|p' | sort -u > taken.txt
             echo "Issues with a Claude branch: $(tr '\n' ' ' < taken.txt)"
-            # reserved for this person first (for:<name>), never one reserved for the other, then valid reports, oldest first
-            n=$(gh issue list --state open --limit 500 --json number,labels,closedByPullRequestsReferences               | jq -r --arg mine "for:$NAME" --arg theirs "for:$OTHER" '
-              [ .[] | (.labels | map(.name)) as $l
+            # reserved for this person first (for:<name>), never one reserved for the other, then the priority labels in
+            # order, then valid reports, oldest first; SKIP/ONLY/PRIORITY are comma-separated label lists (rules.sh)
+            n=$(gh issue list --state open --limit 500 --json number,labels,closedByPullRequestsReferences \
+              | jq -r --arg mine "for:$NAME" --arg theirs "for:$OTHER" \
+                  --arg skip "$SKIP" --arg only "$ONLY" --arg prio "$PRIORITY" '
+              def list: split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != ""));
+              ($skip | list) as $s | ($only | list) as $o | ($prio | list) as $p
+              | [ .[] | (.labels | map(.name)) as $l
                 | select(($l | index("claude") | not) and ($l | index("claude-tried") | not))
                 | select($l | index($theirs) | not)
                 | select(($l | index("from-game") | not) or ($l | index("valid")))
                 | select((.closedByPullRequestsReferences | length) == 0)
+                | select([$l[] | select(IN($s[]))] | length == 0)
+                | select(($o | length) == 0 or ([$l[] | select(IN($o[]))] | length > 0))
                 | {number, mine: (if $l | index($mine) then 0 else 1 end),
+                   rank: ([$p | to_entries[] | select(.value | IN($l[])) | .key] | min // ($p | length)),
                    order: (if $l | index("from-game") then 0 else 1 end)} ]
-              | sort_by(.mine, .order, .number) | .[].number' | grep -vxF -f taken.txt | head -n 1)
+              | sort_by(.mine, .rank, .order, .number) | .[].number' | grep -vxF -f taken.txt | head -n 1)
           fi
           if [ -z "$n" ]; then echo "No issue to work."; exit 0; fi
           case "$n" in *[!0-9]*) echo "::error::Not an issue number: $n"; exit 1;; esac
@@ -243,5 +267,6 @@ jobs:
             Finish by commenting on the issue with what you did (the PR link), or, if you can't reproduce or fix
             it, what you found.
           claude_args: |
-            --max-turns 150
+            ${{ needs.pick.outputs.model && format('--model {0}', needs.pick.outputs.model) || '' }}
+            --max-turns ${{ needs.pick.outputs.turns || '150' }}
             --allowedTools "Bash(node tools/codemap/codemap.mjs:*),Bash(./gradlew:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Read,Edit,Write,Glob,Grep"
