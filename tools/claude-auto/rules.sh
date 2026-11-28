@@ -64,7 +64,9 @@ main() {
   fi
   {
     echo "ok=$ok"
-    echo "max=$(setting MAX_USAGE 90)"
+    max=$(setting MAX_USAGE 90)
+    echo "max=$max"
+    echo "week_max=$(setting WEEK_MAX_USAGE "$max")"
     echo "wait=$(setting WAIT_MINUTES 25)"
     echo "turns=$(setting MAX_TURNS 150)"
     echo "chain=$(setting CHAIN true)"
