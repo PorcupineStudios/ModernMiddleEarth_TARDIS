@@ -206,7 +206,11 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   rust and straw, so they sit together and against Middle-earth's stone; it also writes models, blockstates, loot,
   recipes): Goblin Planks (+ slab, stairs), Lashed Post (thin log lashed with rope, any axis), Goblin Scaffold (open
   frame you see through), Rope Bridge (half-height slats, top or bottom half, either axis), Rope Rail (a rope
-  handrail that stops you like a fence), Goblin Cage, Goblin Brazier (light 15, burns what steps in), Filthy Straw (no fall
+  handrail that stops you like a fence; both have `half` and `slope` since issue #110, 2026-11-29: a block whose
+  neighbour along its axis is half a block higher, beside it or one up, turns into a ramp up to it (`RopeSlope`, shaped
+  on placement and neighbour updates, diagonal ones included), so a sagging bridge is flat, ramp, flat with no gaps and
+  its rails stay 8 pixels over the deck; `BridgePiece` writes the same states; GameTest `ropeBridgesRampToTheirNeighbours`;
+  screenshots `devscripts/rope_bridges.txt`), Goblin Cage, Goblin Brazier (light 15, burns what steps in), Filthy Straw (no fall
   damage), Dusty Cave Floor (the porch floor). Run `python goblin_blocks.py` in `converter/` after changing them.
 - `/lotr_delve goto <delve> front_porch|landing|town|throne|lake|back_door` (scattered delves: the copy nearest the
   player); world check `WorldCheck.goblinTownIsBuilt` (the real porch chunk: porch floor over the chute, straw at

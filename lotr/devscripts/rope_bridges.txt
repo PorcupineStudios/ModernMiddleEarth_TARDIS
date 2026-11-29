@@ -1,0 +1,99 @@
+# Rope bridges and rails (issue #110, 2026-11-29): a sagging bridge's half-block steps joined by ramps, its rope rails
+# following them. A bridge is set block by block high in the sky, every block placed flat: the blocks shape
+# themselves (RopeSlope) as their neighbours arrive, as a player's would. Then the generated bridges in Goblin Town.
+wait 200
+noscreen
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/weather clear
+hud off
+/gamemode spectator
+/tp @p ~ 300 ~ 0 0
+wait 40
+/setblock ~0 ~0 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~0 ~0 ~5 lotr_port:lashed_post
+/setblock ~0 ~1 ~5 lotr_port:lashed_post
+/setblock ~0 ~0 ~7 lotr_port:lashed_post
+/setblock ~0 ~1 ~7 lotr_port:lashed_post
+/setblock ~1 ~0 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~1 ~0 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~1 ~0 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~2 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~2 ~-1 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~2 ~-1 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~3 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~3 ~-1 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~3 ~-1 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~4 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~4 ~-1 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~4 ~-1 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~5 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~5 ~-1 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~5 ~-1 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~6 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~6 ~-2 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~6 ~-2 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~7 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~7 ~-2 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~7 ~-2 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~8 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~8 ~-2 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~8 ~-2 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~9 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~9 ~-2 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~9 ~-2 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~10 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~10 ~-2 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~10 ~-2 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~11 ~-2 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~11 ~-2 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~11 ~-2 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~12 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~12 ~-1 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~12 ~-1 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~13 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~13 ~-1 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~13 ~-1 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~14 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~14 ~-1 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~14 ~-1 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~15 ~-1 ~6 lotr_port:rope_bridge[axis=x,half=top]
+/setblock ~15 ~-1 ~5 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~15 ~-1 ~7 lotr_port:rope_rail[axis=x,half=top]
+/setblock ~16 ~0 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~16 ~0 ~5 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~16 ~0 ~7 lotr_port:rope_rail[axis=x,half=bottom]
+/setblock ~17 ~0 ~6 lotr_port:rope_bridge[axis=x,half=bottom]
+/setblock ~17 ~0 ~5 lotr_port:lashed_post
+/setblock ~17 ~1 ~5 lotr_port:lashed_post
+/setblock ~17 ~0 ~7 lotr_port:lashed_post
+/setblock ~17 ~1 ~7 lotr_port:lashed_post
+wait 40
+/tp @p ~8.5 ~-1.5 ~-5 0 8
+wait 40
+shot rope_bridge_side
+/tp @p ~-11.5 ~3.5 ~8 -70 22
+wait 30
+shot rope_bridge_along
+/tp @p ~8 ~-1 ~1 -40 50
+wait 30
+shot rope_bridge_ramp_close
+/gamemode creative
+/effect give @p minecraft:night_vision infinite 0 true
+/lotr_delve goto lotr_port:goblin_town town
+wait 900
+close
+wait 10
+shot goblin_bridges_across
+/tp @p ~ ~ ~ ~90 10
+wait 60
+close
+wait 10
+shot goblin_bridges_along
+/tp @p ~ ~ ~ ~180 10
+wait 60
+close
+wait 10
+shot goblin_bridges_along_back
+quit

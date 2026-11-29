@@ -375,35 +375,75 @@ def models():
                               "textures": {"all": tex("goblin_scaffold")}})
     blockstate("goblin_scaffold", {"variants": {"": {"model": f"{NS}:block/goblin_scaffold"}}})
 
-    # rope bridge deck: 3 high, at the bottom or the middle of the block, slats across the walking axis
+    # rope bridge deck: 3 high, at the bottom or the middle of the block, slats across the walking axis; flat, or a
+    # ramp (issue #110) climbing half a block toward +z in 8 one-pixel treads, so a sagging bridge's half-block steps
+    # join up: its surface runs from 3 (the low neighbour's) to 11 (the high one's), above the middle for the top half
+    def deck_faces(z0, z1):
+        return {"up": {"uv": [0, z0, 16, z1], "texture": "#deck"},
+                "down": {"uv": [0, z0, 16, z1], "texture": "#deck"},
+                "north": {"uv": [0, 0, 16, 3], "texture": "#deck"},
+                "south": {"uv": [0, 0, 16, 3], "texture": "#deck"},
+                "east": {"uv": [0, z0, 3, z1], "texture": "#deck", "rotation": 90},
+                "west": {"uv": [0, z0, 3, z1], "texture": "#deck", "rotation": 90}}
+
     for half, y0 in (("bottom", 0), ("top", 8)):
         model(f"rope_bridge_{half}", {
             "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
             "textures": {"deck": tex("rope_bridge"), "particle": tex("rope_bridge")},
-            "elements": [box([0, y0, 0], [16, y0 + 3, 16], {
-                "up": {"uv": [0, 0, 16, 16], "texture": "#deck"},
-                "down": {"uv": [0, 0, 16, 16], "texture": "#deck"},
-                "north": {"uv": [0, 0, 16, 3], "texture": "#deck"},
-                "south": {"uv": [0, 0, 16, 3], "texture": "#deck"},
-                "east": {"uv": [0, 0, 3, 16], "texture": "#deck", "rotation": 90},
-                "west": {"uv": [0, 0, 3, 16], "texture": "#deck", "rotation": 90}})]})
-    blockstate("rope_bridge", {"variants": {
-        f"axis={a},half={h}": ({"model": f"{NS}:block/rope_bridge_{h}"} if a == "z"
-                                else {"model": f"{NS}:block/rope_bridge_{h}", "y": 90})
-        for a in ("x", "z") for h in ("bottom", "top")}})
+            "elements": [box([0, y0, 0], [16, y0 + 3, 16], deck_faces(0, 16))]})
+        treads = []
+        for i in range(8):
+            top = y0 + 3 + round(i * 8 / 7)
+            treads.append(box([0, top - 3, 2 * i], [16, top, 2 * i + 2], deck_faces(2 * i, 2 * i + 2)))
+        model(f"rope_bridge_ramp_{half}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"deck": tex("rope_bridge"), "particle": tex("rope_bridge")}, "elements": treads})
 
-    # rope rail: a sagging-free hemp line at hand height along its axis, with a knot in the middle
-    model("rope_rail", {
-        "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-        "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
-        "elements": [box([7, 10, 0], [9, 12, 16], {
-            "north": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "north"},
-            "south": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "south"},
+    # axis z rises toward south (+z) for "up"; turned for the other axis and for "down"
+    turn = {("z", "flat"): 0, ("z", "up"): 0, ("z", "down"): 180, ("x", "flat"): 90, ("x", "up"): 270, ("x", "down"): 90}
+
+    def variant(model_name, a, sl):
+        v = {"model": f"{NS}:block/{model_name}"}
+        if turn[(a, sl)]:
+            v["y"] = turn[(a, sl)]
+        return v
+
+    blockstate("rope_bridge", {"variants": {
+        f"axis={a},half={h},slope={sl}": variant(f"rope_bridge_{h}" if sl == "flat" else f"rope_bridge_ramp_{h}", a, sl)
+        for a in ("x", "z") for h in ("bottom", "top") for sl in ("flat", "up", "down")}})
+
+    # rope rail: a hemp line at hand height along its axis with a knot in the middle, 8 over a rope bridge's deck (10
+    # over a floor): low, raised half a block (over a raised deck), or a ramp like the deck's, tilted 22.5 degrees and
+    # rescaled to span the block (6.6 of the 8 pixels; the 2-pixel rope covers the rest at its ends)
+    def rope(y0, rotation=None):
+        return box([7, y0, 0], [9, y0 + 2, 16], {
+            "north": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "north"} if not rotation else
+            {"uv": [0, 0, 2, 2], "texture": "#rope"},
+            "south": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "south"} if not rotation else
+            {"uv": [0, 0, 2, 2], "texture": "#rope"},
             "east": {"uv": [0, 0, 16, 2], "texture": "#rope"}, "west": {"uv": [0, 0, 16, 2], "texture": "#rope"},
-            "up": {"uv": [0, 0, 2, 16], "texture": "#rope"}, "down": {"uv": [0, 0, 2, 16], "texture": "#rope"}}),
-            box([6.5, 9.5, 7], [9.5, 12.5, 9], all_faces("#rope", [0, 0, 3, 3]))]})
+            "up": {"uv": [0, 0, 2, 16], "texture": "#rope"}, "down": {"uv": [0, 0, 2, 16], "texture": "#rope"}},
+            rotation=rotation)
+
+    def knot(yc):
+        return box([6.5, yc - 1.5, 7], [9.5, yc + 1.5, 9], all_faces("#rope", [0, 0, 3, 3]))
+
+    for half, y0 in (("bottom", 0), ("top", 8)):
+        suffix = "" if half == "bottom" else "_top"
+        model(f"rope_rail{suffix}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
+            "elements": [rope(y0 + 10), knot(y0 + 11)]})
+        # negative angle about x lifts the south end
+        model(f"rope_rail_ramp{suffix}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
+            "elements": [rope(y0 + 14, {"origin": [8, y0 + 15, 8], "axis": "x", "angle": -22.5, "rescale": True}),
+                         knot(y0 + 15)]})
     blockstate("rope_rail", {"variants": {
-        "axis=z": {"model": f"{NS}:block/rope_rail"}, "axis=x": {"model": f"{NS}:block/rope_rail", "y": 90}}})
+        f"axis={a},half={h},slope={sl}": variant(
+            ("rope_rail" if sl == "flat" else "rope_rail_ramp") + ("" if h == "bottom" else "_top"), a, sl)
+        for a in ("x", "z") for h in ("bottom", "top") for sl in ("flat", "up", "down")}})
 
     # cage: barred sides, solid-ish top and bottom
     model("goblin_cage", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout",

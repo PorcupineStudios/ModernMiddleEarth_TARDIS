@@ -3,6 +3,7 @@ package com.porcupinestudios.lotrport.gametest;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.content.goblin.GoblinBlocks;
 import com.porcupinestudios.lotrport.content.goblin.GoblinTraps;
+import com.porcupinestudios.lotrport.content.goblin.RopeSlope;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.npc.NpcData;
 import com.porcupinestudios.lotrport.world.delve.DelveFeature;
@@ -16,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -24,6 +26,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -139,6 +143,41 @@ public final class GoblinTests {
     private static void clearAmbush(GameTestHelper helper, List<BlockPos> floor) {
         AABB box = new AABB(floor.get(0)).minmax(new AABB(floor.get(floor.size() - 1))).inflate(8);
         helper.getLevel().getEntitiesOfClass(LotrNpc.class, box).forEach(e -> e.discard());
+    }
+
+    /**
+     * Issue #110: rope bridge blocks placed flat shape themselves into ramps up to a neighbour half a block higher
+     * (also one up diagonally), and back to flat when it goes; rope rails do the same.
+     */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void ropeBridgesRampToTheirNeighbours(GameTestHelper helper) {
+        for (var block : List.of(GoblinBlocks.ROPE_BRIDGE.get(), GoblinBlocks.ROPE_RAIL.get())) {
+            int z = block == GoblinBlocks.ROPE_BRIDGE.get() ? 2 : 4;
+            var flat = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X);
+            // levels (half blocks): 2, 3, 4, 4 along +x, then 3 and 2 going back down
+            helper.setBlock(new BlockPos(1, 1, z), flat);
+            helper.setBlock(new BlockPos(2, 1, z), flat.setValue(BlockStateProperties.HALF, Half.TOP));
+            helper.setBlock(new BlockPos(3, 2, z), flat);
+            helper.setBlock(new BlockPos(4, 2, z), flat);
+            helper.setBlock(new BlockPos(5, 1, z), flat.setValue(BlockStateProperties.HALF, Half.TOP));
+            helper.setBlock(new BlockPos(6, 1, z), flat);
+            String[] want = {"up", "up", "flat", "flat", "down", "down"};
+            int[] ys = {1, 1, 2, 2, 1, 1};
+            for (int i = 0; i < want.length; i++) {
+                BlockPos p = new BlockPos(i + 1, ys[i], z);
+                String got = helper.getBlockState(p).getValue(RopeSlope.SLOPE).getSerializedName();
+                if (!got.equals(want[i])) {
+                    helper.fail(block + " at x " + (i + 1) + " is " + got + ", not " + want[i]);
+                }
+            }
+            // take the raised block over the ramp away: the ramp below it flattens
+            helper.setBlock(new BlockPos(3, 2, z), Blocks.AIR.defaultBlockState());
+            String got = helper.getBlockState(new BlockPos(2, 1, z)).getValue(RopeSlope.SLOPE).getSerializedName();
+            if (!got.equals("flat")) {
+                helper.fail(block + " at x 2 stayed " + got + " after its higher neighbour went");
+            }
+        }
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 200)
