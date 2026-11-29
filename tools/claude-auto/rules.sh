@@ -51,16 +51,29 @@ in_hours() {
   return 1
 }
 
+# box TEXT: "true"/"false" for the control panel's tick box whose text starts with TEXT, nothing if there's none
+box() {
+  local line
+  line=$(grep -iE "^\s*[-*] \[[ xX]\] $1" <<< "${PANEL:-}" | head -n 1)
+  [ -z "$line" ] && return 0
+  grep -qE '\[[xX]\]' <<< "$line" && echo true || echo false
+}
+
+# The control panel: the open issue labelled claude-control (PANEL, its body). Its tick boxes win over the variables:
+# "<name>'s Claude is on", "<name>: start the next issue right away", "Pick user stories too".
 main() {
-  local ok=true enabled hours tz day hour
-  enabled=$(setting ENABLED true)
+  local ok=true enabled hours tz day hour chain stories skip name=${NAME:-$WHO}
+  enabled=$(box "$name's Claude is on"); [ -z "$enabled" ] && enabled=$(setting ENABLED true)
+  chain=$(box "$name: start the next issue"); [ -z "$chain" ] && chain=$(setting CHAIN true)
+  skip="$(setting SKIP_LABELS ""),claude-control"
+  stories=$(box "Pick user stories too"); [ "$stories" = false ] && skip="$skip,story"
   hours=$(setting HOURS "")
   tz=$(setting TIMEZONE America/Chicago)
   day=$(TZ=$tz date +%u); hour=$(TZ=$tz date +%-H)
   if [ "${enabled,,}" = false ]; then
-    ok=false; echo "::notice::$WHO's Claude is switched off (CLAUDE_${WHO^^}_ENABLED=false)."
+    ok=false; echo "::notice::$name's Claude is switched off (control panel issue, or CLAUDE_${WHO^^}_ENABLED)."
   elif [ -z "$GIVEN" ] && ! in_hours "$hours" "$day" "$hour"; then
-    ok=false; echo "::notice::Outside $WHO's hours ($hours, $tz; now $(TZ=$tz date '+%a %H:%M'))."
+    ok=false; echo "::notice::Outside $name's hours ($hours, $tz; now $(TZ=$tz date '+%a %H:%M'))."
   fi
   {
     echo "ok=$ok"
@@ -69,9 +82,9 @@ main() {
     echo "week_max=$(setting WEEK_MAX_USAGE "$max")"
     echo "wait=$(setting WAIT_MINUTES 25)"
     echo "turns=$(setting MAX_TURNS 150)"
-    echo "chain=$(setting CHAIN true)"
+    echo "chain=$chain"
     echo "model=$(setting MODEL "")"
-    echo "skip=$(setting SKIP_LABELS "")"
+    echo "skip=$skip"
     echo "only=$(setting ONLY_LABELS "")"
     echo "priority=$(setting PRIORITY_LABELS "")"
   } >> "${GITHUB_OUTPUT:-/dev/stdout}"
