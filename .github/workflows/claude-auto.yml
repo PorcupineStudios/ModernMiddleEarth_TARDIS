@@ -207,6 +207,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # chained runs are started by this workflow (github-actions); the action refuses bots unless listed
+          allowed_bots: github-actions
           prompt: |
             You are the organizer for issue #${{ needs.pick.outputs.issue }} of ${{ github.repository }}. Do not fix
             anything and change no file except .claude-brief.md. Read the issue with
@@ -243,6 +245,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ env.WHO == 'friend' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FRIEND || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # chained runs are started by this workflow (github-actions); the action refuses bots unless listed
+          allowed_bots: github-actions
           prompt: |
             You are ${{ env.NAME }}'s Claude: say so in the PR body ("Worked by ${{ env.NAME }}'s Claude") and in your
             issue comment. Work on issue #${{ needs.pick.outputs.issue }} of ${{ github.repository }}. Read it with
@@ -280,7 +284,8 @@ jobs:
   # with the run's own token is one of the events GITHUB_TOKEN may trigger.
   next:
     needs: [pick, claude]
-    if: always() && needs.pick.outputs.issue != '' && inputs.issue == '' && needs.pick.outputs.chain != 'false'
+    # only after a run that really worked, so a broken setup can't burn through the issue list
+    if: always() && needs.claude.result == 'success' && needs.pick.outputs.issue != '' && inputs.issue == '' && needs.pick.outputs.chain != 'false'
     runs-on: ubuntu-latest
     permissions:
       actions: write
