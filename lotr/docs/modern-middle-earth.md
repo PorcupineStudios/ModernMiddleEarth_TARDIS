@@ -27,6 +27,10 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   (4 rock -> 4 bricks...): a full block cuts into every block below it and their slabs (2), stairs and walls; no
   mossy or cracked forms. These skip faction tables (LOTR's building recipes need one). LOTR's chisel is something
   else: it carves text into a stone block (`signCarved`, glowing ithildin with the moon-chisel); not ported yet.
+- No vanilla structures (issue #111): vanilla's pillager outpost takes `#minecraft:is_mountain`, which the LOTR
+  mountain biomes join. `NoVanillaStructuresMixin` (on `Structure.findValidGenerationPoint`) stops any `minecraft:`
+  structure starting where the biome source is the Middle-earth map; exceptions: structure tag
+  `lotr_port:allowed_in_middle_earth`. Other dimensions are untouched. GameTest `vanillaStructuresDontStartInMiddleEarth`.
 - No vanilla monsters in Middle-earth (`world/NoMonsters`: natural, chunk, structure, patrol, reinforcement spawns of
   non-LOTR MONSTER mobs are cancelled; exceptions: entity tag `lotr_port:allowed_in_middle_earth`).
 - Seas (`waters.py`): the map's ocean becomes five sea biomes by latitude (map.json `seas`, `MiddleEarthMap.seaAt`,

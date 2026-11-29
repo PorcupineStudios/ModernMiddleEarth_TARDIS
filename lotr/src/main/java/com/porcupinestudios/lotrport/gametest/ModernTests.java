@@ -89,6 +89,23 @@ public final class ModernTests {
     }
 
     @GameTest(template = "empty")
+    public static void vanillaStructuresDontStartInMiddleEarth(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess()
+                .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var outpost = registry.get(net.minecraft.world.level.levelgen.structure.BuiltinStructures.PILLAGER_OUTPOST);
+        var middleEarth = new com.porcupinestudios.lotrport.world.map.MapBiomeSource(helper.getLevel()
+                .registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME));
+        helper.assertTrue(com.porcupinestudios.lotrport.world.NoVanillaStructures.blocks(registry, outpost,
+                middleEarth), "pillager outposts start in Middle-earth");
+        helper.assertTrue(!com.porcupinestudios.lotrport.world.NoVanillaStructures.blocks(registry, outpost,
+                new net.minecraft.world.level.biome.FixedBiomeSource(helper.getLevel().registryAccess()
+                        .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                        .getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS))),
+                "outposts blocked outside Middle-earth");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void vanillaMonstersDontSpawnNaturally(GameTestHelper helper) {
         helper.assertTrue(NoMonsters.blocks(EntityType.ZOMBIE, MobSpawnType.NATURAL), "zombies spawn");
         helper.assertTrue(NoMonsters.blocks(EntityType.PHANTOM, MobSpawnType.NATURAL), "phantoms spawn");

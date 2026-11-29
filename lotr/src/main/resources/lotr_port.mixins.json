@@ -10,7 +10,8 @@
     "RaceCrouchMixin",
     "CraftedModifierMixin",
     "ModifierGlintMixin",
-    "WorldGenRegionMixin"
+    "WorldGenRegionMixin",
+    "NoVanillaStructuresMixin"
   ],
   "client": [
     "PlayerSkinMixin",
