@@ -146,6 +146,13 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   `cover` under the lowest ground over it (at most `max_top`). Across, it is narrow at the bottom (a pool
   `pool_depth` deep), widest a little under the middle, a dome at the top; ends taper; walls are 3D noise
   (`roughness`). Water falls (`falls`) pour from the walls into the pool.
+  **Shape along the length** (`town.shape`, issue #109, 2026-11-29: Aaron found the first town one uniform sideways
+  eye with a sharp triangular roof): noise along the axis, features `wave` blocks apart, changes the cross-section as
+  you go: `width` (chambers and pinches, times `half_width`), `lumps` (smaller swellings, per wall), `side` (each wall
+  on its own, so one bulges while the other runs straight), `knee` (where it is widest, share of the height), `floor`
+  (how open the bottom crevasse is), `roof` (the roof dips to this share of the height) and `round` (the vault: 1
+  pointed, 2 round, 4 nearly flat). Upper levels end where the roof dips. `RiftShape.reach()` bounds every rift piece.
+  Seen outside the game with a throwaway renderer (8 cross-sections + a plan view per seed), not yet in game.
 - **Scaffolding**: `levels` (from 0.4 to 0.86 of the height, `gap` apart). Per level: platforms against both walls
   (`platforms`: spacing, length, depth; plank decks to the rock, rails of lashed posts, stilts of single fence posts
   or diagonal beams to the wall below, braziers and lanterns, junk, lean-to huts of planks and straw roofs), walkways
@@ -153,11 +160,21 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   they sag by up to half a block per few blocks), ladders between levels (plank column + ladder, a hatch), cages
   hung on chains. The Great Goblin's throne (`throne`) on a rock spire rising from the pool at `at` of the length,
   on `level`: deck, dais, a dark oak throne, skulls, braziers, bridged to both walls.
-- **The Front Porch** (`porch`): a shallow dry cave in a cliff (a spot within `search` of `near` where the ground
-  rises `rise` within `look`, ground in `ground`), `width` x `height` x `depth`. Its floor from `floor_from` to
+- **The Front Porch** (`porch`): a shallow dry cave in a cliff (a spot where the ground rises `rise` within `look`,
+  ground in `ground`), `width` x `height` x `depth`. With `over_town` (issue #109, 2026-11-29: Aaron wants the fall
+  to end in the town, as in the film; at seed 12345 the porch had been 640 blocks south of the town, its landing a
+  cave with a tunnel to the cavern's end) it is first looked for on the mountainside over the cavern: trap floor
+  centre `offset` blocks behind the wall at a town level at least `min_drop` under it, every `step` blocks along the
+  cavern (`end_margin` from its ends), the chute all through rock; the landing cave then breaks into the cavern and
+  a deck (`deck_length` x `deck_depth`) replaces that level's platforms in front of it, joined up by the
+  scaffolding like the rest. If no slope over the town fits, it falls back to `near`/`search` as before.
+  `goblinTownKeepsItsRules` checks THE porch is over the town and that one can walk from the landing to a plank deck
+  within 28 blocks. Test server seed (2026-11-29): porch (52578, 388, -4282), landing y 267, a 121-block drop. The
+  heap's rim (`landing_rim`, outside the chute so nobody lands on it) is partly vanilla hay bales. Its floor from `floor_from` to
   `floor_to` in, `floor_half` either side, is **porch floor** (Dusty Cave Floor). THE town's lies over a chute
   (at least `min_drop` 16; 215 blocks at seed 12345) to the **landing**, a low cave on a town level below with a heap of Filthy Straw
-  (`straw`; it takes all fall damage) and a tunnel (`tunnel`: half-block steps, at most `max_slope`) into the town.
+  (`straw`; it takes all fall damage, so any drop is safe: vanilla hay only takes 80%, which would still kill from
+  50 blocks up) and (when not over the town) a tunnel (`tunnel`: half-block steps, at most `max_slope`) into the town.
   Decoys are built by the same code at their own spot, rock under the floor sealed 6 deep; GameTest
   `goblinTownKeepsItsRules` builds a decoy at THE porch's spot and checks every block from the floor up is the same.
 - **The trap** (`GoblinTraps`, numbers in `data/lotr_port/goblin_traps/settings.json`, reloads): a porch floor is

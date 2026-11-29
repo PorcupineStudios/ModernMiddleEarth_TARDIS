@@ -30,6 +30,16 @@
         "min_bottom": 20,
         "min_height": 50,
         "roughness": 0.3,
+        "shape": {
+          "wave": 64,
+          "width": [0.62, 1.3],
+          "lumps": 0.3,
+          "side": 0.55,
+          "knee": [0.3, 0.72],
+          "floor": [0.15, 0.7],
+          "roof": [0.8, 1.0],
+          "round": [1.2, 4.0]
+        },
         "pool_depth": 6,
         "levels": {
           "from": 0.4,
@@ -105,7 +115,14 @@
           560
         ],
         "armed": true,
-        "chute": true
+        "chute": true,
+        "over_town": {
+          "offset": [2, 4],
+          "end_margin": 24,
+          "step": 3,
+          "deck_length": 9,
+          "deck_depth": 6
+        }
       },
       "tunnel": {
         "half_width": 2,
@@ -295,6 +312,16 @@
             }
           ],
           "straw": [
+            {
+              "block": "lotr_port:goblin_straw",
+              "weight": 1
+            }
+          ],
+          "landing_rim": [
+            {
+              "block": "minecraft:hay_block",
+              "weight": 2
+            },
             {
               "block": "lotr_port:goblin_straw",
               "weight": 1
