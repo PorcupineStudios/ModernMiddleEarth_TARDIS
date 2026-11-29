@@ -417,7 +417,7 @@ public final class GoblinPlanner {
      * there all through rock, and the cavern open at the landing's foot height so the landing's cave breaks into it.
      * Returns {x, z, groundY, inward side, landing y, wall side (sign of v)}, or null.
      */
-    private int[] overTown(JsonObject p, JsonObject o, int[] g) {
+    private int[] overTown(JsonObject p, JsonObject o, int[] g, boolean relaxed) {
         int from = J.i(p, "floor_from");
         int to = J.i(p, "floor_to");
         int mid = (from + to) / 2;
@@ -464,11 +464,14 @@ public final class GoblinPlanner {
                 int sx = cx - DelveSpec.DX[in] * mid;
                 int sz = cz - DelveSpec.DZ[in] * mid;
                 double gy = ground.height(sx, sz);
-                if (gy < g[0] || gy > g[1]) {
+                if (gy > g[1] || (!relaxed && gy < g[0])) {
                     continue;
                 }
                 int floor = (int) Math.floor(gy) + 1;
-                if (y > floor - minDrop || !cliff(sx, sz, gy, in, J.i(p, "look"), J.i(p, "rise"))) {
+                // relaxed (nothing steep enough over the town): any ground will do, the porch's cave simply opens
+                // onto the mountainside where it is
+                if (y > floor - minDrop
+                        || (!relaxed && !cliff(sx, sz, gy, in, J.i(p, "look"), J.i(p, "rise")))) {
                     continue;
                 }
                 if (throughRock(sx, sz, in, from - 1, depth, half + 1, y + lh, floor + height)) {
@@ -503,7 +506,12 @@ public final class GoblinPlanner {
         }
         int[] g = J.range(p, "ground");
         // over the town first (the same spot for a real porch and a decoy built from the same spec)
-        int[] site = p.has("over_town") && rift != null && levels.length > 0 ? overTown(p, J.o(p, "over_town"), g) : null;
+        boolean wantTown = p.has("over_town") && rift != null && levels.length > 0;
+        int[] site = wantTown ? overTown(p, J.o(p, "over_town"), g, false) : null;
+        if (site == null && wantTown && !scattered) {
+            // the one real town always gets its porch over it: take any ground, steep or not
+            site = overTown(p, J.o(p, "over_town"), g, true);
+        }
         boolean intoTown = site != null;
         if (site == null) {
             site = slope(cx, cz, J.i(p, "min_distance"), J.i(p, "search"), J.i(p, "look"), J.i(p, "rise"), g[0], g[1]);
