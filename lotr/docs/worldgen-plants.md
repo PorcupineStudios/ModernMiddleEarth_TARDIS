@@ -91,3 +91,8 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   harvester, leaves)` fells it all, returns the drops instead of dropping them and the sapling to replant
   (`Trees.saplingFor`); `Trees.near` lists recorded trees by trunk. Events `Trees.Grown` (saplings, main thread) and
   `Trees.Harvested`. Colonists aren't wired to it yet. GameTest `SaplingTests` grows a 3x3 and fells it whole.
+- Clover items (issue #113, 2026-11-29): LOTR drew the clover in the inventory as the plant (LOTRRenderBlocks), but
+  the converter gave it an `item/generated` icon of `clover_petal`, one lone petal. Now its item model is the petals
+  model itself with `"stem": true` (`PetalsModel` bakes the stem too and keeps the JSON's display transforms), written
+  by `generate.py`'s `clover()`. The texture is still only referenced: `clover_petal` comes from the player's LOTR jar
+  (`lotr_port_legacy_assets.tsv`). Screenshot script `devscripts/clover_item.txt`.
