@@ -84,6 +84,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   (`lair/EggSacBlock`, `spider_egg_sac`) gone hatches spiders and counts against its lair (SavedData
   `lotr_port_lairs`); a spawn on its ground keeps its own table with chance = strength (1 - broken / `dead_at`), else
   the `fallback_biome`'s (data `lair/<kind>.json`, reloads). World check builds the nest nearest the Forest Gate.
+  A sac whose planned column is blocked (a trunk, a boulder, water) goes on the nearest open dry column within 4
+  blocks in its chunk (`SpiderNestFeature.sacSpot`): dropped, as before 2026-11-29, a nest could end up with fewer
+  sacs than `dead_at` (7 of 12 against 9 in one CI world) and could never be destroyed.
 - Enchanted Mirkwood (2026-11-25, The Hobbit films): northern Mirkwood from the Forest Gate along the Elf-path to the
   Enchanted River, between the Forest River and the Mountains of Mirkwood, is `mirkwood_enchanted` (dark fog, black
   water, drifting spores, light webs, spiders at night and Wood-elves); its spider nests are lairs (above), their

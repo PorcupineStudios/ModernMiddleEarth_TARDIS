@@ -91,9 +91,9 @@ public final class SpiderNestFeature extends Feature<SpiderNestFeature.Config> {
             }
             for (int[] s : lair.sacs()) {
                 if (inChunk(s[0], s[1], x0, z0)) {
-                    BlockPos ground = new BlockPos(s[0], EnclosureFeature.ground(level, s[0], s[1]), s[1]);
-                    if (level.getBlockState(ground).getFluidState().isEmpty() && open(level, ground.above())) {
-                        level.setBlock(ground.above(), config.sac(), Block.UPDATE_CLIENTS);
+                    BlockPos spot = sacSpot(level, s[0], s[1], x0, z0);
+                    if (spot != null) {
+                        level.setBlock(spot, config.sac(), Block.UPDATE_CLIENTS);
                         placed = true;
                     }
                 }
@@ -118,6 +118,31 @@ public final class SpiderNestFeature extends Feature<SpiderNestFeature.Config> {
         }
         return placed;
     }
+
+    /**
+     * Where an egg sac planned at (x, z) goes: on dry ground with room above it there, else on the nearest such column
+     * within {@link #SAC_SHIFT} blocks in the same chunk (in a fixed order, so every world agrees). A trunk, boulder or
+     * pool on the planned spot used to drop the sac, and a nest left with fewer than its {@code dead_at} sacs could
+     * never be destroyed (the world check found 7 of 12 in one world, 2026-11-29). Null if there is none.
+     */
+    private static BlockPos sacSpot(WorldGenLevel level, int x, int z, int x0, int z0) {
+        for (int r = 0; r <= SAC_SHIFT; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !inChunk(x + dx, z + dz, x0, z0)) {
+                        continue;
+                    }
+                    BlockPos ground = new BlockPos(x + dx, EnclosureFeature.ground(level, x + dx, z + dz), z + dz);
+                    if (level.getBlockState(ground).getFluidState().isEmpty() && open(level, ground.above())) {
+                        return ground.above();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static final int SAC_SHIFT = 4;
 
     private static boolean inChunk(int x, int z, int x0, int z0) {
         return x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16;
