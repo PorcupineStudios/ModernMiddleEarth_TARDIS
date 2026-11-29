@@ -60,6 +60,58 @@ public final class ThrownTests {
         return pig;
     }
 
+    /** A spear-carrying NPC throws it at a target out of melee reach. */
+    @GameTest(template = "empty", batch = "thrown", timeoutTicks = 200)
+    public static void npcsThrowSpears(GameTestHelper helper) {
+        inLoadedArea(helper, 2, 10, () -> {
+            Pig pig = target(helper, new Vec3(1.5, 3, 9.5));
+            Vec3 at = helper.absoluteVec(new Vec3(1.5, 3, 1.5));
+            LotrNpc soldier = LotrNpc.spawn(helper.getLevel(), LotrPort.id("gondor_soldier"), at.x, at.y, at.z)
+                    .orElseThrow();
+            soldier.setNoGravity(true);
+            soldier.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item("gondorian_spear")));
+            soldier.setTarget(pig);
+            float health = pig.getHealth();
+            helper.succeedWhen(() -> {
+                soldier.setTarget(pig);
+                helper.assertTrue(pig.getHealth() < health || !helper.getLevel()
+                        .getEntitiesOfClass(ThrownWeapon.class, soldier.getBoundingBox().inflate(20)).isEmpty(),
+                        "the soldier never threw its spear");
+                soldier.discard();
+            });
+        });
+    }
+
+    /** A lancer on a mount runs its target down instead of waiting. */
+    @GameTest(template = "empty", batch = "thrown", timeoutTicks = 300)
+    public static void mountedLancersCharge(GameTestHelper helper) {
+        for (int x = -1; x <= 5; x++) {
+            for (int z = -1; z <= 20; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        inLoadedArea(helper, 5, 20, () -> {
+            Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(2.5, 2, 17.5));
+            Vec3 at = helper.absoluteVec(new Vec3(2.5, 2, 1.5));
+            LotrNpc rider = LotrNpc.spawn(helper.getLevel(), LotrPort.id("gondor_soldier"), at.x, at.y, at.z)
+                    .orElseThrow();
+            com.porcupinestudios.lotrport.npc.Hiring.mount(rider, LotrPort.id("horse"), null);
+            helper.assertTrue(rider.getVehicle() != null, "the lancer has no mount");
+            rider.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item("gondorian_lance")));
+            var mount = rider.getVehicle();
+            rider.setPersistenceRequired();
+            ((net.minecraft.world.entity.Mob) mount).setPersistenceRequired();
+            rider.setTarget(pig);
+            double start = mount.getZ();
+            helper.succeedWhen(() -> {
+                rider.setTarget(pig);
+                helper.assertTrue(mount.getZ() - start > 4, "the lancer's mount didn't charge");
+                mount.discard();
+                rider.discard();
+            });
+        });
+    }
+
     @GameTest(template = "empty", batch = "thrown", timeoutTicks = 100)
     public static void spearsAndAxesHitAndDrop(GameTestHelper helper) {
         helper.assertTrue(item("gondorian_spear") instanceof LotrWeaponItem w && w.thrown(),

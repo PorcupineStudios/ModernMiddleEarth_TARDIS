@@ -17,7 +17,7 @@ one is done, close the issue and trim the line here.
 - **NPCs:** LOTR's wild families (hobbit/dwarf/man marriage, rings, children; colonists already marry and have
   children through colony events); travelling traders and scrap traders; Sauron;
   skeletal wraith (an unused class in LOTR 36.15, never registered); Gollum's fishing and inventory; troll chieftain boss fight; spider webs
-  (mystery web loot); NPCs throwing spears; mounted lances; players riding wargs/spiders; structure NPCs riding.
+  (mystery web loot); players riding wargs/spiders; structure NPCs riding.
 - **Multiplayer and meta:** fellowships (replaced by colony membership, not built as LOTR's); bounty quests
   (30); custom waypoints; factions screen with faction map; Red Book tabs; shield and cape rendering on players;
   most achievement triggers (kills, crafting, trading, drinking); most LOTR commands.
