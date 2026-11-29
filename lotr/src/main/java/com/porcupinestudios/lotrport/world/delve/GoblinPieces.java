@@ -119,7 +119,7 @@ final class GoblinPieces {
             this.poolTop = poolTop;
             this.falls = falls;
             this.pal = pal;
-            int reach = (int) Math.ceil(rift.halfWidth * (1 + rift.roughness) + 3);
+            int reach = rift.reach() + 2;
             bounds(rift.x(0, -reach), rift.bottom - 1, rift.z(0, -reach), rift.x(rift.length, reach), rift.top + 1,
                     rift.z(rift.length, reach));
         }
@@ -127,7 +127,7 @@ final class GoblinPieces {
         @Override
         void build(Draw d) {
             d.palette(pal);
-            double limit = rift.halfWidth * (1 + rift.roughness) + 1;
+            double limit = rift.reach();
             for (int x = Math.max(x0, d.c.minX()); x <= Math.min(x1, d.c.maxX()); x++) {
                 for (int z = Math.max(z0, d.c.minZ()); z <= Math.min(z1, d.c.maxZ()); z++) {
                     if (Math.abs(rift.v(x, z)) > limit) {
@@ -203,7 +203,7 @@ final class GoblinPieces {
             d.palette(pal);
             String along = axisOf(rift.plusU());
             int outward = sign > 0 ? rift.plusV() : (rift.plusV() + 2) % 4;
-            int wallMax = inner + 14;
+            int wallMax = inner + 10 + maxPost;
             for (int u = u0; u <= u1; u++) {
                 int outer = inner;
                 for (int a = inner; a <= wallMax; a++) {
@@ -316,7 +316,7 @@ final class GoblinPieces {
             this.ub = ub;
             this.width = width;
             this.pal = pal;
-            int far = (int) Math.ceil(rift.halfWidth * (1 + rift.roughness)) + 4;
+            int far = rift.reach() + 3;
             bounds(rift.x(ua, 0), y - 14, rift.z(ua, 0), rift.x(ub, sign * far), y + 2, rift.z(ub, sign * far));
             zone("town");
         }
@@ -325,7 +325,7 @@ final class GoblinPieces {
         void build(Draw d) {
             d.palette(pal);
             String along = axisOf(rift.plusU());
-            int max = (int) Math.ceil(rift.halfWidth * (1 + rift.roughness)) + 3;
+            int max = rift.reach() + 2;
             for (int u = ua; u <= ub; u++) {
                 int wall = rift.wallFrom(u, y, sign, 0, max);
                 int in = wall - width;
@@ -750,7 +750,11 @@ final class GoblinPieces {
         }
     }
 
-    /** The landing at the bottom of the chute: a low cave with a heap of filthy straw that breaks the fall. */
+    /**
+     * The landing at the bottom of the chute: a low cave with a heap of filthy straw that breaks the fall. Given the
+     * rift ({@code openTo}), the cave is cut into the cavern's wall and opens onto the town: where the cavern already
+     * is, no wall or roof is put back (it builds after the scaffolding, and its zone wins over the deck's).
+     */
     static final class LandingPiece extends Piece {
         private final int cx;
         private final int cz;
@@ -759,10 +763,13 @@ final class GoblinPieces {
         private final int height;
         private final int straw;
         private final int strawRadius;
+        private final RiftShape openTo;
         private final Palette pal;
 
-        LandingPiece(int cx, int cz, int y, int radius, int height, int straw, int strawRadius, Palette pal) {
-            super(1);
+        LandingPiece(int cx, int cz, int y, int radius, int height, int straw, int strawRadius, RiftShape openTo,
+                     Palette pal) {
+            super(openTo == null ? 1 : 3);
+            this.openTo = openTo;
             this.cx = cx;
             this.cz = cz;
             this.y = y;
@@ -785,17 +792,28 @@ final class GoblinPieces {
                         int top = y + (int) Math.round(height * Math.sqrt(Math.max(0.2, 1 - (r / radius) * (r / radius))));
                         d.air(x, y, z, x, top - 1, z);
                         d.set(x, y - 1, z, d.pick("tunnel_floor", x, y - 1, z));
-                        d.fillOpen(x, top, z, x, top, z, "rock");
-                        int heap = Math.max(Math.abs(x - cx), Math.abs(z - cz)) <= strawRadius
-                                ? straw - (Math.max(Math.abs(x - cx), Math.abs(z - cz)) == strawRadius ? 1 : 0) : 0;
+                        if (!cavern(x, top, z)) {
+                            d.fillOpen(x, top, z, x, top, z, "rock");
+                        }
+                        int cheb = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+                        int heap = cheb <= strawRadius ? straw - (cheb == strawRadius ? 1 : 0) : 0;
                         for (int k = 0; k < heap; k++) {
-                            d.role(x, y + k, z, "straw");
+                            // the heap's rim (outside the chute, nobody lands on it) may be plain hay bales
+                            d.role(x, y + k, z, cheb == strawRadius ? "landing_rim" : "straw");
                         }
                     } else if (r <= radius + 1.5) {
-                        d.fillOpen(x, y - 1, z, x, y + height, z, "rock");
+                        for (int yy = y - 1; yy <= y + height; yy++) {
+                            if (!cavern(x, yy, z)) {
+                                d.fillOpen(x, yy, z, x, yy, z, "rock");
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        private boolean cavern(int x, int y, int z) {
+            return openTo != null && openTo.inside(x, y, z);
         }
     }
 

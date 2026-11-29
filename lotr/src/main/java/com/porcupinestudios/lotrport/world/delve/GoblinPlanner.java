@@ -16,8 +16,11 @@ import java.util.SplittableRandom;
  * and falls, scaffold levels (platforms against both walls, walkways between them, bridges across, ladders between
  * levels, huts, braziers, hanging cages);</li>
  * <li>{@code throne}: the Great Goblin's deck on a rock spire, bridged to both walls;</li>
- * <li>{@code porch}: the Front Porch, a cave in a steep slope found near {@code near} (or the anchor); armed with a
- * chute ({@code chute}) to a landing on a town level below, then a tunnel into the town's end; or a harmless decoy;</li>
+ * <li>{@code porch}: the Front Porch, a cave in a steep slope. With {@code over_town} it is looked for first on the
+ * mountainside right over the cavern, so its chute drops through the rock beside the cavern to a landing that opens
+ * straight onto a town level (issue #109: the film's fall into Goblin Town); else (or if no slope there fits) near
+ * {@code near} (or the anchor), its chute to a landing on a town level below and a tunnel into the town's end. Armed
+ * ({@code chute}) or a harmless decoy;</li>
  * <li>{@code lake}: Gollum's lake beyond the rift's far end at the pool's level, a flooded tunnel to it (the deep
  * falls drop into the pool);</li>
  * <li>{@code back_door}: a door in a slope on the far side, a tunnel up to it from the lake (or the pool).</li>
@@ -78,11 +81,12 @@ public final class GoblinPlanner {
         if (j.has("throne") && rift != null) {
             throne(j.getAsJsonObject("throne"));
         }
-        if (rift != null) {
-            scaffold(j.getAsJsonObject("town"));
-        }
+        // the porch before the scaffolding: a landing in the town's wall clears the platforms in its way and gets its own
         if (j.has("porch") && !porch(j.getAsJsonObject("porch")) && scattered) {
             return null;
+        }
+        if (rift != null) {
+            scaffold(j.getAsJsonObject("town"));
         }
         int[] from = null;
         if (j.has("lake") && rift != null) {
@@ -134,7 +138,8 @@ public final class GoblinPlanner {
                 return false;
             }
         }
-        rift = new RiftShape(alongX, start, line, length, bottom, top, hw, J.d(t, "roughness"), seed + 1);
+        rift = new RiftShape(alongX, start, line, length, bottom, top, hw, J.d(t, "roughness"), seed + 1,
+                RiftShape.Shape.of(J.o(t, "shape")));
         poolTop = bottom + J.i(t, "pool_depth");
         JsonObject lv = J.o(t, "levels");
         int gap = J.i(lv, "gap");
@@ -198,7 +203,7 @@ public final class GoblinPlanner {
     /** A platform if the wall there leaves room for it; its inner edge where the rock would leave {@code depth}. */
     private Plat addPlatform(int k, int y, int sign, int u0, int u1, int depth) {
         int uc = (u0 + u1) / 2;
-        double w = rift.halfAt(uc, y);
+        double w = rift.halfAt(uc, y, sign);
         int inner = (int) Math.floor(w * (1 - rift.roughness / 2)) - depth;
         if (w < depth + 3 || inner < 2 || u0 < 2 || u1 > rift.length - 2) {
             return null;
@@ -381,18 +386,115 @@ public final class GoblinPlanner {
                     continue;
                 }
                 for (int side = 0; side < 4; side++) {
-                    double behind = ground.height(x + DelveSpec.DX[side] * look, z + DelveSpec.DZ[side] * look);
-                    int ls = (side + 1) % 4;
-                    double l1 = ground.height(x + DelveSpec.DX[ls] * 4, z + DelveSpec.DZ[ls] * 4);
-                    double l2 = ground.height(x - DelveSpec.DX[ls] * 4, z - DelveSpec.DZ[ls] * 4);
-                    double front = ground.height(x - DelveSpec.DX[side] * 4, z - DelveSpec.DZ[side] * 4);
-                    if (behind - g >= rise && Math.abs(l1 - g) < 4 && Math.abs(l2 - g) < 4 && front <= g + 1) {
+                    if (cliff(x, z, g, side, look, rise)) {
                         return new int[] {x, z, (int) Math.floor(g), side};
                     }
                 }
             }
         }
         return null;
+    }
+
+    /** Whether the ground at (x, z), height g, is the foot of a cliff rising {@code rise} within {@code look} on side. */
+    private boolean cliff(int x, int z, double g, int side, int look, int rise) {
+        double behind = ground.height(x + DelveSpec.DX[side] * look, z + DelveSpec.DZ[side] * look);
+        int ls = (side + 1) % 4;
+        double l1 = ground.height(x + DelveSpec.DX[ls] * 4, z + DelveSpec.DZ[ls] * 4);
+        double l2 = ground.height(x - DelveSpec.DX[ls] * 4, z - DelveSpec.DZ[ls] * 4);
+        double front = ground.height(x - DelveSpec.DX[side] * 4, z - DelveSpec.DZ[side] * 4);
+        return behind - g >= rise && Math.abs(l1 - g) < 4 && Math.abs(l2 - g) < 4 && front <= g + 1;
+    }
+
+    /** A porch footprint's column (u in, v across) for a porch at (px, pz) facing in from side {@code in}. */
+    private static int[] porchXZ(int px, int pz, int in, int u, int v) {
+        boolean ew = in == DelveSpec.E || in == DelveSpec.W;
+        return ew ? new int[] {px + DelveSpec.DX[in] * u, pz + v} : new int[] {px + v, pz + DelveSpec.DZ[in] * u};
+    }
+
+    /**
+     * A porch spot on the mountainside right over the cavern ({@code over_town}): its trap floor's centre a few blocks
+     * ({@code offset}) behind the cavern wall at a town level at least {@code min_drop} under it, the chute down to
+     * there all through rock, and the cavern open at the landing's foot height so the landing's cave breaks into it.
+     * Returns {x, z, groundY, inward side, landing y, wall side (sign of v)}, or null.
+     */
+    private int[] overTown(JsonObject p, JsonObject o, int[] g, boolean relaxed) {
+        int from = J.i(p, "floor_from");
+        int to = J.i(p, "floor_to");
+        int mid = (from + to) / 2;
+        int half = J.i(p, "floor_half");
+        int depth = J.i(p, "depth");
+        int height = J.i(p, "height");
+        int lh = J.i(p, "landing_height");
+        int minDrop = J.i(p, "min_drop");
+        int[] offset = J.range(o, "offset");
+        int margin = J.i(o, "end_margin");
+        int step = J.i(o, "step");
+        int reach = rift.reach() + 2;
+        List<int[]> cands = new ArrayList<>();
+        for (int u = margin; u <= rift.length - margin; u += step) {
+            for (int sign : new int[] {-1, 1}) {
+                for (int k = 0; k < levels.length; k++) {
+                    int wall = rift.wallFrom(u, levels[k] + 1, sign, 0, reach);
+                    if (wall < 3 || wall > reach) {
+                        continue;
+                    }
+                    for (int off = offset[0]; off <= offset[1]; off++) {
+                        cands.add(new int[] {u, sign, k, wall, off});
+                    }
+                }
+            }
+        }
+        shuffle(cands);
+        for (int[] c : cands) {
+            int u = c[0];
+            int sign = c[1];
+            int y = levels[c[2]];
+            int wall = c[3];
+            // cavern air at the wall's foot for the landing to open into
+            boolean open = true;
+            for (int yy = y; yy <= y + 2 && open; yy++) {
+                open = rift.inside(rift.x(u, sign * (wall - 1)), yy, rift.z(u, sign * (wall - 1)));
+            }
+            if (!open) {
+                continue;
+            }
+            int cx = rift.x(u, sign * (wall + c[4]));
+            int cz = rift.z(u, sign * (wall + c[4]));
+            for (int in = 0; in < 4; in++) {
+                int sx = cx - DelveSpec.DX[in] * mid;
+                int sz = cz - DelveSpec.DZ[in] * mid;
+                double gy = ground.height(sx, sz);
+                if (gy > g[1] || (!relaxed && gy < g[0])) {
+                    continue;
+                }
+                int floor = (int) Math.floor(gy) + 1;
+                // relaxed (nothing steep enough over the town): any ground will do, the porch's cave simply opens
+                // onto the mountainside where it is
+                if (y > floor - minDrop
+                        || (!relaxed && !cliff(sx, sz, gy, in, J.i(p, "look"), J.i(p, "rise")))) {
+                    continue;
+                }
+                if (throughRock(sx, sz, in, from - 1, depth, half + 1, y + lh, floor + height)) {
+                    return new int[] {sx, sz, floor - 1, in, y, sign};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether nothing of the cavern lies in the porch's footprint (u0..u1 in, |v| <= half) from y0 to y1. */
+    private boolean throughRock(int px, int pz, int in, int u0, int u1, int half, int y0, int y1) {
+        for (int u = u0; u <= u1; u++) {
+            for (int v = -half; v <= half; v++) {
+                int[] xz = porchXZ(px, pz, in, u, v);
+                for (int y = y0; y <= y1; y++) {
+                    if (rift.inside(xz[0], y, xz[1])) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     private boolean porch(JsonObject p) {
@@ -403,7 +505,17 @@ public final class GoblinPlanner {
             cz = J.ints(J.a(p, "near"))[1];
         }
         int[] g = J.range(p, "ground");
-        int[] site = slope(cx, cz, J.i(p, "min_distance"), J.i(p, "search"), J.i(p, "look"), J.i(p, "rise"), g[0], g[1]);
+        // over the town first (the same spot for a real porch and a decoy built from the same spec)
+        boolean wantTown = p.has("over_town") && rift != null && levels.length > 0;
+        int[] site = wantTown ? overTown(p, J.o(p, "over_town"), g, false) : null;
+        if (site == null && wantTown && !scattered) {
+            // the one real town always gets its porch over it: take any ground, steep or not
+            site = overTown(p, J.o(p, "over_town"), g, true);
+        }
+        boolean intoTown = site != null;
+        if (site == null) {
+            site = slope(cx, cz, J.i(p, "min_distance"), J.i(p, "search"), J.i(p, "look"), J.i(p, "rise"), g[0], g[1]);
+        }
         if (site == null) {
             log.append("  no slope for the porch\n");
             return false;
@@ -412,7 +524,9 @@ public final class GoblinPlanner {
         int in = site[3];
         boolean armed = J.b(p, "armed");
         int landingY = Integer.MIN_VALUE;
-        if (armed && J.b(p, "chute") && rift != null) {
+        if (armed && J.b(p, "chute") && intoTown) {
+            landingY = site[4];
+        } else if (armed && J.b(p, "chute") && rift != null) {
             for (int y : levels) {
                 if (y <= floor - J.i(p, "min_drop")) {
                     landingY = y;
@@ -429,16 +543,40 @@ public final class GoblinPlanner {
                 J.i(p, "floor_half"), pal);
         pieces.add(porch);
         doorways.put("front_porch", new int[] {site[0], floor, site[1], (in + 2) % 4});
-        log.append(String.format("  porch at (%d, %d, %d) facing %s, %s%n", site[0], floor, site[1],
-                DelveSpec.SIDES[(in + 2) % 4], armed ? "armed" : "a decoy"));
+        log.append(String.format("  porch at (%d, %d, %d) facing %s, %s%s%n", site[0], floor, site[1],
+                DelveSpec.SIDES[(in + 2) % 4], armed ? "armed" : "a decoy", intoTown ? ", over the town" : ""));
         if (landingY != Integer.MIN_VALUE) {
             int[] c = porch.centre();
             pieces.add(new GoblinPieces.LandingPiece(c[0], c[1], landingY, J.i(p, "landing_radius"),
-                    J.i(p, "landing_height"), J.i(p, "straw"), J.i(p, "floor_half") + 1, pal));
+                    J.i(p, "landing_height"), J.i(p, "straw"), J.i(p, "floor_half") + 1, intoTown ? rift : null, pal));
             doorways.put("landing", new int[] {c[0], landingY, c[1], -1});
-            entry(c[0], c[1], landingY, J.o(j, "tunnel"));
+            log.append(String.format("  landing at (%d, %d, %d), a %d-block drop%n", c[0], landingY, c[1],
+                    floor - landingY));
+            if (intoTown) {
+                landingDeck(J.o(p, "over_town"), c[0], c[1], landingY, site[5]);
+            } else {
+                entry(c[0], c[1], landingY, J.o(j, "tunnel"));
+            }
         }
         return true;
+    }
+
+    /**
+     * The landing opens onto the town: its level's platforms on that wall near it give way to one deck in front of it
+     * ({@code deck_length} along the wall, {@code deck_depth} out), which the scaffolding then links up like any other.
+     */
+    private void landingDeck(JsonObject o, int lx, int lz, int y, int sign) {
+        int k = java.util.Arrays.binarySearch(levels, y);
+        if (k < 0) {
+            return;
+        }
+        int lu = (int) Math.round(rift.u(lx, lz));
+        int halfLen = J.i(o, "deck_length") / 2;
+        plats.removeIf(pl -> pl.level() == k && pl.sign() == sign && pl.u1() >= lu - halfLen - 3
+                && pl.u0() <= lu + halfLen + 3);
+        if (addPlatform(k, y, sign, lu - halfLen, lu + halfLen, J.i(o, "deck_depth")) == null) {
+            log.append("  no room for a deck in front of the landing\n");
+        }
     }
 
     /** A gallery across the rift's nearer end at the landing's level, and a tunnel from the landing to it. */
@@ -446,7 +584,7 @@ public final class GoblinPlanner {
         double lu = rift.u(lx, lz);
         boolean nearStart = lu < rift.length / 2.0;
         int ue = nearStart ? 12 : rift.length - 12;
-        int max = (int) Math.ceil(rift.halfWidth * (1 + rift.roughness)) + 3;
+        int max = rift.reach() + 2;
         int left = rift.wallFrom(ue, y, -1, 0, max);
         int right = rift.wallFrom(ue, y, 1, 0, max);
         pieces.add(new GoblinPieces.BridgePiece(rift, y, ue, left, right, 2, 0, false, pal));
