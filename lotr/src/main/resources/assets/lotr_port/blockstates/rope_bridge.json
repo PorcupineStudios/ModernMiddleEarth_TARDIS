@@ -1,18 +1,48 @@
 {
   "variants": {
-    "axis=x,half=bottom": {
+    "axis=x,half=bottom,slope=flat": {
       "model": "lotr_port:block/rope_bridge_bottom",
       "y": 90
     },
-    "axis=x,half=top": {
+    "axis=x,half=bottom,slope=up": {
+      "model": "lotr_port:block/rope_bridge_ramp_bottom",
+      "y": 270
+    },
+    "axis=x,half=bottom,slope=down": {
+      "model": "lotr_port:block/rope_bridge_ramp_bottom",
+      "y": 90
+    },
+    "axis=x,half=top,slope=flat": {
       "model": "lotr_port:block/rope_bridge_top",
       "y": 90
     },
-    "axis=z,half=bottom": {
+    "axis=x,half=top,slope=up": {
+      "model": "lotr_port:block/rope_bridge_ramp_top",
+      "y": 270
+    },
+    "axis=x,half=top,slope=down": {
+      "model": "lotr_port:block/rope_bridge_ramp_top",
+      "y": 90
+    },
+    "axis=z,half=bottom,slope=flat": {
       "model": "lotr_port:block/rope_bridge_bottom"
     },
-    "axis=z,half=top": {
+    "axis=z,half=bottom,slope=up": {
+      "model": "lotr_port:block/rope_bridge_ramp_bottom"
+    },
+    "axis=z,half=bottom,slope=down": {
+      "model": "lotr_port:block/rope_bridge_ramp_bottom",
+      "y": 180
+    },
+    "axis=z,half=top,slope=flat": {
       "model": "lotr_port:block/rope_bridge_top"
+    },
+    "axis=z,half=top,slope=up": {
+      "model": "lotr_port:block/rope_bridge_ramp_top"
+    },
+    "axis=z,half=top,slope=down": {
+      "model": "lotr_port:block/rope_bridge_ramp_top",
+      "y": 180
     }
   }
 }

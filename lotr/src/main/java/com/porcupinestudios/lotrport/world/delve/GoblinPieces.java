@@ -367,7 +367,8 @@ final class GoblinPieces {
 
     /**
      * A bridge across the rift at u, from {@code -aLeft} to {@code +aRight} (or on to the rock with {@code toWall}):
-     * a sagging rope bridge (half-block steps) or a flat plank one, railed with rope and posted at its ends.
+     * a sagging rope bridge (half-block steps joined by ramps, issue #110) or a flat plank one, railed with rope (the
+ * rails following the deck's steps) and posted at its ends.
      */
     static final class BridgePiece extends Piece {
         private final RiftShape rift;
@@ -402,12 +403,21 @@ final class GoblinPieces {
             d.palette(pal);
             String across = axisOf(rift.plusV());
             int span = aLeft + aRight;
+            int[] level = new int[span + 1];
             for (int v = -aLeft; v <= aRight; v++) {
                 double t = (v + aLeft) / (double) Math.max(1, span);
-                double s = y - sag * 4 * t * (1 - t);
-                double q = Math.round(s * 2) / 2.0;
-                int fl = (int) Math.floor(q);
-                boolean raised = q != fl;
+                level[v + aLeft] = (int) Math.round(2 * (y - sag * 4 * t * (1 - t)));
+            }
+            for (int v = -aLeft; v <= aRight; v++) {
+                // a rope bridge: in half blocks; where it steps, the block on the step's low side is a ramp up to it
+                // (RopeSlope's rule, so a neighbour update never reshapes it), its rails following the deck
+                int here = level[v + aLeft];
+                int prev = v > -aLeft ? level[v + aLeft - 1] : here;
+                int low = Math.min(here, prev);
+                // +v is always the positive end of the across axis (RiftShape.plusV is E or S)
+                String slope = here == prev ? "flat" : here > prev ? "up" : "down";
+                int fl = Math.floorDiv(low, 2);
+                boolean raised = Math.floorMod(low, 2) == 1;
                 for (int w = -half; w <= half; w++) {
                     int x = rift.x(u + w, v);
                     int z = rift.z(u + w, v);
@@ -416,23 +426,30 @@ final class GoblinPieces {
                             continue;
                         }
                         d.set(x, fl, z, d.pick("bridge", x, fl, z).with("axis", across)
-                                .with("half", raised ? "top" : "bottom"));
-                    } else if (raised) {
-                        d.set(x, fl, z, d.pick("deck_slab", x, fl, z).with("type", "bottom"));
+                                .with("half", raised ? "top" : "bottom").with("slope", slope));
                     } else {
-                        d.set(x, fl - 1, z, d.pick("deck_slab", x, fl - 1, z).with("type", "top"));
+                        int flat = Math.floorDiv(here, 2);
+                        if (Math.floorMod(here, 2) == 1) {
+                            d.set(x, flat, z, d.pick("deck_slab", x, flat, z).with("type", "bottom"));
+                        } else {
+                            d.set(x, flat - 1, z, d.pick("deck_slab", x, flat - 1, z).with("type", "top"));
+                        }
                     }
                 }
                 for (int w : new int[] {-half - 1, half + 1}) {
                     int x = rift.x(u + w, v);
                     int z = rift.z(u + w, v);
                     boolean end = v == -aLeft || v == aRight;
-                    int ry = rope && raised ? fl + 1 : fl;
                     if (end) {
-                        d.set(x, ry, z, d.pick("post", 0, 0, 0).with("axis", "y"));
-                        d.set(x, ry + 1, z, d.pick("post", 0, 0, 0).with("axis", "y"));
+                        d.set(x, y, z, d.pick("post", 0, 0, 0).with("axis", "y"));
+                        d.set(x, y + 1, z, d.pick("post", 0, 0, 0).with("axis", "y"));
+                    } else if (rope) {
+                        d.set(x, fl, z, d.pick("rail", x, fl, z).with("axis", across)
+                                .with("half", raised ? "top" : "bottom").with("slope", slope));
                     } else {
-                        d.set(x, ry, z, d.pick("rail", x, ry, z).with("axis", across));
+                        int flat = Math.floorDiv(here, 2);
+                        d.set(x, flat, z, d.pick("rail", x, flat, z).with("axis", across)
+                                .with("half", Math.floorMod(here, 2) == 1 ? "top" : "bottom"));
                     }
                 }
             }

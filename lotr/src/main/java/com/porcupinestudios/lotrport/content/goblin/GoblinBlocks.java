@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -124,21 +125,26 @@ public final class GoblinBlocks {
         }
     }
 
-    /** A rope bridge's slatted deck, 3 pixels thick, low or raised half a block (so a sagging bridge walks). */
+    /**
+     * A rope bridge's slatted deck, 3 pixels thick, low or raised half a block, and flat or a ramp up to a neighbour
+     * half a block higher along its axis ({@link RopeSlope}), so a sagging bridge is one continuous walk.
+     */
     public static final class RopeBridgeBlock extends Block {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
         public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
+        public static final EnumProperty<RopeSlope> SLOPE = RopeSlope.SLOPE;
         private static final VoxelShape BOTTOM = Block.box(0, 0, 0, 16, 3, 16);
         private static final VoxelShape TOP = Block.box(0, 8, 0, 16, 11, 16);
 
         public RopeBridgeBlock(BlockBehaviour.Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HALF, Half.BOTTOM));
+            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HALF, Half.BOTTOM)
+                    .setValue(SLOPE, RopeSlope.FLAT));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-            b.add(AXIS, HALF);
+            b.add(AXIS, HALF, SLOPE);
         }
 
         @Override
@@ -146,42 +152,105 @@ public final class GoblinBlocks {
             Direction face = ctx.getClickedFace();
             double y = ctx.getClickLocation().y - ctx.getClickedPos().getY();
             boolean top = face == Direction.DOWN || (face != Direction.UP && y > 0.5);
-            return defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis())
+            BlockState s = defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis())
                     .setValue(HALF, top ? Half.TOP : Half.BOTTOM);
+            return RopeSlope.shaped(s, ctx.getLevel(), ctx.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos,
+                                         BlockPos np) {
+            return d.getAxis() == s.getValue(AXIS) ? RopeSlope.shaped(s, level, pos) : s;
+        }
+
+        @Override
+        protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moving) {
+            RopeSlope.reshapeBelow(level, pos, this);
+        }
+
+        @Override
+        protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState now, boolean moving) {
+            super.onRemove(s, level, pos, now, moving);
+            if (now.getBlock() != this) {
+                RopeSlope.reshapeBelow(level, pos, this);
+            }
         }
 
         @Override
         protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-            return s.getValue(HALF) == Half.TOP ? TOP : BOTTOM;
+            RopeSlope slope = s.getValue(SLOPE);
+            int y0 = s.getValue(HALF) == Half.TOP ? 8 : 0;
+            if (slope == RopeSlope.FLAT) {
+                return y0 == 8 ? TOP : BOTTOM;
+            }
+            // a ramp, as two treads (4 pixels apart, under the step-up height)
+            Direction.Axis axis = s.getValue(AXIS);
+            return RopeSlope.or(RopeSlope.box(axis, slope, 0, 8, 0, 16, y0, y0 + 7),
+                    RopeSlope.box(axis, slope, 8, 16, 0, 16, y0 + 4, y0 + 11));
         }
     }
 
-    /** A rope handrail at hand height along its axis; it stops you as a fence would. */
+    /**
+     * A rope handrail along its axis, 8 pixels over a rope bridge's deck (or 10 over a floor): low, raised half a
+     * block over a raised deck, or a ramp like the deck under it ({@link RopeSlope}); it stops you as a fence would.
+     */
     public static final class RopeRailBlock extends Block {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-        private static final VoxelShape SHAPE_Z = Block.box(6.5, 9.5, 0, 9.5, 12.5, 16);
-        private static final VoxelShape SHAPE_X = Block.box(0, 9.5, 6.5, 16, 12.5, 9.5);
+        public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
+        public static final EnumProperty<RopeSlope> SLOPE = RopeSlope.SLOPE;
         private static final VoxelShape WALL_Z = Block.box(7, 0, 0, 9, 24, 16);
         private static final VoxelShape WALL_X = Block.box(0, 0, 7, 16, 24, 9);
 
         public RopeRailBlock(BlockBehaviour.Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z));
+            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HALF, Half.BOTTOM)
+                    .setValue(SLOPE, RopeSlope.FLAT));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-            b.add(AXIS);
+            b.add(AXIS, HALF, SLOPE);
         }
 
         @Override
         public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-            return defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis());
+            Direction face = ctx.getClickedFace();
+            double y = ctx.getClickLocation().y - ctx.getClickedPos().getY();
+            boolean top = face == Direction.DOWN || (face != Direction.UP && y > 0.5);
+            BlockState s = defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis())
+                    .setValue(HALF, top ? Half.TOP : Half.BOTTOM);
+            return RopeSlope.shaped(s, ctx.getLevel(), ctx.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos,
+                                         BlockPos np) {
+            return d.getAxis() == s.getValue(AXIS) ? RopeSlope.shaped(s, level, pos) : s;
+        }
+
+        @Override
+        protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moving) {
+            RopeSlope.reshapeBelow(level, pos, this);
+        }
+
+        @Override
+        protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState now, boolean moving) {
+            super.onRemove(s, level, pos, now, moving);
+            if (now.getBlock() != this) {
+                RopeSlope.reshapeBelow(level, pos, this);
+            }
         }
 
         @Override
         protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-            return s.getValue(AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+            Direction.Axis axis = s.getValue(AXIS);
+            RopeSlope slope = s.getValue(SLOPE);
+            int y0 = s.getValue(HALF) == Half.TOP ? 8 : 0;
+            if (slope == RopeSlope.FLAT) {
+                return RopeSlope.box(axis, slope, 0, 16, 6.5, 9.5, y0 + 9.5, y0 + 12.5);
+            }
+            return RopeSlope.or(RopeSlope.box(axis, slope, 0, 8, 6.5, 9.5, y0 + 9.5, y0 + 16.5),
+                    RopeSlope.box(axis, slope, 8, 16, 6.5, 9.5, y0 + 13.5, y0 + 20.5));
         }
 
         @Override
