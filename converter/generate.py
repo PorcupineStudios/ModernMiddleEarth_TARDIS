@@ -710,6 +710,22 @@ class Gen:
                     "render_type": CUTOUT, "textures": {"particle": petal, "petal": petal}})
         self.bs(new, {"multipart": [{"apply": {"model": f"{NS}:block/{new}_stem"}},
                                     {"apply": {"model": f"{NS}:block/{new}_petals"}}]})
+        # the item is the plant itself, petals round the stem, as LOTRRenderBlocks drew it in the inventory (issue
+        # #113: an item/generated icon of the petal texture showed one lone petal); seen from above like a block,
+        # a little larger, the petals at the slot's middle
+        write_json(os.path.join(ASSETS, "models", "item", new + ".json"),
+                   {"parent": "minecraft:block/block", "loader": f"{NS}:petals", "petals": leaves, "height": h,
+                    "size": self.CLOVER_SIZE, "step": 0.15, "stem": True, "render_type": CUTOUT,
+                    "textures": {"particle": petal, "petal": petal},
+                    "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1.5, 0], "scale": [0.9, 0.9, 0.9]},
+                                "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
+                                "fixed": {"rotation": [90, 0, 0], "translation": [0, 0, -2], "scale": [0.8, 0.8, 0.8]},
+                                "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0],
+                                                          "scale": [0.5, 0.5, 0.5]},
+                                "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 3, 0],
+                                                          "scale": [0.6, 0.6, 0.6]},
+                                "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 3, 0],
+                                                         "scale": [0.6, 0.6, 0.6]}}})
 
     def bs(self, new, data):
         write_json(os.path.join(ASSETS, "blockstates", new + ".json"), data)
@@ -842,8 +858,7 @@ class Gen:
             self.bs(new, {"variants": var})
             self.item_model(new, layer=item_icon)
         elif kind == "plant" and "LOTRBlockClover" in " ".join(b["classes"]):
-            self.clover(new, side, 4 if v["meta"] == 1 else 3)
-            self.item_model(new, layer=item_icon)
+            self.clover(new, side, 4 if v["meta"] == 1 else 3)  # writes its item model too
         elif kind in ("plant", "sapling"):
             tinted = kind == "plant" and (b.get("blockColor", 0xFFFFFF) & 0xFFFFFF) != 0xFFFFFF
             overlay = self.grass_overlay(v["icons"][2]) if tinted else None

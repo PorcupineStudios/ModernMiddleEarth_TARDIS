@@ -56,6 +56,8 @@ def main():
                 legacy = os.path.join(g.ASSETS, "models", "block", new + ".json")
                 if os.path.exists(legacy):
                     os.remove(legacy)
+                done.append(new)  # clover() wrote its item model (the 3D plant, issue #113)
+                continue
             else:
                 overlay = fake.grass_overlay(icon) if tinted else None
                 if overlay and item_icon != side:

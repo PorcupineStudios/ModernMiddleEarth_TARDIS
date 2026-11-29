@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.block.model.BlockElementRotation;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BlockModelRotation;
@@ -35,19 +36,27 @@ import org.joml.Vector3f;
  * quads are baked here with {@link BlockElementRotation} (its angle is only checked when read from JSON).
  * Fields: {@code petals} (3 or 4), {@code height} (pixels, the lowest petal's), {@code size} (pixels, the quad's side),
  * {@code step} (pixels each petal is above the last), textures {@code petal} and {@code particle}. Tinted like grass.
+ * <p>With {@code "stem": true} it also bakes the short crossed stem under the petals: the item model (issue #113, the
+ * clover's icon was one flat petal; LOTR drew the clover in the inventory as the 3D plant, petals round a stem), which
+ * then takes its {@code display} transforms from the JSON and its parent.
  */
 public final class PetalsModel implements IDynamicBakedModel {
     public static final IGeometryLoader<Geometry> LOADER = (json, ctx) -> new Geometry(
             GsonHelper.getAsInt(json, "petals", 3), GsonHelper.getAsFloat(json, "height", 5f),
-            GsonHelper.getAsFloat(json, "size", 10f), GsonHelper.getAsFloat(json, "step", 0.15f));
+            GsonHelper.getAsFloat(json, "size", 10f), GsonHelper.getAsFloat(json, "step", 0.15f),
+            GsonHelper.getAsBoolean(json, "stem", false));
     private static final FaceBakery BAKERY = new FaceBakery();
 
     private final List<BakedQuad> quads;
     private final TextureAtlasSprite particle;
+    private final ItemTransforms transforms;
+    private final boolean item;
 
-    private PetalsModel(List<BakedQuad> quads, TextureAtlasSprite particle) {
+    private PetalsModel(List<BakedQuad> quads, TextureAtlasSprite particle, ItemTransforms transforms, boolean item) {
         this.quads = quads;
         this.particle = particle;
+        this.transforms = transforms;
+        this.item = item;
     }
 
     /** The angle of petal {@code i} of {@code count} round the block's middle, in degrees. */
@@ -55,7 +64,8 @@ public final class PetalsModel implements IDynamicBakedModel {
         return 360f * i / count;
     }
 
-    public record Geometry(int petals, float height, float size, float step) implements IUnbakedGeometry<Geometry> {
+    public record Geometry(int petals, float height, float size, float step, boolean stem)
+            implements IUnbakedGeometry<Geometry> {
         @Override
         public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
                 Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides) {
@@ -73,7 +83,21 @@ public final class PetalsModel implements IDynamicBakedModel {
                             BlockModelRotation.X0_Y0, turn, false));
                 }
             }
-            return new PetalsModel(quads, sprites.apply(context.getMaterial("particle")));
+            if (stem) {
+                // two crossed quads at 45 degrees, from the petal texture's stem pixels (the block's clover_stem model)
+                BlockElementRotation turn = new BlockElementRotation(new Vector3f(0.5f, 0, 0.5f), Direction.Axis.Y,
+                        45, false);
+                BlockElementFace face = new BlockElementFace(null, 0, "#petal", new BlockFaceUV(new float[] {7, 7, 9, 8}, 0));
+                for (Direction d : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                    quads.add(BAKERY.bakeQuad(new Vector3f(7.5f, 0, 8), new Vector3f(8.5f, height, 8), face, petal, d,
+                            BlockModelRotation.X0_Y0, turn, false));
+                }
+                for (Direction d : new Direction[] {Direction.WEST, Direction.EAST}) {
+                    quads.add(BAKERY.bakeQuad(new Vector3f(8, 0, 7.5f), new Vector3f(8, height, 8.5f), face, petal, d,
+                            BlockModelRotation.X0_Y0, turn, false));
+                }
+            }
+            return new PetalsModel(quads, sprites.apply(context.getMaterial("particle")), context.getTransforms(), stem);
         }
     }
 
@@ -95,7 +119,12 @@ public final class PetalsModel implements IDynamicBakedModel {
 
     @Override
     public boolean isGui3d() {
-        return false;
+        return item;
+    }
+
+    @Override
+    public ItemTransforms getTransforms() {
+        return transforms;
     }
 
     @Override

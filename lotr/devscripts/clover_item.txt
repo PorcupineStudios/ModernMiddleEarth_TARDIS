@@ -1,0 +1,21 @@
+# Clover items (issue #113, 2026-11-29): the clover and the four-leaf clover in the hotbar, in the hand and on the
+# ground, now the 3D plant (petals round the stem, grass-tinted) as LOTR drew it, not one flat petal. Without the LOTR
+# jar in mods/ (CI) the petal texture is the missing texture, but the shape and the tint still show.
+wait 200
+noscreen
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/weather clear
+/gamemode creative
+/item replace entity @p hotbar.0 with lotr_port:clover
+/item replace entity @p hotbar.1 with lotr_port:four_leaf_clover
+/item replace entity @p hotbar.2 with lotr_port:clover 12
+/tp @p ~ ~ ~ 0 30
+wait 40
+shot clover_hotbar_and_hand
+/summon item ^ ^1 ^2 {Item:{id:"lotr_port:four_leaf_clover",count:1},PickupDelay:32767,Age:-32768}
+/summon item ^1 ^1 ^2 {Item:{id:"lotr_port:clover",count:1},PickupDelay:32767,Age:-32768}
+wait 60
+shot clover_on_the_ground
+quit
