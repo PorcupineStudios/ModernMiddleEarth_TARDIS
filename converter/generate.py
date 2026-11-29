@@ -1599,6 +1599,10 @@ class Gen:
         npcs.update(Structures(self, EXPORT, load("world.json"), DATA, npc_gen.written).run())
         quests = load("quests.json") if os.path.exists(os.path.join(EXPORT, "quests.json")) else {}
         npcs.update(Quests(self, quests, load("npcs.json"), load("world.json"), DATA, ASSETS, self.jar, npc_gen).run())
+        # broken road chains (issue #115), once the waypoints (where roads may stop) are written
+        import road_gaps
+        world["road_joins"] = road_gaps.rewrite(os.path.join(OUT, NS, "map", "roads.json"),
+                                                os.path.join(DATA, NS, "waypoint"))
         recruit_dir = os.path.join(ROOT, "lotr", "src", "main", "resources", "data", NS, "recruit")
         npcs.update(Colonies(self, DATA, npc_gen.written, recruit_dir).run())
         extra.update(Extra(self, EXPORT, DATA, ASSETS, os.path.join(OUT, NS, "content"), self.jar).biome_data())

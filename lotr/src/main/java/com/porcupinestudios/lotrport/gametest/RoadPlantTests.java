@@ -116,4 +116,56 @@ public final class RoadPlantTests {
         }
         helper.succeed();
     }
+
+    /**
+     * Issue #115: the East Road was cut off past Bree (two sections missing from the export). Walking its segments end
+     * to end from Bree must reach where the Chetroad leaves it (14656, 1216), and the piece north of Bree must reach
+     * it too, without leaving the box round them (the whole network is joined up the long way round). Pure data.
+     */
+    @GameTest(template = EMPTY)
+    public static void eastRoadRunsOnFromBree(GameTestHelper helper) {
+        var roads = com.porcupinestudios.lotrport.world.map.Roads.get();
+        double[] chet = {14656, 1216};
+        for (double[] from : new double[][] {{13504, 576}, {13759.1, 383.6}}) {
+            if (!reaches(roads, from, chet, new double[] {13300, 100, 14900, 1400})) {
+                helper.fail("the road from " + from[0] + ", " + from[1] + " doesn't run on to the Chetroad at "
+                        + chet[0] + ", " + chet[1]);
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Whether segments joined end to end (within 3 blocks: pieces stop a block or two short of the next) lead from a
+     * point to another inside box {x0, z0, x1, z1}.
+     */
+    private static boolean reaches(com.porcupinestudios.lotrport.world.map.Roads roads, double[] from, double[] to,
+                                   double[] box) {
+        java.util.ArrayDeque<double[]> open = new java.util.ArrayDeque<>();
+        java.util.Set<com.porcupinestudios.lotrport.world.map.Roads.Segment> used = new java.util.HashSet<>();
+        open.add(from);
+        while (!open.isEmpty()) {
+            double[] p = open.poll();
+            if (p[0] < box[0] || p[1] < box[1] || p[0] > box[2] || p[1] > box[3]) {
+                continue;
+            }
+            if (Math.hypot(p[0] - to[0], p[1] - to[1]) <= 3) {
+                return true;
+            }
+            for (var s : roads.near((int) Math.floor(p[0]), (int) Math.floor(p[1]))) {
+                if (used.contains(s)) {
+                    continue;
+                }
+                if (Math.hypot(s.x1() - p[0], s.z1() - p[1]) <= 3) {
+                    used.add(s);
+                    open.add(new double[] {s.x2(), s.z2()});
+                } else if (Math.hypot(s.x2() - p[0], s.z2() - p[1]) <= 3) {
+                    used.add(s);
+                    open.add(new double[] {s.x1(), s.z1()});
+                }
+            }
+        }
+        return false;
+    }
 }

@@ -116,6 +116,16 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   and a hanging fence brace; every 8th diagonal edge column is a pillar from the bed to 4 above the deck. Planks/slab/
   beam/fence per biome (oak, Mirkwood dark oak, Mordor charred). Trees and ores per biome are generated data (`converter/trees.py`,
   `world.py`); tree shapes are vanilla stand-ins for LOTR's hand-made ones.
+- Broken road chains (issue #115, 2026-11-29, Nora): each road in `roads.json` is pieces from one control point to
+  the next (each ends a block or two short of the next). Past Bree the export is missing two sections, both ending at
+  (13760, 768) where the East Road's next piece starts: from the end of Bree's 63-block stub, and from the end of a
+  21-point piece north of Bree. The map drew the road cut off, and worldgen laid it cut off. `converter/road_gaps.py`
+  (run by `generate.py` after the waypoints; also standalone on `roads.json`) gives each loose start every loose end
+  of the same road within 512 blocks, and runs a loose end far from any waypoint on into its own road ahead of it.
+  The joins are Hermite curves along the pieces' headings, not LOTR's own curves; with today's data it adds exactly
+  those two. GameTest `eastRoadRunsOnFromBree`. Not touched: the 63-block stubs out of Bree, Staddle, Combe and
+  Archet (they end at a waypoint), and other loose ends, which are road ends at places. Waypoint dots on the roads:
+  fixed earlier, in PR #127.
 - The crash-site provider answers the overworld in a Middle-earth world (the wreck lands at the Shire spawn).
 - CI "Middle-earth world" step makes a new Middle-earth world on a dedicated server (`WorldCheck`): spawn, crash
   site, one chunk in every biome on the map, road blocks on a road.
