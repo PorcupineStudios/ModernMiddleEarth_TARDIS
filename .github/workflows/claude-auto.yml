@@ -28,10 +28,10 @@ on:
   workflow_dispatch:
     inputs:
       who:
-        description: Whose Claude account runs it
+        description: Whose Claude runs it
         type: choice
-        options: [owner, friend]
-        default: owner
+        options: [Nora, Aaron]
+        default: Nora
       issue:
         description: Issue number (empty picks the next one)
         required: false
@@ -42,12 +42,12 @@ on:
 
 # one queue per account, so one person's long run never holds up the other's
 concurrency:
-  group: claude-auto-${{ (github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && 'friend' || 'owner' }}
+  group: claude-auto-${{ (github.event.schedule == '22,52 * * * *' || (inputs.who == 'friend' || inputs.who == vars.CLAUDE_FRIEND_NAME)) && 'friend' || 'owner' }}
 
 env:
-  WHO: ${{ (github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && 'friend' || 'owner' }}
-  NAME: ${{ ((github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && (vars.CLAUDE_FRIEND_NAME || 'friend')) || vars.CLAUDE_OWNER_NAME || 'owner' }}
-  OTHER: ${{ ((github.event.schedule == '22,52 * * * *' || inputs.who == 'friend') && (vars.CLAUDE_OWNER_NAME || 'owner')) || vars.CLAUDE_FRIEND_NAME || 'friend' }}
+  WHO: ${{ (github.event.schedule == '22,52 * * * *' || (inputs.who == 'friend' || inputs.who == vars.CLAUDE_FRIEND_NAME)) && 'friend' || 'owner' }}
+  NAME: ${{ ((github.event.schedule == '22,52 * * * *' || (inputs.who == 'friend' || inputs.who == vars.CLAUDE_FRIEND_NAME)) && (vars.CLAUDE_FRIEND_NAME || 'friend')) || vars.CLAUDE_OWNER_NAME || 'owner' }}
+  OTHER: ${{ ((github.event.schedule == '22,52 * * * *' || (inputs.who == 'friend' || inputs.who == vars.CLAUDE_FRIEND_NAME)) && (vars.CLAUDE_OWNER_NAME || 'owner')) || vars.CLAUDE_FRIEND_NAME || 'friend' }}
 
 jobs:
   pick:
@@ -69,7 +69,12 @@ jobs:
         env:
           VARS: ${{ toJSON(vars) }}
           GIVEN: ${{ inputs.issue }}
-        run: bash tools/claude-auto/rules.sh
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # the control panel: the open issue labelled claude-control (tools/claude-auto/README.md)
+          PANEL=$(gh issue list --label claude-control --state open --limit 1 --json body --jq ".[0].body // \"\"")
+          export PANEL; bash tools/claude-auto/rules.sh
       # Plan usage, read from Claude Code itself (Aaron 2026-11-28): one tiny Haiku prompt (about $0.0015) in
       # stream-json mode, whose rate_limit_event gives each window's use (unifiedWindows.five_hour / seven_day,
       # utilization 0-1, resetsAt in Unix seconds; undocumented, seen in CI 2026-11-28). A scheduled run starts no issue
@@ -297,4 +302,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run claude-auto.yml --ref "${{ github.event.repository.default_branch }}" -f who="$WHO"
+        run: gh workflow run claude-auto.yml --ref "${{ github.event.repository.default_branch }}" -f who="$NAME"

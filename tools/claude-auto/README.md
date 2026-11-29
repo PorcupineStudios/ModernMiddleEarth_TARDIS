@@ -1,5 +1,21 @@
 # Scheduled Claude settings
 
+## The easy way: the control panel issue
+
+The pinned issue labelled `claude-control` ("Claude control panel") has tick boxes. Open it, click Edit (or tick the
+boxes straight on the page, which works on the phone app too) and save; the next run follows them:
+
+- `Nora's Claude is on` / `Aaron's Claude is on`: untick to pause that person's Claude.
+- `Nora: start the next issue right away` / `Aaron: ...`: ticked, a finished issue starts the next one at once;
+  unticked, it waits for the half-hour schedule.
+- `Pick user stories too`: unticked, scheduled runs only take bugs and other non-story issues. A story still runs when
+  you start it by hand: Actions > Claude (scheduled) > Run workflow, pick whose Claude, type its issue number.
+
+A tick box overrides the matching variable below; delete a line and the variable (or its default) applies again.
+Claude never picks the control panel itself.
+
+## Every setting
+
 `.github/workflows/claude-auto.yml` reads these repository variables on every run, so changes apply from the next run
 without editing the workflow. Set one with `gh variable set NAME --body VALUE`, remove it with `gh variable delete NAME`,
 or use Settings > Secrets and variables > Actions > Variables.

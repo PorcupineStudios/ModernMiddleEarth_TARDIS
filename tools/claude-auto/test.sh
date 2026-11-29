@@ -43,4 +43,15 @@ grep -q "ok=false" <<< "$out" || { echo "FAIL: switched off"; fails=$((fails + 1
 out=$(WHO=owner VARS='{"CLAUDE_OWNER_HOURS":"Mon 0-0"}' GIVEN=12 GITHUB_OUTPUT=/dev/stdout main 2>&1)
 grep -q "ok=true" <<< "$out" || { echo "FAIL: by hand ignores hours"; fails=$((fails + 1)); }
 
+P="- [ ] Nora's Claude is on
+- [x] Aaron's Claude is on
+- [X] Nora: start the next issue right away
+- [ ] Pick user stories too"
+out=$(PANEL="$P" NAME=Nora WHO=owner VARS='' GIVEN='' GITHUB_OUTPUT=/dev/stdout main 2>&1)
+{ grep -q "ok=false" <<< "$out" && grep -q "chain=true" <<< "$out" && grep -q "skip=,claude-control,story" <<< "$out"; } \
+  || { echo "FAIL: panel for Nora: $out"; fails=$((fails + 1)); }
+out=$(PANEL="$P" NAME=Aaron WHO=friend VARS='{"CLAUDE_CHAIN":"false"}' GIVEN='' GITHUB_OUTPUT=/dev/stdout main 2>&1)
+{ grep -q "ok=true" <<< "$out" && grep -q "chain=false" <<< "$out"; } \
+  || { echo "FAIL: panel for Aaron (no box falls back to the variable): $out"; fails=$((fails + 1)); }
+
 [ "$fails" -eq 0 ] && echo "claude-auto rules: all checks passed" || exit 1
