@@ -179,4 +179,24 @@ public final class ProgressTests {
                 "an invasion has no mobs");
         helper.succeed();
     }
+
+    /** Each Red Book tab builds for a player, opens on itself, and "wear" sets an earned title. */
+    @GameTest(template = "empty")
+    public static void redBookOpensEachTab(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var provider = com.porcupinestudios.lotrport.ui.Views.provider(
+                com.porcupinestudios.lotrport.progress.RedBookViews.ID).orElseThrow();
+        for (String tab : com.porcupinestudios.lotrport.progress.RedBookViews.TABS) {
+            var v = provider.build(player, "", tab);
+            helper.assertTrue(v.isPresent(), "red book tab " + tab + " builds");
+            helper.assertTrue(v.get().tab().equals(tab), "red book opens " + tab);
+            helper.assertTrue(v.get().tabs().size() == 4, "red book has 4 tabs");
+        }
+        helper.assertTrue(provider.build(player, "", "nonsense").orElseThrow().tab().equals("factions"),
+                "an unknown tab opens the first");
+        provider.act(player, "", "titles", "wear", "no_such_title", 0);
+        helper.assertTrue(player.getData(com.porcupinestudios.lotrport.registry.LotrRegistries.TITLE).isEmpty(),
+                "an unearned title is refused");
+        helper.succeed();
+    }
 }

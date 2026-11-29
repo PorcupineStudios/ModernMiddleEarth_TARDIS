@@ -1,7 +1,9 @@
 package com.porcupinestudios.lotrport.client;
 
 import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.lotrport.client.ui.UiScreen;
 import com.porcupinestudios.lotrport.net.QuestNet;
+import com.porcupinestudios.lotrport.progress.RedBookViews;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,6 +37,11 @@ public final class RedBookScreen extends Screen {
     private static final int ABANDON_W = 80;
     private static final int ABANDON_H = 16;
 
+    /** The tab strip above the book: Quests (this page) and the other tabs, which are the {@code red_book_tabs} view. */
+    private static final int TAB_H = 14;
+    private static final int TAB_W = 70;
+    private static final List<String> TAB_IDS = RedBookViews.TABS;
+
     private QuestNet.Book book;
     private int selected;
     private int scroll;
@@ -63,9 +70,9 @@ public final class RedBookScreen extends Screen {
 
     @Override
     protected void init() {
-        scale = Math.min(1f, Math.min((width - 8) / (float) W, (height - 8) / (float) H));
+        scale = Math.min(1f, Math.min((width - 8) / (float) W, (height - 8) / (float) (H + TAB_H)));
         left = (int) ((width - W * scale) / 2);
-        top = (int) ((height - H * scale) / 2);
+        top = (int) ((height - (H + TAB_H) * scale) / 2 + TAB_H * scale);
     }
 
     private double bookX(double mouseX) {
@@ -87,7 +94,32 @@ public final class RedBookScreen extends Screen {
         g.blit(BOOK, 0, 0, 0, 0, W, H, 512, 512);
         leftPage(g, mx, my);
         rightPage(g, mx, my);
+        tabStrip(g, mx, my);
         g.pose().popPose();
+    }
+
+    private static Component tabName(String id) {
+        return switch (id) {
+            case "factions" -> Component.translatableWithFallback("ui.lotr_port.red_book.tab.factions", "Factions");
+            case "titles" -> Component.translatableWithFallback("ui.lotr_port.red_book.tab.titles", "Titles");
+            case "achievements" -> Component.translatableWithFallback("ui.lotr_port.red_book.tab.achievements",
+                    "Achievements");
+            case "groups" -> Component.translatableWithFallback("ui.lotr_port.red_book.tab.groups", "Groups");
+            default -> Component.translatableWithFallback("ui.lotr_port.red_book.quests", "Quests");
+        };
+    }
+
+    /** Tab 0 is this page (Quests, open); the rest ask the server for the view. */
+    private void tabStrip(GuiGraphics g, int mx, int my) {
+        for (int i = 0; i <= TAB_IDS.size(); i++) {
+            int x = i * (TAB_W + 2);
+            boolean open = i == 0;
+            boolean over = inside(mx, my, x, -TAB_H, TAB_W, TAB_H);
+            g.fill(x, -TAB_H, x + TAB_W, open ? 1 : 0, 0xFF5A4028);
+            g.fill(x + 1, -TAB_H + 1, x + TAB_W - 1, open ? 1 : -1, open || over ? 0xFFE8D0A8 : 0xFFC8B088);
+            centered(g, tabName(i == 0 ? "quests" : TAB_IDS.get(i - 1)), x + TAB_W / 2, -TAB_H + 3,
+                    open ? INK : FADED);
+        }
     }
 
     private void leftPage(GuiGraphics g, int mx, int my) {
@@ -195,6 +227,12 @@ public final class RedBookScreen extends Screen {
         }
         double x = bookX(mouseX);
         double y = bookY(mouseY);
+        for (int i = 1; i <= TAB_IDS.size(); i++) {
+            if (inside(x, y, i * (TAB_W + 2), -TAB_H, TAB_W, TAB_H)) {
+                UiScreen.request(RedBookViews.target(TAB_IDS.get(i - 1)));
+                return true;
+            }
+        }
         List<QuestNet.Entry> quests = book.quests();
         for (int i = 0; i < SHOWN && scroll + i < quests.size(); i++) {
             if (inside(x, y, LIST_X, LIST_Y + i * (ENTRY_H + 2), ENTRY_W, ENTRY_H)) {
