@@ -26,6 +26,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * movement (collision, stepping up, gravity, walk animation) does the rest; the hitch's hold-back after the tick still
  * applies. While it does, the animal's AI may not move, look or jump (its goal flags are held off, and given back the
  * first tick it isn't driven: nothing is saved).
+ * <p>
+ * The team's heading is the leader's reins heading ({@code driveYaw}) while it is driven, not its body rotation: the
+ * animal's own tick turns its body toward the way it moved, and a leader pulled back a little (by the hitch's hold-back
+ * as it stops) turned its body round 180 degrees, swinging its mate's place to its other side, 3 blocks off (the
+ * harness GameTest {@code teamFollowsItsLeaderOnTheReins} failed about one run in four, 2026-11-29). After the tick a
+ * driven animal is turned back to its heading for the same reason.
  */
 public final class Teams {
     /** blocks/tick: the most a follower makes up on its place per tick, as a share of the gap */
@@ -33,11 +39,14 @@ public final class Teams {
     /** degrees per tick an animal turns to its heading */
     private static final float TURN_STEP = 12f;
     private static final Map<Mob, Long> HELD = new WeakHashMap<>();
+    /** The heading each driven animal holds this tick, put back after its own tick (see the class comment). */
+    private static final Map<Mob, Float> HEADING = new WeakHashMap<>();
 
     private Teams() {}
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(Teams::beforeTick);
+        NeoForge.EVENT_BUS.addListener(Teams::afterTick);
         NeoForge.EVENT_BUS.addListener(Teams::release);
     }
 
@@ -51,6 +60,25 @@ public final class Teams {
                 drive(hitch, mob);
             }
         });
+    }
+
+    private static void afterTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide) {
+            Float yaw = HEADING.remove(mob);
+            if (yaw != null) {
+                mob.setYRot(yaw);
+                mob.setYBodyRot(yaw);
+                mob.setYHeadRot(yaw);
+            }
+        }
+    }
+
+    /** The way the team faces: the leader's reins heading while it is driven, else its body's. */
+    private static float teamHeading(HitchBlockEntity.Hitch lead, Entity leader) {
+        if (!Float.isNaN(lead.driveYaw)) {
+            return lead.driveYaw;
+        }
+        return leader instanceof Mob m ? m.yBodyRot : leader.getYRot();
     }
 
     /** This tick's move for one hitched animal. */
@@ -104,7 +132,7 @@ public final class Teams {
      * faster than the leader.
      */
     private static void follow(HitchBlockEntity.Hitch me, HitchBlockEntity.Hitch lead, Entity leader, Mob mob) {
-        float heading = leader instanceof Mob m ? m.yBodyRot : leader.getYRot();
+        float heading = teamHeading(lead, leader);
         Vec3 f = forward(heading);
         Vec3 right = new Vec3(-f.z, 0, f.x);
         Vec3 place = leader.position().add(f.scale(me.ahead - lead.ahead)).add(right.scale(me.side - lead.side));
@@ -139,6 +167,7 @@ public final class Teams {
         mob.setYRot(y);
         mob.setYBodyRot(y);
         mob.setYHeadRot(y);
+        HEADING.put(mob, y);
     }
 
     /** Keeps the animal's own AI from moving it while the team does. */
