@@ -31,13 +31,18 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
  * rank (deep ores like mithril stay near the mountain's roots). Ore targets (stone, Mordor rock...) are the biome's.
  */
 public final class MountainOresFeature extends Feature<MountainOresFeature.Config> {
-    public record Config(int base, int band, int skin, int bottom, int maxRuns) implements FeatureConfiguration {
+    public record Config(int base, int band, int skin, int bottom, int maxRuns, String thinPrefix,
+            int thinAbove, int thinFull, double thinKeep) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("base").forGetter(Config::base),
                 Codec.INT.fieldOf("band").forGetter(Config::band),
                 Codec.INT.fieldOf("skin").forGetter(Config::skin),
                 Codec.INT.fieldOf("bottom").forGetter(Config::bottom),
-                Codec.INT.fieldOf("max_runs").forGetter(Config::maxRuns)).apply(i, Config::new));
+                Codec.INT.fieldOf("max_runs").forGetter(Config::maxRuns),
+                Codec.STRING.optionalFieldOf("thin_prefix", "ore/coal").forGetter(Config::thinPrefix),
+                Codec.INT.optionalFieldOf("thin_above", 160).forGetter(Config::thinAbove),
+                Codec.INT.optionalFieldOf("thin_full", 400).forGetter(Config::thinFull),
+                Codec.doubleRange(0, 1).optionalFieldOf("thin_keep", 0.15).forGetter(Config::thinKeep)).apply(i, Config::new));
     }
 
     public MountainOresFeature() {
@@ -80,6 +85,7 @@ public final class MountainOresFeature extends Feature<MountainOresFeature.Confi
                 continue;
             }
             PlacedFeature feature = holder.value();
+            boolean thin = !c.thinPrefix().isEmpty() && key.get().location().getPath().startsWith(c.thinPrefix());
             for (int r = 0; r < runs; r++) {
                 Stream<BlockPos> positions = Stream.of(origin);
                 for (PlacementModifier m : feature.placement()) {
@@ -92,8 +98,16 @@ public final class MountainOresFeature extends Feature<MountainOresFeature.Confi
                     if (top <= c.base()) {
                         continue;
                     }
-                    double rank = Math.max(0, Math.min(1, (p.getY() - c.bottom()) / (double) (c.base() - c.bottom())));
+                    // Ores the biome placed above the base would all clamp onto the top skin: spread them through the rock.
+                    double rank = p.getY() > c.base() ? random.nextDouble()
+                            : Math.max(0, (p.getY() - c.bottom()) / (double) (c.base() - c.bottom()));
                     int y = c.base() + (int) (rank * (top - c.base()));
+                    if (thin && y > c.thinAbove()) {
+                        double t = Math.min(1, (y - c.thinAbove()) / (double) Math.max(1, c.thinFull() - c.thinAbove()));
+                        if (random.nextDouble() < t * (1 - c.thinKeep())) {
+                            continue;
+                        }
+                    }
                     placed |= feature.feature().value().place(level, context.chunkGenerator(), random,
                             new BlockPos(p.getX(), y, p.getZ()));
                 }
