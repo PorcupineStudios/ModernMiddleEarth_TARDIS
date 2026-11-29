@@ -5,6 +5,10 @@
     "band": 112,
     "skin": 3,
     "bottom": -64,
-    "max_runs": 6
+    "max_runs": 6,
+    "thin_prefix": "ore/coal",
+    "thin_above": 160,
+    "thin_full": 400,
+    "thin_keep": 0.15
   }
 }

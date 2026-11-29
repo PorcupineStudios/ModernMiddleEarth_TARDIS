@@ -81,7 +81,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   `heart_of_the_mountain` block (`content/HeartOfTheMountain`, hand-registered; its tags/lang are patched into the
   generated files by `generate.py write_tags` and `colonies.py UI_EN`) per mountain = per 640-block seeded cell whose
   highest sampled ground reaches 200, plus one per LOTR single peak (not volcanoes); jittered, 25-60% up from y 62.
-  Numbers in the configured feature JSONs. Not checked in game (new chunks only).
+  Issue #108 (coal piled at y 376): ores the biome placed above y 48 now spread through the rock instead of clamping
+  onto the top skin, and ores under `thin_prefix` (coal) are kept with a chance falling from 1 at `thin_above` to
+  `thin_keep` at `thin_full`. Numbers in the configured feature JSONs. Not checked in game (new chunks only).
 - `Roads` registers each segment in every 256-block cell within `Roads.FLATTEN` (32): the terrain flattens hills by
   road distance, and a segment missing from a cell made it jump at the cell edge (straight 10+ block cliffs).
 - Terrain preview (dev tool): `-Dlotr_port.terrainpreview=<x>,<z>,<size>` on a Middle-earth server writes
