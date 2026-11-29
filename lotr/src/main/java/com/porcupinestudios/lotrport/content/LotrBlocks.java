@@ -158,7 +158,7 @@ public final class LotrBlocks {
         return switch (kind) {
             case "gate" -> p -> new GateBlock(p, ContentData.bool(e, "full", false));
             case "pillar" -> RotatedPillarBlock::new;
-            case "slab" -> SlabBlock::new;
+            case "slab" -> ContentData.bool(e, "falling", false) ? FallingSlabBlock::new : SlabBlock::new;
             case "stairs" -> p -> new StairBlock(Blocks.STONE.defaultBlockState(), p);
             case "wall" -> WallBlock::new;
             case "fence" -> FenceBlock::new;
