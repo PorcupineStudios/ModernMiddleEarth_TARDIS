@@ -122,6 +122,8 @@ public final class Drinks {
         modBus.addListener(Drinks::capabilities);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Drinks::poisonTooltip);
         DrinkData.register();
+        DrunkData.register();
+        Drunkenness.register();
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

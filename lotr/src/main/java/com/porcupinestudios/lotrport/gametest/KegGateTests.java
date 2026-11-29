@@ -4,6 +4,9 @@ import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.content.GateBlock;
 import com.porcupinestudios.lotrport.content.LotrComponents;
 import com.porcupinestudios.lotrport.drink.Drinks;
+import com.porcupinestudios.lotrport.drink.Drunkenness;
+import com.porcupinestudios.lotrport.effect.LotrEffects;
+import net.minecraft.util.RandomSource;
 import com.porcupinestudios.lotrport.drink.KegBlock;
 import com.porcupinestudios.lotrport.drink.KegBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -199,6 +202,57 @@ public final class KegGateTests {
         juice.finishUsingItem(helper.getLevel(), player);
         helper.assertTrue(player.getFoodData().getFoodLevel() == 10,
                 "apple juice gave " + (player.getFoodData().getFoodLevel() - 4) + " food, not LOTR's 6");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void drinkUntilDrunk(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertFalse(Drunkenness.isDrunk(player), "a sober player is drunk");
+        int first = 0;
+        int mugs = 0;
+        while (!Drunkenness.isDrunk(player) || player.getEffect(LotrEffects.DRUNK).getDuration() < 2400) {
+            ItemStack ale = Drinks.inVessel(new ItemStack(item("ale")), item("mug"));
+            ale.set(LotrComponents.DRINK_STRENGTH.get(), 2);
+            ale.finishUsingItem(helper.getLevel(), player);
+            if (mugs == 0) {
+                first = player.getEffect(LotrEffects.DRUNK).getDuration();
+            }
+            helper.assertTrue(++mugs < 100, "100 mugs of ale and still not drunk");
+        }
+        helper.assertTrue(first > 0, "the first mug gave no drunkenness");
+        helper.assertFalse(player.hasEffect(MobEffects.CONFUSION), "ale gave vanilla nausea, which is not drunkenness");
+        helper.assertTrue(Drunkenness.tolerance(player) > 0, "drinking built no tolerance");
+        helper.assertTrue(Drunkenness.ticksFor(1f, Drunkenness.tolerance(player)) < Drunkenness.ticksFor(1f, 0f),
+                "a toper is as easily drunk as a teetotaller");
+        helper.assertTrue(mugs > 2400 / first, "tolerance made no difference to how many mugs it took: " + mugs);
+        // drunken speech
+        RandomSource random = RandomSource.create(7);
+        String said = "the road goes ever on and on down from the door where it began";
+        boolean slurred = false;
+        for (int i = 0; i < 20 && !slurred; i++) {
+            slurred = !Drunkenness.slur(said, 1f, random).equals(said);
+        }
+        helper.assertTrue(slurred, "a fully drunk player's speech was not slurred");
+        helper.assertTrue(Drunkenness.slur(said, 0f, random).equals(said), "a sober player's speech was slurred");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void poisonedDrinkKillsAnNpc(GameTestHelper helper) {
+        var pos = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5));
+        var npc = com.porcupinestudios.lotrport.npc.LotrNpc.spawn(helper.getLevel(), LotrPort.id("hobbit"),
+                pos.x, pos.y, pos.z);
+        helper.assertTrue(npc.isPresent(), "could not spawn a hobbit");
+        ItemStack sober = Drinks.inVessel(new ItemStack(item("ale")), item("mug"));
+        ((com.porcupinestudios.lotrport.content.LotrDrinkItem) sober.getItem()).drink(sober, helper.getLevel(), npc.get());
+        helper.assertTrue(npc.get().isAlive(), "plain ale killed an NPC");
+        helper.assertTrue(Drunkenness.isDrunk(npc.get()), "ale didn't make an NPC drunk");
+        ItemStack poisoned = sober.copy();
+        poisoned.set(LotrComponents.POISONED.get(), java.util.UUID.randomUUID());
+        ((com.porcupinestudios.lotrport.content.LotrDrinkItem) poisoned.getItem()).drink(poisoned, helper.getLevel(), npc.get());
+        helper.assertFalse(npc.get().isAlive(), "a poisoned drink didn't kill an NPC");
         helper.succeed();
     }
 }

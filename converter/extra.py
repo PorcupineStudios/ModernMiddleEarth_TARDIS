@@ -442,7 +442,7 @@ class Extra:
         write_json(os.path.join(self.content, "drinks.json"), {
             "strengths": [{"name": n, "lang": f"item.lotr.drink.{n}", "factor": s, "food_factor": f}
                           for n, s, f in zip(names, mug["strengths"], mug["foodStrengths"])],
-            "default_strength": 2, "nausea_seconds_per_alcohol": 30, "vessels": vessels})
+            "default_strength": 2, "vessels": vessels})
         by_id = {it["id"]: it for it in self.gen.items}
         n = 0
         for m in self.d["mugs"]:

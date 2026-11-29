@@ -59,6 +59,10 @@ public final class LotrRegistries {
     public static final Supplier<AttachmentType<Float>> RACE_SCALE = ATTACHMENTS.register("race_scale",
             () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).copyOnDeath().build());
 
+    /** A player's alcohol tolerance (builds with every drink, fades with time; drink/Drunkenness); kept on death. */
+    public static final Supplier<AttachmentType<Float>> ALCOHOL_TOLERANCE = ATTACHMENTS.register("alcohol_tolerance",
+            () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).copyOnDeath().build());
+
     /** The player's chosen LOTR title id ("" for none); kept on death. */
     public static final Supplier<AttachmentType<String>> TITLE = ATTACHMENTS.register("title",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());

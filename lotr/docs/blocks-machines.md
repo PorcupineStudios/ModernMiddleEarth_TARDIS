@@ -57,7 +57,15 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   vessel) gives `drinking/settings.json` `poison` (stand-in for LOTR's killing poison: Wither II 30 s + nausea).
 - Jade (optional, `compat/jade`, compile only like JEI): a set-down drink shows as the drink with its own tooltip lines
   (strength, "Poisoned!" for the poisoner, or for everyone with COMMON config `drinks.poisonShownToAll`), or "Empty".
-- Not yet: alcohol tolerance, drunken speech, NPCs drinking (LOTR's poisoned drinks also killed NPCs given them).
+- Drunkenness (2026-11-29, `drink/Drunkenness`, numbers `data/lotr_port/drunkenness/settings.json`, `DrunkData`): alcohol
+  gives the own effect `lotr_port:drunk` (not vanilla nausea; `drunk_seconds_per_alcohol` x alcohol x strength, stacking),
+  shortened by the player's alcohol tolerance (attachment `alcohol_tolerance`: +`tolerance_per_alcohol` per drink,
+  `tolerance_decay`^tolerance of the duration, -`tolerance_loss` every `tolerance_loss_ticks`). While drunk, chat is slurred
+  (stretched vowels, swapped letters, *hic*; stronger as the effect runs longer) and a player sways. Achievements getDrunk,
+  gainHighAlcoholTolerance and killWhileDrunk are wired. NPCs with `drink_chance` walk to a set-down drink within
+  `npc_vessel_range` and drink it (`EatDrinkBehaviour.VesselGoal`); a poisoned one kills them (`poison_kills_npcs`).
+  The numbers (and the exact slurring) are from memory of LOTR 1.7.10, not from its code: tune in the data file.
+  GameTests `KegGateTests.drinkUntilDrunk`, `poisonedDrinkKillsAnNpc`. Not yet: speak_to_drunkard (drunk NPC speech).
 
 ## Recipes and JEI (2026-11-06)
 - Machine recipes are `crafting/MachineRecipe`: one recipe type and serializer per machine (`alloy_forge`,
