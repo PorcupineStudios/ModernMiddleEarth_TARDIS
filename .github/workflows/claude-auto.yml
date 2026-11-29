@@ -94,11 +94,15 @@ jobs:
           fi
           npm install -g --silent @anthropic-ai/claude-code
           claude -p "Reply with the word OK." --model haiku --max-turns 1 --output-format stream-json --verbose \
-            > probe.jsonl 2> probe.err || echo "the usage probe exited $?: $(head -c 300 probe.err)"
+            > probe.jsonl 2> probe.err || { failed=$?; echo "the usage probe exited $failed: $(head -c 300 probe.err) $(jq -r 'select(.type == "result") | .result' probe.jsonl 2>/dev/null | head -c 300)"; }
           info=$(jq -c 'select(.type == "rate_limit_event") | .rate_limit_info' probe.jsonl 2>/dev/null | tail -n 1)
           ok=true
           if [ -z "$info" ]; then
-            echo "::warning::Claude Code reported no usage, so this run doesn't check it."
+            if [ -n "${failed:-}" ] && [ -z "$GIVEN" ]; then
+              ok=false; echo "::error::The usage probe failed, so this account's token or plan likely has a problem; starting no issue."
+            else
+              echo "::warning::Claude Code reported no usage, so this run doesn't check it."
+            fi
           else
             # one line per window: name, percent used, reset (Unix seconds), status; the top-level window if there
             # are no unifiedWindows (older Claude Code)
