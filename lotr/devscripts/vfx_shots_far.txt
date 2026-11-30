@@ -1,0 +1,32 @@
+# The atmosphere's visual effects in the far places (the last legs of vfx_shots2.txt on their own): Lothlorien at night
+# and by day, Gorgoroth, a sandstorm in Harad. Seed 12345. Spectator mode; long waits, a headless client renders slowly.
+wait 200
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+/weather clear
+hud off
+/time set 18000
+/spreadplayers 50496 19776 0 1 false @s
+wait 1800
+/tp @s ~ ~3 ~ 90 0
+wait 300
+shot vfx2_06_lorien_night
+/time set 5000
+wait 300
+shot vfx2_07_lorien_day
+/spreadplayers 106304 56128 0 1 false @s
+wait 1800
+/tp @s ~ ~3 ~ 0 0
+wait 300
+shot vfx2_08_gorgoroth
+/spreadplayers 165440 98112 0 1 false @s
+wait 1800
+/weather rain
+wait 400
+/tp @s ~ ~3 ~ 90 0
+wait 60
+shot vfx2_09_harad_sandstorm
+quit

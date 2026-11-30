@@ -52,7 +52,9 @@ hands every pack, and our own shader does only what packs do themselves, steppin
 - Shader-pack hooks, for pack makers: the vanilla fog (region fog, storms, folded mist), `rainStrength`/`wetness` (vanilla
   rain), the biomes' climate (temperature, downfall, precipitation in each biome JSON), block aliases
   (`client/ShaderAliases`: LOTR plants wave as their vanilla look-alikes), particles drawn and lit by the pack. Iris
-  1.7+ custom uniforms in a pack's `shaders.properties` can test the biome too (not tried).
+  1.7+ custom uniforms in a pack's `shaders.properties` can test the biome, but Iris's `biome` knows vanilla biomes
+  only. Complementary ignores the vanilla fog in the overworld (its own fog; its sky follows the biome's `sky_color`,
+  its dust fog and white-out the biome's precipitation): research and plan in `docs/plans/shader-visuals.md`.
 - Checked in a headless client (`devscripts/vfx_shots*.txt`, xvfb, software GL; NeoForge's warning about the LOTR jar
   in mods/ needs a click past, `xdotool`): Rivendell's valley mist at dawn, its night under the mist, the mist lifting by
   mid-morning. The far places need long waits (the integrated server makes their chunks slowly).

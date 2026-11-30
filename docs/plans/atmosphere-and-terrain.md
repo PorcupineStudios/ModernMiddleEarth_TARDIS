@@ -18,7 +18,7 @@ would do itself (so it steps aside when one is on):
 
 | Layer | Without a pack | With an Iris pack |
 |---|---|---|
-| Fog, storms (`client/Atmosphere`) | vanilla fog distance and colour | the same values reach the pack as its `fogColor`, `fogStart`, `fogEnd` uniforms (packs that use vanilla fog follow them) |
+| Fog, storms (`client/Atmosphere`) | vanilla fog distance and colour | the same values reach the pack as its `fogColor`, `fogStart`, `fogEnd` uniforms, but Complementary ignores them in the overworld (`shader-visuals.md`) |
 | Valley mist, light shafts (`client/vfx/VfxPost`, `shaders/core/vfx.*`) | depth-based height mist and sun shafts after the world | off (packs draw their own volumetrics); the mist is folded into the vanilla fog instead |
 | Particles (`client/vfx/*Particle`, `Emitters`) | data-driven emitters: mist wisps, waterfall spray, fireflies, falling leaves, pollen, sand, embers, steam | drawn by the pack's particle program and lit by it; the glowing ones are full-bright so packs bloom them |
 | Aurora (`client/vfx/Aurora`) | curtains in the northern night sky | drawn in the sky stage with vanilla's textured shader, which packs shade as sky |
@@ -61,3 +61,4 @@ Still to do:
   Edoras' hill and Dunharrow's switchbacks, Helm's Deep's gorge.
 - Waterfall mist under shader packs (packs draw particles, so spray shows; the depth mist does not).
 - Checking the effects with an Iris pack in game (the compat paths were written for it, not run).
+- What packs make of each effect, and the plan to make the regions show under them: `docs/plans/shader-visuals.md`.

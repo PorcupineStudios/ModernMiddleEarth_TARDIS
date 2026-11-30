@@ -13,6 +13,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | User stories for the partial and not-started work in every plan and design doc, with done-when, size and status (2026-11-27) | `docs/plans/user-stories.md` |
 | Rivendell as a hidden valley: the landmark terrain, falls, ways in, the Last Homely House and structure rules (2026-11-30) | `docs/plans/rivendell.md` |
 | Atmosphere and visual effects built for both the vanilla pipeline and Iris shader packs; terrain rules without structures (2026-11-30) | `docs/plans/atmosphere-and-terrain.md` |
+| Regional visuals under shader packs: how Iris and Complementary treat a mod's effects, how other mods do it, what we build (2026-11-30) | `docs/plans/shader-visuals.md` |
 
 ## Tickets
 
