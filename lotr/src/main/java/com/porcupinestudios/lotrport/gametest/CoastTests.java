@@ -13,8 +13,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * Done-when for the coasts and walls (2026-11-30 worldgen audit and Nora's references): LOTR's nine layer-placed
  * biomes are placed (beaches and rocky coasts, Forodwaith's glaciers, Near Harad's oases and riverbanks, the
- * Taurethrim clearings); sea cliffs are occasional and sheer; Rivendell lies between walls; the Anduin runs through a
- * gorge at the Argonath; small rivers in rocky hills run in canyons in places. Read from the map (no chunks made).
+ * Taurethrim clearings); sea cliffs are occasional and sheer; the Anduin runs through a gorge at the Argonath
+ * (Rivendell's valley: RivendellTests); small rivers in rocky hills run in canyons in places. Read from the map (no
+ * chunks made).
  */
 @GameTestHolder(LotrPort.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -263,17 +264,6 @@ public final class CoastTests {
             }
         }
         return new int[] { found, sheer };
-    }
-
-    /** Rivendell lies between walls: where its floor meets its hills the ground steps up 20 blocks or more. */
-    @GameTest(template = EMPTY, timeoutTicks = 2400)
-    public static void rivendellIsWalled(GameTestHelper helper) {
-        MiddleEarthMap map = MiddleEarthMap.get();
-        int[] r = wallPoints(map, "rivendell", 46528, -1088, 1600, 20);
-        LotrPort.LOG.info("[walls] rivendell: {} points on the wall, {} sheer", r[0], r[1]);
-        helper.assertTrue(r[0] >= 20, "only " + r[0] + " points on Rivendell's walls");
-        helper.assertTrue(r[1] >= r[0] * 0.6, "only " + r[1] + " of " + r[0] + " wall points by a 20-block drop");
-        helper.succeed();
     }
 
     /** The Anduin runs between walls through the Emyn Muil to the Argonath, and small rivers have canyons. */

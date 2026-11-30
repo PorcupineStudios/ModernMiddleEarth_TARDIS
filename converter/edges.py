@@ -75,13 +75,11 @@ PATCHES = {
                            "cell": 1024, "chance": 0.35, "radius": 88, "ragged": 0.2, "flat": 0.7},
 }
 # Sheer walls where low land meets high (Nora 2026-11-30: "cliffs surrounding Rivendell", rivers between walls of rock
-# "in certain areas" after the Argonath): Rivendell's floor (y 70) against its hills (y 135), walls up to 50 high with
-# waterfalls; the Bruinen where it runs between those hills; the Anduin through the Emyn Muil (Sarn Gebir down to the
-# Argonath at Nen Hithoel, and past Rauros), its rims lifted 18 over the hills' height for 25-30 block walls.
+# "in certain areas" after the Argonath): the Bruinen where it runs between Rivendell's hills; the Anduin through the
+# Emyn Muil (Sarn Gebir down to the Argonath at Nen Hithoel, and past Rauros), its rims lifted 18 over the hills' height
+# for 25-30 block walls. Rivendell itself is a designed valley now (landmarks.py; its "rivendell" wall kind went
+# 2026-11-30).
 WALLS = {
-    "rivendell": {"low": ["rivendell"], "high": ["rivendell_hills", "misty_mountains_foothills"], "cut": 0.3,
-                  "min_rise": 20, "max_wall": 50, "wiggle": 4, "wiggle_scale": 70, "face": 1.5, "inland": 40,
-                  "floor": 0.8, "calm": 0.8, "falls": 3},
     "bruinen_gorge": {"low": ["river"], "high": ["rivendell_hills"], "cut": 0.25, "min_rise": 20, "max_wall": 45,
                       "wiggle": 3, "wiggle_scale": 60, "face": 1.5, "inland": 36, "floor": 0, "calm": 0.8,
                       "falls": 1.5},

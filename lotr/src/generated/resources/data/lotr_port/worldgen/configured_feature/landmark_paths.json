@@ -1,0 +1,11 @@
+{
+  "type": "lotr_port:landmark_paths",
+  "config": {
+    "paving": "lotr_port:high_elven_brick",
+    "steps": "lotr_port:high_elven_brick_stairs",
+    "parapet": "lotr_port:high_elven_brick_wall",
+    "parapet_drop": 3,
+    "mossy": "lotr_port:mossy_high_elven_brick",
+    "mossy_share": 0.2
+  }
+}

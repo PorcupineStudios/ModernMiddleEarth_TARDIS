@@ -411,7 +411,7 @@ public final class TerrainPreview {
             }
         }
         // walls (Rivendell, the gorges) and a canyon river, near the places they belong to
-        java.util.Map<String, int[]> wallFrom = java.util.Map.of("rivendell", new int[] { 46528, -1088 },
+        java.util.Map<String, int[]> wallFrom = java.util.Map.of(
                 "bruinen_gorge", new int[] { 46528, -1088 }, "anduin_gorge", new int[] { 68800, 48960 });
         wallFrom.forEach((kind, from) -> {
             for (int d = 0; d < 6000 && !out.containsKey(kind); d += 16) {
@@ -437,6 +437,26 @@ public final class TerrainPreview {
                         break;
                     }
                 }
+            }
+        }
+        // the designed places: their sites, path heads and falls (docs/plans/rivendell.md)
+        for (var l : map.landmarks().all()) {
+            for (var site : l.sites()) {
+                BlockPos a = com.porcupinestudios.lotrport.world.structure.LandmarkSite.anchor(l, site);
+                out.put(l.name() + "_" + site.name(), new int[] { a.getX(), a.getZ(),
+                        (int) map.heightAt(a.getX(), a.getZ()) });
+            }
+            int n = 0;
+            for (var f : l.falls((x, z) -> (int) Math.floor(map.mapHeightAt(x, z)))) {
+                double[] lip = f.lip();
+                out.put(l.name() + "_fall_" + (n++) + "_" + f.kind().name().toLowerCase(java.util.Locale.ROOT),
+                        new int[] { (int) lip[0], (int) lip[1], f.width() });
+            }
+            int p = 0;
+            for (var path : l.paths()) {
+                var leg = path.legs().get(0);
+                double[] top = l.at(leg.fromS(), path.side(), l.rimU(leg.fromS(), path.side()));
+                out.put(l.name() + "_path_" + (p++), new int[] { (int) top[0], (int) top[1], (int) leg.fromY() });
             }
         }
         out.forEach((k, v) -> LotrPort.LOG.info("[landmark] {} {}", k,

@@ -238,6 +238,8 @@ def rasterize(region, done):
             for x in range(min(xs), max(xs) + 1):
                 if inside(poly, x + 0.5, z + 0.5):
                     out.add((x, z))
+    for (x, z) in region.get("pixels", []):  # listed pixels (landmarks.py: the old Rivendell lowland)
+        out.add((x, z))
     for i, (cx, cz, r) in enumerate(region.get("circles", [])):
         rough = region.get("rough", 0)
         seed = region.get("seed", 0) + i * 101
@@ -320,6 +322,8 @@ def run(out=OUT):
     compat.extend(REGIONS, OVERLAYS, SUBBIOMES, LANG, out)
     import edges  # LOTR's layer-placed glaciers in Forodwaith, painted the same way
     edges.extend(REGIONS, OVERLAYS, out)
+    import landmarks  # Rivendell's old lowland painted over as upland, last, for its valley to be cut into
+    landmarks.extend(REGIONS, OVERLAYS, out)
     data = os.path.join(out, "data", NS)
     map_dir = os.path.join(out, NS, "map")
     tables = [os.path.join(out, t) for t in TABLES]
@@ -354,7 +358,10 @@ def run(out=OUT):
             current = pixel_biome.get(i, ids[raw[i]] if raw[i] < len(ids) else None)
             if current in o["on"]:
                 pixel_biome[i] = o["biome"]
-                painted.setdefault(o["biome"], []).append(raw[i])
+    # what each sub-biome finally covers, after later overlays painted over it (landmarks.py's Rivendell upland
+    # paints over the Autumn Woods' patches in the old lowland)
+    for i, b in pixel_biome.items():
+        painted.setdefault(b, []).append(raw[i])
     for name, sub in SUBBIOMES.items():
         if sub.get("lair"):  # round seeded lairs: the ground of what it lies on
             base = dict(entry[f"{NS}:{sub['base']}"])

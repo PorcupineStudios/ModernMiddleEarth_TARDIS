@@ -1,0 +1,9 @@
+{
+  "type": "lotr_port:landmark_falls",
+  "config": {
+    "bed": "minecraft:gravel",
+    "bank": "minecraft:mossy_cobblestone",
+    "pool": "minecraft:gravel",
+    "spring": "minecraft:moss_block"
+  }
+}

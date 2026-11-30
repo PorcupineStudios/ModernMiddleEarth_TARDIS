@@ -11,6 +11,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | LOTR feature audit: every LOTR 1.7.10 class sorted into a feature, with its port status and the biggest gaps (2026-11-26) | `docs/plans/lotr-feature-audit.md` |
 | Read LOTR's files from the player's jar instead of shipping them: what's left and the steps (2026-11-27) | `docs/plans/legacy-jar-references.md` |
 | User stories for the partial and not-started work in every plan and design doc, with done-when, size and status (2026-11-27) | `docs/plans/user-stories.md` |
+| Rivendell as a hidden valley: the landmark terrain, falls, ways in, the Last Homely House and structure rules (2026-11-30) | `docs/plans/rivendell.md` |
 
 ## Tickets
 

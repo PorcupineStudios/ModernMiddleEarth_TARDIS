@@ -62,6 +62,8 @@ public final class MiddleEarthMap {
     private final Patches patches;
     /** Sheer walls where low biomes meet high ones: Rivendell, river gorges ({@link Walls}). */
     private final Walls walls;
+    /** Designed places: Rivendell's valley ({@link Landmarks}). */
+    private final Landmarks landmarks;
     /** Per biome: 1 where its small rivers may run in canyons (map.json rivers.canyons), smoothed like heights. */
     private final float[] canyonTable = new float[256];
     /** The small rivers' canyons: [scale, threshold, blend, wall, rim, min lift, max lift, lift scale, calm]. */
@@ -314,6 +316,8 @@ public final class MiddleEarthMap {
                 this.pixels, width, height, oceanAt);
         this.patches = new Patches(settings.has("patches") ? settings.getAsJsonObject("patches") : null, list);
         this.walls = new Walls(settings.has("walls") ? settings.getAsJsonObject("walls") : null, list);
+        this.landmarks = settings.has("landmarks") ? new Landmarks(settings.get("landmarks"), list) : Landmarks.none();
+        this.landmarks.bind((x, z) -> (int) Math.floor(mapHeightAt(x, z)));
         JsonObject riversJson = settings.has("rivers") ? settings.getAsJsonObject("rivers") : null;
         JsonObject canyonJson = riversJson != null && riversJson.has("canyons") ? riversJson.getAsJsonObject("canyons")
                 : null;
@@ -585,6 +589,34 @@ public final class MiddleEarthMap {
         return coasts.beachOf(land);
     }
 
+    /** Designed places (Rivendell's valley). */
+    public Landmarks landmarks() {
+        return landmarks;
+    }
+
+    /**
+     * Whether a LOTR structure may stand on a footprint: outside every landmark's domain always; inside one only on its
+     * floor, clear of its scree, faces, paths, falls and the upland round it ({@link Landmarks}).
+     */
+    public boolean landmarkAllows(int minX, int minZ, int maxX, int maxZ) {
+        if (!landmarks.any()) {
+            return true;
+        }
+        int[][] probes = { { minX, minZ }, { maxX, minZ }, { minX, maxZ }, { maxX, maxZ },
+                { (minX + maxX) / 2, (minZ + maxZ) / 2 } };
+        for (int[] p : probes) {
+            Landmarks.Landmark in = landmarks.domainAt(p[0], p[1]);
+            if (in == null) {
+                continue;
+            }
+            Landmarks.Geo g = landmarks.at(p[0], p[1]);
+            if (g == null || !g.landmark().allowsStructure(g)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** The kinds of patch (oases, clearings). */
     public List<Patches.Kind> patchKinds() {
         return patches.kinds();
@@ -613,6 +645,15 @@ public final class MiddleEarthMap {
         int px = (int) Math.floor(wx / blocksPerPixel + originX);
         int pz = (int) Math.floor(wz / blocksPerPixel + originZ);
         int land = pixelIndex(px, pz);
+        if (landmarks.any() && (rivers == null || land != rivers.biome())) {
+            Landmarks.Geo g = landmarks.at(blockX, blockZ);
+            if (g != null) { // a designed place's own biomes: Rivendell's floor and faces
+                int b = g.landmark().biome(g, blockX, blockZ);
+                if (b >= 0) {
+                    return b;
+                }
+            }
+        }
         if (rivers != null) {
             if (!rivers.keep()[land]) {
                 if (rivers.reach(wx, wz) < rivers.biomeWidth()
@@ -677,6 +718,13 @@ public final class MiddleEarthMap {
      * a river, or a biome without variants. Plants follow it ({@code lotr_port:in_variant}).
      */
     public String variantAt(int blockX, int blockZ) {
+        if (landmarks.any()) { // a designed valley's floor: meadows with groves, as the landmark sets it
+            Landmarks.Geo g = landmarks.at(blockX, blockZ);
+            String own = g == null ? null : g.landmark().floorVariant(g, blockX, blockZ);
+            if (own != null) {
+                return own;
+            }
+        }
         Variants.Variant v = variants.at(biomeIndexAt(blockX, blockZ), blockX, blockZ);
         return v == null ? null : v.name();
     }
@@ -869,6 +917,20 @@ public final class MiddleEarthMap {
                 }
             }
         }
+        // biomes only a landmark places (Rivendell's floor once the map's lowland is upland): a spot on its floor
+        for (Landmarks.Landmark l : landmarks.all()) {
+            for (double s = l.length() * 0.3; s < l.length() * 0.8; s += 24) {
+                double[] p = l.point(s);
+                for (double off = -p[6] * 0.8; off <= p[6] * 0.8; off += 16) {
+                    int x = (int) Math.floor(p[0] + p[2] * off);
+                    int z = (int) Math.floor(p[1] + p[3] * off);
+                    int b = biomeIndexAt(x, z);
+                    if (b < best.length && best[b] == null) {
+                        best[b] = new int[] { x, z };
+                    }
+                }
+            }
+        }
         return best;
     }
 
@@ -894,8 +956,19 @@ public final class MiddleEarthMap {
         return ground;
     }
 
-    /** Ground height without enclosures (what an enclosure is planned on). */
+    /** Ground height without enclosures (what an enclosure is planned on): the map's, with landmarks cut in. */
     public double plainHeightAt(int blockX, int blockZ) {
+        double ground = mapHeightAt(blockX, blockZ);
+        if (!landmarks.any()) {
+            return ground;
+        }
+        Landmarks.Geo g = landmarks.at(blockX, blockZ);
+        return g == null ? ground
+                : g.landmark().ground(g, ground, () -> Roads.get().distance(blockX, blockZ), blockX, blockZ);
+    }
+
+    /** The map's ground height before landmarks: what a landmark's valley is cut into. */
+    public double mapHeightAt(int blockX, int blockZ) {
         double wx = wobbledX(blockX, blockZ);
         double wz = wobbledZ(blockX, blockZ);
         double ground = smoothed(wx, wz, biomeHeights);
@@ -1020,7 +1093,15 @@ public final class MiddleEarthMap {
         }
         // a gorge keeps its floor flat and its walls clean
         double gorge = gorgeAt(blockX, blockZ, wx, wz);
-        return variation * (1 - share) * (1 - cut) * (0.25 + 0.75 * road) / (1 + boost) * flat * (1 - 0.85 * gorge);
+        double kept = 1; // a landmark's valley is shaped by hand: no hills in it, calm towards its rim
+        if (landmarks.any()) {
+            Landmarks.Geo g = landmarks.at(blockX, blockZ);
+            if (g != null) {
+                kept = g.landmark().calm(g);
+            }
+        }
+        return variation * (1 - share) * (1 - cut) * (0.25 + 0.75 * road) / (1 + boost) * flat * (1 - 0.85 * gorge)
+                * kept;
     }
 
     /**
@@ -1103,7 +1184,7 @@ public final class MiddleEarthMap {
     }
 
     /** The map's 64-bit mixer, for the planners in this package. */
-    static long mixHash(long h) {
+    public static long mixHash(long h) {
         return mix(h);
     }
 
@@ -1260,6 +1341,12 @@ public final class MiddleEarthMap {
 
     /** The designed steep place at a column ({@link Steep}), or null: natural slopes are left alone. */
     public Steep steepAt(int blockX, int blockZ) {
+        if (landmarks.any()) {
+            Landmarks.Geo g = landmarks.at(blockX, blockZ);
+            if (g != null && g.landmark().steep(g)) {
+                return new Steep(g.landmark().name(), 1, g.landmark().seep());
+            }
+        }
         double wx = wobbledX(blockX, blockZ);
         double wz = wobbledZ(blockX, blockZ);
         int px = (int) Math.floor(wx / blocksPerPixel + originX);
@@ -1417,7 +1504,7 @@ public final class MiddleEarthMap {
         return valueNoise(x / 64.0, z / 64.0, salt) * 0.7 + valueNoise(x / 16.0, z / 16.0, salt * 31) * 0.3;
     }
 
-    private static double valueNoise(double x, double z, long salt) {
+    static double valueNoise(double x, double z, long salt) {
         int x0 = (int) Math.floor(x);
         int z0 = (int) Math.floor(z);
         double tx = smooth(x - x0);
