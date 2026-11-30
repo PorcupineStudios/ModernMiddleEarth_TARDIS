@@ -26,10 +26,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -198,18 +200,49 @@ public final class GoblinBlocks {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
         public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
         public static final EnumProperty<RopeSlope> SLOPE = RopeSlope.SLOPE;
+        public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+        public static final BooleanProperty EAST = BlockStateProperties.EAST;
+        public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+        public static final BooleanProperty WEST = BlockStateProperties.WEST;
         private static final VoxelShape WALL_Z = Block.box(7, 0, 0, 9, 24, 16);
         private static final VoxelShape WALL_X = Block.box(0, 0, 7, 16, 24, 9);
 
         public RopeRailBlock(BlockBehaviour.Properties p) {
             super(p);
             registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HALF, Half.BOTTOM)
-                    .setValue(SLOPE, RopeSlope.FLAT));
+                    .setValue(SLOPE, RopeSlope.FLAT).setValue(NORTH, false).setValue(EAST, false)
+                    .setValue(SOUTH, false).setValue(WEST, false));
+        }
+
+        private static BooleanProperty arm(Direction d) {
+            return switch (d) {
+                case NORTH -> NORTH;
+                case EAST -> EAST;
+                case SOUTH -> SOUTH;
+                default -> WEST;
+            };
+        }
+
+        /**
+         * Arms toward the sides across the axis that hold a standing lashed post or a rail running across, so a rail
+         * meets a post at its side and turns a corner (issue #143). Ramps keep only their line.
+         */
+        static BlockState withArms(BlockState s, BlockGetter level, BlockPos pos) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                boolean across = d.getAxis() != s.getValue(AXIS) && s.getValue(SLOPE) == RopeSlope.FLAT;
+                BlockState o = level.getBlockState(pos.relative(d));
+                boolean meets = across && ((o.getBlock() instanceof LashedPostBlock
+                        && o.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y)
+                        || (o.getBlock() instanceof RopeRailBlock && o.getValue(AXIS) == d.getAxis()
+                        && o.getValue(HALF) == s.getValue(HALF)));
+                s = s.setValue(arm(d), meets);
+            }
+            return s;
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-            b.add(AXIS, HALF, SLOPE);
+            b.add(AXIS, HALF, SLOPE, NORTH, EAST, SOUTH, WEST);
         }
 
         @Override
@@ -219,13 +252,23 @@ public final class GoblinBlocks {
             boolean top = face == Direction.DOWN || (face != Direction.UP && y > 0.5);
             BlockState s = defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis())
                     .setValue(HALF, top ? Half.TOP : Half.BOTTOM);
-            return RopeSlope.shaped(s, ctx.getLevel(), ctx.getClickedPos());
+            return withArms(RopeSlope.shaped(s, ctx.getLevel(), ctx.getClickedPos()), ctx.getLevel(),
+                    ctx.getClickedPos());
         }
 
         @Override
         protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos,
                                          BlockPos np) {
-            return d.getAxis() == s.getValue(AXIS) ? RopeSlope.shaped(s, level, pos) : s;
+            return withArms(d.getAxis() == s.getValue(AXIS) ? RopeSlope.shaped(s, level, pos) : s, level, pos);
+        }
+
+        private static VoxelShape armBox(Direction d, double y0, double y1) {
+            return switch (d) {
+                case NORTH -> Block.box(6.5, y0, 0, 9.5, y1, 8);
+                case SOUTH -> Block.box(6.5, y0, 8, 9.5, y1, 16);
+                case EAST -> Block.box(8, y0, 6.5, 16, y1, 9.5);
+                default -> Block.box(0, y0, 6.5, 8, y1, 9.5);
+            };
         }
 
         @Override
@@ -247,7 +290,13 @@ public final class GoblinBlocks {
             RopeSlope slope = s.getValue(SLOPE);
             int y0 = s.getValue(HALF) == Half.TOP ? 8 : 0;
             if (slope == RopeSlope.FLAT) {
-                return RopeSlope.box(axis, slope, 0, 16, 6.5, 9.5, y0 + 9.5, y0 + 12.5);
+                VoxelShape line = RopeSlope.box(axis, slope, 0, 16, 6.5, 9.5, y0 + 9.5, y0 + 12.5);
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    if (s.getValue(arm(d))) {
+                        line = Shapes.or(line, armBox(d, y0 + 9.5, y0 + 12.5));
+                    }
+                }
+                return line;
             }
             return RopeSlope.or(RopeSlope.box(axis, slope, 0, 8, 6.5, 9.5, y0 + 9.5, y0 + 16.5),
                     RopeSlope.box(axis, slope, 8, 16, 6.5, 9.5, y0 + 13.5, y0 + 20.5));
@@ -255,7 +304,13 @@ public final class GoblinBlocks {
 
         @Override
         protected VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-            return s.getValue(AXIS) == Direction.Axis.X ? WALL_X : WALL_Z;
+            VoxelShape wall = s.getValue(AXIS) == Direction.Axis.X ? WALL_X : WALL_Z;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (s.getValue(arm(d))) {
+                    wall = Shapes.or(wall, armBox(d, 0, 24));
+                }
+            }
+            return wall;
         }
     }
 

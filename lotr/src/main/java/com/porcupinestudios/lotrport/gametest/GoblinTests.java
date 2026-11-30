@@ -219,6 +219,31 @@ public final class GoblinTests {
         helper.succeed();
     }
 
+    /** Issue #143: a rope rail grows an arm toward a standing lashed post or a rail across it, and drops it again. */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void ropeRailsMeetPostsAndTurnCorners(GameTestHelper helper) {
+        var rail = GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS,
+                Direction.Axis.Z);
+        BlockPos at = new BlockPos(2, 1, 2);
+        helper.setBlock(at, rail);
+        helper.setBlock(at.east(), GoblinBlocks.LASHED_POST.get().defaultBlockState());
+        if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
+            helper.fail("a rail beside a post has no arm toward it");
+        }
+        helper.setBlock(at.west(), rail.setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.WEST)) {
+            helper.fail("a rail beside a rail running across it has no arm toward it");
+        }
+        if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.NORTH)) {
+            helper.fail("a rail grew an arm toward nothing");
+        }
+        helper.setBlock(at.east(), Blocks.AIR.defaultBlockState());
+        if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
+            helper.fail("the arm stayed after the post went");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 200)
     public static void goblinTrapSwingsOpenAndShuts(GameTestHelper helper) {
         ThrownTests.inLoadedArea(helper, 16, 16, () -> trapSwings(helper));
