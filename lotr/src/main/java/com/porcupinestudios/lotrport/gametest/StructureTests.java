@@ -181,6 +181,30 @@ public final class StructureTests {
         helper.succeed();
     }
 
+    /** #141: placed templates get fences joined, torches on a wall and pots planted. */
+    @GameTest(template = "empty")
+    public static void placedTemplatesAreTidied(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos o = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlock(o, net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState(), 2);
+        level.setBlock(o.east(), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState(), 2);
+        level.setBlock(o.south(2), net.minecraft.world.level.block.Blocks.FLOWER_POT.defaultBlockState(), 2);
+        level.setBlock(o.north(2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(o.north(2).above(), net.minecraft.world.level.block.Blocks.WALL_TORCH.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+        BoundingBox all = new BoundingBox(o.getX() - 1, o.getY() - 1, o.getZ() - 3, o.getX() + 2, o.getY() + 2,
+                o.getZ() + 3);
+        LotrStructurePiece.tidy(level, all, all);
+        helper.assertTrue(level.getBlockState(o).getValue(net.minecraft.world.level.block.FenceBlock.EAST),
+                "fence doesn't join its neighbour");
+        helper.assertTrue(!level.getBlockState(o.south(2)).is(net.minecraft.world.level.block.Blocks.FLOWER_POT),
+                "pot is still empty");
+        helper.assertTrue(level.getBlockState(o.north(2).above()).getValue(
+                net.minecraft.world.level.block.WallTorchBlock.FACING) == net.minecraft.core.Direction.SOUTH,
+                "torch not on the stone");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void foundationsLeaveCellarsEmpty(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
