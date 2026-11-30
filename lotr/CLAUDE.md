@@ -27,8 +27,9 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Working on | Read |
 |---|---|
 | LOTR's files from the player's jar: the lists, composites, the load warning | `legacy-jar.md` |
-| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration | `worldgen-terrain.md` |
-| Biome variants, Shire enclosures, Eriador, wild lands (Lone-lands), seeding, region layer, lairs and spider nests, Enchanted Mirkwood, Regions Unexplored / Biomes O' Plenty | `worldgen-regions.md` |
+| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration, beaches, sea cliffs, Rivendell's walls, gorges and canyons | `worldgen-terrain.md` |
+| Biome variants, Shire enclosures, Eriador, wild lands (Lone-lands), seeding, region layer, lairs and spider nests, Enchanted Mirkwood, Regions Unexplored / Biomes O' Plenty, variety patches for every land, oases and clearings, peoples of the empty lands, world details | `worldgen-regions.md` |
+| How LOTR 1.7.10 generated terrain and biomes, in 1.21.1 terms (GenLayers, chunk provider, decorator, what breaks) | `lotr-1710-worldgen.md` |
 | Plants, flowers, reeds, plant census and tuning, shaders, trees and tree placement, saplings, tree records and felling, decoration heightmaps | `worldgen-plants.md` |
 | Forest floor, fog and region looks, colour grading, sky | `sky-and-atmosphere.md`; dark-land effects and the Ring's look: `ring-and-looks.md` |
 | Seas, mountains' snow and life, noise caves and aquifers, cave pockets, biome cave config, wood sets, tags, stonecutter, no vanilla monsters, waterlogging | `modern-middle-earth.md` (the to-do list: `modernize.md`) |

@@ -12,10 +12,14 @@
   "rolls": {
     "lotr_port:pinnath_gelin": [
       1000
+    ],
+    "lotr_port:pinnath_gelin_green_downs": [
+      1000
     ]
   },
   "lotr_success": {
-    "lotr_port:pinnath_gelin": 0.544
+    "lotr_port:pinnath_gelin": 0.544,
+    "lotr_port:pinnath_gelin_green_downs": 0.544
   },
   "salt": 1071177679,
   "ground": 0,

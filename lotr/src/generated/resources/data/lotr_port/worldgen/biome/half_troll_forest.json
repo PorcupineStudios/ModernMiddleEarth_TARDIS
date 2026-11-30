@@ -115,7 +115,13 @@
       "lotr_port:plant_flowers/yellow_sand_gem_r12",
       "lotr_port:plant_double_flowers/flame_of_harad_r16",
       "lotr_port:plant_double_flowers/hibiscus_r10",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/half_troll_forest/dense",
+      "lotr_port:half_troll_forest_variant/glade_flowers_0",
+      "lotr_port:half_troll_forest_variant/glade_flowers_1",
+      "lotr_port:half_troll_forest_variant/glade_flowers_2",
+      "lotr_port:half_troll_forest_variant/glade_grass",
+      "lotr_port:half_troll_forest_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

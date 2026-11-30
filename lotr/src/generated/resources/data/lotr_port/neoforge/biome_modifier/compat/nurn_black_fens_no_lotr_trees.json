@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:nurn_black_fens",
   "features": [
-    "lotr_port:trees/nurn_marshes"
+    "lotr_port:trees/nurn_marshes",
+    "lotr_port:trees/variant/nurn_marshes/upland"
   ],
   "steps": [
     "vegetal_decoration"

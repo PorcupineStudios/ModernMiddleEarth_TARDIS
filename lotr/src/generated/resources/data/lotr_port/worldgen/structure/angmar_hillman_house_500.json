@@ -10,6 +10,14 @@
     "lotr_port:angmar_hillman_house/2"
   ],
   "rolls": {
+    "lotr_port:ettenmoor_crags": [
+      500,
+      100,
+      100,
+      100,
+      1000,
+      500
+    ],
     "lotr_port:ettenmoors": [
       500,
       100,
@@ -20,6 +28,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:ettenmoor_crags": 0.069,
     "lotr_port:ettenmoors": 0.069
   },
   "salt": 771240603,

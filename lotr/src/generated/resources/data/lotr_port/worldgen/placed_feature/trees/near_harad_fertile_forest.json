@@ -6,6 +6,14 @@
       "count": 6
     },
     {
+      "type": "lotr_port:in_variant",
+      "variants": [
+        "plain",
+        "dense",
+        "hills"
+      ]
+    },
+    {
       "type": "minecraft:in_square"
     },
     {

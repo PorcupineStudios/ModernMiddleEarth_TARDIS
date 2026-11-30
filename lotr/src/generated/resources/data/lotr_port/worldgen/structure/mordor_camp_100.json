@@ -10,7 +10,16 @@
     "lotr_port:mordor_camp/2"
   ],
   "rolls": {
+    "lotr_port:brown_lands": [
+      100
+    ],
+    "lotr_port:brown_lands_deadwood": [
+      100
+    ],
     "lotr_port:eastern_desolation": [
+      100
+    ],
+    "lotr_port:eastern_desolation_wastes": [
       100
     ],
     "lotr_port:gorgoroth": [
@@ -27,7 +36,10 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:brown_lands": 0.2112,
+    "lotr_port:brown_lands_deadwood": 0.2112,
     "lotr_port:eastern_desolation": 0.704,
+    "lotr_port:eastern_desolation_wastes": 0.704,
     "lotr_port:gorgoroth": 0.789,
     "lotr_port:mordor": 0.982,
     "lotr_port:morgul_vale": 0.875,

@@ -144,7 +144,10 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/rivendell_hills/wooded_slopes",
+      "lotr_port:rivendell_hills_variant/crags_grey_boulder",
+      "lotr_port:rivendell_hills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

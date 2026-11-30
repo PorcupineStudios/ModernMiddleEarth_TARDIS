@@ -13,6 +13,9 @@
     "lotr_port:enedwaith": [
       1500
     ],
+    "lotr_port:forochel_muskeg": [
+      1500
+    ],
     "lotr_port:lone_lands": [
       1500,
       800,
@@ -21,6 +24,9 @@
     "lotr_port:lone_lands_hills": [
       1500,
       800,
+      1500
+    ],
+    "lotr_port:northern_golden_larchwoods": [
       1500
     ],
     "lotr_port:taiga": [
@@ -32,8 +38,10 @@
   },
   "lotr_success": {
     "lotr_port:enedwaith": 0.495,
+    "lotr_port:forochel_muskeg": 0.748,
     "lotr_port:lone_lands": 0.326,
     "lotr_port:lone_lands_hills": 0.545,
+    "lotr_port:northern_golden_larchwoods": 0.236,
     "lotr_port:taiga": 0.236,
     "lotr_port:tundra": 0.748
   },

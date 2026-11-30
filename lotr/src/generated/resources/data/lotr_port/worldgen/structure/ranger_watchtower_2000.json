@@ -43,6 +43,17 @@
       800,
       2000
     ],
+    "lotr_port:eryn_vorn_blackwoods": [
+      2000,
+      1000,
+      2000,
+      3000,
+      3000,
+      1500,
+      800,
+      800,
+      2000
+    ],
     "lotr_port:lone_lands": [
       1500,
       800,
@@ -92,6 +103,7 @@
     "lotr_port:eriador": 0.48,
     "lotr_port:eriador_downs": 0.354,
     "lotr_port:eryn_vorn": 0.064,
+    "lotr_port:eryn_vorn_blackwoods": 0.064,
     "lotr_port:lone_lands": 0.5,
     "lotr_port:lone_lands_hills": 0.227,
     "lotr_port:minhiriath": 0.646,

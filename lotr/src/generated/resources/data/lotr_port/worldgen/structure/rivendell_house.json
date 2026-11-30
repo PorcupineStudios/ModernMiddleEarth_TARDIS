@@ -10,11 +10,15 @@
     "lotr_port:rivendell_house/2"
   ],
   "rolls": {
+    "lotr_port:imladris_autumn_woods": [
+      100
+    ],
     "lotr_port:rivendell": [
       100
     ]
   },
   "lotr_success": {
+    "lotr_port:imladris_autumn_woods": 0.839,
     "lotr_port:rivendell": 0.839
   },
   "salt": 965341280,

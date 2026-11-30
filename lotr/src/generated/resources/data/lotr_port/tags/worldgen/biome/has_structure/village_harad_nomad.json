@@ -1,9 +1,11 @@
 {
   "values": [
+    "lotr_port:haradwaith_drylands",
+    "lotr_port:lostladen",
     "lotr_port:near_harad",
     "lotr_port:near_harad_hills",
+    "lotr_port:near_harad_red_desert",
     "lotr_port:near_harad_riverbank",
-    "lotr_port:near_harad_semi_desert",
-    "lotr_port:haradwaith_drylands"
+    "lotr_port:near_harad_semi_desert"
   ]
 }

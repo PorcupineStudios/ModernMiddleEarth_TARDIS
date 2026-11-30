@@ -56,6 +56,16 @@ public final class MiddleEarthMap {
     private final Lairs lairs;
     /** The wild lands' gorges ({@link Wilds}). */
     private final Wilds wilds;
+    /** Beaches and rocky coasts by the sea, green banks of desert rivers ({@link Coasts}). */
+    private final Coasts coasts;
+    /** Seeded oases and clearings ({@link Patches}). */
+    private final Patches patches;
+    /** Sheer walls where low biomes meet high ones: Rivendell, river gorges ({@link Walls}). */
+    private final Walls walls;
+    /** Per biome: 1 where its small rivers may run in canyons (map.json rivers.canyons), smoothed like heights. */
+    private final float[] canyonTable = new float[256];
+    /** The small rivers' canyons: [scale, threshold, blend, wall, rim, min lift, max lift, lift scale, calm]. */
+    private final double[] canyons;
     /** Per biome with variants: a table that is 1 for it, smoothed like heights to fade its variants' terrain out. */
     private final java.util.Map<Integer, float[]> variantMasks = new java.util.LinkedHashMap<>();
 
@@ -300,6 +310,30 @@ public final class MiddleEarthMap {
                 list);
         this.lairs = new Lairs(settings.has("lairs") ? settings.getAsJsonObject("lairs") : null, list);
         this.wilds = new Wilds(settings.has("wilds") ? settings.getAsJsonObject("wilds") : null, list);
+        this.coasts = new Coasts(settings.has("coasts") ? settings.getAsJsonObject("coasts") : null, list,
+                this.pixels, width, height, oceanAt);
+        this.patches = new Patches(settings.has("patches") ? settings.getAsJsonObject("patches") : null, list);
+        this.walls = new Walls(settings.has("walls") ? settings.getAsJsonObject("walls") : null, list);
+        JsonObject riversJson = settings.has("rivers") ? settings.getAsJsonObject("rivers") : null;
+        JsonObject canyonJson = riversJson != null && riversJson.has("canyons") ? riversJson.getAsJsonObject("canyons")
+                : null;
+        if (canyonJson != null) {
+            for (JsonElement b : canyonJson.getAsJsonArray("biomes")) {
+                for (int i = 0; i < list.size(); i++) {
+                    if (list.get(i).id().equals(b.getAsString())) {
+                        canyonTable[i] = 1;
+                    }
+                }
+            }
+            this.canyons = new double[] { canyonJson.get("scale").getAsDouble(),
+                    canyonJson.get("threshold").getAsDouble(), canyonJson.get("blend").getAsDouble(),
+                    canyonJson.get("wall").getAsDouble(), canyonJson.get("rim").getAsDouble(),
+                    canyonJson.getAsJsonArray("lift").get(0).getAsDouble(),
+                    canyonJson.getAsJsonArray("lift").get(1).getAsDouble(), canyonJson.get("lift_scale").getAsDouble(),
+                    canyonJson.get("calm").getAsDouble() };
+        } else {
+            this.canyons = null;
+        }
         if (settings.has("seas")) {
             JsonObject seas = settings.getAsJsonObject("seas");
             this.seaWobble = seas.get("wobble").getAsInt();
@@ -531,20 +565,103 @@ public final class MiddleEarthMap {
                 return lair.kind().biome();
             }
         }
+        if (patches.on(land)) {
+            Patches.Patch patch = patches.at(this, blockX, blockZ, land);
+            if (patch != null) {
+                return patch.kind().biome();
+            }
+        }
         return land;
+    }
+
+    /** The oasis or clearing ({@link Patches}) holding a column, or null. */
+    public Patches.Patch patchAt(int blockX, int blockZ) {
+        int land = landIndexAt(blockX, blockZ);
+        return patches.on(land) ? patches.at(this, blockX, blockZ, land) : null;
+    }
+
+    /** The beach a land biome (by index) gets by the sea ({@link Coasts}), or -1. For tests and tools. */
+    public int beachOf(int land) {
+        return coasts.beachOf(land);
+    }
+
+    /** The kinds of patch (oases, clearings). */
+    public List<Patches.Kind> patchKinds() {
+        return patches.kinds();
+    }
+
+    /** The patch of a kind planned in the cell holding a column (null: none there). */
+    public Patches.Patch patchInCellOf(Patches.Kind kind, int blockX, int blockZ) {
+        return patches.inCellOf(this, kind, blockX, blockZ);
+    }
+
+    /** The map pixel's biome at a column (borders wobbled), before rivers, beaches, lairs and patches. */
+    public int pixelBiomeAt(int blockX, int blockZ) {
+        return pixelIndex((int) Math.floor(wobbledX(blockX, blockZ) / blocksPerPixel + originX),
+                (int) Math.floor(wobbledZ(blockX, blockZ) / blocksPerPixel + originZ));
+    }
+
+    /** Whether rivers through this biome keep its own ground and water instead of the river biome (map.json). */
+    public boolean riversKeepBiome(int index) {
+        return rivers != null && index >= 0 && index < rivers.keep().length && rivers.keep()[index];
     }
 
     /** The biome index at a block position without lairs: the map pixel (wobbled) or a river. */
     public int landIndexAt(int blockX, int blockZ) {
         double wx = wobbledX(blockX, blockZ);
         double wz = wobbledZ(blockX, blockZ);
-        int land = pixelIndex((int) Math.floor(wx / blocksPerPixel + originX),
-                (int) Math.floor(wz / blocksPerPixel + originZ));
-        if (rivers != null && !rivers.keep()[land] && rivers.reach(wx, wz) < rivers.biomeWidth()
-                && rivers.strength(smoothed(wx, wz, biomeHeights)) > 0.5) {
-            return rivers.biome();
+        int px = (int) Math.floor(wx / blocksPerPixel + originX);
+        int pz = (int) Math.floor(wz / blocksPerPixel + originZ);
+        int land = pixelIndex(px, pz);
+        if (rivers != null) {
+            if (!rivers.keep()[land]) {
+                if (rivers.reach(wx, wz) < rivers.biomeWidth()
+                        && rivers.strength(smoothed(wx, wz, biomeHeights)) > 0.5) {
+                    return rivers.biome();
+                }
+            } else if (coasts.bankOf(land) >= 0 && onRiverbank(wx, wz)) {
+                return coasts.bankOf(land); // a desert river's green banks (LOTR's Near Harad riverbanks)
+            }
+        }
+        if (coasts.beachOf(land) >= 0 && coasts.coastal(px, pz)) {
+            double base = smoothed(wx, wz, biomeHeights);
+            Cliff cl = cliffAt(px, pz, wx, wz, base);
+            if (cl != null && cl.strength() > 0.5) { // a sea cliff: its top is the land, a strip of shingle at its foot
+                if (base < cl.cut() && coasts.inBand(base, seaLevel())) {
+                    int foot = coasts.cliffs().foot();
+                    return foot >= 0 ? foot : coasts.beachOf(land);
+                }
+                return land;
+            }
+            if (coasts.inBand(base, seaLevel())) {
+                return coasts.beachOf(land); // the shore and its shallows (LOTR's beach layer)
+            }
         }
         return land;
+    }
+
+    /** Whether a wobbled position lies on the banks of a small river or within reach of a river painted on the map. */
+    private boolean onRiverbank(double wx, double wz) {
+        if (rivers.reach(wx, wz) < coasts.bankWidth && rivers.strength(smoothed(wx, wz, biomeHeights)) > 0.5) {
+            return true;
+        }
+        double fx = wx / blocksPerPixel + originX;
+        double fz = wz / blocksPerPixel + originZ;
+        int px = (int) Math.floor(fx);
+        int pz = (int) Math.floor(fz);
+        double reach = coasts.bankReach / blocksPerPixel;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if ((dx != 0 || dz != 0) && pixelIndex(px + dx, pz + dz) == rivers.biome()) {
+                    double ox = Math.max(0, Math.max(px + dx - fx, fx - (px + dx + 1)));
+                    double oz = Math.max(0, Math.max(pz + dz - fz, fz - (pz + dz + 1)));
+                    if (ox * ox + oz * oz <= reach * reach) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private double wobbledX(int blockX, int blockZ) {
@@ -664,6 +781,40 @@ public final class MiddleEarthMap {
 
     /** How the variant patches scale downs or hilliness here, faded in over their biome's smoothed pixels. */
     private double variantFactor(double wx, double wz, int blockX, int blockZ, boolean downs) {
+        if (variantMasks.isEmpty()) {
+            return 1;
+        }
+        if (blur == 0) {
+            // the same as smoothing each variant biome's mask, from the four pixels the smoothing reads: a biome's
+            // share is the weight of the corners it holds (2026-11-30: with variants in most biomes, a pass per biome
+            // per column was too slow)
+            double fx = wx / blocksPerPixel + originX - 0.5;
+            double fz = wz / blocksPerPixel + originZ - 0.5;
+            int x0 = (int) Math.floor(fx);
+            int z0 = (int) Math.floor(fz);
+            double tx = smooth(fx - x0);
+            double tz = smooth(fz - z0);
+            int[] corner = { pixelIndex(x0, z0), pixelIndex(x0 + 1, z0), pixelIndex(x0, z0 + 1),
+                    pixelIndex(x0 + 1, z0 + 1) };
+            double[] weight = { (1 - tx) * (1 - tz), tx * (1 - tz), (1 - tx) * tz, tx * tz };
+            double f = 1;
+            for (int i = 0; i < 4; i++) {
+                if (weight[i] <= 0 || !variants.has(corner[i])) {
+                    continue;
+                }
+                double w = weight[i];
+                for (int j = i + 1; j < 4; j++) { // the same biome at several corners: one look-up
+                    if (corner[j] == corner[i]) {
+                        w += weight[j];
+                        weight[j] = 0;
+                    }
+                }
+                double v = downs ? variants.downsFactor(corner[i], blockX, blockZ)
+                        : variants.variationFactor(corner[i], blockX, blockZ);
+                f += w * (v - 1);
+            }
+            return f;
+        }
         double f = 1;
         for (var e : variantMasks.entrySet()) {
             double share = smoothed(wx, wz, e.getValue());
@@ -748,6 +899,7 @@ public final class MiddleEarthMap {
         double wx = wobbledX(blockX, blockZ);
         double wz = wobbledZ(blockX, blockZ);
         double ground = smoothed(wx, wz, biomeHeights);
+        double base = ground;
         double downs = smoothed(wx, wz, biomeDowns) * variantFactor(wx, wz, blockX, blockZ, true);
         if (downs > 0) {
             // flattened near roads, as LOTR flattened its hills there
@@ -785,11 +937,35 @@ public final class MiddleEarthMap {
         if (gorge > 0) { // cut, but never under sea level + 3 (no flooded trenches)
             ground = Math.max(ground - wilds.depth() * gorge, Math.min(ground, seaLevel() + 3));
         }
+        if (coasts.cliffs() != null) { // sea cliffs: the land holds its height to the shore and drops into the sea
+            Cliff cl = cliffAt((int) Math.floor(wx / blocksPerPixel + originX),
+                    (int) Math.floor(wz / blocksPerPixel + originZ), wx, wz, base);
+            if (cl != null) {
+                ground = cliffGround(ground, base, cl, blockX, blockZ, wx, wz);
+            }
+        }
+        Walls.At wall = wallAt(wx, wz);
+        if (wall != null) { // Rivendell's walls, river gorges: a sheer step where low land meets high
+            ground = wallGround(ground, base, wall, wx, wz);
+        }
+        Patches.Patch bowl = patches.shapingAt(this, blockX, blockZ);
+        if (bowl != null && bowl.kind().bowl() && bowl.kind().floor() < ground) { // an oasis: a pool in a hollow
+            ground += bowl.depth(blockX, blockZ) * (bowl.kind().floor() - ground);
+        }
         if (rivers == null) {
             return ground;
         }
         double strength = rivers.strength(ground);
-        return strength == 0 ? ground : ground - strength * (ground - rivers.carve(ground, rivers.reach(wx, wz)));
+        if (strength == 0) {
+            return ground;
+        }
+        double d = rivers.reach(wx, wz);
+        double target = rivers.carve(ground, d);
+        double canyon = canyonAt(wx, wz);
+        if (canyon > 0) { // a river between walls of rock: the channel at their foot, the rims lifted
+            target += canyon * (canyonGround(ground, d, wx, wz) - target);
+        }
+        return ground - strength * (ground - target);
     }
 
     /** Hilliness (how far the ground rises and falls, in blocks) at a block position, smoothed like the height. */
@@ -797,7 +973,35 @@ public final class MiddleEarthMap {
         double wx = wobbledX(blockX, blockZ);
         double wz = wobbledZ(blockX, blockZ);
         double variation = smoothed(wx, wz, biomeVariations) * variantFactor(wx, wz, blockX, blockZ, false);
-        double cut = riverCut(wx, wz, smoothed(wx, wz, biomeHeights));
+        double base = smoothed(wx, wz, biomeHeights);
+        double cut = riverCut(wx, wz, base);
+        // gentle shores where a beach lies (the hills' noise fades out towards sea level), and a smooth oasis hollow
+        if (coasts.any()) {
+            int px = (int) Math.floor(wx / blocksPerPixel + originX);
+            int pz = (int) Math.floor(wz / blocksPerPixel + originZ);
+            Cliff cl = cliffAt(px, pz, wx, wz, base);
+            if (cl != null && base >= cl.cut()) { // a clean cliff edge: the hills calmed towards it
+                variation *= 1 - coasts.cliffs().calm() * cl.strength() * cliffLift(shoreDistance(cl, base, wx, wz));
+            } else if (coasts.beachOf(pixelIndex(px, pz)) >= 0 && coasts.coastal(px, pz)) {
+                variation *= 1 - coasts.flatten * coasts.closeness(base, seaLevel());
+            }
+        }
+        Patches.Patch shaping = patches.shapingAt(this, blockX, blockZ);
+        if (shaping != null) {
+            variation *= 1 - shaping.calm(blockX, blockZ);
+        }
+        Walls.At wall = wallAt(wx, wz);
+        if (wall != null) {
+            variation *= 1 - wallCalm(wall, base, wx, wz);
+        }
+        if (canyons != null && rivers != null) {
+            double canyon = canyonAt(wx, wz);
+            if (canyon > 0) { // clean canyon walls and rims
+                double d = rivers.reach(wx, wz);
+                double w = Math.max(0, 1 - Math.max(0, d - 1) / (canyons[4] - 1));
+                variation *= 1 - canyons[8] * canyon * rivers.strength(base) * w * w * (3 - 2 * w);
+            }
+        }
         // LOTR flattens the land within 32 blocks of a road (LOTRChunkProvider roadNear)
         double road = Math.min(1, Roads.get().distance(blockX, blockZ) / Roads.FLATTEN);
         double boost = 0; // LOTR: a mountain's hills flatten by 1 + its height boost (LOTRChunkProvider)
@@ -916,6 +1120,254 @@ public final class MiddleEarthMap {
             }
         }
         return 0;
+    }
+
+    /** The four map pixels the smoothing reads at a wobbled position (with blur 0 these are all it reads). */
+    private int[] corners(double wx, double wz) {
+        int x0 = (int) Math.floor(wx / blocksPerPixel + originX - 0.5);
+        int z0 = (int) Math.floor(wz / blocksPerPixel + originZ - 0.5);
+        return new int[] { pixelIndex(x0, z0), pixelIndex(x0 + 1, z0), pixelIndex(x0, z0 + 1),
+                pixelIndex(x0 + 1, z0 + 1) };
+    }
+
+    /** The smoothed height's slope (blocks of height per block) at a wobbled position. */
+    private double smoothedSlope(double wx, double wz) {
+        double gx = smoothed(wx + 2, wz, biomeHeights) - smoothed(wx - 2, wz, biomeHeights);
+        double gz = smoothed(wx, wz + 2, biomeHeights) - smoothed(wx, wz - 2, biomeHeights);
+        return Math.max(0.02, Math.sqrt(gx * gx + gz * gz) / 4);
+    }
+
+    /** The wall ({@link Walls}) whose line passes near a wobbled position, or null. */
+    private Walls.At wallAt(double wx, double wz) {
+        if (!walls.any()) {
+            return null;
+        }
+        int[] c = corners(wx, wz);
+        Walls.At probe = walls.at(c, biomeHeights, 0);
+        if (probe == null) {
+            return null;
+        }
+        Walls.Kind k = probe.kind();
+        double n = valueNoise(wx / k.wiggleScale(), wz / k.wiggleScale(), mix(seed() ^ 0x57414C4CL) + k.index());
+        return walls.at(c, biomeHeights, n);
+    }
+
+    /** Signed blocks from a wall's line (on the high side positive). */
+    private double wallDistance(Walls.At at, double base, double wx, double wz) {
+        return (base - at.line()) / smoothedSlope(wx, wz);
+    }
+
+    /** The ground by a wall: lifted to its top on the high side, the floor pulled down on the low side. */
+    private double wallGround(double ground, double base, Walls.At at, double wx, double wz) {
+        Walls.Kind k = at.kind();
+        double d = wallDistance(at, base, wx, wz);
+        if (d >= 0) {
+            double edge = Math.min(1, d / k.face());
+            edge = edge * edge * (3 - 2 * edge);
+            double lift = Math.max(0, 1 - d / k.inland());
+            lift = lift * lift * (3 - 2 * lift);
+            double target = ground + (at.top() - ground) * lift;
+            return target > ground ? ground + edge * (target - ground) : ground;
+        }
+        if (ground <= at.floorHeight() || k.floor() <= 0) {
+            return ground;
+        }
+        double pull = Math.min(1, -d / k.face());
+        pull = pull * pull * (3 - 2 * pull);
+        return ground - k.floor() * pull * (ground - at.floorHeight());
+    }
+
+    /** How much the hills are calmed by a wall: near its line on either side. */
+    private double wallCalm(Walls.At at, double base, double wx, double wz) {
+        Walls.Kind k = at.kind();
+        double d = Math.abs(wallDistance(at, base, wx, wz));
+        double w = Math.max(0, 1 - d / k.inland());
+        return k.calm() * w * w * (3 - 2 * w);
+    }
+
+    /** How strongly a small river runs in a canyon here (0..1): the canyon biomes, in seeded stretches. */
+    private double canyonAt(double wx, double wz) {
+        if (canyons == null) {
+            return 0;
+        }
+        double share = smoothed(wx, wz, canyonTable);
+        if (share <= 0) {
+            return 0;
+        }
+        double m = valueNoise(wx / canyons[0], wz / canyons[0], mix(seed() ^ 0x43414E59L));
+        double t = Math.max(0, Math.min(1, (m - canyons[1]) / canyons[2]));
+        return share * t * t * (3 - 2 * t);
+    }
+
+    /** A canyon river's ground at {@code d} river widths: the channel, a sheer wall, a lifted rim easing back. */
+    private double canyonGround(double ground, double d, double wx, double wz) {
+        double wall = canyons[3];
+        double rim = canyons[4];
+        double lift = canyons[5] + (canyons[6] - canyons[5])
+                * (0.5 + 0.5 * valueNoise(wx / canyons[7], wz / canyons[7], mix(seed() ^ 0x4C494654L)));
+        double top = ground + lift;
+        if (d <= 1) {
+            return rivers.carve(ground, d);
+        }
+        if (d < wall) {
+            double t = (d - 1) / (wall - 1);
+            return rivers.minHeight() + (top - rivers.minHeight()) * t * t * (3 - 2 * t);
+        }
+        if (d < rim) {
+            double t = (d - wall) / (rim - wall);
+            return ground + lift * (1 - t * t * (3 - 2 * t));
+        }
+        return ground;
+    }
+
+    /**
+     * A column's sea cliff ({@link Coasts}): how strongly it lies on a cliff stretch (0..1), the smoothed height of
+     * its shore line, its top and the land's own height. Null off the cliff stretches, on land that never gets a
+     * cliff (marshes, ranges) and where a river breaks through.
+     */
+    record Cliff(double strength, double cut, double top, double land) {}
+
+    private Cliff cliffAt(int px, int pz, double wx, double wz, double base) {
+        Coasts.Cliffs c = coasts.cliffs();
+        if (c == null || !coasts.coastal(px, pz)) {
+            return null;
+        }
+        int land = pixelIndex(px, pz);
+        if (land != oceanIndex && coasts.beachOf(land) < 0) {
+            return null;
+        }
+        long salt = mix(seed() ^ 0x434C494646L);
+        double m = valueNoise(wx / c.scale(), wz / c.scale(), salt);
+        double strength = Math.max(0, Math.min(1, (m - c.threshold()) / c.blend()));
+        strength = strength * strength * (3 - 2 * strength) * (1 - riverCut(wx, wz, base));
+        if (strength <= 0) {
+            return null;
+        }
+        double sea = seaLevel();
+        double cut = sea + c.cut() + c.wiggle() * valueNoise(wx / c.wiggleScale(), wz / c.wiggleScale(), salt * 31 + 7);
+        double landHeight = Math.max(land == oceanIndex ? sea + 4 : biomeHeights[land], cut + 4);
+        double top = Math.max(landHeight, sea + c.minHeight())
+                + c.extra() * (0.5 + 0.5 * valueNoise(wx / c.heightScale(), wz / c.heightScale(), salt * 17 + 3))
+                + c.rough() * valueNoise(wx / c.roughScale(), wz / c.roughScale(), salt * 13 + 5);
+        return new Cliff(strength, cut, top, landHeight);
+    }
+
+    /**
+     * A designed steep place a column belongs to: a sea cliff, a wall ({@link Walls}: Rivendell, the river gorges) or a
+     * canyon river; its kind ("sea_cliff", the wall's name, "canyon"), how strongly (0..1) and its waterfalls per chunk.
+     */
+    public record Steep(String kind, double strength, double falls) {}
+
+    /** The designed steep place at a column ({@link Steep}), or null: natural slopes are left alone. */
+    public Steep steepAt(int blockX, int blockZ) {
+        double wx = wobbledX(blockX, blockZ);
+        double wz = wobbledZ(blockX, blockZ);
+        int px = (int) Math.floor(wx / blocksPerPixel + originX);
+        int pz = (int) Math.floor(wz / blocksPerPixel + originZ);
+        double base = smoothed(wx, wz, biomeHeights);
+        Walls.At wall = wallAt(wx, wz);
+        if (wall != null && Math.abs(wallDistance(wall, base, wx, wz)) < wall.kind().inland()) {
+            return new Steep(wall.kind().name(), 1, wall.kind().falls());
+        }
+        Cliff cl = cliffAt(px, pz, wx, wz, base);
+        if (cl != null && cl.strength() > 0.3) {
+            return new Steep("sea_cliff", cl.strength(), 0.06);
+        }
+        if (canyons != null && rivers != null) {
+            double canyon = canyonAt(wx, wz) * rivers.strength(base);
+            if (canyon > 0.3 && rivers.reach(wx, wz) < canyons[4]) {
+                return new Steep("canyon", canyon, 0.5);
+            }
+        }
+        return null;
+    }
+
+    /** How strongly a small river runs in a canyon at a column (0..1, 0 away from canyon country). For tests. */
+    public double canyonStrengthAt(int blockX, int blockZ) {
+        return canyonAt(wobbledX(blockX, blockZ), wobbledZ(blockX, blockZ));
+    }
+
+    /** The name of the wall whose line lies within {@code blocks} of a column, or null. For tests and tools. */
+    public String wallNear(int blockX, int blockZ, double blocks) {
+        double wx = wobbledX(blockX, blockZ);
+        double wz = wobbledZ(blockX, blockZ);
+        Walls.At wall = wallAt(wx, wz);
+        return wall != null && Math.abs(wallDistance(wall, smoothed(wx, wz, biomeHeights), wx, wz)) <= blocks
+                ? wall.kind().name() : null;
+    }
+
+    /** How strongly a column lies on a sea cliff stretch, 0..1 (0 off the coast). For tests and tools. */
+    public double seaCliffAt(int blockX, int blockZ) {
+        double wx = wobbledX(blockX, blockZ);
+        double wz = wobbledZ(blockX, blockZ);
+        Cliff cl = cliffAt((int) Math.floor(wx / blocksPerPixel + originX),
+                (int) Math.floor(wz / blocksPerPixel + originZ), wx, wz, smoothed(wx, wz, biomeHeights));
+        return cl == null ? 0 : cl.strength();
+    }
+
+    /**
+     * Blocks from a cliff's shore line (landward positive): the smoothed height's distance from the cut over its
+     * slope there, so the face is as sharp at a narrow inlet as on an open coast.
+     */
+    private double shoreDistance(Cliff cl, double base, double wx, double wz) {
+        double gx = smoothed(wx + 2, wz, biomeHeights) - smoothed(wx - 2, wz, biomeHeights);
+        double gz = smoothed(wx, wz + 2, biomeHeights) - smoothed(wx, wz - 2, biomeHeights);
+        double slope = Math.max(0.02, Math.sqrt(gx * gx + gz * gz) / 4);
+        return (base - cl.cut()) / slope;
+    }
+
+    /** How much a cliff lifts a column on its land side: 1 at the shore line, easing to 0 inland. */
+    private double cliffLift(double distance) {
+        double w = Math.max(0, 1 - distance / coasts.cliffs().inland());
+        return w * w * (3 - 2 * w);
+    }
+
+    /** The ground of a sea cliff stretch: lifted to the cliff's top on the land side, sea stacks offshore. */
+    private double cliffGround(double ground, double base, Cliff cl, int blockX, int blockZ, double wx, double wz) {
+        Coasts.Cliffs c = coasts.cliffs();
+        if (base >= cl.cut()) {
+            double distance = shoreDistance(cl, base, wx, wz);
+            double edge = Math.min(1, distance / c.face());
+            edge = edge * edge * (3 - 2 * edge);
+            double target = ground + (cl.top() - ground) * cliffLift(distance);
+            return target > ground ? ground + cl.strength() * edge * (target - ground) : ground;
+        }
+        // offshore: a sea stack in this cell or a neighbour, standing where the cliff is strong
+        int cell = c.stackCell();
+        int cx = Math.floorDiv(blockX, cell);
+        int cz = Math.floorDiv(blockZ, cell);
+        long salt = mix(seed() ^ 0x535441434BL);
+        for (int i = -1; i <= 1; i++) {
+            for (int k = -1; k <= 1; k++) {
+                long h = mix((cx + i) * 0x9E3779B97F4A7C15L ^ (cz + k) * 0xC2B2AE3D27D4EB4FL ^ salt);
+                if (unit(h, 0) >= c.stackChance()) {
+                    continue;
+                }
+                double sx = (cx + i + 0.2 + 0.6 * unit(h, 1)) * cell;
+                double sz = (cz + k + 0.2 + 0.6 * unit(h, 2)) * cell;
+                double r = c.stackMin() + (c.stackMax() - c.stackMin()) * unit(h, 3);
+                double d = Math.sqrt((blockX - sx) * (blockX - sx) + (blockZ - sz) * (blockZ - sz));
+                if (d > r) {
+                    continue;
+                }
+                double swx = wobbledX((int) sx, (int) sz);
+                double swz = wobbledZ((int) sx, (int) sz);
+                double sbase = smoothed(swx, swz, biomeHeights);
+                Cliff at = cliffAt((int) Math.floor(swx / blocksPerPixel + originX),
+                        (int) Math.floor(swz / blocksPerPixel + originZ), swx, swz, sbase);
+                if (at == null || at.strength() < 0.6) {
+                    continue;
+                }
+                double off = -shoreDistance(at, sbase, swx, swz);
+                if (off < c.offshoreMin() || off > c.offshoreMax()) {
+                    continue;
+                }
+                double peak = seaLevel() + (at.top() - seaLevel()) * (0.55 + 0.4 * unit(h, 4));
+                double t = d / r;
+                ground = Math.max(ground, peak - (peak - (seaLevel() - 3)) * Math.pow(t, 6));
+            }
+        }
+        return ground;
     }
 
     private double riverCut(double wx, double wz, double ground) {

@@ -133,7 +133,15 @@
       "lotr_port:plant_flowers/marigold_r10",
       "lotr_port:plant_flowers/minecraft_dandelion_r16",
       "lotr_port:plant_flowers/minecraft_poppy_r8",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/dunland/forest",
+      "lotr_port:trees/variant/dunland/light_forest",
+      "lotr_port:trees/variant/dunland/wooded_hills",
+      "lotr_port:dunland_variant/hills_grass",
+      "lotr_port:dunland_variant/meadow_flowers_0",
+      "lotr_port:dunland_variant/meadow_flowers_1",
+      "lotr_port:dunland_variant/meadow_flowers_2",
+      "lotr_port:dunland_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

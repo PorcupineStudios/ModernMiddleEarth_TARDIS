@@ -10,6 +10,28 @@
     "lotr_port:harad_ruined_fort/2"
   ],
   "rolls": {
+    "lotr_port:haradwaith_drylands": [
+      2000,
+      4000,
+      1000,
+      2000,
+      2000,
+      3000
+    ],
+    "lotr_port:last_desert": [
+      3000,
+      3000,
+      2000,
+      1500,
+      3000
+    ],
+    "lotr_port:lostladen": [
+      3000,
+      3000,
+      2000,
+      1500,
+      3000
+    ],
     "lotr_port:near_harad": [
       3000,
       3000,
@@ -18,6 +40,13 @@
       3000
     ],
     "lotr_port:near_harad_hills": [
+      3000,
+      3000,
+      2000,
+      1500,
+      3000
+    ],
+    "lotr_port:near_harad_red_desert": [
       3000,
       3000,
       2000,
@@ -40,8 +69,12 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:haradwaith_drylands": 0.886,
+    "lotr_port:last_desert": 0.2898,
+    "lotr_port:lostladen": 0.3864,
     "lotr_port:near_harad": 0.966,
     "lotr_port:near_harad_hills": 0.738,
+    "lotr_port:near_harad_red_desert": 0.5796,
     "lotr_port:near_harad_riverbank": 0.87,
     "lotr_port:near_harad_semi_desert": 0.886
   },

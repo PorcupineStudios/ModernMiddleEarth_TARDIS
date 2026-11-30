@@ -140,7 +140,12 @@
       "lotr_port:lush_cave_clay",
       "lotr_port:lush_cave_vegetation",
       "lotr_port:lush_cave_azalea",
-      "lotr_port:lush_cave_spore_blossom"
+      "lotr_port:lush_cave_spore_blossom",
+      "lotr_port:trees/variant/far_harad_kanuka/woodland",
+      "lotr_port:trees/variant/far_harad_kanuka/scrub",
+      "lotr_port:far_harad_kanuka_variant/scrub_brambles",
+      "lotr_port:far_harad_kanuka_variant/grassland_grass",
+      "lotr_port:far_harad_kanuka_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

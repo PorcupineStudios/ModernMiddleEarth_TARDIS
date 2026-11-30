@@ -10,6 +10,9 @@
     "lotr_port:gundabad_camp/2"
   ],
   "rolls": {
+    "lotr_port:anduin_floodmeadows": [
+      1500
+    ],
     "lotr_port:anduin_hills": [
       1500
     ],
@@ -17,6 +20,9 @@
       1500
     ],
     "lotr_port:gladden_fields": [
+      1500
+    ],
+    "lotr_port:gladden_iris_fens": [
       1500
     ],
     "lotr_port:lone_lands": [
@@ -27,9 +33,11 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:anduin_floodmeadows": 1.0,
     "lotr_port:anduin_hills": 0.926,
     "lotr_port:anduin_vale": 1.0,
     "lotr_port:gladden_fields": 0.418,
+    "lotr_port:gladden_iris_fens": 0.418,
     "lotr_port:lone_lands": 1.0,
     "lotr_port:lone_lands_hills": 0.977
   },

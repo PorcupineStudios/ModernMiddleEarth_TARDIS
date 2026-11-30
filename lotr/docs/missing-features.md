@@ -12,8 +12,8 @@ one is done, close the issue and trim the line here.
 
 - **World:** Utumno (dimension, layers, caves, return portal) and the ring/elven/Morgul portals; fixed builds at map
   coordinates (Minas Tirith, Isengard walls, Rammas Echor, other waypoint settlements); LOTR's small dwarven mines (Moria is a delve now, `docs/delves.md`; the
-  mines could be small delves) and Taurëdain pyramids; villages are one fixed layout per seed; sky (sun/moon/stars, northern lights), sandstorms, Mordor ash,
-  seasonal grass, holidays.
+  mines could be small delves) and Taurëdain pyramids; villages are one fixed layout per seed; sky (sun/moon/stars, northern lights), sandstorms as weather (deserts have
+  drifting dust and Mordor ash particles since 2026-11-30), seasonal grass, holidays.
 - **NPCs:** LOTR's wild families (hobbit/dwarf/man marriage, rings, children; colonists already marry and have
   children through colony events); travelling traders and scrap traders; Sauron;
   skeletal wraith (an unused class in LOTR 36.15, never registered); Gollum's fishing and inventory; troll chieftain boss fight; spider webs
@@ -34,8 +34,9 @@ one is done, close the issue and trim the line here.
   Angmar and Mordor towers, Rivendell and High Elven halls; `StructureExporter` builds only `structure2`);
   Dale crackers; animal and butterfly jars; LOTR's fishing hook
   and loot; the rideable barrel; anvil owner engraving and gem-coloured names; the mini-quest tracker and retrieve
-  and welcome quests; the command sword's marker; world features (streams, troll
-  hoards, skull piles, Ent jars, cave cobwebs, blasted land, obsidian gravel); most of LOTR's 26 particle effects.
+  and welcome quests; the command sword's marker; marsh lights as LOTR drew them (the Dead Marshes have glow
+  particles since 2026-11-30; streams, troll hoards, skull piles, Ent jars, cave cobwebs, blasted land and obsidian
+  gravel are in, `worldgen-regions.md`); most of LOTR's 26 particle effects.
 
 Done since the list was written (don't redo): sounds, music, enchantments, achievements/titles, lore books,
 creatures with LOTR models and animations, animals, invasions, 11 village kinds, drinks and kegs, set-down vessels,

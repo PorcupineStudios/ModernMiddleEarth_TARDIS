@@ -10,6 +10,10 @@
     "lotr_port:ruined_house/2"
   ],
   "rolls": {
+    "lotr_port:anduin_floodmeadows": [
+      1500,
+      2000
+    ],
     "lotr_port:anduin_hills": [
       1500,
       2000
@@ -43,7 +47,16 @@
       1000,
       2000
     ],
+    "lotr_port:eryn_vorn_blackwoods": [
+      2000,
+      1000,
+      2000
+    ],
     "lotr_port:gladden_fields": [
+      1500,
+      2000
+    ],
+    "lotr_port:gladden_iris_fens": [
       1500,
       2000
     ],
@@ -69,12 +82,18 @@
       3000,
       2000
     ],
+    "lotr_port:wilderland_long_grass": [
+      2000,
+      3000,
+      2000
+    ],
     "lotr_port:wilderland_north": [
       2000,
       2000
     ]
   },
   "lotr_success": {
+    "lotr_port:anduin_floodmeadows": 0.741,
     "lotr_port:anduin_hills": 0.537,
     "lotr_port:anduin_vale": 0.741,
     "lotr_port:angle": 0.617,
@@ -82,12 +101,15 @@
     "lotr_port:eriador": 0.52,
     "lotr_port:eriador_downs": 0.585,
     "lotr_port:eryn_vorn": 0.359,
+    "lotr_port:eryn_vorn_blackwoods": 0.359,
     "lotr_port:gladden_fields": 0.204,
+    "lotr_port:gladden_iris_fens": 0.204,
     "lotr_port:long_marshes": 0.235,
     "lotr_port:minhiriath": 0.831,
     "lotr_port:pukel": 0.458,
     "lotr_port:swanfleet": 0.175,
     "lotr_port:wilderland": 0.479,
+    "lotr_port:wilderland_long_grass": 0.479,
     "lotr_port:wilderland_north": 0.582
   },
   "salt": 564477695,

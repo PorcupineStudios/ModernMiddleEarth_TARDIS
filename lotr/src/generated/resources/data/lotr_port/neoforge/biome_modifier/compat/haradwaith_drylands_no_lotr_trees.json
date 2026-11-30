@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:haradwaith_drylands",
   "features": [
-    "lotr_port:trees/near_harad_semi_desert"
+    "lotr_port:trees/near_harad_semi_desert",
+    "lotr_port:trees/variant/near_harad_semi_desert/scrubland"
   ],
   "steps": [
     "vegetal_decoration"

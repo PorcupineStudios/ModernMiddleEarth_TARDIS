@@ -12,10 +12,14 @@
   "rolls": {
     "lotr_port:midgewater": [
       100
+    ],
+    "lotr_port:midgewater_fens": [
+      100
     ]
   },
   "lotr_success": {
-    "lotr_port:midgewater": 0.3
+    "lotr_port:midgewater": 0.3,
+    "lotr_port:midgewater_fens": 0.3
   },
   "salt": 1501478468,
   "ground": 0,

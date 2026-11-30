@@ -6,11 +6,16 @@
   "terrain_adaptation": "beard_thin",
   "templates": [
     "lotr_port:small_stone_ruin/0",
-    "lotr_port:small_stone_ruin/1",
     "lotr_port:small_stone_ruin/2"
   ],
   "rolls": {
     "lotr_port:dor_en_ernil": [
+      800,
+      1000,
+      1000,
+      600
+    ],
+    "lotr_port:dor_en_ernil_groves": [
       800,
       1000,
       1000,
@@ -26,6 +31,10 @@
       3000,
       600
     ],
+    "lotr_port:harnedor_scrublands": [
+      3000,
+      600
+    ],
     "lotr_port:harondor": [
       3000,
       600
@@ -36,6 +45,14 @@
       3000,
       3000,
       800,
+      600
+    ],
+    "lotr_port:rhun": [
+      1000,
+      600
+    ],
+    "lotr_port:rhun_forest": [
+      1000,
       600
     ],
     "lotr_port:rhun_land": [
@@ -57,12 +74,16 @@
   },
   "lotr_success": {
     "lotr_port:dor_en_ernil": 0.784,
+    "lotr_port:dor_en_ernil_groves": 0.784,
     "lotr_port:dor_en_ernil_hills": 0.854,
     "lotr_port:harnedor": 0.733,
+    "lotr_port:harnedor_scrublands": 0.733,
     "lotr_port:harondor": 0.877,
     "lotr_port:long_marshes": 0.255,
+    "lotr_port:rhun": 0.1935,
+    "lotr_port:rhun_forest": 0.1161,
     "lotr_port:rhun_land": 0.774,
-    "lotr_port:rhun_land_hills": 0.757,
+    "lotr_port:rhun_land_hills": 0.387,
     "lotr_port:wilderland_north": 0.824
   },
   "salt": 1655068493,

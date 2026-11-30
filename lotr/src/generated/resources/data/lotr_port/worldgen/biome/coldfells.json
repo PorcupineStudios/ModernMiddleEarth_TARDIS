@@ -156,7 +156,10 @@
       "minecraft:glow_lichen",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_berry_common"
+      "minecraft:patch_berry_common",
+      "lotr_port:trees/variant/coldfells/wooded_slopes",
+      "lotr_port:coldfells_variant/crags_grey_boulder",
+      "lotr_port:coldfells_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

@@ -12,6 +12,12 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.003
     }
   },
   "spawners": {
@@ -107,7 +113,10 @@
       "lotr_port:plant_flowers/red_sand_gem_r40",
       "lotr_port:plant_flowers/southbells_r25",
       "lotr_port:plant_flowers/yellow_sand_gem_r25",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/near_harad_semi_desert/scrubland",
+      "lotr_port:near_harad_semi_desert_variant/scrubland_brambles",
+      "lotr_port:near_harad_semi_desert_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

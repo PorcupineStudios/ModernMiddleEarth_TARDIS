@@ -1,6 +1,8 @@
 {
   "values": [
+    "lotr_port:lostladen",
     "lotr_port:near_harad",
-    "lotr_port:near_harad_hills"
+    "lotr_port:near_harad_hills",
+    "lotr_port:near_harad_red_desert"
   ]
 }

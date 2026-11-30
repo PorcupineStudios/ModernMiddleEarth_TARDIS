@@ -139,7 +139,16 @@
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
-      "lotr_port:mirkwood_enchanted/webs"
+      "lotr_port:trees/variant/mirkwood_corrupted/dense",
+      "lotr_port:mirkwood_corrupted_variant/glade_grass",
+      "lotr_port:mirkwood_corrupted_variant/glade_ferns",
+      "lotr_port:mirkwood_enchanted/webs",
+      "lotr_port:trees/variant/mirkwood_north/dense",
+      "lotr_port:mirkwood_north_variant/glade_flowers_0",
+      "lotr_port:mirkwood_north_variant/glade_flowers_1",
+      "lotr_port:mirkwood_north_variant/glade_flowers_2",
+      "lotr_port:mirkwood_north_variant/glade_grass",
+      "lotr_port:mirkwood_north_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:wetwang_reedbeds",
   "features": [
-    "lotr_port:trees/nindalf"
+    "lotr_port:trees/nindalf",
+    "lotr_port:trees/variant/nindalf/upland"
   ],
   "steps": [
     "vegetal_decoration"

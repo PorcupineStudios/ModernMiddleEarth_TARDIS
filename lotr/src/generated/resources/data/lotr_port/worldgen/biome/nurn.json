@@ -87,7 +87,10 @@
       "lotr_port:plant_grass/thistle_r16",
       "lotr_port:plant_grass/wheatgrass_r2",
       "lotr_port:plant_grass/minecraft_short_grass_c1",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:nurn_variant/wasteland_coarse_ground",
+      "lotr_port:nurn_variant/wasteland_grey_boulder",
+      "lotr_port:trees/variant/nurn/dead_wood"
     ],
     [
       "lotr_port:road_verge",

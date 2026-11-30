@@ -10,6 +10,13 @@
     "lotr_port:mumak_skeleton/2"
   ],
   "rolls": {
+    "lotr_port:haradwaith_drylands": [
+      2000,
+      4000,
+      1000,
+      2000,
+      2000
+    ],
     "lotr_port:near_harad_riverbank": [
       3000,
       500,
@@ -24,6 +31,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:haradwaith_drylands": 0.841,
     "lotr_port:near_harad_riverbank": 0.762,
     "lotr_port:near_harad_semi_desert": 0.841
   },

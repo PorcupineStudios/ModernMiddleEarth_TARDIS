@@ -12,10 +12,14 @@
   "rolls": {
     "lotr_port:lebennin": [
       800
+    ],
+    "lotr_port:lebennin_flower_fields": [
+      800
     ]
   },
   "lotr_success": {
-    "lotr_port:lebennin": 0.198
+    "lotr_port:lebennin": 0.198,
+    "lotr_port:lebennin_flower_fields": 0.198
   },
   "salt": 2113249430,
   "ground": 0,

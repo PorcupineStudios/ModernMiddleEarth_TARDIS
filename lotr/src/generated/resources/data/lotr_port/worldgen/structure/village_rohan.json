@@ -9,6 +9,9 @@
     "lotr_port:village_rohan/1"
   ],
   "rolls": {
+    "lotr_port:eastemnet_tall_grass": [
+      1
+    ],
     "lotr_port:rohan": [
       1
     ],
@@ -17,6 +20,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:eastemnet_tall_grass": 0.0030581039755351682,
     "lotr_port:rohan": 0.0030581039755351682,
     "lotr_port:wold": 0.0030581039755351682
   },

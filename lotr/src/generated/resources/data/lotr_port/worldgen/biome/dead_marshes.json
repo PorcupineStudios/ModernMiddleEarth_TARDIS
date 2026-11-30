@@ -13,7 +13,13 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 8348751
+    "grass_color": 8348751,
+    "particle": {
+      "options": {
+        "type": "minecraft:glow"
+      },
+      "probability": 0.002
+    }
   },
   "spawners": {
     "ambient": [

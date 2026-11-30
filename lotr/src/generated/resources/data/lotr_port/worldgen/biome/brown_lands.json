@@ -13,7 +13,13 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 11373417
+    "grass_color": 11373417,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.003
+    }
   },
   "spawners": {
     "ambient": [
@@ -94,7 +100,10 @@
       "lotr_port:plant/dried_reeds_0_1",
       "lotr_port:plant_grass/short_grass_c1",
       "lotr_port:plant_grass/minecraft_short_grass_r2",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:brown_lands_variant/wasteland_coarse_ground",
+      "lotr_port:brown_lands_variant/wasteland_grey_boulder",
+      "lotr_port:trees/variant/brown_lands/dead_wood"
     ],
     [
       "lotr_port:road_verge",

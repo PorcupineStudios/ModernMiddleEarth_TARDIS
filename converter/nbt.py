@@ -1,4 +1,5 @@
-"""A small NBT writer for structure templates (.nbt, gzipped). Values: Byte/Int/Double wrappers, str, list, dict."""
+"""A small NBT writer and reader for structure templates (.nbt, gzipped). Values: Byte/Int/Double wrappers, str, list,
+dict (what write() writes, so read() round-trips the converter's own templates)."""
 import gzip
 import struct
 
@@ -62,3 +63,48 @@ def write(path, root):
     data = struct.pack(">b", 10) + _str("") + _payload(root)
     with gzip.GzipFile(path, "wb", mtime=0) as f:
         f.write(data)
+
+
+def read(path):
+    """Reads a gzipped NBT file written by write() (bytes, ints, doubles, strings, lists, compounds) as its root."""
+    with gzip.open(path) as f:
+        buf = f.read()
+    pos = [0]
+
+    def take(fmt, n):
+        v = struct.unpack_from(fmt, buf, pos[0])[0]
+        pos[0] += n
+        return v
+
+    def string():
+        n = take(">H", 2)
+        s = buf[pos[0]:pos[0] + n].decode("utf-8")
+        pos[0] += n
+        return s
+
+    def payload(t):
+        if t == 1:
+            return Byte(take(">b", 1))
+        if t == 3:
+            return Int(take(">i", 4))
+        if t == 6:
+            return Double(take(">d", 8))
+        if t == 8:
+            return string()
+        if t == 9:
+            inner = take(">b", 1)
+            return [payload(inner) for _ in range(take(">i", 4))]
+        if t == 10:
+            out = {}
+            while True:
+                tt = take(">b", 1)
+                if tt == 0:
+                    return out
+                key = string()
+                out[key] = payload(tt)
+        raise ValueError(f"NBT tag {t} is not one write() writes")
+
+    if take(">b", 1) != 10:
+        raise ValueError(f"{path}: root is not a compound")
+    string()
+    return payload(10)

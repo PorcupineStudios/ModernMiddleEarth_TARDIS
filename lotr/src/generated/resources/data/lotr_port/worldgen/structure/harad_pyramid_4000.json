@@ -10,12 +10,17 @@
     "lotr_port:harad_pyramid/2"
   ],
   "rolls": {
+    "lotr_port:haradwaith_drylands": [
+      2000,
+      4000
+    ],
     "lotr_port:near_harad_semi_desert": [
       2000,
       4000
     ]
   },
   "lotr_success": {
+    "lotr_port:haradwaith_drylands": 0.273,
     "lotr_port:near_harad_semi_desert": 0.273
   },
   "salt": 1388557420,

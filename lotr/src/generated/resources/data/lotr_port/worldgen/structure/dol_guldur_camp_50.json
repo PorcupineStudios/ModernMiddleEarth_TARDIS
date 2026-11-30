@@ -15,10 +15,38 @@
       160,
       80,
       50
+    ],
+    "lotr_port:dol_guldur_shadow_woods": [
+      5,
+      160,
+      80,
+      50
+    ],
+    "lotr_port:mirkwood_corrupted": [
+      5,
+      160,
+      80,
+      50
+    ],
+    "lotr_port:mirkwood_enchanted": [
+      5,
+      160,
+      80,
+      50
+    ],
+    "lotr_port:mirkwood_spider_nests": [
+      5,
+      160,
+      80,
+      50
     ]
   },
   "lotr_success": {
-    "lotr_port:dol_guldur": 0.962
+    "lotr_port:dol_guldur": 0.962,
+    "lotr_port:dol_guldur_shadow_woods": 0.1924,
+    "lotr_port:mirkwood_corrupted": 0.1924,
+    "lotr_port:mirkwood_enchanted": 0.1924,
+    "lotr_port:mirkwood_spider_nests": 0.1924
   },
   "salt": 1968103478,
   "ground": 0,

@@ -13,7 +13,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:lebennin_flower_fields",
   "features": [
-    "lotr_port:trees/lebennin"
+    "lotr_port:trees/lebennin",
+    "lotr_port:trees/variant/lebennin/forest",
+    "lotr_port:trees/variant/lebennin/light_forest",
+    "lotr_port:trees/variant/lebennin/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"

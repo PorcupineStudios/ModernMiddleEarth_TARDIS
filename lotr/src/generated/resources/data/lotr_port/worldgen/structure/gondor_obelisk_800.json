@@ -16,6 +16,12 @@
       500,
       800
     ],
+    "lotr_port:ithilien_gardens": [
+      200,
+      500,
+      500,
+      800
+    ],
     "lotr_port:ithilien_hills": [
       200,
       500,
@@ -31,6 +37,7 @@
   },
   "lotr_success": {
     "lotr_port:ithilien": 0.653,
+    "lotr_port:ithilien_gardens": 0.653,
     "lotr_port:ithilien_hills": 0.944,
     "lotr_port:ithilien_wasteland": 0.889
   },

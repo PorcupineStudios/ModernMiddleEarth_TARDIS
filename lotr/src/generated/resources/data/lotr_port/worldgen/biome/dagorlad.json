@@ -12,6 +12,12 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:ash"
+      },
+      "probability": 0.006
     }
   },
   "spawners": {
@@ -91,7 +97,10 @@
       "lotr_port:trees/dagorlad",
       "lotr_port:plant/reeds_0_9",
       "lotr_port:plant/dried_reeds_0_1",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:dagorlad_variant/wasteland_coarse_ground",
+      "lotr_port:dagorlad_variant/wasteland_grey_boulder",
+      "lotr_port:trees/variant/dagorlad/dead_wood"
     ],
     [
       "lotr_port:road_verge",

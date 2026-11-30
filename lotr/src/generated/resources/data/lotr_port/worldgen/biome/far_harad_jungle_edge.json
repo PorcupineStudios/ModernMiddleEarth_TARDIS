@@ -146,7 +146,13 @@
       "lotr_port:lush_cave_spore_blossom",
       "minecraft:bamboo_light",
       "minecraft:patch_melon",
-      "minecraft:vines"
+      "minecraft:vines",
+      "lotr_port:trees/variant/far_harad_jungle_edge/dense",
+      "lotr_port:trees/variant/far_harad_jungle_edge/hills",
+      "lotr_port:far_harad_jungle_edge_variant/clearing_flowers_0",
+      "lotr_port:far_harad_jungle_edge_variant/clearing_flowers_1",
+      "lotr_port:far_harad_jungle_edge_variant/clearing_flowers_2",
+      "lotr_port:far_harad_jungle_edge_variant/clearing_grass"
     ],
     [
       "lotr_port:road_verge",

@@ -147,7 +147,12 @@
       "lotr_port:plant_extra/minecraft_sunflower_r40",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:rhun_land_hills_variant/tall_grass_grass",
+      "lotr_port:rhun_land_hills_variant/barren_coarse_ground",
+      "lotr_port:rhun_land_hills_variant/boulders_grey_boulder",
+      "lotr_port:rhun_land_hills_variant/boulders_mossy_boulder",
+      "lotr_port:trees/variant/rhun_land_hills/copses"
     ],
     [
       "lotr_port:road_verge",

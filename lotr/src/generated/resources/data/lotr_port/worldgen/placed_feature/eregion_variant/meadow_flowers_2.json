@@ -1,0 +1,25 @@
+{
+  "feature": "lotr_port:plant_patch/minecraft_dandelion_16",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "lotr_port:in_variant",
+      "variants": [
+        "meadow"
+      ]
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

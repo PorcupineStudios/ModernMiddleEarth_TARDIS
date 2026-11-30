@@ -148,7 +148,10 @@
       "lotr_port:plant_flowers/minecraft_dandelion_r10",
       "lotr_port:plant_flowers/minecraft_poppy_r16",
       "lotr_port:plant_extra/blackberry_bush_r40",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/iron_hills/wooded_slopes",
+      "lotr_port:iron_hills_variant/crags_grey_boulder",
+      "lotr_port:iron_hills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

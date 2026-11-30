@@ -17,6 +17,13 @@
       2000,
       6000
     ],
+    "lotr_port:harnedor_scrublands": [
+      3000,
+      600,
+      800,
+      2000,
+      6000
+    ],
     "lotr_port:harondor": [
       3000,
       600,
@@ -28,6 +35,7 @@
   },
   "lotr_success": {
     "lotr_port:harnedor": 0.721,
+    "lotr_port:harnedor_scrublands": 0.721,
     "lotr_port:harondor": 0.763
   },
   "salt": 477456998,

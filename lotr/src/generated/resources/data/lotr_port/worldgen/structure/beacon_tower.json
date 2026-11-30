@@ -10,6 +10,9 @@
     "lotr_port:beacon_tower/2"
   ],
   "rolls": {
+    "lotr_port:ered_nimrais_upland_meadows": [
+      100
+    ],
     "lotr_port:white_mountains": [
       100
     ],
@@ -18,6 +21,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:ered_nimrais_upland_meadows": 0.924,
     "lotr_port:white_mountains": 0.245,
     "lotr_port:white_mountains_foothills": 0.924
   },

@@ -6,7 +6,6 @@
   "terrain_adaptation": "beard_thin",
   "templates": [
     "lotr_port:small_stone_ruin/0",
-    "lotr_port:small_stone_ruin/1",
     "lotr_port:small_stone_ruin/2"
   ],
   "rolls": {
@@ -20,6 +19,16 @@
       300
     ],
     "lotr_port:angmar": [
+      300,
+      40,
+      40,
+      200,
+      200,
+      50,
+      400,
+      300
+    ],
+    "lotr_port:angmar_ashen_woods": [
       300,
       40,
       40,
@@ -47,6 +56,14 @@
       500,
       300
     ],
+    "lotr_port:dunland_scrub": [
+      25,
+      100,
+      40,
+      150,
+      500,
+      300
+    ],
     "lotr_port:eregion": [
       500,
       50,
@@ -60,6 +77,9 @@
       40,
       300
     ],
+    "lotr_port:trollshaw_pinewoods": [
+      300
+    ],
     "lotr_port:trollshaws": [
       300
     ]
@@ -67,10 +87,13 @@
   "lotr_success": {
     "lotr_port:adornland": 0.81,
     "lotr_port:angmar": 0.741,
+    "lotr_port:angmar_ashen_woods": 0.741,
     "lotr_port:angmar_mountains": 0.364,
     "lotr_port:dunland": 0.734,
+    "lotr_port:dunland_scrub": 0.734,
     "lotr_port:eregion": 0.774,
     "lotr_port:rohan_uruk_highlands": 0.929,
+    "lotr_port:trollshaw_pinewoods": 0.552,
     "lotr_port:trollshaws": 0.552
   },
   "salt": 1684903334,

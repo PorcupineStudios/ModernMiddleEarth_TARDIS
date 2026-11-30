@@ -17,7 +17,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:wilderland_long_grass",
   "features": [
-    "lotr_port:trees/wilderland"
+    "lotr_port:trees/wilderland",
+    "lotr_port:trees/variant/wilderland/forest",
+    "lotr_port:trees/variant/wilderland/light_forest",
+    "lotr_port:trees/variant/wilderland/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"

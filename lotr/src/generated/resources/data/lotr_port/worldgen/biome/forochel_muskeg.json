@@ -136,7 +136,10 @@
       "lotr_port:plant_flowers/minecraft_blue_orchid_r10",
       "lotr_port:plant_flowers/minecraft_dandelion_r12",
       "lotr_port:plant_flowers/minecraft_poppy_r8",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/tundra/spruce_clumps",
+      "lotr_port:tundra_variant/boulders_grey_boulder",
+      "lotr_port:tundra_variant/boulders_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

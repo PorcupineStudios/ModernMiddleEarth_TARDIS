@@ -16,14 +16,22 @@
     "lotr_port:entwash_mouth": [
       500
     ],
+    "lotr_port:ethir_anduin_marshes": [
+      500
+    ],
     "lotr_port:nindalf": [
+      500
+    ],
+    "lotr_port:wetwang_reedbeds": [
       500
     ]
   },
   "lotr_success": {
     "lotr_port:anduin_mouth": 0.331,
     "lotr_port:entwash_mouth": 0.267,
-    "lotr_port:nindalf": 0.095
+    "lotr_port:ethir_anduin_marshes": 0.331,
+    "lotr_port:nindalf": 0.095,
+    "lotr_port:wetwang_reedbeds": 0.095
   },
   "salt": 1584862872,
   "ground": 0,

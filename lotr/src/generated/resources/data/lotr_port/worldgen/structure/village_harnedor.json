@@ -12,12 +12,16 @@
     "lotr_port:harnedor": [
       1
     ],
+    "lotr_port:harnedor_scrublands": [
+      1
+    ],
     "lotr_port:harondor": [
       1
     ]
   },
   "lotr_success": {
     "lotr_port:harnedor": 0.0006944444444444445,
+    "lotr_port:harnedor_scrublands": 0.0006944444444444445,
     "lotr_port:harondor": 0.0006944444444444445
   },
   "salt": 896342615,

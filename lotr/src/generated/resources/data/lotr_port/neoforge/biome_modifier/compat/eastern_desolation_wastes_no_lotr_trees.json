@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:eastern_desolation_wastes",
   "features": [
-    "lotr_port:trees/eastern_desolation"
+    "lotr_port:trees/eastern_desolation",
+    "lotr_port:trees/variant/eastern_desolation/dead_wood"
   ],
   "steps": [
     "vegetal_decoration"

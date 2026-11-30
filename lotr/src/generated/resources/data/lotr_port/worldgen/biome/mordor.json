@@ -14,7 +14,13 @@
       "offset": 2.0
     },
     "grass_color": 5980459,
-    "foliage_color": 6508333
+    "foliage_color": 6508333,
+    "particle": {
+      "options": {
+        "type": "minecraft:ash"
+      },
+      "probability": 0.025
+    }
   },
   "spawners": {
     "ambient": [
@@ -81,7 +87,10 @@
       "lotr_port:plant_grass/mordor_scrub_r2",
       "lotr_port:plant_extra/stabbing_thorn_r16",
       "lotr_port:plant_extra/withered_moss_r32",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:mordor_variant/wasteland_coarse_ground",
+      "lotr_port:mordor_variant/wasteland_grey_boulder",
+      "lotr_port:trees/variant/mordor/dead_wood"
     ],
     [
       "lotr_port:road_verge",

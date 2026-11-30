@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:ered_luin_pine_slopes",
   "features": [
-    "lotr_port:trees/blue_mountains_foothills"
+    "lotr_port:trees/blue_mountains_foothills",
+    "lotr_port:trees/variant/blue_mountains_foothills/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

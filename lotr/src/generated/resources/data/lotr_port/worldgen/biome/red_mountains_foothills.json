@@ -133,7 +133,10 @@
       "lotr_port:bee_nests_rare",
       "minecraft:patch_tall_grass_2",
       "lotr_port:vanilla_flowers_sparse",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/red_mountains_foothills/wooded_slopes",
+      "lotr_port:red_mountains_foothills_variant/crags_grey_boulder",
+      "lotr_port:red_mountains_foothills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

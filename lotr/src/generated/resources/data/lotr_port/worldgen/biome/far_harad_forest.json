@@ -158,7 +158,13 @@
       "lotr_port:lush_cave_spore_blossom",
       "minecraft:bamboo_light",
       "minecraft:patch_melon",
-      "minecraft:vines"
+      "minecraft:vines",
+      "lotr_port:trees/variant/far_harad_forest/dense",
+      "lotr_port:far_harad_forest_variant/glade_flowers_0",
+      "lotr_port:far_harad_forest_variant/glade_flowers_1",
+      "lotr_port:far_harad_forest_variant/glade_flowers_2",
+      "lotr_port:far_harad_forest_variant/glade_grass",
+      "lotr_port:far_harad_forest_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

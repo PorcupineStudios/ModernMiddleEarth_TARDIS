@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:fangorn",
+    "lotr_port:fangorn_clearing"
+  ],
+  "features": "lotr_port:details/ent_jar",
+  "step": "vegetal_decoration"
+}

@@ -10,6 +10,11 @@
     "lotr_port:ruined_dwarven_tower/2"
   ],
   "rolls": {
+    "lotr_port:grey_mountain_boreal_woods": [
+      500,
+      1000,
+      1000
+    ],
     "lotr_port:grey_mountains": [
       500,
       1000,
@@ -32,6 +37,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:grey_mountain_boreal_woods": 0.222,
     "lotr_port:grey_mountains": 0.008,
     "lotr_port:grey_mountains_foothills": 0.222,
     "lotr_port:misty_mountains": 0.041,

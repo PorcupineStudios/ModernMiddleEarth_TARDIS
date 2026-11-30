@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:northern_golden_larchwoods",
   "features": [
-    "lotr_port:trees/taiga"
+    "lotr_port:trees/taiga",
+    "lotr_port:trees/variant/taiga/spruce_clumps"
   ],
   "steps": [
     "vegetal_decoration"

@@ -12,6 +12,12 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.004
     }
   },
   "spawners": {
@@ -107,7 +113,10 @@
       "lotr_port:plant_flowers/southbells_r32",
       "lotr_port:plant_flowers/yellow_sand_gem_r25",
       "lotr_port:plant_extra/wildberry_bush_r32",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/lostladen/scrubland",
+      "lotr_port:lostladen_variant/scrubland_brambles",
+      "lotr_port:lostladen_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

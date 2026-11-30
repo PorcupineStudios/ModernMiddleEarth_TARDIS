@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:spring_feature",
+  "config": {
+    "state": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "falling": "true"
+      }
+    },
+    "requires_block_below": false,
+    "rock_count": 4,
+    "hole_count": 1,
+    "valid_blocks": [
+      "minecraft:stone",
+      "minecraft:andesite",
+      "minecraft:diorite",
+      "minecraft:granite",
+      "minecraft:tuff",
+      "minecraft:deepslate",
+      "minecraft:dirt",
+      "minecraft:snow_block",
+      "minecraft:calcite",
+      "lotr_port:weathered_stone",
+      "lotr_port:lichen_stone"
+    ]
+  }
+}

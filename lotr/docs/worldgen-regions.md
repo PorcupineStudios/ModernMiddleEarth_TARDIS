@@ -108,3 +108,33 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   patches over their LOTR base by regions.py (`compat.extend`); base everything plus grass/foliage halfway to the mod
   biome's; biome modifiers `neoforge/biome_modifier/compat/` add the mod biome's own vegetation and take out the
   base's `trees/<base>` when that mod is installed (first listed source wins). Not looked at in game with either mod.
+
+## Variety patches, peoples and details for every land (2026-11-30 worldgen audit)
+- Variety patches (`converter/variety.py`, after wilds.py): only the Shire, its marshes, Eriador, Minhiriath and
+  Enedwaith had LOTR's variant patches, so 108 biomes whose woods LOTR grew in variant patches got one tree per 10
+  chunks (`trees.py`: `treesPerChunk` 0 -> 1 in 10). 146 more biomes (sub-biomes take their base's) get patches by
+  family: temperate (forest, light forest, wooded hills, hills, meadow), steppe, desert (dunes, scrub, rocky, flats),
+  savanna, jungle, woodland (dense, glades: the biome's own trees are kept out of glades by `in_variant` with
+  `"plain"` and every other kind), cold, barren, foothills, marsh. Trees are the biome's own mix (`trees/<biome>`),
+  placed as `trees/variant/<biome>/<kind>` so compat.py's "no LOTR trees with the mod" modifiers take them. The
+  families are this port's: LOTR's own per-biome lists weren't read (see `lotr-1710-worldgen.md`). GameTest
+  `plainBiomesHaveVarietyPatches`.
+- Edge biomes: `converter/edges.py` (after regions.py) writes map.json `coasts`, `patches`, `walls`,
+  `rivers.canyons` and the cliff-face feature; `extend()` adds Forodwaith's glacier patches to regions.py's layer
+  (~31% of Forodwaith). Sub-biomes take their base's beach. GameTest `edgeBiomesArePlaced` (all nine).
+- Peoples (`converter/peoples.py`, before regions.py): spawn tables for the lands LOTR left empty (Rhun from
+  rhun_land, Far Harad's bushland and kanuka from far_harad, the cloud forest, mangroves and swamps from the jungle,
+  the Last Desert and Lostladen from Near Harad, the Brown Lands' night raiders from Dagorlad, marsh-wraiths in the
+  Dead Marshes, wicked dwarves and trolls in the Red, Wind and Harad mountains, marked `wilderness` so borders.py
+  leaves them nobody's), buildings rolled like a neighbour's at a fraction (`BUILDINGS`), and two wraiths set beside
+  the lowest chests of each Harad pyramid tomb (`GUARDS`; LOTR's tomb spawners weren't exported). GameTest
+  `emptyLandsArePeopled`.
+- Details (`converter/details.py`, before regions.py; biome modifiers `neoforge/biome_modifier/details/`): mountain
+  streams (vanilla spring feature on mountain faces, y 70-420: no biome had fluid springs), lava falls in Mordor, skull
+  piles, Gorgoroth's obsidian gravel and scorched patches, troll hoards (treasure piles, skulls), Ent jars in Fangorn,
+  cave cobwebs everywhere; the air as biome particles: ash over Mordor, dust over Harad's deserts, snow in
+  Forodwaith, pale lights over the Dead Marshes. GameTest `worldDetailsAreInTheirLands`.
+- Fixes: sub-biome patches now roll their base's LOTR structures (regions.py copies `rolls`/`lotr_success`; the seas
+  by latitude roll the ocean's; GameTest `everyTaggedBiomeRollsItsStructures`); rivers keep a sub-biome's own ground
+  only for the cursed water or where the base keeps its own (`subBiomeRiversStayRivers`); "Hollows of the Woody End"
+  stays in the Woody End (compat.py `at`), not Bindbole Wood.

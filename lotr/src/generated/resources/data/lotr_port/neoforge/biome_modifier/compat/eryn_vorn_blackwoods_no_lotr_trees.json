@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:eryn_vorn_blackwoods",
   "features": [
-    "lotr_port:trees/eryn_vorn"
+    "lotr_port:trees/eryn_vorn",
+    "lotr_port:trees/variant/eryn_vorn/dense"
   ],
   "steps": [
     "vegetal_decoration"

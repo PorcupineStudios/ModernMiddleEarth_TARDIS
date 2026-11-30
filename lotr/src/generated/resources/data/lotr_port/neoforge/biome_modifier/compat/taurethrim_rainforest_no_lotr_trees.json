@@ -17,7 +17,9 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:taurethrim_rainforest",
   "features": [
-    "lotr_port:trees/far_harad_jungle"
+    "lotr_port:trees/far_harad_jungle",
+    "lotr_port:trees/variant/far_harad_jungle/dense",
+    "lotr_port:trees/variant/far_harad_jungle/hills"
   ],
   "steps": [
     "vegetal_decoration"

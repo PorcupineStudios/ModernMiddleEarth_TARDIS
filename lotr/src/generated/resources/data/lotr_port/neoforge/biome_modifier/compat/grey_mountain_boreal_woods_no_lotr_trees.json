@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:grey_mountain_boreal_woods",
   "features": [
-    "lotr_port:trees/grey_mountains_foothills"
+    "lotr_port:trees/grey_mountains_foothills",
+    "lotr_port:trees/variant/grey_mountains_foothills/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

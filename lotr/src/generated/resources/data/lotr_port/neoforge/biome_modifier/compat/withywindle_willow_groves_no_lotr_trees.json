@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:withywindle_willow_groves",
   "features": [
-    "lotr_port:trees/old_forest"
+    "lotr_port:trees/old_forest",
+    "lotr_port:trees/variant/old_forest/dense"
   ],
   "steps": [
     "vegetal_decoration"

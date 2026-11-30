@@ -12,10 +12,14 @@
   "rolls": {
     "lotr_port:wilderland": [
       2000
+    ],
+    "lotr_port:wilderland_long_grass": [
+      2000
     ]
   },
   "lotr_success": {
-    "lotr_port:wilderland": 0.932
+    "lotr_port:wilderland": 0.932,
+    "lotr_port:wilderland_long_grass": 0.932
   },
   "salt": 210217562,
   "ground": 0,

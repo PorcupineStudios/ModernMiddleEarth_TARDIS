@@ -143,7 +143,15 @@
       "lotr_port:plant_extra/elderberry_bush_r80",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/dor_en_ernil_hills/forest",
+      "lotr_port:trees/variant/dor_en_ernil_hills/light_forest",
+      "lotr_port:trees/variant/dor_en_ernil_hills/wooded_hills",
+      "lotr_port:dor_en_ernil_hills_variant/hills_grass",
+      "lotr_port:dor_en_ernil_hills_variant/meadow_flowers_0",
+      "lotr_port:dor_en_ernil_hills_variant/meadow_flowers_1",
+      "lotr_port:dor_en_ernil_hills_variant/meadow_flowers_2",
+      "lotr_port:dor_en_ernil_hills_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

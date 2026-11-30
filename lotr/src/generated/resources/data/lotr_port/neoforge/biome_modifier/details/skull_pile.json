@@ -1,0 +1,26 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:dagorlad",
+    "lotr_port:dead_marshes",
+    "lotr_port:dead_marshes_bogs",
+    "lotr_port:mordor",
+    "lotr_port:gorgoroth",
+    "lotr_port:udun",
+    "lotr_port:eastern_desolation",
+    "lotr_port:eastern_desolation_wastes",
+    "lotr_port:brown_lands",
+    "lotr_port:brown_lands_deadwood",
+    "lotr_port:nan_ungol",
+    "lotr_port:ettenmoors",
+    "lotr_port:ettenmoor_crags",
+    "lotr_port:trollshaws",
+    "lotr_port:trollshaw_pinewoods",
+    "lotr_port:angmar",
+    "lotr_port:angmar_ashen_woods",
+    "lotr_port:coldfells",
+    "lotr_port:nurn"
+  ],
+  "features": "lotr_port:details/skull_pile",
+  "step": "vegetal_decoration"
+}

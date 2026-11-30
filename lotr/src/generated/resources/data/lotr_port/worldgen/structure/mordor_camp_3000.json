@@ -13,10 +13,15 @@
     "lotr_port:wilderland": [
       2000,
       3000
+    ],
+    "lotr_port:wilderland_long_grass": [
+      2000,
+      3000
     ]
   },
   "lotr_success": {
-    "lotr_port:wilderland": 0.932
+    "lotr_port:wilderland": 0.932,
+    "lotr_port:wilderland_long_grass": 0.932
   },
   "salt": 1066520893,
   "ground": 0,

@@ -108,6 +108,21 @@ public final class LotrStructure extends Structure {
         this.success = Map.copyOf(success);
     }
 
+    /** The layouts this structure picks from (structure templates). */
+    public List<ResourceLocation> templates() {
+        return templates;
+    }
+
+    /** The template layer that sits on the surface. */
+    public int ground() {
+        return ground;
+    }
+
+    /** The biomes LOTR rolls this structure in (a chunk whose biome is missing here never builds it). */
+    public java.util.Set<ResourceLocation> rolledBiomes() {
+        return rolls.keySet();
+    }
+
     /** Where a structure would stand for a chunk's roll, before its ground is checked. */
     public record Plan(LotrStructure structure, int chunkX, int chunkZ, int order, int x, int z,
             ResourceLocation template, Rotation rotation, Vec3i size) {

@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:gladden_iris_fens",
   "features": [
-    "lotr_port:trees/gladden_fields"
+    "lotr_port:trees/gladden_fields",
+    "lotr_port:trees/variant/gladden_fields/upland"
   ],
   "steps": [
     "vegetal_decoration"

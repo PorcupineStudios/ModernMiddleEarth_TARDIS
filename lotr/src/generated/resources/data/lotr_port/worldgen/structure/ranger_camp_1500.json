@@ -34,6 +34,14 @@
       3000,
       1500
     ],
+    "lotr_port:eryn_vorn_blackwoods": [
+      2000,
+      1000,
+      2000,
+      3000,
+      3000,
+      1500
+    ],
     "lotr_port:minhiriath": [
       2000,
       1000,
@@ -55,6 +63,7 @@
     "lotr_port:eriador": 0.893,
     "lotr_port:eriador_downs": 0.923,
     "lotr_port:eryn_vorn": 0.923,
+    "lotr_port:eryn_vorn_blackwoods": 0.923,
     "lotr_port:minhiriath": 1.0,
     "lotr_port:swanfleet": 0.278
   },

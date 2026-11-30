@@ -13,7 +13,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:anduin_floodmeadows",
   "features": [
-    "lotr_port:trees/anduin_vale"
+    "lotr_port:trees/anduin_vale",
+    "lotr_port:trees/variant/anduin_vale/forest",
+    "lotr_port:trees/variant/anduin_vale/light_forest",
+    "lotr_port:trees/variant/anduin_vale/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"

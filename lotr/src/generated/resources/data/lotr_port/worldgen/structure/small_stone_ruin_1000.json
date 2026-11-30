@@ -6,7 +6,6 @@
   "terrain_adaptation": "beard_thin",
   "templates": [
     "lotr_port:small_stone_ruin/0",
-    "lotr_port:small_stone_ruin/1",
     "lotr_port:small_stone_ruin/2"
   ],
   "rolls": {
@@ -14,7 +13,16 @@
       2000,
       1000
     ],
+    "lotr_port:brown_lands_deadwood": [
+      2000,
+      1000
+    ],
     "lotr_port:rhun": [
+      1000
+    ],
+    "lotr_port:rhun_dry_steppe": [
+      3000,
+      1000,
       1000
     ],
     "lotr_port:rhun_forest": [
@@ -28,7 +36,9 @@
   },
   "lotr_success": {
     "lotr_port:brown_lands": 0.95,
+    "lotr_port:brown_lands_deadwood": 0.95,
     "lotr_port:rhun": 0.924,
+    "lotr_port:rhun_dry_steppe": 0.906,
     "lotr_port:rhun_forest": 0.771,
     "lotr_port:rhun_land_steppe": 0.906
   },

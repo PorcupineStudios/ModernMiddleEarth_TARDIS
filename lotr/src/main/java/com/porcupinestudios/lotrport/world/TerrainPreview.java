@@ -369,6 +369,76 @@ public final class TerrainPreview {
                 }
             }
         }
+        // LOTR's layer-placed biomes and the coast (2026-11-30): the nearest sea cliff, beach, oasis and clearing
+        // to a few spots, each with the map's view of it
+        int[][] coastsFrom = { { -24064, 1152 }, { 53120, 81024 }, { 46592, 122112 }, { -12544, 188928 } };
+        for (int[] from : coastsFrom) {
+            for (int d = 0; d < 12000 && !out.containsKey("sea_cliff"); d += 24) {
+                for (int a = 0; a < 24; a++) {
+                    int x = from[0] + (int) (Math.cos(a * Math.PI / 12) * d);
+                    int z = from[1] + (int) (Math.sin(a * Math.PI / 12) * d);
+                    double h = map.heightAt(x, z);
+                    if (map.seaCliffAt(x, z) > 0.9 && h > map.seaLevel() + 10 && map.heightAt(x + 24, z) < map.seaLevel()
+                            && map.heightAt(x + 80, z) < map.seaLevel() - 4 && map.heightAt(x + 200, z) < map.seaLevel() - 8) {
+                        out.put("sea_cliff", new int[] { x, z, (int) h });
+                        break;
+                    }
+                }
+            }
+        }
+        for (int d = 0; d < 6000 && !out.containsKey("beach"); d += 16) {
+            for (int a = 0; a < 24; a++) {
+                int x = 53120 + (int) (Math.cos(a * Math.PI / 12) * d);
+                int z = 81024 + (int) (Math.sin(a * Math.PI / 12) * d);
+                if (map.biomes().get(map.biomeIndexAt(x, z)).id().startsWith("lotr_port:beach")) {
+                    out.put("beach", new int[] { x, z });
+                    break;
+                }
+            }
+        }
+        int[][] patchFrom = { { 91648, 138624 }, { 92544, 311552 } };
+        for (var kind : map.patchKinds()) {
+            for (int[] from : patchFrom) {
+                for (int dx = -20000; dx <= 20000 && !out.containsKey(kind.name()); dx += kind.cell()) {
+                    for (int dz = -20000; dz <= 20000; dz += kind.cell()) {
+                        var p = map.patchInCellOf(kind, from[0] + dx, from[1] + dz);
+                        if (p != null) {
+                            out.put(kind.name(), new int[] { p.x(), p.z(), kind.radius() });
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        // walls (Rivendell, the gorges) and a canyon river, near the places they belong to
+        java.util.Map<String, int[]> wallFrom = java.util.Map.of("rivendell", new int[] { 46528, -1088 },
+                "bruinen_gorge", new int[] { 46528, -1088 }, "anduin_gorge", new int[] { 68800, 48960 });
+        wallFrom.forEach((kind, from) -> {
+            for (int d = 0; d < 6000 && !out.containsKey(kind); d += 16) {
+                for (int a = 0; a < 48; a++) {
+                    int x = from[0] + (int) (Math.cos(a * Math.PI / 24) * d);
+                    int z = from[1] + (int) (Math.sin(a * Math.PI / 24) * d);
+                    if (kind.equals(map.wallNear(x, z, 3))) {
+                        out.put(kind, new int[] { x, z, (int) map.heightAt(x, z) });
+                        break;
+                    }
+                }
+            }
+        });
+        int[][] canyonFrom = { { 52000, -8000 }, { 66000, 46000 }, { 30000, -12000 } };
+        for (int[] from : canyonFrom) {
+            for (int d = 0; d < 20000 && !out.containsKey("canyon"); d += 32) {
+                for (int a = 0; a < 32; a++) {
+                    int x = from[0] + (int) (Math.cos(a * Math.PI / 16) * d);
+                    int z = from[1] + (int) (Math.sin(a * Math.PI / 16) * d);
+                    var st = map.steepAt(x, z);
+                    if (st != null && st.kind().equals("canyon") && st.strength() > 0.8 && map.heightAt(x, z) < 62) {
+                        out.put("canyon", new int[] { x, z });
+                        break;
+                    }
+                }
+            }
+        }
         out.forEach((k, v) -> LotrPort.LOG.info("[landmark] {} {}", k,
                 java.util.Arrays.stream(v).mapToObj(Integer::toString).collect(java.util.stream.Collectors.joining(" "))));
     }

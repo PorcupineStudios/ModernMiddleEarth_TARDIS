@@ -123,7 +123,10 @@
       "lotr_port:plant_grass/wheatgrass_r5",
       "lotr_port:plant_grass/minecraft_short_grass_r2",
       "lotr_port:plant_double_grass/minecraft_tall_grass_r6",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/angmar/wooded_slopes",
+      "lotr_port:angmar_variant/crags_grey_boulder",
+      "lotr_port:angmar_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

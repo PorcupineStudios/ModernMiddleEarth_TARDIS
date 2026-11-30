@@ -152,7 +152,15 @@
       "lotr_port:plant_extra/wildberry_bush_r64",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_common",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/breeland/forest",
+      "lotr_port:trees/variant/breeland/light_forest",
+      "lotr_port:trees/variant/breeland/wooded_hills",
+      "lotr_port:breeland_variant/hills_grass",
+      "lotr_port:breeland_variant/meadow_flowers_0",
+      "lotr_port:breeland_variant/meadow_flowers_1",
+      "lotr_port:breeland_variant/meadow_flowers_2",
+      "lotr_port:breeland_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

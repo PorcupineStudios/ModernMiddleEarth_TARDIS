@@ -138,7 +138,8 @@ def run_unify(out):
 # ---------------------------------------------------------------- 2. sub-biomes
 
 # id, name, LOTR biomes painted over, mod biomes (first wins), patches: share of the base's 8-pixel cells holding one,
-# radius in map pixels (128 blocks); "near": only within that many pixels of another biome (its pixels)
+# radius in map pixels (128 blocks); "near": only within that many pixels of another biome (its pixels), or of the
+# map pixel "at"
 SUBBIOMES = [
     # Eriador
     ("withywindle_willow_groves", "Withywindle Willow-groves", ["old_forest"],
@@ -216,7 +217,9 @@ SUBBIOMES = [
     ("northfarthing_heather_moors", "Heather-moors of the Northfarthing", ["shire_moors"],
      [(BOP, "moor"), (RU, "highland_fields")], 0.4, 2.5),
     # the Woody End: old oaks, fallen trunks and ferns in its hollows
-    ("woody_end_hollows", "Hollows of the Woody End", ["shire_woodlands"], [(RU, "deciduous_forest")], 0.4, 2),
+    ("woody_end_hollows", "Hollows of the Woody End", ["shire_woodlands"], [(RU, "deciduous_forest")], 0.4, 2,
+     # only the Woody End itself (between Tuckborough and Stock), not Bindbole Wood in the Northfarthing
+     {"at": (836, 744), "within": 16}),
     # where Saruman's orcs felled the eaves of Fangorn for Isengard's furnaces
     ("fangorn_felled_eaves", "Felled Eaves of Fangorn", ["fangorn_wasteland"], [(BOP, "dead_forest")], 0.5, 2.5),
     ("nurn_black_fens", "Black Fens of Nurn", ["nurn_marshes"], [(BOP, "bog"), (RU, "fen")], 0.45, 3),
@@ -250,9 +253,12 @@ def patches(raw, ids, width, on, share, radius, near, rnd):
             x, z = i % width, i // width
             cells.setdefault((x // CELL, z // CELL), []).append((x, z))
     if near:
-        target = ids.index(near["near"])
-        pts = [(i % width, i // width) for i, k in enumerate(raw) if k == target]
-        cx, cz = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        if "at" in near:  # a map pixel (x, z) the patches stay within `within` pixels of
+            cx, cz = near["at"]
+        else:  # the middle of another biome
+            target = ids.index(near["near"])
+            pts = [(i % width, i // width) for i, k in enumerate(raw) if k == target]
+            cx, cz = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
         cells = {c: [p for p in ps if math.hypot(p[0] - cx, p[1] - cz) <= near["within"]] for c, ps in cells.items()}
         cells = {c: ps for c, ps in cells.items() if ps}
     out = []

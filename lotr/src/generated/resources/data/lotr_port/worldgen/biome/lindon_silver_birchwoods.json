@@ -159,7 +159,15 @@
       "lotr_port:bee_nests_common",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/lindon/forest",
+      "lotr_port:trees/variant/lindon/light_forest",
+      "lotr_port:trees/variant/lindon/wooded_hills",
+      "lotr_port:lindon_variant/hills_grass",
+      "lotr_port:lindon_variant/meadow_flowers_0",
+      "lotr_port:lindon_variant/meadow_flowers_1",
+      "lotr_port:lindon_variant/meadow_flowers_2",
+      "lotr_port:lindon_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

@@ -17,7 +17,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:ithilien_gardens",
   "features": [
-    "lotr_port:trees/ithilien"
+    "lotr_port:trees/ithilien",
+    "lotr_port:trees/variant/ithilien/forest",
+    "lotr_port:trees/variant/ithilien/light_forest",
+    "lotr_port:trees/variant/ithilien/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"
