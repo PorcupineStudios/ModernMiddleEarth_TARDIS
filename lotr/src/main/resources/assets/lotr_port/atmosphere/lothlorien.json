@@ -41,7 +41,7 @@
       },
       {
         "type": "lotr_port:firefly",
-        "rate": 5,
+        "rate": 12,
         "place": "ground",
         "radius": 28,
         "height": [

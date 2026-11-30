@@ -110,9 +110,9 @@ SPRITES = {
     "mist": [blob(11 + i, 32, 1.0, 0.6, 1.4) for i in range(4)],
     "steam": [blob(31 + i, 32, 0.8, 0.45, 1.0) for i in range(4)],
     "spray": [dot(8, 0.15 + i * 0.1, 0.7 + i * 0.1) for i in range(3)],
-    "firefly": [dot(8, 0.2, 1.0, (255, 255, 255)), dot(8, 0.1, 0.8, (255, 255, 255))],
+    "firefly": [dot(8, 0.45, 1.0, (255, 255, 255)), dot(8, 0.35, 0.9, (255, 255, 255))],
     "ember": [dot(8, 0.25, 0.9), dot(8, 0.12, 0.7)],
-    "pollen": [dot(8, 0.1, 0.45), dot(8, 0.05, 0.35)],
+    "pollen": [dot(8, 0.3, 0.8), dot(8, 0.2, 0.7)],
     "leaf": [leaf(51 + i, i % 3) for i in range(6)],
     "sand": [streak(71 + i) for i in range(3)],
 }

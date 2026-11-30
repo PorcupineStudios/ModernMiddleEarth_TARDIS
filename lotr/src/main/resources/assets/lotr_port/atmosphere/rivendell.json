@@ -35,7 +35,7 @@
     "particles": [
       {
         "type": "lotr_port:firefly",
-        "rate": 6,
+        "rate": 18,
         "place": "ground",
         "radius": 24,
         "height": [
@@ -50,7 +50,7 @@
       },
       {
         "type": "lotr_port:pollen",
-        "rate": 3,
+        "rate": 6,
         "place": "air",
         "radius": 14,
         "height": [

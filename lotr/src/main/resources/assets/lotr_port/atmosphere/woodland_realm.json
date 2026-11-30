@@ -24,7 +24,7 @@
     "particles": [
       {
         "type": "lotr_port:firefly",
-        "rate": 5,
+        "rate": 10,
         "place": "ground",
         "radius": 26,
         "height": [

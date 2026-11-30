@@ -96,7 +96,7 @@ public final class VfxParticle extends TextureSheetParticle {
             }
             default -> { // POLLEN
                 lifetime = 120 + random.nextInt(100);
-                quadSize = 0.025f + random.nextFloat() * 0.015f;
+                quadSize = 0.04f + random.nextFloat() * 0.025f;
                 gravity = 0;
                 friction = 0.97f;
                 hasPhysics = false;
