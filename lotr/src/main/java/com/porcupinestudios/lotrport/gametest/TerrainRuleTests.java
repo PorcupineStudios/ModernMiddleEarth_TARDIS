@@ -15,7 +15,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Done-when for the terrain rules without buildings (docs/plans/atmosphere-and-terrain.md): the treeline falls
  * northward and stops trees over it; the seeded shapes (Rohan's lone hills, Harad's mesas and buttes, Gorgoroth's pits,
  * Dagorlad's craters) stand on their lands, keep the land's biome and are as high or deep as written; barrows, stone
- * rings, cairns, vents, alpine flowers and scree are in their biomes.
+ * rings, cairns, vents, alpine flowers and scree are in their biomes. In their own batch: the map sampling stalls the
+ * server for seconds, and tests run right after a stall (ThrownTests.npcsThrowSpears) saw their entities never tick.
  */
 @GameTestHolder(LotrPort.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -25,7 +26,7 @@ public final class TerrainRuleTests {
     private TerrainRuleTests() {}
 
     /** The treeline is lower in the north; over it plus the stunted band nothing grows, well under it trees do. */
-    @GameTest(template = EMPTY, timeoutTicks = 400)
+    @GameTest(template = EMPTY, batch = "terrain_rules", timeoutTicks = 400)
     public static void treelineFallsNorthward(GameTestHelper helper) {
         var t = MiddleEarthMap.get().treeline();
         double north = t.at(0, -80000);
@@ -48,7 +49,7 @@ public final class TerrainRuleTests {
      * Each shape kind has patches on its land, which keep the land's biome: domes and mesas stand 60% or more of their
      * height over the land round them (mesas flat on top), pits sink 50% or more of their depth under it.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 2400)
+    @GameTest(template = EMPTY, batch = "terrain_rules", timeoutTicks = 2400)
     public static void shapesStandOnTheirLands(GameTestHelper helper) {
         MiddleEarthMap map = MiddleEarthMap.get();
         int checked = 0;
@@ -104,7 +105,7 @@ public final class TerrainRuleTests {
      * The Emyn Muil are a labyrinth: across a 640-block square of its hills, 8-45% of the columns lie on a crack's
      * floor, and the cracks cut 12 or more under the hills on either side.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 2400)
+    @GameTest(template = EMPTY, batch = "terrain_rules", timeoutTicks = 2400)
     public static void emynMuilIsALabyrinth(GameTestHelper helper) {
         MiddleEarthMap map = MiddleEarthMap.get();
         int emyn = -1;
@@ -146,7 +147,7 @@ public final class TerrainRuleTests {
     }
 
     /** The land forms, alpine flowers and scree are added to their biomes by the biome modifiers. */
-    @GameTest(template = EMPTY, timeoutTicks = 400)
+    @GameTest(template = EMPTY, batch = "terrain_rules", timeoutTicks = 400)
     public static void landFormsAreInTheirBiomes(GameTestHelper helper) {
         String[][] want = { { "barrow_downs", "terrain/barrow_mound" }, { "barrow_downs", "terrain/stone_ring" },
                 { "rohan", "terrain/cairn" }, { "gorgoroth", "terrain/gorgoroth_vent" },

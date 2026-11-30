@@ -250,8 +250,10 @@ GORGES = {"biomes": [f"{NS}:{b}" for b in BIOMES], "scale": 1100, "width": 22, "
 # The Emyn Muil's labyrinth (docs/plans/atmosphere-and-terrain.md, Nora 2026-11-30: "do everything else"): two sets of
 # winding cracks at ~300 blocks crossing everywhere in its biomes, 10 wide, 18 deep, flat-floored and sheer, so the
 # hills are a maze to lose yourself in as Frodo and Sam did
-MAZE = {"biomes": [f"{NS}:emyn_muil", f"{NS}:emyn_muil_crags"], "scale": 300, "width": 10, "depth": 18,
-        "floor": 0.35}
+# cracks about 60 blocks apart (scale 300 put them 300 apart: 1% of the hills were crack floor), on hills lifted 14
+# so they cut 18 deep and stay over sea level + 3 (the Emyn Muil stand only ~10 over the sea)
+MAZE = {"biomes": [f"{NS}:emyn_muil", f"{NS}:emyn_muil_crags"], "scale": 70, "width": 12, "depth": 18,
+        "floor": 0.35, "lift": 14}
 # What the old variant patches put here (removed: these rules replace them) and the green grass the tussock replaces
 DROP_PREFIX = (f"{NS}:lone_lands_variant/", f"{NS}:trees/lone_lands", f"{NS}:variant/old_walls",
                f"{NS}:plant_grass/short_grass_", f"{NS}:plant_grass/minecraft_short_grass_",

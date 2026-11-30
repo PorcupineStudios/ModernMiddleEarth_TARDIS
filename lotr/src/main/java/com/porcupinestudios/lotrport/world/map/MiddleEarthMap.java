@@ -1018,6 +1018,7 @@ public final class MiddleEarthMap {
         if (gorge > 0) { // cut, but never under sea level + 3 (no flooded trenches)
             ground = Math.max(ground - wilds.depth() * gorge, Math.min(ground, seaLevel() + 3));
         }
+        ground += mazeLiftAt(wx, wz); // the labyrinth's hills stand higher, so its cracks cut deep and stay dry
         double maze = mazeAt(blockX, blockZ, wx, wz);
         if (maze > 0) { // the Emyn Muil's labyrinth of cracks, dry like the gorges
             ground = Math.max(ground - wilds.mazeDepth() * maze, Math.min(ground, seaLevel() + 3));
@@ -1149,6 +1150,19 @@ public final class MiddleEarthMap {
         }
         double river = riverCut(wx, wz, smoothed(wx, wz, biomeHeights));
         return g * Wilds.smoothstep((k - 0.3) / 0.7) * (1 - river);
+    }
+
+    /** The rise of the labyrinth's land ({@link Wilds#mazeLift}), by its share, fading at rivers. */
+    private double mazeLiftAt(double wx, double wz) {
+        if (wilds.mazeLift() <= 0) {
+            return 0;
+        }
+        double k = smoothed(wx, wz, wilds.mazeShareTable());
+        if (k <= 0.01) {
+            return 0;
+        }
+        double river = riverCut(wx, wz, smoothed(wx, wz, biomeHeights));
+        return wilds.mazeLift() * Wilds.smoothstep((k - 0.3) / 0.7) * (1 - river);
     }
 
     private double gorgeAt(int blockX, int blockZ, double wx, double wz) {

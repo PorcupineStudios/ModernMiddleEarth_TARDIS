@@ -34,6 +34,7 @@ public final class Wilds {
     private final double mazeHalf;
     private final double mazeDepth;
     private final double mazeFloor;
+    private final double mazeLift;
 
     Wilds(JsonObject json, List<MiddleEarthMap.Entry> biomes) {
         share = new float[Math.max(biomes.size(), 256)];
@@ -71,6 +72,7 @@ public final class Wilds {
         mazeHalf = m == null ? 5 : m.get("width").getAsDouble() / 2;
         mazeDepth = m == null ? 0 : m.get("depth").getAsDouble();
         mazeFloor = m == null ? 0.35 : m.get("floor").getAsDouble();
+        mazeLift = m == null || !m.has("lift") ? 0 : m.get("lift").getAsDouble();
     }
 
     float[] mazeShareTable() {
@@ -79,6 +81,11 @@ public final class Wilds {
 
     double mazeDepth() {
         return mazeDepth;
+    }
+
+    /** How much the labyrinth's land rises before its cracks cut it (so they cut deep and stay dry). */
+    double mazeLift() {
+        return mazeLift;
     }
 
     /**

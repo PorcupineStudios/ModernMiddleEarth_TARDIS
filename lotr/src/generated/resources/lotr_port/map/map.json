@@ -6228,10 +6228,11 @@
         "lotr_port:emyn_muil",
         "lotr_port:emyn_muil_crags"
       ],
-      "scale": 300,
-      "width": 10,
+      "scale": 70,
+      "width": 12,
       "depth": 18,
-      "floor": 0.35
+      "floor": 0.35,
+      "lift": 14
     }
   },
   "coasts": {
