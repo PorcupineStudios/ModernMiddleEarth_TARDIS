@@ -477,9 +477,13 @@ def models():
         "side": tex("goblin_straw"), "end": tex("goblin_straw_top")}})
     blockstate("goblin_straw", {"variants": {"": {"model": f"{NS}:block/goblin_straw"}}})
 
-    # porch floor: one block for the real porch and its decoys (what is under it decides), so nobody can tell
+    # porch floor: one block for the real porch and its decoys (what is under it decides), so nobody can tell;
+    # its look is the rock it passes for (the porch lays it in the same mix as the rock round it), dusty when crafted
     model("porch_floor", {"parent": "minecraft:block/cube_all", "textures": {"all": tex("porch_floor")}})
-    blockstate("porch_floor", {"variants": {"": {"model": f"{NS}:block/porch_floor"}}})
+    looks = {"dusty": f"{NS}:block/porch_floor"}
+    for rock in ("stone", "gravel", "andesite", "tuff", "cobblestone"):
+        looks[rock] = f"minecraft:block/{rock}"
+    blockstate("porch_floor", {"variants": {f"look={k}": {"model": m} for k, m in looks.items()}})
 
     for n in ("goblin_planks", "goblin_plank_slab", "goblin_plank_stairs", "lashed_post", "goblin_scaffold",
               "goblin_cage", "goblin_brazier", "goblin_straw", "porch_floor"):

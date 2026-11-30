@@ -32,13 +32,28 @@
         "roughness": 0.3,
         "shape": {
           "wave": 64,
-          "width": [0.62, 1.3],
+          "width": [
+            0.62,
+            1.3
+          ],
           "lumps": 0.3,
           "side": 0.55,
-          "knee": [0.3, 0.72],
-          "floor": [0.15, 0.7],
-          "roof": [0.8, 1.0],
-          "round": [1.2, 4.0]
+          "knee": [
+            0.3,
+            0.72
+          ],
+          "floor": [
+            0.15,
+            0.7
+          ],
+          "roof": [
+            0.8,
+            1
+          ],
+          "round": [
+            1.2,
+            4
+          ]
         },
         "pool_depth": 6,
         "levels": {
@@ -93,9 +108,55 @@
       },
       "porch": {
         "look": 12,
-        "rise": 8,
-        "width": 8,
-        "height": 6,
+        "variants": [
+          {
+            "name": "cliff",
+            "approach": "gully",
+            "min_rise": 8,
+            "side_tolerance": 4,
+            "front_max": 1,
+            "width": 8,
+            "height": 6,
+            "cover": 1,
+            "arch": 0.55,
+            "run": 1,
+            "spread": 0
+          },
+          {
+            "name": "hillside",
+            "approach": "gully",
+            "min_rise": 2,
+            "width": 9,
+            "height": 4,
+            "cover": 2,
+            "arch": 0.85,
+            "run": 2,
+            "spread": 0.25
+          },
+          {
+            "name": "crest",
+            "approach": "cleft",
+            "max_rise": 1,
+            "min_fall": 2,
+            "width": 7,
+            "height": 4,
+            "cover": 2,
+            "arch": 0.9,
+            "run": 1,
+            "half_width": 1.4,
+            "wiggle": 2
+          },
+          {
+            "name": "sinkhole",
+            "approach": "bowl",
+            "width": 8,
+            "height": 4,
+            "cover": 2,
+            "arch": 0.8,
+            "run": 1,
+            "flat": 4
+          }
+        ],
         "depth": 14,
         "floor_from": 5,
         "floor_to": 11,
@@ -117,7 +178,10 @@
         "armed": true,
         "chute": true,
         "over_town": {
-          "offset": [2, 4],
+          "offset": [
+            2,
+            4
+          ],
           "end_margin": 24,
           "step": 3,
           "deck_length": 9,
@@ -127,7 +191,7 @@
       "tunnel": {
         "half_width": 2,
         "height": 4,
-        "roughness": 1.0,
+        "roughness": 1,
         "max_slope": 0.45,
         "wiggle": 0.15
       },
@@ -453,7 +517,15 @@
           ],
           "porch_floor": [
             {
-              "block": "lotr_port:porch_floor",
+              "block": "lotr_port:porch_floor[look=stone]",
+              "weight": 3
+            },
+            {
+              "block": "lotr_port:porch_floor[look=gravel]",
+              "weight": 2
+            },
+            {
+              "block": "lotr_port:porch_floor[look=andesite]",
               "weight": 1
             }
           ],

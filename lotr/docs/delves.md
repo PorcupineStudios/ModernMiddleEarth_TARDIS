@@ -160,16 +160,41 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   they sag by up to half a block per few blocks), ladders between levels (plank column + ladder, a hatch), cages
   hung on chains. The Great Goblin's throne (`throne`) on a rock spire rising from the pool at `at` of the length,
   on `level`: deck, dais, a dark oak throne, skulls, braziers, bridged to both walls.
-- **The Front Porch** (`porch`): a shallow dry cave in a cliff (a spot where the ground rises `rise` within `look`,
-  ground in `ground`), `width` x `height` x `depth`. With `over_town` (issue #109, 2026-11-29: Aaron wants the fall
+- **The Front Porch** (`porch`): a small natural-looking cave, `depth` deep, in one of four **variants**
+  (`variants`, issue #144, 2026-11-30: the old porch, one cave shape for every spot, stood out of a gentle slope as
+  a square box with a plain trap floor). Each is meant for one kind of land, so some variant fits any spot:
+  - `cliff` (ground rising `min_rise` 8 within `look`, level to the sides and in front): a tall narrow arched cave
+    in the rock face, a level step before its mouth;
+  - `hillside` (rising at least 2): a low, wide, rounded hollow at the head of a shallow gully (`run` 2 blocks a
+    step, widening by `spread`) cut down into the slope;
+  - `crest` (nothing rising behind, falling `min_fall` in front: a ridge or a peak's shoulder): a narrow cleft
+    (`half_width`, wandering `wiggle`) cut down into the ridge to a low cave under it;
+  - `sinkhole` (anything else, flat ground first: the last variant takes any ground): a round pit (`flat` bottom,
+    then a block up a step) with the cave undercut in its back wall, the wall curving round the mouth.
+
+  The planner measures the land at each spot and side and takes the first variant whose terms it meets (a cliff
+  before a hillside before a crest; the best one in the search, the most rock behind breaking ties). The cave is
+  `width` x `height`, its ceiling dropping toward the walls (`arch`); its floor is sunk until the land over the trap
+  floor and the cave behind is `cover` thick, and the way in climbs from it until it meets the land, so it fits any
+  ground. The porch is only ever carved: rock goes back only under the land's own surface (sealing caves the land
+  has there), and where the land over the cave is too thin for a roof it is open to the sky. GameTest
+  `frontPorchFitsEveryLand` builds the decoy spec on a made-up cliff, hillside, ridge and flat ground and checks each
+  gets its variant, nothing stands more than a block above the land, and its mouth leads out under the sky and onto
+  the porch floor; `goblinTownsAndDecoysAreScattered` logs how many of each the Misty Mountains get (2026-11-30, test
+  seed: decoys 203 cliff, 37 sinkhole, 11 crest, 9 hillside; generic towns 13 cliff, 1 hillside).
+  With `over_town` (issue #109, 2026-11-29: Aaron wants the fall
   to end in the town, as in the film; at seed 12345 the porch had been 640 blocks south of the town, its landing a
   cave with a tunnel to the cavern's end) it is first looked for on the mountainside over the cavern: trap floor
   centre `offset` blocks behind the wall at a town level at least `min_drop` under it, every `step` blocks along the
   cavern (`end_margin` from its ends), the chute all through rock; the landing cave then breaks into the cavern and
   a deck (`deck_length` x `deck_depth`) replaces that level's platforms in front of it, joined up by the
-  scaffolding like the rest. If no slope over the town fits, it falls back to `near`/`search` as before.
-  `goblinTownKeepsItsRules` checks THE porch is over the town and that one can walk from the landing to a plank deck
-  within 28 blocks. Test server seed (2026-11-29): porch (52578, 388, -4282), landing y 267, a 121-block drop. The
+  scaffolding like the rest; of those spots, the one with the best variant (since the last fits any ground, THE town
+  always gets its porch over it; only when the cavern leaves no room does it fall back to `near`/`search`).
+  `goblinTownKeepsItsRules` checks THE porch is over the town, that one can walk from the landing to a plank deck
+  within 28 blocks, and that every column of the chute is open from under the trap floor down to the straw (issues
+  #142 and #145, 2026-11-30: the landing's roof sealed the chute's foot and the fall ended on rock, killing the
+  player; under the chute the landing now has neither roof nor ledge). Test server seed (2026-11-30): a cliff porch
+  (52578, 385, -4282), landing y 267. The
   heap's rim (`landing_rim`, outside the chute so nobody lands on it) is partly vanilla hay bales. Its floor from `floor_from` to
   `floor_to` in, `floor_half` either side, is **porch floor** (Dusty Cave Floor). THE town's lies over a chute
   (at least `min_drop` 16; 215 blocks at seed 12345) to the **landing**, a low cave on a town level below with a heap of Filthy Straw
@@ -178,8 +203,10 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   Decoys are built by the same code at their own spot, rock under the floor sealed 6 deep; GameTest
   `goblinTownKeepsItsRules` builds a decoy at THE porch's spot and checks every block from the floor up is the same.
 - **The trap** (`GoblinTraps`, numbers in `data/lotr_port/goblin_traps/settings.json`, reloads): a porch floor is
-  armed when at least `min_drop` (4) blocks under it are open. There is no block state for it, so nothing on screen
-  or in F3 tells a trap from a decoy (only digging or falling does). Stand on an armed floor for `trigger_ticks`
+  armed when at least `min_drop` (4) blocks under it are open. Nothing on screen or in F3 tells a trap from a decoy
+  (only digging or falling does): its one block state, `look` (dusty when crafted; stone, gravel, andesite, tuff or
+  cobblestone), is the rock it passes for, and the porch lays it in the same mix as `porch_rock` round it, in a
+  decoy too. Stand on an armed floor for `trigger_ticks`
   (100-240) and grit falls (`dust`) with creaks for the last `warn_ticks` (50); then it springs: every porch floor
   block joined to it (up to `max_blocks`) becomes a block display, the floor splits along its long axis and the
   two leaves swing down on their outer edges in `swing_steps` (6) steps of `step_ticks` (3), and the `ambush`

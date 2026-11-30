@@ -372,37 +372,118 @@ public final class GoblinPlanner {
 
     // ---- the Front Porch ----
 
-    /** A spot near (cx, cz) on a slope rising {@code rise} within {@code look} blocks: {x, z, groundY, inward side}. */
-    private int[] slope(int cx, int cz, int minDist, int search, int look, int rise, double gMin, double gMax) {
+    /**
+     * How one of {@code porch.variants} fits a porch spot: its index (lower is better), how much the ground rises
+     * behind the mouth (the tie-break between sides and spots: the most rock at its back) and the cave's floor y.
+     */
+    private record Fit(int index, double rise, JsonObject variant, int floor) {
+        boolean beats(Fit o) {
+            return o == null || index < o.index || (index == o.index && rise > o.rise);
+        }
+    }
+
+    /** A porch spot: its mouth (x, z), the side it faces in from, its fit, and (over the town) landing y and wall side. */
+    private record Site(int x, int z, int in, Fit fit, int landingY, int sign) {}
+
+    /** The ground at a porch footprint's column (u in, v across) for a porch at (px, pz) facing in from side in. */
+    private double groundAt(int px, int pz, int in, int u, int v) {
+        int[] xz = porchXZ(px, pz, in, u, v);
+        return ground.height(xz[0], xz[1]);
+    }
+
+    /**
+     * Which of {@code porch.variants} fits the land at a porch mouth (px, pz) facing in from side {@code in}: the
+     * first whose terms the ground meets, each measured from the mouth's ground g: {@code min_rise} / {@code max_rise}
+     * (the ground {@code look} blocks in, less g), {@code min_fall} (g less the ground 4 blocks out in front),
+     * {@code front_max} (the ground 4 out, less g, at most), {@code side_tolerance} (the ground 4 to either side within
+     * that of g). The last variant takes any ground, so every spot has one. Its floor is sunk until the land over the
+     * trap floor and the cave behind it is {@code cover} thick over its {@code height}. Null if the mouth's ground is
+     * outside gMin..gMax or the fit wouldn't beat {@code best}.
+     */
+    private Fit fit(JsonObject p, int px, int pz, int in, double gMin, double gMax, Fit best) {
+        double g0 = groundAt(px, pz, in, 0, 0);
+        if (g0 < gMin || g0 > gMax) {
+            return null;
+        }
+        double rise = groundAt(px, pz, in, J.i(p, "look"), 0) - g0;
+        double front = groundAt(px, pz, in, -4, 0) - g0;
+        double side = Math.max(Math.abs(groundAt(px, pz, in, 0, -4) - g0), Math.abs(groundAt(px, pz, in, 0, 4) - g0));
+        com.google.gson.JsonArray vs = J.a(p, "variants");
+        for (int i = 0; i < vs.size(); i++) {
+            JsonObject v = vs.get(i).getAsJsonObject();
+            boolean meets = (!v.has("min_rise") || rise >= J.d(v, "min_rise"))
+                    && (!v.has("max_rise") || rise <= J.d(v, "max_rise"))
+                    && (!v.has("min_fall") || -front >= J.d(v, "min_fall"))
+                    && (!v.has("front_max") || front <= J.d(v, "front_max"))
+                    && (!v.has("side_tolerance") || side < J.d(v, "side_tolerance"));
+            if (!meets && i < vs.size() - 1) {
+                continue;
+            }
+            if (best != null && (i > best.index || (i == best.index && rise <= best.rise))) {
+                return null;
+            }
+            double over = Double.MAX_VALUE;
+            int width = J.i(v, "width");
+            for (int u = J.i(p, "floor_from"); u <= J.i(p, "depth"); u += 2) {
+                for (int w = -width / 2; w <= width / 2; w += 2) {
+                    over = Math.min(over, groundAt(px, pz, in, u, w));
+                }
+            }
+            int floor = Math.min((int) Math.floor(g0) + 1,
+                    (int) Math.floor(over) - J.i(v, "height") - J.i(v, "cover") + 1);
+            return new Fit(i, rise, v, floor);
+        }
+        throw new IllegalArgumentException("delve " + spec.name + ": porch.variants is empty");
+    }
+
+    /**
+     * The shape to build for a site: the way in reaches as far out as it takes to climb from the floor back to the
+     * mouth's ground ({@code run} blocks a step, a pit's {@code flat} bottom besides), and the land's surface is read
+     * from above the highest ground the porch crosses.
+     */
+    private GoblinPieces.PorchShape shape(JsonObject p, Site site) {
+        JsonObject v = site.fit().variant();
+        int floor = site.fit().floor();
+        double g0 = groundAt(site.x(), site.z(), site.in(), 0, 0);
+        String approach = J.s(v, "approach");
+        double run = J.d(v, "run");
+        int flat = approach.equals("bowl") ? J.i(v, "flat") : 0;
+        int reach = flat + (int) Math.ceil(((int) Math.floor(g0) + 1 - floor) * run) + 3;
+        GoblinPieces.PorchShape s = new GoblinPieces.PorchShape(J.s(v, "name"), approach, J.i(v, "width"),
+                J.i(v, "height"), J.d(v, "arch"), run, v.has("spread") ? J.d(v, "spread") : 0,
+                v.has("half_width") ? J.d(v, "half_width") : 0, v.has("wiggle") ? J.d(v, "wiggle") : 0, flat, reach, 0);
+        double high = g0;
+        for (int u = -s.back(); u <= J.i(p, "depth") + 3; u += 2) {
+            for (int w = -s.across(); w <= s.across(); w += 2) {
+                high = Math.max(high, groundAt(site.x(), site.z(), site.in(), u, w));
+            }
+        }
+        // a margin over the predicted ground for the real land's own bumps
+        return s.withTop((int) Math.ceil(high) + 8);
+    }
+
+    /** The best porch spot near (cx, cz), from minDist out to search: the best variant, backed by the most rock. */
+    private Site slope(JsonObject p, int cx, int cz, int minDist, int search, double gMin, double gMax) {
         int start = rnd.nextInt(16);
+        Site best = null;
         for (int dist = minDist; dist <= search; dist += 6) {
             int steps = Math.max(8, dist / 6);
             for (int i = 0; i < steps; i++) {
                 double a = 2 * Math.PI * (i + start / 16.0) / steps;
                 int x = cx + (int) Math.round(Math.cos(a) * dist);
                 int z = cz + (int) Math.round(Math.sin(a) * dist);
-                double g = ground.height(x, z);
-                if (g < gMin || g > gMax) {
-                    continue;
-                }
                 for (int side = 0; side < 4; side++) {
-                    if (cliff(x, z, g, side, look, rise)) {
-                        return new int[] {x, z, (int) Math.floor(g), side};
+                    Fit f = fit(p, x, z, side, gMin, gMax, best == null ? null : best.fit());
+                    if (f != null) {
+                        best = new Site(x, z, side, f, Integer.MIN_VALUE, 0);
                     }
+                }
+                if (best != null && best.fit().index() == 0) {
+                    return best;
                 }
             }
         }
-        return null;
-    }
-
-    /** Whether the ground at (x, z), height g, is the foot of a cliff rising {@code rise} within {@code look} on side. */
-    private boolean cliff(int x, int z, double g, int side, int look, int rise) {
-        double behind = ground.height(x + DelveSpec.DX[side] * look, z + DelveSpec.DZ[side] * look);
-        int ls = (side + 1) % 4;
-        double l1 = ground.height(x + DelveSpec.DX[ls] * 4, z + DelveSpec.DZ[ls] * 4);
-        double l2 = ground.height(x - DelveSpec.DX[ls] * 4, z - DelveSpec.DZ[ls] * 4);
-        double front = ground.height(x - DelveSpec.DX[side] * 4, z - DelveSpec.DZ[side] * 4);
-        return behind - g >= rise && Math.abs(l1 - g) < 4 && Math.abs(l2 - g) < 4 && front <= g + 1;
+        return best;
     }
 
     /** A porch footprint's column (u in, v across) for a porch at (px, pz) facing in from side {@code in}. */
@@ -415,15 +496,15 @@ public final class GoblinPlanner {
      * A porch spot on the mountainside right over the cavern ({@code over_town}): its trap floor's centre a few blocks
      * ({@code offset}) behind the cavern wall at a town level at least {@code min_drop} under it, the chute down to
      * there all through rock, and the cavern open at the landing's foot height so the landing's cave breaks into it.
-     * Returns {x, z, groundY, inward side, landing y, wall side (sign of v)}, or null.
+     * Of those, the one with the best variant (a cliff first); since the last variant fits any ground, the one real
+     * town always gets its porch over it. Null only if the cavern leaves no room.
      */
-    private int[] overTown(JsonObject p, JsonObject o, int[] g, boolean relaxed) {
+    private Site overTown(JsonObject p, JsonObject o, int[] g) {
         int from = J.i(p, "floor_from");
         int to = J.i(p, "floor_to");
         int mid = (from + to) / 2;
         int half = J.i(p, "floor_half");
         int depth = J.i(p, "depth");
-        int height = J.i(p, "height");
         int lh = J.i(p, "landing_height");
         int minDrop = J.i(p, "min_drop");
         int[] offset = J.range(o, "offset");
@@ -445,6 +526,7 @@ public final class GoblinPlanner {
             }
         }
         shuffle(cands);
+        Site best = null;
         for (int[] c : cands) {
             int u = c[0];
             int sign = c[1];
@@ -463,23 +545,19 @@ public final class GoblinPlanner {
             for (int in = 0; in < 4; in++) {
                 int sx = cx - DelveSpec.DX[in] * mid;
                 int sz = cz - DelveSpec.DZ[in] * mid;
-                double gy = ground.height(sx, sz);
-                if (gy > g[1] || (!relaxed && gy < g[0])) {
+                Fit f = fit(p, sx, sz, in, -Double.MAX_VALUE, g[1], best == null ? null : best.fit());
+                if (f == null || y > f.floor() - minDrop) {
                     continue;
                 }
-                int floor = (int) Math.floor(gy) + 1;
-                // relaxed (nothing steep enough over the town): any ground will do, the porch's cave simply opens
-                // onto the mountainside where it is
-                if (y > floor - minDrop
-                        || (!relaxed && !cliff(sx, sz, gy, in, J.i(p, "look"), J.i(p, "rise")))) {
-                    continue;
-                }
-                if (throughRock(sx, sz, in, from - 1, depth, half + 1, y + lh, floor + height)) {
-                    return new int[] {sx, sz, floor - 1, in, y, sign};
+                if (throughRock(sx, sz, in, from - 1, depth, half + 1, y + lh, f.floor() + J.i(f.variant(), "height"))) {
+                    best = new Site(sx, sz, in, f, y, sign);
+                    if (f.index() == 0) {
+                        return best;
+                    }
                 }
             }
         }
-        return null;
+        return best;
     }
 
     /** Whether nothing of the cavern lies in the porch's footprint (u0..u1 in, |v| <= half) from y0 to y1. */
@@ -507,25 +585,21 @@ public final class GoblinPlanner {
         int[] g = J.range(p, "ground");
         // over the town first (the same spot for a real porch and a decoy built from the same spec)
         boolean wantTown = p.has("over_town") && rift != null && levels.length > 0;
-        int[] site = wantTown ? overTown(p, J.o(p, "over_town"), g, false) : null;
-        if (site == null && wantTown && !scattered) {
-            // the one real town always gets its porch over it: take any ground, steep or not
-            site = overTown(p, J.o(p, "over_town"), g, true);
-        }
+        Site site = wantTown ? overTown(p, J.o(p, "over_town"), g) : null;
         boolean intoTown = site != null;
         if (site == null) {
-            site = slope(cx, cz, J.i(p, "min_distance"), J.i(p, "search"), J.i(p, "look"), J.i(p, "rise"), g[0], g[1]);
+            site = slope(p, cx, cz, J.i(p, "min_distance"), J.i(p, "search"), g[0], g[1]);
         }
         if (site == null) {
-            log.append("  no slope for the porch\n");
+            log.append("  no ground for the porch\n");
             return false;
         }
-        int floor = site[2] + 1;
-        int in = site[3];
+        int floor = site.fit().floor();
+        int in = site.in();
         boolean armed = J.b(p, "armed");
         int landingY = Integer.MIN_VALUE;
         if (armed && J.b(p, "chute") && intoTown) {
-            landingY = site[4];
+            landingY = site.landingY();
         } else if (armed && J.b(p, "chute") && rift != null) {
             for (int y : levels) {
                 if (y <= floor - J.i(p, "min_drop")) {
@@ -537,14 +611,15 @@ public final class GoblinPlanner {
                 return false;
             }
         }
-        GoblinPieces.PorchPiece porch = new GoblinPieces.PorchPiece(site[0], site[1], floor, in, armed,
-                landingY == Integer.MIN_VALUE ? Integer.MIN_VALUE : landingY + J.i(p, "landing_height"),
-                J.i(p, "width"), J.i(p, "height"), J.i(p, "depth"), J.i(p, "floor_from"), J.i(p, "floor_to"),
-                J.i(p, "floor_half"), pal);
+        GoblinPieces.PorchShape shape = shape(p, site);
+        GoblinPieces.PorchPiece porch = new GoblinPieces.PorchPiece(site.x(), site.z(), floor, in, armed,
+                landingY == Integer.MIN_VALUE ? Integer.MIN_VALUE : landingY + J.i(p, "landing_height"), shape,
+                J.i(p, "depth"), J.i(p, "floor_from"), J.i(p, "floor_to"), J.i(p, "floor_half"), pal);
         pieces.add(porch);
-        doorways.put("front_porch", new int[] {site[0], floor, site[1], (in + 2) % 4});
-        log.append(String.format("  porch at (%d, %d, %d) facing %s, %s%s%n", site[0], floor, site[1],
-                DelveSpec.SIDES[(in + 2) % 4], armed ? "armed" : "a decoy", intoTown ? ", over the town" : ""));
+        doorways.put("front_porch", new int[] {site.x(), floor, site.z(), (in + 2) % 4});
+        log.append(String.format("  porch at (%d, %d, %d) facing %s, %s, %s%s%n", site.x(), floor, site.z(),
+                DelveSpec.SIDES[(in + 2) % 4], armed ? "armed" : "a decoy", shape.name(),
+                intoTown ? ", over the town" : ""));
         if (landingY != Integer.MIN_VALUE) {
             int[] c = porch.centre();
             pieces.add(new GoblinPieces.LandingPiece(c[0], c[1], landingY, J.i(p, "landing_radius"),
@@ -553,7 +628,7 @@ public final class GoblinPlanner {
             log.append(String.format("  landing at (%d, %d, %d), a %d-block drop%n", c[0], landingY, c[1],
                     floor - landingY));
             if (intoTown) {
-                landingDeck(J.o(p, "over_town"), c[0], c[1], landingY, site[5]);
+                landingDeck(J.o(p, "over_town"), c[0], c[1], landingY, site.sign());
             } else {
                 entry(c[0], c[1], landingY, J.o(j, "tunnel"));
             }
@@ -637,6 +712,39 @@ public final class GoblinPlanner {
         return new int[] {rift.x(su, 0), water + 1, rift.z(su, 0)};
     }
 
+    /** A spot near (cx, cz) on a slope rising {@code rise} within {@code look} blocks: {x, z, groundY, inward side}. */
+    private int[] cliffSpot(int cx, int cz, int minDist, int search, int look, int rise, double gMin, double gMax) {
+        int start = rnd.nextInt(16);
+        for (int dist = minDist; dist <= search; dist += 6) {
+            int steps = Math.max(8, dist / 6);
+            for (int i = 0; i < steps; i++) {
+                double a = 2 * Math.PI * (i + start / 16.0) / steps;
+                int x = cx + (int) Math.round(Math.cos(a) * dist);
+                int z = cz + (int) Math.round(Math.sin(a) * dist);
+                double g = ground.height(x, z);
+                if (g < gMin || g > gMax) {
+                    continue;
+                }
+                for (int side = 0; side < 4; side++) {
+                    if (cliff(x, z, g, side, look, rise)) {
+                        return new int[] {x, z, (int) Math.floor(g), side};
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether the ground at (x, z), height g, is the foot of a cliff rising {@code rise} within {@code look} on side. */
+    private boolean cliff(int x, int z, double g, int side, int look, int rise) {
+        double behind = ground.height(x + DelveSpec.DX[side] * look, z + DelveSpec.DZ[side] * look);
+        int ls = (side + 1) % 4;
+        double l1 = ground.height(x + DelveSpec.DX[ls] * 4, z + DelveSpec.DZ[ls] * 4);
+        double l2 = ground.height(x - DelveSpec.DX[ls] * 4, z - DelveSpec.DZ[ls] * 4);
+        double front = ground.height(x - DelveSpec.DX[side] * 4, z - DelveSpec.DZ[side] * 4);
+        return behind - g >= rise && Math.abs(l1 - g) < 4 && Math.abs(l2 - g) < 4 && front <= g + 1;
+    }
+
     private void backDoor(JsonObject b, int[] from) {
         int cx = from[0];
         int cz = from[2];
@@ -645,7 +753,7 @@ public final class GoblinPlanner {
             cz = J.ints(J.a(b, "near"))[1];
         }
         int[] above = J.range(b, "ground_above");
-        int[] site = slope(cx, cz, J.i(b, "min_distance"), J.i(b, "search"), J.i(b, "look"), J.i(b, "rise"),
+        int[] site = cliffSpot(cx, cz, J.i(b, "min_distance"), J.i(b, "search"), J.i(b, "look"), J.i(b, "rise"),
                 from[1] + above[0], from[1] + above[1]);
         if (site == null) {
             log.append("  no slope for the back door\n");
