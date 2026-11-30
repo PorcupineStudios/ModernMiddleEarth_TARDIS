@@ -40,6 +40,57 @@ public final class LandscapeTests {
 
     private LandscapeTests() {}
 
+    /**
+     * Rivers through a sub-biome patch stay the river biome (fish, river plants, water colour) unless the patch holds
+     * the cursed water or its base keeps its own ground (2026-11-30: every sub-biome kept its own, so rivers changed
+     * colour and lost their life at the edge of the 39 compat patches).
+     */
+    @GameTest(template = EMPTY)
+    public static void subBiomeRiversStayRivers(GameTestHelper helper) {
+        MiddleEarthMap map = MiddleEarthMap.get();
+        for (String id : new String[] {"lebennin_flower_fields", "ithilien_gardens", "withywindle_willow_groves",
+                "woody_end_hollows", "far_harad_baobab_savanna"}) {
+            helper.assertTrue(!map.riversKeepBiome(biome(map, LotrPort.MOD_ID + ":" + id)),
+                    id + ": rivers lose the river biome there");
+        }
+        for (String id : new String[] {"mirkwood_enchanted", "mirkwood_spider_nests", "enchanted_river",
+                "brown_lands_deadwood", "mordor", "near_harad"}) {
+            helper.assertTrue(map.riversKeepBiome(biome(map, LotrPort.MOD_ID + ":" + id)),
+                    id + ": rivers should keep its own ground");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The plain biomes have variety patches (2026-11-30: only five biomes had any, so 108 biomes were nearly treeless
+     * and the big lands looked the same for hundreds of kilometres): across each of these lands several kinds of
+     * patch turn up, with woods where its family has them, and some plain land between.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void plainBiomesHaveVarietyPatches(GameTestHelper helper) {
+        MiddleEarthMap map = MiddleEarthMap.get();
+        String[][] lands = { { "gondor", "forest" }, { "rohan", "copses" }, { "near_harad", "dunes" },
+                { "far_harad_jungle", "clearing" }, { "mirkwood_north", "glade" }, { "rhun", "boulders" },
+                { "lindon", "forest" }, { "tundra", "spruce_clumps" } };
+        for (String[] l : lands) {
+            int b = biome(map, LotrPort.MOD_ID + ":" + l[0]);
+            Map<String, Integer> seen = new HashMap<>();
+            for (int[] c : map.pixelCentres(b, 2000)) {
+                if (map.biomeIndexAt(c[0], c[1]) == b) {
+                    String v = map.variantAt(c[0], c[1]);
+                    seen.merge(v == null ? "plain" : v, 1, Integer::sum);
+                }
+            }
+            int total = seen.values().stream().mapToInt(Integer::intValue).sum();
+            LotrPort.LOG.info("[variety] {}: {}", l[0], seen);
+            helper.assertTrue(total > 200, l[0] + ": only " + total + " samples");
+            helper.assertTrue(seen.size() >= 3, l[0] + " has only " + seen.keySet());
+            helper.assertTrue(seen.getOrDefault(l[1], 0) > total / 20, l[0] + " has too little " + l[1] + ": " + seen);
+            helper.assertTrue(seen.getOrDefault("plain", 0) > 0, l[0] + " has no plain land: " + seen);
+        }
+        helper.succeed();
+    }
+
     private static int biome(MiddleEarthMap map, String id) {
         for (int i = 0; i < map.biomes().size(); i++) {
             if (map.biomes().get(i).id().equals(id)) {

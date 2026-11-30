@@ -10,6 +10,10 @@
     "lotr_port:harad_pyramid/2"
   ],
   "rolls": {
+    "lotr_port:lostladen": [
+      3000,
+      3000
+    ],
     "lotr_port:near_harad": [
       3000,
       3000
@@ -17,11 +21,17 @@
     "lotr_port:near_harad_hills": [
       3000,
       3000
+    ],
+    "lotr_port:near_harad_red_desert": [
+      3000,
+      3000
     ]
   },
   "lotr_success": {
+    "lotr_port:lostladen": 0.1152,
     "lotr_port:near_harad": 0.288,
-    "lotr_port:near_harad_hills": 0.066
+    "lotr_port:near_harad_hills": 0.066,
+    "lotr_port:near_harad_red_desert": 0.1728
   },
   "salt": 1326746837,
   "ground": 7,

@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:angmar_ashen_woods",
   "features": [
-    "lotr_port:trees/angmar"
+    "lotr_port:trees/angmar",
+    "lotr_port:trees/variant/angmar/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

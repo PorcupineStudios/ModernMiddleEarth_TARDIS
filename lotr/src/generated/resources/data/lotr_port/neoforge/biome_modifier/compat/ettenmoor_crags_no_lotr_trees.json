@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:ettenmoor_crags",
   "features": [
-    "lotr_port:trees/ettenmoors"
+    "lotr_port:trees/ettenmoors",
+    "lotr_port:trees/variant/ettenmoors/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

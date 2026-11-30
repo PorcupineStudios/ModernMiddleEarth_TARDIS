@@ -17,7 +17,9 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:harnedor_scrublands",
   "features": [
-    "lotr_port:trees/harnedor"
+    "lotr_port:trees/harnedor",
+    "lotr_port:trees/variant/harnedor/woodland",
+    "lotr_port:trees/variant/harnedor/scrub"
   ],
   "steps": [
     "vegetal_decoration"

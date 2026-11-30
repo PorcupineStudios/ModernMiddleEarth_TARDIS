@@ -27,7 +27,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   and alignment per target), named by an NPC type's `quests`. Right-click a giver (not traders/captains) to get LOTR's
   offer page (`client/QuestOfferScreen`, `QuestNet.Offer`; the roll waits server-side in `Quests.PENDING` until
   Accept/Decline). Right-click again: progress or thanks above its head. Using the Red Book (item kind `red_book`)
-  opens `client/RedBookScreen` (list, details, abandon). Textures: LOTR's `gui/quest/*` copied by `quests.py`.
+  opens `client/RedBookScreen` (list, details, abandon) with a tab strip above it: Quests, then Factions, Titles, Achievements and Groups, which are the UI-core view `progress/RedBookViews` (`lotr_port:red_book_tabs`; Titles can wear one, every page has a Quests button; Groups lists your colonies, LOTR's fellowships). GameTest `redBookOpensEachTab`. Textures: LOTR's `gui/quest/*` copied by `quests.py`.
   Player attachment `quests` (`quest/QuestLog`); history `quest_completed`. `/lotr_quests [abandon <n>]`.
   LOTR's per-quest lines (`speech/miniquest/<group>/<quest>_start|progress|complete`) need the exporter to record each
   quest's speech key first.

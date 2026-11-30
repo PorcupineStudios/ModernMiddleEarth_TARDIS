@@ -19,7 +19,19 @@
     "lotr_port:far_harad_arid_hills": [
       200
     ],
+    "lotr_port:far_harad_baobab_savanna": [
+      200
+    ],
+    "lotr_port:far_harad_bushland": [
+      200
+    ],
+    "lotr_port:far_harad_bushland_hills": [
+      200
+    ],
     "lotr_port:far_harad_forest": [
+      200
+    ],
+    "lotr_port:far_harad_kanuka": [
       200
     ]
   },
@@ -27,7 +39,11 @@
     "lotr_port:far_harad": 0.434,
     "lotr_port:far_harad_arid": 0.015,
     "lotr_port:far_harad_arid_hills": 0.066,
-    "lotr_port:far_harad_forest": 0.063
+    "lotr_port:far_harad_baobab_savanna": 0.434,
+    "lotr_port:far_harad_bushland": 0.217,
+    "lotr_port:far_harad_bushland_hills": 0.1519,
+    "lotr_port:far_harad_forest": 0.063,
+    "lotr_port:far_harad_kanuka": 0.1519
   },
   "salt": 1699761978,
   "ground": 0,

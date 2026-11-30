@@ -82,6 +82,7 @@ public final class LotrWorldgen {
         FEATURES.register("spider_nest", com.porcupinestudios.lotrport.world.feature.SpiderNestFeature::new);
         FEATURES.register("ground_cover", com.porcupinestudios.lotrport.world.feature.GroundCoverFeature::new);
         FEATURES.register("boulders", com.porcupinestudios.lotrport.world.feature.BoulderFeature::new);
+        FEATURES.register("cliff_face", com.porcupinestudios.lotrport.world.feature.CliffFaceFeature::new);
         FEATURES.register("delve", com.porcupinestudios.lotrport.world.delve.DelveFeature::new);
         BIOME_SOURCES.register("middle_earth", () -> MapBiomeSource.CODEC);
         DENSITY_FUNCTIONS.register("map_terrain", () -> MapTerrain.MAP_CODEC);

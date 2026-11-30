@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:mordor_mountains",
+    "lotr_port:gorgoroth",
+    "lotr_port:udun"
+  ],
+  "features": "lotr_port:details/lava_falls",
+  "step": "fluid_springs"
+}

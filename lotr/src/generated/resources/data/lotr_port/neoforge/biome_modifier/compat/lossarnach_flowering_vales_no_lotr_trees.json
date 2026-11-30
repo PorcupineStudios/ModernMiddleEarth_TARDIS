@@ -17,7 +17,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:lossarnach_flowering_vales",
   "features": [
-    "lotr_port:trees/lossarnach"
+    "lotr_port:trees/lossarnach",
+    "lotr_port:trees/variant/lossarnach/forest",
+    "lotr_port:trees/variant/lossarnach/light_forest",
+    "lotr_port:trees/variant/lossarnach/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"

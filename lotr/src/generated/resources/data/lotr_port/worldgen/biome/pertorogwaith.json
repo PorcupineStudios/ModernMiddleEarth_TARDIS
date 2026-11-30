@@ -109,7 +109,10 @@
       "lotr_port:plant_grass/wheatgrass_r3",
       "lotr_port:plant_grass/minecraft_short_grass_r2",
       "lotr_port:plant_double_grass/minecraft_tall_grass_r4",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:pertorogwaith_variant/wasteland_coarse_ground",
+      "lotr_port:pertorogwaith_variant/wasteland_grey_boulder",
+      "lotr_port:trees/variant/pertorogwaith/dead_wood"
     ],
     [
       "lotr_port:road_verge",

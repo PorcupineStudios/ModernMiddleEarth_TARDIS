@@ -10,6 +10,13 @@
     "lotr_port:hobbit_farm/2"
   ],
   "rolls": {
+    "lotr_port:northfarthing_heather_moors": [
+      40,
+      1500,
+      1500,
+      500,
+      1000
+    ],
     "lotr_port:shire_moors": [
       40,
       1500,
@@ -19,6 +26,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:northfarthing_heather_moors": 0.333,
     "lotr_port:shire_moors": 0.333
   },
   "salt": 696431792,

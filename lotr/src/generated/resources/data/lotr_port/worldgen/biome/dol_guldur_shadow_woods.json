@@ -132,7 +132,10 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/mirkwood_corrupted/dense",
+      "lotr_port:mirkwood_corrupted_variant/glade_grass",
+      "lotr_port:mirkwood_corrupted_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

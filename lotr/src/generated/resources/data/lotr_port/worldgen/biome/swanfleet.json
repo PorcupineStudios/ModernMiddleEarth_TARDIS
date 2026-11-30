@@ -156,7 +156,8 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/swanfleet/upland"
     ],
     [
       "lotr_port:road_verge",

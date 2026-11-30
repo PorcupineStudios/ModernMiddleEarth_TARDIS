@@ -17,11 +17,16 @@
     "lotr_port:blue_mountains_foothills": [
       400,
       150
+    ],
+    "lotr_port:ered_luin_pine_slopes": [
+      400,
+      150
     ]
   },
   "lotr_success": {
     "lotr_port:blue_mountains": 0.055,
-    "lotr_port:blue_mountains_foothills": 0.105
+    "lotr_port:blue_mountains_foothills": 0.105,
+    "lotr_port:ered_luin_pine_slopes": 0.105
   },
   "salt": 511235435,
   "ground": 0,

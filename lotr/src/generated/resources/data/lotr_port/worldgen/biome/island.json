@@ -144,7 +144,14 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/island/forest",
+      "lotr_port:trees/variant/island/light_forest",
+      "lotr_port:trees/variant/island/wooded_hills",
+      "lotr_port:island_variant/hills_grass",
+      "lotr_port:island_variant/meadow_flowers_0",
+      "lotr_port:island_variant/meadow_flowers_1",
+      "lotr_port:island_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

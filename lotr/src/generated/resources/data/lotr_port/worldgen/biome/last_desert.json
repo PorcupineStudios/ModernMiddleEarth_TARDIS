@@ -13,7 +13,13 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 16767886
+    "grass_color": 16767886,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.006
+    }
   },
   "spawners": {
     "creature": [
@@ -102,7 +108,10 @@
       "lotr_port:plant/dried_reeds_0_1",
       "minecraft:patch_dead_bush",
       "lotr_port:plant_extra/arid_grass_r4",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/last_desert/scrubland",
+      "lotr_port:last_desert_variant/scrubland_brambles",
+      "lotr_port:last_desert_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

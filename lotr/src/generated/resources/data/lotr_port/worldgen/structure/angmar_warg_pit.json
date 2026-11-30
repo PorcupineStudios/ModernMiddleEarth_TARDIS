@@ -17,6 +17,13 @@
       200,
       200
     ],
+    "lotr_port:angmar_ashen_woods": [
+      300,
+      40,
+      40,
+      200,
+      200
+    ],
     "lotr_port:angmar_mountains": [
       300,
       40,
@@ -27,6 +34,7 @@
   },
   "lotr_success": {
     "lotr_port:angmar": 0.167,
+    "lotr_port:angmar_ashen_woods": 0.167,
     "lotr_port:angmar_mountains": 0.018
   },
   "salt": 874572037,

@@ -19,6 +19,9 @@
     "lotr_port:eryn_vorn": [
       2000
     ],
+    "lotr_port:eryn_vorn_blackwoods": [
+      2000
+    ],
     "lotr_port:long_marshes": [
       2000
     ],
@@ -36,6 +39,7 @@
     "lotr_port:eriador": 0.88,
     "lotr_port:eriador_downs": 0.908,
     "lotr_port:eryn_vorn": 0.923,
+    "lotr_port:eryn_vorn_blackwoods": 0.923,
     "lotr_port:long_marshes": 0.441,
     "lotr_port:minhiriath": 1.0,
     "lotr_port:swanfleet": 0.351,

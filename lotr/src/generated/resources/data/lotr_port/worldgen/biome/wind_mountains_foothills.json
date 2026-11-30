@@ -107,7 +107,10 @@
       "lotr_port:plant_extra/blackberry_bush_r80",
       "minecraft:glow_lichen",
       "minecraft:patch_tall_grass_2",
-      "lotr_port:vanilla_flowers_sparse"
+      "lotr_port:vanilla_flowers_sparse",
+      "lotr_port:trees/variant/wind_mountains_foothills/wooded_slopes",
+      "lotr_port:wind_mountains_foothills_variant/crags_grey_boulder",
+      "lotr_port:wind_mountains_foothills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

@@ -19,10 +19,22 @@
     "lotr_port:beach_white": [
       500
     ],
+    "lotr_port:cold_ocean": [
+      500
+    ],
+    "lotr_port:frozen_ocean": [
+      500
+    ],
     "lotr_port:island": [
       500
     ],
+    "lotr_port:lukewarm_ocean": [
+      500
+    ],
     "lotr_port:ocean": [
+      500
+    ],
+    "lotr_port:warm_ocean": [
       500
     ]
   },
@@ -30,8 +42,12 @@
     "lotr_port:beach": 1.0,
     "lotr_port:beach_gravel": 1.0,
     "lotr_port:beach_white": 1.0,
+    "lotr_port:cold_ocean": 1.0,
+    "lotr_port:frozen_ocean": 1.0,
     "lotr_port:island": 1.0,
-    "lotr_port:ocean": 1.0
+    "lotr_port:lukewarm_ocean": 1.0,
+    "lotr_port:ocean": 1.0,
+    "lotr_port:warm_ocean": 1.0
   },
   "salt": 768793586,
   "ground": 0,

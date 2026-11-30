@@ -14,7 +14,13 @@
       "offset": 2.0
     },
     "grass_color": 5980459,
-    "foliage_color": 6508333
+    "foliage_color": 6508333,
+    "particle": {
+      "options": {
+        "type": "minecraft:ash"
+      },
+      "probability": 0.05
+    }
   },
   "spawners": {
     "ambient": [

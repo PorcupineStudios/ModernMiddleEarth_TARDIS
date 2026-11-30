@@ -9,7 +9,19 @@
     "lotr_port:village_rhun/1"
   ],
   "rolls": {
+    "lotr_port:rhun": [
+      1
+    ],
+    "lotr_port:rhun_dry_steppe": [
+      1
+    ],
+    "lotr_port:rhun_forest": [
+      1
+    ],
     "lotr_port:rhun_land": [
+      1
+    ],
+    "lotr_port:rhun_land_hills": [
       1
     ],
     "lotr_port:rhun_land_steppe": [
@@ -17,7 +29,11 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:rhun": 0.000958,
+    "lotr_port:rhun_dry_steppe": 0.0038314176245210726,
+    "lotr_port:rhun_forest": 0.000575,
     "lotr_port:rhun_land": 0.0038314176245210726,
+    "lotr_port:rhun_land_hills": 0.001916,
     "lotr_port:rhun_land_steppe": 0.0038314176245210726
   },
   "salt": 1339532076,

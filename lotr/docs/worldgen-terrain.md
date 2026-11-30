@@ -135,3 +135,40 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   `follow on [radius]|off` (op level 3). Default radii (chunks): spawn 32, waypoints 12, roads 4, players 24. Queue is
   SavedData `lotr_port_pregen` (resumes after restart); a region ticket per chunk, FULL status, fewer at a time over
   35/45 mspt. Distant Horizons (3.3.3) is installed on the server too, so it sends LODs to clients.
+
+## Coasts, sea cliffs, walls and canyons (2026-11-30)
+- Beaches (worldgen audit: nine LOTR biomes were never placed; grass ran into the sea on every coast): LOTR put
+  beaches by its `LOTRGenLayerBeach`, not on the map. `map/Coasts` (map.json `coasts`, written by
+  `converter/edges.py`): a column whose map pixel is within `reach` (2) pixels of the sea (a bitset made at load) and
+  whose smoothed ground is 8 under to 4 over sea level is its land's beach (`biomes`, else `default` beach; `none`:
+  marshes, ranges, coast biomes); the hills' noise is calmed there (`flatten`), so the shore is a beach.
+  `riverbanks`: Near Harad's desert rivers (small ones within 3 river widths, painted ones within 40 blocks) get
+  `near_harad_riverbank`.
+- Sea cliffs (Nora: "cliff-side coasts as a special generation, just occasionally and intentionally done well", with
+  Ted Nasmith's Dol Amroth for the coast): `coasts.cliffs`. A world-seeded noise at 2.4 km picks about a sixth of the
+  coast (GameTest: 9% of 1,165 shore points); there the land keeps its height to a shore line wandering at ~90 blocks
+  and drops as a face ~1.5 blocks wide, top 12-28 over the sea broken by +-4; distances are blocks from the line by
+  the smoothed height's slope (in height units an inlet made 8-block slopes). Rivers break through (coves). Biome: the
+  land on top, `beach_gravel` at a dry foot, no beach on top. Sea stacks offshore (seeded per 40-block cell).
+- Walls (`map/Walls`, map.json `walls`; Nora: "cliffs surrounding Rivendell", rivers between walls "in certain
+  areas", the Argonath): where the four pixels the smoothing reads hold a kind's `low` and `high` biome, the ground
+  steps at `cut` of the rise, lifted to the high biome's height (+ `rise`, at most `max_wall`) on the high side,
+  the floor pulled down on the low side. Kinds: `rivendell` (floor y 70 vs hills 135: walls up to 50, falls),
+  `bruinen_gorge`, `anduin_gorge` (the Anduin through the Emyn Muil, Sarn Gebir to the Argonath and past Rauros:
+  rims + 18 for 25-30 block walls). GameTests `rivendellIsWalled` (177 of 182 wall points by a 20+ drop),
+  `riversRunInGorges`.
+- Canyon rivers (map.json `rivers.canyons`): in rocky hill country (Emyn Muil, Ettenmoors, Trollshaws, the
+  foothills...) a seeded half of the small rivers run between walls (~1.6 blocks wide at the water's edge), rims lifted
+  10-24 and easing back over 3.5 river widths.
+- Faces are dressed by `world/feature/CliffFaceFeature` (`lotr_port:cliff_face`, every Middle-earth biome, local
+  modifications step, before structures and plants): only where `MiddleEarthMap.steepAt` says the slope is one of
+  these (natural slopes stay): rock in 3-block bands from a palette by region (configured feature JSON: grey,
+  warm tan/ochre for Belfalas and Gondor's coast, elven for Rivendell and Lindon, dark for the Emyn Muil...), green
+  ledges, vines in temperate palettes, waterfalls at the kind's rate (a source set into the face, held on three
+  sides), rocks in the surf under sea cliffs.
+- Oases and clearings: `map/Patches` (map.json `patches`, seeded per world): Near Harad's oases (LOTR's oasis and
+  oasis-lake layers) sink to a pool under sea level in a hollow; the Taurethrim clearings in the jungle calm its hills
+  for the villages that roll only there (`village_tauredain` had no biome it could start in).
+- `variantFactor` reads the four smoothed pixels instead of smoothing every variant biome's mask per column (with 151
+  biomes with variants that was too slow); the same result while the map's `blur` is 0.
+- Dev: `-Dlotr_port.landmarks=true` also logs a sea cliff, a beach, an oasis, a clearing, each wall and a canyon.

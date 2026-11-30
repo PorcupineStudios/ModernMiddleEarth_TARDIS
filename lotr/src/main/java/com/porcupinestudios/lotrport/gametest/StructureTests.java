@@ -99,6 +99,88 @@ public final class StructureTests {
      * A template's own air stays air: the Hobbit inn's cellar and its stairwell aren't filled by the foundations
      * (#91: the stairwell's open ground-layer spot got grass and the dirt under it, the cellar dirt).
      */
+    /**
+     * No LOTR structure template has a part floating over its build: over the ground layer, three or more layers with
+     * nothing built and blocks above them (small stone ruin layout 1 had a floor with skulls and chests 12 blocks
+     * over the ruin, 2026-11-30; converter/structures.py drops such layouts). Gaps under the ground (cellars, wells)
+     * are fine.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void templatesHaveNoFloatingParts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var manager = level.getStructureManager();
+        List<String> bad = new ArrayList<>();
+        int checked = 0;
+        for (Structure s : level.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+            if (!(s instanceof LotrStructure lotr)) {
+                continue;
+            }
+            for (var id : lotr.templates()) {
+                var template = manager.get(id);
+                if (template.isEmpty()) {
+                    bad.add(id + " missing");
+                    continue;
+                }
+                checked++;
+                net.minecraft.nbt.CompoundTag tag = template.get().save(new net.minecraft.nbt.CompoundTag());
+                var palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                java.util.Set<Integer> built = new TreeSet<>();
+                var blocks = tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                for (int i = 0; i < blocks.size(); i++) {
+                    var b = blocks.getCompound(i);
+                    String name = palette.getCompound(b.getInt("state")).getString("Name");
+                    int y = b.getList("pos", net.minecraft.nbt.Tag.TAG_INT).getInt(1);
+                    if (y > lotr.ground() && !name.equals("minecraft:air") && !name.equals("minecraft:cave_air")) {
+                        built.add(y);
+                    }
+                }
+                int run = 0;
+                int top = built.isEmpty() ? lotr.ground() : ((TreeSet<Integer>) built).last();
+                for (int y = lotr.ground() + 1; y <= top; y++) {
+                    if (built.contains(y)) {
+                        if (run >= 3) {
+                            bad.add(id + " (layers " + (y - run) + "-" + (y - 1) + " empty, built above)");
+                            break;
+                        }
+                        run = 0;
+                    } else {
+                        run++;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(checked > 100, "only " + checked + " LOTR templates found");
+        helper.assertTrue(bad.isEmpty(), "templates with a floating part: " + String.join(", ", new TreeSet<>(bad)));
+        helper.succeed();
+    }
+
+    /**
+     * Every biome a LOTR structure may start in also has LOTR's rolls for it: a chunk whose biome has no rolls builds
+     * nothing (2026-11-30: the sub-biome patches and the seas by latitude were in the tags but not the rolls, so no
+     * Moredain village stood in the Baobab Savanna, no Rohan village in the Eastemnet's tall grass...).
+     */
+    @GameTest(template = "empty")
+    public static void everyTaggedBiomeRollsItsStructures(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> missing = new ArrayList<>();
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for (var entry : structures.entrySet()) {
+            if (!(entry.getValue() instanceof LotrStructure lotr)) {
+                continue;
+            }
+            for (var biome : lotr.biomes()) {
+                biome.unwrapKey().ifPresent(key -> {
+                    if (!lotr.rolledBiomes().contains(key.location())) {
+                        missing.add(entry.getKey().location().getPath() + " in " + key.location().getPath());
+                    }
+                });
+            }
+        }
+        helper.assertTrue(missing.isEmpty(), missing.size() + " structure/biome pairs never roll: "
+                + String.join(", ", missing.subList(0, Math.min(20, missing.size()))));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void foundationsLeaveCellarsEmpty(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

@@ -136,7 +136,12 @@
       "lotr_port:plant_double_flowers/flame_of_harad_r128",
       "lotr_port:plant_double_flowers/hibiscus_r8",
       "lotr_port:plant_double_flowers/minecraft_sunflower_r40",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/far_harad_arid_hills/woodland",
+      "lotr_port:trees/variant/far_harad_arid_hills/scrub",
+      "lotr_port:far_harad_arid_hills_variant/scrub_brambles",
+      "lotr_port:far_harad_arid_hills_variant/grassland_grass",
+      "lotr_port:far_harad_arid_hills_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

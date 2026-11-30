@@ -10,6 +10,11 @@
     "lotr_port:rivendell_forge/2"
   ],
   "rolls": {
+    "lotr_port:imladris_autumn_woods": [
+      100,
+      200,
+      200
+    ],
     "lotr_port:rivendell": [
       100,
       200,
@@ -17,6 +22,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:imladris_autumn_woods": 0.393,
     "lotr_port:rivendell": 0.393
   },
   "salt": 639655409,

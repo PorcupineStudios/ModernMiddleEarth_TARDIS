@@ -169,7 +169,15 @@
       "lotr_port:bee_nests_common",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/dorwinion/forest",
+      "lotr_port:trees/variant/dorwinion/light_forest",
+      "lotr_port:trees/variant/dorwinion/wooded_hills",
+      "lotr_port:dorwinion_variant/hills_grass",
+      "lotr_port:dorwinion_variant/meadow_flowers_0",
+      "lotr_port:dorwinion_variant/meadow_flowers_1",
+      "lotr_port:dorwinion_variant/meadow_flowers_2",
+      "lotr_port:dorwinion_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

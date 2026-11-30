@@ -128,7 +128,8 @@
       "lotr_port:lush_cave_vegetation",
       "lotr_port:lush_cave_azalea",
       "lotr_port:lush_cave_spore_blossom",
-      "minecraft:patch_waterlily"
+      "minecraft:patch_waterlily",
+      "lotr_port:trees/variant/midgewater/upland"
     ],
     [
       "lotr_port:road_verge",

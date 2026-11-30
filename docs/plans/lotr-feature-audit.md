@@ -187,7 +187,7 @@ Every one of LOTR's 2514 top-level classes (inner classes counted with their out
 | Modifiers, smith's scrolls, reforging, ancient items `item.modifiers` | Ported | 28 (7/7 ids mapped) | `modifier/` (data enchantments, `SmithScrollItem`, `AncientItem`) |
 | LOTR's anvil (coloured names, reforge, engrave owner) `item.anvil` | Replaced | 10 (11/11 ids mapped) | Vanilla anvil + `modifier/Modifiers` (scrolls, reforging); owner engraving and gem-coloured names missing |
 | Foods, placeable foods, Ent-draughts `item.food` | Ported | 11 (88/88 ids mapped) | Foods in `content/items.json`, `content/PieBlock`, `FeastMode`, `EntDraughtItem` |
-| Drinks, vessels, poisoned drinks `item.drinks` | Partial | 30 (93/93 ids mapped) | `drink/`, `LotrDrinkItem`, `VesselBlock`, `PoisonDrinkRecipe`; drunken speech, alcohol tolerance, NPCs drinking missing |
+| Drinks, vessels, poisoned drinks `item.drinks` | Partial | 30 (93/93 ids mapped) | `drink/`, `LotrDrinkItem`, `VesselBlock`, `PoisonDrinkRecipe`; drunken speech, alcohol tolerance, NPCs drinking vessels and poisoned drinks killing NPCs done (2026-11-29); speak_to_drunkard missing |
 | Pouches `item.pouches` | Partial | 11 (1/1 ids mapped) | `content/pouch/`; restocking from chests and the chest-with-pouch screen missing |
 | Pipes and smoke rings `item.pipes` | Partial | 5 (1/1 ids mapped) | `content/LotrUseItem` (smoking, smoke ring); smoke colour recipes missing |
 | Branding iron `item.branding` | Ported | 3 (1/1 ids mapped) | `content/BrandingIronItem` |

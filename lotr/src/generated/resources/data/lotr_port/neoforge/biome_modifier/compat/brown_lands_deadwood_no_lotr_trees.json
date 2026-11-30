@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:brown_lands_deadwood",
   "features": [
-    "lotr_port:trees/brown_lands"
+    "lotr_port:trees/brown_lands",
+    "lotr_port:trees/variant/brown_lands/dead_wood"
   ],
   "steps": [
     "vegetal_decoration"

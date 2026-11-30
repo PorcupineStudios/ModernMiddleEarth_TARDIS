@@ -40,6 +40,10 @@
       200,
       1000
     ],
+    "lotr_port:trollshaw_pinewoods": [
+      300,
+      1000
+    ],
     "lotr_port:trollshaws": [
       300,
       1000
@@ -48,6 +52,7 @@
   "lotr_success": {
     "lotr_port:lone_lands": 1.0,
     "lotr_port:lone_lands_hills": 1.0,
+    "lotr_port:trollshaw_pinewoods": 1.0,
     "lotr_port:trollshaws": 1.0
   },
   "salt": 1344320694,

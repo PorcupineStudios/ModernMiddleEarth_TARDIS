@@ -10,7 +10,19 @@
     "lotr_port:moredain_merc_camp/2"
   ],
   "rolls": {
+    "lotr_port:haradwaith_drylands": [
+      2000,
+      4000,
+      1000,
+      2000
+    ],
     "lotr_port:harnedor": [
+      3000,
+      600,
+      800,
+      2000
+    ],
+    "lotr_port:harnedor_scrublands": [
       3000,
       600,
       800,
@@ -24,7 +36,9 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:haradwaith_drylands": 1.0,
     "lotr_port:harnedor": 0.86,
+    "lotr_port:harnedor_scrublands": 0.86,
     "lotr_port:near_harad_semi_desert": 1.0
   },
   "salt": 1445480425,

@@ -16,6 +16,12 @@
       1000,
       900
     ],
+    "lotr_port:lindon_silver_birchwoods": [
+      300,
+      600,
+      1000,
+      900
+    ],
     "lotr_port:lindon_woodlands": [
       300,
       600,
@@ -25,6 +31,7 @@
   },
   "lotr_success": {
     "lotr_port:lindon": 0.481,
+    "lotr_port:lindon_silver_birchwoods": 0.481,
     "lotr_port:lindon_woodlands": 0.612
   },
   "salt": 729446469,

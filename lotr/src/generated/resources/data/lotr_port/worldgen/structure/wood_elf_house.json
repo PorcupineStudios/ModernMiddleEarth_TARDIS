@@ -10,6 +10,9 @@
     "lotr_port:wood_elf_house/2"
   ],
   "rolls": {
+    "lotr_port:elvenking_old_woods": [
+      16
+    ],
     "lotr_port:woodland_realm": [
       16
     ],
@@ -18,6 +21,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:elvenking_old_woods": 0.074,
     "lotr_port:woodland_realm": 0.074,
     "lotr_port:woodland_realm_hills": 0.0
   },

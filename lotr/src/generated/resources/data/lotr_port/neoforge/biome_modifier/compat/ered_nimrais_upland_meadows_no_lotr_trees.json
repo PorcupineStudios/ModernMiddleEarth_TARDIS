@@ -13,7 +13,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:ered_nimrais_upland_meadows",
   "features": [
-    "lotr_port:trees/white_mountains_foothills"
+    "lotr_port:trees/white_mountains_foothills",
+    "lotr_port:trees/variant/white_mountains_foothills/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

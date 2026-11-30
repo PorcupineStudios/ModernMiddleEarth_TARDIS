@@ -156,7 +156,15 @@
       "lotr_port:lush_cave_spore_blossom",
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
-      "minecraft:red_mushroom_normal"
+      "minecraft:red_mushroom_normal",
+      "lotr_port:trees/variant/celebrant/forest",
+      "lotr_port:trees/variant/celebrant/light_forest",
+      "lotr_port:trees/variant/celebrant/wooded_hills",
+      "lotr_port:celebrant_variant/hills_grass",
+      "lotr_port:celebrant_variant/meadow_flowers_0",
+      "lotr_port:celebrant_variant/meadow_flowers_1",
+      "lotr_port:celebrant_variant/meadow_flowers_2",
+      "lotr_port:celebrant_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

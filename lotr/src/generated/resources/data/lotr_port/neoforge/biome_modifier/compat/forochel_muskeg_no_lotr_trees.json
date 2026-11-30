@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:forochel_muskeg",
   "features": [
-    "lotr_port:trees/tundra"
+    "lotr_port:trees/tundra",
+    "lotr_port:trees/variant/tundra/spruce_clumps"
   ],
   "steps": [
     "vegetal_decoration"

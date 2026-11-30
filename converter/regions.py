@@ -206,6 +206,7 @@ LANG = {
     "biome.lotr_port.mirkwood_spider_nests": "Mirkwood Spider Nests",
     "biome.lotr_port.enchanted_river": "Enchanted River",
     "effect.lotr_port.drowsy": "Drowsy",
+    "effect.lotr_port.drunk": "Drunk",
     "effect.lotr_port.enchanted_sleep": "Enchanted Sleep",
     "item.lotr_port.black_water": "Bottle of Black Water",
     "region_effect.lotr_port.drowsy": "The heavy air under the trees makes you drowsy...",
@@ -317,6 +318,8 @@ def add_like(table, base, new):
 def run(out=OUT):
     import compat  # Regions Unexplored / Biomes O' Plenty sub-biomes: patches painted like the regions above
     compat.extend(REGIONS, OVERLAYS, SUBBIOMES, LANG, out)
+    import edges  # LOTR's layer-placed glaciers in Forodwaith, painted the same way
+    edges.extend(REGIONS, OVERLAYS, out)
     data = os.path.join(out, "data", NS)
     map_dir = os.path.join(out, NS, "map")
     tables = [os.path.join(out, t) for t in TABLES]
@@ -388,9 +391,15 @@ def run(out=OUT):
                         for o in OVERLAYS]
     meta["lairs"] = {k: dict(v, biome=f"{NS}:{v['biome']}", on=[f"{NS}:{b}" for b in v["on"]])
                      for k, v in LAIRS.items()}
+    # rivers keep a sub-biome's own ground and water only where it holds the cursed water, or where its base keeps
+    # its own (Mordor, deserts, wastes); elsewhere they stay the river biome, as in the base (2026-11-30: every
+    # sub-biome was listed, so rivers in the 39 compat patches lost their river biome, fish and plants)
     keep = meta["rivers"].setdefault("keep_biome", [])
-    for name in SUBBIOMES:
-        if f"{NS}:{name}" not in keep:
+    kept = {k for k in keep if k.split(":", 1)[1] not in SUBBIOMES}
+    keep[:] = [k for k in keep if k in kept]
+    for name, sub in SUBBIOMES.items():
+        if "cursed_water" in sub.get("tags", []) or f"{NS}:{sub['base']}" in kept:
+            kept.add(f"{NS}:{name}")
             keep.append(f"{NS}:{name}")
     write_json(os.path.join(map_dir, "map.json"), meta)
 
@@ -438,6 +447,27 @@ def run(out=OUT):
                     json.dump(table, f, separators=(",", ":"), ensure_ascii=False)
             else:
                 write_json(path, table)
+    # LOTR structures roll by the chunk's biome (LotrStructure): a sub-biome rolls its base's structures with the
+    # base's chances and measured shares, and the seas by latitude roll the ocean's (2026-11-30: they were in the
+    # structures' biome tags but not in their rolls, so nothing was built in ~6,100 km2 of sub-biome patches)
+    from waters import SEAS
+    seas = [s[0] for s in SEAS if s[0] != "ocean"]
+    for path in sorted(glob.glob(os.path.join(data, "worldgen", "structure", "*.json"))):
+        st = load(path)
+        if st.get("type") != f"{NS}:lotr":
+            continue
+        hit = False
+        for key in ("rolls", "lotr_success"):
+            if key not in st:
+                continue
+            for name, sub in SUBBIOMES.items():
+                hit |= add_like(st[key], sub["base"], name)
+            for sea in seas:
+                hit |= add_like(st[key], "ocean", sea)
+            st[key] = dict(sorted(st[key].items()))
+        if hit:
+            changed += 1
+            write_json(path, st)
     for name, sub in SUBBIOMES.items():
         for tag in sub.get("tags", []):
             path = os.path.join(data, "tags", "worldgen", "biome", tag + ".json")

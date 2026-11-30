@@ -318,6 +318,28 @@ class Structures:
 
     # ------------------------------------------------------------------ templates
 
+    DETACHED_GAP = 3  # layers with nothing built that split a layout into a build and a part floating over it
+
+    def detached_part(self, layout):
+        """'y0-y1' when the layout's blocks over its ground layer have DETACHED_GAP or more layers with nothing built
+        in them and something built higher up (two builds caught in one export: the upper one would float), else
+        None. Below the ground layer gaps are fine (dug cellars and wells)."""
+        ground_y = layout.get("ground", layout["min"][1])
+        air = {i for i, k in enumerate(layout["palette"])
+               if (self.state(k) or {}).get("Name", "minecraft:air") in ("minecraft:air", "minecraft:cave_air")}
+        built = {y for _, y, _, p in layout["blocks"] if y > ground_y and p not in air}
+        if not built:
+            return None
+        run = 0
+        for y in range(ground_y + 1, max(built) + 1):
+            if y in built:
+                if run >= self.DETACHED_GAP:
+                    return f"{y - run - ground_y}-{y - 1 - ground_y} over the ground"
+                run = 0
+            else:
+                run += 1
+        return None
+
     def template(self, sid, n, layout, base_y):
         lo = layout["min"]
         hi = layout["max"]
@@ -675,13 +697,25 @@ class Structures:
             base_y = min(l["min"][1] for l in layouts)
             ground = layouts[0].get("ground", 3)
             npcs = 0
+            kept = []
             for n, layout in enumerate(layouts):
+                gap = self.detached_part(layout)
+                if gap:
+                    # an export that caught a second build stacked over the first (small stone ruin layout 1: a
+                    # floor with skulls and chests 12 blocks over the ruin floated in every world, 2026-11-30)
+                    self.report["structure_layouts_dropped"].append(f"{sid}/{n}: nothing built in layers {gap}")
+                    stale = os.path.join(self.data, "structure", sid, f"{n}.nbt")
+                    if os.path.exists(stale):
+                        os.remove(stale)
+                    continue
                 npcs += self.template(sid, n, layout, base_y)
+                kept.append(n)
+            layouts_kept = kept
             by_chance = entries[cls]
             ids = []
             for chance, rolls in sorted(by_chance.items()):
                 wid = sid if len(by_chance) == 1 else f"{sid}_{chance}"
-                self.worldgen(wid, sid, len(layouts), ground - base_y, rolls, chance, cls,
+                self.worldgen(wid, sid, layouts_kept, ground - base_y, rolls, chance, cls,
                               success.get((cls, chance), {}))
                 ids.append(wid)
             count += 1
@@ -748,7 +782,7 @@ class Structures:
             "step": "surface_structures",
             "spawn_overrides": {},
             "terrain_adaptation": "beard_thin",  # LotrStructurePiece.getBoundingBox: ground at the ground layer (#92)
-            "templates": [f"{NS}:{sid}/{n}" for n in range(layouts)],
+            "templates": [f"{NS}:{sid}/{n}" for n in layouts],
             # per biome, LOTR's chances per chunk of that biome's structures up to and including this one: the chunk's
             # random rolls each in turn and this structure comes when its own roll (the last) hits 1 in its chance
             "rolls": {f"{NS}:{b}": rolls[b] for b in sorted(rolls)},

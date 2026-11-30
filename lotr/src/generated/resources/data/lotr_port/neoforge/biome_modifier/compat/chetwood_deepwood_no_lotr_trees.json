@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:chetwood_deepwood",
   "features": [
-    "lotr_port:trees/chetwood"
+    "lotr_port:trees/chetwood",
+    "lotr_port:trees/variant/chetwood/dense"
   ],
   "steps": [
     "vegetal_decoration"

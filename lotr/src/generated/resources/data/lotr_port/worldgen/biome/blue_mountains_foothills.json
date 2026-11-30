@@ -150,7 +150,10 @@
       "lotr_port:vanilla_flowers_sparse",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/blue_mountains_foothills/wooded_slopes",
+      "lotr_port:blue_mountains_foothills_variant/crags_grey_boulder",
+      "lotr_port:blue_mountains_foothills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

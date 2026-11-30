@@ -9,10 +9,19 @@
     "lotr_port:village_harad_nomad/1"
   ],
   "rolls": {
+    "lotr_port:haradwaith_drylands": [
+      1
+    ],
+    "lotr_port:lostladen": [
+      1
+    ],
     "lotr_port:near_harad": [
       1
     ],
     "lotr_port:near_harad_hills": [
+      1
+    ],
+    "lotr_port:near_harad_red_desert": [
       1
     ],
     "lotr_port:near_harad_riverbank": [
@@ -23,8 +32,11 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:haradwaith_drylands": 0.00034722222222222224,
+    "lotr_port:lostladen": 0.000139,
     "lotr_port:near_harad": 0.00034722222222222224,
     "lotr_port:near_harad_hills": 0.00034722222222222224,
+    "lotr_port:near_harad_red_desert": 0.000208,
     "lotr_port:near_harad_riverbank": 0.00034722222222222224,
     "lotr_port:near_harad_semi_desert": 0.00034722222222222224
   },

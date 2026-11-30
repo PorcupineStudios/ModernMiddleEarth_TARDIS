@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:trollshaw_pinewoods",
   "features": [
-    "lotr_port:trees/trollshaws"
+    "lotr_port:trees/trollshaws",
+    "lotr_port:trees/variant/trollshaws/wooded_slopes"
   ],
   "steps": [
     "vegetal_decoration"

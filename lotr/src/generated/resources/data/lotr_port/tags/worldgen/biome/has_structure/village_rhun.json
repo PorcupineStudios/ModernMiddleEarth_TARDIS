@@ -1,7 +1,10 @@
 {
   "values": [
+    "lotr_port:rhun",
+    "lotr_port:rhun_dry_steppe",
+    "lotr_port:rhun_forest",
     "lotr_port:rhun_land",
-    "lotr_port:rhun_land_steppe",
-    "lotr_port:rhun_dry_steppe"
+    "lotr_port:rhun_land_hills",
+    "lotr_port:rhun_land_steppe"
   ]
 }

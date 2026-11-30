@@ -6503,6 +6503,7 @@
   "biome.lotr_port.mirkwood_spider_nests": "Mirkwood Spider Nests",
   "biome.lotr_port.enchanted_river": "Enchanted River",
   "effect.lotr_port.drowsy": "Drowsy",
+  "effect.lotr_port.drunk": "Drunk",
   "effect.lotr_port.enchanted_sleep": "Enchanted Sleep",
   "item.lotr_port.black_water": "Bottle of Black Water",
   "region_effect.lotr_port.drowsy": "The heavy air under the trees makes you drowsy...",

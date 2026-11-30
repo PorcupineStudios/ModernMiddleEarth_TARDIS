@@ -97,7 +97,10 @@
       "lotr_port:plant_extra/minecraft_short_grass_r32",
       "minecraft:glow_lichen",
       "minecraft:patch_tall_grass_2",
-      "lotr_port:vanilla_flowers_sparse"
+      "lotr_port:vanilla_flowers_sparse",
+      "lotr_port:trees/variant/grey_mountains_foothills/wooded_slopes",
+      "lotr_port:grey_mountains_foothills_variant/crags_grey_boulder",
+      "lotr_port:grey_mountains_foothills_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

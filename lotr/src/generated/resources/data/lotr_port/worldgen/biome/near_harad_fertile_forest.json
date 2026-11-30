@@ -155,7 +155,13 @@
       "lotr_port:lush_cave_azalea",
       "lotr_port:lush_cave_spore_blossom",
       "minecraft:brown_mushroom_normal",
-      "minecraft:red_mushroom_normal"
+      "minecraft:red_mushroom_normal",
+      "lotr_port:trees/variant/near_harad_fertile_forest/dense",
+      "lotr_port:near_harad_fertile_forest_variant/glade_flowers_0",
+      "lotr_port:near_harad_fertile_forest_variant/glade_flowers_1",
+      "lotr_port:near_harad_fertile_forest_variant/glade_flowers_2",
+      "lotr_port:near_harad_fertile_forest_variant/glade_grass",
+      "lotr_port:near_harad_fertile_forest_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

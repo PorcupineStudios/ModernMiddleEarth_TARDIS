@@ -10429,7 +10429,8 @@
     "light": 0,
     "sound": "gravel",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "mordor_gravel_slab",
@@ -10439,7 +10440,8 @@
     "light": 0,
     "sound": "gravel",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "obsidian_gravel_slab",
@@ -10449,7 +10451,8 @@
     "light": 0,
     "sound": "gravel",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "sand_slab",
@@ -10459,7 +10462,8 @@
     "light": 0,
     "sound": "sand",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "red_sand_slab",
@@ -10469,7 +10473,8 @@
     "light": 0,
     "sound": "sand",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "white_sand_slab",
@@ -10479,7 +10484,8 @@
     "light": 0,
     "sound": "sand",
     "requiresTool": false,
-    "solid": false
+    "solid": false,
+    "falling": true
   },
   {
     "id": "thatch_slab",

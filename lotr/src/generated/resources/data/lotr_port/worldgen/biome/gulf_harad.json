@@ -138,7 +138,12 @@
       "lotr_port:plant_double_flowers/hibiscus_r64",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/gulf_harad/woodland",
+      "lotr_port:trees/variant/gulf_harad/scrub",
+      "lotr_port:gulf_harad_variant/scrub_brambles",
+      "lotr_port:gulf_harad_variant/grassland_grass",
+      "lotr_port:gulf_harad_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

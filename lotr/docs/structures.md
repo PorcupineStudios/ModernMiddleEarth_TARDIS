@@ -75,3 +75,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   hats are drawn on LOTR's own hat model, so `generate.py hat_layer` paints a cap onto the helmet layer instead
   (the Shirriff's missing hat texture was the purple head).
 - Not yet: villages and town walls (LOTR's village generators), invasions, respawner blocks, non-person creatures.
+- Detached layouts (2026-11-30): `small_stone_ruin` layout 1 held the ruin at layers 1-4, nine empty layers and a
+  floor with skulls and chests at 14-18, which floated 12 blocks over the ground in every world (tens of thousands of
+  times). structures.py drops any layout with 3+ empty layers over its ground layer under something built
+  (`detached_part`, report `structure_layouts_dropped`); GameTest `templatesHaveNoFloatingParts` scans every template.

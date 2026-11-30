@@ -108,6 +108,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.diplomacy.DiplomacyData.register();
         com.porcupinestudios.lotrport.diplomacy.Treaties.register();
         com.porcupinestudios.lotrport.diplomacy.DiplomacyViews.register();
+        com.porcupinestudios.lotrport.progress.RedBookViews.register();
         com.porcupinestudios.lotrport.diplomacy.DiplomacyTable.register(modBus);
         com.porcupinestudios.lotrport.border.BorderNet.register(modBus);
         com.porcupinestudios.lotrport.journey.CaravanConditions.register(modBus);

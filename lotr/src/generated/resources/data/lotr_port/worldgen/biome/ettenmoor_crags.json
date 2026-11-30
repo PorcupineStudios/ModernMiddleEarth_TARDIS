@@ -127,7 +127,10 @@
       "lotr_port:plant_flowers/minecraft_blue_orchid_r50",
       "lotr_port:plant_flowers/minecraft_dandelion_r16",
       "lotr_port:plant_flowers/minecraft_poppy_r20",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/ettenmoors/wooded_slopes",
+      "lotr_port:ettenmoors_variant/crags_grey_boulder",
+      "lotr_port:ettenmoors_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

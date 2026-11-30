@@ -159,7 +159,15 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/pinnath_gelin/forest",
+      "lotr_port:trees/variant/pinnath_gelin/light_forest",
+      "lotr_port:trees/variant/pinnath_gelin/wooded_hills",
+      "lotr_port:pinnath_gelin_variant/hills_grass",
+      "lotr_port:pinnath_gelin_variant/meadow_flowers_0",
+      "lotr_port:pinnath_gelin_variant/meadow_flowers_1",
+      "lotr_port:pinnath_gelin_variant/meadow_flowers_2",
+      "lotr_port:pinnath_gelin_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

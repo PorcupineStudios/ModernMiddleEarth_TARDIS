@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:elvenking_old_woods",
   "features": [
-    "lotr_port:trees/woodland_realm"
+    "lotr_port:trees/woodland_realm",
+    "lotr_port:trees/variant/woodland_realm/dense"
   ],
   "steps": [
     "vegetal_decoration"

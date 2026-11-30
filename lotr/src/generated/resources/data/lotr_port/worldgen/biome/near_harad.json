@@ -12,6 +12,12 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.004
     }
   },
   "spawners": {
@@ -103,7 +109,10 @@
       "minecraft:patch_dead_bush",
       "minecraft:patch_cactus_desert",
       "lotr_port:plant_extra/arid_grass_r10",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/near_harad/scrubland",
+      "lotr_port:near_harad_variant/scrubland_brambles",
+      "lotr_port:near_harad_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

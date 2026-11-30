@@ -15,7 +15,7 @@
       "dark": false
     }
   ],
-  "cap": 8,
-  "chance": 0.25,
+  "cap": 7,
+  "chance": 0.219,
   "interval": 100
 }

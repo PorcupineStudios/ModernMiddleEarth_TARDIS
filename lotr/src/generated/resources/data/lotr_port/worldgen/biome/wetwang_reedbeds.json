@@ -134,7 +134,8 @@
       "minecraft:glow_lichen",
       "minecraft:patch_waterlily",
       "minecraft:brown_mushroom_normal",
-      "minecraft:red_mushroom_normal"
+      "minecraft:red_mushroom_normal",
+      "lotr_port:trees/variant/nindalf/upland"
     ],
     [
       "lotr_port:road_verge",

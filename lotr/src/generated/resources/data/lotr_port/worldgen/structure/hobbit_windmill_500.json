@@ -10,6 +10,12 @@
     "lotr_port:hobbit_windmill/2"
   ],
   "rolls": {
+    "lotr_port:northfarthing_heather_moors": [
+      40,
+      1500,
+      1500,
+      500
+    ],
     "lotr_port:shire_moors": [
       40,
       1500,
@@ -18,6 +24,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:northfarthing_heather_moors": 0.822,
     "lotr_port:shire_moors": 0.822
   },
   "salt": 2028418594,

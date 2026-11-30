@@ -17,10 +17,19 @@
       1000,
       500,
       800
+    ],
+    "lotr_port:dale_orchards": [
+      4000,
+      4000,
+      4000,
+      1000,
+      500,
+      800
     ]
   },
   "lotr_success": {
-    "lotr_port:dale": 0.173
+    "lotr_port:dale": 0.173,
+    "lotr_port:dale_orchards": 0.173
   },
   "salt": 2080208882,
   "ground": 0,

@@ -146,7 +146,15 @@
       "lotr_port:plant_flowers/minecraft_white_tulip_r100",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/wold/forest",
+      "lotr_port:trees/variant/wold/light_forest",
+      "lotr_port:trees/variant/wold/wooded_hills",
+      "lotr_port:wold_variant/hills_grass",
+      "lotr_port:wold_variant/meadow_flowers_0",
+      "lotr_port:wold_variant/meadow_flowers_1",
+      "lotr_port:wold_variant/meadow_flowers_2",
+      "lotr_port:wold_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

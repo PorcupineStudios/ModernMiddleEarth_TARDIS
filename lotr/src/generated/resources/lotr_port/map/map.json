@@ -54,50 +54,59 @@
       "lotr_port:mirkwood_enchanted",
       "lotr_port:mirkwood_spider_nests",
       "lotr_port:enchanted_river",
-      "lotr_port:withywindle_willow_groves",
-      "lotr_port:midgewater_fens",
-      "lotr_port:chetwood_deepwood",
       "lotr_port:ettenmoor_crags",
-      "lotr_port:trollshaw_pinewoods",
-      "lotr_port:imladris_autumn_woods",
       "lotr_port:angmar_ashen_woods",
-      "lotr_port:lindon_silver_birchwoods",
-      "lotr_port:ered_luin_pine_slopes",
-      "lotr_port:eryn_vorn_blackwoods",
-      "lotr_port:dunland_scrub",
       "lotr_port:forochel_muskeg",
-      "lotr_port:northern_golden_larchwoods",
-      "lotr_port:anduin_floodmeadows",
-      "lotr_port:gladden_iris_fens",
-      "lotr_port:elvenking_old_woods",
       "lotr_port:dol_guldur_shadow_woods",
       "lotr_port:brown_lands_deadwood",
-      "lotr_port:wilderland_long_grass",
-      "lotr_port:grey_mountain_boreal_woods",
-      "lotr_port:dale_orchards",
       "lotr_port:emyn_muil_crags",
       "lotr_port:dead_marshes_bogs",
-      "lotr_port:wetwang_reedbeds",
-      "lotr_port:eastemnet_tall_grass",
-      "lotr_port:ered_nimrais_upland_meadows",
-      "lotr_port:ithilien_gardens",
-      "lotr_port:lebennin_flower_fields",
-      "lotr_port:lossarnach_flowering_vales",
-      "lotr_port:dor_en_ernil_groves",
-      "lotr_port:ethir_anduin_marshes",
-      "lotr_port:pinnath_gelin_green_downs",
       "lotr_port:haradwaith_drylands",
-      "lotr_port:harnedor_scrublands",
-      "lotr_port:far_harad_baobab_savanna",
-      "lotr_port:taurethrim_rainforest",
       "lotr_port:far_harad_volcanic_fields",
-      "lotr_port:rhun_dry_steppe",
       "lotr_port:eastern_desolation_wastes",
-      "lotr_port:northfarthing_heather_moors",
-      "lotr_port:woody_end_hollows",
-      "lotr_port:fangorn_felled_eaves",
-      "lotr_port:nurn_black_fens"
-    ]
+      "lotr_port:fangorn_felled_eaves"
+    ],
+    "canyons": {
+      "scale": 1500,
+      "threshold": 0.0,
+      "blend": 0.25,
+      "wall": 1.15,
+      "rim": 3.5,
+      "lift": [
+        10,
+        24
+      ],
+      "lift_scale": 500,
+      "calm": 0.85,
+      "biomes": [
+        "lotr_port:emyn_muil",
+        "lotr_port:ettenmoors",
+        "lotr_port:coldfells",
+        "lotr_port:trollshaws",
+        "lotr_port:lone_lands_hills",
+        "lotr_port:angmar",
+        "lotr_port:rohan_uruk_highlands",
+        "lotr_port:near_harad_hills",
+        "lotr_port:umbar_hills",
+        "lotr_port:blue_mountains_foothills",
+        "lotr_port:white_mountains_foothills",
+        "lotr_port:misty_mountains_foothills",
+        "lotr_port:grey_mountains_foothills",
+        "lotr_port:red_mountains_foothills",
+        "lotr_port:wind_mountains_foothills",
+        "lotr_port:iron_hills",
+        "lotr_port:far_harad_arid_hills",
+        "lotr_port:far_harad_bushland_hills",
+        "lotr_port:rhun_land_hills",
+        "lotr_port:angmar_ashen_woods",
+        "lotr_port:emyn_muil_crags",
+        "lotr_port:ered_luin_pine_slopes",
+        "lotr_port:ered_nimrais_upland_meadows",
+        "lotr_port:ettenmoor_crags",
+        "lotr_port:grey_mountain_boreal_woods",
+        "lotr_port:trollshaw_pinewoods"
+      ]
+    }
   },
   "ranges": {
     "biomes": {
@@ -316,6 +325,4056 @@
           "name": "heath",
           "weight": 1,
           "variation": 0.95
+        }
+      ]
+    },
+    "lotr_port:gondor": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lebennin": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lebennin_flower_fields": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lossarnach": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lossarnach_flowering_vales": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lamedon": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:pinnath_gelin": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:pinnath_gelin_green_downs": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:blackroot_vale": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dor_en_ernil": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dor_en_ernil_groves": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dor_en_ernil_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:ithilien": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:ithilien_gardens": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:ithilien_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:imloth_melui": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:anduin_vale": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:anduin_floodmeadows": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:anduin_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:celebrant": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:wilderland": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:wilderland_long_grass": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:wilderland_north": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dale": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dale_orchards": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:adornland": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:angle": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:eriador_downs": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:breeland": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lindon": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lindon_silver_birchwoods": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:eregion": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dunland": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dunland_scrub": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:rhun_land": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dorwinion": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:dorwinion_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:wold": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:east_bight": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:tower_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:white_downs": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:andrast": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:tolfalas": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:island": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:near_harad_fertile": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:rivendell": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:imladris_autumn_woods": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:lamedon_hills": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:pukel": {
+      "cell": 288,
+      "chance": 0.65,
+      "warp": 0.3,
+      "feather": 24,
+      "variety": "temperate",
+      "list": [
+        {
+          "name": "forest",
+          "weight": 2
+        },
+        {
+          "name": "light_forest",
+          "weight": 3
+        },
+        {
+          "name": "wooded_hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.5
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.6
+        },
+        {
+          "name": "meadow",
+          "weight": 2,
+          "variation": 0.8
+        }
+      ]
+    },
+    "lotr_port:rohan": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:eastemnet_tall_grass": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:rhun": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:rhun_land_steppe": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:rhun_dry_steppe": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:rhun_land_hills": {
+      "cell": 480,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 40,
+      "variety": "steppe",
+      "list": [
+        {
+          "name": "tall_grass",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "barren",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "boulders",
+          "weight": 2,
+          "variation": 1.2
+        },
+        {
+          "name": "copses",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "downs": 1.3,
+          "variation": 1.7
+        }
+      ]
+    },
+    "lotr_port:near_harad": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:near_harad_semi_desert": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:haradwaith_drylands": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:near_harad_red_desert": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:last_desert": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:lostladen": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:near_harad_hills": {
+      "cell": 384,
+      "chance": 0.7,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "desert",
+      "list": [
+        {
+          "name": "dunes",
+          "weight": 4,
+          "variation": 2.2
+        },
+        {
+          "name": "scrubland",
+          "weight": 2
+        },
+        {
+          "name": "rocky",
+          "weight": 2,
+          "variation": 1.3
+        },
+        {
+          "name": "flats",
+          "weight": 2,
+          "variation": 0.4
+        }
+      ]
+    },
+    "lotr_port:far_harad": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_baobab_savanna": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_arid": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_arid_hills": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_bushland": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_bushland_hills": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_kanuka": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:harnedor": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:harnedor_scrublands": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:harondor": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:gulf_harad": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:umbar": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:umbar_hills": {
+      "cell": 384,
+      "chance": 0.65,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "savanna",
+      "list": [
+        {
+          "name": "woodland",
+          "weight": 2
+        },
+        {
+          "name": "scrub",
+          "weight": 3
+        },
+        {
+          "name": "grassland",
+          "weight": 3,
+          "variation": 0.8
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        },
+        {
+          "name": "rocky",
+          "weight": 1
+        }
+      ]
+    },
+    "lotr_port:far_harad_jungle": {
+      "cell": 256,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "jungle",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.5
+        },
+        {
+          "name": "clearing",
+          "weight": 1,
+          "variation": 0.6
+        }
+      ]
+    },
+    "lotr_port:taurethrim_rainforest": {
+      "cell": 256,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "jungle",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.5
+        },
+        {
+          "name": "clearing",
+          "weight": 1,
+          "variation": 0.6
+        }
+      ]
+    },
+    "lotr_port:far_harad_jungle_edge": {
+      "cell": 256,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "jungle",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.5
+        },
+        {
+          "name": "clearing",
+          "weight": 1,
+          "variation": 0.6
+        }
+      ]
+    },
+    "lotr_port:far_harad_cloud_forest": {
+      "cell": 256,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "jungle",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.5
+        },
+        {
+          "name": "clearing",
+          "weight": 1,
+          "variation": 0.6
+        }
+      ]
+    },
+    "lotr_port:mirkwood_north": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:mirkwood_enchanted": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:mirkwood_corrupted": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:dol_guldur_shadow_woods": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:fangorn": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:old_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:withywindle_willow_groves": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:chetwood": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:chetwood_deepwood": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:eryn_vorn": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:eryn_vorn_blackwoods": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:lindon_woodlands": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:gondor_woodlands": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:rohan_woodlands": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:woodland_realm": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:elvenking_old_woods": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:woodland_realm_hills": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:rhun_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:rhun_red_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:near_harad_fertile_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:umbar_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:gulf_harad_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:far_harad_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:lothlorien": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:lothlorien_edge": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:half_troll_forest": {
+      "cell": 224,
+      "chance": 0.55,
+      "warp": 0.3,
+      "feather": 20,
+      "variety": "woodland",
+      "list": [
+        {
+          "name": "dense",
+          "weight": 3
+        },
+        {
+          "name": "glade",
+          "weight": 2,
+          "variation": 0.7
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:tundra": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "cold",
+      "list": [
+        {
+          "name": "spruce_clumps",
+          "weight": 3
+        },
+        {
+          "name": "boulders",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:forochel_muskeg": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "cold",
+      "list": [
+        {
+          "name": "spruce_clumps",
+          "weight": 3
+        },
+        {
+          "name": "boulders",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:taiga": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "cold",
+      "list": [
+        {
+          "name": "spruce_clumps",
+          "weight": 3
+        },
+        {
+          "name": "boulders",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:northern_golden_larchwoods": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 32,
+      "variety": "cold",
+      "list": [
+        {
+          "name": "spruce_clumps",
+          "weight": 3
+        },
+        {
+          "name": "boulders",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:mordor": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:nurn": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:dagorlad": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:brown_lands": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:brown_lands_deadwood": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:eastern_desolation": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:eastern_desolation_wastes": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:pertorogwaith": {
+      "cell": 384,
+      "chance": 0.6,
+      "warp": 0.4,
+      "feather": 32,
+      "variety": "barren",
+      "list": [
+        {
+          "name": "wasteland",
+          "weight": 3
+        },
+        {
+          "name": "dead_wood",
+          "weight": 2
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.6
+        }
+      ]
+    },
+    "lotr_port:blue_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:ered_luin_pine_slopes": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:white_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:ered_nimrais_upland_meadows": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:misty_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:grey_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:grey_mountain_boreal_woods": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:red_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:wind_mountains_foothills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:iron_hills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:ettenmoors": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:ettenmoor_crags": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:coldfells": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:trollshaws": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:trollshaw_pinewoods": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:angmar": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:angmar_ashen_woods": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:rohan_uruk_highlands": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:rivendell_hills": {
+      "cell": 320,
+      "chance": 0.6,
+      "warp": 0.35,
+      "feather": 28,
+      "variety": "foothills",
+      "list": [
+        {
+          "name": "wooded_slopes",
+          "weight": 3
+        },
+        {
+          "name": "crags",
+          "weight": 2,
+          "variation": 1.4
+        },
+        {
+          "name": "hills",
+          "weight": 2,
+          "variation": 1.4
+        }
+      ]
+    },
+    "lotr_port:gladden_fields": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:gladden_iris_fens": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:nindalf": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:wetwang_reedbeds": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:long_marshes": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:midgewater": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:midgewater_fens": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:swanfleet": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:nurn_marshes": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
+        }
+      ]
+    },
+    "lotr_port:nurn_black_fens": {
+      "cell": 160,
+      "chance": 0.7,
+      "warp": 0.25,
+      "feather": 16,
+      "variety": "marsh",
+      "list": [
+        {
+          "name": "lowland",
+          "weight": 2,
+          "variation": 0.5
+        },
+        {
+          "name": "upland",
+          "weight": 1,
+          "variation": 1.3
         }
       ]
     }
@@ -2116,6 +6175,13 @@
         "lotr_port:nurn_marshes"
       ],
       "biome": "lotr_port:nurn_black_fens"
+    },
+    {
+      "region": "forodwaith_glaciers",
+      "on": [
+        "lotr_port:forodwaith"
+      ],
+      "biome": "lotr_port:forodwaith_glacier"
     }
   ],
   "lairs": {
@@ -2147,6 +6213,223 @@
       "floor": 0.3,
       "mask_scale": 1600,
       "mask": 0.25
+    }
+  },
+  "coasts": {
+    "reach": 2,
+    "above": 4,
+    "below": 8,
+    "flatten": 0.75,
+    "fade": 10,
+    "cliffs": {
+      "scale": 2400,
+      "threshold": 0.38,
+      "blend": 0.18,
+      "cut": -1.5,
+      "wiggle": 2.5,
+      "wiggle_scale": 90,
+      "min_height": 12,
+      "extra": 16,
+      "height_scale": 700,
+      "rough": 4,
+      "rough_scale": 40,
+      "face": 1.5,
+      "inland": 56,
+      "calm": 0.7,
+      "foot": "lotr_port:beach_gravel",
+      "stacks": {
+        "cell": 40,
+        "chance": 0.22,
+        "radius": [
+          2.5,
+          4.5
+        ],
+        "offshore": [
+          4,
+          26
+        ]
+      }
+    },
+    "default": "lotr_port:beach",
+    "biomes": {
+      "lotr_port:andrast": "lotr_port:beach_white",
+      "lotr_port:angmar": "lotr_port:beach_gravel",
+      "lotr_port:angmar_ashen_woods": "lotr_port:beach_gravel",
+      "lotr_port:blue_mountains": "lotr_port:beach_gravel",
+      "lotr_port:blue_mountains_foothills": "lotr_port:beach_gravel",
+      "lotr_port:coldfells": "lotr_port:beach_gravel",
+      "lotr_port:dor_en_ernil": "lotr_port:beach_white",
+      "lotr_port:dor_en_ernil_groves": "lotr_port:beach_white",
+      "lotr_port:dor_en_ernil_hills": "lotr_port:beach_white",
+      "lotr_port:ered_luin_pine_slopes": "lotr_port:beach_gravel",
+      "lotr_port:ered_nimrais_upland_meadows": "lotr_port:beach_gravel",
+      "lotr_port:eryn_vorn": "lotr_port:beach_gravel",
+      "lotr_port:eryn_vorn_blackwoods": "lotr_port:beach_gravel",
+      "lotr_port:far_harad_volcanic_fields": "lotr_port:beach_gravel",
+      "lotr_port:far_harad_volcano": "lotr_port:beach_gravel",
+      "lotr_port:forochel_muskeg": "lotr_port:forodwaith_coast",
+      "lotr_port:forodwaith": "lotr_port:forodwaith_coast",
+      "lotr_port:forodwaith_glacier": "lotr_port:forodwaith_coast",
+      "lotr_port:island": "lotr_port:beach_white",
+      "lotr_port:lebennin": "lotr_port:beach_white",
+      "lotr_port:lebennin_flower_fields": "lotr_port:beach_white",
+      "lotr_port:lindon": "lotr_port:lindon_coast",
+      "lotr_port:lindon_silver_birchwoods": "lotr_port:lindon_coast",
+      "lotr_port:lindon_woodlands": "lotr_port:lindon_coast",
+      "lotr_port:meneltarma": "lotr_port:beach_white",
+      "lotr_port:northern_golden_larchwoods": "lotr_port:beach_gravel",
+      "lotr_port:pelargir": "lotr_port:beach_white",
+      "lotr_port:pertorogwaith": "lotr_port:beach_gravel",
+      "lotr_port:rhun_island": "lotr_port:beach_gravel",
+      "lotr_port:taiga": "lotr_port:beach_gravel",
+      "lotr_port:tolfalas": "lotr_port:beach_white",
+      "lotr_port:tower_hills": "lotr_port:lindon_coast",
+      "lotr_port:tundra": "lotr_port:forodwaith_coast",
+      "lotr_port:white_mountains_foothills": "lotr_port:beach_gravel"
+    },
+    "none": [
+      "lotr_port:ocean",
+      "lotr_port:river",
+      "lotr_port:lake",
+      "lotr_port:far_harad_coast",
+      "lotr_port:far_harad_mangrove",
+      "lotr_port:far_harad_swamp",
+      "lotr_port:anduin_mouth",
+      "lotr_port:entwash_mouth",
+      "lotr_port:ethir_anduin_marshes",
+      "lotr_port:dead_marshes",
+      "lotr_port:nindalf",
+      "lotr_port:long_marshes",
+      "lotr_port:nurn_marshes",
+      "lotr_port:midgewater",
+      "lotr_port:shire_marshes",
+      "lotr_port:gladden_fields",
+      "lotr_port:swanfleet",
+      "lotr_port:misty_mountains",
+      "lotr_port:grey_mountains",
+      "lotr_port:forodwaith_mountains",
+      "lotr_port:angmar_mountains",
+      "lotr_port:white_mountains",
+      "lotr_port:mordor_mountains",
+      "lotr_port:red_mountains",
+      "lotr_port:wind_mountains",
+      "lotr_port:harad_mountains",
+      "lotr_port:mirkwood_mountains",
+      "lotr_port:far_harad_jungle_mountains",
+      "lotr_port:nurnen",
+      "lotr_port:dead_marshes_bogs",
+      "lotr_port:enchanted_river",
+      "lotr_port:gladden_iris_fens",
+      "lotr_port:midgewater_fens",
+      "lotr_port:nurn_black_fens",
+      "lotr_port:wetwang_reedbeds"
+    ],
+    "riverbanks": {
+      "width": 3.0,
+      "reach": 40,
+      "biomes": {
+        "lotr_port:near_harad": "lotr_port:near_harad_riverbank",
+        "lotr_port:near_harad_semi_desert": "lotr_port:near_harad_riverbank",
+        "lotr_port:haradwaith_drylands": "lotr_port:near_harad_riverbank",
+        "lotr_port:near_harad_red_desert": "lotr_port:near_harad_riverbank",
+        "lotr_port:last_desert": "lotr_port:near_harad_riverbank"
+      }
+    }
+  },
+  "patches": {
+    "near_harad_oasis": {
+      "biome": "lotr_port:near_harad_oasis",
+      "on": [
+        "lotr_port:near_harad",
+        "lotr_port:near_harad_semi_desert",
+        "lotr_port:haradwaith_drylands",
+        "lotr_port:near_harad_red_desert",
+        "lotr_port:lostladen",
+        "lotr_port:last_desert"
+      ],
+      "cell": 1536,
+      "chance": 0.45,
+      "radius": 44,
+      "ragged": 0.25,
+      "road_gap": 16,
+      "bowl": {
+        "floor": 58,
+        "pond": 0.35
+      }
+    },
+    "tauredain_clearing": {
+      "biome": "lotr_port:tauredain_clearing",
+      "on": [
+        "lotr_port:far_harad_jungle",
+        "lotr_port:taurethrim_rainforest"
+      ],
+      "cell": 1024,
+      "chance": 0.35,
+      "radius": 88,
+      "ragged": 0.2,
+      "flat": 0.7
+    }
+  },
+  "walls": {
+    "rivendell": {
+      "low": [
+        "lotr_port:rivendell",
+        "lotr_port:imladris_autumn_woods"
+      ],
+      "high": [
+        "lotr_port:rivendell_hills",
+        "lotr_port:misty_mountains_foothills"
+      ],
+      "cut": 0.3,
+      "min_rise": 20,
+      "max_wall": 50,
+      "wiggle": 4,
+      "wiggle_scale": 70,
+      "face": 1.5,
+      "inland": 40,
+      "floor": 0.8,
+      "calm": 0.8,
+      "falls": 3
+    },
+    "bruinen_gorge": {
+      "low": [
+        "lotr_port:river",
+        "lotr_port:enchanted_river"
+      ],
+      "high": [
+        "lotr_port:rivendell_hills"
+      ],
+      "cut": 0.25,
+      "min_rise": 20,
+      "max_wall": 45,
+      "wiggle": 3,
+      "wiggle_scale": 60,
+      "face": 1.5,
+      "inland": 36,
+      "floor": 0,
+      "calm": 0.8,
+      "falls": 1.5
+    },
+    "anduin_gorge": {
+      "low": [
+        "lotr_port:river",
+        "lotr_port:enchanted_river"
+      ],
+      "high": [
+        "lotr_port:emyn_muil",
+        "lotr_port:emyn_muil_crags"
+      ],
+      "cut": 0.55,
+      "min_rise": 20,
+      "max_wall": 45,
+      "rise": 18,
+      "wiggle": 2,
+      "wiggle_scale": 80,
+      "face": 1.5,
+      "inland": 48,
+      "floor": 0,
+      "calm": 0.85,
+      "falls": 0.4
     }
   }
 }

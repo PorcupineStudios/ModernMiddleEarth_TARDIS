@@ -142,7 +142,12 @@
       "lotr_port:plant_double_flowers/hibiscus_r3",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/umbar_hills/woodland",
+      "lotr_port:trees/variant/umbar_hills/scrub",
+      "lotr_port:umbar_hills_variant/scrub_brambles",
+      "lotr_port:umbar_hills_variant/grassland_grass",
+      "lotr_port:umbar_hills_variant/rocky_grey_boulder"
     ],
     [
       "lotr_port:road_verge",

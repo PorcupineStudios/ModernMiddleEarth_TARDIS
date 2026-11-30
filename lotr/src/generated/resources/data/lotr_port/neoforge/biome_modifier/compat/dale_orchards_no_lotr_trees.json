@@ -17,7 +17,10 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:dale_orchards",
   "features": [
-    "lotr_port:trees/dale"
+    "lotr_port:trees/dale",
+    "lotr_port:trees/variant/dale/forest",
+    "lotr_port:trees/variant/dale/light_forest",
+    "lotr_port:trees/variant/dale/wooded_hills"
   ],
   "steps": [
     "vegetal_decoration"

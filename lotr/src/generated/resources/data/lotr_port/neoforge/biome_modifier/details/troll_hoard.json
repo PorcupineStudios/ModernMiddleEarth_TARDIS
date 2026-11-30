@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:trollshaws",
+    "lotr_port:trollshaw_pinewoods",
+    "lotr_port:ettenmoors",
+    "lotr_port:ettenmoor_crags",
+    "lotr_port:coldfells"
+  ],
+  "features": "lotr_port:details/troll_hoard",
+  "step": "vegetal_decoration"
+}

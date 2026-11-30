@@ -13,12 +13,16 @@
     "lotr_port:dor_en_ernil": [
       800
     ],
+    "lotr_port:dor_en_ernil_groves": [
+      800
+    ],
     "lotr_port:dor_en_ernil_hills": [
       800
     ]
   },
   "lotr_success": {
     "lotr_port:dor_en_ernil": 0.382,
+    "lotr_port:dor_en_ernil_groves": 0.382,
     "lotr_port:dor_en_ernil_hills": 0.281
   },
   "salt": 1963887309,

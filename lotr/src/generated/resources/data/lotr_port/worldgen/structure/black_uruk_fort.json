@@ -16,6 +16,12 @@
       500,
       2000
     ],
+    "lotr_port:eastern_desolation_wastes": [
+      100,
+      300,
+      500,
+      2000
+    ],
     "lotr_port:gorgoroth": [
       100,
       300,
@@ -43,6 +49,7 @@
   },
   "lotr_success": {
     "lotr_port:eastern_desolation": 0.127,
+    "lotr_port:eastern_desolation_wastes": 0.127,
     "lotr_port:gorgoroth": 0.649,
     "lotr_port:mordor": 0.474,
     "lotr_port:morgul_vale": 0.0,

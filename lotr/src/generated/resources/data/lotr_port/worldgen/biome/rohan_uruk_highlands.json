@@ -142,7 +142,10 @@
       "lotr_port:plant_extra/cranberry_bush_r40",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/rohan_uruk_highlands/wooded_slopes",
+      "lotr_port:rohan_uruk_highlands_variant/crags_grey_boulder",
+      "lotr_port:rohan_uruk_highlands_variant/crags_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

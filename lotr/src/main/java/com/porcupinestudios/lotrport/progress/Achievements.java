@@ -48,6 +48,19 @@ public final class Achievements {
         return adv != null && player.getAdvancements().getOrStartProgress(adv).isDone();
     }
 
+    /** Every LOTR achievement that has an advancement, by LOTR name, in LOTR's order (for the Red Book). */
+    public static java.util.Map<String, AdvancementHolder> all(net.minecraft.server.MinecraftServer server) {
+        java.util.Map<String, AdvancementHolder> out = new java.util.LinkedHashMap<>();
+        for (String name : INDEX.keySet()) {
+            AdvancementHolder adv = server.getAdvancements().get(
+                    ResourceLocation.parse(INDEX.getAsJsonObject(name).get("id").getAsString()));
+            if (adv != null) {
+                out.put(name, adv);
+            }
+        }
+        return out;
+    }
+
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) {
             return;

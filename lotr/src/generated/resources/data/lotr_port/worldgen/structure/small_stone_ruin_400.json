@@ -6,11 +6,19 @@
   "terrain_adaptation": "beard_thin",
   "templates": [
     "lotr_port:small_stone_ruin/0",
-    "lotr_port:small_stone_ruin/1",
     "lotr_port:small_stone_ruin/2"
   ],
   "rolls": {
     "lotr_port:andrast": [
+      400
+    ],
+    "lotr_port:anduin_floodmeadows": [
+      1500,
+      2000,
+      3000,
+      3000,
+      400,
+      1500,
       400
     ],
     "lotr_port:anduin_hills": [
@@ -51,6 +59,10 @@
       400
     ],
     "lotr_port:beach_white": [
+      500,
+      400
+    ],
+    "lotr_port:cold_ocean": [
       500,
       400
     ],
@@ -122,6 +134,27 @@
       2000,
       400
     ],
+    "lotr_port:eryn_vorn_blackwoods": [
+      2000,
+      1000,
+      2000,
+      3000,
+      3000,
+      1500,
+      800,
+      800,
+      2000,
+      400
+    ],
+    "lotr_port:ettenmoor_crags": [
+      500,
+      100,
+      100,
+      100,
+      1000,
+      500,
+      400
+    ],
     "lotr_port:ettenmoors": [
       500,
       100,
@@ -131,7 +164,20 @@
       500,
       400
     ],
+    "lotr_port:frozen_ocean": [
+      500,
+      400
+    ],
     "lotr_port:gladden_fields": [
+      1500,
+      2000,
+      3000,
+      3000,
+      400,
+      1500,
+      400
+    ],
+    "lotr_port:gladden_iris_fens": [
       1500,
       2000,
       3000,
@@ -145,6 +191,14 @@
       400
     ],
     "lotr_port:ithilien": [
+      200,
+      500,
+      500,
+      800,
+      50,
+      400
+    ],
+    "lotr_port:ithilien_gardens": [
       200,
       500,
       500,
@@ -166,6 +220,10 @@
       500,
       800,
       50,
+      400
+    ],
+    "lotr_port:lukewarm_ocean": [
+      500,
       400
     ],
     "lotr_port:minhiriath": [
@@ -225,7 +283,20 @@
       2000,
       400
     ],
+    "lotr_port:warm_ocean": [
+      500,
+      400
+    ],
     "lotr_port:wilderland": [
+      2000,
+      3000,
+      2000,
+      3000,
+      3000,
+      500,
+      400
+    ],
+    "lotr_port:wilderland_long_grass": [
       2000,
       3000,
       2000,
@@ -237,12 +308,14 @@
   },
   "lotr_success": {
     "lotr_port:andrast": 0.779,
+    "lotr_port:anduin_floodmeadows": 0.963,
     "lotr_port:anduin_hills": 0.863,
     "lotr_port:anduin_vale": 0.963,
     "lotr_port:angle": 0.852,
     "lotr_port:beach": 0.727,
     "lotr_port:beach_gravel": 0.727,
     "lotr_port:beach_white": 0.727,
+    "lotr_port:cold_ocean": 0.0,
     "lotr_port:coldfells": 0.792,
     "lotr_port:dol_guldur": 0.756,
     "lotr_port:east_bight": 0.803,
@@ -250,12 +323,18 @@
     "lotr_port:eriador": 0.8,
     "lotr_port:eriador_downs": 0.831,
     "lotr_port:eryn_vorn": 0.769,
+    "lotr_port:eryn_vorn_blackwoods": 0.769,
+    "lotr_port:ettenmoor_crags": 0.638,
     "lotr_port:ettenmoors": 0.638,
+    "lotr_port:frozen_ocean": 0.0,
     "lotr_port:gladden_fields": 0.163,
+    "lotr_port:gladden_iris_fens": 0.163,
     "lotr_port:island": 0.728,
     "lotr_port:ithilien": 0.597,
+    "lotr_port:ithilien_gardens": 0.597,
     "lotr_port:ithilien_hills": 0.917,
     "lotr_port:ithilien_wasteland": 0.792,
+    "lotr_port:lukewarm_ocean": 0.0,
     "lotr_port:minhiriath": 0.954,
     "lotr_port:misty_mountains": 0.213,
     "lotr_port:misty_mountains_foothills": 0.798,
@@ -264,7 +343,9 @@
     "lotr_port:ocean": 0.0,
     "lotr_port:pukel": 0.757,
     "lotr_port:swanfleet": 0.124,
-    "lotr_port:wilderland": 0.836
+    "lotr_port:warm_ocean": 0.0,
+    "lotr_port:wilderland": 0.836,
+    "lotr_port:wilderland_long_grass": 0.836
   },
   "salt": 1629651747,
   "ground": 1,

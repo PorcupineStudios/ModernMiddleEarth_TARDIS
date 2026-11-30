@@ -20,6 +20,10 @@
       800,
       1000
     ],
+    "lotr_port:dor_en_ernil_groves": [
+      800,
+      1000
+    ],
     "lotr_port:dor_en_ernil_hills": [
       800,
       1000
@@ -67,7 +71,19 @@
       1000,
       1000
     ],
+    "lotr_port:lebennin_flower_fields": [
+      800,
+      600,
+      1000,
+      1000
+    ],
     "lotr_port:lossarnach": [
+      800,
+      600,
+      1000,
+      1000
+    ],
+    "lotr_port:lossarnach_flowering_vales": [
       800,
       600,
       1000,
@@ -84,11 +100,18 @@
       600,
       1000,
       1000
+    ],
+    "lotr_port:pinnath_gelin_green_downs": [
+      1000,
+      600,
+      1000,
+      1000
     ]
   },
   "lotr_success": {
     "lotr_port:blackroot_vale": 0.71,
     "lotr_port:dor_en_ernil": 0.765,
+    "lotr_port:dor_en_ernil_groves": 0.765,
     "lotr_port:dor_en_ernil_hills": 0.899,
     "lotr_port:gondor": 0.712,
     "lotr_port:gondor_woodlands": 0.911,
@@ -97,9 +120,12 @@
     "lotr_port:lamedon": 0.963,
     "lotr_port:lamedon_hills": 0.914,
     "lotr_port:lebennin": 0.686,
+    "lotr_port:lebennin_flower_fields": 0.686,
     "lotr_port:lossarnach": 0.552,
+    "lotr_port:lossarnach_flowering_vales": 0.552,
     "lotr_port:pelargir": 0.937,
-    "lotr_port:pinnath_gelin": 0.937
+    "lotr_port:pinnath_gelin": 0.937,
+    "lotr_port:pinnath_gelin_green_downs": 0.937
   },
   "salt": 711002851,
   "ground": 0,

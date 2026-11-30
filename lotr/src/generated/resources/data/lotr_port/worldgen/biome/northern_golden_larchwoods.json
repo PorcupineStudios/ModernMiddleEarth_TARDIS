@@ -129,7 +129,10 @@
       "lotr_port:plant_flowers/minecraft_dandelion_r4",
       "lotr_port:plant_flowers/minecraft_poppy_r40",
       "minecraft:glow_lichen",
-      "minecraft:patch_berry_common"
+      "minecraft:patch_berry_common",
+      "lotr_port:trees/variant/taiga/spruce_clumps",
+      "lotr_port:taiga_variant/boulders_grey_boulder",
+      "lotr_port:taiga_variant/boulders_mossy_boulder"
     ],
     [
       "lotr_port:road_verge",

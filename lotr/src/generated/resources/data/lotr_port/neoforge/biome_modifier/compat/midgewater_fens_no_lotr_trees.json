@@ -17,7 +17,8 @@
   "type": "neoforge:remove_features",
   "biomes": "lotr_port:midgewater_fens",
   "features": [
-    "lotr_port:trees/midgewater"
+    "lotr_port:trees/midgewater",
+    "lotr_port:trees/variant/midgewater/upland"
   ],
   "steps": [
     "vegetal_decoration"

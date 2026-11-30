@@ -155,7 +155,13 @@
       "lotr_port:bee_nests_rare",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/gulf_harad_forest/dense",
+      "lotr_port:gulf_harad_forest_variant/glade_flowers_0",
+      "lotr_port:gulf_harad_forest_variant/glade_flowers_1",
+      "lotr_port:gulf_harad_forest_variant/glade_flowers_2",
+      "lotr_port:gulf_harad_forest_variant/glade_grass",
+      "lotr_port:gulf_harad_forest_variant/glade_ferns"
     ],
     [
       "lotr_port:road_verge",

@@ -12,10 +12,14 @@
   "rolls": {
     "lotr_port:dunland": [
       25
+    ],
+    "lotr_port:dunland_scrub": [
+      25
     ]
   },
   "lotr_success": {
-    "lotr_port:dunland": 0.436
+    "lotr_port:dunland": 0.436,
+    "lotr_port:dunland_scrub": 0.436
   },
   "salt": 841043868,
   "ground": 5,

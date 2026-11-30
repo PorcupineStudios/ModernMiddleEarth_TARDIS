@@ -835,6 +835,12 @@
       "generator lotr.common.world.structure2.LOTRWorldGenGondorTownWall: java.lang.NoSuchMethodException: lotr.common.world.structure2.LOTRWorldGenGondorTownWall.<init>(boolean)"
     ]
   },
+  "structure_layouts_dropped": {
+    "count": 1,
+    "entries": [
+      "small_stone_ruin/1: nothing built in layers 4-12 over the ground"
+    ]
+  },
   "structure_rate_errors": {
     "count": 6,
     "entries": [

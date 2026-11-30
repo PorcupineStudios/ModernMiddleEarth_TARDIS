@@ -148,7 +148,15 @@
       "lotr_port:plant_extra/minecraft_sunflower_r80",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/pukel/forest",
+      "lotr_port:trees/variant/pukel/light_forest",
+      "lotr_port:trees/variant/pukel/wooded_hills",
+      "lotr_port:pukel_variant/hills_grass",
+      "lotr_port:pukel_variant/meadow_flowers_0",
+      "lotr_port:pukel_variant/meadow_flowers_1",
+      "lotr_port:pukel_variant/meadow_flowers_2",
+      "lotr_port:pukel_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

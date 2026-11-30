@@ -1642,6 +1642,8 @@ class Gen:
         print(json.dumps({"tags": Tagger(OUT).run()}))
         import waterlog
         print(json.dumps({"waterlog": waterlog.run(OUT)}))
+        import falling
+        print(json.dumps({"falling": falling.run(OUT)}))
         import shaders
         print(json.dumps({"shaders": shaders.run(OUT)}))
         import stonecutting
@@ -1660,10 +1662,18 @@ class Gen:
         print(json.dumps({"noisecaves": noisecaves.run(OUT)}))
         from caves import Caves
         print(json.dumps({"caves": Caves(OUT).run()}))
+        import details  # before regions.py, like peoples.py: the sub-biomes take the lands' air
+        print(json.dumps({"details": details.run(OUT)}))
+        import peoples  # before regions.py: the sub-biomes then take the new spawns and buildings too
+        print(json.dumps({"peoples": peoples.run(OUT)}))
         import regions
         print(json.dumps({"regions": regions.run(OUT)}))
+        import edges
+        print(json.dumps({"edges": edges.run(OUT)}))
         import wilds
         print(json.dumps({"wilds": wilds.run(OUT)}))
+        import variety
+        print(json.dumps({"variety": variety.run(OUT)}))
         import fallen_tint
         print(json.dumps({"fallen_tint": fallen_tint.run(OUT)}))
         import biomeconfig

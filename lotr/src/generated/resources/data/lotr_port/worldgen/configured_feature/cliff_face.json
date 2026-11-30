@@ -1,0 +1,363 @@
+{
+  "type": "lotr_port:cliff_face",
+  "config": {
+    "fallback": "grey",
+    "band": 3,
+    "speckle": 0.18,
+    "ledges": 0.5,
+    "vines": 0.12,
+    "surf": 3,
+    "min_drop": 5,
+    "palettes": {
+      "grey": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "lotr_port:weathered_stone"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:tuff"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "lotr_port:lichen_stone"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": true
+      },
+      "warm": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "minecraft:sandstone"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:terracotta"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:granite"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": true
+      },
+      "elven": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 4
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "lotr_port:lichen_stone"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "lotr_port:weathered_stone"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:diorite"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": true
+      },
+      "dark": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "minecraft:tuff"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "minecraft:deepslate"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "lotr_port:weathered_stone"
+            },
+            "weight": 2
+          }
+        ],
+        "vines": false
+      },
+      "northern": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "lotr_port:weathered_stone"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "lotr_port:lichen_stone"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:tuff"
+            },
+            "weight": 2
+          }
+        ],
+        "vines": false
+      },
+      "desert": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:sandstone"
+            },
+            "weight": 4
+          },
+          {
+            "block": {
+              "Name": "minecraft:terracotta"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:smooth_sandstone"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:granite"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": false
+      },
+      "red": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:red_sandstone"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "minecraft:terracotta"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:orange_terracotta"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:granite"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": false
+      },
+      "cold": {
+        "rock": [
+          {
+            "block": {
+              "Name": "minecraft:stone"
+            },
+            "weight": 3
+          },
+          {
+            "block": {
+              "Name": "minecraft:diorite"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:andesite"
+            },
+            "weight": 2
+          },
+          {
+            "block": {
+              "Name": "minecraft:calcite"
+            },
+            "weight": 1
+          },
+          {
+            "block": {
+              "Name": "minecraft:packed_ice"
+            },
+            "weight": 1
+          }
+        ],
+        "vines": false
+      }
+    },
+    "biomes": {
+      "lotr_port:andrast": "warm",
+      "lotr_port:angmar": "northern",
+      "lotr_port:angmar_ashen_woods": "northern",
+      "lotr_port:blue_mountains_foothills": "northern",
+      "lotr_port:brown_lands": "dark",
+      "lotr_port:brown_lands_deadwood": "dark",
+      "lotr_port:coldfells": "northern",
+      "lotr_port:dagorlad": "dark",
+      "lotr_port:dor_en_ernil": "warm",
+      "lotr_port:dor_en_ernil_groves": "warm",
+      "lotr_port:dor_en_ernil_hills": "warm",
+      "lotr_port:emyn_muil": "dark",
+      "lotr_port:emyn_muil_crags": "dark",
+      "lotr_port:ered_luin_pine_slopes": "northern",
+      "lotr_port:ered_nimrais_upland_meadows": "warm",
+      "lotr_port:eregion": "elven",
+      "lotr_port:ettenmoor_crags": "northern",
+      "lotr_port:ettenmoors": "northern",
+      "lotr_port:far_harad": "red",
+      "lotr_port:far_harad_arid": "red",
+      "lotr_port:far_harad_arid_hills": "red",
+      "lotr_port:far_harad_baobab_savanna": "red",
+      "lotr_port:far_harad_bushland": "red",
+      "lotr_port:far_harad_bushland_hills": "red",
+      "lotr_port:far_harad_volcanic_fields": "dark",
+      "lotr_port:far_harad_volcano": "dark",
+      "lotr_port:forochel_muskeg": "cold",
+      "lotr_port:forodwaith": "cold",
+      "lotr_port:forodwaith_coast": "cold",
+      "lotr_port:forodwaith_glacier": "cold",
+      "lotr_port:gondor": "warm",
+      "lotr_port:gorgoroth": "dark",
+      "lotr_port:grey_mountain_boreal_woods": "northern",
+      "lotr_port:grey_mountains_foothills": "northern",
+      "lotr_port:gulf_harad": "warm",
+      "lotr_port:haradwaith_drylands": "desert",
+      "lotr_port:harnedor": "warm",
+      "lotr_port:harnedor_scrublands": "warm",
+      "lotr_port:harondor": "warm",
+      "lotr_port:imladris_autumn_woods": "elven",
+      "lotr_port:iron_hills": "northern",
+      "lotr_port:island": "warm",
+      "lotr_port:lamedon": "warm",
+      "lotr_port:last_desert": "desert",
+      "lotr_port:lebennin": "warm",
+      "lotr_port:lebennin_flower_fields": "warm",
+      "lotr_port:lindon": "elven",
+      "lotr_port:lindon_silver_birchwoods": "elven",
+      "lotr_port:lindon_woodlands": "elven",
+      "lotr_port:lone_lands_hills": "northern",
+      "lotr_port:lostladen": "desert",
+      "lotr_port:meneltarma": "warm",
+      "lotr_port:misty_mountains_foothills": "northern",
+      "lotr_port:mordor": "dark",
+      "lotr_port:near_harad": "desert",
+      "lotr_port:near_harad_fertile": "desert",
+      "lotr_port:near_harad_hills": "desert",
+      "lotr_port:near_harad_oasis": "desert",
+      "lotr_port:near_harad_red_desert": "red",
+      "lotr_port:near_harad_riverbank": "desert",
+      "lotr_port:near_harad_semi_desert": "desert",
+      "lotr_port:northern_golden_larchwoods": "cold",
+      "lotr_port:pelargir": "warm",
+      "lotr_port:pinnath_gelin": "warm",
+      "lotr_port:pinnath_gelin_green_downs": "warm",
+      "lotr_port:red_mountains_foothills": "red",
+      "lotr_port:rivendell": "elven",
+      "lotr_port:rivendell_hills": "elven",
+      "lotr_port:rohan_uruk_highlands": "northern",
+      "lotr_port:taiga": "cold",
+      "lotr_port:tolfalas": "warm",
+      "lotr_port:tower_hills": "elven",
+      "lotr_port:trollshaw_pinewoods": "northern",
+      "lotr_port:trollshaws": "northern",
+      "lotr_port:tundra": "cold",
+      "lotr_port:umbar": "warm",
+      "lotr_port:umbar_forest": "warm",
+      "lotr_port:umbar_hills": "warm",
+      "lotr_port:white_mountains_foothills": "warm"
+    }
+  }
+}

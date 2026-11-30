@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import java.util.ArrayList;
 import com.porcupinestudios.lotrport.faction.Alignment;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -28,7 +27,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * LOTR's drinks (LOTRItemMug): drunk like a potion, they feed ({@code heal}, {@code saturation}), give their effects
- * and make you drunk ({@code alcohol}: nausea), all scaled by the drink's strength (component
+ * and make you drunk ({@code alcohol}: the drunk effect, drink/Drunkenness), all scaled by the drink's strength (component
  * {@link LotrComponents#DRINK_STRENGTH}, factors from {@code drinks.json}); some hurt ({@code damage}) or cure
  * effects (milk). The empty vessel (component {@link LotrComponents#VESSEL}) comes back.
  */
@@ -148,17 +147,18 @@ public class LotrDrinkItem extends Item {
                                     ContentData.integer(o, "amplifier", 0))));
                 }
             }
-            float alcohol = ContentData.num(drink, "alcohol", 0) * factor;
-            if (alcohol > 0) {
-                // seconds of nausea per unit of alcohol x strength: a pack-tunable stand-in for LOTR's drunkenness
-                int ticks = Math.round(alcohol * ContentData.num(TABLE, "nausea_seconds_per_alcohol", 30f) * 20);
-                entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, ticks));
-            }
+            // drunkenness (the lotr_port:drunk effect, tolerance, drunken speech): drink/Drunkenness
+            com.porcupinestudios.lotrport.drink.Drunkenness.drink(entity, ContentData.num(drink, "alcohol", 0) * factor);
             if (stack.has(LotrComponents.POISONED.get())) {
                 // a poisoned drink (bottle of poison in the crafting grid): LOTR's killing poison
                 for (var p : com.porcupinestudios.lotrport.drink.DrinkData.settings().poison()) {
                     BuiltInRegistries.MOB_EFFECT.getHolder(p.id()).ifPresent(h ->
                             entity.addEffect(new MobEffectInstance(h, p.duration(), p.amplifier())));
+                }
+                if (!(entity instanceof Player) && com.porcupinestudios.lotrport.drink.DrunkData.settings()
+                        .poisonKillsNpcs()) {
+                    // LOTR's poisoned drinks killed the NPCs given them
+                    entity.hurt(level.damageSources().magic(), entity.getMaxHealth() * 10);
                 }
             }
             float damage = ContentData.num(drink, "damage", 0) * factor;

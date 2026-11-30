@@ -140,7 +140,15 @@
       "lotr_port:plant_flowers/minecraft_white_tulip_r256",
       "minecraft:glow_lichen",
       "lotr_port:bee_nests_rare",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "lotr_port:trees/variant/east_bight/forest",
+      "lotr_port:trees/variant/east_bight/light_forest",
+      "lotr_port:trees/variant/east_bight/wooded_hills",
+      "lotr_port:east_bight_variant/hills_grass",
+      "lotr_port:east_bight_variant/meadow_flowers_0",
+      "lotr_port:east_bight_variant/meadow_flowers_1",
+      "lotr_port:east_bight_variant/meadow_flowers_2",
+      "lotr_port:east_bight_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",

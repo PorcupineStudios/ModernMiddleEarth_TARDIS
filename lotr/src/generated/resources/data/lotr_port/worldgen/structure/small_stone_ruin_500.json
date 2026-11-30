@@ -6,7 +6,6 @@
   "terrain_adaptation": "beard_thin",
   "templates": [
     "lotr_port:small_stone_ruin/0",
-    "lotr_port:small_stone_ruin/1",
     "lotr_port:small_stone_ruin/2"
   ],
   "rolls": {
@@ -24,6 +23,9 @@
     "lotr_port:chetwood": [
       500
     ],
+    "lotr_port:chetwood_deepwood": [
+      500
+    ],
     "lotr_port:dale": [
       4000,
       4000,
@@ -32,6 +34,29 @@
       500,
       800,
       400,
+      500
+    ],
+    "lotr_port:dale_orchards": [
+      4000,
+      4000,
+      4000,
+      1000,
+      500,
+      800,
+      400,
+      500
+    ],
+    "lotr_port:eastemnet_tall_grass": [
+      600,
+      600,
+      500
+    ],
+    "lotr_port:ered_nimrais_upland_meadows": [
+      100,
+      500
+    ],
+    "lotr_port:forochel_muskeg": [
+      1500,
       500
     ],
     "lotr_port:gondor": [
@@ -48,6 +73,12 @@
       1000,
       600,
       1000,
+      1000,
+      1000,
+      500
+    ],
+    "lotr_port:grey_mountain_boreal_woods": [
+      500,
       1000,
       1000,
       500
@@ -96,12 +127,32 @@
       1000,
       500
     ],
+    "lotr_port:lebennin_flower_fields": [
+      800,
+      600,
+      1000,
+      1000,
+      1000,
+      500
+    ],
     "lotr_port:lossarnach": [
       800,
       600,
       1000,
       1000,
       1000,
+      500
+    ],
+    "lotr_port:lossarnach_flowering_vales": [
+      800,
+      600,
+      1000,
+      1000,
+      1000,
+      500
+    ],
+    "lotr_port:northern_golden_larchwoods": [
+      1500,
       500
     ],
     "lotr_port:pelargir": [
@@ -113,6 +164,14 @@
       500
     ],
     "lotr_port:pinnath_gelin": [
+      1000,
+      600,
+      1000,
+      1000,
+      1000,
+      500
+    ],
+    "lotr_port:pinnath_gelin_green_downs": [
       1000,
       600,
       1000,
@@ -151,18 +210,28 @@
     "lotr_port:blackroot_vale": 0.75,
     "lotr_port:breeland": 0.794,
     "lotr_port:chetwood": 0.732,
+    "lotr_port:chetwood_deepwood": 0.732,
     "lotr_port:dale": 0.691,
+    "lotr_port:dale_orchards": 0.691,
+    "lotr_port:eastemnet_tall_grass": 0.924,
+    "lotr_port:ered_nimrais_upland_meadows": 0.806,
+    "lotr_port:forochel_muskeg": 0.914,
     "lotr_port:gondor": 0.702,
     "lotr_port:gondor_woodlands": 0.842,
+    "lotr_port:grey_mountain_boreal_woods": 0.746,
     "lotr_port:grey_mountains": 0.58,
     "lotr_port:grey_mountains_foothills": 0.746,
     "lotr_port:imloth_melui": 0.761,
     "lotr_port:lamedon": 0.938,
     "lotr_port:lamedon_hills": 0.828,
     "lotr_port:lebennin": 0.709,
+    "lotr_port:lebennin_flower_fields": 0.709,
     "lotr_port:lossarnach": 0.505,
+    "lotr_port:lossarnach_flowering_vales": 0.505,
+    "lotr_port:northern_golden_larchwoods": 0.6,
     "lotr_port:pelargir": 0.937,
     "lotr_port:pinnath_gelin": 0.911,
+    "lotr_port:pinnath_gelin_green_downs": 0.911,
     "lotr_port:rohan": 0.924,
     "lotr_port:rohan_woodlands": 0.771,
     "lotr_port:taiga": 0.6,

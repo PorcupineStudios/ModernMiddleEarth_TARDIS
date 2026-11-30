@@ -10,6 +10,10 @@
     "lotr_port:rohan_watchtower/2"
   ],
   "rolls": {
+    "lotr_port:eastemnet_tall_grass": [
+      600,
+      600
+    ],
     "lotr_port:rohan": [
       600,
       600
@@ -20,6 +24,7 @@
     ]
   },
   "lotr_success": {
+    "lotr_port:eastemnet_tall_grass": 0.882,
     "lotr_port:rohan": 0.882,
     "lotr_port:rohan_woodlands": 0.821
   },

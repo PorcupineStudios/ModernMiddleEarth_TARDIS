@@ -1,0 +1,23 @@
+{
+  "_comment": "Drunkenness (drink/Drunkenness.java). A drink adds drunk_seconds_per_alcohol x its alcohol x strength seconds of the lotr_port:drunk effect, cut by the drinker's tolerance (tolerance_decay ^ tolerance, never under min_tolerance_factor). Each drink raises a player's tolerance by tolerance_per_alcohol x alcohol; it drops by tolerance_loss every tolerance_loss_ticks. Drunk chat: intensity grows with the time left, up to full_intensity_ticks; per word, up to max_stretch/max_swap/max_hic chance. get_drunk_ticks / high_tolerance: the LOTR achievements getDrunk and gainHighAlcoholTolerance. sway: how hard a drunk player is shoved sideways every sway_interval ticks (0 = none). npc_vessel_*: NPCs with drink_chance walk to a set-down drink within the range and drink it; a poisoned drink then kills them (poison_kills_npcs).",
+  "drunk_seconds_per_alcohol": 120,
+  "tolerance_per_alcohol": 1.0,
+  "high_tolerance": 20,
+  "tolerance_decay": 0.97,
+  "min_tolerance_factor": 0.1,
+  "tolerance_loss": 1.0,
+  "tolerance_loss_ticks": 6000,
+  "get_drunk_ticks": 3600,
+  "sway": 0.06,
+  "sway_interval": 20,
+  "speech": {
+    "full_intensity_ticks": 2400,
+    "max_stretch": 0.35,
+    "max_swap": 0.2,
+    "max_hic": 0.3,
+    "hic": ["*hic*", "*hic!*", "*burp*"]
+  },
+  "npc_vessel_range": 8,
+  "npc_vessel_search_chance": 10,
+  "poison_kills_npcs": true
+}

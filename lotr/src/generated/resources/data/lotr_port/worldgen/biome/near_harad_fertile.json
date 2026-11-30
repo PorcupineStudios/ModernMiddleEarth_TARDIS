@@ -137,7 +137,15 @@
       "lotr_port:plant_flowers/yellow_sand_gem_r8",
       "lotr_port:plant_double_flowers/flame_of_harad_r80",
       "lotr_port:plant_double_flowers/hibiscus_r16",
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "lotr_port:trees/variant/near_harad_fertile/forest",
+      "lotr_port:trees/variant/near_harad_fertile/light_forest",
+      "lotr_port:trees/variant/near_harad_fertile/wooded_hills",
+      "lotr_port:near_harad_fertile_variant/hills_grass",
+      "lotr_port:near_harad_fertile_variant/meadow_flowers_0",
+      "lotr_port:near_harad_fertile_variant/meadow_flowers_1",
+      "lotr_port:near_harad_fertile_variant/meadow_flowers_2",
+      "lotr_port:near_harad_fertile_variant/meadow_grass"
     ],
     [
       "lotr_port:road_verge",
