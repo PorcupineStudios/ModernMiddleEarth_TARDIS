@@ -39,10 +39,17 @@ hands every pack, and our own shader does only what packs do themselves, steppin
 - **Mist and sun shafts** (`client/vfx/VfxPost`, `shaders/core/vfx.*`): after the world, before the grade, only without
   a pack: height fog integrated along each pixel's ray from the depth buffer (16 jittered steps; thick under `top`,
   thinning over `falloff`), lit by the hour; sun shafts as a radial blur of the sky mask toward the sun. With a pack on,
-  `Storms` folds the mist into the vanilla fog (which Iris gives the pack as `fogStart`/`fogEnd`/`fogColor`).
+  `Storms` folds the mist into the vanilla fog (which Iris gives the pack as `fogStart`/`fogEnd`/`fogColor`, though
+  Complementary ignores it above ground), and `Emitters.packMist` shows it as mist wisps on the low ground, which packs
+  draw: the mist's `pack_wisps` a second (default 24) by its strength at the hour.
 - **Storms** (`client/vfx/Storms`): rain in a land with a `storm` closes the fog to its `fog_end` in its colour while
   `Emitters` blows its particles: sandstorms in the Harad deserts, blizzards on the high ranges and in the far north,
-  ash in Mordor.
+  ash in Mordor. A storm starts only where the biome's own weather is its kind (`Emitters.fits`: sand and ash where it
+  never rains, a blizzard where it snows at that height), because shader packs make their own dust fog and white-out
+  from the biome's precipitation; elsewhere rain stays rain (GameTest `stormsHaveTheirWeather`). Sand and ash are also
+  drawn as weather sheets (`client/vfx/StormSheets`, from `MiddleEarthSky.renderSnowAndRain`, textures by
+  `converter/vfx_sprites.py`) in the columns without rain, inside the level renderer's weather stage, so a shader pack
+  lights and fogs them as its weather; the storm's `sheet` (0-1, default 0.8) sets how thick.
 - **Aurora** (`client/vfx/Aurora`, drawn by `MiddleEarthSky` after the night sky, fixed to the north): three curtains,
   green fading to violet, waving and drifting; its texture made at runtime from noise. Strength: the region's `aurora`
   or the latitude (from block z -32000, full by -58000), at night in clear weather. Drawn with vanilla's textured sky
@@ -51,10 +58,15 @@ hands every pack, and our own shader does only what packs do themselves, steppin
   `vfx.storms`; `atmosphere.reduceMotion` stills the aurora.
 - Shader-pack hooks, for pack makers: the vanilla fog (region fog, storms, folded mist), `rainStrength`/`wetness` (vanilla
   rain), the biomes' climate (temperature, downfall, precipitation in each biome JSON), block aliases
-  (`client/ShaderAliases`: LOTR plants wave as their vanilla look-alikes), particles drawn and lit by the pack. Iris
-  1.7+ custom uniforms in a pack's `shaders.properties` can test the biome, but Iris's `biome` knows vanilla biomes
-  only. Complementary ignores the vanilla fog in the overworld (its own fog; its sky follows the biome's `sky_color`,
-  its dust fog and white-out the biome's precipitation): research and plan in `docs/plans/shader-visuals.md`.
+  (`client/ShaderAliases`: LOTR plants wave as their vanilla look-alikes, its torches, chandeliers, glowing ores and
+  fires glow as a vanilla light of their colour, its glass is vanilla glass), particles drawn and lit by the pack.
+  With Iris, Middle-earth's biomes have Iris biome ids from 2000 (`compat/iris/IrisBiomes`, put in right before a
+  pack's defines are built by `mixin/iris/IrisBiomeDefinesMixin`), so a pack can test `biome == BIOME_RIVENDELL`
+  (biomes whose name a vanilla one has, `ocean`, `river`, `taiga`..., are left out), and Iris categories
+  (`biome_category`) from `shaders/biome_categories.json` (`converter/shader_biomes.py`), set on joining a world (a
+  pack's `shaders.properties` custom uniforms can use the ids too). Complementary ignores the vanilla fog in the
+  overworld (its own fog; its sky follows the biome's `sky_color`, its dust fog and white-out the biome's
+  precipitation): research and plan in `docs/plans/shader-visuals.md`.
 - Checked in a headless client (`devscripts/vfx_shots*.txt`, xvfb, software GL; NeoForge's warning about the LOTR jar
   in mods/ needs a click past, `xdotool`): Rivendell's valley mist at dawn, its night under the mist, the mist lifting by
   mid-morning. The far places need long waits (the integrated server makes their chunks slowly).

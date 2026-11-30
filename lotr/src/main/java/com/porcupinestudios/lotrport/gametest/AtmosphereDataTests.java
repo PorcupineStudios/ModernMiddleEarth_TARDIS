@@ -73,6 +73,10 @@ public final class AtmosphereDataTests {
                     if (m.has("times") && m.getAsJsonArray("times").size() != 4) {
                         problems.add(name + ": mist times need 4 values");
                     }
+                    if (m.has("pack_wisps") && (m.get("pack_wisps").getAsDouble() < 0
+                            || m.get("pack_wisps").getAsDouble() > 200)) {
+                        problems.add(name + ": mist pack_wisps " + m.get("pack_wisps"));
+                    }
                     colour(m, "color", name, problems);
                 }
                 if (v.has("particles")) {
@@ -101,6 +105,9 @@ public final class AtmosphereDataTests {
                     double end = s.has("fog_end") ? s.get("fog_end").getAsDouble() : 0.2;
                     if (end <= 0 || end > 1) {
                         problems.add(name + ": storm fog_end " + end);
+                    }
+                    if (s.has("sheet") && (s.get("sheet").getAsDouble() < 0 || s.get("sheet").getAsDouble() > 1)) {
+                        problems.add(name + ": storm sheet " + s.get("sheet"));
                     }
                     colour(s, "color", name, problems);
                 }

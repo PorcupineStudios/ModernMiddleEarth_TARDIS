@@ -17,7 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * Which vanilla block each LOTR plant looks like to a shader pack: {@code assets/<ns>/shaders/block_aliases.json}
+ * Which vanilla block each LOTR plant, light and glass looks like to a shader pack (plants wave, lights glow in their
+ * colour, glass is see-through): {@code assets/<ns>/shaders/block_aliases.json}
  * ({@code {"aliases": {"lotr_port:thistle": "minecraft:short_grass", ...}}}, every resource pack's copy merged, later
  * packs winning; written by {@code converter/shaders.py}). {@link #apply} gives each state of an aliased block that has
  * no shader id the id of the vanilla state with the same values for the properties they share (a crop's age, a double
@@ -69,7 +70,7 @@ public final class ShaderAliases {
                 }
             }
         }
-        LotrPort.LOG.info("Shader pack ids for {} LOTR plant and leaf states", filled);
+        LotrPort.LOG.info("Shader pack ids for {} LOTR plant, leaf, light and glass states", filled);
     }
 
     private static int idOf(Object2IntMap<BlockState> ids, BlockState state, Block vanilla) {

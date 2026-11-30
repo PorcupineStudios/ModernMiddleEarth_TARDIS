@@ -119,6 +119,7 @@ public final class Emitters {
         if (stormKind != null && storm > 0.02f) {
             stormParticles(mc, level, px, py, pz, r, amount);
         }
+        packMist(mc, level, spec, px, py, pz, r, amount);
         if (LotrClientConfig.VFX_FALLS.get()) {
             sense(level, px, py, pz, r, time);
             sprays(mc, level, px, py, pz, r, time, amount);
@@ -206,6 +207,31 @@ public final class Emitters {
         }
         if (p instanceof VfxParticle v && e.strength() != 1) {
             v.setStrength(e.strength());
+        }
+    }
+
+    /**
+     * With a shader pack on, our depth mist (VfxPost) doesn't draw and packs ignore the vanilla fog it is folded into
+     * (docs/plans/shader-visuals.md), so the region's mist is shown as wisps instead, which packs draw and light: big
+     * slow mist particles on the low ground under the mist's top, as many as its {@code pack_wisps} by its strength at
+     * this hour.
+     */
+    private static void packMist(Minecraft mc, ClientLevel level, VfxSpec spec, double px, double py, double pz,
+            RandomSource r, double amount) {
+        VfxSpec.Mist mist = spec.mist();
+        if (mist == null || mist.packWisps() <= 0 || !LotrClientConfig.VFX_MIST.get()
+                || !com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+            return;
+        }
+        float now = VfxPost.mistNow(mist, level);
+        if (now <= 0.02f) {
+            return;
+        }
+        VfxSpec.Emitter wisp = new VfxSpec.Emitter(VfxParticles.MIST.getId().toString(), 0, "low", 40, 0, 4, "any",
+                "any", new int[0], Math.min(1, now * 1.5f));
+        int n = count(mist.packWisps() * now / 20.0 * amount, r);
+        for (int i = 0; i < n; i++) {
+            emit(mc, level, wisp, spec, px, py, pz, r);
         }
     }
 

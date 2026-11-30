@@ -26,7 +26,10 @@ import net.minecraft.util.GsonHelper;
  * </ul>
  */
 public record VfxSpec(Mist mist, List<Emitter> particles, Storm storm, float aurora, float shafts, float wind) {
-    public record Mist(float density, float top, boolean aboveSea, float falloff, int color, float[] times) {}
+    /** {@code packWisps}: mist wisps a second standing in for the depth mist while a shader pack is on (packs draw
+     * particles, not our mist pass); 0 for none. */
+    public record Mist(float density, float top, boolean aboveSea, float falloff, int color, float[] times,
+            float packWisps) {}
 
     public record Emitter(String type, float rate, String place, float radius, float minHeight, float maxHeight,
             String when, String weather, int[] colors, float strength) {}
@@ -53,7 +56,8 @@ public record VfxSpec(Mist mist, List<Emitter> particles, Storm storm, float aur
             boolean aboveSea = m.has("top_above_sea");
             mist = new Mist(GsonHelper.getAsFloat(m, "density", 0.02f),
                     aboveSea ? GsonHelper.getAsFloat(m, "top_above_sea") : GsonHelper.getAsFloat(m, "top", 70),
-                    aboveSea, GsonHelper.getAsFloat(m, "falloff", 6), color(m, "color", 0xD0D8E0), times);
+                    aboveSea, GsonHelper.getAsFloat(m, "falloff", 6), color(m, "color", 0xD0D8E0), times,
+                    GsonHelper.getAsFloat(m, "pack_wisps", 24));
         }
         List<Emitter> list = new ArrayList<>();
         if (o.has("particles")) {
