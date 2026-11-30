@@ -26,8 +26,7 @@ one is done, close the issue and trim the line here.
   stonecutting is done), mechanism and mechanised rails, table of command,
   goran, Rhûn fire and fire jar, Mordor moss/shrooms, sand/gravel slabs falling, Gulduril/Edhelvir use-on, dye on mobs, ore glow particles.
 - **Items and polish:** glowing elven blades near orcs (Sting, Glamdring, Orcrist); animated armour parts (swan wings,
-  robes); dyeable hats/armour and the other special recipes (task 36); carved stone sign text; drunken speech and
-  alcohol tolerance; barrels ageing drinks; pipe smoke colour; pouch restock from chests; mud farmland and fruit
+  robes); dyeable hats/armour and the other special recipes (task 36); carved stone sign text; barrels ageing drinks; pipe smoke colour; pouch restock from chests; mud farmland and fruit
   leaves; unsmeltery rocking.
 - **Found by the class audit (2026-11-26, `docs/plans/lotr-feature-audit.md`, which sorts every LOTR class into a
   feature):** 21 structures LOTR placed that were never exported (the old `world/structure` generators, e.g. the

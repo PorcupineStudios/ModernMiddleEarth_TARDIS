@@ -1,6 +1,11 @@
 package com.porcupinestudios.lotrport.npc.behaviour;
 
 import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.lotrport.content.LotrDrinkItem;
+import com.porcupinestudios.lotrport.drink.DrunkData;
+import com.porcupinestudios.lotrport.drink.Drinks;
+import com.porcupinestudios.lotrport.drink.VesselBlockEntity;
+import net.minecraft.core.BlockPos;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import java.util.EnumSet;
 import net.minecraft.core.component.DataComponents;
@@ -18,8 +23,10 @@ import net.minecraft.world.item.Items;
  * LOTR's NPCs eat and drink now and then (LOTREntityAIEat, AIDrink on LOTREntityAIConsumeBase): out of a fight, 1 in
  * {@code eat_chance} / {@code drink_chance} a tick (four times as often when hurt) a grown NPC holds food or a drink for
  * 32 ticks, munching or gulping every 4, then eating heals it by the food's nourishment.
+ * <p>NPCs that drink also walk to a drink set down nearby (a vessel with a drink, {@link VesselGoal}) and drink it:
+ * it does to them what it does to a player, and a poisoned one kills them, as in LOTR.
  * <p>shortcut: LOTR's per-culture food and drink lists (LOTRFoods) are bread or maggoty bread and a mug of ale, and
- * drinks don't make NPCs drunk; upgrade when the exporter dumps LOTRFoods.
+ * the ale they hold makes them no drunker; upgrade when the exporter dumps LOTRFoods.
  */
 public class EatDrinkBehaviour implements CreatureBehaviour {
     private static final int TICKS = 32;
@@ -31,6 +38,7 @@ public class EatDrinkBehaviour implements CreatureBehaviour {
         }
         if (CreatureBehaviour.data(npc, "drink_chance", 0) > 0) {
             npc.goals().addGoal(5, new ConsumeGoal(npc, "drink_chance", false));
+            npc.goals().addGoal(5, new VesselGoal(npc));
         }
     }
 
@@ -104,6 +112,78 @@ public class EatDrinkBehaviour implements CreatureBehaviour {
             npc.setItemSlot(EquipmentSlot.MAINHAND, held);
             held = ItemStack.EMPTY;
             ticks = 0;
+        }
+    }
+
+    /** Walks to a set-down drink within {@code npc_vessel_range} and drinks it. */
+    private static final class VesselGoal extends Goal {
+        private final LotrNpc npc;
+        private BlockPos target;
+        private int giveUp;
+
+        VesselGoal(LotrNpc npc) {
+            this.npc = npc;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private static VesselBlockEntity drinkAt(LotrNpc npc, BlockPos pos) {
+            return npc.level().getBlockEntity(pos) instanceof VesselBlockEntity be
+                    && be.held().getItem() instanceof LotrDrinkItem ? be : null;
+        }
+
+        @Override
+        public boolean canUse() {
+            DrunkData.Settings s = DrunkData.settings();
+            if (npc.isBaby() || npc.getTarget() != null || npc.tickCount % 20 != 0
+                    || npc.random().nextInt(Math.max(1, s.npcVesselSearchChance())) != 0) {
+                return false;
+            }
+            int r = s.npcVesselRange();
+            BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+            for (BlockPos p : BlockPos.betweenClosed(npc.blockPosition().offset(-r, -2, -r),
+                    npc.blockPosition().offset(r, 2, r))) {
+                if (drinkAt(npc, p) != null && npc.blockPosition().distSqr(p) < bestDist) {
+                    bestDist = npc.blockPosition().distSqr(p);
+                    best = p.immutable();
+                }
+            }
+            target = best;
+            return best != null;
+        }
+
+        @Override
+        public void start() {
+            giveUp = 200;
+            npc.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return giveUp > 0 && npc.getTarget() == null && target != null && drinkAt(npc, target) != null;
+        }
+
+        @Override
+        public void tick() {
+            giveUp--;
+            npc.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+            if (npc.distanceToSqr(target.getX() + 0.5, target.getY(), target.getZ() + 0.5) <= 6.25) {
+                VesselBlockEntity be = drinkAt(npc, target);
+                if (be != null) {
+                    ItemStack drink = be.held();
+                    npc.playSound(SoundEvents.GENERIC_DRINK, 1f, 1f);
+                    be.set(new ItemStack(Drinks.vessel(drink)));
+                    ((LotrDrinkItem) drink.getItem()).drink(drink, npc.level(), npc);
+                }
+                giveUp = 0;
+            } else if (npc.getNavigation().isDone()) {
+                npc.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+            }
+        }
+
+        @Override
+        public void stop() {
+            target = null;
         }
     }
 }

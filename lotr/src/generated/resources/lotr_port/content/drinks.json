@@ -32,7 +32,6 @@
     }
   ],
   "default_strength": 2,
-  "nausea_seconds_per_alcohol": 30,
   "vessels": [
     {
       "id": "mug",

@@ -40,6 +40,10 @@ public final class LotrEffects {
                     .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, LotrPort.id("effect.enchanted_sleep"), -1.0,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    /** Drunkenness (drink/Drunkenness): LOTR's ale, not vanilla nausea. Slurred chat, a little sway; numbers are data. */
+    public static final DeferredHolder<MobEffect, MobEffect> DRUNK = EFFECTS.register("drunk",
+            () -> new Plain(MobEffectCategory.NEUTRAL, 0xC8872E));
+
     private LotrEffects() {}
 
     public static void register(IEventBus modBus) {
