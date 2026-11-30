@@ -641,9 +641,38 @@ final class GoblinPieces {
     }
 
     /**
-     * A shallow cave in a cliff face, the Front Porch: dry, sheltered, inviting. Its floor's back part is porch floor
-     * (one block everywhere): over a chute down to the landing for the real one, which makes it a trap, on solid rock
-     * for a decoy; everything else is built the same, so nobody can tell them apart by looking.
+     * How a Front Porch meets the land (one of {@code porch.variants}, chosen by {@code GoblinPlanner} from the ground):
+     * the cave's {@code width} x {@code height}, how much its ceiling drops toward the walls ({@code arch}), and the
+     * way in from the land down to its floor ({@code approach}): {@code gully} (as wide as the mouth, widening by
+     * {@code spread} a block), {@code cleft} ({@code halfWidth} either side of a line wandering {@code wiggle}) or
+     * {@code bowl} (a round pit, flat for {@code flat} blocks round the mouth). Its floor rises one block every
+     * {@code run} blocks out from the mouth until it meets the land, at most {@code reach} out; {@code top} is above the
+     * highest ground the porch crosses.
+     */
+    record PorchShape(String name, String approach, int width, int height, double arch, double run, double spread,
+                      double halfWidth, double wiggle, int flat, int reach, int top) {
+        /** How far out in front of the mouth the porch may cut (a pit is centred {@code flat} out). */
+        int back() {
+            return reach + flat;
+        }
+
+        /** How far either side of the porch's line it may cut. */
+        int across() {
+            int gully = (int) Math.ceil(width / 2.0 + spread * reach) + 2;
+            return Math.max(width / 2 + 3, approach.equals("bowl") ? reach + 2 : gully);
+        }
+
+        PorchShape withTop(int y) {
+            return new PorchShape(name, approach, width, height, arch, run, spread, halfWidth, wiggle, flat, reach, y);
+        }
+    }
+
+    /**
+     * The Front Porch: a small natural-looking cave whose back part is porch floor: over a chute down to the landing
+     * for the real one, which makes it a trap, on solid rock for a decoy; everything else is built the same, so nobody
+     * can tell them apart by looking. Only ever carved: rock goes back only under the land's own surface (sealing the
+     * cave's sides and roof from caves the land has there), never above it (issue #144: on a gentle slope the old
+     * porch's shell stood out of the ground as a square box).
      */
     static final class PorchPiece extends Piece {
         private final int px;
@@ -652,15 +681,14 @@ final class GoblinPieces {
         private final int in;
         private final boolean armed;
         private final int landingTop;
-        private final int width;
-        private final int height;
+        private final PorchShape s;
         private final int depth;
         private final int from;
         private final int to;
         private final int floorHalf;
         private final Palette pal;
 
-        PorchPiece(int px, int pz, int floor, int in, boolean armed, int landingTop, int width, int height, int depth,
+        PorchPiece(int px, int pz, int floor, int in, boolean armed, int landingTop, PorchShape s, int depth,
                    int from, int to, int floorHalf, Palette pal) {
             super(1);
             this.px = px;
@@ -669,17 +697,15 @@ final class GoblinPieces {
             this.in = in;
             this.armed = armed;
             this.landingTop = landingTop;
-            this.width = width;
-            this.height = height;
+            this.s = s;
             this.depth = depth;
             this.from = from;
             this.to = to;
             this.floorHalf = floorHalf;
             this.pal = pal;
-            int r = width / 2 + 3;
-            int[] a = xz(-3, -r);
-            int[] b = xz(depth + 4, r);
-            bounds(a[0], landingTop == Integer.MIN_VALUE ? floor - 2 : landingTop, a[1], b[0], floor + height + 2, b[1]);
+            int[] a = xz(-s.back(), -s.across());
+            int[] b = xz(depth + 4, s.across());
+            bounds(a[0], landingTop == Integer.MIN_VALUE ? floor - 8 : landingTop, a[1], b[0], s.top(), b[1]);
             zone("porch");
         }
 
@@ -695,8 +721,8 @@ final class GoblinPieces {
         @Override
         void build(Draw d) {
             d.palette(pal);
-            int r = width / 2 + 3;
-            for (int u = -3; u <= depth + 3; u++) {
+            int r = s.across();
+            for (int u = -s.back(); u <= depth + 3; u++) {
                 for (int v = -r; v <= r; v++) {
                     int[] p = xz(u, v);
                     int x = p[0];
@@ -705,40 +731,13 @@ final class GoblinPieces {
                         continue;
                     }
                     // the shape depends only on the porch's place: a real porch and a decoy at one spot are twins
-                    double f = Math.max(0, u) / (double) depth;
-                    double hw = width / 2.0 * (1 - 0.3 * f * f) + (Rng.noise(d.seed + 101, x, floor, z, 4) - 0.5) * 1.4;
-                    int hh = (int) Math.round(height - 2 * f + (Rng.noise(d.seed + 103, x, floor, z, 4) - 0.5) * 1.6);
-                    boolean crack = v == 0 && u > depth && u <= depth + 3;
-                    if (u > depth && !crack) {
-                        continue;
-                    }
-                    if (crack) {
-                        d.air(x, floor, z, x, floor + 3, z);
-                        continue;
-                    }
-                    if (Math.abs(v) <= hw) {
-                        for (int yy = floor; yy < floor + hh; yy++) {
-                            d.set(x, yy, z, Mat.AIR);
-                        }
-                        if (trapFloor(u, v)) {
-                            d.set(x, floor - 1, z, d.pick("porch_floor", x, floor - 1, z));
-                        } else if (u >= 0) {
-                            d.set(x, floor - 1, z, d.pick("porch_rock", x, floor - 1, z));
-                        } else {
-                            d.fillOpen(x, floor - 4, z, x, floor - 1, z, "porch_rock");
-                        }
-                        if (u >= 0) {
-                            d.fillOpen(x, floor + hh, z, x, floor + hh, z, "rock");
-                        }
-                    } else if (u >= 0 && Math.abs(v) <= hw + 1.5) {
-                        d.fillOpen(x, floor - 1, z, x, floor + hh, z, "rock");
-                    }
-                    // the same few stones and cobwebs in every porch, never on the trap floor
-                    if (u >= 1 && u < from && Math.abs(v) <= hw - 1 && d.u(x, floor, z, 107) < 0.08) {
-                        d.role(x, floor, z, "porch_decor");
-                    }
-                    if (u >= 2 && Math.abs(Math.abs(v) - Math.floor(hw)) < 1 && d.u(x, floor + hh, z, 109) < 0.3) {
-                        d.role(x, floor + hh - 1, z, "web");
+                    int surf = surface(d, x, z);
+                    // a pit's back wall curves round the mouth instead of running straight across
+                    double side = Math.abs(v) - s.width() / 2.0 - 2;
+                    if (u < 0 || (s.approach().equals("bowl") && side > 0 && u < side * 0.6)) {
+                        approach(d, x, z, u, v, surf);
+                    } else {
+                        cave(d, x, z, u, v, surf);
                     }
                     if (landingTop != Integer.MIN_VALUE) {
                         chute(d, x, z, u, v);
@@ -747,6 +746,98 @@ final class GoblinPieces {
                         d.fillOpen(x, floor - 7, z, x, floor - 2, z, "rock");
                     }
                 }
+            }
+        }
+
+        /** The land's top solid block in a column, read before the porch cuts it (floor - 8 if it lies lower). */
+        private int surface(Draw d, int x, int z) {
+            for (int y = s.top(); y > floor - 8; y--) {
+                if (d.c.solid(x, y, z)) {
+                    return y;
+                }
+            }
+            return floor - 8;
+        }
+
+        /**
+         * The cave (u from 0): arched (its ceiling dropping toward the walls by {@code arch}), narrowing and lowering
+         * inward, a crack at its back. Where the land over it is too thin for a roof it is simply open to the sky.
+         */
+        private void cave(Draw d, int x, int z, int u, int v, int surf) {
+            int av = Math.abs(v);
+            if (u > depth) {
+                if (v == 0 && u <= depth + 3 && surf >= floor) {
+                    d.air(x, floor, z, x, Math.min(floor + 3, surf), z);
+                }
+                return;
+            }
+            double f = u / (double) depth;
+            double hw = s.width() / 2.0 * (1 - 0.3 * f * f) + (Rng.noise(d.seed + 101, x, floor, z, 4) - 0.5) * 1.4;
+            if (u >= from && u <= to) {
+                hw = Math.max(hw, floorHalf + 0.6); // all of the trap floor is open to stand on
+            }
+            int hh = (int) Math.round(s.height() - 2 * f + (Rng.noise(d.seed + 103, x, floor, z, 4) - 0.5) * 1.6);
+            if (av <= hw) {
+                double k = av / (hw + 0.5);
+                int ceil = floor + Math.max(av <= floorHalf ? 3 : 2,
+                        (int) Math.round(hh * Math.sqrt(Math.max(0, 1 - s.arch() * k * k))));
+                boolean roofed = ceil <= surf;
+                d.air(x, floor, z, x, roofed ? ceil - 1 : Math.max(floor + 1, surf + 2), z);
+                d.set(x, floor - 1, z, d.pick(trapFloor(u, v) ? "porch_floor" : "porch_rock", x, floor - 1, z));
+                if (roofed) {
+                    d.fillOpen(x, ceil, z, x, ceil, z, "rock");
+                    if (u >= 2 && Math.abs(av - Math.floor(hw)) < 1 && d.u(x, ceil, z, 109) < 0.3) {
+                        d.role(x, ceil - 1, z, "web");
+                    }
+                }
+                // the same few stones in every porch, never on the trap floor
+                if (u >= 1 && u < from && av <= hw - 1 && d.u(x, floor, z, 107) < 0.08) {
+                    d.role(x, floor, z, "porch_decor");
+                }
+            } else if (av <= hw + 1.5 && surf >= floor - 1) {
+                d.fillOpen(x, floor - 1, z, x, Math.min(floor + hh, surf), z, "rock");
+            }
+        }
+
+        /**
+         * The way in (u below 0), open to the sky: from the cave's floor it rises a block every {@code run} out until it
+         * meets the land, so it fits any ground; where the land is already lower there is nothing to cut.
+         */
+        private void approach(Draw d, int x, int z, int u, int v, int surf) {
+            double out = -u - 1;
+            double dist;
+            switch (s.approach()) {
+                case "bowl" -> {
+                    double r = Math.hypot(u + s.flat(), v) + (Rng.noise(d.seed + 113, x, floor, z, 5) - 0.5) * 2;
+                    if (r > s.reach()) {
+                        return;
+                    }
+                    dist = Math.max(0, r - s.flat());
+                }
+                case "cleft" -> {
+                    double line = (Rng.noise(d.seed + 115, u, floor, 0, 6) - 0.5) * 2 * s.wiggle() * Math.min(1, out / 4);
+                    double half = s.halfWidth() + (Rng.noise(d.seed + 117, x, floor, z, 3) - 0.5) * 0.8;
+                    if (Math.abs(v - line) > half) {
+                        return;
+                    }
+                    dist = out;
+                }
+                default -> {
+                    double half = s.width() / 2.0 + s.spread() * out
+                            + (Rng.noise(d.seed + 101, x, floor, z, 4) - 0.5) * 1.4;
+                    if (Math.abs(v) > half) {
+                        return;
+                    }
+                    dist = out;
+                }
+            }
+            int y = floor + (int) Math.floor(dist / s.run());
+            if (y <= surf) {
+                d.air(x, y, z, x, surf + 2, z);
+                d.fillOpen(x, y - 3, z, x, y - 1, z, "porch_rock");
+            } else if (out < 3 && surf >= floor - 2) {
+                // a one-block dip just before the mouth is filled level, a step to stand on
+                d.fillOpen(x, surf + 1, z, x, floor - 1, z, "porch_rock");
             }
         }
 
@@ -806,13 +897,19 @@ final class GoblinPieces {
                 for (int z = Math.max(z0, d.c.minZ()); z <= Math.min(z1, d.c.maxZ()); z++) {
                     double r = Math.hypot(x - cx, z - cz) + (Rng.noise(d.seed + 111, x, y, z, 4) - 0.5) * 2;
                     if (r <= radius) {
-                        int top = y + (int) Math.round(height * Math.sqrt(Math.max(0.2, 1 - (r / radius) * (r / radius))));
+                        int cheb = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+                        // under the chute (it comes down to y + height): no roof and no ledge, or the fall ends on rock
+                        // (issues #142, #145). shortcut: the chute is taken as the square inside the heap's rim, as
+                        // the heap already does; pass the porch's floor extents if floor_to - floor_from ever differs
+                        // from 2 * floor_half.
+                        boolean chute = cheb < strawRadius;
+                        int top = chute ? y + height
+                                : y + (int) Math.round(height * Math.sqrt(Math.max(0.2, 1 - (r / radius) * (r / radius))));
                         d.air(x, y, z, x, top - 1, z);
                         d.set(x, y - 1, z, d.pick("tunnel_floor", x, y - 1, z));
-                        if (!cavern(x, top, z)) {
+                        if (!chute && !cavern(x, top, z)) {
                             d.fillOpen(x, top, z, x, top, z, "rock");
                         }
-                        int cheb = Math.max(Math.abs(x - cx), Math.abs(z - cz));
                         int heap = cheb <= strawRadius ? straw - (cheb == strawRadius ? 1 : 0) : 0;
                         for (int k = 0; k < heap; k++) {
                             // the heap's rim (outside the chute, nobody lands on it) may be plain hay bales

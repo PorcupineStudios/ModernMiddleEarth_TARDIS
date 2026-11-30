@@ -297,11 +297,30 @@ public final class GoblinBlocks {
      * The Front Porch's floor (and its decoys'): one block, the same everywhere. What is under it decides: over a drop
      * of at least {@code min_drop} it gives way when someone stays on it ({@link GoblinTraps}), on rock it never does,
      * so neither looking nor F3 tells a trap from a decoy. A redstone signal springs one over a drop, so players can
-     * build their own (and drive one from Create).
+     * build their own (and drive one from Create). Its {@code look} is the rock it passes for (issue #144: a patch of
+     * one plain block gave the trap away): the porch's floor is laid in the same mix as the rock round it, and a
+     * decoy's the same, so the look still tells a trap from a decoy nothing. Crafted, it is the dusty floor.
      */
     public static final class PorchFloorBlock extends Block {
+        public enum Look implements net.minecraft.util.StringRepresentable {
+            DUSTY, STONE, GRAVEL, ANDESITE, TUFF, COBBLESTONE;
+
+            @Override
+            public String getSerializedName() {
+                return name().toLowerCase(java.util.Locale.ROOT);
+            }
+        }
+
+        public static final EnumProperty<Look> LOOK = EnumProperty.create("look", Look.class);
+
         public PorchFloorBlock(BlockBehaviour.Properties p) {
             super(p);
+            registerDefaultState(stateDefinition.any().setValue(LOOK, Look.DUSTY));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(LOOK);
         }
 
         @Override
