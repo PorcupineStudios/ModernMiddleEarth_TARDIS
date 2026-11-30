@@ -97,10 +97,10 @@ public final class Aurora {
         int segments = 48;
         for (int c = 0; c < 3; c++) {
             float span = 1.25f - c * 0.2f; // radians either side of north
-            float base = 14 + c * 9;
-            float height = 30 + c * 8;
+            float base = 22 + c * 12;
+            float height = 42 + c * 10;
             float dist = 100 - c * 6;
-            float a0 = k * (0.55f - c * 0.12f);
+            float a0 = k * (0.85f - c * 0.15f);
             BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP,
                     DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int i = 0; i <= segments; i++) {
