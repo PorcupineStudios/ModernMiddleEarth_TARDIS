@@ -1,48 +1,24 @@
 {
-  "variants": {
-    "axis=x,half=bottom,slope=flat": {
-      "model": "lotr_port:block/rope_rail",
-      "y": 90
-    },
-    "axis=x,half=bottom,slope=up": {
-      "model": "lotr_port:block/rope_rail_ramp",
-      "y": 270
-    },
-    "axis=x,half=bottom,slope=down": {
-      "model": "lotr_port:block/rope_rail_ramp",
-      "y": 90
-    },
-    "axis=x,half=top,slope=flat": {
-      "model": "lotr_port:block/rope_rail_top",
-      "y": 90
-    },
-    "axis=x,half=top,slope=up": {
-      "model": "lotr_port:block/rope_rail_ramp_top",
-      "y": 270
-    },
-    "axis=x,half=top,slope=down": {
-      "model": "lotr_port:block/rope_rail_ramp_top",
-      "y": 90
-    },
-    "axis=z,half=bottom,slope=flat": {
-      "model": "lotr_port:block/rope_rail"
-    },
-    "axis=z,half=bottom,slope=up": {
-      "model": "lotr_port:block/rope_rail_ramp"
-    },
-    "axis=z,half=bottom,slope=down": {
-      "model": "lotr_port:block/rope_rail_ramp",
-      "y": 180
-    },
-    "axis=z,half=top,slope=flat": {
-      "model": "lotr_port:block/rope_rail_top"
-    },
-    "axis=z,half=top,slope=up": {
-      "model": "lotr_port:block/rope_rail_ramp_top"
-    },
-    "axis=z,half=top,slope=down": {
-      "model": "lotr_port:block/rope_rail_ramp_top",
-      "y": 180
-    }
-  }
+  "multipart": [
+    {"when": {"axis": "x", "half": "bottom", "slope": "flat"}, "apply": {"model": "lotr_port:block/rope_rail", "y": 90}},
+    {"when": {"axis": "x", "half": "bottom", "slope": "up"}, "apply": {"model": "lotr_port:block/rope_rail_ramp", "y": 270}},
+    {"when": {"axis": "x", "half": "bottom", "slope": "down"}, "apply": {"model": "lotr_port:block/rope_rail_ramp", "y": 90}},
+    {"when": {"axis": "x", "half": "top", "slope": "flat"}, "apply": {"model": "lotr_port:block/rope_rail_top", "y": 90}},
+    {"when": {"axis": "x", "half": "top", "slope": "up"}, "apply": {"model": "lotr_port:block/rope_rail_ramp_top", "y": 270}},
+    {"when": {"axis": "x", "half": "top", "slope": "down"}, "apply": {"model": "lotr_port:block/rope_rail_ramp_top", "y": 90}},
+    {"when": {"axis": "z", "half": "bottom", "slope": "flat"}, "apply": {"model": "lotr_port:block/rope_rail"}},
+    {"when": {"axis": "z", "half": "bottom", "slope": "up"}, "apply": {"model": "lotr_port:block/rope_rail_ramp"}},
+    {"when": {"axis": "z", "half": "bottom", "slope": "down"}, "apply": {"model": "lotr_port:block/rope_rail_ramp", "y": 180}},
+    {"when": {"axis": "z", "half": "top", "slope": "flat"}, "apply": {"model": "lotr_port:block/rope_rail_top"}},
+    {"when": {"axis": "z", "half": "top", "slope": "up"}, "apply": {"model": "lotr_port:block/rope_rail_ramp_top"}},
+    {"when": {"axis": "z", "half": "top", "slope": "down"}, "apply": {"model": "lotr_port:block/rope_rail_ramp_top", "y": 180}},
+    {"when": {"north": "true", "half": "bottom"}, "apply": {"model": "lotr_port:block/rope_rail_arm"}},
+    {"when": {"north": "true", "half": "top"}, "apply": {"model": "lotr_port:block/rope_rail_arm_top"}},
+    {"when": {"east": "true", "half": "bottom"}, "apply": {"model": "lotr_port:block/rope_rail_arm", "y": 90}},
+    {"when": {"east": "true", "half": "top"}, "apply": {"model": "lotr_port:block/rope_rail_arm_top", "y": 90}},
+    {"when": {"south": "true", "half": "bottom"}, "apply": {"model": "lotr_port:block/rope_rail_arm", "y": 180}},
+    {"when": {"south": "true", "half": "top"}, "apply": {"model": "lotr_port:block/rope_rail_arm_top", "y": 180}},
+    {"when": {"west": "true", "half": "bottom"}, "apply": {"model": "lotr_port:block/rope_rail_arm", "y": 270}},
+    {"when": {"west": "true", "half": "top"}, "apply": {"model": "lotr_port:block/rope_rail_arm_top", "y": 270}}
+  ]
 }
