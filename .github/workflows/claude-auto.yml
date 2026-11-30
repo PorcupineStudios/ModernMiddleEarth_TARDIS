@@ -290,12 +290,13 @@ jobs:
             the affected mod's GameTests (./gradlew :<mod>:runGameTestServer), push the branch and open a pull request
             against main whose body says "Fixes #${{ needs.pick.outputs.issue }}" and what you ran. Never merge.
             If the issue is too big for one run, do a first complete part, open the PR for it and say what is left.
-            Finish by commenting on the issue with what you did (the PR link), or, if you can't reproduce or fix
+            If a command is refused, use another allowed one; never end waiting for approval. Always finish by commenting
+            on the issue (gh issue comment), even when blocked. Finish by commenting on the issue with what you did (the PR link), or, if you can't reproduce or fix
             it, what you found.
           claude_args: |
             ${{ needs.pick.outputs.model && format('--model {0}', needs.pick.outputs.model) || '' }}
             --max-turns ${{ needs.pick.outputs.turns || '150' }}
-            --allowedTools "Bash(node tools/codemap/codemap.mjs:*),Bash(./gradlew:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Read,Edit,Write,Glob,Grep"
+            --allowedTools "Bash(node:*),Bash(python3:*),Bash(./gradlew:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Bash(cd:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(find:*),Bash(grep:*),Bash(sed:*),Bash(jq:*),Bash(mkdir:*),Bash(cp:*),Bash(mv:*),Bash(diff:*),Bash(wc:*),Bash(sort:*),Read,Edit,Write,Glob,Grep"
       # Claude's whole transcript, kept 14 days with the run (Artifacts on the run's page), to see what it tried
       - name: Keep transcript
         if: always()
@@ -316,6 +317,7 @@ jobs:
           RESULT: ${{ steps.worker.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           START: ${{ needs.pick.outputs.started }}
+          TRANSCRIPT: ${{ runner.temp }}/claude-execution-output.json
         run: bash tools/claude-auto/safety-net.sh
 
   # Back to back (Nora 2026-11-28): when a scheduled pick finishes (fixed or not), start this person's next run at once
