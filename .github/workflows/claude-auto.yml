@@ -298,11 +298,12 @@ jobs:
             --allowedTools "Bash(node tools/codemap/codemap.mjs:*),Bash(./gradlew:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Read,Edit,Write,Glob,Grep"
       # Claude's whole transcript, kept 14 days with the run (Artifacts on the run's page), to see what it tried
       - name: Keep transcript
-        if: always() && steps.worker.outputs.execution_file != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: claude-transcript-${{ needs.pick.outputs.issue }}
-          path: ${{ steps.worker.outputs.execution_file }}
+          path: ${{ runner.temp }}/claude-execution-output.json
+          if-no-files-found: ignore
           retention-days: 14
       # Safety net (Nora 2026-11-30, issues 141 and 143): a run that leaves neither a PR nor a comment shouldn't mark the
       # issue as tried. The first time, it goes back in the queue (claude-retry); the second time it stays skipped.
