@@ -1,0 +1,63 @@
+# The atmosphere's visual effects, second pass with long waits for far places (a headless client renders slowly):
+# seed 12345 (Rivendell's falls are that seed's). Spectator mode, so the camera can hover.
+wait 200
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+/weather clear
+hud off
+/time set 18000
+/spreadplayers 46520 -1110 0 1 false @s
+wait 600
+/tp @s ~ ~2 ~ 180 0
+wait 300
+shot vfx2_01_rivendell_fireflies
+/time set 4000
+/spreadplayers 46493 -1000 0 1 false @s
+wait 600
+/tp @s ~ ~6 ~ 0 -18
+wait 300
+shot vfx2_02_rivendell_fall
+/time set 23400
+/spreadplayers 46560 -900 0 1 false @s
+wait 600
+/tp @s ~ ~20 ~ 180 28
+wait 400
+shot vfx2_03_rivendell_rim_dawn
+/time set 18000
+/spreadplayers 55616 -90304 0 1 false @s
+wait 1800
+/tp @s ~ ~3 ~ 180 -25
+wait 300
+shot vfx2_04_forodwaith_aurora
+/time set 6000
+/weather rain
+wait 400
+/tp @s ~ ~ ~ 180 0
+wait 40
+shot vfx2_05_forodwaith_blizzard
+/weather clear
+/time set 18000
+/spreadplayers 50496 19776 0 1 false @s
+wait 1800
+/tp @s ~ ~3 ~ 90 0
+wait 300
+shot vfx2_06_lorien_night
+/time set 5000
+wait 300
+shot vfx2_07_lorien_day
+/spreadplayers 106304 56128 0 1 false @s
+wait 1800
+/tp @s ~ ~3 ~ 0 0
+wait 300
+shot vfx2_08_gorgoroth
+/spreadplayers 165440 98112 0 1 false @s
+wait 1800
+/weather rain
+wait 400
+/tp @s ~ ~3 ~ 90 0
+wait 60
+shot vfx2_09_harad_sandstorm
+quit

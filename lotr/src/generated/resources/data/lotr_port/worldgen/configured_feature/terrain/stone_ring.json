@@ -1,0 +1,14 @@
+{
+  "type": "lotr_port:land_form",
+  "config": {
+    "form": "stone_ring",
+    "main": {
+      "Name": "minecraft:andesite"
+    },
+    "accent": {
+      "Name": "minecraft:mossy_cobblestone"
+    },
+    "min": 5,
+    "max": 8
+  }
+}

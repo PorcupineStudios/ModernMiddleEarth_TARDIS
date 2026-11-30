@@ -1,0 +1,22 @@
+{
+  "comment": "Effects only: embers in the air over the plain of Gorgoroth",
+  "layer": "vfx",
+  "biomes": [
+    "gorgoroth",
+    "udun"
+  ],
+  "vfx": {
+    "particles": [
+      {
+        "type": "lotr_port:ember",
+        "rate": 3,
+        "place": "ground",
+        "radius": 24,
+        "height": [
+          0,
+          3
+        ]
+      }
+    ]
+  }
+}

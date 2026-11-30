@@ -64,6 +64,8 @@ public final class MiddleEarthMap {
     private final Walls walls;
     /** Designed places: Rivendell's valley ({@link Landmarks}). */
     private final Landmarks landmarks;
+    /** Where trees stop growing ({@link Treeline}). */
+    private final Treeline treeline;
     /** Per biome: 1 where its small rivers may run in canyons (map.json rivers.canyons), smoothed like heights. */
     private final float[] canyonTable = new float[256];
     /** The small rivers' canyons: [scale, threshold, blend, wall, rim, min lift, max lift, lift scale, calm]. */
@@ -318,6 +320,7 @@ public final class MiddleEarthMap {
         this.walls = new Walls(settings.has("walls") ? settings.getAsJsonObject("walls") : null, list);
         this.landmarks = settings.has("landmarks") ? new Landmarks(settings.get("landmarks"), list) : Landmarks.none();
         this.landmarks.bind((x, z) -> (int) Math.floor(mapHeightAt(x, z)));
+        this.treeline = new Treeline(settings.has("treeline") ? settings.getAsJsonObject("treeline") : null);
         JsonObject riversJson = settings.has("rivers") ? settings.getAsJsonObject("rivers") : null;
         JsonObject canyonJson = riversJson != null && riversJson.has("canyons") ? riversJson.getAsJsonObject("canyons")
                 : null;
@@ -571,7 +574,7 @@ public final class MiddleEarthMap {
         }
         if (patches.on(land)) {
             Patches.Patch patch = patches.at(this, blockX, blockZ, land);
-            if (patch != null) {
+            if (patch != null && patch.kind().biome() >= 0) {
                 return patch.kind().biome();
             }
         }
@@ -587,6 +590,11 @@ public final class MiddleEarthMap {
     /** The beach a land biome (by index) gets by the sea ({@link Coasts}), or -1. For tests and tools. */
     public int beachOf(int land) {
         return coasts.beachOf(land);
+    }
+
+    /** Where trees stop growing on the mountains. */
+    public Treeline treeline() {
+        return treeline;
     }
 
     /** Designed places (Rivendell's valley). */
@@ -1010,6 +1018,10 @@ public final class MiddleEarthMap {
         if (gorge > 0) { // cut, but never under sea level + 3 (no flooded trenches)
             ground = Math.max(ground - wilds.depth() * gorge, Math.min(ground, seaLevel() + 3));
         }
+        double maze = mazeAt(blockX, blockZ, wx, wz);
+        if (maze > 0) { // the Emyn Muil's labyrinth of cracks, dry like the gorges
+            ground = Math.max(ground - wilds.mazeDepth() * maze, Math.min(ground, seaLevel() + 3));
+        }
         if (coasts.cliffs() != null) { // sea cliffs: the land holds its height to the shore and drops into the sea
             Cliff cl = cliffAt((int) Math.floor(wx / blocksPerPixel + originX),
                     (int) Math.floor(wz / blocksPerPixel + originZ), wx, wz, base);
@@ -1024,6 +1036,10 @@ public final class MiddleEarthMap {
         Patches.Patch bowl = patches.shapingAt(this, blockX, blockZ);
         if (bowl != null && bowl.kind().bowl() && bowl.kind().floor() < ground) { // an oasis: a pool in a hollow
             ground += bowl.depth(blockX, blockZ) * (bowl.kind().floor() - ground);
+        } else if (bowl != null && bowl.kind().shape() != Patches.Shape.NONE) { // a lone hill, a mesa, a crater
+            double lift = bowl.lift(blockX, blockZ);
+            // a pit never sinks under sea level + 2: dry craters, not ponds
+            ground = lift >= 0 ? ground + lift : Math.max(ground + lift, Math.min(ground, seaLevel() + 2));
         }
         if (rivers == null) {
             return ground;
@@ -1091,8 +1107,8 @@ public final class MiddleEarthMap {
         if (e != null) {
             flat = 1 - enclosures.mask(e, blockX, blockZ) * (1 - e.kind().roughness());
         }
-        // a gorge keeps its floor flat and its walls clean
-        double gorge = gorgeAt(blockX, blockZ, wx, wz);
+        // a gorge (or a crack of the Emyn Muil's labyrinth) keeps its floor flat and its walls clean
+        double gorge = Math.max(gorgeAt(blockX, blockZ, wx, wz), mazeAt(blockX, blockZ, wx, wz));
         double kept = 1; // a landmark's valley is shaped by hand: no hills in it, calm towards its rim
         if (landmarks.any()) {
             Landmarks.Geo g = landmarks.at(blockX, blockZ);
@@ -1109,7 +1125,30 @@ public final class MiddleEarthMap {
      * the biome's border, near roads (within {@link Roads#FLATTEN}) and where rivers cut.
      */
     public double gorgeAt(int blockX, int blockZ) {
-        return gorgeAt(blockX, blockZ, wobbledX(blockX, blockZ), wobbledZ(blockX, blockZ));
+        double wx = wobbledX(blockX, blockZ);
+        double wz = wobbledZ(blockX, blockZ);
+        return Math.max(gorgeAt(blockX, blockZ, wx, wz), mazeAt(blockX, blockZ, wx, wz));
+    }
+
+    /** How deep into a crack of the Emyn Muil's labyrinth a column is, 0..1 ({@link Wilds#maze}). */
+    public double mazeAt(int blockX, int blockZ) {
+        return mazeAt(blockX, blockZ, wobbledX(blockX, blockZ), wobbledZ(blockX, blockZ));
+    }
+
+    private double mazeAt(int blockX, int blockZ, double wx, double wz) {
+        if (wilds.mazeDepth() <= 0) {
+            return 0;
+        }
+        double k = smoothed(wx, wz, wilds.mazeShareTable());
+        if (k <= 0.01) {
+            return 0;
+        }
+        double g = wilds.maze(blockX, blockZ);
+        if (g <= 0) {
+            return 0;
+        }
+        double river = riverCut(wx, wz, smoothed(wx, wz, biomeHeights));
+        return g * Wilds.smoothstep((k - 0.3) / 0.7) * (1 - river);
     }
 
     private double gorgeAt(int blockX, int blockZ, double wx, double wz) {

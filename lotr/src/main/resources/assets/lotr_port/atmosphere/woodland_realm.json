@@ -19,5 +19,42 @@
     "brightness": -0.03,
     "vignette": 0.25,
     "bloom": 0.05
+  },
+  "vfx": {
+    "particles": [
+      {
+        "type": "lotr_port:firefly",
+        "rate": 5,
+        "place": "ground",
+        "radius": 26,
+        "height": [
+          1,
+          6
+        ],
+        "when": "night",
+        "weather": "clear",
+        "colors": [
+          "#bfe0ff"
+        ]
+      },
+      {
+        "type": "lotr_port:leaf",
+        "rate": 5,
+        "place": "canopy",
+        "radius": 20,
+        "height": [
+          0,
+          0.6
+        ],
+        "colors": [
+          "#d9822b",
+          "#c4501b",
+          "#e0b040",
+          "#b5651d",
+          "#a83a1c"
+        ]
+      }
+    ],
+    "shafts": 0.5
   }
 }

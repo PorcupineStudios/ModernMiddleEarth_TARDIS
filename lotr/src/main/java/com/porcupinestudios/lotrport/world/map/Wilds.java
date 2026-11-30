@@ -28,6 +28,12 @@ public final class Wilds {
     private final double maskScale;
     private final double mask;
     private final boolean any;
+    /** The Emyn Muil's labyrinth: its biomes' share, and its cracks' scale, half-width, depth and floor. */
+    private final float[] mazeShare;
+    private final double mazeScale;
+    private final double mazeHalf;
+    private final double mazeDepth;
+    private final double mazeFloor;
 
     Wilds(JsonObject json, List<MiddleEarthMap.Entry> biomes) {
         share = new float[Math.max(biomes.size(), 256)];
@@ -50,6 +56,61 @@ public final class Wilds {
         floor = g == null ? 0.3 : g.get("floor").getAsDouble();
         maskScale = g == null ? 1000 : g.get("mask_scale").getAsDouble();
         mask = g == null ? 1 : g.get("mask").getAsDouble();
+        JsonObject m = json == null || !json.has("maze") ? null : json.getAsJsonObject("maze");
+        mazeShare = new float[Math.max(biomes.size(), 256)];
+        if (m != null) {
+            for (JsonElement e : m.getAsJsonArray("biomes")) {
+                for (int i = 0; i < biomes.size(); i++) {
+                    if (biomes.get(i).id().equals(e.getAsString())) {
+                        mazeShare[i] = 1;
+                    }
+                }
+            }
+        }
+        mazeScale = m == null ? 300 : m.get("scale").getAsDouble();
+        mazeHalf = m == null ? 5 : m.get("width").getAsDouble() / 2;
+        mazeDepth = m == null ? 0 : m.get("depth").getAsDouble();
+        mazeFloor = m == null ? 0.35 : m.get("floor").getAsDouble();
+    }
+
+    float[] mazeShareTable() {
+        return mazeShare;
+    }
+
+    double mazeDepth() {
+        return mazeDepth;
+    }
+
+    /**
+     * The labyrinth of the Emyn Muil (Nora 2026-11-30, the terrain rules): two seeded sets of winding cracks crossing,
+     * none masked away, so the cracks meet and part like a maze, each with a flat floor and sheer walls; 0..1 at a
+     * column (1 = a crack's floor), before the biome share.
+     */
+    double maze(int x, int z) {
+        if (mazeDepth <= 0) {
+            return 0;
+        }
+        return Math.max(crack(x, z, 0x4D415A45L), crack(x, z, 0x4D415A46L));
+    }
+
+    private double crack(int x, int z, long salt) {
+        double s = mazeScale;
+        double n = line(x / s, z / s, salt);
+        double gx = (line((x + 3) / s, z / s, salt) - n) / 3;
+        double gz = (line(x / s, (z + 3) / s, salt) - n) / 3;
+        double slope = Math.sqrt(gx * gx + gz * gz);
+        if (slope < 1e-9) {
+            return 0;
+        }
+        double t = Math.abs(n) / slope / mazeHalf;
+        if (t >= 1) {
+            return 0;
+        }
+        return t <= mazeFloor ? 1 : 1 - smoothstep((t - mazeFloor) / (1 - mazeFloor));
+    }
+
+    private static double line(double x, double z, long salt) {
+        return 0.75 * noise(x, z, salt) + 0.25 * noise(x * 2.7, z * 2.7, salt * 31 + 3);
     }
 
     boolean any() {

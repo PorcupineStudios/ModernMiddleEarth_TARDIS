@@ -24,8 +24,9 @@ import org.joml.Matrix4f;
 /**
  * Middle-earth's sky, after LOTR's sky renderer: vanilla's sky colour and sunrise glow, LOTR's smaller sun and its
  * 8-phase moon, a painted night sky (one of LOTR's three, a new one each night) that turns with the stars, and
- * Eärendil, the evening and morning star that follows the sun just under the horizon at dusk and dawn. Clouds, fog
- * and the region looks ({@link Atmosphere}) stay as they are. Client config {@code sky.enabled} turns it off.
+ * Eärendil, the evening and morning star that follows the sun just under the horizon at dusk and dawn, and the
+ * northern lights ({@code client/vfx/Aurora}). Clouds, fog and the region looks ({@link Atmosphere}) stay as they are.
+ * Client config {@code sky.enabled} turns it off.
  */
 public class MiddleEarthSky extends DimensionSpecialEffects {
     private static final ResourceLocation SUN = tex("sun");
@@ -129,6 +130,14 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
             }
         }
         pose.popPose();
+        // the northern lights, fixed to the north (not turning with the stars)
+        FogRenderer.setupNoFog();
+        com.porcupinestudios.lotrport.client.vfx.Aurora.render(level, pose.last().pose(), partialTick, stars);
+        setupFog.run();
+        RenderSystem.blendFuncSeparate(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE,
+                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ZERO);
 
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();

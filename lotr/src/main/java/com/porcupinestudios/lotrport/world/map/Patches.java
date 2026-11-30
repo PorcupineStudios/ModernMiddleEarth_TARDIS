@@ -21,13 +21,24 @@ import java.util.Map;
  * smoothly back to the land at the edge, and the hills' noise fades out over the patch; with {@code flat} (0..1) the
  * hills are calmed by that much inside (a clearing for a village).
  *
+ * <p>Kinds without a {@code biome} only shape the ground ({@code shape}: {@code dome} lone hills in Rohan, {@code mesa}
+ * buttes in Harad, {@code pit} craters on Gorgoroth and Dagorlad), keeping the land's biome.
+ *
  * <p>map.json: {@code "patches": {"near_harad_oasis": {"biome": "lotr_port:near_harad_oasis", "on": [...],
  * "cell": 1536, "chance": 0.45, "radius": 48, "ragged": 0.25, "road_gap": 24, "bowl": {"floor": 58, "pond": 0.4}}}}.
  */
 public final class Patches {
-    /** One kind of patch. */
+    /** A shape a patch gives the ground: none, a rounded lone hill, a flat-topped mesa with stepped cliffs, a pit. */
+    public enum Shape { NONE, DOME, MESA, PIT }
+
+    /**
+     * One kind of patch. {@code biome} is -1 for a kind that only shapes the ground and keeps the land's biome;
+     * {@code shape} and {@code height} (blocks up for a dome or mesa, down for a pit) and {@code terraces} (a mesa's
+     * cliff steps) shape it.
+     */
     public record Kind(String name, int index, int biome, boolean[] on, int cell, double chance, int radius,
-            double ragged, int roadGap, double floor, double pond, double flat) {
+            double ragged, int roadGap, double floor, double pond, double flat, Shape shape, double height,
+            int terraces) {
         int reach() {
             return (int) Math.ceil(radius * (1 + ragged)) + 1;
         }
@@ -36,9 +47,9 @@ public final class Patches {
             return pond > 0;
         }
 
-        /** Whether it shapes the terrain (a hollow, or calmer hills). */
+        /** Whether it shapes the terrain (a hollow, calmer hills, a hill, a mesa, a pit). */
         boolean shapes() {
-            return pond > 0 || flat > 0;
+            return pond > 0 || flat > 0 || shape != Shape.NONE;
         }
     }
 
@@ -73,12 +84,67 @@ public final class Patches {
             if (kind.bowl()) {
                 return depth(bx, bz);
             }
+            if (kind.shape() != Shape.NONE && kind.flat() <= 0) {
+                double t = distance(bx, bz) / edge(bx, bz);
+                double k = kind.shape() == Shape.MESA ? 1 : kind.shape() == Shape.PIT ? 0.8 : 0.45;
+                return t >= 1 ? 0 : k * Math.min(1, (1 - t) / 0.3);
+            }
             double t = distance(bx, bz) / edge(bx, bz);
             if (t >= 1) {
                 return 0;
             }
             double s = Math.min(1, (1 - t) / 0.4);
             return kind.flat() * s * s * (3 - 2 * s);
+        }
+
+        /**
+         * How much the shape lifts (or, a pit, lowers) the ground at a column, in blocks: a dome rounds up to its height
+         * with a gentle foot; a mesa stands flat to 70% of its radius, then drops in {@code terraces} sheer steps to a
+         * low skirt of scree; a pit falls to its depth in the middle with a low rim round its lip.
+         */
+        public double lift(int bx, int bz) {
+            double t = distance(bx, bz) / edge(bx, bz);
+            if (t >= 1.15) {
+                return 0;
+            }
+            double h = kind.height();
+            switch (kind.shape()) {
+                case DOME -> {
+                    if (t >= 1) {
+                        return 0;
+                    }
+                    double k = 1 - t * t;
+                    return h * k * k * (0.7 + 0.3 * k);
+                }
+                case MESA -> {
+                    if (t < 0.7) {
+                        return h;
+                    }
+                    if (t < 0.84) {
+                        int n = Math.max(1, kind.terraces());
+                        double x = 1 - (t - 0.7) / 0.14; // 1 at the top edge, 0 at the foot
+                        double step = Math.floor(x * n) / n;
+                        double inner = x * n - Math.floor(x * n); // a short slope at the back of each step
+                        return h * (step + Math.max(0, inner - 0.8) * 5 / n) * 0.82 + h * 0.18;
+                    }
+                    if (t < 1) {
+                        double x = 1 - (t - 0.84) / 0.16;
+                        return h * 0.18 * x * x;
+                    }
+                    return 0;
+                }
+                case PIT -> {
+                    if (t < 1) {
+                        double k = 1 - t * t;
+                        double rim = t > 0.75 ? Math.sin((t - 0.75) / 0.25 * Math.PI) : 0;
+                        return -h * Math.pow(k, 1.5) + 0.18 * h * rim;
+                    }
+                    return 0.18 * h * Math.max(0, Math.sin((t - 0.75) / 0.25 * Math.PI)) * (1.15 - t) / 0.15;
+                }
+                default -> {
+                    return 0;
+                }
+            }
         }
 
         /** How far into the hollow of a bowl a column is: 1 over the pond, falling smoothly to 0 at the edge. */
@@ -112,13 +178,19 @@ public final class Patches {
                 on[index(biomes, b.getAsString())] = true;
             }
             JsonObject bowl = o.has("bowl") ? o.getAsJsonObject("bowl") : null;
-            Kind kind = new Kind(e.getKey(), kinds.size(), index(biomes, o.get("biome").getAsString()), on,
+            JsonObject shape = o.has("shape") ? o.getAsJsonObject("shape") : null;
+            Shape kindShape = shape == null ? Shape.NONE
+                    : Shape.valueOf(shape.get("kind").getAsString().toUpperCase(java.util.Locale.ROOT));
+            int biome = o.has("biome") ? index(biomes, o.get("biome").getAsString()) : -1;
+            Kind kind = new Kind(e.getKey(), kinds.size(), biome, on,
                     o.get("cell").getAsInt(), o.get("chance").getAsDouble(), o.get("radius").getAsInt(),
                     o.has("ragged") ? o.get("ragged").getAsDouble() : 0,
                     o.has("road_gap") ? o.get("road_gap").getAsInt() : 0,
                     bowl == null ? 0 : bowl.get("floor").getAsDouble(),
                     bowl == null ? 0 : bowl.get("pond").getAsDouble(),
-                    o.has("flat") ? o.get("flat").getAsDouble() : 0);
+                    o.has("flat") ? o.get("flat").getAsDouble() : 0, kindShape,
+                    shape == null ? 0 : shape.get("height").getAsDouble(),
+                    shape != null && shape.has("terraces") ? shape.get("terraces").getAsInt() : 0);
             if (2 * kind.reach() >= kind.cell()) {
                 throw new IllegalArgumentException("patch " + kind.name() + " reaches past its cell");
             }
@@ -163,16 +235,22 @@ public final class Patches {
 
     /** The patch that shapes the terrain (a bowl, calmer hills) within reach of a column (any land), or null. */
     Patch shapingAt(MiddleEarthMap map, int x, int z) {
+        Patch best = null;
+        double nearest = Double.MAX_VALUE;
         for (Kind k : kinds) {
             if (!k.shapes()) {
                 continue;
             }
             Patch p = cell(map, k, Math.floorDiv(x, k.cell()), Math.floorDiv(z, k.cell()));
             if (p != NONE && p.distance(x, z) <= k.reach()) {
-                return p;
+                double t = p.distance(x, z) / Math.max(1, p.edge(x, z));
+                if (t < nearest) {
+                    nearest = t;
+                    best = p;
+                }
             }
         }
-        return null;
+        return best;
     }
 
     /** The patch of a kind planned in the cell holding a column, or null. */

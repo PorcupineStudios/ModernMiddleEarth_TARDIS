@@ -6222,6 +6222,16 @@
       "floor": 0.3,
       "mask_scale": 1600,
       "mask": 0.25
+    },
+    "maze": {
+      "biomes": [
+        "lotr_port:emyn_muil",
+        "lotr_port:emyn_muil_crags"
+      ],
+      "scale": 300,
+      "width": 10,
+      "depth": 18,
+      "floor": 0.35
     }
   },
   "coasts": {
@@ -6377,6 +6387,89 @@
       "radius": 88,
       "ragged": 0.2,
       "flat": 0.7
+    },
+    "rohan_lone_hill": {
+      "on": [
+        "lotr_port:rohan",
+        "lotr_port:eastemnet_tall_grass",
+        "lotr_port:wold"
+      ],
+      "cell": 1300,
+      "chance": 0.5,
+      "radius": 75,
+      "ragged": 0.3,
+      "road_gap": 20,
+      "shape": {
+        "kind": "dome",
+        "height": 24
+      }
+    },
+    "harad_mesa": {
+      "on": [
+        "lotr_port:near_harad",
+        "lotr_port:near_harad_semi_desert",
+        "lotr_port:near_harad_red_desert",
+        "lotr_port:far_harad_arid",
+        "lotr_port:last_desert",
+        "lotr_port:haradwaith_drylands"
+      ],
+      "cell": 800,
+      "chance": 0.4,
+      "radius": 60,
+      "ragged": 0.35,
+      "road_gap": 16,
+      "shape": {
+        "kind": "mesa",
+        "height": 28,
+        "terraces": 3
+      }
+    },
+    "harad_butte": {
+      "on": [
+        "lotr_port:near_harad_red_desert",
+        "lotr_port:far_harad_arid",
+        "lotr_port:near_harad_hills",
+        "lotr_port:far_harad_arid_hills"
+      ],
+      "cell": 420,
+      "chance": 0.35,
+      "radius": 22,
+      "ragged": 0.25,
+      "road_gap": 12,
+      "shape": {
+        "kind": "mesa",
+        "height": 34,
+        "terraces": 2
+      }
+    },
+    "gorgoroth_pit": {
+      "on": [
+        "lotr_port:gorgoroth",
+        "lotr_port:udun"
+      ],
+      "cell": 240,
+      "chance": 0.5,
+      "radius": 18,
+      "ragged": 0.3,
+      "road_gap": 10,
+      "shape": {
+        "kind": "pit",
+        "height": 10
+      }
+    },
+    "dagorlad_crater": {
+      "on": [
+        "lotr_port:dagorlad"
+      ],
+      "cell": 320,
+      "chance": 0.45,
+      "radius": 15,
+      "ragged": 0.2,
+      "road_gap": 10,
+      "shape": {
+        "kind": "pit",
+        "height": 6
+      }
     }
   },
   "walls": {
@@ -7794,5 +7887,40 @@
         -385
       ]
     }
-  ]
+  ],
+  "treeline": {
+    "latitude": [
+      [
+        -90000,
+        72
+      ],
+      [
+        -60000,
+        102
+      ],
+      [
+        -30000,
+        135
+      ],
+      [
+        0,
+        165
+      ],
+      [
+        40000,
+        185
+      ],
+      [
+        100000,
+        205
+      ],
+      [
+        160000,
+        215
+      ]
+    ],
+    "fade": 18,
+    "krummholz": 14,
+    "jitter": 7
+  }
 }

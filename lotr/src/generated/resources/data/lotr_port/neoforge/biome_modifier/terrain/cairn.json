@@ -1,0 +1,23 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:rohan",
+    "lotr_port:wold",
+    "lotr_port:eriador",
+    "lotr_port:eriador_downs",
+    "lotr_port:lone_lands",
+    "lotr_port:lone_lands_hills",
+    "lotr_port:rivendell_hills",
+    "lotr_port:misty_mountains_foothills",
+    "lotr_port:white_mountains_foothills",
+    "lotr_port:dunland",
+    "lotr_port:ettenmoors",
+    "lotr_port:coldfells",
+    "lotr_port:minhiriath",
+    "lotr_port:enedwaith",
+    "lotr_port:eregion",
+    "lotr_port:angle"
+  ],
+  "features": "lotr_port:terrain/cairn",
+  "step": "local_modifications"
+}

@@ -1,0 +1,79 @@
+# The atmosphere's visual effects (client/vfx, docs/plans/atmosphere-and-terrain.md), for the screenshot workflow or a
+# local run on a world of seed 12345 (Rivendell's spots are that seed's): Rivendell's valley mist at dawn, its
+# fireflies at night and sun by day, from the rim at dawn, a waterfall's spray; Lothlorien's motes by night and day;
+# the northern lights and a blizzard in Forodwaith; Gorgoroth's ash and embers; the Dead Marshes at night; a
+# sandstorm in Near Harad. Spectator mode, so the camera can hover.
+wait 200
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+/weather clear
+hud off
+/time set 23300
+/spreadplayers 46470 -1060 0 1 false @s
+wait 500
+/tp @s ~ ~3 ~ 180 -8
+wait 200
+shot vfx_01_rivendell_dawn
+/time set 18000
+wait 200
+shot vfx_02_rivendell_night
+/time set 3000
+wait 200
+shot vfx_03_rivendell_morning
+/time set 23300
+/spreadplayers 46520 -905 0 1 false @s
+wait 300
+/tp @s ~ ~25 ~ 180 25
+wait 200
+shot vfx_04_rivendell_rim_dawn
+/time set 4000
+/spreadplayers 46676 -1185 0 1 false @s
+wait 300
+/tp @s ~ ~4 ~ 180 -12
+wait 200
+shot vfx_05_fall_spray
+/time set 18000
+/spreadplayers 50496 19776 0 1 false @s
+wait 500
+/tp @s ~ ~3 ~ 90 0
+wait 200
+shot vfx_06_lorien_night
+/time set 5000
+wait 200
+shot vfx_07_lorien_day
+/time set 18000
+/spreadplayers 55616 -90304 0 1 false @s
+wait 500
+/tp @s ~ ~3 ~ 180 -25
+wait 200
+shot vfx_08_forodwaith_aurora
+/time set 6000
+/weather rain
+wait 300
+/tp @s ~ ~ ~ 180 0
+wait 20
+shot vfx_09_forodwaith_blizzard
+/weather clear
+/spreadplayers 106304 56128 0 1 false @s
+wait 500
+/tp @s ~ ~3 ~ 0 0
+wait 200
+shot vfx_10_gorgoroth
+/time set 18000
+/spreadplayers 76608 46144 0 1 false @s
+wait 500
+/tp @s ~ ~3 ~ 90 5
+wait 200
+shot vfx_11_dead_marshes_night
+/time set 6000
+/spreadplayers 165440 98112 0 1 false @s
+wait 500
+/weather rain
+wait 300
+/tp @s ~ ~3 ~ 90 0
+wait 60
+shot vfx_12_harad_sandstorm
+quit

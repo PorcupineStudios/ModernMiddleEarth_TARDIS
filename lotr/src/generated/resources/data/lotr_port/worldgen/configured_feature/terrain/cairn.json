@@ -1,0 +1,12 @@
+{
+  "type": "lotr_port:land_form",
+  "config": {
+    "form": "cairn",
+    "main": {
+      "Name": "minecraft:cobblestone"
+    },
+    "accent": {
+      "Name": "minecraft:mossy_cobblestone"
+    }
+  }
+}

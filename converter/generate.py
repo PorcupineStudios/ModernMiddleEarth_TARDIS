@@ -1678,6 +1678,8 @@ class Gen:
         print(json.dumps({"wilds": wilds.run(OUT)}))
         import landmarks  # Rivendell's valley (regions.py painted its old lowland over as upland)
         print(json.dumps({"landmarks": landmarks.run(OUT)}))
+        import terrain_rules  # the treeline, alpine meadows and scree, barrows, stone rings, cairns, vents
+        print(json.dumps({"terrain_rules": terrain_rules.run(OUT)}))
         import variety
         print(json.dumps({"variety": variety.run(OUT)}))
         import fallen_tint

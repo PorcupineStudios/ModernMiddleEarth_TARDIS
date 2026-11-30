@@ -97,6 +97,7 @@ public final class LotrClient {
         Atmosphere.init();
         QuagmireView.init();
         ColorGrade.init();
+        com.porcupinestudios.lotrport.client.vfx.Vfx.init();
         RingSight.init();
         event.enqueueWork(WoodSetRenderers::setup);
         MapNet.clientHandler = (data, ctx) -> MapScreen.open(data);
@@ -245,6 +246,12 @@ public final class LotrClient {
         ColorGrade.layers(event); // below the filter: registerBelowAll puts each under the last
     }
 
+    /** The atmosphere's particles (client/vfx). */
+    @SubscribeEvent
+    public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        com.porcupinestudios.lotrport.client.vfx.Vfx.particles(event);
+    }
+
     /** Middle-earth's sky (dimension type effects {@code lotr_port:middle_earth}). */
     @SubscribeEvent
     public static void skyEffects(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
@@ -254,6 +261,7 @@ public final class LotrClient {
     @SubscribeEvent
     public static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) throws java.io.IOException {
         ColorGrade.register(event);
+        com.porcupinestudios.lotrport.client.vfx.Vfx.shaders(event);
     }
 
     /** Region fogs and filters (assets/<ns>/atmosphere). */

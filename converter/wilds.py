@@ -247,6 +247,11 @@ LONE = [("pine_shrub", 2), ("oak_shrub", 2), ("oak", 1)]
 # Gorges (map.json "wilds", map/Wilds.java): blocks; sparse (the mask's threshold on a [-1, 1] noise)
 GORGES = {"biomes": [f"{NS}:{b}" for b in BIOMES], "scale": 1100, "width": 22, "depth": 16, "floor": 0.3,
           "mask_scale": 1600, "mask": 0.25}
+# The Emyn Muil's labyrinth (docs/plans/atmosphere-and-terrain.md, Nora 2026-11-30: "do everything else"): two sets of
+# winding cracks at ~300 blocks crossing everywhere in its biomes, 10 wide, 18 deep, flat-floored and sheer, so the
+# hills are a maze to lose yourself in as Frodo and Sam did
+MAZE = {"biomes": [f"{NS}:emyn_muil", f"{NS}:emyn_muil_crags"], "scale": 300, "width": 10, "depth": 18,
+        "floor": 0.35}
 # What the old variant patches put here (removed: these rules replace them) and the green grass the tussock replaces
 DROP_PREFIX = (f"{NS}:lone_lands_variant/", f"{NS}:trees/lone_lands", f"{NS}:variant/old_walls",
                f"{NS}:plant_grass/short_grass_", f"{NS}:plant_grass/minecraft_short_grass_",
@@ -337,7 +342,7 @@ def map_settings(out):
     path = os.path.join(out, NS, "map", "map.json")
     with open(path, encoding="utf-8") as f:
         m = json.load(f)
-    m["wilds"] = {"gorges": GORGES}
+    m["wilds"] = {"gorges": GORGES, "maze": MAZE}
     for b in BIOMES:
         m.get("variants", {}).pop(f"{NS}:{b}", None)
     write_json(path, m)

@@ -16,3 +16,43 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   8-phase moon, painted night sky (3x2 cube maps `textures/environment/middle_earth/night_<n>`, one per night) and
   Earendil near the sun at dusk and dawn; vanilla sky colour, sunrise glow and clouds. Config `sky.enabled`.
   Night-box face orientation is a guess from LOTR's renderer, not checked in game.
+
+## Visual effects (2026-11-30, `client/vfx`; plan `docs/plans/atmosphere-and-terrain.md`)
+Nora: "hone in on atmosphere and creating visual effects system that is built with shaders in mind". No shader pack
+is used as a base: with a pack on, Iris replaces the whole pipeline, so an effect written into one pack works only
+with that pack (and the packs' licences restrict shipping modified copies). Each effect goes through what Iris already
+hands every pack, and our own shader does only what packs do themselves, stepping aside when one is on:
+- **Data**: each atmosphere file may have a `vfx` block (`client/vfx/VfxSpec`): `mist` (`density` a block, `top` y or
+  `top_above_sea`, `falloff`, `color`, `times` = strength at night, dawn, day, dusk), `particles` (emitters: `type`,
+  `rate` a second, `place` air/ground/canopy/low, `radius`, `height`, `when`, `weather`, `colors`, `strength`),
+  `storm` (what rain becomes: `kind` sand/snow/ash, `fog_end`, `color`, `particles`, `wind`), `aurora`, `shafts`,
+  `wind`. Every look whose biomes match adds its effects (highest priority's mist and storm first); a file with
+  `"layer": "vfx"` only adds effects and never replaces a region's fog and grade (`autumn_woods`, `river_mist`,
+  `far_north`, `high_mountains`, `gorgoroth`).
+- **Particles** (`vfx/VfxParticles`, registered both sides; `client/vfx/VfxParticle`, one class, a behaviour a kind):
+  mist wisps, spray, fireflies, leaves, sand, embers, steam, pollen; sprites drawn by `converter/vfx_sprites.py` (our
+  own art, `textures/particle/`). Translucent sheet, so packs draw and light them; fireflies and embers full-bright, so
+  packs bloom them. `Emitters` (client tick): the region's emitters, the storm's particles blown upwind of the player,
+  and sensors: the foot of every falling water column within 32 blocks (spray, more for taller falls, and mist: where
+  Rivendell's falls land), lava at the surface (embers), magma (steam: Gorgoroth's vents). A slow turning wind with
+  gusts carries the light ones.
+- **Mist and sun shafts** (`client/vfx/VfxPost`, `shaders/core/vfx.*`): after the world, before the grade, only without
+  a pack: height fog integrated along each pixel's ray from the depth buffer (16 jittered steps; thick under `top`,
+  thinning over `falloff`), lit by the hour; sun shafts as a radial blur of the sky mask toward the sun. With a pack on,
+  `Storms` folds the mist into the vanilla fog (which Iris gives the pack as `fogStart`/`fogEnd`/`fogColor`).
+- **Storms** (`client/vfx/Storms`): rain in a land with a `storm` closes the fog to its `fog_end` in its colour while
+  `Emitters` blows its particles: sandstorms in the Harad deserts, blizzards on the high ranges and in the far north,
+  ash in Mordor.
+- **Aurora** (`client/vfx/Aurora`, drawn by `MiddleEarthSky` after the night sky, fixed to the north): three curtains,
+  green fading to violet, waving and drifting; its texture made at runtime from noise. Strength: the region's `aurora`
+  or the latitude (from block z -32000, full by -58000), at night in clear weather. Drawn with vanilla's textured sky
+  shader, which packs shade as sky.
+- Client config (Mods > Config): `vfx.particles` (0-2), `vfx.falls`, `vfx.mist`, `vfx.shafts`, `vfx.aurora`,
+  `vfx.storms`; `atmosphere.reduceMotion` stills the aurora.
+- Shader-pack hooks, for pack makers: the vanilla fog (region fog, storms, folded mist), `rainStrength`/`wetness` (vanilla
+  rain), the biomes' climate (temperature, downfall, precipitation in each biome JSON), block aliases
+  (`client/ShaderAliases`: LOTR plants wave as their vanilla look-alikes), particles drawn and lit by the pack. Iris
+  1.7+ custom uniforms in a pack's `shaders.properties` can test the biome too (not tried).
+- Checked in a headless client (`devscripts/vfx_shots*.txt`, xvfb, software GL; NeoForge's warning about the LOTR jar
+  in mods/ needs a click past, `xdotool`): Rivendell's valley mist at dawn, its night under the mist, the mist lifting by
+  mid-morning. The far places need long waits (the integrated server makes their chunks slowly).

@@ -214,3 +214,20 @@ ridges inside the valley so even if the whole valley cant be hidden it adds more
   Last Homely House's bridge, its stream and a fall in real chunks.
 - Dev: a perspective render of a saved preview world helped tune it (scratch tool, not in the repo): the
   voxel-space method over each column's top block.
+
+## Terrain rules without buildings (2026-11-30, plan `docs/plans/atmosphere-and-terrain.md`)
+- Treeline (`map/Treeline`, map.json `treeline`, `converter/terrain_rules.py`): falls with latitude (z -90000: 72,
+  -30000: 135, 0: 165, 40000: 185, 100000+: 205-215), wandering +-7. Every tree (`TemplateTreeFeature`) thins out over
+  the 18 blocks under it, a stunted wind-bent spruce shrub grows for 14 over it (krummholz), nothing higher. Filter
+  `lotr_port:treeline_band`: alpine flowers 0-45 over it, scree (gravel, andesite) 30-160 over it, on the ranges, the
+  foothills and the high moors.
+- Shapes on the seeded patches (`map/Patches`, a kind without a `biome` keeps the land's): `dome` lone hills on Rohan's
+  plains (24 high, Edoras' kind), `mesa` mesas (28, three stepped cliffs) and buttes (34) in the Harad deserts, `pit`
+  craters on Gorgoroth (10 deep) and Dagorlad (6), never under sea level + 2.
+- The Emyn Muil's labyrinth (`map/Wilds` maze, map.json `wilds.maze`, `converter/wilds.py`): two seeded sets of winding
+  cracks crossing everywhere in its biomes, 10 wide, 18 deep, flat floors and sheer walls.
+- Land forms (`world/feature/LandFormFeature`): barrow mounds on the Barrow-downs (5-9 across, a standing stone on one
+  in four), stone rings (Barrow-downs, Ettenmoors, the downs), cairns on hilltops across the open lands, fuming vents
+  on Gorgoroth and in Udun (magma, which the client's steam sensor finds).
+- GameTests `TerrainRuleTests` (the treeline falls northward; each shape rises or sinks as written and keeps the biome;
+  the labyrinth's share and depth; the land forms are in their biomes).

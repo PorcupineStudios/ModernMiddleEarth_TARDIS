@@ -17,5 +17,48 @@
     "brightness": -0.08,
     "vignette": 0.35,
     "bloom": 0
+  },
+  "vfx": {
+    "mist": {
+      "density": 0.03,
+      "falloff": 8,
+      "color": "#b8c4b0",
+      "times": [
+        1,
+        1,
+        0.35,
+        0.7
+      ],
+      "top_above_sea": 12
+    },
+    "particles": [
+      {
+        "type": "lotr_port:leaf",
+        "rate": 5,
+        "place": "canopy",
+        "radius": 20,
+        "height": [
+          0,
+          0.6
+        ],
+        "colors": [
+          "#8aa04a",
+          "#a5b85a",
+          "#c0a850"
+        ]
+      },
+      {
+        "type": "lotr_port:mist",
+        "rate": 0.7,
+        "place": "low",
+        "radius": 40,
+        "height": [
+          0,
+          2.5
+        ],
+        "when": "any"
+      }
+    ],
+    "shafts": 0.5
   }
 }

@@ -93,6 +93,31 @@ public final class LotrClientConfig {
                     "The Ring's look is not scaled by this.")
             .defineInRange("atmosphere.shaderPackGrading", 0.5, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue VFX_PARTICLES = BUILDER
+            .comment("Atmosphere particles (fireflies, falling leaves, pollen, mist wisps, waterfall spray, storms):",
+                    "0 = none, 1 = as written in the region looks, 2 = twice as many.")
+            .defineInRange("vfx.particles", 1.0, 0.0, 2.0);
+
+    public static final ModConfigSpec.BooleanValue VFX_FALLS = BUILDER
+            .comment("Spray and mist where waterfalls land, embers over lava, steam over magma.")
+            .define("vfx.falls", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_MIST = BUILDER
+            .comment("Valley mist (a height fog; drawn in the fog with a shader pack on).")
+            .define("vfx.mist", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_SHAFTS = BUILDER
+            .comment("Sun shafts through trees and past peaks (without a shader pack; packs have their own).")
+            .define("vfx.shafts", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_AURORA = BUILDER
+            .comment("Northern lights in the far north's night sky.")
+            .define("vfx.aurora", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_STORMS = BUILDER
+            .comment("Regional storms: rain becomes sandstorms in the deserts, blizzards on the high mountains, ash in Mordor.")
+            .define("vfx.storms", true);
+
     public static final ModConfigSpec.BooleanValue RING_LOOK = BUILDER
             .comment("The wraith-world look while you wear a ring of power (assets/<ns>/ring_look/*.json).")
             .define("ring.look", true);

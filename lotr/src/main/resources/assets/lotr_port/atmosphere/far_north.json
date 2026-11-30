@@ -1,0 +1,21 @@
+{
+  "comment": "Effects only: the northern lights and blizzards",
+  "layer": "vfx",
+  "biomes": [
+    "forodwaith*",
+    "tundra",
+    "forochel*",
+    "taiga",
+    "northern_golden_larchwoods"
+  ],
+  "vfx": {
+    "aurora": 1.0,
+    "storm": {
+      "kind": "snow",
+      "fog_end": 0.18,
+      "color": "#e8eef4",
+      "particles": 55,
+      "wind": 5
+    }
+  }
+}

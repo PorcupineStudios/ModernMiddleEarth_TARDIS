@@ -73,6 +73,22 @@ PATCHES = {
     "tauredain_clearing": {"biome": "tauredain_clearing",
                            "on": ["far_harad_jungle", "taurethrim_rainforest"],
                            "cell": 1024, "chance": 0.35, "radius": 88, "ragged": 0.2, "flat": 0.7},
+    # shapes only, keeping the land's biome (docs/plans/atmosphere-and-terrain.md, Nora 2026-11-30): lone hills on
+    # Rohan's plains (Edoras' kind, 24 high, about one in 1.3 km cells by two); mesas (28 high, stepped cliffs) and
+    # tall narrow buttes in the Harad deserts; pits on the plain of Gorgoroth and craters on the Dagorlad
+    "rohan_lone_hill": {"on": ["rohan", "eastemnet_tall_grass", "wold"], "cell": 1300, "chance": 0.5,
+                        "radius": 75, "ragged": 0.3, "road_gap": 20, "shape": {"kind": "dome", "height": 24}},
+    "harad_mesa": {"on": ["near_harad", "near_harad_semi_desert", "near_harad_red_desert", "far_harad_arid",
+                          "last_desert", "haradwaith_drylands"],
+                   "cell": 800, "chance": 0.4, "radius": 60, "ragged": 0.35, "road_gap": 16,
+                   "shape": {"kind": "mesa", "height": 28, "terraces": 3}},
+    "harad_butte": {"on": ["near_harad_red_desert", "far_harad_arid", "near_harad_hills", "far_harad_arid_hills"],
+                    "cell": 420, "chance": 0.35, "radius": 22, "ragged": 0.25, "road_gap": 12,
+                    "shape": {"kind": "mesa", "height": 34, "terraces": 2}},
+    "gorgoroth_pit": {"on": ["gorgoroth", "udun"], "cell": 240, "chance": 0.5, "radius": 18, "ragged": 0.3,
+                      "road_gap": 10, "shape": {"kind": "pit", "height": 10}},
+    "dagorlad_crater": {"on": ["dagorlad"], "cell": 320, "chance": 0.45, "radius": 15, "ragged": 0.2,
+                        "road_gap": 10, "shape": {"kind": "pit", "height": 6}},
 }
 # Sheer walls where low land meets high (Nora 2026-11-30: "cliffs surrounding Rivendell", rivers between walls of rock
 # "in certain areas" after the Argonath): the Bruinen where it runs between Rivendell's hills; the Anduin through the
@@ -182,7 +198,8 @@ def run(out=OUT):
                 out_names.append(sub)
         return out_names
 
-    for name in [DEFAULT_BEACH] + list(BEACHES) + [RIVERBANKS["biome"]] + [p["biome"] for p in PATCHES.values()]:
+    for name in [DEFAULT_BEACH] + list(BEACHES) + [RIVERBANKS["biome"]] + [p["biome"] for p in PATCHES.values()
+                                                                           if "biome" in p]:
         if name not in ids:
             raise SystemExit(f"edges: {name} is not in the map's biome table")
     beaches = {}
@@ -200,7 +217,8 @@ def run(out=OUT):
     patches = {}
     for kind, p in PATCHES.items():
         q = dict(p)
-        q["biome"] = f"{NS}:{p['biome']}"
+        if "biome" in p:  # shape-only kinds keep the land's biome
+            q["biome"] = f"{NS}:{p['biome']}"
         q["on"] = [f"{NS}:{n}" for n in like(p["on"])]
         patches[kind] = q
     meta["patches"] = patches

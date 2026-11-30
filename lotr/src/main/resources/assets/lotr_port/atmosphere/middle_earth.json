@@ -11,5 +11,8 @@
     "brightness": 0,
     "vignette": 0.12,
     "bloom": 0.1
+  },
+  "vfx": {
+    "shafts": 0.22
   }
 }

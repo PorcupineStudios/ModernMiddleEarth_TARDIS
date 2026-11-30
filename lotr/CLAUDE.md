@@ -27,11 +27,11 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Working on | Read |
 |---|---|
 | LOTR's files from the player's jar: the lists, composites, the load warning | `legacy-jar.md` |
-| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration, beaches, sea cliffs, gorges and canyons, Rivendell's valley (landmarks: spine, terrace, paths, inner ridges, falls) | `worldgen-terrain.md` |
+| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration, beaches, sea cliffs, gorges and canyons, Rivendell's valley (landmarks: spine, terrace, paths, inner ridges, falls), treeline, lone hills, mesas, craters, the Emyn Muil's labyrinth, barrows and cairns | `worldgen-terrain.md` |
 | Biome variants, Shire enclosures, Eriador, wild lands (Lone-lands), seeding, region layer, lairs and spider nests, Enchanted Mirkwood, Regions Unexplored / Biomes O' Plenty, variety patches for every land, oases and clearings, peoples of the empty lands, world details | `worldgen-regions.md` |
 | How LOTR 1.7.10 generated terrain and biomes, in 1.21.1 terms (GenLayers, chunk provider, decorator, what breaks) | `lotr-1710-worldgen.md` |
 | Plants, flowers, reeds, plant census and tuning, shaders, trees and tree placement, saplings, tree records and felling, decoration heightmaps | `worldgen-plants.md` |
-| Forest floor, fog and region looks, colour grading, sky | `sky-and-atmosphere.md`; dark-land effects and the Ring's look: `ring-and-looks.md` |
+| Forest floor, fog and region looks, colour grading, sky; visual effects (particles, valley mist, sun shafts, aurora, storms, shader-pack hooks) | `sky-and-atmosphere.md`; dark-land effects and the Ring's look: `ring-and-looks.md` |
 | Seas, mountains' snow and life, noise caves and aquifers, cave pockets, biome cave config, wood sets, tags, stonecutter, no vanilla monsters, waterlogging | `modern-middle-earth.md` (the to-do list: `modernize.md`) |
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
 | Factions, realms, pledging, kill alignment; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |

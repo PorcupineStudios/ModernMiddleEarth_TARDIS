@@ -21,5 +21,50 @@
     "bloom": 0,
     "grain": 0.3,
     "blur": 0.1
+  },
+  "vfx": {
+    "mist": {
+      "density": 0.03,
+      "falloff": 10,
+      "color": "#3c4a3c",
+      "times": [
+        1,
+        1,
+        0.6,
+        0.9
+      ],
+      "top_above_sea": 16
+    },
+    "particles": [
+      {
+        "type": "lotr_port:pollen",
+        "rate": 3,
+        "place": "air",
+        "radius": 18,
+        "height": [
+          0,
+          5
+        ],
+        "when": "night",
+        "weather": "clear",
+        "colors": [
+          "#9fbf8f"
+        ],
+        "strength": 0.8
+      },
+      {
+        "type": "lotr_port:mist",
+        "rate": 0.6,
+        "place": "low",
+        "radius": 40,
+        "height": [
+          0,
+          2.5
+        ],
+        "when": "any",
+        "strength": 0.7
+      }
+    ],
+    "shafts": 0.15
   }
 }

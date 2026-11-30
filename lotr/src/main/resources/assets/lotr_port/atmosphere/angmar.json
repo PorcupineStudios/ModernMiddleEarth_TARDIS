@@ -26,5 +26,14 @@
     "bloom": 0,
     "grain": 0.3,
     "aberration": 0.1
+  },
+  "vfx": {
+    "storm": {
+      "kind": "snow",
+      "fog_end": 0.25,
+      "color": "#dde4ea",
+      "particles": 45,
+      "wind": 4.5
+    }
   }
 }

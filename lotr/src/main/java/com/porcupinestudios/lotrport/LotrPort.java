@@ -92,6 +92,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.ring.RingPowers.register(modBus);
         com.porcupinestudios.lotrport.gametest.MockPlayerChannels.register();
         LotrWorldgen.register(modBus);
+        com.porcupinestudios.lotrport.vfx.VfxParticles.register(modBus); // the atmosphere's particles
         com.porcupinestudios.lotrport.effect.LotrEffects.register(modBus);
         com.porcupinestudios.lotrport.effect.RegionEffects.register();
         com.porcupinestudios.lotrport.lair.EggSacBlock.register(modBus);

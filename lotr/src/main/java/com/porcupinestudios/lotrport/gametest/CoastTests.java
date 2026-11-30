@@ -91,6 +91,9 @@ public final class CoastTests {
         // oases and clearings: planned in cells of the land they lie on
         int[][] from = { { 91648, 138624 }, { 92544, 311552 } };
         for (var kind : map.patchKinds()) {
+            if (kind.biome() < 0) {
+                continue; // shapes only (hills, mesas, craters): TerrainRuleTests
+            }
             boolean found = false;
             for (int[] f : from) {
                 for (int dx = -40; dx <= 40 && !found; dx++) {

@@ -1,0 +1,17 @@
+{
+  "type": "lotr_port:land_form",
+  "config": {
+    "form": "mound",
+    "main": {
+      "Name": "minecraft:dirt"
+    },
+    "top": {
+      "Name": "minecraft:grass_block"
+    },
+    "accent": {
+      "Name": "minecraft:mossy_cobblestone"
+    },
+    "min": 5,
+    "max": 9
+  }
+}

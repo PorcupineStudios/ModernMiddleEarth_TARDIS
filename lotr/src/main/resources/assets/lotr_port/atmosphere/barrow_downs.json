@@ -20,5 +20,47 @@
     "grain": 0.35,
     "blur": 0.2,
     "aberration": 0.1
+  },
+  "vfx": {
+    "mist": {
+      "density": 0.035,
+      "falloff": 8,
+      "color": "#c0c8c0",
+      "times": [
+        1,
+        0.9,
+        0.35,
+        0.75
+      ],
+      "top_above_sea": 20
+    },
+    "particles": [
+      {
+        "type": "lotr_port:firefly",
+        "rate": 1,
+        "place": "ground",
+        "radius": 30,
+        "height": [
+          0.5,
+          2
+        ],
+        "when": "night",
+        "weather": "clear",
+        "colors": [
+          "#d0f0ff"
+        ]
+      },
+      {
+        "type": "lotr_port:mist",
+        "rate": 0.9,
+        "place": "low",
+        "radius": 40,
+        "height": [
+          0,
+          2.5
+        ],
+        "when": "any"
+      }
+    ]
   }
 }
