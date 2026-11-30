@@ -225,9 +225,12 @@ ridges inside the valley so even if the whole valley cant be hidden it adds more
   plains (24 high, Edoras' kind), `mesa` mesas (28, three stepped cliffs) and buttes (34) in the Harad deserts, `pit`
   craters on Gorgoroth (10 deep) and Dagorlad (6), never under sea level + 2.
 - The Emyn Muil's labyrinth (`map/Wilds` maze, map.json `wilds.maze`, `converter/wilds.py`): two seeded sets of winding
-  cracks crossing everywhere in its biomes, 10 wide, 18 deep, flat floors and sheer walls.
+  cracks crossing everywhere in its biomes, about 60 blocks apart (`scale` 70), 12 wide, 18 deep, flat floors and
+  sheer walls, cut into hills first raised by `lift` (14: the Emyn Muil stand only ~10 over the sea, and a crack stops
+  at sea level + 3). Checked: 13% of the hills on a crack floor, all 12+ deep (scale 300 had given 1%, none deep).
 - Land forms (`world/feature/LandFormFeature`): barrow mounds on the Barrow-downs (5-9 across, a standing stone on one
   in four), stone rings (Barrow-downs, Ettenmoors, the downs), cairns on hilltops across the open lands, fuming vents
   on Gorgoroth and in Udun (magma, which the client's steam sensor finds).
 - GameTests `TerrainRuleTests` (the treeline falls northward; each shape rises or sinks as written and keeps the biome;
-  the labyrinth's share and depth; the land forms are in their biomes).
+  the labyrinth's share and depth; the land forms are in their biomes), in batch `terrain_rules`: their map sampling
+  stalls the server, and run before the thrown batch they made `npcsThrowSpears` fail (its entities never ticked).

@@ -107,5 +107,7 @@ Built and checked in the headless client (xvfb, software GL; `lotr/devscripts/vf
 - What Complementary does with the rest: Rivendell shades well by day and at dawn; the night is dark and misty, the
   fireflies too small to read at that distance; our valley mist and storm fog don't show (as the research said).
 
+GameTests: all 247 pass (the terrain rule tests in their own batch); the world check passed.
+
 Next: 7 (Distant Horizons LODs from the map), 2 (region skies in the biomes), 8 (the Supplemental Patches add-on,
 now possible on the BIOME_ ids), 9 (runtime PBR maps).
