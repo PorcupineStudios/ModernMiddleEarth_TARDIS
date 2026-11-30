@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -52,6 +53,26 @@ public final class ModernTests {
                     && LotrBlocks.BY_ID.containsKey(base + "_wall_hanging_sign"), "missing wall signs of " + base);
         }
         helper.succeed();
+    }
+
+    /** block.falling: LOTR's sand and gravel slabs fall when nothing holds them up. */
+    @GameTest(template = "empty")
+    public static void sandAndGravelSlabsFall(GameTestHelper helper) {
+        String[] ids = {"sand_slab", "red_sand_slab", "white_sand_slab", "gravel_slab", "mordor_gravel_slab",
+                "obsidian_gravel_slab"};
+        for (int i = 0; i < ids.length; i++) {
+            Block slab = LotrBlocks.BY_ID.get(ids[i]).get();
+            helper.setBlock(new BlockPos(i, 0, 0), Blocks.STONE);
+            helper.setBlock(new BlockPos(i, 4, 0), slab.defaultBlockState());
+        }
+        helper.runAfterDelay(30, () -> {
+            for (int i = 0; i < ids.length; i++) {
+                Block slab = LotrBlocks.BY_ID.get(ids[i]).get();
+                helper.assertBlock(new BlockPos(i, 4, 0), b -> b == Blocks.AIR, "slab " + i + " stayed in the air");
+                helper.assertBlockPresent(slab, new BlockPos(i, 1, 0));
+            }
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty")
