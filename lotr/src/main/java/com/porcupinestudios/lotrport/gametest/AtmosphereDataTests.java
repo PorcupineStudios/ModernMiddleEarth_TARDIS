@@ -11,10 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -110,6 +115,69 @@ public final class AtmosphereDataTests {
         helper.assertTrue(withVfx >= 20, "only " + withVfx + " atmosphere files have visual effects");
         helper.assertTrue(problems.isEmpty(), "bad visual effects: " + problems);
         helper.succeed();
+    }
+
+    /**
+     * A storm starts only where the biome's own weather is the storm's (client/vfx/Emitters.fits: sand and ash where it
+     * never rains, a blizzard where it snows, so a shader pack's dust fog or white-out comes with it): every look with
+     * a storm has biomes where it can happen. The others only get rain, which the log lists.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void stormsHaveTheirWeather(GameTestHelper helper) throws Exception {
+        Path dir = ModList.get().getModFileById(LotrPort.MOD_ID).getFile().findResource("assets", LotrPort.MOD_ID,
+                "atmosphere");
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        List<String> problems = new ArrayList<>();
+        int storms = 0;
+        try (Stream<Path> list = Files.list(dir)) {
+            for (Path p : list.filter(f -> f.toString().endsWith(".json")).toList()) {
+                JsonObject o;
+                try (Reader r = Files.newBufferedReader(p)) {
+                    o = JsonParser.parseReader(r).getAsJsonObject();
+                }
+                if (!o.has("vfx") || !o.getAsJsonObject("vfx").has("storm") || !o.has("biomes")) {
+                    continue;
+                }
+                storms++;
+                String kind = o.getAsJsonObject("vfx").getAsJsonObject("storm").get("kind").getAsString();
+                List<String> fit = new ArrayList<>();
+                List<String> rain = new ArrayList<>();
+                for (JsonElement e : o.getAsJsonArray("biomes")) {
+                    String m = e.getAsString();
+                    biomes.holders().filter(h -> matches(h, m)).forEach(h -> {
+                        Biome b = h.value();
+                        boolean ok = kind.equals("snow")
+                                ? b.hasPrecipitation() && b.coldEnoughToSnow(new BlockPos(0, 220, 0))
+                                : !b.hasPrecipitation();
+                        (ok ? fit : rain).add(h.key().location().getPath());
+                    });
+                }
+                LotrPort.LOG.info("[atmosphere] {} storm in {}: {} in {}, only rain in {}", kind, p.getFileName(),
+                        kind, fit, rain);
+                if (fit.isEmpty()) {
+                    problems.add(p.getFileName() + ": no biome where its " + kind + " storm can happen");
+                }
+            }
+        }
+        helper.assertTrue(storms >= 4, "only " + storms + " looks have storms");
+        helper.assertTrue(problems.isEmpty(), "storms that never happen: " + problems);
+        helper.succeed();
+    }
+
+    /** The same biome matching as client/Atmosphere: an id (ours without a namespace), "#tag" or "prefix*". */
+    private static boolean matches(Holder.Reference<Biome> biome, String m) {
+        if (m.startsWith("#")) {
+            String t = m.substring(1);
+            return biome.is(TagKey.create(Registries.BIOME, t.contains(":") ? ResourceLocation.parse(t)
+                    : LotrPort.id(t)));
+        }
+        ResourceLocation b = biome.key().location();
+        if (m.endsWith("*")) {
+            String p = m.substring(0, m.length() - 1);
+            return (p.contains(":") ? b.toString() : b.getPath()).startsWith(p);
+        }
+        return m.contains(":") ? b.toString().equals(m)
+                : b.getNamespace().equals(LotrPort.MOD_ID) && b.getPath().equals(m);
     }
 
     private static void check(JsonObject o, String key, Set<String> allowed, String file, List<String> problems) {

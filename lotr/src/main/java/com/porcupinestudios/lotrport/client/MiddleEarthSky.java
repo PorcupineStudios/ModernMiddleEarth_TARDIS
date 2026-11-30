@@ -55,6 +55,16 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
         return false;
     }
 
+    /** Sand and ash storms as weather sheets where the land has no rain ({@code client/vfx/StormSheets}); vanilla's
+     * rain and snow still draw everywhere else. */
+    @Override
+    public boolean renderSnowAndRain(ClientLevel level, int ticks, float partialTick,
+            net.minecraft.client.renderer.LightTexture lightTexture, double camX, double camY, double camZ) {
+        com.porcupinestudios.lotrport.client.vfx.StormSheets.render(level, ticks, partialTick, lightTexture, camX, camY,
+                camZ);
+        return false;
+    }
+
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelView, Camera camera,
             Matrix4f projection, boolean isFoggy, Runnable setupFog) {

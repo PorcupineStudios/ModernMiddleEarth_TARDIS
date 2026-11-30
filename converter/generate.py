@@ -1646,6 +1646,8 @@ class Gen:
         print(json.dumps({"falling": falling.run(OUT)}))
         import shaders
         print(json.dumps({"shaders": shaders.run(OUT)}))
+        import shader_biomes
+        print(json.dumps({"shader_biomes": shader_biomes.run(OUT)}))
         import stonecutting
         print(json.dumps({"stonecutting": stonecutting.run(OUT)}))
         from waters import Waters

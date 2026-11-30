@@ -1,6 +1,7 @@
 # The atmosphere's visual effects under an Iris shader pack (run with -Piris; put a pack in run/shaderpacks and name
 # it in run/config/iris.properties): Rivendell at night with its fireflies and falls, at dawn with the valley mist
-# folded into the vanilla fog the pack is given, and in the morning. Seed 12345. Spectator mode.
+# folded into the vanilla fog the pack is given, and in the morning; a sandstorm in Harad (the storm sheets drawn as
+# weather, which the pack's weather program lights). Seed 12345. Spectator mode.
 wait 400
 close
 /gamemode spectator
@@ -21,4 +22,11 @@ shot vfx_iris_02_rivendell_dawn
 /time set 3000
 wait 300
 shot vfx_iris_03_rivendell_morning
+/spreadplayers 165440 98112 0 1 false @s
+wait 1800
+/weather rain
+wait 400
+/tp @s ~ ~3 ~ 90 0
+wait 60
+shot vfx_iris_04_harad_sandstorm
 quit

@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -65,6 +66,20 @@ public final class Emitters {
         return stormKind;
     }
 
+    /**
+     * The region's storm, only where the weather is its own: sand and ash where it never rains, a blizzard where it
+     * snows. A shader pack makes its own dust fog or white-out from the biome's precipitation (Complementary's
+     * "biome weather", docs/plans/shader-visuals.md), so ours and the pack's start together; elsewhere rain stays rain.
+     */
+    static VfxSpec.Storm fits(VfxSpec.Storm storm, ClientLevel level, BlockPos pos) {
+        if (storm == null) {
+            return null;
+        }
+        Biome.Precipitation p = level.getBiome(pos).value().getPrecipitationAt(pos);
+        return (storm.kind().equals("snow") ? p == Biome.Precipitation.SNOW : p == Biome.Precipitation.NONE) ? storm
+                : null;
+    }
+
     static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
@@ -78,7 +93,7 @@ public final class Emitters {
         double a = time / 6000.0 + Mth.sin(time / 900f) * 0.6;
         float gust = 0.6f + 0.4f * Mth.sin(time / 130f) * Mth.sin(time / 47f);
         float rain = level.getRainLevel(1);
-        stormKind = spec.storm();
+        stormKind = fits(spec.storm(), level, mc.player.blockPosition());
         float target = stormKind == null ? 0 : rain;
         storm += Mth.clamp(target - storm, -0.01f, 0.01f);
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());

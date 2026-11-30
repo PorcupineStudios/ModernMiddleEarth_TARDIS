@@ -1,7 +1,8 @@
 """
 The atmosphere particles' sprites (docs/plans/atmosphere-and-terrain.md), drawn here from noise and shapes, so they are
-the port's own art (none of LOTR's files). Writes lotr/src/main/resources/assets/lotr_port/textures/particle/*.png and
-particles/<type>.json (the sprite list of each particle type in vfx/VfxParticles). Deterministic; run again after a
+the port's own art (none of LOTR's files). Writes lotr/src/main/resources/assets/lotr_port/textures/particle/*.png,
+particles/<type>.json (the sprite list of each particle type in vfx/VfxParticles) and the storm sheets
+textures/environment/sand_sheet.png and ash_sheet.png (vfx/StormSheets). Deterministic; run again after a
 change: python vfx_sprites.py
 
 Sprites are white or grey so the particle colours them (mist and steam by the region's look, leaves by the season).
@@ -106,6 +107,49 @@ def streak(seed, size=16):
     return img
 
 
+def sand_sheet(seed, w=64, h=256, count=260):
+    """A storm sheet of blown sand (client/vfx/StormSheets): thin horizontal streaks, brighter at the head, wrapping
+    at the edges so the sheet tiles as it scrolls."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (w, h))
+    px = img.load()
+    for _ in range(count):
+        y = rng.randrange(h)
+        x0 = rng.randrange(w)
+        length = rng.randint(6, 40)
+        peak = rng.uniform(0.35, 0.9)
+        thick = 2 if rng.random() < 0.25 else 1
+        for i in range(length):
+            t = i / max(1, length - 1)
+            a = peak * (t ** 1.3)
+            for dy in range(thick):
+                x, yy = (x0 + i) % w, (y + dy) % h
+                old = px[x, yy][3] / 255
+                px[x, yy] = (255, 255, 255, int(min(1, old + a * (0.6 if dy else 1)) * 255))
+    return img
+
+
+def ash_sheet(seed, w=64, h=256, count=420):
+    """A storm sheet of falling ash: small ragged flakes, a few larger ones, wrapping at the edges."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (w, h))
+    px = img.load()
+    for _ in range(count):
+        cx, cy = rng.randrange(w), rng.randrange(h)
+        size = 1 if rng.random() < 0.7 else 2
+        a = rng.uniform(0.5, 1.0)
+        for dy in range(-size + 1, size):
+            for dx in range(-size + 1, size):
+                if size > 1 and rng.random() < 0.35:
+                    continue
+                x, y = (cx + dx) % w, (cy + dy) % h
+                px[x, y] = (255, 255, 255, int(a * 255))
+    return img
+
+
+# storm sheets (textures/environment), drawn as weather
+SHEETS = {"sand_sheet": sand_sheet(91), "ash_sheet": ash_sheet(97)}
+
 SPRITES = {
     "mist": [blob(11 + i, 32, 1.0, 0.6, 1.4) for i in range(4)],
     "steam": [blob(31 + i, 32, 0.8, 0.45, 1.0) for i in range(4)],
@@ -131,7 +175,11 @@ def run():
         with open(os.path.join(DEFS, f"{name}.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"textures": textures}, f, indent=2)
             f.write("\n")
-    return {"sprites": written, "types": len(SPRITES)}
+    env = os.path.join(ASSETS, "textures", "environment")
+    os.makedirs(env, exist_ok=True)
+    for name, img in SHEETS.items():
+        img.save(os.path.join(env, name + ".png"))
+    return {"sprites": written, "types": len(SPRITES), "sheets": len(SHEETS)}
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
   "package": "com.porcupinestudios.lotrport.mixin.iris",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "IrisBiomeDefinesMixin",
     "IrisBlockIdMixin"
   ],
   "injectors": {

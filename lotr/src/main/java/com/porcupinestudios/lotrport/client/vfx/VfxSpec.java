@@ -31,7 +31,8 @@ public record VfxSpec(Mist mist, List<Emitter> particles, Storm storm, float aur
     public record Emitter(String type, float rate, String place, float radius, float minHeight, float maxHeight,
             String when, String weather, int[] colors, float strength) {}
 
-    public record Storm(String kind, float fogEnd, int color, float particles, float wind) {}
+    /** {@code sheet}: how opaque the storm's sheets are where they are drawn as weather ({@link StormSheets}), 0 none. */
+    public record Storm(String kind, float fogEnd, int color, float particles, float wind, float sheet) {}
 
     public static final VfxSpec NONE = new VfxSpec(null, List.of(), null, 0, 0, 1);
 
@@ -82,7 +83,7 @@ public record VfxSpec(Mist mist, List<Emitter> particles, Storm storm, float aur
             JsonObject s = o.getAsJsonObject("storm");
             storm = new Storm(GsonHelper.getAsString(s, "kind", "sand"), GsonHelper.getAsFloat(s, "fog_end", 0.2f),
                     color(s, "color", 0xC8A870), GsonHelper.getAsFloat(s, "particles", 30),
-                    GsonHelper.getAsFloat(s, "wind", 3));
+                    GsonHelper.getAsFloat(s, "wind", 3), GsonHelper.getAsFloat(s, "sheet", 0.8f));
         }
         return new VfxSpec(mist, List.copyOf(list), storm, GsonHelper.getAsFloat(o, "aurora", 0),
                 GsonHelper.getAsFloat(o, "shafts", 0), GsonHelper.getAsFloat(o, "wind", 1));
