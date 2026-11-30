@@ -73,8 +73,15 @@ jobs:
           d['allowCommands'] = nbtlib.Byte(1)
           d['confirmedExperimentalSettings'] = nbtlib.Byte(1)
           d['GameType'] = nbtlib.Int(1)
+          # the server applies Middle-earth to the overworld from server.properties' level-type at start, but level.dat
+          # keeps a flat overworld (Middle-earth as its own dimension): a client opening the copy would make every new
+          # chunk flat. Its overworld becomes the Middle-earth dimension's generator (2026-11-30).
+          import copy
+          dims = d['WorldGenSettings']['dimensions']
+          if 'lotr_port:middle_earth' in dims:
+              dims['minecraft:overworld'] = copy.deepcopy(dims['lotr_port:middle_earth'])
           f.save()
-          print('level.dat: cheats on, creative, experimental settings confirmed')
+          print('level.dat: cheats on, creative, experimental settings confirmed, overworld is Middle-earth')
           PY
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\njoinedFirstServer:true\n' > lotr/run/options.txt
           echo '{"initialScreenShown": true}' > lotr/run/config/immersive_portals.json
