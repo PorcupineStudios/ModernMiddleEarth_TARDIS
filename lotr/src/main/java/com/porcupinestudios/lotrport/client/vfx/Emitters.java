@@ -99,6 +99,11 @@ public final class Emitters {
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;
         WIND[1] = (float) Math.sin(a) * strength;
+        float[] sim = com.porcupinestudios.lotrport.client.ClientWeather.wind();
+        if (sim != null) { // Middle-earth's simulated wind (m/s): its direction and strength, gusting
+            WIND[0] = sim[0] * 0.006f * (0.7f + 0.6f * gust);
+            WIND[1] = sim[1] * 0.006f * (0.7f + 0.6f * gust);
+        }
         double amount = LotrClientConfig.VFX_PARTICLES.get();
         if (amount <= 0) {
             return;

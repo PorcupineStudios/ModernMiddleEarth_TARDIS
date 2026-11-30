@@ -11,7 +11,9 @@
     "CraftedModifierMixin",
     "ModifierGlintMixin",
     "WorldGenRegionMixin",
-    "NoVanillaStructuresMixin"
+    "NoVanillaStructuresMixin",
+    "WeatherMixin",
+    "LevelRainMixin"
   ],
   "client": [
     "PlayerSkinMixin",

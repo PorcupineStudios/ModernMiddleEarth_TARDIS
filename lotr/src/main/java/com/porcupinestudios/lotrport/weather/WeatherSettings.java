@@ -1,0 +1,204 @@
+package com.porcupinestudios.lotrport.weather;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.porcupinestudios.lotrport.LotrPort;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+/**
+ * Every number the weather model uses (docs/plans/weather.md), from {@code data/<ns>/weather/settings.json} (a
+ * reload listener, so {@code /reload} and KubeJS change them live; the grid's size takes effect on the next world
+ * load). Units are real ones: metres, seconds, degrees Celsius, hPa, kg/m² of water (= mm), m/s.
+ */
+public final class WeatherSettings {
+    /** A band of prevailing wind: from {@code z} south (blocks) the wind blows from {@code from} degrees. */
+    public record Band(double z, double from, double speed) {}
+
+    // grid and scale
+    public final int cell;
+    public final int stepTicks;
+    public final double metresPerBlock;
+    public final double verticalScale;
+    public final double secondsPerTick;
+    public final int yearDays;
+    // wind
+    public final List<Band> bands;
+    public final double seasonShift;
+    public final double seasonSpeed;
+    public final double wobbleDegrees;
+    public final double wobbleDays;
+    public final double brunt;
+    public final double minPermeability;
+    public final double blockExponent;
+    public final double rossbyKm;
+    public final double midLevelLift;
+    public final double midLevelSpeed;
+    public final int solveIterations;
+    // water
+    public final double vapourHeight;
+    public final double evapSea;
+    public final double evapLand;
+    public final double upslopeSensitivity;
+    public final double liftHours;
+    public final double falloutSeconds;
+    public final double rhStart;
+    public final double rhFull;
+    public final double lapse;
+    public final double foehn;
+    // temperature
+    public final double tempScale;
+    public final double tempOffset;
+    public final double seasonCoast;
+    public final double seasonInland;
+    public final double diurnal;
+    // cyclones
+    public final double cyclonesPerDay;
+    public final double winterFactor;
+    public final double summerFactor;
+    public final double[] spawnBox;
+    public final double radiusMin;
+    public final double radiusMax;
+    public final double depthMin;
+    public final double depthMax;
+    public final double depthLimit;
+    public final double growthPerDay;
+    public final double frictionPerDay;
+    public final double barrierPerKm;
+    public final double dryPerDay;
+    public final double stormLift;
+    public final double frontLift;
+    public final double polewardDrift;
+    public final int maxStorms;
+    // thunderstorms
+    public final int convectionSamples;
+    public final double convectionRate;
+    public final double convectionHeat;
+    public final double convectionLift;
+    public final double convectionHours;
+    public final double convectionRadius;
+    // dust, local detail
+    public final double dustWind;
+    public final double dustFull;
+    public final double rainThreshold;
+    public final double rainFull;
+    public final double detailScale;
+    public final double detailStrength;
+    public final double lightningPerMinute;
+
+    WeatherSettings(JsonObject o) {
+        cell = GsonHelper.getAsInt(o, "cell", 2048);
+        stepTicks = GsonHelper.getAsInt(o, "step_ticks", 100);
+        metresPerBlock = GsonHelper.getAsDouble(o, "metres_per_block", 12.8);
+        verticalScale = GsonHelper.getAsDouble(o, "vertical_scale", 20);
+        secondsPerTick = GsonHelper.getAsDouble(o, "seconds_per_tick", 3.6);
+        yearDays = GsonHelper.getAsInt(o, "year_days", 96);
+        bands = new ArrayList<>();
+        if (o.has("wind_bands")) {
+            for (JsonElement e : o.getAsJsonArray("wind_bands")) {
+                JsonObject b = e.getAsJsonObject();
+                bands.add(new Band(b.get("z").getAsDouble(), b.get("from").getAsDouble(), b.get("speed").getAsDouble()));
+            }
+        } else {
+            bands.add(new Band(-1e9, 70, 5)); // polar easterlies
+            bands.add(new Band(-60000, 260, 9)); // the westerlies
+            bands.add(new Band(95000, 250, 3)); // the subtropical ridge over Harad: weak and dry
+            bands.add(new Band(150000, 80, 7)); // the trade winds of Far Harad
+        }
+        seasonShift = GsonHelper.getAsDouble(o, "season_shift", 15000);
+        seasonSpeed = GsonHelper.getAsDouble(o, "season_speed", 0.3);
+        wobbleDegrees = GsonHelper.getAsDouble(o, "wobble_degrees", 35);
+        wobbleDays = GsonHelper.getAsDouble(o, "wobble_days", 3);
+        brunt = GsonHelper.getAsDouble(o, "brunt_vaisala", 0.01);
+        minPermeability = GsonHelper.getAsDouble(o, "min_permeability", 0.01);
+        blockExponent = GsonHelper.getAsDouble(o, "block_exponent", 2);
+        rossbyKm = GsonHelper.getAsDouble(o, "rossby_km", 300);
+        midLevelLift = GsonHelper.getAsDouble(o, "mid_level_lift", 2000);
+        midLevelSpeed = GsonHelper.getAsDouble(o, "mid_level_speed", 1.6);
+        solveIterations = GsonHelper.getAsInt(o, "solve_iterations", 260);
+        vapourHeight = GsonHelper.getAsDouble(o, "vapour_height", 2500);
+        evapSea = GsonHelper.getAsDouble(o, "evaporation_sea", 0.35);
+        evapLand = GsonHelper.getAsDouble(o, "evaporation_land", 0.05);
+        upslopeSensitivity = GsonHelper.getAsDouble(o, "upslope_sensitivity", 2.0);
+        liftHours = GsonHelper.getAsDouble(o, "lift_hours", 3);
+        falloutSeconds = GsonHelper.getAsDouble(o, "fallout_seconds", 1200);
+        rhStart = GsonHelper.getAsDouble(o, "rh_start", 0.55);
+        rhFull = GsonHelper.getAsDouble(o, "rh_full", 0.95);
+        lapse = GsonHelper.getAsDouble(o, "lapse_per_km", 6.5);
+        foehn = GsonHelper.getAsDouble(o, "foehn", 30);
+        tempScale = GsonHelper.getAsDouble(o, "temperature_scale", 22);
+        tempOffset = GsonHelper.getAsDouble(o, "temperature_offset", -3);
+        seasonCoast = GsonHelper.getAsDouble(o, "season_coast", 4);
+        seasonInland = GsonHelper.getAsDouble(o, "season_inland", 12);
+        diurnal = GsonHelper.getAsDouble(o, "diurnal", 5);
+        cyclonesPerDay = GsonHelper.getAsDouble(o, "cyclones_per_day", 1.2);
+        winterFactor = GsonHelper.getAsDouble(o, "winter_factor", 1.6);
+        summerFactor = GsonHelper.getAsDouble(o, "summer_factor", 0.5);
+        spawnBox = o.has("cyclone_spawn") ? new double[] {
+                o.getAsJsonArray("cyclone_spawn").get(0).getAsDouble(), o.getAsJsonArray("cyclone_spawn").get(1).getAsDouble(),
+                o.getAsJsonArray("cyclone_spawn").get(2).getAsDouble(), o.getAsJsonArray("cyclone_spawn").get(3).getAsDouble() }
+                : new double[] { -100000, -70000, -30000, 90000 };
+        radiusMin = GsonHelper.getAsDouble(o, "radius_min", 6000);
+        radiusMax = GsonHelper.getAsDouble(o, "radius_max", 12000);
+        depthMin = GsonHelper.getAsDouble(o, "depth_min", 8);
+        depthMax = GsonHelper.getAsDouble(o, "depth_max", 22);
+        depthLimit = GsonHelper.getAsDouble(o, "depth_limit", 40);
+        growthPerDay = GsonHelper.getAsDouble(o, "growth_per_day", 5);
+        frictionPerDay = GsonHelper.getAsDouble(o, "friction_per_day", 5);
+        barrierPerKm = GsonHelper.getAsDouble(o, "barrier_per_km", 0.08);
+        dryPerDay = GsonHelper.getAsDouble(o, "dry_per_day", 8);
+        stormLift = GsonHelper.getAsDouble(o, "storm_lift", 0.06);
+        frontLift = GsonHelper.getAsDouble(o, "front_lift", 0.25);
+        polewardDrift = GsonHelper.getAsDouble(o, "poleward_drift", 0.8);
+        maxStorms = GsonHelper.getAsInt(o, "max_storms", 60);
+        convectionSamples = GsonHelper.getAsInt(o, "convection_samples", 300);
+        convectionRate = GsonHelper.getAsDouble(o, "convection_rate", 0.4);
+        convectionHeat = GsonHelper.getAsDouble(o, "convection_heat", 22);
+        convectionLift = GsonHelper.getAsDouble(o, "convection_lift", 0.8);
+        convectionHours = GsonHelper.getAsDouble(o, "convection_hours", 4);
+        convectionRadius = GsonHelper.getAsDouble(o, "convection_radius", 2500);
+        dustWind = GsonHelper.getAsDouble(o, "dust_wind", 9);
+        dustFull = GsonHelper.getAsDouble(o, "dust_full", 16);
+        rainThreshold = GsonHelper.getAsDouble(o, "rain_threshold", 0.3);
+        rainFull = GsonHelper.getAsDouble(o, "rain_full", 4);
+        detailScale = GsonHelper.getAsDouble(o, "detail_scale", 700);
+        detailStrength = GsonHelper.getAsDouble(o, "detail_strength", 0.8);
+        lightningPerMinute = GsonHelper.getAsDouble(o, "lightning_per_minute", 3);
+    }
+
+    public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());
+    private static volatile WeatherSettings current = DEFAULT;
+
+    public static WeatherSettings get() {
+        return current;
+    }
+
+    /** Ticks to model seconds (a game day is 24 hours). */
+    public double seconds(double ticks) {
+        return ticks * secondsPerTick;
+    }
+
+    /** m/s to blocks a tick. */
+    public double blocksPerTick(double metresPerSecond) {
+        return metresPerSecond * secondsPerTick / metresPerBlock;
+    }
+
+    /** The reload listener for {@code data/<ns>/weather/settings.json}. */
+    public static final class Loader extends SimpleJsonResourceReloadListener {
+        public Loader() {
+            super(new com.google.gson.Gson(), "weather");
+        }
+
+        @Override
+        protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+            JsonElement e = files.get(LotrPort.id("settings"));
+            current = e == null ? DEFAULT : new WeatherSettings(e.getAsJsonObject());
+        }
+    }
+}

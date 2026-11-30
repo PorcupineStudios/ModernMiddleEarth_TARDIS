@@ -1,0 +1,467 @@
+package com.porcupinestudios.lotrport.weather;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.IntStream;
+
+/**
+ * The atmosphere over Middle-earth (docs/plans/weather.md): a grid of {@link Terrain} cells carrying water vapour and
+ * cloud water, moved by a wind that goes round mountains ({@link WindField}), raining where air rises (up slopes, in
+ * lows and on their fronts, in thunderstorms) and drying where it sinks, with {@link Storm}s born, steered, deepened
+ * and filled by what lies under them. {@link #step} advances it {@code step_ticks}; {@link #snapshot} is what the rest
+ * of the game reads ({@link LocalWeather}), safe from any thread.
+ */
+public final class WeatherSim {
+    private static final double RHO = 1.2;
+    private static final double DAY = 86400;
+
+    public final Terrain t;
+    private final WindField surface;
+    private final WindField mid;
+    private final float[] baseU; // m/s, the prevailing wind before the terrain
+    private final float[] baseV;
+    private final float[] surfU; // m/s, the surface wind over the terrain
+    private final float[] surfV;
+    private final float[] midU; // m/s, the mid-level steering wind
+    private final float[] midV;
+    private final float[] freeU; // m/s, prevailing and storm winds not turned by the terrain (for upslope lift)
+    private final float[] freeV;
+    private final float[] vapour; // kg/m2 in the column
+    private final float[] cloud; // kg/m2 of cloud water
+    private float[] work;
+    private final float[] rain; // mm/h falling now
+    private final float[] temp; // degrees C at the ground
+    private final float[] windU; // m/s, the surface wind with the storms'
+    private final float[] windV;
+    private final float[] lift; // m/s of rising air (upslope, storms, cells)
+    private final float[] dust; // 0-1
+    /** Rain fallen since the counter was reset (mm), for checks. */
+    public final float[] rainTotal;
+    private final List<Storm> storms = new ArrayList<>();
+    private final Random random;
+    private long ticks;
+    private int nextId = 1;
+    private volatile Snapshot snapshot;
+
+    /** What the game reads between steps. Arrays are not changed after publishing. */
+    public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
+            List<Storm> storms, long ticks) {}
+
+    public WeatherSim(Terrain t, long seed) {
+        this.t = t;
+        int n = t.nx * t.nz;
+        WindField[] winds = t.winds(WeatherSettings.get());
+        surface = winds[0];
+        mid = winds[1];
+        baseU = new float[n];
+        baseV = new float[n];
+        surfU = new float[n];
+        surfV = new float[n];
+        midU = new float[n];
+        midV = new float[n];
+        freeU = new float[n];
+        freeV = new float[n];
+        vapour = new float[n];
+        cloud = new float[n];
+        work = new float[n];
+        rain = new float[n];
+        temp = new float[n];
+        windU = new float[n];
+        windV = new float[n];
+        lift = new float[n];
+        dust = new float[n];
+        rainTotal = new float[n];
+        random = new Random(seed);
+        for (int c = 0; c < n; c++) {
+            temp[c] = t.baseTemp[c];
+            vapour[c] = (float) (0.6 * saturation(temp[c], t.height[c], WeatherSettings.get()));
+        }
+        publish();
+    }
+
+    public Snapshot snapshot() {
+        return snapshot;
+    }
+
+    public long ticks() {
+        return ticks;
+    }
+
+    public List<Storm> storms() {
+        return storms;
+    }
+
+    public float[] vapour() {
+        return vapour;
+    }
+
+    public float[] surfaceU() {
+        return surfU;
+    }
+
+    public float[] surfaceV() {
+        return surfV;
+    }
+
+    /** Puts a storm in (a command, a test); returns it. */
+    public synchronized Storm add(Storm s) {
+        s.id = nextId++;
+        storms.add(s);
+        return s;
+    }
+
+    /** Takes away the storms within {@code range} blocks; returns how many. */
+    public synchronized int removeNear(double x, double z, double range) {
+        int before = storms.size();
+        storms.removeIf(st -> Math.hypot(st.x - x, st.z - z) < range);
+        publish();
+        return before - storms.size();
+    }
+
+    /** Restores saved state. */
+    public synchronized void restore(long ticks, List<Storm> saved, float[] savedVapour) {
+        this.ticks = ticks;
+        storms.clear();
+        for (Storm s : saved) {
+            storms.add(s.copy());
+            nextId = Math.max(nextId, s.id + 1);
+        }
+        if (savedVapour != null && savedVapour.length == vapour.length) {
+            System.arraycopy(savedVapour, 0, vapour, 0, vapour.length);
+        }
+        publish();
+    }
+
+    // --- physics helpers ---
+
+    /** Saturation specific humidity (kg/kg) at T (C) and pressure p (hPa): Tetens. */
+    static double qsat(double tc, double p) {
+        double es = 6.112 * Math.exp(17.67 * tc / (tc + 243.5));
+        return 0.622 * es / Math.max(1, p - es);
+    }
+
+    /** How much water vapour a column can hold (kg/m2) over ground h metres high at T. */
+    static double saturation(double tc, double h, WeatherSettings s) {
+        double p = 1013 * Math.exp(-h / 8000);
+        double rho = RHO * Math.exp(-h / 8500);
+        return rho * qsat(tc, p) * s.vapourHeight;
+    }
+
+    /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
+    static double yearFraction(long dayTime, WeatherSettings s) {
+        return ((dayTime / 24000.0) % s.yearDays) / s.yearDays;
+    }
+
+    /** 1 at midsummer, -1 at midwinter. */
+    static double summer(long dayTime, WeatherSettings s) {
+        return -Math.cos(2 * Math.PI * yearFraction(dayTime, s));
+    }
+
+    /** 1 at mid-afternoon (15:00), -1 before dawn. MC day time 0 is 6:00. */
+    static double afternoon(long dayTime) {
+        return Math.cos(2 * Math.PI * ((dayTime % 24000) - 9000) / 24000.0);
+    }
+
+    /** The prevailing wind (m/s, east and south) at a block z for this time of year and the wind's slow wobble. */
+    void prevailing(double blockZ, long dayTime, double[] out, WeatherSettings s) {
+        double sum = summer(dayTime, s);
+        double z = blockZ + s.seasonShift * sum; // the belts move north in summer (north is -z)
+        double weight = 0;
+        List<WeatherSettings.Band> bands = s.bands;
+        for (int b = 0; b < bands.size(); b++) {
+            double lo = b == 0 ? -1e12 : bands.get(b).z();
+            double hi = b + 1 < bands.size() ? bands.get(b + 1).z() : 1e12;
+            // a soft membership, 15000 blocks of blend at each edge; directions blended as vectors
+            double w = smooth((z - lo) / 15000 + 0.5) * smooth((hi - z) / 15000 + 0.5);
+            if (w <= 0) {
+                continue;
+            }
+            double a = Math.toRadians(bands.get(b).from());
+            double sp = bands.get(b).speed();
+            out[0] += w * -Math.sin(a) * sp;
+            out[1] += w * Math.cos(a) * sp;
+            weight += w;
+        }
+        if (weight > 0) {
+            out[0] /= weight;
+            out[1] /= weight;
+        }
+        // stronger in winter, and turned by a slow wobble (the passing of ridges and troughs)
+        double days = dayTime / 24000.0;
+        double wob = Math.toRadians(s.wobbleDegrees) * (0.6 * Math.sin(days * 2 * Math.PI / s.wobbleDays + blockZ * 2e-5)
+                + 0.4 * Math.sin(days * 2 * Math.PI / (s.wobbleDays * 2.7) + 1.7));
+        double c = Math.cos(wob);
+        double sn = Math.sin(wob);
+        double u = out[0] * c - out[1] * sn;
+        double v = out[0] * sn + out[1] * c;
+        double k = 1 - s.seasonSpeed * sum;
+        out[0] = u * k;
+        out[1] = v * k;
+    }
+
+    private static double smooth(double x) {
+        x = Math.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    /** The prevailing wind per cell, then over the terrain (surface and mid level): cheap, every step. */
+    private void wind(long dayTime, WeatherSettings s) {
+        double[] w = new double[2];
+        for (int j = 0; j < t.nz; j++) {
+            w[0] = 0;
+            w[1] = 0;
+            prevailing(t.blockZ(j), dayTime, w, s);
+            java.util.Arrays.fill(baseU, j * t.nx, (j + 1) * t.nx, (float) w[0]);
+            java.util.Arrays.fill(baseV, j * t.nx, (j + 1) * t.nx, (float) w[1]);
+        }
+        surface.apply(baseU, baseV, surfU, surfV);
+        mid.apply(baseU, baseV, midU, midV);
+    }
+
+    // --- the step ---
+
+    /** Advances the model one step; {@code dayTime} is the level's day time (seasons, hours). */
+    public synchronized void step(long dayTime) {
+        WeatherSettings s = WeatherSettings.get();
+        int n = t.nx * t.nz;
+        double dt = s.seconds(s.stepTicks);
+        wind(dayTime, s);
+        double sum = summer(dayTime, s);
+        double noon = afternoon(dayTime);
+        // temperature from the biome, the season, the hour under the sky, rain and sinking air
+        IntStream.range(0, n).parallel().forEach(c -> {
+            double season = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * sum;
+            double clear = 1 - Math.min(1, cloud[c] / 0.6);
+            double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
+                    - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);
+            temp[c] = (float) tc;
+            windU[c] = surfU[c];
+            windV[c] = surfV[c];
+            freeU[c] = baseU[c];
+            freeV[c] = baseV[c];
+            lift[c] = 0;
+        });
+        // storms' winds (turned by mountains like the rest) and rising air
+        List<Storm> list = new ArrayList<>(storms);
+        for (Storm st : list) {
+            stamp(st, s);
+        }
+        // the wind moves the water
+        double scale = dt / (t.cell * s.metresPerBlock);
+        advect(vapour, scale);
+        advect(cloud, scale);
+        // rain from rising air, drying in sinking air, evaporation
+        double fall = 1 - Math.exp(-dt / s.falloutSeconds);
+        IntStream.range(0, t.nz).parallel().forEach(j -> {
+            for (int i = 0; i < t.nx; i++) {
+                int c = j * t.nx + i;
+                double tc = temp[c];
+                double h = t.height[c];
+                double ws = saturation(tc, h, s);
+                double rh = vapour[c] / ws;
+                // air climbing the ground: the free wind's, since blocked air still rains out on the slopes upwind
+                double up = freeU[c] * t.slopeX[c] + freeV[c] * t.slopeZ[c];
+                double w = up * s.upslopeSensitivity + lift[c];
+                lift[c] = (float) w;
+                double cw = 0.35 * RHO * Math.exp(-h / 8500) * qsat(tc, 1013 * Math.exp(-h / 8000)); // kg/m3
+                // air rising for lift_hours cools at the moist lapse rate; each degree raises its humidity ~7%
+                double lifted = w > 0 ? rh * Math.exp(0.07 * s.lapse / 1000 * w * s.liftHours * 3600) : rh;
+                double eff = smooth((lifted - s.rhStart) / (s.rhFull - s.rhStart));
+                double q = vapour[c];
+                double cl = cloud[c];
+                if (w > 0) {
+                    double made = Math.min(q * 0.5, cw * w * dt * eff);
+                    q -= made;
+                    cl += made;
+                } else {
+                    double back = Math.min(cl, cw * -w * dt * 2);
+                    cl -= back;
+                    q += back;
+                }
+                if (q > ws) { // saturated: the excess condenses
+                    cl += q - ws;
+                    q = ws;
+                }
+                double p = cl * fall;
+                cl -= p;
+                rain[c] = (float) (p / dt * 3600);
+                rainTotal[c] += (float) p;
+                double warm = qsat(tc, 1013) / qsat(15, 1013);
+                double evap = (t.water[c] * s.evapSea + (1 - t.water[c]) * s.evapLand * (1 - 0.8 * t.dry[c]))
+                        * Math.max(0, 1 - q / ws) * warm * dt / 3600;
+                vapour[c] = (float) (q + evap);
+                cloud[c] = (float) cl;
+                double speed = Math.hypot(windU[c], windV[c]);
+                dust[c] = (float) (smooth((speed - s.dustWind) / (s.dustFull - s.dustWind)) * t.dry[c]
+                        * (1 - t.water[c]) * (rain[c] < 0.1 ? 1 : 0));
+            }
+        });
+        moveStorms(dt, dayTime, s);
+        spawn(dt, dayTime, s);
+        ticks += s.stepTicks;
+        publish();
+    }
+
+    private void stamp(Storm st, WeatherSettings s) {
+        double reach = st.kind == Storm.CYCLONE ? 2.4 * st.radius : 1.8 * st.radius;
+        int i0 = (int) Math.floor(t.cellX(st.x - reach));
+        int i1 = (int) Math.ceil(t.cellX(st.x + reach));
+        int j0 = (int) Math.floor(t.cellZ(st.z - reach));
+        int j1 = (int) Math.ceil(t.cellZ(st.z + reach));
+        double vmax = st.maxWind();
+        double rm = (st.kind == Storm.CYCLONE ? 0.35 : 0.5) * st.radius;
+        double[] scratch = new double[2];
+        for (int j = Math.max(0, j0); j <= Math.min(t.nz - 1, j1); j++) {
+            for (int i = Math.max(0, i0); i <= Math.min(t.nx - 1, i1); i++) {
+                int c = j * t.nx + i;
+                double px = t.blockX(i);
+                double pz = t.blockZ(j);
+                double dx = px - st.x;
+                double dz = pz - st.z;
+                double r = Math.hypot(dx, dz);
+                if (r > reach || r < 1) {
+                    continue;
+                }
+                double vt = r < rm ? vmax * r / rm : vmax * Math.pow(rm / r, 0.6);
+                vt *= 1 - smooth((r - 0.7 * reach) / (0.3 * reach));
+                double k = t.relief[c] < 1 ? 1 : Math.clamp(vt / (s.brunt * t.relief[c]), s.minPermeability, 1);
+                double su;
+                double sv;
+                if (st.kind == Storm.CYCLONE) { // counter-clockwise (north is -z), drawing air in
+                    su = vt * (dz / r - 0.25 * dx / r);
+                    sv = vt * (-dx / r - 0.25 * dz / r);
+                } else { // a thunderstorm's outflow
+                    su = vt * dx / r;
+                    sv = vt * dz / r;
+                }
+                windU[c] += (float) (k * su);
+                windV[c] += (float) (k * sv);
+                freeU[c] += (float) su;
+                freeV[c] += (float) sv;
+                lift[c] += (float) st.lift(px, pz, s, scratch);
+            }
+        }
+    }
+
+    /** Semi-Lagrangian: each cell takes what the wind brings from upwind (bilinear). */
+    private void advect(float[] f, double scale) {
+        float[] src = f;
+        float[] out = work;
+        IntStream.range(0, t.nz).parallel().forEach(j -> {
+            for (int i = 0; i < t.nx; i++) {
+                int c = j * t.nx + i;
+                double x = i - windU[c] * scale;
+                double z = j - windV[c] * scale;
+                int a = (int) Math.floor(x);
+                int b = (int) Math.floor(z);
+                float tx = (float) (x - a);
+                float tz = (float) (z - b);
+                float p = src[t.at(a, b)] + (src[t.at(a + 1, b)] - src[t.at(a, b)]) * tx;
+                float q = src[t.at(a, b + 1)] + (src[t.at(a + 1, b + 1)] - src[t.at(a, b + 1)]) * tx;
+                out[c] = p + (q - p) * tz;
+            }
+        });
+        System.arraycopy(out, 0, f, 0, f.length);
+    }
+
+    private void moveStorms(double dt, long dayTime, WeatherSettings s) {
+        double hours = dt / 3600;
+        double days = dt / DAY;
+        storms.removeIf(st -> {
+            double sea = t.sample(t.water, st.x, st.z);
+            double relief = t.sample(t.relief, st.x, st.z);
+            double rh = t.sample(vapour, st.x, st.z) / saturation(t.sample(temp, st.x, st.z),
+                    t.sample(t.height, st.x, st.z), s);
+            double u;
+            double v;
+            if (st.kind == Storm.CYCLONE) { // steered by the mid-level wind, drifting poleward
+                u = t.sample(midU, st.x, st.z) * 0.85;
+                v = t.sample(midV, st.x, st.z) * 0.85 - s.polewardDrift;
+                double tc = t.sample(temp, st.x, st.z);
+                double grow = sea > 0.6
+                        ? s.growthPerDay * Math.clamp(qsat(tc, 1013) / qsat(12, 1013), 0.3, 2) * (1 - st.depth / s.depthLimit)
+                        : -s.frictionPerDay * (1 + relief / 1500);
+                grow -= s.barrierPerKm * relief / 1000 * 24 * (1 - sea); // crossing a range breaks its lower circulation
+                grow -= s.dryPerDay * Math.max(0, 0.6 - rh) * (1 - sea);
+                st.depth += grow * days;
+                st.radius = Math.min(s.radiusMax * 1.4, st.radius * (1 + 0.04 * days));
+                if (st.depth < 2 || st.age > 240) {
+                    return true;
+                }
+            } else { // a thunderstorm drifts with the wind round it
+                u = t.sample(surfU, st.x, st.z) * 0.6 + t.sample(midU, st.x, st.z) * 0.4;
+                v = t.sample(surfV, st.x, st.z) * 0.6 + t.sample(midV, st.x, st.z) * 0.4;
+                if (st.age >= st.life) {
+                    return true;
+                }
+            }
+            double sp = Math.hypot(u, v);
+            if (sp > 0.1) {
+                st.mx = st.mx * 0.9 + 0.1 * u / sp;
+                st.mz = st.mz * 0.9 + 0.1 * v / sp;
+                double l = Math.hypot(st.mx, st.mz);
+                st.mx /= l;
+                st.mz /= l;
+            }
+            st.x += u * dt / s.metresPerBlock;
+            st.z += v * dt / s.metresPerBlock;
+            st.age += hours;
+            return st.x < t.x0 || st.z < t.z0 || st.x > t.x0 + t.nx * t.cell || st.z > t.z0 + t.nz * t.cell;
+        });
+    }
+
+    private void spawn(double dt, long dayTime, WeatherSettings s) {
+        double days = dt / DAY;
+        double sum = summer(dayTime, s);
+        double season = sum > 0 ? 1 + (s.summerFactor - 1) * sum : 1 + (s.winterFactor - 1) * -sum;
+        if (storms.size() < s.maxStorms && random.nextDouble() < s.cyclonesPerDay * season * days) {
+            for (int tries = 0; tries < 12; tries++) {
+                double x = s.spawnBox[0] + random.nextDouble() * (s.spawnBox[1] - s.spawnBox[0]);
+                double z = s.spawnBox[2] + random.nextDouble() * (s.spawnBox[3] - s.spawnBox[2]);
+                if (t.sample(t.water, x, z) > 0.8) {
+                    add(new Storm(Storm.CYCLONE, x, z, s.radiusMin + random.nextDouble() * (s.radiusMax - s.radiusMin),
+                            s.depthMin + random.nextDouble() * (s.depthMax - s.depthMin), 0, 0, 1, 0, 0));
+                    break;
+                }
+            }
+        }
+        // thunderstorms: hot humid afternoons over land; each sampled cell stands for its share of the land
+        double hours = dt / 3600;
+        double noon = afternoon(dayTime);
+        if (noon < 0.2) {
+            return;
+        }
+        int n = t.nx * t.nz;
+        double share = (double) n / s.convectionSamples;
+        for (int k = 0; k < s.convectionSamples && storms.size() < s.maxStorms; k++) {
+            int c = random.nextInt(n);
+            if (t.water[c] > 0.3) {
+                continue;
+            }
+            double ws = saturation(temp[c], t.height[c], s);
+            double rh = vapour[c] / ws;
+            double inst = (temp[c] - s.convectionHeat) / 6 + (rh - 0.6) * 4 + 0.5 * noon;
+            if (inst <= 0) {
+                continue;
+            }
+            if (random.nextDouble() < s.convectionRate * inst * hours * share / 1000) {
+                int i = c % t.nx;
+                int j = c / t.nx;
+                double x = t.blockX(i) + (random.nextDouble() - 0.5) * t.cell;
+                double z = t.blockZ(j) + (random.nextDouble() - 0.5) * t.cell;
+                add(new Storm(Storm.THUNDERSTORM, x, z, s.convectionRadius * (0.7 + 0.6 * random.nextDouble()),
+                        Math.min(1, 0.4 + 0.3 * inst), 0, s.convectionHours * (0.6 + 0.8 * random.nextDouble()), 1, 0, 0));
+            }
+        }
+    }
+
+    private void publish() {
+        List<Storm> copy = new ArrayList<>();
+        for (Storm s : storms) {
+            copy.add(s.copy());
+        }
+        snapshot = new Snapshot(t, rain.clone(), cloud.clone(), temp.clone(), windU.clone(), windV.clone(), dust.clone(),
+                List.copyOf(copy), ticks);
+    }
+}

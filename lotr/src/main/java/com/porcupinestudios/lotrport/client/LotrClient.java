@@ -106,6 +106,8 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.npc.Traders.interactHandler = TraderInteractScreen::open;
         QuestNet.bookHandler = RedBookScreen::show;
         HudNet.barHandler = LotrHud::receive;
+        com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
+        com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
         HudNet.bonusHandler = AlignmentPopups::receive;
         RigRenderer.init();
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;

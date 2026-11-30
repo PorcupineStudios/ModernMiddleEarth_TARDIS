@@ -23,6 +23,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.planets.add(provider);
     }
 
+    /** The wind at a place, for sails, windmills and the like ({@link Providers#wind}). */
+    public void wind(WindProvider provider) {
+        builder.winds.add(provider);
+    }
+
     /** Time travel: which tick each player is visiting. */
     public void time(TimeProvider provider) {
         builder.times.add(provider);
