@@ -6,14 +6,11 @@ import com.porcupinestudios.lotrport.LotrPort;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.io.Reader;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -82,20 +79,33 @@ public final class IrisBiomes {
                         + "left out, a vanilla biome has the name: {}", added, FIRST, skipped);
             }
             registered = added;
-        } catch (ReflectiveOperationException | java.io.IOException | LinkageError | RuntimeException e) {
+        } catch (ReflectiveOperationException | LinkageError e) {
             broken = true;
             LotrPort.LOG.warn("[shaders] Iris's biome map isn't where it was; shader packs see Middle-earth's biomes "
                     + "as unknown: {}", e.toString());
+        } catch (java.io.IOException | RuntimeException e) {
+            LotrPort.LOG.warn("[shaders] couldn't give Middle-earth's biomes Iris ids this time: {}", e.toString());
         }
     }
 
-    /** Our biomes' paths, from the mod's own biome files (sorted, so the ids are the same every run). */
+    /**
+     * Our biomes' paths, from the mod's own {@code biome_categories.json} (one entry per biome, written by the
+     * converter), read through the class loader: Iris loads its first pack before the mod list exists. Sorted, so the
+     * ids are the same every run.
+     */
     static List<String> ourBiomes() throws java.io.IOException {
-        Path dir = ModList.get().getModFileById(LotrPort.MOD_ID).getFile().findResource("data", LotrPort.MOD_ID,
-                "worldgen", "biome");
-        try (Stream<Path> files = Files.list(dir)) {
-            return files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json"))
-                    .map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+        String file = "assets/" + LotrPort.MOD_ID + "/shaders/biome_categories.json";
+        java.io.InputStream in = IrisBiomes.class.getClassLoader().getResourceAsStream(file);
+        if (in == null) {
+            in = IrisBiomes.class.getResourceAsStream("/" + file);
+        }
+        if (in == null) {
+            throw new java.io.FileNotFoundException(file);
+        }
+        try (Reader r = new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("categories").keySet().stream()
+                    .map(ResourceLocation::parse).filter(id -> id.getNamespace().equals(LotrPort.MOD_ID))
+                    .map(ResourceLocation::getPath).sorted().toList();
         }
     }
 

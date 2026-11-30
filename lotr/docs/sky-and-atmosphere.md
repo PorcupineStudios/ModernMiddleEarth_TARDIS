@@ -49,7 +49,7 @@ hands every pack, and our own shader does only what packs do themselves, steppin
   from the biome's precipitation; elsewhere rain stays rain (GameTest `stormsHaveTheirWeather`). Sand and ash are also
   drawn as weather sheets (`client/vfx/StormSheets`, from `MiddleEarthSky.renderSnowAndRain`, textures by
   `converter/vfx_sprites.py`) in the columns without rain, inside the level renderer's weather stage, so a shader pack
-  lights and fogs them as its weather; the storm's `sheet` (0-1, default 0.8) sets how thick.
+  lights and fogs them as its weather; the storm's `sheet` (0-1, default 0.3) sets how thick.
 - **Aurora** (`client/vfx/Aurora`, drawn by `MiddleEarthSky` after the night sky, fixed to the north): three curtains,
   green fading to violet, waving and drifting; its texture made at runtime from noise. Strength: the region's `aurora`
   or the latitude (from block z -32000, full by -58000), at night in clear weather. Drawn with vanilla's textured sky

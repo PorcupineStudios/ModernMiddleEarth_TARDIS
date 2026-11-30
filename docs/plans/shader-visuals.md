@@ -91,7 +91,21 @@ Optional, for Complementary players (pack code, through the pack makers' own add
 Not doing: writing or shipping a patched Complementary (its licence), our own core shaders under a pack (not run),
 effects that live only in vanilla fog (Complementary ignores it in the overworld).
 
-## Status
+## Status (2026-11-30)
 
-Research done; none of 1-9 built yet. The headless Iris run with Complementary (`lotr/devscripts/vfx_shots_iris.txt`)
-checks what survives today.
+Built and checked in the headless client (xvfb, software GL; `lotr/devscripts/vfx_shots_iris.txt` and
+`vfx_shots_storm.txt` run plain and with `-Piris`, Complementary Reimagined r5.10):
+- 1: storms only where the biome's weather is theirs (`Emitters.fits`, GameTest `stormsHaveTheirWeather`). Under
+  Complementary the Harad sandstorm shows the pack's own dust fog with our blown sand.
+- 3: 211 Middle-earth biomes get Iris ids from 2000 (Rivendell 2176) before the pack's defines are built, the 8
+  whose names vanilla has are left out, and 219 get their category; Complementary compiled with the extra defines.
+  Reading the list through the class loader matters: Iris loads its first pack before the mod list exists.
+- 4: sand and ash sheets in the weather stage (`StormSheets`); plain they read as a driving storm (default `sheet`
+  0.3 after a first try at 0.8 made a solid wall); under Complementary its own dust fog is what shows.
+- 5: mist wisps under a pack (`Emitters.packMist`); 6: lights and glass aliased (2097 states filled under
+  Complementary, with the plants).
+- What Complementary does with the rest: Rivendell shades well by day and at dawn; the night is dark and misty, the
+  fireflies too small to read at that distance; our valley mist and storm fog don't show (as the research said).
+
+Next: 7 (Distant Horizons LODs from the map), 2 (region skies in the biomes), 8 (the Supplemental Patches add-on,
+now possible on the BIOME_ ids), 9 (runtime PBR maps).

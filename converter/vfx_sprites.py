@@ -107,7 +107,7 @@ def streak(seed, size=16):
     return img
 
 
-def sand_sheet(seed, w=64, h=256, count=260):
+def sand_sheet(seed, w=64, h=256, count=90):
     """A storm sheet of blown sand (client/vfx/StormSheets): thin horizontal streaks, brighter at the head, wrapping
     at the edges so the sheet tiles as it scrolls."""
     rng = random.Random(seed)
@@ -117,7 +117,7 @@ def sand_sheet(seed, w=64, h=256, count=260):
         y = rng.randrange(h)
         x0 = rng.randrange(w)
         length = rng.randint(6, 40)
-        peak = rng.uniform(0.35, 0.9)
+        peak = rng.uniform(0.25, 0.6)
         thick = 2 if rng.random() < 0.25 else 1
         for i in range(length):
             t = i / max(1, length - 1)
@@ -129,7 +129,7 @@ def sand_sheet(seed, w=64, h=256, count=260):
     return img
 
 
-def ash_sheet(seed, w=64, h=256, count=420):
+def ash_sheet(seed, w=64, h=256, count=160):
     """A storm sheet of falling ash: small ragged flakes, a few larger ones, wrapping at the edges."""
     rng = random.Random(seed)
     img = Image.new("RGBA", (w, h))

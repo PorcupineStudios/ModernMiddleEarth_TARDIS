@@ -87,7 +87,7 @@ public record VfxSpec(Mist mist, List<Emitter> particles, Storm storm, float aur
             JsonObject s = o.getAsJsonObject("storm");
             storm = new Storm(GsonHelper.getAsString(s, "kind", "sand"), GsonHelper.getAsFloat(s, "fog_end", 0.2f),
                     color(s, "color", 0xC8A870), GsonHelper.getAsFloat(s, "particles", 30),
-                    GsonHelper.getAsFloat(s, "wind", 3), GsonHelper.getAsFloat(s, "sheet", 0.8f));
+                    GsonHelper.getAsFloat(s, "wind", 3), GsonHelper.getAsFloat(s, "sheet", 0.3f));
         }
         return new VfxSpec(mist, List.copyOf(list), storm, GsonHelper.getAsFloat(o, "aurora", 0),
                 GsonHelper.getAsFloat(o, "shafts", 0), GsonHelper.getAsFloat(o, "wind", 1));
