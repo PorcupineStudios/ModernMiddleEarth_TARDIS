@@ -74,6 +74,23 @@ Rivendell becomes a **designed place** (a "landmark"), not a biome painted on th
    terrace flat and high, the path continuous, the falls on real drops, the upland where the lowland was, the
    reserved areas. The world check builds the Last Homely House's chunk and a fall.
 
+## Added while building it (Nora, 2026-11-30)
+
+- **Inner cliff bands**: the walls step back in seeded ledges at a third and two thirds of their height, so they
+  stand in tiers in places; the falls cascade down them.
+- **Inner ridges** ("cliff ridges inside the valley so even if the whole valley cant be hidden it adds more hidden
+  nooks and crannies"): a space stops feeling enclosed when it is about four times as wide as its walls are high
+  (urban design's distance-to-height ratio: 1 full enclosure, 2 the threshold, 3 the least, 4 none; boundary height
+  matters more than area), and people like refuges with a prospect (Appleton). So the floor is broken into rooms 2-3
+  times as wide as the walls are high: interlocking spurs from alternate walls (as in a young river valley; the stream
+  winds round their tips), glacial knolls with meadows behind them, and coves in the walls with a fall at the back;
+  the terrace, ledges and paths are the prospects. Seeded per world; the house, terrace, paths and the valley's line
+  are fixed, so Rivendell is recognisable in every world. Sources:
+  [habitat theory and enclosure](https://www.webpages.uidaho.edu/larc301/lectures/archAndSpace.htm),
+  [Ashihara](https://ashihara.jp/da/html/lect0102ea.htm),
+  [prospect and refuge in game design](https://gamedeveloper.com/design/prospect-and-refuge),
+  [interlocking spurs](https://en.wikipedia.org/wiki/Interlocking_spur).
+
 ## Later
 
 - White stones marking a trail across the upland from the East Road to the head of the zig-zag path.

@@ -153,10 +153,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 - Walls (`map/Walls`, map.json `walls`; Nora: "cliffs surrounding Rivendell", rivers between walls "in certain
   areas", the Argonath): where the four pixels the smoothing reads hold a kind's `low` and `high` biome, the ground
   steps at `cut` of the rise, lifted to the high biome's height (+ `rise`, at most `max_wall`) on the high side,
-  the floor pulled down on the low side. Kinds: `rivendell` (floor y 70 vs hills 135: walls up to 50, falls),
-  `bruinen_gorge`, `anduin_gorge` (the Anduin through the Emyn Muil, Sarn Gebir to the Argonath and past Rauros:
-  rims + 18 for 25-30 block walls). GameTests `rivendellIsWalled` (177 of 182 wall points by a 20+ drop),
-  `riversRunInGorges`.
+  the floor pulled down on the low side. Kinds: `bruinen_gorge`, `anduin_gorge` (the Anduin through the Emyn Muil,
+  Sarn Gebir to the Argonath and past Rauros: rims + 18 for 25-30 block walls). GameTest `riversRunInGorges`. (A
+  `rivendell` kind walled LOTR's lowland until Rivendell became a landmark, below.)
 - Canyon rivers (map.json `rivers.canyons`): in rocky hill country (Emyn Muil, Ettenmoors, Trollshaws, the
   foothills...) a seeded half of the small rivers run between walls (~1.6 blocks wide at the water's edge), rims lifted
   10-24 and easing back over 3.5 river widths.
@@ -172,3 +171,46 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 - `variantFactor` reads the four smoothed pixels instead of smoothing every variant biome's mask per column (with 151
   biomes with variants that was too slow); the same result while the map's `blur` is 0.
 - Dev: `-Dlotr_port.landmarks=true` also logs a sea cliff, a beach, an oasis, a clearing, each wall and a canyon.
+
+## Rivendell, a designed valley (2026-11-30, `map/Landmarks`; plan `docs/plans/rivendell.md`)
+Nora: "rivendell should be a valley surrounded by mountains and waterfalls ... i want YOU to decide", then "cliff
+ridges inside the valley so even if the whole valley cant be hidden it adds more hidden nooks and crannies".
+- A **landmark** (map.json `landmarks`, written by `converter/landmarks.py`) is terrain shaped by hand: a spine (points
+  every ~24 blocks, smoothed from 13 control points in map pixels, each with the floor's half-width and height);
+  columns are placed by their nearest spine point (`s` along, side, `u` blocks past the floor's edge, a 64-block grid
+  of segments for speed, a per-thread cache of the last column). `MiddleEarthMap.plainHeightAt` cuts the valley into
+  the map's ground (`mapHeightAt`, used to plan it), `variationAt` calms the hills to none inside and back over 40
+  blocks past the rim, `landIndexAt` gives its biomes, `steepAt` its faces, `variantAt` its floor's plants.
+- LOTR's lowland (3.7 x 1.4 km, y 70) and the Bruinen's southern fork through it are painted `rivendell_hills` (region
+  `imladris`, the last overlay, regions.py), so the fork is pine upland at ~135 cut by the Bruinen's gorges.
+- The valley (after Lauterbrunnen, Tolkien's model): 4.2 km along the southern fork, from a 60-wide gorge at the
+  joined Bruinen (LOTR's Bruinen path, kept, runs up its floor) to 240 wide round the house and a gorge again at the
+  head. Cross-section: floor y 64-70 (+-1.2), scree 12 wide rising 9, a face 9 across (~7 high per block) up to the
+  upland, its line wiggled +-10 into bays (seeded). Inner cliff bands (`wall.tiers`, seeded): ledges at 30-45% and
+  62-78% of the wall's height up to 14 and 10 wide, along about half the valley. The Bruinen: 12 wide at sea level,
+  south of the middle, meandering; it bends round the spurs' tips and cuts through where it must.
+- The terrace (north wall, under LOTR's Rivendell spot): 270 long, a shelf 64 deep 28 over the floor between a lower
+  face 7 and an upper 8 across; its stream crosses it and falls off its front in three strands. Paths (`paths`):
+  ledges 3 wide where the face is at a leg's height (the faces widen 3.5x round them), three legs from the rim (135)
+  to the shelf, two from the shelf to the floor; at a switchback a column goes to the leg whose middle is nearer.
+- Inner ridges (`inner`, seeded; why: a space stops feeling enclosed at ~4x as wide as its walls are high, so the
+  floor is broken into rooms 2-3x): interlocking spurs from alternate walls every 260-380 blocks, 38-62% across,
+  crests 35-65% of the wall's height, sides 3 high per block; roches moutonnees (gentle upstream, sheer downstream)
+  on the wide floor away from the stream; coves stepping the wall back 22-42 blocks, a fall at each one's back. None on
+  the terrace, the paths, within 160 of the house or near the ends; cut back 6-14 from a road. Seed 12345: 7 spurs,
+  3 knolls, 12 coves; 64 of 93 views 500 long along the floor at eye height blocked.
+- Biomes: floor and scree `rivendell`, `imladris_autumn_woods` in 22% (noise); faces, ledges, terrace `rivendell`;
+  the upland `rivendell_hills`. The floor's plants: `meadow` with `light_forest` groves in 30% (not the map's forest
+  variants: it was a forest).
+- Falls (`world/feature/LandmarkFallsFeature`, top layer step): off both rims every 130-220 blocks where the wall is
+  40+ high, 1-3 wide, plus one per cove, the one onto the terrace and its three strands (seed 12345: 47 off the rims).
+  Placed whole while the chunk generates: the lip found as a 4+ drop near the planned one, the face under it cut sheer
+  (an alcove), the stream run back 8-16 blocks from a spring, falling water to a plunge pool; on a ledge the water
+  runs across in a channel and falls again (up to four drops). Only natural ground is cut. Paths are paved by
+  `LandmarkPathsFeature` (local modifications, before plants): high-elven paving, some mossy, stairs where it climbs,
+  a parapet where the face drops 3+.
+- GameTests `RivendellTests` (old lowland is upland; deep and sheer: 56/56 sections 45+ deep, 55 sheer; floor flat;
+  terrace; paths unbroken; falls; ridges break the views; structures keep to the floor); the world check builds the
+  Last Homely House's bridge, its stream and a fall in real chunks.
+- Dev: a perspective render of a saved preview world helped tune it (scratch tool, not in the repo): the
+  voxel-space method over each column's top block.

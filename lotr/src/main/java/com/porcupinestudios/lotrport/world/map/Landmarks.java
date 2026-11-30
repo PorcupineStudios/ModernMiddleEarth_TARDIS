@@ -941,9 +941,14 @@ public final class Landmarks {
             return (lo + hi) / 2;
         }
 
-        /** The path leg whose ledge holds a column, or null: what the path's paving reads. */
+        /**
+         * The path leg whose ledge holds a column, or null: what the path's paving reads. Near a switchback's turn two
+         * legs' ledges lie side by side at nearly one height; a column there belongs to the one whose middle is nearer.
+         */
         public Leg ledgeAt(Geo g, double land) {
             double u = g.u();
+            Leg best = null;
+            double nearest = Double.MAX_VALUE;
             for (Path p : paths) {
                 if (p.side() != g.side() || g.s() < p.lo() - p.landing() || g.s() > p.hi() + p.landing()) {
                     continue;
@@ -952,14 +957,17 @@ public final class Landmarks {
                     if (g.s() < leg.lo() - p.landing() || g.s() > leg.hi() + p.landing()) {
                         continue;
                     }
-                    double y = leg.y(g.s());
-                    double ul = invert(y, g.s(), g.side(), g.floor(), land);
+                    double ul = invert(leg.y(g.s()), g.s(), g.side(), g.floor(), land);
                     if (u >= ul - 0.5 && u <= ul + p.width() - 0.5) {
-                        return leg;
+                        double off = Math.abs(u - (ul + (p.width() - 1) / 2));
+                        if (off < nearest) {
+                            nearest = off;
+                            best = leg;
+                        }
                     }
                 }
             }
-            return null;
+            return best;
         }
 
         /** The ground at a column: the map's ground ({@code land}) with the valley cut into it. */
@@ -996,24 +1004,12 @@ public final class Landmarks {
 
         /** The valley's ground before its inner ridges and stream: the profile with the paths' ledges cut in. */
         private double valley(Geo g, double land) {
-            double u = g.u();
-            double h = Math.min(land, profile(u, g.s(), g.side(), g.floor(), land));
-            for (Path p : paths) {
-                if (p.side() != g.side() || g.s() < p.lo() - p.landing() || g.s() > p.hi() + p.landing()) {
-                    continue;
-                }
-                for (Leg leg : p.legs()) {
-                    if (g.s() < leg.lo() - p.landing() || g.s() > leg.hi() + p.landing()) {
-                        continue;
-                    }
-                    double y = leg.y(g.s());
-                    double ul = invert(y, g.s(), g.side(), g.floor(), land);
-                    if (u >= ul - 0.5 && u <= ul + p.width() - 0.5) {
-                        h = Math.min(h, y);
-                    }
-                }
+            double h = Math.min(land, profile(g.u(), g.s(), g.side(), g.floor(), land));
+            if (paths.isEmpty()) {
+                return h;
             }
-            return h;
+            Leg leg = ledgeAt(g, land);
+            return leg == null ? h : Math.min(h, leg.y(g.s()));
         }
 
         /** The stream's offset from the spine at s (+ on the left), kept inside the floor, bending round the spurs. */

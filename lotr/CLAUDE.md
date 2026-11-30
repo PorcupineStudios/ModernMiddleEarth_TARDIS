@@ -27,7 +27,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Working on | Read |
 |---|---|
 | LOTR's files from the player's jar: the lists, composites, the load warning | `legacy-jar.md` |
-| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration, beaches, sea cliffs, Rivendell's walls, gorges and canyons | `worldgen-terrain.md` |
+| Terrain, the map and heights, mountains and ranges, rivers, roads on the map, build limit, cheap terrain, world type, crash site, CI world check, terrain preview, pregeneration, beaches, sea cliffs, gorges and canyons, Rivendell's valley (landmarks: spine, terrace, paths, inner ridges, falls) | `worldgen-terrain.md` |
 | Biome variants, Shire enclosures, Eriador, wild lands (Lone-lands), seeding, region layer, lairs and spider nests, Enchanted Mirkwood, Regions Unexplored / Biomes O' Plenty, variety patches for every land, oases and clearings, peoples of the empty lands, world details | `worldgen-regions.md` |
 | How LOTR 1.7.10 generated terrain and biomes, in 1.21.1 terms (GenLayers, chunk provider, decorator, what breaks) | `lotr-1710-worldgen.md` |
 | Plants, flowers, reeds, plant census and tuning, shaders, trees and tree placement, saplings, tree records and felling, decoration heightmaps | `worldgen-plants.md` |
@@ -36,7 +36,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
 | Factions, realms, pledging, kill alignment; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |
 | Animals and their spawning, mounts and NPC riders, Rhosgobel rabbits, the harness mod's hooks | `animals-mounts.md` |
-| LOTR structures: rolls, rates, overlaps, foundations, doors, template NPCs; natural NPC spawning | `structures.md` |
+| LOTR structures: rolls, rates, overlaps, foundations, doors, template NPCs; natural NPC spawning; landmark sites (the Last Homely House) | `structures.md` |
 | Map screen, waypoints, fast travel and companions, mini-quests, the Red Book, the title screen map | `map-quests.md` |
 | Colonies, immigration, rare races, TARDIS researchers, road works, borders and kingdoms, diplomacy, management screens, colonists, AI rulers | `colonies-and-kingdoms.md`, then `colonies.md`, `colonists.md`, `borders.md`, `diplomacy.md`, `ui-core.md`, `roads.md` |
 | Gates and connected textures, drinks, kegs and vessels, recipes and JEI, machines and display blocks, double torches, farming, ores and raw ores, pouches, Create compat and faction crafters | `blocks-machines.md` |
