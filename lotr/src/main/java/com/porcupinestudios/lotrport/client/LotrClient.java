@@ -108,6 +108,8 @@ public final class LotrClient {
         HudNet.barHandler = LotrHud::receive;
         com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
+        com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
+        com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
         RigRenderer.init();
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;

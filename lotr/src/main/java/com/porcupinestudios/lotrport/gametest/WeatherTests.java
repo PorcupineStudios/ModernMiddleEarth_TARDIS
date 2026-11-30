@@ -261,6 +261,31 @@ public final class WeatherTests {
         helper.succeed();
     }
 
+    /**
+     * What the client gets for the sky and the map: a storm 5000 blocks off is in sight, one whose fronts stay over
+     * {@code sight_km} away is not; the wind map is the grid at every other cell with every storm.
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 2000)
+    public static void stormsInSightAndTheWindMap(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        Storm a = sim.add(new Storm(Storm.CYCLONE, 5000, 0, 9000, 18, 0, 0, 1, 0, 0));
+        Storm b = sim.add(new Storm(Storm.CYCLONE, 60000, 0, 9000, 18, 0, 0, 1, 0, 0));
+        sim.step(NOON); // (it may also start a thunderstorm somewhere: only these two are checked)
+        var near = Weathers.stormsInSight(sim.snapshot(), 0, 0);
+        var map = Weathers.windMap(sim.snapshot(), 2);
+        LotrPort.LOG.info("[weather] {} storms in sight of 0,0 of {}; wind map {} x {}, {} bytes of wind", near.size(),
+                sim.snapshot().storms().size(), map.nx(), map.nz(), map.u().length * 4);
+        helper.assertTrue(near.stream().anyMatch(v -> v.id() == a.id), "the near low isn't in sight");
+        helper.assertTrue(near.stream().noneMatch(v -> v.id() == b.id), "the far low is in sight");
+        helper.assertTrue(map.nx() == (sim.t.nx + 1) / 2 && map.nz() == (sim.t.nz + 1) / 2, "wind map size");
+        helper.assertTrue(map.storms().stream().filter(v -> v.id() == a.id || v.id() == b.id).count() == 2,
+                "the wind map lacks a low");
+        int c = sim.t.at(40, 60);
+        helper.assertTrue(Math.abs(map.u()[30 * map.nx() + 20] / 100f - sim.snapshot().u()[c]) < 0.02,
+                "the wind map's wind doesn't match the model's");
+        helper.succeed();
+    }
+
     /** One step costs little (median of ten, wind solve aside). */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 4000)
     public static void aStepIsCheap(GameTestHelper helper) {

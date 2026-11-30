@@ -1,0 +1,33 @@
+# The simulated weather seen from the ground (docs/plans/weather.md, slice 2): a deep low to the west and a
+# thunderstorm to the south-west, at noon and at dusk; then the map screen's weather overlay (key V). Seed 12345,
+# save "vfx" (its overworld is Middle-earth). Spectator mode. Yaw: 0 south, 90 west, 180 north, -90 east.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 6000
+/spreadplayers 30000 -2000 0 1 false @s
+wait 600
+/tp @s ~ ~30 ~ 90 -8
+/lotr_weather clear
+/lotr_weather storm 26 -16000 0
+/lotr_weather thunderstorm -3600 2400
+wait 300
+shot weather_01_storms_west_noon
+/tp @s ~ ~ ~ 45 -10
+wait 60
+shot weather_02_thunderstorm_southwest
+/time set 12400
+wait 200
+/tp @s ~ ~ ~ 70 -8
+wait 60
+shot weather_03_storms_dusk
+/time set 6000
+keybind 77
+wait 100
+key 86
+wait 120
+shot weather_04_map_overlay
+quit

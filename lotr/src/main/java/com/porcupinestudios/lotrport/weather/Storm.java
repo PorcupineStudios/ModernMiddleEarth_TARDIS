@@ -105,6 +105,28 @@ public final class Storm {
         nearest(px, pz, dx, dz, 1.0, -0.15, out);
     }
 
+    /**
+     * {@code n} points along the cold ({@code cold}) or warm front, as {x, z, along} (blocks, radii): what the client
+     * draws as a line of storm cells.
+     */
+    public double[][] frontPoints(boolean cold, int n) {
+        double perpX = -mz;
+        double perpZ = mx;
+        double dx = cold ? -0.55 * mx + perpX : mx + 0.5 * perpX;
+        double dz = cold ? -0.55 * mz + perpZ : mz + 0.5 * perpZ;
+        double len = Math.hypot(dx, dz);
+        dx /= len;
+        dz /= len;
+        double length = cold ? 1.4 : 1.0;
+        double bow = cold ? 0.25 : -0.15;
+        double[][] out = new double[n][];
+        for (int k = 0; k < n; k++) {
+            double s = cold ? 0.2 + (length - 0.2) * k / Math.max(1, n - 1) : 0.2 + (length - 0.2) * k / Math.max(1, n - 1);
+            out[k] = new double[] { x + (dx * s + mx * bow * s * s) * radius, z + (dz * s + mz * bow * s * s) * radius, s };
+        }
+        return out;
+    }
+
     private void nearest(double px, double pz, double dx, double dz, double length, double bow, double[] out) {
         double best = Double.MAX_VALUE;
         double along = 0;
@@ -137,7 +159,7 @@ public final class Storm {
     public double lift(double px, double pz, WeatherSettings s, double[] scratch) {
         double r = Math.hypot(px - x, pz - z);
         if (kind == THUNDERSTORM) {
-            double q = r / (0.6 * radius);
+            double q = r / (0.4 * radius); // a cell rains over ~13 km; its anvil spreads wider (client/SkyStorms)
             return q > 3 ? 0 : s.convectionLift * strength() * Math.exp(-q * q);
         }
         if (r > 2.4 * radius) {

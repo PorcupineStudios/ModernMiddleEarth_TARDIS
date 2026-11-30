@@ -96,7 +96,7 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
     }
 
     /** Smooth value noise 0-1. */
-    static double noise(double x, double z) {
+    public static double noise(double x, double z) {
         int xi = (int) Math.floor(x);
         int zi = (int) Math.floor(z);
         double tx = x - xi;

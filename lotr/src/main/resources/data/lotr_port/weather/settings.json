@@ -60,12 +60,13 @@
   "convection_heat": 22,
   "convection_lift": 0.8,
   "convection_hours": 4,
-  "convection_radius": 2500,
+  "convection_radius": 2000,
   "dust_wind": 9,
   "dust_full": 16,
   "rain_threshold": 0.3,
   "rain_full": 4,
   "detail_scale": 700,
   "detail_strength": 0.8,
-  "lightning_per_minute": 3
+  "lightning_per_minute": 3,
+  "sight_km": 150
 }

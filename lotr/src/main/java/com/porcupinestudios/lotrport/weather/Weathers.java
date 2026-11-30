@@ -51,11 +51,54 @@ public final class Weathers {
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
         NeoForge.EVENT_BUS.addListener(Weathers::commands);
+        WeatherNet.mapSource = player -> {
+            WeatherSim sim = sim(player.level());
+            return sim == null ? null : windMap(sim.snapshot(), 2);
+        };
+    }
+
+    /** The storms whose clouds could be in sight from a place (their fronts reach within {@code sight_km}). */
+    public static List<WeatherNet.StormView> stormsInSight(WeatherSim.Snapshot snap, double x, double z) {
+        WeatherSettings s = WeatherSettings.get();
+        double sight = s.sightKm * 1000 / s.metresPerBlock;
+        List<WeatherNet.StormView> out = new java.util.ArrayList<>();
+        for (Storm st : snap.storms()) {
+            if (Math.hypot(st.x - x, st.z - z) - 1.6 * st.radius < sight) {
+                out.add(WeatherNet.StormView.of(st));
+            }
+        }
+        return out;
+    }
+
+    /** The wind map for the map screen: every {@code step}-th cell's wind and rain, and every storm. */
+    public static WeatherNet.WindMap windMap(WeatherSim.Snapshot snap, int step) {
+        Terrain t = snap.t();
+        int nx = (t.nx + step - 1) / step;
+        int nz = (t.nz + step - 1) / step;
+        short[] u = new short[nx * nz];
+        short[] v = new short[nx * nz];
+        byte[] rain = new byte[nx * nz];
+        for (int j = 0; j < nz; j++) {
+            for (int i = 0; i < nx; i++) {
+                int c = t.at(i * step, j * step);
+                int k = j * nx + i;
+                u[k] = (short) Math.clamp(Math.round(snap.u()[c] * 100), Short.MIN_VALUE, Short.MAX_VALUE);
+                v[k] = (short) Math.clamp(Math.round(snap.v()[c] * 100), Short.MIN_VALUE, Short.MAX_VALUE);
+                rain[k] = (byte) Math.clamp(Math.round(snap.rain()[c] * 10), 0, 255);
+            }
+        }
+        List<WeatherNet.StormView> storms = new java.util.ArrayList<>();
+        for (Storm st : snap.storms()) {
+            storms.add(WeatherNet.StormView.of(st));
+        }
+        return new WeatherNet.WindMap(nx, nz, (float) (t.x0 + t.cell / 2.0), (float) (t.z0 + t.cell / 2.0),
+                t.cell * step, u, v, rain, storms);
     }
 
     /** Whether this level's weather is the model's (Middle-earth, the option on). */
     public static boolean simulated(Level level) {
-        return level instanceof ServerLevel sl && LotrConfig.WEATHER_SIMULATED.get() && LotrDimensions.isMiddleEarth(sl);
+        return level instanceof ServerLevel sl && LotrConfig.WEATHER_SIMULATED.get() && LotrDimensions.isMiddleEarth(sl)
+                && LotrDimensions.middleEarth(sl.getServer()) == sl; // the one Middle-earth of this world
     }
 
     /** The model for a level, or null (not Middle-earth, or still being built). */
@@ -182,7 +225,11 @@ public final class Weathers {
         if (time % 20 != 0) {
             return;
         }
+        boolean sky = time % 100 == 0;
         for (ServerPlayer p : level.players()) {
+            if (sky) {
+                PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(sim.snapshot(), p.getX(), p.getZ())));
+            }
             LocalWeather w = at(level, p.getX(), p.getY(), p.getZ());
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
                     w.windV(), w.cloud(), w.temperature(), w.dust()));
@@ -228,29 +275,21 @@ public final class Weathers {
                     return 1;
                 })
                 .then(Commands.literal("storm").requires(src -> src.hasPermission(2))
-                        .then(Commands.argument("depth", DoubleArgumentType.doubleArg(2, 40)).executes(ctx -> {
-                            ServerLevel level = ctx.getSource().getLevel();
-                            WeatherSim sim = SIMS.get(level.dimension());
-                            if (sim == null) {
-                                return 0;
-                            }
-                            var pos = ctx.getSource().getPosition();
-                            sim.add(new Storm(Storm.CYCLONE, pos.x, pos.z, 9000,
-                                    DoubleArgumentType.getDouble(ctx, "depth"), 0, 0, 1, 0, 0));
-                            ctx.getSource().sendSuccess(() -> Component.literal("A low is centred here."), true);
-                            return 1;
-                        })))
-                .then(Commands.literal("thunderstorm").requires(src -> src.hasPermission(2)).executes(ctx -> {
-                    ServerLevel level = ctx.getSource().getLevel();
-                    WeatherSim sim = SIMS.get(level.dimension());
-                    if (sim == null) {
-                        return 0;
-                    }
-                    var pos = ctx.getSource().getPosition();
-                    sim.add(new Storm(Storm.THUNDERSTORM, pos.x, pos.z, 3000, 1, 0.5, 4, 1, 0, 0));
-                    ctx.getSource().sendSuccess(() -> Component.literal("A thunderstorm builds overhead."), true);
-                    return 1;
-                }))
+                        .then(Commands.argument("depth", DoubleArgumentType.doubleArg(2, 40))
+                                .executes(ctx -> storm(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "depth"), 0, 0))
+                                .then(Commands.argument("east", DoubleArgumentType.doubleArg())
+                                        .then(Commands.argument("south", DoubleArgumentType.doubleArg())
+                                                .executes(ctx -> storm(ctx.getSource(),
+                                                        DoubleArgumentType.getDouble(ctx, "depth"),
+                                                        DoubleArgumentType.getDouble(ctx, "east"),
+                                                        DoubleArgumentType.getDouble(ctx, "south")))))))
+                .then(Commands.literal("thunderstorm").requires(src -> src.hasPermission(2))
+                        .executes(ctx -> thunderstorm(ctx.getSource(), 0, 0))
+                        .then(Commands.argument("east", DoubleArgumentType.doubleArg())
+                                .then(Commands.argument("south", DoubleArgumentType.doubleArg())
+                                        .executes(ctx -> thunderstorm(ctx.getSource(),
+                                                DoubleArgumentType.getDouble(ctx, "east"),
+                                                DoubleArgumentType.getDouble(ctx, "south"))))))
                 .then(Commands.literal("clear").requires(src -> src.hasPermission(2)).executes(ctx -> {
                     WeatherSim sim = SIMS.get(ctx.getSource().getLevel().dimension());
                     if (sim == null) {
@@ -261,6 +300,33 @@ public final class Weathers {
                     ctx.getSource().sendSuccess(() -> Component.literal(n + " storms taken away."), true);
                     return n;
                 })));
+    }
+
+    /** A low of {@code depth} hPa, {@code east, south} blocks from the command's position. */
+    private static int storm(net.minecraft.commands.CommandSourceStack src, double depth, double east, double south) {
+        WeatherSim sim = SIMS.get(src.getLevel().dimension());
+        if (sim == null) {
+            return 0;
+        }
+        var pos = src.getPosition();
+        sim.add(new Storm(Storm.CYCLONE, pos.x + east, pos.z + south, 9000, depth, 0, 0, 1, 0, 0));
+        src.sendSuccess(() -> Component.literal("A low of " + depth + " hPa is centred "
+                + (east == 0 && south == 0 ? "here." : (int) east + " east, " + (int) south + " south.")), true);
+        return 1;
+    }
+
+    /** A thunderstorm {@code east, south} blocks from the command's position. */
+    private static int thunderstorm(net.minecraft.commands.CommandSourceStack src, double east, double south) {
+        WeatherSim sim = SIMS.get(src.getLevel().dimension());
+        if (sim == null) {
+            return 0;
+        }
+        var pos = src.getPosition();
+        sim.add(new Storm(Storm.THUNDERSTORM, pos.x + east, pos.z + south, WeatherSettings.get().convectionRadius, 1, 0.5,
+                4, 1, 0, 0));
+        src.sendSuccess(() -> Component.literal("A thunderstorm builds "
+                + (east == 0 && south == 0 ? "overhead." : (int) east + " east, " + (int) south + " south.")), true);
+        return 1;
     }
 
     private static String compass(double from) {

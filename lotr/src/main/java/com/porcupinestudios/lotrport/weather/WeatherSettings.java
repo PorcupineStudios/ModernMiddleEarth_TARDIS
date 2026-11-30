@@ -91,6 +91,7 @@ public final class WeatherSettings {
     public final double detailScale;
     public final double detailStrength;
     public final double lightningPerMinute;
+    public final double sightKm;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -162,7 +163,7 @@ public final class WeatherSettings {
         convectionHeat = GsonHelper.getAsDouble(o, "convection_heat", 22);
         convectionLift = GsonHelper.getAsDouble(o, "convection_lift", 0.8);
         convectionHours = GsonHelper.getAsDouble(o, "convection_hours", 4);
-        convectionRadius = GsonHelper.getAsDouble(o, "convection_radius", 2500);
+        convectionRadius = GsonHelper.getAsDouble(o, "convection_radius", 2000);
         dustWind = GsonHelper.getAsDouble(o, "dust_wind", 9);
         dustFull = GsonHelper.getAsDouble(o, "dust_full", 16);
         rainThreshold = GsonHelper.getAsDouble(o, "rain_threshold", 0.3);
@@ -170,6 +171,7 @@ public final class WeatherSettings {
         detailScale = GsonHelper.getAsDouble(o, "detail_scale", 700);
         detailStrength = GsonHelper.getAsDouble(o, "detail_strength", 0.8);
         lightningPerMinute = GsonHelper.getAsDouble(o, "lightning_per_minute", 3);
+        sightKm = GsonHelper.getAsDouble(o, "sight_km", 150);
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());

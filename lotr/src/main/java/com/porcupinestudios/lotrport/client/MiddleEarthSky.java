@@ -143,6 +143,8 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
         // the northern lights, fixed to the north (not turning with the stars)
         FogRenderer.setupNoFog();
         com.porcupinestudios.lotrport.client.vfx.Aurora.render(level, pose.last().pose(), partialTick, stars);
+        // the simulated weather's storms within sight, where they really are
+        com.porcupinestudios.lotrport.client.vfx.SkyStorms.render(level, pose.last().pose(), partialTick);
         setupFog.run();
         RenderSystem.blendFuncSeparate(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE,

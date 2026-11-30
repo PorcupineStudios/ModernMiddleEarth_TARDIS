@@ -82,4 +82,9 @@ and mainly be concerned about correct output, not correct calculations"): 2 km c
 direction and blended, a step ~5 ms off the server thread, tuned on what it produces (the rain shadow, blocked air,
 storm tracks). The wind is open to other mods for sails (`Providers.wind`, Nora 2026-11-30). Not yet seen in a client.
 
-Next: slice 2 (storms seen coming in the sky, Orodruin's ash), then 3 (fog from the model, the map overlay).
+Slice 2 (2026-11-30, Nora: "storms you can see coming (make it distant horizons and shader compatible. also make a
+debug map that shows windflow in an wind-arrow overlay ontop of the middle earth map UI"): storms drawn in the sky
+where they are, distant thunder, the map's weather overlay (key V); checked headless, plain and under Complementary.
+Distant Horizons: the storms are sky, so its far terrain covers them; not run with it here.
+
+Next: Orodruin's ash on the wind, fog from the model (the valley mist), seasons tied to the calendar.
