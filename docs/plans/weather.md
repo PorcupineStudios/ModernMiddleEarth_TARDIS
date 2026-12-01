@@ -90,4 +90,6 @@ Distant Horizons: the storms are sky, so its far terrain covers them; not run wi
 The storm look (2026-12-01): a cool dark grade over packs, a low ceiling, rain veils, branching bolts drawn over a
 pack's frame (`lotr/docs/weather.md`).
 
-Next: Orodruin's ash on the wind, fog from the model (the valley mist), seasons tied to the calendar.
+Slice 3 (2026-12-01): Orodruin's ash on the upper wind, fog from the model driving the valley mist, seasons from
+the calendar (`lotr/docs/weather.md`). Next: storms and ash on the map screen's overlay, the War of the Ring's
+Darkness out of Mordor.

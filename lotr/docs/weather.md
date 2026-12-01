@@ -48,6 +48,18 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   are projected with the sky pass's camera and drawn over the finished frame (`SkyStorms.overlay`). Data
   `assets/<ns>/weather/storm_style.json`; client config `vfx.stormStyle`. Checked headless
   (`devscripts/weather_style.txt`, the dev script's `bolt [km]` forces a strike): plain and under Complementary.
+- **Orodruin's ash** (slice 3): each volcano on the map (a mountain with lava: Mount Doom) pours `ash_per_hour` into the
+  air, carried on the free upper wind (a plume rises kilometres, above the ranges round Mordor), rained out
+  (`ash_washout`) and settling over `ash_hours`. Wherever it drifts the client plays an ash storm (particles, fog,
+  sheets) by the ash's thickness (`storm_style.json` `ash`), Mordor or not.
+- **Fog from the model**: radiation fog where humid, still air cools under a clear night sky, thickest in low ground
+  (`Terrain.hollow`), and sea fog over water at any hour (`fog_humidity`, `fog_wind`, `fog_hollow_m`); it lies low
+  (thins over ~60 blocks above the valley floor). On the client it closes the vanilla fog and scales the regions'
+  valley mist (`VfxPost.mistNow`), so Rivendell is misty on still, damp nights, not every dawn.
+- **Seasons from the calendar**: the season is the Shire Reckoning's (`progress/Calendar.yearFraction`, from Yule,
+  midwinter), `seasons_from_calendar` (else `year_days`).
+- GameTests slice 3: ash drifts downwind of Orodruin, fog gathers on still nights and not over land at noon, the
+  seasons follow the calendar.
 - **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
   wash, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
   wind every other cell (`Weathers.windMap`, ~50 KB) every two seconds while it is on.

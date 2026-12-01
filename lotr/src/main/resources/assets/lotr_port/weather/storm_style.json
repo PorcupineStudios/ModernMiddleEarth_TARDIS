@@ -50,5 +50,14 @@
       12
     ],
     "alpha": 0.55
+  },
+  "ash": {
+    "start": 0.25,
+    "full": 1.2,
+    "fog_end": 0.35,
+    "color": "4a4038",
+    "particles": 30,
+    "wind": 2,
+    "sheet": 0.35
   }
 }

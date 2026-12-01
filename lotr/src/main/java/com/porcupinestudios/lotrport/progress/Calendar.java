@@ -20,6 +20,27 @@ public final class Calendar {
 
     private Calendar() {}
 
+    /**
+     * How far through the Shire Reckoning year a day time is (0 at its start, the day after Yule, midwinter; 0.5
+     * midsummer, the Lithe): the weather's seasons (weather/WeatherSim).
+     */
+    public static double yearFraction(long dayTime) {
+        long ticks = Math.max(1, ContentData.integer(DATA, "ticks_per_day", 24000));
+        double day = (double) dayTime / ticks + ContentData.integer(DATA, "start_day", 0);
+        int yearLength = 0;
+        if (DATA.has("months")) {
+            for (JsonElement m : DATA.getAsJsonArray("months")) {
+                if (!ContentData.bool(m.getAsJsonObject(), "leap_only", false)) {
+                    yearLength += ContentData.integer(m.getAsJsonObject(), "days", 0);
+                }
+            }
+        }
+        if (yearLength <= 0) {
+            yearLength = 365;
+        }
+        return (day % yearLength) / yearLength;
+    }
+
     /** Today: [year (Third Age), month index, day of month (1-based), weekday index or -1]. */
     public static int[] date(Level level) {
         long ticks = Math.max(1, ContentData.integer(DATA, "ticks_per_day", 24000));

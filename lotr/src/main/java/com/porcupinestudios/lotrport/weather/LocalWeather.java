@@ -12,10 +12,12 @@ package com.porcupinestudios.lotrport.weather;
  * @param cloud 0-1
  * @param temperature degrees C
  * @param dust 0-1, lifted dust
+ * @param ash 0-1+, Orodruin's ash in the air
+ * @param fog 0-1, radiation or sea fog
  */
 public record LocalWeather(float rain, float thunder, float windU, float windV, float cloud, float temperature,
-        float dust) {
-    public static final LocalWeather CLEAR = new LocalWeather(0, 0, 0, 0, 0, 15, 0);
+        float dust, float ash, float fog) {
+    public static final LocalWeather CLEAR = new LocalWeather(0, 0, 0, 0, 0, 15, 0, 0, 0);
 
     /** How strong the rain looks, 0-1 (vanilla's rain level). */
     public float rainLevel(WeatherSettings s) {
@@ -51,7 +53,10 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         double here = Math.max(0, y - seaLevel) * s.verticalScale;
         float temp = (float) (t.sample(snap.temp(), x, z) - s.lapse * (here - ground) / 1000);
         float dust = t.sample(snap.dust(), x, z);
-        return new LocalWeather(rain, thunder, u, v, cloud, temp, dust);
+        float ash = t.sample(snap.ash(), x, z);
+        // fog lies low: it thins above the valley floor (the cell's ground) over ~60 blocks
+        float fog = t.sample(snap.fog(), x, z) * (float) Math.clamp(1 - (here - ground) / (60 * s.verticalScale), 0, 1);
+        return new LocalWeather(rain, thunder, u, v, cloud, temp, dust, ash, fog);
     }
 
     /** Only whether it rains here (mm/h over the threshold), for the per-entity, per-tick checks: no storms walked. */

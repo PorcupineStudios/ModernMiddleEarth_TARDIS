@@ -46,6 +46,14 @@ public final class Storms {
                 k = Math.max(k, m);
             }
         }
+        // the weather model's fog where you stand (radiation and sea fog), for every land
+        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
+            float fogFar = Math.max(20, far * 0.12f);
+            float m = (float) Math.pow(model, 1.2);
+            want = Math.min(want, far + (fogFar - far) * m);
+            k = Math.max(k, m);
+        }
         if (k <= 0) {
             return;
         }

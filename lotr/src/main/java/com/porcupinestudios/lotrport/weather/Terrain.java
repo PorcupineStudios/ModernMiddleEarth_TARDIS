@@ -27,6 +27,10 @@ public final class Terrain {
     public final float[] slopeZ;
     /** How high the ground stands over the lowest ground round it (m): what blocks the wind. */
     public final float[] relief;
+    /** How far a cell lies below the ground round it (0-1, a valley or hollow), where night fog gathers. */
+    public final float[] hollow;
+    /** Volcanoes that pour ash (Mount Doom): block x, z. */
+    public final java.util.List<double[]> volcanoes = new java.util.ArrayList<>();
 
     /**
      * @param biomeTemp each biome index's vanilla temperature
@@ -102,6 +106,16 @@ public final class Terrain {
         relief = new float[n];
         for (int k = 0; k < n; k++) {
             relief[k] = Math.max(0, top[k] - low[k]);
+        }
+        float[] round = blur(height, Math.max(1, 8192 / cell), 2);
+        hollow = new float[n];
+        for (int k = 0; k < n; k++) {
+            hollow[k] = (float) Math.clamp((round[k] - height[k]) / s.fogHollow, 0, 1);
+        }
+        for (MiddleEarthMap.Mountain m : map.mountains()) {
+            if (m.lava() > 0) {
+                volcanoes.add(new double[] { m.x(), m.z() });
+            }
         }
     }
 

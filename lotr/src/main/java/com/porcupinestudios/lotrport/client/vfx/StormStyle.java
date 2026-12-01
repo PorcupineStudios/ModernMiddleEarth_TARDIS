@@ -50,6 +50,7 @@ public final class StormStyle {
     /** Forgets the data (a resource reload). */
     public static void reload() {
         data = null;
+        ash = null;
     }
 
     /** How stormy it is here, 0-1, times the strength for this pipeline. */
@@ -109,6 +110,26 @@ public final class StormStyle {
             }
         }
         return t;
+    }
+
+    private static VfxSpec.Storm ash;
+
+    /** How thick the ash storm is for this much ash in the air (0-1), from the style's {@code ash} start and full. */
+    public static float ashLevel(float ash) {
+        float start = num("ash", "start", 0.25f);
+        float full = num("ash", "full", 1.2f);
+        float t = Math.clamp((ash - start) / Math.max(0.01f, full - start), 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /** The storm the drifting ash brings (fog, colour, particles), from the style's {@code ash}. */
+    public static VfxSpec.Storm ashStorm() {
+        if (ash == null) {
+            ash = new VfxSpec.Storm("ash", num("ash", "fog_end", 0.35f), (int) Long.parseLong(GsonHelper.getAsString(
+                    GsonHelper.getAsJsonObject(data(), "ash", new JsonObject()), "color", "4a4038"), 16),
+                    num("ash", "particles", 30), num("ash", "wind", 2), num("ash", "sheet", 0.35f));
+        }
+        return ash;
     }
 
     static float[] rgba(JsonArray a, float r, float g, float b, float w) {

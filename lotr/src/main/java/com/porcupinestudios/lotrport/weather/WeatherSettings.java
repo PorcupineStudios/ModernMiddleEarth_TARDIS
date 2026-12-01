@@ -92,6 +92,14 @@ public final class WeatherSettings {
     public final double detailStrength;
     public final double lightningPerMinute;
     public final double sightKm;
+    public final boolean calendarSeasons;
+    public final double ashRate;
+    public final double ashHours;
+    public final double ashWashout;
+    public final double ashStorm;
+    public final double fogHumidity;
+    public final double fogWind;
+    public final double fogHollow;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -172,6 +180,14 @@ public final class WeatherSettings {
         detailStrength = GsonHelper.getAsDouble(o, "detail_strength", 0.8);
         lightningPerMinute = GsonHelper.getAsDouble(o, "lightning_per_minute", 3);
         sightKm = GsonHelper.getAsDouble(o, "sight_km", 150);
+        calendarSeasons = GsonHelper.getAsBoolean(o, "seasons_from_calendar", true);
+        ashRate = GsonHelper.getAsDouble(o, "ash_per_hour", 6);
+        ashHours = GsonHelper.getAsDouble(o, "ash_hours", 30);
+        ashWashout = GsonHelper.getAsDouble(o, "ash_washout", 0.25);
+        ashStorm = GsonHelper.getAsDouble(o, "ash_storm", 0.25);
+        fogHumidity = GsonHelper.getAsDouble(o, "fog_humidity", 0.82);
+        fogWind = GsonHelper.getAsDouble(o, "fog_wind", 4);
+        fogHollow = GsonHelper.getAsDouble(o, "fog_hollow_m", 150);
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());

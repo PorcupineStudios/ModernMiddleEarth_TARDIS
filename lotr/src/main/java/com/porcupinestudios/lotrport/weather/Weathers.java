@@ -232,7 +232,7 @@ public final class Weathers {
             }
             LocalWeather w = at(level, p.getX(), p.getY(), p.getZ());
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
-                    w.windV(), w.cloud(), w.temperature(), w.dust()));
+                    w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog()));
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
                 strike(level, p);
             }
@@ -270,7 +270,8 @@ public final class Weathers {
                     ctx.getSource().sendSuccess(() -> Component.literal(String.format(
                             "%.1f C, wind %.0f m/s from %s, cloud %d%%, rain %.1f mm/h%s%s; %d storms",
                             w.temperature(), speed, compass(from), Math.round(w.cloud() * 100), w.rain(),
-                            w.thunder() > 0 ? ", thunder" : "", w.dust() > 0.2 ? ", dust" : "",
+                            w.thunder() > 0 ? ", thunder" : "", (w.dust() > 0.2 ? ", dust" : "") + (w.ash() > 0.1
+                                    ? ", ash" : "") + (w.fog() > 0.2 ? ", fog" : ""),
                             SIMS.get(level.dimension()).snapshot().storms().size())), false);
                     return 1;
                 })

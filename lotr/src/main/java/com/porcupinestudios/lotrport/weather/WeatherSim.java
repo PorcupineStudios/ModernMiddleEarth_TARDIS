@@ -36,6 +36,8 @@ public final class WeatherSim {
     private final float[] windV;
     private final float[] lift; // m/s of rising air (upslope, storms, cells)
     private final float[] dust; // 0-1
+    private final float[] ash; // 0-1+, Orodruin's plume
+    private final float[] fog; // 0-1
     /** Rain fallen since the counter was reset (mm), for checks. */
     public final float[] rainTotal;
     private final List<Storm> storms = new ArrayList<>();
@@ -46,7 +48,7 @@ public final class WeatherSim {
 
     /** What the game reads between steps. Arrays are not changed after publishing. */
     public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
-            List<Storm> storms, long ticks) {}
+            float[] ash, float[] fog, List<Storm> storms, long ticks) {}
 
     public WeatherSim(Terrain t, long seed) {
         this.t = t;
@@ -71,6 +73,8 @@ public final class WeatherSim {
         windV = new float[n];
         lift = new float[n];
         dust = new float[n];
+        ash = new float[n];
+        fog = new float[n];
         rainTotal = new float[n];
         random = new Random(seed);
         for (int c = 0; c < n; c++) {
@@ -90,6 +94,14 @@ public final class WeatherSim {
 
     public List<Storm> storms() {
         return storms;
+    }
+
+    public float[] fog() {
+        return snapshot.fog();
+    }
+
+    public float[] ash() {
+        return ash;
     }
 
     public float[] vapour() {
@@ -150,11 +162,14 @@ public final class WeatherSim {
 
     /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
     static double yearFraction(long dayTime, WeatherSettings s) {
+        if (s.calendarSeasons) { // the Shire Reckoning's year, from Yule (midwinter)
+            return com.porcupinestudios.lotrport.progress.Calendar.yearFraction(dayTime);
+        }
         return ((dayTime / 24000.0) % s.yearDays) / s.yearDays;
     }
 
     /** 1 at midsummer, -1 at midwinter. */
-    static double summer(long dayTime, WeatherSettings s) {
+    public static double summer(long dayTime, WeatherSettings s) {
         return -Math.cos(2 * Math.PI * yearFraction(dayTime, s));
     }
 
@@ -253,6 +268,7 @@ public final class WeatherSim {
         advect(cloud, scale);
         // rain from rising air, drying in sinking air, evaporation
         double fall = 1 - Math.exp(-dt / s.falloutSeconds);
+        double night = smooth((-afternoon(dayTime) - 0.1) / 0.6); // the small hours to dawn
         IntStream.range(0, t.nz).parallel().forEach(j -> {
             for (int i = 0; i < t.nx; i++) {
                 int c = j * t.nx + i;
@@ -295,8 +311,17 @@ public final class WeatherSim {
                 double speed = Math.hypot(windU[c], windV[c]);
                 dust[c] = (float) (smooth((speed - s.dustWind) / (s.dustFull - s.dustWind)) * t.dry[c]
                         * (1 - t.water[c]) * (rain[c] < 0.1 ? 1 : 0));
+                // fog: humid, still air cooling under a clear night sky in low ground (radiation fog), or damp air
+                // over water (sea fog)
+                double humid = smooth((rh - s.fogHumidity) / (1 - s.fogHumidity) * 1.2);
+                double still = smooth((s.fogWind - speed) / s.fogWind);
+                double clearSky = 1 - Math.min(1, cl / 0.4);
+                double radiation = night * still * clearSky * (0.25 + 0.75 * t.hollow[c]) * (1 - t.water[c]);
+                double sea = t.water[c] * smooth((s.fogWind * 1.6 - speed) / (s.fogWind * 1.6)) * 0.7;
+                fog[c] = (float) Math.min(1, humid * Math.max(radiation, sea));
             }
         });
+        plume(dt, s);
         moveStorms(dt, dayTime, s);
         spawn(dt, dayTime, s);
         ticks += s.stepTicks;
@@ -346,6 +371,10 @@ public final class WeatherSim {
 
     /** Semi-Lagrangian: each cell takes what the wind brings from upwind (bilinear). */
     private void advect(float[] f, double scale) {
+        advectWith(f, windU, windV, scale);
+    }
+
+    private void advectWith(float[] f, float[] windU, float[] windV, double scale) {
         float[] src = f;
         float[] out = work;
         IntStream.range(0, t.nz).parallel().forEach(j -> {
@@ -363,6 +392,33 @@ public final class WeatherSim {
             }
         });
         System.arraycopy(out, 0, f, 0, f.length);
+    }
+
+    /**
+     * Orodruin's ash: poured into the air at each volcano, carried by the mid-level wind (a plume travels above the
+     * ground's winds and the
+     * ranges round Mordor: the free upper wind), rained out and settling over {@code ash_hours}.
+     */
+    private void plume(double dt, WeatherSettings s) {
+        double hours = dt / 3600;
+        for (double[] v : t.volcanoes) {
+            int i = (int) Math.round(t.cellX(v[0]));
+            int j = (int) Math.round(t.cellZ(v[1]));
+            ash[t.at(i, j)] += (float) (s.ashRate * hours);
+        }
+        double scale = dt / (t.cell * s.metresPerBlock);
+        // the column rises kilometres above the ranges round Mordor: it rides the free upper wind, not the blocked one
+        float[] upU = new float[ash.length];
+        float[] upV = new float[ash.length];
+        for (int c = 0; c < ash.length; c++) {
+            upU[c] = (float) (baseU[c] * s.midLevelSpeed);
+            upV[c] = (float) (baseV[c] * s.midLevelSpeed);
+        }
+        advectWith(ash, upU, upV, scale);
+        double keep = Math.exp(-hours / s.ashHours);
+        for (int c = 0; c < ash.length; c++) {
+            ash[c] = (float) (ash[c] * keep * Math.exp(-rain[c] * s.ashWashout * hours));
+        }
     }
 
     private void moveStorms(double dt, long dayTime, WeatherSettings s) {
@@ -462,6 +518,6 @@ public final class WeatherSim {
             copy.add(s.copy());
         }
         snapshot = new Snapshot(t, rain.clone(), cloud.clone(), temp.clone(), windU.clone(), windV.clone(), dust.clone(),
-                List.copyOf(copy), ticks);
+                ash.clone(), fog.clone(), List.copyOf(copy), ticks);
     }
 }

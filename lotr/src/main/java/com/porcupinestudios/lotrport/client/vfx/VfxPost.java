@@ -57,7 +57,10 @@ public final class VfxPost {
             best += w[i] * k;
             total += k;
         }
-        return total == 0 ? 0 : best / total;
+        float base = total == 0 ? 0 : best / total;
+        // the weather model's fog (humid, still, clear nights in low ground) thickens or thins the region's mist
+        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        return model < 0 ? base : base * Math.min(1.2f, 0.35f + 0.85f * model);
     }
 
     static void afterLevel(RenderLevelStageEvent event) {

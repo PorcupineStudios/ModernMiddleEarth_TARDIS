@@ -95,6 +95,14 @@ public final class Emitters {
         float rain = level.getRainLevel(1);
         stormKind = fits(spec.storm(), level, mc.player.blockPosition());
         float target = stormKind == null ? 0 : rain;
+        // Orodruin's ash on the wind (the weather model): an ash storm wherever the plume drifts, Mordor or not
+        float ashLevel = StormStyle.ashLevel(com.porcupinestudios.lotrport.client.ClientWeather.ash());
+        if (ashLevel > 0.02f && (stormKind == null || stormKind.kind().equals("ash"))) {
+            if (stormKind == null) {
+                stormKind = StormStyle.ashStorm();
+            }
+            target = Math.max(target, ashLevel);
+        }
         storm += Mth.clamp(target - storm, -0.01f, 0.01f);
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;

@@ -68,5 +68,13 @@
   "detail_scale": 700,
   "detail_strength": 0.8,
   "lightning_per_minute": 3,
-  "sight_km": 150
+  "sight_km": 150,
+  "seasons_from_calendar": true,
+  "ash_per_hour": 6,
+  "ash_hours": 30,
+  "ash_washout": 0.25,
+  "ash_storm": 0.25,
+  "fog_humidity": 0.82,
+  "fog_wind": 4,
+  "fog_hollow_m": 150
 }

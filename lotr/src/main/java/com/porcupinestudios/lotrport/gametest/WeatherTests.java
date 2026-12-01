@@ -286,6 +286,64 @@ public final class WeatherTests {
         helper.succeed();
     }
 
+    /** Orodruin's ash drifts downwind: after a day of westerlies there is far more ash east of it than west. */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
+    public static void ashDriftsDownwindOfOrodruin(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        Terrain t = sim.t;
+        helper.assertTrue(!t.volcanoes.isEmpty(), "no volcano on the map");
+        double[] v = t.volcanoes.get(0);
+        calm(sim, 240, NOON);
+        double east = 0;
+        double west = 0;
+        for (int d = 20000; d <= 80000; d += t.cell) {
+            for (int dz = -20000; dz <= 20000; dz += t.cell) {
+                east += t.sample(sim.ash(), v[0] + d, v[1] + dz);
+                west += t.sample(sim.ash(), v[0] - d, v[1] + dz);
+            }
+        }
+        LotrPort.LOG.info("[weather] Orodruin's ash after a day: {} east, {} west", Math.round(east * 100) / 100.0,
+                Math.round(west * 100) / 100.0);
+        helper.assertTrue(east > 0.5, "no ash downwind: " + east);
+        helper.assertTrue(east > 3 * west, "the ash doesn't drift east: " + east + " against " + west);
+        helper.succeed();
+    }
+
+    /** Fog gathers in low ground on still, clear, humid nights, and there is none over land at noon. */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
+    public static void fogGathersOnStillNights(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        calm(sim, 120, NOON);
+        calm(sim, 20, 21000); // the small hours
+        int night = 0;
+        for (float f : sim.fog()) {
+            night += f > 0.5f ? 1 : 0;
+        }
+        calm(sim, 20, NOON);
+        int noon = 0;
+        float[] fog = sim.fog();
+        for (int c = 0; c < fog.length; c++) { // over land (sea fog may lie at any hour)
+            noon += fog[c] > 0.1f && sim.t.water[c] < 0.5f ? 1 : 0;
+        }
+        LotrPort.LOG.info("[weather] fog: {} cells thick before dawn, {} at noon", night, noon);
+        helper.assertTrue(night > 20, "no fog before dawn: " + night);
+        helper.assertTrue(noon == 0, "fog at noon: " + noon);
+        helper.succeed();
+    }
+
+    /** The seasons follow the calendar's year (Shire Reckoning, from Yule). */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 200)
+    public static void seasonsFollowTheCalendar(GameTestHelper helper) {
+        WeatherSettings s = WeatherSettings.get();
+        for (long day = 0; day < 800; day += 37) {
+            long time = day * 24000;
+            double want = -Math.cos(2 * Math.PI * com.porcupinestudios.lotrport.progress.Calendar.yearFraction(time));
+            helper.assertTrue(!s.calendarSeasons || Math.abs(WeatherSim.summer(time, s) - want) < 1e-9,
+                    "the season on day " + day + " isn't the calendar's");
+        }
+        helper.succeed();
+    }
+
     /** One step costs little (median of ten, wind solve aside). */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 4000)
     public static void aStepIsCheap(GameTestHelper helper) {

@@ -120,9 +120,9 @@ public final class WeatherNet {
         }
     }
 
-    /** rain mm/h, rain level 0-1, thunder 0-1, wind m/s (east, south), cloud 0-1, temperature C, dust 0-1. */
+    /** rain mm/h, rain level 0-1, thunder 0-1, wind m/s (east, south), cloud 0-1, temperature C, dust, ash, fog 0-1. */
     public record Local(float rain, float level, float thunder, float windU, float windV, float cloud, float temperature,
-            float dust) implements CustomPacketPayload {
+            float dust, float ash, float fog) implements CustomPacketPayload {
         public static final Type<Local> TYPE = new Type<>(LotrPort.id("local_weather"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Local> CODEC = StreamCodec.of(
                 (buf, p) -> {
@@ -134,9 +134,11 @@ public final class WeatherNet {
                     buf.writeFloat(p.cloud);
                     buf.writeFloat(p.temperature);
                     buf.writeFloat(p.dust);
+                    buf.writeFloat(p.ash);
+                    buf.writeFloat(p.fog);
                 },
                 buf -> new Local(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                        buf.readFloat(), buf.readFloat(), buf.readFloat()));
+                        buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
 
         @Override
         public Type<Local> type() {

@@ -25,6 +25,8 @@ public final class ClientWeather {
     private static float windU;
     private static float windV;
     private static float cloud;
+    private static float ash;
+    private static float fog;
 
     private ClientWeather() {}
 
@@ -56,6 +58,16 @@ public final class ClientWeather {
         return active() ? rain : 0;
     }
 
+    /** Orodruin's ash in the air here (0-1+), eased. */
+    public static float ash() {
+        return active() ? ash : 0;
+    }
+
+    /** The model's fog here (0-1), eased; -1 when the model doesn't drive the weather. */
+    public static float fog() {
+        return active() ? fog : -1;
+    }
+
     public static float thunder() {
         return active() ? thunder : 0;
     }
@@ -78,6 +90,8 @@ public final class ClientWeather {
         rain += Math.clamp(want - rain, -0.01f, 0.01f);
         thunder += Math.clamp(target.thunder() - thunder, -0.01f, 0.01f);
         cloud += Math.clamp(target.cloud() - cloud, -0.005f, 0.005f);
+        ash += Math.clamp(target.ash() - ash, -0.004f, 0.004f);
+        fog += Math.clamp(target.fog() - fog, -0.003f, 0.003f);
         windU += (target.windU() - windU) * 0.02f;
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);
