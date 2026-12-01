@@ -1,0 +1,61 @@
+{
+  "vague_clarity": 0.35,
+  "vague": {
+    "radius": 32,
+    "step": 4,
+    "max_figures": 24
+  },
+  "full": {
+    "radius": 24,
+    "step": 1,
+    "max_figures": 48
+  },
+  "vague_offset": 24,
+  "refresh_ticks": 20,
+  "exhaustion_per_second": 0.05,
+  "sense_chance": 0.25,
+  "win_view_ticks": 1200,
+  "lose_cooldown_ticks": 1200,
+  "loser_effects": [
+    {
+      "id": "minecraft:darkness",
+      "duration": 200
+    },
+    {
+      "id": "minecraft:slowness",
+      "duration": 300,
+      "amplifier": 1
+    },
+    {
+      "id": "minecraft:nausea",
+      "duration": 160
+    }
+  ],
+  "crafted": {
+    "will": 0.8,
+    "eye_chance": 1.5,
+    "color": "#5A6478"
+  },
+  "battle": {
+    "pulse_period": 20,
+    "beat_window": 0.25,
+    "strong_push": 0.07,
+    "weak_push": -0.02,
+    "push_cooldown": 3,
+    "max_ticks": 1200,
+    "defender_drift": 0.0004,
+    "level_bonus": 0.01,
+    "level_cap": 30
+  },
+  "eye": {
+    "chance": 0.08,
+    "will": 1.0,
+    "accuracy": 0.7,
+    "spared_factions": [
+      "lotr_port:mordor",
+      "lotr_port:dol_guldur",
+      "lotr_port:angmar"
+    ],
+    "clarity_ticks": 6000
+  }
+}

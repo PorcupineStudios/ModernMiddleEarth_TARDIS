@@ -120,6 +120,10 @@ public final class LotrClient {
         ShieldDesigns.init();
         com.porcupinestudios.lotrport.progress.TitleNet.listHandler = LotrTitlesScreen::show;
         com.porcupinestudios.lotrport.progress.ShieldNet.capeHandler = CapeScreen::show;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.openHandler = PalantirScreen::open;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.visionHandler = PalantirScreen::see;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.battleHandler = PalantirScreen::battle;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.closedHandler = PalantirScreen::closed;
         com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
         com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;

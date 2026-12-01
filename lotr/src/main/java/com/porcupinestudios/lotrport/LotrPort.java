@@ -200,6 +200,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.progress.TitleNet.register(modBus); // the title screen
         com.porcupinestudios.lotrport.social.Fellowships.register(); // LOTR's fellowships on player groups
         com.porcupinestudios.lotrport.social.FellowshipNet.register(modBus); // the fellowship screen
+        com.porcupinestudios.lotrport.palantir.Palantiri.register(modBus); // seeing-stones (docs/plans/palantiri.md)
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             LotrCommand.register(event.getDispatcher());
             FactionCommand.register(event.getDispatcher());
