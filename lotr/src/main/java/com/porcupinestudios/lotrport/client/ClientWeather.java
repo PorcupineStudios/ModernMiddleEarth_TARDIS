@@ -54,6 +54,11 @@ public final class ClientWeather {
     }
 
     /** Rain (0-1, as the level's rain) and thunder (0-1) here, eased; 0 when the model doesn't drive the weather. */
+    /** The rain or snow falling here (mm/h of water), from the model; 0 when it doesn't drive the weather. */
+    public static float rainRate() {
+        return active() ? target.rain() : 0;
+    }
+
     public static float rain() {
         return active() ? rain : 0;
     }

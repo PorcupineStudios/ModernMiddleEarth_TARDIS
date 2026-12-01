@@ -1,0 +1,32 @@
+# Rain drawn by intensity (client/Precipitation): a low put in over the Shire, its rain watched as it comes (the
+# /lotr_weather lines give the rate at each shot); then LOTR's leaves in winter (Lothlorien's mallorns keep their
+# gold). Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/tp @s 704 ~6 -320 -60 5
+/lotr_weather storm 20 6000 0
+/tick sprint 1200
+wait 400
+/lotr_weather
+shot precip_01_edge
+/tick sprint 1800
+wait 400
+/lotr_weather
+shot precip_02_heavier
+/lotr_weather clear
+/lotr_season winter
+/spreadplayers 50496 19776 0 1 false @s
+wait 700
+/tp @s ~ ~3 ~ 90 0
+wait 400
+/lotr_season
+shot precip_03_lorien_winter
+quit

@@ -51,6 +51,16 @@ public final class SeasonTests {
         helper.succeed();
     }
 
+    /** Rain or snow: snow below freezing at any rate, light snow a little above it, heavier falls there rain. */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
+    public static void lightSnowFallsAboveFreezing(GameTestHelper helper) {
+        helper.assertTrue(Seasons.snows(-1, 6), "heavy fall below freezing isn't snow");
+        helper.assertTrue(Seasons.snows(1.5, 0.4), "light fall at 1.5 C isn't snow");
+        helper.assertTrue(!Seasons.snows(1.5, 3), "heavy fall at 1.5 C is snow");
+        helper.assertTrue(!Seasons.snows(3.5, 0.2), "a drizzle at 3.5 C is snow");
+        helper.succeed();
+    }
+
     /**
      * Snow and ice by the season, from the model's temperature: the far north is below freezing all of a midwinter
      * day and above the thaw at a midsummer noon; Eriador doesn't reach snow at any hour of a midsummer day; the

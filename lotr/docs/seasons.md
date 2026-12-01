@@ -32,3 +32,25 @@
   the far north frozen all of a midwinter day (warmest -3.7 C) and thawing at a midsummer noon (3.4 C), Eriador above
   the snow line all of a midsummer day (16.8 C at its coldest), the northern ranges' highest peak frozen at a
   midsummer noon.
+- **Every LOTR leaf block takes the season** (2026-12-01; Nora: "Make sure LOTR leaves are all tintable"): LOTR's leaf
+  models have vanilla's leaves tint index, so `SeasonLook.leafColours` gives every `*_leaves` block a colour handler
+  multiplying its texture by its kind's seasonal tint (`leaves` in `colours.json`: `deciduous` gold-olive in autumn
+  and dun in winter, `mallorn` gold from autumn till spring, `larch`, and every block not listed `evergreen`, a gentle
+  shift); fallen leaves follow their tree's kind (the converter's `fallen_tint.py` puts the tint index on all 44
+  fallen leaves models), except fallen oak, dark oak and acacia, which take the biome's foliage colour. 79 blocks.
+- **Falling leaves in autumn** (`SeasonLook.fallingLeaves`, an emitter in `client/vfx/Emitters`): the `lotr_port:leaf`
+  particle from the canopy, by how far into autumn it is and the biome's season scale (`falling_leaves`).
+- **Light snow above freezing** (`Seasons.snows`): snow below `snow_below` (0.5 C) at any rate, and up to
+  `light_snow_below` (2.5 C) while the fall is under `light_snow_rate` (1 mm/h); heavier falls there are rain. Snow
+  only settles below `snow_below`. GameTest `lightSnowFallsAboveFreezing`.
+- **Rain and snow drawn by intensity** (`client/Precipitation`, client mixin `LevelRendererPrecipitationMixin`): a
+  share of the rain columns round the camera, picked by a hash of each column, falls with the local intensity (from
+  `min_density` 0.15 in a drizzle to all at `full_at` 0.7 of the rain level); light snow above freezing stays sparse
+  (`light_snow_density`). Packs draw the same columns. Data `storm_style.json` `precipitation`. Seen headless: sparse
+  streaks at 0.8 mm/h, fewer at 0.4.
+- **Time travel**: the season is the date's, and a traveller's date comes from the clock history (`weather/Clock`;
+  `lotr/docs/weather.md`), so the client draws the season of the moment they are in (`SeasonLook.dayTime`).
+- The thaw was checked headless (`devscripts/thaw_count.txt`; the dev save's `randomTickSpeed` is 0, so the script
+  sets 3 during the sprint): 169 three-layer snow patches laid in the Shire, 57 left after a sprinted midsummer at
+  27.5 C.
+

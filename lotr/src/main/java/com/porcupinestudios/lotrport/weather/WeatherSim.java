@@ -41,8 +41,13 @@ public final class WeatherSim {
     /** Rain fallen since the counter was reset (mm), for checks. */
     public final float[] rainTotal;
     private final List<Storm> storms = new ArrayList<>();
-    private final Random random;
+    /** The step's random numbers: drawn afresh from the seed and the step's game time, so any step replays alike. */
+    private Random random;
+    private final long seed;
+    /** The game time (overworld ticks) this state is at. */
     private long ticks;
+    /** Commands (storms put in, cleared, the Darkness) waiting for the next step, in the order given. */
+    private final List<Command> pending = new ArrayList<>();
     private int nextId = 1;
     private volatile Snapshot snapshot;
 
@@ -76,6 +81,7 @@ public final class WeatherSim {
         ash = new float[n];
         fog = new float[n];
         rainTotal = new float[n];
+        this.seed = seed;
         random = new Random(seed);
         for (int c = 0; c < n; c++) {
             temp[c] = t.baseTemp[c];
@@ -144,7 +150,84 @@ public final class WeatherSim {
         return darkness;
     }
 
-    /** Restores saved state. */
+    /**
+     * Everything that carries the weather from one step to the next (the rest is worked out afresh each step from
+     * these, the day time and the seed): enough to go on exactly where it was (a save, a keyframe, time travel).
+     */
+    public record State(long ticks, int nextId, long darkness, float[] vapour, float[] cloud, float[] lift, float[] ash,
+            float[] rain, List<Storm> storms) {}
+
+    public synchronized State state() {
+        List<Storm> copy = new ArrayList<>();
+        for (Storm st : storms) {
+            copy.add(st.copy());
+        }
+        return new State(ticks, nextId, darkness, vapour.clone(), cloud.clone(), lift.clone(), ash.clone(),
+                rain.clone(), copy);
+    }
+
+    /** Puts a whole state back (a save, a keyframe); arrays of the wrong size are left as they are. */
+    public synchronized void restore(State st) {
+        ticks = st.ticks();
+        nextId = st.nextId();
+        darkness = st.darkness();
+        copyIn(st.vapour(), vapour);
+        copyIn(st.cloud(), cloud);
+        copyIn(st.lift(), lift);
+        copyIn(st.ash(), ash);
+        copyIn(st.rain(), rain); // the last step's rain cools the next step's air
+        storms.clear();
+        for (Storm x : st.storms()) {
+            storms.add(x.copy());
+        }
+        publish();
+    }
+
+    private static void copyIn(float[] from, float[] to) {
+        if (from != null && from.length == to.length) {
+            System.arraycopy(from, 0, to, 0, to.length);
+        }
+    }
+
+    /**
+     * Rounds the carried fields to half precision, as a keyframe stores them: done to the live model at each
+     * keyframe too, so a replay from the keyframe is the same, bit for bit, as what was played.
+     */
+    public synchronized void quantize() {
+        for (float[] f : new float[][] {vapour, cloud, lift, ash, rain}) {
+            for (int c = 0; c < f.length; c++) {
+                f[c] = Float.float16ToFloat(Float.floatToFloat16(f[c]));
+            }
+        }
+    }
+
+    public synchronized void setTicks(long gameTime) {
+        ticks = gameTime;
+    }
+
+    /** A command from outside (put in a storm, clear storms near a place, the Darkness), applied before a step. */
+    public record Command(long gameTime, String kind, Storm storm, double x, double z, double value) {}
+
+    /** Queues a command; it takes effect before the next step (so a replay applies it at the same point). */
+    public synchronized void queue(Command c) {
+        pending.add(c);
+    }
+
+    /** Applies the commands given by the end of this step (game time {@code ticks + stepTicks}); later ones wait. */
+    private void applyPending(long upTo) {
+        List<Command> now = new ArrayList<>();
+        pending.removeIf(c -> c.gameTime() <= upTo && now.add(c));
+        for (Command c : now) {
+            switch (c.kind()) {
+                case "storm" -> add(c.storm().copy());
+                case "clear" -> storms.removeIf(st -> Math.hypot(st.x - c.x(), st.z - c.z()) < c.value());
+                case "darkness" -> darkness = Math.max(0, Math.round(c.value() * 24000));
+                default -> { }
+            }
+        }
+    }
+
+    /** Restores saved state (the first save layout: the clock, storms and vapour only). */
     public synchronized void restore(long ticks, List<Storm> saved, float[] savedVapour) {
         this.ticks = ticks;
         storms.clear();
@@ -252,6 +335,9 @@ public final class WeatherSim {
     /** Advances the model one step; {@code dayTime} is the level's day time (seasons, hours). */
     public synchronized void step(long dayTime) {
         WeatherSettings s = WeatherSettings.get();
+        applyPending(ticks + s.stepTicks);
+        // this step's random numbers depend only on the seed and the step's game time
+        random = new Random(seed ^ (Math.floorDiv(ticks, Math.max(1, s.stepTicks)) * 0x9E3779B97F4A7C15L));
         int n = t.nx * t.nz;
         double dt = s.seconds(s.stepTicks);
         wind(dayTime, s);

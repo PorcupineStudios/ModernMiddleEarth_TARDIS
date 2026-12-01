@@ -1,0 +1,26 @@
+# Rain drawn by intensity (client/Precipitation): a deep low put in over the Shire; shots as its rain builds, with
+# the rate from /lotr_weather at each. Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/tp @s 704 ~6 -320 -60 5
+/lotr_weather storm 30
+wait 300
+/lotr_weather
+shot density_01
+/tick sprint 400
+wait 300
+/lotr_weather
+shot density_02
+/tick sprint 800
+wait 300
+/lotr_weather
+shot density_03
+quit

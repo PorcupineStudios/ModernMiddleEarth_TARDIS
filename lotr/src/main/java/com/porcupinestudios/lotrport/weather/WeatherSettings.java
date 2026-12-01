@@ -109,6 +109,10 @@ public final class WeatherSettings {
     public final double seaFromLandKm;
     public final double lowlandM;
     public final double lowlandKm;
+    // keyframes for time travel (WeatherHistory)
+    public final double keyframeDays;
+    public final double keyframeKeepDays;
+    public final double keyframeThinDays;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -205,6 +209,9 @@ public final class WeatherSettings {
         seaFromLandKm = GsonHelper.getAsDouble(o, "sea_from_land_km", 120);
         lowlandM = GsonHelper.getAsDouble(o, "lowland_m", 800);
         lowlandKm = GsonHelper.getAsDouble(o, "lowland_km", 150);
+        keyframeDays = GsonHelper.getAsDouble(o, "keyframe_days", 2);
+        keyframeKeepDays = GsonHelper.getAsDouble(o, "keyframe_keep_days", 30);
+        keyframeThinDays = GsonHelper.getAsDouble(o, "keyframe_thin_days", 20);
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());

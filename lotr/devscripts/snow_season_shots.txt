@@ -1,0 +1,30 @@
+# Snow and the thaw by season (season/Seasons): Forodwaith's snow melts in a sprinted midsummer and falls again in a
+# midwinter storm. Creative mode (random ticks and snowfall only run near players who aren't spectators). Seed 12345,
+# save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/spreadplayers 55616 -90304 0 1 false @s
+wait 700
+/tp @s 55616 ~8 -90304 0 30
+wait 200
+/lotr_season
+shot snow_01_start
+/lotr_season summer
+/tick sprint 9000
+wait 300
+/lotr_season
+shot snow_02_midsummer_after_thaw
+/lotr_season winter
+/lotr_weather storm 25
+/tick sprint 6000
+wait 300
+/lotr_season
+/lotr_weather
+shot snow_03_midwinter_storm
+quit

@@ -22,7 +22,8 @@
     "PlayerSkinMixin",
     "TitleScreenMixin",
     "ShieldItemMixin",
-    "BiomeColourMixin"
+    "BiomeColourMixin",
+    "LevelRendererPrecipitationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

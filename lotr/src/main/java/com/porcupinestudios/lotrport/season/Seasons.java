@@ -51,6 +51,8 @@ public final class Seasons {
     /** Set by the client: whether this thread is the client's, and the model's temperature at a place there. */
     public static volatile BooleanSupplier clientThread = () -> false;
     public static volatile ToDoubleFunction<BlockPos> clientTemperature = p -> Double.NaN;
+    /** Set by the client: the rain or snow falling at a place there (mm/h). */
+    public static volatile ToDoubleFunction<BlockPos> clientRate = p -> 0;
 
     private Seasons() {}
 
@@ -112,6 +114,30 @@ public final class Seasons {
         return clientThread.getAsBoolean() ? clientTemperature.applyAsDouble(pos) : Double.NaN;
     }
 
+    /**
+     * Whether precipitation falls as snow: below {@code snow_below}, or up to {@code light_snow_below} while it is
+     * light (under {@code light_snow_rate} mm/h: light snow falls a little above freezing, cooled as it evaporates
+     * into drier air, while heavier falls melt to rain).
+     */
+    public static boolean snows(double t, double rate) {
+        return t < num("snow_below", 0.5) || t < num("light_snow_below", 2.5) && rate < num("light_snow_rate", 1.0);
+    }
+
+    /** The rain or snow falling at a block (mm/h) for a Middle-earth biome's question with no level (see temperature). */
+    public static double rate(BlockPos pos) {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.isSameThread()) {
+            ServerLevel me = com.porcupinestudios.lotrport.world.LotrDimensions.middleEarth(server);
+            WeatherSim sim = me == null ? null : Weathers.sim(me);
+            if (sim == null) {
+                return 0;
+            }
+            var snap = sim.snapshot();
+            return snap.t().sample(snap.rain(), pos.getX() + 0.5, pos.getZ() + 0.5);
+        }
+        return clientThread.getAsBoolean() ? clientRate.applyAsDouble(pos) : 0;
+    }
+
     /** {@code /lotr_season}: the season here; {@code /lotr_season <season>} (ops) moves the date to its middle. */
     public static void registerCommands(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("lotr_season").executes(ctx -> {
@@ -119,9 +145,12 @@ public final class Seasons {
             Season s = of(level.getDayTime());
             double t = temperature(level, BlockPos.containing(ctx.getSource().getPosition()));
             String[] thirds = {"early", "mid", "late"};
+            BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+            boolean me = middleEarth(level.getBiome(at).value());
             ctx.getSource().sendSuccess(() -> Component.literal(thirds[s.third()] + " "
                     + s.kind().name().toLowerCase() + " (" + Math.round(s.year() * 365) + " days from Yule)"
-                    + (Double.isNaN(t) ? "" : String.format(", %.1f C here", t))).append(", ")
+                    + (Double.isNaN(t) ? "" : String.format(", %.1f C here", t))
+                    + (me ? "" : " (this biome keeps its own temperature)")).append(", ")
                     .append(Calendar.describe(level)), false);
             return 1;
         }).then(Commands.argument("season", StringArgumentType.word()).requires(src -> src.hasPermission(2))

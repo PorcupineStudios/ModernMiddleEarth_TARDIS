@@ -151,6 +151,23 @@ public final class WeatherNet {
         }
     }
 
+    /**
+     * How far a time traveller's date is from the present's (day-time ticks; 0 in the present), so the client draws
+     * the season of the moment they are in (client/SeasonLook).
+     */
+    public record DayOffset(long ticks) implements CustomPacketPayload {
+        public static final Type<DayOffset> TYPE = new Type<>(LotrPort.id("day_offset"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DayOffset> CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeVarLong(p.ticks), buf -> new DayOffset(buf.readVarLong()));
+
+        @Override
+        public Type<DayOffset> type() {
+            return TYPE;
+        }
+    }
+
+    public static Consumer<DayOffset> dayOffsetHandler = p -> { };
+
     private WeatherNet() {}
 
     public static void register(IEventBus modBus) {
@@ -159,6 +176,7 @@ public final class WeatherNet {
             r.playToClient(Local.TYPE, Local.CODEC, (p, ctx) -> ctx.enqueueWork(() -> handler.accept(p)));
             r.playToClient(Storms.TYPE, Storms.CODEC, (p, ctx) -> ctx.enqueueWork(() -> stormsHandler.accept(p)));
             r.playToClient(WindMap.TYPE, WindMap.CODEC, (p, ctx) -> ctx.enqueueWork(() -> mapHandler.accept(p)));
+            r.playToClient(DayOffset.TYPE, DayOffset.CODEC, (p, ctx) -> ctx.enqueueWork(() -> dayOffsetHandler.accept(p)));
             r.playToServer(MapRequest.TYPE, MapRequest.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
                     WindMap map = mapSource.apply(sp);

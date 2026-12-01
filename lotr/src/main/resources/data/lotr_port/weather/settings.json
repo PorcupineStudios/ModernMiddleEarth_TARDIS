@@ -109,5 +109,8 @@
   "ash_shade": 0.8,
   "sea_from_land_km": 120,
   "lowland_m": 800,
-  "lowland_km": 150
+  "lowland_km": 150,
+  "keyframe_days": 2,
+  "keyframe_keep_days": 30,
+  "keyframe_thin_days": 20
 }

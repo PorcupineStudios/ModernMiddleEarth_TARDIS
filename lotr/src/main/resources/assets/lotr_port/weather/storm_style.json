@@ -75,5 +75,10 @@
     "max_km": 40,
     "ease_seconds": 6,
     "pack_horizon_deg": 6
+  },
+  "precipitation": {
+    "min_density": 0.15,
+    "full_at": 0.7,
+    "light_snow_density": 0.3
   }
 }

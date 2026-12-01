@@ -238,8 +238,15 @@ public final class LotrClient {
                 .toArray(net.minecraft.world.level.block.Block[]::new);
     }
 
+    /** The seasons' leaf tint resolvers (client/SeasonLook). */
+    @SubscribeEvent
+    public static void colorResolvers(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ColorResolvers event) {
+        SeasonLook.resolvers(event);
+    }
+
     @SubscribeEvent
     public static void blockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+        SeasonLook.leafColours(event); // LOTR's deciduous leaves change with the seasons
         event.register((state, level, pos, tint) -> level != null && pos != null
                 ? net.minecraft.client.renderer.BiomeColors.getAverageFoliageColor(level, pos)
                 : net.minecraft.world.level.FoliageColor.getDefaultColor(), tintedFallen());

@@ -6,5 +6,7 @@
   "snow_melt_above": 2.0,
   "snow_melt_chance": 0.35,
   "ice_melt_above": 1.5,
-  "ice_melt_chance": 0.2
+  "ice_melt_chance": 0.2,
+  "light_snow_below": 2.5,
+  "light_snow_rate": 1.0
 }

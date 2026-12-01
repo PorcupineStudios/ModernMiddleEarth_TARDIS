@@ -93,3 +93,29 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   against 8 upwind), their rain shadow (18 mm on the western slopes, 9 in the Anduin vale over two calm days), a low
   drifts east and deepens at sea, lows fill over land and faster over mountains, rain only under a low, the wind hooks,
   storms in sight and the wind map, a step's cost.
+- **Deterministic, for time travel and reloading** (2026-12-01; Nora: "keep everything compatible with the time
+  travel delta tracker, time traveling should take you to the same season and weather should be deterministic so
+  that it can be reloaded properly"):
+  - The model's clock is game time (`WeatherSim.ticks`); the live model always steps up to the current tick, catching
+    up if a step ran long (`Weathers.advance`), each step with the day time the clock gives for its end.
+  - Each step's random numbers come from the seed and the step's game time, not one running generator.
+  - Commands (`storm`, `thunderstorm`, `clear`, `darkness`) are queued and applied before the step whose end they
+    fall in, and logged in the world history log (`lotr_port:weather_command`), so a replay applies them at the same
+    point.
+  - `weather/Clock` logs a `lotr_port:day_clock` mark whenever day time and game time part (`/time set`, the
+    daylight cycle stopped or started), so `Clock.dayTimeAt` gives the date of any past tick.
+  - The save (`WeatherData`, `dataVersion` 2) keeps everything carried between steps at full precision (the clock,
+    storms, the Darkness, vapour, cloud, rising air, ash and the last step's rain), so a reloaded world goes on
+    exactly; version 1 saves are read (their clock is set to the game time).
+  - Keyframes (`WeatherHistory`, file `lotr_port_weather_history`): the state at half precision every
+    `keyframe_days` (2) of game time, kept for `keyframe_keep_days` (30), then one per `keyframe_thin_days` (20); the
+    live model is rounded the same way at that moment, so a replay from a keyframe is exact. `Weathers.rebuild(level,
+    t)` gives the weather at any past tick (the keyframe before, the logged commands since, stepped forward).
+  - A time traveller (`Providers.timeOf`) gets the local weather, storms in sight and the date (`WeatherNet.DayOffset`,
+    so the client's season is that moment's) of the moment they are in, rebuilt off the server thread and stepped on
+    as their tick moves; a `TimeShiftEvent` starts it again. A `HistoryRewindEvent` puts the live weather back to that
+    tick and drops the later keyframes.
+  - Not covered: changing the weather settings with `/reload` changes what a replay gives.
+  - GameTests `WeatherReplayTests`: five days played with a storm put in, rebuilt from the last keyframe, the same bit
+    for bit; a saved state goes on exactly as the live one; the clock across a day-time jump.
+

@@ -39,7 +39,7 @@ public abstract class BiomeSeasonMixin {
             target = "Lnet/minecraft/world/level/biome/Biome;coldEnoughToSnow(Lnet/minecraft/core/BlockPos;)Z"))
     private boolean lotrPort$snowsBySeason(Biome biome, BlockPos pos, Operation<Boolean> original) {
         double t = Seasons.middleEarth(biome) ? Seasons.temperature(pos) : Double.NaN;
-        return Double.isNaN(t) ? original.call(biome, pos) : t < Seasons.num("snow_below", 0.5);
+        return Double.isNaN(t) ? original.call(biome, pos) : Seasons.snows(t, Seasons.rate(pos));
     }
 
     private static double live(Biome biome, LevelReader level, BlockPos pos) {

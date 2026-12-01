@@ -53,9 +53,19 @@ public final class SeasonLook {
     private SeasonLook() {}
 
     /** Called once from the client setup. */
+    /** A time traveller's date minus the present's (day-time ticks), from the server; 0 in the present. */
+    private static volatile long dayOffset;
+
+    /** The day time of the moment the player is in (their season, under time travel). */
+    public static long dayTime(ClientLevel level) {
+        return level.getDayTime() + dayOffset;
+    }
+
     static void init() {
+        com.porcupinestudios.lotrport.net.WeatherNet.dayOffsetHandler = p -> dayOffset = p.ticks();
         Seasons.clientThread = () -> Minecraft.getInstance().isSameThread();
         Seasons.clientTemperature = SeasonLook::temperature;
+        Seasons.clientRate = p -> ClientWeather.rainRate();
     }
 
     /** The model's temperature at a block from the player's (the lapse rate for the height between). */
@@ -96,6 +106,7 @@ public final class SeasonLook {
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
         Seasons.learnBiomes(event.getPlayer().level().registryAccess());
+        dayOffset = 0;
         RULES.clear();
         step = Integer.MIN_VALUE;
     }
@@ -109,7 +120,7 @@ public final class SeasonLook {
         }
         boolean want = LotrClientConfig.VFX_SEASON_COLOURS.get();
         int steps = Math.max(4, GsonHelper.getAsInt(data(), "steps", 96));
-        Season s = Seasons.of(level.getDayTime());
+        Season s = Seasons.of(dayTime(level));
         int q = want ? (int) Math.floor(s.year() * steps) : -1;
         if (q != step || want != on) {
             if (RULES.isEmpty()) {
@@ -134,6 +145,13 @@ public final class SeasonLook {
         float cold = GsonHelper.getAsFloat(d, "cold_full", 0.55f);
         float warm = GsonHelper.getAsFloat(d, "warm_none", 1.15f);
         Tints grass = tints(GsonHelper.getAsJsonObject(d, "grass", new JsonObject()));
+        JsonObject kinds = GsonHelper.getAsJsonObject(GsonHelper.getAsJsonObject(d, "leaves", new JsonObject()), "kinds",
+                new JsonObject());
+        Tints[] lk = new Tints[LEAF_KINDS.length];
+        for (int i = 0; i < LEAF_KINDS.length; i++) {
+            lk[i] = kinds.has(LEAF_KINDS[i]) ? tints(kinds.getAsJsonObject(LEAF_KINDS[i])) : null;
+        }
+        leafKinds = lk;
         Tints foliage = tints(GsonHelper.getAsJsonObject(d, "foliage", new JsonObject()));
         level.registryAccess().registry(Registries.BIOME).ifPresent(r -> r.entrySet().forEach(e -> {
             ResourceLocation id = e.getKey().location();
@@ -216,6 +234,127 @@ public final class SeasonLook {
         return (c & 0xFF000000) | Math.round(r) << 16 | Math.round(g) << 8 | Math.round(b);
     }
 
+    /** The leaf kinds of {@code leaves} in the data, each with its own tint resolver (and tint cache). */
+    private static final String[] LEAF_KINDS = {"deciduous", "mallorn", "larch", "evergreen"};
+    /** Fallen leaves that take the biome's foliage colour (client/LotrClient) instead of a kind's tint. */
+    private static final java.util.Set<String> FOLIAGE_FALLEN = java.util.Set.of("fallen_oak_leaves",
+            "fallen_dark_oak_leaves", "fallen_acacia_leaves");
+    private static final net.minecraft.world.level.ColorResolver[] LEAF_RESOLVERS = new net.minecraft.world.level.ColorResolver[LEAF_KINDS.length];
+
+    static {
+        for (int i = 0; i < LEAF_KINDS.length; i++) {
+            int k = i;
+            LEAF_RESOLVERS[i] = (biome, x, z) -> leafTint(biome, k);
+        }
+    }
+
+    /** Mod bus: the leaf kinds' tint resolvers (each gets a tint cache, cleared with the rest at each step). */
+    static void resolvers(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ColorResolvers event) {
+        for (var r : LEAF_RESOLVERS) {
+            event.register(r);
+        }
+    }
+
+    /**
+     * Mod bus: LOTR's leaf blocks (their models have the leaves' tint index, their textures their own colours)
+     * multiplied by their kind's seasonal tint, from {@code leaves} in the data; evergreens are left alone.
+     */
+    static void leafColours(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+        JsonObject leaves = GsonHelper.getAsJsonObject(readFile(), "leaves", new JsonObject());
+        JsonObject blocks = GsonHelper.getAsJsonObject(leaves, "blocks", new JsonObject());
+        String fallback = GsonHelper.getAsString(leaves, "default", "evergreen");
+        java.util.Map<String, java.util.List<net.minecraft.world.level.block.Block>> byKind = new java.util.HashMap<>();
+        for (var e : net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet()) {
+            ResourceLocation id = e.getKey().location();
+            String name = id.getPath();
+            if (!id.getNamespace().equals(LotrPort.MOD_ID) || !name.endsWith("_leaves") || FOLIAGE_FALLEN.contains(name)) {
+                continue;
+            }
+            String tree = name.startsWith("fallen_") ? name.substring("fallen_".length()) : name; // a tree's own kind
+            String kind = blocks.has(tree) ? blocks.get(tree).getAsString() : fallback;
+            byKind.computeIfAbsent(kind, k -> new java.util.ArrayList<>()).add(e.getValue());
+        }
+        int total = 0;
+        for (int i = 0; i < LEAF_KINDS.length; i++) {
+            var resolver = LEAF_RESOLVERS[i];
+            var list = byKind.getOrDefault(LEAF_KINDS[i], java.util.List.of());
+            total += list.size();
+            event.register((state, level, pos, tint) -> level != null && pos != null
+                    ? level.getBlockTint(pos, resolver) : 0xFFFFFF,
+                    list.toArray(new net.minecraft.world.level.block.Block[0]));
+        }
+        LotrPort.LOG.info("[season] {} leaf blocks tinted by season", total);
+    }
+
+    /** The data read straight from the mod's own file (colour handlers are registered before resources load). */
+    private static JsonObject readFile() {
+        try (var in = SeasonLook.class.getResourceAsStream("/assets/lotr_port/season/colours.json")) {
+            return in == null ? new JsonObject()
+                    : JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+        } catch (Exception e) {
+            return new JsonObject();
+        }
+    }
+
+    private static final Map<Biome, int[]> LEAF_TINTS = Collections.synchronizedMap(new IdentityHashMap<>());
+
+    /** The multiplier for a leaf kind in a biome this season (white = unchanged). */
+    private static int leafTint(Biome biome, int kind) {
+        Rule r = on ? RULES.get(biome) : null;
+        if (r == null || r.grass == null || r.scale <= 0) {
+            return 0xFFFFFF;
+        }
+        float[] w = weights;
+        Tints t = leafKinds[kind];
+        if (t == null) {
+            return 0xFFFFFF;
+        }
+        float red = 255;
+        float g = 255;
+        float b = 255;
+        for (int i = 0; i < 4; i++) {
+            float a = w[i] * t.amount[i] * r.scale;
+            if (a > 0) {
+                red += ((t.tint[i] >> 16 & 255) - red) * a;
+                g += ((t.tint[i] >> 8 & 255) - g) * a;
+                b += ((t.tint[i] & 255) - b) * a;
+            }
+        }
+        return Math.round(red) << 16 | Math.round(g) << 8 | Math.round(b);
+    }
+
+    private static volatile Tints[] leafKinds = new Tints[LEAF_KINDS.length];
+
+    /**
+     * Leaves falling from the canopy in autumn where the player is ({@code falling_leaves} in the data), its rate by
+     * how far into autumn it is and how cold the biome is; null when none fall.
+     */
+    public static com.porcupinestudios.lotrport.client.vfx.VfxSpec.Emitter fallingLeaves(ClientLevel level, BlockPos pos) {
+        if (!on) {
+            return null;
+        }
+        Rule r = RULES.get(level.getBiome(pos).value());
+        if (r == null || r.grass == null || r.scale <= 0) {
+            return null;
+        }
+        float autumn = (float) Seasons.of(dayTime(level)).weights()[3];
+        JsonObject f = GsonHelper.getAsJsonObject(data(), "falling_leaves", new JsonObject());
+        float rate = GsonHelper.getAsFloat(f, "rate", 10) * autumn * r.scale;
+        if (rate < 0.05f) {
+            return null;
+        }
+        JsonArray h = f.has("height") ? f.getAsJsonArray("height") : null;
+        JsonArray cs = f.has("colors") ? f.getAsJsonArray("colors") : new JsonArray();
+        int[] colors = new int[cs.size()];
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = Integer.parseInt(cs.get(i).getAsString().replace("#", ""), 16);
+        }
+        return new com.porcupinestudios.lotrport.client.vfx.VfxSpec.Emitter("lotr_port:leaf", rate, "canopy",
+                GsonHelper.getAsFloat(f, "radius", 20), h == null ? 0 : h.get(0).getAsFloat(),
+                h == null ? 0.6f : h.get(1).getAsFloat(), "any", "any", colors, 1);
+    }
+
     /** The seasonal grade's offset to grade value {@code i} (ColorGrade), in Middle-earth. */
     static float grade(int i, double pt) {
         Minecraft mc = Minecraft.getInstance();
@@ -228,7 +367,7 @@ public final class SeasonLook {
             return 0;
         }
         JsonObject g = GsonHelper.getAsJsonObject(data(), "grade", new JsonObject());
-        double[] w = Seasons.of(mc.level.getDayTime()).weights();
+        double[] w = Seasons.of(dayTime(mc.level)).weights();
         String[] names = {"winter", "spring", "summer", "autumn"};
         float off = 0;
         for (int k = 0; k < 4; k++) {

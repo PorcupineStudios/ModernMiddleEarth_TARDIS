@@ -129,6 +129,15 @@ public final class Emitters {
                 emit(mc, level, e, spec, px, py, pz, r);
             }
         }
+        // autumn: leaves fall from the canopy everywhere the season turns them (client/SeasonLook)
+        VfxSpec.Emitter leaves = com.porcupinestudios.lotrport.client.SeasonLook.fallingLeaves(level,
+                mc.player.blockPosition());
+        if (leaves != null) {
+            int n = count(leaves.rate() / 20.0 * amount, r);
+            for (int i = 0; i < n; i++) {
+                emit(mc, level, leaves, spec, px, py, pz, r);
+            }
+        }
         if (stormKind != null && storm > 0.02f) {
             stormParticles(mc, level, px, py, pz, r, amount);
         }

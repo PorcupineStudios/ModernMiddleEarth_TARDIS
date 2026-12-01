@@ -42,6 +42,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Weathers {
     private static final Map<ResourceKey<Level>, WeatherSim> SIMS = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Boolean> BUSY = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, WeatherHistory> HISTORY = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, WeatherData> DATA = new ConcurrentHashMap<>();
+    /** The weather of the moment each time traveller is in (rebuilt from keyframes), and those being worked out. */
+    private static final Map<java.util.UUID, WeatherSim> PAST = new ConcurrentHashMap<>();
+    private static final Map<java.util.UUID, Boolean> PAST_BUSY = new ConcurrentHashMap<>();
+    /** History entries for weather commands (storms put in, cleared, the Darkness), replayed at the same tick. */
+    public static final ResourceLocation COMMAND = LotrPort.id("weather_command");
 
     private Weathers() {}
 
@@ -58,6 +65,12 @@ public final class Weathers {
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
         NeoForge.EVENT_BUS.addListener(Weathers::commands);
+        Clock.register();
+        NeoForge.EVENT_BUS.addListener(Weathers::rewind);
+        NeoForge.EVENT_BUS.addListener((com.porcupinestudios.ringbearer.api.history.TimeShiftEvent e) -> {
+            PAST.remove(e.player().getUUID());
+            sendOffset(e.player(), e.time());
+        });
         WeatherNet.mapSource = player -> {
             WeatherSim sim = sim(player.level());
             return sim == null ? null : windMap(sim.snapshot(), 2);
@@ -199,19 +212,26 @@ public final class Weathers {
             return;
         }
         WeatherData data = level.getDataStorage().computeIfAbsent(WeatherData.FACTORY, WeatherData.FILE);
+        WeatherHistory hist = level.getDataStorage().computeIfAbsent(WeatherHistory.FACTORY, WeatherHistory.FILE);
+        HISTORY.put(level.dimension(), hist);
+        DATA.put(level.dimension(), data);
         long seed = level.getSeed();
-        long dayTime = level.getDayTime();
+        long st = WeatherSettings.get().stepTicks;
+        long now = Math.floorDiv(level.getGameTime(), st) * st;
         BUSY.put(level.dimension(), true);
         CompletableFuture.runAsync(() -> {
             long start = System.nanoTime();
             WeatherSim sim = build(level, seed);
-            if (data.vapour != null) {
-                sim.restore(data.ticks, data.storms, data.vapour);
-                sim.darkness(data.darkness / 24000.0);
-            } else { // a new world: let the air settle over the land for two days first
-                for (int k = 0; k < 2 * 24000 / WeatherSettings.get().stepTicks; k++) {
-                    sim.step(dayTime - 48000 + (long) k * WeatherSettings.get().stepTicks);
+            if (data.state != null) {
+                sim.restore(data.state);
+                if (data.legacy) { // a first-layout save: its clock wasn't game time
+                    sim.setTicks(now);
                 }
+            } else { // a new world: let the air settle over the land for two days first, ending now
+                sim.setTicks(now - 48000);
+                advance(sim, level, now, null);
+                sim.quantize(); // the first keyframe: any tick from here on can be rebuilt
+                hist.add(sim.state(), WeatherSettings.get());
             }
             data.sim = sim;
             SIMS.put(level.dimension(), sim);
@@ -223,6 +243,146 @@ public final class Weathers {
                 LotrPort.LOG.error("[weather] couldn't build the weather model", e);
             }
         });
+    }
+
+    /**
+     * Steps a model to game time {@code target}: each step with the day time the clock gives for its end
+     * ({@link Clock}), the commands queued for it applied first, the step's random numbers from the seed and its
+     * time, and the state rounded at each keyframe time (added to {@code hist} when given). The live model and a
+     * replay both come here, so they agree exactly.
+     */
+    public static void advance(WeatherSim sim, Level level, long target, WeatherHistory hist) {
+        WeatherSettings s = WeatherSettings.get();
+        long st = s.stepTicks;
+        long key = Math.max(st, Math.round(s.keyframeDays * 24000 / st) * st);
+        while (sim.ticks() < target) {
+            long next = sim.ticks() + st;
+            sim.step(Clock.dayTimeAt(level, next));
+            if (Math.floorMod(next, key) == 0) {
+                sim.quantize();
+                if (hist != null) {
+                    hist.add(sim.state(), s);
+                }
+            }
+        }
+    }
+
+    /**
+     * The weather as it was at game time {@code t} (time travel, a rewound world): the keyframe before it, with the
+     * logged weather commands since, stepped forward as the live model was. Null if no keyframe is that old. Heavy
+     * (a few seconds per game day replayed): call off the server thread.
+     */
+    public static WeatherSim rebuild(ServerLevel level, long t) {
+        WeatherSim live = SIMS.get(level.dimension());
+        WeatherHistory hist = HISTORY.get(level.dimension());
+        if (live == null || hist == null) {
+            return null;
+        }
+        WeatherSim.State k = hist.before(t);
+        if (k == null) {
+            return null;
+        }
+        WeatherSim sim = new WeatherSim(live.t, level.getSeed());
+        sim.restore(k);
+        for (var e : com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer())
+                .between(k.ticks() + 1, t, x -> x.type().equals(COMMAND))) {
+            sim.queue(commandOf(e));
+        }
+        long st = WeatherSettings.get().stepTicks;
+        advance(sim, level, Math.floorDiv(t, st) * st, null);
+        return sim;
+    }
+
+    /** Gives a command to the live model (applied before its next step) and logs it for replays. */
+    static void command(ServerLevel level, WeatherSim.Command c) {
+        WeatherSim sim = SIMS.get(level.dimension());
+        if (sim == null) {
+            return;
+        }
+        sim.queue(c);
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        data.putString("kind", c.kind());
+        data.putDouble("x", c.x());
+        data.putDouble("z", c.z());
+        data.putDouble("value", c.value());
+        if (c.storm() != null) {
+            Storm.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, c.storm()).result()
+                    .ifPresent(t -> data.put("storm", t));
+        }
+        com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer()).append(
+                new com.porcupinestudios.ringbearer.api.history.HistoryEntry(c.gameTime(), COMMAND, level.dimension(),
+                        java.util.Optional.empty(), data));
+    }
+
+    private static WeatherSim.Command commandOf(com.porcupinestudios.ringbearer.api.history.HistoryEntry e) {
+        var d = e.data();
+        Storm storm = d.contains("storm") ? Storm.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, d.get("storm"))
+                .result().orElse(null) : null;
+        return new WeatherSim.Command(e.gameTime(), d.getString("kind"), storm, d.getDouble("x"), d.getDouble("z"),
+                d.getDouble("value"));
+    }
+
+    /** The world was rolled back to {@code toTime}: the weather goes back with it. */
+    private static void rewind(com.porcupinestudios.ringbearer.api.history.HistoryRewindEvent event) {
+        PAST.clear();
+        for (ServerLevel level : event.server().getAllLevels()) {
+            WeatherSim live = SIMS.get(level.dimension());
+            if (live == null) {
+                continue;
+            }
+            WeatherSim back = rebuild(level, event.toTime());
+            if (back != null) {
+                SIMS.put(level.dimension(), back);
+                WeatherData data = DATA.get(level.dimension());
+                if (data != null) {
+                    data.sim = back;
+                }
+                HISTORY.get(level.dimension()).dropAfter(event.toTime());
+            }
+        }
+    }
+
+    /** Tells a player how far the date of the moment they are in is from the present's (seasons on the client). */
+    private static void sendOffset(ServerPlayer p, java.util.OptionalLong when) {
+        long offset = when.isPresent() ? Clock.dayTimeAt(p.serverLevel(), when.getAsLong()) - p.serverLevel().getDayTime()
+                : 0;
+        PacketDistributor.sendToPlayer(p, new WeatherNet.DayOffset(offset));
+    }
+
+    /**
+     * The weather snapshot for a player: the present's, or for a time traveller the moment they are in (rebuilt off
+     * the server thread; null until ready).
+     */
+    private static WeatherSim.Snapshot snapshotFor(ServerLevel level, ServerPlayer p, WeatherSim live) {
+        java.util.OptionalLong when = com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p);
+        java.util.UUID id = p.getUUID();
+        if (when.isEmpty()) {
+            PAST.remove(id);
+            return live.snapshot();
+        }
+        long t = when.getAsLong();
+        long st = WeatherSettings.get().stepTicks;
+        long target = Math.floorDiv(t, st) * st;
+        WeatherSim past = PAST.get(id);
+        if (PAST_BUSY.putIfAbsent(id, true) == null) {
+            WeatherSim from = past;
+            boolean fresh = from == null || from.ticks() > target || target - from.ticks() > 4 * 24000;
+            if (fresh || from.ticks() < target) {
+                CompletableFuture.runAsync(() -> {
+                    if (fresh) {
+                        WeatherSim r = rebuild(level, t);
+                        if (r != null) {
+                            PAST.put(id, r);
+                        }
+                    } else {
+                        advance(from, level, target, null);
+                    }
+                }, Util.backgroundExecutor()).whenComplete((v, e) -> PAST_BUSY.remove(id));
+            } else {
+                PAST_BUSY.remove(id);
+            }
+        }
+        return past == null ? null : past.snapshot();
     }
 
     private static void unload(LevelEvent.Unload event) {
@@ -241,9 +401,11 @@ public final class Weathers {
         }
         WeatherSettings s = WeatherSettings.get();
         long time = level.getGameTime();
-        if (time % s.stepTicks == 0 && BUSY.putIfAbsent(level.dimension(), true) == null) {
-            long day = level.getDayTime();
-            CompletableFuture.runAsync(() -> sim.step(day), Util.backgroundExecutor())
+        long target = Math.floorDiv(time, s.stepTicks) * s.stepTicks;
+        if (sim.ticks() < target && BUSY.putIfAbsent(level.dimension(), true) == null) {
+            Clock.sync(level.getServer()); // a day time set this tick is marked before the step reads it
+            WeatherHistory hist = HISTORY.get(level.dimension());
+            CompletableFuture.runAsync(() -> advance(sim, level, target, hist), Util.backgroundExecutor())
                     .whenComplete((v, e) -> {
                         BUSY.remove(level.dimension());
                         if (e != null) {
@@ -256,10 +418,18 @@ public final class Weathers {
         }
         boolean sky = time % 100 == 0;
         for (ServerPlayer p : level.players()) {
-            if (sky) {
-                PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(sim.snapshot(), p.getX(), p.getZ())));
+            WeatherSim.Snapshot snap = snapshotFor(level, p, sim); // a time traveller's is the past's
+            if (snap == null) {
+                continue;
             }
-            LocalWeather w = at(level, p.getX(), p.getY(), p.getZ());
+            if (sky) {
+                PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, p.getX(), p.getZ())));
+                if (com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p).isPresent()) {
+                    sendOffset(p, com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p));
+                }
+            }
+            LocalWeather w = LocalWeather.at(snap, p.getX(), p.getY(), p.getZ(), MiddleEarthMap.get().seaLevel(),
+                    level.getGameTime());
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
                     w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog()));
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
@@ -330,9 +500,12 @@ public final class Weathers {
                         return 0;
                     }
                     var pos = ctx.getSource().getPosition();
-                    int n = sim.removeNear(pos.x, pos.z, 30000);
+                    ServerLevel lv = ctx.getSource().getLevel();
+                    int n = (int) sim.snapshot().storms().stream()
+                            .filter(st -> Math.hypot(st.x - pos.x, st.z - pos.z) < 30000).count();
+                    command(lv, new WeatherSim.Command(lv.getGameTime(), "clear", null, pos.x, pos.z, 30000));
                     ctx.getSource().sendSuccess(() -> Component.literal(n + " storms taken away."), true);
-                    return n;
+                    return Math.max(1, n);
                 })));
     }
 
@@ -346,7 +519,7 @@ public final class Weathers {
             src.sendFailure(Component.literal("No simulated weather here."));
             return 0;
         }
-        sim.darkness(days);
+        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "darkness", null, 0, 0, days));
         src.sendSuccess(() -> Component.literal(days <= 0 ? "The Darkness out of Mordor is lifting."
                 : "A Darkness comes out of Mordor for " + days + " days."), true);
         return 1;
@@ -359,7 +532,8 @@ public final class Weathers {
             return 0;
         }
         var pos = src.getPosition();
-        sim.add(new Storm(Storm.CYCLONE, pos.x + east, pos.z + south, 9000, depth, 0, 0, 1, 0, 0));
+        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "storm",
+                new Storm(Storm.CYCLONE, pos.x + east, pos.z + south, 9000, depth, 0, 0, 1, 0, 0), 0, 0, 0));
         src.sendSuccess(() -> Component.literal("A low of " + depth + " hPa is centred "
                 + (east == 0 && south == 0 ? "here." : (int) east + " east, " + (int) south + " south.")), true);
         return 1;
@@ -372,8 +546,9 @@ public final class Weathers {
             return 0;
         }
         var pos = src.getPosition();
-        sim.add(new Storm(Storm.THUNDERSTORM, pos.x + east, pos.z + south, WeatherSettings.get().convectionRadius, 1, 0.5,
-                4, 1, 0, 0));
+        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "storm",
+                new Storm(Storm.THUNDERSTORM, pos.x + east, pos.z + south, WeatherSettings.get().convectionRadius, 1,
+                        0.5, 4, 1, 0, 0), 0, 0, 0));
         src.sendSuccess(() -> Component.literal("A thunderstorm builds "
                 + (east == 0 && south == 0 ? "overhead." : (int) east + " east, " + (int) south + " south.")), true);
         return 1;

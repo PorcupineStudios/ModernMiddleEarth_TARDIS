@@ -127,5 +127,118 @@
       "warmth": 0.16,
       "contrast": 0.02
     }
+  },
+  "leaves": {
+    "comment": "Every LOTR leaf block (and its fallen leaves) multiplied by its kind's seasonal tint; blocks not listed are evergreen (a gentle shift: darker in winter, fresh in spring). Fallen oak, dark oak and acacia leaves take the biome's foliage colour instead.",
+    "blocks": {
+      "almond_leaves": "deciduous",
+      "apple_leaves": "deciduous",
+      "aspen_leaves": "deciduous",
+      "beech_leaves": "deciduous",
+      "cherry_leaves": "deciduous",
+      "chestnut_leaves": "deciduous",
+      "green_oak_leaves": "deciduous",
+      "lime_leaves": "deciduous",
+      "maple_leaves": "deciduous",
+      "mirk_oak_leaves": "deciduous",
+      "pear_leaves": "deciduous",
+      "plum_leaves": "deciduous",
+      "red_oak_leaves": "deciduous",
+      "willow_leaves": "deciduous",
+      "mallorn_leaves": "mallorn",
+      "larch_leaves": "larch"
+    },
+    "kinds": {
+      "deciduous": {
+        "winter": {
+          "tint": "#a08a6a",
+          "amount": 0.85
+        },
+        "spring": {
+          "tint": "#eaffc8",
+          "amount": 0.6
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffb850",
+          "amount": 0.85
+        }
+      },
+      "mallorn": {
+        "winter": {
+          "tint": "#ffd060",
+          "amount": 0.8
+        },
+        "spring": {
+          "tint": "#fff0a0",
+          "amount": 0.45
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffe070",
+          "amount": 0.9
+        }
+      },
+      "larch": {
+        "winter": {
+          "tint": "#b89c78",
+          "amount": 0.9
+        },
+        "spring": {
+          "tint": "#e0ffc0",
+          "amount": 0.6
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffd040",
+          "amount": 0.95
+        }
+      },
+      "evergreen": {
+        "winter": {
+          "tint": "#b8c8b8",
+          "amount": 0.35
+        },
+        "spring": {
+          "tint": "#f0ffd8",
+          "amount": 0.3
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0e4c0",
+          "amount": 0.15
+        }
+      }
+    },
+    "default": "evergreen"
+  },
+  "falling_leaves": {
+    "comment": "Leaves falling from the canopy in autumn (the lotr_port:leaf particle), rate per second at the height of autumn, scaled by the biome's season scale",
+    "rate": 10,
+    "radius": 20,
+    "height": [
+      0,
+      0.6
+    ],
+    "colors": [
+      "#d9822b",
+      "#c4501b",
+      "#e0b040",
+      "#b5651d",
+      "#a83a1c",
+      "#9a8a3a"
+    ]
   }
 }

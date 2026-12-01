@@ -1,0 +1,41 @@
+# The thaw and the leaves (season/Seasons, client/SeasonLook): snow layers laid in the Shire melt in a sprinted
+# midsummer; a midwinter night storm there; Lothlorien's mallorns in mid autumn. Creative mode (random ticks only run
+# near players who aren't spectators). Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/fill ~-8 ~ ~-8 ~8 ~ ~8 minecraft:snow[layers=2] replace minecraft:air
+/fill ~-8 ~ ~-8 ~8 ~ ~8 minecraft:snow[layers=2] replace minecraft:short_grass
+/tp @s ~ ~6 ~ 0 50
+wait 200
+shot thaw_01_snow_laid
+/lotr_season summer
+/tick sprint 12000
+wait 300
+/lotr_season
+shot thaw_02_after_midsummer
+/time set 18000
+/lotr_season winter
+/lotr_weather storm 30
+/tick sprint 1500
+wait 300
+/lotr_weather
+/tp @s ~ ~ ~ 0 0
+shot thaw_03_winter_night_storm
+/lotr_weather clear
+/time set 6000
+/lotr_season autumn
+/spreadplayers 50496 19776 0 1 false @s
+wait 700
+/tp @s ~ ~3 ~ 90 0
+wait 400
+/lotr_season
+shot thaw_04_lorien_autumn
+quit

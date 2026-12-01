@@ -60,6 +60,12 @@ strongest under the pack). LOTR's own leaf blocks (fruit trees, mallorns) are dr
 biome's foliage colour, so they don't change yet: slice 2. Winter snow not yet seen in a client (the Shire's
 midwinter noon was 5 C).
 
-Next (slice 2): LOTR's leaves seasonal (a tint layer or seasonal textures from the player's LOTR textures), bare
-deciduous trees in winter, blossom, falling-leaf particles in autumn; then crops by season and the Serene Seasons
-bridge.
+Slice 2 (2026-12-01): every LOTR leaf block and its fallen leaves tinted by season (kinds as data; mallorns gold
+till spring, seen headless), falling leaves in autumn, light snow up to 2.5 C when the fall is light, rain and snow
+drawn by intensity, the thaw checked headless. Time travel: the weather is deterministic (seeded per step, commands
+logged, exact saves, keyframes) and rebuilt for a traveller's tick, the date of any tick comes from a clock history,
+so a traveller sees that moment's season and weather (`lotr/docs/weather.md`); GameTests `WeatherReplayTests`. All
+288 GameTests pass.
+
+Next: bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
+Seasons bridge.
