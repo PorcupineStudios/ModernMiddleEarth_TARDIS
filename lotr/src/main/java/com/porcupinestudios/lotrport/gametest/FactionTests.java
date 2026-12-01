@@ -68,14 +68,17 @@ public final class FactionTests {
         player.moveTo(here.x, here.y, here.z); // the mock player starts at the world's origin, not in the test
         ResourceLocation highElf = LotrPort.id("high_elf");
         ResourceLocation rohan = LotrPort.id("rohan");
-        // far from every faction's lands and people: nobody hears of the kill
+        // far from every faction's lands and people: only the orc's own faction hears of the kill (LOTR: a
+        // faction always knows who killed its own)
         Zombie first = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
         FactionKills.setFaction(first, MORDOR);
         first.hurt(player.damageSources().playerAttack(player), 1000f);
         helper.assertTrue(first.isDeadOrDying(), "the first orc did not die");
+        helper.assertTrue(Alignment.get(player, MORDOR) == -1f, "Mordor didn't pay for its orc: "
+                + Alignment.get(player, MORDOR));
         // (other tests run beside this one, so a faction counts as out of reach only if no NPC of it is near)
         for (Faction f : Factions.all(server)) {
-            if (com.porcupinestudios.lotrport.faction.FactionInfluence.reach(player, f.id())
+            if (!f.id().equals(MORDOR) && com.porcupinestudios.lotrport.faction.FactionInfluence.reach(player, f.id())
                     == com.porcupinestudios.lotrport.faction.FactionInfluence.Reach.NONE) {
                 helper.assertTrue(Alignment.get(player, f.id()) == 0, f.id() + " changed with no one near");
             }

@@ -21,3 +21,6 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   A modpack turns it off with `showLoadWarnings = false` in `config/neoforge-client.toml` (hides all load warnings).
 - Checked 2026-11-26 (dev client to the title screen): with the jar, no lotr_port texture or sound missing; without
   it, all 190 sounds and the model textures missing.
+- Hand-added entries (2026-12-01): LOTR art the port uses that the converter never copied can be listed straight in
+  `lotr_port_legacy_assets.tsv` (LegacyAssetMap's `keepMissing` keeps entries whose file isn't generated). First ones:
+  the Factions screen's `gui/factions.png` and `gui/factions_full.png`.

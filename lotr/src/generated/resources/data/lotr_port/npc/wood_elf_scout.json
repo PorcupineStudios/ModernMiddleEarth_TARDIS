@@ -45,5 +45,6 @@
     "ranged": "lotr_port:bow_of_mirkwood"
   },
   "speech": "lotr_port:wood_elf/elf",
-  "quests": "lotr_port:wood_elf"
+  "quests": "lotr_port:wood_elf",
+  "alignment_bonus": 2.0
 }

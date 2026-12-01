@@ -33,5 +33,6 @@
   "health": 22.0,
   "speed": 0.22,
   "attack": 4.0,
-  "speech": "lotr_port:gundabad/orc"
+  "speech": "lotr_port:gundabad/orc",
+  "alignment_bonus": 2.0
 }

@@ -19,7 +19,8 @@ one is done, close the issue and trim the line here.
   skeletal wraith (an unused class in LOTR 36.15, never registered); Gollum's fishing and inventory; troll chieftain boss fight; spider webs
   (mystery web loot); players riding wargs/spiders; structure NPCs riding.
 - **Multiplayer and meta:** fellowships (replaced by colony membership, not built as LOTR's); bounty quests
-  (30); custom waypoints; factions screen with faction map (the Red Book's Factions tab is a table, no map); shield and cape rendering on players;
+  (30); custom waypoints; the Factions screen's map button (LOTR opened the map on the faction's control zones; the map
+  screen can't show zones yet); conquest and its pop-ups; another player's alignments (`/lotr alignment see`); shield and cape rendering on players;
   most achievement triggers (kills, crafting, trading, drinking); most LOTR commands.
 - **Blocks still without LOTR behaviour** (`docs/behavior-audit.md`): spawner chests and mob spawner, NPC respawner,
   Taurëdain dart traps, treasure piles, troll totems, carved signs (LOTR's chisel; stone

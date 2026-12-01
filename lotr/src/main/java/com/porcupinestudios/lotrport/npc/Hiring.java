@@ -163,6 +163,7 @@ public final class Hiring {
         Coins.pay(player, unit.cost());
         LotrNpc npc = spawned.get();
         npc.hireTo(player);
+        faction.ifPresent(f -> Alignment.record(player, f, s -> s.addHire()));
         Society.hired(player.server, npc, player.getUUID());
         unit.mount().ifPresent(m -> {
             var armour = npc.npcType() == null ? java.util.List.<ResourceLocation>of()

@@ -43,5 +43,6 @@
   "names": "lotr_port:orc",
   "units": "lotr_port:uruk_hai_mercenary_captain",
   "speech": "lotr_port:isengard/chieftain",
-  "quests": "lotr_port:isengard"
+  "quests": "lotr_port:isengard",
+  "alignment_bonus": 5.0
 }

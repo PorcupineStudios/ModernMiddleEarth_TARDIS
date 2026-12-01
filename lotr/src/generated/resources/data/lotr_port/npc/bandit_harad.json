@@ -39,5 +39,6 @@
     ],
     "head": "lotr_port:harad_turban"
   },
-  "speech": "lotr_port:misc/bandit"
+  "speech": "lotr_port:misc/bandit",
+  "alignment_bonus": 0.0
 }

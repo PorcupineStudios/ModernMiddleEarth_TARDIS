@@ -1,37 +1,23 @@
 package com.porcupinestudios.lotrport.faction;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
-import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /**
  * Where a faction's word reaches (LOTR's control zones, plus its people): a player is in a faction's influence
  * inside one of its control zones on the Middle-earth map, or within {@code npc_radius} blocks of one of its NPCs in
  * any dimension (a Ranger visiting the TARDIS brings the Dúnedain's eyes with him). Kills only change alignment with
- * the factions whose influence the player is in ({@link FactionKills}); the alignment bar shows which applies.
- * Numbers: {@code data/lotr_port/alignment/settings.json}.
+ * the factions whose influence the player is in, fully, or fading over {@code zone_fade_range} map pixels round a
+ * zone ({@link #multiplier}, used by {@link FactionKills}); the alignment bar shows which applies.
+ * Numbers: {@code data/lotr_port/alignment/settings.json} ({@link AlignmentSettings}).
  */
 public final class FactionInfluence {
-    public record Settings(int npcRadius, boolean zoneKillsCount, boolean npcKillsCount, boolean showBarNearNpcs) {
-        public static final Settings DEFAULT = new Settings(24, true, true, true);
-        public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.optionalFieldOf("npc_radius", 24).forGetter(Settings::npcRadius),
-                Codec.BOOL.optionalFieldOf("zone_kills_count", true).forGetter(Settings::zoneKillsCount),
-                Codec.BOOL.optionalFieldOf("npc_kills_count", true).forGetter(Settings::npcKillsCount),
-                Codec.BOOL.optionalFieldOf("show_bar_near_npcs", true).forGetter(Settings::showBarNearNpcs))
-                .apply(i, Settings::new));
-    }
-
     /** How a faction's influence reaches the player, weakest first. */
     public enum Reach {
         /** Outside its zones and far from its people: kills don't count. */
@@ -42,21 +28,30 @@ public final class FactionInfluence {
         ZONE
     }
 
-    private static final CodecJsonLoader<Settings> LOADER = new CodecJsonLoader<>("alignment", Settings.CODEC);
-
     private FactionInfluence() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(LOADER));
+        AlignmentSettings.register();
     }
 
-    public static Settings settings() {
-        return LOADER.entries().getOrDefault(ResourceLocation.fromNamespaceAndPath("lotr_port", "settings"),
-                Settings.DEFAULT);
+    public static AlignmentSettings settings() {
+        return AlignmentSettings.get();
+    }
+
+    /**
+     * LOTR's getControlZoneAlignmentMultiplier: how much of a kill's worth reaches a faction. Full inside its reach
+     * (a control zone, or near its people), fading to nothing over {@code zone_fade_range} map pixels round its zones,
+     * and nothing elsewhere.
+     */
+    public static float multiplier(ServerPlayer player, ResourceLocation faction) {
+        if (reach(player, faction) != Reach.NONE) {
+            return 1f;
+        }
+        return settings().zoneKillsCount() ? zoneFade(player, faction) : 0f;
     }
 
     public static Reach reach(ServerPlayer player, ResourceLocation faction) {
-        Settings s = settings();
+        AlignmentSettings s = settings();
         if (s.zoneKillsCount() && inZone(player, faction)) {
             return Reach.ZONE;
         }
@@ -91,8 +86,8 @@ public final class FactionInfluence {
 
     /**
      * LOTR's control-zone fade (LOTRFaction.getControlZoneAlignmentMultiplier) for a player outside the faction's zones:
-     * 1 at a zone's edge down to 0 at 50 map pixels from it (LOTR's getControlZoneReducedRange; 0 for isolationist
-     * factions, so no fade), in Middle-earth only.
+     * 1 at a zone's edge down to 0 at {@code zone_fade_range} map pixels from it (LOTR's 50, its
+     * getControlZoneReducedRange; none for isolationist factions), in Middle-earth only.
      */
     public static float zoneFade(ServerPlayer player, ResourceLocation faction) {
         ServerLevel me = LotrDimensions.middleEarth(player.server);
@@ -103,7 +98,10 @@ public final class FactionInfluence {
         if (def == null || def.controlZones().isEmpty() || def.isolationist()) {
             return 0f;
         }
-        int range = 50;
+        int range = settings().zoneFadeRange();
+        if (range <= 0) {
+            return 0f;
+        }
         MiddleEarthMap map = MiddleEarthMap.get();
         double px = map.pixelX(player.getX());
         double pz = map.pixelZ(player.getZ());

@@ -1,0 +1,65 @@
+# LOTR's alignment art from the player's LOTR jar (client/AlignmentBarArt, FactionsScreen, AlignmentPopups), for the
+# "UI screenshots" workflow or a local run: the bar, a kill's pop-up, then the Factions screen's pages, its pledge pages
+# (blocked by a mortal enemy, then the oath) and the next region. Click spots are GUI units for a 1280x720 window at GUI
+# scale 3 (427 x 240), where FactionsScreen is drawn at 0.92 with its frame's top left at 96, 32: a frame point (x, y)
+# is clicked at 96 + 0.92x, 32 + 0.92y.
+wait 200
+# the race picker opens on first entering Middle-earth
+noscreen
+/time set 6000
+/weather clear
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+# no command echoes in the chat, which would cover the pop-up
+/gamerule sendCommandFeedback false
+/tp @s ~ ~ ~ 0 0
+/lotr alignment set @s lotr_port:gondor 620
+/lotr alignment set @s lotr_port:rohan 140
+/lotr alignment set @s lotr_port:mordor 5
+/lotr_view lotr_port:gondor
+wait 40
+shot align_bar
+# a Gondor soldier stands by, so Gondor hears of the orc's death: the pop-up shows Gondor's gain at full size
+/execute positioned ^2 ^ ^5 run lotr npc spawn lotr_port:gondor_soldier
+/execute positioned ^ ^ ^4 run lotr npc spawn lotr_port:mordor_orc
+wait 5
+/damage @e[type=lotr_port:npc,limit=1,sort=nearest] 1000 minecraft:player_attack by @s
+wait 10
+shot align_popup
+wait 30
+# the Factions screen (key O = 79)
+keybind 79
+wait 40
+shot factions_front
+# the pledge seal: Mordor's favour blocks the oath
+click 124 168
+wait 10
+shot factions_pledge_enemies
+key 256
+/lotr alignment set @s lotr_port:mordor -55
+# the screen refreshes every 40 ticks
+wait 60
+click 124 168
+wait 10
+shot factions_pledge
+# the seal on the pledge page swears it
+click 214 166
+wait 40
+shot factions_pledged
+# the page arrows: ranks, allies, enemies
+click 317 177
+wait 10
+shot factions_ranks
+click 317 177
+wait 10
+shot factions_allies
+click 317 177
+wait 10
+shot factions_enemies
+# the region button: the East
+click 214 225
+wait 10
+shot factions_east
+close
+wait 20
+quit

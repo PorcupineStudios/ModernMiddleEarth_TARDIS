@@ -22,3 +22,6 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   map px; none for isolationists). Shows outside Middle-earth while a faction NPC is near. Payload
   `HudNet.AlignmentBar.flags` (bits 4-11 the fade). Up/down cycles regions (west, east, south, realms), left/right
   factions in it; factions with fixed alignment, not playable or region `none` (Utumno, Hostile...) are hidden.
+- The bar's drawing is `client/AlignmentBarArt` (2026-12-01), shared with the Factions screen as LOTR shared
+  renderAlignmentBar; the alignment drain shows LOTR's drain icon (alignment.png v 128) with "-n" left of the bar for
+  200 ticks. Kills by the fading zone now count in part (`FactionInfluence.multiplier`), matching the faded arrows.

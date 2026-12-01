@@ -39,5 +39,6 @@
   },
   "names": "lotr_port:dwarf_male",
   "speech": "lotr_port:blue_dwarf/dwarf",
-  "quests": "lotr_port:blue_mountains"
+  "quests": "lotr_port:blue_mountains",
+  "alignment_bonus": 2.0
 }

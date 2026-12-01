@@ -25,5 +25,6 @@
     "mainhand": "lotr_port:haradric_dagger"
   },
   "names": "lotr_port:gulf_male",
-  "speech": "lotr_port:near_harad/merchant"
+  "speech": "lotr_port:near_harad/merchant",
+  "alignment_bonus": 1.0
 }

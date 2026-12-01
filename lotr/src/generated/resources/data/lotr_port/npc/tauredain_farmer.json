@@ -28,5 +28,6 @@
   "sell": "lotr_port:tauredain_farmer_sell",
   "units": "lotr_port:tauredain_farmer",
   "speech": "lotr_port:tauredain/farmer",
-  "quests": "lotr_port:tauredain"
+  "quests": "lotr_port:tauredain",
+  "alignment_bonus": 2.0
 }

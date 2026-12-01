@@ -33,5 +33,6 @@
   },
   "names": "lotr_port:near_haradrim_male",
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:near_harad"
+  "quests": "lotr_port:near_harad",
+  "alignment_bonus": 2.0
 }

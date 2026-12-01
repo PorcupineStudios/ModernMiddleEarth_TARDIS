@@ -35,5 +35,6 @@
   "speed": 0.2,
   "attack": 5.0,
   "names": "lotr_port:troll",
-  "speech": "lotr_port:angmar/orc"
+  "speech": "lotr_port:angmar/orc",
+  "alignment_bonus": 3.0
 }

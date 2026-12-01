@@ -44,9 +44,20 @@ public record Faction(ResourceLocation id, Component name, int color, boolean pl
      * lang entry: their ids are realm/N).
      */
     public Component rankName(FactionDef.Rank rank) {
+        return Component.translatableWithFallback(rankKey(rank), rankFallback(rank));
+    }
+
+    /**
+     * The rank's lang key. LOTR's lang has four forms of it: the short name (this key), the full name ({@code .f},
+     * "Gondor Captain"), and for gendered ranks the feminine ones ({@code _fm}, {@code _fm.f}).
+     */
+    public String rankKey(FactionDef.Rank rank) {
+        return "faction." + id.getNamespace() + "." + id.getPath() + ".rank." + rank.id();
+    }
+
+    /** The rank id in words, for ranks with no lang entry. */
+    public static String rankFallback(FactionDef.Rank rank) {
         String words = rank.id().replace('_', ' ');
-        String fallback = words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
-        return Component.translatableWithFallback("faction." + id.getNamespace() + "." + id.getPath() + ".rank."
-                + rank.id(), fallback);
+        return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 }

@@ -44,7 +44,9 @@ Turns LOTR 36.15 (1.7.10) content into the 1.21.1 port's generated resources. Tw
 
    `converter/npcs.py` (phase 6) writes LOTR's people as NPC types (350: faction, skins, size, stats, gear, names) with
    their trade pools, captains' unit pools and name banks; the exporter builds each LOTR entity in a throwaway client
-   world and samples its spawn gear.
+   world and samples its spawn gear. Each type's `alignment_bonus` (what a kill is worth, LOTR's getAlignmentBonus) and
+   `civilian` flag come from the jar's bytecode (`converter/npc_alignment.py`); run that script alone to patch the
+   generated types without the export: `python3 converter/npc_alignment.py "converter/libs/LOTRMod v36.15.jar"`.
 
    `converter/structures.py` (phase 7) turns `structures.json.gz` (every LOTR structure built 3 times with different
    seeds on fresh flat chunks of a throwaway client world) into NBT templates (`nbt.py`), one-element jigsaw pools,

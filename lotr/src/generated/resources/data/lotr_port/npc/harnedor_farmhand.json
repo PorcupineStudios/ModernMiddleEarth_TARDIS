@@ -27,5 +27,7 @@
     "mainhand": "lotr_port:bronze_hoe"
   },
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:harnennor"
+  "quests": "lotr_port:harnennor",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

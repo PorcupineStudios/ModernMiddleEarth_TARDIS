@@ -43,7 +43,7 @@ class ClassFile:
         self.this_name = self.utf8(self.pool[self.u2()][1])
         sup = self.u2()
         self.super_name = self.utf8(self.pool[sup][1]) if sup else None
-        self.take(2 * self.u2())  # interfaces
+        self.interfaces = [self.utf8(self.pool[self.u2()][1]) for _ in range(self.u2())]
         for _ in range(self.u2()):  # fields
             self.take(6)
             self.skip_attributes()

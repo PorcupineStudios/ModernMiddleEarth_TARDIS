@@ -2,5 +2,16 @@
   "npc_radius": 24,
   "zone_kills_count": true,
   "npc_kills_count": true,
-  "show_bar_near_npcs": true
+  "show_bar_near_npcs": true,
+  "zone_fade_range": 50,
+  "unpledged_bonus_factor": 0.5,
+  "penalty_scale_alignment": 50.0,
+  "penalty_scale_max": 20.0,
+  "pledge_break_cooldown": 36000,
+  "pledge_break_cooldown_extra": 180000,
+  "pledge_break_cooldown_alignment": 5000.0,
+  "pledge_kill_grace": 24000,
+  "drain": true,
+  "drain_interval": 1000,
+  "drain_amount": 5.0
 }

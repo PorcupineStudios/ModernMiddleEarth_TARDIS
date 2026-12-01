@@ -31,5 +31,6 @@
     "feet": "lotr_port:rohirric_boots"
   },
   "speech": "lotr_port:rohan/shieldmaiden",
-  "quests": "lotr_port:rohan_shieldmaiden"
+  "quests": "lotr_port:rohan_shieldmaiden",
+  "alignment_bonus": 2.0
 }

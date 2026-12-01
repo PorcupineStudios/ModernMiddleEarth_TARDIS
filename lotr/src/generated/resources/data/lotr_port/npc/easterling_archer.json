@@ -38,5 +38,6 @@
     "mount": "lotr_port:horse"
   },
   "names": "lotr_port:rhun_male",
-  "speech": "lotr_port:rhun/warrior"
+  "speech": "lotr_port:rhun/warrior",
+  "alignment_bonus": 2.0
 }

@@ -30,5 +30,7 @@
   "names": "lotr_port:moredain_male",
   "buy": "lotr_port:moredain_huntsman_buy",
   "sell": "lotr_port:moredain_huntsman_sell",
-  "speech": "lotr_port:moredain/trader"
+  "speech": "lotr_port:moredain/trader",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

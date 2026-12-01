@@ -53,5 +53,6 @@
   },
   "names": "lotr_port:orc",
   "speech": "lotr_port:half_troll/half_troll",
-  "quests": "lotr_port:half_troll"
+  "quests": "lotr_port:half_troll",
+  "alignment_bonus": 2.0
 }

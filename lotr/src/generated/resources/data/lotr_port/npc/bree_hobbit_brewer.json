@@ -39,5 +39,7 @@
   "names": "lotr_port:bree_male",
   "buy": "lotr_port:bree_brewer_buy",
   "sell": "lotr_port:bree_brewer_sell",
-  "speech": "lotr_port:bree/hobbit"
+  "speech": "lotr_port:bree/hobbit",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

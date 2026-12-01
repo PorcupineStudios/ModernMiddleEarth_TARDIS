@@ -36,5 +36,7 @@
   "buy": "lotr_port:rohan_stablemaster_buy",
   "sell": "lotr_port:rohan_stablemaster_sell",
   "speech": "lotr_port:rohan/stablemaster",
-  "quests": "lotr_port:rohan"
+  "quests": "lotr_port:rohan",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

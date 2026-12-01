@@ -26,5 +26,7 @@
   "gear": {
     "mainhand": "lotr_port:bronze_hoe"
   },
-  "speech": "lotr_port:rhun/man"
+  "speech": "lotr_port:rhun/man",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

@@ -39,5 +39,6 @@
     "mount": "lotr_port:horse"
   },
   "names": "lotr_port:near_haradrim_male",
-  "speech": "lotr_port:near_harad/mercenary"
+  "speech": "lotr_port:near_harad/mercenary",
+  "alignment_bonus": 2.0
 }

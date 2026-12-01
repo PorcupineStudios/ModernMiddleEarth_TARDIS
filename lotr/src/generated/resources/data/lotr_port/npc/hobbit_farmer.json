@@ -44,5 +44,6 @@
   "sell": "lotr_port:hobbit_farmer_sell",
   "units": "lotr_port:hobbit_farmer",
   "speech": "lotr_port:hobbit/farmer",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 2.0
 }

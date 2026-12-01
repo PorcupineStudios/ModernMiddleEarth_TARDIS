@@ -31,5 +31,6 @@
   "buy": "lotr_port:blue_dwarf_miner_buy",
   "sell": "lotr_port:blue_dwarf_miner_sell",
   "speech": "lotr_port:blue_dwarf/miner",
-  "quests": "lotr_port:blue_mountains"
+  "quests": "lotr_port:blue_mountains",
+  "alignment_bonus": 2.0
 }

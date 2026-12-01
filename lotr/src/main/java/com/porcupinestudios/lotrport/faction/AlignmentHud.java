@@ -44,8 +44,11 @@ public final class AlignmentHud {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % CHECK_TICKS == 0) {
-                update(p);
+            if (e.getEntity() instanceof ServerPlayer p) {
+                if (p.tickCount % CHECK_TICKS == 0) {
+                    update(p);
+                }
+                drain(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((AlignmentChangeEvent e) -> {
@@ -71,22 +74,130 @@ public final class AlignmentHud {
         }
     }
 
-    /** Sends LOTR's floating alignment pop-up for {@code changes} (faction to amount) at {@code at}; returns it. */
-    public static HudNet.AlignmentBonus popup(ServerPlayer player, net.minecraft.world.phys.Vec3 at, Component source,
-            java.util.Map<ResourceLocation, Float> changes) {
-        List<HudNet.Bonus> bonuses = new java.util.ArrayList<>();
-        changes.forEach((id, amount) -> {
-            if (amount != 0) {
-                Factions.get(player.server, id).ifPresent(f -> bonuses.add(new HudNet.Bonus(f.name(), f.color(),
-                        amount)));
-            }
-        });
-        HudNet.AlignmentBonus bonus = new HudNet.AlignmentBonus(at.x, at.y, at.z, source, bonuses);
-        if (!bonuses.isEmpty() && player.connection != null && player.connection.hasChannel(bonus)) {
+    /**
+     * Sends LOTR's floating alignment pop-up for {@code changes} (faction to amount) at {@code at}, showing the one
+     * faction LOTR's renderer (LOTRRenderAlignmentBonus) would: the watched faction if it changed; else {@code main}
+     * (the killed NPC's or quest's faction) if it is the only one, or if the player stood at 0 or above with it and
+     * lost standing; else the gain with the faction they stand best with; else the loss likewise. Returns it, empty
+     * when nothing changed.
+     */
+    public static Optional<HudNet.AlignmentBonus> popup(ServerPlayer player, net.minecraft.world.phys.Vec3 at,
+            Component source, Map<ResourceLocation, Float> changes, ResourceLocation main) {
+        Optional<ResourceLocation> shown = pick(player, changes, main);
+        if (shown.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Faction> f = Factions.get(player.server, shown.get());
+        if (f.isEmpty()) {
+            return Optional.empty();
+        }
+        float amount = changes.get(shown.get());
+        float biggest = 0;
+        for (float v : changes.values()) {
+            biggest = Math.max(biggest, Math.abs(v));
+        }
+        int life = POPUP_TICKS + (int) (Math.min(1f, biggest / POPUP_BIG) * POPUP_EXTRA_TICKS);
+        boolean watched = watched(player).map(w -> w.id().equals(shown.get())).orElse(false);
+        HudNet.AlignmentBonus bonus = new HudNet.AlignmentBonus(at.x, at.y, at.z, source, f.get().name(), amount,
+                watched, life);
+        if (player.connection != null && player.connection.hasChannel(bonus)) {
             PacketDistributor.sendToPlayer(player, bonus);
         }
-        return bonus;
+        return Optional.of(bonus);
     }
+
+    /** LOTR's pop-up: 80 ticks, plus up to 220 more for a change of 50 or more. */
+    private static final int POPUP_TICKS = 80;
+    private static final int POPUP_EXTRA_TICKS = 220;
+    private static final float POPUP_BIG = 50f;
+
+    /** Which faction's change a pop-up shows (see {@link #popup}). */
+    static Optional<ResourceLocation> pick(ServerPlayer player, Map<ResourceLocation, Float> changes,
+            ResourceLocation main) {
+        Map<ResourceLocation, Float> nonZero = new java.util.LinkedHashMap<>();
+        changes.forEach((k, v) -> {
+            if (v != null && v != 0) {
+                nonZero.put(k, v);
+            }
+        });
+        if (nonZero.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<ResourceLocation> viewing = watched(player).map(Faction::id);
+        if (viewing.isPresent() && nonZero.containsKey(viewing.get())) {
+            return viewing;
+        }
+        Float mainChange = nonZero.get(main);
+        if (mainChange != null && nonZero.size() == 1) {
+            return Optional.of(main);
+        }
+        PlayerLotrData data = player.getData(LotrRegistries.PLAYER_DATA);
+        if (mainChange != null && mainChange < 0 && data.alignment(main) - mainChange >= 0) {
+            return Optional.of(main);
+        }
+        Optional<ResourceLocation> best = nonZero.entrySet().stream().filter(e -> e.getValue() > 0)
+                .max(Comparator.comparingDouble(e -> data.alignment(e.getKey()))).map(Map.Entry::getKey);
+        if (best.isPresent()) {
+            return best;
+        }
+        if (mainChange != null) {
+            return Optional.of(main);
+        }
+        return nonZero.keySet().stream().max(Comparator.comparingDouble(data::alignment));
+    }
+
+    // ------------------------------------------------------------------ alignment drain
+
+    /**
+     * LOTR's alignment drain (runAlignmentDraining): every {@code drain_interval} ticks, each faction the player
+     * stands above 0 with while also standing above 0 with one of its mortal enemies loses {@code drain_amount} (never
+     * below 0). The first time, a chat line says why; each time, the bar shows the drain icon with the count.
+     */
+    static void drain(ServerPlayer player) {
+        AlignmentSettings s = AlignmentSettings.get();
+        if (s.drain() && s.drainInterval() > 0 && player.tickCount % s.drainInterval() == 0) {
+            drainNow(player);
+        }
+    }
+
+    /** One drain now; returns how many factions lost standing. */
+    public static int drainNow(ServerPlayer player) {
+        AlignmentSettings s = AlignmentSettings.get();
+        MinecraftServer server = player.server;
+        PlayerLotrData data = player.getData(LotrRegistries.PLAYER_DATA);
+        List<Faction> playable = Factions.all(server).stream()
+                .filter(f -> f.playable() && f.fixedAlignment().isEmpty() && data.alignment(f.id()) > 0).toList();
+        java.util.Set<ResourceLocation> drained = new java.util.LinkedHashSet<>();
+        for (Faction a : playable) {
+            for (Faction b : playable) {
+                if (a != b && Factions.relation(server, a.id(), b.id()) == Relation.MORTAL_ENEMY) {
+                    drained.add(a.id());
+                    drained.add(b.id());
+                }
+            }
+        }
+        if (drained.isEmpty()) {
+            return 0;
+        }
+        for (ResourceLocation id : drained) {
+            float align = Alignment.get(player, id);
+            Alignment.add(player, id, -Math.min(s.drainAmount(), align));
+        }
+        if (!player.getData(LotrRegistries.PLAYER_DATA).hasSeen(DRAIN_MESSAGE)) {
+            player.setData(LotrRegistries.PLAYER_DATA,
+                    player.getData(LotrRegistries.PLAYER_DATA).withSeen(DRAIN_MESSAGE));
+            player.sendSystemMessage(Component.translatableWithFallback("chat.lotr_port.alignment_drain",
+                    "Factions mistrust a friend of their mortal enemies: while you stand well with both sides, your "
+                            + "alignment with each slowly drains away"));
+        }
+        HudNet.AlignmentDrain packet = new HudNet.AlignmentDrain(drained.size());
+        if (player.connection != null && player.connection.hasChannel(packet)) {
+            PacketDistributor.sendToPlayer(player, packet);
+        }
+        return drained.size();
+    }
+
+    private static final String DRAIN_MESSAGE = "alignment_drain";
 
     public static HudNet.AlignmentBar bar(ServerPlayer player) {
         Optional<Faction> watched = watched(player);
@@ -96,8 +207,7 @@ public final class AlignmentHud {
         Faction f = watched.get();
         PlayerLotrData data = player.getData(LotrRegistries.PLAYER_DATA);
         float alignment = f.fixedAlignment().orElse(data.alignment(f.id()));
-        List<HudNet.Rank> ranks = f.ranks().stream()
-                .map(r -> new HudNet.Rank(r.alignment(), f.rankName(r))).toList();
+        List<HudNet.Rank> ranks = ranks(f);
         FactionInfluence.Reach reach = f.realm() ? FactionInfluence.Reach.NONE : FactionInfluence.reach(player, f.id());
         boolean nearNpc = FactionInfluence.settings().showBarNearNpcs()
                 && FactionInfluence.nearestFaction(player).isPresent();
@@ -105,6 +215,13 @@ public final class AlignmentHud {
                 HudNet.AlignmentBar.flags(data.pledge().filter(f.id()::equals).isPresent(),
                         reach.ordinal(), nearNpc,
                         reach == FactionInfluence.Reach.NONE ? FactionInfluence.zoneFade(player, f.id()) : 0f), ranks);
+    }
+
+    /** A faction's ranks for the client, lowest first. */
+    public static List<HudNet.Rank> ranks(Faction f) {
+        return f.ranks().stream()
+                .map(r -> new HudNet.Rank(r.alignment(), f.rankKey(r), Faction.rankFallback(r), r.gendered()))
+                .toList();
     }
 
     /** The faction the player watches: their choice, else the pledge, else the strongest standing, else Hobbits. */
