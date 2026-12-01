@@ -146,7 +146,7 @@ public final class Social extends SavedData {
                     new ArrayList<>(nextInvited), icon, preventPvp, preventHiredFf, showMap);
         }
 
-        Group withInvite(UUID p, boolean add) {
+        public Group withInvite(UUID p, boolean add) {
             Set<UUID> next = new LinkedHashSet<>(invited);
             if (add) {
                 next.add(p);

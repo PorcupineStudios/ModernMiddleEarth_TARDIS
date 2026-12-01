@@ -159,15 +159,29 @@ public final class FellowshipNet {
     public record State(List<View> fellowships, List<Invite> invites, boolean canCreate, int maxMembers,
             int maxNameLength, String error, boolean open) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(LotrPort.id("fellowships"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.composite(
-                View.CODEC.apply(ByteBufCodecs.list()), State::fellowships,
-                Invite.CODEC.apply(ByteBufCodecs.list()), State::invites,
-                ByteBufCodecs.BOOL, State::canCreate,
-                ByteBufCodecs.VAR_INT, State::maxMembers,
-                ByteBufCodecs.VAR_INT, State::maxNameLength,
-                ByteBufCodecs.STRING_UTF8, State::error,
-                ByteBufCodecs.BOOL, State::open,
-                State::new);
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<View>> VIEWS = View.CODEC.apply(
+                ByteBufCodecs.list());
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Invite>> INVITES = Invite.CODEC.apply(
+                ByteBufCodecs.list());
+        /** Seven fields, one more than {@code StreamCodec.composite} takes. */
+        public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = new StreamCodec<>() {
+            @Override
+            public State decode(RegistryFriendlyByteBuf buf) {
+                return new State(VIEWS.decode(buf), INVITES.decode(buf), buf.readBoolean(), buf.readVarInt(),
+                        buf.readVarInt(), buf.readUtf(), buf.readBoolean());
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, State s) {
+                VIEWS.encode(buf, s.fellowships());
+                INVITES.encode(buf, s.invites());
+                buf.writeBoolean(s.canCreate());
+                buf.writeVarInt(s.maxMembers());
+                buf.writeVarInt(s.maxNameLength());
+                buf.writeUtf(s.error());
+                buf.writeBoolean(s.open());
+            }
+        };
 
         @Override
         public Type<State> type() {

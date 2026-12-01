@@ -29,6 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  */
 @GameTestHolder(LotrPort.MOD_ID)
 @PrefixGameTestTemplate(false)
+@SuppressWarnings("deprecation") // makeMockServerPlayerInLevel, as the other tests use
 public final class CosmeticsTests {
     private CosmeticsTests() {}
 
