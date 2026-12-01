@@ -40,8 +40,8 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   Not yet: hiding the mark from players below the alignment (clients don't have faction data yet).
 - Companions (2026-11-19, `travel/Companions`): fast travel and the map's teleport take the mount you ride (you stay
   on), animals on your lead, tamed pets not sitting and your hired units on follow (within 24 blocks).
-- Not yet: bounty, retrieve and pickpocket quests, fellowships, titles, custom waypoints, LOTR's quest
-  speech.
+- Not yet: bounty, retrieve and pickpocket quests, custom waypoints, LOTR's quest speech (fellowships and titles:
+  below).
 
 ## Title screen map (2026-11-27, issue #68)
 - LOTR's main menu backdrop: the map, drawn like the map screen (crisp pixels, LOTR's parchment overlay at 20%),
@@ -49,3 +49,32 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   panorama through `mixin/TitleScreenMixin`). Start point: `assets/lotr_port/menu_map.json` (map pixels). Client
   config `menu.backdrop` (MAP or PANORAMA, the Shire panorama), `menu.mapZoom`, `menu.mapSpeed`. Without the LOTR jar
   there is no map, so the panorama shows. Checked in the dev client: starts over the Shire and moves.
+
+## LOTR's menu, shields, capes, fellowships and titles (2026-12-01)
+- **Menu** (`client/LotrMenuScreen`, key `key.lotr_port.menu`, L): LOTR's in-game menu with its icons
+  (`menu_icons.png`): Achievements, Map, Factions (Red Book tab), Fellowships, Titles, Shields, Options (the mod's
+  config screen); LOTR's "?" stays greyed out. A Capes button sits under the icons. L shares vanilla's advancements
+  key: when vanilla opens advancements on it, the menu replaces them. Each screen has LOTR's Menu arrow back.
+- **Shields** (`progress/Cosmetics`, `ShieldMenu`, `ShieldNet`, `client/ShieldScreen`): LOTR's shields by kind;
+  wear one on your back (`client/ShieldLayer`, also on race players) or stamp it on a real vanilla shield in the
+  screen's slot (component `lotr_port:shield_design`, drawn by `mixin/ShieldItemMixin`, `client/ShieldDesigns`).
+  Rules: alignment shields need their faction at 1000 (from `shields.json`); `data/lotr_port/shield_unlock/*.json`
+  (reloadable) gives the achievement ones (25/50/100/200 achievements, single achievements for alcoholic, troll
+  chieftain, mallorn ent); a shield with no rule is for operators (LOTR's exclusive ones). `/lotr_shield` opens it.
+- **Capes**: LOTR only put capes on NPCs; here players wear them. LOTR's cape textures use vanilla's cape layout, so
+  a worn cape replaces the player's cape (`mixin/PlayerSkinMixin`; race players get `client/CapeLayer`). Rules:
+  `data/lotr_port/cape_unlock/*.json` (faction + alignment: soldiers' capes 500, captains' 1000, champion 1500,
+  traders' 250; Gandalf's two operator only; `galadhrimSmith` hidden, LOTR has no texture for it). Cape textures
+  are mapped by our ids in `lotr_port_legacy_extra.tsv`. `client/CapeScreen`, `/lotr_cape`.
+- **Fellowships** (`social/Fellowships`, `FellowshipNet`, `client/FellowshipScreen`): built on `Social` groups
+  (data version 2 adds icon and LOTR's three switches, all on by default). LOTR's rules: leader, guides, members;
+  you may lead 1 + achievements / 20; guides invite, remove members, set the icon, switch PvP and hired-unit
+  friendly fire; only the leader disbands, renames, hands over, makes guides and hides the map. Members can't hurt
+  each other or each other's hired units (unless the unit attacks them). `/fmsg <fellowship> <message>`. Tuning:
+  `data/lotr_port/fellowship/settings.json`.
+- **Titles** (`progress/TitleNet`, `client/LotrTitlesScreen`): LOTR's list with how each is earned, and its colour
+  picker; the colour is kept in attachment `title_color`.
+- Text: LOTR's own strings (`lotr.gui.fellowships.*`, `lotr.gui.shields.*`, `lotr.titles.unlock.*`...) come from its
+  jar's lang files (`client/LegacyLang`); only our additions are in our lang file.
+- GameTests: `CosmeticsTests` (shield, cape and title rules, stamping, fellowship permissions and PvP). The screens
+  were not opened in a client when written.

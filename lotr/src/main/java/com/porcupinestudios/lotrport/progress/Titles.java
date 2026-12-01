@@ -43,9 +43,69 @@ public final class Titles {
             JsonObject t = ALL.get(id);
             if (t != null) {
                 e.setDisplayname(Component.literal("[").append(Component.translatable(t.get("lang").getAsString()))
-                        .append("] ").withStyle(ChatFormatting.GOLD).append(e.getDisplayname()));
+                        .append("] ").withStyle(color(e.getEntity().getData(LotrRegistries.TITLE_COLOR)))
+                        .append(e.getDisplayname()));
             }
         });
+    }
+
+    /** A title colour by name ({@link ChatFormatting} colours only); LOTR gold when unset or unknown. */
+    public static ChatFormatting color(String name) {
+        ChatFormatting f = name == null || name.isEmpty() ? null : ChatFormatting.getByName(name);
+        return f != null && f.isColor() ? f : ChatFormatting.GOLD;
+    }
+
+    /** Every title, in LOTR's order. */
+    public static Map<String, JsonObject> all() {
+        return ALL;
+    }
+
+    /**
+     * Wears a title in a colour ("" for no title); false if the player hasn't earned it. The name above their head
+     * and in chat changes at once.
+     */
+    public static boolean wear(ServerPlayer player, String id, String color) {
+        if (!id.isEmpty()) {
+            JsonObject t = ALL.get(id);
+            if (t == null || !unlocked(player, t)) {
+                return false;
+            }
+        }
+        player.setData(LotrRegistries.TITLE, id);
+        ChatFormatting f = ChatFormatting.getByName(color);
+        player.setData(LotrRegistries.TITLE_COLOR, f != null && f.isColor() ? f.getName() : "");
+        player.refreshDisplayName();
+        return true;
+    }
+
+    /** How a title is earned, as LOTR's title screen said it (its lang keys, read from LOTR's jar). */
+    public static Component describe(ServerPlayer player, JsonObject t) {
+        String type = t.get("type").getAsString();
+        switch (type) {
+            case "starter":
+                return Component.translatableWithFallback("lotr.titles.unlock.starter", "Starter title");
+            case "alignment": {
+                String need = String.format("%+,.0f", ContentData.num(t, "alignment", 0));
+                if (ContentData.bool(t, "any", false)) {
+                    return Component.translatableWithFallback("lotr.titles.unlock.alignment.any",
+                            "Alignment %s with any faction", need);
+                }
+                List<String> names = new ArrayList<>();
+                for (JsonElement f : t.getAsJsonArray("factions")) {
+                    ResourceLocation id = ResourceLocation.parse(f.getAsString());
+                    names.add(com.porcupinestudios.lotrport.faction.Factions.get(player.server, id)
+                            .map(x -> x.name().getString()).orElse(id.getPath()));
+                }
+                return Component.translatableWithFallback("lotr.titles.unlock.alignment", "%2$s with %1$s",
+                        String.join(" / ", names), need);
+            }
+            case "achievement": {
+                String a = t.get("achievement").getAsString();
+                return Component.translatableWithFallback("lotr.achievement." + a + ".desc", a);
+            }
+            default:
+                return Component.translatableWithFallback("lotr.titles.unlock.exclusive", "Exclusive title");
+        }
     }
 
     public static boolean unlocked(ServerPlayer player, JsonObject t) {

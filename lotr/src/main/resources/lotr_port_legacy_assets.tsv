@@ -1730,8 +1730,6 @@ lotr_port/textures/gui/coin_exchange.png	assets/lotr/gui/coin_exchange.png
 lotr_port/textures/gui/compass.png	assets/lotr/misc/compass.png
 lotr_port/textures/gui/compass_ring.png	assets/lotr/misc/portal.png
 lotr_port/textures/gui/compass_writing.png	assets/lotr/misc/portal_writing.png
-lotr_port/textures/gui/factions.png	assets/lotr/gui/factions.png
-lotr_port/textures/gui/factions_full.png	assets/lotr/gui/factions_full.png
 lotr_port/textures/gui/forge.png	assets/lotr/gui/forge.png
 lotr_port/textures/gui/keg.png	assets/lotr/gui/barrel/barrel.png
 lotr_port/textures/gui/keg_brewing.png	assets/lotr/gui/barrel/brewing.png

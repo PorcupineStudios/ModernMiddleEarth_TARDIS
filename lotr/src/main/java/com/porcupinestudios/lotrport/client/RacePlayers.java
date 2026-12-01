@@ -80,6 +80,8 @@ public final class RacePlayers {
                     new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                     context.getModelManager()));
             addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
+            addLayer(new CapeLayer<>(this)); // the humanoid model has no cloak
+            addLayer(new ShieldLayer<>(this)); // a worn LOTR shield on the back
         }
 
         void draw(AbstractClientPlayer player, String kind, ResourceLocation skin, RenderPlayerEvent.Pre event) {
