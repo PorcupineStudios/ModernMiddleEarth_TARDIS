@@ -1,0 +1,21 @@
+# A sandstorm in Harad, close and from a rise (the storm sheets drawn as weather, client/vfx/StormSheets). Seed 12345.
+# Run plain and with -Piris to compare.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+hud off
+/time set 6000
+/spreadplayers 165440 98112 0 1 false @s
+wait 600
+/weather rain
+wait 400
+/tp @s ~ ~2 ~ 90 10
+wait 80
+shot vfx_storm_01_sheets
+/tp @s ~ ~ ~ 0 0
+wait 40
+shot vfx_storm_02_sheets_side
+quit

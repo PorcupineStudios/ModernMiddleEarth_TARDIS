@@ -1,0 +1,23 @@
+{
+  "comment": "Effects only: blizzards on the high ranges",
+  "layer": "vfx",
+  "biomes": [
+    "misty_mountains",
+    "grey_mountains",
+    "blue_mountains",
+    "white_mountains",
+    "angmar_mountains",
+    "forodwaith_mountains",
+    "red_mountains",
+    "wind_mountains"
+  ],
+  "vfx": {
+    "storm": {
+      "kind": "snow",
+      "fog_end": 0.22,
+      "color": "#eef2f6",
+      "particles": 40,
+      "wind": 5
+    }
+  }
+}

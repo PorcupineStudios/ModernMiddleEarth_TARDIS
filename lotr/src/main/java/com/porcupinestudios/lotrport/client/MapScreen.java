@@ -255,6 +255,7 @@ public final class MapScreen extends Screen {
         }
         drawColonies(g, vx, vz);
         drawOthers(g, vx, vz);
+        WeatherMapLayer.draw(g, font, map, vx, vz, zoomScale, cx(), cy(), x0, y0, x1, y1);
         long past = BorderLayer.pastTime();
         if (past >= 0) {
             // time travel: the map shows the world as it stood then (borders, kingdoms, colonies)
@@ -740,6 +741,9 @@ public final class MapScreen extends Screen {
 
     @Override
     public void tick() {
+        if (iconTicks % 40 == 0 && WeatherMapLayer.shown()) {
+            WeatherMapLayer.request();
+        }
         if (++iconTicks % 40 == 0) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                     new com.porcupinestudios.lotrport.social.SocialNet.IconsRequest());
@@ -883,6 +887,10 @@ public final class MapScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_B) {
             showBorders = !borders();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_V) { // the weather overlay: wind, rain, storms
+            WeatherMapLayer.toggle();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

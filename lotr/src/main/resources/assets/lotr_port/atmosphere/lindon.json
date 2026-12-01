@@ -20,5 +20,40 @@
     "brightness": 0.04,
     "vignette": 0.08,
     "bloom": 0.2
+  },
+  "vfx": {
+    "particles": [
+      {
+        "type": "lotr_port:pollen",
+        "rate": 2,
+        "place": "air",
+        "radius": 14,
+        "height": [
+          -1.5,
+          4
+        ],
+        "when": "day",
+        "weather": "clear",
+        "colors": [
+          "#f0f4ff"
+        ]
+      },
+      {
+        "type": "lotr_port:firefly",
+        "rate": 2,
+        "place": "ground",
+        "radius": 24,
+        "height": [
+          0.4,
+          3.0
+        ],
+        "when": "night",
+        "weather": "clear",
+        "colors": [
+          "#cfe8ff"
+        ]
+      }
+    ],
+    "shafts": 0.35
   }
 }

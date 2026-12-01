@@ -20,5 +20,19 @@
     "bloom": 0,
     "grain": 0.4,
     "wobble": 0.2
+  },
+  "vfx": {
+    "particles": [
+      {
+        "type": "minecraft:smoke",
+        "rate": 3,
+        "place": "air",
+        "radius": 20,
+        "height": [
+          2,
+          12
+        ]
+      }
+    ]
   }
 }

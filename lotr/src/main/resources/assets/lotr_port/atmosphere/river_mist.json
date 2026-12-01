@@ -1,0 +1,29 @@
+{
+  "comment": "Effects only: mist on the rivers at dawn and night",
+  "layer": "vfx",
+  "biomes": [
+    "river",
+    "lake",
+    "anduin_vale",
+    "gladden_fields",
+    "gladden_iris_fens",
+    "anduin_floodmeadows",
+    "swanfleet",
+    "entwash_mouth",
+    "anduin_mouth"
+  ],
+  "vfx": {
+    "mist": {
+      "density": 0.04,
+      "falloff": 4,
+      "color": "#d4dce4",
+      "times": [
+        0.6,
+        1.0,
+        0.0,
+        0.35
+      ],
+      "top_above_sea": 4
+    }
+  }
+}

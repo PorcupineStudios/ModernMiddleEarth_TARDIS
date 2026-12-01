@@ -125,9 +125,10 @@ def run(out=OUT):
     meta = load(map_path)
     ids = {b["id"].split(":", 1)[1] for b in meta["biomes"]}
     subs = {}  # base -> sub-biomes painted over it (they take its patches)
+    own = {n for names in BIOMES.values() for n in names}
     for o in meta.get("overlays", []):
         name = o["biome"].split(":", 1)[1]
-        if o["on"]:
+        if o["on"] and name not in own:  # a land painted over another (Rivendell's upland, landmarks.py) keeps its own
             subs.setdefault(o["on"][0].split(":", 1)[1], []).append(name)
     on_land = [{"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
                {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]

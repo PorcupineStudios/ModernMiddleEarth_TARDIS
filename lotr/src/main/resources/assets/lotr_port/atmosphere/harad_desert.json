@@ -24,5 +24,33 @@
     "brightness": 0.04,
     "vignette": 0.12,
     "bloom": 0.2
+  },
+  "vfx": {
+    "particles": [
+      {
+        "type": "lotr_port:pollen",
+        "rate": 2,
+        "place": "air",
+        "radius": 16,
+        "height": [
+          -1,
+          3
+        ],
+        "when": "day",
+        "weather": "clear",
+        "colors": [
+          "#e8d0a0"
+        ],
+        "strength": 0.8
+      }
+    ],
+    "storm": {
+      "kind": "sand",
+      "fog_end": 0.14,
+      "color": "#c8a46a",
+      "particles": 70,
+      "wind": 4
+    },
+    "wind": 1.4
   }
 }

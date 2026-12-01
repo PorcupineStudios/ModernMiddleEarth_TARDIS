@@ -62,11 +62,21 @@ public final class LotrWorldgen {
                             "cave_pocket", () -> () -> com.porcupinestudios.lotrport.world.feature.CavePocket.CODEC);
 
     public static final java.util.function.Supplier<net.minecraft.world.level.levelgen.placement.PlacementModifierType<
+                    com.porcupinestudios.lotrport.world.feature.TreelineBand>> TREELINE_BAND =
+            PLACEMENT_MODIFIERS.register("treeline_band",
+                    () -> () -> com.porcupinestudios.lotrport.world.feature.TreelineBand.CODEC);
+
+    public static final java.util.function.Supplier<net.minecraft.world.level.levelgen.placement.PlacementModifierType<
                     com.porcupinestudios.lotrport.world.feature.Grove>> GROVE = PLACEMENT_MODIFIERS.register(
                             "grove", () -> () -> com.porcupinestudios.lotrport.world.feature.Grove.CODEC);
 
     static {
         FEATURES.register("roads", RoadFeature::new);
+        // a designed place's waterfalls and paved paths (Rivendell, docs/plans/rivendell.md)
+        FEATURES.register("landmark_falls", com.porcupinestudios.lotrport.world.feature.LandmarkFallsFeature::new);
+        FEATURES.register("landmark_paths", com.porcupinestudios.lotrport.world.feature.LandmarkPathsFeature::new);
+        // barrow mounds, stone rings, cairns, Gorgoroth's vents (docs/plans/atmosphere-and-terrain.md)
+        FEATURES.register("land_form", com.porcupinestudios.lotrport.world.feature.LandFormFeature::new);
         FEATURES.register("road_verge", com.porcupinestudios.lotrport.world.feature.RoadVergeFeature::new);
         FEATURES.register("forest_floor", com.porcupinestudios.lotrport.world.feature.ForestFloorFeature::new);
         FEATURES.register("crater_lava", com.porcupinestudios.lotrport.world.feature.CraterLavaFeature::new);

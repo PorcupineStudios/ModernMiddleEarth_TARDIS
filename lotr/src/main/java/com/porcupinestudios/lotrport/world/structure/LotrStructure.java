@@ -285,6 +285,12 @@ public final class LotrStructure extends Structure {
                 plan.minX() + size.getX() - 1, plan.minZ() + size.getZ() - 1, ENCLOSURE_GAP)) {
             return NO_FIT;
         }
+        // in a designed place (Rivendell) only on its valley floor: never on its walls, terrace, paths, falls or the
+        // upland round it, which stays wild so the valley stays hidden (docs/plans/rivendell.md)
+        if (!com.porcupinestudios.lotrport.world.map.MiddleEarthMap.get().landmarkAllows(plan.minX(), plan.minZ(),
+                plan.minX() + size.getX() - 1, plan.minZ() + size.getZ() - 1)) {
+            return NO_FIT;
+        }
         int lo = Integer.MAX_VALUE;
         int hi = Integer.MIN_VALUE;
         for (int dx = 0; dx < size.getX() + SAMPLE_STEP - 1; dx += SAMPLE_STEP) {

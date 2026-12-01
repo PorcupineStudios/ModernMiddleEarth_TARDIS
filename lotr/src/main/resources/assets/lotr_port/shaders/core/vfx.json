@@ -1,0 +1,146 @@
+{
+  "vertex": "lotr_port:vfx",
+  "fragment": "lotr_port:vfx",
+  "samplers": [
+    {
+      "name": "DiffuseSampler"
+    },
+    {
+      "name": "DepthSampler"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "ProjInv",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "name": "ViewInv",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "name": "CameraY",
+      "type": "float",
+      "count": 1,
+      "values": [
+        64.0
+      ]
+    },
+    {
+      "name": "Far",
+      "type": "float",
+      "count": 1,
+      "values": [
+        256.0
+      ]
+    },
+    {
+      "name": "MistDensity",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "MistTop",
+      "type": "float",
+      "count": 1,
+      "values": [
+        70.0
+      ]
+    },
+    {
+      "name": "MistFalloff",
+      "type": "float",
+      "count": 1,
+      "values": [
+        6.0
+      ]
+    },
+    {
+      "name": "MistColor",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.8,
+        0.85,
+        0.9
+      ]
+    },
+    {
+      "name": "SunScreen",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.5,
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "name": "SunColor",
+      "type": "float",
+      "count": 3,
+      "values": [
+        1.0,
+        0.9,
+        0.7
+      ]
+    },
+    {
+      "name": "Shafts",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "Time",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    }
+  ]
+}

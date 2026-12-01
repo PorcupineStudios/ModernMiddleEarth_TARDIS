@@ -25,7 +25,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * ribbon), {@code view first|back|front} (the camera, as F5), {@code hud on|off}, {@code floor <x> <z> <yaw> <pitch> [up]} (stand on the real ground there, under any
  * canopy: leaves, trunks, webs and plants are looked through; single player only), {@code turn <yaw> <pitch>} (turn
  * the camera that many degrees every tick until {@code turn 0 0}: camera-motion checks), {@code shot <name>}
- * ({@code screenshots/<name>.png}), {@code quit}; {@code #} starts a comment.
+ * ({@code screenshots/<name>.png}), {@code keybind <glfw key>} (a key binding as if pressed: 77 opens the map),
+ * {@code key <glfw key>} (a key in the open screen), {@code quit}; {@code #} starts a comment.
  */
 @EventBusSubscriber(modid = LotrPort.MOD_ID, value = Dist.CLIENT)
 public final class DevScript {
@@ -153,6 +154,13 @@ public final class DevScript {
                 case "turn" -> {
                     turnYaw = Float.parseFloat(w[1]);
                     turnPitch = Float.parseFloat(w[2]);
+                }
+                case "keybind" -> net.minecraft.client.KeyMapping.click( // a key binding, as if pressed (map: 77)
+                        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(Integer.parseInt(w[1])));
+                case "key" -> { // a key in the open screen (GLFW code)
+                    if (mc.screen != null) {
+                        mc.screen.keyPressed(Integer.parseInt(w[1]), 0, 0);
+                    }
                 }
                 case "close" -> mc.player.closeContainer();
                 case "noscreen" -> mc.setScreen(null); // any screen (the race picker on joining)

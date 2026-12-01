@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:gorgoroth",
+    "lotr_port:udun"
+  ],
+  "features": "lotr_port:terrain/gorgoroth_vent",
+  "step": "local_modifications"
+}

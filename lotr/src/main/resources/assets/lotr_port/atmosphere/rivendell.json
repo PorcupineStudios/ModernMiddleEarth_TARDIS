@@ -18,5 +18,64 @@
     "brightness": 0.05,
     "vignette": 0.08,
     "bloom": 0.3
+  },
+  "vfx": {
+    "mist": {
+      "density": 0.028,
+      "falloff": 6,
+      "color": "#d6e0ea",
+      "times": [
+        0.9,
+        1.0,
+        0.08,
+        0.55
+      ],
+      "top": 74
+    },
+    "particles": [
+      {
+        "type": "lotr_port:firefly",
+        "rate": 18,
+        "place": "ground",
+        "radius": 24,
+        "height": [
+          0.4,
+          3.0
+        ],
+        "when": "night",
+        "weather": "clear",
+        "colors": [
+          "#c8f080"
+        ]
+      },
+      {
+        "type": "lotr_port:pollen",
+        "rate": 6,
+        "place": "air",
+        "radius": 14,
+        "height": [
+          -1.5,
+          4
+        ],
+        "when": "day",
+        "weather": "clear",
+        "colors": [
+          "#fff4cc"
+        ]
+      },
+      {
+        "type": "lotr_port:mist",
+        "rate": 0.9,
+        "place": "low",
+        "radius": 48,
+        "height": [
+          0,
+          2.5
+        ],
+        "when": "any",
+        "strength": 0.9
+      }
+    ],
+    "shafts": 0.45
   }
 }

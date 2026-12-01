@@ -95,7 +95,53 @@ public final class TemplateTreeFeature extends Feature<TemplateTreeFeature.Confi
 
     @Override
     public boolean place(FeaturePlaceContext<Config> context) {
+        if (context.chunkGenerator().getBiomeSource() instanceof com.porcupinestudios.lotrport.world.map.MapBiomeSource) {
+            // the treeline (world/map/Treeline): thinning under it, stunted shrubs just over it, nothing higher
+            BlockPos o = context.origin();
+            int verdict = com.porcupinestudios.lotrport.world.map.MiddleEarthMap.get().treeline()
+                    .verdict(o.getX(), o.getY(), o.getZ(), context.random().nextDouble());
+            if (verdict == 2) {
+                return false;
+            }
+            if (verdict == 1) {
+                return krummholz(context.level(), context.random(), o);
+            }
+        }
         return grow(context.level(), context.random(), context.origin(), context.config(), -1, false, null);
+    }
+
+    /** A stunted, wind-bent shrub at the treeline: a short spruce stem leaning one way under a low mat of needles. */
+    static boolean krummholz(WorldGenLevel level, RandomSource random, BlockPos origin) {
+        if (!level.getBlockState(origin.below()).is(BlockTags.DIRT) || !level.getBlockState(origin).canBeReplaced()) {
+            return false;
+        }
+        net.minecraft.world.level.block.state.BlockState log = net.minecraft.world.level.block.Blocks.SPRUCE_LOG
+                .defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState leaves = net.minecraft.world.level.block.Blocks.SPRUCE_LEAVES
+                .defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1);
+        net.minecraft.core.Direction lean = net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int tall = 1 + random.nextInt(2);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = 0; y < tall; y++) {
+            level.setBlock(p.set(origin).move(0, y, 0), log, 2);
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int far = Math.abs(dx) + Math.abs(dz);
+                // longer on the lee side, low and flat
+                boolean lee = dx * lean.getStepX() + dz * lean.getStepZ() > 0;
+                if (far > (lee ? 3 : 2) || far == 0 && tall > 1) {
+                    continue;
+                }
+                for (int y = 0; y <= (far <= 1 ? tall : tall - 1); y++) {
+                    p.set(origin).move(dx, y, dz);
+                    if (level.getBlockState(p).canBeReplaced() && random.nextFloat() < (far <= 1 ? 0.95f : 0.7f)) {
+                        level.setBlock(p, leaves, 2);
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /**

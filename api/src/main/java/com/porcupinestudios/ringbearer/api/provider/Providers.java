@@ -20,6 +20,7 @@ public final class Providers {
     private static List<ResearcherProvider> researchers = List.of();
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
+    private static List<WindProvider> winds = List.of();
 
     private Providers() {}
 
@@ -31,6 +32,7 @@ public final class Providers {
             researchers = List.copyOf(builder.researchers);
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
+            winds = List.copyOf(builder.winds);
         }));
     }
 
@@ -78,10 +80,30 @@ public final class Providers {
         return java.util.OptionalLong.empty();
     }
 
+    /**
+     * The wind at a place (m/s at 10 m over the ground; {@link Wind#atHeight} for a mast, {@link Wind#gust} for
+     * gusts): the first provider with an answer, else a default for any world: a light breeze turning slowly with
+     * the hours, stronger in rain and in thunder. Works on both sides.
+     */
+    public static Wind wind(Level level, double x, double y, double z) {
+        for (WindProvider provider : winds) {
+            Optional<Wind> w = provider.wind(level, x, y, z);
+            if (w.isPresent()) {
+                return w.get();
+            }
+        }
+        double rain = level.getRainLevel(1);
+        double thunder = level.getThunderLevel(1);
+        double speed = 3 + 6 * rain + 6 * thunder;
+        double a = level.getGameTime() / 24000.0 * 2 * Math.PI / 3 + Math.sin(level.getGameTime() / 7000.0);
+        return new Wind(Math.cos(a) * speed, Math.sin(a) * speed, 0.25 + 0.3 * rain, 0.03);
+    }
+
     static final class Builder {
         final List<CrashSiteProvider> crashSites = new ArrayList<>();
         final List<ResearcherProvider> researchers = new ArrayList<>();
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();
+        final List<WindProvider> winds = new ArrayList<>();
     }
 }

@@ -1,0 +1,28 @@
+{
+  "comment": "Effects only: leaves falling in autumn colours",
+  "layer": "vfx",
+  "biomes": [
+    "imladris_autumn_woods"
+  ],
+  "vfx": {
+    "particles": [
+      {
+        "type": "lotr_port:leaf",
+        "rate": 10,
+        "place": "canopy",
+        "radius": 20,
+        "height": [
+          0,
+          0.6
+        ],
+        "colors": [
+          "#d9822b",
+          "#c4501b",
+          "#e0b040",
+          "#b5651d",
+          "#a83a1c"
+        ]
+      }
+    ]
+  }
+}

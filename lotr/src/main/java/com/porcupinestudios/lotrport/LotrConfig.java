@@ -81,6 +81,12 @@ public final class LotrConfig {
     public static final ModConfigSpec.IntValue RESPAWN_RANDOM_MAX = BUILDER
             .defineInRange("respawn.randomMax", 1500, 1, 100_000);
 
+    public static final ModConfigSpec.BooleanValue WEATHER_SIMULATED = BUILDER
+            .comment("Middle-earth's weather comes from a simulated atmosphere (storms off the western sea moving with",
+                    "the wind, rain shadows behind mountains, thunderstorms on hot afternoons), local to where each",
+                    "player stands, instead of vanilla's one switch for the whole world. Tuning: data/<ns>/weather.")
+            .define("weather.simulated", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private LotrConfig() {}

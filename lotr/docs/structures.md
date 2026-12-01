@@ -79,3 +79,16 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   floor with skulls and chests at 14-18, which floated 12 blocks over the ground in every world (tens of thousands of
   times). structures.py drops any layout with 3+ empty layers over its ground layer under something built
   (`detached_part`, report `structure_layouts_dropped`); GameTest `templatesHaveNoFloatingParts` scans every template.
+
+## Designed places' sites and rules (2026-11-30, Rivendell)
+- `world/structure/LandmarkSite` (type `lotr_port:landmark_site`): a landmark's building site, built once, in the
+  chunk holding its point (spread 1, like LOTR's; `/locate structure lotr_port:last_homely_house`). Its layout is
+  map.json data (`landmarks[].sites[].parts`) in the terrace's frame (`along` the valley, `back` from the shelf's
+  front): `template` (LOTR's templates with `LotrStructurePiece`, turned to face the valley + `turn`), `bridge` (an
+  arcaded bridge over the terrace stream: deck a block over the water, railings, three pillared arches),
+  `pavilion` (a domed ring of pillars near the edge), `walk` (paving between them) - `LandmarkPiece`.
+- The Last Homely House: Rivendell houses 0, 1, 2, 0 and a forge on both sides of the terrace stream, the bridge
+  between them, the pavilion at the edge, walks to the paths' heads.
+- In a landmark's domain LOTR's rolled structures stand only on its floor, 10+ from the scree and off its ridges
+  (`MiddleEarthMap.landmarkAllows`, in `LotrStructure.fits`): never on the walls, terrace, paths, falls' pools or the
+  upland round it, which stays wild so the valley stays hidden.

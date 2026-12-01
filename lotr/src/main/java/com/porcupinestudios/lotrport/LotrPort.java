@@ -92,6 +92,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.ring.RingPowers.register(modBus);
         com.porcupinestudios.lotrport.gametest.MockPlayerChannels.register();
         LotrWorldgen.register(modBus);
+        com.porcupinestudios.lotrport.vfx.VfxParticles.register(modBus); // the atmosphere's particles
         com.porcupinestudios.lotrport.effect.LotrEffects.register(modBus);
         com.porcupinestudios.lotrport.effect.RegionEffects.register();
         com.porcupinestudios.lotrport.lair.EggSacBlock.register(modBus);
@@ -126,6 +127,7 @@ public final class LotrPort {
         NpcSpawns.register();
         NpcSpawner.register();
         com.porcupinestudios.lotrport.progress.MiddleEarthTime.register();
+        com.porcupinestudios.lotrport.weather.Weathers.register(); // the simulated weather (docs/plans/weather.md)
         com.porcupinestudios.lotrport.player.LotrRespawn.register();
         com.porcupinestudios.lotrport.world.delve.DelveSpawns.register();
         com.porcupinestudios.lotrport.content.goblin.GoblinTraps.register();
@@ -139,6 +141,7 @@ public final class LotrPort {
         QuestNet.register(modBus);
         com.porcupinestudios.lotrport.npc.Traders.register(modBus);
         HudNet.register(modBus);
+        com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
         com.porcupinestudios.lotrport.rig.Rigs.register(modBus);
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);
         com.porcupinestudios.lotrport.land.LandEntities.register(modBus);

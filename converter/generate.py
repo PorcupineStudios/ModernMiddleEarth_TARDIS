@@ -1646,6 +1646,8 @@ class Gen:
         print(json.dumps({"falling": falling.run(OUT)}))
         import shaders
         print(json.dumps({"shaders": shaders.run(OUT)}))
+        import shader_biomes
+        print(json.dumps({"shader_biomes": shader_biomes.run(OUT)}))
         import stonecutting
         print(json.dumps({"stonecutting": stonecutting.run(OUT)}))
         from waters import Waters
@@ -1668,10 +1670,18 @@ class Gen:
         print(json.dumps({"peoples": peoples.run(OUT)}))
         import regions
         print(json.dumps({"regions": regions.run(OUT)}))
+        # again: what they set for sub-biomes themselves (the Dead Marshes' bogs: more marsh-wraiths, more lights)
+        # stands only once regions.py has rebuilt the sub-biomes from their bases
+        print(json.dumps({"details_subbiomes": details.run(OUT)}))
+        print(json.dumps({"peoples_subbiomes": peoples.run(OUT)}))
         import edges
         print(json.dumps({"edges": edges.run(OUT)}))
         import wilds
         print(json.dumps({"wilds": wilds.run(OUT)}))
+        import landmarks  # Rivendell's valley (regions.py painted its old lowland over as upland)
+        print(json.dumps({"landmarks": landmarks.run(OUT)}))
+        import terrain_rules  # the treeline, alpine meadows and scree, barrows, stone rings, cairns, vents
+        print(json.dumps({"terrain_rules": terrain_rules.run(OUT)}))
         import variety
         print(json.dumps({"variety": variety.run(OUT)}))
         import fallen_tint

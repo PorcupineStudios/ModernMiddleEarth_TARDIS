@@ -25,5 +25,36 @@
     "aberration": 0.3,
     "wobble": 0.5,
     "blur": 0.0
+  },
+  "vfx": {
+    "particles": [
+      {
+        "type": "minecraft:ash",
+        "rate": 24,
+        "place": "air",
+        "radius": 16,
+        "height": [
+          -2,
+          10
+        ]
+      },
+      {
+        "type": "minecraft:white_ash",
+        "rate": 4,
+        "place": "air",
+        "radius": 16,
+        "height": [
+          -2,
+          10
+        ]
+      }
+    ],
+    "storm": {
+      "kind": "ash",
+      "fog_end": 0.22,
+      "color": "#3a2a22",
+      "particles": 40,
+      "wind": 3
+    }
   }
 }

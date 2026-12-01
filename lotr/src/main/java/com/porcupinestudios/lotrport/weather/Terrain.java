@@ -1,0 +1,217 @@
+package com.porcupinestudios.lotrport.weather;
+
+import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
+import java.util.stream.IntStream;
+
+/**
+ * The ground the weather model sees: Middle-earth in cells of {@link WeatherSettings#cell} blocks, each with its mean
+ * and highest ground (metres over the sea, heights counted {@code vertical_scale} times), how much of it is water,
+ * its biomes' temperature and dryness, how far inland it lies, and the slope of the (smoothed) ground. Sampled once
+ * from the map ({@link MiddleEarthMap#mapHeightAt}, 3 x 3 points a cell, rows in parallel).
+ */
+public final class Terrain {
+    public final int nx;
+    public final int nz;
+    public final int cell;
+    /** Block x and z of the grid's corner. */
+    public final double x0;
+    public final double z0;
+    public final float[] height;
+    public final float[] highest;
+    public final float[] water;
+    public final float[] baseTemp;
+    public final float[] dry;
+    public final float[] inland;
+    /** Slope of the smoothed ground, metres a metre, eastward and southward. */
+    public final float[] slopeX;
+    public final float[] slopeZ;
+    /** How high the ground stands over the lowest ground round it (m): what blocks the wind. */
+    public final float[] relief;
+
+    /**
+     * @param biomeTemp each biome index's vanilla temperature
+     * @param biomeDry whether each biome index has no precipitation
+     */
+    public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry) {
+        cell = s.cell;
+        int bpp = map.blocksPerPixel();
+        x0 = map.blockOfPixel(0, 0).getX();
+        z0 = map.blockOfPixel(0, 0).getZ();
+        nx = (int) Math.ceil((double) map.width() * bpp / cell);
+        nz = (int) Math.ceil((double) map.height() * bpp / cell);
+        int n = nx * nz;
+        height = new float[n];
+        highest = new float[n];
+        water = new float[n];
+        baseTemp = new float[n];
+        dry = new float[n];
+        double sea = map.seaLevel();
+        IntStream.range(0, nz).parallel().forEach(j -> {
+            for (int i = 0; i < nx; i++) {
+                double sum = 0;
+                double max = 0;
+                int wet = 0;
+                double temp = 0;
+                int dryCount = 0;
+                for (int a = 0; a < 4; a++) {
+                    for (int b = 0; b < 4; b++) {
+                        int bx = (int) (x0 + (i + (a + 0.5) / 4) * cell);
+                        int bz = (int) (z0 + (j + (b + 0.5) / 4) * cell);
+                        double h = map.mapHeightAt(bx, bz) - sea;
+                        if (h <= 0) {
+                            wet++;
+                        }
+                        double m = Math.max(0, h) * s.verticalScale;
+                        sum += m;
+                        max = Math.max(max, m);
+                        int biome = map.pixelBiomeAt(bx, bz);
+                        if (biome >= 0 && biome < biomeTemp.length) {
+                            temp += biomeTemp[biome];
+                            dryCount += biomeDry[biome] ? 1 : 0;
+                        } else {
+                            temp += 0.5;
+                        }
+                    }
+                }
+                int k = j * nx + i;
+                height[k] = (float) (sum / 16);
+                highest[k] = (float) max;
+                water[k] = wet / 16f;
+                baseTemp[k] = (float) (s.tempScale * temp / 16 + s.tempOffset);
+                dry[k] = dryCount / 16f;
+            }
+        });
+        inland = blur(water, Math.max(1, 12288 / cell), 3); // ~12 km
+        for (int k = 0; k < n; k++) {
+            inland[k] = 1 - Math.min(1, inland[k] * 2.5f);
+        }
+        float[] smooth = blur(height, 1, 2);
+        slopeX = new float[n];
+        slopeZ = new float[n];
+        double span = 2 * cell * s.metresPerBlock;
+        for (int j = 0; j < nz; j++) {
+            for (int i = 0; i < nx; i++) {
+                int k = j * nx + i;
+                slopeX[k] = (float) ((smooth[at(i + 1, j)] - smooth[at(i - 1, j)]) / span);
+                slopeZ[k] = (float) ((smooth[at(i, j + 1)] - smooth[at(i, j - 1)]) / span);
+            }
+        }
+        // relief: highest ground over the lowest mean ground within 6 cells (the base the air comes from)
+        float[] low = minFilter(height, Math.max(1, 6144 / cell)); // the base within ~6 km
+        float[] top = maxFilter(highest, 1); // a ridge blocks as a band, not a line of single cells
+        relief = new float[n];
+        for (int k = 0; k < n; k++) {
+            relief[k] = Math.max(0, top[k] - low[k]);
+        }
+    }
+
+    private WindField[] winds;
+
+    /** The surface and mid-level wind responses for this terrain, solved once (the first call builds them). */
+    public synchronized WindField[] winds(WeatherSettings s) {
+        if (winds == null) {
+            winds = new WindField[] { new WindField(this, 0, 1, s), new WindField(this, s.midLevelLift, s.midLevelSpeed, s) };
+        }
+        return winds;
+    }
+
+    /** The cell index of a column, clamped to the grid. */
+    public int at(int i, int j) {
+        return Math.clamp(j, 0, nz - 1) * nx + Math.clamp(i, 0, nx - 1);
+    }
+
+    /** The cell (fractional) of a block x, z. */
+    public double cellX(double blockX) {
+        return (blockX - x0) / cell - 0.5;
+    }
+
+    public double cellZ(double blockZ) {
+        return (blockZ - z0) / cell - 0.5;
+    }
+
+    public double blockX(double cellX) {
+        return x0 + (cellX + 0.5) * cell;
+    }
+
+    public double blockZ(double cellZ) {
+        return z0 + (cellZ + 0.5) * cell;
+    }
+
+    /** Bilinear sample of a grid field at a block position. */
+    public float sample(float[] f, double blockX, double blockZ) {
+        double cx = cellX(blockX);
+        double cz = cellZ(blockZ);
+        int i = (int) Math.floor(cx);
+        int j = (int) Math.floor(cz);
+        float tx = (float) (cx - i);
+        float tz = (float) (cz - j);
+        float a = f[at(i, j)] + (f[at(i + 1, j)] - f[at(i, j)]) * tx;
+        float b = f[at(i, j + 1)] + (f[at(i + 1, j + 1)] - f[at(i, j + 1)]) * tx;
+        return a + (b - a) * tz;
+    }
+
+    /** A box blur of radius r, run {@code passes} times (about a Gaussian). */
+    float[] blur(float[] f, int r, int passes) {
+        float[] a = f.clone();
+        float[] b = new float[a.length];
+        for (int p = 0; p < passes; p++) {
+            for (int j = 0; j < nz; j++) { // along x
+                double sum = 0;
+                for (int i = -r; i <= r; i++) {
+                    sum += a[at(i, j)];
+                }
+                for (int i = 0; i < nx; i++) {
+                    b[j * nx + i] = (float) (sum / (2 * r + 1));
+                    sum += a[at(i + r + 1, j)] - a[at(i - r, j)];
+                }
+            }
+            for (int i = 0; i < nx; i++) { // along z
+                double sum = 0;
+                for (int j = -r; j <= r; j++) {
+                    sum += b[at(i, j)];
+                }
+                for (int j = 0; j < nz; j++) {
+                    a[j * nx + i] = (float) (sum / (2 * r + 1));
+                    sum += b[at(i, j + r + 1)] - b[at(i, j - r)];
+                }
+            }
+        }
+        return a;
+    }
+
+    private float[] maxFilter(float[] f, int r) {
+        float[] neg = new float[f.length];
+        for (int k = 0; k < f.length; k++) {
+            neg[k] = -f[k];
+        }
+        float[] m = minFilter(neg, r);
+        for (int k = 0; k < m.length; k++) {
+            m[k] = -m[k];
+        }
+        return m;
+    }
+
+    private float[] minFilter(float[] f, int r) {
+        float[] a = new float[f.length];
+        float[] b = new float[f.length];
+        for (int j = 0; j < nz; j++) {
+            for (int i = 0; i < nx; i++) {
+                float m = Float.MAX_VALUE;
+                for (int d = -r; d <= r; d++) {
+                    m = Math.min(m, f[at(i + d, j)]);
+                }
+                a[j * nx + i] = m;
+            }
+        }
+        for (int j = 0; j < nz; j++) {
+            for (int i = 0; i < nx; i++) {
+                float m = Float.MAX_VALUE;
+                for (int d = -r; d <= r; d++) {
+                    m = Math.min(m, a[at(i, j + d)]);
+                }
+                b[j * nx + i] = m;
+            }
+        }
+        return b;
+    }
+}

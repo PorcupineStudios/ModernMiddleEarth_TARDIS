@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "lotr_port:barrow_downs"
+  ],
+  "features": "lotr_port:terrain/barrow_mound",
+  "step": "local_modifications"
+}

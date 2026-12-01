@@ -71,6 +71,9 @@ final class WorldCheck {
                 problem = spiderNestIsBuilt(overworld);
             }
             if (problem == null) {
+                problem = rivendellIsBuilt(overworld);
+            }
+            if (problem == null) {
                 problem = moriaIsBuilt(overworld);
             }
             if (problem == null) {
@@ -354,6 +357,80 @@ final class WorldCheck {
      * Builds the spider nest nearest the Forest Gate (lairs are seeded: it is somewhere else in every world) and checks
      * its core: webs, at least as many egg sacs as kill it, and the nest biome round it.
      */
+    /**
+     * Rivendell (docs/plans/rivendell.md) in real chunks: the Last Homely House's arcaded bridge stands over the
+     * terrace stream, the stream holds water, and the first fall off the rim pours a column of water 15 or more high.
+     */
+    private static String rivendellIsBuilt(ServerLevel level) {
+        MiddleEarthMap map = ((MapBiomeSource) level.getChunkSource().getGenerator().getBiomeSource()).map();
+        var l = map.landmarks().named("rivendell");
+        var site = com.porcupinestudios.lotrport.world.structure.LandmarkSite.site("rivendell", "homely_house");
+        if (l == null || site == null) {
+            return "no Rivendell landmark or Last Homely House site in map.json";
+        }
+        double[] bridge = com.porcupinestudios.lotrport.world.structure.LandmarkSite.frame(l, site, 0, 14);
+        int bx = (int) Math.floor(bridge[0]);
+        int bz = (int) Math.floor(bridge[1]);
+        for (int cx = (bx >> 4) - 2; cx <= (bx >> 4) + 2; cx++) {
+            for (int cz = (bz >> 4) - 2; cz <= (bz >> 4) + 2; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+        int elven = 0;
+        BlockPos top = LotrDimensions.surface(level, bx, bz);
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                for (int dy = -4; dy <= 8; dy++) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(level.getBlockState(top.offset(dx, dy, dz)).getBlock());
+                    elven += id.getPath().contains("high_elven") ? 1 : 0;
+                }
+            }
+        }
+        double[] stream = com.porcupinestudios.lotrport.world.structure.LandmarkSite.frame(l, site, 0, 32);
+        int water = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                water += level.getBlockState(new BlockPos((int) Math.floor(stream[0]) + dx, l.terraceWaterY(),
+                        (int) Math.floor(stream[1]) + dz)).getFluidState().isEmpty() ? 0 : 1;
+            }
+        }
+        var falls = l.falls((x, z) -> (int) Math.floor(map.mapHeightAt(x, z)));
+        var fall = falls.stream().filter(f -> f.kind() == com.porcupinestudios.lotrport.world.map.Landmarks.FallKind.RIM)
+                .findFirst().orElse(null);
+        if (fall == null) {
+            return "Rivendell has no falls";
+        }
+        double[] lip = fall.lip();
+        int lx = (int) Math.floor(lip[0]);
+        int lz = (int) Math.floor(lip[1]);
+        for (int cx = (lx >> 4) - 2; cx <= (lx >> 4) + 2; cx++) {
+            for (int cz = (lz >> 4) - 2; cz <= (lz >> 4) + 2; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+        int column = 0;
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -14; dz <= 14; dz++) {
+                int run = 0;
+                for (int y = level.getMaxBuildHeight() - 400; y > 40; y--) {
+                    boolean wet = !level.getBlockState(new BlockPos(lx + dx, y, lz + dz)).getFluidState().isEmpty();
+                    run = wet ? run + 1 : 0;
+                    column = Math.max(column, run);
+                }
+            }
+        }
+        LotrPort.LOG.info("[worldcheck] Rivendell: {} high-elven blocks round the bridge at {},{}; {} of 25 terrace "
+                + "stream columns wet; the fall at {},{} pours {} high", elven, bx, bz, water, lx, lz, column);
+        if (elven < 20) {
+            return "no Last Homely House bridge at " + bx + "," + bz + " (" + elven + " high-elven blocks)";
+        }
+        if (water < 5) {
+            return "the terrace stream at " + (int) stream[0] + "," + (int) stream[1] + " is dry";
+        }
+        return column >= 15 ? null : "the fall at " + lx + "," + lz + " pours only " + column + " high";
+    }
+
     private static String spiderNestIsBuilt(ServerLevel level) {
         MiddleEarthMap map = ((MapBiomeSource) level.getChunkSource().getGenerator().getBiomeSource()).map();
         BlockPos gate = map.blockOfPixel(1310, 655);

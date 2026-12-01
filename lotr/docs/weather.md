@@ -1,0 +1,51 @@
+# Weather (simulated, 2026-11-30)
+
+Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lotr_port/weather/settings.json`
+(`WeatherSettings`, a reload listener; real units). Config `weather.simulated` (COMMON) turns it off.
+
+- **Model** (`WeatherSim`, on `Terrain`, 2 km cells, 200 x 250): water vapour and cloud water moved by the wind,
+  rain where air rises (up slopes, by the free wind; in lows and on their fronts; in thunderstorms), drying where it
+  sinks, evaporation from water and land, temperature from the biome, season, hour, rain and sinking air. A step is
+  ~5 ms, every `step_ticks` (100) on a background thread. Built when Middle-earth loads (terrain grid and wind ~3 s,
+  in the background); a new world first runs two game days so the air settles.
+- **Wind** (`WindField`): the prevailing belts (polar easterlies, westerlies, Harad's weak subtropical ridge, Far
+  Harad's trades; they move with the season and wobble over days) made mass-conserving over the terrain: Froude
+  number blocking (`K = Fr^2`), a pressure solve coarse to fine, the blocking faded beyond a Rossby radius. Solved once
+  for 8 directions per terrain and blended each step.
+- **Storms** (`Storm`): cyclones born over the western sea (more in winter), steered by the mid-level wind and
+  drifting poleward, with counter-clockwise winds, a cold front trailing south-west (thunder in deep lows) and a warm
+  front ahead; they deepen over sea and fill over land and mountains. Thunderstorms on hot humid afternoons over land.
+  Dust where the wind is strong over dry ground.
+- **Local weather** (`LocalWeather`): the grid at a place plus shower noise carried by the wind (two staggered layers,
+  so it never shears), thunder from the storms' fronts and cells, temperature by the lapse rate. `Weathers` sends each
+  player theirs every second (`net/WeatherNet`); `client/ClientWeather` eases the level's rain and thunder to it (dust
+  stands in for rain in dry lands, so the effects' sandstorms follow the model) and gives the effects its wind.
+- **Gameplay** (`mixin/WeatherMixin`, `mixin/LevelRainMixin`): no world-wide weather cycle in Middle-earth; rain at a
+  block, snow, ice and cauldrons from the model; lightning near players under thunder (`Weathers.strike`). Vanilla's
+  `/weather` does nothing there; dev shot scripts that used it need `/lotr_weather storm|thunderstorm` instead.
+- **Wind for other mods** (sails, windmills): the shared API's `Providers.wind(level, x, y, z)` (`api/.../provider/
+  Wind`, `WindProvider`): m/s at 10 m, gustiness, roughness; `Wind.atHeight` (log profile), `Wind.gust`. Middle-earth
+  answers from the model (`Weathers.wind`), on the client from the last synced wind; elsewhere a default breeze.
+- **Storms you can see coming** (`client/vfx/SkyStorms`, slice 2): every five seconds the server sends the storms
+  whose fronts come within `sight_km` (150) (`Weathers.stormsInSight`, `net/WeatherNet.Storms`); the client carries
+  them on by their drift and draws them in the sky where they are: a low's cold front as a line of towers, its warm
+  front and middle as decks, a thunderstorm as a tower with an anvil; cloud base and top from real heights (1-2 km,
+  up to ~10 km) against distance in metres and the earth's curve, rain curtains below, hazed toward the horizon
+  colour; close cells fade out (the local rain takes over). Lightning flashes in thundery cells, thunder plays after
+  distance / 343 m/s when within 30 km. Drawn in the sky stage with vanilla's textured sky shader and no depth, so
+  Distant Horizons' far terrain covers storms behind it; under a shader pack the colour is given as its square root
+  (packs square a mod's sky colour) and hard-edged textures are used. Checked headless (`devscripts/weather_shots.txt`):
+  plain, a thunderstorm on the horizon by day and in silhouette at dusk with a frontal deck beside it; under
+  Complementary the same, behind the pack's own cloud layers. Client config `vfx.skyStorms`. Distant Horizons itself
+  not run.
+- **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
+  wash, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
+  wind every other cell (`Weathers.windMap`, ~50 KB) every two seconds while it is on.
+- `/lotr_weather`: temperature, wind, cloud, rain here; ops: `storm <depth> [east south]`,
+  `thunderstorm [east south]` (offsets from you, blocks), `clear`. Dev scripts: `keybind <key>` and `key <key>`
+  (`client/DevScript`) open the map and press keys in it.
+- Saved: `WeatherData` (`lotr_port_weather`, `dataVersion` 1): the model's clock, storms, the vapour grid.
+- GameTests `WeatherTests` (batch `weather`): air blocked before the Misty Mountains (1.3 m/s at the west face
+  against 8 upwind), their rain shadow (18 mm on the western slopes, 9 in the Anduin vale over two calm days), a low
+  drifts east and deepens at sea, lows fill over land and faster over mountains, rain only under a low, the wind hooks,
+  storms in sight and the wind map, a step's cost.

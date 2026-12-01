@@ -1,0 +1,9 @@
+{
+  "type": "lotr_port:landmark_site",
+  "biomes": "#lotr_port:has_structure/last_homely_house",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "landmark": "rivendell",
+  "site": "homely_house"
+}

@@ -1,0 +1,70 @@
+package com.porcupinestudios.lotrport.client;
+
+import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.lotrport.net.WeatherNet;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/**
+ * The weather where the player stands in Middle-earth, from the server's model (weather/Weathers, every second):
+ * the level's rain and thunder ease toward it (so vanilla draws the rain and the effects read it), in a land with no
+ * rain the lifted dust stands in for the rain level (the effects' sandstorms), and the model's wind blows the
+ * particles ({@link #wind}). With no word from the server for three seconds, vanilla's weather is left alone.
+ */
+@EventBusSubscriber(modid = LotrPort.MOD_ID, value = Dist.CLIENT)
+public final class ClientWeather {
+    private static WeatherNet.Local target;
+    private static long heard = Long.MIN_VALUE;
+    private static float rain;
+    private static float thunder;
+    private static float windU;
+    private static float windV;
+
+    private ClientWeather() {}
+
+    public static void receive(WeatherNet.Local local) {
+        target = local;
+        ClientLevel level = Minecraft.getInstance().level;
+        heard = level == null ? 0 : level.getGameTime();
+    }
+
+    /** Whether the server's model drives the weather here now. */
+    public static boolean active() {
+        ClientLevel level = Minecraft.getInstance().level;
+        return target != null && level != null && level.getGameTime() - heard < 60 && level.getGameTime() >= heard;
+    }
+
+    /** The model's wind here (m/s, east and south, then gustiness 0-1), or null when there is none. */
+    public static float[] wind() {
+        return active() ? new float[] { windU, windV,
+                Math.min(1, 0.2f + 0.5f * target.thunder() + 0.05f * Math.min(4, target.rain())) } : null;
+    }
+
+    /** The model's temperature here (C), or NaN. */
+    public static float temperature() {
+        return active() ? target.temperature() : Float.NaN;
+    }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null || mc.player == null || !active() || mc.isPaused()) {
+            return;
+        }
+        boolean dry = level.getBiome(mc.player.blockPosition()).value()
+                .getPrecipitationAt(mc.player.blockPosition()) == Biome.Precipitation.NONE;
+        float want = dry ? Math.max(target.level(), target.dust()) : target.level();
+        rain += Math.clamp(want - rain, -0.01f, 0.01f);
+        thunder += Math.clamp(target.thunder() - thunder, -0.01f, 0.01f);
+        windU += (target.windU() - windU) * 0.02f;
+        windV += (target.windV() - windV) * 0.02f;
+        level.setRainLevel(rain);
+        level.setThunderLevel(thunder);
+    }
+}

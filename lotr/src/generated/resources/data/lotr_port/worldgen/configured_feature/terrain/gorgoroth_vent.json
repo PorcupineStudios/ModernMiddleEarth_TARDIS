@@ -1,0 +1,14 @@
+{
+  "type": "lotr_port:land_form",
+  "config": {
+    "form": "vent",
+    "main": {
+      "Name": "minecraft:basalt"
+    },
+    "accent": {
+      "Name": "minecraft:magma_block"
+    },
+    "min": 1,
+    "max": 3
+  }
+}

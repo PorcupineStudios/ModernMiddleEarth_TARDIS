@@ -34,12 +34,15 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code assets/<ns>/atmosphere/<name>.json} (F3+T reloads them). Fields, all optional:
  * {@code biomes} (ids, {@code #tags}, or {@code prefix*}), {@code priority}, {@code fog_start} / {@code fog_end}
  * (share of the view distance), {@code grade} (offsets from neutral, see {@link ColorGrade}), {@code fog_color} ("#rrggbb") + {@code fog_color_strength} (0..1),
- * {@code filter} ("#rrggbb") + {@code filter_alpha} (0..1). The look eases in over about two seconds.
+ * {@code filter} ("#rrggbb") + {@code filter_alpha} (0..1), {@code vfx} (visual effects: mist, particles, storms,
+ * aurora, sun shafts; see {@code client/vfx/VfxSpec}; a file with {@code "layer": "vfx"} only adds effects, it never
+ * replaces a region's look). The look eases in over about two seconds.
  * Client config {@code atmosphere.*} turns fog or filters off and scales them.
  */
 public final class Atmosphere {
     record Look(List<String> biomes, int priority, float fogStart, float fogEnd, int fogColor, float fogColorStrength,
-            int filter, float filterAlpha, float[] grade) {}
+            int filter, float filterAlpha, float[] grade,
+            com.porcupinestudios.lotrport.client.vfx.VfxSpec vfx, boolean vfxOnly) {}
 
     /**
      * Colour grade offsets from neutral, eased like the rest: saturation, contrast, warmth, brightness, vignette, bloom,
@@ -58,6 +61,8 @@ public final class Atmosphere {
     private static List<Look> looks = List.of();
     private static Holder<Biome> lastBiome;
     private static Look lastLook;
+    private static com.porcupinestudios.lotrport.client.vfx.VfxSpec lastVfx =
+            com.porcupinestudios.lotrport.client.vfx.VfxSpec.NONE;
 
     private Atmosphere() {}
 
@@ -79,6 +84,9 @@ public final class Atmosphere {
 
     static Look lookFor(Holder<Biome> biome) {
         for (Look l : looks) {
+            if (l.vfxOnly()) {
+                continue;
+            }
             for (String m : l.biomes()) {
                 if (matches(biome, m)) {
                     return l;
@@ -86,6 +94,25 @@ public final class Atmosphere {
             }
         }
         return null;
+    }
+
+    /** The visual effects of every look whose biomes match, the highest priority's mist and storm first. */
+    static com.porcupinestudios.lotrport.client.vfx.VfxSpec vfxFor(Holder<Biome> biome) {
+        var out = com.porcupinestudios.lotrport.client.vfx.VfxSpec.NONE;
+        for (Look l : looks) {
+            for (String m : l.biomes()) {
+                if (matches(biome, m)) {
+                    out = out.with(l.vfx());
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The visual effects where the player is (the looks of their biome), for {@code client/vfx}. */
+    public static com.porcupinestudios.lotrport.client.vfx.VfxSpec vfx() {
+        return lastVfx;
     }
 
     private static boolean matches(Holder<Biome> biome, String m) {
@@ -117,6 +144,7 @@ public final class Atmosphere {
             if (b != lastBiome) {
                 lastBiome = b;
                 lastLook = lookFor(b);
+                lastVfx = vfxFor(b);
             }
             look = lastLook;
         }
@@ -231,7 +259,10 @@ public final class Atmosphere {
                     out.add(new Look(biomes, GsonHelper.getAsInt(o, "priority", 0),
                             GsonHelper.getAsFloat(o, "fog_start", 0), GsonHelper.getAsFloat(o, "fog_end", 0),
                             color(o, "fog_color"), GsonHelper.getAsFloat(o, "fog_color_strength", 0),
-                            color(o, "filter"), GsonHelper.getAsFloat(o, "filter_alpha", 0), grade(o)));
+                            color(o, "filter"), GsonHelper.getAsFloat(o, "filter_alpha", 0), grade(o),
+                            com.porcupinestudios.lotrport.client.vfx.VfxSpec.read(
+                                    o.has("vfx") ? o.getAsJsonObject("vfx") : null),
+                            "vfx".equals(GsonHelper.getAsString(o, "layer", ""))));
                 } catch (RuntimeException ex) {
                     com.mojang.logging.LogUtils.getLogger().warn("Bad atmosphere file {}: {}", id, ex.getMessage());
                 }
@@ -239,6 +270,7 @@ public final class Atmosphere {
             out.sort(Comparator.comparingInt(Look::priority).reversed());
             looks = List.copyOf(out);
             lastBiome = null;
+            lastVfx = com.porcupinestudios.lotrport.client.vfx.VfxSpec.NONE;
         }
 
         private static float[] grade(JsonObject o) {

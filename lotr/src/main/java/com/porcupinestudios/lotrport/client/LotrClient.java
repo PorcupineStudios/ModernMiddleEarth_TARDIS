@@ -97,6 +97,7 @@ public final class LotrClient {
         Atmosphere.init();
         QuagmireView.init();
         ColorGrade.init();
+        com.porcupinestudios.lotrport.client.vfx.Vfx.init();
         RingSight.init();
         event.enqueueWork(WoodSetRenderers::setup);
         MapNet.clientHandler = (data, ctx) -> MapScreen.open(data);
@@ -105,6 +106,10 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.npc.Traders.interactHandler = TraderInteractScreen::open;
         QuestNet.bookHandler = RedBookScreen::show;
         HudNet.barHandler = LotrHud::receive;
+        com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
+        com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
+        com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
+        com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
         RigRenderer.init();
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;
@@ -245,6 +250,12 @@ public final class LotrClient {
         ColorGrade.layers(event); // below the filter: registerBelowAll puts each under the last
     }
 
+    /** The atmosphere's particles (client/vfx). */
+    @SubscribeEvent
+    public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        com.porcupinestudios.lotrport.client.vfx.Vfx.particles(event);
+    }
+
     /** Middle-earth's sky (dimension type effects {@code lotr_port:middle_earth}). */
     @SubscribeEvent
     public static void skyEffects(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
@@ -254,6 +265,7 @@ public final class LotrClient {
     @SubscribeEvent
     public static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) throws java.io.IOException {
         ColorGrade.register(event);
+        com.porcupinestudios.lotrport.client.vfx.Vfx.shaders(event);
     }
 
     /** Region fogs and filters (assets/<ns>/atmosphere). */
