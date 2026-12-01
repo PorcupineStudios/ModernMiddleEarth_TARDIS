@@ -100,6 +100,11 @@ public final class WeatherSettings {
     public final double fogHumidity;
     public final double fogWind;
     public final double fogHollow;
+    // the Darkness out of Mordor (the War of the Ring): Orodruin pours out ash on a wind from the east
+    public final double darknessAsh;
+    public final double darknessFrom;
+    public final double darknessSpeed;
+    public final double darknessDays;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -188,6 +193,10 @@ public final class WeatherSettings {
         fogHumidity = GsonHelper.getAsDouble(o, "fog_humidity", 0.82);
         fogWind = GsonHelper.getAsDouble(o, "fog_wind", 4);
         fogHollow = GsonHelper.getAsDouble(o, "fog_hollow_m", 150);
+        darknessAsh = GsonHelper.getAsDouble(o, "darkness_ash", 25);
+        darknessFrom = GsonHelper.getAsDouble(o, "darkness_from", 95);
+        darknessSpeed = GsonHelper.getAsDouble(o, "darkness_speed", 9);
+        darknessDays = GsonHelper.getAsDouble(o, "darkness_days", 5);
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());

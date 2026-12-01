@@ -34,6 +34,10 @@ public final class LotrClientConfig {
             .comment("LOTR's attack meter (bottom right) while your melee wait runs.")
             .define("hud.attackMeter", true);
 
+    public static final ModConfigSpec.BooleanValue DATE_SPLASH = BUILDER
+            .comment("Show the Shire Reckoning date near the top of the screen each morning in Middle-earth, as LOTR did.")
+            .define("hud.dateSplash", true);
+
     public static final ModConfigSpec.BooleanValue MAP_BORDERS = BUILDER
             .comment("Show borders (who holds the land, kingdoms) on the map at first; B toggles them on the map.")
             .define("map.borders", true);

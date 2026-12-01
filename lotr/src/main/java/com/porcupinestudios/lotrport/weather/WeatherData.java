@@ -24,12 +24,15 @@ public final class WeatherData extends SavedData {
     long ticks;
     List<Storm> storms = new ArrayList<>();
     float[] vapour;
+    /** Ticks the Darkness out of Mordor has left. */
+    long darkness;
     /** The sim this saves (set when it runs). */
     WeatherSim sim;
 
     static WeatherData load(CompoundTag tag, HolderLookup.Provider registries) {
         WeatherData d = new WeatherData();
         d.ticks = tag.getLong("ticks");
+        d.darkness = tag.getLong("darkness");
         Storm.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("storms")).result().ifPresent(l -> d.storms = new ArrayList<>(l));
         if (tag.contains("vapour", Tag.TAG_BYTE_ARRAY)) {
             ByteBuffer b = ByteBuffer.wrap(tag.getByteArray("vapour"));
@@ -52,9 +55,11 @@ public final class WeatherData extends SavedData {
                     storms.add(s.copy());
                 }
                 vapour = sim.vapour().clone();
+                darkness = sim.darkness();
             }
         }
         tag.putLong("ticks", ticks);
+        tag.putLong("darkness", darkness);
         Storm.CODEC.listOf().encodeStart(NbtOps.INSTANCE, storms).result().ifPresent(t -> tag.put("storms", t));
         if (vapour != null) {
             ByteBuffer b = ByteBuffer.allocate(vapour.length * 2);

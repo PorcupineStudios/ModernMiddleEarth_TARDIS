@@ -70,7 +70,7 @@ public final class Weathers {
         return out;
     }
 
-    /** The wind map for the map screen: every {@code step}-th cell's wind and rain, and every storm. */
+    /** The wind map for the map screen: every {@code step}-th cell's wind, rain, ash and fog, and every storm. */
     public static WeatherNet.WindMap windMap(WeatherSim.Snapshot snap, int step) {
         Terrain t = snap.t();
         int nx = (t.nx + step - 1) / step;
@@ -78,6 +78,8 @@ public final class Weathers {
         short[] u = new short[nx * nz];
         short[] v = new short[nx * nz];
         byte[] rain = new byte[nx * nz];
+        byte[] ash = new byte[nx * nz];
+        byte[] fog = new byte[nx * nz];
         for (int j = 0; j < nz; j++) {
             for (int i = 0; i < nx; i++) {
                 int c = t.at(i * step, j * step);
@@ -85,6 +87,8 @@ public final class Weathers {
                 u[k] = (short) Math.clamp(Math.round(snap.u()[c] * 100), Short.MIN_VALUE, Short.MAX_VALUE);
                 v[k] = (short) Math.clamp(Math.round(snap.v()[c] * 100), Short.MIN_VALUE, Short.MAX_VALUE);
                 rain[k] = (byte) Math.clamp(Math.round(snap.rain()[c] * 10), 0, 255);
+                ash[k] = (byte) Math.clamp(Math.round(snap.ash()[c] * 100), 0, 255);
+                fog[k] = (byte) Math.clamp(Math.round(snap.fog()[c] * 255), 0, 255);
             }
         }
         List<WeatherNet.StormView> storms = new java.util.ArrayList<>();
@@ -92,7 +96,7 @@ public final class Weathers {
             storms.add(WeatherNet.StormView.of(st));
         }
         return new WeatherNet.WindMap(nx, nz, (float) (t.x0 + t.cell / 2.0), (float) (t.z0 + t.cell / 2.0),
-                t.cell * step, u, v, rain, storms);
+                t.cell * step, u, v, rain, ash, fog, storms);
     }
 
     /** Whether this level's weather is the model's (Middle-earth, the option on). */
@@ -179,6 +183,7 @@ public final class Weathers {
             WeatherSim sim = build(level, seed);
             if (data.vapour != null) {
                 sim.restore(data.ticks, data.storms, data.vapour);
+                sim.darkness(data.darkness / 24000.0);
             } else { // a new world: let the air settle over the land for two days first
                 for (int k = 0; k < 2 * 24000 / WeatherSettings.get().stepTicks; k++) {
                     sim.step(dayTime - 48000 + (long) k * WeatherSettings.get().stepTicks);
@@ -291,6 +296,10 @@ public final class Weathers {
                                         .executes(ctx -> thunderstorm(ctx.getSource(),
                                                 DoubleArgumentType.getDouble(ctx, "east"),
                                                 DoubleArgumentType.getDouble(ctx, "south"))))))
+                .then(Commands.literal("darkness").requires(src -> src.hasPermission(2))
+                        .executes(ctx -> darkness(ctx.getSource(), WeatherSettings.get().darknessDays))
+                        .then(Commands.argument("days", DoubleArgumentType.doubleArg(0, 100))
+                                .executes(ctx -> darkness(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "days")))))
                 .then(Commands.literal("clear").requires(src -> src.hasPermission(2)).executes(ctx -> {
                     WeatherSim sim = SIMS.get(ctx.getSource().getLevel().dimension());
                     if (sim == null) {
@@ -301,6 +310,22 @@ public final class Weathers {
                     ctx.getSource().sendSuccess(() -> Component.literal(n + " storms taken away."), true);
                     return n;
                 })));
+    }
+
+    /**
+     * The Darkness out of Mordor for {@code days} game days (0 ends it): Orodruin pours out ash and a wind from the
+     * east carries it west over Gondor and Rohan, as before the siege of Minas Tirith.
+     */
+    private static int darkness(net.minecraft.commands.CommandSourceStack src, double days) {
+        WeatherSim sim = SIMS.get(src.getLevel().dimension());
+        if (sim == null) {
+            src.sendFailure(Component.literal("No simulated weather here."));
+            return 0;
+        }
+        sim.darkness(days);
+        src.sendSuccess(() -> Component.literal(days <= 0 ? "The Darkness out of Mordor is lifting."
+                : "A Darkness comes out of Mordor for " + days + " days."), true);
+        return 1;
     }
 
     /** A low of {@code depth} hPa, {@code east, south} blocks from the command's position. */

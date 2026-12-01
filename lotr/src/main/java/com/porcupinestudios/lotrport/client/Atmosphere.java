@@ -36,13 +36,16 @@ import net.neoforged.neoforge.common.NeoForge;
  * (share of the view distance), {@code grade} (offsets from neutral, see {@link ColorGrade}), {@code fog_color} ("#rrggbb") + {@code fog_color_strength} (0..1),
  * {@code filter} ("#rrggbb") + {@code filter_alpha} (0..1), {@code vfx} (visual effects: mist, particles, storms,
  * aurora, sun shafts; see {@code client/vfx/VfxSpec}; a file with {@code "layer": "vfx"} only adds effects, it never
- * replaces a region's look). The look eases in over about two seconds.
+ * replaces a region's look), {@code pack} (under an Iris shader pack, which ignores vanilla fog: {@code grade} extra
+ * offsets, {@code haze} 0..1 and {@code haze_color}; without them the haze comes from the fog, see {@link PackLook}).
+ * The look eases in over about two seconds.
  * Client config {@code atmosphere.*} turns fog or filters off and scales them.
  */
 public final class Atmosphere {
     record Look(List<String> biomes, int priority, float fogStart, float fogEnd, int fogColor, float fogColorStrength,
             int filter, float filterAlpha, float[] grade,
-            com.porcupinestudios.lotrport.client.vfx.VfxSpec vfx, boolean vfxOnly) {}
+            com.porcupinestudios.lotrport.client.vfx.VfxSpec vfx, boolean vfxOnly, float[] packGrade, float packHaze,
+            int packHazeColor) {}
 
     /**
      * Colour grade offsets from neutral, eased like the rest: saturation, contrast, warmth, brightness, vignette, bloom,
@@ -58,7 +61,10 @@ public final class Atmosphere {
     public static String gradeName(int i) {
         return i >= 0 && i < GRADE.length ? GRADE[i] : null;
     }
-    private static final int SIZE = G0 + GRADE.length;
+    /** Under a shader pack: extra grade offsets (P0..), the haze amount (HAZE) and its colour (HAZE + 1..3). */
+    private static final int P0 = G0 + GRADE.length;
+    private static final int HAZE = P0 + GRADE.length;
+    private static final int SIZE = HAZE + 4;
 
     /** The eased state: everything blends between "none" (vanilla) and the current look. */
     private static final float[] cur = new float[SIZE];
@@ -166,6 +172,17 @@ public final class Atmosphere {
             target[7] = look.filterAlpha();
             target[8] = look.filter();
             System.arraycopy(look.grade(), 0, target, G0, GRADE.length);
+            System.arraycopy(look.packGrade(), 0, target, P0, GRADE.length);
+            float haze = look.packHaze() >= 0 ? look.packHaze()
+                    : look.fogColorStrength() * Math.max(0, 1 - look.fogEnd()) * PackLook.hazeFromFog();
+            target[HAZE] = haze;
+            int hc = look.packHazeColor() >= 0 ? look.packHazeColor() : look.fogColor();
+            target[HAZE + 1] = (hc >> 16 & 255) / 255f;
+            target[HAZE + 2] = (hc >> 8 & 255) / 255f;
+            target[HAZE + 3] = (hc & 255) / 255f;
+        }
+        if (look == null || target[HAZE] <= 0) { // keep the colour while the haze fades out
+            System.arraycopy(cur, HAZE + 1, target, HAZE + 1, 3);
         }
         for (int i = G0; i < cur.length; i++) {
             cur[i] += Math.max(-0.01f, Math.min(0.01f, target[i] - cur[i]));
@@ -185,6 +202,26 @@ public final class Atmosphere {
     /** The eased grade at this frame: index into {@link #GRADE}, offset from neutral. */
     static float grade(int i, double pt) {
         return lerp(G0 + i, pt);
+    }
+
+    /** The look's fog end (share of the view distance; 1 = no fog), eased. */
+    static float fogEnd(double pt) {
+        float on = lerp(0, pt);
+        return on <= 0 ? 1 : 1 + (lerp(2, pt) - 1) * Math.min(1, on);
+    }
+
+    /** The extra grade offset under a shader pack (the look's {@code pack.grade}), eased. */
+    static float packGrade(int i, double pt) {
+        return lerp(P0 + i, pt);
+    }
+
+    /**
+     * The haze drawn over a shader pack's frame in place of the vanilla fog packs ignore: rgb and amount (0 = none).
+     * From the look's {@code pack.haze} / {@code pack.haze_color}, or else from its fog ({@code fog_color}, and the
+     * nearer {@code fog_end} the thicker).
+     */
+    static float[] haze(double pt) {
+        return new float[] {lerp(HAZE + 1, pt), lerp(HAZE + 2, pt), lerp(HAZE + 3, pt), lerp(HAZE, pt)};
     }
 
     private static float lerp(int i, double pt) {
@@ -253,6 +290,8 @@ public final class Atmosphere {
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager rm, ProfilerFiller p) {
             com.porcupinestudios.lotrport.client.vfx.StormStyle.reload();
+            DateSplash.reload();
+            PackLook.reload();
             List<Look> out = new ArrayList<>();
             files.forEach((id, json) -> {
                 try {
@@ -268,7 +307,11 @@ public final class Atmosphere {
                             color(o, "filter"), GsonHelper.getAsFloat(o, "filter_alpha", 0), grade(o),
                             com.porcupinestudios.lotrport.client.vfx.VfxSpec.read(
                                     o.has("vfx") ? o.getAsJsonObject("vfx") : null),
-                            "vfx".equals(GsonHelper.getAsString(o, "layer", ""))));
+                            "vfx".equals(GsonHelper.getAsString(o, "layer", "")),
+                            grade(GsonHelper.getAsJsonObject(o, "pack", new JsonObject())),
+                            GsonHelper.getAsFloat(GsonHelper.getAsJsonObject(o, "pack", new JsonObject()), "haze", -1),
+                            GsonHelper.getAsJsonObject(o, "pack", new JsonObject()).has("haze_color")
+                                    ? color(GsonHelper.getAsJsonObject(o, "pack"), "haze_color") : -1));
                 } catch (RuntimeException ex) {
                     com.mojang.logging.LogUtils.getLogger().warn("Bad atmosphere file {}: {}", id, ex.getMessage());
                 }

@@ -35,7 +35,8 @@ import org.lwjgl.opengl.GL30;
  * <p>Without a shader pack the pass runs after the world, before the hand and the GUI. With an Iris shader pack on
  * ({@link IrisCompat}) Iris composites the world at the end of the frame, so the pass runs over the finished frame
  * instead (a GUI layer under everything: the hand is graded too), with region grading scaled by
- * {@code atmosphere.shaderPackGrading}. Shader: {@code assets/lotr_port/shaders/core/grade.*}.
+ * {@code atmosphere.shaderPackGrading}, plus the look's {@code pack} grade and a haze in place of the vanilla fog
+ * packs ignore ({@link PackLook}). Shader: {@code assets/lotr_port/shaders/core/grade.*}.
  */
 public final class ColorGrade {
     private static final String[] UNIFORMS = {"Saturation", "Contrast", "Warmth", "Brightness", "Vignette", "Bloom",
@@ -144,9 +145,15 @@ public final class ColorGrade {
         return (float) win.getWidth() / Math.max(1, win.getHeight());
     }
 
+    private static int rgb(float[] c) {
+        return (int) (Math.clamp(c[0], 0, 1) * 255) << 16 | (int) (Math.clamp(c[1], 0, 1) * 255) << 8
+                | (int) (Math.clamp(c[2], 0, 1) * 255);
+    }
+
     private static long lastFrame;
 
     private static void draw(Camera camera, double pt, float regionScale) {
+        boolean pack = IrisCompat.shaderPackInUse();
         if (shader == null) {
             return;
         }
@@ -158,8 +165,15 @@ public final class ColorGrade {
         float strength = LotrClientConfig.ATMOSPHERE_STRENGTH.get().floatValue() * regionScale;
         float[] v = new float[UNIFORMS.length];
         boolean any = false;
+        var lvl = Minecraft.getInstance().level;
+        // daylight 0..1 (getSkyDarken: ~0.2 at night, 1 by day): the pack grade and haze ease off in the dark
+        float day = lvl == null ? 1 : Math.clamp((lvl.getSkyDarken((float) pt) - 0.2f) / 0.8f, 0, 1);
+        float packK = pack ? LotrClientConfig.ATMOSPHERE_STRENGTH.get().floatValue()
+                * (PackLook.gradeNight() + (1 - PackLook.gradeNight()) * day) : 0;
         for (int i = 0; i < v.length; i++) {
-            float off = (region ? Atmosphere.grade(i, pt) * strength : 0) + RingSight.grade(i, pt)
+            float base = Atmosphere.grade(i, pt) * strength
+                    + Atmosphere.packGrade(i, pt) * packK;
+            float off = (region ? base : 0) + RingSight.grade(i, pt)
                     + com.porcupinestudios.lotrport.client.vfx.StormStyle.grade(i); // a storm's look and its flashes
             if (still && MOVING[i]) {
                 off = 0;
@@ -181,6 +195,33 @@ public final class ColorGrade {
         float[] glow = new float[3];
         float[] eye = RingSight.eye(camera, pt, glow);
         any |= tint[3] > 0.002f || eye[2] > 0.002f;
+        // under a pack: the look's haze in place of the vanilla fog the pack ignores (client/PackLook)
+        // and the storm's and the weather model's fog (client/vfx/Storms), which the pack ignores too
+        float[] haze = new float[5];
+        haze[4] = 1;
+        if (pack) {
+            if (region && LotrClientConfig.ATMOSPHERE_FOG.get()) {
+                float[] look = Atmosphere.haze(pt);
+                float a = look[3] * Math.min(1, LotrClientConfig.ATMOSPHERE_STRENGTH.get().floatValue());
+                com.porcupinestudios.lotrport.client.vfx.Storms.add(haze, rgb(look), a, Atmosphere.fogEnd(pt));
+            }
+            float[] weather = com.porcupinestudios.lotrport.client.vfx.Storms.packHaze(PackLook.data());
+            com.porcupinestudios.lotrport.client.vfx.Storms.add(haze, rgb(weather), weather[3], weather[4]);
+        }
+        float[] hazeShape = new float[4];
+        if (haze[3] > 0.002f && lvl != null) { // none underground: the haze is the open air's
+            int sky = lvl.getBrightness(net.minecraft.world.level.LightLayer.SKY,
+                    net.minecraft.core.BlockPos.containing(camera.getPosition()));
+            haze[3] *= Math.clamp((sky - 4) / 8f, 0, 1);
+        }
+        if (haze[3] > 0.002f) {
+            any = true;
+            float light = PackLook.night() + (1 - PackLook.night()) * day;
+            for (int i = 0; i < 3; i++) {
+                haze[i] *= light;
+            }
+            hazeShape = PackLook.shape(camera.getXRot(), Minecraft.getInstance().options.fov().get(), haze[4]);
+        }
         if (!any) {
             return;
         }
@@ -203,6 +244,8 @@ public final class ColorGrade {
         }
         shader.safeGetUniform("Smear").set(smear[0], smear[1]);
         shader.safeGetUniform("Tint").set(tint[0], tint[1], tint[2], tint[3]);
+        shader.safeGetUniform("Haze").set(haze[0], haze[1], haze[2], haze[3]);
+        shader.safeGetUniform("HazeShape").set(hazeShape[0], hazeShape[1], hazeShape[2], hazeShape[3]);
         shader.safeGetUniform("Eye").set(eye[0], eye[1], still ? 0 : 1, eye[2]);
         shader.safeGetUniform("EyeGlow").set(glow[0], glow[1], glow[2]);
         var level = Minecraft.getInstance().level;

@@ -68,5 +68,11 @@
         "when": "any"
       }
     ]
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.1,
+      "saturation": -0.1
+    }
   }
 }

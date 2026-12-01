@@ -131,6 +131,19 @@ public final class WeatherSim {
         return before - storms.size();
     }
 
+    /** Ticks the Darkness out of Mordor has left (0 = none). */
+    private long darkness;
+
+    /** Sends out the Darkness for {@code days} game days (0 ends it). */
+    public synchronized void darkness(double days) {
+        darkness = Math.max(0, Math.round(days * 24000));
+    }
+
+    /** Ticks the Darkness has left. */
+    public synchronized long darkness() {
+        return darkness;
+    }
+
     /** Restores saved state. */
     public synchronized void restore(long ticks, List<Storm> saved, float[] savedVapour) {
         this.ticks = ticks;
@@ -401,18 +414,27 @@ public final class WeatherSim {
      */
     private void plume(double dt, WeatherSettings s) {
         double hours = dt / 3600;
+        // the Darkness: Orodruin pours out ash many times over, and a wind out of the east carries it over Gondor
+        double dark = 0;
+        if (darkness > 0) {
+            dark = Math.min(1, darkness / 2400.0); // eases out over its last tenth of a day
+            darkness = Math.max(0, darkness - s.stepTicks);
+        }
         for (double[] v : t.volcanoes) {
             int i = (int) Math.round(t.cellX(v[0]));
             int j = (int) Math.round(t.cellZ(v[1]));
-            ash[t.at(i, j)] += (float) (s.ashRate * hours);
+            ash[t.at(i, j)] += (float) (s.ashRate * hours * (1 + (s.darknessAsh - 1) * dark));
         }
+        double from = Math.toRadians(s.darknessFrom);
+        double du = -Math.sin(from) * s.darknessSpeed; // blowing toward the opposite of where it comes from
+        double dv = Math.cos(from) * s.darknessSpeed;
         double scale = dt / (t.cell * s.metresPerBlock);
         // the column rises kilometres above the ranges round Mordor: it rides the free upper wind, not the blocked one
         float[] upU = new float[ash.length];
         float[] upV = new float[ash.length];
         for (int c = 0; c < ash.length; c++) {
-            upU[c] = (float) (baseU[c] * s.midLevelSpeed);
-            upV[c] = (float) (baseV[c] * s.midLevelSpeed);
+            upU[c] = (float) (baseU[c] * s.midLevelSpeed * (1 - dark) + du * dark);
+            upV[c] = (float) (baseV[c] * s.midLevelSpeed * (1 - dark) + dv * dark);
         }
         advectWith(ash, upU, upV, scale);
         double keep = Math.exp(-hours / s.ashHours);

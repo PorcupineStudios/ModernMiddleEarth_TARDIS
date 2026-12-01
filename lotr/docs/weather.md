@@ -60,11 +60,24 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   midwinter), `seasons_from_calendar` (else `year_days`).
 - GameTests slice 3: ash drifts downwind of Orodruin, fog gathers on still nights and not over land at noon, the
   seasons follow the calendar.
+- **Rainbows** (2026-12-01, `client/vfx/Rainbow`): with the sun up but under 40 degrees, the sky lit here (cloud
+  under ~0.85) and rain the other way (a storm's raining clouds in sight within 40 km and ~35 degrees of the point
+  opposite the sun, or a light shower here), a bow at 42 degrees round that point, red outside, and a faint second bow
+  at 51 with its colours reversed; it eases in and out over seconds. Drawn in the sky pass; under a shader pack
+  projected with the sky pass's camera over the finished frame (as the bolts are), fading over the lowest 6 degrees
+  where land may stand before it. Data `storm_style.json` `rainbow`; client config `vfx.skyStorms`.
+- **The Darkness out of Mordor** (2026-12-01, the War of the Ring): `/lotr_weather darkness [days]` (ops; 0 ends it;
+  default `darkness_days` 5). Orodruin pours out `darkness_ash` times its ash and the plume rides a wind from
+  `darkness_from` degrees (95: out of the east) at `darkness_speed` m/s in place of the upper westerlies, so the ash
+  goes west over Ithilien and Gondor, as before the siege of Minas Tirith; it eases out over its last tenth of a day
+  and is saved with the world (`WeatherData` `darkness`). Thick ash anywhere dims and browns the day on the client
+  (`storm_style.json` `ash.grade`, applied by the colour grade, so it holds under shader packs). GameTest
+  `theDarknessComesOutOfMordor`.
 - **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
-  wash, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
+  wash, Orodruin's ash as brown smoke, the model's fog as pale grey, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
   wind every other cell (`Weathers.windMap`, ~50 KB) every two seconds while it is on.
 - `/lotr_weather`: temperature, wind, cloud, rain here; ops: `storm <depth> [east south]`,
-  `thunderstorm [east south]` (offsets from you, blocks), `clear`. Dev scripts: `keybind <key>` and `key <key>`
+  `thunderstorm [east south]` (offsets from you, blocks), `darkness [days]`, `clear`. Dev scripts: `keybind <key>` and `key <key>`
   (`client/DevScript`) open the map and press keys in it.
 - Saved: `WeatherData` (`lotr_port_weather`, `dataVersion` 1): the model's clock, storms, the vapour grid.
 - GameTests `WeatherTests` (batch `weather`): air blocked before the Misty Mountains (1.3 m/s at the west face

@@ -309,6 +309,37 @@ public final class WeatherTests {
         helper.succeed();
     }
 
+    /**
+     * The Darkness out of Mordor: with it sent out, a day later the ash lies thick west of Orodruin (over Ithilien and
+     * Gondor), against the westerlies, many times what lies there without it; and it lifts when it ends.
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
+    public static void theDarknessComesOutOfMordor(GameTestHelper helper) {
+        WeatherSim plain = sim(helper);
+        WeatherSim dark = sim(helper);
+        Terrain t = plain.t;
+        double[] v = t.volcanoes.get(0);
+        dark.darkness(1.5);
+        calm(plain, 240, NOON);
+        calm(dark, 240, NOON);
+        double without = 0;
+        double with = 0;
+        for (int d = 10000; d <= 50000; d += t.cell) {
+            for (int dz = -15000; dz <= 15000; dz += t.cell) {
+                without += t.sample(plain.ash(), v[0] - d, v[1] + dz);
+                with += t.sample(dark.ash(), v[0] - d, v[1] + dz);
+            }
+        }
+        LotrPort.LOG.info("[weather] ash west of Orodruin after a day: {} in the Darkness, {} without",
+                Math.round(with * 100) / 100.0, Math.round(without * 100) / 100.0);
+        helper.assertTrue(with > 10, "the Darkness brings little ash west: " + with);
+        helper.assertTrue(with > 10 * without + 1, "no more ash west in the Darkness: " + with + " against " + without);
+        helper.assertTrue(dark.darkness() > 0, "the Darkness ended early");
+        calm(dark, 240, NOON); // half a day past its end, and the rest
+        helper.assertTrue(dark.darkness() == 0, "the Darkness never ends");
+        helper.succeed();
+    }
+
     /** Fog gathers in low ground on still, clear, humid nights, and there is none over land at noon. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
     public static void fogGathersOnStillNights(GameTestHelper helper) {

@@ -91,5 +91,8 @@ The storm look (2026-12-01): a cool dark grade over packs, a low ceiling, rain v
 pack's frame (`lotr/docs/weather.md`).
 
 Slice 3 (2026-12-01): Orodruin's ash on the upper wind, fog from the model driving the valley mist, seasons from
-the calendar (`lotr/docs/weather.md`). Next: storms and ash on the map screen's overlay, the War of the Ring's
-Darkness out of Mordor.
+the calendar (`lotr/docs/weather.md`).
+
+2026-12-01: ash and fog on the map's overlay; the Darkness out of Mordor (`/lotr_weather darkness`: Orodruin's ash
+many times over on a wind out of the east, dimming the day wherever it lies, with or without a shader pack). Storm and
+model fog drawn as a haze over shader packs, which ignore the vanilla fog they went through.

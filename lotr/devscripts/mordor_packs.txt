@@ -1,0 +1,26 @@
+# The morning date splash, and Mordor's look (run plain and with -Piris to compare: the haze and pack grade keep
+# Mordor dark under a shader pack). Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/lotr_weather clear
+/spreadplayers 100000 61000 0 1 false @s
+wait 900
+/time set 30100
+wait 60
+shot mordor_01_date_splash
+hud off
+/tp @s ~ ~4 ~ -90 -4
+wait 200
+shot mordor_02_noon_east
+/tp @s ~ ~ ~ 90 -4
+wait 100
+shot mordor_03_noon_west
+/time set 36500
+wait 200
+shot mordor_04_dusk
+/lotr_weather
+quit

@@ -268,6 +268,7 @@ public final class LotrClient {
     @SubscribeEvent
     public static void guiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
         LotrHud.registerLayers(event);
+        DateSplash.layers(event);
         Atmosphere.layers(event);
         ColorGrade.layers(event); // below the filter: registerBelowAll puts each under the last
     }

@@ -98,6 +98,29 @@ public final class SkyStorms {
         SEEN.putAll(next);
     }
 
+    /**
+     * How much rain falls toward a direction (horizontal unit {@code dx, dz}) from {@code x, z}: the raining clouds of
+     * the storms in sight, within {@code maxKm} and about 35 degrees of it, 0-1 (for {@link Rainbow}).
+     */
+    static float rainToward(double x, double z, double dx, double dz, double maxKm) {
+        double perBlock = WeatherSettings.get().metresPerBlock;
+        float best = 0;
+        for (Seen s : SEEN.values()) {
+            for (Cell c : cells(s.storm)) {
+                double ox = c.x() - x;
+                double oz = c.z() - z;
+                double km = Math.hypot(ox, oz) * perBlock / 1000;
+                if (km < 2 || km > maxKm || c.rain() < 0.15f) {
+                    continue;
+                }
+                double cos = (ox * dx + oz * dz) / (Math.hypot(ox, oz) + 1e-9);
+                float aim = (float) Math.clamp((cos - 0.82) / 0.12, 0, 1); // ~35 degrees off fades to nothing
+                best = Math.max(best, Math.min(1, c.rain() * 1.5f) * aim);
+            }
+        }
+        return best;
+    }
+
     /** The clouds of one storm: fronts and middle of a low, the tower of a thunderstorm. */
     private static List<Cell> cells(Storm st) {
         List<Cell> out = new ArrayList<>();
@@ -139,6 +162,7 @@ public final class SkyStorms {
         textures();
         lastView = new Matrix4f(sky);
         lastProj = new Matrix4f(RenderSystem.getProjectionMatrix());
+        Rainbow.render(level, sky, partialTick);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -455,6 +479,7 @@ public final class SkyStorms {
      * the camera of the sky pass and drawn full-bright in screen space, so the pack's fog doesn't swallow them.
      */
     public static void overlay(net.minecraft.client.gui.GuiGraphics g) {
+        Rainbow.overlay(g, new Matrix4f(lastProj).mul(lastView));
         if (BOLTS.isEmpty()) {
             return;
         }

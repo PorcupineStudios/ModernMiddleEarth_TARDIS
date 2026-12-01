@@ -89,6 +89,15 @@ public final class StormStyle {
             String name = Atmosphere.gradeName(i);
             off = name != null && g.has(name) ? g.get(name).getAsFloat() * k : 0;
         }
+        // thick ash (Orodruin's plume, the Darkness out of Mordor) dims and browns the day: the style's ash.grade
+        float ashK = LotrClientConfig.VFX_STORM_STYLE.get()
+                ? ashLevel(com.porcupinestudios.lotrport.client.ClientWeather.ash()) : 0;
+        if (ashK > 0.002f) {
+            JsonObject g = GsonHelper.getAsJsonObject(GsonHelper.getAsJsonObject(data(), "ash", new JsonObject()), "grade",
+                    new JsonObject());
+            String name = Atmosphere.gradeName(i);
+            off += name != null && g.has(name) ? g.get(name).getAsFloat() * ashK : 0;
+        }
         if (flash > 0.002f && "brightness".equals(Atmosphere.gradeName(i))) {
             off += flash * GsonHelper.getAsFloat(GsonHelper.getAsJsonObject(data(), "flash", new JsonObject()),
                     "brightness", 0.55f);

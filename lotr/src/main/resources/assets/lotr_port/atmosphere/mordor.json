@@ -56,5 +56,15 @@
       "particles": 40,
       "wind": 3
     }
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.32,
+      "saturation": -0.15,
+      "contrast": 0.08,
+      "warmth": 0.1,
+      "vignette": 0.25
+    },
+    "haze": 0.6
   }
 }

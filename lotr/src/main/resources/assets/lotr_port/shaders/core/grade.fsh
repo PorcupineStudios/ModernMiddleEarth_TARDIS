@@ -19,6 +19,8 @@ uniform vec4 Tint;        // rgb, amount
 uniform vec4 Eye;         // x: -1 left .. 1 right, y: facing it -1..1, z: 1 = may pulse, w: strength
 uniform vec3 EyeGlow;
 uniform float Time;       // seconds
+uniform vec4 Haze;        // rgb, amount: a look's fog drawn over a shader pack's frame (packs ignore vanilla fog)
+uniform vec4 HazeShape;   // horizon height (0 bottom), reach below it, haze at the feet, haze up the sky
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -87,6 +89,14 @@ void main() {
             glow += max(s1 - 0.65, 0.0) + max(s2 - 0.65, 0.0);
         }
         c += glow / 12.0 * Bloom * 2.0;
+    }
+    if (Haze.a > 0.0) {
+        // distance fog without depth: the far land sits at the horizon, the near ground low on the screen
+        float y = texCoord.y;
+        float below = smoothstep(HazeShape.x - HazeShape.y, HazeShape.x, y);
+        float above = mix(1.0, HazeShape.w, smoothstep(HazeShape.x, HazeShape.x + 0.45, y));
+        float k = y < HazeShape.x ? mix(HazeShape.z, 1.0, below) : above;
+        c = mix(c, Haze.rgb, clamp(Haze.a * k, 0.0, 1.0));
     }
     float l = dot(c, LUMA);
     c = mix(vec3(l), c, Saturation);

@@ -17,5 +17,12 @@
     "brightness": -0.2,
     "vignette": 0.6,
     "bloom": 0
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.2,
+      "saturation": -0.1,
+      "vignette": 0.2
+    }
   }
 }

@@ -78,10 +78,11 @@ public final class WeatherNet {
 
     /**
      * The whole map's wind and rain, every {@code step} model cells: grid {@code nx x nz} from block {@code x0, z0},
-     * {@code cell} blocks apart; wind in cm/s (east, south), rain in tenths of mm/h (capped 25.5); and all storms.
+     * {@code cell} blocks apart; wind in cm/s (east, south), rain in tenths of mm/h (capped 25.5), ash in hundredths
+     * (capped 2.55), fog 0-255; and all storms.
      */
     public record WindMap(int nx, int nz, float x0, float z0, int cell, short[] u, short[] v, byte[] rain,
-            java.util.List<StormView> storms) implements CustomPacketPayload {
+            byte[] ash, byte[] fog, java.util.List<StormView> storms) implements CustomPacketPayload {
         public static final Type<WindMap> TYPE = new Type<>(LotrPort.id("wind_map"));
         public static final StreamCodec<RegistryFriendlyByteBuf, WindMap> CODEC = StreamCodec.of(
                 (buf, p) -> {
@@ -95,6 +96,8 @@ public final class WeatherNet {
                         buf.writeShort(p.v[i]);
                     }
                     buf.writeByteArray(p.rain);
+                    buf.writeByteArray(p.ash);
+                    buf.writeByteArray(p.fog);
                     StormView.CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()).encode(buf, p.storms);
                 },
                 buf -> {
@@ -110,8 +113,10 @@ public final class WeatherNet {
                         v[i] = buf.readShort();
                     }
                     byte[] rain = buf.readByteArray();
+                    byte[] ash = buf.readByteArray();
+                    byte[] fog = buf.readByteArray();
                     var storms = StormView.CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()).decode(buf);
-                    return new WindMap(nx, nz, x0, z0, cell, u, v, rain, storms);
+                    return new WindMap(nx, nz, x0, z0, cell, u, v, rain, ash, fog, storms);
                 });
 
         @Override
