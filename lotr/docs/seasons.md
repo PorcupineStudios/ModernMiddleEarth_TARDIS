@@ -53,4 +53,14 @@
 - The thaw was checked headless (`devscripts/thaw_count.txt`; the dev save's `randomTickSpeed` is 0, so the script
   sets 3 during the sprint): 169 three-layer snow patches laid in the Shire, 57 left after a sprinted midsummer at
   27.5 C.
+- **Colours by climate** (2026-12-01; Nora: "i want winter grass to look pretty much dead depending on the climate.
+  Maybe humidity (with coastal areas having more rainfall etc)"): the server sends each player a climate map once
+  (`WeatherNet.Climate`, `Weathers.climate`: every other model cell's winter and summer mean temperature, from the base
+  temperature and the seasonal swing, larger inland, and its humidity, `Terrain.humidity`: the biomes' rainfall and
+  the sea's nearness). The client (`SeasonLook.strengths`, data `climate` in `colours.json`) makes winter grass die
+  back to straw-brown where winters are cold (fully below `dead_below` 2 C, none above `green_above` 12 C), less where
+  the air is humid (`humid_keeps`: wet coasts stay greener); autumn and spring follow how hard the winter is; summer
+  grass parches to `summer_dry` where it is hot and dry; LOTR's leaves follow the same strengths. Winter tints are
+  much stronger (grass straw `#a3905e` at 0.95). Vanilla's foliage colour is biome-wide (asked with no place) and
+  keeps the biome scale. The Shire's winter mean is 2.6 C at humidity 0.55: its winter grass is mostly dead.
 

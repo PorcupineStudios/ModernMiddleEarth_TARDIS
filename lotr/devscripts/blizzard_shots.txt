@@ -1,0 +1,32 @@
+# Winter by climate and a blizzard (run plain and with -Piris): the Shire's grass in midwinter (the climate map: a
+# cold winter dies the grass back), then the Misty Mountains' highest peak under a winter low. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/lotr_season winter
+wait 400
+/tp @s 704 ~12 -320 -60 12
+wait 300
+shot bliz_01_shire_winter
+/lotr_season summer
+wait 400
+shot bliz_02_shire_summer
+/time set 6000
+/lotr_season winter
+/spreadplayers 52992 -10496 0 1 false @s
+wait 800
+/lotr_weather storm 26 -4000 3000
+/tick sprint 1500
+wait 500
+/tp @s ~ ~2 ~ 90 5
+wait 300
+/lotr_weather
+shot bliz_03_misty_peak
+quit

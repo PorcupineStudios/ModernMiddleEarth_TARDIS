@@ -112,5 +112,25 @@
   "lowland_km": 150,
   "keyframe_days": 2,
   "keyframe_keep_days": 30,
-  "keyframe_thin_days": 20
+  "keyframe_thin_days": 20,
+  "local_wind_near": 96,
+  "local_wind_far": 256,
+  "crest_speedup": 1.0,
+  "channel_speedup": 0.8,
+  "channel_wall_m": 400,
+  "shelter": 0.45,
+  "blizzard_wind": 9,
+  "blizzard_full": 18,
+  "blowing_snow_below": -5,
+  "blizzard_freeze": 12,
+  "blizzard_boost": {
+    "misty_mountains": 1.6,
+    "misty_mountains_foothills": 1.2,
+    "forodwaith*": 1.4,
+    "angmar_mountains": 1.2,
+    "grey_mountains": 1.2
+  },
+  "free_wind_from_m": 1200,
+  "free_wind_full_m": 4000,
+  "free_wind_gain": 1.5
 }

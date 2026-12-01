@@ -18,8 +18,8 @@ public final class Precipitation {
 
     /** Whether a column at {@code pos} draws its rain or snow now ({@code snow}: it is snow). */
     public static boolean draws(BlockPos pos, boolean snow) {
-        if (!ClientWeather.active()) {
-            return true; // not the model's weather: vanilla's
+        if (!ClientWeather.active() || snow && ClientWeather.blizzard() > 0.3f) {
+            return true; // not the model's weather (vanilla's), or a blizzard: every column
         }
         JsonObject d = GsonHelper.getAsJsonObject(com.porcupinestudios.lotrport.client.vfx.StormStyle.data(),
                 "precipitation", new JsonObject());

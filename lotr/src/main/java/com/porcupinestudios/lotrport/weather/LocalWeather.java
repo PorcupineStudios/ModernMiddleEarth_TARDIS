@@ -14,10 +14,25 @@ package com.porcupinestudios.lotrport.weather;
  * @param dust 0-1, lifted dust
  * @param ash 0-1+, Orodruin's ash in the air
  * @param fog 0-1, radiation or sea fog
+ * @param blizzard 0-1: snow driven by a strong wind, or snow blown off the ground in deep cold
  */
 public record LocalWeather(float rain, float thunder, float windU, float windV, float cloud, float temperature,
-        float dust, float ash, float fog) {
-    public static final LocalWeather CLEAR = new LocalWeather(0, 0, 0, 0, 0, 15, 0, 0, 0);
+        float dust, float ash, float fog, float blizzard) {
+    public static final LocalWeather CLEAR = new LocalWeather(0, 0, 0, 0, 0, 15, 0, 0, 0, 0);
+
+    /**
+     * How much of a blizzard: falling snow (season/Seasons.snows) or, below {@code blowing_snow_below}, snow lifted
+     * off the ground, driven by wind from {@code blizzard_wind} to full at {@code blizzard_full} m/s; times
+     * {@code boost} (the Misty Mountains', Forodwaith's: {@code blizzard_boost}). Pure, for tests.
+     */
+    public static float blizzard(double temp, double rain, double speed, double boost, WeatherSettings s) {
+        double windK = Math.clamp((speed * Math.sqrt(boost) - s.blizzardWind) / (s.blizzardFull - s.blizzardWind), 0, 1);
+        windK = windK * windK * (3 - 2 * windK);
+        double falling = rain > 0.05 && com.porcupinestudios.lotrport.season.Seasons.snows(temp, rain)
+                ? Math.min(1, 0.45 + rain / 2) : 0;
+        double blowing = temp < s.blowingBelow ? Math.min(0.7, (s.blowingBelow - temp) / 10 + 0.3) : 0;
+        return (float) Math.clamp(windK * Math.max(falling, blowing) * boost, 0, 1);
+    }
 
     /** How strong the rain looks, 0-1 (vanilla's rain level). */
     public float rainLevel(WeatherSettings s) {
@@ -38,13 +53,29 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
     }
 
     public static LocalWeather at(WeatherSim.Snapshot snap, double x, double y, double z, double seaLevel, long now) {
+        return at(snap, x, y, z, seaLevel, now, 1);
+    }
+
+    /** The weather here; {@code boost} raises blizzards (the land's {@code blizzard_boost}). */
+    public static LocalWeather at(WeatherSim.Snapshot snap, double x, double y, double z, double seaLevel, long now,
+            double boost) {
         if (snap == null) {
             return CLEAR;
         }
         WeatherSettings s = WeatherSettings.get();
         Terrain t = snap.t();
-        float u = t.sample(snap.u(), x, z);
-        float v = t.sample(snap.v(), x, z);
+        // the wind near the ground: the model's, turned and scaled by the ridges, passes and hollows here
+        // high up, the air is the free flow over the ranges, not the blocked air of the valleys: a summit stands in it
+        double above = Math.max(0, y - seaLevel) * s.verticalScale;
+        double free = Math.clamp((above - s.freeWindFrom) / Math.max(1, s.freeWindFull - s.freeWindFrom), 0, 1);
+        free = free * free * (3 - 2 * free);
+        double fu = snap.freeU() == null ? 0 : t.sample(snap.freeU(), x, z) * s.freeWindGain;
+        double fv = snap.freeV() == null ? 0 : t.sample(snap.freeV(), x, z) * s.freeWindGain;
+        double bu = t.sample(snap.u(), x, z) + (fu - t.sample(snap.u(), x, z)) * free;
+        double bv = t.sample(snap.v(), x, z) + (fv - t.sample(snap.v(), x, z)) * free;
+        double[] near = TerrainWind.apply(TerrainWind.ground(x, z), bu, bv, s);
+        float u = (float) near[0];
+        float v = (float) near[1];
         float r = t.sample(snap.rain(), x, z);
         // showers: a noise field drifting with the wind, so rain comes in bands and cells and has edges
         double n = flow(x, z, u, v, now, s);
@@ -65,7 +96,8 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         float ash = t.sample(snap.ash(), x, z);
         // fog lies low: it thins above the valley floor (the cell's ground) over ~60 blocks
         float fog = t.sample(snap.fog(), x, z) * (float) Math.clamp(1 - (here - ground) / (60 * s.verticalScale), 0, 1);
-        return new LocalWeather(rain, thunder, u, v, cloud, temp, dust, ash, fog);
+        float blizzard = blizzard(temp, rain, Math.hypot(u, v), boost, s);
+        return new LocalWeather(rain, thunder, u, v, cloud, temp, dust, ash, fog, blizzard);
     }
 
     /** Only whether it rains here (mm/h over the threshold), for the per-entity, per-tick checks: no storms walked. */

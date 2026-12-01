@@ -66,6 +66,7 @@ public final class SeasonLook {
         Seasons.clientThread = () -> Minecraft.getInstance().isSameThread();
         Seasons.clientTemperature = SeasonLook::temperature;
         Seasons.clientRate = p -> ClientWeather.rainRate();
+        com.porcupinestudios.lotrport.net.WeatherNet.climateHandler = SeasonLook::climate;
     }
 
     /** The model's temperature at a block from the player's (the lapse rate for the height between). */
@@ -106,6 +107,7 @@ public final class SeasonLook {
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
         Seasons.learnBiomes(event.getPlayer().level().registryAccess());
+        climate = null;
         dayOffset = 0;
         RULES.clear();
         step = Integer.MIN_VALUE;
@@ -145,6 +147,15 @@ public final class SeasonLook {
         float cold = GsonHelper.getAsFloat(d, "cold_full", 0.55f);
         float warm = GsonHelper.getAsFloat(d, "warm_none", 1.15f);
         Tints grass = tints(GsonHelper.getAsJsonObject(d, "grass", new JsonObject()));
+        JsonObject cl = GsonHelper.getAsJsonObject(d, "climate", new JsonObject());
+        climateK = new float[] {GsonHelper.getAsFloat(cl, "green_above", 8), GsonHelper.getAsFloat(cl, "dead_below", -4),
+                GsonHelper.getAsFloat(cl, "humid_keeps", 0.55f), GsonHelper.getAsFloat(cl, "dry_heat_from", 16),
+                GsonHelper.getAsFloat(cl, "dry_heat_full", 26), GsonHelper.getAsFloat(cl, "dry_humidity", 0.5f),
+                GsonHelper.getAsFloat(cl, "dry_humidity_full", 0.15f)};
+        JsonObject sd = GsonHelper.getAsJsonObject(cl, "summer_dry", new JsonObject());
+        int sdTint = Integer.parseInt(GsonHelper.getAsString(sd, "tint", "#c2ad62").replace("#", ""), 16);
+        float sdAmount = GsonHelper.getAsFloat(sd, "amount", 0.6f);
+        summerDry = new Tints(new int[] {sdTint, sdTint, sdTint, sdTint}, new float[] {sdAmount, sdAmount, sdAmount, sdAmount});
         JsonObject kinds = GsonHelper.getAsJsonObject(GsonHelper.getAsJsonObject(d, "leaves", new JsonObject()), "kinds",
                 new JsonObject());
         Tints[] lk = new Tints[LEAF_KINDS.length];
@@ -203,28 +214,80 @@ public final class SeasonLook {
         return new Tints(tint, amount);
     }
 
-    /** A Middle-earth biome's grass colour this season (the mixin on Biome). */
-    public static int grass(Biome biome, int colour) {
-        Rule r = on ? RULES.get(biome) : null;
-        return r == null || r.grass == null ? colour : apply(colour, r.grass, r.scale);
+    /** The climate map from the server (winter and summer means, humidity), or null before it comes. */
+    private static volatile com.porcupinestudios.lotrport.net.WeatherNet.Climate climate;
+    /** {green_above, dead_below, humid_keeps, dry_heat_from, dry_heat_full, dry_humidity, dry_humidity_full}. */
+    private static volatile float[] climateK = {8, -4, 0.55f, 16, 26, 0.5f, 0.15f};
+    private static volatile Tints summerDry;
+
+    /** The climate map arrived: colours are worked out again and the chunks re-meshed. */
+    static void climate(com.porcupinestudios.lotrport.net.WeatherNet.Climate c) {
+        climate = c;
+        step = Integer.MIN_VALUE;
     }
 
-    /** A Middle-earth biome's leaf colour this season. */
+    private static float smooth(float t) {
+        t = Math.clamp(t, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * How strongly each season shows at a place: {winter, spring, summer, autumn, summer drought}. From the climate
+     * map: winter grass dies back where winters are cold (fully below {@code dead_below}, none above
+     * {@code green_above}, C), less where the air is humid ({@code humid_keeps}: a wet coast stays greener); autumn and
+     * spring follow how hard the winter is; summer grass parches where it is hot and dry. Without the map (or for a
+     * biome-wide colour), the biome's own temperature scale.
+     */
+    private static float[] strengths(Rule r, double x, double z) {
+        var c = climate;
+        float[] at = c == null || Double.isNaN(x) ? null : c.at(x, z);
+        if (at == null) {
+            return new float[] {r.scale, r.scale, r.scale, r.scale, 0};
+        }
+        float[] k = climateK;
+        float dormant = smooth((k[0] - at[0]) / Math.max(0.1f, k[0] - k[1]));
+        float dead = dormant * (1 - k[2] * at[2]);
+        float dry = smooth((at[1] - k[3]) / Math.max(0.1f, k[4] - k[3])) * smooth((k[5] - at[2]) / Math.max(0.01f, k[5] - k[6]));
+        return new float[] {dead, 0.4f + 0.6f * dormant, 1, 0.3f + 0.7f * dormant, dry};
+    }
+
+    /** A Middle-earth biome's grass colour this season at a place (the mixin on Biome). */
+    public static int grass(Biome biome, int colour, double x, double z) {
+        Rule r = on ? RULES.get(biome) : null;
+        if (r == null || r.grass == null) {
+            return colour;
+        }
+        float[] f = strengths(r, x, z);
+        int c = apply(colour, r.grass, f, 0xFFFFFFFF);
+        Tints dry = summerDry;
+        if (dry != null && f[4] > 0) { // drought: straw in high summer and into autumn
+            float[] w = weights;
+            c = mix(c, dry.tint[2], (w[2] + 0.5f * w[3]) * dry.amount[2] * f[4]);
+        }
+        return c;
+    }
+
+    /** A Middle-earth biome's leaf colour this season (biome-wide: vanilla asks with no place). */
     public static int foliage(Biome biome, int colour) {
         Rule r = on ? RULES.get(biome) : null;
-        return r == null || r.foliage == null ? colour : apply(colour, r.foliage, r.scale);
+        return r == null || r.foliage == null ? colour : apply(colour, r.foliage, strengths(r, Double.NaN, 0), 0xFFFFFFFF);
     }
 
-    private static int apply(int c, Tints t, float scale) {
-        if (scale <= 0) {
-            return c;
-        }
+    private static int mix(int c, int tint, float a) {
+        a = Math.clamp(a, 0, 1);
+        int r = Math.round((c >> 16 & 255) + ((tint >> 16 & 255) - (c >> 16 & 255)) * a);
+        int g = Math.round((c >> 8 & 255) + ((tint >> 8 & 255) - (c >> 8 & 255)) * a);
+        int b = Math.round((c & 255) + ((tint & 255) - (c & 255)) * a);
+        return (c & 0xFF000000) | r << 16 | g << 8 | b;
+    }
+
+    private static int apply(int c, Tints t, float[] f, int unused) {
         float[] w = weights;
         float r = c >> 16 & 255;
         float g = c >> 8 & 255;
         float b = c & 255;
         for (int i = 0; i < 4; i++) {
-            float a = w[i] * t.amount[i] * scale;
+            float a = Math.min(1, w[i] * t.amount[i] * f[i]);
             if (a > 0) {
                 r += ((t.tint[i] >> 16 & 255) - r) * a;
                 g += ((t.tint[i] >> 8 & 255) - g) * a;
@@ -244,7 +307,7 @@ public final class SeasonLook {
     static {
         for (int i = 0; i < LEAF_KINDS.length; i++) {
             int k = i;
-            LEAF_RESOLVERS[i] = (biome, x, z) -> leafTint(biome, k);
+            LEAF_RESOLVERS[i] = (biome, x, z) -> leafTint(biome, k, x, z);
         }
     }
 
@@ -300,11 +363,12 @@ public final class SeasonLook {
     private static final Map<Biome, int[]> LEAF_TINTS = Collections.synchronizedMap(new IdentityHashMap<>());
 
     /** The multiplier for a leaf kind in a biome this season (white = unchanged). */
-    private static int leafTint(Biome biome, int kind) {
+    private static int leafTint(Biome biome, int kind, double x, double z) {
         Rule r = on ? RULES.get(biome) : null;
-        if (r == null || r.grass == null || r.scale <= 0) {
+        if (r == null || r.grass == null) {
             return 0xFFFFFF;
         }
+        float[] f = strengths(r, x, z);
         float[] w = weights;
         Tints t = leafKinds[kind];
         if (t == null) {
@@ -314,7 +378,7 @@ public final class SeasonLook {
         float g = 255;
         float b = 255;
         for (int i = 0; i < 4; i++) {
-            float a = w[i] * t.amount[i] * r.scale;
+            float a = Math.min(1, w[i] * t.amount[i] * (kind == 1 ? Math.max(r.scale, f[i]) : f[i]));
             if (a > 0) {
                 red += ((t.tint[i] >> 16 & 255) - red) * a;
                 g += ((t.tint[i] >> 8 & 255) - g) * a;

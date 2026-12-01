@@ -36,7 +36,14 @@ public final class Terrain {
      * @param biomeTemp each biome index's vanilla temperature
      * @param biomeDry whether each biome index has no precipitation
      */
+    /** How humid the climate is, 0 (desert) to 1 (rain forest, a wet coast): the biomes' rainfall and the sea's nearness. */
+    public final float[] humidity;
+
     public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry) {
+        this(map, s, biomeTemp, biomeDry, null);
+    }
+
+    public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry, float[] biomeWet) {
         cell = s.cell;
         int bpp = map.blocksPerPixel();
         x0 = map.blockOfPixel(0, 0).getX();
@@ -49,6 +56,8 @@ public final class Terrain {
         water = new float[n];
         baseTemp = new float[n];
         dry = new float[n];
+        humidity = new float[n];
+        float[] wetSum = new float[n];
         double sea = map.seaLevel();
         // the land's and the sea's biome temperature apart: the sea's is replaced below by the nearby land's
         float[] landT = new float[n];
@@ -60,6 +69,7 @@ public final class Terrain {
                 double max = 0;
                 int wet = 0;
                 double temp = 0;
+                double rainy = 0;
                 double landTemp = 0;
                 double seaTemp = 0;
                 int dryCount = 0;
@@ -78,6 +88,7 @@ public final class Terrain {
                         double bt = 0.5;
                         if (biome >= 0 && biome < biomeTemp.length) {
                             bt = biomeTemp[biome];
+                            rainy += biomeWet != null && biome < biomeWet.length ? biomeWet[biome] : 0.5;
                             dryCount += biomeDry[biome] ? 1 : 0;
                         }
                         temp += bt;
@@ -94,6 +105,7 @@ public final class Terrain {
                 water[k] = wet / 16f;
                 baseTemp[k] = (float) (s.tempScale * temp / 16 + s.tempOffset);
                 landT[k] = (float) (landTemp / 16);
+                wetSum[k] = (float) (rainy / 16);
                 landW[k] = (16 - wet) / 16f;
                 seaT[k] = wet == 0 ? 0 : (float) (seaTemp / wet);
                 dry[k] = dryCount / 16f;
@@ -140,6 +152,12 @@ public final class Terrain {
             }
         }
         inland = blur(water, Math.max(1, 12288 / cell), 3); // ~12 km
+        // the climate's humidity: the biomes' rainfall (their downfall), wetter toward the sea
+        float[] wetBlur = blur(wetSum, 2, 2);
+        float[] seaNear = blur(water, Math.max(1, (int) Math.round(60000 / (s.metresPerBlock * cell))), 3);
+        for (int k = 0; k < n; k++) {
+            humidity[k] = (float) Math.clamp(0.7 * wetBlur[k] + 0.45 * Math.min(1, seaNear[k] * 2.5) - 0.1, 0, 1);
+        }
         for (int k = 0; k < n; k++) {
             inland[k] = 1 - Math.min(1, inland[k] * 2.5f);
         }

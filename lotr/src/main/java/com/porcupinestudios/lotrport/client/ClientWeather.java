@@ -27,6 +27,7 @@ public final class ClientWeather {
     private static float cloud;
     private static float ash;
     private static float fog;
+    private static float blizzard;
 
     private ClientWeather() {}
 
@@ -77,6 +78,11 @@ public final class ClientWeather {
         return active() ? thunder : 0;
     }
 
+    /** How much of a blizzard there is here (0-1), eased. */
+    public static float blizzard() {
+        return active() ? blizzard : 0;
+    }
+
     /** The model's temperature here (C), or NaN. */
     public static float temperature() {
         return active() ? target.temperature() : Float.NaN;
@@ -97,6 +103,7 @@ public final class ClientWeather {
         cloud += Math.clamp(target.cloud() - cloud, -0.005f, 0.005f);
         ash += Math.clamp(target.ash() - ash, -0.004f, 0.004f);
         fog += Math.clamp(target.fog() - fog, -0.003f, 0.003f);
+        blizzard += Math.clamp(target.blizzard() - blizzard, -0.006f, 0.006f);
         windU += (target.windU() - windU) * 0.02f;
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);

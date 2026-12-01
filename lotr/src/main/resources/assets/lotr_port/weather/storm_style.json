@@ -80,5 +80,13 @@
     "min_density": 0.15,
     "full_at": 0.7,
     "light_snow_density": 0.3
+  },
+  "blizzard": {
+    "comment": "A blizzard from the weather model (weather/LocalWeather.blizzard): white-out fog, driven snow",
+    "fog_end": 0.12,
+    "color": "e6ecf2",
+    "particles": 70,
+    "wind": 5,
+    "sheet": 0.45
   }
 }

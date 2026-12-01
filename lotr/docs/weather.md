@@ -118,4 +118,24 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   - Not covered: changing the weather settings with `/reload` changes what a replay gives.
   - GameTests `WeatherReplayTests`: five days played with a storm put in, rebuilt from the last keyframe, the same bit
     for bit; a saved state goes on exactly as the live one; the clock across a day-time jump.
+- **Wind near the ground from the map's heights** (2026-12-01; Nora: "If we generate height maps upon generating
+  mountains we should use them to calculate wind tunnels and the such"): `weather/TerrainWind` reads the heights the
+  mountains are generated from (`MiddleEarthMap.mapHeightAt`, two rings of eight points `local_wind_near` 96 and
+  `local_wind_far` 256 blocks out, cached per 32-block patch) for each patch's exposure (how far it stands over the
+  ground round it) and its gap (the axis whose walls on both sides stand highest). Wind speeds up over crests by the
+  hill speed-up 2H/L (`crest_speedup`), drops in hollows (`shelter`), is funnelled along gaps (`channel_speedup`, full
+  at `channel_wall_m` walls) and mostly blocked across them, so passes and gorges are wind tunnels. Applied in
+  `LocalWeather.at`, so the client's wind, the effects and `Providers.wind` (sails) feel it. A 10 m/s wind: 12.4 on a
+  crest, 7.6 in a hollow, 18 along a gap, 2.5 across it.
+- **Summits stand in the free wind**: the wind near the ground blends toward the free (unblocked) flow over the
+  ranges with height above the sea (`free_wind_from_m` 1200 to `free_wind_full_m` 4000, times `free_wind_gain` 1.5,
+  the wind strengthening with height); the snapshot carries the free wind for it.
+- **Blizzards** (`LocalWeather.blizzard`): falling snow (`season/Seasons.snows`) driven by wind from `blizzard_wind` 9
+  to full at `blizzard_full` 18 m/s, or below `blowing_snow_below` (-5 C) snow blown off the ground even under a
+  clear sky; times the land's `blizzard_boost` (Misty Mountains 1.6, Forodwaith 1.4, the Grey and Angmar mountains
+  1.2). Sent to the client: a white-out (the snow storm of the effects, `storm_style.json` `blizzard`: close
+  white fog, driven snow, sheets; the pack haze under a shader pack) with every snow column drawn. Players caught
+  out in one (open sky, no leather: vanilla's `canFreeze`) freeze as in powder snow, `blizzard_freeze` frozen ticks a
+  second at full over the two a tick they thaw. A winter low over the Misty Mountains' highest peak: a full
+  blizzard at 30 m/s. GameTests `BlizzardTests`.
 

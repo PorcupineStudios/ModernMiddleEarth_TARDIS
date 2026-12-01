@@ -103,6 +103,13 @@ public final class Emitters {
             }
             target = Math.max(target, ashLevel);
         }
+        // a blizzard (the weather model: snow driven by strong wind, on the high passes and in the far north)
+        float blizzard = com.porcupinestudios.lotrport.client.ClientWeather.blizzard();
+        if (blizzard > 0.02f && LotrClientConfig.VFX_STORMS.get()
+                && (stormKind == null || stormKind.kind().equals("snow") && blizzard > target)) {
+            stormKind = StormStyle.blizzardStorm();
+            target = Math.max(target, blizzard);
+        }
         storm += Mth.clamp(target - storm, -0.01f, 0.01f);
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;

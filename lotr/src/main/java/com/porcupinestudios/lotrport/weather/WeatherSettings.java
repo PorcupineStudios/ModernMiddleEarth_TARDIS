@@ -109,6 +109,21 @@ public final class WeatherSettings {
     public final double seaFromLandKm;
     public final double lowlandM;
     public final double lowlandKm;
+    // the wind near the ground from the map's heights (TerrainWind), and blizzards
+    public final double localWindNear;
+    public final double localWindFar;
+    public final double crestSpeedup;
+    public final double channelSpeedup;
+    public final double channelWallM;
+    public final double shelter;
+    public final double freeWindFrom;
+    public final double freeWindFull;
+    public final double freeWindGain;
+    public final double blizzardWind;
+    public final double blizzardFull;
+    public final double blowingBelow;
+    public final double blizzardFreeze;
+    public final java.util.Map<String, Double> blizzardBoost;
     // keyframes for time travel (WeatherHistory)
     public final double keyframeDays;
     public final double keyframeKeepDays;
@@ -209,6 +224,26 @@ public final class WeatherSettings {
         seaFromLandKm = GsonHelper.getAsDouble(o, "sea_from_land_km", 120);
         lowlandM = GsonHelper.getAsDouble(o, "lowland_m", 800);
         lowlandKm = GsonHelper.getAsDouble(o, "lowland_km", 150);
+        localWindNear = GsonHelper.getAsDouble(o, "local_wind_near", 96);
+        localWindFar = GsonHelper.getAsDouble(o, "local_wind_far", 256);
+        crestSpeedup = GsonHelper.getAsDouble(o, "crest_speedup", 1.0);
+        channelSpeedup = GsonHelper.getAsDouble(o, "channel_speedup", 0.8);
+        channelWallM = GsonHelper.getAsDouble(o, "channel_wall_m", 400);
+        shelter = GsonHelper.getAsDouble(o, "shelter", 0.45);
+        freeWindFrom = GsonHelper.getAsDouble(o, "free_wind_from_m", 1200);
+        freeWindFull = GsonHelper.getAsDouble(o, "free_wind_full_m", 4000);
+        freeWindGain = GsonHelper.getAsDouble(o, "free_wind_gain", 1.5);
+        blizzardWind = GsonHelper.getAsDouble(o, "blizzard_wind", 9);
+        blizzardFull = GsonHelper.getAsDouble(o, "blizzard_full", 18);
+        blowingBelow = GsonHelper.getAsDouble(o, "blowing_snow_below", -5);
+        blizzardFreeze = GsonHelper.getAsDouble(o, "blizzard_freeze", 12);
+        blizzardBoost = new java.util.LinkedHashMap<>();
+        if (o.has("blizzard_boost")) {
+            o.getAsJsonObject("blizzard_boost").entrySet().forEach(e -> blizzardBoost.put(e.getKey(), e.getValue().getAsDouble()));
+        } else {
+            blizzardBoost.put("misty_mountains", 1.6);
+            blizzardBoost.put("forodwaith*", 1.4);
+        }
         keyframeDays = GsonHelper.getAsDouble(o, "keyframe_days", 2);
         keyframeKeepDays = GsonHelper.getAsDouble(o, "keyframe_keep_days", 30);
         keyframeThinDays = GsonHelper.getAsDouble(o, "keyframe_thin_days", 20);

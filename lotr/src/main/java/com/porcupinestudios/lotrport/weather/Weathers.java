@@ -47,6 +47,9 @@ public final class Weathers {
     /** The weather of the moment each time traveller is in (rebuilt from keyframes), and those being worked out. */
     private static final Map<java.util.UUID, WeatherSim> PAST = new ConcurrentHashMap<>();
     private static final Map<java.util.UUID, Boolean> PAST_BUSY = new ConcurrentHashMap<>();
+    /** Players who have the climate map (the seasons' colours). */
+    private static final java.util.Set<java.util.UUID> CLIMATE_SENT = ConcurrentHashMap.newKeySet();
+
     /** History entries for weather commands (storms put in, cleared, the Darkness), replayed at the same tick. */
     public static final ResourceLocation COMMAND = LotrPort.id("weather_command");
 
@@ -66,6 +69,10 @@ public final class Weathers {
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
         NeoForge.EVENT_BUS.addListener(Weathers::commands);
         Clock.register();
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
+                CLIMATE_SENT.remove(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) ->
+                CLIMATE_SENT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener(Weathers::rewind);
         NeoForge.EVENT_BUS.addListener((com.porcupinestudios.ringbearer.api.history.TimeShiftEvent e) -> {
             PAST.remove(e.player().getUUID());
@@ -198,12 +205,14 @@ public final class Weathers {
         List<MiddleEarthMap.Entry> entries = map.biomes();
         float[] temp = new float[Math.max(256, entries.size())];
         boolean[] dry = new boolean[temp.length];
+        float[] wet = new float[temp.length];
         for (int i = 0; i < entries.size(); i++) {
             Biome b = registry.get(ResourceLocation.parse(entries.get(i).id()));
             temp[i] = b == null ? 0.8f : b.getBaseTemperature();
             dry[i] = b != null && !b.hasPrecipitation();
+            wet[i] = b == null ? 0.5f : b.hasPrecipitation() ? b.getModifiedClimateSettings().downfall() : 0;
         }
-        Terrain t = new Terrain(map, WeatherSettings.get(), temp, dry);
+        Terrain t = new Terrain(map, WeatherSettings.get(), temp, dry, wet);
         return new WeatherSim(t, seed);
     }
 
@@ -418,6 +427,9 @@ public final class Weathers {
         }
         boolean sky = time % 100 == 0;
         for (ServerPlayer p : level.players()) {
+            if (CLIMATE_SENT.add(p.getUUID())) {
+                PacketDistributor.sendToPlayer(p, climate(sim.t, 2));
+            }
             WeatherSim.Snapshot snap = snapshotFor(level, p, sim); // a time traveller's is the past's
             if (snap == null) {
                 continue;
@@ -429,13 +441,67 @@ public final class Weathers {
                 }
             }
             LocalWeather w = LocalWeather.at(snap, p.getX(), p.getY(), p.getZ(), MiddleEarthMap.get().seaLevel(),
-                    level.getGameTime());
+                    level.getGameTime(), blizzardBoost(level, p.blockPosition(), s));
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
-                    w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog()));
+                    w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard()));
+            freeze(p, w, s);
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
                 strike(level, p);
             }
         }
+    }
+
+    /**
+     * The climate map for the seasons' colours: each cell's winter and summer mean temperature (the base
+     * temperature, less or plus the seasonal swing, larger inland) and its humidity, every {@code step}-th cell.
+     */
+    public static WeatherNet.Climate climate(Terrain t, int step) {
+        WeatherSettings s = WeatherSettings.get();
+        int nx = (t.nx + step - 1) / step;
+        int nz = (t.nz + step - 1) / step;
+        byte[] w = new byte[nx * nz];
+        byte[] su = new byte[nx * nz];
+        byte[] h = new byte[nx * nz];
+        for (int j = 0; j < nz; j++) {
+            for (int i = 0; i < nx; i++) {
+                int c = t.at(i * step, j * step);
+                double swing = s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c];
+                int k = j * nx + i;
+                w[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] - swing + 64), 0, 255);
+                su[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] + swing + 64), 0, 255);
+                h[k] = (byte) Math.clamp(Math.round(t.humidity[c] * 255), 0, 255);
+            }
+        }
+        return new WeatherNet.Climate(nx, nz, (float) (t.x0 + t.cell / 2.0), (float) (t.z0 + t.cell / 2.0),
+                t.cell * step, w, su, h);
+    }
+
+    /** How much more the land here makes of a blizzard ({@code blizzard_boost} by biome id or prefix*). */
+    static double blizzardBoost(ServerLevel level, BlockPos pos, WeatherSettings s) {
+        var key = level.getBiome(pos).unwrapKey();
+        if (key.isEmpty()) {
+            return 1;
+        }
+        String name = key.get().location().getPath();
+        for (var e : s.blizzardBoost.entrySet()) {
+            String k = e.getKey();
+            if (k.endsWith("*") ? name.startsWith(k.substring(0, k.length() - 1)) : name.equals(k)) {
+                return e.getValue();
+            }
+        }
+        return 1;
+    }
+
+    /**
+     * A blizzard freezes those caught out in it (open sky, no leather: vanilla's freezing, as in powder snow): the
+     * frozen ticks, which fall by two a tick out of powder snow, rise by {@code blizzard_freeze} a second at full.
+     */
+    private static void freeze(ServerPlayer p, LocalWeather w, WeatherSettings s) {
+        if (w.blizzard() < 0.2f || !p.canFreeze() || !p.level().canSeeSky(p.blockPosition().above())) {
+            return;
+        }
+        int add = 40 + (int) Math.round(s.blizzardFreeze * w.blizzard()); // a second's thaw, and then some
+        p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 40, p.getTicksFrozen() + add));
     }
 
     /** Lightning somewhere within 96 blocks of a player, where it is raining under the storm. */

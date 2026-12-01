@@ -67,5 +67,10 @@ logged, exact saves, keyframes) and rebuilt for a traveller's tick, the date of 
 so a traveller sees that moment's season and weather (`lotr/docs/weather.md`); GameTests `WeatherReplayTests`. All
 288 GameTests pass.
 
+2026-12-01: winter grass by climate (dead where winters are cold, greener on humid coasts, straw in dry summers;
+the server's climate map), blizzards (snow driven by wind, blowing snow in deep cold; the Misty Mountains and
+Forodwaith boosted; freezing those caught out), and the wind near the ground from the map's heights (crests, hollows,
+passes and gorges as wind tunnels, summits in the free flow) (`lotr/docs/weather.md`, `lotr/docs/seasons.md`).
+
 Next: bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
 Seasons bridge.

@@ -1,0 +1,30 @@
+# A blizzard on the Misty Mountains' highest peak (run plain and with -Piris): a winter low put in to the south-west,
+# the game sprinted while it crosses, the weather read and shot. Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 6000
+/lotr_season winter
+/spreadplayers 52992 -10496 0 1 false @s
+wait 800
+/lotr_weather storm 26 -4000 3000
+/tick sprint 4000
+wait 600
+/lotr_weather
+wait 40
+/tp @s ~ ~2 ~ 90 5
+wait 400
+/lotr_weather
+wait 40
+shot peak_01
+/tick sprint 1500
+wait 500
+/lotr_weather
+wait 40
+shot peak_02
+wait 40
+quit

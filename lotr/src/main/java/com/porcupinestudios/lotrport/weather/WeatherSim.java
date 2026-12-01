@@ -53,7 +53,7 @@ public final class WeatherSim {
 
     /** What the game reads between steps. Arrays are not changed after publishing. */
     public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
-            float[] ash, float[] fog, List<Storm> storms, long ticks) {}
+            float[] ash, float[] fog, List<Storm> storms, long ticks, float[] freeU, float[] freeV) {}
 
     public WeatherSim(Terrain t, long seed) {
         this.t = t;
@@ -626,6 +626,6 @@ public final class WeatherSim {
             copy.add(s.copy());
         }
         snapshot = new Snapshot(t, rain.clone(), cloud.clone(), temp.clone(), windU.clone(), windV.clone(), dust.clone(),
-                ash.clone(), fog.clone(), List.copyOf(copy), ticks);
+                ash.clone(), fog.clone(), List.copyOf(copy), ticks, freeU.clone(), freeV.clone());
     }
 }

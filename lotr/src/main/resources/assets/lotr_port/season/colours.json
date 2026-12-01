@@ -5,26 +5,26 @@
   "warm_none": 1.3,
   "grass": {
     "winter": {
-      "tint": "#9c8f62",
-      "amount": 0.4
+      "tint": "#a3905e",
+      "amount": 0.95
     },
     "spring": {
-      "tint": "#7ed957",
-      "amount": 0.25
+      "tint": "#78e050",
+      "amount": 0.35
     },
     "summer": {
       "tint": "#000000",
       "amount": 0.0
     },
     "autumn": {
-      "tint": "#b39b50",
-      "amount": 0.35
+      "tint": "#b09a52",
+      "amount": 0.55
     }
   },
   "foliage": {
     "winter": {
-      "tint": "#86704a",
-      "amount": 0.75
+      "tint": "#7e6844",
+      "amount": 0.85
     },
     "spring": {
       "tint": "#9be66a",
@@ -151,8 +151,8 @@
     "kinds": {
       "deciduous": {
         "winter": {
-          "tint": "#a08a6a",
-          "amount": 0.85
+          "tint": "#94805e",
+          "amount": 0.95
         },
         "spring": {
           "tint": "#eaffc8",
@@ -240,5 +240,19 @@
       "#a83a1c",
       "#9a8a3a"
     ]
+  },
+  "climate": {
+    "comment": "From the server's climate map (winter and summer mean temperature, humidity): winter grass dies back fully below dead_below C, not at all above green_above, less where humid (humid_keeps); summer grass parches to summer_dry where summer means pass dry_heat_from..dry_heat_full and humidity falls under dry_humidity..dry_humidity_full.",
+    "green_above": 12,
+    "dead_below": 2,
+    "humid_keeps": 0.4,
+    "dry_heat_from": 16,
+    "dry_heat_full": 26,
+    "dry_humidity": 0.5,
+    "dry_humidity_full": 0.15,
+    "summer_dry": {
+      "tint": "#c2ad62",
+      "amount": 0.65
+    }
   }
 }

@@ -51,6 +51,7 @@ public final class StormStyle {
     public static void reload() {
         data = null;
         ash = null;
+        blizzard = null;
     }
 
     /** How stormy it is here, 0-1, times the strength for this pipeline. */
@@ -122,6 +123,18 @@ public final class StormStyle {
     }
 
     private static VfxSpec.Storm ash;
+    private static VfxSpec.Storm blizzard;
+
+    /** The storm a blizzard brings (white-out fog, driven snow, sheets), from the style's {@code blizzard}. */
+    public static VfxSpec.Storm blizzardStorm() {
+        if (blizzard == null) {
+            blizzard = new VfxSpec.Storm("snow", num("blizzard", "fog_end", 0.12f), (int) Long.parseLong(
+                    GsonHelper.getAsString(GsonHelper.getAsJsonObject(data(), "blizzard", new JsonObject()), "color",
+                            "e6ecf2"), 16), num("blizzard", "particles", 70), num("blizzard", "wind", 5),
+                    num("blizzard", "sheet", 0.45f));
+        }
+        return blizzard;
+    }
 
     /** How thick the ash storm is for this much ash in the air (0-1), from the style's {@code ash} start and full. */
     public static float ashLevel(float ash) {

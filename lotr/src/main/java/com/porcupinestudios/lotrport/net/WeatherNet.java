@@ -125,9 +125,12 @@ public final class WeatherNet {
         }
     }
 
-    /** rain mm/h, rain level 0-1, thunder 0-1, wind m/s (east, south), cloud 0-1, temperature C, dust, ash, fog 0-1. */
+    /**
+     * rain mm/h, rain level 0-1, thunder 0-1, wind m/s (east, south), cloud 0-1, temperature C, dust, ash, fog 0-1,
+     * blizzard 0-1.
+     */
     public record Local(float rain, float level, float thunder, float windU, float windV, float cloud, float temperature,
-            float dust, float ash, float fog) implements CustomPacketPayload {
+            float dust, float ash, float fog, float blizzard) implements CustomPacketPayload {
         public static final Type<Local> TYPE = new Type<>(LotrPort.id("local_weather"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Local> CODEC = StreamCodec.of(
                 (buf, p) -> {
@@ -141,9 +144,11 @@ public final class WeatherNet {
                     buf.writeFloat(p.dust);
                     buf.writeFloat(p.ash);
                     buf.writeFloat(p.fog);
+                    buf.writeFloat(p.blizzard);
                 },
                 buf -> new Local(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                        buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
+                        buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                        buf.readFloat()));
 
         @Override
         public Type<Local> type() {
@@ -168,6 +173,60 @@ public final class WeatherNet {
 
     public static Consumer<DayOffset> dayOffsetHandler = p -> { };
 
+    /**
+     * The climate for the seasons' colours (client/SeasonLook), sent once: every {@code step}-th model cell's winter
+     * and summer mean temperature (C + 64) and humidity (0-255), grid {@code nx x nz} from block {@code x0, z0},
+     * {@code cell} blocks apart.
+     */
+    public record Climate(int nx, int nz, float x0, float z0, int cell, byte[] winter, byte[] summer, byte[] humidity)
+            implements CustomPacketPayload {
+        public static final Type<Climate> TYPE = new Type<>(LotrPort.id("climate"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Climate> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.nx);
+                    buf.writeVarInt(p.nz);
+                    buf.writeFloat(p.x0);
+                    buf.writeFloat(p.z0);
+                    buf.writeVarInt(p.cell);
+                    buf.writeByteArray(p.winter);
+                    buf.writeByteArray(p.summer);
+                    buf.writeByteArray(p.humidity);
+                },
+                buf -> new Climate(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readVarInt(),
+                        buf.readByteArray(), buf.readByteArray(), buf.readByteArray()));
+
+        @Override
+        public Type<Climate> type() {
+            return TYPE;
+        }
+
+        /** {winter C, summer C, humidity 0-1} at a block, bilinear; null off the grid. */
+        public float[] at(double x, double z) {
+            double fx = (x - x0) / cell;
+            double fz = (z - z0) / cell;
+            if (fx < 0 || fz < 0 || fx > nx - 1 || fz > nz - 1) {
+                return null;
+            }
+            int i = Math.min(nx - 2, (int) fx);
+            int j = Math.min(nz - 2, (int) fz);
+            float tx = (float) (fx - i);
+            float tz = (float) (fz - j);
+            return new float[] {lerp(winter, i, j, tx, tz) - 64, lerp(summer, i, j, tx, tz) - 64,
+                    lerp(humidity, i, j, tx, tz) / 255f};
+        }
+
+        private float lerp(byte[] f, int i, int j, float tx, float tz) {
+            float a = f[j * nx + i] & 0xFF;
+            float b = f[j * nx + i + 1] & 0xFF;
+            float c = f[(j + 1) * nx + i] & 0xFF;
+            float d = f[(j + 1) * nx + i + 1] & 0xFF;
+            float top = a + (b - a) * tx;
+            return top + (c + (d - c) * tx - top) * tz;
+        }
+    }
+
+    public static Consumer<Climate> climateHandler = p -> { };
+
     private WeatherNet() {}
 
     public static void register(IEventBus modBus) {
@@ -176,6 +235,7 @@ public final class WeatherNet {
             r.playToClient(Local.TYPE, Local.CODEC, (p, ctx) -> ctx.enqueueWork(() -> handler.accept(p)));
             r.playToClient(Storms.TYPE, Storms.CODEC, (p, ctx) -> ctx.enqueueWork(() -> stormsHandler.accept(p)));
             r.playToClient(WindMap.TYPE, WindMap.CODEC, (p, ctx) -> ctx.enqueueWork(() -> mapHandler.accept(p)));
+            r.playToClient(Climate.TYPE, Climate.CODEC, (p, ctx) -> ctx.enqueueWork(() -> climateHandler.accept(p)));
             r.playToClient(DayOffset.TYPE, DayOffset.CODEC, (p, ctx) -> ctx.enqueueWork(() -> dayOffsetHandler.accept(p)));
             r.playToServer(MapRequest.TYPE, MapRequest.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
