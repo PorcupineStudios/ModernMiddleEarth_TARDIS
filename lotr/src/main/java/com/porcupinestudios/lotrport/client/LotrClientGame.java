@@ -35,6 +35,14 @@ public final class LotrClientGame {
                         com.porcupinestudios.lotrport.player.Races.ADMIN_VIEW, "", "players"));
             }
         }
+        while (LotrClient.MENU_KEY.consumeClick()) {
+            // vanilla's advancements share L by default and open first: the LOTR menu takes their place
+            boolean sharedKey = mc.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen
+                    && mc.options.keyAdvancements.same(LotrClient.MENU_KEY);
+            if (mc.player != null && (mc.screen == null || sharedKey)) {
+                mc.setScreen(new LotrMenuScreen());
+            }
+        }
         while (LotrClient.MAP_KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 PacketDistributor.sendToServer(new MapNet.OpenMap());

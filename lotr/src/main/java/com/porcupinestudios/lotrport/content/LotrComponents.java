@@ -41,6 +41,13 @@ public final class LotrComponents {
             COMPONENTS.registerComponentType("poisoned", b -> b.persistent(net.minecraft.core.UUIDUtil.CODEC)
                     .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
 
+    /**
+     * LOTR's shield design stamped on a vanilla shield at the shield screen (an id from {@code shields.json}, e.g.
+     * {@code alignment_gondor}): the shield draws with that design instead of its banner (client/ShieldDesigns).
+     */
+    public static final Supplier<DataComponentType<String>> SHIELD_DESIGN = COMPONENTS.registerComponentType(
+            "shield_design", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     private LotrComponents() {}
 
     public static void register(IEventBus modBus) {

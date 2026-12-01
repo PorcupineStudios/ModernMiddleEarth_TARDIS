@@ -17,7 +17,8 @@
   ],
   "client": [
     "PlayerSkinMixin",
-    "TitleScreenMixin"
+    "TitleScreenMixin",
+    "ShieldItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

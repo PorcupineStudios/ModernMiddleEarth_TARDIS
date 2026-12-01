@@ -52,6 +52,11 @@ public final class LegacyAssets {
     private static final String MAP = "/lotr_port_legacy_assets.tsv";
     /** Textures the converter built from several of LOTR's: our path, then the recipe (op and arguments). */
     private static final String COMPOSITES = "/lotr_port_legacy_composites.tsv";
+    /**
+     * Files the screens read straight from LOTR's jar that no converter output copies (the menu's icons, the
+     * fellowship screen's buttons): our path, jar path. Written by hand, so a converter run never drops them.
+     */
+    private static final String EXTRA = "/lotr_port_legacy_extra.tsv";
     /** Classes only The Lord of the Rings Mod 1.7.10 has, to tell its jar from any other old jar in mods/. */
     private static final String MARKER = "lotr/common/LOTRMod.class";
     /** Resource pack format of Minecraft 1.21.1. */
@@ -118,7 +123,9 @@ public final class LegacyAssets {
     }
 
     static Map<String, String> readMap() {
-        return readTsv(MAP);
+        Map<String, String> map = readTsv(MAP);
+        map.putAll(readTsv(EXTRA));
+        return map;
     }
 
     /** "assets/" + first column -> the rest of the line. */
@@ -169,6 +176,8 @@ public final class LegacyAssets {
         private final Map<String, List<String>> composites;
         /** Composites built this reload (PNG bytes; empty = failed), so each is built once. */
         private final Map<String, byte[]> built = new ConcurrentHashMap<>();
+        /** LOTR's own text: {@code assets/lotr/lang/<code>.json}, built from the jar's {@code .lang} files. */
+        private final Map<String, String> langs = new HashMap<>();
         private final Set<String> namespaces = new HashSet<>();
         private final ZipFile zip;
 
@@ -189,6 +198,13 @@ public final class LegacyAssets {
                 LotrPort.LOG.error("Couldn't open {}", jar, e);
             }
             this.zip = opened;
+            if (opened != null) {
+                opened.stream().map(ZipEntry::getName).filter(n -> n.startsWith(LegacyLang.JAR_DIR)
+                        && n.endsWith(".lang")).forEach(n -> langs.put(LegacyLang.ourPath(n), n));
+                if (!langs.isEmpty()) {
+                    namespaces.add(LegacyLang.NAMESPACE);
+                }
+            }
         }
 
         @Override
@@ -209,6 +225,14 @@ public final class LegacyAssets {
         private IoSupplier<InputStream> entry(String ours) {
             if (zip == null) {
                 return null;
+            }
+            String lang = langs.get(ours);
+            if (lang != null) {
+                byte[] json = built.computeIfAbsent(ours, k -> {
+                    byte[] raw = read(lang);
+                    return raw == null ? new byte[0] : LegacyLang.toJson(raw);
+                });
+                return json.length == 0 ? null : () -> new java.io.ByteArrayInputStream(json);
             }
             List<String> recipe = composites.get(ours);
             if (recipe != null) {

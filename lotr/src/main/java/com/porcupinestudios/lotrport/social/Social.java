@@ -18,6 +18,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -28,7 +29,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  */
 public final class Social extends SavedData {
     public static final String FILE = "lotr_port_social";
-    public static final int DATA_VERSION = 1;
+    /** 2 (2026-12-01): groups became LOTR's fellowships (guides, invitations, icon, options); old groups read as is. */
+    public static final int DATA_VERSION = 2;
     private static final SavedData.Factory<Social> FACTORY = new SavedData.Factory<>(Social::new, Social::load, null);
 
     /**
@@ -75,31 +77,120 @@ public final class Social extends SavedData {
         }
     }
 
-    /** A named group of players; its leader may add and remove members. */
-    public record Group(UUID id, String name, UUID leader, List<UUID> members) {
+    /**
+     * A named group of players: LOTR's fellowship. Its leader may do everything; guides (LOTR's fellowship "ops") may
+     * invite and remove members and change the options; members only leave. Players join by accepting an invitation.
+     *
+     * @param guides members who help lead it
+     * @param invited players invited but not yet joined
+     * @param icon the item its icon shows (LOTR: set from the leader's held item)
+     * @param preventPvp members can't hurt each other
+     * @param preventHiredFf members can't hurt each other's hired units
+     * @param showMap members see each other on the map
+     */
+    public record Group(UUID id, String name, UUID leader, List<UUID> members, List<UUID> guides, List<UUID> invited,
+            Optional<ResourceLocation> icon, boolean preventPvp, boolean preventHiredFf, boolean showMap) {
         public static final Codec<Group> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Group::id),
                 Codec.STRING.fieldOf("name").forGetter(Group::name),
                 UUIDUtil.CODEC.fieldOf("leader").forGetter(Group::leader),
-                UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Group::members))
+                UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Group::members),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("guides", List.of()).forGetter(Group::guides),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("invited", List.of()).forGetter(Group::invited),
+                ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(Group::icon),
+                Codec.BOOL.optionalFieldOf("prevent_pvp", true).forGetter(Group::preventPvp),
+                Codec.BOOL.optionalFieldOf("prevent_hired_ff", true).forGetter(Group::preventHiredFf),
+                Codec.BOOL.optionalFieldOf("show_map", true).forGetter(Group::showMap))
                 .apply(i, Group::new));
 
         public Group {
             members = List.copyOf(members);
+            guides = List.copyOf(guides);
+            invited = List.copyOf(invited);
+        }
+
+        /** A new group with LOTR's defaults (all three protections on). */
+        public Group(UUID id, String name, UUID leader, List<UUID> members) {
+            this(id, name, leader, members, List.of(), List.of(), Optional.empty(), true, true, true);
         }
 
         public boolean has(UUID p) {
             return leader.equals(p) || members.contains(p);
         }
 
+        /** Leader or guide: may invite, remove and change options. */
+        public boolean leads(UUID p) {
+            return leader.equals(p) || guides.contains(p) && members.contains(p);
+        }
+
+        /** Everyone in it, leader first. */
+        public List<UUID> everyone() {
+            List<UUID> all = new ArrayList<>();
+            all.add(leader);
+            all.addAll(members);
+            return all;
+        }
+
         Group with(UUID p, boolean add) {
             Set<UUID> next = new LinkedHashSet<>(members);
+            Set<UUID> nextGuides = new LinkedHashSet<>(guides);
+            Set<UUID> nextInvited = new LinkedHashSet<>(invited);
+            if (add) {
+                next.add(p);
+            } else {
+                next.remove(p);
+                nextGuides.remove(p);
+            }
+            nextInvited.remove(p);
+            return new Group(id, name, leader, new ArrayList<>(next), new ArrayList<>(nextGuides),
+                    new ArrayList<>(nextInvited), icon, preventPvp, preventHiredFf, showMap);
+        }
+
+        Group withInvite(UUID p, boolean add) {
+            Set<UUID> next = new LinkedHashSet<>(invited);
             if (add) {
                 next.add(p);
             } else {
                 next.remove(p);
             }
-            return new Group(id, name, leader, new ArrayList<>(next));
+            return new Group(id, name, leader, members, guides, new ArrayList<>(next), icon, preventPvp,
+                    preventHiredFf, showMap);
+        }
+
+        Group withGuide(UUID p, boolean add) {
+            Set<UUID> next = new LinkedHashSet<>(guides);
+            if (add && members.contains(p)) {
+                next.add(p);
+            } else {
+                next.remove(p);
+            }
+            return new Group(id, name, leader, members, new ArrayList<>(next), invited, icon, preventPvp,
+                    preventHiredFf, showMap);
+        }
+
+        /** The new leader takes the old one's place; the old leader stays as a member. */
+        Group withLeader(UUID p) {
+            if (!members.contains(p)) {
+                return this;
+            }
+            List<UUID> next = new ArrayList<>(members);
+            next.remove(p);
+            next.add(0, leader);
+            List<UUID> nextGuides = new ArrayList<>(guides);
+            nextGuides.remove(p);
+            return new Group(id, name, p, next, nextGuides, invited, icon, preventPvp, preventHiredFf, showMap);
+        }
+
+        Group withName(String n) {
+            return new Group(id, n, leader, members, guides, invited, icon, preventPvp, preventHiredFf, showMap);
+        }
+
+        Group withIcon(Optional<ResourceLocation> i) {
+            return new Group(id, name, leader, members, guides, invited, i, preventPvp, preventHiredFf, showMap);
+        }
+
+        Group withOptions(boolean pvp, boolean hiredFf, boolean map) {
+            return new Group(id, name, leader, members, guides, invited, icon, pvp, hiredFf, map);
         }
     }
 
@@ -130,8 +221,13 @@ public final class Social extends SavedData {
 
     /** A new group led by {@code leader}; empty if they already lead one by that name. */
     public Optional<Group> createGroup(UUID leader, String name) {
+        return createGroup(leader, name, 24);
+    }
+
+    /** A new group (fellowship) with a name of at most {@code maxLength} letters. */
+    public Optional<Group> createGroup(UUID leader, String name, int maxLength) {
         String clean = name.strip();
-        if (clean.isEmpty() || clean.length() > 24 || group(leader, clean).isPresent()) {
+        if (clean.isEmpty() || clean.length() > maxLength || group(leader, clean).isPresent()) {
             return Optional.empty();
         }
         Group g = new Group(UUID.randomUUID(), clean, leader, List.of());
@@ -165,6 +261,31 @@ public final class Social extends SavedData {
         setDirty();
     }
 
+    /** Every group (fellowship). */
+    public java.util.Collection<Group> groups() {
+        return groups.values();
+    }
+
+    public Optional<Group> group(UUID id) {
+        return Optional.ofNullable(groups.get(id));
+    }
+
+    /** Groups the player is invited to. */
+    public List<Group> invitesOf(UUID player) {
+        return groups.values().stream().filter(g -> g.invited().contains(player)).toList();
+    }
+
+    /** Replaces a group (Fellowships makes every change through here). */
+    public void put(Group g) {
+        groups.put(g.id(), g);
+        setDirty();
+    }
+
+    public void remove(UUID id) {
+        groups.remove(id);
+        setDirty();
+    }
+
     /** Whether {@code viewer} may see {@code target}'s icon on the map. */
     public boolean canSee(MinecraftServer server, UUID viewer, UUID target) {
         if (viewer.equals(target)) {
@@ -176,7 +297,7 @@ public final class Social extends SavedData {
         }
         if (p.groups()) {
             for (Group g : groups.values()) {
-                if (g.has(viewer) && g.has(target)) {
+                if (g.showMap() && g.has(viewer) && g.has(target)) {
                     return true;
                 }
             }

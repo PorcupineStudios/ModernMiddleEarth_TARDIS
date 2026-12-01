@@ -21,3 +21,10 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   A modpack turns it off with `showLoadWarnings = false` in `config/neoforge-client.toml` (hides all load warnings).
 - Checked 2026-11-26 (dev client to the title screen): with the jar, no lotr_port texture or sound missing; without
   it, all 190 sounds and the model textures missing.
+
+## Hand-written list and LOTR's text (2026-12-01)
+- `src/main/resources/lotr_port_legacy_extra.tsv` adds jar files the generated list doesn't have, in the same
+  format: LOTR's GUI sheets for its menu, fellowship and widget screens, and the cape textures under our snake_case
+  ids (LOTR's camelCase file names aren't valid resource paths). `LegacyAssets` merges it into the main list.
+- LOTR's `.lang` files are served as `assets/lotr/lang/<code>.json` (`client/LegacyLang`: `key=value` lines, format
+  codes like `%d` turned into `%s`), so LOTR's own GUI strings show in every language LOTR had, without being in git.
