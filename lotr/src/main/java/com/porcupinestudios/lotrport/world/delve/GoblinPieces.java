@@ -29,6 +29,17 @@ final class GoblinPieces {
         private final double rough;
         private final int water;
         private final Palette pal;
+        /** Blocks before the end over which the roughness fades out (0: rough to the end). */
+        private double calm;
+
+        /**
+         * Smooth (no roughness) over the last {@code blocks} to its end (fading in over 4 more), so its mouth is exactly
+         * as wide and high as planned: where it breaks into the town, the planner lays the deck to it.
+         */
+        TunnelPiece calmEnd(double blocks) {
+            this.calm = blocks;
+            return this;
+        }
 
         TunnelPiece(List<double[]> points, int half, int height, double rough, int water, Palette pal) {
             super(0);
@@ -81,14 +92,23 @@ final class GoblinPieces {
                             floor = pts[i][1] + t * (pts[i + 1][1] - pts[i][1]);
                         }
                     }
-                    double hw = half + (Rng.noise(d.seed + 81, x, 0, z, 6) - 0.5) * 2 * rough;
+                    double r = rough;
+                    double slack = 0;
+                    if (calm > 0) {
+                        double[] e = pts[pts.length - 1];
+                        double fade = Math.max(0, Math.min(1, (Math.hypot(e[0] - x - 0.5, e[2] - z - 0.5) - calm) / 4));
+                        r *= fade;
+                        // half a block over, so the rows exactly half out are dug whatever the rounding
+                        slack = 0.5 * (1 - fade);
+                    }
+                    double hw = half + slack + (Rng.noise(d.seed + 81, x, 0, z, 6) - 0.5) * 2 * r;
                     if (best > hw + 1.6) {
                         continue;
                     }
                     double q = Math.round(floor * 2) / 2.0;
                     int fl = (int) Math.floor(q);
                     boolean halfStep = q != fl;
-                    int top = fl + height + (int) Math.round((Rng.noise(d.seed + 83, x, 1, z, 5) - 0.5) * 2 * rough);
+                    int top = fl + height + (int) Math.round((Rng.noise(d.seed + 83, x, 1, z, 5) - 0.5) * 2 * r);
                     if (best <= hw) {
                         for (int y = fl; y < top; y++) {
                             d.set(x, y, z, y < water ? d.pick("water", x, y, z) : Mat.AIR);
@@ -106,18 +126,16 @@ final class GoblinPieces {
         }
     }
 
-    /** The rift itself: carved out, a pool at the bottom, waterfalls spilling from the walls into it. */
+    /** The rift itself: carved out, a pool at the bottom (its waterfalls are {@link FallPiece}s). */
     static final class RiftPiece extends Piece {
-        private final RiftShape rift;
+        final RiftShape rift;
         private final int poolTop;
-        private final int[][] falls;
         private final Palette pal;
 
-        RiftPiece(RiftShape rift, int poolTop, int[][] falls, Palette pal) {
+        RiftPiece(RiftShape rift, int poolTop, Palette pal) {
             super(1);
             this.rift = rift;
             this.poolTop = poolTop;
-            this.falls = falls;
             this.pal = pal;
             int reach = rift.reach() + 2;
             bounds(rift.x(0, -reach), rift.bottom - 1, rift.z(0, -reach), rift.x(rift.length, reach), rift.top + 1,
@@ -140,53 +158,109 @@ final class GoblinPieces {
                     }
                 }
             }
-            for (int[] f : falls) {
-                int u = f[0];
-                int sign = f[1];
-                int ys = f[2];
-                int a = rift.wallFrom(u, ys, sign, 0, (int) limit + 4);
-                d.set(rift.x(u, sign * a), ys, rift.z(u, sign * a), d.pick("water", 0, 0, 0));
-                int fx = rift.x(u, sign * (a - 1));
-                int fz = rift.z(u, sign * (a - 1));
-                d.set(fx, ys, fz, d.pick("water", 0, 0, 0));
-                for (int y = ys - 1; y >= poolTop && rift.inside(fx, y, fz); y--) {
-                    d.set(fx, y, fz, d.pick("falling_water", fx, y, fz));
-                }
+        }
+    }
+
+    /**
+     * A waterfall spilling from a wall into the pool: a spring in the rock at row u, side sign, height ys, and a
+     * column of falling water in front of it down to the pool, drawn after the scaffolding so it falls through a
+     * one-block notch in each deck it passes (by the wall; the planner keeps ladders, bridges, huts and supports clear
+     * of it) instead of spreading over them (before 2026-12-01 the decks covered the column and the water ran over
+     * them).
+     */
+    static final class FallPiece extends Piece {
+        private final RiftShape rift;
+        private final int poolTop;
+        private final int u;
+        private final int sign;
+        private final int ys;
+        private final int a;
+        private final Palette pal;
+
+        FallPiece(RiftShape rift, int poolTop, int u, int sign, int ys, int a, Palette pal) {
+            super(3);
+            this.rift = rift;
+            this.poolTop = poolTop;
+            this.u = u;
+            this.sign = sign;
+            this.ys = ys;
+            this.a = a;
+            this.pal = pal;
+            bounds(rift.x(u, sign * (a - 1)), poolTop - 1, rift.z(u, sign * (a - 1)), rift.x(u, sign * a), ys,
+                    rift.z(u, sign * a));
+            zone("town");
+        }
+
+        @Override
+        void build(Draw d) {
+            d.palette(pal);
+            d.set(rift.x(u, sign * a), ys, rift.z(u, sign * a), d.pick("water", 0, 0, 0));
+            int fx = rift.x(u, sign * (a - 1));
+            int fz = rift.z(u, sign * (a - 1));
+            d.set(fx, ys, fz, d.pick("water", 0, 0, 0));
+            for (int y = ys - 1; y >= poolTop && rift.inside(fx, y, fz); y--) {
+                d.set(fx, y, fz, d.pick("falling_water", fx, y, fz));
             }
         }
     }
 
-    /** One platform against the rift wall: a deck out to the rock, rails on the chasm edge, posts or braces under it. */
+    /**
+     * A run of one wall's gallery on one level ({@code GoblinPlanner.Gallery}): per row u, a deck from the rail's
+     * {@code edge} out to the rock ({@code wall}), so it always meets the rock and never runs under it; a rope rail
+     * along the edge (turning a corner where the edge steps in or out, so the rails join like a fence), lashed posts
+     * at {@code posts} rows, the supports the planner worked out (each ending in the rock or on a deck below), and at
+     * its platforms lean-to huts against the wall ({@code huts}: centre rows) or braziers. Junk and braziers stand
+     * against the rock only where the deck is wide enough to walk past them.
+     */
     static final class PlatformPiece extends Piece {
         final RiftShape rift;
         final int y;
         final int sign;
         final int u0;
         final int u1;
-        final int inner;
-        final boolean hut;
-        final boolean brazier;
-        final int maxPost;
+        final int[] edge;
+        final int[] wall;
         final Set<Integer> openings;
+        final Set<Integer> posts;
+        final List<int[]> supports;
+        final List<Integer> huts;
+        final List<Integer> braziers;
         final Palette pal;
 
-        PlatformPiece(RiftShape rift, int y, int sign, int u0, int u1, int inner, boolean hut, boolean brazier,
-                      int maxPost, Set<Integer> openings, Palette pal) {
+        PlatformPiece(RiftShape rift, int y, int sign, int u0, int u1, int[] edge, int[] wall, Set<Integer> openings,
+                      Set<Integer> posts, List<int[]> supports, List<Integer> huts, List<Integer> braziers,
+                      Palette pal) {
             super(2);
             this.rift = rift;
             this.y = y;
             this.sign = sign;
             this.u0 = u0;
             this.u1 = u1;
-            this.inner = inner;
-            this.hut = hut;
-            this.brazier = brazier;
-            this.maxPost = maxPost;
-            this.openings = openings;
+            this.edge = java.util.Arrays.copyOfRange(edge, 0, edge.length);
+            this.wall = java.util.Arrays.copyOfRange(wall, 0, wall.length);
+            this.openings = Set.copyOf(openings);
+            this.posts = Set.copyOf(posts);
+            List<int[]> mine = new java.util.ArrayList<>();
+            int aMin = Integer.MAX_VALUE;
+            int aMax = Integer.MIN_VALUE;
+            int yMin = y - 2;
+            for (int u = u0; u <= u1; u++) {
+                aMin = Math.min(aMin, edge[u]);
+                aMax = Math.max(aMax, wall[u]);
+            }
+            for (int[] c : supports) {
+                if (c[0] >= u0 && c[0] <= u1) {
+                    mine.add(c);
+                    aMax = Math.max(aMax, c[1]);
+                    yMin = Math.min(yMin, c[2]);
+                }
+            }
+            this.supports = List.copyOf(mine);
+            this.huts = List.copyOf(huts);
+            this.braziers = List.copyOf(braziers);
             this.pal = pal;
-            int far = inner + 14 + maxPost;
-            bounds(rift.x(u0, sign * inner), y - maxPost - 2, rift.z(u0, sign * inner), rift.x(u1, sign * far), y + 5,
-                    rift.z(u1, sign * far));
+            bounds(rift.x(u0, sign * aMin), yMin - 1, rift.z(u0, sign * aMin), rift.x(u1, sign * (aMax + 1)), y + 5,
+                    rift.z(u1, sign * (aMax + 1)));
             zone("town");
         }
 
@@ -202,90 +276,94 @@ final class GoblinPieces {
         void build(Draw d) {
             d.palette(pal);
             String along = axisOf(rift.plusU());
+            String across = axisOf(rift.plusV());
             int outward = sign > 0 ? rift.plusV() : (rift.plusV() + 2) % 4;
-            int wallMax = inner + 10 + maxPost;
+            Set<Long> hutCells = new java.util.HashSet<>();
+            for (int uc : huts) {
+                hut(d, uc, outward, hutCells);
+            }
             for (int u = u0; u <= u1; u++) {
-                int outer = inner;
-                for (int a = inner; a <= wallMax; a++) {
+                int e = edge[u];
+                int w = wall[u];
+                for (int a = e; a < w; a++) {
                     int x = x(u, a);
                     int z = z(u, a);
-                    if (!rift.inside(x, y - 1, z) && a > inner) {
-                        break;
-                    }
                     d.set(x, y - 1, z, d.pick("deck", x, y - 1, z));
-                    outer = a;
                 }
-                boolean post = u == u0 || u == u1 || (u - u0) % 4 == 0;
                 if (!openings.contains(u)) {
-                    d.set(x(u, inner), y, z(u, inner), post ? d.pick("post", 0, 0, 0).with("axis", "y")
-                            : d.pick("rail", x(u, inner), y, z(u, inner)).with("axis", along));
+                    boolean post = posts.contains(u);
+                    d.set(x(u, e), y, z(u, e), post ? d.pick("post", 0, 0, 0).with("axis", "y")
+                            : d.pick("rail", x(u, e), y, z(u, e)).with("axis", along));
                     if (post) {
-                        d.set(x(u, inner), y + 1, z(u, inner), d.pick("post", 0, 0, 0).with("axis", "y"));
+                        d.set(x(u, e), y + 1, z(u, e), d.pick("post", 0, 0, 0).with("axis", "y"));
                     }
                 }
-                if (post) {
-                    support(d, u, inner);
-                }
-                if (u == (u0 + u1) / 2 && outer > inner + 1) {
-                    if (brazier) {
-                        d.role(x(u, inner + 1), y, z(u, inner + 1), "brazier");
-                    } else if (d.u(x(u, inner), y, z(u, inner), 3) < 0.5) {
-                        d.role(x(u, inner + 1), y - 2, z(u, inner + 1), "lantern");
+                // where the edge steps, a rail across the step joins the two runs (on the deck of the row with the
+                // nearer rail; rope rails tie on to each other like a fence)
+                if (u < u1 && edge[u + 1] != e) {
+                    int cu = edge[u + 1] > e ? u : u + 1;
+                    int ca = Math.max(e, edge[u + 1]);
+                    if (!openings.contains(cu) && !openings.contains(u) && !openings.contains(u + 1)) {
+                        d.set(x(cu, ca), y, z(cu, ca), d.pick("rail", x(cu, ca), y, z(cu, ca)).with("axis", across));
                     }
                 }
-                // a little junk against the wall
-                if (outer > inner + 2 && d.u(x(u, outer), y, z(u, outer), 5) < 0.22 && !hut) {
-                    Mat m = d.pick("junk", x(u, outer), y, z(u, outer));
-                    d.set(x(u, outer), y, z(u, outer), m.with("facing", dir((outward + 2) % 4)));
+                // against the rock, where there is room to walk past: junk, or the platform's brazier
+                int room = w - e - 1;
+                int ax = x(u, w - 1);
+                int az = z(u, w - 1);
+                if (room >= 4 && !hutCells.contains(key(u, w - 1))) {
+                    if (braziers.contains(u)) {
+                        d.role(ax, y, az, "brazier");
+                    } else if (d.u(ax, y, az, 5) < 0.18) {
+                        Mat m = d.pick("junk", ax, y, az);
+                        d.set(ax, y, az, m.with("facing", dir((outward + 2) % 4)));
+                    }
+                }
+                if (posts.contains(u) && d.u(x(u, e), y, z(u, e), 3) < 0.4) {
+                    d.role(x(u, e + 1), y - 2, z(u, e + 1), "lantern");
                 }
             }
-            if (hut) {
-                hut(d, outward);
+            String[] axes = {"y", along, across};
+            for (int[] c : supports) {
+                int x = x(c[0], c[1]);
+                int z = z(c[0], c[1]);
+                // upright under the rail: a lashed post; braces and beams: logs
+                Mat m = c[3] == 0 && c[1] == edge[c[0]] ? d.pick("post", 0, 0, 0) : d.pick("beam", x, c[2], z);
+                d.set(x, c[2], z, m.with("axis", axes[c[3]]));
             }
         }
 
-        /** A post down to the rock below, or a diagonal brace into the wall if the drop is too deep. */
-        void support(Draw d, int u, int a) {
-            int depth = -1;
-            for (int k = 2; k <= maxPost; k++) {
-                if (!rift.inside(x(u, a), y - k, z(u, a))) {
-                    depth = k;
-                    break;
+        private static long key(int u, int a) {
+            return ((long) u << 32) ^ (a & 0xFFFFFFFFL);
+        }
+
+        /**
+         * A lean-to shack against the wall at rows uc-2..uc+2: plank walls with gaps, a sloping stair roof, a doorway
+         * toward the rail, and at least two blocks of deck in front of it to walk along.
+         */
+        void hut(Draw d, int uc, int outward, Set<Long> cells) {
+            int a1 = Integer.MAX_VALUE;
+            int front = Integer.MIN_VALUE;
+            for (int u = uc - 2; u <= uc + 2; u++) {
+                if (u < u0 || u > u1) {
+                    return;
                 }
+                a1 = Math.min(a1, wall[u] - 1);
+                front = Math.max(front, edge[u]);
             }
-            if (depth > 0) {
-                for (int k = 2; k < depth; k++) {
-                    d.set(x(u, a), y - k, z(u, a), d.pick("post", 0, 0, 0).with("axis", "y"));
-                }
+            int a0 = a1 - 4;
+            if (a0 < front + 3) {
                 return;
             }
-            for (int j = 1; j <= maxPost; j++) {
-                int x = x(u, a + j);
-                int z = z(u, a + j);
-                if (!rift.inside(x, y - 1 - j, z)) {
-                    break;
-                }
-                d.set(x, y - 1 - j, z, d.pick("beam", x, y - 1 - j, z).with("axis", "y"));
-                if (j > 1) {
-                    d.set(x(u, a + j - 1), y - 1 - j, z(u, a + j - 1),
-                            d.pick("beam", x, y - 1 - j, z).with("axis", axisOf(rift.plusV())));
-                }
-            }
-        }
-
-        /** A lean-to shack against the wall: plank walls with gaps, a sloping stair roof, a doorway to the edge. */
-        void hut(Draw d, int outward) {
-            int uc = (u0 + u1) / 2;
-            int a0 = inner + 1;
-            int a1 = inner + 5;
             for (int u = uc - 2; u <= uc + 2; u++) {
                 for (int a = a0; a <= a1; a++) {
                     int x = x(u, a);
                     int z = z(u, a);
-                    boolean wall = u == uc - 2 || u == uc + 2 || a == a0 || a == a1;
+                    cells.add(key(u, a));
+                    boolean side = u == uc - 2 || u == uc + 2 || a == a0 || a == a1;
                     for (int yy = y; yy < y + 3; yy++) {
                         boolean door = a == a0 && u == uc && yy < y + 2;
-                        d.set(x, yy, z, wall && !door ? d.pick("hut_wall", x, yy, z) : Mat.AIR);
+                        d.set(x, yy, z, side && !door ? d.pick("hut_wall", x, yy, z) : Mat.AIR);
                     }
                     d.set(x, y + 3, z, d.pick("roof", x, y + 3, z).with("facing", dir(outward)).with("half", "bottom"));
                 }
@@ -297,104 +375,38 @@ final class GoblinPieces {
         }
     }
 
-    /** A walkway hugging the wall between two platforms: three planks wide, railed, braced into the rock. */
-    static final class WalkwayPiece extends Piece {
-        private final RiftShape rift;
-        private final int y;
-        private final int sign;
-        private final int ua;
-        private final int ub;
-        private final int width;
-        private final Palette pal;
-
-        WalkwayPiece(RiftShape rift, int y, int sign, int ua, int ub, int width, Palette pal) {
-            super(2);
-            this.rift = rift;
-            this.y = y;
-            this.sign = sign;
-            this.ua = ua;
-            this.ub = ub;
-            this.width = width;
-            this.pal = pal;
-            int far = rift.reach() + 3;
-            bounds(rift.x(ua, 0), y - 14, rift.z(ua, 0), rift.x(ub, sign * far), y + 2, rift.z(ub, sign * far));
-            zone("town");
-        }
-
-        @Override
-        void build(Draw d) {
-            d.palette(pal);
-            String along = axisOf(rift.plusU());
-            int max = rift.reach() + 2;
-            for (int u = ua; u <= ub; u++) {
-                int wall = rift.wallFrom(u, y, sign, 0, max);
-                int in = wall - width;
-                if (in < 1) {
-                    continue;
-                }
-                for (int a = in; a < wall + 2; a++) {
-                    int x = rift.x(u, sign * a);
-                    int z = rift.z(u, sign * a);
-                    if (a >= wall && !rift.inside(x, y - 1, z)) {
-                        break;
-                    }
-                    if (d.u(x, y - 1, z, 23) < d.spec.ruin.holes()) {
-                        continue;
-                    }
-                    d.set(x, y - 1, z, d.pick("deck", x, y - 1, z));
-                }
-                int rx = rift.x(u, sign * in);
-                int rz = rift.z(u, sign * in);
-                boolean post = (u - ua) % 5 == 0;
-                d.set(rx, y, rz, post ? d.pick("post", 0, 0, 0).with("axis", "y")
-                        : d.pick("rail", rx, y, rz).with("axis", along));
-                if (post) {
-                    for (int j = 1; j <= 12; j++) {
-                        int x = rift.x(u, sign * (in + j));
-                        int z = rift.z(u, sign * (in + j));
-                        if (!rift.inside(x, y - 1 - j, z)) {
-                            break;
-                        }
-                        d.set(x, y - 1 - j, z, d.pick("beam", x, y - 1 - j, z).with("axis", "y"));
-                    }
-                    if (d.u(rx, y, rz, 29) < 0.3) {
-                        d.role(rift.x(u, sign * (in + 1)), y - 2, rift.z(u, sign * (in + 1)), "lantern");
-                    }
-                }
-            }
-        }
-    }
-
     /**
-     * A bridge across the rift at u, from {@code -aLeft} to {@code +aRight} (or on to the rock with {@code toWall}):
-     * a sagging rope bridge (half-block steps joined by ramps, issue #110) or a flat plank one, railed with rope (the
- * rails following the deck's steps) and posted at its ends.
+     * A bridge across the rift at u, rows u - half - 1 .. u + half + 1 (the outer two its rails), each from
+     * {@code -aLeft[row]} to {@code +aRight[row]} (a negative end stops short of the axis on the other side, as at the
+     * throne): a sagging rope bridge (half-block steps joined by ramps, issue #110) or a flat plank one, railed with
+     * rope (the rails following the deck's steps) and posted at its ends, on the galleries' rail lines.
      */
     static final class BridgePiece extends Piece {
         private final RiftShape rift;
         private final int y;
         private final int u;
-        private final int aLeft;
-        private final int aRight;
+        private final int[] aLeft;
+        private final int[] aRight;
         private final int half;
         private final double sag;
         private final boolean rope;
         private final Palette pal;
-
-        BridgePiece(RiftShape rift, int y, int u, int aLeft, int aRight, int half, double sag, boolean rope,
+        BridgePiece(RiftShape rift, int y, int u, int[] aLeft, int[] aRight, int half, double sag, boolean rope,
                     Palette pal) {
             super(2);
             this.rift = rift;
             this.y = y;
             this.u = u;
-            this.aLeft = aLeft;
-            this.aRight = aRight;
+            this.aLeft = aLeft.clone();
+            this.aRight = aRight.clone();
             this.half = half;
             this.sag = sag;
             this.rope = rope;
             this.pal = pal;
-            bounds(rift.x(u - half - 1, -aLeft), y - (int) Math.ceil(sag) - 2, rift.z(u - half - 1, -aLeft),
-                    rift.x(u + half + 1, aRight), y + 3, rift.z(u + half + 1, aRight));
+            int l = java.util.Arrays.stream(aLeft).max().orElse(0);
+            int r = java.util.Arrays.stream(aRight).max().orElse(0);
+            bounds(rift.x(u - half - 1, -l), y - (int) Math.ceil(sag) - 2, rift.z(u - half - 1, -l),
+                    rift.x(u + half + 1, r), y + 3, rift.z(u + half + 1, r));
             zone("town");
         }
 
@@ -402,44 +414,50 @@ final class GoblinPieces {
         void build(Draw d) {
             d.palette(pal);
             String across = axisOf(rift.plusV());
-            int span = aLeft + aRight;
-            int[] level = new int[span + 1];
-            for (int v = -aLeft; v <= aRight; v++) {
-                double t = (v + aLeft) / (double) Math.max(1, span);
-                level[v + aLeft] = (int) Math.round(2 * (y - sag * 4 * t * (1 - t)));
-            }
-            for (int v = -aLeft; v <= aRight; v++) {
-                // a rope bridge: in half blocks; where it steps, the block on the step's low side is a ramp up to it
-                // (RopeSlope's rule, so a neighbour update never reshapes it), its rails following the deck
-                int here = level[v + aLeft];
-                int prev = v > -aLeft ? level[v + aLeft - 1] : here;
-                int low = Math.min(here, prev);
-                // +v is always the positive end of the across axis (RiftShape.plusV is E or S)
-                String slope = here == prev ? "flat" : here > prev ? "up" : "down";
-                int fl = Math.floorDiv(low, 2);
-                boolean raised = Math.floorMod(low, 2) == 1;
-                for (int w = -half; w <= half; w++) {
-                    int x = rift.x(u + w, v);
-                    int z = rift.z(u + w, v);
-                    if (rope) {
-                        if (d.u(x, fl, z, 31) < d.spec.ruin.holes() * 0.5) {
-                            continue;
-                        }
-                        d.set(x, fl, z, d.pick("bridge", x, fl, z).with("axis", across)
-                                .with("half", raised ? "top" : "bottom").with("slope", slope));
-                    } else {
-                        int flat = Math.floorDiv(here, 2);
-                        if (Math.floorMod(here, 2) == 1) {
-                            d.set(x, flat, z, d.pick("deck_slab", x, flat, z).with("type", "bottom"));
-                        } else {
-                            d.set(x, flat - 1, z, d.pick("deck_slab", x, flat - 1, z).with("type", "top"));
-                        }
-                    }
+            for (int w = -half - 1; w <= half + 1; w++) {
+                int aL = aLeft[w + half + 1];
+                int aR = aRight[w + half + 1];
+                int span = aL + aR;
+                if (span < 0) {
+                    continue;
                 }
-                for (int w : new int[] {-half - 1, half + 1}) {
+                int[] level = new int[span + 1];
+                for (int v = -aL; v <= aR; v++) {
+                    double t = (v + aL) / (double) Math.max(1, span);
+                    level[v + aL] = (int) Math.round(2 * (y - sag * 4 * t * (1 - t)));
+                }
+                boolean rail = Math.abs(w) == half + 1;
+                for (int v = -aL; v <= aR; v++) {
+                    // a rope bridge: in half blocks; where it steps, the block on the step's low side is a ramp up to
+                    // it (RopeSlope's rule, so a neighbour update never reshapes it), its rails following the deck
+                    int here = level[v + aL];
+                    int prev = v > -aL ? level[v + aL - 1] : here;
+                    int low = Math.min(here, prev);
+                    // +v is always the positive end of the across axis (RiftShape.plusV is E or S)
+                    String slope = here == prev ? "flat" : here > prev ? "up" : "down";
+                    int fl = Math.floorDiv(low, 2);
+                    boolean raised = Math.floorMod(low, 2) == 1;
                     int x = rift.x(u + w, v);
                     int z = rift.z(u + w, v);
-                    boolean end = v == -aLeft || v == aRight;
+                    if (!rail) {
+                        if (rope) {
+                            // a slat missing at the sides now and then, never down the middle
+                            if (w != 0 && d.u(x, fl, z, 31) < d.spec.ruin.holes() * 0.5) {
+                                continue;
+                            }
+                            d.set(x, fl, z, d.pick("bridge", x, fl, z).with("axis", across)
+                                    .with("half", raised ? "top" : "bottom").with("slope", slope));
+                        } else {
+                            int flat = Math.floorDiv(here, 2);
+                            if (Math.floorMod(here, 2) == 1) {
+                                d.set(x, flat, z, d.pick("deck_slab", x, flat, z).with("type", "bottom"));
+                            } else {
+                                d.set(x, flat - 1, z, d.pick("deck_slab", x, flat - 1, z).with("type", "top"));
+                            }
+                        }
+                        continue;
+                    }
+                    boolean end = v == -aL || v == aR;
                     if (end) {
                         d.set(x, y, z, d.pick("post", 0, 0, 0).with("axis", "y"));
                         d.set(x, y + 1, z, d.pick("post", 0, 0, 0).with("axis", "y"));
@@ -905,8 +923,18 @@ final class GoblinPieces {
                         boolean chute = cheb < strawRadius;
                         int top = chute ? y + height
                                 : y + (int) Math.round(height * Math.sqrt(Math.max(0.2, 1 - (r / radius) * (r / radius))));
-                        d.air(x, y, z, x, top - 1, z);
-                        d.set(x, y - 1, z, d.pick("tunnel_floor", x, y - 1, z));
+                        // where the cavern already is, the scaffolding stays as it was (its deck, rails, posts)
+                        boolean cut = !cavern(x, y - 1, z);
+                        for (int yy = y; yy < top; yy++) {
+                            if (!cavern(x, yy, z)) {
+                                d.set(x, yy, z, Mat.AIR);
+                                cut = true;
+                            }
+                        }
+                        // a floor wherever the cave is cut from the rock (out in the open cavern the deck is the floor)
+                        if (cut) {
+                            d.set(x, y - 1, z, d.pick("tunnel_floor", x, y - 1, z));
+                        }
                         if (!chute && !cavern(x, top, z)) {
                             d.fillOpen(x, top, z, x, top, z, "rock");
                         }

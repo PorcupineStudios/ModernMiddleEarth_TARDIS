@@ -243,6 +243,25 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   player); world check `WorldCheck.goblinTownIsBuilt` (the real porch chunk: porch floor over the chute, straw at
   the landing); screenshot script `lotr/devscripts/goblin_town.txt`.
 
+### Galleries and the scaffolding rules (2026-12-01, issues #156, #157)
+- Each level has one **gallery** per wall (`GoblinPlanner.Gallery`) in place of separate platforms and walkways: per
+  row, a deck from the rail (`edge`) to the rock (`wall`, the nearest rock at deck, foot or head height), so it
+  always meets the rock and never runs under it. Platforms set how deep it is (`walkway_width` between them); the
+  rail turns at most `walkway_turn` blocks per row, so the walk winds round bulges.
+- Bridges and ladders fit rails that step a block between rows (they used to need 5 to 7 straight rows, which small
+  towns' rough walls seldom gave). Where no ladder fits, `widenFor` brings both rails out under the ladder, moving
+  them only where nothing is built against them. Mending adds ladders and bridges until every part joins; what can't
+  is dropped. Supports keep out of gallery walks, ladder ways, waterfalls (`FallPiece`, drawn after the decks
+  through a notch by the wall), the landing's cave and the side tunnel.
+- The landing over the town is only put where its deck fits; no hut stands by its mouth. A landing off in the rock
+  (no `over_town` spot) gets a tunnel that comes out onto the nearest gallery (`entryTunnel`, doorway `entry`).
+- Rules (`GoblinRules.checkScaffold`, GameTests `goblinTownScaffoldingKeepsItsRules`,
+  `goblinTownsScaffoldingKeepsItsRules`): no deck under rock, every deck row reaches rock, every support cluster
+  touches rock or stands on a deck, every gallery and the throne walkable from the landing. Checked offline on 45
+  Goblin Town seeds, 24 towns over the town and 30 with the side tunnel.
+- Rope rails join like fences (`RopeRailBlock.connected`: rails, ramps, lashed posts, fences, walls, sturdy faces);
+  the feature marks them, stairs, walls and fences for post-processing so they join when the chunk ticks.
+
 ## Not yet
 - The Watcher in the Water.
 - Windows and light shafts to the mountainside (the 21st Hall's east window), the Dimrill Stair waterfall.

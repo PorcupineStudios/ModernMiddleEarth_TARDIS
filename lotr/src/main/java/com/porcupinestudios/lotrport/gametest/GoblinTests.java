@@ -70,6 +70,56 @@ public final class GoblinTests {
     }
 
     /**
+     * Issue #157 (Aaron 2026-12-01: "robust platform generation with set rules for walkability and also ensuring that
+     * the scaffolding actually reaches all the way to the wall"): Goblin Town's scaffolding, built in memory over the
+     * whole cavern, keeps {@link GoblinRules#checkScaffold}'s four rules: no deck under the rock, every deck meets the
+     * rock, every post, brace and beam ends in the rock or on a deck, and every gallery and the throne can be walked to
+     * from the landing.
+     */
+    @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 600)
+    public static void goblinTownScaffoldingKeepsItsRules(GameTestHelper helper) {
+        StringBuilder report = new StringBuilder();
+        String wrong = GoblinRules.checkScaffold(config(helper, "goblin_town").spec().getAsJsonObject(),
+                helper.getLevel().getSeed(), DelveFeature.ground(), report);
+        LotrPort.LOG.info("[goblin test] Goblin Town's scaffolding: {}", report.toString().trim());
+        if (wrong != null) {
+            helper.fail("Goblin Town's scaffolding: " + wrong);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The same rules for the smaller towns, on rolling mountain ground at a few spots: some whose porch drops straight
+     * into the town, and some (no porch over the town) whose landing's tunnel comes in from the side onto a gallery.
+     */
+    @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 600)
+    public static void goblinTownsScaffoldingKeepsItsRules(GameTestHelper helper) {
+        com.google.gson.JsonObject base = config(helper, "goblin_towns").spec().getAsJsonObject();
+        com.porcupinestudios.lotrport.world.delve.Ground ground =
+                (x, z) -> 470 + 25 * Math.sin(x / 90.0) * Math.cos(z / 70.0) + 10 * Math.sin((x + z) / 31.0);
+        for (int i = 0; i < 6; i++) {
+            com.google.gson.JsonObject spec = base.deepCopy();
+            com.google.gson.JsonArray anchor = new com.google.gson.JsonArray();
+            anchor.add(50000 + i * 1000);
+            anchor.add(i * 700);
+            spec.add("anchor", anchor);
+            spec.remove("scatter");
+            boolean side = i % 2 == 1;
+            if (side) {
+                spec.getAsJsonObject("porch").remove("over_town");
+            }
+            StringBuilder report = new StringBuilder();
+            String wrong = GoblinRules.checkScaffold(spec, helper.getLevel().getSeed() + i, ground, report);
+            LotrPort.LOG.info("[goblin test] town {}{}: {}", i, side ? " (tunnel from the side)" : "",
+                    report.toString().trim());
+            if (wrong != null) {
+                helper.fail("town " + i + (side ? " (tunnel from the side)" : "") + ": " + wrong);
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
      * Issue #144: the Front Porch fits any land. On each kind of land (a cliff, a gentle hillside, a ridge's crest,
      * flat ground) the decoy porch's spec picks that land's variant at the spot, builds nothing standing above the
      * land, and its mouth leads out under the sky and onto its porch floor ({@link GoblinRules#checkPorch}).
@@ -242,6 +292,113 @@ public final class GoblinTests {
             helper.fail("the arm stayed after the post went");
         }
         helper.succeed();
+    }
+
+    /**
+     * Aaron 2026-12-01 (rope and poles need fence logic, robust this time): rope rails join like fences. Corners, T and
+     * cross joins, ties to posts, fences and rock, none between rails at different heights, the same states whatever
+     * order the blocks go down in, and arms that go when their neighbour does.
+     */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void ropeRailsJoinLikeFences(GameTestHelper helper) {
+        var rail = GoblinBlocks.ROPE_RAIL.get().defaultBlockState();
+        var post = GoblinBlocks.LASHED_POST.get().defaultBlockState();
+        // an L, then a T: (1,1) - (2,1) - (2,2), then (3,1)
+        List<BlockPos> run = List.of(new BlockPos(1, 1, 1), new BlockPos(2, 1, 1), new BlockPos(2, 1, 2));
+        for (BlockPos p : run) {
+            helper.setBlock(p, rail);
+        }
+        arms(helper, new BlockPos(1, 1, 1), "E");
+        arms(helper, new BlockPos(2, 1, 1), "SW");
+        arms(helper, new BlockPos(2, 1, 2), "N");
+        helper.setBlock(new BlockPos(3, 1, 1), rail);
+        arms(helper, new BlockPos(2, 1, 1), "ESW");
+        // a post, a fence and the rock each take a tie
+        helper.setBlock(new BlockPos(1, 1, 4), rail);
+        helper.setBlock(new BlockPos(0, 1, 4), post);
+        helper.setBlock(new BlockPos(2, 1, 4), Blocks.OAK_FENCE.defaultBlockState());
+        helper.setBlock(new BlockPos(1, 1, 5), Blocks.STONE.defaultBlockState());
+        arms(helper, new BlockPos(1, 1, 4), "ESW");
+        // a rail half a block up doesn't join one at the bottom
+        helper.setBlock(new BlockPos(5, 1, 1), rail);
+        helper.setBlock(new BlockPos(6, 1, 1), rail.setValue(BlockStateProperties.HALF, Half.TOP));
+        arms(helper, new BlockPos(5, 1, 1), "");
+        arms(helper, new BlockPos(6, 1, 1), "");
+        // a lone rail is a line along the axis it was given
+        helper.setBlock(new BlockPos(8, 1, 8), rail.setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        arms(helper, new BlockPos(8, 1, 8), "");
+        if (helper.getBlockState(new BlockPos(8, 1, 8)).getValue(BlockStateProperties.HORIZONTAL_AXIS)
+                != Direction.Axis.X) {
+            helper.fail("a lone rail turned");
+        }
+        // the same cross whichever order it goes down in
+        BlockPos c = new BlockPos(5, 1, 6);
+        List<BlockPos> cross = List.of(c, c.north(), c.east(), c.south(), c.west());
+        for (int order = 0; order < 2; order++) {
+            for (int i = 0; i < cross.size(); i++) {
+                helper.setBlock(cross.get(order == 0 ? i : cross.size() - 1 - i), rail);
+            }
+            arms(helper, c, "NESW");
+            arms(helper, c.north(), "S");
+            arms(helper, c.west(), "E");
+            for (BlockPos p : cross) {
+                helper.setBlock(p, Blocks.AIR.defaultBlockState());
+            }
+        }
+        // the arm goes with its neighbour
+        helper.setBlock(new BlockPos(3, 1, 1), Blocks.AIR.defaultBlockState());
+        arms(helper, new BlockPos(2, 1, 1), "SW");
+        helper.succeed();
+    }
+
+    /**
+     * World generation writes blocks without telling their neighbours (why the issue #143 fix didn't show in new
+     * worlds): rails and rope bridges are marked for the chunk's post-processing, and post-processing (vanilla's
+     * {@code updateFromNeighbourShapes}, as a chunk does when it is done) ties every rail of a generated walkway on.
+     */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void generatedRopeRailsTieOn(GameTestHelper helper) {
+        for (var b : List.of(GoblinBlocks.ROPE_RAIL.get(), GoblinBlocks.ROPE_BRIDGE.get(), Blocks.OAK_FENCE)) {
+            if (!DelveFeature.joinsNeighbours(b)) {
+                helper.fail(b + " isn't post-processed in generated delves");
+            }
+        }
+        ServerLevel level = helper.getLevel();
+        var rail = GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS,
+                Direction.Axis.X);
+        var post = GoblinBlocks.LASHED_POST.get().defaultBlockState();
+        // as a walkway writes them: a post, rails, a step in toward the wall (a corner), rails, a post
+        List<BlockPos> rails = List.of(new BlockPos(2, 1, 2), new BlockPos(3, 1, 2), new BlockPos(4, 1, 2),
+                new BlockPos(4, 1, 3), new BlockPos(5, 1, 3), new BlockPos(6, 1, 3));
+        level.setBlock(helper.absolutePos(new BlockPos(1, 1, 2)), post, 2);
+        level.setBlock(helper.absolutePos(new BlockPos(7, 1, 3)), post, 2);
+        for (BlockPos p : rails) {
+            level.setBlock(helper.absolutePos(p), rail, 2);
+        }
+        for (BlockPos p : rails) {
+            BlockPos abs = helper.absolutePos(p);
+            level.setBlock(abs, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(level.getBlockState(abs),
+                    level, abs), 2 | 16);
+        }
+        arms(helper, new BlockPos(2, 1, 2), "EW");
+        arms(helper, new BlockPos(4, 1, 2), "SW");
+        arms(helper, new BlockPos(4, 1, 3), "NE");
+        arms(helper, new BlockPos(6, 1, 3), "EW");
+        helper.succeed();
+    }
+
+    /** Fails unless the rail at p has exactly the arms named (letters of NESW). */
+    private static void arms(GameTestHelper helper, BlockPos p, String want) {
+        var s = helper.getBlockState(p);
+        StringBuilder got = new StringBuilder();
+        for (Direction d : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
+            if (s.getValue(GoblinBlocks.RopeRailBlock.arm(d))) {
+                got.append(d.getName().toUpperCase().charAt(0));
+            }
+        }
+        if (!got.toString().equals(want)) {
+            helper.fail("rail at " + p + " has arms [" + got + "], not [" + want + "]");
+        }
     }
 
     @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 200)

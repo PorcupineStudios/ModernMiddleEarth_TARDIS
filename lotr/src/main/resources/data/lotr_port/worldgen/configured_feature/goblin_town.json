@@ -76,9 +76,8 @@
           ],
           "end_margin": 16
         },
-        "walkway_chance": 0.8,
-        "walkway_max": 22,
-        "walkway_width": 3,
+        "walkway_width": 4,
+        "walkway_turn": 0.5,
         "bridges": {
           "min_per_level": 1,
           "chance": 0.45,
