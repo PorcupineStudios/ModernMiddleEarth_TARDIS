@@ -50,12 +50,18 @@ public final class Terrain {
         baseTemp = new float[n];
         dry = new float[n];
         double sea = map.seaLevel();
+        // the land's and the sea's biome temperature apart: the sea's is replaced below by the nearby land's
+        float[] landT = new float[n];
+        float[] landW = new float[n];
+        float[] seaT = new float[n];
         IntStream.range(0, nz).parallel().forEach(j -> {
             for (int i = 0; i < nx; i++) {
                 double sum = 0;
                 double max = 0;
                 int wet = 0;
                 double temp = 0;
+                double landTemp = 0;
+                double seaTemp = 0;
                 int dryCount = 0;
                 for (int a = 0; a < 4; a++) {
                     for (int b = 0; b < 4; b++) {
@@ -69,11 +75,16 @@ public final class Terrain {
                         sum += m;
                         max = Math.max(max, m);
                         int biome = map.pixelBiomeAt(bx, bz);
+                        double bt = 0.5;
                         if (biome >= 0 && biome < biomeTemp.length) {
-                            temp += biomeTemp[biome];
+                            bt = biomeTemp[biome];
                             dryCount += biomeDry[biome] ? 1 : 0;
+                        }
+                        temp += bt;
+                        if (h <= 0) {
+                            seaTemp += bt;
                         } else {
-                            temp += 0.5;
+                            landTemp += bt;
                         }
                     }
                 }
@@ -82,9 +93,28 @@ public final class Terrain {
                 highest[k] = (float) max;
                 water[k] = wet / 16f;
                 baseTemp[k] = (float) (s.tempScale * temp / 16 + s.tempOffset);
+                landT[k] = (float) (landTemp / 16);
+                landW[k] = (16 - wet) / 16f;
+                seaT[k] = wet == 0 ? 0 : (float) (seaTemp / wet);
                 dry[k] = dryCount / 16f;
             }
         });
+        // Seas take the temperature of the land round them (the biome map gives every sea the same temperate ocean,
+        // which made the Ice Bay of Forochel as warm as Belfalas and the far north wet and overcast all winter):
+        // within sea_from_land_km of land a cell's water is as warm as the nearby land, the open ocean keeps its own.
+        int r = (int) Math.max(1, Math.round(s.seaFromLandKm * 1000 / (s.metresPerBlock * cell)));
+        float[] nearW = blur(landW, r, 3);
+        float[] nearT = blur(landT, r, 3);
+        for (int k = 0; k < n; k++) {
+            if (water[k] <= 0) {
+                continue;
+            }
+            double near = nearW[k] > 1e-4 ? nearT[k] / nearW[k] : seaT[k];
+            double k2 = Math.min(1, nearW[k] / 0.15); // how much land is near
+            double sT = seaT[k] + (near - seaT[k]) * k2;
+            double t = landT[k] + water[k] * sT; // landT is already a share of 16
+            baseTemp[k] = (float) (s.tempScale * t + s.tempOffset);
+        }
         inland = blur(water, Math.max(1, 12288 / cell), 3); // ~12 km
         for (int k = 0; k < n; k++) {
             inland[k] = 1 - Math.min(1, inland[k] * 2.5f);

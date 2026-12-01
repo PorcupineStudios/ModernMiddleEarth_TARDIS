@@ -64,8 +64,14 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   under ~0.85) and rain the other way (a storm's raining clouds in sight within 40 km and ~35 degrees of the point
   opposite the sun, or a light shower here), a bow at 42 degrees round that point, red outside, and a faint second bow
   at 51 with its colours reversed; it eases in and out over seconds. Drawn in the sky pass; under a shader pack
-  projected with the sky pass's camera over the finished frame (as the bolts are), fading over the lowest 6 degrees
-  where land may stand before it. Data `storm_style.json` `rainbow`; client config `vfx.skyStorms`.
+  projected with the sky pass's camera over the finished frame (as the bolts are), only where the sky shows
+  (`client/vfx/SkyMask`: the world's depth copied at the end of the level, before the GUI pass clears it; things drawn
+  at the far plane pass the depth test only on sky pixels), so trees and hills stay in front; the bolts use it too. Data `storm_style.json` `rainbow`; client config `vfx.skyStorms`.
+- **Seas as warm as the land round them** (2026-12-01): the biome map gives every sea vanilla's temperate ocean
+  temperature, so the Ice Bay of Forochel was as warm as Belfalas, and the far north got 75 mm of snow in four calm
+  winter days (Eriador 20) under cloud 98% of the time. Within `sea_from_land_km` (120) of land a cell's water now
+  takes the nearby land's temperature (`Terrain`); the far north gets 4 mm and clear skies (the northern lights show).
+  GameTest `theFarNorthIsDry`.
 - **The Darkness out of Mordor** (2026-12-01, the War of the Ring): `/lotr_weather darkness [days]` (ops; 0 ends it;
   default `darkness_days` 5). Orodruin pours out `darkness_ash` times its ash and the plume rides a wind from
   `darkness_from` degrees (95: out of the east) at `darkness_speed` m/s in place of the upper westerlies, so the ash

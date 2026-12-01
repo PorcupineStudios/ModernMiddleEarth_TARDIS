@@ -13,8 +13,11 @@ final class DhBridge {
 
     private DhBridge() {}
 
-    /** While {@code closed}, DH's far fog ends {@code far} blocks out; else the player's own settings. */
-    static void apply(boolean closed, float far) {
+    /**
+     * While {@code closed}, DH's far fog ends {@code far} blocks out; else the player's own settings. DH's fog
+     * distances are shares of the vanilla view ({@code view} blocks: 1.0 is its nearest edge).
+     */
+    static void apply(boolean closed, float far, float view) {
         IDhApiConfig configs = DhApi.Delayed.configs;
         if (configs == null) {
             return; // DH not set up yet
@@ -25,6 +28,7 @@ final class DhBridge {
             if (set) {
                 fog.enableDhFog().clearValue();
                 fog.color().clearValue();
+                vanillaFog(fog, false);
                 farFog.farFogStartDistance().clearValue();
                 farFog.farFogEndDistance().clearValue();
                 farFog.farFogMinThickness().clearValue();
@@ -35,22 +39,46 @@ final class DhBridge {
             }
             return;
         }
-        // DH's distances are shares of its own render distance
-        float dhBlocks = Math.max(16, configs.graphics().chunkRenderDistance().getValue() * 16f);
-        float end = Math.clamp(far / dhBlocks, 0.001f, 1f);
+        var endValue = farFog.farFogEndDistance();
+        float end = far / Math.max(16, view);
+        Float min = endValue.getMinValue();
+        Float max = endValue.getMaxValue();
+        end = Math.max(min == null ? 0 : min, Math.min(max == null ? 5 : max, end));
         if (!set) {
-            fog.enableDhFog().setValue(true);
-            fog.color().setValue(EDhApiFogColorMode.USE_WORLD_FOG_COLOR);
-            farFog.farFogStartDistance().setValue(0f);
-            farFog.farFogMinThickness().setValue(0f);
-            farFog.farFogMaxThickness().setValue(1f);
+            boolean ok = fog.enableDhFog().setValue(true);
+            ok &= fog.color().setValue(EDhApiFogColorMode.USE_WORLD_FOG_COLOR);
+            vanillaFog(fog, true); // DH turns the vanilla fog off by default, and with it the region look's fog
+            ok &= farFog.farFogStartDistance().setValue(0f);
+            ok &= farFog.farFogMinThickness().setValue(0f);
+            ok &= farFog.farFogMaxThickness().setValue(1f);
             set = true;
-            com.porcupinestudios.lotrport.LotrPort.LOG.info("[dh] far fog closed in to {} blocks ({} of DH's {})",
-                    Math.round(far), end, Math.round(dhBlocks));
+            com.porcupinestudios.lotrport.LotrPort.LOG.info("[dh] far fog closed in to {} blocks ({} of the view){}",
+                    Math.round(far), end, ok ? "" : "; DH refused some settings");
         }
         if (Math.abs(end - lastEnd) > 0.0005f) {
-            farFog.farFogEndDistance().setValue(end);
+            if (!endValue.setValue(end)) {
+                com.porcupinestudios.lotrport.LotrPort.LOG.info("[dh] DH refused fog end {} (now {})", end,
+                        endValue.getValue());
+            }
             lastEnd = end;
+        }
+    }
+
+    /** Keeps the vanilla fog on ({@code on}), or gives the player's setting back. */
+    private static void vanillaFog(IDhApiFogConfig fog, boolean on) {
+        try {
+            if (on) {
+                boolean a = fog.enableVanillaFog().setValue(true);
+                boolean b = fog.disableVanillaFog().setValue(false);
+                if (!a && !b) {
+                    com.porcupinestudios.lotrport.LotrPort.LOG.info("[dh] DH refused to keep the vanilla fog on");
+                }
+            } else {
+                fog.enableVanillaFog().clearValue();
+                fog.disableVanillaFog().clearValue();
+            }
+        } catch (RuntimeException e) {
+            // one of the two is a deprecated alias in some DH versions
         }
     }
 }

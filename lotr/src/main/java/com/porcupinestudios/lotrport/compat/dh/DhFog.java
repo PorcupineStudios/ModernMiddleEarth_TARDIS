@@ -55,7 +55,7 @@ public final class DhFog {
         boolean closed = LotrClientConfig.COMPAT_DH_FOG.get() && mc.level != null && far > 0 && view > 0
                 && far < view * 0.9f;
         try {
-            DhBridge.apply(closed, far);
+            DhBridge.apply(closed, far, view);
         } catch (LinkageError e) {
             LotrPort.LOG.warn("[dh] Distant Horizons' API isn't as expected, its fog is left alone: {}", e.toString());
             loaded = false;

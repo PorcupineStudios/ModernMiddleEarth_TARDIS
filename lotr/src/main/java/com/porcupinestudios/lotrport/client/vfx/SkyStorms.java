@@ -486,13 +486,18 @@ public final class SkyStorms {
         Matrix4f pv = new Matrix4f(lastProj).mul(lastView);
         int gw = g.guiWidth();
         int gh = g.guiHeight();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
-                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
-        RenderSystem.disableCull(); // strokes wind either way
-        RenderSystem.disableDepthTest();
+        // only where the sky shows (SkyMask): GUI pixels to clip space at the far plane; else flat over the frame
+        boolean masked = SkyMask.begin();
+        Matrix4f gm = masked ? new Matrix4f().translate(-1, 1, SkyMask.FAR).scale(2f / gw, -2f / gh, 1)
+                : g.pose().last().pose();
+        if (!masked) {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                    com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+            RenderSystem.disableCull(); // strokes wind either way
+            RenderSystem.disableDepthTest();
+        }
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Matrix4f gm = g.pose().last().pose();
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         org.joml.Vector4f v = new org.joml.Vector4f();
         for (Bolt bolt : BOLTS) {
@@ -518,9 +523,13 @@ public final class SkyStorms {
         if (mesh != null) {
             BufferUploader.drawWithShader(mesh);
         }
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
+        if (masked) {
+            SkyMask.end();
+        } else {
+            RenderSystem.enableDepthTest();
+            RenderSystem.enableCull();
+            RenderSystem.defaultBlendFunc();
+        }
         BOLTS.removeIf(b -> System.nanoTime() > b.ends);
     }
 

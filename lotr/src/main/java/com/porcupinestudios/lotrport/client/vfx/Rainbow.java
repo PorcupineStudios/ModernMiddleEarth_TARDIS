@@ -24,8 +24,8 @@ import org.joml.Vector4f;
  * Rainbows: with the sun low behind you and rain falling the other way (a shower passing, or a storm's rain in sight
  * opposite the sun, from the weather model), a bow 42 degrees round the point opposite the sun, red outside, and a
  * faint second bow at 51 with its colours turned round, as real ones are. Drawn in the sky pass; under an Iris shader
- * pack, whose fog covers the sky, projected with the sky pass's camera and drawn over the finished frame, fading out
- * toward the horizon (where the land may stand in front of it). Data: {@code storm_style.json} {@code rainbow};
+ * pack, whose fog covers the sky, projected with the sky pass's camera and drawn over the finished frame where the
+ * sky shows ({@link SkyMask}; without the mask, fading out toward the horizon where land may stand in front). Data: {@code storm_style.json} {@code rainbow};
  * client config {@code vfx.skyStorms}.
  */
 public final class Rainbow {
@@ -125,6 +125,23 @@ public final class Rainbow {
         if (k <= 0.003f) {
             return;
         }
+        float strength = GsonHelper.getAsFloat(data(), "pack_strength", 1.3f);
+        if (SkyMask.begin()) { // only where the sky shows: trees and hills stay in front
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            Vector4f v = new Vector4f();
+            bows(sun(level, pt), k * strength, (dir, r, gr, b, a) -> {
+                v.set((float) dir.x * DOME, (float) dir.y * DOME, (float) dir.z * DOME, 1).mul(pv);
+                float w = Math.max(0.001f, v.w);
+                buf.addVertex(v.x / w, v.y / w, SkyMask.FAR).setColor(r, gr, b, v.w <= 0.001f ? 0 : a);
+            }, false);
+            MeshData mesh = buf.build();
+            if (mesh != null) {
+                BufferUploader.drawWithShader(mesh);
+            }
+            SkyMask.end();
+            return;
+        }
         int gw = g.guiWidth();
         int gh = g.guiHeight();
         Matrix4f gm = g.pose().last().pose();
@@ -136,7 +153,6 @@ public final class Rainbow {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         Vector4f v = new Vector4f();
-        float strength = GsonHelper.getAsFloat(data(), "pack_strength", 1.3f);
         bows(sun(level, pt), k * strength, (dir, r, gr, b, a) -> {
             v.set((float) dir.x * DOME, (float) dir.y * DOME, (float) dir.z * DOME, 1).mul(pv);
             float w = Math.max(0.001f, v.w); // behind the camera: the quad is skipped by its alpha below

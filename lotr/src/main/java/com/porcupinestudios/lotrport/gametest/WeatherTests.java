@@ -344,6 +344,41 @@ public final class WeatherTests {
         helper.succeed();
     }
 
+    /**
+     * The far north is a cold desert, as polar lands are (cold air holds little water): over four calm days
+     * Forodwaith gets less snow than Eriador gets rain, and its sky is clear some of the time (for the northern
+     * lights). It got 75 mm to Eriador's 20 and was clear 2% of the time while the northern sea had the biome map's
+     * temperate ocean temperature (Terrain: seas now take the nearby land's).
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
+    public static void theFarNorthIsDry(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        Terrain t = sim.t;
+        int steps = 4 * 24000 / WeatherSettings.get().stepTicks;
+        int clearNorth = 0;
+        for (int k = 0; k < steps; k++) {
+            calm(sim, 1, NOON + (long) k * WeatherSettings.get().stepTicks);
+            clearNorth += t.sample(sim.snapshot().cloud(), 55616, -90304) < 0.2 ? 1 : 0;
+        }
+        double north = 0;
+        double eriador = 0;
+        int n = 0;
+        for (int dx = -8000; dx <= 8000; dx += t.cell) {
+            for (int dz = -8000; dz <= 8000; dz += t.cell) {
+                north += t.sample(sim.rainTotal, 55616 + dx, -90304 + dz);
+                eriador += t.sample(sim.rainTotal, 30000 + dx, -2000 + dz);
+                n++;
+            }
+        }
+        north /= n;
+        eriador /= n;
+        LotrPort.LOG.info("[weather] four days: Forodwaith {} mm, Eriador {} mm; Forodwaith clear {} of {} steps",
+                Math.round(north), Math.round(eriador), clearNorth, steps);
+        helper.assertTrue(north < eriador, "the far north is wetter than Eriador: " + north + " against " + eriador);
+        helper.assertTrue(clearNorth > steps / 5, "the far north is never clear: " + clearNorth + " of " + steps);
+        helper.succeed();
+    }
+
     /** Fog gathers in low ground on still, clear, humid nights, and there is none over land at noon. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
     public static void fogGathersOnStillNights(GameTestHelper helper) {

@@ -106,5 +106,6 @@
   "darkness_from": 95,
   "darkness_speed": 9,
   "darkness_days": 5,
-  "ash_shade": 0.8
+  "ash_shade": 0.8,
+  "sea_from_land_km": 120
 }

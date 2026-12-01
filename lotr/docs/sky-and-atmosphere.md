@@ -90,4 +90,9 @@ hands every pack, and our own shader does only what packs do themselves, steppin
   model's fog closes the vanilla fog in (Mordor), the land beyond showed clear. `DhFog` reads the vanilla fog's final
   distance each frame and, while it ends short of the view, `DhBridge` has DH's far fog end at the same distance in
   the world's fog colour through DH's config API (overrides that are cleared, giving the player's settings back, once
-  the fog opens). Client config `compat.distantHorizonsFog`.
+  the fog opens). DH also turns the vanilla fog off by default, which took every look's fog away with it; while the
+  fog is closed in it is kept on. DH's fog distances are shares of the vanilla view (1.0 its nearest edge), not of
+  DH's own distance. Client config `compat.distantHorizonsFog`. Run headless with DH 3.3.3 (`devscripts/dh_shots.txt`,
+  `-Pdh`): DH accepts every override and they are given back on open land (`[dh]` log lines), but on software GL the
+  LODs in Mordor still drew without fog (and vanilla chunks never meshed), so whether DH draws its fog with them is
+  not yet seen; check on a real GPU.

@@ -106,6 +106,7 @@ public final class WeatherSettings {
     public final double darknessSpeed;
     public final double darknessDays;
     public final double ashShade;
+    public final double seaFromLandKm;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -199,6 +200,7 @@ public final class WeatherSettings {
         darknessSpeed = GsonHelper.getAsDouble(o, "darkness_speed", 9);
         darknessDays = GsonHelper.getAsDouble(o, "darkness_days", 5);
         ashShade = GsonHelper.getAsDouble(o, "ash_shade", 0.8);
+        seaFromLandKm = GsonHelper.getAsDouble(o, "sea_from_land_km", 120);
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());
