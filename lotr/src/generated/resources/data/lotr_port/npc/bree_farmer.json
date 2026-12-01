@@ -53,5 +53,6 @@
   "sell": "lotr_port:bree_farmer_sell",
   "units": "lotr_port:bree_farmer",
   "speech": "lotr_port:bree/farmer",
-  "quests": "lotr_port:bree"
+  "quests": "lotr_port:bree",
+  "alignment_bonus": 2.0
 }

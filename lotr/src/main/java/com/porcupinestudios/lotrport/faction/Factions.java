@@ -76,7 +76,8 @@ public final class Factions {
         float subject = com.porcupinestudios.lotrport.border.BorderData.settings().kingdomPledgeAlignment();
         List<FactionDef.Rank> ranks = realm.ai() ? List.of() : List.of(new FactionDef.Rank("subject", subject, false));
         return new Faction(realm.id(), Component.literal(realm.name()), realm.color(), true, Optional.empty(),
-                ranks, realm.ai() ? Optional.empty() : Optional.of("subject"), 1f, true);
+                ranks, realm.ai() ? Optional.empty() : Optional.of("subject"), 1f, true,
+                AlignmentSettings.get().influence().kingdomRange());
     }
 
     /** The relation between two factions now: a faction is its own ally. */

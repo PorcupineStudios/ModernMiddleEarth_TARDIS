@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param attack melee damage
  * @param gear item ids by slot (mainhand, offhand, head, chest, legs, feet); a list means one picked at random
  * @param names name bank ({@code npc_names/<bank>.json}) it takes a first name from; empty means no name
- * @param hostile whether it attacks players with negative alignment with its faction
+ * @param conduct whether it attacks enemies of its faction, and what killing it is worth
  * @param buy trade pool of what it sells to players
  * @param sell trade pool of what it buys from players
  * @param units unit pool of the soldiers and workers it hires out
@@ -32,7 +32,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record NpcType(Optional<ResourceLocation> faction, List<ResourceLocation> skins, int skinHeight, float scale,
         double health, double speed, double attack, Map<String, List<ResourceLocation>> gear, Optional<ResourceLocation> names,
-        boolean hostile, Optional<ResourceLocation> buy, Optional<ResourceLocation> sell,
+        Conduct conduct, Optional<ResourceLocation> buy, Optional<ResourceLocation> sell,
         Optional<ResourceLocation> units, float tradeAlignment, Optional<ResourceLocation> quests, Persona persona) {
 
     /** One id, or a list of ids. */
@@ -53,7 +53,7 @@ public record NpcType(Optional<ResourceLocation> faction, List<ResourceLocation>
                     .optionalFieldOf("gear", Map.of())
                     .forGetter(NpcType::gear),
             ResourceLocation.CODEC.optionalFieldOf("names").forGetter(NpcType::names),
-            Codec.BOOL.optionalFieldOf("hostile", true).forGetter(NpcType::hostile),
+            Conduct.MAP_CODEC.forGetter(NpcType::conduct),
             ResourceLocation.CODEC.optionalFieldOf("buy").forGetter(NpcType::buy),
             ResourceLocation.CODEC.optionalFieldOf("sell").forGetter(NpcType::sell),
             ResourceLocation.CODEC.optionalFieldOf("units").forGetter(NpcType::units),
@@ -61,6 +61,28 @@ public record NpcType(Optional<ResourceLocation> faction, List<ResourceLocation>
             ResourceLocation.CODEC.optionalFieldOf("quests").forGetter(NpcType::quests),
             Persona.MAP_CODEC.forGetter(NpcType::persona))
             .apply(i, NpcType::new));
+
+    /**
+     * How an NPC stands in a fight, kept as flat keys in the type's JSON.
+     *
+     * @param hostile whether it attacks players with negative alignment with its faction
+     * @param alignmentBonus alignment a kill of it moves (LOTR's getAlignmentBonus: most soldiers 2, captains 5, a
+     *     few bosses 50); empty uses its faction's {@code kill_value}
+     * @param civilian LOTR's civilians (not soldiers, units for hire, mercenaries or bosses): killing one earns nothing
+     *     with factions that don't approve of war crimes
+     */
+    public record Conduct(boolean hostile, Optional<Float> alignmentBonus, boolean civilian) {
+        public static final MapCodec<Conduct> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.BOOL.optionalFieldOf("hostile", true).forGetter(Conduct::hostile),
+                Codec.FLOAT.optionalFieldOf("alignment_bonus").forGetter(Conduct::alignmentBonus),
+                Codec.BOOL.optionalFieldOf("civilian", false).forGetter(Conduct::civilian))
+                .apply(i, Conduct::new));
+    }
+
+    /** Whether it attacks players with negative alignment with its faction. */
+    public boolean hostile() {
+        return conduct.hostile();
+    }
 
     /**
      * How an NPC looks and talks, kept as flat keys in the type's JSON (a codec group holds at most 16 fields).

@@ -67,6 +67,11 @@ public final class MapScreen extends Screen {
     private static int zoomPower;
     private static boolean fullscreen;
     private static boolean sepia;
+
+    /** Whether the map is drawn in sepia (the map screen's toggle), for other screens' little maps. */
+    static boolean sepiaMap() {
+        return sepia;
+    }
     private static boolean showLabels = true;
     private static boolean showWaypoints = true;
     /** The border layer (key B; client config map.borders is the first value). */

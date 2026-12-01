@@ -28,5 +28,7 @@
     "mainhand": "minecraft:iron_hoe"
   },
   "speech": "lotr_port:rohan/man",
-  "quests": "lotr_port:rohan"
+  "quests": "lotr_port:rohan",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

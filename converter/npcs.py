@@ -18,6 +18,7 @@ import os
 from entity_models import EntityModels
 from behaviours import archer, behaviour_data, behaviours_of, rider
 from mounts import BY_NAME, BREEDS, breed_of
+from npc_alignment import NpcAlignment
 from sounds import npc_sounds
 import re
 
@@ -384,12 +385,19 @@ class Npcs:
         for key, field in (("buy", "buyPool"), ("sell", "sellPool"), ("units", "unitPool")):
             if e.get(field):
                 out[key] = f"{NS}:{e[field].lower()}"
+        # what killing it is worth (LOTR's getAlignmentBonus) and whether it's a civilian (npc_alignment.py)
+        if e.get("class"):
+            worth = self.alignment.of(e["class"])
+            out["alignment_bonus"] = worth["alignment_bonus"]
+            if worth["civilian"]:
+                out["civilian"] = True
         return out
 
     def run(self):
         factions = {f[:-5] for f in os.listdir(os.path.join(self.data, "faction"))}
         self.load_banks()
         self.models = EntityModels(self.jar, self.assets, self.report)
+        self.alignment = NpcAlignment(self.jar)
         # LOTR's horse family (horses, boars, camels...) are mount entities (mounts.py), not NPC types
         people = [e for e in self.export.get("entities", [])
                   if (e.get("class") or "").split(".")[-1] not in BREEDS

@@ -42,5 +42,6 @@
   },
   "names": "lotr_port:nomad_male",
   "speech": "lotr_port:near_harad/mercenary",
-  "quests": "lotr_port:nomad"
+  "quests": "lotr_port:nomad",
+  "alignment_bonus": 2.0
 }

@@ -32,5 +32,6 @@
     ]
   },
   "speech": "lotr_port:ranger_north/man",
-  "quests": "lotr_port:ranger_north"
+  "quests": "lotr_port:ranger_north",
+  "alignment_bonus": 1.0
 }

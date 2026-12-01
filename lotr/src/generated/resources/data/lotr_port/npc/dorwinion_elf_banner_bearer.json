@@ -36,5 +36,6 @@
     "feet": "lotr_port:dorwinion_elven_boots"
   },
   "speech": "lotr_port:dorwinion/elf_warrior",
-  "quests": "lotr_port:dorwinion_elf"
+  "quests": "lotr_port:dorwinion_elf",
+  "alignment_bonus": 3.0
 }

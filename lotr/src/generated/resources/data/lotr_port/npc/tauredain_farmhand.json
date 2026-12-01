@@ -26,5 +26,7 @@
     "mainhand": "lotr_port:taurethrim_hoe"
   },
   "names": "lotr_port:tauredain_male",
-  "speech": "lotr_port:tauredain/tauredain"
+  "speech": "lotr_port:tauredain/tauredain",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

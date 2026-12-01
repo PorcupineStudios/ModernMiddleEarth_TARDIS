@@ -33,5 +33,6 @@
     "mount_armor": "lotr_port:gondorian_horse_armor"
   },
   "names": "lotr_port:gondor_male",
-  "speech": "lotr_port:gondor/soldier"
+  "speech": "lotr_port:gondor/soldier",
+  "alignment_bonus": 2.0
 }

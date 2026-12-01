@@ -48,5 +48,7 @@
   "buy": "lotr_port:hobbit_orcharder_buy",
   "sell": "lotr_port:hobbit_orcharder_sell",
   "speech": "lotr_port:hobbit/orcharder",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

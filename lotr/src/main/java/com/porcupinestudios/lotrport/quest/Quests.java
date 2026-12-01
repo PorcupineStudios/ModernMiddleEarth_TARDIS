@@ -240,18 +240,21 @@ public final class Quests {
         }
         save(player, log.without(index, true));
         Coins.give(player, quest.coins());
-        Alignment.add(player, quest.faction(), quest.alignment());
+        // LOTR's rules for a reward: halved at the pledge rank when not pledged, capped with the pledge's enemies
+        float gained = Alignment.earn(player, quest.faction(), quest.alignment());
+        Alignment.record(player, quest.faction(), s -> s.addMiniquest());
         net.minecraft.world.entity.Entity giver = npc != null ? npc : player;
         com.porcupinestudios.lotrport.faction.AlignmentHud.popup(player,
-                giver.position().add(0, giver.getBbHeight() + 0.5, 0),
-                Component.translatableWithFallback("quest.lotr_port.popup", "Quest"),
-                java.util.Map.of(quest.faction(), (float) quest.alignment()));
+                giver.position().add(0, giver.getBbHeight() * 0.7, 0),
+                Component.translatableWithFallback("quest.lotr_port.popup", "Mini-quest"),
+                java.util.Map.of(quest.faction(), gained), quest.faction());
         if (npc != null) {
             npc.say(questLine(quest, "complete", player).orElse(Component.translatableWithFallback(
                     "quest.lotr_port.thanks", "Thank you, %s!", player.getGameProfile().getName())), player);
         }
         player.displayClientMessage(Component.translatableWithFallback("quest.lotr_port.complete",
-                "Quest complete: %s coins, %s alignment", quest.coins(), quest.alignment()), true);
+                "Quest complete: %s coins, %s alignment", quest.coins(),
+                Alignment.format(gained)), true);
         CompoundTag tag = new CompoundTag();
         tag.putUUID("player", player.getUUID());
         tag.putUUID("giver", quest.giver());

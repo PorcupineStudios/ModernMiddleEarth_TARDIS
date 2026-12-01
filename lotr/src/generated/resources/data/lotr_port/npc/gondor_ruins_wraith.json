@@ -36,5 +36,6 @@
     "legs": "lotr_port:gondorian_leggings",
     "feet": "lotr_port:gondorian_boots"
   },
-  "speech": "lotr_port:tauredain/tauredain"
+  "speech": "lotr_port:tauredain/tauredain",
+  "alignment_bonus": 0.0
 }

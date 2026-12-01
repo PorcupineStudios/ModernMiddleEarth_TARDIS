@@ -8,5 +8,6 @@
   "relations": {
     "lotr_port:hostile": "mortal_enemy",
     "lotr_port:utumno": "mortal_enemy"
-  }
+  },
+  "influence_range": 20
 }

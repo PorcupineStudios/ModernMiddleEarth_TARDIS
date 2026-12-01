@@ -37,5 +37,6 @@
   },
   "names": "lotr_port:rhun_male",
   "speech": "lotr_port:rhun/warrior",
-  "quests": "lotr_port:rhun"
+  "quests": "lotr_port:rhun",
+  "alignment_bonus": 2.0
 }

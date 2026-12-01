@@ -35,6 +35,11 @@ public final class LotrClientGame {
                         com.porcupinestudios.lotrport.player.Races.ADMIN_VIEW, "", "players"));
             }
         }
+        while (LotrClient.FACTIONS_KEY.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                FactionsScreen.request("");
+            }
+        }
         while (LotrClient.MAP_KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 PacketDistributor.sendToServer(new MapNet.OpenMap());

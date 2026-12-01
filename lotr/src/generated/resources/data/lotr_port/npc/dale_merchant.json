@@ -33,5 +33,7 @@
   "buy": "lotr_port:dale_merchant_buy",
   "sell": "lotr_port:dale_merchant_sell",
   "speech": "lotr_port:dale/merchant",
-  "quests": "lotr_port:dale"
+  "quests": "lotr_port:dale",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

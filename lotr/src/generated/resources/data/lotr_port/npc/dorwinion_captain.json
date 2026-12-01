@@ -32,5 +32,6 @@
   "names": "lotr_port:dorwinion_male",
   "units": "lotr_port:dorwinion_captain",
   "speech": "lotr_port:dorwinion/captain",
-  "quests": "lotr_port:dorwinion"
+  "quests": "lotr_port:dorwinion",
+  "alignment_bonus": 5.0
 }

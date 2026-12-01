@@ -25,5 +25,7 @@
     "mainhand": "lotr_port:umbaric_dagger"
   },
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:umbar"
+  "quests": "lotr_port:umbar",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

@@ -50,22 +50,36 @@ public final class StoryTests {
         helper.succeed();
     }
 
-    /** A kill's or quest's pop-up carries each faction's change in that faction's colour, and skips zeros. */
+    /**
+     * A pop-up shows one faction's change, picked as LOTR's renderer did: the watched faction when it changed, else
+     * the killed NPC's faction when the player lost standing with it from 0 or above, else the gain with the faction
+     * they stand best with; nothing when nothing changed. Its life grows with the change (80 to 300 ticks).
+     */
     @GameTest(template = "empty")
     @SuppressWarnings("removal")
-    public static void alignmentPopupListsEachFactionsChange(GameTestHelper helper) {
+    public static void alignmentPopupShowsTheFactionLotrWould(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         ResourceLocation gondor = LotrPort.id("gondor");
         ResourceLocation mordor = LotrPort.id("mordor");
+        ResourceLocation rohan = LotrPort.id("rohan");
+        player.setData(com.porcupinestudios.lotrport.registry.LotrRegistries.VIEW_FACTION, rohan.toString());
         Map<ResourceLocation, Float> changes = new LinkedHashMap<>();
         changes.put(gondor, 5f);
         changes.put(mordor, -5f);
-        changes.put(LotrPort.id("rohan"), 0f);
-        HudNet.AlignmentBonus b = AlignmentHud.popup(player, Vec3.ZERO, Component.literal("Orc"), changes);
-        helper.assertTrue(b.bonuses().size() == 2, b.bonuses().size() + " lines, want 2 (no zero line)");
-        int gondorColor = Factions.get(player.server, gondor).orElseThrow().color();
-        helper.assertTrue(b.bonuses().get(0).amount() == 5f && b.bonuses().get(0).color() == gondorColor
-                && b.bonuses().get(1).amount() == -5f, "lines " + b.bonuses());
+        changes.put(rohan, 0f);
+        // Rohan is watched but didn't change; Mordor (the orc's own) fell from 0: Mordor's loss shows
+        HudNet.AlignmentBonus b = AlignmentHud.popup(player, Vec3.ZERO, Component.literal("Orc"), changes, mordor)
+                .orElseThrow();
+        helper.assertTrue(b.amount() == -5f && !b.watched(), "showed " + b.amount() + " watched " + b.watched());
+        helper.assertTrue(b.faction().getString().equals(Factions.get(player.server, mordor).orElseThrow().name()
+                .getString()), "showed " + b.faction().getString());
+        helper.assertTrue(b.life() == 80 + (int) (5f / 50f * 220), "life " + b.life());
+        // once Rohan changes it is shown, full size
+        changes.put(rohan, 2.5f);
+        b = AlignmentHud.popup(player, Vec3.ZERO, Component.literal("Orc"), changes, mordor).orElseThrow();
+        helper.assertTrue(b.amount() == 2.5f && b.watched(), "the watched faction's change was not shown");
+        helper.assertTrue(AlignmentHud.popup(player, Vec3.ZERO, Component.literal("Orc"), Map.of(gondor, 0f), gondor)
+                .isEmpty(), "a pop-up for no change");
         helper.succeed();
     }
 

@@ -35,5 +35,6 @@
   "health": 24.0,
   "speed": 0.29,
   "attack": 4.0,
-  "speech": "lotr_port:mordor/orc"
+  "speech": "lotr_port:mordor/orc",
+  "alignment_bonus": 1.0
 }

@@ -12,10 +12,6 @@ import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.combat.AttackTiming;
 import com.porcupinestudios.lotrport.net.HudNet;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.List;
-import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -44,10 +40,11 @@ import org.joml.Matrix4f;
  * LOTR's in-game overlays (LOTRTickHandlerClient, LOTRAttackTiming, LOTRModelCompass), drawn with LOTR's textures and
  * at LOTR's places:
  * <ul>
- * <li>the alignment bar, top centre: the watched faction's bar tinted its colour, the ring marker between the rank
- * below and the rank above (the pledge ring when pledged; it flashes when alignment moves), the rank names at each
- * end, the faction name, and the rank, or for 10 s after a change the alignment number. It slides in from the top and
- * away while a screen is open or the player list is held, and moves below boss bars;</li>
+ * <li>the alignment bar, top centre ({@link AlignmentBarArt}): the watched faction's bar tinted its colour, the ring
+ * marker between the rank below and the rank above (the pledge ring when pledged; it flashes when alignment moves),
+ * the rank names at each end, the faction name, and the rank, or for 10 s after a change the alignment number; beside
+ * it LOTR's drain icon after the alignment drain. It slides in from the top and away while a screen is open or the
+ * player list is held, and moves below boss bars;</li>
  * <li>the compass, top right: LOTR's compass disc tilted back, inside the Ring's band and its inscription, turning with
  * the player's facing; the biome above it and the coordinates below at half size;</li>
  * <li>the attack meter, bottom right: while the melee wait runs (see {@link AttackTiming}), the bar empties from the
@@ -59,23 +56,11 @@ import org.joml.Matrix4f;
  */
 @EventBusSubscriber(modid = LotrPort.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class LotrHud {
-    private static final ResourceLocation ALIGNMENT = LotrPort.id("textures/gui/alignment.png");
     private static final ResourceLocation METER = LotrPort.id("textures/gui/attack_meter.png");
     private static final ResourceLocation COMPASS = LotrPort.id("textures/gui/compass.png");
     private static final ResourceLocation RING = LotrPort.id("textures/gui/compass_ring.png");
     private static final ResourceLocation WRITING = LotrPort.id("textures/gui/compass_writing.png");
 
-    private static final Component ENEMY =
-            Component.translatableWithFallback("faction.lotr_port.rank.enemy", "Enemy");
-    private static final Component NEUTRAL =
-            Component.translatableWithFallback("faction.lotr_port.rank.neutral", "Stranger");
-    private static final String LIMITS_KEY = "faction.lotr_port.alignment.limits";
-
-    private static final int BAR_WIDTH = 232;
-    private static final int BAR_HEIGHT = 14;
-    /** Travel of the ring marker across the bar. */
-    private static final int MARKER_RANGE = 220;
-    private static final int TEXT_COLOUR = 0xFFEE0C;
     /** Where the bar rests off screen. */
     private static final int HIDDEN_Y = -20;
 
@@ -129,6 +114,7 @@ public final class LotrHud {
     public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
         bar = HudNet.AlignmentBar.NONE;
         firstBar = true;
+        drainTick = 0;
         slideY = prevSlideY = HIDDEN_Y;
     }
 
@@ -144,6 +130,9 @@ public final class LotrHud {
         }
         if (numberTick > 0) {
             numberTick--;
+        }
+        if (drainTick > 0 && --drainTick == 0) {
+            drainFactions = 0;
         }
         // LOTR slides the bar in when nothing covers the game and away under screens and the player list
         prevSlideY = slideY;
@@ -201,171 +190,25 @@ public final class LotrHud {
         float align = moveTick > 0
                 ? newAlign + (oldAlign - newAlign) * Mth.lerp(partial, prevMoveTick, moveTick) / MOVE_TICKS
                 : newAlign;
-        Bounds b = bounds(align);
-        float progress = Mth.clamp((align - b.lower()) / (b.upper() - b.lower()), 0f, 1f);
-
-        RenderSystem.enableBlend();
-        int rgb = bar.color();
-        g.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, 1f);
-        blitAt(g, ALIGNMENT, x - BAR_WIDTH / 2f, y, 0, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
-        g.setColor(1f, 1f, 1f, 1f);
-        blitAt(g, ALIGNMENT, x - BAR_WIDTH / 2f, y, 0, 0, BAR_WIDTH, BAR_HEIGHT);
-        // the ring marker: frames of a flash along the row, the pledge ring row when pledged
-        float markerX = x - 8 + (progress - 0.5f) * 2f * MARKER_RANGE / 2f;
-        blitAt(g, ALIGNMENT, markerX, y + BAR_HEIGHT / 2f - 8, 16 * (flashTick / 3), bar.pledged() ? 212 : 36,
-                16, 16);
-        renderReach(g, x, y);
-
-        if (!full) {
-            return;
+        // the text shows only once the bar has slid all the way in, as LOTR's
+        AlignmentBarArt.draw(g, mc.font, AlignmentBarArt.Bar.of(bar), align, x, y, full, full, full, false,
+                flashTick, numberTick);
+        if (drainTick > 0 && full) {
+            float alpha = drainTick < DRAIN_FADE ? drainTick / (float) DRAIN_FADE : 1f;
+            AlignmentBarArt.drain(g, mc.font, Math.round(x) - 155, Math.round(y) + 2, drainFactions, alpha);
         }
-        Font font = mc.font;
-        int textX = Math.round(x);
-        int textY = Math.round(y + BAR_HEIGHT + 4);
-        // the ranks at each end, half size
-        int end = BAR_WIDTH / 2 - 6;
-        g.pose().pushPose();
-        g.pose().scale(0.5f, 0.5f, 1f);
-        Component low = Component.translatableWithFallback(LIMITS_KEY, "%s (%s)", b.lowerName(), format(b.lower()));
-        Component high = Component.translatableWithFallback(LIMITS_KEY, "%s (%s)", b.upperName(), format(b.upper()));
-        borderedText(g, font, low, (textX - end) * 2 - font.width(low) / 2, textY * 2, 1f);
-        borderedText(g, font, high, (textX + end) * 2 - font.width(high) / 2, textY * 2, 1f);
-        g.pose().popPose();
-        borderedText(g, font, bar.name(), textX - font.width(bar.name()) / 2, textY, 1f);
-        // the rank, or for a while after a change the alignment itself, pulsing and then fading
-        Component value;
-        float alpha;
-        if (numberTick > 0) {
-            value = Component.literal(format(align));
-            alpha = triangleWave(numberTick, 0.7f, 1f, 30f);
-            if (numberTick < 15) {
-                alpha *= numberTick / 15f;
-            }
-        } else {
-            // Aaron 2026-11-17: the standing always shows, after the rank (LOTR showed the number only after a change)
-            value = Component.translatableWithFallback(LIMITS_KEY, "%s (%s)", rankName(align), format(align));
-            alpha = 1f;
-        }
-        borderedText(g, font, value, textX - font.width(value) / 2, textY + font.lineHeight + 3, alpha);
     }
 
-    /**
-     * LOTR's influence icons either side of the bar (renderAlignmentBar): arrows inside one of the faction's control
-     * zones, circles near one of its people outside them (kills count in both), and outside both the arrows fading in
-     * over the 50 map pixels round a zone. Each is a 14x14 layer tinted the faction's colour (row 74 arrows, 102
-     * circles) under its gold frame (row 60, row 88); left icon at u 0, right at u 14, level with the bar.
-     */
-    private static void renderReach(GuiGraphics g, float x, float y) {
-        int reach = bar.reach();
-        float alpha = reach == 0 ? bar.zoneFade() : 1f;
-        if (alpha <= 0f) {
-            return;
-        }
-        boolean arrows = reach != 1;
-        int frameV = arrows ? 60 : 88;
-        int tintV = arrows ? 74 : 102;
-        int size = 14;
-        float left = x - BAR_WIDTH / 2f - size;
-        float right = x + BAR_WIDTH / 2f;
-        int rgb = bar.color();
-        RenderSystem.enableBlend();
-        g.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
-        blitAt(g, ALIGNMENT, left, y, 0, tintV, size, size);
-        blitAt(g, ALIGNMENT, right, y, size, tintV, size, size);
-        g.setColor(1f, 1f, 1f, alpha);
-        blitAt(g, ALIGNMENT, left, y, 0, frameV, size, size);
-        blitAt(g, ALIGNMENT, right, y, size, frameV, size, size);
-        g.setColor(1f, 1f, 1f, 1f);
-    }
+    /** LOTR's alignment drain notice by the bar: 200 ticks, fading over the last 20. */
+    private static final int DRAIN_TICKS = 200;
+    private static final int DRAIN_FADE = 20;
+    private static int drainTick;
+    private static int drainFactions;
 
-    /** The span the bar shows (LOTR's renderAlignmentBar): between this rank and the next, or tenfold bands. */
-    record Bounds(float lower, float upper, Component lowerName, Component upperName) {}
-
-    static Bounds bounds(float align) {
-        List<HudNet.Rank> ranks = bar.ranks();
-        int at = -1;
-        for (int i = 0; i < ranks.size(); i++) {
-            if (align >= ranks.get(i).alignment()) {
-                at = i;
-            }
-        }
-        if (at >= 0) {
-            HudNet.Rank rank = ranks.get(at);
-            if (at + 1 < ranks.size()) {
-                HudNet.Rank next = ranks.get(at + 1);
-                return new Bounds(rank.alignment(), next.alignment(), rank.name(), next.name());
-            }
-            // past the top rank: tenfold bands
-            float lower = rank.alignment();
-            float upper = lower > 0 ? lower * 10 : 10;
-            while (align >= upper) {
-                lower = upper;
-                upper *= 10;
-            }
-            return new Bounds(lower, upper, rank.name(), rank.name());
-        }
-        float first = ranks.isEmpty() || ranks.get(0).alignment() <= 0 ? 10f : ranks.get(0).alignment();
-        if (Math.abs(align) < first) {
-            return new Bounds(-first, first, ENEMY, ranks.isEmpty() ? NEUTRAL : ranks.get(0).name());
-        }
-        if (align < 0) {
-            float upper = -first;
-            float lower = upper * 10;
-            while (align <= lower) {
-                upper *= 10;
-                lower *= 10;
-            }
-            return new Bounds(lower, upper, ENEMY, ENEMY);
-        }
-        float lower = first;
-        float upper = first * 10;
-        while (align >= upper) {
-            lower = upper;
-            upper *= 10;
-        }
-        return new Bounds(lower, upper, NEUTRAL, NEUTRAL);
-    }
-
-    private static Component rankName(float align) {
-        HudNet.Rank best = null;
-        for (HudNet.Rank r : bar.ranks()) {
-            if (align >= r.alignment()) {
-                best = r;
-            }
-        }
-        return best != null ? best.name() : align < 0 ? ENEMY : NEUTRAL;
-    }
-
-    /** LOTRAlignmentValues.formatAlignForDisplay: one decimal, grouped thousands, a + on anything not negative. */
-    static String format(float align) {
-        DecimalFormat f = new DecimalFormat("#,##0.0", DecimalFormatSymbols.getInstance(Locale.ROOT));
-        String s = f.format(align);
-        return s.startsWith("-") ? s : "+" + s;
-    }
-
-    /** LOTRFunctions.triangleWave: between min and max and back over each period. */
-    private static float triangleWave(float t, float min, float max, float period) {
-        return min + (max - min) * Math.abs(t % period / period - 0.5f) * 2f;
-    }
-
-    /** LOTR's drawBorderedText: a black outline one pixel round, then the gold text. */
-    private static void borderedText(GuiGraphics g, Font font, Component text, int x, int y, float alpha) {
-        int a = Mth.clamp((int) (alpha * 255f), 4, 255) << 24;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                if (dx != 0 || dy != 0) {
-                    g.drawString(font, text.getString(), x + dx, y + dy, a, false);
-                }
-            }
-        }
-        g.drawString(font, text, x, y, a | TEXT_COLOUR, false);
-    }
-
-    private static void blitAt(GuiGraphics g, ResourceLocation tex, float x, float y, int u, int v, int w, int h) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.blit(tex, 0, 0, u, v, w, h, 256, 256);
-        g.pose().popPose();
+    /** The server drained alignment with {@code factions} factions (HudNet). */
+    static void drain(HudNet.AlignmentDrain drain) {
+        drainTick = DRAIN_TICKS;
+        drainFactions = drain.factions();
     }
 
     // ------------------------------------------------------------------ attack meter

@@ -53,5 +53,6 @@
   },
   "names": "lotr_port:orc",
   "speech": "lotr_port:dol_guldur/orc",
-  "quests": "lotr_port:dol_guldur"
+  "quests": "lotr_port:dol_guldur",
+  "alignment_bonus": 1.0
 }

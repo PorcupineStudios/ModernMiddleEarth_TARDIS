@@ -34,5 +34,6 @@
   "names": "lotr_port:sindarin_male",
   "units": "lotr_port:dorwinion_elf_captain",
   "speech": "lotr_port:dorwinion/elf_captain",
-  "quests": "lotr_port:dorwinion_elf"
+  "quests": "lotr_port:dorwinion_elf",
+  "alignment_bonus": 5.0
 }

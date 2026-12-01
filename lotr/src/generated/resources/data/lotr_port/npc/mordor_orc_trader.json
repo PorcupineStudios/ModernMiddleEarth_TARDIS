@@ -49,5 +49,7 @@
   "buy": "lotr_port:mordor_trader_buy",
   "sell": "lotr_port:mordor_trader_sell",
   "speech": "lotr_port:mordor/trader",
-  "quests": "lotr_port:mordor"
+  "quests": "lotr_port:mordor",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

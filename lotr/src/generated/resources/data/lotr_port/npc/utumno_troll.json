@@ -38,5 +38,6 @@
   "health": 60.0,
   "speed": 0.2,
   "attack": 7.0,
-  "speech": "lotr_port:utumno/orc"
+  "speech": "lotr_port:utumno/orc",
+  "alignment_bonus": 3.0
 }

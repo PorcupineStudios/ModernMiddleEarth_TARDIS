@@ -33,5 +33,6 @@
   "health": 24.0,
   "speed": 0.22,
   "attack": 3.0,
-  "speech": "lotr_port:isengard/orc"
+  "speech": "lotr_port:isengard/orc",
+  "alignment_bonus": 2.0
 }

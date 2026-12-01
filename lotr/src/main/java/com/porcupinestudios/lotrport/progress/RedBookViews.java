@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * The Red Book's other tabs, as LOTR's menu had them ({@code lotr_port:red_book_tabs}): Factions (your alignment with
- * each, your rank, the one you are pledged to), Titles (pick one you have earned), Achievements (what you have done
+ * each, your rank, the one you are pledged to; a row or the Faction pages button opens LOTR's Factions screen), Titles (pick one you have earned), Achievements (what you have done
  * and what is left) and Groups (LOTR's fellowships are the colonies you rule here). The Quests tab is the book
  * itself: every page has a Quests button that opens it, and the book has a button for each of these.
  */
@@ -84,6 +84,8 @@ public final class RedBookViews implements ViewProvider {
                         pledge.filter(f.id()::equals).isPresent() ? Cell.text("yes", Tone.GOOD)
                                 : Cell.text("-", Tone.MUTED))
                 .sortBy("alignment", true)
+                .rowAction(Action.of("faction_page", t("faction_page", "Open its page")))
+                .button(Action.of("factions_book", t("factions_book", "Faction pages")))
                 .button(quests())
                 .empty(t("none.factions", "There are no factions"))
                 .build();
@@ -150,6 +152,9 @@ public final class RedBookViews implements ViewProvider {
     public Result act(ServerPlayer player, String context, String tab, String action, String row, int value) {
         switch (action) {
             case "quests" -> QuestNet.sendBook(player, true);
+            // LOTR's Factions screen, on its own pages (the table is the overview)
+            case "faction_page" -> com.porcupinestudios.lotrport.faction.FactionScreens.send(player, row, true);
+            case "factions_book" -> com.porcupinestudios.lotrport.faction.FactionScreens.send(player, "", true);
             case "wear" -> {
                 JsonObject title = Titles.ALL.get(row);
                 if (title == null || !Titles.unlocked(player, title)) {

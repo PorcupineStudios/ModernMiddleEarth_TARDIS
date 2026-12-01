@@ -42,5 +42,7 @@
     "mainhand": "minecraft:iron_hoe"
   },
   "speech": "lotr_port:hobbit/hobbit",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

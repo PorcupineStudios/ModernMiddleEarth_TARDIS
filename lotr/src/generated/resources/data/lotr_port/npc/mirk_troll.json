@@ -38,5 +38,6 @@
   "health": 70.0,
   "speed": 0.2,
   "attack": 6.0,
-  "speech": "lotr_port:dol_guldur/orc"
+  "speech": "lotr_port:dol_guldur/orc",
+  "alignment_bonus": 4.0
 }

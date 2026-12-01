@@ -52,5 +52,7 @@
   "buy": "lotr_port:bree_blacksmith_buy",
   "sell": "lotr_port:bree_blacksmith_sell",
   "speech": "lotr_port:bree/blacksmith",
-  "quests": "lotr_port:bree"
+  "quests": "lotr_port:bree",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

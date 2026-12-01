@@ -50,5 +50,6 @@
     "mount_armor": "lotr_port:galadhrim_horse_armor"
   },
   "names": "lotr_port:sindarin_male",
-  "speech": "lotr_port:galadhrim/warrior"
+  "speech": "lotr_port:galadhrim/warrior",
+  "alignment_bonus": 2.0
 }

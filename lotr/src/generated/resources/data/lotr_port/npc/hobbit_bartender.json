@@ -40,5 +40,7 @@
   "buy": "lotr_port:hobbit_bartender_buy",
   "sell": "lotr_port:hobbit_bartender_sell",
   "speech": "lotr_port:hobbit/bartender",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

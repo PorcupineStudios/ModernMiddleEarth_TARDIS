@@ -35,5 +35,6 @@
   },
   "names": "lotr_port:tauredain_male",
   "speech": "lotr_port:tauredain/warrior",
-  "quests": "lotr_port:tauredain"
+  "quests": "lotr_port:tauredain",
+  "alignment_bonus": 2.0
 }

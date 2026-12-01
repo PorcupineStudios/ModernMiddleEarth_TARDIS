@@ -34,5 +34,6 @@
   "names": "lotr_port:rhun_male",
   "units": "lotr_port:easterling_warlord",
   "speech": "lotr_port:rhun/warlord",
-  "quests": "lotr_port:rhun"
+  "quests": "lotr_port:rhun",
+  "alignment_bonus": 5.0
 }

@@ -28,5 +28,6 @@
   "sell": "lotr_port:dorwinion_vinekeeper_sell",
   "units": "lotr_port:dorwinion_vinekeeper",
   "speech": "lotr_port:dorwinion/vinekeeper",
-  "quests": "lotr_port:dorwinion"
+  "quests": "lotr_port:dorwinion",
+  "alignment_bonus": 2.0
 }

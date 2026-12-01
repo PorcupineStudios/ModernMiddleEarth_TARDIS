@@ -49,5 +49,6 @@
     "mount_armor": "lotr_port:rivendell_horse_armor"
   },
   "speech": "lotr_port:rivendell/warrior",
-  "quests": "lotr_port:rivendell"
+  "quests": "lotr_port:rivendell",
+  "alignment_bonus": 2.0
 }

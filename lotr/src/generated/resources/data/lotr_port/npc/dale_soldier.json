@@ -34,5 +34,6 @@
     "mount_armor": "lotr_port:dalish_horse_armor"
   },
   "names": "lotr_port:dale_male",
-  "speech": "lotr_port:dale/soldier"
+  "speech": "lotr_port:dale/soldier",
+  "alignment_bonus": 2.0
 }

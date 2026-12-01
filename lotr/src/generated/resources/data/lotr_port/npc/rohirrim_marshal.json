@@ -35,5 +35,6 @@
   "names": "lotr_port:rohan_male",
   "units": "lotr_port:rohirrim_marshal",
   "speech": "lotr_port:rohan/marshal",
-  "quests": "lotr_port:rohan"
+  "quests": "lotr_port:rohan",
+  "alignment_bonus": 5.0
 }
