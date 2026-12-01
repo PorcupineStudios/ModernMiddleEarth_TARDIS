@@ -59,5 +59,6 @@
   },
   "names": "lotr_port:sindarin_male",
   "units": "lotr_port:high_elf_lord",
-  "speech": "lotr_port:high_elf/lord"
+  "speech": "lotr_port:high_elf/lord",
+  "alignment_bonus": 5.0
 }

@@ -21,5 +21,6 @@
   },
   "health": 8.0,
   "speed": 0.1198836828465197,
-  "attack": 2.0
+  "attack": 2.0,
+  "alignment_bonus": 0.0
 }

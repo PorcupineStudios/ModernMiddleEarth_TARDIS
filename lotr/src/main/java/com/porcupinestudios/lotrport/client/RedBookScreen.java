@@ -229,7 +229,11 @@ public final class RedBookScreen extends Screen {
         double y = bookY(mouseY);
         for (int i = 1; i <= TAB_IDS.size(); i++) {
             if (inside(x, y, i * (TAB_W + 2), -TAB_H, TAB_W, TAB_H)) {
-                UiScreen.request(RedBookViews.target(TAB_IDS.get(i - 1)));
+                if (TAB_IDS.get(i - 1).equals("factions")) {
+                    FactionsScreen.request(""); // LOTR's own Factions screen
+                } else {
+                    UiScreen.request(RedBookViews.target(TAB_IDS.get(i - 1)));
+                }
                 return true;
             }
         }

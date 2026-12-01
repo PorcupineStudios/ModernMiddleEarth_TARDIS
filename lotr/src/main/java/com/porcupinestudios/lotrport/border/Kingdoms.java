@@ -73,7 +73,7 @@ public final class Kingdoms {
             Optional<ResourceLocation> c = culture;
             colour = c.flatMap(id -> Factions.get(server, id)).map(Faction::color).orElse(0xAAAAAA);
         }
-        Pledges.unpledge(player);
+        Pledges.release(player); // a new ruler is sovereign: no broken pledge
         Realms.Realm realm = Realms.get(server).found(server, trimmed, Optional.of(player.getUUID()), culture,
                 colour & 0xFFFFFF);
         Alignment.set(player, realm.id(), Math.max(Alignment.get(player, realm.id()), s.rulerAlignment()));

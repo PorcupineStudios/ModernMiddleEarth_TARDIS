@@ -65,5 +65,6 @@
   },
   "names": "lotr_port:quenya_male",
   "speech": "lotr_port:high_elf/warrior",
-  "quests": "lotr_port:high_elf"
+  "quests": "lotr_port:high_elf",
+  "alignment_bonus": 2.0
 }

@@ -49,5 +49,6 @@
   },
   "names": "lotr_port:moredain_male",
   "speech": "lotr_port:near_harad/mercenary",
-  "quests": "lotr_port:moredain"
+  "quests": "lotr_port:moredain",
+  "alignment_bonus": 2.0
 }

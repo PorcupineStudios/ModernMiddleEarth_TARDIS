@@ -29,5 +29,7 @@
   "buy": "lotr_port:nomad_armourer_buy",
   "sell": "lotr_port:nomad_armourer_sell",
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:nomad"
+  "quests": "lotr_port:nomad",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

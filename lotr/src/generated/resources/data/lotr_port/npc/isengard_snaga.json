@@ -75,5 +75,6 @@
   },
   "names": "lotr_port:orc",
   "speech": "lotr_port:isengard/orc",
-  "quests": "lotr_port:isengard"
+  "quests": "lotr_port:isengard",
+  "alignment_bonus": 1.0
 }

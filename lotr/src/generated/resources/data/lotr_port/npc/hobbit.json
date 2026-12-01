@@ -37,5 +37,7 @@
   "speed": 0.2,
   "attack": 2.0,
   "speech": "lotr_port:hobbit/hobbit",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

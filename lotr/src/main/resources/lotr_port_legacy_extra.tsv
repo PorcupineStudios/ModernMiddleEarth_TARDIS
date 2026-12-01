@@ -1,6 +1,8 @@
 lotr_port/textures/gui/menu_icons.png	assets/lotr/gui/menu_icons.png
 lotr_port/textures/gui/fellowships.png	assets/lotr/gui/fellowships.png
 lotr_port/textures/gui/lotr_widgets.png	assets/lotr/gui/widgets.png
+lotr_port/textures/gui/factions.png	assets/lotr/gui/factions.png
+lotr_port/textures/gui/factions_full.png	assets/lotr/gui/factions_full.png
 lotr_port/textures/entity/cape/gondor.png	assets/lotr/cape/gondor.png
 lotr_port/textures/entity/cape/tower_guard.png	assets/lotr/cape/gondorTowerGuard.png
 lotr_port/textures/entity/cape/ranger.png	assets/lotr/cape/ranger.png

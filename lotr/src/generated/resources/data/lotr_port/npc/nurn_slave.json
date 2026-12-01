@@ -25,5 +25,7 @@
   "gear": {
     "mainhand": "lotr_port:mordor_hoe"
   },
-  "speech": "lotr_port:mordor/nurn_slave"
+  "speech": "lotr_port:mordor/nurn_slave",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

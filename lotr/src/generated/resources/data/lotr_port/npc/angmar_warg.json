@@ -33,5 +33,6 @@
   "health": 28.0,
   "speed": 0.22,
   "attack": 3.0,
-  "speech": "lotr_port:angmar/orc"
+  "speech": "lotr_port:angmar/orc",
+  "alignment_bonus": 2.0
 }

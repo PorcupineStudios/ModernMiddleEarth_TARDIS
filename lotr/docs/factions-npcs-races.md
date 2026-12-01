@@ -8,10 +8,65 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 - `Factions` merges them with realms (`Realms` SavedData, ids `lotr_port:realm/<n>`); a realm without its own
   relations uses its culture's. Relations: `Diplomacy` SavedData overrides the data defaults; vassals live there too.
   Every change goes into the history log.
-- Kills: `FactionKills` reads the `lotr_port:faction` entity attachment; the faction and its allies lose its
-  `kill_value`, its enemies gain it. Pledging (`Pledges`) needs the pledge rank and makes the player's realm a vassal.
+- Kills: `FactionKills` reads the `lotr_port:faction` entity attachment; LOTR's rules, see "Alignment by LOTR's
+  rules" below. Pledging (`Pledges`) needs the pledge rank and makes the player's realm a vassal.
 - Conditions `lotr_port:alignment`, `lotr_port:pledged`, `lotr_port:relation`. Commands under `/lotr faction`,
-  `/lotr pledge`, `/lotr realm found`. Faction data isn't synced to clients yet (no screens need it).
+  `/lotr pledge`, `/lotr realm found`. Clients get faction data only through the bar (`HudNet`) and the Factions
+  screen (`FactionNet`).
+
+## Alignment by LOTR's rules (2026-12-01; read from the 1.7.10 jar, decompiled for reference only)
+- Kills (`FactionKills`, LOTRPlayerData.addAlignment): worth the NPC type's `alignment_bonus` (LOTR's per-entity
+  getAlignmentBonus: soldiers 2, captains 5, a few bosses 50, townsfolk 1, Gandalf 0), else the faction's
+  `kill_value`. The victim's own faction ALWAYS pays (LOTR; before this the port only charged it within reach), its
+  allies and friends pay and its enemies and mortal enemies gain by `FactionInfluence.multiplier` (1 on its land or
+  near its people, fading across its influence range past its land, else 0: "Influence ranges" below). Losses scale
+  with standing
+  (`AlignmentSettings.scalePenalty`: x alignment/50, 1..20). Civilians (`civilian` on the NPC type: not target
+  seekers, units for hire, mercenaries or bosses) earn nothing with factions that don't approve of war crimes. A hired
+  unit of someone else attacking you, killed while you stand above 0 with its faction, is self-defence (no change).
+  `converter/npc_alignment.py` reads both values from the jar's bytecode (`npcs.py` calls it; run it alone to patch the
+  generated types).
+- Gains (`Alignment.earn` for rewards, `adjustGain` for kills): halved (`unpledged_bonus_factor`) at or above the pledge
+  rank while not pledged; never past 0 with a mortal enemy of the pledged faction (the lock icon on the Factions screen).
+  Quests use `earn`.
+- Pledging (`Pledges`): needs the pledge rank, no mortal enemy above 0 (`ENEMIES`), no cooldown (`COOLDOWN`). It breaks
+  by itself when the player no longer qualifies (checked on every `Alignment.set`) or on a second kill of the pledged
+  faction's/allies' people within `pledge_kill_grace`. Breaking costs two ranks (no lower than half the pledge rank)
+  and a cooldown of `pledge_break_cooldown` + up to `pledge_break_cooldown_extra` (by standing above the rank).
+  Founding a kingdom and `/lotr pledge <player> none` use `Pledges.release` (no penalty).
+- Drain (`AlignmentHud.drainNow`, LOTR's alignment drain, on by default as in LOTR): every `drain_interval` ticks each
+  faction the player stands above 0 with while also above 0 with one of its mortal enemies loses `drain_amount`; a
+  chat line the first time (`PlayerLotrData.seen`), the drain icon by the bar each time.
+- All numbers: `data/lotr_port/alignment/settings.json` (`AlignmentSettings`, reloads).
+- Saved: `PlayerLotrData` v2 adds `pledging` (broken pledge, cooldown as overworld game times, kill grace), `stats`
+  (per faction: enemies killed, its people killed, trades, hires, mini-quests) and `seen`. Version 1 reads with them empty.
+- Factions screen (`client/FactionsScreen`, LOTRGuiFactions; key O, the Red Book's Factions tab, or the factions
+  table's "Faction pages"/row action): LOTR's `gui/factions.png`/`factions_full.png` (added to the jar list), the bar
+  with ranks either side, subtitle, a little map of the faction's lands, war-crimes icon, pages front / ranks / allies /
+  enemies, the pledge seal (alignment.png row 180) with LOTR's pledge, enemies and cooldown pages, the region's faction
+  strip and the region button (Red Book art). The page's faction becomes the watched one. Data: `FactionNet.View` from
+  `FactionScreens.view`, refreshed every 2 s while open. Rank names: `HudNet.Rank` carries the lang key, the client
+  picks short / full (`.f`) and feminine (`_fm`, client config `hud.feminineRanks`) forms.
+- Pop-ups (`client/AlignmentPopups`, LOTRRenderAlignmentBonus): one faction per pop-up, picked on the server by LOTR's
+  rules (`AlignmentHud.pick`: the watched faction if it changed, else the victim's on a loss from 0 or above, else
+  the best-standing gain...), the ring and gold bordered "+2.0", the NPC type or "Mini-quest" under it, half size with
+  "(Rohan...)" for an unwatched faction, through walls, 80 ticks + up to 220 for big changes.
+- Influence ranges (Aaron's ask 2026-12-01: "how far they can be influenced around the edge of their borders"):
+  a faction's land is what it holds on the border map (`Borders.owner`: the original map, colony claims, conquest);
+  one holding none there (Gundabad, the Goblins) counts LOTR's control zones instead. Its word reaches past the edge
+  by its `influence_range` (faction data, map pixels of 128 blocks; `converter/factions.py` `INFLUENCE_RANGE`, run
+  `python3 converter/factions.py` to write it into the generated factions): Hobbits 8, Fangorn and Dark Huorns 5,
+  Bree 15, Lothlórien and the Taurethrim 20, Gondor 60, Mordor 80, the Rangers 150, most others 30-60; Goblins 20
+  (hand-made). Kingdoms use `influence.kingdom_range` (30), a faction without one `influence.default_range` (50,
+  LOTR's). A kill counts in full on the land and fades to nothing at the range (`influence.fade`; false = full to the
+  range). `FactionInfluence.around` scans the border map once per map pixel within the widest range (150: ~70k
+  lookups), cached per pixel until the borders, the original map or the ranges change. Pure maths in
+  `InfluenceMath` (JUnit `InfluenceMathTest`). The Factions screen shows each faction's reach in blocks under its map.
+- GameTests: `AlignmentTests`, `StoryTests.alignmentPopupShowsTheFactionLotrWould`.
+- Checked in game 2026-12-01 (dev client on a flat world with LOTR's jar in `run/mods`, script
+  `devscripts/alignment_shots.txt`): bar, pop-up, every Factions page and the pledge flow draw from LOTR's art.
+  Pitfall: the pop-up's bordered text flushes its black border before drawing the gold (`text_see_through` sorts its
+  quads on upload, so in one batch the border landed on top of the text).
 
 ## NPCs (phase 6)
 - One entity, `lotr_port:npc` (`npc/LotrNpc`), plays every NPC type from data: `data/<ns>/npc/<type>.json`

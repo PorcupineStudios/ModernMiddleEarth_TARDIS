@@ -28,5 +28,7 @@
     "mainhand": "lotr_port:bronze_hoe"
   },
   "names": "lotr_port:moredain_male",
-  "speech": "lotr_port:near_harad/slave"
+  "speech": "lotr_port:near_harad/slave",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

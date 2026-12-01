@@ -81,5 +81,6 @@
     "lotr_port:isengard": "mortal_enemy",
     "lotr_port:mordor": "mortal_enemy",
     "lotr_port:utumno": "mortal_enemy"
-  }
+  },
+  "influence_range": 40
 }

@@ -34,5 +34,6 @@
   },
   "names": "lotr_port:dale_male",
   "speech": "lotr_port:dale/soldier",
-  "quests": "lotr_port:dale"
+  "quests": "lotr_port:dale",
+  "alignment_bonus": 2.0
 }

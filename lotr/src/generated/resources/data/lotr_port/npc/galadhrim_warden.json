@@ -44,5 +44,6 @@
     "ranged": "lotr_port:mallorn_bow"
   },
   "speech": "lotr_port:galadhrim/warrior",
-  "quests": "lotr_port:galadhrim"
+  "quests": "lotr_port:galadhrim",
+  "alignment_bonus": 2.0
 }

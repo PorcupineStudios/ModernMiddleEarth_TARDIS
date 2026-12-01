@@ -93,6 +93,7 @@ UI_EN = {
     "key.lotr_port.alignment_region_prev": "Alignment bar: previous region",
     "key.lotr_port.alignment_region_next": "Alignment bar: next region",
     "key.lotr_port.alignment_next": "Alignment bar: next faction",
+    "key.lotr_port.factions": "Factions",
     "key.categories.lotr_port": "The Lord of the Rings",
     "screen.lotr_port.map": "Middle-earth",
     "item.lotr_port.colony_charter": "Colony Charter",

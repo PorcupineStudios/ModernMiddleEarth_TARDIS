@@ -36,5 +36,6 @@
     "legs": "lotr_port:rohirric_marshal_leggings",
     "feet": "lotr_port:rohirric_marshal_boots"
   },
-  "speech": "lotr_port:tauredain/tauredain"
+  "speech": "lotr_port:tauredain/tauredain",
+  "alignment_bonus": 0.0
 }

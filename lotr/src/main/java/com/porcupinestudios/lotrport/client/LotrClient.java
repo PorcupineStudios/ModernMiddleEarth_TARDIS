@@ -86,6 +86,10 @@ public final class LotrClient {
     public static final KeyMapping UNITS_KEY = new KeyMapping("key.lotr_port.units", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_U, "key.categories.lotr_port");
 
+    /** Opens LOTR's Factions screen (alignment, ranks, allies and enemies, pledging), as LOTR's menu did. */
+    public static final KeyMapping FACTIONS_KEY = new KeyMapping("key.lotr_port.factions", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_O, "key.categories.lotr_port");
+
     /** The alignment bar's faction: previous / next, LOTR's arrow keys. */
     public static final KeyMapping ALIGNMENT_PREV_KEY = new KeyMapping("key.lotr_port.alignment_prev",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, "key.categories.lotr_port");
@@ -122,6 +126,8 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
         com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
+        HudNet.drainHandler = LotrHud::drain;
+        com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;
         RigRenderer.init();
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;
         com.porcupinestudios.lotrport.colony.members.HallNet.hallHandler = HallScreen::show;
@@ -291,6 +297,7 @@ public final class LotrClient {
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(MAP_KEY);
         event.register(MENU_KEY);
+        event.register(FACTIONS_KEY);
         event.register(JUKEBOX_KEY);
         event.register(UNITS_KEY);
         event.register(RACE_ADMIN_KEY);

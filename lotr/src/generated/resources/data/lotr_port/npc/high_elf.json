@@ -53,5 +53,6 @@
   },
   "names": "lotr_port:sindarin_male",
   "speech": "lotr_port:high_elf/elf",
-  "quests": "lotr_port:high_elf"
+  "quests": "lotr_port:high_elf",
+  "alignment_bonus": 1.0
 }

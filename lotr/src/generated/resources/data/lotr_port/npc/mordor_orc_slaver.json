@@ -55,5 +55,6 @@
   "names": "lotr_port:orc",
   "units": "lotr_port:mordor_orc_slaver",
   "speech": "lotr_port:mordor/slaver",
-  "quests": "lotr_port:mordor"
+  "quests": "lotr_port:mordor",
+  "alignment_bonus": 2.0
 }

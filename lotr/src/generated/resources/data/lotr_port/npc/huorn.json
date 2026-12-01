@@ -34,5 +34,6 @@
   "health": 60.0,
   "speed": 0.3,
   "attack": 4.0,
-  "speech": "lotr_port:ent/ent"
+  "speech": "lotr_port:ent/ent",
+  "alignment_bonus": 2.0
 }

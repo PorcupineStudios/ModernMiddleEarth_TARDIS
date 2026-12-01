@@ -20,5 +20,7 @@
   "gear": {
     "mainhand": "lotr_port:staff_of_gandalf_the_white"
   },
-  "speech": "lotr_port:isengard/orc"
+  "speech": "lotr_port:isengard/orc",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

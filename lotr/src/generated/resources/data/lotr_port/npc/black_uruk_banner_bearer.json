@@ -46,5 +46,6 @@
     "feet": "lotr_port:black_uruk_boots"
   },
   "names": "lotr_port:orc",
-  "speech": "lotr_port:mordor/orc"
+  "speech": "lotr_port:mordor/orc",
+  "alignment_bonus": 2.0
 }

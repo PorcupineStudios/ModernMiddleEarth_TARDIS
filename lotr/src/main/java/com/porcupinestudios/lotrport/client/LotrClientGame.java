@@ -43,6 +43,11 @@ public final class LotrClientGame {
                 mc.setScreen(new LotrMenuScreen());
             }
         }
+        while (LotrClient.FACTIONS_KEY.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                FactionsScreen.request("");
+            }
+        }
         while (LotrClient.MAP_KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 PacketDistributor.sendToServer(new MapNet.OpenMap());

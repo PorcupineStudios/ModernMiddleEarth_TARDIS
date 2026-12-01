@@ -14,11 +14,15 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   (`converter/lore.py`) go into structure chests. Quests: pickpocket kind, LOTR's per-quest lines
   (`speech/miniquest/...`). Mounted units ride (`Hiring.mount`).
 - What is still missing: `lotr/docs/missing-features.md` ("Still open").
-- Faction influence (2026-11-07, `faction/FactionInfluence`): a kill changes alignment only with factions whose
-  influence reaches the player: inside one of its control zones (LOTR's, map pixels, Middle-earth only) or within
-  `npc_radius` (24, LOTR's) of one of its NPCs in any dimension (`data/lotr_port/alignment/settings.json`). The bar
-  draws LOTR's icons either side (`gui/alignment.png`, 14x14, faction-tinted layer then gold frame): arrows (v 74/60)
-  in a zone, circles (v 102/88) near its people, else arrows faded by distance to a zone edge (1 at the edge, 0 at 50
-  map px; none for isolationists). Shows outside Middle-earth while a faction NPC is near. Payload
+- Faction influence (2026-11-07, `faction/FactionInfluence`; on the border map since 2026-12-01, see
+  `factions-npcs-races.md` "Influence ranges"): a kill changes alignment only with factions whose influence reaches
+  the player: on its land (Middle-earth only), out in its `influence_range` past it, or within `npc_radius` (24,
+  LOTR's) of one of its NPCs in any dimension (`data/lotr_port/alignment/settings.json`). The bar draws LOTR's icons
+  either side (`gui/alignment.png`, 14x14, faction-tinted layer then gold frame): arrows (v 74/60) on its land,
+  circles (v 102/88) near its people, else arrows faded by the range's strength (1 at the land's edge, 0 at the
+  range). Shows outside Middle-earth while a faction NPC is near. Payload
   `HudNet.AlignmentBar.flags` (bits 4-11 the fade). Up/down cycles regions (west, east, south, realms), left/right
   factions in it; factions with fixed alignment, not playable or region `none` (Utumno, Hostile...) are hidden.
+- The bar's drawing is `client/AlignmentBarArt` (2026-12-01), shared with the Factions screen as LOTR shared
+  renderAlignmentBar; the alignment drain shows LOTR's drain icon (alignment.png v 128) with "-n" left of the bar for
+  200 ticks. Kills out in a faction's range count in part (`FactionInfluence.multiplier`), matching the faded arrows.

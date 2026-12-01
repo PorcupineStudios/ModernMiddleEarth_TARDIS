@@ -53,5 +53,6 @@
   },
   "names": "lotr_port:orc",
   "speech": "lotr_port:mordor/orc",
-  "quests": "lotr_port:mordor"
+  "quests": "lotr_port:mordor",
+  "alignment_bonus": 1.0
 }

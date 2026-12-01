@@ -37,5 +37,6 @@
     "feet": "lotr_port:pelargir_boots"
   },
   "names": "lotr_port:gondor_male",
-  "speech": "lotr_port:gondor/soldier"
+  "speech": "lotr_port:gondor/soldier",
+  "alignment_bonus": 2.0
 }

@@ -27,5 +27,7 @@
   },
   "names": "lotr_port:nomad_male",
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:nomad"
+  "quests": "lotr_port:nomad",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

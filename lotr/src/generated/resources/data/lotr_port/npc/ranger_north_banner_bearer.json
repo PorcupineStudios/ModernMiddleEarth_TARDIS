@@ -45,5 +45,6 @@
   },
   "names": "lotr_port:gondor_male",
   "speech": "lotr_port:ranger_north/ranger",
-  "quests": "lotr_port:ranger_north"
+  "quests": "lotr_port:ranger_north",
+  "alignment_bonus": 2.0
 }

@@ -2,7 +2,6 @@ package com.porcupinestudios.lotrport.client;
 
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.net.MapNet;
-import com.porcupinestudios.lotrport.progress.RedBookViews;
 import com.porcupinestudios.lotrport.progress.ShieldNet;
 import com.porcupinestudios.lotrport.progress.TitleNet;
 import com.porcupinestudios.lotrport.social.FellowshipNet;
@@ -43,7 +42,7 @@ public class LotrMenuScreen extends Screen {
         entries.add(new Entry(3, "lotr.gui.map", "Map", GLFW.GLFW_KEY_M,
                 () -> PacketDistributor.sendToServer(new MapNet.OpenMap())));
         entries.add(new Entry(4, "lotr.gui.factions", "Factions", GLFW.GLFW_KEY_F,
-                () -> com.porcupinestudios.lotrport.client.ui.UiScreen.request(RedBookViews.target("factions"))));
+                () -> FactionsScreen.request("")));
         entries.add(new Entry(0, "", "?", -1, null));
         entries.add(new Entry(6, "lotr.gui.fellowships", "Fellowships", GLFW.GLFW_KEY_P,
                 () -> PacketDistributor.sendToServer(new FellowshipNet.Open())));

@@ -63,5 +63,6 @@
     "lotr_port:morwaith": "mortal_enemy",
     "lotr_port:near_harad": "enemy",
     "lotr_port:utumno": "mortal_enemy"
-  }
+  },
+  "influence_range": 20
 }

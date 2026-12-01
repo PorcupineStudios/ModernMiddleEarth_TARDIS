@@ -49,5 +49,6 @@
     "mount_armor": "lotr_port:wood_elven_elk_armor"
   },
   "speech": "lotr_port:wood_elf/elf",
-  "quests": "lotr_port:wood_elf"
+  "quests": "lotr_port:wood_elf",
+  "alignment_bonus": 2.0
 }

@@ -29,5 +29,7 @@
   "names": "lotr_port:rhun_male",
   "buy": "lotr_port:rhun_lumberman_buy",
   "sell": "lotr_port:rhun_lumberman_sell",
-  "speech": "lotr_port:rhun/market_trader"
+  "speech": "lotr_port:rhun/market_trader",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

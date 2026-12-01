@@ -34,5 +34,6 @@
   },
   "names": "lotr_port:gondor_male",
   "speech": "lotr_port:gondor/swan_knight",
-  "quests": "lotr_port:gondor"
+  "quests": "lotr_port:gondor",
+  "alignment_bonus": 2.0
 }

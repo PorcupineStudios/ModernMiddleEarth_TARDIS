@@ -51,5 +51,6 @@
   },
   "names": "lotr_port:sindarin_male",
   "speech": "lotr_port:galadhrim/warrior",
-  "quests": "lotr_port:galadhrim"
+  "quests": "lotr_port:galadhrim",
+  "alignment_bonus": 2.0
 }

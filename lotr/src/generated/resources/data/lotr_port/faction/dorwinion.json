@@ -70,5 +70,6 @@
     "lotr_port:mordor": "mortal_enemy",
     "lotr_port:utumno": "mortal_enemy",
     "lotr_port:wood_elf": "ally"
-  }
+  },
+  "influence_range": 25
 }

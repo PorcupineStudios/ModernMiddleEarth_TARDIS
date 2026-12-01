@@ -45,5 +45,6 @@
   },
   "units": "lotr_port:wood_elf_captain",
   "speech": "lotr_port:wood_elf/captain",
-  "quests": "lotr_port:wood_elf"
+  "quests": "lotr_port:wood_elf",
+  "alignment_bonus": 5.0
 }

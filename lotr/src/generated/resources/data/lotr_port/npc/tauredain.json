@@ -25,5 +25,7 @@
   },
   "names": "lotr_port:tauredain_male",
   "speech": "lotr_port:tauredain/tauredain",
-  "quests": "lotr_port:tauredain"
+  "quests": "lotr_port:tauredain",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

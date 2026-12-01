@@ -31,5 +31,6 @@
   },
   "names": "lotr_port:dunlending_male",
   "speech": "lotr_port:dunlending/dunlending",
-  "quests": "lotr_port:dunland"
+  "quests": "lotr_port:dunland",
+  "alignment_bonus": 1.0
 }

@@ -57,5 +57,7 @@
   "buy": "lotr_port:bree_brewer_buy",
   "sell": "lotr_port:bree_brewer_sell",
   "speech": "lotr_port:bree/hobbit",
-  "quests": "lotr_port:bree"
+  "quests": "lotr_port:bree",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

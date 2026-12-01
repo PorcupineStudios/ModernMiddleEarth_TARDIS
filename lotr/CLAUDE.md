@@ -35,7 +35,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Simulated weather: storms moving over the map, wind round mountains, rain shadows, local weather, lightning, the wind for sails | `weather.md` |
 | Seas, mountains' snow and life, noise caves and aquifers, cave pockets, biome cave config, wood sets, tags, stonecutter, no vanilla monsters, waterlogging | `modern-middle-earth.md` (the to-do list: `modernize.md`) |
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
-| Factions, realms, pledging, kill alignment; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |
+| Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |
 | Animals and their spawning, mounts and NPC riders, Rhosgobel rabbits, the harness mod's hooks | `animals-mounts.md` |
 | LOTR structures: rolls, rates, overlaps, foundations, doors, template NPCs; natural NPC spawning; landmark sites (the Last Homely House) | `structures.md` |
 | Map screen, waypoints, fast travel and companions, mini-quests, the Red Book, the title screen map | `map-quests.md` |

@@ -40,5 +40,7 @@
   "names": "lotr_port:quenya_male",
   "buy": "lotr_port:galadhrim_trader_buy",
   "sell": "lotr_port:galadhrim_trader_sell",
-  "speech": "lotr_port:galadhrim/trader"
+  "speech": "lotr_port:galadhrim/trader",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

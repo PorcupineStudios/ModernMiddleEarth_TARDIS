@@ -47,5 +47,6 @@
   "names": "lotr_port:orc",
   "units": "lotr_port:dol_guldur_captain",
   "speech": "lotr_port:dol_guldur/chieftain",
-  "quests": "lotr_port:dol_guldur"
+  "quests": "lotr_port:dol_guldur",
+  "alignment_bonus": 5.0
 }

@@ -33,5 +33,6 @@
   },
   "names": "lotr_port:bree_male",
   "speech": "lotr_port:bree/ruffian",
-  "quests": "lotr_port:ruffian_brute"
+  "quests": "lotr_port:ruffian_brute",
+  "alignment_bonus": 0.0
 }

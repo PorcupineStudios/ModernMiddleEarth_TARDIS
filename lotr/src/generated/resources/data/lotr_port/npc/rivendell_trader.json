@@ -41,5 +41,7 @@
   "buy": "lotr_port:rivendell_trader_buy",
   "sell": "lotr_port:rivendell_trader_sell",
   "speech": "lotr_port:rivendell/trader",
-  "quests": "lotr_port:rivendell"
+  "quests": "lotr_port:rivendell",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

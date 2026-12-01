@@ -36,5 +36,7 @@
     ]
   },
   "speech": "lotr_port:gondor/man",
-  "quests": "lotr_port:gondor"
+  "quests": "lotr_port:gondor",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

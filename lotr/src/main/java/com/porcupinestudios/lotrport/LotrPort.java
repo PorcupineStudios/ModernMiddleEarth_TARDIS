@@ -141,6 +141,7 @@ public final class LotrPort {
         QuestNet.register(modBus);
         com.porcupinestudios.lotrport.npc.Traders.register(modBus);
         HudNet.register(modBus);
+        com.porcupinestudios.lotrport.net.FactionNet.register(modBus);
         com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
         com.porcupinestudios.lotrport.rig.Rigs.register(modBus);
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);
