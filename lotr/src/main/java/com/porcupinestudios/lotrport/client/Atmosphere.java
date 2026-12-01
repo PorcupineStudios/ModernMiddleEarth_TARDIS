@@ -53,6 +53,11 @@ public final class Atmosphere {
     static final String[] GRADE = {"saturation", "contrast", "warmth", "brightness", "vignette", "bloom", "grain",
             "aberration", "wobble", "blur", "smear"};
     private static final int G0 = 9;
+
+    /** The name of grade value {@code i} ("saturation", "contrast"...), or null. */
+    public static String gradeName(int i) {
+        return i >= 0 && i < GRADE.length ? GRADE[i] : null;
+    }
     private static final int SIZE = G0 + GRADE.length;
 
     /** The eased state: everything blends between "none" (vanilla) and the current look. */
@@ -247,6 +252,7 @@ public final class Atmosphere {
 
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager rm, ProfilerFiller p) {
+            com.porcupinestudios.lotrport.client.vfx.StormStyle.reload();
             List<Look> out = new ArrayList<>();
             files.forEach((id, json) -> {
                 try {

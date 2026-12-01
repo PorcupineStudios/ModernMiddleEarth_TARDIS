@@ -26,7 +26,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * canopy: leaves, trunks, webs and plants are looked through; single player only), {@code turn <yaw> <pitch>} (turn
  * the camera that many degrees every tick until {@code turn 0 0}: camera-motion checks), {@code shot <name>}
  * ({@code screenshots/<name>.png}), {@code keybind <glfw key>} (a key binding as if pressed: 77 opens the map),
- * {@code key <glfw key>} (a key in the open screen), {@code quit}; {@code #} starts a comment.
+ * {@code key <glfw key>} (a key in the open screen), {@code bolt [km]} (a sky lightning bolt that far ahead),
+ * {@code quit}; {@code #} starts a comment.
  */
 @EventBusSubscriber(modid = LotrPort.MOD_ID, value = Dist.CLIENT)
 public final class DevScript {
@@ -162,6 +163,8 @@ public final class DevScript {
                         mc.screen.keyPressed(Integer.parseInt(w[1]), 0, 0);
                     }
                 }
+                case "bolt" -> com.porcupinestudios.lotrport.client.vfx.SkyStorms.strikeAhead( // a sky bolt ahead
+                        w.length > 1 ? Double.parseDouble(w[1]) : 3);
                 case "close" -> mc.player.closeContainer();
                 case "noscreen" -> mc.setScreen(null); // any screen (the race picker on joining)
                 // the camera, as F5 turns it: first person, third person behind, third person in front

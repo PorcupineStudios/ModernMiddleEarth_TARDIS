@@ -87,4 +87,7 @@ debug map that shows windflow in an wind-arrow overlay ontop of the middle earth
 where they are, distant thunder, the map's weather overlay (key V); checked headless, plain and under Complementary.
 Distant Horizons: the storms are sky, so its far terrain covers them; not run with it here.
 
+The storm look (2026-12-01): a cool dark grade over packs, a low ceiling, rain veils, branching bolts drawn over a
+pack's frame (`lotr/docs/weather.md`).
+
 Next: Orodruin's ash on the wind, fog from the model (the valley mist), seasons tied to the calendar.

@@ -24,6 +24,7 @@ public final class ClientWeather {
     private static float thunder;
     private static float windU;
     private static float windV;
+    private static float cloud;
 
     private ClientWeather() {}
 
@@ -45,6 +46,20 @@ public final class ClientWeather {
                 Math.min(1, 0.2f + 0.5f * target.thunder() + 0.05f * Math.min(4, target.rain())) } : null;
     }
 
+    /** Cloud overhead (0-1), eased; 0 when the model doesn't drive the weather. */
+    public static float cloud() {
+        return active() ? cloud : 0;
+    }
+
+    /** Rain (0-1, as the level's rain) and thunder (0-1) here, eased; 0 when the model doesn't drive the weather. */
+    public static float rain() {
+        return active() ? rain : 0;
+    }
+
+    public static float thunder() {
+        return active() ? thunder : 0;
+    }
+
     /** The model's temperature here (C), or NaN. */
     public static float temperature() {
         return active() ? target.temperature() : Float.NaN;
@@ -62,6 +77,7 @@ public final class ClientWeather {
         float want = dry ? Math.max(target.level(), target.dust()) : target.level();
         rain += Math.clamp(want - rain, -0.01f, 0.01f);
         thunder += Math.clamp(target.thunder() - thunder, -0.01f, 0.01f);
+        cloud += Math.clamp(target.cloud() - cloud, -0.005f, 0.005f);
         windU += (target.windU() - windU) * 0.02f;
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);

@@ -38,6 +38,16 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   plain, a thunderstorm on the horizon by day and in silhouette at dusk with a frontal deck beside it; under
   Complementary the same, behind the pack's own cloud layers. Client config `vfx.skyStorms`. Distant Horizons itself
   not run.
+- **The storm look where you stand** (`client/vfx/StormStyle`, `SkyStorms` styleLayers; Nora 2026-12-01: "make the
+  shader version a little more stylized", dark moody storm skies and branching lightning as references): a cool, dark,
+  contrasty grade with a blue tint easing in with the local rain, thunder and cloud (through `client/ColorGrade`, so
+  over a shader pack's frame too, `pack_strength` 1.35 there, `vanilla_strength` 0.6), a short cool flash per strike;
+  a low storm ceiling (a seamless noise deck drifting with the wind, fading to the horizon); rain veils ringing the
+  horizon; lightning bolts as jagged branching strokes with a glow, half a second each, near ones while it thunders
+  here and at every distant strike. Under a shader pack the pack's fog covers anything drawn in the sky, so the bolts
+  are projected with the sky pass's camera and drawn over the finished frame (`SkyStorms.overlay`). Data
+  `assets/<ns>/weather/storm_style.json`; client config `vfx.stormStyle`. Checked headless
+  (`devscripts/weather_style.txt`, the dev script's `bolt [km]` forces a strike): plain and under Complementary.
 - **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
   wash, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
   wind every other cell (`Weathers.windMap`, ~50 KB) every two seconds while it is on.

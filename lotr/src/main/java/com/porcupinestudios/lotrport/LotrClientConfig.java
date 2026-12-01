@@ -114,6 +114,11 @@ public final class LotrClientConfig {
             .comment("Northern lights in the far north's night sky.")
             .define("vfx.aurora", true);
 
+    public static final ModConfigSpec.BooleanValue VFX_STORM_STYLE = BUILDER
+            .comment("The storm look where you stand: a cool, dark grade, a low storm ceiling, lightning bolts and",
+                    "flashes, rain veils on the horizon (stronger with a shader pack; data: weather/storm_style.json).")
+            .define("vfx.stormStyle", true);
+
     public static final ModConfigSpec.BooleanValue VFX_SKY_STORMS = BUILDER
             .comment("Storms you can see coming: the simulated weather's storms drawn in the sky where they are (cloud",
                     "towers, decks, rain curtains, lightning with thunder after its delay).")

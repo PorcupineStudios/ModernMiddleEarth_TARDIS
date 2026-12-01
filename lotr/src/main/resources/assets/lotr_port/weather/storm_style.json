@@ -1,0 +1,54 @@
+{
+  "_comment": "How a storm looks where you stand (client/vfx/StormStyle): the grade and tint it brings (offsets as in the atmosphere looks), the lightning flash, the low storm ceiling, bolts and rain veils (client/vfx/SkyStorms). Scaled by how stormy it is here (rain, thunder, cloud) and by pack_strength with a shader pack on, vanilla_strength without.",
+  "pack_strength": 1.35,
+  "vanilla_strength": 0.6,
+  "grade": {
+    "saturation": -0.25,
+    "contrast": 0.3,
+    "warmth": -0.55,
+    "brightness": -0.32,
+    "vignette": 0.38
+  },
+  "tint": [
+    0.34,
+    0.5,
+    0.82,
+    0.36
+  ],
+  "flash": {
+    "brightness": 0.3,
+    "tint": [
+      0.7,
+      0.8,
+      1.0,
+      0.22
+    ],
+    "decay": 0.15
+  },
+  "ceiling": {
+    "height": 18,
+    "radius": 220,
+    "color": [
+      0.2,
+      0.23,
+      0.3
+    ],
+    "alpha": 0.95,
+    "repeats": 8
+  },
+  "bolts": {
+    "per_minute": 9,
+    "near_km": [
+      1.5,
+      6
+    ]
+  },
+  "veils": {
+    "count": 14,
+    "km": [
+      5,
+      12
+    ],
+    "alpha": 0.55
+  }
+}

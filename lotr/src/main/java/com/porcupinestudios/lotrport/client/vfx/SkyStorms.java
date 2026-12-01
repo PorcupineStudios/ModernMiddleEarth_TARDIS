@@ -125,9 +125,10 @@ public final class SkyStorms {
 
     public static void render(ClientLevel level, Matrix4f sky, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        if (SEEN.isEmpty() || mc.player == null || !LotrClientConfig.VFX_SKY_STORMS.get()) {
+        if (mc.player == null) {
             return;
         }
+        boolean cellsOn = LotrClientConfig.VFX_SKY_STORMS.get();
         WeatherSettings s = WeatherSettings.get();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         long now = level.getGameTime();
@@ -136,6 +137,8 @@ public final class SkyStorms {
         float[] fog = RenderSystem.getShaderFogColor();
         float rainHere = level.getRainLevel(partialTick);
         textures();
+        lastView = new Matrix4f(sky);
+        lastProj = new Matrix4f(RenderSystem.getProjectionMatrix());
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -145,7 +148,7 @@ public final class SkyStorms {
         List<float[]> towers = new ArrayList<>();
         List<float[]> decks = new ArrayList<>();
         List<float[]> curtains = new ArrayList<>();
-        for (Seen seen : SEEN.values()) {
+        for (Seen seen : cellsOn ? SEEN.values() : List.<Seen>of()) {
             double age = now - seen.heard + partialTick;
             double sx = seen.vx * age;
             double sz = seen.vz * age;
@@ -198,6 +201,7 @@ public final class SkyStorms {
                     seen.flash = 1.2f;
                     seen.flashX = (float) c.x;
                     seen.flashZ = (float) c.z;
+                    bolt(hx, hz, Math.max(y0, yg + 2), yg, d);
                     if (d < 30000) { // heard within ~30 km, after the sound has come
                         long delay = (long) (d / 343 * 20);
                         THUNDER.add(new Pending(now + delay, eye.x + hx * 16, eye.z + hz * 16,
@@ -223,10 +227,349 @@ public final class SkyStorms {
         draw(sky, curtains, pack ? rainHard : rainTex, true);
         draw(sky, decks, pack ? deckHard : deckTex, false);
         draw(sky, towers, pack ? towerHard : towerTex, false);
+        if (LotrClientConfig.VFX_STORM_STYLE.get()) {
+            styleLayers(level, sky, eye, now, day, fog, pack);
+        }
         RenderSystem.enableCull();
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.defaultBlendFunc();
         thunder(level, now, eye);
+    }
+
+    // --- the storm overhead (client/vfx/StormStyle's data): rain veils, the low ceiling, bolts ---
+
+    /** A bolt on the sky dome: bearing, top and bottom (dome units), distance (m), shape seed, frames left. */
+    private static final class Bolt {
+        float hx;
+        float hz;
+        float top;
+        float bottom;
+        double metres;
+        long seed;
+        /** When it ends (System.nanoTime) and how long it lasts (s). */
+        long ends;
+        float seconds;
+        /** Its strokes, {lateral 0, height 0, lateral 1, height 1, width} in dome units, made once from the seed. */
+        List<float[]> segments;
+    }
+
+    /** The camera's matrices in the sky pass, for drawing bolts over a shader pack's frame. */
+    private static Matrix4f lastView = new Matrix4f();
+    private static Matrix4f lastProj = new Matrix4f();
+
+    private static final List<Bolt> BOLTS = new ArrayList<>();
+    private static ResourceLocation ceilingTex;
+    private static ResourceLocation whiteTex;
+    private static double ceilingU;
+    private static double ceilingV;
+    private static long lastNanos;
+
+    /** A strike {@code km} away in the direction the camera faces (dev scripts' {@code bolt}: shots of the drawing). */
+    public static void strikeAhead(double km) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        double yaw = Math.toRadians(mc.player.getYRot());
+        float hx = (float) -Math.sin(yaw);
+        float hz = (float) Math.cos(yaw);
+        double d = km * 1000;
+        bolt(hx, hz, (float) (DOME * Math.tan(Math.atan2(1000, d))), (float) (DOME * Math.tan(Math.atan2(-30, d))), d);
+    }
+
+    private static void bolt(float hx, float hz, float top, float bottom, double metres) {
+        Bolt b = new Bolt();
+        b.hx = hx;
+        b.hz = hz;
+        b.top = top;
+        b.bottom = bottom;
+        b.metres = metres;
+        b.seed = RANDOM.nextLong();
+        // half a second or so (a strike's few return strokes); dev script runs keep it longer, for the shots
+        b.seconds = (0.35f + 0.3f * RANDOM.nextFloat()) * (DEV ? 12 : 1);
+        b.ends = System.nanoTime() + (long) (b.seconds * 1e9);
+        BOLTS.add(b);
+        StormStyle.flash((float) Mth.clamp(5000 / metres, 0.15, 1));
+    }
+
+    private static void styleLayers(ClientLevel level, Matrix4f sky, Vec3 eye, long now, float day, float[] fog,
+            boolean pack) {
+        long nanos = System.nanoTime();
+        float dt = lastNanos == 0 ? 0 : Math.min(0.1f, (nanos - lastNanos) / 1e9f);
+        lastNanos = nanos;
+        float rain = com.porcupinestudios.lotrport.client.ClientWeather.rain();
+        float thunder = com.porcupinestudios.lotrport.client.ClientWeather.thunder();
+        float cloud = com.porcupinestudios.lotrport.client.ClientWeather.cloud();
+        float flash = StormStyle.flash();
+        // rain veils ringing the horizon while it rains here
+        if (rain > 0.08f) {
+            int count = (int) StormStyle.num("veils", "count", 14);
+            float[] km = StormStyle.pair("veils", "km", 5, 12);
+            List<float[]> veils = new ArrayList<>();
+            for (int k = 0; k < count; k++) {
+                double ang = (k + 0.37 * Math.sin(k * 12.9898)) / count * Math.PI * 2;
+                double dist = (km[0] + (km[1] - km[0]) * (0.5 + 0.5 * Math.sin(k * 78.233))) * 1000;
+                float hx = (float) Math.cos(ang);
+                float hz = (float) Math.sin(ang);
+                float w = (float) (DOME * Math.tan(Math.atan2(1800, dist)));
+                float y0 = (float) (DOME * Math.tan(Math.atan2(1100, dist)));
+                float yg = (float) (DOME * Math.tan(Math.atan2(-40, dist)));
+                float lit = 0.12f + 0.5f * day + flash * 0.6f;
+                float a = rain * StormStyle.num("veils", "alpha", 0.55f) * (0.6f + 0.4f * (float) Math.sin(now * 0.01 + k));
+                veils.add(new float[] { hx, hz, w, yg, y0, lit * 0.8f, lit * 0.85f, lit * 0.95f, a,
+                        (float) (now * 0.003 + k * 0.37) });
+            }
+            root(veils, pack);
+            draw(sky, veils, pack ? rainHard : rainTex, true);
+        }
+        // the low ceiling: a dark deck overhead, drifting with the wind, fading into the horizon
+        float overcast = Math.max(rain, smooth((cloud - 0.45f) / 0.4f));
+        float ca = overcast * StormStyle.num("ceiling", "alpha", 0.92f);
+        if (ca > 0.02f) {
+            float[] wind = com.porcupinestudios.lotrport.client.ClientWeather.wind();
+            if (wind != null) {
+                double repeats = StormStyle.num("ceiling", "repeats", 8);
+                ceilingU += wind[0] * dt * repeats * 0.0012; // drifting with the wind
+                ceilingV += wind[1] * dt * repeats * 0.0012;
+            }
+            float[] col = StormStyle.rgba(GsonHelperLite.array(StormStyle.data(), "ceiling", "color"), 0.22f, 0.25f, 0.31f, 1);
+            float light = 0.25f + 0.75f * day;
+            float r = Math.min(1, col[0] * light * 1.6f + flash * 0.55f);
+            float g = Math.min(1, col[1] * light * 1.6f + flash * 0.6f);
+            float b = Math.min(1, col[2] * light * 1.6f + flash * 0.7f);
+            if (pack) {
+                r = (float) Math.sqrt(r);
+                g = (float) Math.sqrt(g);
+                b = (float) Math.sqrt(b);
+            }
+            ceiling(sky, StormStyle.num("ceiling", "height", 18), StormStyle.num("ceiling", "radius", 220),
+                    StormStyle.num("ceiling", "repeats", 8), r, g, b, ca);
+        }
+        // bolts nearby while it thunders here
+        float perMinute = StormStyle.num("bolts", "per_minute", 7);
+        if (thunder > 0.25f && RANDOM.nextFloat() < perMinute / 60f * dt * thunder) {
+            float[] km = StormStyle.pair("bolts", "near_km", 1.5f, 6);
+            double dist = (km[0] + RANDOM.nextFloat() * (km[1] - km[0])) * 1000;
+            double ang = RANDOM.nextDouble() * Math.PI * 2;
+            float hx = (float) Math.cos(ang);
+            float hz = (float) Math.sin(ang);
+            float top = (float) (DOME * Math.tan(Math.atan2(1000, dist)));
+            float bottom = (float) (DOME * Math.tan(Math.atan2(-30, dist)));
+            bolt(hx, hz, top, bottom, dist);
+            THUNDER.add(new Pending(now + (long) (dist / 343 * 20), eye.x + hx * 16, eye.z + hz * 16,
+                    (float) Mth.clamp(6000 / dist, 0.3, 1)));
+        }
+        drawBolts(sky);
+    }
+
+    /** Packs square a mod's sky colour: give them the root. */
+    private static void root(List<float[]> quads, boolean pack) {
+        if (!pack) {
+            return;
+        }
+        for (float[] q : quads) {
+            q[5] = (float) Math.sqrt(q[5]);
+            q[6] = (float) Math.sqrt(q[6]);
+            q[7] = (float) Math.sqrt(q[7]);
+        }
+    }
+
+    /** A grid of quads at {@code height} over the camera, out to {@code radius}, alpha fading toward the edge. */
+    private static void ceiling(Matrix4f m, float height, float radius, float tile, float r, float g, float b, float a) {
+        RenderSystem.setShaderTexture(0, ceilingTex);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        int n = 16;
+        float step = 2 * radius / n;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                float x0 = -radius + i * step;
+                float z0 = -radius + j * step;
+                float[][] corners = { { x0, z0 }, { x0 + step, z0 }, { x0 + step, z0 + step }, { x0, z0 + step } };
+                for (float[] c : corners) {
+                    float d = (float) Math.hypot(c[0], c[1]) / radius;
+                    float fade = Math.max(0, 1 - d * d);
+                    // the deck bows down toward the horizon, as a low layer seen in perspective does
+                    float y = height - height * 0.6f * d * d;
+                    buf.addVertex(m, c[0], y, c[1])
+                            .setUv((float) (c[0] / (2 * radius) * tile + ceilingU), (float) (c[1] / (2 * radius) * tile + ceilingV))
+                            .setColor(r, g, b, a * fade);
+                }
+            }
+        }
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+    }
+
+    /** Each bolt as jagged strokes from the cloud base to the ground with branches; a glow, then the core. */
+    private static void drawBolts(Matrix4f m) {
+        if (BOLTS.isEmpty()) {
+            return;
+        }
+        for (Bolt bolt : BOLTS) {
+            if (bolt.segments == null) {
+                bolt.segments = new ArrayList<>();
+                float width = (float) Mth.clamp(0.12 * 4000 / bolt.metres, 0.05, 0.35);
+                stroke(bolt.segments, new Random(bolt.seed), 0, bolt.top, bolt.bottom, width * 0.5f, 30, 3);
+            }
+        }
+        // under a shader pack the pack's fog would hide them: drawn over its frame instead (overlay)
+        if (!com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+            RenderSystem.setShaderTexture(0, whiteTex);
+            RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                    com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+            BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
+                    DefaultVertexFormat.POSITION_TEX_COLOR);
+            for (Bolt bolt : BOLTS) {
+                if (!on(bolt)) {
+                    continue;
+                }
+                float rx = -bolt.hz;
+                float rz = bolt.hx;
+                for (float[] sg : bolt.segments) {
+                    for (int pass = 0; pass < 2; pass++) { // a soft blue glow, then the white core
+                        float w = pass == 0 ? sg[4] * 3.5f : sg[4];
+                        quadSegment(buf, m, bolt, rx, rz, sg[0], sg[1], sg[2], sg[3], w, pass == 0 ? 0.55f : 1,
+                                pass == 0 ? 0.65f : 1, 1, pass == 0 ? 0.35f : 1);
+                    }
+                }
+            }
+            MeshData mesh = buf.build();
+            if (mesh != null) {
+                BufferUploader.drawWithShader(mesh);
+            }
+            RenderSystem.defaultBlendFunc();
+            BOLTS.removeIf(b -> System.nanoTime() > b.ends);
+        }
+    }
+
+    /** Lit now: solid at first, then flickering out (the return strokes). */
+    private static boolean on(Bolt bolt) {
+        float left = (bolt.ends - System.nanoTime()) / 1e9f / bolt.seconds;
+        return left > 0 && (left > 0.45f || ((int) (left * 14)) % 2 == 0);
+    }
+
+    /**
+     * The bolts over a shader pack's finished frame (client/ColorGrade's layer over packs): each stroke projected with
+     * the camera of the sky pass and drawn full-bright in screen space, so the pack's fog doesn't swallow them.
+     */
+    public static void overlay(net.minecraft.client.gui.GuiGraphics g) {
+        if (BOLTS.isEmpty()) {
+            return;
+        }
+        Matrix4f pv = new Matrix4f(lastProj).mul(lastView);
+        int gw = g.guiWidth();
+        int gh = g.guiHeight();
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        RenderSystem.disableCull(); // strokes wind either way
+        RenderSystem.disableDepthTest();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        Matrix4f gm = g.pose().last().pose();
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        org.joml.Vector4f v = new org.joml.Vector4f();
+        for (Bolt bolt : BOLTS) {
+            if (bolt.segments == null || !on(bolt)) {
+                continue;
+            }
+            float rx = -bolt.hz;
+            float rz = bolt.hx;
+            for (float[] sg : bolt.segments) {
+                float[] a = screen(pv, v, bolt, rx, rz, sg[0], sg[1], gw, gh);
+                float[] b = screen(pv, v, bolt, rx, rz, sg[2], sg[3], gw, gh);
+                float[] edge = screen(pv, v, bolt, rx, rz, sg[0] + sg[4], sg[1], gw, gh);
+                if (a == null || b == null || edge == null) {
+                    continue;
+                }
+                float px = Math.clamp((float) Math.hypot(edge[0] - a[0], edge[1] - a[1]) * 0.35f, 0.6f, 2.2f);
+                line(buf, gm, a, b, px * 6, 0.45f, 0.55f, 1, 0.12f); // the glow
+                line(buf, gm, a, b, px * 2.2f, 0.7f, 0.8f, 1, 0.45f);
+                line(buf, gm, a, b, px, 1, 1, 1, 1); // the core
+            }
+        }
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        BOLTS.removeIf(b -> System.nanoTime() > b.ends);
+    }
+
+    private static float[] screen(Matrix4f pv, org.joml.Vector4f v, Bolt bolt, float rx, float rz, float lat, float y,
+            int gw, int gh) {
+        v.set(bolt.hx * DOME + rx * lat, y, bolt.hz * DOME + rz * lat, 1).mul(pv);
+        if (v.w <= 0.001f) {
+            return null;
+        }
+        return new float[] { (v.x / v.w * 0.5f + 0.5f) * gw, (1 - (v.y / v.w * 0.5f + 0.5f)) * gh };
+    }
+
+    private static void line(BufferBuilder buf, Matrix4f m, float[] a, float[] b, float w, float r, float g, float bl,
+            float al) {
+        float dx = b[0] - a[0];
+        float dy = b[1] - a[1];
+        float len = (float) Math.hypot(dx, dy);
+        if (len < 1e-3f) {
+            return;
+        }
+        float nx = -dy / len * w / 2;
+        float ny = dx / len * w / 2;
+        buf.addVertex(m, a[0] - nx, a[1] - ny, 0).setColor(r, g, bl, al);
+        buf.addVertex(m, b[0] - nx, b[1] - ny, 0).setColor(r, g, bl, al);
+        buf.addVertex(m, b[0] + nx, b[1] + ny, 0).setColor(r, g, bl, al);
+        buf.addVertex(m, a[0] + nx, a[1] + ny, 0).setColor(r, g, bl, al);
+    }
+
+    /** A jagged stroke from {@code top} to {@code bottom} with branches, into {@code out}. */
+    private static void stroke(List<float[]> out, Random r, float x, float top, float bottom, float width, int segments,
+            int branches) {
+        float px = x;
+        float py = top;
+        float span = top - bottom;
+        for (int k = 1; k <= segments; k++) {
+            float y = top - span * k / segments;
+            // sharp zig-zags: each step kinks sideways, now and then hard
+            float kink = (r.nextFloat() - 0.5f) * span / segments * (r.nextFloat() < 0.25f ? 5f : 2.2f);
+            float nx = px + kink;
+            out.add(new float[] { px, py, nx, y, width });
+            if (branches > 0 && k > 1 && k < segments - 3 && r.nextFloat() < 0.28f) {
+                stroke(out, new Random(r.nextLong()), nx, y, y - span * (0.12f + 0.3f * r.nextFloat()), width * 0.55f, 7,
+                        branches - 1);
+            }
+            px = nx;
+            py = y;
+        }
+    }
+
+    private static void quadSegment(BufferBuilder buf, Matrix4f m, Bolt bolt, float rx, float rz, float x0, float y0,
+            float x1, float y1, float w, float cr, float cg, float cb, float a) {
+        float cx = bolt.hx * DOME;
+        float cz = bolt.hz * DOME;
+        float h = w / 2;
+        buf.addVertex(m, cx + rx * (x0 - h), y0, cz + rz * (x0 - h)).setUv(0, 0).setColor(cr, cg, cb, a);
+        buf.addVertex(m, cx + rx * (x0 + h), y0, cz + rz * (x0 + h)).setUv(1, 0).setColor(cr, cg, cb, a);
+        buf.addVertex(m, cx + rx * (x1 + h), y1, cz + rz * (x1 + h)).setUv(1, 1).setColor(cr, cg, cb, a);
+        buf.addVertex(m, cx + rx * (x1 - h), y1, cz + rz * (x1 - h)).setUv(0, 1).setColor(cr, cg, cb, a);
+    }
+
+    private static float smooth(float x) {
+        x = Math.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    /** Reads a nested array from the style data without throwing. */
+    private static final class GsonHelperLite {
+        static com.google.gson.JsonArray array(com.google.gson.JsonObject o, String group, String key) {
+            if (!o.has(group) || !o.get(group).isJsonObject()) {
+                return null;
+            }
+            var g = o.getAsJsonObject(group);
+            return g.has(key) && g.get(key).isJsonArray() ? g.getAsJsonArray(key) : null;
+        }
     }
 
     private static void thunder(ClientLevel level, long now, Vec3 eye) {
@@ -271,6 +614,16 @@ public final class SkyStorms {
         if (towerTex != null) {
             return;
         }
+        ceilingTex = make("storm_ceiling", 256, 256, (u, v) -> {
+            // a low storm deck seen from below: dark bellies, lighter breaks, seamless (wraps every 4 cells)
+            double x = (u + 1) / 2 * 4;
+            double y = v * 4;
+            double n = 0.55 * wrapNoise(x, y, 4) + 0.3 * wrapNoise(x * 2, y * 2, 8) + 0.15 * wrapNoise(x * 4, y * 4, 16);
+            double a = 0.35 + 0.65 * smoothD((n - 0.25) / 0.5);
+            double lum = 0.35 + 0.95 * Math.pow(1 - n, 1.5); // dark bellies, light breaks
+            return new double[] { lum, a };
+        });
+        whiteTex = make("storm_white", 4, 4, (u, v) -> new double[] { 1, 1 });
         towerTex = make("storm_tower", 128, 128, TOWER);
         deckTex = make("storm_deck", 256, 64, DECK);
         rainTextures();
@@ -343,6 +696,34 @@ public final class SkyStorms {
         }
         return Minecraft.getInstance().getTextureManager().register(LotrPort.MOD_ID + "_" + name + (hard ? "_hard" : ""),
                 new DynamicTexture(img));
+    }
+
+    /** Value noise that repeats every {@code period} cells. */
+    private static double wrapNoise(double x, double y, int period) {
+        int xi = (int) Math.floor(x);
+        int yi = (int) Math.floor(y);
+        double tx = x - xi;
+        double ty = y - yi;
+        tx = tx * tx * (3 - 2 * tx);
+        ty = ty * ty * (3 - 2 * ty);
+        double a = cellHash(xi, yi, period) + (cellHash(xi + 1, yi, period) - cellHash(xi, yi, period)) * tx;
+        double b = cellHash(xi, yi + 1, period) + (cellHash(xi + 1, yi + 1, period) - cellHash(xi, yi + 1, period)) * tx;
+        return a + (b - a) * ty;
+    }
+
+    private static double cellHash(int x, int y, int period) {
+        x = Math.floorMod(x, period);
+        y = Math.floorMod(y, period);
+        long h = x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ period;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    private static double smoothD(double x) {
+        x = Math.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
     }
 
     private static double fbm(double x, double y) {

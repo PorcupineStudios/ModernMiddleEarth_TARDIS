@@ -1,0 +1,40 @@
+# The storm look where you stand (client/vfx/StormStyle, SkyStorms): under a thunderstorm in a low, the grade, the
+# low ceiling, rain veils and bolts; a burst of shots to catch a strike. Run plain and with -Piris. Seed 12345, save
+# "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 7000
+/spreadplayers 30000 -2000 0 1 false @s
+wait 600
+/tp @s ~ ~25 ~ 90 -6
+/lotr_weather clear
+/lotr_weather storm 22 -3000 0
+/lotr_weather thunderstorm 0 0
+wait 500
+shot style_01_under_storm
+bolt 3
+wait 6
+shot style_02_bolt
+bolt 1.6
+wait 6
+shot style_03_bolt_near
+wait 30
+shot style_04
+wait 15
+shot style_05
+/tp @s ~ ~ ~ 90 -40
+wait 6
+shot style_06_ceiling
+/time set 12300
+wait 120
+/tp @s ~ ~ ~ 60 -6
+wait 6
+shot style_07_dusk
+bolt 4
+wait 6
+shot style_08_dusk_bolt
+quit

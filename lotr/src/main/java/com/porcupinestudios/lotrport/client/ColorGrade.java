@@ -77,12 +77,15 @@ public final class ColorGrade {
     }
 
     private static void overShaderPack(GuiGraphics g, DeltaTracker delta) {
-        if (!IrisCompat.shaderPackInUse() || !LotrClientConfig.ATMOSPHERE_OVER_SHADER_PACKS.get()) {
+        if (!IrisCompat.shaderPackInUse()) {
             return;
         }
         g.flush();
-        draw(Minecraft.getInstance().gameRenderer.getMainCamera(), delta.getGameTimeDeltaPartialTick(false),
-                LotrClientConfig.ATMOSPHERE_SHADER_PACK_GRADING.get().floatValue());
+        if (LotrClientConfig.ATMOSPHERE_OVER_SHADER_PACKS.get()) {
+            draw(Minecraft.getInstance().gameRenderer.getMainCamera(), delta.getGameTimeDeltaPartialTick(false),
+                    LotrClientConfig.ATMOSPHERE_SHADER_PACK_GRADING.get().floatValue());
+        }
+        com.porcupinestudios.lotrport.client.vfx.SkyStorms.overlay(g); // lightning over the pack's fog
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
@@ -141,17 +144,23 @@ public final class ColorGrade {
         return (float) win.getWidth() / Math.max(1, win.getHeight());
     }
 
+    private static long lastFrame;
+
     private static void draw(Camera camera, double pt, float regionScale) {
         if (shader == null) {
             return;
         }
+        long now = System.nanoTime();
+        com.porcupinestudios.lotrport.client.vfx.StormStyle.tick(lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1e9f));
+        lastFrame = now;
         boolean region = LotrClientConfig.ATMOSPHERE_GRADE.get() && LotrClientConfig.ATMOSPHERE.get();
         boolean still = LotrClientConfig.ATMOSPHERE_REDUCE_MOTION.get();
         float strength = LotrClientConfig.ATMOSPHERE_STRENGTH.get().floatValue() * regionScale;
         float[] v = new float[UNIFORMS.length];
         boolean any = false;
         for (int i = 0; i < v.length; i++) {
-            float off = (region ? Atmosphere.grade(i, pt) * strength : 0) + RingSight.grade(i, pt);
+            float off = (region ? Atmosphere.grade(i, pt) * strength : 0) + RingSight.grade(i, pt)
+                    + com.porcupinestudios.lotrport.client.vfx.StormStyle.grade(i); // a storm's look and its flashes
             if (still && MOVING[i]) {
                 off = 0;
             }
@@ -165,6 +174,10 @@ public final class ColorGrade {
         float[] smear = smear(camera, still ? 0 : smearGrade * LotrClientConfig.ATMOSPHERE_SMEAR.get().floatValue());
         any |= smear[0] != 0 || smear[1] != 0;
         float[] tint = RingSight.tint(pt);
+        float[] storm = com.porcupinestudios.lotrport.client.vfx.StormStyle.tint();
+        if (storm[3] > tint[3]) { // the storm's tint where the Ring's is weaker
+            tint = storm;
+        }
         float[] glow = new float[3];
         float[] eye = RingSight.eye(camera, pt, glow);
         any |= tint[3] > 0.002f || eye[2] > 0.002f;
