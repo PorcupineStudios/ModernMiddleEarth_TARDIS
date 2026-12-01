@@ -115,5 +115,6 @@
     "lotr_port:rohan": "friend",
     "lotr_port:utumno": "mortal_enemy",
     "lotr_port:wood_elf": "friend"
-  }
+  },
+  "influence_range": 150
 }

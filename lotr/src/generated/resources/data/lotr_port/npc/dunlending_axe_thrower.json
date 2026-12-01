@@ -38,5 +38,6 @@
     "feet": "lotr_port:dunlending_boots"
   },
   "names": "lotr_port:dunlending_male",
-  "speech": "lotr_port:dunlending/dunlending"
+  "speech": "lotr_port:dunlending/dunlending",
+  "alignment_bonus": 2.0
 }

@@ -57,5 +57,6 @@
     "lotr_port:ranger_north": "enemy",
     "lotr_port:rohan": "mortal_enemy",
     "lotr_port:utumno": "mortal_enemy"
-  }
+  },
+  "influence_range": 35
 }

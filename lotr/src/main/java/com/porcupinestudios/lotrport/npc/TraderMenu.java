@@ -187,6 +187,7 @@ public class TraderMenu extends AbstractContainerMenu {
             carried.grow(goods.getCount());
         }
         npc.traded();
+        recordTrade(player);
         updateOpen();
         broadcastChanges();
     }
@@ -220,8 +221,15 @@ public class TraderMenu extends AbstractContainerMenu {
         offers.setChanged();
         Coins.give(sp, total);
         npc.traded();
+        recordTrade(sp);
         updateOpen();
         return true;
+    }
+
+    /** Counts the trade with the trader's faction (the Factions screen's record, LOTR's addTrade). */
+    private void recordTrade(ServerPlayer player) {
+        npc.faction().ifPresent(f -> com.porcupinestudios.lotrport.faction.Alignment.record(player, f,
+                s -> s.addTrade()));
     }
 
     @Override

@@ -67,6 +67,10 @@ public final class LotrRegistries {
     public static final Supplier<AttachmentType<String>> TITLE = ATTACHMENTS.register("title",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
+    /** The colour of the player's title (a chat colour name, "" = LOTR gold), chosen at the title screen. */
+    public static final Supplier<AttachmentType<String>> TITLE_COLOR = ATTACHMENTS.register("title_color",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
+
     /** The player's chosen LOTR shield id ("" for none); kept on death. */
     public static final Supplier<AttachmentType<String>> SHIELD = ATTACHMENTS.register("shield",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());

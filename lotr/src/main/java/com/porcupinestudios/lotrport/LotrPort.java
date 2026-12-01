@@ -141,6 +141,7 @@ public final class LotrPort {
         QuestNet.register(modBus);
         com.porcupinestudios.lotrport.npc.Traders.register(modBus);
         HudNet.register(modBus);
+        com.porcupinestudios.lotrport.net.FactionNet.register(modBus);
         com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
         com.porcupinestudios.lotrport.rig.Rigs.register(modBus);
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);
@@ -194,6 +195,12 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.npc.InvasionSpawner.register();
         com.porcupinestudios.lotrport.progress.Achievements.register();
         com.porcupinestudios.lotrport.progress.Titles.register();
+        com.porcupinestudios.lotrport.progress.Cosmetics.register(); // shield unlock rules from data
+        com.porcupinestudios.lotrport.progress.ShieldNet.register(modBus); // the shield screen, worn shields
+        com.porcupinestudios.lotrport.progress.TitleNet.register(modBus); // the title screen
+        com.porcupinestudios.lotrport.social.Fellowships.register(); // LOTR's fellowships on player groups
+        com.porcupinestudios.lotrport.social.FellowshipNet.register(modBus); // the fellowship screen
+        com.porcupinestudios.lotrport.palantir.Palantiri.register(modBus); // seeing-stones (docs/plans/palantiri.md)
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             LotrCommand.register(event.getDispatcher());
             FactionCommand.register(event.getDispatcher());
@@ -205,6 +212,7 @@ public final class LotrPort {
             com.porcupinestudios.lotrport.war.WarCommand.register(event.getDispatcher());
             com.porcupinestudios.lotrport.progress.Titles.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.progress.Cosmetics.registerCommands(event.getDispatcher());
+            com.porcupinestudios.lotrport.social.Fellowships.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.progress.Calendar.registerCommands(event.getDispatcher());
             AlignmentHud.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.world.Pregen.registerCommands(event.getDispatcher());

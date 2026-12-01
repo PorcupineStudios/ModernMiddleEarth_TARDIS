@@ -33,5 +33,6 @@
     "feet": "lotr_port:taurethrim_boots"
   },
   "names": "lotr_port:tauredain_male",
-  "speech": "lotr_port:tauredain/warrior"
+  "speech": "lotr_port:tauredain/warrior",
+  "alignment_bonus": 2.0
 }

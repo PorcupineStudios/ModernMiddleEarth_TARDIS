@@ -48,5 +48,6 @@
   "names": "lotr_port:orc",
   "units": "lotr_port:half_troll_warlord",
   "speech": "lotr_port:half_troll/warlord",
-  "quests": "lotr_port:half_troll"
+  "quests": "lotr_port:half_troll",
+  "alignment_bonus": 5.0
 }

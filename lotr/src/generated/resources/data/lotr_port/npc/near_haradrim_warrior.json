@@ -35,5 +35,6 @@
     "feet": "lotr_port:coast_southron_boots"
   },
   "names": "lotr_port:near_haradrim_male",
-  "speech": "lotr_port:near_harad/mercenary"
+  "speech": "lotr_port:near_harad/mercenary",
+  "alignment_bonus": 2.0
 }

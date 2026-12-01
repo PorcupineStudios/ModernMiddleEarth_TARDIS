@@ -42,5 +42,6 @@
     "ranged": "lotr_port:bow_of_harad"
   },
   "names": "lotr_port:umbar_male",
-  "speech": "lotr_port:near_harad/merchant"
+  "speech": "lotr_port:near_harad/merchant",
+  "alignment_bonus": 2.0
 }

@@ -64,6 +64,39 @@ public final class GoblinTests {
         LotrPort.LOG.info("[goblin test] Goblin Town: {} pieces; porch {}, landing {}, lake {}", plan.pieceCount(),
                 java.util.Arrays.toString(plan.doorway("front_porch")), java.util.Arrays.toString(plan.doorway("landing")),
                 java.util.Arrays.toString(plan.doorway("lake")));
+        LotrPort.LOG.info("[goblin test] Goblin Town's porch:{}", plan.summary.lines()
+                .filter(l -> l.contains("porch at")).findFirst().orElse(" none"));
+        helper.succeed();
+    }
+
+    /**
+     * Issue #144: the Front Porch fits any land. On each kind of land (a cliff, a gentle hillside, a ridge's crest,
+     * flat ground) the decoy porch's spec picks that land's variant at the spot, builds nothing standing above the
+     * land, and its mouth leads out under the sky and onto its porch floor ({@link GoblinRules#checkPorch}).
+     */
+    @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 400)
+    public static void frontPorchFitsEveryLand(GameTestHelper helper) {
+        com.google.gson.JsonObject spec = config(helper, "goblin_porches").spec().getAsJsonObject().deepCopy();
+        // the porch at the spot itself, not the best spot round it
+        spec.getAsJsonObject("porch").addProperty("search", 0);
+        java.util.Map<String, com.porcupinestudios.lotrport.world.delve.Ground> lands = new java.util.LinkedHashMap<>();
+        lands.put("cliff", (x, z) -> x < 0 ? 200.5 : 200.5 + Math.min(40, 1.5 * x));
+        lands.put("hillside", (x, z) -> 200.5 + 0.4 * x);
+        lands.put("crest", (x, z) -> 230.5 - 0.8 * Math.abs(x));
+        lands.put("sinkhole", (x, z) -> 200.5);
+        int[] at = {-1, 0, 0, 0};
+        int i = 0;
+        for (var e : lands.entrySet()) {
+            String[] variant = new String[1];
+            String wrong = GoblinRules.checkPorch(spec, helper.getLevel().getSeed(), e.getValue(), at[i++], 0, variant);
+            if (!e.getKey().equals(variant[0])) {
+                helper.fail(e.getKey() + " land got the " + variant[0] + " porch" + (wrong == null ? "" : ": " + wrong));
+            }
+            if (wrong != null) {
+                helper.fail(e.getKey() + " land: " + wrong);
+            }
+            LotrPort.LOG.info("[goblin test] {} land: a {} porch", e.getKey(), variant[0]);
+        }
         helper.succeed();
     }
 
@@ -93,7 +126,13 @@ public final class GoblinTests {
                     helper.fail("a decoy porch at " + porch[0] + " " + porch[2] + " has a chute");
                 }
             }
-            LotrPort.LOG.info("[goblin test] {}: {} copies over the Misty Mountains", id, plans.size());
+            java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+            for (DelvePlan p : plans) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:armed|a decoy), (\\w+)")
+                        .matcher(p.summary);
+                kinds.merge(m.find() ? m.group(1) : "?", 1, Integer::sum);
+            }
+            LotrPort.LOG.info("[goblin test] {}: {} copies over the Misty Mountains, porches {}", id, plans.size(), kinds);
         }
         helper.succeed();
     }
@@ -176,6 +215,31 @@ public final class GoblinTests {
             if (!got.equals("flat")) {
                 helper.fail(block + " at x 2 stayed " + got + " after its higher neighbour went");
             }
+        }
+        helper.succeed();
+    }
+
+    /** Issue #143: a rope rail grows an arm toward a standing lashed post or a rail across it, and drops it again. */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void ropeRailsMeetPostsAndTurnCorners(GameTestHelper helper) {
+        var rail = GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS,
+                Direction.Axis.Z);
+        BlockPos at = new BlockPos(2, 1, 2);
+        helper.setBlock(at, rail);
+        helper.setBlock(at.east(), GoblinBlocks.LASHED_POST.get().defaultBlockState());
+        if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
+            helper.fail("a rail beside a post has no arm toward it");
+        }
+        helper.setBlock(at.west(), rail.setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.WEST)) {
+            helper.fail("a rail beside a rail running across it has no arm toward it");
+        }
+        if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.NORTH)) {
+            helper.fail("a rail grew an arm toward nothing");
+        }
+        helper.setBlock(at.east(), Blocks.AIR.defaultBlockState());
+        if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
+            helper.fail("the arm stayed after the post went");
         }
         helper.succeed();
     }

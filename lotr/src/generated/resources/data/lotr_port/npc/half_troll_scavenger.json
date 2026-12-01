@@ -42,5 +42,6 @@
   "buy": "lotr_port:half_troll_scavenger_buy",
   "sell": "lotr_port:half_troll_scavenger_sell",
   "speech": "lotr_port:half_troll/scavenger",
-  "quests": "lotr_port:half_troll"
+  "quests": "lotr_port:half_troll",
+  "alignment_bonus": 2.0
 }

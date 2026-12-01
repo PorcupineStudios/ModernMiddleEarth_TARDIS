@@ -30,5 +30,7 @@
   "buy": "lotr_port:rhun_mason_buy",
   "sell": "lotr_port:rhun_mason_sell",
   "speech": "lotr_port:rhun/market_trader",
-  "quests": "lotr_port:rhun"
+  "quests": "lotr_port:rhun",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

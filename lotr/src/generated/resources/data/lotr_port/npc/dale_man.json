@@ -28,5 +28,7 @@
     ]
   },
   "speech": "lotr_port:dale/man",
-  "quests": "lotr_port:dale"
+  "quests": "lotr_port:dale",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

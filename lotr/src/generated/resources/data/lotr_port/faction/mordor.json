@@ -77,5 +77,6 @@
     "lotr_port:taurethrim": "mortal_enemy",
     "lotr_port:utumno": "mortal_enemy",
     "lotr_port:wood_elf": "mortal_enemy"
-  }
+  },
+  "influence_range": 80
 }

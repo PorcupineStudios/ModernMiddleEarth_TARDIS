@@ -77,5 +77,6 @@
     "lotr_port:ranger_north": "friend",
     "lotr_port:utumno": "mortal_enemy",
     "lotr_port:wood_elf": "friend"
-  }
+  },
+  "influence_range": 15
 }

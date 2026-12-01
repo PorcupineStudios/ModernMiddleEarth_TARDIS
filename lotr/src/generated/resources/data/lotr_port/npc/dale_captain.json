@@ -30,5 +30,6 @@
   },
   "names": "lotr_port:dale_male",
   "units": "lotr_port:dale_captain",
-  "speech": "lotr_port:dale/captain"
+  "speech": "lotr_port:dale/captain",
+  "alignment_bonus": 5.0
 }

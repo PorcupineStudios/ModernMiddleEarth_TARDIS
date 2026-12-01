@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
+    "look=dusty": {
       "model": "lotr_port:block/porch_floor"
+    },
+    "look=stone": {
+      "model": "minecraft:block/stone"
+    },
+    "look=gravel": {
+      "model": "minecraft:block/gravel"
+    },
+    "look=andesite": {
+      "model": "minecraft:block/andesite"
+    },
+    "look=tuff": {
+      "model": "minecraft:block/tuff"
+    },
+    "look=cobblestone": {
+      "model": "minecraft:block/cobblestone"
     }
   }
 }

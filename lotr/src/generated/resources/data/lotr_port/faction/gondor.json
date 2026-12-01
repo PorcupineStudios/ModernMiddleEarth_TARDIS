@@ -97,5 +97,6 @@
     "lotr_port:rhudel": "mortal_enemy",
     "lotr_port:rohan": "ally",
     "lotr_port:utumno": "mortal_enemy"
-  }
+  },
+  "influence_range": 60
 }

@@ -38,5 +38,6 @@
   },
   "names": "lotr_port:rohan_male",
   "speech": "lotr_port:rohan/warrior",
-  "quests": "lotr_port:rohan"
+  "quests": "lotr_port:rohan",
+  "alignment_bonus": 2.0
 }

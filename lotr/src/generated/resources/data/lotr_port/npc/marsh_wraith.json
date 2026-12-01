@@ -35,5 +35,7 @@
   "health": 50.0,
   "speed": 0.2,
   "attack": 2.0,
-  "speech": "lotr_port:tauredain/tauredain"
+  "speech": "lotr_port:tauredain/tauredain",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

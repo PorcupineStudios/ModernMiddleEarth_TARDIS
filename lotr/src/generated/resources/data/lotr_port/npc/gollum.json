@@ -30,5 +30,7 @@
   "health": 30.0,
   "speed": 0.25,
   "attack": 2.0,
-  "speech": "lotr_port:char/gollum"
+  "speech": "lotr_port:char/gollum",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

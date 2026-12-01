@@ -32,5 +32,6 @@
   "names": "lotr_port:nomad_male",
   "units": "lotr_port:nomad_warlord",
   "speech": "lotr_port:near_harad/mercenary",
-  "quests": "lotr_port:nomad"
+  "quests": "lotr_port:nomad",
+  "alignment_bonus": 5.0
 }

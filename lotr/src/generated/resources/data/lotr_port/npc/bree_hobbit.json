@@ -37,5 +37,7 @@
   "speed": 0.2,
   "attack": 2.0,
   "speech": "lotr_port:bree/hobbit",
-  "quests": "lotr_port:bree"
+  "quests": "lotr_port:bree",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

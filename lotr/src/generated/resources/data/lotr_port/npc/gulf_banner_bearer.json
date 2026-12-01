@@ -36,5 +36,6 @@
     "mount": "lotr_port:horse"
   },
   "names": "lotr_port:gulf_male",
-  "speech": "lotr_port:near_harad/mercenary"
+  "speech": "lotr_port:near_harad/mercenary",
+  "alignment_bonus": 2.0
 }

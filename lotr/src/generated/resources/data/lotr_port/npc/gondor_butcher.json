@@ -38,5 +38,7 @@
   "buy": "lotr_port:gondor_butcher_buy",
   "sell": "lotr_port:gondor_butcher_sell",
   "speech": "lotr_port:gondor/market_trader",
-  "quests": "lotr_port:gondor"
+  "quests": "lotr_port:gondor",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

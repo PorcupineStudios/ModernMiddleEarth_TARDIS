@@ -26,5 +26,6 @@
   },
   "names": "lotr_port:near_haradrim_male",
   "speech": "lotr_port:near_harad/merchant",
-  "quests": "lotr_port:harnennor"
+  "quests": "lotr_port:harnennor",
+  "alignment_bonus": 1.0
 }

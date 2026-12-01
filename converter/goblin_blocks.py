@@ -440,10 +440,29 @@ def models():
             "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
             "elements": [rope(y0 + 14, {"origin": [8, y0 + 15, 8], "axis": "x", "angle": -22.5, "rescale": True}),
                          knot(y0 + 15)]})
-    blockstate("rope_rail", {"variants": {
-        f"axis={a},half={h},slope={sl}": variant(
-            ("rope_rail" if sl == "flat" else "rope_rail_ramp") + ("" if h == "bottom" else "_top"), a, sl)
-        for a in ("x", "z") for h in ("bottom", "top") for sl in ("flat", "up", "down")}})
+        # an arm: the line's half from the middle out to the north edge, turned for the other sides
+        model(f"rope_rail_arm{suffix}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
+            "elements": [box([7, y0 + 10, 0], [9, y0 + 12, 8], {
+                "north": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "north"},
+                "east": {"uv": [0, 0, 8, 2], "texture": "#rope"}, "west": {"uv": [0, 0, 8, 2], "texture": "#rope"},
+                "up": {"uv": [0, 0, 2, 8], "texture": "#rope"}, "down": {"uv": [0, 0, 2, 8], "texture": "#rope"}})]})
+    # a line along its axis (the variants as for the bridge, in multipart form), plus an arm toward each side that
+    # meets a lashed post or a rail across it (flat rails only; ramps keep their line)
+    parts = []
+    for a in ("x", "z"):
+        for h in ("bottom", "top"):
+            for sl in ("flat", "up", "down"):
+                parts.append({"when": {"axis": a, "half": h, "slope": sl}, "apply": variant(
+                    ("rope_rail" if sl == "flat" else "rope_rail_ramp") + ("" if h == "bottom" else "_top"), a, sl)})
+    for side, yrot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for h in ("bottom", "top"):
+            ap = {"model": f"{NS}:block/rope_rail_arm" + ("" if h == "bottom" else "_top")}
+            if yrot:
+                ap["y"] = yrot
+            parts.append({"when": {side: "true", "half": h}, "apply": ap})
+    blockstate("rope_rail", {"multipart": parts})
 
     # cage: barred sides, solid-ish top and bottom
     model("goblin_cage", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout",
@@ -477,9 +496,13 @@ def models():
         "side": tex("goblin_straw"), "end": tex("goblin_straw_top")}})
     blockstate("goblin_straw", {"variants": {"": {"model": f"{NS}:block/goblin_straw"}}})
 
-    # porch floor: one block for the real porch and its decoys (what is under it decides), so nobody can tell
+    # porch floor: one block for the real porch and its decoys (what is under it decides), so nobody can tell;
+    # its look is the rock it passes for (the porch lays it in the same mix as the rock round it), dusty when crafted
     model("porch_floor", {"parent": "minecraft:block/cube_all", "textures": {"all": tex("porch_floor")}})
-    blockstate("porch_floor", {"variants": {"": {"model": f"{NS}:block/porch_floor"}}})
+    looks = {"dusty": f"{NS}:block/porch_floor"}
+    for rock in ("stone", "gravel", "andesite", "tuff", "cobblestone"):
+        looks[rock] = f"minecraft:block/{rock}"
+    blockstate("porch_floor", {"variants": {f"look={k}": {"model": m} for k, m in looks.items()}})
 
     for n in ("goblin_planks", "goblin_plank_slab", "goblin_plank_stairs", "lashed_post", "goblin_scaffold",
               "goblin_cage", "goblin_brazier", "goblin_straw", "porch_floor"):

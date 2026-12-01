@@ -10,6 +10,20 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import com.porcupinestudios.lotrport.content.LotrTorchBlock;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -130,6 +144,74 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
             }
         }
         compactDoubleChests(level, mine, box);
+        tidy(level, mine, box);
+    }
+
+    /** The plants LOTR's houses fill pots with (a tag); picked from the position, the same every run. */
+    public static final TagKey<Block> POT_PLANTS = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath("lotr_port", "pot_plants"));
+
+    /**
+     * Templates are placed without block updates, so what the template left unset showed raw (Lothlorien, #141):
+     * fences, walls and panes as lone posts, torches hung on air, empty flower pots. Sets the sides of fences, walls
+     * and panes from their neighbours, turns a torch to a side that holds it, and plants the pots.
+     */
+    public static void tidy(WorldGenLevel level, BoundingBox mine, BoundingBox box) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(mine.minX(), box.minX()); x <= Math.min(mine.maxX(), box.maxX()); x++) {
+            for (int z = Math.max(mine.minZ(), box.minZ()); z <= Math.min(mine.maxZ(), box.maxZ()); z++) {
+                for (int y = Math.max(mine.minY(), level.getMinBuildHeight());
+                        y <= Math.min(mine.maxY(), level.getMaxBuildHeight() - 1); y++) {
+                    BlockState state = level.getBlockState(at.set(x, y, z));
+                    Block block = state.getBlock();
+                    BlockState now = state;
+                    if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof IronBarsBlock) {
+                        now = Block.updateFromNeighbourShapes(state, level, at);
+                    } else if (block instanceof LotrTorchBlock || block instanceof WallTorchBlock) {
+                        now = heldTorch(state, level, at);
+                    } else if (state.is(Blocks.FLOWER_POT)) {
+                        now = potted(at);
+                    }
+                    if (now != state) {
+                        level.setBlock(at, now, 2);
+                    }
+                }
+            }
+        }
+    }
+
+    private static BlockState potted(BlockPos pos) {
+        List<Block> plants = BuiltInRegistries.BLOCK.getTag(POT_PLANTS)
+                .map(set -> set.stream().map(Holder::value)
+                        .sorted(Comparator.comparing(b -> BuiltInRegistries.BLOCK.getKey(b).toString())).toList())
+                .orElse(List.of());
+        if (plants.isEmpty()) {
+            return Blocks.FLOWER_POT.defaultBlockState();
+        }
+        int pick = Math.floorMod((int) ((pos.asLong() * 0x9E3779B97F4A7C15L) >>> 40), plants.size());
+        return plants.get(pick).defaultBlockState();
+    }
+
+    /** A torch whose side holds it stays; otherwise it turns to a side that does, or stands, or stays as it was. */
+    private static BlockState heldTorch(BlockState state, WorldGenLevel level, BlockPos pos) {
+        if (state.canSurvive(level, pos)) {
+            return state;
+        }
+        boolean lotr = state.getBlock() instanceof LotrTorchBlock;
+        DirectionProperty prop = lotr ? LotrTorchBlock.FACING : WallTorchBlock.FACING;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockState turned = state.setValue(prop, d);
+            if (turned.canSurvive(level, pos)) {
+                return turned;
+            }
+        }
+        if (lotr) {
+            BlockState standing = state.setValue(prop, Direction.UP);
+            if (standing.canSurvive(level, pos)) {
+                return standing;
+            }
+        }
+        return state;
     }
 
     /**

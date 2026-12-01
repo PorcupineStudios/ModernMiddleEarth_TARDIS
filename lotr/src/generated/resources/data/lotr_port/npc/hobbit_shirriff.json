@@ -55,5 +55,6 @@
   },
   "names": "lotr_port:hobbit_male",
   "speech": "lotr_port:hobbit/bounder",
-  "quests": "lotr_port:hobbit"
+  "quests": "lotr_port:hobbit",
+  "alignment_bonus": 2.0
 }

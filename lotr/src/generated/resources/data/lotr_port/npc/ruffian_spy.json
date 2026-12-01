@@ -45,5 +45,6 @@
   },
   "names": "lotr_port:dunlending_male",
   "speech": "lotr_port:bree/ruffian",
-  "quests": "lotr_port:ruffian_spy"
+  "quests": "lotr_port:ruffian_spy",
+  "alignment_bonus": 0.0
 }

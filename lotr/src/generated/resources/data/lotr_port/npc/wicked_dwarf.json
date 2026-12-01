@@ -35,5 +35,6 @@
   "names": "lotr_port:dwarf_male",
   "buy": "lotr_port:wicked_dwarf_buy",
   "sell": "lotr_port:wicked_dwarf_sell",
-  "speech": "lotr_port:dwarf/wicked"
+  "speech": "lotr_port:dwarf/wicked",
+  "alignment_bonus": 2.0
 }

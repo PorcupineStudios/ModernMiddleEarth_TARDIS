@@ -59,7 +59,7 @@ public final class FactionCommand {
                 .then(Commands.literal("pledge")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.literal("none").executes(ctx -> {
-                                    Pledges.unpledge(EntityArgument.getPlayer(ctx, "player"));
+                                    Pledges.release(EntityArgument.getPlayer(ctx, "player"));
                                     ctx.getSource().sendSuccess(() -> Component.literal("Unpledged"), true);
                                     return 1;
                                 }))

@@ -18,6 +18,10 @@ public final class LotrClientConfig {
             .comment("Move the alignment bar down from the top of the screen (GUI pixels).")
             .defineInRange("hud.alignmentYOffset", 0, -2000, 2000);
 
+    public static final ModConfigSpec.BooleanValue FEMININE_RANKS = BUILDER
+            .comment("Show the feminine form of faction ranks that have one (Lady for Lord...), as LOTR's option.")
+            .define("hud.feminineRanks", false);
+
     public static final ModConfigSpec.BooleanValue ONSCREEN_COMPASS = BUILDER
             .comment("LOTR's on-screen compass in the top right corner while in Middle-earth.")
             .define("hud.onscreenCompass", true);

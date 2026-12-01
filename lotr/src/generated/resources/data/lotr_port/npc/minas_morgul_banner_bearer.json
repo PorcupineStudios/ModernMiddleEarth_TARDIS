@@ -53,5 +53,6 @@
     "feet": "lotr_port:mordor_boots"
   },
   "names": "lotr_port:orc",
-  "speech": "lotr_port:mordor/orc"
+  "speech": "lotr_port:mordor/orc",
+  "alignment_bonus": 1.0
 }

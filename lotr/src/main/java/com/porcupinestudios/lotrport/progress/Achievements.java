@@ -61,6 +61,17 @@ public final class Achievements {
         return out;
     }
 
+    /** How many of LOTR's achievements the player has earned (LOTR's shields and fellowship limits count them). */
+    public static int count(ServerPlayer player) {
+        int n = 0;
+        for (AdvancementHolder adv : all(player.server).values()) {
+            if (player.getAdvancements().getOrStartProgress(adv).isDone()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) {
             return;

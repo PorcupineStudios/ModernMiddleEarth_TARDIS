@@ -35,5 +35,6 @@
   "health": 300.0,
   "speed": 0.2,
   "attack": 8.0,
-  "speech": "lotr_port:ent/mallorn_ent"
+  "speech": "lotr_port:ent/mallorn_ent",
+  "alignment_bonus": 50.0
 }

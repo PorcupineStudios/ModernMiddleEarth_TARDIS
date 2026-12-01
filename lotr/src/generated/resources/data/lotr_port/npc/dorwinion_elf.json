@@ -29,5 +29,6 @@
     "mainhand": "lotr_port:dorwinion_elven_dagger"
   },
   "speech": "lotr_port:dorwinion/elf",
-  "quests": "lotr_port:dorwinion_elf"
+  "quests": "lotr_port:dorwinion_elf",
+  "alignment_bonus": 2.0
 }

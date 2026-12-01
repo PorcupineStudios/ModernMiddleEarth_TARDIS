@@ -124,6 +124,10 @@ systems (a kingdom's own races, garrisons, invasions) can change or clear it.
 
 Condition `lotr_port:territory` (`holder`, `lotr_port:nobody`, `taken`) for quests, unlocks, story and research.
 
+Alignment reads borders too (2026-12-01): a faction's land is where its word reaches in full, and its
+`influence_range` past the edge (`faction/FactionInfluence`; `factions-npcs-races.md`, "Influence ranges"), so land
+taken in war carries the taker's influence with it.
+
 ## Settings
 
 `data/lotr_port/borders/settings.json`: `claim_radius`, `people_per_pixel`, `max_radius`, `recompute_ticks`,

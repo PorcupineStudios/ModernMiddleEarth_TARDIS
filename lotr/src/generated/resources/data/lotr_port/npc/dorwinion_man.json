@@ -22,5 +22,7 @@
   "attack": 2.0,
   "names": "lotr_port:dorwinion_male",
   "speech": "lotr_port:dorwinion/man",
-  "quests": "lotr_port:dorwinion"
+  "quests": "lotr_port:dorwinion",
+  "alignment_bonus": 1.0,
+  "civilian": true
 }

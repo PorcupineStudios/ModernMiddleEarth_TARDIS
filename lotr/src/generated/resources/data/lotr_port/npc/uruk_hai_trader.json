@@ -45,5 +45,7 @@
   "buy": "lotr_port:uruk_hai_trader_buy",
   "sell": "lotr_port:uruk_hai_trader_sell",
   "speech": "lotr_port:isengard/trader",
-  "quests": "lotr_port:isengard"
+  "quests": "lotr_port:isengard",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }

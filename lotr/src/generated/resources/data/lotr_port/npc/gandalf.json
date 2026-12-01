@@ -18,5 +18,7 @@
   "gear": {
     "mainhand": "lotr_port:glamdring"
   },
-  "speech": "lotr_port:char/gandalf"
+  "speech": "lotr_port:char/gandalf",
+  "alignment_bonus": 0.0,
+  "civilian": true
 }

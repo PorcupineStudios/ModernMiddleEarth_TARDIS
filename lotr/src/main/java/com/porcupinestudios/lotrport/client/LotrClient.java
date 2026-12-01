@@ -67,6 +67,13 @@ public final class LotrClient {
     public static final KeyMapping FAST_TRAVEL_KEY = new KeyMapping("key.lotr_port.fast_travel",
             KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, "key.categories.lotr_port");
 
+    /**
+     * Opens LOTR's menu (L, as LOTR's Menu key): achievements, map, factions, fellowships, titles, shields, options.
+     * Vanilla's advancements share L by default; the menu wins (its Achievements button opens them).
+     */
+    public static final KeyMapping MENU_KEY = new KeyMapping("key.lotr_port.menu", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_L, "key.categories.lotr_port");
+
     /** Opens the jukebox: the music that can play here, to take tracks out of the shuffle or play one now. */
     public static final KeyMapping JUKEBOX_KEY = new KeyMapping("key.lotr_port.jukebox", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_J, "key.categories.lotr_port");
@@ -78,6 +85,10 @@ public final class LotrClient {
     /** Opens the unit screen: your hired units and your colonies' soldiers. */
     public static final KeyMapping UNITS_KEY = new KeyMapping("key.lotr_port.units", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_U, "key.categories.lotr_port");
+
+    /** Opens LOTR's Factions screen (alignment, ranks, allies and enemies, pledging), as LOTR's menu did. */
+    public static final KeyMapping FACTIONS_KEY = new KeyMapping("key.lotr_port.factions", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_O, "key.categories.lotr_port");
 
     /** The alignment bar's faction: previous / next, LOTR's arrow keys. */
     public static final KeyMapping ALIGNMENT_PREV_KEY = new KeyMapping("key.lotr_port.alignment_prev",
@@ -106,11 +117,21 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.npc.Traders.interactHandler = TraderInteractScreen::open;
         QuestNet.bookHandler = RedBookScreen::show;
         HudNet.barHandler = LotrHud::receive;
+        ShieldDesigns.init();
+        com.porcupinestudios.lotrport.progress.TitleNet.listHandler = LotrTitlesScreen::show;
+        com.porcupinestudios.lotrport.progress.ShieldNet.capeHandler = CapeScreen::show;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.openHandler = PalantirScreen::open;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.visionHandler = PalantirScreen::see;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.battleHandler = PalantirScreen::battle;
+        com.porcupinestudios.lotrport.palantir.PalantirNet.closedHandler = PalantirScreen::closed;
+        com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
         com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
         com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
         com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
+        HudNet.drainHandler = LotrHud::drain;
+        com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;
         RigRenderer.init();
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;
         com.porcupinestudios.lotrport.colony.members.HallNet.hallHandler = HallScreen::show;
@@ -171,6 +192,7 @@ public final class LotrClient {
         event.register(Machines.UNSMELTERY_MENU.get(), MachineScreen::new);
         event.register(Machines.ARMOR_STAND_MENU.get(), MachineScreen::new);
         event.register(com.porcupinestudios.lotrport.content.pouch.Pouches.MENU.get(), PouchScreen::new);
+        event.register(com.porcupinestudios.lotrport.progress.ShieldNet.MENU.get(), ShieldScreen::new);
     }
 
     /**
@@ -278,6 +300,8 @@ public final class LotrClient {
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(MAP_KEY);
+        event.register(MENU_KEY);
+        event.register(FACTIONS_KEY);
         event.register(JUKEBOX_KEY);
         event.register(UNITS_KEY);
         event.register(RACE_ADMIN_KEY);

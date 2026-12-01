@@ -38,5 +38,6 @@
     "ranged": "lotr_port:rivendell_bow"
   },
   "speech": "lotr_port:rivendell/elf",
-  "quests": "lotr_port:rivendell"
+  "quests": "lotr_port:rivendell",
+  "alignment_bonus": 1.0
 }

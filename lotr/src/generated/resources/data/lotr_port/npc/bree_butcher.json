@@ -55,5 +55,7 @@
   },
   "buy": "lotr_port:bree_butcher_buy",
   "sell": "lotr_port:bree_butcher_sell",
-  "speech": "lotr_port:bree/hobbit"
+  "speech": "lotr_port:bree/hobbit",
+  "alignment_bonus": 2.0,
+  "civilian": true
 }
