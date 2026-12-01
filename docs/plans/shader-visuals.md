@@ -114,7 +114,9 @@ dark with shaders on, make sure the vibes stick with or without shaders"): what 
 looks' fog, storm fog, the weather model's fog) is now also drawn as a haze over the pack's frame by the colour grade,
 thickest at the horizon from the camera's pitch, no depth needed; looks have a `pack` block (extra grade under a pack,
 haze) and the dark lands use it; thick ash dims the day the same way with or without a pack; rainbows and lightning
-are drawn over the pack's frame (`lotr/docs/sky-and-atmosphere.md`, `lotr/docs/weather.md`).
+are drawn over the pack's frame only where the sky shows (`SkyMask`: the world's depth copied at the end of the
+level); Distant Horizons' far fog is told to close in with the vanilla fog (`compat/dh`, not yet seen working on a
+real GPU) (`lotr/docs/sky-and-atmosphere.md`, `lotr/docs/weather.md`).
 
 Next: 7 (Distant Horizons LODs from the map), 2 (region skies in the biomes), 8 (the Supplemental Patches add-on,
 now possible on the BIOME_ ids), 9 (runtime PBR maps).

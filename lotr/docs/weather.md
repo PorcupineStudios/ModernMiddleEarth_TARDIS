@@ -70,7 +70,8 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
 - **Seas as warm as the land round them** (2026-12-01): the biome map gives every sea vanilla's temperate ocean
   temperature, so the Ice Bay of Forochel was as warm as Belfalas, and the far north got 75 mm of snow in four calm
   winter days (Eriador 20) under cloud 98% of the time. Within `sea_from_land_km` (120) of land a cell's water now
-  takes the nearby land's temperature (`Terrain`); the far north gets 4 mm and clear skies (the northern lights show).
+  takes the nearby land's temperature (`Terrain`); the far north gets 4 mm and clear skies, and the northern lights
+  show over Forodwaith at night, plain and under Complementary (its sky program draws them; `devscripts/aurora_shots.txt`).
   GameTest `theFarNorthIsDry`.
 - **The Darkness out of Mordor** (2026-12-01, the War of the Ring): `/lotr_weather darkness [days]` (ops; 0 ends it;
   default `darkness_days` 5). Orodruin pours out `darkness_ash` times its ash and the plume rides a wind from
