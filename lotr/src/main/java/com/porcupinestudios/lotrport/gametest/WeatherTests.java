@@ -29,7 +29,7 @@ public final class WeatherTests {
     private WeatherTests() {}
 
     /** A fresh model on the shared terrain grid. */
-    private static WeatherSim sim(GameTestHelper helper) {
+    static WeatherSim sim(GameTestHelper helper) {
         synchronized (WeatherTests.class) {
             if (base == null) {
                 long start = System.nanoTime();
@@ -42,7 +42,7 @@ public final class WeatherTests {
     }
 
     /** Steps with no storms (each new one taken away), for the shape of the climate alone. */
-    private static void calm(WeatherSim sim, int steps, long day) {
+    static void calm(WeatherSim sim, int steps, long day) {
         int every = WeatherSettings.get().stepTicks;
         for (int k = 0; k < steps; k++) {
             sim.step(day + (long) k * every);

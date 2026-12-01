@@ -107,5 +107,7 @@
   "darkness_speed": 9,
   "darkness_days": 5,
   "ash_shade": 0.8,
-  "sea_from_land_km": 120
+  "sea_from_land_km": 120,
+  "lowland_m": 800,
+  "lowland_km": 150
 }

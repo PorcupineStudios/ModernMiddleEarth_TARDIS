@@ -47,6 +47,13 @@ public final class Weathers {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new WeatherSettings.Loader()));
+        // the seasons ride on the weather model (season/Seasons)
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(
+                new com.porcupinestudios.lotrport.season.Seasons.Loader()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) ->
+                com.porcupinestudios.lotrport.season.Seasons.learnBiomes(e.getServer().registryAccess()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
+                com.porcupinestudios.lotrport.season.Seasons.registerCommands(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(Weathers::load);
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);

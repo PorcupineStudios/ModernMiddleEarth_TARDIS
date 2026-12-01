@@ -292,6 +292,7 @@ public final class Atmosphere {
             com.porcupinestudios.lotrport.client.vfx.StormStyle.reload();
             DateSplash.reload();
             PackLook.reload();
+            SeasonLook.reload();
             List<Look> out = new ArrayList<>();
             files.forEach((id, json) -> {
                 try {

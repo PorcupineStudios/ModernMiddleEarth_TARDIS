@@ -108,6 +108,7 @@ public final class LotrClient {
         Atmosphere.init();
         QuagmireView.init();
         ColorGrade.init();
+        SeasonLook.init();
         com.porcupinestudios.lotrport.client.vfx.Vfx.init();
         RingSight.init();
         event.enqueueWork(WoodSetRenderers::setup);

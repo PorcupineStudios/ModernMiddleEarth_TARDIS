@@ -174,7 +174,7 @@ public final class WeatherSim {
     }
 
     /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
-    static double yearFraction(long dayTime, WeatherSettings s) {
+    public static double yearFraction(long dayTime, WeatherSettings s) {
         if (s.calendarSeasons) { // the Shire Reckoning's year, from Yule (midwinter)
             return com.porcupinestudios.lotrport.progress.Calendar.yearFraction(dayTime);
         }

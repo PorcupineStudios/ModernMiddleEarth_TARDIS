@@ -23,6 +23,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.planets.add(provider);
     }
 
+    /** The season at a place: colours, snow, crops ({@link Providers#season}). */
+    public void season(SeasonProvider provider) {
+        builder.seasons.add(provider);
+    }
+
     /** The wind at a place, for sails, windmills and the like ({@link Providers#wind}). */
     public void wind(WindProvider provider) {
         builder.winds.add(provider);

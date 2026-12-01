@@ -33,6 +33,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Plants, flowers, reeds, plant census and tuning, shaders, trees and tree placement, saplings, tree records and felling, decoration heightmaps | `worldgen-plants.md` |
 | Forest floor, fog and region looks, colour grading, sky; visual effects (particles, valley mist, sun shafts, aurora, storms, shader-pack hooks) | `sky-and-atmosphere.md`; dark-land effects and the Ring's look: `ring-and-looks.md` |
 | Simulated weather: storms moving over the map, wind round mountains, rain shadows, local weather, lightning, the wind for sails | `weather.md` |
+| Seasons: the year, snow and ice from the weather's temperature, the thaw, seasonal grass and leaf colours, the seasonal grade | `seasons.md` |
 | Seas, mountains' snow and life, noise caves and aquifers, cave pockets, biome cave config, wood sets, tags, stonecutter, no vanilla monsters, waterlogging | `modern-middle-earth.md` (the to-do list: `modernize.md`) |
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
 | Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |

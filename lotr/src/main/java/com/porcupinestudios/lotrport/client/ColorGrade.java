@@ -174,7 +174,8 @@ public final class ColorGrade {
             float base = Atmosphere.grade(i, pt) * strength
                     + Atmosphere.packGrade(i, pt) * packK;
             float off = (region ? base : 0) + RingSight.grade(i, pt)
-                    + com.porcupinestudios.lotrport.client.vfx.StormStyle.grade(i); // a storm's look and its flashes
+                    + com.porcupinestudios.lotrport.client.vfx.StormStyle.grade(i) // a storm's look and its flashes
+                    + SeasonLook.grade(i, pt); // the season's light
             if (still && MOVING[i]) {
                 off = 0;
             }

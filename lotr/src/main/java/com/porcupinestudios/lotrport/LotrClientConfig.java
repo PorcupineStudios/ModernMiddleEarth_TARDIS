@@ -127,6 +127,14 @@ public final class LotrClientConfig {
             .comment("Northern lights in the far north's night sky.")
             .define("vfx.aurora", true);
 
+    public static final ModConfigSpec.BooleanValue VFX_SEASON_COLOURS = BUILDER
+            .comment("Grass and leaves change colour with Middle-earth's seasons (data: season/colours.json).")
+            .define("vfx.seasonColours", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_SEASON_GRADE = BUILDER
+            .comment("A seasonal colour grade in Middle-earth: warm autumn light, a cold pale winter.")
+            .define("vfx.seasonGrade", true);
+
     public static final ModConfigSpec.BooleanValue VFX_STORM_STYLE = BUILDER
             .comment("The storm look where you stand: a cool, dark grade, a low storm ceiling, lightning bolts and",
                     "flashes, rain veils on the horizon (stronger with a shader pack; data: weather/storm_style.json).")

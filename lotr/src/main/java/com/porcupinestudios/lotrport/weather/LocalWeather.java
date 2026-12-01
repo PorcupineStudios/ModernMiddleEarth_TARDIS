@@ -28,6 +28,15 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         return rain > s.rainThreshold;
     }
 
+    /** The model's temperature (C) at a block: the cell's, carried to this height by the lapse rate. */
+    public static double temperature(WeatherSim.Snapshot snap, double x, double y, double z, double seaLevel) {
+        WeatherSettings s = WeatherSettings.get();
+        Terrain t = snap.t();
+        double ground = t.sample(t.height, x, z);
+        double here = Math.max(0, y - seaLevel) * s.verticalScale;
+        return t.sample(snap.temp(), x, z) - s.lapse * (here - ground) / 1000;
+    }
+
     public static LocalWeather at(WeatherSim.Snapshot snap, double x, double y, double z, double seaLevel, long now) {
         if (snap == null) {
             return CLEAR;

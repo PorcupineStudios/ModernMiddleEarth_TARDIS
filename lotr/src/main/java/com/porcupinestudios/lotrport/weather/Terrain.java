@@ -115,6 +115,30 @@ public final class Terrain {
             double t = landT[k] + water[k] * sT; // landT is already a share of 16
             baseTemp[k] = (float) (s.tempScale * t + s.tempOffset);
         }
+        // High ground is as cold as its height makes it: a biome's temperature is its lowland's, so a mountain cell
+        // takes the lowland round it (within lowland_km, cells under lowland_m) less the lapse rate for the height
+        // between, or its biome's if colder (the Misty Mountains' peaks had kept summer warmth, 8 C at 11 km)
+        float[] lowW = new float[n];
+        float[] lowT = new float[n];
+        float[] lowH = new float[n];
+        for (int k = 0; k < n; k++) {
+            if (height[k] < s.lowlandM && water[k] < 0.5f) {
+                lowW[k] = 1;
+                lowT[k] = baseTemp[k];
+                lowH[k] = height[k];
+            }
+        }
+        int rl = (int) Math.max(1, Math.round(s.lowlandKm * 1000 / (s.metresPerBlock * cell)));
+        float[] bw = blur(lowW, rl, 3);
+        float[] bt = blur(lowT, rl, 3);
+        float[] bh = blur(lowH, rl, 3);
+        for (int k = 0; k < n; k++) {
+            if (height[k] >= s.lowlandM && bw[k] > 1e-3) {
+                double lowland = bt[k] / bw[k];
+                double above = height[k] - bh[k] / bw[k];
+                baseTemp[k] = (float) Math.min(baseTemp[k], lowland - s.lapse * above / 1000);
+            }
+        }
         inland = blur(water, Math.max(1, 12288 / cell), 3); // ~12 km
         for (int k = 0; k < n; k++) {
             inland[k] = 1 - Math.min(1, inland[k] * 2.5f);

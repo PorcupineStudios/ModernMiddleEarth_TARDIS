@@ -1,0 +1,38 @@
+# The seasons in the Shire (run plain and with -Piris): mid summer, mid autumn, mid winter with a storm left to snow,
+# mid spring; the same view each time. Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/time set 6000
+/lotr_season summer
+wait 400
+/tp @s 704 ~12 -320 -60 12
+wait 300
+/lotr_season
+shot season_01_summer
+/time set 6000
+/lotr_season autumn
+wait 500
+shot season_02_autumn
+/time set 6000
+/lotr_season winter
+/lotr_weather storm 25
+/tick sprint 3000
+wait 600
+/lotr_season
+/lotr_weather
+shot season_03_winter
+/lotr_weather clear
+/time set 6000
+/lotr_season spring
+/tick sprint 2400
+wait 600
+/lotr_season
+shot season_04_spring
+quit

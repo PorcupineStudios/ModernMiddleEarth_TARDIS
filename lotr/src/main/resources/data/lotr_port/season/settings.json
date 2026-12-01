@@ -1,0 +1,10 @@
+{
+  "comment": "Seasons in Middle-earth (season/Seasons, docs/plans/seasons.md). The year is the Shire Reckoning's (weather settings' seasons_from_calendar). Temperatures in C, from the weather model where it happens.",
+  "lag": 0.0,
+  "snow_below": 0.5,
+  "freeze_below": -2.0,
+  "snow_melt_above": 2.0,
+  "snow_melt_chance": 0.35,
+  "ice_melt_above": 1.5,
+  "ice_melt_chance": 0.2
+}

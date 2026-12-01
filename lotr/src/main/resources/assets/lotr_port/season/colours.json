@@ -1,0 +1,131 @@
+{
+  "comment": "Seasonal grass and leaf colours and the seasonal grade in Middle-earth (client/SeasonLook, docs/plans/seasons.md). Each season's tint is blended into the biome's colour by its amount, eased across the year; scaled by how cold the biome is (full at a base temperature of cold_full or less, none at warm_none or more). 'biomes' override by id or prefix*; 'fixed' biomes never change. Colours step on steps times a year (each step re-meshes the chunks in view).",
+  "steps": 96,
+  "cold_full": 0.7,
+  "warm_none": 1.3,
+  "grass": {
+    "winter": {
+      "tint": "#9c8f62",
+      "amount": 0.4
+    },
+    "spring": {
+      "tint": "#7ed957",
+      "amount": 0.25
+    },
+    "summer": {
+      "tint": "#000000",
+      "amount": 0.0
+    },
+    "autumn": {
+      "tint": "#b39b50",
+      "amount": 0.35
+    }
+  },
+  "foliage": {
+    "winter": {
+      "tint": "#86704a",
+      "amount": 0.75
+    },
+    "spring": {
+      "tint": "#9be66a",
+      "amount": 0.3
+    },
+    "summer": {
+      "tint": "#000000",
+      "amount": 0.0
+    },
+    "autumn": {
+      "tint": "#d6711e",
+      "amount": 0.62
+    }
+  },
+  "biomes": {
+    "lothlorien*": {
+      "comment": "Mallorn leaves turn gold in autumn and do not fall till spring",
+      "foliage": {
+        "winter": {
+          "tint": "#e0b030",
+          "amount": 0.55
+        },
+        "spring": {
+          "tint": "#d8d060",
+          "amount": 0.25
+        },
+        "summer": {
+          "tint": "#000000",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0c030",
+          "amount": 0.7
+        }
+      }
+    },
+    "northern_golden_larchwoods": {
+      "foliage": {
+        "winter": {
+          "tint": "#a08860",
+          "amount": 0.6
+        },
+        "spring": {
+          "tint": "#a8e870",
+          "amount": 0.3
+        },
+        "summer": {
+          "tint": "#000000",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0b828",
+          "amount": 0.75
+        }
+      }
+    }
+  },
+  "fixed": [
+    "imladris_autumn_woods",
+    "mordor*",
+    "gorgoroth",
+    "udun",
+    "nan_ungol",
+    "dagorlad",
+    "brown_lands*",
+    "eastern_desolation*",
+    "far_harad*",
+    "near_harad*",
+    "harad_mountains",
+    "haradwaith*",
+    "harnedor*",
+    "gulf_harad*",
+    "umbar*",
+    "last_desert",
+    "lostladen",
+    "tauredain*",
+    "taurethrim*",
+    "*ocean"
+  ],
+  "grade_strength": 1.0,
+  "grade_pack_strength": 1.2,
+  "grade": {
+    "winter": {
+      "saturation": -0.12,
+      "warmth": -0.12,
+      "contrast": 0.03,
+      "brightness": 0.01
+    },
+    "spring": {
+      "saturation": 0.06,
+      "warmth": -0.02,
+      "brightness": 0.02
+    },
+    "summer": {
+      "saturation": 0.04,
+      "warmth": 0.06
+    },
+    "autumn": {
+      "saturation": -0.02,
+      "warmth": 0.16,
+      "contrast": 0.02
+    }
+  }
+}
