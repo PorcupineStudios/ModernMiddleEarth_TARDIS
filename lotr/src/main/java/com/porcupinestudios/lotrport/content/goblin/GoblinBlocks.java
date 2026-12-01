@@ -462,5 +462,32 @@ public final class GoblinBlocks {
                 GoblinTraps.spring(server, pos, null);
             }
         }
+
+        /**
+         * The block a floor of this look passes for (stone, gravel...), or null for the dusty look, which is its own.
+         * Jade shows the disguise (compat/jade), and pick-block gives it, so neither gives the trap away (Aaron
+         * 2026-12-01: WAILA "breaks immersion by showing it's the goblin trap block").
+         */
+        public static BlockState disguise(BlockState state) {
+            if (!(state.getBlock() instanceof PorchFloorBlock)) {
+                return null;
+            }
+            return switch (state.getValue(LOOK)) {
+                case STONE -> net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+                case GRAVEL -> net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState();
+                case ANDESITE -> net.minecraft.world.level.block.Blocks.ANDESITE.defaultBlockState();
+                case TUFF -> net.minecraft.world.level.block.Blocks.TUFF.defaultBlockState();
+                case COBBLESTONE -> net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+                case DUSTY -> null;
+            };
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level,
+                                                                    BlockPos pos, BlockState state) {
+            BlockState look = disguise(state);
+            return look != null ? new net.minecraft.world.item.ItemStack(look.getBlock())
+                    : super.getCloneItemStack(level, pos, state);
+        }
     }
 }

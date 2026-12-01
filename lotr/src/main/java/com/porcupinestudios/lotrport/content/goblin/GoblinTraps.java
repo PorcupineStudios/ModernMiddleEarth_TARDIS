@@ -83,8 +83,8 @@ public final class GoblinTraps {
     private static final CodecJsonLoader<Settings> LOADER = new CodecJsonLoader<>("goblin_traps", Settings.CODEC);
     private static final String FILE = "lotr_port_goblin_traps";
 
-    /** A player standing on an armed floor: since when, where, and the tick it springs. */
-    private record Standing(BlockPos pos, long since, long springs) {}
+    /** A player standing on an armed floor: where, since when, the tick it springs, and when last on it. */
+    private record Standing(BlockPos pos, long since, long springs, long lastOn) {}
 
     private static final Map<UUID, Standing> STANDING = new HashMap<>();
 
@@ -448,12 +448,11 @@ public final class GoblinTraps {
     }
 
     private static void stand(ServerLevel level, ServerPlayer player, long now, Settings s) {
-        BlockPos below = player.getOnPos();
-        BlockState state = level.getBlockState(below);
-        boolean armed = !player.isSpectator() && armed(level, below, s.minDrop());
+        BlockPos below = player.isSpectator() || !player.onGround() ? null : armedUnder(level, player, s.minDrop());
         Standing st = STANDING.get(player.getUUID());
-        if (!armed) {
-            if (st != null) {
+        if (below == null) {
+            // a step off (onto the rock beside it, or a hop) doesn't start the count again; walking away does
+            if (st != null && now - st.lastOn() > STEP_OFF_TICKS) {
                 STANDING.remove(player.getUUID());
             }
             return;
@@ -461,17 +460,45 @@ public final class GoblinTraps {
         if (st == null) {
             int lo = s.triggerTicks().get(0);
             int hi = s.triggerTicks().get(s.triggerTicks().size() - 1);
-            st = new Standing(below.immutable(), now, now + lo + level.random.nextInt(Math.max(1, hi - lo + 1)));
-            STANDING.put(player.getUUID(), st);
+            st = new Standing(below.immutable(), now, now + lo + level.random.nextInt(Math.max(1, hi - lo + 1)), now);
+        } else {
+            st = new Standing(below.immutable(), st.since(), st.springs(), now);
         }
-        if (now >= st.springs) {
+        STANDING.put(player.getUUID(), st);
+        if (now >= st.springs()) {
             STANDING.remove(player.getUUID());
             spring(level, below, player);
-        } else if (now >= st.springs - s.warnTicks() && now % 6 == 0) {
+        } else if (now >= st.springs() - s.warnTicks() && now % 6 == 0) {
             // grit trickles from the roof and the floor creaks
-            BlockParticleOption dust = new BlockParticleOption(ParticleTypes.FALLING_DUST, state);
+            BlockParticleOption dust = new BlockParticleOption(ParticleTypes.FALLING_DUST, level.getBlockState(below));
             level.sendParticles(dust, player.getX(), player.getY() + 3, player.getZ(), s.dust(), 2.0, 0.3, 2.0, 0);
             level.playSound(null, below, SoundEvents.GRAVEL_STEP, SoundSource.BLOCKS, 0.6f, 0.7f);
         }
+    }
+
+    /** How long a player may be off the floor (a step onto the rock beside it, a jump) before the count starts over. */
+    private static final int STEP_OFF_TICKS = 30;
+
+    /**
+     * An armed porch floor block under any part of the player's feet, or null. Before 2026-12-01 only the block
+     * under the player's middle counted ({@code getOnPos}), so standing half on the rock beside the floor, or
+     * stepping about, kept the count from ever running out (Aaron: the doors only opened after a block update).
+     */
+    static BlockPos armedUnder(ServerLevel level, ServerPlayer player, int minDrop) {
+        AABB box = player.getBoundingBox();
+        int y = net.minecraft.util.Mth.floor(box.minY - 0.05);
+        BlockPos centre = player.getOnPos();
+        if (armed(level, centre, minDrop)) {
+            return centre;
+        }
+        for (double x : new double[] {box.minX + 0.01, box.maxX - 0.01}) {
+            for (double z : new double[] {box.minZ + 0.01, box.maxZ - 0.01}) {
+                BlockPos p = BlockPos.containing(x, y, z);
+                if (armed(level, p, minDrop)) {
+                    return p;
+                }
+            }
+        }
+        return null;
     }
 }
