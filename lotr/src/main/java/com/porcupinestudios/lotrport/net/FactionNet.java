@@ -99,12 +99,14 @@ public final class FactionNet {
      * @param relations other factions' ids by relation (ally, friend, enemy, mortal_enemy)
      * @param preventing its mortal enemies the player stands above 0 with, which block a pledge
      * @param enemyLimited gains with it stop at 0: the player is pledged to its mortal enemy
-     * @param reach how its word reaches the player (0 none, 1 near its people, 2 in its zone) and the zone fade
+     * @param reach how its word reaches the player (0 none, 1 near its people, 2 on its land) and, off both, how
+     *     strongly by its range (0..1)
+     * @param influenceBlocks how far past its land its word still reaches, in blocks (its influence_range)
      */
     public record Entry(String id, Component name, int color, String region, float alignment,
             List<HudNet.Rank> ranks, float pledgeAlignment, int mapX, int mapZ, int mapRadius, boolean warCrimes,
             List<List<String>> relations, PlayerLotrData.FactionStats stats, List<String> preventing,
-            boolean enemyLimited, int reach, float zoneFade) {
+            boolean enemyLimited, int reach, float zoneFade, int influenceBlocks) {
 
         public static final List<String> RELATIONS = List.of("ally", "friend", "enemy", "mortal_enemy");
 
@@ -143,6 +145,7 @@ public final class FactionNet {
             buf.writeBoolean(e.enemyLimited);
             buf.writeVarInt(e.reach);
             buf.writeFloat(e.zoneFade);
+            buf.writeVarInt(e.influenceBlocks);
         }, buf -> {
             String id = buf.readUtf();
             Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
@@ -164,7 +167,8 @@ public final class FactionNet {
                     buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
             List<String> preventing = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf);
             return new Entry(id, name, color, region, alignment, ranks, pledge, mapX, mapZ, mapR, warCrimes,
-                    relations, stats, preventing, buf.readBoolean(), buf.readVarInt(), buf.readFloat());
+                    relations, stats, preventing, buf.readBoolean(), buf.readVarInt(), buf.readFloat(),
+                    buf.readVarInt());
         });
     }
 

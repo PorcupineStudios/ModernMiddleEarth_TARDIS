@@ -3,7 +3,11 @@
   "zone_kills_count": true,
   "npc_kills_count": true,
   "show_bar_near_npcs": true,
-  "zone_fade_range": 50,
+  "influence": {
+    "default_range": 50,
+    "kingdom_range": 30,
+    "fade": true
+  },
   "unpledged_bonus_factor": 0.5,
   "penalty_scale_alignment": 50.0,
   "penalty_scale_max": 20.0,

@@ -87,5 +87,6 @@
     "lotr_port:rhudel": "enemy",
     "lotr_port:utumno": "mortal_enemy",
     "lotr_port:wood_elf": "friend"
-  }
+  },
+  "influence_range": 60
 }

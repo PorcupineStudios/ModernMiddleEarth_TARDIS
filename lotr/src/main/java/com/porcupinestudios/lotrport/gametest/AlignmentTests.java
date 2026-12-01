@@ -3,16 +3,21 @@ package com.porcupinestudios.lotrport.gametest;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.faction.Alignment;
 import com.porcupinestudios.lotrport.faction.AlignmentHud;
+import com.porcupinestudios.lotrport.border.Borders;
+import com.porcupinestudios.lotrport.faction.FactionInfluence;
 import com.porcupinestudios.lotrport.faction.FactionKills;
+import com.porcupinestudios.lotrport.faction.Factions;
 import com.porcupinestudios.lotrport.faction.FactionScreens;
 import com.porcupinestudios.lotrport.faction.Pledges;
 import com.porcupinestudios.lotrport.net.FactionNet;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.player.PlayerLotrData;
 import com.porcupinestudios.lotrport.registry.LotrRegistries;
+import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -209,8 +214,82 @@ public final class AlignmentTests {
         helper.assertTrue(gondor.related("ally").contains(ROHAN.toString()), "Rohan isn't an ally");
         helper.assertTrue(gondor.related("mortal_enemy").contains(MORDOR.toString()), "Mordor isn't a mortal enemy");
         helper.assertTrue(gondor.alignment() == 120f && gondor.stats().trades() == 1, "record " + gondor.stats());
+        helper.assertTrue(gondor.influenceBlocks() == 60 * 128, "Gondor's reach " + gondor.influenceBlocks());
         helper.assertTrue(view.factions().stream().noneMatch(e -> e.id().equals("lotr_port:hostile")),
                 "a fixed faction is listed");
         helper.succeed();
+    }
+
+    /**
+     * Each faction's word reaches past its land on the border map by its own influence range: Hobbits 8 map pixels,
+     * Gondor 60, the Rangers 150. On the Rangers' land (the Angle) a kill counts in full, and 40 pixels out still
+     * counts for most of it; Fangorn's (range 5) is gone a few pixels past its eaves. Gundabad, which holds no land on
+     * the border map, counts LOTR's control zones as its land.
+     */
+    @GameTest(template = EMPTY)
+    public static void influenceReachesPastBordersByEachFactionsRange(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ResourceLocation rangers = LotrPort.id("ranger_north");
+        ResourceLocation fangorn = LotrPort.id("fangorn");
+        int hobbitRange = Factions.get(server, LotrPort.id("hobbit")).orElseThrow().influenceRange();
+        int gondorRange = Factions.get(server, GONDOR).orElseThrow().influenceRange();
+        int rangerRange = Factions.get(server, rangers).orElseThrow().influenceRange();
+        helper.assertTrue(hobbitRange < gondorRange && gondorRange < rangerRange,
+                "ranges hobbit " + hobbitRange + ", Gondor " + gondorRange + ", Rangers " + rangerRange);
+
+        int angle = firstPixelHeldBy(server, rangers);
+        helper.assertTrue(angle >= 0, "the Rangers hold no land");
+        helper.assertTrue(FactionInfluence.strengthAt(server, angle, rangers) == 1f, "not full on the Rangers' land");
+        int out = eastUntil(server, angle, rangers, 40f);
+        float d = FactionInfluence.distanceAt(server, out, rangers).orElse(-1f);
+        float s = FactionInfluence.strengthAt(server, out, rangers);
+        helper.assertTrue(d >= 40f && Math.abs(s - (1f - d / rangerRange)) < 1e-4,
+                "40 pixels out: distance " + d + ", strength " + s);
+
+        int eaves = firstPixelHeldBy(server, fangorn);
+        helper.assertTrue(eaves >= 0, "Fangorn holds no land");
+        int past = eastUntil(server, eaves, fangorn, 1000f); // walks until Fangorn's reach ends
+        helper.assertTrue(FactionInfluence.strengthAt(server, past, fangorn) == 0f, "Fangorn's reach never ended");
+        int walked = past % MiddleEarthMap.get().width() - eaves % MiddleEarthMap.get().width();
+        helper.assertTrue(walked > 0, "no walk past Fangorn");
+
+        ResourceLocation gundabad = LotrPort.id("gundabad");
+        var zone = Factions.definitions().get(gundabad).controlZones().get(0);
+        int centre = (int) zone.z() * MiddleEarthMap.get().width() + (int) zone.x();
+        helper.assertTrue(FactionInfluence.strengthAt(server, centre, gundabad) == 1f,
+                "Gundabad's control zone isn't its land");
+        helper.succeed();
+    }
+
+    /** The first pixel (row by row, every other one) the faction holds now, or -1. */
+    private static int firstPixelHeldBy(MinecraftServer server, ResourceLocation faction) {
+        MiddleEarthMap map = MiddleEarthMap.get();
+        Borders borders = Borders.get(server);
+        for (int z = 0; z < map.height(); z += 2) {
+            for (int x = 0; x < map.width(); x += 2) {
+                int i = z * map.width() + x;
+                if (borders.owner(i).filter(faction::equals).isPresent()) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Walks east from a pixel until the faction's land is at least {@code distance} away or out of its reach; returns
+     * that pixel.
+     */
+    private static int eastUntil(MinecraftServer server, int from, ResourceLocation faction, float distance) {
+        MiddleEarthMap map = MiddleEarthMap.get();
+        int p = from;
+        for (int step = 0; step < 600 && (p + 1) % map.width() != 0; step++) {
+            p++;
+            java.util.Optional<Float> d = FactionInfluence.distanceAt(server, p, faction);
+            if (d.isEmpty() || d.get() >= distance) {
+                return p;
+            }
+        }
+        return p;
     }
 }

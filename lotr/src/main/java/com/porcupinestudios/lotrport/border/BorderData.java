@@ -105,7 +105,7 @@ public final class BorderData {
     }
 
     /** A reload changes the base: Borders keys its cache on this. */
-    static Object baseVersion() {
+    public static Object baseVersion() {
         return BASE.entries();
     }
 }

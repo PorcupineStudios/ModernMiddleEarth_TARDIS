@@ -11,15 +11,17 @@ import net.minecraft.resources.ResourceLocation;
  * pledging treat both the same way.
  *
  * @param ranks titles from lowest to highest alignment
+ * @param influenceRange map pixels past the edge of its land where its word still reaches ({@link FactionInfluence})
  */
 public record Faction(ResourceLocation id, Component name, int color, boolean playable, Optional<Float> fixedAlignment,
-        List<FactionDef.Rank> ranks, Optional<String> pledgeRank, float killValue, boolean realm) {
+        List<FactionDef.Rank> ranks, Optional<String> pledgeRank, float killValue, boolean realm, int influenceRange) {
 
     static Faction of(ResourceLocation id, FactionDef def) {
         List<FactionDef.Rank> ranks = def.ranks().stream()
                 .sorted(Comparator.comparingDouble(FactionDef.Rank::alignment)).toList();
         return new Faction(id, Component.translatable("faction." + id.getNamespace() + "." + id.getPath()),
-                def.color(), def.playable(), def.fixedAlignment(), ranks, def.pledgeRank(), def.killValue(), false);
+                def.color(), def.playable(), def.fixedAlignment(), ranks, def.pledgeRank(), def.killValue(), false,
+                def.influenceRange().orElse(AlignmentSettings.get().influence().defaultRange()));
     }
 
     /** The highest rank this alignment reaches, if any. */

@@ -19,14 +19,18 @@ import net.minecraft.resources.ResourceLocation;
  * @param ranks titles by alignment, any order
  * @param pledgeRank the rank a player needs to pledge
  * @param map where it is on the map: pixel x, z and radius
- * @param controlZones where its alignment is earned at full rate (used from phase 5)
+ * @param controlZones LOTR's control zones: they stand in for its land when it holds none on the border map
+ *     (Gundabad, the Goblins), see {@link FactionInfluence}
  * @param relations default relations with other factions; unlisted pairs are neutral (either side can list it)
- * @param killValue alignment a kill of one of its members moves
+ * @param killValue alignment a kill of one of its members moves (an NPC type's {@code alignment_bonus} comes first)
+ * @param influenceRange how far its word reaches past the edge of its land on the border map, in map pixels (128
+ *     blocks each): kills there still count with it, fading to nothing at this distance. Homebodies (Hobbits) care
+ *     little for the world outside; Rangers roam far. Empty: {@code alignment/settings.json}'s default
  */
 public record FactionDef(int color, String region, List<String> types, boolean playable,
         Optional<Float> fixedAlignment, boolean isolationist, boolean approvesWarCrimes, List<Rank> ranks,
         Optional<String> pledgeRank, Optional<MapArea> map, List<MapArea> controlZones,
-        Map<ResourceLocation, Relation> relations, float killValue) {
+        Map<ResourceLocation, Relation> relations, float killValue, Optional<Integer> influenceRange) {
 
     public record Rank(String id, float alignment, boolean gendered) {
         public static final Codec<Rank> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -59,6 +63,7 @@ public record FactionDef(int color, String region, List<String> types, boolean p
             MapArea.CODEC.listOf().optionalFieldOf("control_zones", List.of()).forGetter(FactionDef::controlZones),
             Codec.unboundedMap(ResourceLocation.CODEC, Relation.CODEC).optionalFieldOf("relations", Map.of())
                     .forGetter(FactionDef::relations),
-            Codec.FLOAT.optionalFieldOf("kill_value", 1f).forGetter(FactionDef::killValue))
+            Codec.FLOAT.optionalFieldOf("kill_value", 1f).forGetter(FactionDef::killValue),
+            Codec.INT.optionalFieldOf("influence_range").forGetter(FactionDef::influenceRange))
             .apply(i, FactionDef::new));
 }

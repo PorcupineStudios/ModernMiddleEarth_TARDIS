@@ -112,9 +112,9 @@ public final class AlignmentBarArt {
     }
 
     /**
-     * LOTR's influence icons either side of the bar: arrows inside one of the faction's control zones, circles near
-     * one of its people outside them (kills count in both), and outside both the arrows fading in over the map pixels
-     * round a zone (kills count in part). Each is a 14x14 layer tinted the faction's colour (row 74 arrows, 102
+     * LOTR's influence icons either side of the bar: arrows on the faction's land (the border map), circles near one
+     * of its people off it (kills count in full in both), and off both the arrows faded by how much a kill still
+     * counts out in its influence range. Each is a 14x14 layer tinted the faction's colour (row 74 arrows, 102
      * circles) under its gold frame (row 60, row 88); left icon at u 0, right at u 14, level with the bar.
      */
     private static void reach(GuiGraphics g, Bar bar, float x, float y) {

@@ -18,8 +18,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 - Kills (`FactionKills`, LOTRPlayerData.addAlignment): worth the NPC type's `alignment_bonus` (LOTR's per-entity
   getAlignmentBonus: soldiers 2, captains 5, a few bosses 50, townsfolk 1, Gandalf 0), else the faction's
   `kill_value`. The victim's own faction ALWAYS pays (LOTR; before this the port only charged it within reach), its
-  allies and friends pay and its enemies and mortal enemies gain by `FactionInfluence.multiplier` (1 in a zone or
-  near its people, fading over `zone_fade_range` map px round a zone, else 0). Losses scale with standing
+  allies and friends pay and its enemies and mortal enemies gain by `FactionInfluence.multiplier` (1 on its land or
+  near its people, fading across its influence range past its land, else 0: "Influence ranges" below). Losses scale
+  with standing
   (`AlignmentSettings.scalePenalty`: x alignment/50, 1..20). Civilians (`civilian` on the NPC type: not target
   seekers, units for hire, mercenaries or bosses) earn nothing with factions that don't approve of war crimes. A hired
   unit of someone else attacking you, killed while you stand above 0 with its faction, is self-defence (no change).
@@ -50,6 +51,17 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   rules (`AlignmentHud.pick`: the watched faction if it changed, else the victim's on a loss from 0 or above, else
   the best-standing gain...), the ring and gold bordered "+2.0", the NPC type or "Mini-quest" under it, half size with
   "(Rohan...)" for an unwatched faction, through walls, 80 ticks + up to 220 for big changes.
+- Influence ranges (Aaron's ask 2026-12-01: "how far they can be influenced around the edge of their borders"):
+  a faction's land is what it holds on the border map (`Borders.owner`: the original map, colony claims, conquest);
+  one holding none there (Gundabad, the Goblins) counts LOTR's control zones instead. Its word reaches past the edge
+  by its `influence_range` (faction data, map pixels of 128 blocks; `converter/factions.py` `INFLUENCE_RANGE`, run
+  `python3 converter/factions.py` to write it into the generated factions): Hobbits 8, Fangorn and Dark Huorns 5,
+  Bree 15, Lothlórien and the Taurethrim 20, Gondor 60, Mordor 80, the Rangers 150, most others 30-60; Goblins 20
+  (hand-made). Kingdoms use `influence.kingdom_range` (30), a faction without one `influence.default_range` (50,
+  LOTR's). A kill counts in full on the land and fades to nothing at the range (`influence.fade`; false = full to the
+  range). `FactionInfluence.around` scans the border map once per map pixel within the widest range (150: ~70k
+  lookups), cached per pixel until the borders, the original map or the ranges change. Pure maths in
+  `InfluenceMath` (JUnit `InfluenceMathTest`). The Factions screen shows each faction's reach in blocks under its map.
 - GameTests: `AlignmentTests`, `StoryTests.alignmentPopupShowsTheFactionLotrWould`.
 - Checked in game 2026-12-01 (dev client on a flat world with LOTR's jar in `run/mods`, script
   `devscripts/alignment_shots.txt`): bar, pop-up, every Factions page and the pledge flow draw from LOTR's art.

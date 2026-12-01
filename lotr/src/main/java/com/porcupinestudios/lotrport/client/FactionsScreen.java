@@ -242,6 +242,7 @@ public final class FactionsScreen extends Screen {
                         : Component.translatableWithFallback("ui.lotr_port.factions.war_crimes_no",
                                 "This faction does not approve of war crimes: killing civilians earns nothing"));
             }
+            drawReach(g, e, mx, my);
         }
         int x = BORDER_LEFT;
         int y = PAGE_Y + BORDER_TOP;
@@ -296,6 +297,32 @@ public final class FactionsScreen extends Screen {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         MapScreen.quad(g, MapScreen.OVERLAY, x0, y0, x1, y1, 0, 0, 1, 1, 0.2f);
+    }
+
+    /**
+     * How far past its borders the faction's word reaches (its influence range), at half size over the little map;
+     * hovering it or the map says what that means.
+     */
+    private void drawReach(GuiGraphics g, FactionNet.Entry e, int mx, int my) {
+        String blocks = java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT).format(e.influenceBlocks());
+        Component caption = Component.translatableWithFallback("ui.lotr_port.factions.reach", "Reach: %s blocks",
+                blocks);
+        int w = font.width(caption) / 2;
+        int x = MAP_X + MAP_SIZE / 2 - w / 2;
+        int y = PAGE_Y + MAP_Y - 7;
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(0.5f, 0.5f, 1f);
+        g.drawString(font, caption, 0, 0, INK, false);
+        g.pose().popPose();
+        boolean overCaption = inside(mx, my, x, y, w + 1, 5);
+        boolean overMap = e.mapRadius() > 0 && inside(mx, my, MAP_X, PAGE_Y + MAP_Y, MAP_SIZE, MAP_SIZE);
+        if (overCaption || overMap) {
+            tooltip = List.of(Component.translatableWithFallback("ui.lotr_port.factions.reach_tip",
+                    "Its word reaches %s blocks past its borders", blocks),
+                    Component.translatableWithFallback("ui.lotr_port.factions.reach_tip2",
+                            "Deeds there still count with it, less the farther out you are").withColor(0xAAAAAA));
+        }
     }
 
     /** LOTR's front page: alignment, rank, the record, and the pledge seal. */

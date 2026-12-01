@@ -14,6 +14,18 @@ def faction_id(code):
     return code.lower()
 
 
+# How far past the edge of its land (the border map) each faction's word reaches, in map pixels of 128 blocks: kills
+# there still count with it, fading out by this distance (lotr/docs/factions-npcs-races.md). Our own numbers, not
+# LOTR's (LOTR faded 50 pixels round every faction's control zones, none for its isolationists): homebodies care little
+# for the world outside, the Rangers roam the whole North, Sauron's eye sees far. Fixed-alignment factions have none.
+INFLUENCE_RANGE = {
+    "HOBBIT": 8, "BREE": 15, "RANGER_NORTH": 150, "BLUE_MOUNTAINS": 40, "HIGH_ELF": 60, "GUNDABAD": 50,
+    "ANGMAR": 50, "WOOD_ELF": 30, "DOL_GULDUR": 50, "DALE": 35, "DURINS_FOLK": 45, "LOTHLORIEN": 20,
+    "DUNLAND": 35, "ISENGARD": 60, "FANGORN": 5, "ROHAN": 50, "GONDOR": 60, "MORDOR": 80, "DORWINION": 25,
+    "RHUDEL": 50, "NEAR_HARAD": 50, "MORWAITH": 35, "TAURETHRIM": 20, "HALF_TROLL": 40, "DARK_HUORN": 5,
+    "RUFFIAN": 20,
+}
+
 # LOTR factions without a lang name (creatures and the faction-less)
 INTERNAL_NAMES = {"DARK_HUORN": "Dark Huorns", "HOSTILE": "Hostile", "RUFFIAN": "Ruffians",
                   "UNALIGNED": "Unaligned"}
@@ -60,6 +72,8 @@ class FactionData:
                 relations[f"{NS}:{faction_id(other)}"] = rel.lower()
         if relations:
             out["relations"] = relations
+        if f["code"] in INFLUENCE_RANGE:
+            out["influence_range"] = INFLUENCE_RANGE[f["code"]]
         return out
 
     def lang(self, codes):
@@ -91,3 +105,26 @@ class FactionData:
                        self.faction(f, ids))
         self.lang(sorted(ids))
         return {"factions": len(factions)}
+
+
+def patch_influence(faction_dir):
+    """Writes INFLUENCE_RANGE into the faction files already generated (when the export isn't at hand):
+    python3 converter/factions.py"""
+    import json
+    n = 0
+    for code, rng in INFLUENCE_RANGE.items():
+        path = os.path.join(faction_dir, faction_id(code) + ".json")
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        data["influence_range"] = rng
+        write_json(path, data)
+        n += 1
+    return n
+
+
+if __name__ == "__main__":
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    print("patched", patch_influence(os.path.join(root, "lotr", "src", "generated", "resources", "data", NS,
+                                                  "faction")), "factions")

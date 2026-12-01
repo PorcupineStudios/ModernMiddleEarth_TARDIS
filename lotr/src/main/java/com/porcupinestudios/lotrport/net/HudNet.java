@@ -154,7 +154,7 @@ public final class HudNet {
         /** Near a faction NPC: the bar shows even outside Middle-earth. */
         public static final int NEAR_NPC = 8;
 
-        /** Outside the faction's reach, how strongly its control zone's arrows fade in (0-255) sits in bits 4-11. */
+        /** Out in the faction's influence range, how strongly its arrows show (0-255) sits in bits 4-11. */
         public static final int FADE_SHIFT = 4;
 
         public static int flags(boolean pledged, int reach, boolean nearNpc, float fade) {
@@ -162,7 +162,7 @@ public final class HudNet {
             return (pledged ? PLEDGED : 0) | (reach & 3) << REACH_SHIFT | (nearNpc ? NEAR_NPC : 0) | f << FADE_SHIFT;
         }
 
-        /** LOTR's zone arrows' strength when out of reach: near a control zone's edge they fade in (0..1). */
+        /** Off its land and away from its people, how much a kill still counts out in its range (0..1): the arrows' alpha. */
         public float zoneFade() {
             return (flags >> FADE_SHIFT & 255) / 255f;
         }
@@ -171,7 +171,7 @@ public final class HudNet {
             return (flags & PLEDGED) != 0;
         }
 
-        /** 0 none (kills don't count), 1 near its people, 2 in its control zone. */
+        /** 0 none (kills count only by the range's strength, {@link #zoneFade}), 1 near its people, 2 on its land. */
         public int reach() {
             return flags >> REACH_SHIFT & 3;
         }

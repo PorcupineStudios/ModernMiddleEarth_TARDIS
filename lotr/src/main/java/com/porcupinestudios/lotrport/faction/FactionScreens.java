@@ -62,14 +62,15 @@ public final class FactionScreens {
             relations.add(ids);
         }
         List<String> preventing = Pledges.preventing(player, f.id()).stream().map(x -> x.id().toString()).toList();
-        FactionInfluence.Reach reach = f.realm() ? FactionInfluence.Reach.NONE : FactionInfluence.reach(player, f.id());
-        float fade = reach == FactionInfluence.Reach.NONE && !f.realm() ? FactionInfluence.zoneFade(player, f.id()) : 0f;
+        FactionInfluence.Reach reach = FactionInfluence.reach(player, f.id());
+        float fade = reach == FactionInfluence.Reach.NONE ? FactionInfluence.rangeStrength(player, f.id()) : 0f;
         return new FactionNet.Entry(f.id().toString(), f.name(), f.color(), AlignmentHud.region(f),
                 f.fixedAlignment().orElse(data.alignment(f.id())), AlignmentHud.ranks(f),
                 f.pledgeAlignment().orElse(Float.NaN),
                 map.map(m -> (int) m.x()).orElse(0), map.map(m -> (int) m.z()).orElse(0),
                 map.map(FactionDef.MapArea::radius).orElse(0), def != null && def.approvesWarCrimes(), relations,
-                data.stats(f.id()), preventing, Pledges.enemyLimited(player, f.id()), reach.ordinal(), fade);
+                data.stats(f.id()), preventing, Pledges.enemyLimited(player, f.id()), reach.ordinal(), fade,
+                f.influenceRange() * com.porcupinestudios.lotrport.world.map.MiddleEarthMap.get().blocksPerPixel());
     }
 
     /** The screen's faction becomes the watched one (LOTR's setViewingFaction from the screen). */

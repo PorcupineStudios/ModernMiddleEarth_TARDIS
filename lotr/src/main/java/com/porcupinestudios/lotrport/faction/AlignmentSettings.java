@@ -12,11 +12,10 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * /reload). Every default is LOTR's own.
  *
  * @param npcRadius blocks round one of a faction's NPCs where its word reaches (LOTR's 24)
- * @param zoneKillsCount kills inside a faction's control zones count with it
+ * @param zoneKillsCount kills on a faction's land (the border map) and within its influence range count with it
  * @param npcKillsCount kills near a faction's NPCs count with it, in any dimension
  * @param showBarNearNpcs the alignment bar shows outside Middle-earth while a faction NPC is near
- * @param zoneFadeRange map pixels outside a control zone over which a kill's worth fades from full to nothing
- *     (LOTR's getControlZoneReducedRange; isolationist factions have none)
+ * @param influence how far factions' word reaches past their land on the border map ({@link Influence})
  * @param unpledgedBonusFactor what a gain is multiplied by at or above a faction's pledge rank while not pledged to it
  * @param penaltyScaleAlignment a kill penalty is multiplied by alignment / this, between 1 and {@code penaltyScaleMax}
  *     (LOTR's scalePenalty: losing standing hurts more the higher it is)
@@ -32,12 +31,29 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * @param drainAmount alignment each such faction loses per drain (never below 0)
  */
 public record AlignmentSettings(int npcRadius, boolean zoneKillsCount, boolean npcKillsCount, boolean showBarNearNpcs,
-        int zoneFadeRange, float unpledgedBonusFactor, float penaltyScaleAlignment, float penaltyScaleMax,
+        Influence influence, float unpledgedBonusFactor, float penaltyScaleAlignment, float penaltyScaleMax,
         int pledgeBreakCooldown, int pledgeBreakCooldownExtra, float pledgeBreakCooldownAlignment,
         int pledgeKillGrace, boolean drain, int drainInterval, float drainAmount) {
 
-    public static final AlignmentSettings DEFAULT = new AlignmentSettings(24, true, true, true, 50, 0.5f, 50f, 20f,
-            36000, 180000, 5000f, 24000, true, 1000, 5f);
+    /**
+     * Factions' reach past their land (each faction's own is its {@code influence_range}).
+     *
+     * @param defaultRange map pixels for a faction whose data gives none (LOTR's 50: its getControlZoneReducedRange)
+     * @param kingdomRange map pixels for player and AI kingdoms
+     * @param fade a kill's worth fades from full at the land's edge to nothing at the range (LOTR's fade); false: full
+     *     all the way out
+     */
+    public record Influence(int defaultRange, int kingdomRange, boolean fade) {
+        public static final Influence DEFAULT = new Influence(50, 30, true);
+        public static final Codec<Influence> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("default_range", DEFAULT.defaultRange).forGetter(Influence::defaultRange),
+                Codec.INT.optionalFieldOf("kingdom_range", DEFAULT.kingdomRange).forGetter(Influence::kingdomRange),
+                Codec.BOOL.optionalFieldOf("fade", DEFAULT.fade).forGetter(Influence::fade))
+                .apply(i, Influence::new));
+    }
+
+    public static final AlignmentSettings DEFAULT = new AlignmentSettings(24, true, true, true, Influence.DEFAULT,
+            0.5f, 50f, 20f, 36000, 180000, 5000f, 24000, true, 1000, 5f);
 
     public static final Codec<AlignmentSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("npc_radius", DEFAULT.npcRadius).forGetter(AlignmentSettings::npcRadius),
@@ -47,8 +63,7 @@ public record AlignmentSettings(int npcRadius, boolean zoneKillsCount, boolean n
                     .forGetter(AlignmentSettings::npcKillsCount),
             Codec.BOOL.optionalFieldOf("show_bar_near_npcs", DEFAULT.showBarNearNpcs)
                     .forGetter(AlignmentSettings::showBarNearNpcs),
-            Codec.INT.optionalFieldOf("zone_fade_range", DEFAULT.zoneFadeRange)
-                    .forGetter(AlignmentSettings::zoneFadeRange),
+            Influence.CODEC.optionalFieldOf("influence", Influence.DEFAULT).forGetter(AlignmentSettings::influence),
             Codec.FLOAT.optionalFieldOf("unpledged_bonus_factor", DEFAULT.unpledgedBonusFactor)
                     .forGetter(AlignmentSettings::unpledgedBonusFactor),
             Codec.FLOAT.optionalFieldOf("penalty_scale_alignment", DEFAULT.penaltyScaleAlignment)
