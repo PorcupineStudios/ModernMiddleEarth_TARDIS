@@ -448,7 +448,7 @@ public final class GoblinTraps {
     }
 
     private static void stand(ServerLevel level, ServerPlayer player, long now, Settings s) {
-        BlockPos below = player.isSpectator() || !player.onGround() ? null : armedUnder(level, player, s.minDrop());
+        BlockPos below = player.isSpectator() ? null : armedUnder(level, player, s.minDrop());
         Standing st = STANDING.get(player.getUUID());
         if (below == null) {
             // a step off (onto the rock beside it, or a hop) doesn't start the count again; walking away does
