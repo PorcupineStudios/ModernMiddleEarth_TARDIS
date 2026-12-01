@@ -137,8 +137,11 @@ public final class NpcSpawner {
             }
         }
         NpcSpawns.Entry entry = pick(spot, random);
-        if (entry.dark() && !spot.hostilesInDay() && !Monster.isDarkEnoughToSpawn(level, ground, random)) {
-            return 0; // LOTR: orcs, wargs and spiders only in the dark, unless the biome allows hostiles by day
+        if (entry.dark() && !spot.hostilesInDay() && !Monster.isDarkEnoughToSpawn(level, ground, random)
+                && !com.porcupinestudios.lotrport.weather.Weathers.sunHidden(level, ground.getX(), ground.getZ())) {
+            // LOTR: orcs, wargs and spiders only in the dark, unless the biome allows hostiles by day, or thick ash
+            // hides the sun (the Darkness out of Mordor)
+            return 0;
         }
         int count = entry.min() + (entry.max() > entry.min() ? random.nextInt(entry.max() - entry.min() + 1) : 0);
         int spawned = 0;

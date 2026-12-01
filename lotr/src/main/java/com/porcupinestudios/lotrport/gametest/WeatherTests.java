@@ -335,6 +335,10 @@ public final class WeatherTests {
         helper.assertTrue(with > 10, "the Darkness brings little ash west: " + with);
         helper.assertTrue(with > 10 * without + 1, "no more ash west in the Darkness: " + with + " against " + without);
         helper.assertTrue(dark.darkness() > 0, "the Darkness ended early");
+        // under it the sun is hidden west of Mordor (orcs and trolls go by day), and not without it
+        double wx = v[0] - 25000;
+        helper.assertTrue(Weathers.sunHidden(dark.snapshot(), wx, v[1]), "the sun isn't hidden in the Darkness");
+        helper.assertTrue(!Weathers.sunHidden(plain.snapshot(), wx, v[1]), "the sun is hidden without the Darkness");
         calm(dark, 240, NOON); // half a day past its end, and the rest
         helper.assertTrue(dark.darkness() == 0, "the Darkness never ends");
         helper.succeed();

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * LOTR's orcs (LOTREntityOrc). Weak orcs ({@code weak_orc}: not Uruks, Black Uruks, captains, Utumno orcs...) under
  * open sky by day get weakness and slowness for {@code daylight_ticks} (200), renewed every second, except in biomes
- * where hostiles walk by day (Mordor...). Weak orcs other than Mordor's ({@code avoid_good}) run from players at
+ * where hostiles walk by day (Mordor...) and where thick ash hides the sun (the Darkness out of Mordor). Weak orcs other than Mordor's ({@code avoid_good}) run from players at
  * {@code avoid_alignment} (-500) or worse within {@code avoid_range} (8), unless they or a friendly NPC near them is
  * already fighting a player (LOTREntityAIOrcAvoidGoodPlayer).
  * <p>LOTR's weakness was level -1, which in 1.7.10 took no strength away; here it is weakness I.
@@ -145,8 +145,9 @@ public class OrcBehaviour implements CreatureBehaviour {
             return;
         }
         var level = npc.level();
-        if (!level.isDay() || !level.canSeeSky(npc.blockPosition())) {
-            return;
+        if (!level.isDay() || !level.canSeeSky(npc.blockPosition())
+                || com.porcupinestudios.lotrport.weather.Weathers.sunHidden(level, npc.getX(), npc.getZ())) {
+            return; // thick ash hides the sun (the Darkness out of Mordor): orcs go abroad by day
         }
         boolean darkBiome = level.getBiome(npc.blockPosition()).unwrapKey()
                 .flatMap(k -> NpcSpawns.forBiome(k.location())).map(NpcSpawns.Table::hostilesInDay).orElse(false);

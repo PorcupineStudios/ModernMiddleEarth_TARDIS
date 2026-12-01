@@ -60,10 +60,10 @@
     "wind": 2,
     "sheet": 0.35,
     "grade": {
-      "brightness": -0.3,
-      "saturation": -0.35,
-      "warmth": 0.15,
-      "vignette": 0.2
+      "brightness": -0.18,
+      "saturation": -0.3,
+      "warmth": 0.18,
+      "vignette": 0.15
     }
   },
   "rainbow": {

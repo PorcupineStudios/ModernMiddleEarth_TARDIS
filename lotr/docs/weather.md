@@ -71,7 +71,9 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   `darkness_from` degrees (95: out of the east) at `darkness_speed` m/s in place of the upper westerlies, so the ash
   goes west over Ithilien and Gondor, as before the siege of Minas Tirith; it eases out over its last tenth of a day
   and is saved with the world (`WeatherData` `darkness`). Thick ash anywhere dims and browns the day on the client
-  (`storm_style.json` `ash.grade`, applied by the colour grade, so it holds under shader packs). GameTest
+  (`storm_style.json` `ash.grade`, applied by the colour grade, so it holds under shader packs). Where the ash is
+  `ash_shade` (0.8) or more the sun is hidden (`Weathers.sunHidden`): orcs aren't weakened by day, trolls don't turn
+  to stone, and the dark's creatures spawn by day, as the Darkness let Mordor's armies march. GameTest
   `theDarknessComesOutOfMordor`.
 - **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
   wash, Orodruin's ash as brown smoke, the model's fog as pale grey, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's

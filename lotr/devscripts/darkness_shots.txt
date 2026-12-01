@@ -8,7 +8,7 @@ close
 hud off
 /time set 6000
 /lotr_weather clear
-/time set 10200
+/time set 11000
 /spreadplayers 30000 -2000 0 1 false @s
 wait 600
 /lotr_weather thunderstorm 1200 0

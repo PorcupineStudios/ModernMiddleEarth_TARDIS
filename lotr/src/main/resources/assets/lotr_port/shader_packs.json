@@ -8,7 +8,7 @@
     0.6
   ],
   "haze_night": 0.18,
-  "storm_haze": 0.85,
+  "storm_haze": 0.7,
   "fog_haze": 0.75,
   "fog_color": "#b8bcc0",
   "grade_night": 0.35

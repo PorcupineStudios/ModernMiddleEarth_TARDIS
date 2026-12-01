@@ -38,6 +38,11 @@ public final class LotrClientConfig {
             .comment("Show the Shire Reckoning date near the top of the screen each morning in Middle-earth, as LOTR did.")
             .define("hud.dateSplash", true);
 
+    public static final ModConfigSpec.BooleanValue COMPAT_DH_FOG = BUILDER
+            .comment("With Distant Horizons: where a region's look, a storm or the weather's fog closes the fog in,",
+                    "DH's far terrain is fogged at the same distance (else it shows clear past the fog).")
+            .define("compat.distantHorizonsFog", true);
+
     public static final ModConfigSpec.BooleanValue MAP_BORDERS = BUILDER
             .comment("Show borders (who holds the land, kingdoms) on the map at first; B toggles them on the map.")
             .define("map.borders", true);

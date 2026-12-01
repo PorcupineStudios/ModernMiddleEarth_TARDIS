@@ -102,8 +102,9 @@
   "fog_humidity": 0.82,
   "fog_wind": 4,
   "fog_hollow_m": 150,
-  "darkness_ash": 25,
+  "darkness_ash": 12,
   "darkness_from": 95,
   "darkness_speed": 9,
-  "darkness_days": 5
+  "darkness_days": 5,
+  "ash_shade": 0.8
 }

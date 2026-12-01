@@ -119,6 +119,23 @@ public final class Weathers {
         return LocalWeather.at(sim.snapshot(), x, y, z, MiddleEarthMap.get().seaLevel(), level.getGameTime());
     }
 
+    /**
+     * Whether thick ash hides the sun over a column ({@code ash_shade} or more: the Darkness out of Mordor, or near
+     * Orodruin's plume): orcs and trolls go abroad by day there, and the dark's creatures spawn (cheap).
+     */
+    public static boolean sunHidden(Level level, double x, double z) {
+        WeatherSim sim = level.isClientSide() ? null : sim(level);
+        if (sim == null) {
+            return false;
+        }
+        return sunHidden(sim.snapshot(), x, z);
+    }
+
+    /** {@link #sunHidden(Level, double, double)} on a snapshot of the model. */
+    public static boolean sunHidden(WeatherSim.Snapshot snap, double x, double z) {
+        return snap.t().sample(snap.ash(), x, z) >= WeatherSettings.get().ashShade;
+    }
+
     /** Whether it rains at a column of a simulated level (cheap: for checks every tick). */
     public static boolean rainingAt(Level level, double x, double z) {
         WeatherSim sim = sim(level);

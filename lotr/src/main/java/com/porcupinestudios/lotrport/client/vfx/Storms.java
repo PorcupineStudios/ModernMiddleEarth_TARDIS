@@ -92,7 +92,7 @@ public final class Storms {
         VfxSpec.Storm storm = Emitters.stormKind();
         float k = Emitters.storm();
         if (storm != null && k > 0.001f && LotrClientConfig.VFX_STORMS.get()) {
-            add(out, storm.color(), net.minecraft.util.GsonHelper.getAsFloat(d, "storm_haze", 0.85f) * k, storm.fogEnd());
+            add(out, storm.color(), net.minecraft.util.GsonHelper.getAsFloat(d, "storm_haze", 0.7f) * k, storm.fogEnd());
         }
         float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
