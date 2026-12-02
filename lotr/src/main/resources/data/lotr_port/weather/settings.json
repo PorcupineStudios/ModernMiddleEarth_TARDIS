@@ -132,5 +132,7 @@
   },
   "free_wind_from_m": 1200,
   "free_wind_full_m": 4000,
-  "free_wind_gain": 1.5
+  "free_wind_gain": 1.5,
+  "winter_extra_coast": 1.5,
+  "winter_extra_inland": 6
 }

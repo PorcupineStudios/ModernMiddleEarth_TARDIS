@@ -3,10 +3,12 @@
   "lag": 0.0,
   "snow_below": 0.5,
   "freeze_below": -2.0,
-  "snow_melt_above": 2.0,
-  "snow_melt_chance": 0.35,
   "ice_melt_above": 1.5,
   "ice_melt_chance": 0.2,
   "light_snow_below": 2.5,
-  "light_snow_rate": 1.0
+  "light_snow_rate": 1.0,
+  "snow_layers_per_mm": 0.4,
+  "snow_max_layers": 24,
+  "melt_from": 0.5,
+  "melt_layers_per_degree_day": 1.0
 }

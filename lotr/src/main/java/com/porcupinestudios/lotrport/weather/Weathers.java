@@ -444,7 +444,6 @@ public final class Weathers {
                     level.getGameTime(), blizzardBoost(level, p.blockPosition(), s));
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
                     w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard()));
-            freeze(p, w, s);
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
                 strike(level, p);
             }
@@ -467,7 +466,8 @@ public final class Weathers {
                 int c = t.at(i * step, j * step);
                 double swing = s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c];
                 int k = j * nx + i;
-                w[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] - swing + 64), 0, 255);
+                double extra = s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c];
+                w[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] - swing - extra + 64), 0, 255);
                 su[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] + swing + 64), 0, 255);
                 h[k] = (byte) Math.clamp(Math.round(t.humidity[c] * 255), 0, 255);
             }
@@ -490,18 +490,6 @@ public final class Weathers {
             }
         }
         return 1;
-    }
-
-    /**
-     * A blizzard freezes those caught out in it (open sky, no leather: vanilla's freezing, as in powder snow): the
-     * frozen ticks, which fall by two a tick out of powder snow, rise by {@code blizzard_freeze} a second at full.
-     */
-    private static void freeze(ServerPlayer p, LocalWeather w, WeatherSettings s) {
-        if (w.blizzard() < 0.2f || !p.canFreeze() || !p.level().canSeeSky(p.blockPosition().above())) {
-            return;
-        }
-        int add = 40 + (int) Math.round(s.blizzardFreeze * w.blizzard()); // a second's thaw, and then some
-        p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 40, p.getTicksFrozen() + add));
     }
 
     /** Lightning somewhere within 96 blocks of a player, where it is raining under the storm. */

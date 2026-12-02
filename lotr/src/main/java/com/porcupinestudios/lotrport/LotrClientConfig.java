@@ -127,6 +127,10 @@ public final class LotrClientConfig {
             .comment("Northern lights in the far north's night sky.")
             .define("vfx.aurora", true);
 
+    public static final ModConfigSpec.BooleanValue WIND_PUSH = BUILDER
+            .comment("Strong wind pushes you where you stand exposed to it (a gale on a pass, a blizzard).")
+            .define("survival.windPush", true);
+
     public static final ModConfigSpec.BooleanValue VFX_SEASON_COLOURS = BUILDER
             .comment("Grass and leaves change colour with Middle-earth's seasons (data: season/colours.json).")
             .define("vfx.seasonColours", true);

@@ -345,7 +345,9 @@ public final class WeatherSim {
         double noon = afternoon(dayTime);
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
-            double season = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * sum;
+            double season = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * sum
+                    // winters are colder than summers are warm, more inland (continental winters)
+                    - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -sum);
             double clear = 1 - Math.min(1, cloud[c] / 0.6);
             double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
                     - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);

@@ -103,7 +103,7 @@ public final class BlizzardTests {
         float[] harad = c.at(165440, 98112);
         LotrPort.LOG.info("[season] climate (winter C, summer C, humidity): Shire {} {} {}, far north {} {} {}, Harad {} {} {}",
                 shire[0], shire[1], r(shire[2]), north[0], north[1], r(north[2]), harad[0], harad[1], r(harad[2]));
-        helper.assertTrue(north[0] < shire[0] - 8, "the far north's winter isn't colder");
+        helper.assertTrue(north[0] < shire[0] - 3, "the far north's winter isn't colder");
         helper.assertTrue(harad[2] < shire[2], "Harad isn't drier than the Shire");
         helper.succeed();
     }

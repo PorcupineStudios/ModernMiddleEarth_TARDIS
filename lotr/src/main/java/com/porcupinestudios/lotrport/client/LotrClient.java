@@ -109,6 +109,7 @@ public final class LotrClient {
         QuagmireView.init();
         ColorGrade.init();
         SeasonLook.init();
+        TemperatureHud.init();
         com.porcupinestudios.lotrport.client.vfx.Vfx.init();
         RingSight.init();
         event.enqueueWork(WoodSetRenderers::setup);
@@ -277,6 +278,7 @@ public final class LotrClient {
     public static void guiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
         LotrHud.registerLayers(event);
         DateSplash.layers(event);
+        TemperatureHud.layers(event);
         Atmosphere.layers(event);
         ColorGrade.layers(event); // below the filter: registerBelowAll puts each under the last
     }

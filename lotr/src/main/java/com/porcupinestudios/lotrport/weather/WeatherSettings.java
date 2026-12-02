@@ -57,6 +57,8 @@ public final class WeatherSettings {
     public final double tempOffset;
     public final double seasonCoast;
     public final double seasonInland;
+    public final double winterExtraCoast;
+    public final double winterExtraInland;
     public final double diurnal;
     // cyclones
     public final double cyclonesPerDay;
@@ -173,6 +175,8 @@ public final class WeatherSettings {
         tempOffset = GsonHelper.getAsDouble(o, "temperature_offset", -3);
         seasonCoast = GsonHelper.getAsDouble(o, "season_coast", 4);
         seasonInland = GsonHelper.getAsDouble(o, "season_inland", 12);
+        winterExtraCoast = GsonHelper.getAsDouble(o, "winter_extra_coast", 1.5);
+        winterExtraInland = GsonHelper.getAsDouble(o, "winter_extra_inland", 6);
         diurnal = GsonHelper.getAsDouble(o, "diurnal", 5);
         cyclonesPerDay = GsonHelper.getAsDouble(o, "cyclones_per_day", 1.2);
         winterFactor = GsonHelper.getAsDouble(o, "winter_factor", 1.6);

@@ -1,0 +1,120 @@
+{
+  "comment": "Blocks that warm (or chill) those near them: 'heat' C at the block, falling to 0 at 'radius' blocks; 'lit' only while the block's lit property is true. Ids or prefix*.",
+  "blocks": {
+    "minecraft:campfire": {
+      "heat": 16,
+      "radius": 6,
+      "lit": true
+    },
+    "minecraft:soul_campfire": {
+      "heat": 11,
+      "radius": 5,
+      "lit": true
+    },
+    "minecraft:fire": {
+      "heat": 12,
+      "radius": 4
+    },
+    "minecraft:soul_fire": {
+      "heat": 9,
+      "radius": 4
+    },
+    "minecraft:lava": {
+      "heat": 20,
+      "radius": 5
+    },
+    "minecraft:magma_block": {
+      "heat": 6,
+      "radius": 2
+    },
+    "minecraft:furnace": {
+      "heat": 8,
+      "radius": 3,
+      "lit": true
+    },
+    "minecraft:blast_furnace": {
+      "heat": 10,
+      "radius": 3,
+      "lit": true
+    },
+    "minecraft:smoker": {
+      "heat": 7,
+      "radius": 3,
+      "lit": true
+    },
+    "minecraft:torch": {
+      "heat": 2,
+      "radius": 2
+    },
+    "minecraft:wall_torch": {
+      "heat": 2,
+      "radius": 2
+    },
+    "minecraft:lantern": {
+      "heat": 1.5,
+      "radius": 2
+    },
+    "lotr_port:hearth_block": {
+      "heat": 14,
+      "radius": 6
+    },
+    "lotr_port:hobbit_oven": {
+      "heat": 9,
+      "radius": 4,
+      "lit": true
+    },
+    "lotr_port:alloy_forge": {
+      "heat": 12,
+      "radius": 4,
+      "lit": true
+    },
+    "lotr_port:dwarven_forge": {
+      "heat": 12,
+      "radius": 4,
+      "lit": true
+    },
+    "lotr_port:elven_forge": {
+      "heat": 12,
+      "radius": 4,
+      "lit": true
+    },
+    "lotr_port:orc_forge": {
+      "heat": 12,
+      "radius": 4,
+      "lit": true
+    },
+    "lotr_port:rhun_fire": {
+      "heat": 12,
+      "radius": 4
+    },
+    "lotr_port:kham_ls_fire": {
+      "heat": 12,
+      "radius": 4
+    },
+    "lotr_port:fire_utumno*": {
+      "heat": 6,
+      "radius": 2
+    },
+    "minecraft:ice": {
+      "heat": -2,
+      "radius": 2
+    },
+    "minecraft:packed_ice": {
+      "heat": -3,
+      "radius": 2
+    },
+    "minecraft:blue_ice": {
+      "heat": -4,
+      "radius": 2
+    },
+    "minecraft:snow_block": {
+      "heat": -1,
+      "radius": 1.5
+    },
+    "minecraft:powder_snow": {
+      "heat": -3,
+      "radius": 1.5
+    }
+  },
+  "max_heat": 30
+}

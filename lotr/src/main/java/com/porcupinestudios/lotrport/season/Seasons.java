@@ -150,7 +150,10 @@ public final class Seasons {
             ctx.getSource().sendSuccess(() -> Component.literal(thirds[s.third()] + " "
                     + s.kind().name().toLowerCase() + " (" + Math.round(s.year() * 365) + " days from Yule)"
                     + (Double.isNaN(t) ? "" : String.format(", %.1f C here", t))
-                    + (me ? "" : " (this biome keeps its own temperature)")).append(", ")
+                    + (me ? "" : " (this biome keeps its own temperature)") + String.format(
+                            "; snow: %d columns looked at, %d in precipitation, %d cold enough, %d layers laid",
+                            SnowCover.COUNTS[0].get(), SnowCover.COUNTS[1].get(), SnowCover.COUNTS[2].get(),
+                            SnowCover.COUNTS[3].get())).append(", ")
                     .append(Calendar.describe(level)), false);
             return 1;
         }).then(Commands.argument("season", StringArgumentType.word()).requires(src -> src.hasPermission(2))

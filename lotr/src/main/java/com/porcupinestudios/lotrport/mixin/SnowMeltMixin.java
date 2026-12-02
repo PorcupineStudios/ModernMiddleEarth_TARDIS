@@ -13,9 +13,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The thaw (season/Seasons): in Middle-earth, snow layers under the open sky melt a layer at a time when the weather
- * model is above {@code snow_melt_above} where they lie, so winter's snow goes in spring and the tundra's in high
- * summer, while the mountains keep theirs.
+ * The thaw (season/SnowCover): in Middle-earth, the top of the snow under the open sky melts by degree-days
+ * ({@code melt_layers_per_degree_day} above {@code melt_from}, from the weather model where it lies), so deep snow
+ * goes over the days of a thaw, winter's snow in spring and the tundra's in high summer, while the mountains keep
+ * theirs.
  */
 @Mixin(SnowLayerBlock.class)
 public abstract class SnowMeltMixin {
@@ -25,13 +26,13 @@ public abstract class SnowMeltMixin {
             return;
         }
         double t = Seasons.temperature(level, pos);
-        if (Double.isNaN(t) || t <= Seasons.num("snow_melt_above", 2)
-                || random.nextFloat() >= Seasons.num("snow_melt_chance", 0.35)) {
+        int melt = Double.isNaN(t) ? 0 : com.porcupinestudios.lotrport.season.SnowCover.meltLayers(level, t, random);
+        if (melt <= 0) {
             return;
         }
         int layers = state.getValue(SnowLayerBlock.LAYERS);
-        if (layers > 1) {
-            level.setBlock(pos, state.setValue(SnowLayerBlock.LAYERS, layers - 1), Block.UPDATE_CLIENTS);
+        if (layers > melt) {
+            level.setBlock(pos, state.setValue(SnowLayerBlock.LAYERS, layers - melt), Block.UPDATE_CLIENTS);
         } else {
             level.removeBlock(pos, false);
         }

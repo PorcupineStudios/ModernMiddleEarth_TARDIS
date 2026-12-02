@@ -63,4 +63,18 @@
   grass parches to `summer_dry` where it is hot and dry; LOTR's leaves follow the same strengths. Winter tints are
   much stronger (grass straw `#a3905e` at 0.95). Vanilla's foliage colour is biome-wide (asked with no place) and
   keeps the biome scale. The Shire's winter mean is 2.6 C at humidity 0.55: its winter grass is mostly dead.
+- **Snow cover** (2026-12-02; Nora: "Why isnt the shire snowy in the winter? ... i want snow layers to actually be able
+  to become full snow blocks (that smoothly slowly go away when the temperature rises over the course of in game
+  days)"; `season/SnowCover`): vanilla's one layer of snow is off in Middle-earth (`mixin/WeatherMixin` reads the
+  `snowAccumulationHeight` rule as 0 there); each time vanilla's precipitation tick picks a column, the snow that fell
+  there since (the model's rate x the hours since x `snow_layers_per_mm` 0.4) is laid on: layer blocks fill to a
+  full block and go on above it, up to `snow_max_layers` (24) deep, burying short grass, ferns and flowers. The thaw
+  is by degree-days (`melt_layers_per_degree_day` 1 for each degree above `melt_from` 0.5 C, spread over the random
+  ticks of a day, from the top down; `SnowMeltMixin`), so deep snow goes over the days of a thaw. Vanilla's
+  precipitation tick runs inside the random-tick loop, so with `randomTickSpeed` 0 (the dev save) no snow settles.
+  Seen headless: one sprinted midwinter day under a low in the Shire, 6,260 layers laid round the player.
+- **Why the Shire wasn't snowy**: its midwinter mean was 2.6 C, noon ~7 C, so snow fell on cold nights and melted by
+  day, and vanilla lays one layer. Now winters are colder than summers are warm, more inland (`winter_extra_coast`
+  1.5, `winter_extra_inland` 6 C: continental winters), the Shire's midwinter mean is -2.8 C, and snow builds up.
+  GameTest `theShireHasSnowyWinters`: over ten midwinter days, 18.4 mm as snow on 4 days, 0.9 mm as rain.
 

@@ -51,6 +51,42 @@ public final class SeasonTests {
         helper.succeed();
     }
 
+    /**
+     * Winter in the Shire: over ten midwinter days with the storms coming and going as they do, it snows there on
+     * several days (snow that falls and settles, by the model's temperature and precipitation).
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 20000)
+    public static void theShireHasSnowyWinters(GameTestHelper helper) {
+        WeatherSettings s = WeatherSettings.get();
+        double sea = MiddleEarthMap.get().seaLevel();
+        WeatherSim sim = WeatherTests.sim(helper);
+        int perDay = (int) (DAY / s.stepTicks);
+        long start = 360 * DAY; // ten days on from the middle of Foreyule
+        double snowMm = 0;
+        double rainMm = 0;
+        java.util.Set<Integer> snowDays = new java.util.HashSet<>();
+        double coldest = 99;
+        for (int k = 0; k < 10 * perDay; k++) {
+            sim.step(start + (long) k * s.stepTicks);
+            var snap = sim.snapshot();
+            double r = snap.t().sample(snap.rain(), 704, -320);
+            double t = LocalWeather.temperature(snap, 704, sea + 8, -320, sea);
+            coldest = Math.min(coldest, t);
+            double mm = r * s.stepTicks * s.secondsPerTick / 3600;
+            if (r > 0.05 && t < Seasons.num("snow_below", 0.5)) {
+                snowMm += mm;
+                snowDays.add(k / perDay);
+            } else {
+                rainMm += mm;
+            }
+        }
+        LotrPort.LOG.info("[season] Shire, ten midwinter days: {} mm as snow on {} days, {} mm as rain, coldest {} C, {} storms",
+                Math.round(snowMm * 10) / 10.0, snowDays.size(), Math.round(rainMm * 10) / 10.0,
+                Math.round(coldest * 10) / 10.0, sim.storms().size());
+        helper.assertTrue(snowDays.size() >= 3, "it snowed in the Shire on " + snowDays.size() + " of ten midwinter days");
+        helper.succeed();
+    }
+
     /** Rain or snow: snow below freezing at any rate, light snow a little above it, heavier falls there rain. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void lightSnowFallsAboveFreezing(GameTestHelper helper) {

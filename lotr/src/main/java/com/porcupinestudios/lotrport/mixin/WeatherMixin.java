@@ -38,4 +38,21 @@ public abstract class WeatherMixin {
         }
         return original.call(level);
     }
+
+    /** Vanilla's one layer of snow is off in Middle-earth: snow settles by the model's snowfall instead. */
+    @WrapOperation(method = "tickPrecipitation", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/GameRules;getInt(Lnet/minecraft/world/level/GameRules$Key;)I"))
+    private int lotrPort$noVanillaSnow(net.minecraft.world.level.GameRules rules,
+            net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.IntegerValue> key,
+            Operation<Integer> original) {
+        ServerLevel level = (ServerLevel) (Object) this;
+        return Weathers.simulated(level) && key == net.minecraft.world.level.GameRules.RULE_SNOW_ACCUMULATION_HEIGHT ? 0
+                : original.call(rules, key);
+    }
+
+    /** Snow that builds up by the model's snowfall, to full blocks and beyond (season/SnowCover). */
+    @Inject(method = "tickPrecipitation", at = @At("TAIL"))
+    private void lotrPort$snowCover(BlockPos pos, CallbackInfo ci) {
+        com.porcupinestudios.lotrport.season.SnowCover.accumulate((ServerLevel) (Object) this, pos);
+    }
 }

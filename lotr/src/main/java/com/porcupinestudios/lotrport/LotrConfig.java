@@ -81,6 +81,12 @@ public final class LotrConfig {
     public static final ModConfigSpec.IntValue RESPAWN_RANDOM_MAX = BUILDER
             .defineInRange("respawn.randomMax", 1500, 1, 100_000);
 
+    public static final ModConfigSpec.BooleanValue TEMPERATURE = BUILDER
+            .comment("Body temperature: cold and heat from the weather, wind chill, wet clothes and water, warmed by",
+                    "fires and forges, kept off by armour's insulation (fur, robes); shivering, hypothermia and",
+                    "freezing, heat exhaustion and heat stroke. Tuning: data/<ns>/temperature.")
+            .define("survival.temperature", true);
+
     public static final ModConfigSpec.BooleanValue WEATHER_SIMULATED = BUILDER
             .comment("Middle-earth's weather comes from a simulated atmosphere (storms off the western sea moving with",
                     "the wind, rain shadows behind mountains, thunderstorms on hot afternoons), local to where each",

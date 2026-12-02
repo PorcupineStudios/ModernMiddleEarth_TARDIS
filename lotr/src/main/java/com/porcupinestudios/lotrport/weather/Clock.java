@@ -28,9 +28,9 @@ public final class Clock {
     public static final ResourceLocation TYPE = LotrPort.id("day_clock");
     /** {game time, day time, running 0/1}, in order. */
     private static final List<long[]> MARKS = new ArrayList<>();
-    private static long lastOffset = Long.MIN_VALUE;
-    private static boolean lastRunning;
-    private static long lastDay;
+    /** The day time and game time seen at the last look, to tell whether the clock is running. */
+    private static long seenG = Long.MIN_VALUE;
+    private static long seenD;
 
     private Clock() {}
 
@@ -45,7 +45,6 @@ public final class Clock {
         for (HistoryEntry e : HistoryLog.get(server).between(Long.MIN_VALUE, upTo, x -> x.type().equals(TYPE))) {
             MARKS.add(new long[] {e.gameTime(), e.data().getLong("day"), e.data().getBoolean("running") ? 1 : 0});
         }
-        lastOffset = Long.MIN_VALUE;
     }
 
     private static void tick(ServerTickEvent.Post event) {
@@ -60,13 +59,23 @@ public final class Clock {
         ServerLevel o = server.overworld();
         long g = o.getGameTime();
         long d = o.getDayTime();
-        boolean running = o.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
-        long offset = d - g;
-        boolean changed = lastOffset == Long.MIN_VALUE ? MARKS.isEmpty() || predicted(g) != d
-                : running != lastRunning || (running ? offset != lastOffset : d != lastDay);
-        lastOffset = offset;
-        lastRunning = running;
-        lastDay = d;
+        // running: the day moved on with the game since the last tick (a clock held by a command or a mod isn't)
+        boolean running;
+        if (seenG == g) { // looked already this tick: the running state stands, a jump since is still caught
+            running = MARKS.isEmpty() ? o.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
+                    : MARKS.get(MARKS.size() - 1)[2] == 1;
+        } else if (seenG == g - 1) {
+            running = d == seenD + 1;
+        } else {
+            running = o.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
+        }
+        seenG = g;
+        seenD = d;
+        // a mark whenever the day time isn't what the last mark foretells, or the cycle started or stopped
+        boolean changed;
+        synchronized (Clock.class) {
+            changed = MARKS.isEmpty() || predicted(g) != d || (MARKS.get(MARKS.size() - 1)[2] == 1) != running;
+        }
         if (changed) {
             CompoundTag data = new CompoundTag();
             data.putLong("day", d);
@@ -76,6 +85,15 @@ public final class Clock {
                 MARKS.add(new long[] {g, d, running ? 1 : 0});
             }
         }
+    }
+
+    /** The marks, for checks. */
+    public static synchronized String describe() {
+        StringBuilder b = new StringBuilder();
+        for (long[] m : MARKS) {
+            b.append('[').append(m[0]).append(' ').append(m[1]).append(' ').append(m[2]).append(']');
+        }
+        return b.toString();
     }
 
     private static synchronized long predicted(long g) {
@@ -97,15 +115,16 @@ public final class Clock {
             return present.getDayTime() - (present.getGameTime() - g);
         }
         long[] at = null;
-        for (long[] m : MARKS) {
-            if (m[0] <= g) {
+        for (long[] m : MARKS) { // the latest mark at or before g (ties: the newest)
+            if (m[0] <= g && (at == null || m[0] >= at[0])) {
                 at = m;
-            } else {
-                break;
             }
         }
         if (at == null) {
             long[] first = MARKS.get(0);
+            for (long[] m : MARKS) {
+                first = m[0] < first[0] ? m : first;
+            }
             return first[1] - (first[0] - g);
         }
         return at[1] + (at[2] == 1 ? g - at[0] : 0);

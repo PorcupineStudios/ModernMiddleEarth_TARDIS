@@ -1,0 +1,39 @@
+# A living winter (lotr/docs/temperature.md, seasons.md): the Shire under a midwinter low (creative: snowfall only
+# ticks near players who aren't spectators), its snow piling up; then survival on the Misty Mountains' highest peak
+# in a blizzard, the body temperature and the thermometer. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/lotr_weather clear
+/time set 6000
+/lotr_season winter
+/time set 18000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/lotr_weather storm 28
+/tick sprint 6000
+wait 600
+/lotr_weather
+/lotr_season
+/time set 6000
+wait 200
+/tp @s 704 ~10 -320 -60 15
+wait 300
+shot winter_01_shire_snow
+/spreadplayers 52992 -10496 0 1 false @s
+wait 600
+/lotr_weather storm 26 -4000 3000
+/tick sprint 3000
+wait 400
+/gamemode survival
+/effect give @s minecraft:resistance 600 4 true
+wait 1200
+/lotr_weather
+/lotr_temperature
+wait 40
+shot winter_02_peak_survival
+/gamemode creative
+wait 40
+quit

@@ -81,8 +81,8 @@ public final class WeatherReplayTests {
     /** The clock: across a day time jump, the ticks before keep their day time and the ticks after get the new one. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 200)
     public static void theClockRemembersTimeJumps(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        var server = level.getServer();
+        var server = helper.getLevel().getServer();
+        ServerLevel level = server.overworld(); // the clock is the overworld's
         Clock.sync(server);
         long g = level.getGameTime();
         long before = level.getDayTime();
@@ -93,7 +93,8 @@ public final class WeatherReplayTests {
         long stillEarlier = Clock.dayTimeAt(server, g - 500);
         server.overworld().setDayTime(before); // put the date back for the other tests
         Clock.sync(server);
-        helper.assertTrue(after == before + 50_000, "the jump isn't known: " + after + " for " + (before + 50_000));
+        helper.assertTrue(after == before + 50_000, "the jump isn't known: " + after + " for " + (before + 50_000)
+                + " at " + g + ", marks " + Clock.describe());
         helper.assertTrue(stillEarlier == earlier, "the past moved: " + stillEarlier + " was " + earlier);
         helper.succeed();
     }

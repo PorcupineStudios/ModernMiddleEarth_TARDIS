@@ -72,5 +72,10 @@ the server's climate map), blizzards (snow driven by wind, blowing snow in deep 
 Forodwaith boosted; freezing those caught out), and the wind near the ground from the map's heights (crests, hollows,
 passes and gorges as wind tunnels, summits in the free flow) (`lotr/docs/weather.md`, `lotr/docs/seasons.md`).
 
-Next: bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
+2026-12-02: a living winter: continental winters (the Shire snowy), snow cover to full blocks and beyond with a
+degree-day thaw, body temperature (felt temperature from the model, wind chill by exposure raycasts, wetness, water,
+heat sources; armour insulation by LOTR set; hypothermia and heat stroke), the wind's push on exposed players, deep
+snow slowing (`lotr/docs/temperature.md`). Avalanches next.
+
+Next: avalanches, bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
 Seasons bridge.

@@ -1,0 +1,173 @@
+{
+  "comment": "Armour insulation by set (lotr_port:<set>_<piece>) or item id: 'cold' keeps you warm, 'heat' keeps you cool (points for a full set, shared out by 'pieces'). Items not listed: leather-like defaults, plate a little worse in heat.",
+  "pieces": {
+    "helmet": 0.2,
+    "chestplate": 0.4,
+    "leggings": 0.3,
+    "boots": 0.1
+  },
+  "sets": {
+    "fur": {
+      "cold": 9,
+      "heat": -3
+    },
+    "gemsbok_hide": {
+      "cold": 3,
+      "heat": 2
+    },
+    "bone": {
+      "cold": 1,
+      "heat": 0
+    },
+    "harad_robe": {
+      "cold": 1,
+      "heat": 6
+    },
+    "kaftan": {
+      "cold": 1,
+      "heat": 5
+    },
+    "nomad": {
+      "cold": 2,
+      "heat": 6
+    },
+    "coast_southron": {
+      "cold": 0,
+      "heat": 3
+    },
+    "ranger": {
+      "cold": 4,
+      "heat": 1
+    },
+    "ithilien_ranger": {
+      "cold": 3,
+      "heat": 2
+    },
+    "galadhrim_cloak": {
+      "cold": 3,
+      "heat": 2
+    },
+    "dalish": {
+      "cold": 3,
+      "heat": 0
+    },
+    "rivendell": {
+      "cold": 2,
+      "heat": 2
+    },
+    "lindon": {
+      "cold": 2,
+      "heat": 2
+    },
+    "galadhrim": {
+      "cold": 2,
+      "heat": 2
+    },
+    "wood_elven": {
+      "cold": 2,
+      "heat": 1
+    },
+    "wood_elven_scout": {
+      "cold": 3,
+      "heat": 1
+    },
+    "dorwinion_elven": {
+      "cold": 2,
+      "heat": 2
+    },
+    "gondolinian": {
+      "cold": 2,
+      "heat": 1
+    },
+    "dwarven": {
+      "cold": 3,
+      "heat": -2
+    },
+    "blue_dwarven": {
+      "cold": 3,
+      "heat": -2
+    },
+    "gold_trimmed_dwarven": {
+      "cold": 3,
+      "heat": -2
+    },
+    "silver_trimmed_dwarven": {
+      "cold": 3,
+      "heat": -2
+    },
+    "mithril_trimmed_dwarven": {
+      "cold": 3,
+      "heat": -1
+    },
+    "rohirric": {
+      "cold": 3,
+      "heat": 0
+    },
+    "rohirric_marshal": {
+      "cold": 3,
+      "heat": 0
+    },
+    "dunlending": {
+      "cold": 4,
+      "heat": 0
+    },
+    "half_troll": {
+      "cold": 3,
+      "heat": -1
+    },
+    "morwaith": {
+      "cold": 0,
+      "heat": 3
+    },
+    "morwaith_chieftain": {
+      "cold": 0,
+      "heat": 3
+    },
+    "taurethrim": {
+      "cold": 0,
+      "heat": 3
+    },
+    "taurethrim_chieftain": {
+      "cold": 0,
+      "heat": 3
+    },
+    "golden_taurethrim": {
+      "cold": 0,
+      "heat": 2
+    },
+    "mithril": {
+      "cold": 1,
+      "heat": 1
+    },
+    "galvorn": {
+      "cold": 2,
+      "heat": 1
+    },
+    "utumno": {
+      "cold": 0,
+      "heat": -1
+    }
+  },
+  "items": {
+    "minecraft:leather_helmet": {
+      "cold": 0.8,
+      "heat": 0.2
+    },
+    "minecraft:leather_chestplate": {
+      "cold": 1.6,
+      "heat": 0.4
+    },
+    "minecraft:leather_leggings": {
+      "cold": 1.2,
+      "heat": 0.3
+    },
+    "minecraft:leather_boots": {
+      "cold": 0.4,
+      "heat": 0.1
+    }
+  },
+  "default": {
+    "cold": 1,
+    "heat": -1
+  }
+}
