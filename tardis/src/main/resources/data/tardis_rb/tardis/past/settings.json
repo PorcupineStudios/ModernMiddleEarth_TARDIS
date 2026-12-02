@@ -16,7 +16,9 @@
     "stutter_ticks": 40,
     "echo": 0.02,
     "echo_unravelling": 0.06,
-    "echoes": ["minecraft:vex"],
+    "echoes": [
+      "minecraft:vex"
+    ],
     "echo_life": 1200,
     "swap": 0.02,
     "swap_radius": 3,
@@ -39,5 +41,30 @@
     "wall_speed_max": 0.55,
     "wall_behind": 48,
     "crash_spread": 24000
+  },
+  "creatures": {
+    "_comment": "Past worlds show the entity recorder's creatures (time/PastEntities); their own spawning is off.",
+    "enabled": true,
+    "every": 20,
+    "radius": 64,
+    "teleport": 8,
+    "blocked_spawns": [
+      "NATURAL",
+      "CHUNK_GENERATION",
+      "SPAWNER",
+      "STRUCTURE",
+      "PATROL",
+      "EVENT",
+      "REINFORCEMENT",
+      "JOCKEY",
+      "TRIAL_SPAWNER"
+    ]
+  },
+  "tools": {
+    "_comment": "Paradox damper (a carried item takes damper_share of each action's points, wearing damper_wear per point) and the Escape Capacitor (skips the spin-up for capacitor_energy of capacitor_tier).",
+    "damper_share": 0.5,
+    "damper_wear": 10,
+    "capacitor_tier": 3,
+    "capacitor_energy": 3000
   }
 }

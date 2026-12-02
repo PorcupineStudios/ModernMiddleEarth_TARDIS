@@ -40,6 +40,38 @@ public final class ApiConfig {
                     "past worlds).")
             .defineListAllowEmpty("recorder.skipDimensions", java.util.List.of(), () -> "", o -> o instanceof String);
 
+    public static final ModConfigSpec.BooleanValue RECORD_ENTITIES = BUILDER
+            .comment("Entity recorder: record where every living entity (players, mobs, animals, NPCs) is, so past worlds",
+                    "show them at their moment. Off: past worlds have no creatures.")
+            .define("recorder.recordEntities", true);
+
+    public static final ModConfigSpec.IntValue ENTITY_SAMPLE_TICKS = BUILDER
+            .comment("Entity recorder: ticks between looks at every loaded entity.")
+            .defineInRange("recorder.entitySampleTicks", 20, 1, 1200);
+
+    public static final ModConfigSpec.DoubleValue ENTITY_MIN_MOVE = BUILDER
+            .comment("Entity recorder: blocks an entity must move before it is recorded again.")
+            .defineInRange("recorder.entityMinMove", 1.0, 0.0, 64.0);
+
+    public static final ModConfigSpec.IntValue ENTITY_KEEP_ALIVE = BUILDER
+            .comment("Entity recorder: an entity standing still is recorded again after this many ticks.")
+            .defineInRange("recorder.entityKeepAlive", 600, 20, 72_000);
+
+    public static final ModConfigSpec.IntValue ENTITY_SNAPSHOT_TICKS = BUILDER
+            .comment("Entity recorder: ticks between full copies of an entity (its gear, name, health); between them only",
+                    "its position is kept.")
+            .defineInRange("recorder.entitySnapshotTicks", 24_000, 200, 10_000_000);
+
+    public static final ModConfigSpec.IntValue ENTITY_WINDOW = BUILDER
+            .comment("Entity recorder: how far back a past world looks for an entity's last record. An entity left",
+                    "unloaded for longer is not shown there.")
+            .defineInRange("recorder.entityWindow", 24_000, 600, 10_000_000);
+
+    public static final ModConfigSpec.IntValue ENTITY_SEAL_RECORDS = BUILDER
+            .comment("Entity recorder: records one region keeps in memory before they are sealed into a compressed file",
+                    "(data/ringbearer_entities/). Every world save seals them too.")
+            .defineInRange("recorder.entitySealRecords", 8192, 64, 1_000_000);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ApiConfig() {}

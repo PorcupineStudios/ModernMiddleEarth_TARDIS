@@ -548,6 +548,9 @@ public final class ConsoleControls {
             }
             if (out.done()) {
                 remember(tardis, from);
+                com.porcupinestudios.tardisrb.time.TimeTravel.fuelSpent(tardis);
+            } else {
+                com.porcupinestudios.tardisrb.time.TimeTravel.refundFuel(server, tardis); // nothing left: fuel back
             }
             return out;
         };

@@ -69,4 +69,18 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     public void past(PastProvider provider) {
         builder.pasts.add(provider);
     }
+
+    /**
+     * How a timeline's time runs, for a world that keeps time its own way (replaces the timeline data's straight line;
+     * {@code age/TimelineClock}). The last one registered for a timeline wins.
+     */
+    public void timelineClock(net.minecraft.resources.ResourceLocation timeline,
+            com.porcupinestudios.ringbearer.api.age.TimelineClock clock) {
+        builder.timelineClocks.put(timeline, clock);
+    }
+
+    /** Asks the entity recorder to also keep entities that aren't living (vehicles, displays...): {@code record/EntityLog}. */
+    public void recordedEntity(java.util.function.Predicate<net.minecraft.world.entity.Entity> test) {
+        builder.recordedEntities.add(test);
+    }
 }

@@ -21,7 +21,45 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * @param escape how hard leaving an unstable past is
  */
 public record PastTuning(boolean enabled, List<String> timeless, int dueEvery, Stages stages, Effects effects,
-        Escape escape) {
+        Escape escape, Creatures creatures, Tools tools) {
+    /**
+     * The creatures of a past (the entity recorder's, {@code PastEntities}): looked for every {@code every} ticks within
+     * {@code radius} blocks of each player; a copy further than {@code teleport} blocks from its record is put there,
+     * nearer it walks. {@code blocked_spawns}: spawn reasons refused in a past (natural spawning, spawners...), since
+     * its creatures are the recorded ones.
+     */
+    public record Creatures(boolean enabled, int every, double radius, double teleport, List<String> blockedSpawns) {
+        static final Creatures DEFAULT = new Creatures(true, 20, 64, 8, List.of("NATURAL", "CHUNK_GENERATION",
+                "SPAWNER", "STRUCTURE", "PATROL", "EVENT", "REINFORCEMENT", "JOCKEY", "TRIAL_SPAWNER"));
+        static final Codec<Creatures> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Creatures::enabled),
+                Codec.INT.optionalFieldOf("every", DEFAULT.every).forGetter(Creatures::every),
+                Codec.DOUBLE.optionalFieldOf("radius", DEFAULT.radius).forGetter(Creatures::radius),
+                Codec.DOUBLE.optionalFieldOf("teleport", DEFAULT.teleport).forGetter(Creatures::teleport),
+                Codec.STRING.listOf().optionalFieldOf("blocked_spawns", DEFAULT.blockedSpawns)
+                        .forGetter(Creatures::blockedSpawns))
+                .apply(i, Creatures::new));
+    }
+
+    /**
+     * Help against paradox, at a price. Damper: a carried damper takes {@code damper_share} of each action's points
+     * and wears {@code damper_wear} durability per point it takes. Escape Capacitor: skips the spin-up out of an
+     * unstable past, burning {@code capacitor_energy} time energy of {@code capacitor_tier} from the pilot's cells
+     * (the vortex run is not skipped).
+     */
+    public record Tools(double damperShare, double damperWear, int capacitorTier, long capacitorEnergy) {
+        static final Tools DEFAULT = new Tools(0.5, 10, 3, 3000);
+        static final Codec<Tools> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0, 1).optionalFieldOf("damper_share", DEFAULT.damperShare)
+                        .forGetter(Tools::damperShare),
+                Codec.DOUBLE.optionalFieldOf("damper_wear", DEFAULT.damperWear).forGetter(Tools::damperWear),
+                Codec.intRange(1, 64).optionalFieldOf("capacitor_tier", DEFAULT.capacitorTier)
+                        .forGetter(Tools::capacitorTier),
+                Codec.LONG.optionalFieldOf("capacitor_energy", DEFAULT.capacitorEnergy)
+                        .forGetter(Tools::capacitorEnergy))
+                .apply(i, Tools::new));
+    }
+
     /** The meter values the stages start at (Steady below {@code unease}; collapse at the meter's max). */
     public record Stages(double unease, double fraying, double unravelling, double collapseComing) {
         static final Stages DEFAULT = new Stages(20, 40, 60, 80);
@@ -131,7 +169,7 @@ public record PastTuning(boolean enabled, List<String> timeless, int dueEvery, S
     }
 
     public static final PastTuning DEFAULT = new PastTuning(true, List.of(), 20, Stages.DEFAULT, Effects.DEFAULT,
-            Escape.DEFAULT);
+            Escape.DEFAULT, Creatures.DEFAULT, Tools.DEFAULT);
 
     public static final Codec<PastTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(PastTuning::enabled),
@@ -139,7 +177,9 @@ public record PastTuning(boolean enabled, List<String> timeless, int dueEvery, S
             Codec.INT.optionalFieldOf("due_every", DEFAULT.dueEvery).forGetter(PastTuning::dueEvery),
             Stages.CODEC.optionalFieldOf("stages", Stages.DEFAULT).forGetter(PastTuning::stages),
             Effects.CODEC.optionalFieldOf("effects", Effects.DEFAULT).forGetter(PastTuning::effects),
-            Escape.CODEC.optionalFieldOf("escape", Escape.DEFAULT).forGetter(PastTuning::escape))
+            Escape.CODEC.optionalFieldOf("escape", Escape.DEFAULT).forGetter(PastTuning::escape),
+            Creatures.CODEC.optionalFieldOf("creatures", Creatures.DEFAULT).forGetter(PastTuning::creatures),
+            Tools.CODEC.optionalFieldOf("tools", Tools.DEFAULT).forGetter(PastTuning::tools))
             .apply(i, PastTuning::new));
 
     private static final CodecJsonLoader<PastTuning> LOADER = new CodecJsonLoader<>("tardis/past", CODEC);

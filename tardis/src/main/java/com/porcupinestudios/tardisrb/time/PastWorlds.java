@@ -140,6 +140,7 @@ public final class PastWorlds extends SavedData {
         });
         PastChunks.register();
         PastActions.register();
+        PastEntities.register();
         ParadoxEffects.register();
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ParadoxEffects.forget(e.getEntity().getUUID()));
     }

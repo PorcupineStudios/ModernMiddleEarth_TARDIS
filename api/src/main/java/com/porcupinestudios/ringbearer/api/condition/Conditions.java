@@ -34,6 +34,9 @@ public final class Conditions {
             TYPES.register("any", () -> new ConditionType<>(BuiltinConditions.Any.CODEC));
     public static final DeferredHolder<ConditionType<?>, ConditionType<BuiltinConditions.Not>> NOT =
             TYPES.register("not", () -> new ConditionType<>(BuiltinConditions.Not.CODEC));
+    /** True while it is an age (or a part of it) at the context's moment: {@code age/AgeCondition}. */
+    public static final DeferredHolder<ConditionType<?>, ConditionType<com.porcupinestudios.ringbearer.api.age.AgeCondition>> AGE =
+            TYPES.register("age", () -> new ConditionType<>(com.porcupinestudios.ringbearer.api.age.AgeCondition.CODEC));
 
     private Conditions() {}
 

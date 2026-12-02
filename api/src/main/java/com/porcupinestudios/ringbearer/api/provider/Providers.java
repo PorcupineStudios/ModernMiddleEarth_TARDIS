@@ -27,6 +27,8 @@ public final class Providers {
     private static List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = List.of();
     private static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = List.of();
     private static List<PastProvider> pasts = List.of();
+    private static List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = List.of();
+    private static java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks = java.util.Map.of();
 
     private Providers() {}
 
@@ -48,9 +50,12 @@ public final class Providers {
             unrecorded = List.copyOf(builder.unrecorded);
             List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> rules = new ArrayList<>(
                     com.porcupinestudios.ringbearer.api.paradox.BlockRules.rules());
+            rules.addAll(com.porcupinestudios.ringbearer.api.paradox.EntityRules.rules());
             rules.addAll(builder.paradoxRules);
             paradoxRules = List.copyOf(rules);
             pasts = List.copyOf(builder.pasts);
+            recordedEntities = List.copyOf(builder.recordedEntities);
+            timelineClocks = java.util.Map.copyOf(builder.timelineClocks);
         }));
     }
 
@@ -135,6 +140,22 @@ public final class Providers {
         return Optional.empty();
     }
 
+    /** A timeline's clock registered in code ({@code age/TimelineClock}), if a mod gave one. */
+    public static Optional<com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClock(
+            net.minecraft.resources.ResourceLocation timeline) {
+        return Optional.ofNullable(timelineClocks.get(timeline));
+    }
+
+    /** Whether a mod asked the entity recorder to keep an entity that isn't living ({@code record/EntityLog}). */
+    public static boolean recordedEntity(net.minecraft.world.entity.Entity entity) {
+        for (var test : recordedEntities) {
+            if (test.test(entity)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The paradox rules: the built-in block rules, then every mod's, in registration order. */
     public static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules() {
         return paradoxRules;
@@ -187,5 +208,8 @@ public final class Providers {
         final List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = new ArrayList<>();
         final List<PastProvider> pasts = new ArrayList<>();
+        final List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = new ArrayList<>();
+        final java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks =
+                new java.util.LinkedHashMap<>();
     }
 }

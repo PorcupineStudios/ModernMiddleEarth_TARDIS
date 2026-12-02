@@ -574,20 +574,44 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * energy: Treelight in the LOTR port) from the pilot's cells: {@code fuel_base} + {@code fuel_per_day} x days back,
      * at most {@code fuel_max}. 0 = free.
      */
-    public record TimeTravelTuning(long presentWithin, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax) {
-        static final TimeTravelTuning DEFAULT = new TimeTravelTuning(100, 3, 0, 0, 0);
+    public record TimeTravelTuning(long presentWithin, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax,
+            DeepTime deep) {
+        static final TimeTravelTuning DEFAULT = new TimeTravelTuning(100, 3, 0, 0, 0, DeepTime.DEFAULT);
         static final Codec<TimeTravelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.optionalFieldOf("present_within", DEFAULT.presentWithin)
                         .forGetter(TimeTravelTuning::presentWithin),
                 Codec.intRange(1, 64).optionalFieldOf("fuel_tier", DEFAULT.fuelTier).forGetter(TimeTravelTuning::fuelTier),
                 Codec.LONG.optionalFieldOf("fuel_base", DEFAULT.fuelBase).forGetter(TimeTravelTuning::fuelBase),
                 Codec.LONG.optionalFieldOf("fuel_per_day", DEFAULT.fuelPerDay).forGetter(TimeTravelTuning::fuelPerDay),
-                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(TimeTravelTuning::fuelMax))
+                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(TimeTravelTuning::fuelMax),
+                DeepTime.CODEC.optionalFieldOf("deep_time", DeepTime.DEFAULT).forGetter(TimeTravelTuning::deep))
                 .apply(i, TimeTravelTuning::new));
 
         /** The fuel for a trip {@code back} ticks into the past. */
         public long fuel(long back) {
             long f = fuelBase + fuelPerDay * Math.max(0, back) / 24_000;
+            return fuelMax > 0 ? Math.min(fuelMax, f) : f;
+        }
+    }
+
+    /**
+     * Deep time: moments before the world's first tick, once the {@code tardis_rb:deep_time} feature opens. At most
+     * {@code limit} ticks before it. Besides the usual fuel back to the first tick, a trip burns {@code fuel_base} +
+     * {@code fuel_per_day} x days before it (at most {@code fuel_max}) of {@code fuel_tier} (4: Song in the LOTR port).
+     */
+    public record DeepTime(long limit, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax) {
+        static final DeepTime DEFAULT = new DeepTime(0, 4, 0, 0, 0);
+        static final Codec<DeepTime> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.optionalFieldOf("limit", DEFAULT.limit).forGetter(DeepTime::limit),
+                Codec.intRange(1, 64).optionalFieldOf("fuel_tier", DEFAULT.fuelTier).forGetter(DeepTime::fuelTier),
+                Codec.LONG.optionalFieldOf("fuel_base", DEFAULT.fuelBase).forGetter(DeepTime::fuelBase),
+                Codec.LONG.optionalFieldOf("fuel_per_day", DEFAULT.fuelPerDay).forGetter(DeepTime::fuelPerDay),
+                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(DeepTime::fuelMax))
+                .apply(i, DeepTime::new));
+
+        /** The deep fuel for a moment {@code before} ticks before the first. */
+        public long fuel(long before) {
+            long f = fuelBase + fuelPerDay * Math.max(0, before) / 24_000;
             return fuelMax > 0 ? Math.min(fuelMax, f) : f;
         }
     }

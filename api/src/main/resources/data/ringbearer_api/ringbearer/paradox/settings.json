@@ -10,6 +10,11 @@
   "contradiction": 2,
   "natural_contradiction": 0.25,
   "drain_per_unit": 0.002,
+  "kills": {
+    "creature": 0.5,
+    "someone": 6,
+    "past_self": 25
+  },
   "default_item_value": 0.05,
   "item_values": {
     "minecraft:diamond": 1.5,

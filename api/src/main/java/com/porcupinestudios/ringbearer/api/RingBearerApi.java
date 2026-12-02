@@ -32,7 +32,10 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.time.TimeLayers.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.ClockNet.register(modBus, NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.record.BlockLog.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.record.EntityLog.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.paradox.Paradox.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.age.Ages.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.age.AgeCommand.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {

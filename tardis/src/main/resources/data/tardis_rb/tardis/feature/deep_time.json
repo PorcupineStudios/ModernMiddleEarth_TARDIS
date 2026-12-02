@@ -1,0 +1,10 @@
+{
+  "_comment": "Travel before the world's first tick (time/TimeTravel, tuning time_travel.deep_time): time travel open (the vortex drive milestone) and the deep time hull (hull level 3, repair/hull_3.json, paid in Song).",
+  "requirements": {
+    "type": "ringbearer_api:all",
+    "conditions": [
+      {"type": "tardis_rb:milestone", "milestone": "tardis_rb:vortex_drive"},
+      {"type": "tardis_rb:subsystem_level", "subsystem": "tardis_rb:hull", "min": 3}
+    ]
+  }
+}

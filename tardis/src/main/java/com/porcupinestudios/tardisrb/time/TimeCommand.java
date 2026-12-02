@@ -33,11 +33,18 @@ public final class TimeCommand {
                         .executes(ctx -> days(ctx, self(ctx)))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> days(ctx, EntityArgument.getPlayer(ctx, "player"))))))
-                .then(Commands.literal("at").then(Commands.argument("tick", LongArgumentType.longArg(0))
+                .then(Commands.literal("at").then(Commands.argument("tick", LongArgumentType.longArg())
                         .executes(ctx -> at(ctx, self(ctx), LongArgumentType.getLong(ctx, "tick")))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> at(ctx, EntityArgument.getPlayer(ctx, "player"),
                                         LongArgumentType.getLong(ctx, "tick"))))))
+                .then(Commands.literal("age").then(Commands.argument("age",
+                        net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                                com.porcupinestudios.ringbearer.api.age.Ages.ages().keySet(), b))
+                        .executes(ctx -> age(ctx, self(ctx)))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> age(ctx, EntityArgument.getPlayer(ctx, "player"))))))
                 .then(Commands.literal("home").executes(ctx -> home(ctx, self(ctx)))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> home(ctx, EntityArgument.getPlayer(ctx, "player")))))
@@ -64,6 +71,19 @@ public final class TimeCommand {
     private static int at(CommandContext<CommandSourceStack> ctx, ServerPlayer p, long tick) {
         TimeTravel.send(p, tick, Optional.empty());
         return where(ctx, p);
+    }
+
+    /** To the dawn of an age (when it first began): {@code api/age/Ages}. */
+    private static int age(CommandContext<CommandSourceStack> ctx, ServerPlayer p) {
+        net.minecraft.resources.ResourceLocation id = net.minecraft.commands.arguments.ResourceLocationArgument
+                .getId(ctx, "age");
+        java.util.OptionalLong at = com.porcupinestudios.ringbearer.api.age.Ages.firstBegan(
+                ctx.getSource().getServer(), id);
+        if (at.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal("The age " + id + " hasn't begun (or isn't one)"));
+            return 0;
+        }
+        return at(ctx, p, at.getAsLong());
     }
 
     private static int home(CommandContext<CommandSourceStack> ctx, ServerPlayer p) {

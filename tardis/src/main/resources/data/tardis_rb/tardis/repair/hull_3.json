@@ -1,0 +1,22 @@
+{
+  "_comment": "The deep time hull (docs/plans/half-life-ores.md): hull level 3 opens deep time (feature/deep_time.json). Paid in Treelight (tier 3 time energy, the LOTR port's Treelight shards, fetched from the world's first hours); deep trips then burn Song (tier 4).",
+  "subsystem": "tardis_rb:hull",
+  "level": 3,
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "item": "tardis_rb:hull_plate"
+        },
+        "count": 8
+      }
+    ],
+    "charge": 1500,
+    "energy": [
+      {
+        "tier": 3,
+        "amount": 20000
+      }
+    ]
+  }
+}

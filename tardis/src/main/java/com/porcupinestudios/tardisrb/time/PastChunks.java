@@ -1,5 +1,7 @@
 package com.porcupinestudios.tardisrb.time;
 
+import com.porcupinestudios.tardisrb.TardisRB;
+
 import com.porcupinestudios.ringbearer.api.record.BlockChange;
 import com.porcupinestudios.ringbearer.api.record.BlockLog;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
@@ -154,7 +156,14 @@ final class PastChunks {
                     && present.isLoaded(pos)) {
                 // unchanged since the moment: it holds what the present's holds
                 BlockEntity now = present.getBlockEntity(pos);
-                d = now == null ? null : now.saveWithoutMetadata(server.registryAccess());
+                try {
+                    d = now == null ? null : now.saveWithoutMetadata(server.registryAccess());
+                } catch (RuntimeException ex) { // a block entity that can't save (a book too long...) stays empty
+                    TardisRB.LOG.warn("Past {}: could not copy the block entity at {}: {}", level.dimension()
+                            .location(), pos, ex.getMessage() == null ? ex : ex.getMessage().lines().findFirst()
+                            .orElse(""));
+                    d = null;
+                }
             }
             if (chunk.getBlockState(pos) != s || d != null) {
                 put(level, chunk, pos, s, d);

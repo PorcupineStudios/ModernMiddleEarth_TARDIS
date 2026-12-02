@@ -53,8 +53,12 @@ public final class TimeTravel extends SavedData {
     public static final int DATA_VERSION = 1;
     /** The feature that lets a TARDIS land in another moment ({@code data/tardis_rb/tardis/feature}). */
     public static final ResourceLocation FEATURE = TardisRB.id("time_travel");
+    /** Moments before the world's first tick ({@code feature/deep_time.json}). */
+    public static final ResourceLocation DEEP_FEATURE = TardisRB.id("deep_time");
     /** History entry: a player arrived in another moment or came home ({@code moment} absent). */
     public static final ResourceLocation HISTORY = TardisRB.id("time_shift");
+    /** TARDIS module data: fuel paid for a departure not yet under way ({@link #refundFuel}). */
+    public static final String FUEL = "tardis_rb:time_fuel";
     /** TARDIS module data: the moment a trip under way goes to ({@link #fixTarget}). */
     public static final String TARGET = "tardis_rb:time_target";
     private static final SavedData.Factory<TimeTravel> FACTORY = new SavedData.Factory<>(TimeTravel::new,
@@ -118,7 +122,7 @@ public final class TimeTravel extends SavedData {
         }
         TimeTravel data = get(server);
         OptionalLong from = timeOf(player);
-        long to = Math.max(0, moment);
+        long to = Math.max(-TardisContent.tuning().timeTravel().deep().limit(), moment);
         Visit old = data.visits.get(player.getUUID());
         UUID crew = tardis.orElse(player.getUUID());
         // the moment moves on from when its past opened (a past made as the box set off, for the vortex's far end)
@@ -262,18 +266,80 @@ public final class TimeTravel extends SavedData {
         if (target.isEmpty() || pilot.isEmpty() || pilot.get().getAbilities().instabuild) {
             return Optional.empty();
         }
-        var t = TardisContent.tuning().timeTravel();
-        long fuel = t.fuel(now(server) - target.getAsLong());
-        if (fuel <= 0) {
-            return Optional.empty();
-        }
+        List<long[]> fuel = fuelFor(now(server), target.getAsLong());
         var inv = pilot.get().getInventory();
-        if (!com.porcupinestudios.ringbearer.api.time.TimeCharge.take(inv, t.fuelTier(), fuel)) {
-            return Optional.of(Component.translatableWithFallback("tardis_rb.time.fuel",
-                    "The time rotor needs %s time energy of tier %s for that trip (you carry %s)", fuel, t.fuelTier(),
-                    com.porcupinestudios.ringbearer.api.time.TimeCharge.total(inv, t.fuelTier())));
+        for (long[] f : fuel) {
+            long have = com.porcupinestudios.ringbearer.api.time.TimeCharge.total(inv, (int) f[0]);
+            if (have < f[1]) {
+                return Optional.of(Component.translatableWithFallback("tardis_rb.time.fuel",
+                        "The time rotor needs %s time energy of tier %s for that trip (you carry %s)", f[1], f[0],
+                        have));
+            }
         }
+        for (long[] f : fuel) {
+            com.porcupinestudios.ringbearer.api.time.TimeCharge.take(inv, (int) f[0], f[1]);
+        }
+        CompoundTag paid = new CompoundTag();
+        paid.putUUID("pilot", pilot.get().getUUID());
+        paid.putLongArray("fuel", fuel.stream().flatMapToLong(f -> java.util.Arrays.stream(f)).toArray());
+        tardis.setModuleData(FUEL, paid);
         return Optional.empty();
+    }
+
+    /** The fuel for a trip from {@code now} to {@code target}: {tier, amount} pairs (deep time adds a second). */
+    public static List<long[]> fuelFor(long now, long target) {
+        var t = TardisContent.tuning().timeTravel();
+        List<long[]> out = new java.util.ArrayList<>();
+        long f = t.fuel(now - Math.max(0, target));
+        if (f > 0) {
+            out.add(new long[] {t.fuelTier(), f});
+        }
+        if (target < 0) {
+            long d = t.deep().fuel(-target);
+            if (d > 0) {
+                out.add(new long[] {t.deep().fuelTier(), d});
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Gives back the fuel of a departure that didn't happen (the vortex refused, the doors' wait failed): into the
+     * pilot's cells of that tier, as far as they hold it. Fuel is forgotten once the box is under way.
+     */
+    public static void refundFuel(MinecraftServer server, TardisRecord tardis) {
+        CompoundTag paid = tardis.moduleData(FUEL);
+        if (paid.isEmpty()) {
+            return;
+        }
+        tardis.setModuleData(FUEL, new CompoundTag());
+        ServerPlayer pilot = paid.hasUUID("pilot") ? server.getPlayerList().getPlayer(paid.getUUID("pilot")) : null;
+        long[] fuel = paid.getLongArray("fuel");
+        if (pilot == null) {
+            return;
+        }
+        for (int i = 0; i + 1 < fuel.length; i += 2) {
+            long left = fuel[i + 1];
+            for (net.minecraft.world.item.ItemStack s : pilot.getInventory().items) {
+                var c = com.porcupinestudios.ringbearer.api.time.TimeCharge.of(s);
+                if (left <= 0) {
+                    break;
+                }
+                if (c.tier() == fuel[i] && s.getCount() == 1 && c.energy() < c.capacity()) {
+                    long put = Math.min(left, c.capacity() - c.energy());
+                    s.set(com.porcupinestudios.ringbearer.api.ApiComponents.TIME_CHARGE.get(),
+                            c.withEnergy(c.energy() + put));
+                    left -= put;
+                }
+            }
+        }
+    }
+
+    /** The box is under way: its fuel is spent for good. */
+    public static void fuelSpent(TardisRecord tardis) {
+        if (!tardis.moduleData(FUEL).isEmpty()) {
+            tardis.setModuleData(FUEL, new CompoundTag());
+        }
     }
 
     /** The console of a TARDIS, if it has an interior and the console stands. */
@@ -311,7 +377,14 @@ public final class TimeTravel extends SavedData {
             }
             return OptionalLong.empty();
         }
-        return OptionalLong.of(Math.max(0, target));
+        if (target < 0 && !Unlocks.check(server, tardis, DEEP_FEATURE, Optional.empty()).allowed()) {
+            for (ServerPlayer p : tell) {
+                p.displayClientMessage(Component.translatableWithFallback("tardis_rb.time.deep_locked",
+                        "The hull can't hold together before the world's first moment: aiming at its dawn."), true);
+            }
+            return OptionalLong.of(0);
+        }
+        return OptionalLong.of(Math.max(-TardisContent.tuning().timeTravel().deep().limit(), target));
     }
 
     /**

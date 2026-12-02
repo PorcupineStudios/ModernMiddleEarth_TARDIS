@@ -25,12 +25,14 @@ import net.minecraft.world.item.ItemStack;
  * @param naturalContradiction points for a change the world itself undoes later (water, growth)
  * @param drainPerUnit points per unit of energy drained from ore someone drains later
  * @param itemValues points per item, by item id or {@code #tag}; others are {@code defaultItemValue}
+ * @param kills points for killing a recorded creature that lives on ({@link Kills})
  */
 public record ParadoxSettings(double max, double grace, double heatStep, long heatHalfLife, double carryShare,
         long instabilityHalfLife, double instabilityStart, double duplicate, double contradiction,
-        double naturalContradiction, double drainPerUnit, double defaultItemValue, Map<String, Double> itemValues) {
+        double naturalContradiction, double drainPerUnit, double defaultItemValue, Map<String, Double> itemValues,
+        Kills kills) {
     public static final ParadoxSettings DEFAULT = new ParadoxSettings(100, 4, 0.35, 6000, 0.25, 72_000, 0.5, 1, 2,
-            0.25, 0.002, 0.05, Map.of());
+            0.25, 0.002, 0.05, Map.of(), Kills.DEFAULT);
 
     public static final Codec<ParadoxSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.optionalFieldOf("max", DEFAULT.max).forGetter(ParadoxSettings::max),
@@ -52,8 +54,23 @@ public record ParadoxSettings(double max, double grace, double heatStep, long he
             Codec.DOUBLE.optionalFieldOf("default_item_value", DEFAULT.defaultItemValue)
                     .forGetter(ParadoxSettings::defaultItemValue),
             Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("item_values", Map.of())
-                    .forGetter(ParadoxSettings::itemValues))
+                    .forGetter(ParadoxSettings::itemValues),
+            Kills.CODEC.optionalFieldOf("kills", Kills.DEFAULT).forGetter(ParadoxSettings::kills))
             .apply(i, ParadoxSettings::new));
+
+    /**
+     * Killing, in the past, a creature the entity recorder shows living on after that moment ({@code
+     * EntityRules}): {@code creature} for any, {@code someone} for one with a name or an owner (a pet, a hired
+     * unit), {@code past_self} for a player's past self.
+     */
+    public record Kills(double creature, double someone, double pastSelf) {
+        public static final Kills DEFAULT = new Kills(0.5, 6, 25);
+        public static final Codec<Kills> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("creature", DEFAULT.creature).forGetter(Kills::creature),
+                Codec.DOUBLE.optionalFieldOf("someone", DEFAULT.someone).forGetter(Kills::someone),
+                Codec.DOUBLE.optionalFieldOf("past_self", DEFAULT.pastSelf).forGetter(Kills::pastSelf))
+                .apply(i, Kills::new));
+    }
 
     /** Points one stack is worth: its item's value (by id, else the first matching tag) times its count. */
     public double value(ItemStack stack) {

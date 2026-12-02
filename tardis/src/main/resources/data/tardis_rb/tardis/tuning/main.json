@@ -299,6 +299,14 @@
     "fuel_tier": 3,
     "fuel_base": 200,
     "fuel_per_day": 50,
-    "fuel_max": 5000
+    "fuel_max": 5000,
+    "deep_time": {
+      "_comment": "Moments before the world's first tick (feature/deep_time.json). limit: how far before it (4,800,000 = 200 vanilla days). A deep trip also burns fuel_base + fuel_per_day x days before the first tick (at most fuel_max) of fuel_tier (4: Song). Song-stone is worth ~235 a block 1 day before, ~1,900 at 10 days, ~4,960 at 100.",
+      "limit": 4800000,
+      "fuel_tier": 4,
+      "fuel_base": 2000,
+      "fuel_per_day": 200,
+      "fuel_max": 40000
+    }
   }
 }

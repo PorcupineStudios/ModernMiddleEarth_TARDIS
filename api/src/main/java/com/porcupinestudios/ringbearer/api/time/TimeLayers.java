@@ -27,7 +27,7 @@ public final class TimeLayers {
 
     /** The layers the API brings itself (added to the registered ones by {@link Providers}). */
     public static List<TimeLayer> builtIn() {
-        return List.of(PlayerClock.INSTANCE);
+        return List.of(PlayerClock.INSTANCE, com.porcupinestudios.ringbearer.api.age.AgeLayer.INSTANCE);
     }
 
     public static void register(IEventBus gameBus) {
