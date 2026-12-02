@@ -2,6 +2,7 @@ package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.world.delve.DelveFeature;
+import com.porcupinestudios.lotrport.world.delve.DelveMapFunction;
 import com.porcupinestudios.lotrport.world.delve.DelvePlan;
 import com.porcupinestudios.lotrport.world.delve.DelveSpawns;
 import com.porcupinestudios.lotrport.world.delve.DelveSpec;
@@ -10,9 +11,14 @@ import com.porcupinestudios.lotrport.world.delve.MemoryCanvas;
 import com.porcupinestudios.lotrport.world.delve.Palette;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -82,6 +88,38 @@ public final class DelveTests {
             helper.fail("the great road turns " + turns[0] + " times in " + turns[1] + " corridors");
         }
         LotrPort.LOG.info("[delve test] Moria's great road: {} turns in {} corridors", turns[0], turns[1]);
+        helper.succeed();
+    }
+
+    /**
+     * Aaron 2026-12-02: map fragments to collect rather than arrows on the floor. Done when a fragment made on the
+     * great road is a locked filled map of that level which draws the great road.
+     */
+    @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 400)
+    public static void moriaMapFragmentsDrawTheRoad(GameTestHelper helper) {
+        DelvePlan plan = plan(helper);
+        List<int[]> route = plan.routePoints();
+        int[] at = route.get(Math.min(4, route.size() - 1));
+        ItemStack map = DelveMapFunction.fragment(helper.getLevel(), LotrPort.id("moria"), at[0], at[1] + 1, at[2],
+                2, 0.7, 1L);
+        if (map == null || !map.is(Items.FILLED_MAP) || map.get(DataComponents.MAP_ID) == null) {
+            helper.fail("no map fragment on the great road at " + at[0] + " " + at[1] + " " + at[2]);
+        }
+        MapItemSavedData data = helper.getLevel().getMapData(map.get(DataComponents.MAP_ID));
+        if (data == null || !data.locked) {
+            helper.fail("the fragment's map data is missing or not locked");
+        }
+        byte road = MapColor.COLOR_RED.getPackedId(MapColor.Brightness.NORMAL);
+        int roadPixels = 0;
+        for (byte b : data.colors) {
+            if (b == road) {
+                roadPixels++;
+            }
+        }
+        if (roadPixels == 0) {
+            helper.fail("the fragment doesn't draw the great road");
+        }
+        LotrPort.LOG.info("[delve test] Moria map fragment: {} great road pixels", roadPixels);
         helper.succeed();
     }
 

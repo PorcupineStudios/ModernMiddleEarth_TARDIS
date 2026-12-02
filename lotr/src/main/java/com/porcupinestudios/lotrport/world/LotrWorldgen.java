@@ -108,6 +108,7 @@ public final class LotrWorldgen {
         BIOME_SOURCES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
         FEATURES.register(modBus);
+        com.porcupinestudios.lotrport.world.delve.DelveMapFunction.register(modBus);
         CARVERS.register(modBus);
         modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Loading.class, BiomeCaveConfig::onConfig);
         modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, BiomeCaveConfig::onConfig);

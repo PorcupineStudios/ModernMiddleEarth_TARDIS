@@ -19,6 +19,9 @@ final class Edge {
     int tier;
     /** Which way the road's floor arrows point: +1 towards {@link #b}, -1 towards {@link #a}, 0 none. */
     int forward;
+    /** The corridor's legs {x0, z0, x1, z1} and half width, once its piece is made (for maps). */
+    int[][] legs;
+    int half;
     boolean removed = true;
 
     Edge(Node a, Node b, int dir, int aCol, int aRow, int bCol, int bRow, double weight) {

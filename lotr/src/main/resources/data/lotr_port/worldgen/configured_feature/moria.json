@@ -31,7 +31,7 @@
           "hewn_style": "hewn_road",
           "turn_cost": 4,
           "wiggle": 0.5,
-          "marks": 8
+          "marks": 0
         },
         "halls": {
           "every": [
@@ -48,7 +48,7 @@
           "hewn_style": "hewn_road",
           "turn_cost": 3,
           "wiggle": 0.8,
-          "marks": 12
+          "marks": 0
         },
         "to": [
           "endless_stair",

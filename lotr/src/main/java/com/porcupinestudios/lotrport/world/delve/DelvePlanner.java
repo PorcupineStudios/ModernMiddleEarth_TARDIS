@@ -1472,6 +1472,8 @@ public final class DelvePlanner {
                 legs.add(new int[] {db[0], m, db[0], ex});
             }
             DelveSpec.Style style = styleOf(e);
+            e.legs = legs.toArray(new int[0][]);
+            e.half = style.width() / 2;
             boolean deadEnd = (!e.a.keep && e.a.degree() == 1) || (!e.b.keep && e.b.degree() == 1);
             boolean collapsed = !e.route && e.tier == 0 && deadEnd
                     && Rng.unit(Rng.hash(seed, 111, e.a.id, e.b.id)) < spec.ruin.collapse();

@@ -11,10 +11,11 @@ plus .nbt rooms** built in game; the way through is a **hidden route in a maze**
 winding between levels; side passages loop, dead-end or end in collapses).
 
 Aaron 2026-12-02: one hidden route through the whole range is too hard to find without an in-game guide. So the
-maze now has **roads** (see "Roads and waymarks" below): the hidden route became the great road, wide, lit, with
-arrows in its floor, through halls; every level has an avenue along it; side roads reach the landmarks and strike
-into the side mines; and in every room off the roads a glowing carved lintel marks the doorway back to the nearest
-road. The side mines stay a maze.
+maze now has **roads** (see "Roads and waymarks" below): the hidden route became the great road, wide and lit,
+through halls; every level has an avenue along it; side roads reach the landmarks and strike into the side mines;
+in every room off the roads a glowing carved lintel marks the doorway back to the nearest road; and chests hold
+**map fragments** of the level they stand on. Floor arrows were tried and turned off the same day (Aaron: "a little
+obvious"; `marks` 0, the code stays). The side mines stay a maze.
 
 ## Moria in the books (what the layout follows)
 Legacy (1.7.10) had no Moria at all: the Misty Mountains were a plain biome, and its only underground complex was the
@@ -87,25 +88,36 @@ within 80 blocks; Iron Hills, Blue Mountains and Erebor, ruined in the Grey Moun
   every 4 with lamps) or `hewn_style` on hewn levels; its junctions are as wide; its nodes keep their level's floor
   (no jitter) and get no random rooms. Every `halls.every` nodes (stairs and set pieces don't count) one becomes a
   hall of a kind from `halls.rooms`, centred in its cell so the road runs straight through. Floor arrows (`road_mark`
-  chevrons, one every `marks` blocks) point along it towards the East-gate.
+  chevrons, one every `marks` blocks) can point along it towards the East-gate; Moria has them off (`marks` 0).
 - **Side roads** (`roads.side`, `dwarven_wide` on built levels): one from each set piece in `to` to the great road
   (the Endless Stair, the Great Cavern, the Mithril Deeps); with `avenues` [from, to], one along each level from the
   open cell nearest `from` of the way along the axis to the one nearest `to` (kept to that level), joined to the other
   roads by the shortest side road; then `count` spurs, spread evenly over all road nodes (each at least `spread`
   apart), each to a random cell of its level `length` cells away (avoiding the roads), ending in a room. Every side
-  road's arrows point the fewest steps, along roads, to the great road.
+  road's arrows (when `marks` > 0) point the fewest steps, along roads, to the great road.
 - **Waymarks**: in every room, junction and stair landing off the roads, the doorway that leads to the nearest road
   carries a carved lintel (`waymark`: glowing dwarven brick or silver-trimmed brick), with chance `waymarks` (0.9:
-  some are lost to ruin). Follow the lintels to a road, the arrows to the great road, and the great road's arrows to
-  the East-gate (against them to the West-gate). A landing whose way home is a stair has no lintel: take the stair.
+  some are lost to ruin). Follow the lintels to a road and the roads (or a map fragment) to the great road. A landing
+  whose way home is a stair has no lintel: take the stair.
+- **Map fragments** (loot function `lotr_port:delve_map`, `DelveMap`, `DelveMapFunction`): a pool in each Moria chest
+  loot table (`moria_store` 0.3, `moria_hoard` 0.5, `moria_looted` 0.2) turns a blank map into a locked vanilla map of
+  the level the chest stands on (`DelvePlan.levelAt`), over the vanilla map square at `scale` (2: 512 blocks, 4 a
+  pixel) holding it: great road red, halls and set pieces dark red, side roads and passages brown, rooms light
+  brown, stairs black, on sand-coloured parchment torn to a ragged piece about `coverage` (0.7) across, between the
+  chest and the square's middle. It tracks its holder, so it shows where they stand (on any level: the label names
+  its level). Named "Map fragment of Moria" and "Level 7" etc. (language keys `item.lotr_port.delve_map.moria`,
+  `item.lotr_port.delve_map.level.<level>`, with those as fallbacks). Nothing is given outside the delve or between
+  levels. The first fragment after a server start may wait the ~2 s it takes to plan Moria if no Moria chunk has been
+  generated since. GameTest `moriaMapFragmentsDrawTheRoad`.
 - Upper levels' side passages are now `dwarven` (5 wide), so the hierarchy reads: great road 9, side roads 7,
   passages 5 (hewn deeps: roads 7, passages 5).
 - Measured outside the game (seed 12345, `javac` of the delve and map code with three stand-in Minecraft classes):
   plan 1.9 s; great road 126 nodes, 4 turns in 115 corridors, 18 halls; 3 side roads to set pieces, 14 avenues, 60
   spurs; of 19,500 nodes 2,400 are on a road and half are within 15 steps of one (90% within 51).
-  GameTest `moriaRoadsLeadTheWay` checks the great road has arrows along the whole route and turns at most once in
+  GameTest `moriaRoadsLeadTheWay` checks the great road runs the whole route and turns at most once in
   three corridors, every `to` set piece is on a road, and every node's waymarks lead to a road.
-- Tuning: fewer spurs or no `avenues` = more maze; `waymarks` 0 = no lintels; `marks` 0 = no arrows.
+- Tuning: fewer spurs or no `avenues` = more maze; `waymarks` 0 = no lintels; `marks` > 0 = arrows; map fragments'
+  chances in the chest loot tables.
 
 ## Geometry rules worth knowing
 - Room interiors stay `margin` + 2 blocks inside their cell; corridors leave rooms through the middle of a side
