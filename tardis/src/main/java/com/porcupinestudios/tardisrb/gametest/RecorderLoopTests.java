@@ -10,14 +10,22 @@ import java.util.TreeMap;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -81,6 +89,98 @@ public final class RecorderLoopTests {
             } finally {
                 level.setBlockAndUpdate(a, Blocks.AIR.defaultBlockState());
                 level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            }
+        });
+    }
+
+    /**
+     * A hopper clock (Kayla 2026-12-02: "make sure loop detection works for hopper clocks too"): two hoppers passing
+     * one item back and forth, each locked by a comparator reading the other. Its hoppers, comparators and wires all
+     * change on a steady beat, with the hoppers' contents (block entity data) cycling with them.
+     */
+    @GameTest(template = "platform", timeoutTicks = 400)
+    public static void aHopperClockIsKeptAsALoop(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        BlockLog log = BlockLog.get(server);
+        Rotation turn = helper.getTestRotation();
+        // A and B pass the item; comparator CA reads A and (by wire) locks B, CB reads B and locks A
+        BlockPos a = helper.absolutePos(new BlockPos(1, 2, 2));
+        BlockPos b = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos ca = helper.absolutePos(new BlockPos(1, 2, 3));
+        BlockPos cb = helper.absolutePos(new BlockPos(2, 2, 1));
+        BlockPos[] wires = {helper.absolutePos(new BlockPos(1, 2, 4)), helper.absolutePos(new BlockPos(2, 2, 4)),
+                helper.absolutePos(new BlockPos(2, 2, 0)), helper.absolutePos(new BlockPos(1, 2, 0))};
+        // the last step into each hopper is a repeater: a wire beside a comparator would bend towards it
+        BlockPos ra = helper.absolutePos(new BlockPos(2, 2, 3));
+        BlockPos rb = helper.absolutePos(new BlockPos(1, 2, 1));
+        List<BlockPos> all = new ArrayList<>(List.of(a, b, ca, cb, ra, rb));
+        all.addAll(List.of(wires));
+        for (BlockPos p : all) {
+            level.setBlockAndUpdate(p.below(), Blocks.STONE.defaultBlockState());
+        }
+        long found = log.loopStats().found();
+        level.setBlockAndUpdate(a, Blocks.HOPPER.defaultBlockState()
+                .setValue(HopperBlock.FACING, turn.rotate(Direction.EAST)));
+        level.setBlockAndUpdate(b, Blocks.HOPPER.defaultBlockState()
+                .setValue(HopperBlock.FACING, turn.rotate(Direction.WEST)));
+        for (BlockPos w : wires) {
+            level.setBlockAndUpdate(w, Blocks.REDSTONE_WIRE.defaultBlockState());
+        }
+        level.setBlockAndUpdate(ca, Blocks.COMPARATOR.defaultBlockState()
+                .setValue(ComparatorBlock.FACING, turn.rotate(Direction.NORTH))); // reads A to its north, powers south
+        level.setBlockAndUpdate(cb, Blocks.COMPARATOR.defaultBlockState()
+                .setValue(ComparatorBlock.FACING, turn.rotate(Direction.SOUTH))); // reads B to its south, powers north
+        level.setBlockAndUpdate(ra, Blocks.REPEATER.defaultBlockState()
+                .setValue(RepeaterBlock.FACING, turn.rotate(Direction.SOUTH))); // from CA's wire into B
+        level.setBlockAndUpdate(rb, Blocks.REPEATER.defaultBlockState()
+                .setValue(RepeaterBlock.FACING, turn.rotate(Direction.NORTH))); // from CB's wire into A
+        if (level.getBlockEntity(a) instanceof HopperBlockEntity h) {
+            h.setItem(0, new ItemStack(Items.CAKE)); // one unstackable item: the comparators give 3, enough for 3 wires
+        }
+        TreeMap<Long, BlockState> seenA = new TreeMap<>();
+        TreeMap<Long, BlockState> seenCa = new TreeMap<>();
+        long t0 = server.overworld().getGameTime();
+        helper.onEachTick(() -> {
+            seenA.put(server.overworld().getGameTime(), level.getBlockState(a));
+            seenCa.put(server.overworld().getGameTime(), level.getBlockState(ca));
+        });
+        helper.runAfterDelay(300, () -> {
+            try {
+                StringBuilder now = new StringBuilder();
+                for (BlockPos p : all) {
+                    now.append(helper.relativePos(p).toShortString()).append('=').append(level.getBlockState(p))
+                            .append(level.getBlockEntity(p) instanceof HopperBlockEntity h ? h.getItem(0) : "")
+                            .append("; ");
+                }
+                helper.assertTrue(seenA.values().stream().distinct().count() >= 2,
+                        "the hopper clock never ticked: " + now);
+                List<String> notLooping = new ArrayList<>();
+                for (BlockPos p : all) {
+                    if (!log.looping(Level.OVERWORLD, p)) {
+                        notLooping.add(helper.relativePos(p).toShortString() + " "
+                                + BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath());
+                    }
+                }
+                helper.assertTrue(notLooping.isEmpty(), "not kept as loops: " + notLooping + " (" + log.loopStats()
+                        + ")");
+                helper.assertTrue(log.loopStats().found() >= found + all.size(), "loops found: " + log.loopStats());
+                List<String> misses = new ArrayList<>();
+                for (var seen : List.of(seenA, seenCa)) {
+                    BlockPos p = seen == seenA ? a : ca;
+                    for (var e : seen.tailMap(t0 + 60).entrySet()) {
+                        long m = e.getKey();
+                        if (e.getValue() != recorded(log, p, m) && e.getValue() != recorded(log, p, m - 1)) {
+                            misses.add(helper.relativePos(p).toShortString() + " @" + (m - t0));
+                        }
+                    }
+                }
+                helper.assertTrue(misses.isEmpty(), "the recorder gets the clock wrong at " + misses);
+                helper.succeed();
+            } finally {
+                for (BlockPos p : all) {
+                    level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+                }
             }
         });
     }
