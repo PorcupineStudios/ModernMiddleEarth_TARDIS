@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.ringbearer.api.history.HistoryEntry;
 import com.porcupinestudios.ringbearer.api.history.HistoryLog;
+import com.porcupinestudios.ringbearer.api.paradox.Paradox;
 import com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent;
 import com.porcupinestudios.ringbearer.api.time.TimeLayers;
 import com.porcupinestudios.tardisrb.TardisRB;
@@ -54,6 +55,8 @@ public final class TimeTravel extends SavedData {
     public static final ResourceLocation FEATURE = TardisRB.id("time_travel");
     /** History entry: a player arrived in another moment or came home ({@code moment} absent). */
     public static final ResourceLocation HISTORY = TardisRB.id("time_shift");
+    /** TARDIS module data: the moment a trip under way goes to ({@link #fixTarget}). */
+    public static final String TARGET = "tardis_rb:time_target";
     private static final SavedData.Factory<TimeTravel> FACTORY = new SavedData.Factory<>(TimeTravel::new,
             TimeTravel::load, null);
 
@@ -84,6 +87,8 @@ public final class TimeTravel extends SavedData {
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterProvidersEvent e) -> e.time(TimeTravel::timeOf));
         NeoForge.EVENT_BUS.addListener(TimeTravel::onArrived);
+        NeoForge.EVENT_BUS.addListener(TimeTravel::onLand);
+        PastWorlds.register(modBus);
     }
 
     public static TimeTravel get(MinecraftServer server) {
@@ -114,10 +119,57 @@ public final class TimeTravel extends SavedData {
         TimeTravel data = get(server);
         OptionalLong from = timeOf(player);
         long to = Math.max(0, moment);
-        data.visits.put(player.getUUID(), new Visit(to, now, tardis));
+        Visit old = data.visits.get(player.getUUID());
+        UUID crew = tardis.orElse(player.getUUID());
+        // the moment moves on from when its past opened (a past made as the box set off, for the vortex's far end)
+        Visit visit = new Visit(to, PastWorlds.sinceOf(server, crew, to).orElse(now), tardis);
+        if (old != null && !pastId(player.getUUID(), old).equals(pastId(player.getUUID(), visit))) {
+            Paradox.get(server).leave(server, player.getUUID(), pastId(player.getUUID(), old));
+        }
+        data.visits.put(player.getUUID(), visit);
         data.setDirty();
+        Paradox.get(server).open(server, PastWorlds.pastId(crew, to), List.of(player.getUUID()));
         log(server, player, OptionalLong.of(to));
         TimeLayers.shift(player, from, OptionalLong.of(to));
+        PastWorlds.enter(player, crew, visit);
+    }
+
+    /**
+     * A player turned up in a past world without being sent (out of the vortex's end, through a door): the past's
+     * moment becomes theirs. Nothing happens if it already is.
+     */
+    static void adopt(ServerPlayer player, PastWorlds.Info past) {
+        MinecraftServer server = player.server;
+        TimeTravel data = get(server);
+        Visit old = data.visits.get(player.getUUID());
+        if (old != null && old.moment() == past.origin() && old.since() == past.since()
+                && crewOf(player.getUUID(), old).equals(past.crew())) {
+            return;
+        }
+        OptionalLong from = timeOf(player);
+        if (old != null) {
+            Paradox.get(server).leave(server, player.getUUID(), pastId(player.getUUID(), old));
+        }
+        data.visits.put(player.getUUID(), new Visit(past.origin(), past.since(), Optional.of(past.crew())));
+        data.setDirty();
+        long at = past.moment(now(server));
+        log(server, player, OptionalLong.of(at));
+        TimeLayers.shift(player, from, OptionalLong.of(at));
+    }
+
+    /** The crew a traveller belongs to: their TARDIS, or themselves alone. */
+    public static UUID crewOf(UUID player, Visit visit) {
+        return visit.tardis().orElse(player);
+    }
+
+    /** The paradox meter's id for a traveller's visit. */
+    public static String pastId(UUID player, Visit visit) {
+        return PastWorlds.pastId(crewOf(player, visit), visit.moment());
+    }
+
+    /** Every traveller's visit. */
+    public Map<UUID, Visit> visits() {
+        return Map.copyOf(visits);
     }
 
     /** Brings a player back to the present (nothing happens if they are in it). */
@@ -127,10 +179,14 @@ public final class TimeTravel extends SavedData {
         if (from.isEmpty()) {
             return;
         }
-        data.visits.remove(player.getUUID());
+        Visit old = data.visits.remove(player.getUUID());
         data.setDirty();
+        if (old != null) {
+            Paradox.get(player.server).leave(player.server, player.getUUID(), pastId(player.getUUID(), old));
+        }
         log(player.server, player, OptionalLong.empty());
         TimeLayers.shift(player, from, OptionalLong.empty());
+        PastWorlds.leave(player);
     }
 
     /** Everyone travelling with a TARDIS (online or not). */
@@ -144,47 +200,126 @@ public final class TimeTravel extends SavedData {
         return out;
     }
 
-    /** A TARDIS landed: everyone inside, and everyone travelling with it, goes to the moment its console aims at. */
+    /**
+     * A TARDIS landed: everyone inside goes to the moment its console aims at (the present: home). Travellers standing
+     * outside stay where (and when) they are: a crew member left in a past is left behind until the TARDIS comes back.
+     */
     private static void onArrived(JumpEvent.Arrived event) {
         TardisRecord tardis = event.tardis();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         Optional<ServerLevel> interior = server == null ? Optional.empty() : Interiors.level(server);
-        if (interior.isEmpty() || tardis.plot() < 0) {
+        if (interior.isEmpty() || tardis.plot() < 0 || console(server, tardis).isEmpty()) {
             return;
         }
-        BlockPos at = Interiors.origin(tardis.plot()).offset(TardisContent.tuning().interior().console());
-        if (!(interior.get().getBlockEntity(at) instanceof ConsoleBlockEntity console)) {
-            return;
-        }
-        long now = now(server);
-        long target = ConsoleControls.targetTick(server, console);
         List<ServerPlayer> aboard = new ArrayList<>();
         for (ServerPlayer p : interior.get().players()) {
             if (Interiors.at(interior.get(), p.blockPosition()).filter(t -> t.id().equals(tardis.id())).isPresent()) {
                 aboard.add(p);
             }
         }
-        for (UUID id : get(server).travellersOf(tardis.id())) {
-            ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p != null && !aboard.contains(p)) {
-                aboard.add(p);
+        OptionalLong target = targetPast(server, tardis, aboard);
+        if (target.isPresent()) {
+            List<UUID> crew = new ArrayList<>();
+            aboard.forEach(p -> crew.add(p.getUUID()));
+            Paradox.get(server).open(server, PastWorlds.pastId(tardis.id(), target.getAsLong()), crew);
+        }
+        clearTarget(tardis);
+        for (ServerPlayer p : aboard) {
+            if (target.isEmpty()) {
+                home(p);
+            } else {
+                send(p, target.getAsLong(), Optional.of(tardis.id()));
             }
         }
-        boolean toPresent = target > now - TardisContent.tuning().timeTravel().presentWithin();
-        if (!toPresent && !Unlocks.check(server, tardis, FEATURE, Optional.empty()).allowed()) {
-            for (ServerPlayer p : aboard) {
+    }
+
+    /**
+     * Fixes the moment a trip through the vortex goes to when it sets off (the controls count back from now, so they
+     * would aim a little later by the time it lands): {@link #targetPast} answers it until the TARDIS lands.
+     */
+    public static void fixTarget(MinecraftServer server, TardisRecord tardis) {
+        OptionalLong t = targetPast(server, tardis, List.of());
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("present", t.isEmpty());
+        t.ifPresent(m -> tag.putLong("moment", m));
+        tardis.setModuleData(TARGET, tag);
+    }
+
+    /** Forgets a fixed target (landed). */
+    public static void clearTarget(TardisRecord tardis) {
+        if (!tardis.moduleData(TARGET).isEmpty()) {
+            tardis.setModuleData(TARGET, new CompoundTag());
+        }
+    }
+
+    /** The console of a TARDIS, if it has an interior and the console stands. */
+    public static Optional<ConsoleBlockEntity> console(MinecraftServer server, TardisRecord tardis) {
+        Optional<ServerLevel> interior = Interiors.level(server);
+        if (interior.isEmpty() || tardis.plot() < 0) {
+            return Optional.empty();
+        }
+        BlockPos at = Interiors.origin(tardis.plot()).offset(TardisContent.tuning().interior().console());
+        return interior.get().getBlockEntity(at) instanceof ConsoleBlockEntity c ? Optional.of(c) : Optional.empty();
+    }
+
+    /**
+     * The past moment a TARDIS's time controls aim at, or empty for the present: a target within {@code
+     * present_within} of now is the present, and so is any target while {@code tardis_rb:time_travel} is locked (the
+     * players in {@code tell} are told why).
+     */
+    public static OptionalLong targetPast(MinecraftServer server, TardisRecord tardis, List<ServerPlayer> tell) {
+        CompoundTag fixed = tardis.moduleData(TARGET);
+        if (fixed.contains("present")) {
+            return fixed.getBoolean("present") ? OptionalLong.empty() : OptionalLong.of(fixed.getLong("moment"));
+        }
+        Optional<ConsoleBlockEntity> console = console(server, tardis);
+        if (console.isEmpty()) {
+            return OptionalLong.empty();
+        }
+        long target = ConsoleControls.targetTick(server, console.get());
+        if (target > now(server) - TardisContent.tuning().timeTravel().presentWithin()) {
+            return OptionalLong.empty();
+        }
+        if (!Unlocks.check(server, tardis, FEATURE, Optional.empty()).allowed()) {
+            for (ServerPlayer p : tell) {
                 p.displayClientMessage(Component.translatableWithFallback("tardis_rb.time.locked",
                         "The time rotor stays still: this TARDIS can't leave the present yet."), true);
             }
-            toPresent = true;
+            return OptionalLong.empty();
         }
-        for (ServerPlayer p : aboard) {
-            if (toPresent) {
-                home(p);
-            } else {
-                send(p, target, Optional.of(tardis.id()));
-            }
+        return OptionalLong.of(Math.max(0, target));
+    }
+
+    /**
+     * The level a TARDIS landing in (or coming out over) {@code level} really goes to: the past of that dimension when
+     * its controls aim at the past ({@code moment} overrides them: a crash lands in a moment of its own), else the
+     * present dimension.
+     */
+    public static ServerLevel landingLevel(MinecraftServer server, TardisRecord tardis, ServerLevel level,
+            OptionalLong moment) {
+        net.minecraft.resources.ResourceKey<Level> present = PastWorlds.present(server, level.dimension());
+        OptionalLong target = moment.isPresent() ? moment : targetPast(server, tardis, List.of());
+        ServerLevel to = target.isPresent()
+                ? PastWorlds.open(server, present, tardis.id(), target.getAsLong(), now(server))
+                : server.getLevel(present);
+        return to != null ? to : level;
+    }
+
+    /** A TARDIS lands: in the past of the dimension when its controls aim at the past. */
+    private static void onLand(JumpEvent.Land event) {
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        ServerLevel level = server == null ? null : server.getLevel(event.spot().dimension());
+        if (level == null || PastWorlds.timeless(server, level)) {
+            return;
         }
+        ServerLevel to = landingLevel(server, event.tardis(), level, OptionalLong.empty());
+        if (to == level) {
+            return;
+        }
+        var hop = TardisContent.tuning().hop();
+        BlockPos spot = com.porcupinestudios.tardisrb.flight.Landing.find(to, event.spot().pos(), hop.landingRadius(),
+                hop.landingHeight()).orElse(event.spot().pos());
+        event.setSpot(net.minecraft.core.GlobalPos.of(to.dimension(), spot));
     }
 
     /** The present's game tick (the overworld's, which history is kept in). */

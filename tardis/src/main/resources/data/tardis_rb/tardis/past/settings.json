@@ -1,0 +1,43 @@
+{
+  "enabled": true,
+  "timeless": [],
+  "due_every": 20,
+  "stages": {
+    "unease": 20,
+    "fraying": 40,
+    "unravelling": 60,
+    "collapse_coming": 80
+  },
+  "effects": {
+    "sound": 0.06,
+    "flicker": 0.08,
+    "flicker_radius": 6,
+    "stutter": 0.03,
+    "stutter_ticks": 40,
+    "echo": 0.02,
+    "echo_unravelling": 0.06,
+    "echoes": ["minecraft:vex"],
+    "echo_life": 1200,
+    "swap": 0.02,
+    "swap_radius": 3,
+    "erase_columns": 6,
+    "erase_far": 160,
+    "erase_near": 12,
+    "backlash": 0.5,
+    "creep": 0.02
+  },
+  "escape": {
+    "spin_up_from": 60,
+    "spin_up_min": 5,
+    "spin_up_max": 20,
+    "spin_up_rise": 0.4,
+    "arcs": 3,
+    "arc_damage": 1.5,
+    "gap_shrink": 0.5,
+    "wall_from": 80,
+    "wall_speed": 0.3,
+    "wall_speed_max": 0.55,
+    "wall_behind": 48,
+    "crash_spread": 24000
+  }
+}

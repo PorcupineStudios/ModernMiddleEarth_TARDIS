@@ -51,4 +51,22 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     public void timeLayer(com.porcupinestudios.ringbearer.api.time.TimeLayer layer) {
         builder.timeLayers.add(layer);
     }
+
+    /**
+     * Dimensions whose block changes the block recorder must not record (a TARDIS interior, past worlds): the test
+     * returns true for those.
+     */
+    public void unrecorded(java.util.function.Predicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> test) {
+        builder.unrecorded.add(test);
+    }
+
+    /** A rule that prices a paradoxical action ({@code paradox/ParadoxRule}). */
+    public void paradoxRule(com.porcupinestudios.ringbearer.api.paradox.ParadoxRule rule) {
+        builder.paradoxRules.add(rule);
+    }
+
+    /** Where in the past a player stands (the mod that makes past worlds). */
+    public void past(PastProvider provider) {
+        builder.pasts.add(provider);
+    }
 }

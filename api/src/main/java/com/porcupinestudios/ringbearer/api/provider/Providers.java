@@ -24,6 +24,9 @@ public final class Providers {
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
     private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
+    private static List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = List.of();
+    private static List<PastProvider> pasts = List.of();
 
     private Providers() {}
 
@@ -42,6 +45,12 @@ public final class Providers {
             layers.addAll(com.porcupinestudios.ringbearer.api.time.TimeLayers.builtIn());
             layers.sort(java.util.Comparator.comparingInt(com.porcupinestudios.ringbearer.api.time.TimeLayer::order));
             timeLayers = List.copyOf(layers);
+            unrecorded = List.copyOf(builder.unrecorded);
+            List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> rules = new ArrayList<>(
+                    com.porcupinestudios.ringbearer.api.paradox.BlockRules.rules());
+            rules.addAll(builder.paradoxRules);
+            paradoxRules = List.copyOf(rules);
+            pasts = List.copyOf(builder.pasts);
         }));
     }
 
@@ -101,6 +110,36 @@ public final class Providers {
         return com.porcupinestudios.ringbearer.api.time.DayModel.VANILLA;
     }
 
+    /** Whether the block recorder records a dimension (no mod excluded it). */
+    public static boolean recorded(ResourceKey<Level> dimension) {
+        for (var test : unrecorded) {
+            if (test.test(dimension)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Where in the past a player is (which crew's stay in which moment, and the past of which dimension): the first
+     * provider with an answer; empty = the present, or a moment that is only seen, not stood in.
+     */
+    public static Optional<com.porcupinestudios.ringbearer.api.paradox.Past> pastOf(
+            net.minecraft.server.level.ServerPlayer player) {
+        for (PastProvider provider : pasts) {
+            Optional<com.porcupinestudios.ringbearer.api.paradox.Past> p = provider.pastOf(player);
+            if (p.isPresent()) {
+                return p;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The paradox rules: the built-in block rules, then every mod's, in registration order. */
+    public static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules() {
+        return paradoxRules;
+    }
+
     /** Every time layer, the built-in ones included, in the order they run. */
     public static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers() {
         return timeLayers;
@@ -145,5 +184,8 @@ public final class Providers {
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();
+        final List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = new ArrayList<>();
+        final List<PastProvider> pasts = new ArrayList<>();
     }
 }

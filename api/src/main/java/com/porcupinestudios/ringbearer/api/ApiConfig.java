@@ -21,6 +21,25 @@ public final class ApiConfig {
                     "ones round the moment visited).")
             .defineInRange("history.cachedSegments", 4, 1, 256);
 
+    public static final ModConfigSpec.IntValue RECORDER_SEAL_RECORDS = BUILDER
+            .comment("Block recorder: changes one region (32 x 32 chunks) keeps in memory before they are sealed",
+                    "into a compressed file (data/ringbearer_blocks/). Every world save seals them too.")
+            .defineInRange("recorder.sealRecords", 4096, 64, 1_000_000);
+
+    public static final ModConfigSpec.IntValue RECORDER_MERGE_TICKS = BUILDER
+            .comment("Block recorder: natural changes to one block (water spreading, crops, leaves) within this many",
+                    "ticks of each other are kept as one change. 0 keeps every one.")
+            .defineInRange("recorder.mergeTicks", 1200, 0, 72_000);
+
+    public static final ModConfigSpec.IntValue RECORDER_CACHED_SEGMENTS = BUILDER
+            .comment("Block recorder: sealed segments kept in memory after being read (past worlds read them).")
+            .defineInRange("recorder.cachedSegments", 16, 1, 1024);
+
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> RECORDER_SKIP_DIMENSIONS = BUILDER
+            .comment("Block recorder: dimensions never recorded (ids). Mods exclude their own too (TARDIS interiors,",
+                    "past worlds).")
+            .defineListAllowEmpty("recorder.skipDimensions", java.util.List.of(), () -> "", o -> o instanceof String);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ApiConfig() {}

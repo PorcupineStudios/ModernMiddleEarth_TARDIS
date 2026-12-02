@@ -17,5 +17,10 @@
   "ringbearer_api.configuration.relayUrl": "Relay address",
   "ringbearer_api.configuration.logLines": "Log lines sent",
   "ringbearer_api.configuration.crashReportMaxAgeHours": "Crash report max age (hours)",
-  "ringbearer_api.configuration.screenshotMaxWidth": "Screenshot max width"
+  "ringbearer_api.configuration.screenshotMaxWidth": "Screenshot max width",
+  "ringbearer_api.paradox.changed": "That changes what is to come.",
+  "ringbearer_api.paradox.duplicate": "Someone takes this later: now it exists twice.",
+  "ringbearer_api.paradox.contradiction": "Someone builds here later.",
+  "ringbearer_api.paradox.natural": "The world itself changes this later.",
+  "ringbearer_api.paradox.drained": "Someone drains this later."
 }

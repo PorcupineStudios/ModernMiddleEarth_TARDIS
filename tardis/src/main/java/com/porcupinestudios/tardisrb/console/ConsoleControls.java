@@ -503,6 +503,9 @@ public final class ConsoleControls {
         if (Vortex.inVortex(tardis)) {
             return Flight.Outcome.fail("tardis_rb.vortex.busy", "The TARDIS is in the time vortex");
         }
+        if (com.porcupinestudios.tardisrb.time.ParadoxEffects.holdBack(server, tardis, player)) {
+            return new Flight.Outcome(Optional.empty(), Optional.empty()); // spinning up out of an unstable past
+        }
         GlobalPos from = tardis.location().get();
         if (console.state("fast_return") != 0 && lastSpot(tardis).isPresent()) {
             Flight.Outcome back = goBack(server, tardis, lastSpot(tardis).get(), console, player);
@@ -520,7 +523,8 @@ public final class ConsoleControls {
         Optional<ResourceLocation> to = open.isEmpty() ? Optional.empty()
                 : Optional.of(open.get(Math.floorMod(console.destination(), open.size())));
         Optional<Destination> dest = to.flatMap(TardisContent::destination);
-        boolean sameWorld = dest.isEmpty() || dest.get().dimension().equals(tardis.location().get().dimension());
+        boolean sameWorld = dest.isEmpty() || dest.get().dimension().equals(
+                com.porcupinestudios.tardisrb.time.PastWorlds.present(server, tardis.location().get().dimension()));
         ServerLevel level = server.getLevel(sameWorld ? tardis.location().get().dimension() : dest.get().dimension());
         if (console.state("land") != 0 && level != null) {
             target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

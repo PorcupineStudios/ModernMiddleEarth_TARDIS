@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.porcupinestudios.tardisrb.time.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityChangeDimensionMixin",
+    "MinecraftServerAccessor",
+    "PortalBlockMixin",
+    "ServerPlayerChangeDimensionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

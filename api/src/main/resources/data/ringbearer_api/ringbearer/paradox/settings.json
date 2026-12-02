@@ -1,0 +1,25 @@
+{
+  "max": 100,
+  "grace": 4,
+  "heat_step": 0.35,
+  "heat_half_life": 6000,
+  "carry_share": 0.25,
+  "instability_half_life": 72000,
+  "instability_start": 0.5,
+  "duplicate": 1,
+  "contradiction": 2,
+  "natural_contradiction": 0.25,
+  "drain_per_unit": 0.002,
+  "default_item_value": 0.05,
+  "item_values": {
+    "minecraft:diamond": 1.5,
+    "minecraft:netherite_ingot": 6,
+    "minecraft:emerald": 0.8,
+    "minecraft:gold_ingot": 0.4,
+    "minecraft:iron_ingot": 0.2,
+    "#c:ores": 0.6,
+    "#c:gems": 1.0,
+    "#c:storage_blocks": 2.0,
+    "#ringbearer_api:time_charged": 3.0
+  }
+}
