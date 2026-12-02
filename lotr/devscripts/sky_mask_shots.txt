@@ -1,0 +1,32 @@
+# Under a shader pack (-Piris): the rainbow and a lightning bolt drawn over the frame only where the sky shows (trees
+# in front stay in front), then the northern lights over Forodwaith on a clear night. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 11000
+/lotr_weather clear
+/spreadplayers 30000 -2000 0 1 false @s
+wait 600
+/lotr_weather thunderstorm 1200 0
+wait 400
+/tp @s ~ ~6 ~ -90 -12
+wait 300
+shot mask_01_rainbow_behind_trees
+bolt 4
+wait 10
+shot mask_02_bolt_behind_trees
+/lotr_weather clear
+/time set 18000
+/spreadplayers 55616 -90304 0 1 false @s
+wait 700
+/lotr_weather clear
+/tick sprint 3000
+wait 400
+/lotr_weather
+/tp @s ~ ~3 ~ 180 -25
+wait 300
+shot mask_03_forodwaith_aurora
+quit

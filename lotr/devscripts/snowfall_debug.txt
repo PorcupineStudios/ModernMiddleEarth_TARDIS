@@ -1,0 +1,28 @@
+# Snow settling in the Shire (season/SnowCover): a midwinter night, a low overhead, a day sprinted; /lotr_season
+# counts the columns looked at, in precipitation, cold enough, and the layers laid. Creative; randomTickSpeed 3 (vanilla's precipitation tick runs inside the random-tick loop; the dev save has 0). Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule randomTickSpeed 3
+/lotr_weather clear
+/time set 6000
+/lotr_season winter
+/time set 18000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/fill 694 70 -330 714 100 -310 minecraft:air replace minecraft:snow
+/lotr_weather storm 28 -6000 0
+/tick sprint 24000
+wait 1500
+/lotr_weather
+/lotr_season
+/time set 6000
+wait 200
+/tp @s 704 ~10 -320 -60 15
+wait 300
+shot snowfall_debug
+/gamerule randomTickSpeed 0
+wait 40
+quit

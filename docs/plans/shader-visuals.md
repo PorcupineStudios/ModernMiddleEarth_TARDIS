@@ -89,7 +89,7 @@ Optional, for Complementary players (pack code, through the pack makers' own add
    blocks first: Iris must pick up runtime resources the way it picks up a resource pack's.
 
 Not doing: writing or shipping a patched Complementary (its licence), our own core shaders under a pack (not run),
-effects that live only in vanilla fog (Complementary ignores it in the overworld).
+effects that live only in vanilla fog (Complementary ignores it in the overworld; they are drawn as a haze instead).
 
 ## Status (2026-11-30)
 
@@ -108,6 +108,15 @@ Built and checked in the headless client (xvfb, software GL; `lotr/devscripts/vf
   fireflies too small to read at that distance; our valley mist and storm fog don't show (as the research said).
 
 GameTests: all 247 pass (the terrain rule tests in their own batch); the world check passed.
+
+2026-12-01 (Nora: "make the mod more compatible with shaders, not just the new stuff. I noticed that mordor isnt as
+dark with shaders on, make sure the vibes stick with or without shaders"): what lived only in vanilla fog (the region
+looks' fog, storm fog, the weather model's fog) is now also drawn as a haze over the pack's frame by the colour grade,
+thickest at the horizon from the camera's pitch, no depth needed; looks have a `pack` block (extra grade under a pack,
+haze) and the dark lands use it; thick ash dims the day the same way with or without a pack; rainbows and lightning
+are drawn over the pack's frame only where the sky shows (`SkyMask`: the world's depth copied at the end of the
+level); Distant Horizons' far fog is told to close in with the vanilla fog (`compat/dh`, not yet seen working on a
+real GPU) (`lotr/docs/sky-and-atmosphere.md`, `lotr/docs/weather.md`).
 
 Next: 7 (Distant Horizons LODs from the map), 2 (region skies in the biomes), 8 (the Supplemental Patches add-on,
 now possible on the BIOME_ ids), 9 (runtime PBR maps).

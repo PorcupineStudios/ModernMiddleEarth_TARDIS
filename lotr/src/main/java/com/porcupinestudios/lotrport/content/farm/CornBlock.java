@@ -87,7 +87,8 @@ public class CornBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!Farming.lit(level, pos)) {
+        if (!Farming.lit(level, pos)
+                || !com.porcupinestudios.lotrport.season.Crops.grows(level, pos, state.getBlock(), random)) {
             return;
         }
         Farming.Settings s = Farming.settings();

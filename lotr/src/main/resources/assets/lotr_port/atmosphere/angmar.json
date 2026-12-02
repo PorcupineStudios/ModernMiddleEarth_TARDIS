@@ -35,5 +35,11 @@
       "particles": 45,
       "wind": 4.5
     }
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.08,
+      "saturation": -0.08
+    }
   }
 }

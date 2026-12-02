@@ -1,0 +1,25 @@
+# Five midwinter days in the Shire, sprinted, the storms coming as they do (creative: snowfall only ticks near players
+# who aren't spectators; randomTickSpeed 3 for the thaw, the dev save has 0). Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle true
+/gamerule doMobSpawning false
+/gamerule randomTickSpeed 3
+/time set 6000
+/lotr_season winter
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/fill 690 60 -334 718 110 -306 minecraft:air replace minecraft:snow
+/tp @s 704 ~10 -320 -60 15
+/tick sprint 120000
+wait 4000
+/lotr_season
+/lotr_weather
+/time set 6000
+/gamerule doDaylightCycle false
+wait 300
+shot shire_winter_after_5_days
+/gamerule randomTickSpeed 0
+wait 40
+quit

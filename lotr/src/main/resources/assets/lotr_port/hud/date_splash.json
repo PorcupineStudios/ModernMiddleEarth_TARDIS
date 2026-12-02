@@ -1,0 +1,11 @@
+{
+  "comment": "The Shire Reckoning date shown at dawn each Middle-earth day, as LOTR did (client/DateSplash). Times in ticks; y is a share of the screen's height.",
+  "dawn_tick": 0,
+  "fade_in": 20,
+  "hold": 100,
+  "fade_out": 40,
+  "scale": 1.5,
+  "y": 0.36,
+  "color": "#f0e2b6",
+  "on_join": true
+}

@@ -20,7 +20,7 @@ import org.joml.Matrix4f;
 /**
  * The map screen's weather overlay (key V; docs/plans/weather.md, slice 2), a debug view of the simulated weather:
  * wind arrows coloured by speed (blue calm, green, yellow, red gale) on a grid that keeps its screen spacing at any
- * zoom, rain as a blue wash, lows as "L" with their depth, their fronts in weather-chart colours (cold blue, warm red),
+ * zoom, rain as a blue wash, Orodruin's ash as brown smoke, fog as pale grey, lows as "L" with their depth, their fronts in weather-chart colours (cold blue, warm red),
  * thunderstorms as yellow rings. The server sends the whole map's wind (every other model cell) on request, every two
  * seconds while the overlay is on.
  */
@@ -76,17 +76,28 @@ public final class WeatherMapLayer {
                 continue;
             }
             for (int i = 0; i < data.nx(); i++) {
-                int r = data.rain()[j * data.nx() + i] & 0xFF;
-                if (r < 3) {
+                int k = j * data.nx() + i;
+                int r = data.rain()[k] & 0xFF;
+                int ash = data.ash()[k] & 0xFF;
+                int fog = data.fog()[k] & 0xFF;
+                if (r < 3 && ash < 5 && fog < 40) {
                     continue;
                 }
                 float sx = (float) (cx + ((data.x0() + i * data.cell()) / bpp + ox - vx) * scale);
                 if (sx + cellPx < x0 || sx - cellPx > x1) {
                     continue;
                 }
-                int alpha = Math.min(170, 40 + r * 3);
-                g.fill(Math.round(sx - cellPx / 2), Math.round(sy - cellPx / 2), Math.round(sx + cellPx / 2),
-                        Math.round(sy + cellPx / 2), alpha << 24 | 0x2050E0);
+                int ax = Math.round(sx - cellPx / 2), ay = Math.round(sy - cellPx / 2);
+                int bx = Math.round(sx + cellPx / 2), by = Math.round(sy + cellPx / 2);
+                if (fog >= 40) { // fog: pale grey
+                    g.fill(ax, ay, bx, by, Math.min(140, fog / 2) << 24 | 0xD8DCE0);
+                }
+                if (ash >= 5) { // Orodruin's ash: smoke brown, darker the thicker (1.0 = a heavy fall)
+                    g.fill(ax, ay, bx, by, Math.min(200, 30 + ash * 2) << 24 | 0x3A2418);
+                }
+                if (r >= 3) {
+                    g.fill(ax, ay, bx, by, Math.min(170, 40 + r * 3) << 24 | 0x2050E0);
+                }
             }
         }
         RenderSystem.enableBlend();
@@ -155,7 +166,7 @@ public final class WeatherMapLayer {
                 g.drawString(font, "T", Math.round(sx - 2), Math.round(sy - 4), 0xFFFFE040, true);
             }
         }
-        String legend = "Wind (V): blue calm, green 5, yellow 10, red 15+ m/s | blue wash: rain | L lows, fronts cold "
+        String legend = "Wind (V): blue calm, green 5, yellow 10, red 15+ m/s | blue wash: rain | brown: ash | grey: fog | L lows, fronts cold "
                 + "blue, warm red | T thunderstorms";
         g.pose().pushPose();
         g.pose().translate(x0 + 4, y1 - 8, 0);

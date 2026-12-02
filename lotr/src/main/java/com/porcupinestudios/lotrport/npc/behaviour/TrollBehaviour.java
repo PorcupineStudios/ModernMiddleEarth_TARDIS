@@ -30,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>In daylight under open sky (outside biomes where monsters walk by day) a troll starts burning: smoke, and
  * {@code burn_ticks} (300) later it turns to stone with {@code troll.transform}. It runs for shade meanwhile, up to
- * {@code shade_range} (12) blocks away. Mirk-trolls and olog-hai ({@code sun_immune}) never burn.</li>
+ * {@code shade_range} (12) blocks away. Mirk-trolls and olog-hai ({@code sun_immune}) never burn, and none burn
+ * where thick ash hides the sun (weather/Weathers.sunHidden: the Darkness out of Mordor).</li>
  * <li>Tickled with a feather by a player of {@code tickle_alignment} (100) or more who it isn't fighting, it sniffs
  * and sneezes ({@code troll.sniff}, {@code troll.sneeze} at the 8th of 16 ticks), blowing 2-4 slimeballs out of
  * its nose at the 4th; its hurt face shows while it sneezes.</li>
@@ -61,7 +62,8 @@ public class TrollBehaviour implements CreatureBehaviour {
             return false;
         }
         BlockPos at = BlockPos.containing(npc.getX(), npc.getBoundingBox().minY, npc.getZ());
-        return npc.level().isDay() && npc.level().canSeeSky(at) && !npc.level().isRaining();
+        return npc.level().isDay() && npc.level().canSeeSky(at) && !npc.level().isRaining()
+                && !com.porcupinestudios.lotrport.weather.Weathers.sunHidden(npc.level(), npc.getX(), npc.getZ());
     }
 
     @Override

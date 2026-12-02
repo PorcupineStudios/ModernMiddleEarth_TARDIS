@@ -21,6 +21,7 @@ public final class Providers {
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
+    private static List<SeasonProvider> seasons = List.of();
 
     private Providers() {}
 
@@ -33,6 +34,7 @@ public final class Providers {
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
+            seasons = List.copyOf(builder.seasons);
         }));
     }
 
@@ -80,6 +82,17 @@ public final class Providers {
         return java.util.OptionalLong.empty();
     }
 
+    /** The season at a place: the first provider with an answer, else {@link Season#NONE} (no seasons). */
+    public static Season season(Level level, double x, double z) {
+        for (SeasonProvider provider : seasons) {
+            Optional<Season> season = provider.season(level, x, z);
+            if (season.isPresent()) {
+                return season.get();
+            }
+        }
+        return Season.NONE;
+    }
+
     /**
      * The wind at a place (m/s at 10 m over the ground; {@link Wind#atHeight} for a mast, {@link Wind#gust} for
      * gusts): the first provider with an answer, else a default for any world: a light breeze turning slowly with
@@ -105,5 +118,6 @@ public final class Providers {
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
+        final List<SeasonProvider> seasons = new ArrayList<>();
     }
 }

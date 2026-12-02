@@ -70,3 +70,29 @@ hands every pack, and our own shader does only what packs do themselves, steppin
 - Checked in a headless client (`devscripts/vfx_shots*.txt`, xvfb, software GL; NeoForge's warning about the LOTR jar
   in mods/ needs a click past, `xdotool`): Rivendell's valley mist at dawn, its night under the mist, the mist lifting by
   mid-morning. The far places need long waits (the integrated server makes their chunks slowly).
+- **Region looks under shader packs** (2026-12-01; Nora: "mordor isnt as dark with shaders on, make sure the vibes
+  stick with or without shaders"). Packs draw their own fog and ignore vanilla's distance and colour, and a land like
+  Mordor is dark mostly by its close brown fog, so under a pack it lost it. Now the colour grade (drawn over the
+  pack's finished frame) also draws a **haze** in the look's fog colour, a fake distance fog with no depth: thickest at
+  the horizon (worked out from the camera's pitch and field of view), thinning down the screen toward the player's
+  feet (further down the closer the look's `fog_end`) and a little up the sky, dimmed at night with the sky
+  (`client/PackLook`, `assets/<ns>/shader_packs.json`). Each look's haze comes from its fog (`fog_color_strength` x
+  (1 - `fog_end`) x `haze_from_fog`) unless its `pack` block sets `haze` / `haze_color`; the `pack` block's `grade`
+  adds offsets only under a pack, easing to `grade_night` of it at night (packs are dark at night themselves): the
+  dark lands use it (Mordor brightness -0.32 and haze 0.6, Mirkwood, Morgul, the Dead Marshes, Isengard, Angmar, the
+  Old Forest, Fangorn). None underground (by the sky light where the camera is). Storm fog (sandstorms, ash storms) and the weather model's fog, which go
+  through vanilla fog too, are drawn into the same haze (`client/vfx/Storms.packHaze`; `storm_haze`, `fog_haze`).
+- **The morning date** (2026-12-01, as LOTR did): when a new day dawns in Middle-earth (and on joining) the Shire
+  Reckoning date (`progress/Calendar.describe`) fades in near the top of the screen and away (`client/DateSplash`;
+  timing, size, colour in `assets/<ns>/hud/date_splash.json`; client config `hud.dateSplash`).
+- **Distant Horizons** (2026-12-01, `compat/dh`, compiled against DH's API, `dh_version`; dev runs load DH with
+  `-Pdh`): DH draws its far terrain past the vanilla view with its own fog, so where a look, a storm or the weather
+  model's fog closes the vanilla fog in (Mordor), the land beyond showed clear. `DhFog` reads the vanilla fog's final
+  distance each frame and, while it ends short of the view, `DhBridge` has DH's far fog end at the same distance in
+  the world's fog colour through DH's config API (overrides that are cleared, giving the player's settings back, once
+  the fog opens). DH also turns the vanilla fog off by default, which took every look's fog away with it; while the
+  fog is closed in it is kept on. DH's fog distances are shares of the vanilla view (1.0 its nearest edge), not of
+  DH's own distance. Client config `compat.distantHorizonsFog`. Run headless with DH 3.3.3 (`devscripts/dh_shots.txt`,
+  `-Pdh`): DH accepts every override and they are given back on open land (`[dh]` log lines), but on software GL the
+  LODs in Mordor still drew without fog (and vanilla chunks never meshed), so whether DH draws its fog with them is
+  not yet seen; check on a real GPU.

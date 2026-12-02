@@ -62,5 +62,10 @@
       }
     ],
     "shafts": 0.55
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.08
+    }
   }
 }

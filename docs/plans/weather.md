@@ -87,4 +87,16 @@ debug map that shows windflow in an wind-arrow overlay ontop of the middle earth
 where they are, distant thunder, the map's weather overlay (key V); checked headless, plain and under Complementary.
 Distant Horizons: the storms are sky, so its far terrain covers them; not run with it here.
 
-Next: Orodruin's ash on the wind, fog from the model (the valley mist), seasons tied to the calendar.
+The storm look (2026-12-01): a cool dark grade over packs, a low ceiling, rain veils, branching bolts drawn over a
+pack's frame (`lotr/docs/weather.md`).
+
+Slice 3 (2026-12-01): Orodruin's ash on the upper wind, fog from the model driving the valley mist, seasons from
+the calendar (`lotr/docs/weather.md`).
+
+2026-12-01: ash and fog on the map's overlay; the Darkness out of Mordor (`/lotr_weather darkness`: Orodruin's ash
+many times over on a wind out of the east, dimming the day wherever it lies, with or without a shader pack). Storm and
+model fog drawn as a haze over shader packs, which ignore the vanilla fog they went through.
+
+2026-12-02: fronts bring their air (the Norwegian cyclone model's warm sector and cold air behind), seasons by
+latitude and hemisphere, rain inland, and the climate report: a year in ten lands and a low passing the Shire,
+plotted (`lotr/docs/weather.md`).

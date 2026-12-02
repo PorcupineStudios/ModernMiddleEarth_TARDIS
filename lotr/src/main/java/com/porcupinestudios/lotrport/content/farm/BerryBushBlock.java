@@ -74,6 +74,7 @@ public class BerryBushBlock extends Block implements BonemealableBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (Farming.lit(level, pos)
+                && com.porcupinestudios.lotrport.season.Crops.grows(level, pos, state.getBlock(), random)
                 && random.nextFloat() < Farming.growth(level, pos) / Farming.settings().berryDivisor()) {
             ripen(level, pos);
         }

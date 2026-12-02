@@ -144,6 +144,7 @@ public final class LotrPort {
         HudNet.register(modBus);
         com.porcupinestudios.lotrport.net.FactionNet.register(modBus);
         com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
+        com.porcupinestudios.lotrport.survival.BodyTemperature.register(modBus); // body temperature (temperature.md)
         com.porcupinestudios.lotrport.rig.Rigs.register(modBus);
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);
         com.porcupinestudios.lotrport.land.LandEntities.register(modBus);

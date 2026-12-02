@@ -1,0 +1,24 @@
+# Orodruin's ash downwind (east of Mount Doom, the plume on the upper westerlies) at noon, and the model's fog in
+# Rivendell's valley before dawn. Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 6000
+/lotr_weather clear
+/spreadplayers 100000 61000 0 1 false @s
+wait 900
+/tp @s ~ ~4 ~ -90 -4
+wait 200
+shot ashfog_01_ash_downwind
+/lotr_weather
+/time set 22500
+/spreadplayers 46520 -1110 0 1 false @s
+wait 900
+/tp @s ~ ~2 ~ 180 0
+wait 300
+shot ashfog_02_valley_fog_dawn
+/lotr_weather
+quit

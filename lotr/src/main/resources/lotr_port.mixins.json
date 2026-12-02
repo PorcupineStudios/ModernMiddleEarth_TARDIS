@@ -13,12 +13,17 @@
     "WorldGenRegionMixin",
     "NoVanillaStructuresMixin",
     "WeatherMixin",
-    "LevelRainMixin"
+    "LevelRainMixin",
+    "BiomeSeasonMixin",
+    "SnowMeltMixin",
+    "IceMeltMixin"
   ],
   "client": [
     "PlayerSkinMixin",
     "TitleScreenMixin",
-    "ShieldItemMixin"
+    "ShieldItemMixin",
+    "BiomeColourMixin",
+    "LevelRendererPrecipitationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

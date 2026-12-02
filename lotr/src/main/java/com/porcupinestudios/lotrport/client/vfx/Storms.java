@@ -46,6 +46,14 @@ public final class Storms {
                 k = Math.max(k, m);
             }
         }
+        // the weather model's fog where you stand (radiation and sea fog), for every land
+        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
+            float fogFar = Math.max(20, far * 0.12f);
+            float m = (float) Math.pow(model, 1.2);
+            want = Math.min(want, far + (fogFar - far) * m);
+            k = Math.max(k, m);
+        }
         if (k <= 0) {
             return;
         }
@@ -67,5 +75,49 @@ public final class Storms {
         event.setRed(event.getRed() * (1 - s) + (c >> 16 & 255) / 255f * bright * s);
         event.setGreen(event.getGreen() * (1 - s) + (c >> 8 & 255) / 255f * bright * s);
         event.setBlue(event.getBlue() * (1 - s) + (c & 255) / 255f * bright * s);
+    }
+
+    /**
+     * Under a shader pack, which ignores the vanilla fog above: the storm's and the weather model's fog as a haze for
+     * {@code client/ColorGrade} to draw over the pack's frame: [r, g, b, amount, fog end (share of the view)], amount
+     * 0 when there is none. Strengths from {@code shader_packs.json} ({@code storm_haze}, {@code fog_haze},
+     * {@code fog_color}).
+     */
+    public static float[] packHaze(com.google.gson.JsonObject d) {
+        float[] out = new float[5];
+        out[4] = 1;
+        if (!LotrClientConfig.ATMOSPHERE.get()) {
+            return out;
+        }
+        VfxSpec.Storm storm = Emitters.stormKind();
+        float k = Emitters.storm();
+        if (storm != null && k > 0.001f && LotrClientConfig.VFX_STORMS.get()) {
+            add(out, storm.color(), net.minecraft.util.GsonHelper.getAsFloat(d, "storm_haze", 0.7f) * k, storm.fogEnd());
+        }
+        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
+            int c = 0xB8BCC0;
+            try {
+                c = Integer.parseInt(net.minecraft.util.GsonHelper.getAsString(d, "fog_color", "#b8bcc0").replace("#", ""), 16);
+            } catch (NumberFormatException ignored) {
+            }
+            add(out, c, net.minecraft.util.GsonHelper.getAsFloat(d, "fog_haze", 0.75f) * (float) Math.pow(model, 1.2), 0.12f);
+        }
+        return out;
+    }
+
+    /** Layers a haze onto another: amounts combine as stacked layers, colours by amount, the nearer end wins. */
+    public static void add(float[] h, int rgb, float a, float end) {
+        a = Math.clamp(a, 0, 1);
+        if (a <= 0) {
+            return;
+        }
+        float total = 1 - (1 - h[3]) * (1 - a);
+        float w = a / Math.max(1e-4f, h[3] + a);
+        h[0] += ((rgb >> 16 & 255) / 255f - h[0]) * w;
+        h[1] += ((rgb >> 8 & 255) / 255f - h[1]) * w;
+        h[2] += ((rgb & 255) / 255f - h[2]) * w;
+        h[3] = total;
+        h[4] = Math.min(h[4], end);
     }
 }

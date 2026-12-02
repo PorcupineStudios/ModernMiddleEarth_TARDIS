@@ -1,0 +1,19 @@
+# The northern lights over Forodwaith on a clear night, and the rainbow again: run with -Piris (the aurora is drawn
+# in the sky pass, which a pack's fog can cover). Seed 12345, save "vfx". Spectator mode.
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 18000
+/spreadplayers 55616 -90304 0 1 false @s
+wait 700
+/lotr_weather clear
+/tick sprint 3000
+wait 400
+/lotr_weather
+/tp @s ~ ~3 ~ 180 -25
+wait 300
+shot aurora_01_forodwaith
+quit

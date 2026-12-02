@@ -1,0 +1,29 @@
+# The thaw, counted (season/Seasons, mixin/SnowMeltMixin): 169 snow layers laid on a dirt platform in the Shire,
+# then a sprinted midsummer; the last fill's "Successfully filled N" is how many are left (expect few or none).
+# Creative mode (random ticks only run near players who aren't spectators); the save's randomTickSpeed is 0, so it
+# is 3 while the sprint runs. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/lotr_weather clear
+/time set 6000
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/tp @s ~ ~5 ~
+wait 20
+/fill ~-6 ~-6 ~-6 ~6 ~-6 ~6 minecraft:dirt
+/fill ~-6 ~-5 ~-6 ~6 ~-1 ~6 minecraft:air
+/fill ~-6 ~-5 ~-6 ~6 ~-5 ~6 minecraft:snow[layers=3]
+/lotr_season
+/gamerule randomTickSpeed 3
+/lotr_season summer
+/tick sprint 12000
+wait 2400
+/lotr_season
+/fill ~-6 ~-5 ~-6 ~6 ~-5 ~6 minecraft:snow[layers=8] replace minecraft:snow
+wait 100
+/gamerule randomTickSpeed 0
+wait 20
+quit

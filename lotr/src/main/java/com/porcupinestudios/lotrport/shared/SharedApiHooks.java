@@ -32,6 +32,8 @@ public final class SharedApiHooks {
         // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
         modBus.addListener((RegisterProvidersEvent event) -> event.wind(
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // Middle-earth's seasons are the Shire Reckoning's (season/Seasons).
+        modBus.addListener(com.porcupinestudios.lotrport.season.Seasons::providers);
         // Colonists research TARDIS tech for their founder's crew.
         modBus.addListener((RegisterProvidersEvent event) -> event.researchers((server, player) ->
                 Colonies.get(server).researchers(server, player)));

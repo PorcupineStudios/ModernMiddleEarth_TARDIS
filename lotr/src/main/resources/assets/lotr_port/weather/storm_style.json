@@ -1,0 +1,101 @@
+{
+  "_comment": "How a storm looks where you stand (client/vfx/StormStyle): the grade and tint it brings (offsets as in the atmosphere looks), the lightning flash, the low storm ceiling, bolts and rain veils (client/vfx/SkyStorms). Scaled by how stormy it is here (rain, thunder, cloud) and by pack_strength with a shader pack on, vanilla_strength without.",
+  "pack_strength": 1.35,
+  "vanilla_strength": 0.6,
+  "grade": {
+    "saturation": -0.25,
+    "contrast": 0.3,
+    "warmth": -0.55,
+    "brightness": -0.32,
+    "vignette": 0.38
+  },
+  "tint": [
+    0.34,
+    0.5,
+    0.82,
+    0.36
+  ],
+  "flash": {
+    "brightness": 0.3,
+    "tint": [
+      0.7,
+      0.8,
+      1.0,
+      0.22
+    ],
+    "decay": 0.15
+  },
+  "ceiling": {
+    "height": 18,
+    "radius": 220,
+    "color": [
+      0.2,
+      0.23,
+      0.3
+    ],
+    "alpha": 0.95,
+    "repeats": 8
+  },
+  "bolts": {
+    "per_minute": 9,
+    "near_km": [
+      1.5,
+      6
+    ]
+  },
+  "veils": {
+    "count": 14,
+    "km": [
+      5,
+      12
+    ],
+    "alpha": 0.55
+  },
+  "ash": {
+    "start": 0.25,
+    "full": 1.2,
+    "fog_end": 0.35,
+    "color": "4a4038",
+    "particles": 30,
+    "wind": 2,
+    "sheet": 0.35,
+    "grade": {
+      "brightness": -0.18,
+      "saturation": -0.3,
+      "warmth": 0.18,
+      "vignette": 0.15
+    }
+  },
+  "rainbow": {
+    "strength": 0.35,
+    "pack_strength": 1.3,
+    "width_deg": 2.2,
+    "secondary": 0.35,
+    "sun_max_deg": 40,
+    "max_km": 40,
+    "ease_seconds": 6,
+    "pack_horizon_deg": 6
+  },
+  "precipitation": {
+    "min_density": 0.15,
+    "full_at": 0.7,
+    "light_snow_density": 0.3
+  },
+  "blizzard": {
+    "comment": "A blizzard from the weather model (weather/LocalWeather.blizzard): white-out fog, driven snow",
+    "fog_end": 0.12,
+    "color": "e6ecf2",
+    "particles": 70,
+    "wind": 5,
+    "sheet": 0.45
+  },
+  "wind_push": {
+    "comment": "The wind pushes exposed players (client/WindPush): above 'from' m/s, k x (speed - from)^2 blocks/tick each tick, times exposure (upwind rays) and gusts; sneaking braces, in the air you are pushed more.",
+    "from": 12,
+    "k": 0.00012,
+    "sneak": 0.3,
+    "air": 1.6,
+    "rays": 3,
+    "length": 6
+  }
+}

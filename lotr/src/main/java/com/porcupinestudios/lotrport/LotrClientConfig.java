@@ -34,6 +34,15 @@ public final class LotrClientConfig {
             .comment("LOTR's attack meter (bottom right) while your melee wait runs.")
             .define("hud.attackMeter", true);
 
+    public static final ModConfigSpec.BooleanValue DATE_SPLASH = BUILDER
+            .comment("Show the Shire Reckoning date near the top of the screen each morning in Middle-earth, as LOTR did.")
+            .define("hud.dateSplash", true);
+
+    public static final ModConfigSpec.BooleanValue COMPAT_DH_FOG = BUILDER
+            .comment("With Distant Horizons: where a region's look, a storm or the weather's fog closes the fog in,",
+                    "DH's far terrain is fogged at the same distance (else it shows clear past the fog).")
+            .define("compat.distantHorizonsFog", true);
+
     public static final ModConfigSpec.BooleanValue MAP_BORDERS = BUILDER
             .comment("Show borders (who holds the land, kingdoms) on the map at first; B toggles them on the map.")
             .define("map.borders", true);
@@ -117,6 +126,23 @@ public final class LotrClientConfig {
     public static final ModConfigSpec.BooleanValue VFX_AURORA = BUILDER
             .comment("Northern lights in the far north's night sky.")
             .define("vfx.aurora", true);
+
+    public static final ModConfigSpec.BooleanValue WIND_PUSH = BUILDER
+            .comment("Strong wind pushes you where you stand exposed to it (a gale on a pass, a blizzard).")
+            .define("survival.windPush", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_SEASON_COLOURS = BUILDER
+            .comment("Grass and leaves change colour with Middle-earth's seasons (data: season/colours.json).")
+            .define("vfx.seasonColours", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_SEASON_GRADE = BUILDER
+            .comment("A seasonal colour grade in Middle-earth: warm autumn light, a cold pale winter.")
+            .define("vfx.seasonGrade", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_STORM_STYLE = BUILDER
+            .comment("The storm look where you stand: a cool, dark grade, a low storm ceiling, lightning bolts and",
+                    "flashes, rain veils on the horizon (stronger with a shader pack; data: weather/storm_style.json).")
+            .define("vfx.stormStyle", true);
 
     public static final ModConfigSpec.BooleanValue VFX_SKY_STORMS = BUILDER
             .comment("Storms you can see coming: the simulated weather's storms drawn in the sky where they are (cloud",

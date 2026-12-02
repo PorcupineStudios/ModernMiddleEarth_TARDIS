@@ -29,7 +29,7 @@ public final class WeatherTests {
     private WeatherTests() {}
 
     /** A fresh model on the shared terrain grid. */
-    private static WeatherSim sim(GameTestHelper helper) {
+    static WeatherSim sim(GameTestHelper helper) {
         synchronized (WeatherTests.class) {
             if (base == null) {
                 long start = System.nanoTime();
@@ -42,7 +42,7 @@ public final class WeatherTests {
     }
 
     /** Steps with no storms (each new one taken away), for the shape of the climate alone. */
-    private static void calm(WeatherSim sim, int steps, long day) {
+    static void calm(WeatherSim sim, int steps, long day) {
         int every = WeatherSettings.get().stepTicks;
         for (int k = 0; k < steps; k++) {
             sim.step(day + (long) k * every);
@@ -283,6 +283,134 @@ public final class WeatherTests {
         int c = sim.t.at(40, 60);
         helper.assertTrue(Math.abs(map.u()[30 * map.nx() + 20] / 100f - sim.snapshot().u()[c]) < 0.02,
                 "the wind map's wind doesn't match the model's");
+        helper.succeed();
+    }
+
+    /** Orodruin's ash drifts downwind: after a day of westerlies there is far more ash east of it than west. */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
+    public static void ashDriftsDownwindOfOrodruin(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        Terrain t = sim.t;
+        helper.assertTrue(!t.volcanoes.isEmpty(), "no volcano on the map");
+        double[] v = t.volcanoes.get(0);
+        calm(sim, 240, NOON);
+        double east = 0;
+        double west = 0;
+        for (int d = 20000; d <= 80000; d += t.cell) {
+            for (int dz = -20000; dz <= 20000; dz += t.cell) {
+                east += t.sample(sim.ash(), v[0] + d, v[1] + dz);
+                west += t.sample(sim.ash(), v[0] - d, v[1] + dz);
+            }
+        }
+        LotrPort.LOG.info("[weather] Orodruin's ash after a day: {} east, {} west", Math.round(east * 100) / 100.0,
+                Math.round(west * 100) / 100.0);
+        helper.assertTrue(east > 0.5, "no ash downwind: " + east);
+        helper.assertTrue(east > 3 * west, "the ash doesn't drift east: " + east + " against " + west);
+        helper.succeed();
+    }
+
+    /**
+     * The Darkness out of Mordor: with it sent out, a day later the ash lies thick west of Orodruin (over Ithilien and
+     * Gondor), against the westerlies, many times what lies there without it; and it lifts when it ends.
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
+    public static void theDarknessComesOutOfMordor(GameTestHelper helper) {
+        WeatherSim plain = sim(helper);
+        WeatherSim dark = sim(helper);
+        Terrain t = plain.t;
+        double[] v = t.volcanoes.get(0);
+        dark.darkness(1.5);
+        calm(plain, 240, NOON);
+        calm(dark, 240, NOON);
+        double without = 0;
+        double with = 0;
+        for (int d = 10000; d <= 50000; d += t.cell) {
+            for (int dz = -15000; dz <= 15000; dz += t.cell) {
+                without += t.sample(plain.ash(), v[0] - d, v[1] + dz);
+                with += t.sample(dark.ash(), v[0] - d, v[1] + dz);
+            }
+        }
+        LotrPort.LOG.info("[weather] ash west of Orodruin after a day: {} in the Darkness, {} without",
+                Math.round(with * 100) / 100.0, Math.round(without * 100) / 100.0);
+        helper.assertTrue(with > 10, "the Darkness brings little ash west: " + with);
+        helper.assertTrue(with > 10 * without + 1, "no more ash west in the Darkness: " + with + " against " + without);
+        helper.assertTrue(dark.darkness() > 0, "the Darkness ended early");
+        // under it the sun is hidden west of Mordor (orcs and trolls go by day), and not without it
+        double wx = v[0] - 25000;
+        helper.assertTrue(Weathers.sunHidden(dark.snapshot(), wx, v[1]), "the sun isn't hidden in the Darkness");
+        helper.assertTrue(!Weathers.sunHidden(plain.snapshot(), wx, v[1]), "the sun is hidden without the Darkness");
+        calm(dark, 240, NOON); // half a day past its end, and the rest
+        helper.assertTrue(dark.darkness() == 0, "the Darkness never ends");
+        helper.succeed();
+    }
+
+    /**
+     * The far north is a cold desert, as polar lands are (cold air holds little water): over four calm days
+     * Forodwaith gets less snow than Eriador gets rain, and its sky is clear some of the time (for the northern
+     * lights). It got 75 mm to Eriador's 20 and was clear 2% of the time while the northern sea had the biome map's
+     * temperate ocean temperature (Terrain: seas now take the nearby land's).
+     */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
+    public static void theFarNorthIsDry(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        Terrain t = sim.t;
+        int steps = 4 * 24000 / WeatherSettings.get().stepTicks;
+        int clearNorth = 0;
+        for (int k = 0; k < steps; k++) {
+            calm(sim, 1, NOON + (long) k * WeatherSettings.get().stepTicks);
+            clearNorth += t.sample(sim.snapshot().cloud(), 55616, -90304) < 0.2 ? 1 : 0;
+        }
+        double north = 0;
+        double eriador = 0;
+        int n = 0;
+        for (int dx = -8000; dx <= 8000; dx += t.cell) {
+            for (int dz = -8000; dz <= 8000; dz += t.cell) {
+                north += t.sample(sim.rainTotal, 55616 + dx, -90304 + dz);
+                eriador += t.sample(sim.rainTotal, 30000 + dx, -2000 + dz);
+                n++;
+            }
+        }
+        north /= n;
+        eriador /= n;
+        LotrPort.LOG.info("[weather] four days: Forodwaith {} mm, Eriador {} mm; Forodwaith clear {} of {} steps",
+                Math.round(north), Math.round(eriador), clearNorth, steps);
+        helper.assertTrue(north < eriador, "the far north is wetter than Eriador: " + north + " against " + eriador);
+        helper.assertTrue(clearNorth > steps / 5, "the far north is never clear: " + clearNorth + " of " + steps);
+        helper.succeed();
+    }
+
+    /** Fog gathers in low ground on still, clear, humid nights, and there is none over land at noon. */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
+    public static void fogGathersOnStillNights(GameTestHelper helper) {
+        WeatherSim sim = sim(helper);
+        calm(sim, 120, NOON);
+        calm(sim, 20, 21000); // the small hours
+        int night = 0;
+        for (float f : sim.fog()) {
+            night += f > 0.5f ? 1 : 0;
+        }
+        calm(sim, 20, NOON);
+        int noon = 0;
+        float[] fog = sim.fog();
+        for (int c = 0; c < fog.length; c++) { // over land (sea fog may lie at any hour)
+            noon += fog[c] > 0.1f && sim.t.water[c] < 0.5f ? 1 : 0;
+        }
+        LotrPort.LOG.info("[weather] fog: {} cells thick before dawn, {} at noon", night, noon);
+        helper.assertTrue(night > 20, "no fog before dawn: " + night);
+        helper.assertTrue(noon == 0, "fog at noon: " + noon);
+        helper.succeed();
+    }
+
+    /** The seasons follow the calendar's year (Shire Reckoning, from Yule). */
+    @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 200)
+    public static void seasonsFollowTheCalendar(GameTestHelper helper) {
+        WeatherSettings s = WeatherSettings.get();
+        for (long day = 0; day < 800; day += 37) {
+            long time = day * 24000;
+            double want = -Math.cos(2 * Math.PI * com.porcupinestudios.lotrport.progress.Calendar.yearFraction(time));
+            helper.assertTrue(!s.calendarSeasons || Math.abs(WeatherSim.summer(time, s) - want) < 1e-9,
+                    "the season on day " + day + " isn't the calendar's");
+        }
         helper.succeed();
     }
 

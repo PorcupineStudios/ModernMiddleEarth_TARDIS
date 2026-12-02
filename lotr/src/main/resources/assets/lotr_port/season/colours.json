@@ -1,0 +1,258 @@
+{
+  "comment": "Seasonal grass and leaf colours and the seasonal grade in Middle-earth (client/SeasonLook, docs/plans/seasons.md). Each season's tint is blended into the biome's colour by its amount, eased across the year; scaled by how cold the biome is (full at a base temperature of cold_full or less, none at warm_none or more). 'biomes' override by id or prefix*; 'fixed' biomes never change. Colours step on steps times a year (each step re-meshes the chunks in view).",
+  "steps": 96,
+  "cold_full": 0.7,
+  "warm_none": 1.3,
+  "grass": {
+    "winter": {
+      "tint": "#a3905e",
+      "amount": 0.95
+    },
+    "spring": {
+      "tint": "#78e050",
+      "amount": 0.35
+    },
+    "summer": {
+      "tint": "#000000",
+      "amount": 0.0
+    },
+    "autumn": {
+      "tint": "#b09a52",
+      "amount": 0.55
+    }
+  },
+  "foliage": {
+    "winter": {
+      "tint": "#7e6844",
+      "amount": 0.85
+    },
+    "spring": {
+      "tint": "#9be66a",
+      "amount": 0.3
+    },
+    "summer": {
+      "tint": "#000000",
+      "amount": 0.0
+    },
+    "autumn": {
+      "tint": "#d6711e",
+      "amount": 0.62
+    }
+  },
+  "biomes": {
+    "lothlorien*": {
+      "comment": "Mallorn leaves turn gold in autumn and do not fall till spring",
+      "foliage": {
+        "winter": {
+          "tint": "#e0b030",
+          "amount": 0.55
+        },
+        "spring": {
+          "tint": "#d8d060",
+          "amount": 0.25
+        },
+        "summer": {
+          "tint": "#000000",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0c030",
+          "amount": 0.7
+        }
+      }
+    },
+    "northern_golden_larchwoods": {
+      "foliage": {
+        "winter": {
+          "tint": "#a08860",
+          "amount": 0.6
+        },
+        "spring": {
+          "tint": "#a8e870",
+          "amount": 0.3
+        },
+        "summer": {
+          "tint": "#000000",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0b828",
+          "amount": 0.75
+        }
+      }
+    }
+  },
+  "fixed": [
+    "imladris_autumn_woods",
+    "mordor*",
+    "gorgoroth",
+    "udun",
+    "nan_ungol",
+    "dagorlad",
+    "brown_lands*",
+    "eastern_desolation*",
+    "far_harad*",
+    "near_harad*",
+    "harad_mountains",
+    "haradwaith*",
+    "harnedor*",
+    "gulf_harad*",
+    "umbar*",
+    "last_desert",
+    "lostladen",
+    "tauredain*",
+    "taurethrim*",
+    "*ocean"
+  ],
+  "grade_strength": 1.0,
+  "grade_pack_strength": 1.2,
+  "grade": {
+    "winter": {
+      "saturation": -0.12,
+      "warmth": -0.12,
+      "contrast": 0.03,
+      "brightness": 0.01
+    },
+    "spring": {
+      "saturation": 0.06,
+      "warmth": -0.02,
+      "brightness": 0.02
+    },
+    "summer": {
+      "saturation": 0.04,
+      "warmth": 0.06
+    },
+    "autumn": {
+      "saturation": -0.02,
+      "warmth": 0.16,
+      "contrast": 0.02
+    }
+  },
+  "leaves": {
+    "comment": "Every LOTR leaf block (and its fallen leaves) multiplied by its kind's seasonal tint; blocks not listed are evergreen (a gentle shift: darker in winter, fresh in spring). Fallen oak, dark oak and acacia leaves take the biome's foliage colour instead.",
+    "blocks": {
+      "almond_leaves": "deciduous",
+      "apple_leaves": "deciduous",
+      "aspen_leaves": "deciduous",
+      "beech_leaves": "deciduous",
+      "cherry_leaves": "deciduous",
+      "chestnut_leaves": "deciduous",
+      "green_oak_leaves": "deciduous",
+      "lime_leaves": "deciduous",
+      "maple_leaves": "deciduous",
+      "mirk_oak_leaves": "deciduous",
+      "pear_leaves": "deciduous",
+      "plum_leaves": "deciduous",
+      "red_oak_leaves": "deciduous",
+      "willow_leaves": "deciduous",
+      "mallorn_leaves": "mallorn",
+      "larch_leaves": "larch"
+    },
+    "kinds": {
+      "deciduous": {
+        "winter": {
+          "tint": "#94805e",
+          "amount": 0.95
+        },
+        "spring": {
+          "tint": "#eaffc8",
+          "amount": 0.6
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffb850",
+          "amount": 0.85
+        }
+      },
+      "mallorn": {
+        "winter": {
+          "tint": "#ffd060",
+          "amount": 0.8
+        },
+        "spring": {
+          "tint": "#fff0a0",
+          "amount": 0.45
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffe070",
+          "amount": 0.9
+        }
+      },
+      "larch": {
+        "winter": {
+          "tint": "#b89c78",
+          "amount": 0.9
+        },
+        "spring": {
+          "tint": "#e0ffc0",
+          "amount": 0.6
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#ffd040",
+          "amount": 0.95
+        }
+      },
+      "evergreen": {
+        "winter": {
+          "tint": "#b8c8b8",
+          "amount": 0.35
+        },
+        "spring": {
+          "tint": "#f0ffd8",
+          "amount": 0.3
+        },
+        "summer": {
+          "tint": "#ffffff",
+          "amount": 0.0
+        },
+        "autumn": {
+          "tint": "#f0e4c0",
+          "amount": 0.15
+        }
+      }
+    },
+    "default": "evergreen"
+  },
+  "falling_leaves": {
+    "comment": "Leaves falling from the canopy in autumn (the lotr_port:leaf particle), rate per second at the height of autumn, scaled by the biome's season scale",
+    "rate": 10,
+    "radius": 20,
+    "height": [
+      0,
+      0.6
+    ],
+    "colors": [
+      "#d9822b",
+      "#c4501b",
+      "#e0b040",
+      "#b5651d",
+      "#a83a1c",
+      "#9a8a3a"
+    ]
+  },
+  "climate": {
+    "comment": "From the server's climate map (winter and summer mean temperature, humidity): winter grass dies back fully below dead_below C, not at all above green_above, less where humid (humid_keeps); summer grass parches to summer_dry where summer means pass dry_heat_from..dry_heat_full and humidity falls under dry_humidity..dry_humidity_full.",
+    "green_above": 12,
+    "dead_below": 2,
+    "humid_keeps": 0.4,
+    "dry_heat_from": 16,
+    "dry_heat_full": 26,
+    "dry_humidity": 0.5,
+    "dry_humidity_full": 0.15,
+    "summer_dry": {
+      "tint": "#c2ad62",
+      "amount": 0.65
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "comment": "How region looks hold up under an Iris shader pack, which ignores vanilla fog (client/PackLook, client/ColorGrade). The haze is drawn over the pack's frame: thickest at the horizon, thinning toward the player's feet and up the sky.",
+  "haze_from_fog": 0.9,
+  "haze_near": 0.25,
+  "haze_sky": 0.85,
+  "haze_reach": [
+    0.12,
+    0.6
+  ],
+  "haze_night": 0.18,
+  "storm_haze": 0.7,
+  "fog_haze": 0.75,
+  "fog_color": "#b8bcc0",
+  "grade_night": 0.35
+}

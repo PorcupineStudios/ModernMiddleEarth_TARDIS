@@ -21,5 +21,12 @@
     "aberration": 0.5,
     "wobble": 0.2,
     "blur": 0.15
+  },
+  "pack": {
+    "grade": {
+      "brightness": -0.15,
+      "saturation": -0.1,
+      "vignette": 0.15
+    }
   }
 }

@@ -35,18 +35,31 @@ public final class WeatherSim {
     private final float[] windU; // m/s, the surface wind with the storms'
     private final float[] windV;
     private final float[] lift; // m/s of rising air (upslope, storms, cells)
+    private final float[] frontTemp; // C the fronts add this step (worked out afresh each step)
     private final float[] dust; // 0-1
+    private final float[] ash; // 0-1+, Orodruin's plume
+    private final float[] fog; // 0-1
     /** Rain fallen since the counter was reset (mm), for checks. */
     public final float[] rainTotal;
     private final List<Storm> storms = new ArrayList<>();
-    private final Random random;
+    /** The step's random numbers: drawn afresh from the seed and the step's game time, so any step replays alike. */
+    private Random random;
+    private final long seed;
+    /** The game time (overworld ticks) this state is at. */
     private long ticks;
+    /** Commands (storms put in, cleared, the Darkness) waiting for the next step, in the order given. */
+    private final List<Command> pending = new ArrayList<>();
     private int nextId = 1;
     private volatile Snapshot snapshot;
 
     /** What the game reads between steps. Arrays are not changed after publishing. */
     public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
-            List<Storm> storms, long ticks) {}
+            float[] ash, float[] fog, List<Storm> storms, long ticks, float[] freeU, float[] freeV) {}
+
+    /** The world's weather seed (hard winters, each step's random numbers). */
+    public long seed() {
+        return seed;
+    }
 
     public WeatherSim(Terrain t, long seed) {
         this.t = t;
@@ -70,8 +83,12 @@ public final class WeatherSim {
         windU = new float[n];
         windV = new float[n];
         lift = new float[n];
+        frontTemp = new float[n];
         dust = new float[n];
+        ash = new float[n];
+        fog = new float[n];
         rainTotal = new float[n];
+        this.seed = seed;
         random = new Random(seed);
         for (int c = 0; c < n; c++) {
             temp[c] = t.baseTemp[c];
@@ -90,6 +107,14 @@ public final class WeatherSim {
 
     public List<Storm> storms() {
         return storms;
+    }
+
+    public float[] fog() {
+        return snapshot.fog();
+    }
+
+    public float[] ash() {
+        return ash;
     }
 
     public float[] vapour() {
@@ -119,7 +144,97 @@ public final class WeatherSim {
         return before - storms.size();
     }
 
-    /** Restores saved state. */
+    /** Ticks the Darkness out of Mordor has left (0 = none). */
+    private long darkness;
+
+    /** Sends out the Darkness for {@code days} game days (0 ends it). */
+    public synchronized void darkness(double days) {
+        darkness = Math.max(0, Math.round(days * 24000));
+    }
+
+    /** Ticks the Darkness has left. */
+    public synchronized long darkness() {
+        return darkness;
+    }
+
+    /**
+     * Everything that carries the weather from one step to the next (the rest is worked out afresh each step from
+     * these, the day time and the seed): enough to go on exactly where it was (a save, a keyframe, time travel).
+     */
+    public record State(long ticks, int nextId, long darkness, float[] vapour, float[] cloud, float[] lift, float[] ash,
+            float[] rain, List<Storm> storms) {}
+
+    public synchronized State state() {
+        List<Storm> copy = new ArrayList<>();
+        for (Storm st : storms) {
+            copy.add(st.copy());
+        }
+        return new State(ticks, nextId, darkness, vapour.clone(), cloud.clone(), lift.clone(), ash.clone(),
+                rain.clone(), copy);
+    }
+
+    /** Puts a whole state back (a save, a keyframe); arrays of the wrong size are left as they are. */
+    public synchronized void restore(State st) {
+        ticks = st.ticks();
+        nextId = st.nextId();
+        darkness = st.darkness();
+        copyIn(st.vapour(), vapour);
+        copyIn(st.cloud(), cloud);
+        copyIn(st.lift(), lift);
+        copyIn(st.ash(), ash);
+        copyIn(st.rain(), rain); // the last step's rain cools the next step's air
+        storms.clear();
+        for (Storm x : st.storms()) {
+            storms.add(x.copy());
+        }
+        publish();
+    }
+
+    private static void copyIn(float[] from, float[] to) {
+        if (from != null && from.length == to.length) {
+            System.arraycopy(from, 0, to, 0, to.length);
+        }
+    }
+
+    /**
+     * Rounds the carried fields to half precision, as a keyframe stores them: done to the live model at each
+     * keyframe too, so a replay from the keyframe is the same, bit for bit, as what was played.
+     */
+    public synchronized void quantize() {
+        for (float[] f : new float[][] {vapour, cloud, lift, ash, rain}) {
+            for (int c = 0; c < f.length; c++) {
+                f[c] = Float.float16ToFloat(Float.floatToFloat16(f[c]));
+            }
+        }
+    }
+
+    public synchronized void setTicks(long gameTime) {
+        ticks = gameTime;
+    }
+
+    /** A command from outside (put in a storm, clear storms near a place, the Darkness), applied before a step. */
+    public record Command(long gameTime, String kind, Storm storm, double x, double z, double value) {}
+
+    /** Queues a command; it takes effect before the next step (so a replay applies it at the same point). */
+    public synchronized void queue(Command c) {
+        pending.add(c);
+    }
+
+    /** Applies the commands given by the end of this step (game time {@code ticks + stepTicks}); later ones wait. */
+    private void applyPending(long upTo) {
+        List<Command> now = new ArrayList<>();
+        pending.removeIf(c -> c.gameTime() <= upTo && now.add(c));
+        for (Command c : now) {
+            switch (c.kind()) {
+                case "storm" -> add(c.storm().copy());
+                case "clear" -> storms.removeIf(st -> Math.hypot(st.x - c.x(), st.z - c.z()) < c.value());
+                case "darkness" -> darkness = Math.max(0, Math.round(c.value() * 24000));
+                default -> { }
+            }
+        }
+    }
+
+    /** Restores saved state (the first save layout: the clock, storms and vapour only). */
     public synchronized void restore(long ticks, List<Storm> saved, float[] savedVapour) {
         this.ticks = ticks;
         storms.clear();
@@ -142,19 +257,132 @@ public final class WeatherSim {
     }
 
     /** How much water vapour a column can hold (kg/m2) over ground h metres high at T. */
-    static double saturation(double tc, double h, WeatherSettings s) {
+    public static double saturation(double tc, double h, WeatherSettings s) {
         double p = 1013 * Math.exp(-h / 8000);
         double rho = RHO * Math.exp(-h / 8500);
         return rho * qsat(tc, p) * s.vapourHeight;
     }
 
+    /**
+     * The season's part of a cell's temperature (C): the swing by latitude (weaker toward the equator, turned round
+     * south of it), continental winters colder than summers are warm, and a hard winter biting harder northward.
+     */
+    static double seasonTerm(Terrain t, int c, double sum, double hard, WeatherSettings s) {
+        double lat = t.seasonScale[c / t.nx];
+        double here = sum * Math.signum(lat == 0 ? 1 : lat);
+        return ((s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * here
+                - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -here))
+                * Math.abs(lat) + hard * Math.clamp(lat, 0, 1.2);
+    }
+
+    private final java.util.Map<Long, float[]> dailyMeans = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(80, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<Long, float[]> e) {
+                    return size() > 72;
+                }
+            });
+
+    /** The climate's mean temperature (C) at every cell on a day (no weather: the biome, season, hard winters). */
+    public float[] dailyMean(long day) {
+        return dailyMeans.computeIfAbsent(day, d -> {
+            WeatherSettings s = WeatherSettings.get();
+            long dayTime = d * 24000L + 12000L;
+            double sum = summer(dayTime, s);
+            double hard = hardWinter(seed, dayTime, s);
+            float[] m = new float[t.nx * t.nz];
+            for (int c = 0; c < m.length; c++) {
+                m[c] = (float) (t.baseTemp[c] + seasonTerm(t, c, sum, hard, s));
+            }
+            return m;
+        });
+    }
+
+    /**
+     * The frost index at a place (C-days): the cold of the last {@code days} days (each below-zero daily mean adds its
+     * degrees) less {@code thawWeight} times the warmth of the last {@code thawDays}; {@code adjust} is added to each
+     * day's mean (the lapse rate for the place's height). From the climate alone, so it is the same whenever it is
+     * asked: ice comes and goes alike for time travellers.
+     */
+    public double frostIndex(double x, double z, long dayTime, double adjust, int days, int thawDays, double thawWeight) {
+        long today = Math.floorDiv(dayTime, 24000L);
+        int i = (int) Math.round(t.cellX(x));
+        int j = (int) Math.round(t.cellZ(z));
+        int c = t.at(i, j);
+        double frost = 0;
+        double thaw = 0;
+        for (int d = 0; d < Math.max(days, thawDays); d++) {
+            double m = dailyMean(today - d)[c] + adjust;
+            if (d < days) {
+                frost += Math.max(0, -m);
+            }
+            if (d < thawDays) {
+                thaw += Math.max(0, m);
+            }
+        }
+        return frost - thawWeight * thaw;
+    }
+
+    /**
+     * What kind of winter the one nearest a day time is: 3 an extreme winter (deadly in the cold), 2 a Fell Winter, 1 a
+     * hard winter, 0 an ordinary one.
+     */
+    public static int winterKind(long seed, long dayTime, WeatherSettings s) {
+        long w = Math.round(years(dayTime, s));
+        if (w <= 0) { // a new world's first winter is an ordinary one
+            return 0;
+        }
+        // the same winter for the same world, whenever it is asked (time travel and reloads see it alike)
+        long h = seed ^ (w * 0xD1B54A32D192ED03L);
+        h = (h ^ (h >>> 33)) * 0xFF51AFD7ED558CCDL;
+        h = (h ^ (h >>> 33)) * 0xC4CEB9FE1A85EC53L;
+        h ^= h >>> 33;
+        double u = (h >>> 11) * 0x1.0p-53;
+        if (u < s.extremeWinterChance) {
+            return 3;
+        }
+        u -= s.extremeWinterChance;
+        return u < s.fellWinterChance ? 2 : u < s.fellWinterChance + s.hardWinterChance ? 1 : 0;
+    }
+
+    /**
+     * How much colder a hard winter makes it now (C, 0 or negative): the Fell Winter's {@code fell_winter_cold} or a
+     * hard winter's {@code hard_winter_cold} at midwinter, easing out {@code winter_span} of a year either side. The
+     * Fell Winter of 2911 froze the Brandywine and let white wolves into the Shire; the Long Winter of 2758 lay five
+     * months (Appendix B).
+     */
+    public static double hardWinter(long seed, long dayTime, WeatherSettings s) {
+        int kind = winterKind(seed, dayTime, s);
+        if (kind == 0) {
+            return 0;
+        }
+        double y = years(dayTime, s);
+        double off = Math.abs(y - Math.round(y)) / Math.max(0.01, s.winterSpan);
+        if (off >= 1) {
+            return 0;
+        }
+        double shape = Math.pow(Math.cos(Math.PI / 2 * off), 2);
+        return -shape * (kind == 3 ? s.extremeWinterCold : kind == 2 ? s.fellWinterCold : s.hardWinterCold);
+    }
+
+    /** Years since the calendar's start, midwinter at whole numbers. */
+    public static double years(long dayTime, WeatherSettings s) {
+        if (s.calendarSeasons) {
+            return com.porcupinestudios.lotrport.progress.Calendar.years(dayTime);
+        }
+        return dayTime / 24000.0 / s.yearDays;
+    }
+
     /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
-    static double yearFraction(long dayTime, WeatherSettings s) {
+    public static double yearFraction(long dayTime, WeatherSettings s) {
+        if (s.calendarSeasons) { // the Shire Reckoning's year, from Yule (midwinter)
+            return com.porcupinestudios.lotrport.progress.Calendar.yearFraction(dayTime);
+        }
         return ((dayTime / 24000.0) % s.yearDays) / s.yearDays;
     }
 
     /** 1 at midsummer, -1 at midwinter. */
-    static double summer(long dayTime, WeatherSettings s) {
+    public static double summer(long dayTime, WeatherSettings s) {
         return -Math.cos(2 * Math.PI * yearFraction(dayTime, s));
     }
 
@@ -224,14 +452,18 @@ public final class WeatherSim {
     /** Advances the model one step; {@code dayTime} is the level's day time (seasons, hours). */
     public synchronized void step(long dayTime) {
         WeatherSettings s = WeatherSettings.get();
+        applyPending(ticks + s.stepTicks);
+        // this step's random numbers depend only on the seed and the step's game time
+        random = new Random(seed ^ (Math.floorDiv(ticks, Math.max(1, s.stepTicks)) * 0x9E3779B97F4A7C15L));
         int n = t.nx * t.nz;
         double dt = s.seconds(s.stepTicks);
         wind(dayTime, s);
         double sum = summer(dayTime, s);
         double noon = afternoon(dayTime);
+        double hard = hardWinter(seed, dayTime, s); // a Fell Winter's cold, or none
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
-            double season = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * sum;
+            double season = seasonTerm(t, c, sum, hard, s);
             double clear = 1 - Math.min(1, cloud[c] / 0.6);
             double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
                     - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);
@@ -241,11 +473,16 @@ public final class WeatherSim {
             freeU[c] = baseU[c];
             freeV[c] = baseV[c];
             lift[c] = 0;
+            frontTemp[c] = 0;
         });
         // storms' winds (turned by mountains like the rest) and rising air
         List<Storm> list = new ArrayList<>(storms);
         for (Storm st : list) {
             stamp(st, s);
+        }
+        // the air the fronts bring: the warm sector, the cold air behind
+        for (int c = 0; c < n; c++) {
+            temp[c] += frontTemp[c];
         }
         // the wind moves the water
         double scale = dt / (t.cell * s.metresPerBlock);
@@ -253,6 +490,8 @@ public final class WeatherSim {
         advect(cloud, scale);
         // rain from rising air, drying in sinking air, evaporation
         double fall = 1 - Math.exp(-dt / s.falloutSeconds);
+        double night = smooth((-afternoon(dayTime) - 0.1) / 0.6); // the small hours to dawn
+        double noonNow = afternoon(dayTime);
         IntStream.range(0, t.nz).parallel().forEach(j -> {
             for (int i = 0; i < t.nx; i++) {
                 int c = j * t.nx + i;
@@ -263,6 +502,12 @@ public final class WeatherSim {
                 // air climbing the ground: the free wind's, since blocked air still rains out on the slopes upwind
                 double up = freeU[c] * t.slopeX[c] + freeV[c] * t.slopeZ[c];
                 double w = up * s.upslopeSensitivity + lift[c];
+                // showers: warm humid air over land rising on its own on an afternoon (convection at the grid's scale,
+                // besides the thunderstorm cells): the tropics' and summer's rain where no front or slope lifts the air
+                if (noonNow > 0 && t.water[c] < 0.5) {
+                    double inst = (tc - s.convectionHeat) / 6 + (rh - 0.6) * 4 + 0.5 * noonNow;
+                    w += s.convectionGrid * Math.clamp(inst, 0, 2) * noonNow * (1 - t.water[c]);
+                }
                 lift[c] = (float) w;
                 double cw = 0.35 * RHO * Math.exp(-h / 8500) * qsat(tc, 1013 * Math.exp(-h / 8000)); // kg/m3
                 // air rising for lift_hours cools at the moist lapse rate; each degree raises its humidity ~7%
@@ -288,19 +533,55 @@ public final class WeatherSim {
                 rain[c] = (float) (p / dt * 3600);
                 rainTotal[c] += (float) p;
                 double warm = qsat(tc, 1013) / qsat(15, 1013);
-                double evap = (t.water[c] * s.evapSea + (1 - t.water[c]) * s.evapLand * (1 - 0.8 * t.dry[c]))
+                double evap = (t.water[c] * s.evapSea + (1 - t.water[c]) * s.evapLand * (1 - 0.8 * t.dry[c])
+                        * (0.6 + (s.evapLandHumid - 0.6) * t.humidity[c]))
                         * Math.max(0, 1 - q / ws) * warm * dt / 3600;
                 vapour[c] = (float) (q + evap);
                 cloud[c] = (float) cl;
                 double speed = Math.hypot(windU[c], windV[c]);
                 dust[c] = (float) (smooth((speed - s.dustWind) / (s.dustFull - s.dustWind)) * t.dry[c]
                         * (1 - t.water[c]) * (rain[c] < 0.1 ? 1 : 0));
+                // fog: humid, still air cooling under a clear night sky in low ground (radiation fog), or damp air
+                // over water (sea fog)
+                double humid = smooth((rh - s.fogHumidity) / (1 - s.fogHumidity) * 1.2);
+                double still = smooth((s.fogWind - speed) / s.fogWind);
+                double clearSky = 1 - Math.min(1, cl / 0.4);
+                double radiation = night * still * clearSky * (0.25 + 0.75 * t.hollow[c]) * (1 - t.water[c]);
+                double sea = t.water[c] * smooth((s.fogWind * 1.6 - speed) / (s.fogWind * 1.6)) * 0.7;
+                fog[c] = (float) Math.min(1, humid * Math.max(radiation, sea));
             }
         });
+        plume(dt, s);
         moveStorms(dt, dayTime, s);
         spawn(dt, dayTime, s);
         ticks += s.stepTicks;
         publish();
+    }
+
+    /**
+     * The air a low's fronts bring to a place (C), after the Norwegian cyclone model: the warm sector between the warm
+     * front (ahead, equatorward) and the cold front (trailing behind, equatorward) is warm air drawn up from the
+     * equator; behind the cold front and round the poleward side, cold air; just ahead of the warm front, cool air
+     * under its cloud. By the angle round the low from its heading (mirrored south of the equator), its depth, and
+     * fading out past the low's reach. Pure, for tests.
+     */
+    public static double frontAir(Storm st, double dx, double dz, double r, double hemi, WeatherSettings s) {
+        double along = (dx * st.mx + dz * st.mz) / r;
+        double side = (dx * -st.mz + dz * st.mx) / r * hemi; // + toward the equator
+        double a = Math.toDegrees(Math.atan2(side, along)); // 0 ahead, 90 equatorward, 180 behind, -90 poleward
+        double warmFront = 26.6; // Storm.frontPoints: the warm front heads ahead and a little equatorward
+        double coldFront = 118.8; // the cold front trails behind and equatorward
+        double k = Math.min(1, st.depth / 25) * (1 - smooth((r / st.radius - 1.2) / 1.0));
+        if (a > warmFront && a < coldFront) {
+            double edge = Math.min(a - warmFront, coldFront - a);
+            return s.frontWarm * k * smooth(edge / 15);
+        }
+        if (a >= coldFront || a < -100) {
+            double into = a >= coldFront ? a - coldFront : 360 + a - coldFront;
+            return -s.frontCold * k * smooth(into / 25);
+        }
+        // ahead of the warm front, under its cloud
+        return -s.frontAhead * k * smooth((warmFront - a) / 20) * (1 - smooth((-a - 60) / 40));
     }
 
     private void stamp(Storm st, WeatherSettings s) {
@@ -328,9 +609,12 @@ public final class WeatherSim {
                 double k = t.relief[c] < 1 ? 1 : Math.clamp(vt / (s.brunt * t.relief[c]), s.minPermeability, 1);
                 double su;
                 double sv;
+                // the Coriolis force turns lows counter-clockwise in the north, clockwise in the south
+                double hemi = t.seasonScale[j] < 0 ? -1 : 1;
                 if (st.kind == Storm.CYCLONE) { // counter-clockwise (north is -z), drawing air in
-                    su = vt * (dz / r - 0.25 * dx / r);
-                    sv = vt * (-dx / r - 0.25 * dz / r);
+                    su = vt * (hemi * dz / r - 0.25 * dx / r);
+                    sv = vt * (-hemi * dx / r - 0.25 * dz / r);
+                    frontTemp[c] += (float) frontAir(st, dx, dz, r, hemi, s);
                 } else { // a thunderstorm's outflow
                     su = vt * dx / r;
                     sv = vt * dz / r;
@@ -346,6 +630,10 @@ public final class WeatherSim {
 
     /** Semi-Lagrangian: each cell takes what the wind brings from upwind (bilinear). */
     private void advect(float[] f, double scale) {
+        advectWith(f, windU, windV, scale);
+    }
+
+    private void advectWith(float[] f, float[] windU, float[] windV, double scale) {
         float[] src = f;
         float[] out = work;
         IntStream.range(0, t.nz).parallel().forEach(j -> {
@@ -363,6 +651,42 @@ public final class WeatherSim {
             }
         });
         System.arraycopy(out, 0, f, 0, f.length);
+    }
+
+    /**
+     * Orodruin's ash: poured into the air at each volcano, carried by the mid-level wind (a plume travels above the
+     * ground's winds and the
+     * ranges round Mordor: the free upper wind), rained out and settling over {@code ash_hours}.
+     */
+    private void plume(double dt, WeatherSettings s) {
+        double hours = dt / 3600;
+        // the Darkness: Orodruin pours out ash many times over, and a wind out of the east carries it over Gondor
+        double dark = 0;
+        if (darkness > 0) {
+            dark = Math.min(1, darkness / 2400.0); // eases out over its last tenth of a day
+            darkness = Math.max(0, darkness - s.stepTicks);
+        }
+        for (double[] v : t.volcanoes) {
+            int i = (int) Math.round(t.cellX(v[0]));
+            int j = (int) Math.round(t.cellZ(v[1]));
+            ash[t.at(i, j)] += (float) (s.ashRate * hours * (1 + (s.darknessAsh - 1) * dark));
+        }
+        double from = Math.toRadians(s.darknessFrom);
+        double du = -Math.sin(from) * s.darknessSpeed; // blowing toward the opposite of where it comes from
+        double dv = Math.cos(from) * s.darknessSpeed;
+        double scale = dt / (t.cell * s.metresPerBlock);
+        // the column rises kilometres above the ranges round Mordor: it rides the free upper wind, not the blocked one
+        float[] upU = new float[ash.length];
+        float[] upV = new float[ash.length];
+        for (int c = 0; c < ash.length; c++) {
+            upU[c] = (float) (baseU[c] * s.midLevelSpeed * (1 - dark) + du * dark);
+            upV[c] = (float) (baseV[c] * s.midLevelSpeed * (1 - dark) + dv * dark);
+        }
+        advectWith(ash, upU, upV, scale);
+        double keep = Math.exp(-hours / s.ashHours);
+        for (int c = 0; c < ash.length; c++) {
+            ash[c] = (float) (ash[c] * keep * Math.exp(-rain[c] * s.ashWashout * hours));
+        }
     }
 
     private void moveStorms(double dt, long dayTime, WeatherSettings s) {
@@ -462,6 +786,6 @@ public final class WeatherSim {
             copy.add(s.copy());
         }
         snapshot = new Snapshot(t, rain.clone(), cloud.clone(), temp.clone(), windU.clone(), windV.clone(), dust.clone(),
-                List.copyOf(copy), ticks);
+                ash.clone(), fog.clone(), List.copyOf(copy), ticks, freeU.clone(), freeV.clone());
     }
 }

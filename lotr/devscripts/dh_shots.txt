@@ -1,0 +1,21 @@
+# Distant Horizons (run with -Pdh): in Mordor the vanilla fog closes in, so DH's far fog must close in with it (log
+# "[dh] far fog closed in"); out on the open land it gives the player's settings back. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/time set 6000
+/lotr_weather clear
+/spreadplayers 30000 -2000 0 1 false @s
+wait 1200
+/tp @s ~ ~30 ~ -90 5
+wait 600
+shot dh_01_open_land
+/spreadplayers 100000 61000 0 1 false @s
+wait 1200
+/tp @s ~ ~30 ~ 90 5
+wait 600
+shot dh_02_mordor
+quit

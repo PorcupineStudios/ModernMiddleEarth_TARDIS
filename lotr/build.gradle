@@ -40,6 +40,15 @@ if (project.hasProperty('iris')) {
     }
 }
 
+// Distant Horizons (optional): compat/dh compiles against its API (the far terrain's fog follows the region looks);
+// dev runs load it only with -Pdh.
+dependencies {
+    compileOnly "maven.modrinth:distanthorizons:${dh_version}"
+    if (project.hasProperty('dh')) {
+        runtimeOnly "maven.modrinth:distanthorizons:${dh_version}"
+    }
+}
+
 // Create (optional): compat/create (a mechanical crafter per faction) compiles against it. Dev runs and the GameTest
 // server load it only with -PwithCreate (the CI test server runs without Create, as players without it would). Its
 // Registrate, Flywheel and Ponder are jar-in-jar, unpacked for the compiler as in tardis/build.gradle.

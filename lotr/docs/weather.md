@@ -38,14 +38,143 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   plain, a thunderstorm on the horizon by day and in silhouette at dusk with a frontal deck beside it; under
   Complementary the same, behind the pack's own cloud layers. Client config `vfx.skyStorms`. Distant Horizons itself
   not run.
+- **The storm look where you stand** (`client/vfx/StormStyle`, `SkyStorms` styleLayers; Nora 2026-12-01: "make the
+  shader version a little more stylized", dark moody storm skies and branching lightning as references): a cool, dark,
+  contrasty grade with a blue tint easing in with the local rain, thunder and cloud (through `client/ColorGrade`, so
+  over a shader pack's frame too, `pack_strength` 1.35 there, `vanilla_strength` 0.6), a short cool flash per strike;
+  a low storm ceiling (a seamless noise deck drifting with the wind, fading to the horizon); rain veils ringing the
+  horizon; lightning bolts as jagged branching strokes with a glow, half a second each, near ones while it thunders
+  here and at every distant strike. Under a shader pack the pack's fog covers anything drawn in the sky, so the bolts
+  are projected with the sky pass's camera and drawn over the finished frame (`SkyStorms.overlay`). Data
+  `assets/<ns>/weather/storm_style.json`; client config `vfx.stormStyle`. Checked headless
+  (`devscripts/weather_style.txt`, the dev script's `bolt [km]` forces a strike): plain and under Complementary.
+- **Orodruin's ash** (slice 3): each volcano on the map (a mountain with lava: Mount Doom) pours `ash_per_hour` into the
+  air, carried on the free upper wind (a plume rises kilometres, above the ranges round Mordor), rained out
+  (`ash_washout`) and settling over `ash_hours`. Wherever it drifts the client plays an ash storm (particles, fog,
+  sheets) by the ash's thickness (`storm_style.json` `ash`), Mordor or not.
+- **Fog from the model**: radiation fog where humid, still air cools under a clear night sky, thickest in low ground
+  (`Terrain.hollow`), and sea fog over water at any hour (`fog_humidity`, `fog_wind`, `fog_hollow_m`); it lies low
+  (thins over ~60 blocks above the valley floor). On the client it closes the vanilla fog and scales the regions'
+  valley mist (`VfxPost.mistNow`), so Rivendell is misty on still, damp nights, not every dawn.
+- **Seasons from the calendar**: the season is the Shire Reckoning's (`progress/Calendar.yearFraction`, from Yule,
+  midwinter), `seasons_from_calendar` (else `year_days`).
+- GameTests slice 3: ash drifts downwind of Orodruin, fog gathers on still nights and not over land at noon, the
+  seasons follow the calendar.
+- **Rainbows** (2026-12-01, `client/vfx/Rainbow`): with the sun up but under 40 degrees, the sky lit here (cloud
+  under ~0.85) and rain the other way (a storm's raining clouds in sight within 40 km and ~35 degrees of the point
+  opposite the sun, or a light shower here), a bow at 42 degrees round that point, red outside, and a faint second bow
+  at 51 with its colours reversed; it eases in and out over seconds. Drawn in the sky pass; under a shader pack
+  projected with the sky pass's camera over the finished frame (as the bolts are), only where the sky shows
+  (`client/vfx/SkyMask`: the world's depth copied at the end of the level, before the GUI pass clears it; things drawn
+  at the far plane pass the depth test only on sky pixels), so trees and hills stay in front; the bolts use it too. Data `storm_style.json` `rainbow`; client config `vfx.skyStorms`.
+- **Seas as warm as the land round them** (2026-12-01): the biome map gives every sea vanilla's temperate ocean
+  temperature, so the Ice Bay of Forochel was as warm as Belfalas, and the far north got 75 mm of snow in four calm
+  winter days (Eriador 20) under cloud 98% of the time. Within `sea_from_land_km` (120) of land a cell's water now
+  takes the nearby land's temperature (`Terrain`); the far north gets 4 mm and clear skies, and the northern lights
+  show over Forodwaith at night, plain and under Complementary (its sky program draws them; `devscripts/aurora_shots.txt`).
+  GameTest `theFarNorthIsDry`.
+- **The Darkness out of Mordor** (2026-12-01, the War of the Ring): `/lotr_weather darkness [days]` (ops; 0 ends it;
+  default `darkness_days` 5). Orodruin pours out `darkness_ash` times its ash and the plume rides a wind from
+  `darkness_from` degrees (95: out of the east) at `darkness_speed` m/s in place of the upper westerlies, so the ash
+  goes west over Ithilien and Gondor, as before the siege of Minas Tirith; it eases out over its last tenth of a day
+  and is saved with the world (`WeatherData` `darkness`). Thick ash anywhere dims and browns the day on the client
+  (`storm_style.json` `ash.grade`, applied by the colour grade, so it holds under shader packs). Where the ash is
+  `ash_shade` (0.8) or more the sun is hidden (`Weathers.sunHidden`): orcs aren't weakened by day, trolls don't turn
+  to stone, and the dark's creatures spawn by day, as the Darkness let Mordor's armies march. GameTest
+  `theDarknessComesOutOfMordor`.
 - **Weather map** (`client/WeatherMapLayer`, key V on the map screen): wind arrows coloured by speed, rain as a blue
-  wash, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
+  wash, Orodruin's ash as brown smoke, the model's fog as pale grey, lows ("L" and their depth) with their fronts in chart colours, thunderstorms; the server sends the whole map's
   wind every other cell (`Weathers.windMap`, ~50 KB) every two seconds while it is on.
 - `/lotr_weather`: temperature, wind, cloud, rain here; ops: `storm <depth> [east south]`,
-  `thunderstorm [east south]` (offsets from you, blocks), `clear`. Dev scripts: `keybind <key>` and `key <key>`
+  `thunderstorm [east south]` (offsets from you, blocks), `darkness [days]`, `clear`. Dev scripts: `keybind <key>` and `key <key>`
   (`client/DevScript`) open the map and press keys in it.
 - Saved: `WeatherData` (`lotr_port_weather`, `dataVersion` 1): the model's clock, storms, the vapour grid.
 - GameTests `WeatherTests` (batch `weather`): air blocked before the Misty Mountains (1.3 m/s at the west face
   against 8 upwind), their rain shadow (18 mm on the western slopes, 9 in the Anduin vale over two calm days), a low
   drifts east and deepens at sea, lows fill over land and faster over mountains, rain only under a low, the wind hooks,
   storms in sight and the wind map, a step's cost.
+- **Deterministic, for time travel and reloading** (2026-12-01; Nora: "keep everything compatible with the time
+  travel delta tracker, time traveling should take you to the same season and weather should be deterministic so
+  that it can be reloaded properly"):
+  - The model's clock is game time (`WeatherSim.ticks`); the live model always steps up to the current tick, catching
+    up if a step ran long (`Weathers.advance`), each step with the day time the clock gives for its end.
+  - Each step's random numbers come from the seed and the step's game time, not one running generator.
+  - Commands (`storm`, `thunderstorm`, `clear`, `darkness`) are queued and applied before the step whose end they
+    fall in, and logged in the world history log (`lotr_port:weather_command`), so a replay applies them at the same
+    point.
+  - `weather/Clock` logs a `lotr_port:day_clock` mark whenever day time and game time part (`/time set`, the
+    daylight cycle stopped or started), so `Clock.dayTimeAt` gives the date of any past tick.
+  - The save (`WeatherData`, `dataVersion` 2) keeps everything carried between steps at full precision (the clock,
+    storms, the Darkness, vapour, cloud, rising air, ash and the last step's rain), so a reloaded world goes on
+    exactly; version 1 saves are read (their clock is set to the game time).
+  - Keyframes (`WeatherHistory`, file `lotr_port_weather_history`): the state at half precision every
+    `keyframe_days` (2) of game time, kept for `keyframe_keep_days` (30), then one per `keyframe_thin_days` (20); the
+    live model is rounded the same way at that moment, so a replay from a keyframe is exact. `Weathers.rebuild(level,
+    t)` gives the weather at any past tick (the keyframe before, the logged commands since, stepped forward).
+  - A time traveller (`Providers.timeOf`) gets the local weather, storms in sight and the date (`WeatherNet.DayOffset`,
+    so the client's season is that moment's) of the moment they are in, rebuilt off the server thread and stepped on
+    as their tick moves; a `TimeShiftEvent` starts it again. A `HistoryRewindEvent` puts the live weather back to that
+    tick and drops the later keyframes.
+  - Not covered: changing the weather settings with `/reload` changes what a replay gives.
+  - GameTests `WeatherReplayTests`: five days played with a storm put in, rebuilt from the last keyframe, the same bit
+    for bit; a saved state goes on exactly as the live one; the clock across a day-time jump.
+- **Wind near the ground from the map's heights** (2026-12-01; Nora: "If we generate height maps upon generating
+  mountains we should use them to calculate wind tunnels and the such"): `weather/TerrainWind` reads the heights the
+  mountains are generated from (`MiddleEarthMap.mapHeightAt`, two rings of eight points `local_wind_near` 96 and
+  `local_wind_far` 256 blocks out, cached per 32-block patch) for each patch's exposure (how far it stands over the
+  ground round it) and its gap (the axis whose walls on both sides stand highest). Wind speeds up over crests by the
+  hill speed-up 2H/L (`crest_speedup`), drops in hollows (`shelter`), is funnelled along gaps (`channel_speedup`, full
+  at `channel_wall_m` walls) and mostly blocked across them, so passes and gorges are wind tunnels. Applied in
+  `LocalWeather.at`, so the client's wind, the effects and `Providers.wind` (sails) feel it. A 10 m/s wind: 12.4 on a
+  crest, 7.6 in a hollow, 18 along a gap, 2.5 across it.
+- **Summits stand in the free wind**: the wind near the ground blends toward the free (unblocked) flow over the
+  ranges with height above the sea (`free_wind_from_m` 1200 to `free_wind_full_m` 4000, times `free_wind_gain` 1.5,
+  the wind strengthening with height); the snapshot carries the free wind for it.
+- **Blizzards** (`LocalWeather.blizzard`): falling snow (`season/Seasons.snows`) driven by wind from `blizzard_wind` 9
+  to full at `blizzard_full` 18 m/s, or below `blowing_snow_below` (-5 C) snow blown off the ground even under a
+  clear sky; times the land's `blizzard_boost` (Misty Mountains 1.6, Forodwaith 1.4, the Grey and Angmar mountains
+  1.2). Sent to the client: a white-out (the snow storm of the effects, `storm_style.json` `blizzard`: close
+  white fog, driven snow, sheets; the pack haze under a shader pack) with every snow column drawn. Players caught
+  out in one (open sky, no leather: vanilla's `canFreeze`) freeze as in powder snow, `blizzard_freeze` frozen ticks a
+  second at full over the two a tick they thaw. A winter low over the Misty Mountains' highest peak: a full
+  blizzard at 30 m/s. GameTests `BlizzardTests`.
+
+- **Seasons by latitude and hemisphere** (2026-12-02; Nora: "reverse seasons in different hemispheres"): the map has
+  a latitude, `shire_latitude` (52 N, England's) less a degree every 111 km south (`WeatherSettings.latitude`), so
+  the map runs from ~60 N (Forodwaith) to ~6 N (the far south of Far Harad). The seasons' swing (temperature, the
+  climate map's winter and summer, the client's colours) scales with `sin(latitude) / sin(52)` (`seasonScale`, per
+  row in `Terrain.seasonScale`; `seasons_by_latitude`): 1.12 in the far north, 0.69 in Harad, 0.13 at the map's south
+  edge. South of the equator it turns negative: summer at midwinter, Coriolis turning lows clockwise, the season API
+  (`Seasons.of(dayTime, z)`) half a year on, and the grass and leaves coloured by the south's year
+  (`SeasonLook.weightsSouth`). The default map is all northern (the equator lies ~2,600 km beyond its south edge); a
+  pack that moves `shire_latitude`, or another world on the same model, gets a southern hemisphere.
+- **Fronts bring their air** (`WeatherSim.frontAir`, the Norwegian cyclone model): round each low, by the angle from
+  its heading turned toward the equator, the warm sector between the warm front (ahead, 27 degrees) and the trailing
+  cold front (119 degrees) is `front_warm_sector` (4 C) warmer, the air behind the cold front `front_cold_air` (6 C)
+  colder, and the cool air under the warm front's deck `front_ahead` (1.5 C) cooler, scaled by the low's depth
+  (full at 25 hPa) and fading beyond 1.2 radii. Mirrored south of the equator.
+- **Biomes' climate as data**: `biome_temperature` (yearly mean in C by biome path, or a prefix with `*`) replaces a
+  biome's vanilla temperature in the model. Mordor's biomes are 2.0 in vanilla terms, a desert's, which made Gorgoroth
+  51 C at a summer's midday; now Gorgoroth 19, Udun 18, Mordor 15, Nan Ungol 13, its mountains 12 (Mount Doom's own
+  heat is the survival `volcano_heat`).
+- **Rain inland** (2026-12-02, from the climate report): land gives back water by its humidity (`evaporation_land`
+  0.1 kg/m2/h, x0.6 in deserts rising to x`evaporation_land_humidity` 4 in the wettest lands; plants and wet ground),
+  and warm, humid, unstable air over land rises on its own on afternoons (`convection_grid_lift`: showers at the
+  grid's scale beside the thunderstorm cells), so the jungle and summer lands rain without a front. Lows are larger
+  (`radius_min`/`radius_max` 9000-20000 blocks, ~115-260 km) and fill more slowly over land (`friction_per_day` 2.5,
+  `barrier_per_km` 0.05, `dry_per_day` 4): they had filled from 24 to 6 hPa within a day of reaching the coast, so
+  inland lands never saw a front. Rohan stays nearly dry (the White Mountains and the Misty Mountains wring the
+  westerlies out; lows track north-east into Eriador): the next thing to tune.
+- **The climate report** (GameTest `ClimateTests.climateReport`, by hand): `JAVA_TOOL_OPTIONS=-Dlotr_port.climatereport=<dir>
+  ./gradlew :lotr:runGameTestServer` writes `climate_year.csv` (24 days through the year in ten lands (Rivendell's biome is not on the grid at 2 km): mean, low and
+  high temperature, rain and snow, cloud, wind) and `front_passage.csv` (a 24 hPa low, 200 km across, put in 380 km west of the Shire
+  in late autumn, step by step for two days, with where the low is); `tools/climate/plot_climate.py <dir> <out>`
+  (matplotlib) draws them. Run it after tuning the climate and look.
+- **The lands' own weather** (`biome_weather`, `Weathers.traits`, 2026-12-02): by biome path or prefix*, the first
+  match: the wind near the ground times `wind` (still air under Fangorn, Mirkwood, the Old Forest, the jungles;
+  stronger over Rohan, the Wold, the Wind Mountains) and `fog` added (the Dead Marshes, the Nindalf, Midgewater, the
+  Barrow-downs, Dol Guldur). Applied to what players feel and see. More `biome_temperature` corrections: the Dead
+  Marshes and Nindalf 12 C (vanilla 0.4 made them 6 C beside Rohan's 15), the Field of Celebrant 13 (was 21), the
+  Old Forest 13, Morgul Vale 12, the Brown Lands 15, Emyn Muil 11, Dunland 9. GameTest
+  `landsHaveTheirOwnWeather`.
+
