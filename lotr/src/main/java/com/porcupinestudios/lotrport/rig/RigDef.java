@@ -195,18 +195,20 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
     }
 
     /**
-     * Sitting on a seat (the Goblin King on his throne). The creature stands on the seat; over {@code ticks} its body
-     * sinks {@code drop} model pixels onto it and its bones turn to {@code pose} (degrees, like a bone's rotation), its
-     * feet moving to {@code feet} (model pixels from where they stand: x away from the middle, z forward when
-     * negative) and down onto whatever ground is within {@code reach} blocks under the seat (the floor in front of a
-     * raised seat); the legs bend by IK. Half way through it leans into {@code rise} (a heavy body leans forward over
-     * its knees to stand up or sit down), which fades out again at either end. Getting up is the same played back.
+     * Sitting on a seat (the Goblin King on his throne). The creature stands in front of the seat, its feet planted;
+     * over {@code ticks} its body moves {@code back} model pixels and sinks {@code drop} onto the seat while its bones
+     * turn to {@code pose} (degrees, like a bone's rotation). Its feet move by {@code feet} (model pixels from where
+     * they stand: x away from the middle, z forward when negative; zero keeps them planted) onto whatever ground is
+     * within {@code reach} blocks under it; the legs bend by IK. On the way it leans into {@code rise} (a heavy body
+     * leans forward over its feet before it lifts off the seat, and keeps leaning until it is down), peaking near the
+     * seated end and gone at either end. Getting up is the same played back: lean, lift and come forward, straighten.
      */
-    public record Seat(int ticks, float drop, List<Float> feet, float reach, Map<String, List<Float>> pose,
+    public record Seat(int ticks, float drop, float back, List<Float> feet, float reach, Map<String, List<Float>> pose,
             Map<String, List<Float>> rise) {
         public static final Codec<Seat> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("ticks", 40).forGetter(Seat::ticks),
                 Codec.FLOAT.optionalFieldOf("drop", 0f).forGetter(Seat::drop),
+                Codec.FLOAT.optionalFieldOf("back", 0f).forGetter(Seat::back),
                 V.VEC.optionalFieldOf("feet", List.of(0f, 0f, 0f)).forGetter(Seat::feet),
                 Codec.FLOAT.optionalFieldOf("reach", 1f).forGetter(Seat::reach),
                 Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Seat::pose),

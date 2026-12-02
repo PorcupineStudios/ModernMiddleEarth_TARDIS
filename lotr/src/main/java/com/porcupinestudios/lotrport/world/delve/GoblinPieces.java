@@ -636,8 +636,8 @@ final class GoblinPieces {
                 }
             }
             // the throne, sized for the king (about five blocks tall): a low wide seat of slabs a row deep, arm rests
-            // of logs, a tall back of logs crowned with skulls; he sits a little back on the seat, his feet on the
-            // dais in front of it (rig seat in rig/goblin_king.json)
+            // of logs, a tall back of logs crowned with skulls; he stands on the dais in front of the seat and sits back
+            // onto it, his feet staying planted (rig seat in rig/goblin_king.json)
             for (int v = -2; v <= 2; v++) {
                 int x = rift.x(far - 1, v);
                 int z = rift.z(far - 1, v);

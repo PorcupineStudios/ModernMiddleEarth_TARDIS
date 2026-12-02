@@ -39,12 +39,16 @@ public final class RigPose {
         float walk = RigState.lerp(partial, state.prevWalk, state.walk);
         float h = body.hide;
         float awake = 1 - h;
-        // seated: the body sinks on an eased curve; the lean towards the knees peaks half way and is gone at either end
+        // seated: the body goes back over the seat and sinks onto it on eased curves, the feet staying planted;
+        // the lean over the feet peaks near the seated end, so getting up he leans before he lifts
         float sit = Math.max(0, Math.min(1, body.sit));
         float seated = smooth(sit);
-        float lean = (float) Math.sin(Math.PI * sit);
+        float lean = seatLean(sit);
+        float back = smooth(Math.max(0, Math.min(1, (sit - 0.1f) / 0.7f)));
+        float sink = smooth(Math.max(0, Math.min(1, (sit - 0.15f) / 0.85f)));
         Vector3f c = sk.tiltCentre;
-        Matrix4f bodyFrame = new Matrix4f().translation(0, lift - sk.hideDrop * h - sk.seatDrop * seated, 0).translate(c)
+        Matrix4f bodyFrame = new Matrix4f()
+                .translation(0, lift - sk.hideDrop * h - sk.seatDrop * sink, -sk.seatBack * back).translate(c)
                 .rotateX(-pitch).rotateZ(roll).translate(-c.x, -c.y, -c.z);
         Quaternionf bodyTurn = bodyFrame.getNormalizedRotation(new Quaternionf());
 
@@ -107,11 +111,13 @@ public final class RigPose {
                 Vector3d w = state.foot(i, partial, body.scale);
                 RigState.LegState l = state.legs[i];
                 if (sit > 0 && l.seated) {
-                    // the feet move out to their seated spots in the first part of sitting down (the last part of
-                    // getting up), lifted a little on the way, then the body settles
+                    // the feet move to their seated spots in the first part of sitting down (the last part of getting
+                    // up), lifted a little on the way if the seat moves them; with no seat feet they stay planted
                     float f = smooth(Math.min(1, sit * 1.7f));
                     w = new Vector3d(w).lerp(l.seat, f);
-                    w.y += Math.sin(Math.PI * f) * 0.1 * body.scale;
+                    if (sk.seatFeet.lengthSquared() > 1e-6f) {
+                        w.y += Math.sin(Math.PI * f) * 0.1 * body.scale;
+                    }
                 }
                 Vector3d r = inv.transformPosition(w);
                 feet[i] = new Vector3f((float) r.x, (float) r.y, (float) r.z);
@@ -153,6 +159,12 @@ public final class RigPose {
             }
         }
         return this;
+    }
+
+    /** The lean over the feet while sitting down or getting up: 0 standing and seated, 1 at {@code sit} 0.65. */
+    static float seatLean(float sit) {
+        float t = sit < 0.65f ? sit / 0.65f * 0.5f : 0.5f + (sit - 0.65f) / 0.35f * 0.5f;
+        return (float) Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
     }
 
     static float smooth(float t) {

@@ -47,18 +47,25 @@ the body sinks), `pose` (bone -> extra rotation, degrees like a bone's), optiona
   the stone giant's body and its pile look the same; textured boxes (its eyes) still use the skin.
 
 ## Sitting (the Goblin King, 2026-12-02)
-`seat`: `ticks` (the whole sit or rise), `drop` (model px the body sinks), `feet` (model px from where the feet stand:
-x away from the middle, z forward when negative), `reach` (blocks under the seat the feet look for the floor), `pose`
-(bone -> extra rotation seated) and `rise` (bone -> extra rotation half way, the lean forward a heavy body makes to
-get up or sit down; weighted by sin(pi t), so it is gone at either end).
-- The creature stands on the seat; its behaviour sets synced state `rig_seated` (and `rig_seat_yaw`, which way it
-  faces sitting; `RiggedNpc.setSeated`). Both sides step `sitNow` 0..1 by 1/`ticks`; `Body.sit` is it, linear.
-- Pose (`RigPose`): body sinks `drop` x smooth(t), bones slerp to `pose` by smooth(t) and to `rise` by sin(pi t). The
-  feet (`RigState.seatFeet`: out and forward of their home, on the highest ground from just over the seat down
-  `reach`) are reached in the first 60% of sitting down (the last 60% of getting up), lifted a little on the way; IK
-  bends the legs. While it sits or moves between it holds still facing `rig_seat_yaw` (its head still looks about), is
-  not pushed and takes no knockback. A creature loaded seated is already sat down.
-- JUnit `RigTest.goblinKingSitsOnHisSeat` (hips only go down, feet end on the floor in front, a lean half way).
+`seat`: `ticks` (the whole sit or rise), `drop` (model px the body sinks), `back` (model px the body moves back onto
+the seat), `feet` (model px the feet move: x away from the middle, z forward when negative; zero keeps them planted),
+`reach` (blocks under where it stands the feet look for the floor), `pose` (bone -> extra rotation seated) and `rise`
+(bone -> extra rotation on the way, the lean forward a heavy body makes over its feet to get up or sit down).
+- The creature stands on the floor in front of its seat, feet planted; its behaviour sets synced state `rig_seated` (and
+  `rig_seat_yaw`, which way it faces sitting; `RiggedNpc.setSeated`). Both sides step `sitNow` 0..1 by 1/`ticks`;
+  `Body.sit` is it, linear.
+- Pose (`RigPose`), for sit t: the body goes back `back` x smooth((t-0.1)/0.7) and sinks `drop` x smooth((t-0.15)/0.85),
+  bones slerp to `pose` by smooth(t) and to `rise` by `seatLean(t)` (a sine peaking at t 0.65, so getting up he leans
+  over his feet before he lifts, and sitting down he lowers himself leaning, settling back at the end). The feet go to
+  `RigState.seatFeet` spots (their home moved by `feet`, on the highest ground from just over the stand height down
+  `reach`); with `feet` zero they stay put. IK bends the legs. While it sits or moves between it holds still facing
+  `rig_seat_yaw` (its head still looks about), is not pushed and takes no knockback. A creature loaded seated is
+  already sat down.
+- The Goblin King (2026-12-02, reworked after Aaron's review: staff through the arm, half a belt, feet sliding):
+  `back` 11, `drop` 9, `feet` 0; he stands 0.85 blocks in front of the seat block's middle (`throne_kings`
+  `seat_forward`). The staff is its own bone in his right fist, turned back upright, the forearm held forward.
+- JUnit `RigTest.goblinKingSitsOnHisSeat` (hips only go down, by `drop`, and back by `back`; feet stay planted on the
+  floor; a lean half way).
 
 ## Models
 Spider is LOTR's model. Mûmak, stone giant, dragon and the Goblin King (`goblin_king`, NPC `great_goblin`) are our own (Aaron 2026-11-16, references only):

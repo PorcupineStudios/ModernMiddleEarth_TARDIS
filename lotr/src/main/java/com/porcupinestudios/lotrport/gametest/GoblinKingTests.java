@@ -78,7 +78,7 @@ public final class GoblinKingTests {
 
     /**
      * A throne built here, facing north: a slab seat, a log back behind it; the floor round it is his court. Returns
-     * his home: the seat a quarter block forward of the slab's middle and a loop of six points.
+     * his home: where he stands to sit, on the floor 0.85 forward of the slab's middle, and a loop of six points.
      */
     private static ThroneBehaviour.Home court(GameTestHelper helper, String key) {
         for (int x = 0; x < 16; x++) {
@@ -98,13 +98,13 @@ public final class GoblinKingTests {
                 helper.setBlock(new BlockPos(x, y, 12), Blocks.DARK_OAK_LOG);
             }
         }
-        Vec3 seat = helper.absoluteVec(new Vec3(8.0, 2.5, 11.25));
+        Vec3 seat = helper.absoluteVec(new Vec3(8.0, 2.0, 10.65));
         List<Vec3> walk = new ArrayList<>();
         for (double[] p : new double[][] {{8, 7.5}, {3.5, 7.5}, {3.5, 3.5}, {8, 3.5}, {12.5, 3.5}, {12.5, 7.5}}) {
             walk.add(helper.absoluteVec(new Vec3(p[0], 2, p[1])));
         }
         // facing north (-z) whichever way the test structure turned; the seat's yaw is the way out over the court
-        Vec3 front = helper.absoluteVec(new Vec3(8.0, 2.5, 5));
+        Vec3 front = helper.absoluteVec(new Vec3(8.0, 2.0, 5));
         float yaw = (float) Math.toDegrees(Math.atan2(-(front.x - seat.x), front.z - seat.z));
         return new ThroneBehaviour.Home(key, seat, yaw, List.copyOf(walk));
     }
@@ -120,7 +120,7 @@ public final class GoblinKingTests {
             ServerLevel level = helper.getLevel();
             String key = "gametest_walk_" + helper.absolutePos(BlockPos.ZERO).asLong();
             ThroneBehaviour.Home home = court(helper, key);
-            ThroneKings.Def def = new ThroneKings.Def(LotrPort.id("goblin_town"), KING, 6000, 96, 0.25f);
+            ThroneKings.Def def = new ThroneKings.Def(LotrPort.id("goblin_town"), KING, 6000, 96, 0.85f);
             LotrNpc king = ThroneKings.seat(level, key, def, home, true);
             helper.assertTrue(king != null, "no king was seated");
             boolean[] left = {false};
@@ -163,7 +163,7 @@ public final class GoblinKingTests {
             ServerLevel level = helper.getLevel();
             String key = "gametest_respawn_" + helper.absolutePos(BlockPos.ZERO).asLong();
             ThroneBehaviour.Home home = court(helper, key);
-            ThroneKings.Def def = new ThroneKings.Def(LotrPort.id("goblin_town"), KING, 100, 96, 0.25f);
+            ThroneKings.Def def = new ThroneKings.Def(LotrPort.id("goblin_town"), KING, 100, 96, 0.85f);
             LotrNpc first = ThroneKings.seat(level, key, def, home, true);
             helper.assertTrue(first != null, "no king was seated");
             UUID firstId = first.getUUID();

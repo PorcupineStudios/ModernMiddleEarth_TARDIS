@@ -254,7 +254,7 @@ platform ... respawn if killed or if he dies after 5 minutes". A boss fight come
   the court (`cageClear`); junk keeps off his walk. Plan doorways: `throne_seat` {x, y, z, facing} and
   `throne_walk_0..7` (a loop 3 in from the deck's edges, starting in front of the dais: `ThronePiece.walk`).
 - **Seating** (`ThroneKings`, `data/lotr_port/throne_kings/great_goblin.json`: `delve`, `npc`, `respawn_ticks` 6000,
-  `near` 96, `seat_forward` 0.25): once a second, with a player within `near` of the seat and the throne's chunks
+  `near` 96, `seat_forward` 0.85: he stands on the dais that far in front of the seat block's middle and sits back onto it): once a second, with a player within `near` of the seat and the throne's chunks
   (entities too) loaded, the king on record is looked for (or any `great_goblin` in the court, taken as king); none and
   never seated, or dead `respawn_ticks` ago, seats a new one, already sat down, persistent. Deaths come from the
   behaviour's `died`; saved data `lotr_port_throne_kings` (king's UUID, `died_at` game time) keeps the wait over a
@@ -262,7 +262,7 @@ platform ... respawn if killed or if he dies after 5 minutes". A boss fight come
 - **Behaviour** (`ThroneBehaviour`, numbers in the NPC type's `behaviour_data`): seated, one tick in
   `throne_rise_chance` (4000: every 3-4 minutes on average) he gets up, walks `throne_walk_min`..`throne_walk_max`
   points of the loop either way (speed `throne_walk_speed`), pausing `throne_pause_min`..`throne_pause_max` ticks at
-  each to look about, comes back to the front of the dais, steps onto the seat, turns to face out and sits. Something
+  each to look about, comes back to the front of the seat, turns to face out and sits back onto it, his feet staying where they stand. Something
   to fight gets him up and the usual fighting goals take over; then he goes back. His `Home` (seat, yaw, walk) is in
   his persistent data.
 - `/lotr_throne seat` (seat the kings now, no wait), `walk` (seated kings within 64 get up for a walk), `info`.

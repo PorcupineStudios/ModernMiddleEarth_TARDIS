@@ -256,11 +256,8 @@ class RigTest {
                 com.google.gson.JsonParser.parseString(json)).getOrThrow();
         assertTrue(def.seat().isPresent(), "the king's rig has a seat");
         RigSkeleton sk = new RigSkeleton(def);
-        // the seat: up to 0.75 in front of him its top is the ground (0), past it the floor half a block down
-        RigState.Ground seat = (x, z, top, bottom) -> {
-            double h = z <= 0.75 ? 0 : -0.5;
-            return h <= top && h >= bottom ? h : Double.NaN;
-        };
+        // he stands on the floor (0) in front of the seat and sits back onto it: his feet stay where they stand
+        RigState.Ground seat = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
         RigState state = new RigState(sk);
         RigPose pose = new RigPose(sk);
         RigState.Body body = new RigState.Body();
@@ -289,16 +286,18 @@ class RigTest {
             }
         }
         assertEquals(sk.restWorld[hips].m31() - sk.seatDrop, lastHips, 0.05f, "seated hips sink by the seat's drop");
+        assertEquals(sk.restWorld[hips].m32() - sk.seatBack, pose.bones[hips].m32(), 0.05f,
+                "seated hips go back onto the seat by the seat's back");
         assertTrue(headMid > headSeated + 0.1f, "he leans forward half way: head z " + headMid + " vs " + headSeated);
         for (int i = 0; i < sk.legs.length; i++) {
             RigState.LegState l = state.legs[i];
             assertTrue(l.seated, "leg " + i + " has a seated spot");
-            assertEquals(-0.5, l.seat.y, 1e-6, "leg " + i + " rests on the floor in front of the seat");
-            assertTrue(l.seat.z > 0.75, "leg " + i + " rests in front of the seat: " + l.seat.z);
-            // the foot's lower bone reaches down to it: its tip (rig space, unscaled) near the floor
+            assertEquals(0, l.seat.y, 1e-6, "leg " + i + " stays on the floor");
+            assertEquals(sk.legs[i].home().z * def.scale(), l.seat.z, 0.05, "leg " + i + " stays planted where it stood");
+            // the foot's lower bone reaches down to it: its tip (rig space, unscaled) on the floor
             org.joml.Vector3f tip = pose.bones[sk.legs[i].lower()].transformPosition(
                     new org.joml.Vector3f(sk.legs[i].footLocal()));
-            assertEquals(-0.5 / def.scale(), tip.y, 0.08, "leg " + i + "'s foot on the floor: " + tip);
+            assertEquals(0, tip.y, 0.08, "leg " + i + "'s foot on the floor: " + tip);
         }
     }
 }

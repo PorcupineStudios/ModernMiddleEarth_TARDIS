@@ -416,102 +416,142 @@ def blend(c, t, a):
     return tuple(clamp(c[k] * (1 - a) + t[k] * a) for k in range(3)) + (255,)
 
 
+def _mul(img, x, y, f):
+    img.putpixel((x, y), shade(img.getpixel((x, y)), f))
+
+
 def flesh(img, x0, y0, w, h, face, rnd):
-    """The Goblin King's skin: pale and blotched, boils and warts, loose creases (Aaron's film references)."""
-    for _ in range(max(1, (w * h) // 70)):                          # red-purple blotches
-        cx, cy, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(1.2, 3.4)
-        tint = rnd.choice(((150, 72, 84), (128, 82, 112), (168, 98, 92)))
+    """The Goblin King's skin (Aaron's film references): pale pink-grey, a little darker low on each side, with soft
+    mottling, a few raised boils and loose creases; no pixel noise to read as stone."""
+    for y in range(h):
+        f = 1.05 if face == "top" else 0.86 if face == "bottom" else 1.03 - 0.12 * (y / max(1, h - 1)) ** 1.5
+        for x in range(w):
+            _mul(img, x0 + x, y0 + y, f)
+    for _ in range(max(1, (w * h) // 60)):                          # soft mottling, pink and bruise-violet
+        cx, cy, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(1.5, 4.5)
+        tint = rnd.choice(((196, 128, 124), (168, 122, 140), (226, 190, 176)))
         for y in range(max(0, int(cy - r)), min(h, int(cy + r) + 1)):
             for x in range(max(0, int(cx - r)), min(w, int(cx + r) + 1)):
                 d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / r
-                if d < 1 and rnd.random() < 0.8:
-                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), tint, 0.32 * (1 - d)))
-    for _ in range((w * h) // 40):                                  # boils: a light top, a shadow under
+                if d < 1:
+                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), tint, 0.2 * (1 - d * d)))
+    for _ in range(max(0, (w * h) // 110)):                         # boils: a pale top, a red rim, a shadow
         x, y = rnd.randrange(w), rnd.randrange(h)
-        img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (238, 196, 184), 0.6))
+        img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (236, 206, 192), 0.6))
+        for dx, dy in ((-1, 0), (1, 0), (0, -1)):
+            if 0 <= x + dx < w and 0 <= y + dy < h:
+                img.putpixel((x0 + x + dx, y0 + y + dy), blend(img.getpixel((x0 + x + dx, y0 + y + dy)),
+                                                              (176, 104, 100), 0.3))
         if y + 1 < h:
-            img.putpixel((x0 + x, y0 + y + 1), shade(img.getpixel((x0 + x, y0 + y + 1)), 0.78))
-    if face not in ("top", "bottom"):                               # creases of loose skin
-        for y in range(2, h - 1, 4):
-            if rnd.random() < 0.5:
-                x = rnd.randrange(w)
-                for i in range(rnd.randint(2, 5)):
-                    if 0 <= x + i < w:
-                        img.putpixel((x0 + x + i, y0 + y), shade(img.getpixel((x0 + x + i, y0 + y)), 0.82))
+            _mul(img, x0 + x, y0 + y + 1, 0.85)
+    if face in ("front", "back", "left", "right") and h > 7:         # loose creases
+        for _ in range(h // 8):
+            y = rnd.randrange(2, h - 1)
+            x = rnd.randrange(max(1, w - 3))
+            for i in range(rnd.randint(3, max(3, w // 3))):
+                if x + i < w:
+                    _mul(img, x0 + x + i, y0 + y, 0.88)
+                    if y + 1 < h:
+                        _mul(img, x0 + x + i, y0 + y + 1, 1.04)
 
 
 def warts(img, x0, y0, w, h, face, rnd):
-    """The goitre: flesh, more boils, deep sagging folds."""
+    """The goitre: flesh hung in heavy folds, with warts on it."""
     flesh(img, x0, y0, w, h, face, rnd)
-    if face in ("front", "left", "right"):
-        for y in range(3, h, 3):
-            for x in range(w):
-                if rnd.random() < 0.7:
-                    img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), 0.8))
-        for _ in range((w * h) // 12):
-            x, y = rnd.randrange(w), rnd.randrange(h)
-            img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (176, 92, 96), 0.55))
+    for _ in range((w * h) // 18):
+        x, y = rnd.randrange(w), rnd.randrange(h)
+        img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (190, 118, 112), 0.4))
 
 
 def strands(img, x0, y0, w, h, face, rnd):
-    """Lank grey-white hair: vertical streaks."""
+    """Lank grey hair: vertical streaks, darker at the roots, hanging to uneven ends (cut out)."""
     for x in range(w):
-        f = rnd.choice((0.78, 0.9, 1.0, 1.08))
+        f = rnd.choice((0.76, 0.86, 0.96, 1.06))
         for y in range(h):
-            img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), f))
+            _mul(img, x0 + x, y0 + y, f * (0.8 + 0.2 * y / max(1, h - 1)))
+        if face in ("front", "back", "left", "right") and h > 6:
+            for y in range(h - rnd.randint(0, h // 3), h):
+                img.putpixel((x0 + x, y0 + y), (0, 0, 0, 0))
 
 
 def bone_grain(img, x0, y0, w, h, face, rnd):
-    """Crown spikes and the staff's horns: ivory darkening towards the tip (the top of the box)."""
+    """Crown spikes and the staff's horns: ivory darkening towards the tip (the top of the box), a ring or two."""
     for y in range(h):
-        f = 0.72 + 0.28 * (y + 1) / h
+        f = 0.7 + 0.3 * (y + 1) / h
         for x in range(w):
-            img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), f))
+            _mul(img, x0 + x, y0 + y, f * (0.88 if y % 4 == 3 else 1))
 
 
 def lashing(img, x0, y0, w, h, face, rnd):
-    """The crown's band: rope wound round, diagonal turns."""
+    """Rope wound round: diagonal turns."""
     for y in range(h):
         for x in range(w):
             if (x + y) % 3 == 0:
-                img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), 0.7))
+                _mul(img, x0 + x, y0 + y, 0.7)
+
+
+def hide(img, x0, y0, w, h, face, rnd):
+    """The loincloth: dark stitched hide, worn paler in streaks, its hem torn ragged (cut out)."""
+    for x in range(w):
+        f = rnd.choice((0.86, 0.94, 1.0, 1.08))
+        for y in range(h):
+            _mul(img, x0 + x, y0 + y, f)
+    if face in ("front", "back", "left", "right") and h > 4:
+        for x in range(w):
+            cut = rnd.choice((0, 0, 1, 1, 2))
+            for y in range(h - cut, h):
+                img.putpixel((x0 + x, y0 + y), (0, 0, 0, 0))
+        for x in range(0, w, 3):
+            _mul(img, x0 + x, y0 + 1, 0.7)                          # stitches under the belt
+
+
+def strap(img, x0, y0, w, h, face, rnd):
+    """The belt: a broad leather strap, darker edges, a stitched seam."""
+    for x in range(w):
+        for y in range(h):
+            if y == 0 or y == h - 1:
+                _mul(img, x0 + x, y0 + y, 0.78)
+            elif (x + y) % 4 == 0:
+                _mul(img, x0 + x, y0 + y, 0.88)
 
 
 def king_face(img, x0, y0, w, h, face, rnd):
-    """The Goblin King's face on the head's front (14 x 13): sunken eye sockets, small amber eyes, a wide mouth with
-    snaggle teeth over the goitre, wrinkles."""
+    """The Goblin King's face on the head's front (13 x 12): sunken sockets under the brow, small yellow eyes with
+    amber irises, sagging cheeks, a wide down-turned mouth with snaggle teeth."""
     if face != "front":
         return
-    sock = (112, 70, 84)
-    for ex in (2, 9):
-        for x in range(ex - 1, ex + 4):                             # sunk under the brow (rows 4-5)
+    sock = (104, 64, 78)
+    for ex in (2, 8):
+        for x in range(ex - 1, ex + 4):
             for y in (6, 7, 8):
                 if 0 <= x < w:
-                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), sock, 0.5))
-        for x in range(ex, ex + 3):                                 # small yellowed eyes, an amber iris
-            img.putpixel((x0 + x, y0 + 6), (226, 206, 150, 255))
-        ix = ex + 1
-        img.putpixel((x0 + ix, y0 + 6), (222, 148, 34, 255))
-        img.putpixel((x0 + ix, y0 + 7), (30, 16, 12, 255))
-    for x in range(3, 11):                                          # the mouth
-        img.putpixel((x0 + x, y0 + 10), (62, 26, 28, 255))
-        img.putpixel((x0 + x, y0 + 11), (132, 72, 74, 255))
-    for x in (4, 7, 9):                                             # snaggle teeth
-        img.putpixel((x0 + x, y0 + 10), (226, 208, 158, 255))
-    img.putpixel((x0 + 5, y0 + 9), (226, 208, 158, 255))
-    for (x, y) in ((1, 9), (2, 9), (12, 9), (11, 9), (1, 2), (6, 1), (7, 1), (5, 2), (12, 3)):   # wrinkles
-        img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), 0.72))
+                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), sock, 0.55 if y < 8 else 0.3))
+        for x in range(ex, ex + 3):
+            img.putpixel((x0 + x, y0 + 6), (230, 212, 160, 255))
+        img.putpixel((x0 + ex + 1, y0 + 6), (226, 150, 30, 255))
+        img.putpixel((x0 + ex + 1, y0 + 7), (36, 18, 12, 255))
+        img.putpixel((x0 + ex, y0 + 7), blend(img.getpixel((x0 + ex, y0 + 7)), (226, 150, 30), 0.4))
+    for x in range(2, w - 2):                                       # the mouth, down at the corners
+        y = 10 if 3 <= x <= w - 4 else 11
+        img.putpixel((x0 + x, y0 + y), (58, 22, 26, 255))
+        if y + 1 < h:
+            img.putpixel((x0 + x, y0 + y + 1), (150, 86, 88, 255))
+    for x in (3, 6, 9):
+        img.putpixel((x0 + x, y0 + 10), (228, 212, 160, 255))         # teeth
+    img.putpixel((x0 + 4, y0 + 9), (228, 212, 160, 255))
+    for (x, y, f) in ((1, 9, 0.75), (2, 9, 0.8), (11, 9, 0.75), (10, 9, 0.8), (6, 1, 0.8), (7, 2, 0.8),
+                      (5, 2, 0.85), (0, 5, 0.8), (12, 5, 0.8)):
+        _mul(img, x0 + x, y0 + y, f)
 
 
 def belly_paint(img, x0, y0, w, h, face, rnd):
-    """A navel and the fold under the chest on the belly's front."""
+    """A navel low on the belly's front."""
     if face != "front":
         return
     cx = w // 2
-    for (x, y, f) in ((cx, h - 7, 0.45), (cx - 1, h - 7, 0.7), (cx, h - 6, 0.6)):
-        img.putpixel((x0 + x, y0 + y), shade(img.getpixel((x0 + x, y0 + y)), f))
-    for x in range(2, w - 2):
-        img.putpixel((x0 + x, y0 + 1), shade(img.getpixel((x0 + x, y0 + 1)), 0.75))
+    for (x, y, f) in ((cx, h - 4, 0.45), (cx - 1, h - 4, 0.7), (cx, h - 3, 0.62), (cx, h - 5, 1.1)):
+        if 0 <= y < h:
+            _mul(img, x0 + x, y0 + y, f)
 
 
 def skull_face(img, x0, y0, w, h, face, rnd):
@@ -524,107 +564,120 @@ def skull_face(img, x0, y0, w, h, face, rnd):
 
 
 def goblin_king():
-    """The Great Goblin, king of Goblin Town (Aaron 2026-12-02, film references: huge, pale and bloated, a goitre hanging
-    from the chin, a crown of bone spikes lashed with rope, lank grey hair, a staff topped with a horned skull). About
-    4.7 blocks to the top of his head standing. Mostly sits on his throne: the rig's seat pose (RigDef.Seat) settles him
-    onto it, knees out, a hand on his knee and the staff upright; getting up he leans forward first."""
+    """The Great Goblin, king of Goblin Town (Aaron 2026-12-02, film references: huge, pale and bloated, a great
+    goitre hanging from his chin onto his chest, a crown of bone spikes lashed with rope, lank grey hair, a staff
+    topped with a horned skull). Built for his weight: the belly hangs forward, so his shoulders sit back over his
+    hips and his feet are set wide under the whole mass, toes out; the head pushes forward from a hump of back. His
+    right forearm is held forward with the staff upright in his fist, clear of the arm. The loincloth hangs from a
+    belt that goes all the way round, a flap in front and one behind. About 4.5 blocks to his head standing.
+    He sits on his throne (RigDef.Seat): standing in front of it with his feet planted, he leans forward, lowers
+    himself back onto the seat and settles back; getting up he leans forward over his feet first."""
     m = Model("goblin_king", 1.1)
-    skin = Material((214, 182, 168), 0.07, top=(222, 192, 178), bottom=(182, 150, 140), pattern=flesh, edge=0.86)
-    goitre = Material((200, 160, 150), 0.08, pattern=warts, edge=0.8)
-    hair = Material((196, 192, 180), 0.06, pattern=strands, edge=0.9)
-    ivory = Material((222, 206, 168), 0.05, pattern=bone_grain, edge=0.88)
-    tip = Material((176, 154, 118), 0.05, edge=0.9)
-    rope = Material((150, 118, 80), 0.08, pattern=lashing, edge=0.85)
-    leather = Material((84, 60, 42), 0.1, edge=0.75)
-    wood = Material((74, 54, 38), 0.1, pattern=planks, edge=0.8)
-    skull = Material((198, 182, 146), 0.07, edge=0.85)
-    horn = Material((70, 56, 46), 0.08, pattern=bone_grain, edge=0.8)
-    fur = Material((54, 46, 40), 0.14, pattern=strands, edge=0.8)
-    nail = Material((120, 104, 82), 0.05)
-    sole = Material((150, 120, 110), 0.06, pattern=flesh)
+    skin = Material((208, 176, 162), 0.02, top=(214, 184, 170), bottom=(186, 152, 140), pattern=flesh, edge=0.96)
+    goitre = Material((204, 164, 154), 0.025, pattern=warts, edge=0.95)
+    hair = Material((172, 162, 144), 0.04, pattern=strands, edge=0.92)
+    ivory = Material((222, 206, 168), 0.04, pattern=bone_grain, edge=0.9)
+    tip = Material((170, 146, 108), 0.04, edge=0.92)
+    rope = Material((146, 114, 78), 0.06, pattern=lashing, edge=0.88)
+    belt = Material((92, 66, 44), 0.04, pattern=strap, edge=0.9)
+    cloth = Material((88, 64, 46), 0.05, pattern=hide, edge=0.9)
+    wood = Material((74, 54, 38), 0.08, pattern=planks, edge=0.82)
+    skull = Material((200, 184, 148), 0.05, edge=0.88)
+    horn = Material((72, 58, 48), 0.06, pattern=bone_grain, edge=0.82)
+    fur = Material((54, 46, 40), 0.12, pattern=strands, edge=0.82)
+    nail = Material((122, 104, 84), 0.04)
+    sole = Material((176, 142, 130), 0.03, pattern=flesh, edge=0.92)
 
+    # ---- hips and butt, the belt all the way round, a loincloth flap in front and one behind
     m.bone("hips", None, [0, 4, 0])
-    m.box("hips", [-12, -2, -9], [24, 10, 18], skin)
-    m.box("hips", [-6, 5, -14], [12, 9, 1], leather)                 # loincloth, front and back
-    m.box("hips", [-7, 4, 9], [14, 8, 1], leather)
-    m.box("hips", [-12.5, -1, -9.5], [25, 2, 19], rope)             # the belt under the belly
+    m.box("hips", [-11, -2, -7], [22, 10, 16], skin)
+    m.box("hips", [-12.5, -2, -8.5], [25, 4, 19], belt)             # belt, all the way round
+    m.box("hips", [-2, -2.5, 10], [4, 5, 1], skull)                  # a bone clasp at the back
+    m.bone("loin_f", "hips", [0, 2, -8.5])
+    m.box("loin_f", [-6, 2, -9], [12, 11, 1], cloth)
+    m.bone("loin_b", "hips", [0, 2, 10.5])
+    m.box("loin_b", [-7, 2, 10.5], [14, 10, 1], cloth)
 
+    # ---- the belly: a great round mass hanging forward over the belt
     m.bone("belly", "hips", [0, -4, -6])
-    m.box("belly", [-14, -16, -15], [28, 19, 18], skin, {"paint": belly_paint})
-    m.box("belly", [-12, 3, -13], [24, 4, 13], skin)               # hanging over the belt
-    m.box("belly", [-15, -12, -13], [30, 11, 14], skin)            # rounder at the middle
+    m.box("belly", [-15, -16, -16], [30, 21, 19], skin)
+    m.box("belly", [-11, -13, -18], [22, 15, 2], skin, {"paint": belly_paint})
 
-    m.bone("chest", "hips", [0, -14, 0])
-    m.box("chest", [-15, -29, -9], [30, 16, 18], skin)
-    m.box("chest", [-12.5, -24, -12], [10, 8, 3], skin)             # sagging breasts
-    m.box("chest", [2.5, -24, -12], [10, 8, 3], skin)
-    m.box("chest", [-12, -34, -7], [24, 6, 15], skin)               # the hunch
-    m.box("chest", [-20, -32, -7], [8, 9, 14], skin)                # shoulders above the head's base
-    m.box("chest", [12, -32, -7], [8, 9, 14], skin)
-    m.box("chest", [-13, -20, 8], [26, 6, 3], skin)                 # rolls of back fat
-    for (x, y, z) in ((-9, -31, -8), (6, -33, -6), (-17, -29, -8), (15, -27, -8), (-5, -19, -10), (9, -14, -10)):
+    # ---- chest, shoulders sitting back over the hips, a hump of back behind the head
+    m.bone("chest", "hips", [0, -14, 0], [-4, 0, 0])
+    m.box("chest", [-15, -31, -8], [30, 18, 17], skin)
+    m.box("chest", [-11, -36, -1], [22, 6, 10], skin)               # the hump
+    m.box("chest", [-21, -32, -6], [8, 10, 13], skin)               # round shoulders
+    m.box("chest", [13, -32, -6], [8, 10, 13], skin)
+    for (x, y, z) in ((-9, -31, -9), (6, -36, 0), (-18, -29, -7), (16, -27, -7), (-5, -19, -9), (9, -15, -9)):
         m.box("chest", [x, y, z], [1, 1, 1], goitre)                # boils that stand out
 
-    m.bone("head", "chest", [0, -31, -7])
-    m.box("head", [-7, -44, -19], [14, 13, 12], skin, {"paint": king_face})
-    m.box("head", [-7.5, -40, -20], [15, 2, 2], skin)               # heavy brow
-    m.box("head", [-1.5, -38, -21.5], [3, 4, 3], skin,
+    # ---- the head, pushed forward and low from the hump
+    m.bone("head", "chest", [0, -30, -6], [8, 0, 0])
+    m.box("head", [-6.5, -41, -19], [13, 12, 12], skin, {"paint": king_face})
+    m.box("head", [-7, -37, -20], [14, 2, 2], skin)                 # heavy brow
+    m.box("head", [-1.5, -36, -21.5], [3, 4, 3], skin,
           {"pixels": [("bottom", 0, 0, (70, 36, 36)), ("bottom", 2, 0, (70, 36, 36))]})   # bulbous nose
-    m.box("head", [-8, -36, -18], [16, 5, 8], skin)                 # jowls
-    m.box("head", [-6, -32, -20], [12, 2, 4], skin)                 # the lower lip
-    m.bone("wattle", "head", [0, -31, -13])
-    m.box("wattle", [-6.5, -31, -20], [13, 11, 11], goitre)          # the goitre
-    m.box("wattle", [-4.5, -20, -18.5], [9, 3, 8], goitre)
-    for (x, y, z) in ((-5, -28, -21), (3, -25, -21), (-2, -22, -21), (5, -29, -21), (-7, -24, -15), (6, -23, -16)):
-        m.box("wattle", [x, y, z], [1, 1, 1], goitre)
+    m.box("head", [-8, -33, -18], [16, 6, 10], skin)                # jowls
+    m.box("head", [-5, -30, -20], [10, 2, 2], skin)                 # the lower lip
+    m.box("head", [-5.5, -42, -17], [11, 1, 9], skin)               # top of the skull, rounded
+    m.bone("wattle", "head", [0, -28, -13])
+    m.box("wattle", [-6, -29, -19], [12, 6, 8], goitre)             # the goitre: a teardrop onto his chest
+    m.box("wattle", [-7.5, -24, -20], [15, 8, 10], goitre)
+    m.box("wattle", [-6, -16, -19], [12, 3, 8], goitre)
     for side, sx in (("l", -1), ("r", 1)):
-        ear = m.bone("ear_" + side, "head", [7 * sx, -37, -12])
-        m.box(ear, [7 if sx > 0 else -12, -38, -12.5], [5, 4, 1], skin)
-        m.box(ear, [12 if sx > 0 else -15, -40, -12.5], [3, 3, 1], skin)
-    m.bone("hair", "head", [0, -42, -8])
-    m.box("hair", [-7.5, -43, -7.5], [15, 19, 1], hair)              # down the back to the shoulders
-    m.box("hair", [-8.5, -42, -10], [1, 17, 3], hair)
-    m.box("hair", [7.5, -42, -10], [1, 17, 3], hair)
-    m.box("hair", [-6.5, -26, -7], [13, 5, 1], hair)                # the ends, lying on the hunch
-    m.bone("crown", "head", [0, -44, -13])
-    m.box("crown", [-7.5, -45, -19.5], [15, 2, 13], rope)
-    for i, (x, z, h) in enumerate(((-6, -18, 7), (-2.5, -19, 10), (1.5, -19, 9), (5.5, -18, 8), (-7, -11, 6),
-                                   (7, -12, 6))):
+        ear = m.bone("ear_" + side, "head", [6.5 * sx, -36, -13], [0, 0, -12 * sx])
+        m.box(ear, [6.5 if sx > 0 else -11.5, -37, -13.5], [5, 3, 1], skin)
+        m.box(ear, [11.5 if sx > 0 else -14.5, -38, -13.5], [3, 2, 1], skin)
+    m.bone("hair", "head", [0, -40, -7])
+    m.box("hair", [-6.5, -41, -7.5], [13, 14, 1], hair)              # straggling down onto the hump
+    m.box("hair", [-7.5, -40, -13], [1, 14, 5], hair)
+    m.box("hair", [6.5, -40, -13], [1, 14, 5], hair)
+    m.bone("crown", "head", [0, -42, -13])
+    m.box("crown", [-7, -43, -19.5], [14, 2, 13], rope)
+    for i, (x, z, h) in enumerate(((-5.5, -18.5, 7), (-2, -19, 10), (1.5, -19, 9), (5, -18.5, 8), (-6.5, -11, 6),
+                                   (6.5, -12, 6), (0, -7.5, 5))):
         lean_out = (-14 if x < 0 else 14) * min(1, abs(x) / 6)
-        sp = m.bone("crown_spike%d" % i, "crown", [x, -44, z], [10 if z < -15 else -6, 0, lean_out])
+        sp = m.bone("crown_spike%d" % i, "crown", [x, -42, z], [10 if z < -15 else -8, 0, lean_out])
         base = (h * 3 + 4) // 5
-        m.box(sp, [x - 1, -44 - base, z - 1], [2, base, 2], ivory)
-        m.box(sp, [x - 0.5, -44 - h, z - 0.5], [1, h - base, 1], tip)
+        m.box(sp, [x - 1, -42 - base, z - 1], [2, base, 2], ivory)
+        m.box(sp, [x - 0.5, -42 - h, z - 0.5], [1, h - base, 1], tip)
 
+    # ---- long heavy arms and big hands: the left hangs, the right holds the staff upright out in front
     for side, sx in (("l", -1), ("r", 1)):
-        arm = m.bone("arm_" + side, "chest", [16 * sx, -28, -1], [0, 0, -8 * sx])
-        m.box(arm, [14 if sx > 0 else -23, -30, -6], [9, 17, 10], skin)
-        fa = m.bone("forearm_" + side, arm, [18.5 * sx, -14, -1])
-        m.box(fa, [14.5 if sx > 0 else -22.5, -14, -5.5], [8, 13, 9], skin)
-        m.box(fa, [14 if sx > 0 else -23, -1, -6.5], [9, 6, 10], skin)                 # hand
-        m.box(fa, [14 if sx > 0 else -23, 4, -7.5], [9, 1, 1], nail)
-    st = m.bone("staff", "forearm_r", [18.5, 2, -1.5], [0, 0, 8])
-    m.box(st, [17.5, -38, -2.5], [2, 62, 2], wood)
-    m.box(st, [15.5, -46, -5.5], [6, 7, 7], skull, {"paint": skull_face})
-    m.box(st, [16.5, -39, -6.5], [4, 2, 4], skull)
-    m.box(st, [13.5, -46, -3], [3, 2, 2], horn)
-    m.box(st, [20.5, -46, -3], [3, 2, 2], horn)
-    m.box(st, [12.5, -45, -3], [1, 4, 2], horn)
-    m.box(st, [23.5, -45, -3], [1, 4, 2], horn)
-    m.box(st, [17, -51, -2.5], [1, 6, 1], horn)
-    m.box(st, [19, -51, -2.5], [1, 6, 1], horn)
-    m.box(st, [16.5, -37, -3.5], [4, 4, 3], fur)
+        arm = m.bone("arm_" + side, "chest", [16 * sx, -29, -1], [-6, 0, -8 * sx] if sx < 0 else [-12, 0, 10])
+        m.box(arm, [13.5 if sx > 0 else -23.5, -31, -6], [10, 16, 10], skin)
+        fa = m.bone("forearm_" + side, arm, [18.5 * sx, -16, -1], None if sx < 0 else [-58, 0, 0])
+        m.box(fa, [14 if sx > 0 else -23, -16, -5.5], [9, 13, 9], skin)
+        m.box(fa, [14 if sx > 0 else -24, -3, -7], [10, 6, 11], skin)                   # hand
+        m.box(fa, [14.5 if sx > 0 else -23.5, 3, -7], [9, 2, 10], skin)                 # fingers curled under
+        m.box(fa, [14.5 if sx > 0 else -23.5, 4, -8], [9, 1, 1], nail)
+    # the staff: through the right fist, turned back upright (it sways with his arm, never along it)
+    st = m.bone("staff", "forearm_r", [19, 0, -1.5], [74, 0, -10])
+    m.box(st, [18, -40, -2.5], [2, 55, 2], wood)
+    m.box(st, [16, -48, -5.5], [6, 7, 7], skull, {"paint": skull_face})
+    m.box(st, [17, -41, -6.5], [4, 2, 4], skull)
+    m.box(st, [14, -49, -3], [3, 2, 2], horn)
+    m.box(st, [21, -49, -3], [3, 2, 2], horn)
+    m.box(st, [13, -48, -3], [1, 4, 2], horn)
+    m.box(st, [24, -48, -3], [1, 4, 2], horn)
+    m.box(st, [17.5, -54, -2.5], [1, 6, 1], horn)
+    m.box(st, [19.5, -54, -2.5], [1, 6, 1], horn)
+    m.box(st, [17, -39, -3.5], [4, 5, 3], fur)
 
+    # ---- short thick legs set wide, feet turned out under the whole weight
     legs = []
     for side, sx, grp in (("l", -1, 0), ("r", 1, 1)):
-        x = 7 * sx
-        up = m.bone("leg_" + side, "hips", [x, 4, 0])
-        lo = m.bone("leg_" + side + "_lower", up, [x, 14, -0.5])
-        m.box(up, [x - 6, 1, -6], [12, 12, 12], skin)
-        m.box(lo, [x - 4.5, 13, -4.5], [9, 9, 9], skin)
-        m.box(lo, [x - 5, 22, -8], [10, 2, 12], sole)
-        m.box(lo, [x - 4.5, 23, -9], [9, 1, 1], nail)
-        legs.append({"upper": up, "lower": lo, "foot": [x, 24, -0.5], "group": grp, "bend": [0, 0, -1],
+        hx, kx, fx = 7 * sx, 8.5 * sx, 9.5 * sx
+        up = m.bone("leg_" + side, "hips", [hx, 4, 0])
+        lo = m.bone("leg_" + side + "_lower", up, [kx, 14, -1])
+        m.box(up, [hx + 0.75 * sx - 6.5, 2, -6.5], [13, 12, 13], skin)
+        m.box(lo, [kx - 5, 13, -6], [10, 9, 10], skin)
+        m.box(lo, [fx - 6, 21, -11], [12, 3, 15], sole)                 # broad flat foot
+        for tx in (-5.5, -2, 1.5):                                       # toes, splayed
+            m.box(lo, [fx + tx, 22, -13], [3, 2, 2], sole)
+            m.box(lo, [fx + tx, 23, -13.5], [3, 1, 1], nail)
+        legs.append({"upper": up, "lower": lo, "foot": [fx, 24, -1], "group": grp, "bend": [0, 0, -1],
                      "spread": 1.0})
 
     m.extra = {
@@ -632,23 +685,26 @@ def goblin_king():
         "body": "hips",
         "look": "head",
         "legs": legs,
-        # a slow, heavy waddle: short steps, the body rolling side to side
-        "gait": {"step_distance": 0.5, "step_ticks": 13, "step_height": 0.12, "lead": 5, "reach_up": 0.6,
-                 "reach_down": 0.7, "max_tilt": 8, "body_spring": 0.2, "heavy": 0.45, "stomp": 0},
-        "sways": [{"bone": "chest", "axis": "x", "amount": 1.4, "speed": 0.06, "walk": 1},      # breathing
-                  {"bone": "belly", "axis": "x", "amount": 1.0, "speed": 0.06, "phase": 0.4, "walk": 3},
-                  {"bone": "hips", "axis": "z", "amount": 0.5, "speed": 0.22, "walk": 8},       # the waddle
-                  {"bone": "chest", "axis": "z", "amount": 0.4, "speed": 0.22, "phase": 3.4, "walk": 6},
-                  {"bone": "wattle", "axis": "x", "amount": 1.2, "speed": 0.13, "walk": 5},
-                  {"bone": "wattle", "axis": "z", "amount": 0.6, "speed": 0.22, "phase": 1.0, "walk": 6},
-                  {"bone": "arm_l", "axis": "x", "amount": 1.2, "speed": 0.11, "walk": 9},
-                  {"bone": "arm_r", "axis": "x", "amount": -0.6, "speed": 0.11, "walk": 7},
+        # a slow, heavy waddle: short steps, the body rolling side to side over the planted foot
+        "gait": {"step_distance": 0.6, "step_ticks": 11, "step_height": 0.12, "lead": 4, "reach_up": 0.5,
+                 "reach_down": 0.6, "max_tilt": 6, "body_spring": 0.25, "heavy": 0.5, "stomp": 0},
+        "sways": [{"bone": "chest", "axis": "x", "amount": 1.2, "speed": 0.06, "walk": 1},      # breathing
+                  {"bone": "belly", "axis": "x", "amount": 0.8, "speed": 0.06, "phase": 0.4, "walk": 3},
+                  {"bone": "hips", "axis": "z", "amount": 0.5, "speed": 0.29, "walk": 9},       # the waddle
+                  {"bone": "chest", "axis": "z", "amount": 0.3, "speed": 0.29, "phase": 3.4, "walk": 6},
+                  {"bone": "belly", "axis": "z", "amount": 0.3, "speed": 0.29, "phase": 1.2, "walk": 8},
+                  {"bone": "wattle", "axis": "x", "amount": 1.0, "speed": 0.13, "walk": 5},
+                  {"bone": "wattle", "axis": "z", "amount": 0.5, "speed": 0.29, "phase": 1.0, "walk": 6},
+                  {"bone": "arm_l", "axis": "x", "amount": 1.2, "speed": 0.145, "walk": 10},
+                  {"bone": "arm_r", "axis": "x", "amount": -0.4, "speed": 0.145, "walk": 6},
+                  {"bone": "loin_f", "axis": "x", "amount": 1.0, "speed": 0.29, "walk": 9},
+                  {"bone": "loin_b", "axis": "x", "amount": -1.0, "speed": 0.29, "phase": 0.6, "walk": 8},
                   {"bone": "hair", "axis": "x", "amount": 2, "speed": 0.05, "walk": 2.5},
                   {"bone": "ear_l", "axis": "y", "amount": 3, "speed": 0.031, "walk": 1},
                   {"bone": "ear_r", "axis": "y", "amount": -3, "speed": 0.027, "walk": 1}],
         "parts": [
-            {"name": "head", "bone": "head", "center": [0, -37, -13], "width": 0.95, "height": 0.95, "damage": 1.5},
-            {"name": "goitre", "bone": "wattle", "center": [0, -25, -15], "width": 0.8, "height": 0.7,
+            {"name": "head", "bone": "head", "center": [0, -35, -13], "width": 0.95, "height": 0.95, "damage": 1.5},
+            {"name": "goitre", "bone": "wattle", "center": [0, -20, -15], "width": 0.9, "height": 0.9,
              "damage": 1.2},
             {"name": "chest", "bone": "chest", "center": [0, -24, 0], "width": 2.0, "height": 1.2},
             {"name": "belly", "bone": "belly", "center": [0, -6, -6], "width": 1.9, "height": 1.4},
@@ -656,23 +712,25 @@ def goblin_king():
              "damage": 0.7},
             {"name": "arm_r", "bone": "forearm_r", "center": [18.5, -4, -1], "width": 0.7, "height": 1.2,
              "damage": 0.7},
-            {"name": "leg_l", "bone": "leg_l", "center": [-7, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
-            {"name": "leg_r", "bone": "leg_r", "center": [7, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
-            {"name": "shin_l", "bone": "leg_l_lower", "center": [-7, 19, -1], "width": 0.7, "height": 0.75,
+            {"name": "leg_l", "bone": "leg_l", "center": [-7.5, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
+            {"name": "leg_r", "bone": "leg_r", "center": [7.5, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
+            {"name": "shin_l", "bone": "leg_l_lower", "center": [-8.5, 19, -1], "width": 0.7, "height": 0.75,
              "damage": 0.8},
-            {"name": "shin_r", "bone": "leg_r_lower", "center": [7, 19, -1], "width": 0.7, "height": 0.75,
+            {"name": "shin_r", "bone": "leg_r_lower", "center": [8.5, 19, -1], "width": 0.7, "height": 0.75,
              "damage": 0.8},
         ],
-        # on the throne: the hips sink onto the seat, his feet go forward and down off its front, knees apart; he
-        # leans back, a hand on his knee, the staff held upright. Getting up and sitting down he leans forward over
-        # his knees half way (rise), as a heavy body does.
-        "seat": {"ticks": 50, "drop": 16, "feet": [3, 0, -14.5], "reach": 1.0,
-                 "pose": {"hips": [-6, 0, 0], "chest": [-4, 0, 0], "head": [8, 0, 0],
-                          "arm_l": [-36, 0, -4], "forearm_l": [-34, 0, 0],
-                          "arm_r": [-22, 0, 6], "forearm_r": [-48, 0, 0], "staff": [80, 0, -6]},
-                 "rise": {"hips": [26, 0, 0], "chest": [10, 0, 0], "head": [-26, 0, 0],
-                          "arm_l": [-18, 0, 0], "forearm_l": [-16, 0, 0], "arm_r": [-8, 0, 0],
-                          "staff": [16, 0, 0]}},
+        # On the throne. He stands in front of it with his feet planted where they are (feet 0: they never slide);
+        # sitting, his body goes back over the seat and down onto it (back, drop), leaning forward over his feet on
+        # the way (rise) and settling back against the throne at the end (pose): left hand on his knee, the right
+        # still holding the staff, planted upright beside him; the front flap of the loincloth lies over his thighs.
+        "seat": {"ticks": 60, "drop": 9, "back": 11, "feet": [0, 0, 0], "reach": 0.4,
+                 "pose": {"hips": [-8, 0, 0], "chest": [-4, 0, 0], "head": [10, 0, 0],
+                          "arm_l": [-30, 0, -10], "forearm_l": [-40, 0, 0],
+                          "arm_r": [4, 0, 4], "forearm_r": [16, 0, 0], "staff": [-14, 0, -4],
+                          "loin_f": [-62, 0, 0], "loin_b": [10, 0, 0]},
+                 "rise": {"hips": [24, 0, 0], "chest": [10, 0, 0], "head": [-24, 0, 0],
+                          "arm_l": [-22, 0, 0], "forearm_l": [-14, 0, 0], "arm_r": [-14, 0, 0],
+                          "staff": [-18, 0, 0], "loin_f": [-12, 0, 0]}},
     }
     m.write()
 

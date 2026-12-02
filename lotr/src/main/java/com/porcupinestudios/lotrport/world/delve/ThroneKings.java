@@ -39,8 +39,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * Kings on their thrones (the Great Goblin, Aaron 2026-12-02): {@code data/<ns>/throne_kings/<name>.json} (reloads
  * with /reload) names a delve whose plan has a throne ({@code throne_seat} and its {@code throne_walk_N} points), the
  * NPC who sits there, how long after he dies a new one takes the seat ({@code respawn_ticks}, 6000 = 5 minutes), how
- * near a player must be ({@code near}) and how far in front of the seat block's middle he sits ({@code
- * seat_forward}). Once a second, when a player is that near and the throne's chunks are loaded, the king is checked:
+ * near a player must be ({@code near}) and how far in front of the seat block's middle he stands to sit down ({@code
+ * seat_forward}: on the floor before the seat, his feet planted there; seated, his body goes back onto the seat). Once a second, when a player is that near and the throne's chunks are loaded, the king is checked:
  * alive, nothing to do; never seated or dead long enough, a new king is seated, already sat down, with his
  * {@link ThroneBehaviour.Home}. Who is king and when he died is saved per throne ({@code lotr_port_throne_kings}), so
  * the wait carries over a restart.
@@ -52,7 +52,7 @@ public final class ThroneKings extends SavedData {
                 ResourceLocation.CODEC.fieldOf("npc").forGetter(Def::npc),
                 Codec.INT.optionalFieldOf("respawn_ticks", 6000).forGetter(Def::respawnTicks),
                 Codec.INT.optionalFieldOf("near", 96).forGetter(Def::near),
-                Codec.FLOAT.optionalFieldOf("seat_forward", 0.25f).forGetter(Def::seatForward)).apply(i, Def::new));
+                Codec.FLOAT.optionalFieldOf("seat_forward", 0.85f).forGetter(Def::seatForward)).apply(i, Def::new));
     }
 
     /** One throne's king (if one has been seated) and when he died ({@code -1}: alive or never seated). */
@@ -124,12 +124,12 @@ public final class ThroneKings extends SavedData {
         if (seat == null) {
             return Optional.empty();
         }
-        // a little forward of the seat block's middle (the way he faces), so his body keeps clear of the throne's back
+        // in front of the seat block's middle (the way he faces), on the floor where his feet stay while he sits
         int f = seat[3];
         Vec3 at = new Vec3(seat[0] + 0.5 + DelveSpec.DX[f] * def.seatForward(), seat[1],
                 seat[2] + 0.5 + DelveSpec.DZ[f] * def.seatForward());
         if (level.hasChunkAt(BlockPos.containing(at))) {
-            at = new Vec3(at.x, standY(level, at), at.z); // on top of the seat as built
+            at = new Vec3(at.x, standY(level, at), at.z); // on the floor as built
         }
         List<Vec3> walk = new ArrayList<>();
         for (int i = 0; plan.doorway("throne_walk_" + i) != null; i++) {

@@ -51,6 +51,7 @@ public final class RigSkeleton {
     public final Quaternionf[] seatPose;
     public final Quaternionf[] risePose;
     public final float seatDrop;
+    public final float seatBack;
     public final Vector3f seatFeet;
     public final float seatReach;
     private RigVoxels voxels;
@@ -224,6 +225,7 @@ public final class RigSkeleton {
             });
         }
         seatDrop = seat == null ? 0 : seat.drop() / 16f;
+        seatBack = seat == null ? 0 : seat.back() / 16f;
         seatFeet = seat == null ? new Vector3f() : new Vector3f(seat.feet().get(0) / 16f, -seat.feet().get(1) / 16f,
                 -seat.feet().get(2) / 16f);
         seatReach = seat == null ? 0 : seat.reach();
