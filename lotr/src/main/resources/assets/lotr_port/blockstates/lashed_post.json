@@ -1,16 +1,101 @@
 {
-  "variants": {
-    "axis=y": {
-      "model": "lotr_port:block/lashed_post"
+  "multipart": [
+    {
+      "when": {
+        "axis": "y"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post"
+      }
     },
-    "axis=z": {
-      "model": "lotr_port:block/lashed_post",
-      "x": 90
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post",
+        "x": 90
+      }
     },
-    "axis=x": {
-      "model": "lotr_port:block/lashed_post",
-      "x": 90,
-      "y": 90
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "low"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_low"
+      }
+    },
+    {
+      "when": {
+        "north": "high"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_high"
+      }
+    },
+    {
+      "when": {
+        "east": "low"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "high"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_high",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "low"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "high"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_high",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "low"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_low",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "high"
+      },
+      "apply": {
+        "model": "lotr_port:block/lashed_post_rope_high",
+        "y": 270
+      }
     }
-  }
+  ]
 }

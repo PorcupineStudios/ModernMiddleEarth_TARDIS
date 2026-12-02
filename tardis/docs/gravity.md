@@ -30,6 +30,11 @@ Read when: touching `space/Orbits`, `space/SpacePhysics`, `client/ClientSpacePhy
   and uses the real partial tick; dropped: LivingEntity.baseTick bubble-column redirect (NeoForge dead-codes it), the
   fluid-push pair (NeoForge rewrote fluid pushing; currents push in the entity's frame), the biome ambient sound mixin
   (intermediary lambda name), item throw (BehaviorUtils) and debug mixins.
+- The in-block overlay (issue #169, 2026-12-02: walking into a wall sideways filled the screen with the block):
+  NeoForge draws it from its own `ScreenEffectRenderer.getOverlayBlock`, which reads `getEyeY` (unturned), so the
+  port's `getViewBlockingState` mixin (which also lost its find to a trailing null) never reached the screen.
+  `client/GravityOverlay` cancels `RenderBlockScreenEffectEvent` (BLOCK) under turned gravity unless the turned eye is
+  in a block.
 - Checking mixin targets without a client: `tardis/tools/mixin-check/check.sh` counts each injector's target
   instructions in the merged NeoForge jar (catches NeoForge differences in client classes too). Seen in a headless
   client (`docs/headless-client.md`): the player stood upside down on a ceiling and came back down.

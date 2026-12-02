@@ -1658,6 +1658,8 @@ class Gen:
         print(json.dumps({"land": Land(OUT).run()}))
         import leaf_drops
         print(json.dumps({"leaf_drops": leaf_drops.run(OUT)}))
+        import plant_drops
+        print(json.dumps({"plant_drops": plant_drops.run(OUT)}))
         import animal_balance
         print(json.dumps({"animal_balance": animal_balance.run(OUT)}))
         import noisecaves

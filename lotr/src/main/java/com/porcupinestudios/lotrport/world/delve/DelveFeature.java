@@ -320,7 +320,7 @@ public final class DelveFeature extends Feature<DelveFeature.Config> {
     }
 
     /**
-     * Whether a block's state depends on its neighbours (fences, walls, stairs, rope rails and rope bridges): such a
+     * Whether a block's state depends on its neighbours (fences, walls, stairs, rope rails, rope bridges and the lashed posts rails tie on to): such a
      * block is marked for the chunk's post-processing, which works its state out from its neighbours once the chunk is
      * done (a neighbour in a chunk not generated yet does the same from its side). Without it a generated rope rail
      * never ties on to its posts and corners (issue #143 came back: worldgen places blocks without neighbour updates).
@@ -328,7 +328,8 @@ public final class DelveFeature extends Feature<DelveFeature.Config> {
     public static boolean joinsNeighbours(Block b) {
         return b instanceof WallBlock || b instanceof CrossCollisionBlock || b instanceof StairBlock
                 || b instanceof com.porcupinestudios.lotrport.content.goblin.GoblinBlocks.RopeRailBlock
-                || b instanceof com.porcupinestudios.lotrport.content.goblin.GoblinBlocks.RopeBridgeBlock;
+                || b instanceof com.porcupinestudios.lotrport.content.goblin.GoblinBlocks.RopeBridgeBlock
+                || b instanceof com.porcupinestudios.lotrport.content.goblin.GoblinBlocks.LashedPostBlock;
     }
 
     /** One chunk's columns of a world being generated. */

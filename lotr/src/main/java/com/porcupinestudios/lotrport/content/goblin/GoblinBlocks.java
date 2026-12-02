@@ -107,14 +107,120 @@ public final class GoblinBlocks {
         }
     }
 
-    /** A thin post with rope lashings; stands, or lies as a beam (axis like a log). */
+    /**
+     * A thin post with rope lashings; stands, or lies as a beam (axis like a log). Standing, it reaches a rope out to
+     * each rope rail tied on to it, as a fence post reaches out to its neighbours (issue #168: the rail's rope ended
+     * at its own block's edge, short of the thin post): {@link #NORTH} etc. say at which height ({@link Rope}), the
+     * rail's rope height being either low (a rail in the post's block row) or high (a raised rail). Lying, the post
+     * runs to the block's edge itself and needs none.
+     */
     public static final class LashedPostBlock extends RotatedPillarBlock {
         private static final VoxelShape Y = Block.box(5, 0, 5, 11, 16, 11);
         private static final VoxelShape X = Block.box(0, 5, 5, 16, 11, 11);
         private static final VoxelShape Z = Block.box(5, 5, 0, 11, 11, 16);
+        public static final EnumProperty<Rope> NORTH = EnumProperty.create("north", Rope.class);
+        public static final EnumProperty<Rope> EAST = EnumProperty.create("east", Rope.class);
+        public static final EnumProperty<Rope> SOUTH = EnumProperty.create("south", Rope.class);
+        public static final EnumProperty<Rope> WEST = EnumProperty.create("west", Rope.class);
+
+        /** A rope out of a standing post's side: none, at a low rail's height, or at a raised rail's. */
+        public enum Rope implements net.minecraft.util.StringRepresentable {
+            NONE, LOW, HIGH;
+
+            @Override
+            public String getSerializedName() {
+                return name().toLowerCase(java.util.Locale.ROOT);
+            }
+        }
 
         public LashedPostBlock(BlockBehaviour.Properties p) {
             super(p);
+            registerDefaultState(defaultBlockState().setValue(NORTH, Rope.NONE).setValue(EAST, Rope.NONE)
+                    .setValue(SOUTH, Rope.NONE).setValue(WEST, Rope.NONE));
+        }
+
+        public static EnumProperty<Rope> side(Direction d) {
+            return switch (d) {
+                case NORTH -> NORTH;
+                case EAST -> EAST;
+                case SOUTH -> SOUTH;
+                default -> WEST;
+            };
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            super.createBlockStateDefinition(b);
+            b.add(NORTH, EAST, SOUTH, WEST);
+        }
+
+        /** The rope a standing post at pos reaches toward d: to a rail there that ties on to it, at its height. */
+        public static Rope rope(BlockGetter level, BlockPos pos, Direction d) {
+            BlockPos n = pos.relative(d);
+            int low = 2 * pos.getY();
+            for (BlockPos at : new BlockPos[] {n, n.below()}) {
+                BlockState o = level.getBlockState(at);
+                if (!(o.getBlock() instanceof RopeRailBlock)) {
+                    continue;
+                }
+                int h;
+                if (o.getValue(RopeRailBlock.SLOPE) == RopeSlope.FLAT) {
+                    if (!at.equals(n) || !o.getValue(RopeRailBlock.arm(d.getOpposite()))) {
+                        continue;
+                    }
+                    h = low + (o.getValue(RopeRailBlock.HALF) == Half.TOP ? 1 : 0);
+                } else if (o.getValue(RopeRailBlock.AXIS) == d.getAxis()) {
+                    h = RopeSlope.edge(o, at, d.getOpposite());
+                } else {
+                    continue;
+                }
+                if (h == low) {
+                    return Rope.LOW;
+                }
+                if (h == low + 1) {
+                    return Rope.HIGH;
+                }
+            }
+            return Rope.NONE;
+        }
+
+        /** The post as its neighbours make it: ropes out to its rails while it stands, none lying. */
+        public static BlockState roped(BlockState s, BlockGetter level, BlockPos pos) {
+            boolean standing = s.getValue(AXIS) == Direction.Axis.Y;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                s = s.setValue(side(d), standing ? rope(level, pos, d) : Rope.NONE);
+            }
+            return s;
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            BlockState s = super.getStateForPlacement(ctx);
+            return s == null ? null : roped(s, ctx.getLevel(), ctx.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos,
+                                         BlockPos np) {
+            return d.getAxis().isHorizontal() ? roped(s, level, pos) : s;
+        }
+
+        @Override
+        protected BlockState rotate(BlockState s, net.minecraft.world.level.block.Rotation r) {
+            BlockState t = super.rotate(s, r);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                t = t.setValue(side(r.rotate(d)), s.getValue(side(d)));
+            }
+            return t;
+        }
+
+        @Override
+        protected BlockState mirror(BlockState s, net.minecraft.world.level.block.Mirror m) {
+            BlockState t = s;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                t = t.setValue(side(m.mirror(d)), s.getValue(side(d)));
+            }
+            return t;
         }
 
         @Override

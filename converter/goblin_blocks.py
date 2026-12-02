@@ -365,10 +365,27 @@ def models():
                     "north": {"uv": [0, 10, 7, 13], "texture": "#side"}, "south": {"uv": [0, 10, 7, 13], "texture": "#side"},
                     "east": {"uv": [0, 10, 7, 13], "texture": "#side"}, "west": {"uv": [0, 10, 7, 13], "texture": "#side"}})]}
     model("lashed_post", post)
-    blockstate("lashed_post", {"variants": {
-        "axis=y": {"model": f"{NS}:block/lashed_post"},
-        "axis=z": {"model": f"{NS}:block/lashed_post", "x": 90},
-        "axis=x": {"model": f"{NS}:block/lashed_post", "x": 90, "y": 90}}})
+    # a standing post's rope out to a rail tied on to it (issue #168), like a fence post's arm: from the north edge to
+    # the post's face at a low rail's rope height (10-12) or a raised one's (18-20); turned for the other sides
+    for height, y0 in (("low", 10), ("high", 18)):
+        model(f"lashed_post_rope_{height}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
+            "elements": [box([7, y0, 0], [9, y0 + 2, 5], {
+                "north": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "north"},
+                "east": {"uv": [0, 0, 5, 2], "texture": "#rope"}, "west": {"uv": [0, 0, 5, 2], "texture": "#rope"},
+                "up": {"uv": [0, 0, 2, 5], "texture": "#rope"}, "down": {"uv": [0, 0, 2, 5], "texture": "#rope"}})]})
+    post_parts = [
+        {"when": {"axis": "y"}, "apply": {"model": f"{NS}:block/lashed_post"}},
+        {"when": {"axis": "z"}, "apply": {"model": f"{NS}:block/lashed_post", "x": 90}},
+        {"when": {"axis": "x"}, "apply": {"model": f"{NS}:block/lashed_post", "x": 90, "y": 90}}]
+    for side, yrot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for height in ("low", "high"):
+            ap = {"model": f"{NS}:block/lashed_post_rope_{height}"}
+            if yrot:
+                ap["y"] = yrot
+            post_parts.append({"when": {side: height}, "apply": ap})
+    blockstate("lashed_post", {"multipart": post_parts})
 
     # scaffold: a see-through braced cube
     model("goblin_scaffold", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout",

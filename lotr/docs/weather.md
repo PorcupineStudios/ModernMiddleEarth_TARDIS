@@ -48,6 +48,10 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   are projected with the sky pass's camera and drawn over the finished frame (`SkyStorms.overlay`). Data
   `assets/<ns>/weather/storm_style.json`; client config `vfx.stormStyle`. Checked headless
   (`devscripts/weather_style.txt`, the dev script's `bolt [km]` forces a strike): plain and under Complementary.
+- **Storms stay outside** (issue #167, 2026-12-02: a blizzard's white-out filled Goblin Town): a storm's fog,
+  sheets and driven particles (blizzard, sand, ash) fade out while the camera is sheltered (`Emitters.sheltered`: no
+  sky, and a solid non-leaf block within `shelter.scan` (32) above), and come back outside. The wind's push
+  (`client/WindPush`) stops there too (it blew players about in Goblin Town's galleries).
 - **Orodruin's ash** (slice 3): each volcano on the map (a mountain with lava: Mount Doom) pours `ash_per_hour` into the
   air, carried on the free upper wind (a plume rises kilometres, above the ranges round Mordor), rained out
   (`ash_washout`) and settling over `ash_hours`. Wherever it drifts the client plays an ash storm (particles, fog,

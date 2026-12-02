@@ -159,6 +159,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
     look and slowness, held under the freezing-damage mark; none in leather) or Weakness; a hotbar line when the
     feeling changes. `race.temperature` turns it off (packs with Cold Sweat or similar). The admin screen's race
     page tunes comfortable from/to, insulation and heat tolerance (`RaceTunes.Tune.climate`, empty = the file's).
+    Only while body temperature (`survival.temperature`, docs/temperature.md) is off: that system counts races itself
+    (`insulation.json` `races`), rooms, caves and the danger zones. Both at once froze a hobbit in the Shire on
+    spawning (issue #164, 2026-12-02).
   - Tests: JUnit `RaceSkinRemapTest` (slim arms, beards, chest, masked and eye-white-less faces, beige clothes),
     GameTests `RaceTests.elvesFitUnderTwoBlocks`, `womenGetTheFemaleSkin`, `racesCarryTheirClimate`.
 

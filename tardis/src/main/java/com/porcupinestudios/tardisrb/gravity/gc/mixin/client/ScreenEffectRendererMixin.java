@@ -26,23 +26,8 @@ public abstract class ScreenEffectRendererMixin {
         Direction gravityDirection = GravityChangerAPI.getGravityDirection(player);
         if (gravityDirection == Direction.DOWN) return;
         
-        cir.cancel();
-        
-        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-        
-        Vec3 eyePos = player.getEyePosition();
-        Vector3f multipliers = RotationUtil.vecPlayerToWorld(player.getBbWidth() * 0.8F, 0.1F, player.getBbWidth() * 0.8F, gravityDirection);
-        for (int i = 0; i < 8; ++i) {
-            double d = eyePos.x + (double) (((float) ((i) % 2) - 0.5F) * multipliers.x());
-            double e = eyePos.y + (double) (((float) ((i >> 1) % 2) - 0.5F) * multipliers.y());
-            double f = eyePos.z + (double) (((float) ((i >> 2) % 2) - 0.5F) * multipliers.z());
-            mutable.set(d, e, f);
-            BlockState blockState = player.level().getBlockState(mutable);
-            if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.isViewBlocking(player.level(), mutable)) {
-                cir.setReturnValue(blockState);
-            }
-        }
-        
-        cir.setReturnValue(null);
+        // the first block found was overwritten by the null after the loop (issue #169); the overlay itself is
+        // drawn from NeoForge's getOverlayBlock, which client/GravityOverlay corrects
+        cir.setReturnValue(com.porcupinestudios.tardisrb.client.GravityOverlay.viewBlocking(player, gravityDirection));
     }
 }

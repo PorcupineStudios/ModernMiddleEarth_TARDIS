@@ -110,6 +110,11 @@ public final class Emitters {
             stormKind = StormStyle.blizzardStorm();
             target = Math.max(target, blizzard);
         }
+        // a storm stays outside: under a roof or underground (Goblin Town, issue #167) its white-out, sheets and driven
+        // particles fade away, as they come back when you step out
+        if (stormKind != null && sheltered(level, mc.player.getEyePosition())) {
+            target = 0;
+        }
         storm += Mth.clamp(target - storm, -0.01f, 0.01f);
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;
@@ -153,6 +158,28 @@ public final class Emitters {
             sense(level, px, py, pz, r, time);
             sprays(mc, level, px, py, pz, r, time, amount);
         }
+    }
+
+    /**
+     * Whether the camera has a roof over it: no sky above, and a block over the head within {@code shelter.scan}
+     * blocks ({@code storm_style.json}) that isn't leaves (a forest doesn't keep a storm off), solid enough to stop
+     * movement: a house's roof or the rock over a cave.
+     */
+    public static boolean sheltered(ClientLevel level, net.minecraft.world.phys.Vec3 eye) {
+        BlockPos at = BlockPos.containing(eye);
+        if (level.canSeeSky(at)) {
+            return false;
+        }
+        int scan = (int) StormStyle.num("shelter", "scan", 32);
+        BlockPos.MutableBlockPos p = at.mutable();
+        for (int i = 0; i < scan && p.getY() < level.getMaxBuildHeight(); i++) {
+            p.move(0, 1, 0);
+            BlockState s = level.getBlockState(p);
+            if (s.blocksMotion() && !s.is(BlockTags.LEAVES)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 0 at night, 1 by day, between at dawn and dusk. */

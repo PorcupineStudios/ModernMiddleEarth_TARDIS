@@ -51,7 +51,8 @@ public final class LotrConfig {
     public static final ModConfigSpec.BooleanValue RACE_TEMPERATURE = BUILDER
             .comment("Races feel the temperature in Middle-earth (player_race \"temperature\": comfortable range,",
                     "insulation, heat tolerance): past it they get hungry faster, then frost (cold) or Weakness",
-                    "(heat). Turn off when another mod (Cold Sweat, Tough As Nails) does temperature.")
+                    "(heat). Turn off when another mod (Cold Sweat, Tough As Nails) does temperature. Has no effect",
+                    "while survival.temperature (body temperature, which counts each race itself) is on.")
             .define("race.temperature", true);
 
     public static final ModConfigSpec.DoubleValue RACE_SHELTER = BUILDER
