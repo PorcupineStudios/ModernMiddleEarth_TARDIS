@@ -21,6 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -42,6 +45,11 @@ import org.lwjgl.glfw.GLFW;
  * dark red-edged waypoint boxes and subtitle layout. Hovering the map shows the biome and the block x, z under the
  * cursor; an operator or creative player in Middle-earth presses the Map Teleport key (T) to go there. Click a
  * waypoint to select it, then press Fast Travel (F) to travel.
+ * <p>
+ * Custom waypoints as in LOTR: the widgets on the right make one where you stand, and for a selected own waypoint
+ * delete, rename or share it with your fellowships; a waypoint shared with you can be hidden (another widget shows
+ * hidden ones again). Each opens LOTR's overlay box in the middle of the map. Icons from LOTR's map sheet: standard
+ * waypoints brown, your own grey/white, shared ones yellow.
  */
 public final class MapScreen extends Screen {
     private static final ResourceLocation ICONS = LotrPort.id("textures/gui/map/map_screen.png");
@@ -55,8 +63,14 @@ public final class MapScreen extends Screen {
     private static final int MAX_ZOOM = 4;
     /** A zoom step takes LOTR's 6 ticks, timed by the clock so it is smooth at any frame rate. */
     private static final long ZOOM_NANOS = 300_000_000L;
-    /** Waypoint icons in LOTR's map sheet, by state (locked, blocked, ready); 4 px, drawn at 4 px like LOTR's. */
-    private static final int[][] ICON_UV = { { 0, 204 }, { 0, 208 }, { 4, 208 } };
+    /**
+     * Waypoint icons in LOTR's map sheet, by state (locked, blocked, ready); 4 px, drawn at 4 px like LOTR's. LOTR's
+     * rows: standard waypoints (200), custom (204), shared custom (208), each locked then unlocked. A waypoint that is
+     * open but blocked just now (the wait, an enemy) keeps the unlocked icon, as in LOTR; its tooltip says why.
+     */
+    private static final int[][] ICON_UV = { { 0, 200 }, { 4, 200 }, { 4, 200 } };
+    private static final int[][] CUSTOM_UV = { { 0, 204 }, { 4, 204 }, { 4, 204 } };
+    private static final int[][] SHARED_UV = { { 0, 208 }, { 4, 208 }, { 4, 208 } };
     private static final int ICON = 4;
     /** How near (screen px) the cursor must be to a waypoint dot: LOTR's 5 from zoom power 0 in, less zoomed out. */
     private static final float SELECT_RANGE = 5;
@@ -74,11 +88,14 @@ public final class MapScreen extends Screen {
     }
     private static boolean showLabels = true;
     private static boolean showWaypoints = true;
+    /** LOTR's toggles for custom waypoints and for shared waypoints the player has hidden. */
+    private static boolean showCustom = true;
+    private static boolean showHiddenShared;
     /** The border layer (key B; client config map.borders is the first value). */
     private static Boolean showBorders;
     private static List<Label> labels;
 
-    private final MapNet.MapData data;
+    private MapNet.MapData data;
     private final MiddleEarthMap map = MiddleEarthMap.get();
     private final List<Widget> widgets = new ArrayList<>();
     private float posX;
@@ -112,6 +129,16 @@ public final class MapScreen extends Screen {
     /** A small button in the map's top corners, drawn from LOTR's map sheet (x < 0 counts from the right). */
     private record Widget(String name, int x, int y, int u, int v) {}
 
+    /** LOTR's overlay box for custom waypoints: which one is open. */
+    private enum Overlay { NONE, CREATE_INFO, CREATE_NAME, DELETE, RENAME, SHARE }
+
+    private Overlay overlay = Overlay.NONE;
+    private final List<AbstractWidget> overlayWidgets = new ArrayList<>();
+    private List<Component> overlayLines = List.of();
+    private EditBox nameBox;
+    private String nameText = "";
+    private static final int OVERLAY_W = 240;
+
     private MapScreen(MapNet.MapData data) {
         super(Component.translatableWithFallback("screen.lotr_port.map.title", "Middle-earth Map"));
         this.data = data;
@@ -120,6 +147,10 @@ public final class MapScreen extends Screen {
     }
 
     public static void open(MapNet.MapData data) {
+        if (Minecraft.getInstance().screen instanceof MapScreen open) {
+            open.refresh(data); // an answer to a custom waypoint change: keep the view where it is
+            return;
+        }
         Minecraft.getInstance().setScreen(new MapScreen(data));
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 new com.porcupinestudios.lotrport.social.SocialNet.IconsRequest());
@@ -152,6 +183,16 @@ public final class MapScreen extends Screen {
         widgets.add(new Widget("zoom_out", 6, 20, 40, 0));
         widgets.add(new Widget("fullscreen", 20, 6, 50, 0));
         widgets.add(new Widget("sepia", 34, 6, 60, 0));
+        // LOTR's custom waypoint widgets
+        widgets.add(new Widget("addCWP", -16, 6, 0, 0));
+        widgets.add(new Widget("delCWP", -16, 20, 10, 0));
+        widgets.add(new Widget("renameCWP", -16, 34, 0, 20));
+        widgets.add(new Widget("shareCWP", -16, 48, 10, 10));
+        widgets.add(new Widget("hideSWP", -16, 20, 20, 0));
+        widgets.add(new Widget("unhideSWP", -16, 20, 20, 10));
+        widgets.add(new Widget("toggleCWPs", -44, 6, 90, 0));
+        widgets.add(new Widget("toggleHiddenSWPs", -30, 6, 100, 0));
+        buildOverlay();
         if (labels == null) {
             labels = loadLabels();
         }
@@ -248,8 +289,8 @@ public final class MapScreen extends Screen {
             drawRoads(g, vx, vz);
         }
         drawPlayer(g, vx, vz);
-        hovered = showWaypoints ? drawWaypoints(g, vx, vz, mouseX, mouseY) : null;
-        if (dragging) {
+        hovered = drawWaypoints(g, vx, vz, mouseX, mouseY);
+        if (dragging || overlay != Overlay.NONE) {
             hovered = null;
         }
         if (showLabels) {
@@ -279,7 +320,7 @@ public final class MapScreen extends Screen {
         if (!fullscreen) {
             g.drawString(font, title, width / 2 - font.width(title) / 2, 10, 0xFFFFFF, false);
         }
-        if (!showWaypoints) {
+        if (selected != null && !visible(selected)) {
             selected = null; // LOTR drops the selection when its waypoint is hidden
         }
         List<Component> lines = new ArrayList<>();
@@ -295,14 +336,17 @@ public final class MapScreen extends Screen {
             int ty = fullscreen ? y1 - 6 - font.lineHeight : y1 + 7 + (font.lineHeight + 3) / 2;
             g.drawString(font, tp, x1 - font.width(tp) - (fullscreen ? 6 : 0), ty, 0xFFFFFF, false);
         }
-        if (selected != null) {
+        if (selected != null && overlay == Overlay.NONE) {
             waypointTooltip(g, selected, true, vx, vz);
         }
         if (overWidget != null) {
-            g.renderTooltip(font, Component.translatableWithFallback("screen.lotr_port.map.widget." + overWidget.name,
-                    overWidget.name.replace('_', ' ')), mouseX, mouseY);
+            g.renderTooltip(font, widgetName(overWidget), mouseX, mouseY);
         } else if (hovered != null && hovered != selected) {
             waypointTooltip(g, hovered, false, vx, vz);
+        }
+        if (overlay != Overlay.NONE) {
+            drawOverlay(g);
+            super.render(g, mouseX, mouseY, frameDelta); // the overlay's text box and buttons
         }
     }
 
@@ -518,6 +562,9 @@ public final class MapScreen extends Screen {
         int nameAlpha = Mth.clamp((int) (nameScale * 0.8f * 255), 4, 255);
         RenderSystem.enableBlend();
         for (MapNet.Mark m : data.marks()) {
+            if (!visible(m)) {
+                continue;
+            }
             float x = cx() + (m.mapX() - vx) * zoomScale;
             float y = cy() + (m.mapZ() - vz) * zoomScale;
             if (x < x0 - 200 || x > x1 + 200 || y < y0 - 200 || y > y1 + 200) {
@@ -528,7 +575,7 @@ public final class MapScreen extends Screen {
                 hovered = m;
                 best = dist;
             }
-            int[] uv = ICON_UV[Math.max(0, Math.min(2, m.state()))];
+            int[] uv = icons(m)[Math.max(0, Math.min(2, m.state()))];
             g.setColor(1f, 1f, 1f, dotAlpha);
             g.pose().pushPose();
             g.pose().translate(x - ICON / 2f, y - ICON / 2f, 0);
@@ -613,6 +660,9 @@ public final class MapScreen extends Screen {
         Widget over = null;
         RenderSystem.enableBlend();
         for (Widget w : widgets) {
+            if (!shown(w)) {
+                continue;
+            }
             int x = widgetX(w);
             int y = y0 + w.y();
             // like LOTR's: only the toggles and the zoom limits change icon; fullscreen and sepia stay as they are
@@ -620,6 +670,9 @@ public final class MapScreen extends Screen {
                 case "waypoints" -> !showWaypoints;
                 case "zoom_in" -> zoomPower >= MAX_ZOOM;
                 case "zoom_out" -> zoomPower <= MIN_ZOOM;
+                case "addCWP" -> !data.custom().createProblem().getString().isEmpty();
+                case "toggleCWPs" -> !showCustom;
+                case "toggleHiddenSWPs" -> !showHiddenShared;
                 default -> false;
             };
             g.blit(ICONS, x, y, w.u(), w.v() + (off ? 10 : 0), 10, 10, 256, 256);
@@ -655,7 +708,17 @@ public final class MapScreen extends Screen {
 
     /** LOTR's lines for the selected waypoint: why it is locked, how to travel, or how long to wait. */
     private void selectedLines(List<Component> lines) {
-        if (selected.state() == MapNet.Mark.LOCKED) {
+        MapNet.Custom custom = data.custom().custom(selected.id()).orElse(null);
+        if (custom != null) {
+            Component share = shareLine(custom);
+            if (share != null) {
+                lines.add(share);
+            }
+        }
+        if (custom != null && selected.state() == MapNet.Mark.LOCKED) {
+            lines.add(Component.translatableWithFallback("lotr.gui.map.locked.shared",
+                    "Unlock this shared waypoint by visiting the nearby area"));
+        } else if (selected.state() == MapNet.Mark.LOCKED) {
             lines.add(Component.translatableWithFallback("screen.lotr_port.map.locked_region",
                     "Unlock this waypoint by visiting its region"));
         } else if (selected.state() == MapNet.Mark.BLOCKED) {
@@ -731,8 +794,15 @@ public final class MapScreen extends Screen {
         g.pose().popPose();
     }
 
-    private static Component name(MapNet.Mark m) {
+    private Component name(MapNet.Mark m) {
         ResourceLocation id = m.id();
+        java.util.Optional<MapNet.Custom> custom = data.custom().custom(id);
+        if (custom.isPresent()) {
+            return custom.get().shared()
+                    ? Component.translatableWithFallback("lotr.waypoint.shared", "%s (Shared Custom)",
+                            custom.get().name())
+                    : Component.translatableWithFallback("lotr.waypoint.custom", "%s (Custom)", custom.get().name());
+        }
         return Component.translatableWithFallback("waypoint." + id.getNamespace() + "." + id.getPath(),
                 id.getPath());
     }
@@ -755,6 +825,9 @@ public final class MapScreen extends Screen {
         }
         prevPosX = posX;
         prevPosZ = posZ;
+        if (overlay != Overlay.NONE) {
+            return; // typing a name mustn't pan the map
+        }
         long win = Minecraft.getInstance().getWindow().getWindow();
         float step = 12f / (float) Math.pow(2, zoomPower);
         float dx = 0;
@@ -797,6 +870,10 @@ public final class MapScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (overlay != Overlay.NONE) {
+            super.mouseClicked(mouseX, mouseY, button); // the overlay's own widgets; the map underneath is shut
+            return true;
+        }
         int[] vb = visibilityBox();
         if (button == 0 && mouseX >= vb[0] && mouseX < vb[0] + vb[2] && mouseY >= vb[1] && mouseY < vb[1] + vb[3]) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
@@ -805,6 +882,9 @@ public final class MapScreen extends Screen {
         }
         if (button == 0) {
             for (Widget w : widgets) {
+                if (!shown(w)) {
+                    continue;
+                }
                 int x = widgetX(w);
                 int y = y0 + w.y();
                 if (mouseX >= x && mouseX < x + 10 && mouseY >= y && mouseY < y + 10) {
@@ -814,7 +894,7 @@ public final class MapScreen extends Screen {
             }
             if (inMap(mouseX, mouseY)) {
                 // the dot drawn under the cursor last frame: what you see is what you click
-                MapNet.Mark hit = showWaypoints ? hovered : null;
+                MapNet.Mark hit = hovered;
                 selected = hit;
                 dragging = hit == null;
                 return true;
@@ -834,6 +914,14 @@ public final class MapScreen extends Screen {
                 setupDimensions();
             }
             case "sepia" -> sepia = !sepia;
+            case "toggleCWPs" -> showCustom = !showCustom;
+            case "toggleHiddenSWPs" -> showHiddenShared = !showHiddenShared;
+            case "addCWP" -> openOverlay(Overlay.CREATE_INFO);
+            case "delCWP" -> openOverlay(Overlay.DELETE);
+            case "renameCWP" -> openOverlay(Overlay.RENAME);
+            case "shareCWP" -> openOverlay(Overlay.SHARE);
+            case "hideSWP" -> sendCustom(MapNet.CustomAction.HIDE, selected.id(), "");
+            case "unhideSWP" -> sendCustom(MapNet.CustomAction.UNHIDE, selected.id(), "");
             default -> { }
         }
         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance
@@ -867,6 +955,19 @@ public final class MapScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (overlay != Overlay.NONE) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                openOverlay(Overlay.NONE);
+                return true;
+            }
+            if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) && !overlayWidgets.isEmpty()
+                    && overlayWidgets.get(overlayWidgets.size() - 2) instanceof Button confirm && confirm.active) {
+                confirm.onPress();
+                return true;
+            }
+            super.keyPressed(keyCode, scanCode, modifiers);
+            return true; // no map keys while the box is open
+        }
         Minecraft mc = Minecraft.getInstance();
         double mx = mc.mouseHandler.xpos() * width / mc.getWindow().getScreenWidth();
         double my = mc.mouseHandler.ypos() * height / mc.getWindow().getScreenHeight();
@@ -904,6 +1005,282 @@ public final class MapScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    // ------------------------------------------------------------------ custom waypoints
+
+    /** New map data from the server (after a custom waypoint change): keep the view, refresh the rest. */
+    private void refresh(MapNet.MapData next) {
+        data = next;
+        if (selected != null) {
+            selected = next.marks().stream().filter(m -> m.id().equals(selected.id())).findFirst().orElse(null);
+        }
+        if (selected == null && overlay != Overlay.CREATE_INFO && overlay != Overlay.CREATE_NAME) {
+            overlay = Overlay.NONE;
+        }
+        buildOverlay();
+    }
+
+    /** Whether a waypoint's dot is drawn: LOTR's toggles for standard, custom and hidden shared waypoints. */
+    private boolean visible(MapNet.Mark m) {
+        java.util.Optional<MapNet.Custom> c = data.custom().custom(m.id());
+        if (c.isEmpty()) {
+            return showWaypoints;
+        }
+        return showCustom && (!c.get().hidden() || showHiddenShared);
+    }
+
+    private int[][] icons(MapNet.Mark m) {
+        return data.custom().custom(m.id()).map(c -> c.shared() ? SHARED_UV : CUSTOM_UV).orElse(ICON_UV);
+    }
+
+    private MapNet.Custom selectedCustom() {
+        return selected == null ? null : data.custom().custom(selected.id()).orElse(null);
+    }
+
+    /** Which widgets show now: the custom waypoint ones depend on the selection, none while an overlay is open. */
+    private boolean shown(Widget w) {
+        if (overlay != Overlay.NONE) {
+            return false;
+        }
+        MapNet.Custom c = selectedCustom();
+        return switch (w.name()) {
+            case "delCWP", "renameCWP", "shareCWP" -> c != null && !c.shared();
+            case "hideSWP" -> c != null && c.shared() && !c.hidden();
+            case "unhideSWP" -> c != null && c.shared() && c.hidden();
+            default -> true;
+        };
+    }
+
+    private static Component widgetName(Widget w) {
+        String fallback = switch (w.name()) {
+            case "addCWP" -> "Create custom waypoint";
+            case "delCWP" -> "Delete custom waypoint";
+            case "renameCWP" -> "Rename custom waypoint";
+            case "shareCWP" -> "Open custom waypoint to Fellowships";
+            case "hideSWP" -> "Hide shared waypoint";
+            case "unhideSWP" -> "Unhide shared waypoint";
+            case "toggleCWPs" -> "Toggle custom waypoints";
+            case "toggleHiddenSWPs" -> "Toggle hidden shared waypoints";
+            default -> null;
+        };
+        if (fallback != null) { // LOTR's own strings, from its jar
+            return Component.translatableWithFallback("lotr.gui.map.widget." + w.name(), fallback);
+        }
+        return Component.translatableWithFallback("screen.lotr_port.map.widget." + w.name(),
+                w.name().replace('_', ' '));
+    }
+
+    /** LOTR's lore line: which fellowships a waypoint is shared with (and by whom, for a shared one). */
+    private Component shareLine(MapNet.Custom c) {
+        List<String> names = new ArrayList<>();
+        int unknown = 0;
+        for (java.util.UUID fs : c.sharedWith()) {
+            java.util.Optional<String> n = data.custom().fellowships().stream().filter(f -> f.id().equals(fs))
+                    .map(MapNet.Fellowship::name).findFirst();
+            if (n.isPresent() && names.size() < 3) {
+                names.add(n.get());
+            } else {
+                unknown++;
+            }
+        }
+        if (names.isEmpty() && unknown == 0) {
+            return null;
+        }
+        String list = String.join(", ", names);
+        if (unknown > 0) {
+            String more = Component.translatableWithFallback("lotr.waypoint.custom.andMore", "and %s more", unknown)
+                    .getString();
+            list = list.isEmpty() ? more : list + ", " + more;
+        }
+        return c.shared()
+                ? Component.translatableWithFallback("lotr.waypoint.shared.info", "Shared by %s with Fellowships: %s",
+                        c.owner(), list)
+                : Component.translatableWithFallback("lotr.waypoint.custom.info", "Shared with Fellowships: %s", list);
+    }
+
+    private void sendCustom(int action, ResourceLocation target, String arg) {
+        PacketDistributor.sendToServer(new MapNet.CustomAction(action, target, arg));
+    }
+
+    private void openOverlay(Overlay next) {
+        if (next == Overlay.RENAME) {
+            MapNet.Custom c = selectedCustom();
+            nameText = c == null ? "" : c.name();
+        } else if (next == Overlay.CREATE_NAME) {
+            nameText = "";
+        }
+        overlay = next;
+        dragging = false;
+        buildOverlay();
+    }
+
+    private Component selectedName() {
+        return selected == null ? Component.empty() : name(selected);
+    }
+
+    /** The overlay's lines, text box and buttons for its current page (LOTR's wording, from its jar). */
+    private void buildOverlay() {
+        overlayWidgets.forEach(this::removeWidget);
+        overlayWidgets.clear();
+        nameBox = null;
+        if (overlay == Overlay.NONE || width == 0) {
+            overlayLines = List.of();
+            return;
+        }
+        MapNet.CustomInfo info = data.custom();
+        List<Component> lines = new ArrayList<>();
+        Component confirmText;
+        boolean confirmActive = true;
+        Runnable confirm;
+        boolean textBox = false;
+        switch (overlay) {
+            case CREATE_INFO -> {
+                if (info.used() >= info.max()) {
+                    lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.allUsed.1",
+                            "You have used all of %s custom waypoints", info.max()));
+                    lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.allUsed.2",
+                            "Earn more Middle-earth achievements or delete existing waypoints if you wish to add more"));
+                } else {
+                    lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.create.1",
+                            "You have used %s of %s custom waypoints", info.used(), info.max()));
+                    lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.create.2",
+                            "Additional custom waypoints can be unlocked by earning more Middle-earth achievements"));
+                    if (!info.createProblem().getString().isEmpty()) {
+                        lines.add(info.createProblem());
+                    }
+                }
+                confirmText = Component.translatableWithFallback("lotr.gui.map.customWaypoint.create.button",
+                        "Create New Waypoint");
+                confirmActive = info.createProblem().getString().isEmpty();
+                confirm = () -> openOverlay(Overlay.CREATE_NAME);
+            }
+            case CREATE_NAME -> {
+                lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.createNew.1",
+                        "Custom waypoint name:"));
+                confirmText = Component.translatableWithFallback("lotr.gui.map.customWaypoint.createNew.button",
+                        "Create Waypoint");
+                textBox = true;
+                confirm = () -> {
+                    sendCustom(MapNet.CustomAction.CREATE, MapNet.CustomAction.NONE, nameText);
+                    openOverlay(Overlay.NONE);
+                };
+            }
+            case DELETE -> {
+                lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.delete.1",
+                        "Are you sure you want to delete the waypoint %s?", selectedName()));
+                confirmText = Component.translatableWithFallback("lotr.gui.map.customWaypoint.delete.button",
+                        "Delete Waypoint");
+                ResourceLocation id = selected.id();
+                confirm = () -> {
+                    sendCustom(MapNet.CustomAction.DELETE, id, "");
+                    selected = null;
+                    openOverlay(Overlay.NONE);
+                };
+            }
+            case RENAME -> {
+                lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.rename.1", "Rename %s:",
+                        selectedName()));
+                confirmText = Component.translatableWithFallback("lotr.gui.map.customWaypoint.rename.button",
+                        "Rename Waypoint");
+                textBox = true;
+                ResourceLocation id = selected.id();
+                confirm = () -> {
+                    sendCustom(MapNet.CustomAction.RENAME, id, nameText);
+                    openOverlay(Overlay.NONE);
+                };
+            }
+            case SHARE -> {
+                lines.add(Component.translatableWithFallback("lotr.gui.map.customWaypoint.share.1",
+                        "Sharing %s with Fellowships will allow other players to use the waypoint after they have "
+                                + "visited the nearby area", selectedName()));
+                if (info.fellowships().isEmpty()) {
+                    lines.add(Component.translatableWithFallback("screen.lotr_port.map.no_fellowships",
+                            "You aren't in any fellowship"));
+                }
+                confirmText = Component.translatable("gui.done");
+                confirm = () -> openOverlay(Overlay.NONE);
+            }
+            default -> throw new IllegalStateException();
+        }
+        overlayLines = wrap(lines);
+        int mid = (x0 + x1) / 2;
+        int y = overlayTop() + 8 + overlayLines.size() * (font.lineHeight + 2) + 6;
+        if (textBox) {
+            nameBox = new EditBox(font, mid - 80, y, 160, 20, Component.empty());
+            nameBox.setMaxLength(32);
+            nameBox.setValue(nameText);
+            nameBox.setResponder(t -> {
+                nameText = t;
+                if (overlayWidgets.size() >= 2 && overlayWidgets.get(overlayWidgets.size() - 2) instanceof Button b) {
+                    b.active = !t.isBlank();
+                }
+            });
+            addOverlay(nameBox);
+            setInitialFocus(nameBox);
+            confirmActive = !nameText.isBlank();
+            y += 26;
+        }
+        if (overlay == Overlay.SHARE && selectedCustom() != null) {
+            MapNet.Custom c = selectedCustom();
+            ResourceLocation id = selected.id();
+            for (MapNet.Fellowship f : info.fellowships().stream().limit(8).toList()) {
+                boolean on = c.sharedWith().contains(f.id());
+                Component label = Component.literal((on ? "\u2714 " : "") + f.name());
+                addOverlay(Button.builder(label, b -> sendCustom(on ? MapNet.CustomAction.UNSHARE
+                        : MapNet.CustomAction.SHARE, id, f.id().toString())).bounds(mid - 80, y, 160, 20).build());
+                y += 22;
+            }
+            y += 4;
+        }
+        Button ok = Button.builder(confirmText, b -> confirm.run()).bounds(mid - 81, y, 160, 20).build();
+        ok.active = confirmActive;
+        addOverlay(ok);
+        addOverlay(Button.builder(Component.translatable("gui.cancel"), b -> openOverlay(Overlay.NONE))
+                .bounds(mid + 83, y, 50, 20).build());
+        if (overlay == Overlay.SHARE) {
+            overlayWidgets.get(overlayWidgets.size() - 1).visible = false; // Done is enough
+        }
+    }
+
+    private void addOverlay(AbstractWidget w) {
+        overlayWidgets.add(w);
+        addRenderableWidget(w);
+    }
+
+    private List<Component> wrap(List<Component> lines) {
+        List<Component> out = new ArrayList<>();
+        for (Component c : lines) {
+            font.getSplitter().splitLines(c, OVERLAY_W - 16, net.minecraft.network.chat.Style.EMPTY)
+                    .forEach(f -> out.add(Component.literal(f.getString())));
+        }
+        return out;
+    }
+
+    private int overlayTop() {
+        return y0 + Math.max(20, (y1 - y0) / 5);
+    }
+
+    /** LOTR's overlay: a dark box with a red edge over the middle of the map, drawn last, under its widgets. */
+    private void drawOverlay(GuiGraphics g) {
+        int mid = (x0 + x1) / 2;
+        int top = overlayTop();
+        int bottom = top + 8 + overlayLines.size() * (font.lineHeight + 2) + 6;
+        for (AbstractWidget w : overlayWidgets) {
+            if (w.visible) {
+                bottom = Math.max(bottom, w.getY() + w.getHeight() + 8);
+            }
+        }
+        int left = mid - OVERLAY_W / 2;
+        int right = mid + OVERLAY_W / 2;
+        g.fill(x0, y0, x1, y1, 0x60000000);
+        g.fill(left - 1, top - 1, right + 1, bottom + 1, BORDER_COLOR);
+        g.fill(left, top, right, bottom, 0xE0000000);
+        int y = top + 8;
+        for (Component c : overlayLines) {
+            g.drawString(font, c, mid - font.width(c) / 2, y, 0xFFFFFF, false);
+            y += font.lineHeight + 2;
+        }
     }
 
     // ------------------------------------------------------------------ labels

@@ -53,7 +53,7 @@ By how much of LOTR's play they cover, largest first:
 3. **Fixed places, mines and pyramids** (`world.fixed`, `struct.mines`, `struct.pyramid`): Isengard's walls,
    the Rammas Echor, the settlements at waypoints, LOTR's small dwarven mines and the Taurëdain pyramids.
    Villages also have only one layout per seed (`struct.villages`).
-4. **Missing parts of multiplayer and meta**: custom waypoints, bounties, the factions screen with its
+4. **Missing parts of multiplayer and meta**: bounties (custom waypoints done 2026-12-01), the factions screen with its
    faction map, the Red Book's other tabs, title and shield screens, shields and capes drawn on players, and
    achievement triggers.
 5. **NPC life**: travelling and scrap traders, spawn damping, wild NPC families (colonists do marry), Gollum's
@@ -128,7 +128,7 @@ Every one of LOTR's 2514 top-level classes (inner classes counted with their out
 | Map screen `progress.map` | Ported | 7 | `client/MapScreen` (LOTRGuiMap rebuilt), `MapTextures`, 105 labels `map/labels.json`, `net/MapNet` (map teleport for operators) |
 | Other players on the map, admin hiding `progress.map_players` | Replaced | 2 | `social/Social.canSee`, `client/VisibilityScreen` (who sees you), colony icons `social/MapPresence` |
 | Waypoints and fast travel `progress.fasttravel` | Ported | 14 | `travel/FastTravel`, 274 `waypoint/`, `fast_travel/settings.json`, `travel/Companions`, `/lotr_travel`, `/lotr waypoint` |
-| Custom waypoints (made by players, shared) `progress.custom_waypoints` | Not ported | 14 | Nothing in the port (missing-features) |
+| Custom waypoints (made by players, shared) `progress.custom_waypoints` | Ported | 14 | `travel/CustomWaypoints` (world saved data), `MapNet.CustomAction`, the map's LOTR widgets; shared through fellowships (2026-12-01) |
 | Fellowships `progress.fellowships` | Replaced | 26 | Colony membership (`colony/members`) and player groups (`social/Social`); no fellowship chat, icons or friendly-fire switch |
 | LOTR's menu screens, options, notifications, title screen `progress.menu` | Replaced | 18 | Management screens on the UI core (`client/ui/UiScreen`, `ui/Views`), config screen, `client/MenuMusic`; LOTR's map backdrop on the title screen (`client/MenuBackdrop`, #68) |
 

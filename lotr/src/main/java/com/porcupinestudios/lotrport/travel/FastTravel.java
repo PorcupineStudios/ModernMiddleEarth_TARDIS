@@ -111,6 +111,14 @@ public final class FastTravel {
                     "%s is hostile to you", Component.translatable("faction." + f.getNamespace() + "."
                             + f.getPath())));
         }
+        return busy(player);
+    }
+
+    /**
+     * What stops the player travelling anywhere just now: the wait after their last trip, or a mob attacking them.
+     * Shared with custom waypoints.
+     */
+    public static Optional<Component> busy(ServerPlayer player) {
         long wait = waitTicks(player);
         if (wait > 0) {
             return Optional.of(Component.translatableWithFallback("waypoint.lotr_port.wait",
@@ -136,21 +144,30 @@ public final class FastTravel {
         ServerLevel level = player.serverLevel();
         level.getChunk(wp.x() >> 4, wp.z() >> 4); // generate it, so the height is real
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wp.x(), wp.z());
+        CompoundTag tag = new CompoundTag();
+        tag.putString("waypoint", id.toString());
+        arrive(player, new BlockPos(wp.x(), y, wp.z()), name(id), tag);
+        return true;
+    }
+
+    /**
+     * Moves the player (with their companions) to {@code to}, starts the wait for the distance covered, tells them
+     * where they are and logs the trip in the history ({@code tag} gets the player and where they came from).
+     */
+    public static void arrive(ServerPlayer player, BlockPos to, Component name, CompoundTag tag) {
+        ServerLevel level = player.serverLevel();
         BlockPos from = player.blockPosition();
-        double distance = Math.sqrt(from.distToLowCornerSqr(wp.x(), from.getY(), wp.z()));
-        Companions.teleport(player, wp.x() + 0.5, y, wp.z() + 0.5); // with their mount, pets and followers
+        double distance = Math.sqrt(from.distToLowCornerSqr(to.getX(), from.getY(), to.getZ()));
+        Companions.teleport(player, to.getX() + 0.5, to.getY(), to.getZ() + 0.5); // with their mount, pets, followers
         LotrSounds.playTo(player, "event.fast_travel");
         long now = player.server.overworld().getGameTime();
         player.setData(LotrRegistries.TRAVEL, data(player).travelled(now + settings().cooldownTicks(distance)));
         player.displayClientMessage(Component.translatableWithFallback("waypoint.lotr_port.arrived",
-                "You travelled to %s", name(id)), false);
-        CompoundTag tag = new CompoundTag();
+                "You travelled to %s", name), false);
         tag.putUUID("player", player.getUUID());
-        tag.putString("waypoint", id.toString());
         tag.putLong("from", from.asLong());
         HistoryLog.get(player.server).append(new HistoryEntry(now, HISTORY_TYPE, level.dimension(),
-                Optional.of(new BlockPos(wp.x(), y, wp.z())), tag));
-        return true;
+                Optional.of(to), tag));
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
