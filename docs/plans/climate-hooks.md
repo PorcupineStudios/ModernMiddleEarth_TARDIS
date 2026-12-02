@@ -52,12 +52,18 @@ and goblins at home in the cold of their mountains, worse in heat; Uruks bred to
   set right where the biomes' vanilla temperature was wrong (`biome_temperature`: Mordor, the Dead Marshes, the
   Field of Celebrant, the Old Forest, Eriador, Dunland).
 
+## 2026-12-02, second round
+Rivers and lakes freeze by a frost index (the Brandywine only in hard winters), a rare extreme winter that kills in
+the cold anywhere, and rooms by flood fill with leak detection (research and numbers: `lotr/docs/temperature.md`,
+`lotr/docs/seasons.md`). Wolves wait (Nora: "wait on wolves").
+
 ## Next
 
 - White wolves (and wargs) out of the north in a Fell Winter, over frozen rivers.
 - Colonists and NPCs feeling the cold: colonies need fuel and warm houses in winter, rations by season
   (`colonist_ration`), sleep near a hearth.
-- Shelter you build: snow houses (Lossoth), tents and bedrolls warming a camp.
+- Tents and bedrolls warming a camp (snow houses work now: snow blocks insulate a room).
+- Rooms for crops (greenhouses by the room, not only the roof) and for colony houses.
 - Mounts: horses slowed by deep snow, camels bearing Harad's heat.
 - Rohan's rain shadow (`lotr/docs/weather.md`).
 - The great wind after the Ring's fall; the stone-giants' thunder-battle.

@@ -305,5 +305,7 @@
   "fell_winter_cold": 9,
   "hard_winter_chance": 0.2,
   "hard_winter_cold": 4,
-  "winter_span": 0.3
+  "winter_span": 0.3,
+  "extreme_winter_chance": 0.015,
+  "extreme_winter_cold": 16
 }

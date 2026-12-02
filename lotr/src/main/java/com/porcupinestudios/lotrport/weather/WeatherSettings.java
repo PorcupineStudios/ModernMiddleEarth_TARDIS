@@ -149,6 +149,8 @@ public final class WeatherSettings {
      */
     public final java.util.Map<String, double[]> biomeWeather;
     /** Hard winters: chance per winter and degrees colder at midwinter; the Fell Winter's, and a merely hard one's. */
+    public final double extremeWinterChance;
+    public final double extremeWinterCold;
     public final double fellWinterChance;
     public final double fellWinterCold;
     public final double hardWinterChance;
@@ -289,6 +291,8 @@ public final class WeatherSettings {
                     GsonHelper.getAsDouble(v, "fog", 0)});
             });
         }
+        extremeWinterChance = GsonHelper.getAsDouble(o, "extreme_winter_chance", 0.015);
+        extremeWinterCold = GsonHelper.getAsDouble(o, "extreme_winter_cold", 16);
         fellWinterChance = GsonHelper.getAsDouble(o, "fell_winter_chance", 0.06);
         fellWinterCold = GsonHelper.getAsDouble(o, "fell_winter_cold", 9);
         hardWinterChance = GsonHelper.getAsDouble(o, "hard_winter_chance", 0.2);

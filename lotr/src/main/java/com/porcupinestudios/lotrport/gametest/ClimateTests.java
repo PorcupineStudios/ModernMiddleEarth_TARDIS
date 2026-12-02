@@ -103,40 +103,10 @@ public final class ClimateTests {
             "gorgoroth", "near_harad", "far_harad_jungle"};
         Map<String, double[]> places = new LinkedHashMap<>();
         for (String name : wanted) {
-            double sx = 0;
-            double sz = 0;
-            int n = 0;
-            for (int j = 0; j < t.nz; j++) {
-                for (int i = 0; i < t.nx; i++) {
-                    int b = map.pixelBiomeAt((int) t.blockX(i), (int) t.blockZ(j));
-                    if (b >= 0 && b < map.biomes().size() && map.biomes().get(b).id().endsWith(":" + name)) {
-                        sx += t.blockX(i);
-                        sz += t.blockZ(j);
-                        n++;
-                    }
-                }
+            double[] at = place(t, name);
+            if (at != null) {
+                places.put(name, at);
             }
-            if (n == 0) {
-                continue;
-            }
-            // the cell of that land nearest its middle
-            double cx = sx / n;
-            double cz = sz / n;
-            double best = Double.MAX_VALUE;
-            double[] at = null;
-            for (int j = 0; j < t.nz; j++) {
-                for (int i = 0; i < t.nx; i++) {
-                    int b = map.pixelBiomeAt((int) t.blockX(i), (int) t.blockZ(j));
-                    if (b >= 0 && b < map.biomes().size() && map.biomes().get(b).id().endsWith(":" + name)) {
-                        double d = Math.hypot(t.blockX(i) - cx, t.blockZ(j) - cz);
-                        if (d < best) {
-                            best = d;
-                            at = new double[] {t.blockX(i), t.blockZ(j), sea + t.height[j * t.nx + i] / s.verticalScale};
-                        }
-                    }
-                }
-            }
-            places.put(name, at);
         }
         StringBuilder csv = new StringBuilder("sample,day,place,x,z,latitude,t_mean,t_min,t_max,rain_mm,snow_mm,cloud,wind,rh\n");
         WeatherSim sim = new WeatherSim(t, 12345L);
@@ -211,6 +181,47 @@ public final class ClimateTests {
         LotrPort.LOG.info("[weather] climate report written to {}", dir.toAbsolutePath());
     }
 
+    /** The grid cell of a land nearest its middle: {x, z, ground y}; null when the map has none of it. */
+    static double[] place(Terrain t, String name) {
+        WeatherSettings s = WeatherSettings.get();
+        MiddleEarthMap map = MiddleEarthMap.get();
+        double sea = map.seaLevel();
+        double sx = 0;
+        double sz = 0;
+        int n = 0;
+        for (int j = 0; j < t.nz; j++) {
+            for (int i = 0; i < t.nx; i++) {
+                int b = map.pixelBiomeAt((int) t.blockX(i), (int) t.blockZ(j));
+                if (b >= 0 && b < map.biomes().size() && map.biomes().get(b).id().endsWith(":" + name)) {
+                    sx += t.blockX(i);
+                    sz += t.blockZ(j);
+                    n++;
+                }
+            }
+        }
+        if (n == 0) {
+            return null;
+        }
+        // the cell of that land nearest its middle
+        double cx = sx / n;
+        double cz = sz / n;
+        double best = Double.MAX_VALUE;
+        double[] at = null;
+        for (int j = 0; j < t.nz; j++) {
+            for (int i = 0; i < t.nx; i++) {
+                int b = map.pixelBiomeAt((int) t.blockX(i), (int) t.blockZ(j));
+                if (b >= 0 && b < map.biomes().size() && map.biomes().get(b).id().endsWith(":" + name)) {
+                    double d = Math.hypot(t.blockX(i) - cx, t.blockZ(j) - cz);
+                    if (d < best) {
+                        best = d;
+                        at = new double[] {t.blockX(i), t.blockZ(j), sea + t.height[j * t.nx + i] / s.verticalScale};
+                    }
+                }
+            }
+        }
+        return at;
+    }
+
     private static double r(double v) {
         return Math.round(v * 100) / 100.0;
     }
@@ -241,6 +252,7 @@ public final class ClimateTests {
         long year = Math.round(365.0 * DAY);
         int fell = 0;
         int hard = 0;
+        int extreme = 0;
         long fellYear = -1;
         int n = 2000;
         for (int y = 1; y <= n; y++) {
@@ -248,7 +260,9 @@ public final class ClimateTests {
             long midwinter = Math.round((y + Math.ceil(WeatherSim.years(0, s)) - WeatherSim.years(0, s)) * year);
             int k = WeatherSim.winterKind(seed, midwinter, s);
             helper.assertTrue(k == WeatherSim.winterKind(seed, midwinter, s), "not the same twice");
-            if (k == 2) {
+            if (k == 3) {
+                extreme++;
+            } else if (k == 2) {
                 fell++;
                 if (fellYear < 0) {
                     fellYear = midwinter;
@@ -263,6 +277,9 @@ public final class ClimateTests {
         helper.assertTrue(Math.abs(fr - s.fellWinterChance) < 0.02 && Math.abs(hr - s.hardWinterChance) < 0.03,
                 "rates " + fr + " " + hr);
         helper.assertTrue(fellYear > 0, "no Fell Winter in " + n + " years");
+        double er = extreme / (double) n;
+        LotrPort.LOG.info("[weather] extreme winters: {} ({}) in {} winters", extreme, er, n);
+        helper.assertTrue(extreme > 0 && Math.abs(er - s.extremeWinterChance) < 0.01, "extreme winters " + er);
         double mid = WeatherSim.hardWinter(seed, fellYear, s);
         double summer = WeatherSim.hardWinter(seed, fellYear + year / 2, s);
         helper.assertTrue(Math.abs(mid + s.fellWinterCold) < 0.3 && summer == 0, "Fell Winter " + mid + ", summer " + summer);
@@ -287,6 +304,51 @@ public final class ClimateTests {
         helper.assertTrue(w.apply("rohan")[0] > 1 && w.apply("shire")[0] == 1, "Rohan's wind");
         helper.assertTrue(WeatherSettings.byBiome(s.biomeTemperature, "gorgoroth", 99) < 25
                 && WeatherSettings.byBiome(s.biomeTemperature, "dead_marshes_bogs", 0) > 8, "lands' climate");
+        helper.succeed();
+    }
+
+    /**
+     * Water freezes by weeks of cold: the Shire's ponds in an ordinary midwinter but not its river, the river in a Fell
+     * Winter, Forodwaith's rivers every winter, nothing in summer; the same answer asked twice.
+     */
+    @GameTest(template = EMPTY, batch = "climate_ice", timeoutTicks = 2000)
+    public static void riversFreezeInHardWinters(GameTestHelper helper) {
+        WeatherSim sim = WeatherTests.sim(helper);
+        WeatherSettings s = WeatherSettings.get();
+        double[] shire = place(sim.t, "shire");
+        double[] north = place(sim.t, "forodwaith");
+        helper.assertTrue(shire != null && north != null, "the Shire or Forodwaith not found");
+        long year = Math.round(365.0 * DAY);
+        double base = WeatherSim.years(0, s);
+        java.util.function.LongFunction<Long> midwinter = y -> Math.round((y + Math.ceil(base) - base) * year);
+        long ordinary = -1;
+        long fell = -1;
+        for (long y = 1; y < 400 && (ordinary < 0 || fell < 0); y++) {
+            int k = WeatherSim.winterKind(sim.seed(), midwinter.apply(y), s);
+            if (k == 0 && ordinary < 0) {
+                ordinary = midwinter.apply(y);
+            } else if (k == 2 && fell < 0) {
+                fell = midwinter.apply(y);
+            }
+        }
+        double still = Seasons.num("ice_still", 12);
+        double river = Seasons.num("ice_river", 80);
+        int days = (int) Seasons.num("frost_days", 40);
+        int thaw = (int) Seasons.num("thaw_days", 10);
+        double w = Seasons.num("thaw_weight", 1.5);
+        // a month past midwinter, when the cold has gathered
+        long lag = 30 * DAY;
+        double shireOrdinary = sim.frostIndex(shire[0], shire[1], ordinary + lag, 0, days, thaw, w);
+        double shireFell = sim.frostIndex(shire[0], shire[1], fell + lag, 0, days, thaw, w);
+        double shireSummer = sim.frostIndex(shire[0], shire[1], ordinary + year / 2, 0, days, thaw, w);
+        double northOrdinary = sim.frostIndex(north[0], north[1], ordinary + lag, 0, days, thaw, w);
+        LotrPort.LOG.info("[season] frost index a month past midwinter: the Shire {} (ordinary), {} (Fell Winter), {} "
+                + "(midsummer); Forodwaith {}; still water needs {}, rivers {}", r(shireOrdinary), r(shireFell),
+                r(shireSummer), r(northOrdinary), still, river);
+        helper.assertTrue(shireOrdinary >= still && shireOrdinary < river, "the Shire's ordinary winter: " + shireOrdinary);
+        helper.assertTrue(shireFell >= river, "the Brandywine doesn't freeze in a Fell Winter: " + shireFell);
+        helper.assertTrue(shireSummer < 0 && northOrdinary >= river, "summer " + shireSummer + ", the north " + northOrdinary);
+        helper.assertTrue(shireFell == sim.frostIndex(shire[0], shire[1], fell + lag, 0, days, thaw, w), "not the same twice");
         helper.succeed();
     }
 }

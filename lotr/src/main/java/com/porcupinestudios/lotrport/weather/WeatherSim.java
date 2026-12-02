@@ -263,7 +263,70 @@ public final class WeatherSim {
         return rho * qsat(tc, p) * s.vapourHeight;
     }
 
-    /** What kind of winter the one nearest a day time is: 2 a Fell Winter, 1 a hard winter, 0 an ordinary one. */
+    /**
+     * The season's part of a cell's temperature (C): the swing by latitude (weaker toward the equator, turned round
+     * south of it), continental winters colder than summers are warm, and a hard winter biting harder northward.
+     */
+    static double seasonTerm(Terrain t, int c, double sum, double hard, WeatherSettings s) {
+        double lat = t.seasonScale[c / t.nx];
+        double here = sum * Math.signum(lat == 0 ? 1 : lat);
+        return ((s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * here
+                - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -here))
+                * Math.abs(lat) + hard * Math.clamp(lat, 0, 1.2);
+    }
+
+    private final java.util.Map<Long, float[]> dailyMeans = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(80, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<Long, float[]> e) {
+                    return size() > 72;
+                }
+            });
+
+    /** The climate's mean temperature (C) at every cell on a day (no weather: the biome, season, hard winters). */
+    public float[] dailyMean(long day) {
+        return dailyMeans.computeIfAbsent(day, d -> {
+            WeatherSettings s = WeatherSettings.get();
+            long dayTime = d * 24000L + 12000L;
+            double sum = summer(dayTime, s);
+            double hard = hardWinter(seed, dayTime, s);
+            float[] m = new float[t.nx * t.nz];
+            for (int c = 0; c < m.length; c++) {
+                m[c] = (float) (t.baseTemp[c] + seasonTerm(t, c, sum, hard, s));
+            }
+            return m;
+        });
+    }
+
+    /**
+     * The frost index at a place (C-days): the cold of the last {@code days} days (each below-zero daily mean adds its
+     * degrees) less {@code thawWeight} times the warmth of the last {@code thawDays}; {@code adjust} is added to each
+     * day's mean (the lapse rate for the place's height). From the climate alone, so it is the same whenever it is
+     * asked: ice comes and goes alike for time travellers.
+     */
+    public double frostIndex(double x, double z, long dayTime, double adjust, int days, int thawDays, double thawWeight) {
+        long today = Math.floorDiv(dayTime, 24000L);
+        int i = (int) Math.round(t.cellX(x));
+        int j = (int) Math.round(t.cellZ(z));
+        int c = t.at(i, j);
+        double frost = 0;
+        double thaw = 0;
+        for (int d = 0; d < Math.max(days, thawDays); d++) {
+            double m = dailyMean(today - d)[c] + adjust;
+            if (d < days) {
+                frost += Math.max(0, -m);
+            }
+            if (d < thawDays) {
+                thaw += Math.max(0, m);
+            }
+        }
+        return frost - thawWeight * thaw;
+    }
+
+    /**
+     * What kind of winter the one nearest a day time is: 3 an extreme winter (deadly in the cold), 2 a Fell Winter, 1 a
+     * hard winter, 0 an ordinary one.
+     */
     public static int winterKind(long seed, long dayTime, WeatherSettings s) {
         long w = Math.round(years(dayTime, s));
         if (w <= 0) { // a new world's first winter is an ordinary one
@@ -275,6 +338,10 @@ public final class WeatherSim {
         h = (h ^ (h >>> 33)) * 0xC4CEB9FE1A85EC53L;
         h ^= h >>> 33;
         double u = (h >>> 11) * 0x1.0p-53;
+        if (u < s.extremeWinterChance) {
+            return 3;
+        }
+        u -= s.extremeWinterChance;
         return u < s.fellWinterChance ? 2 : u < s.fellWinterChance + s.hardWinterChance ? 1 : 0;
     }
 
@@ -295,7 +362,7 @@ public final class WeatherSim {
             return 0;
         }
         double shape = Math.pow(Math.cos(Math.PI / 2 * off), 2);
-        return -shape * (kind == 2 ? s.fellWinterCold : s.hardWinterCold);
+        return -shape * (kind == 3 ? s.extremeWinterCold : kind == 2 ? s.fellWinterCold : s.hardWinterCold);
     }
 
     /** Years since the calendar's start, midwinter at whole numbers. */
@@ -396,15 +463,7 @@ public final class WeatherSim {
         double hard = hardWinter(seed, dayTime, s); // a Fell Winter's cold, or none
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
-            // the seasons by latitude: weaker toward the equator, turned round south of it
-            double lat = t.seasonScale[c / t.nx];
-            double here = sum * Math.signum(lat == 0 ? 1 : lat);
-            double season = ((s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * here
-                    // winters are colder than summers are warm, more inland (continental winters)
-                    - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -here))
-                    * Math.abs(lat)
-                    // a hard winter bites harder northward (the north hemisphere's winters only)
-                    + hard * Math.clamp(lat, 0, 1.2);
+            double season = seasonTerm(t, c, sum, hard, s);
             double clear = 1 - Math.min(1, cloud[c] / 0.6);
             double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
                     - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);

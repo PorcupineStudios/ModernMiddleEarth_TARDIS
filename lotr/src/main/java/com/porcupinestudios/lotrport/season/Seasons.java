@@ -56,6 +56,81 @@ public final class Seasons {
 
     private Seasons() {}
 
+    /**
+     * The frost index where a block is (C-days, {@code WeatherSim.frostIndex}): the cold of the last
+     * {@code frost_days} less the thaw of the last {@code thaw_days}, at the block's height. NaN outside the model.
+     */
+    public static double frostIndex(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel sl) || !Weathers.simulated(sl)) {
+            return Double.NaN;
+        }
+        WeatherSim sim = Weathers.sim(sl);
+        if (sim == null) {
+            return Double.NaN;
+        }
+        WeatherSettings s = WeatherSettings.get();
+        var t = sim.t;
+        double ground = t.sample(t.height, pos.getX() + 0.5, pos.getZ() + 0.5);
+        double here = Math.max(0, pos.getY() - MiddleEarthMap.get().seaLevel()) * s.verticalScale;
+        double adjust = -s.lapse * (here - ground) / 1000;
+        return sim.frostIndex(pos.getX() + 0.5, pos.getZ() + 0.5, level.getDayTime(), adjust,
+                (int) num("frost_days", 40), (int) num("thaw_days", 10), num("thaw_weight", 1.5));
+    }
+
+    /** Whether water here is a river's (a river biome: {@code river_biomes}), which needs more frost to freeze. */
+    public static boolean river(Level level, BlockPos pos) {
+        var key = level.getBiome(pos).unwrapKey();
+        if (key.isEmpty()) {
+            return false;
+        }
+        String path = key.get().location().getPath();
+        for (JsonElement e : GsonHelper.getAsJsonArray(settings, "river_biomes", new com.google.gson.JsonArray())) {
+            String k = e.getAsString();
+            if (k.endsWith("*") ? path.startsWith(k.substring(0, k.length() - 1)) : path.equals(k)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The frost index water here needs to freeze: {@code ice_river} for rivers, {@code ice_still} otherwise. */
+    public static double iceNeeds(Level level, BlockPos pos) {
+        return river(level, pos) ? num("ice_river", 80) : num("ice_still", 12);
+    }
+
+    /**
+     * Whether water here freezes now, by the frost index: not below what it needs; from the shore (vanilla's edge
+     * rule, when {@code edge}) until the frost is {@code ice_full} times that, then right across. NaN-free: callers
+     * only ask in Middle-earth's live levels.
+     */
+    public static boolean freezes(Level level, BlockPos pos, boolean edge) {
+        double index = frostIndex(level, pos);
+        double need = iceNeeds(level, pos);
+        if (Double.isNaN(index) || index < need) {
+            return false;
+        }
+        if (pos.getY() < level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight()
+                || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) >= 10) {
+            return false;
+        }
+        var fluid = level.getFluidState(pos);
+        if (fluid.getType() != net.minecraft.world.level.material.Fluids.WATER
+                || !(level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
+            return false;
+        }
+        if (!edge || index >= need * num("ice_full", 2)) {
+            return true;
+        }
+        return !(level.isWaterAt(pos.west()) && level.isWaterAt(pos.east()) && level.isWaterAt(pos.north())
+                && level.isWaterAt(pos.south()));
+    }
+
+    /** Whether ice here thaws: the frost index under {@code ice_thaw} of what it needs to form. */
+    public static boolean thaws(Level level, BlockPos pos) {
+        double index = frostIndex(level, pos);
+        return !Double.isNaN(index) && index < iceNeeds(level, pos) * num("ice_thaw", 0.5);
+    }
+
     public static double num(String key, double fallback) {
         return GsonHelper.getAsDouble(settings, key, fallback);
     }
@@ -154,7 +229,7 @@ public final class Seasons {
         var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
         int k = com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), level.getDayTime(), ws);
         double now = com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), level.getDayTime(), ws);
-        return k == 0 ? "" : String.format("; %s (%.1f C colder now)", k == 2 ? "a Fell Winter" : "a hard winter", -now);
+        return k == 0 ? "" : String.format("; %s (%.1f C colder now)", k == 3 ? "an extreme winter, deadly in the cold" : k == 2 ? "a Fell Winter" : "a hard winter", -now);
     }
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> d) {

@@ -201,6 +201,16 @@ public final class BodyTemperature {
         return best;
     }
 
+    /** The heat source entry for a block state (none when it isn't one, or is unlit). */
+    static JsonObject heatOf(BlockState st) {
+        JsonObject e = heatBlocks.get(st.getBlock());
+        if (e == null || GsonHelper.getAsBoolean(e, "lit", false) && st.hasProperty(BlockStateProperties.LIT)
+                && !st.getValue(BlockStateProperties.LIT)) {
+            return null;
+        }
+        return e;
+    }
+
     /** The heat near a place from heat sources (C, capped at {@code max_heat}). */
     public static double heatNear(ServerLevel level, BlockPos at) {
         double sum = 0;
@@ -260,6 +270,51 @@ public final class BodyTemperature {
         return false;
     }
 
+    /**
+     * Whether an extreme winter makes the cold deadly here: in the heart of one ({@code extreme_active} of its full
+     * cold or more) wherever the air is under {@code extreme_danger_below}, danger zone or not.
+     */
+    public static boolean extremeCold(ServerLevel level, double air) {
+        var sim = Weathers.sim(level);
+        if (sim == null || Double.isNaN(air) || air >= num("extreme_danger_below", -12)) {
+            return false;
+        }
+        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
+        long now = level.getDayTime();
+        return com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), now, ws) == 3
+                && -com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), now, ws)
+                        >= num("extreme_active", 0.25) * ws.extremeWinterCold;
+    }
+
+    /** Once a winter, as a Fell or extreme winter sets in, the player is told (saved on the player). */
+    static void tellOfWinter(ServerPlayer p) {
+        var sim = Weathers.sim(p.serverLevel());
+        if (sim == null) {
+            return;
+        }
+        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
+        long now = p.serverLevel().getDayTime();
+        int kind = com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), now, ws);
+        double cold = -com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), now, ws);
+        if (kind < 2 || cold < 2) {
+            return;
+        }
+        long w = Math.round(com.porcupinestudios.lotrport.weather.WeatherSim.years(now, ws));
+        var tag = p.getPersistentData();
+        String key = LotrPort.MOD_ID + ".winter_told";
+        if (tag.getLong(key) == w + 1) {
+            return;
+        }
+        tag.putLong(key, w + 1);
+        p.sendSystemMessage(kind == 3
+                ? Component.translatableWithFallback("lotr_port.winter.extreme",
+                        "A winter such as the old tales tell of comes down out of the North. Out in the bitter cold it can kill: find a hearth, wear furs.")
+                        .withStyle(net.minecraft.ChatFormatting.AQUA)
+                : Component.translatableWithFallback("lotr_port.winter.fell",
+                        "A Fell Winter is coming: the rivers will freeze and the snow lie long.")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
     /** The wind chill index (C) for air at {@code t} C and wind {@code ms} m/s (Environment Canada / NWS, 2001). */
     public static double windChill(double t, double ms) {
         double kmh = ms * 3.6;
@@ -292,8 +347,14 @@ public final class BodyTemperature {
             double cloud = w == null ? (level.isRaining() ? 1 : 0) : w.cloud();
             t += num("sun", 4) * (1 - cloud);
         }
-        if (!sky) { // under a roof the air is milder; deep in the earth it is the cave's
-            t += (num("shelter_temp", 14) - t) * num("shelter_pull", 0.5);
+        // a room keeps the weather out by its walls and its leaks (survival/Rooms); deep in the earth it is the cave's
+        Rooms.Room room = Rooms.of(p);
+        double pull = Rooms.pull(room);
+        if (room.open() && !sky) { // under a roof but open to the air (a porch, an overhang)
+            pull = Rooms.num("open_roof_pull", 0.25);
+        }
+        t += (num("shelter_temp", 14) - t) * pull;
+        if (!sky) {
             int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
             double depth = surface - at.getY();
             if (depth > 2) {
@@ -303,7 +364,7 @@ public final class BodyTemperature {
         }
         float exposure = WindExposure.of(level, p, windU, windV, (int) num("wind_exposure_rays", 3),
                 num("wind_exposure_length", 6));
-        double wind = Math.hypot(windU, windV) * exposure;
+        double wind = Math.hypot(windU, windV) * exposure * (1 - room.shelter());
         double chilled = windChill(t, wind);
         double chill = t - chilled;
         t = chilled;
@@ -313,7 +374,8 @@ public final class BodyTemperature {
             double water = Math.max(1, air);
             t = water - (20 - Math.min(20, water)) * (num("water_chill", 2.5) - 1);
         }
-        double hs = heatNear(level, at) + volcanoHeat(level, p.getX(), p.getZ());
+        // a fire warms those near it, and a room's fires warm all of it
+        double hs = Math.max(heatNear(level, at), Rooms.heat(room)) + volcanoHeat(level, p.getX(), p.getZ());
         t += hs;
         return new double[] {t, air, chill, hs, wetDrop, exposure, Math.hypot(windU, windV)};
     }
@@ -365,7 +427,10 @@ public final class BodyTemperature {
             double rate = f[3] > 4 ? num("fire_recover_rate", 0.03) : num("recover_rate", 0.012);
             core += Math.clamp(37 - core, -rate, rate);
         }
-        boolean danger = dangerous(level, p.blockPosition());
+        boolean danger = dangerous(level, p.blockPosition()) || extremeCold(level, f[1]);
+        if (p.tickCount % 600 == 0) {
+            tellOfWinter(p);
+        }
         if (!danger) { // outside the danger zones the weather is felt, not deadly
             core = Math.clamp(core, num("safe_min", 35.0), num("safe_max", 38.5));
         }
@@ -498,6 +563,12 @@ public final class BodyTemperature {
             Body b = p.getData(BODY);
             double[] f = felt(p, b.wet());
             double[] ins = insulation(p);
+            Rooms.Room r = Rooms.scan(p.serverLevel(), p.blockPosition().above());
+            ctx.getSource().sendSuccess(() -> Component.literal(r.open() ? "outdoors" : String.format(
+                    "room: %d blocks of air, %d wall faces (insulation %.1f), %d leaks, %d open to the sky; shelter %d%%,"
+                            + " draws the air %d%% of the way to %.0f C, its fires +%.1f C",
+                    r.volume(), r.walls(), r.insulation(), r.leaks(), r.sky(), Math.round(r.shelter() * 100),
+                    Math.round(Rooms.pull(r) * 100), num("shelter_temp", 14), Rooms.heat(r))), false);
             ctx.getSource().sendSuccess(() -> Component.literal(String.format(
                     "body %.1f C; feels %.1f C (air %.1f, wind chill -%.1f at %.0f m/s, %d%% exposed, wet -%.1f, heat +%.1f);"
                             + " insulation %.1f cold, %.1f heat, keeps off %d%% of the rain; wet %d%%; eaten or drunk %+.1f C"
@@ -521,6 +592,7 @@ public final class BodyTemperature {
             insulation = obj(files, "insulation");
             heat = obj(files, "heat_sources");
             consumables = obj(files, "consumables");
+            Rooms.load(obj(files, "rooms"));
             Map<Block, JsonObject> blocks = new IdentityHashMap<>();
             double radius = 1;
             JsonObject list = GsonHelper.getAsJsonObject(heat, "blocks", new JsonObject());

@@ -94,3 +94,14 @@ the same world has the same winters (time travel, reloads). The cold peaks at mi
 by the model's temperature, so a Fell Winter freezes the Brandywine as in 2911. `/lotr_season` names a hard winter.
 GameTest `fellWintersComeRarely`.
 
+## Ice by the frost index (2026-12-02; Nora: "Add rivers freezing over")
+Water froze on any night under -2 C and thawed on any day over 1.5 C, so rivers never held ice. Now by the frost
+index (`WeatherSim.frostIndex`, `Seasons.frostIndex`): the degrees below zero of each of the last `frost_days` (40)
+daily means, less `thaw_weight` (1.5) x the degrees above zero of the last `thaw_days` (10), at the block's height. The
+daily means are the climate's (biome, season, hard winters), not the weather's, so the index is the same whenever it
+is asked (time travel). Still water freezes from `ice_still` (12 C-days), rivers (`river_biomes`) from `ice_river`
+(80); from the shore inward (vanilla's edge rule) until `ice_full` (2) times that, then right across. Ice thaws in
+the sun over `ice_melt_above` once the index is under `ice_thaw` (half) of what it took. A month past midwinter: the
+Shire 41 (ponds freeze, the Brandywine doesn't), in a Fell Winter 382 (it does, as in 2911), Forodwaith 702.
+GameTest `riversFreezeInHardWinters`.
+

@@ -52,5 +52,7 @@
   "cold_health": 4,
   "heat_health": 2,
   "volcano_heat": 25,
-  "volcano_radius": 2500
+  "volcano_radius": 2500,
+  "extreme_danger_below": -12,
+  "extreme_active": 0.25
 }

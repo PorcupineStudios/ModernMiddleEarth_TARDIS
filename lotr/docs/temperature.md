@@ -94,6 +94,37 @@ on the Misty Mountains' highest peak (the shots faced uphill, so the run isn't s
 - Heat sources by pattern (`*` anywhere: `lotr_port:*_chandelier`); Morgul's lights chill. GameTest
   `lotrLightsWarmOrChill`.
 
+## Rooms (2026-12-02, `survival/Rooms`, `temperature/rooms.json`)
+Nora: "Research how other mods handle room insulation ... flood fill a room and do leak detection". Research: Cold
+Sweat's hearth spreads its air through every non-solid block and fills the room, only indoors (a room is an area with a
+roof), up to 12,000 blocks and 96 blocks out ([Cold Sweat wiki](https://github-wiki-see.page/m/Momo-Softworks/Cold-Sweat/wiki/Hearth));
+Tough As Nails reads blocks within 8 and a thermoregulator's spread, no rooms
+([wiki](https://github-wiki-see.page/m/Glitchfiend/ToughAsNails/wiki/Body-Temperature)); RimWorld gives a room one
+temperature, a room 75% roofed or less is outdoors, doors and missing roof leak heat in proportion
+([RimWorld wiki](https://rimworldwiki.com/wiki/Temperature)); Valheim casts 17 rays for cover, 70-80% and a roof for
+shelter ([community notes](https://gamever.io/knowledge-base/the-17-rays-how-valheim-decides-whether-you-are-sheltered)).
+Built as a flood fill with leak detection:
+- From the player's head, air is filled through every block it passes (air, no collision, or no higher than
+  `low_block`: carpets, plates), up to `max_volume` (1500) and `max_radius` (24); past either, or standing under the
+  open sky, or more than `max_sky` (3) roofless columns, is outdoors. Roofs by the heightmap (exact as blocks change).
+- Leaks: open doors, trapdoors and gates, and `leaky` blocks (fences, bars, leaves) x `leak_weight`; roofless air x
+  `sky_weight`. Shelter = 1 - `leak_gain` x the leaks' share of the room's bounds (a fence in a small stone room 91%,
+  a one-block hole in its roof 72%).
+- Walls: the mean insulation of the blocks bounding the room (`walls`: wool, thatch, hay, snow 2.5; logs 2; planks
+  1.6; stone 1; glass 0.4). The room draws the air toward `shelter_temp` by shelter x (1 - e^(-insulation x
+  `wall_k`)): a stone room 50%, wool or a snow house 83%, a glass one 24%. Wind is cut by the shelter.
+- Fires: every heat source in the room or its walls warms all of it by its power (heat x radius) / the cube root of
+  the volume x `room_heat` x shelter (a campfire in a 5x4x5 room: +12.5 C across it); near one, the nearer warmth wins.
+- Rescanned when the player moves a block or every `rescan_ticks`. `/lotr_temperature` shows the room. GameTest
+  `roomsKeepOutTheWeather`.
+
+## Extreme winters (2026-12-02)
+Rarer than a Fell Winter (`extreme_winter_chance` 0.015 in `weather/settings.json`, 16 C colder at midwinter): while
+one is at `extreme_active` (25%) of its cold or more, the cold is deadly wherever the air is under
+`extreme_danger_below` (-12 C), danger zone or not (`BodyTemperature.extremeCold`). Players are told once a winter as
+a Fell or extreme winter sets in (`lotr_port.winter.fell`, `lotr_port.winter.extreme`). Never a world's first winter.
+
 ## Not yet
-Frostbite of the hands (slower work), shelter you build (snow houses, tents), NPCs and colonists feeling the cold, a
+Frostbite of the hands (slower work), tents and bedrolls, NPCs and colonists feeling the cold (rooms are ready for
+colony houses), a
 whiteout's disorientation beyond what the fog does.

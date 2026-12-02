@@ -238,4 +238,53 @@ public final class SurvivalTests {
         helper.assertTrue(iron > 1 && morgul < 0, "chandeliers: iron " + iron + ", morgul " + morgul);
         helper.succeed();
     }
+
+    /**
+     * Rooms: a sealed stone room shelters fully; a fence in its wall leaks; a hole in its roof leaks more; no roof is
+     * outdoors; wool walls hold the warmth better than glass; a fire in the room warms all of it.
+     */
+    @GameTest(template = EMPTY, batch = "survival_rooms", timeoutTicks = 100)
+    public static void roomsKeepOutTheWeather(GameTestHelper helper) {
+        var level = helper.getLevel();
+        java.util.function.Consumer<net.minecraft.world.level.block.state.BlockState> box = wall -> {
+            for (int x = 2; x <= 8; x++) {
+                for (int y = 1; y <= 6; y++) {
+                    for (int z = 2; z <= 8; z++) {
+                        boolean edge = x == 2 || x == 8 || y == 1 || y == 6 || z == 2 || z == 8;
+                        helper.setBlock(new BlockPos(x, y, z), edge ? wall : Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+        };
+        BlockPos inside = helper.absolutePos(new BlockPos(3, 3, 3));
+        box.accept(Blocks.STONE.defaultBlockState());
+        var sealed = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        helper.setBlock(new BlockPos(2, 3, 5), Blocks.OAK_FENCE.defaultBlockState());
+        var fence = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        helper.setBlock(new BlockPos(5, 6, 5), Blocks.AIR.defaultBlockState());
+        var hole = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        for (int x = 3; x <= 7; x++) {
+            for (int z = 3; z <= 7; z++) {
+                helper.setBlock(new BlockPos(x, 6, z), Blocks.AIR.defaultBlockState());
+            }
+        }
+        var roofless = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        box.accept(Blocks.WHITE_WOOL.defaultBlockState());
+        double wool = com.porcupinestudios.lotrport.survival.Rooms.pull(com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside));
+        box.accept(Blocks.GLASS.defaultBlockState());
+        double glass = com.porcupinestudios.lotrport.survival.Rooms.pull(com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside));
+        box.accept(Blocks.STONE.defaultBlockState());
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+        var fire = com.porcupinestudios.lotrport.survival.Rooms.scan(level, helper.absolutePos(new BlockPos(7, 3, 7)));
+        double fireHeat = com.porcupinestudios.lotrport.survival.Rooms.heat(fire);
+        LotrPort.LOG.info("[survival] rooms: sealed {}; a fence {}; a roof hole {}; roofless {}; pull wool {} glass {};"
+                + " a campfire across the room +{} C", sealed, fence, hole, roofless, wool, glass, fireHeat);
+        helper.assertTrue(!sealed.open() && sealed.shelter() == 1 && sealed.volume() == 5 * 4 * 5, "sealed: " + sealed);
+        helper.assertTrue(fence.leaks() >= 1 && fence.shelter() < 1 && fence.shelter() > 0.5, "fence: " + fence);
+        helper.assertTrue(hole.sky() >= 1 && hole.shelter() < fence.shelter(), "hole: " + hole);
+        helper.assertTrue(roofless.open(), "roofless: " + roofless);
+        helper.assertTrue(wool > glass + 0.3, "wool " + wool + " glass " + glass);
+        helper.assertTrue(fireHeat > 3, "a fire across the room: " + fireHeat);
+        helper.succeed();
+    }
 }

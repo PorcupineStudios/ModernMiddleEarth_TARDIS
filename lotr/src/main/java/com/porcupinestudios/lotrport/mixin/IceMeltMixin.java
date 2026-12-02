@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The thaw for ice (season/Seasons): ice under the open sky in Middle-earth melts above {@code ice_melt_above}. */
+/** The thaw for ice (season/Seasons): ice under the open sky in Middle-earth melts above
+ * {@code ice_melt_above} once the frost index has fallen under {@code ice_thaw} of what it took to freeze (a
+ * frozen river holds through a mild afternoon). */
 @Mixin(IceBlock.class)
 public abstract class IceMeltMixin {
     @Shadow
@@ -25,7 +27,7 @@ public abstract class IceMeltMixin {
             return;
         }
         double t = Seasons.temperature(level, pos);
-        if (!Double.isNaN(t) && t > Seasons.num("ice_melt_above", 1.5)
+        if (!Double.isNaN(t) && t > Seasons.num("ice_melt_above", 1.5) && Seasons.thaws(level, pos)
                 && random.nextFloat() < Seasons.num("ice_melt_chance", 0.2)) {
             melt(state, level, pos);
             ci.cancel();
