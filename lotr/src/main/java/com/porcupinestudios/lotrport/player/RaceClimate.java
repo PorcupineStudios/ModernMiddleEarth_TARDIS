@@ -36,6 +36,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * </ul>
  * A line over the hotbar says when they start feeling cold or hot and when it passes. Config {@code race.temperature}
  * turns it off (for packs with another temperature mod); the other {@code race.*} numbers tune shelter, fire and wet.
+ *
+ * <p>While body temperature ({@code survival.temperature}, {@code survival/BodyTemperature}) is on, this stands down:
+ * that system already counts each race's insulation ({@code temperature/insulation.json} {@code races}), the room or
+ * cave round the player and the danger zones, and keeps the cold mild outside them. Both at once froze hobbits in the
+ * Shire the moment they spawned (issue #164, 2026-12-02): this one's frost came on within seconds wherever the air
+ * was under 2 C, with no regard for shelter underground or the safe lands.
  */
 public final class RaceClimate {
     /** Blocks that warm players near them; a block with a "lit" property only while lit. */
@@ -83,7 +89,8 @@ public final class RaceClimate {
     /** Works out how the player feels and applies it (once a second). */
     public static void check(ServerPlayer player) {
         var climate = Races.climate(player);
-        if (!LotrConfig.RACE_TEMPERATURE.get() || climate.isEmpty() || player.isCreative() || player.isSpectator()
+        if (!LotrConfig.RACE_TEMPERATURE.get() || LotrConfig.TEMPERATURE.get() || climate.isEmpty()
+                || player.isCreative() || player.isSpectator()
                 || !(player.level() instanceof ServerLevel level) || !LotrDimensions.isMiddleEarth(level)) {
             FROST.remove(player.getUUID());
             FEEL.remove(player.getUUID());
