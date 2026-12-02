@@ -234,5 +234,12 @@
   "tardis_rb.paradox.capacitor_empty": "The Escape Capacitor needs %s time energy of tier %s",
   "tardis_rb.console.safe_travel_on": "Safe travel on: the TARDIS won't let its crew change what is to come",
   "tardis_rb.console.safe_travel_off": "Safe travel off: the crew may change the past, and pay for it",
-  "tardis_rb.time.past_self": "%s, back then"
+  "tardis_rb.time.past_self": "%s, back then",
+  "item.tardis_rb.chrono_glasses": "Chrono-Glasses",
+  "item.tardis_rb.time_watch": "Time Watch",
+  "key.categories.tardis_rb.time": "Time Travel",
+  "key.tardis_rb.timeline": "Open the timeline (Chrono-Glasses)",
+  "key.tardis_rb.rewind": "Rewind, faster (Chrono-Glasses)",
+  "key.tardis_rb.forward": "Fast-forward, faster (Chrono-Glasses)",
+  "key.tardis_rb.pause": "Pause / play (Chrono-Glasses)"
 }

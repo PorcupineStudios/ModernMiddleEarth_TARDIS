@@ -60,6 +60,7 @@ public final class TardisRB {
         SkyNet.register(modBus);
         SpaceTravel.register();
         com.porcupinestudios.tardisrb.time.TimeTravel.register(modBus);
+        com.porcupinestudios.tardisrb.time.gear.TimeGear.register(modBus);
         LOG.info("TARDIS: Ring Bearer loading");
     }
 

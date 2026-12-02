@@ -63,6 +63,10 @@ energy. Design and status: `docs/plans/past-worlds-and-paradox.md`, `docs/plans/
   `CARRY` is refused they stay behind.
 - Points: `data/ringbearer_api/ringbearer/paradox/settings.json` (`/reload`).
 
+## Player sessions
+`HistoryRecorder` logs `ringbearer_api:joined` and `left` (data: player UUID, name) for every login and logout, so a
+timeline can show who was on when (the TARDIS's timeline screen).
+
 ## Ages
 Named spans of history per timeline, begun by time or story: `api/docs/ages.md`.
 

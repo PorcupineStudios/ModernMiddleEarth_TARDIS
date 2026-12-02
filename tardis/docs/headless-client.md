@@ -15,3 +15,5 @@ headless (first done 2026-11-04 for gravity direction: screenshots showed the pl
 - A save to start from: copy `tardis/run/tardis-check` (made by the dedicated-server world check) to
   `tardis/run/saves/<name>` and delete its `session.lock`.
 - Kill the client by PID afterwards (`pkill -f` on a pattern also in your own command line kills your shell).
+- The time screens and HUD: `TARDIS_RB_UI_PREVIEW=1` scripts a run and saves `run/screenshots/ui_*.png`
+  (`docs/time-gear.md`). Add `-PwindowSize=1920x1080` and `guiScale:3` in options.txt for readable shots.

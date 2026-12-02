@@ -1,0 +1,29 @@
+{
+  "glasses": {
+    "enabled": true,
+    "radius": 4,
+    "load_per_tick": 6,
+    "step_ticks": 4,
+    "refresh_ticks": 20,
+    "speeds": [-1200, -240, -60, -10, -1, 0, 1, 10, 60, 240, 1200],
+    "ghosts": true,
+    "ghost_radius": 48,
+    "ghost_every": 5
+  },
+  "watch": {
+    "enabled": true,
+    "max_back": 720000,
+    "deep_time": false,
+    "fuel_multiplier": 2,
+    "cooldown": 200,
+    "escape_stage": 2,
+    "nausea": 120,
+    "damage": 2,
+    "scatter": 6
+  },
+  "timeline": {
+    "merge_gap": 2400,
+    "max_days": 2048,
+    "marks_per_player": 64
+  }
+}

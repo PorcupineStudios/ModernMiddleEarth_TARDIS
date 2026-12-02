@@ -9,6 +9,10 @@
     "PortalBlockMixin",
     "ServerPlayerChangeDimensionMixin"
   ],
+  "client": [
+    "client.RenderChunkRegionMixin",
+    "client.RenderRegionCacheMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
