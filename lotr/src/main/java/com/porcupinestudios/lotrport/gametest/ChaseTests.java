@@ -187,7 +187,7 @@ public final class ChaseTests {
             // the deck's west edge: the climber comes up the side at x 10
             BlockPos feet = helper.absolutePos(new BlockPos(11, 7, 5));
             BlockPos edge = helper.absolutePos(new BlockPos(10, 7, 5));
-            Direction west = Direction.Plane.HORIZONTAL.stream().filter(d -> feet.relative(d).equals(edge)).findFirst()
+            Direction west = Direction.Plane.HORIZONTAL.stream().filter(dir -> feet.relative(dir).equals(edge)).findFirst()
                     .orElseThrow();
             LotrNpc climb = c.climbAt(GOBLIN, feet, west);
             helper.assertTrue(climb != null && c.isClimbing(climb), "no climber on the deck's edge");
