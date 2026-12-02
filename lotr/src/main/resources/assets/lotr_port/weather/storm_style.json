@@ -89,6 +89,10 @@
     "wind": 5,
     "sheet": 0.45
   },
+  "shelter": {
+    "comment": "A storm (blizzard, sandstorm, ash) fades out under a roof or underground (client/vfx/Emitters.sheltered, issue #167): no sky over the camera and a solid block, not leaves, within scan blocks above it",
+    "scan": 32
+  },
   "wind_push": {
     "comment": "The wind pushes exposed players (client/WindPush): above 'from' m/s, k x (speed - from)^2 blocks/tick each tick, times exposure (upwind rays) and gusts; sneaking braces, in the air you are pushed more.",
     "from": 12,
