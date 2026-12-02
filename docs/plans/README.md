@@ -19,7 +19,8 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Seasons: research on season mods to build on; weather, snow and ice, colours, shaders and textures through the Shire Reckoning year (2026-12-01) | `docs/plans/seasons.md` |
 | Climate hooks: Tolkien's weather researched, every armour set and race rated, food and drink, crops, hard winters, the lands' own weather (2026-12-02) | `docs/plans/climate-hooks.md` |
 | Time travel on 1.21.1: review of the 1.7.10 addon (inaccuracies, bloat, memory), the new design (shared clock with seasonal days, time layers, weather runs, alignment through time), what is in and left out (2026-12-02) | `docs/plans/time-travel.md` |
-
+| Half-life ores: review of the 1.7.10 numbers, a Middle-earth redesign (the fading of the Ages), values and costs spaced along the TARDIS stages, played-time clock (2026-12-02) | `docs/plans/half-life-ores.md` |
+| Past worlds (a portal in the past leads to the past of the other dimension, Immersive Portals included) and paradox (open rules, consequences that build, a harder escape through the vortex) (2026-12-02) | `docs/plans/past-worlds-and-paradox.md` |
 ## Tickets
 
 Work items are GitHub issues in the project "Ring Bearer sprints" (https://github.com/users/PorcupineStudios/projects/1).
