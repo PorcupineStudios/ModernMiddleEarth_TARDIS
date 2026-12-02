@@ -46,9 +46,42 @@ public final class RigPose {
         float lean = seatLean(sit);
         float back = smooth(Math.max(0, Math.min(1, (sit - 0.1f) / 0.7f)));
         float sink = smooth(Math.max(0, Math.min(1, (sit - 0.15f) / 0.85f)));
+        // an action playing: which two keys it is between and how far (eased); its body offset
+        RigSkeleton.Action act = body.action >= 0 && body.action < sk.actions.length ? sk.actions[body.action] : null;
+        int ka = -1;
+        int kb = -1;
+        float kf = 0;
+        Vector3f move = new Vector3f();
+        if (act != null && act.times().length > 0 && body.actionTime <= act.ticks()) {
+            float t = body.actionTime;
+            float[] times = act.times();
+            int last = times.length - 1;
+            if (t <= times[0]) {
+                kb = 0;
+                kf = times[0] <= 0 ? 1 : smooth(t / times[0]);
+            } else if (t >= times[last]) {
+                ka = last;
+                float span = act.ticks() - times[last];
+                kf = span <= 0 ? 0 : smooth((t - times[last]) / span);
+            } else {
+                for (int k = 0; k < last; k++) {
+                    if (t >= times[k] && t <= times[k + 1]) {
+                        ka = k;
+                        kb = k + 1;
+                        float span = times[k + 1] - times[k];
+                        kf = span <= 0 ? 1 : smooth((t - times[k]) / span);
+                        break;
+                    }
+                }
+            }
+            Vector3f ma = ka >= 0 ? act.moves()[ka] : new Vector3f();
+            Vector3f mb = kb >= 0 ? act.moves()[kb] : new Vector3f();
+            new Vector3f(ma).lerp(mb, kf, move);
+        }
         Vector3f c = sk.tiltCentre;
         Matrix4f bodyFrame = new Matrix4f()
-                .translation(0, lift - sk.hideDrop * h - sk.seatDrop * sink, -sk.seatBack * back).translate(c)
+                .translation(move.x, lift - sk.hideDrop * h - sk.seatDrop * sink + move.y, -sk.seatBack * back + move.z)
+                .translate(c)
                 .rotateX(-pitch).rotateZ(roll).translate(-c.x, -c.y, -c.z);
         Quaternionf bodyTurn = bodyFrame.getNormalizedRotation(new Quaternionf());
 
@@ -94,6 +127,31 @@ public final class RigPose {
                 }
                 if (sk.risePose[b] != null && lean > 0) {
                     Quaternionf q = new Quaternionf().slerp(sk.risePose[b], lean);
+                    anim[b] = anim[b] == null ? q : anim[b].mul(q);
+                }
+            }
+        }
+
+        if (act != null && (ka >= 0 || kb >= 0)) {
+            Quaternionf none = new Quaternionf();
+            for (int b = 0; b < sk.count; b++) {
+                Quaternionf qa = ka >= 0 ? act.poses()[ka][b] : null;
+                Quaternionf qb = kb >= 0 ? act.poses()[kb][b] : null;
+                if (qa == null && qb == null) {
+                    continue;
+                }
+                // before the first key it comes from no pose, after the last it goes back to none
+                Quaternionf q = new Quaternionf(qa == null ? none : qa).slerp(qb == null ? none : qb, kf);
+                anim[b] = anim[b] == null ? q : anim[b].mul(q);
+            }
+        }
+        if (body.flinchBone >= 0 && sk.flinchTicks > 0 && body.flinchTime < sk.flinchTicks) {
+            // a quick recoil back and a slower settle
+            float u = body.flinchTime / sk.flinchTicks;
+            float e = smooth(u < 0.2f ? u / 0.2f : 1 - (u - 0.2f) / 0.8f) * sk.flinchAngle;
+            for (int b : new int[] {body.flinchBone, sk.flinchBody}) {
+                if (b >= 0 && b < sk.count) {
+                    Quaternionf q = new Quaternionf().rotationX(b == body.flinchBone ? -e : -e * 0.4f);
                     anim[b] = anim[b] == null ? q : anim[b].mul(q);
                 }
             }

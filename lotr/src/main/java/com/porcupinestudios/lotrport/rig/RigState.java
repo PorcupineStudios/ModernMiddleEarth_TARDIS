@@ -43,6 +43,12 @@ public final class RigState {
         public boolean airborne;
         /** How far into sitting on its seat, 0 standing to 1 seated, linear (the pose eases it). */
         public float sit;
+        /** The action playing ({@code RigSkeleton.actions} index, -1 none) and how far into it, ticks. */
+        public int action = -1;
+        public float actionTime;
+        /** The bone recoiling from a hit (-1 none) and ticks since the hit. */
+        public int flinchBone = -1;
+        public float flinchTime;
     }
 
     public final class LegState {

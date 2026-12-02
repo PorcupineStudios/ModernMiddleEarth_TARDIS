@@ -38,7 +38,7 @@ class RigTest {
         }
         return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("thorax"),
                 Optional.empty(), legs, RigDef.Gait.DEFAULT, List.of(), List.of(), List.of(), Optional.empty(),
-                Optional.empty());
+                Optional.empty(), java.util.Map.of(), Optional.empty());
     }
 
     static final RigState.Ground FLAT = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
@@ -157,7 +157,7 @@ class RigTest {
         RigDef d = spider();
         RigDef withTail = new RigDef(d.npcTypes(), d.texture(), d.scale(), d.scaleState(), d.bones(), d.body(),
                 d.look(), d.legs(), d.gait(), d.sways(), List.of(new RigDef.Chain(List.of("thorax"), 0.5f, 0.2f, 0)),
-                d.parts(), d.hide(), d.seat());
+                d.parts(), d.hide(), d.seat(), d.actions(), d.flinch());
         RigState state = new RigState(new RigSkeleton(withTail));
         RigState.Body body = new RigState.Body();
         state.tick(body, FLAT, null);
@@ -299,5 +299,86 @@ class RigTest {
                     new org.joml.Vector3f(sk.legs[i].footLocal()));
             assertEquals(0, tip.y, 0.08, "leg " + i + "'s foot on the floor: " + tip);
         }
+    }
+
+    /**
+     * The Great Goblin's fight moves: every bone they name is his, the pose stays finite all through each, a strike
+     * moves him from standing, and at the end he is back to standing. The fight's data names only his moves, lands
+     * each inside its move, and its weak spots and grab hand are his parts and bones.
+     */
+    @Test
+    void goblinKingActionsAndFightDataAgree() throws java.io.IOException {
+        String json = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/data/lotr_port/rig/goblin_king.json"));
+        RigDef def = RigDef.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString(json)).getOrThrow();
+        RigSkeleton sk = new RigSkeleton(def);
+        for (String name : List.of("sweep", "slam", "thrust", "grab", "roar", "stagger")) {
+            assertTrue(sk.action(name) >= 0, "the king's rig has no " + name);
+            for (RigDef.Key k : def.actions().get(name).keys()) {
+                for (String bone : k.pose().keySet()) {
+                    assertTrue(sk.bone(bone) >= 0, name + " names a bone he hasn't: " + bone);
+                }
+            }
+        }
+        assertTrue(def.flinch().isPresent() && sk.flinchTicks > 0, "the king doesn't flinch");
+        RigState.Ground flat = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
+        int staff = sk.bone("staff");
+        for (RigSkeleton.Action act : sk.actions) {
+            RigState state = new RigState(sk);
+            RigPose pose = new RigPose(sk);
+            RigPose still = new RigPose(sk);
+            RigState.Body body = new RigState.Body();
+            body.scale = def.scale();
+            float moved = 0;
+            for (int t = 0; t <= act.ticks(); t++) {
+                body.age = 0;
+                body.action = sk.action(act.name());
+                body.actionTime = t;
+                state.tick(body, flat, null);
+                pose.pose(state, body, 1, true);
+                RigState.Body none = new RigState.Body();
+                none.scale = def.scale();
+                still.pose(state, none, 1, true);
+                for (org.joml.Matrix4f m : pose.bones) {
+                    assertTrue(m.isFinite(), act.name() + ": pose not finite at " + t);
+                }
+                Vector3f a = pose.bones[staff].transformPosition(new Vector3f(0, 2, 0));
+                Vector3f b = still.bones[staff].transformPosition(new Vector3f(0, 2, 0));
+                moved = Math.max(moved, a.distance(b));
+                if (t == act.ticks()) {
+                    for (int i = 0; i < sk.count; i++) {
+                        Vector3f p = pose.bones[i].transformPosition(new Vector3f());
+                        Vector3f q = still.bones[i].transformPosition(new Vector3f());
+                        assertTrue(p.distance(q) < 0.02f, act.name() + " doesn't end standing: bone " + i);
+                    }
+                }
+            }
+            if (!act.name().equals("grab") && !act.name().equals("stagger")) {
+                assertTrue(moved > 0.3f, act.name() + " hardly moves his staff: " + moved);
+            }
+        }
+
+        String fightJson = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/data/lotr_port/boss_fights/great_goblin.json"));
+        com.porcupinestudios.lotrport.npc.boss.BossFightDef fight =
+                com.porcupinestudios.lotrport.npc.boss.BossFightDef.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                        com.google.gson.JsonParser.parseString(fightJson)).getOrThrow();
+        for (var a : fight.attacks()) {
+            int i = sk.action(a.action());
+            assertTrue(i >= 0, "attack " + a.name() + " plays " + a.action() + ", which his rig hasn't");
+            assertTrue(a.hitTick() < sk.actions[i].ticks(), a.name() + " lands after its move ends");
+        }
+        assertTrue(sk.action(fight.stagger().action()) >= 0, "no stagger move");
+        assertTrue(sk.bone(fight.grab().holdBone()) >= 0, "the grab holds in a bone he hasn't");
+        assertTrue(fight.grab().throwTick() < sk.actions[sk.action("grab")].ticks(), "the throw comes after the grab");
+        for (String part : fight.stagger().parts()) {
+            boolean found = false;
+            for (RigSkeleton.Part p : sk.parts) {
+                found |= p.name().equals(part);
+            }
+            assertTrue(found, "weak spot " + part + " isn't one of his parts");
+        }
+        assertEquals(3, fight.phases().size(), "three phases");
     }
 }

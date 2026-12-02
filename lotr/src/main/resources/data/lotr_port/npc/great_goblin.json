@@ -8,7 +8,8 @@
   "width": 1.27,
   "height": 4.0,
   "behaviours": [
-    "throne"
+    "throne",
+    "boss_fight"
   ],
   "behaviour_data": {
     "throne_rise_chance": 4000,

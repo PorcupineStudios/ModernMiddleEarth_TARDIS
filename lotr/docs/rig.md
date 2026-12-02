@@ -67,6 +67,21 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
 - JUnit `RigTest.goblinKingSitsOnHisSeat` (hips only go down, by `drop`, and back by `back`; feet stay planted on the
   floor; a lean half way).
 
+## Actions and flinches (fight moves, 2026-12-02)
+- `actions` in a rig file: named keyframed moves (`ticks`, `keys` of `t` + `pose` degrees per bone + body `move` in
+  px, `cues`, `lock`). Between keys the pose eases (smoothstep), so it rests on each key; repeat a key to hold it.
+  Before the first key it blends in from nothing, after the last back to standing. The body `move` (y down) bends the
+  knees, since the feet stay planted by the IK.
+- Server code plays one with `RiggedNpc.playAction(name, yaw)`; synced state (`rig_action`, a counter
+  `rig_action_n`, `rig_action_yaw`) starts it on both sides at the same tick. A locked action holds his facing.
+- `cues`: a thud at a tick, with camera shake and dust at a point (where the staff hits the floor).
+- `flinch`: a hit on one of the rig's parts jerks that part's bone back (and `body_bone` a little), on top of
+  anything else. `RiggedNpc.lastPartHit(within)` says which part was hit (a boss's weak spots).
+- `RiggedNpc.bonePoint(bone, x, y, z)`: where a point of a bone is in the world now (the grab's hand).
+- The goblin king's moves (`converter/rig_models.py`, `goblin_king_actions`) were posed by solving for where the
+  hands and the staff should be (a scratch solver over the preview renderer); `RigTest` checks every named bone exists,
+  poses stay finite and each move ends standing. The fight itself: `boss-fights.md`.
+
 ## Models
 Spider is LOTR's model. Mûmak, stone giant, dragon and the Goblin King (`goblin_king`, NPC `great_goblin`) are our own (Aaron 2026-11-16, references only):
 `converter/rig_models.py` writes their rig JSON and painted textures (`textures/entity/rig/<name>.png`). NPC types

@@ -47,7 +47,8 @@ public final class Behaviours {
             Map.entry("elf_bow", ElfBowBehaviour::new),
             Map.entry("man_flesh", ManFleshBehaviour::new),
             Map.entry("gandalf", GandalfBehaviour::new),
-            Map.entry("throne", ThroneBehaviour::new));
+            Map.entry("throne", ThroneBehaviour::new),
+            Map.entry("boss_fight", com.porcupinestudios.lotrport.npc.boss.BossFightBehaviour::new));
 
     private Behaviours() {}
 
