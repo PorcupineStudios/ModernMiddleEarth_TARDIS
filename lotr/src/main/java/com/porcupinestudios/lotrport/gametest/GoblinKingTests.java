@@ -123,15 +123,18 @@ public final class GoblinKingTests {
             ThroneKings.Def def = new ThroneKings.Def(LotrPort.id("goblin_town"), KING, 6000, 96, 0.85f);
             LotrNpc king = ThroneKings.seat(level, key, def, home, true);
             helper.assertTrue(king != null, "no king was seated");
+            // checked each tick inside succeedWhen: onEachTick or runAfterDelay here would add to the test's tick
+            // map while the game iterates it (this body runs from runAfterDelay), which crashes the server
             boolean[] left = {false};
             int[] sat = {0};
-            helper.onEachTick(() -> {
-                if (!king.isAlive()) {
-                    helper.fail("the king died: " + king.getLastDamageSource());
+            String[] wrong = {null};
+            helper.succeedWhen(() -> {
+                if (wrong[0] == null && !king.isAlive()) {
+                    wrong[0] = "the king died: " + king.getLastDamageSource();
                 }
-                if (ThroneBehaviour.sitProgress(king) >= 1 && sat[0] < 40) {
+                if (wrong[0] == null && ThroneBehaviour.sitProgress(king) >= 1 && sat[0] < 40) {
                     if (flat(king.position(), home.seat()) > 0.3) {
-                        helper.fail("seated off his seat: " + king.position() + " vs " + home.seat());
+                        wrong[0] = "seated off his seat: " + king.position() + " vs " + home.seat();
                     }
                     if (++sat[0] == 40 && !left[0]) { // sat still for two seconds: now off for a walk
                         ThroneBehaviour.walkNow(king);
@@ -140,8 +143,7 @@ public final class GoblinKingTests {
                 if (flat(king.position(), home.seat()) > 2.5) {
                     left[0] = true;
                 }
-            });
-            helper.succeedWhen(() -> {
+                helper.assertTrue(wrong[0] == null, String.valueOf(wrong[0]));
                 helper.assertTrue(left[0], "he hasn't walked off yet: " + ThroneBehaviour.phase(king).orElse("-")
                         + " at " + king.position());
                 helper.assertTrue(ThroneBehaviour.seated(king) && ThroneBehaviour.sitProgress(king) >= 1,
@@ -171,20 +173,27 @@ public final class GoblinKingTests {
                     "a second king while the first lives");
             first.kill();
             long diedAt = level.getGameTime();
-            helper.runAfterDelay(40, () -> {
-                helper.assertTrue(ThroneKings.get(level).king(key).map(ThroneKings.King::diedAt).orElse(-1L) >= diedAt,
-                        "his death wasn't recorded");
-                helper.assertTrue(ThroneKings.seat(level, key, def, home, false) == null,
-                        "a new king before the respawn time");
-            });
-            helper.runAfterDelay(110, () -> {
+            // timed inside succeedWhen, not runAfterDelay (see goblinKingWalksHisCourtAndSitsAgain)
+            String[] wrong = {null};
+            boolean[] early = {false};
+            helper.succeedWhen(() -> {
+                long t = level.getGameTime() - diedAt;
+                if (t >= 40 && !early[0]) {
+                    early[0] = true;
+                    if (ThroneKings.get(level).king(key).map(ThroneKings.King::diedAt).orElse(-1L) < diedAt) {
+                        wrong[0] = "his death wasn't recorded";
+                    } else if (ThroneKings.seat(level, key, def, home, false) != null) {
+                        wrong[0] = "a new king before the respawn time";
+                    }
+                }
+                helper.assertTrue(wrong[0] == null, String.valueOf(wrong[0]));
+                helper.assertTrue(t >= 110, "waiting out the respawn time");
                 LotrNpc next = ThroneKings.seat(level, key, def, home, false);
                 helper.assertTrue(next != null && next.isAlive(), "no new king after the respawn time");
                 helper.assertTrue(!next.getUUID().equals(firstId), "the dead king came back");
                 helper.assertTrue(ThroneBehaviour.seated(next), "the new king isn't sitting");
                 helper.assertTrue(flat(next.position(), home.seat()) < 0.3, "the new king isn't on the seat");
                 next.discard();
-                helper.succeed();
             });
         });
     }

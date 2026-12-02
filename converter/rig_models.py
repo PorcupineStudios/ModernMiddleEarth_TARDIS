@@ -470,7 +470,8 @@ def strands(img, x0, y0, w, h, face, rnd):
         for y in range(h):
             _mul(img, x0 + x, y0 + y, f * (0.8 + 0.2 * y / max(1, h - 1)))
         if face in ("front", "back", "left", "right") and h > 6:
-            for y in range(h - rnd.randint(0, h // 3), h):
+            gap = x % 3 == 2 and rnd.random() < 0.7                 # gaps between the locks
+            for y in range((2 if gap else h - rnd.randint(0, h // 3)), h):
                 img.putpixel((x0 + x, y0 + y), (0, 0, 0, 0))
 
 
@@ -516,32 +517,31 @@ def strap(img, x0, y0, w, h, face, rnd):
 
 
 def king_face(img, x0, y0, w, h, face, rnd):
-    """The Goblin King's face on the head's front (13 x 12): sunken sockets under the brow, small yellow eyes with
-    amber irises, sagging cheeks, a wide down-turned mouth with snaggle teeth."""
+    """The Goblin King's face on the head's front (13 x 12; the brow box covers rows 4-5, the nose x 5-7 rows 5-8):
+    deep dark sockets, small mean yellow eyes, flushed cheeks, a wide down-turned mouth with crooked teeth."""
     if face != "front":
         return
-    sock = (104, 64, 78)
-    for ex in (2, 8):
-        for x in range(ex - 1, ex + 4):
-            for y in (6, 7, 8):
-                if 0 <= x < w:
-                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), sock, 0.55 if y < 8 else 0.3))
-        for x in range(ex, ex + 3):
-            img.putpixel((x0 + x, y0 + 6), (230, 212, 160, 255))
-        img.putpixel((x0 + ex + 1, y0 + 6), (226, 150, 30, 255))
-        img.putpixel((x0 + ex + 1, y0 + 7), (36, 18, 12, 255))
-        img.putpixel((x0 + ex, y0 + 7), blend(img.getpixel((x0 + ex, y0 + 7)), (226, 150, 30), 0.4))
-    for x in range(2, w - 2):                                       # the mouth, down at the corners
-        y = 10 if 3 <= x <= w - 4 else 11
-        img.putpixel((x0 + x, y0 + y), (58, 22, 26, 255))
-        if y + 1 < h:
-            img.putpixel((x0 + x, y0 + y + 1), (150, 86, 88, 255))
-    for x in (3, 6, 9):
-        img.putpixel((x0 + x, y0 + 10), (228, 212, 160, 255))         # teeth
-    img.putpixel((x0 + 4, y0 + 9), (228, 212, 160, 255))
-    for (x, y, f) in ((1, 9, 0.75), (2, 9, 0.8), (11, 9, 0.75), (10, 9, 0.8), (6, 1, 0.8), (7, 2, 0.8),
-                      (5, 2, 0.85), (0, 5, 0.8), (12, 5, 0.8)):
-        _mul(img, x0 + x, y0 + y, f)
+    for ex in (1, 8):                                               # sockets, darkest at the top under the brow
+        for x in range(ex, ex + 4):
+            for y, a in ((6, 0.75), (7, 0.6), (8, 0.3)):
+                img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (70, 34, 44), a))
+        ix = ex + 1 if ex == 1 else ex + 1
+        for x in (ix, ix + 1):
+            img.putpixel((x0 + x, y0 + 7), (236, 196, 72, 255))         # the eye
+        img.putpixel((x0 + (ix + 1 if ex == 1 else ix), y0 + 7), (24, 10, 8, 255))   # pupil, looking in
+    for x in (0, 1, 2, 10, 11, 12):                                 # flushed cheeks
+        for y in (8, 9):
+            img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (200, 112, 112), 0.35))
+    for x in range(2, 11):                                          # the mouth, down at the corners
+        y = 10 if 3 <= x <= 9 else 11
+        img.putpixel((x0 + x, y0 + y), (46, 16, 20, 255))
+        if y == 10:
+            img.putpixel((x0 + x, y0 + 9), blend(img.getpixel((x0 + x, y0 + 9)), (150, 90, 90), 0.5))
+    for x in (3, 5, 8):
+        img.putpixel((x0 + x, y0 + 10), (226, 208, 150, 255))         # crooked teeth
+    img.putpixel((x0 + 9, y0 + 9), (226, 208, 150, 255))
+    for (x, y, f) in ((6, 1, 0.84), (7, 2, 0.84), (5, 2, 0.88), (0, 5, 0.82), (12, 5, 0.82), (4, 0, 0.9)):
+        _mul(img, x0 + x, y0 + y, f)                                # brow furrows
 
 
 def belly_paint(img, x0, y0, w, h, face, rnd):
@@ -575,7 +575,7 @@ def goblin_king():
     m = Model("goblin_king", 1.1)
     skin = Material((208, 176, 162), 0.02, top=(214, 184, 170), bottom=(186, 152, 140), pattern=flesh, edge=0.96)
     goitre = Material((204, 164, 154), 0.025, pattern=warts, edge=0.95)
-    hair = Material((172, 162, 144), 0.04, pattern=strands, edge=0.92)
+    hair = Material((150, 142, 128), 0.04, pattern=strands, edge=0.92)
     ivory = Material((222, 206, 168), 0.04, pattern=bone_grain, edge=0.9)
     tip = Material((170, 146, 108), 0.04, edge=0.92)
     rope = Material((146, 114, 78), 0.06, pattern=lashing, edge=0.88)
@@ -618,7 +618,7 @@ def goblin_king():
     m.box("head", [-7, -37, -20], [14, 2, 2], skin)                 # heavy brow
     m.box("head", [-1.5, -36, -21.5], [3, 4, 3], skin,
           {"pixels": [("bottom", 0, 0, (70, 36, 36)), ("bottom", 2, 0, (70, 36, 36))]})   # bulbous nose
-    m.box("head", [-8, -33, -18], [16, 6, 10], skin)                # jowls
+    m.box("head", [-7.5, -32, -18], [15, 4, 9], skin)               # jowls
     m.box("head", [-5, -30, -20], [10, 2, 2], skin)                 # the lower lip
     m.box("head", [-5.5, -42, -17], [11, 1, 9], skin)               # top of the skull, rounded
     m.bone("wattle", "head", [0, -28, -13])
@@ -631,8 +631,8 @@ def goblin_king():
         m.box(ear, [11.5 if sx > 0 else -14.5, -38, -13.5], [3, 2, 1], skin)
     m.bone("hair", "head", [0, -40, -7])
     m.box("hair", [-6.5, -41, -7.5], [13, 14, 1], hair)              # straggling down onto the hump
-    m.box("hair", [-7.5, -40, -13], [1, 14, 5], hair)
-    m.box("hair", [6.5, -40, -13], [1, 14, 5], hair)
+    m.box("hair", [-7.5, -40, -10.5], [1, 14, 3], hair)
+    m.box("hair", [6.5, -40, -10.5], [1, 14, 3], hair)
     m.bone("crown", "head", [0, -42, -13])
     m.box("crown", [-7, -43, -19.5], [14, 2, 13], rope)
     for i, (x, z, h) in enumerate(((-5.5, -18.5, 7), (-2, -19, 10), (1.5, -19, 9), (5, -18.5, 8), (-6.5, -11, 6),
@@ -725,7 +725,7 @@ def goblin_king():
         # still holding the staff, planted upright beside him; the front flap of the loincloth lies over his thighs.
         "seat": {"ticks": 60, "drop": 9, "back": 11, "feet": [0, 0, 0], "reach": 0.4,
                  "pose": {"hips": [-8, 0, 0], "chest": [-4, 0, 0], "head": [10, 0, 0],
-                          "arm_l": [-30, 0, -10], "forearm_l": [-40, 0, 0],
+                          "arm_l": [-8, 0, -12], "forearm_l": [-34, 0, 0],
                           "arm_r": [4, 0, 4], "forearm_r": [16, 0, 0], "staff": [-14, 0, -4],
                           "loin_f": [-62, 0, 0], "loin_b": [10, 0, 0]},
                  "rise": {"hips": [24, 0, 0], "chest": [10, 0, 0], "head": [-24, 0, 0],
