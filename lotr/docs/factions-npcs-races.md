@@ -102,7 +102,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
 
 ## Player races
 - Races are `data/<ns>/player_race/<id>.json` (`player/Races.Def`: scale, attributes, `model` = an `NpcModels` body,
-  `skin`, `own_skin`...), picked on first entering Middle-earth; admins tune them (`RaceTunes`). `client/RacePlayers`
+  `skin`, `own_skin`, `hunger`, `max_height`, `female_skin`, `temperature`...), picked on first entering Middle-earth; admins tune them (`RaceTunes`). `client/RacePlayers`
   draws race players on the LOTR body. With `own_skin` (default true; every race since 2026-11-26) the player's own
   skin is converted to that body by `client/RaceSkins` (read back from the GPU, cached per skin and body) using
   `client/RaceSkinRemap` (pure Java, unit tested): trouser/jacket/sleeve layers flattened, hair from the hat (hangs
@@ -122,6 +122,45 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   draws any of these bodies; JUnit `RaceSkinRemapTest`, GameTest `RaceTests.ownSkinIsSyncedPerRace`.
   Armour: feet hide under boots and ears under helmets (`NpcModels.fitArmor`, NPCs too). Client config
   `race.ownSkins` turns the conversion off.
+- Race tweaks (2026-12-01):
+  - Spawn: choosing a first race no longer sends the player to the race's `spawn` waypoint or sets their respawn
+    there (they keep the starting alignment). The code stays in `Races.start`, behind COMMON config
+    `race.spawnAtHome` (default false).
+  - Height: `max_height` (blocks) caps the standing hitbox; elves (scale 1.05, 1.89 blocks) have 1.8, a Man's, so
+    they fit under every two-block ceiling a Man does (carpet, paths, snow layers); their eyes stay at the elf
+    height (`RaceCrouchMixin`, synced in the `Races.Skin` payload). `client/RacePlayers` now draws race players at
+    vanilla's 15/16 player size: they were drawn at a mob's full size, 1/16 taller than their hitbox, so an elf's
+    head went through a ceiling two blocks up.
+  - Uruk and orc reskin on any skin (`RaceSkinRemap.orcish`): the skin tone is the face's commonest colour family
+    (the eye rows weigh most, skin-like colours more), so a beard, fringe, mask or helmet doesn't set it; skin then
+    grows three pixels into neighbours of a drifting hue (hue-shifted shading) on the head and arms; the torso and
+    legs need a tighter match (0.03) because tan and brown cloth sits close to skin; eye whites are found on very
+    pale faces too, and a face without them gets glowing eyes on its most contrasting mirrored pair (else Steve's
+    irises). Slim (Alex) skins get 4-wide arms (middle column doubled) on every race body, and HD skins (128, 256...)
+    are sampled to 64. Checked against LOTR's own NPC skins put into player layout (Gondor, Dale, Harad, Rhun, Bree,
+    hobbits, elves, a scarf-masked one, one without eye whites, a slim one).
+  - Dwarf beards: `race_skin/dwarf.json` `beard` (`mask`: 12 rows of 32 over the hair box's sides, `colour`,
+    `female`) paints a beard round the jaw and below the chin in the player's hair colour (hat top, else head top,
+    else the face's top row, whichever isn't skin-coloured; else `colour`), as LOTR's dwarf skins have one. Women
+    have none (`female: false`; set true for Tolkien's bearded dwarf-women).
+  - Gender: the picker's race page (click a race) has Man and Woman; saved as attachment `race_female` (kept on
+    death), synced in `Races.Skin`, set by ops with `/lotr_race gender <player> male|female` or on the admin player
+    page. Women show LOTR's chest box (6 x 3 x 2 at (24, 0), a child of the body on every race body, hidden under a
+    chestplate: `NpcModels.fitArmor(model, entity, female)`), its texture taken from the shirt when converting their
+    own skin, and fall back to the race's `female_skin` (LOTR's `*_female/0.png` for Men, hobbits, dwarves, elves,
+    listed in `lotr_port_legacy_extra.tsv`; orcs, Uruks and goblins have none and use `skin`). NPCs stay male.
+  - Race variables: `hunger` is now set per race (hobbits 1.25, orcs 1.15, Uruks 1.1, dwarves 0.9, elves 0.75), and
+    `temperature` (`Races.Climate`: `comfort_min`, `comfort_max`, `insulation`, `heat_tolerance`, `exhaustion`,
+    `frost_from`, `weakness_from`, degrees C) is felt in Middle-earth by `player/RaceClimate`: once a second the
+    weather's air temperature (the biome's, 20 x base - 2, when not simulated), towards 15 C under a roof
+    (`race.shelter`), plus the nearest lit block in `lotr_port:warms_players` (`race.fireWarmth` fading over
+    `race.fireRadius`), less `race.wetChill` when wet; leather (`minecraft:freeze_immune_wearables`) adds
+    `race.leatherInsulation` a piece. Past the comfortable range: extra exhaustion, then frost (vanilla's frozen
+    look and slowness, held under the freezing-damage mark; none in leather) or Weakness; a hotbar line when the
+    feeling changes. `race.temperature` turns it off (packs with Cold Sweat or similar). The admin screen's race
+    page tunes comfortable from/to, insulation and heat tolerance (`RaceTunes.Tune.climate`, empty = the file's).
+  - Tests: JUnit `RaceSkinRemapTest` (slim arms, beards, chest, masked and eye-white-less faces, beige clothes),
+    GameTests `RaceTests.elvesFitUnderTwoBlocks`, `womenGetTheFemaleSkin`, `racesCarryTheirClimate`.
 
 ## Pop-ups, spawn damping, unit gear, respawning, day length (2026-11-27)
 - Alignment pop-ups (#60): a kill (`FactionKills.killed`) or a finished quest sends `HudNet.AlignmentBonus` through

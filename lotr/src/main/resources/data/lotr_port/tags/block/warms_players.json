@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:campfires",
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    {"id": "lotr_port:goblin_brazier", "required": false},
+    {"id": "lotr_port:alloy_forge", "required": false},
+    {"id": "lotr_port:dwarven_forge", "required": false},
+    {"id": "lotr_port:elven_forge", "required": false},
+    {"id": "lotr_port:orc_forge", "required": false}
+  ]
+}

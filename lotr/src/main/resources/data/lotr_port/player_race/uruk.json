@@ -1,1 +1,29 @@
-{"name": "Uruk", "description": "Great orcs of Isengard and Mordor, man-high and strong.", "scale": 1.0, "attributes": {"minecraft:generic.attack_damage": 1.0, "minecraft:generic.max_health": 2.0}, "factions": ["lotr_port:isengard", "lotr_port:mordor"], "skin": "lotr_port:textures/entity/orc/player/uruk.png", "colony_race": "orc", "alignment": {"lotr_port:isengard": 10.0}, "spawn": "lotr_port:isengard", "model": "uruk", "order": 5, "own_skin": true}
+{
+  "name": "Uruk",
+  "description": "Great orcs of Isengard and Mordor, man-high and strong.",
+  "scale": 1.0,
+  "attributes": {
+    "minecraft:generic.attack_damage": 1.0,
+    "minecraft:generic.max_health": 2.0
+  },
+  "factions": [
+    "lotr_port:isengard",
+    "lotr_port:mordor"
+  ],
+  "skin": "lotr_port:textures/entity/orc/player/uruk.png",
+  "colony_race": "orc",
+  "alignment": {
+    "lotr_port:isengard": 10.0
+  },
+  "spawn": "lotr_port:isengard",
+  "model": "uruk",
+  "order": 5,
+  "own_skin": true,
+  "hunger": 1.1,
+  "temperature": {
+    "comfort_min": -2,
+    "comfort_max": 28,
+    "insulation": 6,
+    "heat_tolerance": 4
+  }
+}

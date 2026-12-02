@@ -1,1 +1,30 @@
-{"name":"Dwarf","description":"Short and stout: sturdier, with a shorter reach.","scale":0.833,"attributes":{"minecraft:generic.max_health":4.0,"minecraft:generic.knockback_resistance":0.1,"minecraft:player.block_interaction_range":-0.5,"minecraft:player.entity_interaction_range":-0.4},"skin":"lotr_port:textures/entity/dwarf/dwarf_male/0.png","factions":["lotr_port:durins_folk","lotr_port:blue_mountains"],"alignment":{"lotr_port:durins_folk":10.0},"spawn":"lotr_port:erebor","model":"dwarf","order":3}
+{
+  "name": "Dwarf",
+  "description": "Short and stout: sturdier, with a shorter reach.",
+  "scale": 0.833,
+  "attributes": {
+    "minecraft:generic.max_health": 4.0,
+    "minecraft:generic.knockback_resistance": 0.1,
+    "minecraft:player.block_interaction_range": -0.5,
+    "minecraft:player.entity_interaction_range": -0.4
+  },
+  "skin": "lotr_port:textures/entity/dwarf/dwarf_male/0.png",
+  "factions": [
+    "lotr_port:durins_folk",
+    "lotr_port:blue_mountains"
+  ],
+  "alignment": {
+    "lotr_port:durins_folk": 10.0
+  },
+  "spawn": "lotr_port:erebor",
+  "model": "dwarf",
+  "order": 3,
+  "hunger": 0.9,
+  "female_skin": "lotr_port:textures/entity/dwarf/dwarf_female/0.png",
+  "temperature": {
+    "comfort_min": 4,
+    "comfort_max": 24,
+    "insulation": 6,
+    "heat_tolerance": 8
+  }
+}

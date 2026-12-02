@@ -28,7 +28,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * Draws a player who has a race with a {@code model} on LOTR's body for that race (the NPC models: hair layer, ears,
  * feet) in place of the vanilla player model: in the player's own skin converted to that body ({@link RaceSkins})
  * when the race has {@code own_skin}, else in the race's skin. Feet hide under boots and ears under helmets
- * ({@link NpcModels#fitArmor}). First person keeps vanilla's arm.
+ * ({@link NpcModels#fitArmor}), and women show LOTR's chest unless they wear a chestplate. Drawn at the vanilla
+ * player's size (15/16 of a model's), so the body fits the hitbox as a vanilla player's does: drawn at full size an
+ * elf (scale 1.05) poked its head through a ceiling two blocks up. First person keeps vanilla's arm.
  */
 @EventBusSubscriber(modid = LotrPort.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RacePlayers {
@@ -57,7 +59,9 @@ public final class RacePlayers {
         }
         if (Races.CLIENT_OWN_SKIN.contains(player.getUUID()) && LotrClientConfig.RACE_OWN_SKINS.get()) {
             // getSkin() is the player's own here (PlayerSkinMixin leaves own-skin races alone)
-            skin = RaceSkins.get(player.getSkin().texture(), model).orElse(skin);
+            boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+            skin = RaceSkins.get(player.getSkin().texture(), model, slim,
+                    Races.CLIENT_FEMALE.contains(player.getUUID())).orElse(skin);
         }
         event.setCanceled(true);
         renderer.draw(player, model, skin, event);
@@ -89,7 +93,7 @@ public final class RacePlayers {
             model = models.getOrDefault(kind, models.get("human"));
             model.crouching = player.isCrouching();
             if (!"classic".equals(kind)) {
-                NpcModels.fitArmor(model, player);
+                NpcModels.fitArmor(model, player, Races.CLIENT_FEMALE.contains(player.getUUID()));
             }
             HumanoidModel.ArmPose main = pose(player, InteractionHand.MAIN_HAND);
             HumanoidModel.ArmPose off = pose(player, InteractionHand.OFF_HAND);
@@ -148,6 +152,12 @@ public final class RacePlayers {
                     pose.translate(0f, -1f, 0.3f);
                 }
             }
+        }
+
+        /** PlayerRenderer's 15/16: the player model is drawn a little smaller than a mob's. */
+        @Override
+        protected void scale(AbstractClientPlayer player, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            pose.scale(0.9375f, 0.9375f, 0.9375f);
         }
 
         @Override
