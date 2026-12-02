@@ -225,6 +225,75 @@ public final class WeatherNet {
         }
     }
 
+    /**
+     * The clouds round a player (weather/Clouds), every five seconds: {@code n x n} model cells from cell
+     * {@code i0, j0} (block {@code x0, z0} at the first cell's middle, {@code cell} blocks apart), each
+     * {@link #CELL} bytes: the eight cloud bytes, the rain (mm/h x 20, capped) and the ground's height (25 m a step). Deflated on the wire.
+     */
+    public record CloudMap(int n, float x0, float z0, int cell, byte[] cells) implements CustomPacketPayload {
+        public static final int CELL = com.porcupinestudios.lotrport.weather.Clouds.STRIDE + 2;
+        public static final Type<CloudMap> TYPE = new Type<>(LotrPort.id("cloud_map"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CloudMap> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.n);
+                    buf.writeFloat(p.x0);
+                    buf.writeFloat(p.z0);
+                    buf.writeVarInt(p.cell);
+                    buf.writeByteArray(deflate(p.cells));
+                },
+                buf -> {
+                    int n = buf.readVarInt();
+                    float x0 = buf.readFloat();
+                    float z0 = buf.readFloat();
+                    int cell = buf.readVarInt();
+                    return new CloudMap(n, x0, z0, cell, inflate(buf.readByteArray(1 << 20), n * n * CELL));
+                });
+
+        @Override
+        public Type<CloudMap> type() {
+            return TYPE;
+        }
+    }
+
+    public static Consumer<CloudMap> cloudHandler = p -> { };
+
+    static byte[] deflate(byte[] raw) {
+        var d = new java.util.zip.Deflater(java.util.zip.Deflater.BEST_SPEED);
+        d.setInput(raw);
+        d.finish();
+        var out = new java.io.ByteArrayOutputStream(raw.length / 3 + 16);
+        byte[] chunk = new byte[4096];
+        while (!d.finished()) {
+            out.write(chunk, 0, d.deflate(chunk));
+        }
+        d.end();
+        return out.toByteArray();
+    }
+
+    static byte[] inflate(byte[] packed, int size) {
+        if (size <= 0 || size > (1 << 22)) {
+            return new byte[0];
+        }
+        var in = new java.util.zip.Inflater();
+        in.setInput(packed);
+        byte[] out = new byte[size];
+        try {
+            int got = 0;
+            while (got < size && !in.finished()) {
+                int k = in.inflate(out, got, size - got);
+                if (k == 0 && (in.needsInput() || in.needsDictionary())) {
+                    break;
+                }
+                got += k;
+            }
+        } catch (java.util.zip.DataFormatException e) {
+            return new byte[0];
+        } finally {
+            in.end();
+        }
+        return out;
+    }
+
     public static Consumer<Climate> climateHandler = p -> { };
 
     private WeatherNet() {}
@@ -236,6 +305,7 @@ public final class WeatherNet {
             r.playToClient(Storms.TYPE, Storms.CODEC, (p, ctx) -> ctx.enqueueWork(() -> stormsHandler.accept(p)));
             r.playToClient(WindMap.TYPE, WindMap.CODEC, (p, ctx) -> ctx.enqueueWork(() -> mapHandler.accept(p)));
             r.playToClient(Climate.TYPE, Climate.CODEC, (p, ctx) -> ctx.enqueueWork(() -> climateHandler.accept(p)));
+            r.playToClient(CloudMap.TYPE, CloudMap.CODEC, (p, ctx) -> ctx.enqueueWork(() -> cloudHandler.accept(p)));
             r.playToClient(DayOffset.TYPE, DayOffset.CODEC, (p, ctx) -> ctx.enqueueWork(() -> dayOffsetHandler.accept(p)));
             r.playToServer(MapRequest.TYPE, MapRequest.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {

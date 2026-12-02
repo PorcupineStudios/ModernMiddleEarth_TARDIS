@@ -1,0 +1,10 @@
+{
+  "vertex": "lotr_port:cloud_blit",
+  "fragment": "lotr_port:cloud_blit",
+  "samplers": [
+    {
+      "name": "DiffuseSampler"
+    }
+  ],
+  "uniforms": []
+}

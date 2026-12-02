@@ -100,3 +100,9 @@ model fog drawn as a haze over shader packs, which ignore the vanilla fog they w
 2026-12-02: fronts bring their air (the Norwegian cyclone model's warm sector and cold air behind), seasons by
 latitude and hemisphere, rain inland, and the climate report: a year in ten lands and a low passing the Shire,
 plotted (`lotr/docs/weather.md`).
+
+2026-12-02: clouds by kind in the model (cumulus to cirrus, the warm front's sequence), a cloud sky drawn by our own
+raymarching shader (lit volumes, colour by the cloud's water, sunset light, rain shafts; textured sheets under shader
+packs), rain and storm severity with matching effects (drizzle to violent rain, wind-leaning rain, visibility, hail),
+and an ensemble forecast (`/lotr_forecast`) (`lotr/docs/weather.md`).
+

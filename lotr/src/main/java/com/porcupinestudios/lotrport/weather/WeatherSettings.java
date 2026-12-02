@@ -148,6 +148,8 @@ public final class WeatherSettings {
      * the wind over Rohan's plains.
      */
     public final java.util.Map<String, double[]> biomeWeather;
+    /** The clouds' tuning (weather/Clouds): read as given, defaults in the code. */
+    public final com.google.gson.JsonObject clouds;
     /** Hard winters: chance per winter and degrees colder at midwinter; the Fell Winter's, and a merely hard one's. */
     public final double extremeWinterChance;
     public final double extremeWinterCold;
@@ -283,6 +285,7 @@ public final class WeatherSettings {
         if (o.has("biome_temperature")) {
             o.getAsJsonObject("biome_temperature").entrySet().forEach(e -> biomeTemperature.put(e.getKey(), e.getValue().getAsDouble()));
         }
+        clouds = o.has("clouds") ? o.getAsJsonObject("clouds") : new com.google.gson.JsonObject();
         biomeWeather = new java.util.LinkedHashMap<>();
         if (o.has("biome_weather")) {
             o.getAsJsonObject("biome_weather").entrySet().forEach(e -> {

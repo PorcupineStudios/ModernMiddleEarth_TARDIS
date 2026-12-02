@@ -307,5 +307,68 @@
   "hard_winter_cold": 4,
   "winter_span": 0.3,
   "extreme_winter_chance": 0.015,
-  "extreme_winter_cold": 16
+  "extreme_winter_cold": 16,
+  "clouds": {
+    "_comment": "weather/Clouds: the clouds by kind each step; weather/Severity: how bad the rain and storms are. lotr/docs/weather.md",
+    "full_depth": 22,
+    "nimbostratus_to": 0.45,
+    "altostratus_to": 1.2,
+    "cirrostratus_to": 2.0,
+    "cirrus_to": 3.2,
+    "cold_front_width": 11,
+    "cumulus_rh": 0.12,
+    "cumulus_warm": 8,
+    "cumulus_cover": 0.75,
+    "stratocumulus_rh": 0.72,
+    "stratus_rh": 0.9,
+    "stratus_still_lift": 0.02,
+    "nimbostratus_rain": 0.6,
+    "cumulonimbus_rain": 1.2,
+    "cumulonimbus_instability": 1.3,
+    "altocumulus_rh": 0.5,
+    "altocumulus_patch": 0.62,
+    "jet_cirrus_wind": 9,
+    "patch_km": 120,
+    "patch_hours": 9,
+    "water_full": 0.6,
+    "cloud_map_km": 420,
+    "severity": {
+      "drizzle_from": 0.3,
+      "light_from": 0.6,
+      "moderate_from": 1.5,
+      "heavy_from": 3.5,
+      "violent_from": 8,
+      "thunder_from": 0.2,
+      "strong_from": 0.5,
+      "severe_from": 0.75,
+      "hail_above": 0,
+      "hail_below": 32,
+      "visibility_km": [
+        99,
+        6,
+        9,
+        4,
+        1.5,
+        0.6
+      ],
+      "snow_visibility_km": [
+        99,
+        4,
+        1.5,
+        0.8,
+        0.4,
+        0.2
+      ],
+      "hail_damage": 1,
+      "hail_damage_chance": 0.12
+    },
+    "forecast": {
+      "members": 3,
+      "days": 3,
+      "period_hours": 6,
+      "grid_step": 2,
+      "nudge": 0.6,
+      "rain_from": 0.3
+    }
+  }
 }

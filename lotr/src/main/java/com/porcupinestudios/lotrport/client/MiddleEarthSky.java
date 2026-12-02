@@ -65,6 +65,13 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
         return false;
     }
 
+    /** Vanilla's clouds stay away while the cloud sky (client/vfx/CloudSky) draws the model's. */
+    @Override
+    public boolean renderClouds(ClientLevel level, int ticks, float partialTick, com.mojang.blaze3d.vertex.PoseStack poseStack,
+            double camX, double camY, double camZ, Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
+        return com.porcupinestudios.lotrport.client.vfx.CloudSky.active();
+    }
+
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelView, Camera camera,
             Matrix4f projection, boolean isFoggy, Runnable setupFog) {
@@ -144,7 +151,10 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
         FogRenderer.setupNoFog();
         com.porcupinestudios.lotrport.client.vfx.Aurora.render(level, pose.last().pose(), partialTick, stars);
         // the simulated weather's storms within sight, where they really are
+        // the clouds by kind and height (high and mid first), the storms' towers, then the low clouds over them
+        com.porcupinestudios.lotrport.client.vfx.CloudSky.renderUpper(level, pose.last().pose(), partialTick);
         com.porcupinestudios.lotrport.client.vfx.SkyStorms.render(level, pose.last().pose(), partialTick);
+        com.porcupinestudios.lotrport.client.vfx.CloudSky.renderLower(level, pose.last().pose(), partialTick);
         setupFog.run();
         RenderSystem.blendFuncSeparate(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE,

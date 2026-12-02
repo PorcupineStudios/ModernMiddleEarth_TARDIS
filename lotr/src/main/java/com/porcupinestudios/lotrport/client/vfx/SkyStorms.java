@@ -98,6 +98,16 @@ public final class SkyStorms {
         SEEN.putAll(next);
     }
 
+    /** Whether a storm in sight has its middle within {@code blocks} of a place (its towers are drawn here). */
+    static boolean stormNear(double x, double z, double blocks) {
+        for (Seen s : SEEN.values()) {
+            if (s.storm.kind == Storm.THUNDERSTORM && Math.hypot(s.storm.x - x, s.storm.z - z) < blocks) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * How much rain falls toward a direction (horizontal unit {@code dx, dz}) from {@code x, z}: the raining clouds of
      * the storms in sight, within {@code maxKm} and about 35 degrees of it, 0-1 (for {@link Rainbow}).
@@ -215,8 +225,11 @@ public final class SkyStorms {
                 float g = Mth.lerp(far, lit, fog[1]);
                 float b = Mth.lerp(far, lit * 1.03f, fog[2]);
                 float[] quad = { hx, hz, w, y0, y1, r, g, b, a, (float) ((c.x + c.z) * 0.0007) };
-                (c.tower ? towers : decks).add(quad);
-                if (c.rain > 0.05f) {
+                // the cloud sky draws the decks when it is on, and the towers too when its shader does
+                if (c.tower ? !CloudSky.shaderDrawn() : !CloudSky.active()) {
+                    (c.tower ? towers : decks).add(quad);
+                }
+                if (c.rain > 0.05f && !CloudSky.shaderDrawn()) {
                     float dark = Mth.lerp(far, 0.6f * lit, fog[0]);
                     curtains.add(new float[] { hx, hz, w * 0.75f, yg, y0, dark, dark, Mth.lerp(far, 0.68f * lit, fog[2]),
                             a * Math.min(0.75f, c.rain), (float) (now * 0.002 + (c.x - c.z) * 0.0011) });
@@ -348,7 +361,7 @@ public final class SkyStorms {
         }
         // the low ceiling: a dark deck overhead, drifting with the wind, fading into the horizon
         float overcast = Math.max(rain, smooth((cloud - 0.45f) / 0.4f));
-        float ca = overcast * StormStyle.num("ceiling", "alpha", 0.92f);
+        float ca = CloudSky.active() ? 0 : overcast * StormStyle.num("ceiling", "alpha", 0.92f);
         if (ca > 0.02f) {
             float[] wind = com.porcupinestudios.lotrport.client.ClientWeather.wind();
             if (wind != null) {

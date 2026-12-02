@@ -108,5 +108,6 @@ public final class ClientWeather {
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);
         level.setThunderLevel(thunder);
+        com.porcupinestudios.lotrport.client.vfx.RainFx.tick();
     }
 }

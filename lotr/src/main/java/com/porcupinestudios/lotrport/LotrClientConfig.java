@@ -144,6 +144,33 @@ public final class LotrClientConfig {
                     "flashes, rain veils on the horizon (stronger with a shader pack; data: weather/storm_style.json).")
             .define("vfx.stormStyle", true);
 
+    public static final ModConfigSpec.BooleanValue VFX_CLOUD_SKY = BUILDER
+            .comment("The simulated weather's clouds in the sky: every kind (cumulus, stratus, nimbostratus, cumulonimbus,",
+                    "altocumulus, altostratus, cirrus...) at its real height out to the horizon, darker as it fills with water.",
+                    "Replaces vanilla's clouds in Middle-earth.")
+            .define("vfx.cloudSky", true);
+
+    public static final ModConfigSpec.BooleanValue VFX_CLOUD_SHADER = BUILDER
+            .comment("Draw the cloud sky with its own shader (clouds as lit volumes). Off, or under a shader pack, textured",
+                    "sheets are drawn instead.")
+            .define("vfx.cloudShader", true);
+
+    public static final ModConfigSpec.IntValue VFX_CLOUD_RESOLUTION = BUILDER
+            .comment("The cloud shader draws at 1/this of the screen's width and height (2: a quarter of the pixels).")
+            .defineInRange("vfx.cloudResolution", 2, 1, 4);
+
+    public static final ModConfigSpec.IntValue VFX_CLOUD_STEPS = BUILDER
+            .comment("Steps through the low cloud for each pixel (more: smoother, slower).")
+            .defineInRange("vfx.cloudSteps", 32, 8, 64);
+
+    public static final ModConfigSpec.IntValue VFX_CLOUD_DETAIL = BUILDER
+            .comment("Cloud sky detail: pieces each 26 km model cell is cut into across (more: softer edges, more to draw).")
+            .defineInRange("vfx.cloudDetail", 4, 2, 8);
+
+    public static final ModConfigSpec.IntValue VFX_CLOUD_RANGE_KM = BUILDER
+            .comment("How far out the cloud sky is drawn, km (high cloud is seen ~400 km off).")
+            .defineInRange("vfx.cloudRangeKm", 420, 120, 420);
+
     public static final ModConfigSpec.BooleanValue VFX_SKY_STORMS = BUILDER
             .comment("Storms you can see coming: the simulated weather's storms drawn in the sky where they are (cloud",
                     "towers, decks, rain curtains, lightning with thunder after its delay).")

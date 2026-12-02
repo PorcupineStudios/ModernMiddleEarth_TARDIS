@@ -178,3 +178,47 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   Old Forest 13, Morgul Vale 12, the Brown Lands 15, Emyn Muil 11, Dunland 9. GameTest
   `landsHaveTheirOwnWeather`.
 
+
+## Clouds, severity and the forecast (2026-12-02; Nora: "almost like a real-life forecast... rain and storms of varying severity and visual effects to match... rain drops and HUGE cloud systems... all the different types of clouds... the color to change depending on the water saturation")
+- **Cloud kinds in the model** (`weather/Clouds`, each step, packed 8 bytes a cell into the snapshot): three layers a
+  cell, each with its cover and WMO genus. Low: cumulus (afternoon heating over land, in the cold air behind a
+  front), stratocumulus, stratus (saturated still air), nimbostratus (steady rain, a front's shield), cumulonimbus
+  (thunderstorm cells, a cold front's line). Mid: altostratus (the shield), altocumulus (patches; castellanus on
+  sultry mornings). High: cirrus (far ahead of a warm front, the jet, anvils), cirrostratus, cirrocumulus. Plus the
+  cloud's water (how dark from below) and the tower top. A warm front comes in as on Earth: cirrus, cirrostratus,
+  altostratus, nimbostratus (GameTest `cloudsComeInTheirOrder` walks out from a front and checks the order, and logs
+  how common each kind is over the land). Tuning: `clouds` in `weather/settings.json`. Patches from noise of place
+  and time on the world's climate seed (the same clouds for a time traveller).
+- **The cloud map** (`net/WeatherNet.CloudMap`, every 5 s with the storms): the model cells within `cloud_map_km`
+  (420) of the player, 10 bytes each (clouds, rain, ground height), deflated: a few KB.
+- **The cloud sky, our own shader** (`client/vfx/CloudShader`, `shaders/core/cloud_sky.fsh`): each pixel's ray marched
+  through the layers over the curved earth, at a fraction of the screen (`vfx.cloudResolution`, 2) and laid over the
+  sky with a soft filter. Low cloud a volume shaped by its kind: heaped cumulus with flat bases and rounded tops up
+  to the model's tower height, lumpy stratocumulus, a grey stratus sheet, deep dark nimbostratus with ragged scud, a
+  cumulonimbus mountain spreading into its anvil. Lit by the sun with two shadow taps toward it, forward scattering
+  (bright rims against the sun), the powder of thin edges, bases in their own shade; greyer to near black as the
+  cloud holds more water; tone-mapped so the cloud by the sun rolls off rather than clipping. Mid cloud a thin volume
+  (altocumulus cloudlets, altostratus), high cloud a sheet (cirrus fibres, a milky cirrostratus veil, cirrocumulus
+  grains). Rain shafts under raining cloud. Haze with distance; low cloud seen to ~170 km, high to `vfx.cloudRangeKm`.
+  The map comes as three small textures, the shapes from one tiling noise texture (puffs, fbm, billows, fibres)
+  made once off the render thread and mipmapped: far samples read it as smooth as their step (no grain). Steps:
+  `vfx.cloudSteps` (32). Vanilla's clouds are not drawn while it is on. Under a shader pack (core shaders replaced)
+  the older textured sheets draw instead (`client/vfx/CloudSky`: layered meshes per kind at three densities); the
+  shader falls back to them too if a driver rejects it. `SkyStorms` keeps its lightning and thunder; its towers and
+  decks give way to the cloud sky.
+- **Severity** (`weather/Severity`, `clouds.severity`): rain and snow by rate: drizzle, light, moderate, heavy,
+  violent (the model's cell rates run below a gauge's, so the thresholds are lower than the AMS's); thunderstorms:
+  thunder, strong, severe; a severe one in air between 0 and 32 C hails. On the client (`client/vfx/RainFx`):
+  drizzle drawn faint, rain and snow leaning with the wind (each vanilla rain column sheared by height,
+  `mixin/LevelRendererPrecipitationMixin`, so shader packs lean them too), visibility closing in by class
+  (`visibility_km`, `snow_visibility_km`, through `Storms.fog`), more splashes in heavy rain, hailstones bouncing and
+  clattering. On the server hail stings a bare head out under the sky (`hail_damage`, `hail_damage_chance`). GameTest
+  `severityHasItsClasses`.
+- **The forecast** (`weather/Forecast`, `/lotr_forecast`): an ensemble (`forecast.members` 3) of quiet copies of the
+  model (`WeatherSim.forecastCopy`: no snapshots made each step; each member its own seed for the storms yet to be
+  born and its lows nudged) run `forecast.days` (3) ahead off the server thread, summed by `period_hours` (6) on a
+  coarse grid: chance of rain (the share of members with rain), its class, thunder and hail chances, low and high,
+  wind, cloud, snow. As on Earth, near hours are sure (the lows already out there), days ahead are chances. Made on
+  the first asking in a period and kept for everyone; lines like "Tomorrow, afternoon: mostly cloudy, moderate
+  showers likely (100%), thunder possible (33%), 13 to 18 C, wind W 9 m/s; a cold front passes". The climate seed
+  (hard winters) stays the world's in the copies. GameTest `forecastSeesTheLowComing`.

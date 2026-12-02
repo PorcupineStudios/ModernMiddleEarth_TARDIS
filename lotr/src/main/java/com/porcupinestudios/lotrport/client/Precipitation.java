@@ -17,7 +17,11 @@ public final class Precipitation {
     private Precipitation() {}
 
     /** Whether a column at {@code pos} draws its rain or snow now ({@code snow}: it is snow). */
+    /** Whether the last column asked about was snow (the rain mixin's vertices follow it). */
+    public static boolean lastSnow;
+
     public static boolean draws(BlockPos pos, boolean snow) {
+        lastSnow = snow;
         if (!ClientWeather.active() || snow && ClientWeather.blizzard() > 0.3f) {
             return true; // not the model's weather (vanilla's), or a blizzard: every column
         }

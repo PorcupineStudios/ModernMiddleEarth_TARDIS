@@ -46,6 +46,16 @@ public final class Storms {
                 k = Math.max(k, m);
             }
         }
+        // how far you see in the rain or snow falling here, by how heavy it is (weather/Severity)
+        if (com.porcupinestudios.lotrport.client.ClientWeather.active() && LotrClientConfig.VFX_STORM_STYLE.get()) {
+            boolean snow = mc.player != null && mc.level.getBiome(mc.player.blockPosition()).value()
+                    .getPrecipitationAt(mc.player.blockPosition()) == net.minecraft.world.level.biome.Biome.Precipitation.SNOW;
+            float vis = RainFx.visibilityBlocks(snow);
+            if (vis < far && mc.player != null && mc.level.canSeeSky(mc.player.blockPosition().above())) {
+                want = Math.min(want, Math.max(12, vis));
+                k = Math.max(k, Math.min(1, com.porcupinestudios.lotrport.client.ClientWeather.rain() * 1.5f));
+            }
+        }
         // the weather model's fog where you stand (radiation and sea fog), for every land
         float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {

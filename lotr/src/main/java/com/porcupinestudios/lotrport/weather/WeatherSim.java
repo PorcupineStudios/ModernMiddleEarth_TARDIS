@@ -39,26 +39,76 @@ public final class WeatherSim {
     private final float[] dust; // 0-1
     private final float[] ash; // 0-1+, Orodruin's plume
     private final float[] fog; // 0-1
+    /** The clouds by kind and layer, {@link Clouds#STRIDE} bytes a cell (worked out afresh each step). */
+    private final byte[] sky;
+    private final Clouds.Fields cloudFields;
     /** Rain fallen since the counter was reset (mm), for checks. */
     public final float[] rainTotal;
     private final List<Storm> storms = new ArrayList<>();
     /** The step's random numbers: drawn afresh from the seed and the step's game time, so any step replays alike. */
     private Random random;
     private final long seed;
+    /** The world's seed for its climate (hard winters, cloud patches): a forecast's copy keeps the world's. */
+    private long climateSeed;
     /** The game time (overworld ticks) this state is at. */
     private long ticks;
     /** Commands (storms put in, cleared, the Darkness) waiting for the next step, in the order given. */
     private final List<Command> pending = new ArrayList<>();
     private int nextId = 1;
     private volatile Snapshot snapshot;
+    /** A forecast's copy: it steps without publishing snapshots (no copies made each step). */
+    private boolean quiet;
 
     /** What the game reads between steps. Arrays are not changed after publishing. */
     public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
-            float[] ash, float[] fog, List<Storm> storms, long ticks, float[] freeU, float[] freeV) {}
+            float[] ash, float[] fog, List<Storm> storms, long ticks, float[] freeU, float[] freeV, byte[] sky) {}
 
-    /** The world's weather seed (hard winters, each step's random numbers). */
+    /**
+     * A copy to run ahead for a forecast (weather/Forecast): the same state, its own seed (new storms born elsewhere,
+     * so the further ahead the less it agrees: as a real forecast), and the storms nudged by {@code nudge} (0-1).
+     */
+    public synchronized WeatherSim forecastCopy(long memberSeed, double nudge) {
+        WeatherSim copy = new WeatherSim(t, memberSeed);
+        copy.restore(state());
+        java.util.Random r = new java.util.Random(memberSeed);
+        for (Storm st : copy.storms) {
+            st.x += r.nextGaussian() * nudge * 0.2 * st.radius;
+            st.z += r.nextGaussian() * nudge * 0.2 * st.radius;
+            st.depth = Math.max(2, st.depth * (1 + r.nextGaussian() * nudge * 0.1));
+        }
+        copy.quiet = true;
+        copy.climateSeed = climateSeed;
+        return copy;
+    }
+
+    // a forecast reads these straight after a quiet step
+    float[] rainField() {
+        return rain;
+    }
+
+    float[] tempField() {
+        return temp;
+    }
+
+    float[] windUField() {
+        return windU;
+    }
+
+    float[] windVField() {
+        return windV;
+    }
+
+    byte[] skyField() {
+        return sky;
+    }
+
+    long seedValue() {
+        return climateSeed;
+    }
+
+    /** The world's climate seed (hard winters: the same in a forecast's copy as in the world). */
     public long seed() {
-        return seed;
+        return climateSeed;
     }
 
     public WeatherSim(Terrain t, long seed) {
@@ -87,8 +137,11 @@ public final class WeatherSim {
         dust = new float[n];
         ash = new float[n];
         fog = new float[n];
+        sky = new byte[(n) * Clouds.STRIDE];
+        cloudFields = new Clouds.Fields(n);
         rainTotal = new float[n];
         this.seed = seed;
+        this.climateSeed = seed;
         random = new Random(seed);
         for (int c = 0; c < n; c++) {
             temp[c] = t.baseTemp[c];
@@ -289,7 +342,7 @@ public final class WeatherSim {
             WeatherSettings s = WeatherSettings.get();
             long dayTime = d * 24000L + 12000L;
             double sum = summer(dayTime, s);
-            double hard = hardWinter(seed, dayTime, s);
+            double hard = hardWinter(climateSeed, dayTime, s);
             float[] m = new float[t.nx * t.nz];
             for (int c = 0; c < m.length; c++) {
                 m[c] = (float) (t.baseTemp[c] + seasonTerm(t, c, sum, hard, s));
@@ -460,7 +513,7 @@ public final class WeatherSim {
         wind(dayTime, s);
         double sum = summer(dayTime, s);
         double noon = afternoon(dayTime);
-        double hard = hardWinter(seed, dayTime, s); // a Fell Winter's cold, or none
+        double hard = hardWinter(climateSeed, dayTime, s); // a Fell Winter's cold, or none
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
             double season = seasonTerm(t, c, sum, hard, s);
@@ -475,6 +528,7 @@ public final class WeatherSim {
             lift[c] = 0;
             frontTemp[c] = 0;
         });
+        cloudFields.reset();
         // storms' winds (turned by mountains like the rest) and rising air
         List<Storm> list = new ArrayList<>(storms);
         for (Storm st : list) {
@@ -551,11 +605,15 @@ public final class WeatherSim {
                 fog[c] = (float) Math.min(1, humid * Math.max(radiation, sea));
             }
         });
+        Clouds.classify(t, vapour, cloud, rain, lift, temp, baseU, baseV, cloudFields, afternoon(dayTime),
+                ticks / 1000.0, climateSeed, s, sky);
         plume(dt, s);
         moveStorms(dt, dayTime, s);
         spawn(dt, dayTime, s);
         ticks += s.stepTicks;
-        publish();
+        if (!quiet) {
+            publish();
+        }
     }
 
     /**
@@ -586,10 +644,12 @@ public final class WeatherSim {
 
     private void stamp(Storm st, WeatherSettings s) {
         double reach = st.kind == Storm.CYCLONE ? 2.4 * st.radius : 1.8 * st.radius;
-        int i0 = (int) Math.floor(t.cellX(st.x - reach));
-        int i1 = (int) Math.ceil(t.cellX(st.x + reach));
-        int j0 = (int) Math.floor(t.cellZ(st.z - reach));
-        int j1 = (int) Math.ceil(t.cellZ(st.z + reach));
+        // a low's cloud reaches further than its winds: the cirrus far ahead of its warm front
+        double cloudReach = st.kind == Storm.CYCLONE ? Math.max(reach, Clouds.reach(s.clouds) * st.radius) : reach;
+        int i0 = (int) Math.floor(t.cellX(st.x - cloudReach));
+        int i1 = (int) Math.ceil(t.cellX(st.x + cloudReach));
+        int j0 = (int) Math.floor(t.cellZ(st.z - cloudReach));
+        int j1 = (int) Math.ceil(t.cellZ(st.z + cloudReach));
         double vmax = st.maxWind();
         double rm = (st.kind == Storm.CYCLONE ? 0.35 : 0.5) * st.radius;
         double[] scratch = new double[2];
@@ -601,7 +661,16 @@ public final class WeatherSim {
                 double dx = px - st.x;
                 double dz = pz - st.z;
                 double r = Math.hypot(dx, dz);
-                if (r > reach || r < 1) {
+                if (r > cloudReach || r < 1) {
+                    continue;
+                }
+                double hemiC = t.seasonScale[j] < 0 ? -1 : 1;
+                if (st.kind == Storm.CYCLONE) {
+                    Clouds.stampLow(cloudFields, c, st, dx, dz, r, hemiC, s.clouds);
+                } else {
+                    Clouds.stampCell(cloudFields, c, st, r);
+                }
+                if (r > reach) {
                     continue;
                 }
                 double vt = r < rm ? vmax * r / rm : vmax * Math.pow(rm / r, 0.6);
@@ -786,6 +855,6 @@ public final class WeatherSim {
             copy.add(s.copy());
         }
         snapshot = new Snapshot(t, rain.clone(), cloud.clone(), temp.clone(), windU.clone(), windV.clone(), dust.clone(),
-                ash.clone(), fog.clone(), List.copyOf(copy), ticks, freeU.clone(), freeV.clone());
+                ash.clone(), fog.clone(), List.copyOf(copy), ticks, freeU.clone(), freeV.clone(), sky.clone());
     }
 }
