@@ -261,6 +261,9 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   Goblin Town seeds, 24 towns over the town and 30 with the side tunnel.
 - Rope rails join like fences (`RopeRailBlock.connected`: rails, ramps, lashed posts, fences, walls, sturdy faces);
   the feature marks them, stairs, walls and fences for post-processing so they join when the chunk ticks.
+  A standing lashed post reaches a rope out to each rail tied on to it, low or high (`LashedPostBlock.roped`, models
+  `lashed_post_rope_*`; issue #168: the rail's rope ended at its block's edge, short of the thin post); posts are
+  marked for post-processing too.
 - The trap floor counts as stood on when any corner of the player's feet is on it, and a step off of up to 30 ticks
   (onto the rock beside it, a jump) doesn't restart the count (`GoblinTraps.armedUnder`). Jade shows a floor of a
   rock look as that rock (`LotrJadePlugin`, `PorchFloorBlock.disguise`), and pick-block gives the rock.

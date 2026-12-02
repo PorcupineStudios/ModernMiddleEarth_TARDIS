@@ -280,6 +280,15 @@ public final class GoblinTests {
         if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
             helper.fail("a rail beside a post has no arm toward it");
         }
+        // issue #168: the post reaches a rope out to the rail, at the rail's height
+        if (helper.getBlockState(at.east()).getValue(GoblinBlocks.LashedPostBlock.WEST)
+                != GoblinBlocks.LashedPostBlock.Rope.LOW) {
+            helper.fail("the post reaches no rope out to the rail beside it");
+        }
+        if (helper.getBlockState(at.east()).getValue(GoblinBlocks.LashedPostBlock.NORTH)
+                != GoblinBlocks.LashedPostBlock.Rope.NONE) {
+            helper.fail("the post reaches a rope out to nothing");
+        }
         helper.setBlock(at.west(), rail.setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
         if (!helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.WEST)) {
             helper.fail("a rail beside a rail running across it has no arm toward it");
@@ -287,9 +296,22 @@ public final class GoblinTests {
         if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.NORTH)) {
             helper.fail("a rail grew an arm toward nothing");
         }
+        helper.setBlock(at.east().north(), GoblinBlocks.LASHED_POST.get().defaultBlockState());
         helper.setBlock(at.east(), Blocks.AIR.defaultBlockState());
         if (helper.getBlockState(at).getValue(GoblinBlocks.RopeRailBlock.EAST)) {
             helper.fail("the arm stayed after the post went");
+        }
+        // a raised rail: the post's rope goes out high
+        helper.setBlock(at.east(), GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(
+                BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
+        if (helper.getBlockState(at.east().north()).getValue(GoblinBlocks.LashedPostBlock.SOUTH)
+                != GoblinBlocks.LashedPostBlock.Rope.HIGH) {
+            helper.fail("the post's rope to a raised rail isn't high");
+        }
+        helper.setBlock(at.east(), Blocks.AIR.defaultBlockState());
+        if (helper.getBlockState(at.east().north()).getValue(GoblinBlocks.LashedPostBlock.SOUTH)
+                != GoblinBlocks.LashedPostBlock.Rope.NONE) {
+            helper.fail("the post's rope stayed after the rail went");
         }
         helper.succeed();
     }
