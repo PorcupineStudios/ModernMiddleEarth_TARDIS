@@ -46,7 +46,8 @@ public final class Behaviours {
             Map.entry("sneak", SneakBehaviour::new),
             Map.entry("elf_bow", ElfBowBehaviour::new),
             Map.entry("man_flesh", ManFleshBehaviour::new),
-            Map.entry("gandalf", GandalfBehaviour::new));
+            Map.entry("gandalf", GandalfBehaviour::new),
+            Map.entry("throne", ThroneBehaviour::new));
 
     private Behaviours() {}
 

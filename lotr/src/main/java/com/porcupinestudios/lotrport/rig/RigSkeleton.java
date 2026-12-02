@@ -43,6 +43,16 @@ public final class RigSkeleton {
     /** Hide pose: each bone's extra turn when fully hidden (null = none), and how far it sinks (rig blocks). */
     public final Quaternionf[] hidePose;
     public final float hideDrop;
+    /**
+     * Seat pose (null = none): each bone's extra turn seated and half way up (the lean), how far the body sinks
+     * (rig blocks), where the feet go (rig blocks from where they stand: x away from the middle, z forward) and how
+     * far under the seat they look for the floor.
+     */
+    public final Quaternionf[] seatPose;
+    public final Quaternionf[] risePose;
+    public final float seatDrop;
+    public final Vector3f seatFeet;
+    public final float seatReach;
     private RigVoxels voxels;
 
     /** How far any bone or foot reaches from the origin at rest (rig blocks), for render culling. */
@@ -196,6 +206,27 @@ public final class RigSkeleton {
             drop = def.hide().get().drop() / 16f;
         }
         hideDrop = drop;
+        seatPose = new Quaternionf[count];
+        risePose = new Quaternionf[count];
+        RigDef.Seat seat = def.seat().orElse(null);
+        if (seat != null) {
+            seat.pose().forEach((name, deg) -> {
+                int b = bone(name);
+                if (b >= 0) {
+                    seatPose[b] = rotation(deg);
+                }
+            });
+            seat.rise().forEach((name, deg) -> {
+                int b = bone(name);
+                if (b >= 0) {
+                    risePose[b] = rotation(deg);
+                }
+            });
+        }
+        seatDrop = seat == null ? 0 : seat.drop() / 16f;
+        seatFeet = seat == null ? new Vector3f() : new Vector3f(seat.feet().get(0) / 16f, -seat.feet().get(1) / 16f,
+                -seat.feet().get(2) / 16f);
+        seatReach = seat == null ? 0 : seat.reach();
     }
 
     /** The blocks it hides as (made once per rig). */

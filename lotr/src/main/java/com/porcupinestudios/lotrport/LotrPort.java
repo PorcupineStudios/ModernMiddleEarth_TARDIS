@@ -130,6 +130,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.weather.Weathers.register(); // the simulated weather (docs/plans/weather.md)
         com.porcupinestudios.lotrport.player.LotrRespawn.register();
         com.porcupinestudios.lotrport.world.delve.DelveSpawns.register();
+        com.porcupinestudios.lotrport.world.delve.ThroneKings.register();
         com.porcupinestudios.lotrport.content.goblin.GoblinTraps.register();
         QuestData.register();
         com.porcupinestudios.lotrport.content.SaplingRules.register();
@@ -219,6 +220,7 @@ public final class LotrPort {
             AlignmentHud.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.world.Pregen.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.world.delve.DelveCommand.register(event.getDispatcher());
+            com.porcupinestudios.lotrport.world.delve.ThroneCommand.register(event.getDispatcher());
             com.porcupinestudios.lotrport.player.Races.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.border.Kingdoms.registerCommands(event.getDispatcher());
         });

@@ -159,7 +159,7 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   along the walls between them (`walkway_*`), bridges across (`bridges`: per level, chance, share of rope bridges;
   they sag by up to half a block per few blocks), ladders between levels (plank column + ladder, a hatch), cages
   hung on chains. The Great Goblin's throne (`throne`) on a rock spire rising from the pool at `at` of the length,
-  on `level`: deck, dais, a dark oak throne, skulls, braziers, bridged to both walls.
+  on `level`: deck, dais, the king's throne (see "The Great Goblin on his throne"), skulls, braziers, bridged to both walls.
 - **The Front Porch** (`porch`): a small natural-looking cave, `depth` deep, in one of four **variants**
   (`variants`, issue #144, 2026-11-30: the old porch, one cave shape for every spot, stood out of a gentle slope as
   a square box with a plain trap floor). Each is meant for one kind of land, so some variant fits any spot:
@@ -226,9 +226,8 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
   has a zone (`town`, `throne`, `porch`, `landing`, `tunnels`, `gollum_lake`, `back_door`) and an entry spawns only
   in its `zone` (empty = anywhere in the delve). Goblin Town is lit, so its entries have `dark` false. Goblins and
   goblin archers (faction `lotr_port:goblins`, 2026-11-26, see `lotr/docs/delves-and-goblins.md`, Goblins) in the town, at the landing,
-  in the tunnels and at the back door; the **Great Goblin** (`npc/great_goblin.json`: the goblin body at scale 1.7,
-  crowned skin, health 160, battleaxe or warhammer) only at the throne, chance 0.25, one at a time; **Gollum** only
-  by his lake, in the dark, chance 0.2, one at a time. GameTest `goblinSpawnsByZone`.
+  in the tunnels and at the back door; **Gollum** only by his lake, in the dark, chance 0.2, one at a time. The
+  **Great Goblin** isn't in the spawn tables: his throne seats him (below). GameTest `goblinSpawnsByZone`.
 - **Blocks** (`converter/goblin_blocks.py` draws every texture from one palette of warm greyed browns, rope tan,
   rust and straw, so they sit together and against Middle-earth's stone; it also writes models, blockstates, loot,
   recipes): Goblin Planks (+ slab, stairs), Lashed Post (thin log lashed with rope, any axis), Goblin Scaffold (open
@@ -242,6 +241,34 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
 - `/lotr_delve goto <delve> front_porch|landing|town|throne|lake|back_door` (scattered delves: the copy nearest the
   player); world check `WorldCheck.goblinTownIsBuilt` (the real porch chunk: porch floor over the chute, straw at
   the landing); screenshot script `lotr/devscripts/goblin_town.txt`.
+
+### The Great Goblin on his throne (2026-12-02)
+Aaron: "make him sit on his throne typically, rarely but occasionally getting up and walking around ... the right size
+(pretty large) ... all animations smooth (getting in and out of his seat) ... walking paths for him on his throne
+platform ... respawn if killed or if he dies after 5 minutes". A boss fight comes later (start/stop hooks to call).
+- **The king**: NPC `great_goblin` on rig `goblin_king` (`converter/rig_models.py`, see `rig.md`: sitting), about 4.7
+  blocks to the top of his head, hitbox 1.4 x 4.4, health 240, behaviour `throne`.
+- **The throne** (`ThronePiece`): a dais at the deck's far end (a step row, then a floor a block up, `daisHalf`
+  either side), a seat of slabs a row deep (`throne_seat`, now dark oak slabs) with log arm rests, a back of logs
+  5-7 high crowned with skulls, braziers at the dais's front corners. The deck is cleared 9 high; no cage hangs over
+  the court (`cageClear`); junk keeps off his walk. Plan doorways: `throne_seat` {x, y, z, facing} and
+  `throne_walk_0..7` (a loop 3 in from the deck's edges, starting in front of the dais: `ThronePiece.walk`).
+- **Seating** (`ThroneKings`, `data/lotr_port/throne_kings/great_goblin.json`: `delve`, `npc`, `respawn_ticks` 6000,
+  `near` 96, `seat_forward` 0.25): once a second, with a player within `near` of the seat and the throne's chunks
+  (entities too) loaded, the king on record is looked for (or any `great_goblin` in the court, taken as king); none and
+  never seated, or dead `respawn_ticks` ago, seats a new one, already sat down, persistent. Deaths come from the
+  behaviour's `died`; saved data `lotr_port_throne_kings` (king's UUID, `died_at` game time) keeps the wait over a
+  restart. Only looked at with a player within 3000 blocks of the delve's anchor (making the plan takes a while).
+- **Behaviour** (`ThroneBehaviour`, numbers in the NPC type's `behaviour_data`): seated, one tick in
+  `throne_rise_chance` (4000: every 3-4 minutes on average) he gets up, walks `throne_walk_min`..`throne_walk_max`
+  points of the loop either way (speed `throne_walk_speed`), pausing `throne_pause_min`..`throne_pause_max` ticks at
+  each to look about, comes back to the front of the dais, steps onto the seat, turns to face out and sits. Something
+  to fight gets him up and the usual fighting goals take over; then he goes back. His `Home` (seat, yaw, walk) is in
+  his persistent data.
+- `/lotr_throne seat` (seat the kings now, no wait), `walk` (seated kings within 64 get up for a walk), `info`.
+- GameTests `GoblinKingTests` (rigged and big, the court has head room and open walks (`GoblinRules.checkThrone`),
+  a king walks his loop and sits back down facing out, a dead king comes back after the respawn time and not before);
+  screenshot script `devscripts/goblin_king.txt`.
 
 ### Galleries and the scaffolding rules (2026-12-01, issues #156, #157)
 - Each level has one **gallery** per wall (`GoblinPlanner.Gallery`) in place of separate platforms and walkways: per

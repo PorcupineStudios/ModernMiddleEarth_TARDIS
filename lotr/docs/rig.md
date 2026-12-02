@@ -46,8 +46,22 @@ the body sinks), `pose` (bone -> extra rotation, degrees like a bone's), optiona
 - Boxes with `block` draw that block's texture tiled at real block size (`tiledCube`, block atlas, particle sprite), so
   the stone giant's body and its pile look the same; textured boxes (its eyes) still use the skin.
 
+## Sitting (the Goblin King, 2026-12-02)
+`seat`: `ticks` (the whole sit or rise), `drop` (model px the body sinks), `feet` (model px from where the feet stand:
+x away from the middle, z forward when negative), `reach` (blocks under the seat the feet look for the floor), `pose`
+(bone -> extra rotation seated) and `rise` (bone -> extra rotation half way, the lean forward a heavy body makes to
+get up or sit down; weighted by sin(pi t), so it is gone at either end).
+- The creature stands on the seat; its behaviour sets synced state `rig_seated` (and `rig_seat_yaw`, which way it
+  faces sitting; `RiggedNpc.setSeated`). Both sides step `sitNow` 0..1 by 1/`ticks`; `Body.sit` is it, linear.
+- Pose (`RigPose`): body sinks `drop` x smooth(t), bones slerp to `pose` by smooth(t) and to `rise` by sin(pi t). The
+  feet (`RigState.seatFeet`: out and forward of their home, on the highest ground from just over the seat down
+  `reach`) are reached in the first 60% of sitting down (the last 60% of getting up), lifted a little on the way; IK
+  bends the legs. While it sits or moves between it holds still facing `rig_seat_yaw` (its head still looks about), is
+  not pushed and takes no knockback. A creature loaded seated is already sat down.
+- JUnit `RigTest.goblinKingSitsOnHisSeat` (hips only go down, feet end on the floor in front, a lean half way).
+
 ## Models
-Spider is LOTR's model. Mûmak, stone giant and dragon are our own (Aaron 2026-11-16, references only):
+Spider is LOTR's model. Mûmak, stone giant, dragon and the Goblin King (`goblin_king`, NPC `great_goblin`) are our own (Aaron 2026-11-16, references only):
 `converter/rig_models.py` writes their rig JSON and painted textures (`textures/entity/rig/<name>.png`). NPC types
 `data/lotr_port/npc/{mumak,stone_giant,dragon}.json` are hand-written (not in `src/generated`); their `model` is only
 a fallback when the rig is missing. Offline viewer (not in the repo; it also draws the crouch and the block pile): dump posed boxes from RigState/RigPose and draw
@@ -61,5 +75,8 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
 - 2026-11-16: core, spider rig (LOTR's spider model, legs split at the knee); mûmak, stone giant (hides as stone),
   dragon (walks only). Stone giant remodelled after Aaron's film reference (stone block textures, pile =
   its own shape, crouch transition), 2026-11-16. Compiled on the PC, RigTest green; not yet seen in game. No natural spawns yet (`/lotr npc spawn`).
+- 2026-12-02: the Goblin King (Aaron's film references: huge, pale, a goitre, a crown of bone spikes, a horned
+  skull staff), scale 1.1, about 4.7 blocks to the top of his head; sits on his throne (`seat`). Not yet seen in game
+  when written: the screenshot script `devscripts/goblin_king.txt` shows him.
 - Not yet: wall climbing for spiders (legs keep looking for ground below), FABRIK for 3+ bone legs, riding seats,
   players carried on solid parts, dragon flight, spawn lists for the new creatures.

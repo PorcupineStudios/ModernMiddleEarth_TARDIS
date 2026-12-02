@@ -572,7 +572,7 @@ final class GoblinPieces {
             this.poolBottom = rift.bottom;
             this.pal = pal;
             bounds(rift.x(uc - hl - 2, -hw - 2), rift.bottom, rift.z(uc - hl - 2, -hw - 2),
-                    rift.x(uc + hl + 2, hw + 2), y + 6, rift.z(uc + hl + 2, hw + 2));
+                    rift.x(uc + hl + 2, hw + 2), y + 10, rift.z(uc + hl + 2, hw + 2));
             zone("throne");
         }
 
@@ -602,7 +602,7 @@ final class GoblinPieces {
                     }
                     if (Math.abs(u - uc) <= hl && Math.abs(v) <= hw) {
                         d.set(x, y - 1, z, d.pick("deck", x, y - 1, z));
-                        for (int yy = y; yy < y + 5; yy++) {
+                        for (int yy = y; yy < y + 9; yy++) { // head room for the king
                             d.set(x, yy, z, Mat.AIR);
                         }
                         boolean edgeU = Math.abs(u - uc) == hl;
@@ -624,37 +624,78 @@ final class GoblinPieces {
                     }
                 }
             }
-            // the dais and the throne at the far end
+            // the dais at the far end: a step, then a floor a block up
             int far = uc + hl - 1;
-            for (int u = far - 4; u <= far; u++) {
-                for (int v = -4; v <= 4; v++) {
+            int dv = daisHalf(hw);
+            for (int u = far - 6; u <= far; u++) {
+                for (int v = -dv; v <= dv; v++) {
                     int x = rift.x(u, v);
                     int z = rift.z(u, v);
-                    d.set(x, y, z, d.pick(u == far - 4 ? "throne_step" : "throne_floor", x, y, z)
+                    d.set(x, y, z, d.pick(u == far - 6 ? "throne_step" : "throne_floor", x, y, z)
                             .with("facing", dir((rift.plusU() + 2) % 4)).with("half", "bottom"));
                 }
             }
-            int sx = rift.x(far - 1, 0);
-            int sz = rift.z(far - 1, 0);
-            d.set(sx, y + 1, sz, d.pick("throne_seat", sx, y + 1, sz).with("facing", dir(rift.plusU()))
-                    .with("half", "bottom"));
-            for (int yy = y + 1; yy <= y + 4; yy++) {
-                d.set(rift.x(far, 0), yy, rift.z(far, 0), d.pick("throne_back", 0, yy, 0).with("axis", "y"));
+            // the throne, sized for the king (about five blocks tall): a low wide seat of slabs a row deep, arm rests
+            // of logs, a tall back of logs crowned with skulls; he sits a little back on the seat, his feet on the
+            // dais in front of it (rig seat in rig/goblin_king.json)
+            for (int v = -2; v <= 2; v++) {
+                int x = rift.x(far - 1, v);
+                int z = rift.z(far - 1, v);
+                d.set(x, y + 1, z, d.pick("throne_seat", x, y + 1, z).with("type", "bottom")
+                        .with("facing", dir(rift.plusU())).with("half", "bottom"));
             }
+            for (int v = -3; v <= 3; v++) {
+                int top = Math.abs(v) <= 1 ? y + 7 : Math.abs(v) == 2 ? y + 6 : y + 5;
+                for (int yy = y + 1; yy <= top; yy++) {
+                    d.set(rift.x(far, v), yy, rift.z(far, v), d.pick("throne_back", 0, yy, 0).with("axis", "y"));
+                }
+            }
+            d.role(rift.x(far, 0), y + 8, rift.z(far, 0), "skull");
             for (int v : new int[] {-1, 1}) {
-                d.set(rift.x(far - 1, v), y + 1, rift.z(far - 1, v), d.pick("deck_slab", 0, 0, 0).with("type", "bottom"));
-                d.set(rift.x(far, v * 2), y + 1, rift.z(far, v * 2), d.pick("post", 0, 0, 0).with("axis", "y"));
-                d.set(rift.x(far, v * 2), y + 2, rift.z(far, v * 2), d.pick("post", 0, 0, 0).with("axis", "y"));
-                d.set(rift.x(far, v * 2), y + 3, rift.z(far, v * 2), d.pick("skull", 0, 0, 0));
-                d.role(rift.x(far - 4, v * 4), y + 1, rift.z(far - 4, v * 4), "brazier");
+                for (int u = far - 2; u <= far - 1; u++) {
+                    for (int yy = y + 1; yy <= y + 2; yy++) {
+                        d.set(rift.x(u, 3 * v), yy, rift.z(u, 3 * v), d.pick("throne_back", 0, yy, 0).with("axis", "y"));
+                    }
+                }
+                d.set(rift.x(far - 2, 3 * v), y + 3, rift.z(far - 2, 3 * v), d.pick("skull", 0, 0, 0));
+                d.set(rift.x(far, 2 * v), y + 7, rift.z(far, 2 * v), d.pick("skull", 0, 0, 0));
+                d.set(rift.x(far, 3 * v), y + 6, rift.z(far, 3 * v), d.pick("post", 0, 0, 0).with("axis", "y"));
+                d.set(rift.x(far, 3 * v), y + 7, rift.z(far, 3 * v), d.pick("skull", 0, 0, 0));
+                d.role(rift.x(far - 5, dv * v), y + 1, rift.z(far - 5, dv * v), "brazier");
             }
-            d.role(rift.x(far, 0), y + 5, rift.z(far, 0), "skull");
-            // bones and junk strewn round the dais
+            // bones and junk strewn about the court, off the king's walk
+            int[] loop = walkBox(uc, hl, hw);
             for (int i = 0; i < 10; i++) {
                 int u = uc - hl + 2 + Rng.range(Rng.hash(d.seed, 141, i, uc), 0, 2 * hl - 8);
                 int v = Rng.range(Rng.hash(d.seed, 143, i, uc), -hw + 2, hw - 2);
-                d.role(rift.x(u, v), y, rift.z(u, v), "court_junk");
+                boolean onWalk = (Math.abs(Math.abs(v) - loop[2]) <= 1 && u >= loop[0] - 1 && u <= loop[1] + 1)
+                        || ((Math.abs(u - loop[0]) <= 1 || Math.abs(u - loop[1]) <= 1) && Math.abs(v) <= loop[2] + 1);
+                if (!onWalk && u < far - 7) {
+                    d.role(rift.x(u, v), y, rift.z(u, v), "court_junk");
+                }
             }
+        }
+
+        /** How far either side the dais reaches. */
+        static int daisHalf(int hw) {
+            return Math.max(3, Math.min(5, hw - 2));
+        }
+
+        /** The king's walk round the court: {u nearest the gate end, u in front of the dais, v either side}. */
+        static int[] walkBox(int uc, int hl, int hw) {
+            int far = uc + hl - 1;
+            return new int[] {uc - hl + 3, far - 8, Math.max(1, hw - 3)};
+        }
+
+        /**
+         * Where the king sits ({@code u, v}: the seat's block, on the dais) and the points of his walk round the court
+         * in order (a loop starting in front of the dais), each {@code {u, v}} on the deck.
+         */
+        static int[][] walk(int uc, int hl, int hw) {
+            int[] b = walkBox(uc, hl, hw);
+            int mid = (b[0] + b[1]) / 2;
+            return new int[][] {{b[1], 0}, {b[1], -b[2]}, {mid, -b[2]}, {b[0], -b[2]}, {b[0], 0}, {b[0], b[2]},
+                {mid, b[2]}, {b[1], b[2]}};
         }
     }
 

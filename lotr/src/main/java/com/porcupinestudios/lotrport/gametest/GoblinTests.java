@@ -481,7 +481,10 @@ public final class GoblinTests {
         });
     }
 
-    /** The Great Goblin only on his throne, Gollum only by his lake, one of each at a time. */
+    /**
+     * Gollum only by his lake, one at a time; the Great Goblin never from the spawn tables (his throne seats him,
+     * {@code throne_kings/great_goblin.json}: one king, back five minutes after he dies).
+     */
     @GameTest(template = EMPTY, batch = "delves")
     public static void goblinSpawnsByZone(GameTestHelper helper) {
         for (String id : List.of("goblin_town", "goblin_towns")) {
@@ -498,15 +501,19 @@ public final class GoblinTests {
                 add(throne, DelveSpawns.pick(table, 180, "throne", random));
                 add(lake, DelveSpawns.pick(table, 77, "gollum_lake", random));
             }
-            if (town.contains("great_goblin") || town.contains("gollum") || throne.contains("gollum")) {
-                helper.fail(id + ": the Great Goblin or Gollum outside their zones: " + town + " " + throne);
+            if (town.contains("great_goblin") || throne.contains("great_goblin") || town.contains("gollum")
+                    || throne.contains("gollum")) {
+                helper.fail(id + ": the Great Goblin spawned, or Gollum outside his lake: " + town + " " + throne);
             }
-            if (id.equals("goblin_town") && (!throne.contains("great_goblin") || !lake.equals(Set.of("gollum")))) {
-                helper.fail("Goblin Town: throne " + throne + ", lake " + lake);
+            if (id.equals("goblin_town") && !lake.equals(Set.of("gollum"))) {
+                helper.fail("Goblin Town: lake " + lake);
             }
             for (DelveSpawns.Entry e : table.entries()) {
                 String n = e.npc().getPath();
-                if ((n.equals("great_goblin") || n.equals("gollum")) && e.maxAlive() != 1) {
+                if (n.equals("great_goblin")) {
+                    helper.fail(id + ": the Great Goblin is seated by his throne, not spawned: " + e);
+                }
+                if (n.equals("gollum") && e.maxAlive() != 1) {
                     helper.fail(id + ": " + n + " must be one at a time: " + e);
                 }
                 if (NpcData.type(e.npc()).isEmpty()) {

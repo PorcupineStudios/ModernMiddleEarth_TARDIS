@@ -50,6 +50,8 @@ public class RiggedNpc extends LotrNpc {
     private boolean wasHidden;
     private float hideNow;
     private float hidePrev;
+    private float sitNow;
+    private float sitPrev;
 
     /** A foot landing, for the client's effects. */
     public record Footfall(RiggedNpc npc, int leg, double x, double y, double z, float heavy, float scale) {}
@@ -150,6 +152,10 @@ public class RiggedNpc extends LotrNpc {
         float u = hideProgress(partial);
         b.hide = u <= 0 ? 0 : smooth(Math.min(1, u / CROUCH));
         b.airborne = !onGround() && !isInWater() && !onClimbable() && getDeltaMovement().y < -0.2;
+        b.sit = sitProgress(partial);
+        if (b.sit > 0) {
+            b.airborne = false;
+        }
         return b;
     }
 
@@ -163,6 +169,7 @@ public class RiggedNpc extends LotrNpc {
         if (sk.def.hide().isPresent()) {
             hideTick(sk.def.hide().get());
         }
+        seatTick(sk.def.seat().orElse(null));
         RigState.Body b = body(1f);
         RigDef.Gait gait = sk.def.gait();
         state.tick(b, this::groundHeight, (leg, x, y, z) -> landed(gait, leg, x, y, z, b.scale));
@@ -268,6 +275,63 @@ public class RiggedNpc extends LotrNpc {
         }
     }
 
+    /** Whether it wants to sit (synced state {@code rig_seated}, set by its behaviour); see {@link #sitProgress}. */
+    public boolean seated() {
+        return state(SEATED) > 0.5f;
+    }
+
+    /** Sits down (true) or gets up (false), facing {@code yaw} while it sits (server). */
+    public void setSeated(boolean sit, float yaw) {
+        if (sit) {
+            setState(SEAT_YAW, yaw);
+        }
+        setState(SEATED, sit ? 1f : 0f);
+    }
+
+    /** How far into sitting, 0 standing to 1 seated, interpolated; both sides step it the same way. */
+    public float sitProgress(float partial) {
+        return Mth.lerp(partial, sitPrev, sitNow);
+    }
+
+    /** Synced state names for the seat. */
+    public static final String SEATED = "rig_seated";
+    public static final String SEAT_YAW = "rig_seat_yaw";
+
+    /**
+     * Sitting on a seat (the Goblin King on his throne): its behaviour sets {@code rig_seated}; both sides then step
+     * the sit over the rig's seat {@code ticks}. While it sits, sits down or gets up it holds still, facing the seat's
+     * way (its head still turns to look about). A creature loaded or first seen seated is already sat down.
+     */
+    private void seatTick(@Nullable RigDef.Seat seat) {
+        if (tickCount <= 1 && seated()) {
+            sitNow = 1;
+            sitPrev = 1;
+        }
+        sitPrev = sitNow;
+        float step = 1f / Math.max(1, seat == null ? 1 : seat.ticks());
+        sitNow = seated() ? Math.min(1, sitNow + step) : Math.max(0, sitNow - step);
+        if (sitNow <= 0 && sitPrev <= 0) {
+            return;
+        }
+        float yaw = state(SEAT_YAW);
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        yBodyRotO = yaw;
+        yRotO = yaw;
+        if (!level().isClientSide) {
+            getNavigation().stop();
+            setDeltaMovement(new net.minecraft.world.phys.Vec3(0, Math.min(0, getDeltaMovement().y), 0));
+        }
+    }
+
+    /** A sitting king isn't shoved off his throne. */
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (sitNow <= 0) {
+            super.knockback(strength, x, z);
+        }
+    }
+
     /** The block a hiding creature looks like (stone if the rig names an unknown one). */
     public static BlockState hideBlock(RigDef.Hide hide) {
         return block(hide.block());
@@ -340,7 +404,7 @@ public class RiggedNpc extends LotrNpc {
 
     @Override
     public boolean isPushable() {
-        return hideNow <= 0 && super.isPushable();
+        return hideNow <= 0 && sitNow <= 0 && super.isPushable();
     }
 
     @Override

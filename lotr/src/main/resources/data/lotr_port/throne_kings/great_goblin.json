@@ -1,0 +1,7 @@
+{
+  "delve": "lotr_port:goblin_town",
+  "npc": "lotr_port:great_goblin",
+  "respawn_ticks": 6000,
+  "near": 96,
+  "seat_forward": 0.25
+}

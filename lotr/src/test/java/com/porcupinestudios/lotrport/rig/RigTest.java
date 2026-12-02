@@ -37,7 +37,8 @@ class RigTest {
             }
         }
         return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("thorax"),
-                Optional.empty(), legs, RigDef.Gait.DEFAULT, List.of(), List.of(), List.of(), Optional.empty());
+                Optional.empty(), legs, RigDef.Gait.DEFAULT, List.of(), List.of(), List.of(), Optional.empty(),
+                Optional.empty());
     }
 
     static final RigState.Ground FLAT = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
@@ -156,7 +157,7 @@ class RigTest {
         RigDef d = spider();
         RigDef withTail = new RigDef(d.npcTypes(), d.texture(), d.scale(), d.scaleState(), d.bones(), d.body(),
                 d.look(), d.legs(), d.gait(), d.sways(), List.of(new RigDef.Chain(List.of("thorax"), 0.5f, 0.2f, 0)),
-                d.parts(), d.hide());
+                d.parts(), d.hide(), d.seat());
         RigState state = new RigState(new RigSkeleton(withTail));
         RigState.Body body = new RigState.Body();
         state.tick(body, FLAT, null);
@@ -239,6 +240,65 @@ class RigTest {
                     assertTrue(m.isFinite(), f + ": finite pose at tick " + t);
                 }
             }
+        }
+    }
+
+    /**
+     * The Great Goblin sits on his throne: standing on a seat half a block over the floor in front, sitting sinks his
+     * hips, his feet go forward off the seat down onto the floor, the pose stays finite all the way, he leans forward
+     * half way (getting up) and is upright again seated.
+     */
+    @Test
+    void goblinKingSitsOnHisSeat() throws java.io.IOException {
+        String json = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/data/lotr_port/rig/goblin_king.json"));
+        RigDef def = RigDef.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString(json)).getOrThrow();
+        assertTrue(def.seat().isPresent(), "the king's rig has a seat");
+        RigSkeleton sk = new RigSkeleton(def);
+        // the seat: up to 0.75 in front of him its top is the ground (0), past it the floor half a block down
+        RigState.Ground seat = (x, z, top, bottom) -> {
+            double h = z <= 0.75 ? 0 : -0.5;
+            return h <= top && h >= bottom ? h : Double.NaN;
+        };
+        RigState state = new RigState(sk);
+        RigPose pose = new RigPose(sk);
+        RigState.Body body = new RigState.Body();
+        body.scale = def.scale();
+        int hips = sk.bone("hips");
+        int head = sk.bone("head");
+        float lastHips = Float.MAX_VALUE;
+        float headMid = 0;
+        float headSeated = 0;
+        for (int t = 0; t <= 50; t++) {
+            body.sit = t / 50f;
+            body.age = t;
+            state.tick(body, seat, null);
+            pose.pose(state, body, 1, true);
+            for (org.joml.Matrix4f m : pose.bones) {
+                assertTrue(m.isFinite(), "finite pose sitting at " + body.sit);
+            }
+            float y = pose.bones[hips].m31();
+            assertTrue(y <= lastHips + 1e-4f, "the hips only ever go down sitting: " + y + " after " + lastHips);
+            lastHips = y;
+            if (t == 25) {
+                headMid = pose.bones[head].m32();
+            }
+            if (t == 50) {
+                headSeated = pose.bones[head].m32();
+            }
+        }
+        assertEquals(sk.restWorld[hips].m31() - sk.seatDrop, lastHips, 0.05f, "seated hips sink by the seat's drop");
+        assertTrue(headMid > headSeated + 0.1f, "he leans forward half way: head z " + headMid + " vs " + headSeated);
+        for (int i = 0; i < sk.legs.length; i++) {
+            RigState.LegState l = state.legs[i];
+            assertTrue(l.seated, "leg " + i + " has a seated spot");
+            assertEquals(-0.5, l.seat.y, 1e-6, "leg " + i + " rests on the floor in front of the seat");
+            assertTrue(l.seat.z > 0.75, "leg " + i + " rests in front of the seat: " + l.seat.z);
+            // the foot's lower bone reaches down to it: its tip (rig space, unscaled) near the floor
+            org.joml.Vector3f tip = pose.bones[sk.legs[i].lower()].transformPosition(
+                    new org.joml.Vector3f(sk.legs[i].footLocal()));
+            assertEquals(-0.5 / def.scale(), tip.y, 0.08, "leg " + i + "'s foot on the floor: " + tip);
         }
     }
 }

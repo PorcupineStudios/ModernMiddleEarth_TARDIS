@@ -41,6 +41,8 @@ public final class RigState {
         public float hide;
         /** Off the ground (flying, falling, swimming): feet hang instead of stepping. */
         public boolean airborne;
+        /** How far into sitting on its seat, 0 standing to 1 seated, linear (the pose eases it). */
+        public float sit;
     }
 
     public final class LegState {
@@ -48,6 +50,9 @@ public final class RigState {
         final Vector3d from = new Vector3d();
         final Vector3d to = new Vector3d();
         public boolean stepping;
+        /** Where the foot goes while seated (on the floor in front of the seat); valid while {@code seated}. */
+        public final Vector3d seat = new Vector3d();
+        public boolean seated;
         float t;
         float dt;
         boolean placed;
@@ -127,6 +132,7 @@ public final class RigState {
                 l.placed = true;
             }
         }
+        seatFeet(body, ground, world, s);
         if (body.airborne) {
             settleBody(body, world, g);
             chains(body);
@@ -184,6 +190,27 @@ public final class RigState {
         }
         settleBody(body, world, g);
         chains(body);
+    }
+
+    /**
+     * While it sits (or gets up), where each foot rests: out and forward of where it stands by the seat's
+     * {@code feet}, on the highest ground from a little over the seat down to {@code reach} under it.
+     */
+    private void seatFeet(Body body, Ground ground, Matrix4d world, float s) {
+        boolean sitting = body.sit > 0 && skeleton.def.seat().isPresent();
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            l.seated = sitting;
+            if (!sitting) {
+                continue;
+            }
+            RigSkeleton.Leg leg = skeleton.legs[i];
+            float out = Math.signum(leg.home().x) * skeleton.seatFeet.x;
+            Vector3d p = world.transformPosition(new Vector3d(leg.home().x + out, 0, leg.home().z + skeleton.seatFeet.z));
+            double h = ground.height(p.x, p.z, body.y + 0.25 * s, body.y - skeleton.seatReach * s);
+            p.y = Double.isNaN(h) ? body.y : h;
+            l.seat.set(p);
+        }
     }
 
     /** How overdue a foot is for a step: distance to its spot over the step distance (lower bar while standing). */

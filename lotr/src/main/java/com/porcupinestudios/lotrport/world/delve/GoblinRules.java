@@ -246,6 +246,88 @@ public final class GoblinRules {
         return null;
     }
 
+    // ---- the Great Goblin's court (Aaron 2026-12-02) ----
+
+    /** How much air the Great Goblin needs over where he walks and sits (he stands about five and a half high). */
+    static final int KING_HEAD_ROOM = 6;
+
+    /**
+     * Null if the throne suits its king, else what is wrong: his seat is a slab on the dais with head room over it,
+     * every point of his walk round the court is open floor with head room, and so is the straight way between each
+     * point and the next and from the front of the dais to his seat.
+     */
+    public static String checkThrone(JsonObject spec, long seed, Ground ground) {
+        DelveSpec s = DelveSpec.parse(spec);
+        int[] anchor = J.ints(spec.getAsJsonArray("anchor"));
+        DelvePlan plan = GoblinPlanner.plan(s, seed, ground, anchor[0], anchor[1]);
+        if (plan == null || plan.doorway("throne_seat") == null) {
+            return "no throne seat";
+        }
+        int[] seat = plan.doorway("throne_seat");
+        List<int[]> walk = new ArrayList<>();
+        for (int i = 0; plan.doorway("throne_walk_" + i) != null; i++) {
+            walk.add(plan.doorway("throne_walk_" + i));
+        }
+        if (walk.size() < 4) {
+            return "the king's walk has only " + walk.size() + " points";
+        }
+        int r = 40;
+        MemoryCanvas c = new MemoryCanvas(seat[0] - r, seat[2] - r, seat[0] + r, seat[2] + r, ground);
+        plan.build(c);
+        Mat m = c.at(seat[0], seat[1], seat[2]);
+        if (m == null || !m.id.endsWith("_slab")) {
+            return "the throne's seat at " + seat[0] + " " + seat[1] + " " + seat[2] + " is " + m + ", not a slab";
+        }
+        for (int y = seat[1] + 1; y <= seat[1] + KING_HEAD_ROOM; y++) {
+            if (c.solid(seat[0], y, seat[2])) {
+                return "no head room over the throne at y " + y + ": " + c.at(seat[0], y, seat[2]);
+            }
+        }
+        for (int i = 0; i < walk.size(); i++) {
+            int[] a = walk.get(i);
+            int[] b = walk.get((i + 1) % walk.size());
+            String wrong = openLine(c, a[0], a[2], b[0], b[2], a[1]);
+            if (wrong != null) {
+                return "the king's walk from point " + i + ": " + wrong;
+            }
+        }
+        // in front of the dais up to the seat: the deck, the dais step and floor, all with head room
+        int[] front = walk.get(0);
+        int steps = Math.max(Math.abs(seat[0] - front[0]), Math.abs(seat[2] - front[2]));
+        for (int k = 0; k < steps; k++) {
+            int x = front[0] + Integer.signum(seat[0] - front[0]) * k;
+            int z = front[2] + Integer.signum(seat[2] - front[2]) * k;
+            int y = front[1];
+            while (y < front[1] + 3 && c.solid(x, y, z)) {
+                y++;
+            }
+            for (int yy = y; yy < y + KING_HEAD_ROOM; yy++) {
+                if (c.solid(x, yy, z)) {
+                    return "the way up to the throne is blocked at " + x + " " + yy + " " + z + ": " + c.at(x, yy, z);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether every column on a straight line has floor under {@code y} and head room from it; null if so. */
+    private static String openLine(MemoryCanvas c, int x0, int z0, int x1, int z1, int y) {
+        int n = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+        for (int k = 0; k <= n; k++) {
+            int x = (int) Math.round(x0 + (x1 - x0) * (double) k / Math.max(1, n));
+            int z = (int) Math.round(z0 + (z1 - z0) * (double) k / Math.max(1, n));
+            if (!c.solid(x, y - 1, z)) {
+                return "no floor at " + x + " " + (y - 1) + " " + z;
+            }
+            for (int yy = y; yy < y + KING_HEAD_ROOM; yy++) {
+                if (c.solid(x, yy, z)) {
+                    return "blocked at " + x + " " + yy + " " + z + ": " + c.at(x, yy, z);
+                }
+            }
+        }
+        return null;
+    }
+
     // ---- the scaffolding's walkability (Aaron 2026-12-01, issue #157) ----
 
     /** Blocks that are the rock (or rock put back), not the scaffolding: what unwritten blocks are too. */

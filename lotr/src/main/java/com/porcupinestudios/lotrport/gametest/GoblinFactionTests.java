@@ -47,7 +47,7 @@ public final class GoblinFactionTests {
 
     @GameTest(template = EMPTY)
     public static void goblinNpcsUseTheGoblinBody(GameTestHelper helper) {
-        for (String id : List.of("goblin", "goblin_archer", "great_goblin")) {
+        for (String id : List.of("goblin", "goblin_archer")) { // the Great Goblin has his own rig (GoblinKingTests)
             NpcType type = NpcData.type(LotrPort.id(id)).orElse(null);
             helper.assertTrue(type != null, "no NPC type " + id);
             helper.assertTrue(type.faction().filter(GOBLINS::equals).isPresent(), id + " isn't a goblin");

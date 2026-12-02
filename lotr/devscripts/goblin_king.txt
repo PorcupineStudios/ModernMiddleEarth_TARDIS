@@ -1,0 +1,66 @@
+# The Great Goblin (lotr_port:great_goblin) on his throne in Goblin Town, for the "UI screenshots" workflow: the king
+# seated (from the middle of his court, then from the side and close), told to get up (/lotr_throne walk): rising,
+# leaning forward over his knees half way, standing, walking his loop round the deck, then back on his seat. THE town's
+# axis runs east-west and the throne is at its east end, so from the court's middle the king is 9 blocks east.
+# The race picker opens on first entering Middle-earth, so the screen is closed before every shot.
+wait 200
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 18000
+/weather clear
+hud off
+/lotr_delve goto lotr_port:goblin_town throne
+wait 900
+close
+/effect give @p minecraft:night_vision infinite 0 true
+/lotr_throne seat
+wait 80
+/tp @p ~ ~1 ~ -90 8
+wait 40
+close
+wait 10
+shot king_seated_court
+/tp @p ~6 ~1 ~6 -150 12
+wait 40
+close
+wait 10
+shot king_seated_close
+/tp @p ~3 ~ ~1 180 12
+wait 30
+close
+wait 10
+shot king_seated_side
+/lotr_throne walk
+wait 22
+close
+shot king_rising_lean
+wait 14
+close
+shot king_rising
+wait 30
+close
+shot king_standing
+/tp @p ~-12 ~2 ~-8 -60 15
+wait 80
+close
+shot king_walking_1
+wait 80
+close
+shot king_walking_2
+wait 120
+close
+shot king_walking_3
+wait 200
+close
+shot king_walking_4
+wait 400
+close
+shot king_court_later
+wait 600
+/lotr_throne info
+close
+shot king_back_on_throne
+/lotr_throne walk
+wait 1600
+close
+shot king_back_on_throne_2
