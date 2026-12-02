@@ -15,6 +15,10 @@ final class Edge {
     final int bRow;
     final double weight;
     boolean route;
+    /** 0 a side passage, 1 a side road, 2 the great road. */
+    int tier;
+    /** Which way the road's floor arrows point: +1 towards {@link #b}, -1 towards {@link #a}, 0 none. */
+    int forward;
     boolean removed = true;
 
     Edge(Node a, Node b, int dir, int aCol, int aRow, int bCol, int bRow, double weight) {

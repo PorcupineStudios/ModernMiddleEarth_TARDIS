@@ -65,6 +65,26 @@ public final class DelveTests {
         helper.succeed();
     }
 
+    /**
+     * Issue: Aaron 2026-12-02, one hidden route through the whole range was too hard to find without guidance. Done
+     * when the great road runs the whole route with floor arrows, mostly in long straight runs; the side roads reach
+     * the Endless Stair and the deep landmarks; and from every room the waymarks lead back to a road.
+     */
+    @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 400)
+    public static void moriaRoadsLeadTheWay(GameTestHelper helper) {
+        DelvePlan plan = plan(helper);
+        List<String> problems = plan.roadProblems();
+        if (!problems.isEmpty()) {
+            helper.fail("Moria's roads: " + String.join("; ", problems.subList(0, Math.min(5, problems.size()))));
+        }
+        int[] turns = plan.routeTurns();
+        if (turns[1] > 0 && turns[0] * 3 > turns[1]) {
+            helper.fail("the great road turns " + turns[0] + " times in " + turns[1] + " corridors");
+        }
+        LotrPort.LOG.info("[delve test] Moria's great road: {} turns in {} corridors", turns[0], turns[1]);
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY, batch = "delves", timeoutTicks = 400)
     public static void moriaStaysUnderTheMountain(GameTestHelper helper) {
         DelvePlan plan = plan(helper);

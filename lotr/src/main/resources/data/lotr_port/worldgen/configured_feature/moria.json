@@ -21,12 +21,63 @@
       "half_width": 800,
       "decay": 0.7,
       "maze": {
-        "route_wiggle": 1.2,
+        "route_wiggle": 0.6,
         "stair_cost": 4,
         "prune_passes": 10
       },
+      "roads": {
+        "great": {
+          "style": "great_road",
+          "hewn_style": "hewn_road",
+          "turn_cost": 4,
+          "wiggle": 0.5,
+          "marks": 8
+        },
+        "halls": {
+          "every": [
+            4,
+            7
+          ],
+          "rooms": {
+            "pillar_room": 3,
+            "chamber": 1
+          }
+        },
+        "side": {
+          "style": "dwarven_wide",
+          "hewn_style": "hewn_road",
+          "turn_cost": 3,
+          "wiggle": 0.8,
+          "marks": 12
+        },
+        "to": [
+          "endless_stair",
+          "great_cavern",
+          "mithril_deeps"
+        ],
+        "count": 60,
+        "length": [
+          5,
+          12
+        ],
+        "spread": 6,
+        "avenues": [
+          0.08,
+          0.92
+        ],
+        "waymarks": 0.9
+      },
       "templates": "delve/moria",
       "styles": {
+        "great_road": {
+          "palette": "dwarven",
+          "hewn": false,
+          "width": 9,
+          "height": 9,
+          "rib": 4,
+          "roughness": 0,
+          "lights": 0.2
+        },
         "dwarven_wide": {
           "palette": "dwarven",
           "hewn": false,
@@ -61,6 +112,15 @@
           "height": 5,
           "rib": 10,
           "roughness": 1.5,
+          "lights": 0
+        },
+        "hewn_road": {
+          "palette": "deeps",
+          "hewn": true,
+          "width": 7,
+          "height": 6,
+          "rib": 6,
+          "roughness": 0.5,
           "lights": 0
         }
       },
@@ -188,7 +248,7 @@
         {
           "name": "level_1",
           "floor": 74,
-          "style": "dwarven_wide",
+          "style": "dwarven",
           "floor_jitter": 2,
           "room_chance": 0.35,
           "dead_end_rooms": 0.85,
@@ -208,7 +268,7 @@
         {
           "name": "level_2",
           "floor": 98,
-          "style": "dwarven_wide",
+          "style": "dwarven",
           "floor_jitter": 2,
           "room_chance": 0.35,
           "dead_end_rooms": 0.85,
@@ -228,7 +288,7 @@
         {
           "name": "level_3",
           "floor": 122,
-          "style": "dwarven_wide",
+          "style": "dwarven",
           "floor_jitter": 2,
           "room_chance": 0.35,
           "dead_end_rooms": 0.85,
@@ -1526,6 +1586,31 @@
               "block": "lotr_port:dwarven_pillar",
               "weight": 1
             }
+          ],
+          "waymark": [
+            {
+              "block": "lotr_port:glowing_dwarven_brick",
+              "weight": 3
+            },
+            {
+              "block": "lotr_port:silver_trimmed_dwarven_brick",
+              "weight": 1
+            }
+          ],
+          "road_mark": [
+            {
+              "block": "lotr_port:gold_trimmed_dwarven_brick",
+              "weight": 2
+            },
+            {
+              "block": "lotr_port:silver_trimmed_dwarven_brick",
+              "weight": 2
+            },
+            {
+              "block": "lotr_port:cracked_dwarven_brick",
+              "weight": 1,
+              "decay": 1
+            }
           ]
         },
         "deeps": {
@@ -1626,6 +1711,16 @@
             {
               "block": "lotr_port:mithril_ore",
               "weight": 0.6
+            }
+          ],
+          "road_mark": [
+            {
+              "block": "minecraft:smooth_stone",
+              "weight": 3
+            },
+            {
+              "block": "minecraft:polished_andesite",
+              "weight": 1
             }
           ]
         },

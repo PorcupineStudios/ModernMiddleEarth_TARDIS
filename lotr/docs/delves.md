@@ -10,6 +10,35 @@ orc camps; how ruined is one `decay` number so a restored Moria can reuse the pl
 plus .nbt rooms** built in game; the way through is a **hidden route in a maze** (one guaranteed route, unmarked,
 winding between levels; side passages loop, dead-end or end in collapses).
 
+Aaron 2026-12-02: one hidden route through the whole range is too hard to find without an in-game guide. So the
+maze now has **roads** (see "Roads and waymarks" below): the hidden route became the great road, wide, lit, with
+arrows in its floor, through halls; every level has an avenue along it; side roads reach the landmarks and strike
+into the side mines; and in every room off the roads a glowing carved lintel marks the doorway back to the nearest
+road. The side mines stay a maze.
+
+## Moria in the books (what the layout follows)
+Legacy (1.7.10) had no Moria at all: the Misty Mountains were a plain biome, and its only underground complex was the
+small random dwarven mine (`LOTRMapGenDwarvenMine`: corridors, crossings and stairs grown 12 steps from an entrance,
+within 80 blocks; Iron Hills, Blue Mountains and Erebor, ruined in the Grey Mountains). So the layout follows Tolkien
+(*The Fellowship of the Ring*, "A Journey in the Dark" and "The Bridge of Khazad-dum"):
+- The **West-gate** (Doors of Durin) faces west over Hollin at the end of the old road up the Sirannon; inside, a
+  stair of some two hundred broad steps climbs to a level passage. Gandalf leads east along the main way "that
+  seemed to go east", passing arches, side passages and stairs; a narrow fissure crossed by a jump; the guardroom
+  with the deep well; at a three-way arch he takes the right-hand way, which climbs.
+- The **Twenty-first Hall of the North-end** is "on the seventh level, six above the level of the Gates"; the
+  **Chamber of Mazarbul** (Balin's tomb, the Book of Mazarbul) opens off its north side. Halls are numbered by
+  district (the North-end has at least twenty-one), which is why the great road passes through halls at intervals.
+- From Mazarbul the way goes down long stairs, east and south, to the **Second Hall**, many-pillared, "below the
+  level of the Gates", cut across at its east end by a fiery chasm; the **Bridge of Khazad-dum**, a slender arch
+  without kerb or rail, crosses it; beyond, the **First Hall** and the broken **Great Gates** open on the
+  **Dimrill Dale**, with steps down. (Our `dwarrowdelf` set piece is this Second Hall; "Dwarrowdelf" is Moria's own
+  name.)
+- Below the Gates are the **Deeps**: the mithril mines, where the Balrog woke. The **Endless Stair** climbs from the
+  lowest dungeon to Durin's Tower on the summit of Zirakzigil (Celebdil).
+- The dwarves kept roads, halls and stairs in order and the city was easily travelled when lit and peopled; it was
+  dark and orc-haunted when the Fellowship crossed, and Gandalf found the way by memory and a feel for direction.
+  Hence: a clear dwarven road network (the great road, avenues), with the maze in the side mines and older workings.
+
 ## Where things are
 - Code: `lotr/src/main/java/com/porcupinestudios/lotrport/world/delve/`. Everything but `DelveFeature` and
   `DelveCommand` is plain Java with no Minecraft classes: the planner and builders can run (and be tested or previewed)
@@ -19,7 +48,7 @@ winding between levels; side passages loop, dead-end or end in collapses).
   `#lotr_port:middle_earth` biome, step `underground_structures`; chunks outside the plan's box return at once).
 - Loot: `loot_table/chests/moria_hoard|moria_store|moria_looted.json`.
 - Template rooms: `structure/delve/moria/**.nbt` (any namespace; folder is the spec's `templates`).
-- Tests: `gametest/DelveTests` (route gate to gate over 3+ levels, rooms stay under the mountain, the plan is the
+- Tests: `gametest/DelveTests` (route gate to gate over 3+ levels, the roads and waymarks lead the way, rooms stay under the mountain, the plan is the
   same twice, every palette block and loot table exists, the West-gate doors and the Dwarrowdelf's pillars build).
   The CI world check (`WorldCheck.moriaIsBuilt`) generates the real West-gate chunk and checks the doors stand in
   the doorway with the passage open behind. Screenshot script: `lotr/devscripts/moria.txt`.
@@ -39,16 +68,44 @@ winding between levels; side passages loop, dead-end or end in collapses).
 3. **Maze nodes**: every other open cell. Candidate ways: corridors between neighbouring cells of a level (a set
    piece only on its `doors` sides; a gate only from its innermost cell), stairwells between the same cell on two
    levels (each with chance `stairs`), the Endless Stair's landings.
-4. **Hidden route**: Dijkstra with random weights (`route_wiggle`, stairs cost `stair_cost`) from each set piece
-   with a `route` number to the next (gates 0 and 6; other set pieces are avoided). Then Kruskal over the rest
-   (route first), cells cut off from the route dropped, `prune_passes` passes removing dead ends with chance `prune`,
-   and some dead ends joined back as `loops`.
+4. **Great road and side roads** (with `roads`; without it, the old hidden route): the great road runs from each set
+   piece with a `route` number to the next (gates 0 and 6; other set pieces are avoided), found by a Dijkstra over
+   (cell, heading) where a corridor costs 1 and a stair `stair_cost`, both stretched by up to the tier's `wiggle`,
+   and every turn costs `turn_cost`, so it runs in long straight legs. Then side roads (see "Roads and waymarks").
+   Then Kruskal over the rest (roads first), cells cut off dropped, `prune_passes` passes removing dead ends with
+   chance `prune` (never on a road), some dead ends joined back as `loops`, and each node off the roads gets its way
+   home (the first step of its fewest-steps way to a road).
 5. **What each node becomes**: a stair landing if it has a stair; else a room with chance `room_chance`
    (`dead_end_rooms` for dead ends) of a kind from the level's `rooms` weights, else a junction. Rooms get a size and
    height from the kind, a jitter in their cell, a floor offset of up to `floor_jitter` (corridors climb with stairs).
 6. **Pieces**, built in order: corridors (0), rooms/stairwells/templates (1), set pieces (2). Indexed per cell, so
    a chunk finds its few pieces at once. Every random choice while building is a hash of the world position, so it
    doesn't matter which chunk is generated first.
+
+## Roads and waymarks (`roads`, 2026-12-02)
+- **The great road** (`roads.great`): the route's corridors in style `style` (`great_road`: 9 wide, 9 high, a rib
+  every 4 with lamps) or `hewn_style` on hewn levels; its junctions are as wide; its nodes keep their level's floor
+  (no jitter) and get no random rooms. Every `halls.every` nodes (stairs and set pieces don't count) one becomes a
+  hall of a kind from `halls.rooms`, centred in its cell so the road runs straight through. Floor arrows (`road_mark`
+  chevrons, one every `marks` blocks) point along it towards the East-gate.
+- **Side roads** (`roads.side`, `dwarven_wide` on built levels): one from each set piece in `to` to the great road
+  (the Endless Stair, the Great Cavern, the Mithril Deeps); with `avenues` [from, to], one along each level from the
+  open cell nearest `from` of the way along the axis to the one nearest `to` (kept to that level), joined to the other
+  roads by the shortest side road; then `count` spurs, spread evenly over all road nodes (each at least `spread`
+  apart), each to a random cell of its level `length` cells away (avoiding the roads), ending in a room. Every side
+  road's arrows point the fewest steps, along roads, to the great road.
+- **Waymarks**: in every room, junction and stair landing off the roads, the doorway that leads to the nearest road
+  carries a carved lintel (`waymark`: glowing dwarven brick or silver-trimmed brick), with chance `waymarks` (0.9:
+  some are lost to ruin). Follow the lintels to a road, the arrows to the great road, and the great road's arrows to
+  the East-gate (against them to the West-gate). A landing whose way home is a stair has no lintel: take the stair.
+- Upper levels' side passages are now `dwarven` (5 wide), so the hierarchy reads: great road 9, side roads 7,
+  passages 5 (hewn deeps: roads 7, passages 5).
+- Measured outside the game (seed 12345, `javac` of the delve and map code with three stand-in Minecraft classes):
+  plan 1.9 s; great road 126 nodes, 4 turns in 115 corridors, 18 halls; 3 side roads to set pieces, 14 avenues, 60
+  spurs; of 19,500 nodes 2,400 are on a road and half are within 15 steps of one (90% within 51).
+  GameTest `moriaRoadsLeadTheWay` checks the great road has arrows along the whole route and turns at most once in
+  three corridors, every `to` set piece is on a road, and every node's waymarks lead to a road.
+- Tuning: fewer spurs or no `avenues` = more maze; `waymarks` 0 = no lintels; `marks` 0 = no arrows.
 
 ## Geometry rules worth knowing
 - Room interiors stay `margin` + 2 blocks inside their cell; corridors leave rooms through the middle of a side
@@ -78,7 +135,7 @@ winding between levels; side passages loop, dead-end or end in collapses).
   in ruin; -1 = lit lamps and gilding, only when intact). `ruin` numbers (rubble, rough walls, webs, broken pillars,
   collapsed dead ends) are multiplied by `decay`.
 - How much maze: `maze.prune_passes` and each level's `prune` (fewer = denser), `loops` (more = more ways round),
-  `stairs` (stairwells per cell), `room_chance`.
+  `stairs` (stairwells per cell), `room_chance`; how much guidance: `roads` (above).
 - Room kinds (`rooms`): `size`, `height`, and optional parts: `shape` (`built`, `mine`, `cavern`), `pillars`, `band`,
   `tomb`, `well`, `forge`, `lamps`, `chandelier`, `palette`, `roughness`, `veins`; `variants` with `dressing`
   (role, count, at `wall` | `corner` | `floor` | `center` | `ceiling`).
@@ -86,7 +143,8 @@ winding between levels; side passages loop, dead-end or end in collapses).
 - Palettes (`palettes`, may `extends` another): roles `wall`, `ceiling`, `floor`, `floor_alt`, `floor_trim`, `trim`,
   `carved`, `pillar`, `capital`, `chamfer`, `stairs`, `slab`, `rail`, `light`, `chandelier`, `chain`, `rough`,
   `rock`, `support`, `vein`, `rubble`, `rubble_top`, `web`, `tomb`, `tomb_top`, `water`, `lava`, `forge`, `anvil`,
-  `door`, `chasm_wall`, `bridge`, plus any dressing roles. Blocks are `ns:id[prop=value]`; properties a block doesn't
+  `door`, `chasm_wall`, `bridge`, `waymark` and `road_mark` (optional: without them no lintels or arrows), plus any
+  dressing roles. Blocks are `ns:id[prop=value]`; properties a block doesn't
   have are ignored; `keep` places nothing. A chest or barrel entry may carry `loot`.
 - Changes need a new world (or new chunks): the plan is per world seed and fixed while the server runs.
 

@@ -225,6 +225,78 @@ public final class DelvePlan {
         return (int) route.stream().map(n -> n.level.name()).distinct().count();
     }
 
+    /**
+     * What is wrong with the roads, empty if nothing: the great road must run the whole hidden route with arrows,
+     * every set piece the data names must sit on a road, and from every room and junction the waymarks (each
+     * node's way home) must lead to a road without going round in circles.
+     */
+    public List<String> roadProblems() {
+        List<String> out = new ArrayList<>();
+        DelveSpec.Roads roads = spec.roads;
+        if (roads == null) {
+            return out;
+        }
+        for (Edge e : edges) {
+            if (e.route && (e.tier != 2 || e.forward == 0)) {
+                out.add("route edge " + e.a + " - " + e.b + " is not great road with arrows");
+            }
+        }
+        for (String id : roads.to()) {
+            boolean placed = false;
+            boolean reached = false;
+            for (Node n : nodes) {
+                if (n.set != null && n.set.id().equals(id)) {
+                    placed = true;
+                    reached |= n.road;
+                }
+            }
+            if (placed && !reached) {
+                out.add("set piece " + id + " is on no road");
+            }
+        }
+        java.util.Set<Node> kept = new java.util.HashSet<>(nodes);
+        int lost = 0;
+        for (Node n : nodes) {
+            Node at = n;
+            int steps = 0;
+            while (!at.road && at.home != null && steps <= nodes.size()) {
+                at = at.home.other(at);
+                steps++;
+            }
+            if (!at.road || !kept.contains(at)) {
+                lost++;
+            }
+        }
+        if (lost > 0) {
+            out.add(lost + " nodes whose waymarks lead to no road");
+        }
+        return out;
+    }
+
+    /** How many times the great road changes heading, and how many corridors it runs (stairs not counted). */
+    public int[] routeTurns() {
+        int turns = 0;
+        int runs = 0;
+        int heading = -1;
+        for (int i = 0; i + 1 < route.size(); i++) {
+            Node a = route.get(i);
+            Node b = route.get(i + 1);
+            if (a.level != b.level) {
+                heading = -1;
+                continue;
+            }
+            int dx = Integer.signum(b.col - a.col);
+            int dz = Integer.signum(b.row - a.row);
+            int h = dx > 0 ? 1 : dx < 0 ? 3 : dz > 0 ? 2 : 0;
+            if (heading >= 0 && h != heading) {
+                turns++;
+            }
+            heading = h;
+            runs++;
+        }
+        return new int[] {turns, runs};
+    }
+
     public int nodeCount() {
         return nodes.size();
     }
