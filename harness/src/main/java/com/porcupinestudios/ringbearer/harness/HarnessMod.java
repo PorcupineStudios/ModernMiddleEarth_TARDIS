@@ -92,6 +92,40 @@ public final class HarnessMod {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<WagonWheelBlockEntity>> WAGON_WHEEL_BE = BLOCK_ENTITIES.register(
             "wagon_wheel", () -> BlockEntityType.Builder.of(WagonWheelBlockEntity::new, WAGON_WHEEL.get()).build(null));
+    /** Sails (harness/docs/sails.md): a fore-and-aft rig and a square one, facing the bow. */
+    public static final DeferredBlock<com.porcupinestudios.ringbearer.harness.sail.SailBlock> FORE_AND_AFT_SAIL =
+            BLOCKS.register("fore_and_aft_sail", () -> new com.porcupinestudios.ringbearer.harness.sail.SailBlock(
+                    BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
+    public static final DeferredBlock<com.porcupinestudios.ringbearer.harness.sail.SailBlock> SQUARE_SAIL =
+            BLOCKS.register("square_sail", () -> new com.porcupinestudios.ringbearer.harness.sail.SailBlock(
+                    BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
+    public static final Supplier<BlockItem> FORE_AND_AFT_SAIL_ITEM = ITEMS.registerSimpleBlockItem(FORE_AND_AFT_SAIL);
+    public static final Supplier<BlockItem> SQUARE_SAIL_ITEM = ITEMS.registerSimpleBlockItem(SQUARE_SAIL);
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<com.porcupinestudios.ringbearer.harness.sail.SailBlockEntity>> SAIL_BE =
+            BLOCK_ENTITIES.register("sail", () -> BlockEntityType.Builder.of(
+                    com.porcupinestudios.ringbearer.harness.sail.SailBlockEntity::new, FORE_AND_AFT_SAIL.get(),
+                    SQUARE_SAIL.get()).build(null));
+    /** A keel and a rudder (redstone turns it), under a ship, facing the bow. */
+    public static final DeferredBlock<com.porcupinestudios.ringbearer.harness.sail.KeelBlock> KEEL = BLOCKS.register(
+            "keel", () -> new com.porcupinestudios.ringbearer.harness.sail.KeelBlock(
+                    BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD), false));
+    public static final DeferredBlock<com.porcupinestudios.ringbearer.harness.sail.KeelBlock> RUDDER = BLOCKS.register(
+            "rudder", () -> new com.porcupinestudios.ringbearer.harness.sail.KeelBlock(
+                    BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).noOcclusion(), true));
+    public static final Supplier<BlockItem> KEEL_ITEM = ITEMS.registerSimpleBlockItem(KEEL);
+    public static final Supplier<BlockItem> RUDDER_ITEM = ITEMS.registerSimpleBlockItem(RUDDER);
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<com.porcupinestudios.ringbearer.harness.sail.KeelBlockEntity>> KEEL_BE =
+            BLOCK_ENTITIES.register("keel", () -> BlockEntityType.Builder.of(
+                    com.porcupinestudios.ringbearer.harness.sail.KeelBlockEntity::new, KEEL.get(), RUDDER.get()).build(null));
+    /** Sail rigs by block ({@code data/<ns>/sail_rig/}) and keels by block ({@code keel/}). */
+    public static final BlockData<com.porcupinestudios.ringbearer.harness.sail.SailRig> SAIL_RIGS = new BlockData<>(
+            "sail_rig", com.porcupinestudios.ringbearer.harness.sail.SailRig.CODEC,
+            com.porcupinestudios.ringbearer.harness.sail.SailRig::blocks);
+    public static final BlockData<com.porcupinestudios.ringbearer.harness.sail.KeelType> KEELS = new BlockData<>("keel",
+            com.porcupinestudios.ringbearer.harness.sail.KeelType.CODEC,
+            com.porcupinestudios.ringbearer.harness.sail.KeelType::blocks);
     /** Wheel behaviour by block ({@code data/<ns>/wheel/}) and slope contact by block ({@code slope_contact/}). */
     public static final BlockData<WheelType> WHEELS = new BlockData<>("wheel", WheelType.CODEC, WheelType::blocks);
     public static final BlockData<SlopeContact> SLOPE_CONTACTS = new BlockData<>("slope_contact", SlopeContact.CODEC,
@@ -126,6 +160,10 @@ public final class HarnessMod {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                 e.accept(HITCH_ITEM.get());
                 e.accept(WAGON_WHEEL_ITEM.get());
+                e.accept(FORE_AND_AFT_SAIL_ITEM.get());
+                e.accept(SQUARE_SAIL_ITEM.get());
+                e.accept(KEEL_ITEM.get());
+                e.accept(RUDDER_ITEM.get());
                 e.accept(OAK_SLOPE_ITEM.get());
                 e.accept(STONE_SLOPE_ITEM.get());
                 GENTLE_SLOPE_ITEMS.forEach(i -> e.accept(i.get()));
@@ -149,6 +187,8 @@ public final class HarnessMod {
             e.addListener(new DraughtAnimals());
             e.addListener(WHEELS);
             e.addListener(SLOPE_CONTACTS);
+            e.addListener(SAIL_RIGS);
+            e.addListener(KEELS);
             e.addListener(new com.porcupinestudios.ringbearer.harness.draught.Driving.Data());
         });
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> e.registrar("1")

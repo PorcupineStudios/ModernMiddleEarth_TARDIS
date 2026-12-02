@@ -21,5 +21,14 @@
   "curios.identifier.harness": "Harness",
   "message.ringbearer_harness.reins_taken": "You take up the reins: W to go (sprint to canter), S to stop and back, A/D to turn",
   "message.ringbearer_harness.reins_dropped": "You let go of the reins",
-  "message.ringbearer_harness.reins_nothing": "Nothing is hitched here to drive"
+  "message.ringbearer_harness.reins_nothing": "Nothing is hitched here to drive",
+  "block.ringbearer_harness.fore_and_aft_sail": "Fore-and-Aft Sail",
+  "block.ringbearer_harness.square_sail": "Square Sail",
+  "block.ringbearer_harness.keel": "Keel",
+  "block.ringbearer_harness.rudder": "Rudder",
+  "ringbearer_harness.configuration.sails": "Sails",
+  "ringbearer_harness.configuration.sable_sails_wind": "Wind on Create sails",
+  "ringbearer_harness.configuration.wind_scale": "Wind strength on sails",
+  "ringbearer_harness.configuration.sail_max_dv": "Sail steadiness limit",
+  "ringbearer_harness.configuration.rudder_degrees": "Rudder angle"
 }
