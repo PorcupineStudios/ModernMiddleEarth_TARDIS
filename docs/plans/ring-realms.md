@@ -44,6 +44,44 @@ Aaron, 2026-12-02:
 - **Inspirations:** RimWorld, Bannerlord (Mount and Blade), Dwarf Fortress.
 
 ### 2. Races, relations and prejudice
+Aaron, 2026-12-02:
+- **Three levels: race, subrace, rare species.**
+  - Races (Man, Dwarf, Elf, Hobbit, Orc...). Colonists are generalists: most can do most work. A race can be barred
+    from a work type or take a skill penalty in it.
+  - Subraces (Gondorian, Rohirrim...) inherit almost everything from their race and use LOTR's faction names. **Rolled
+    after the race**: a race with 10 subraces still has weight 1 in the first roll, then a second roll picks the
+    subrace. A subrace's skill changes are small. **The big difference is alignment.** Until fully acclimated to your
+    faction, they keep their home faction's grudges and opinions.
+  - Rare species (Trolls, Ents, Beornings...). They have custom behaviour outside the normal jobs, can be heavily
+    limited, and get special abilities. Each species has a cap per colony and its own housing rules.
+- **Other dimensions:** Narnia-style talking animals and fauns are on the roadmap, not now. Other mods must be able to
+  add races easily (hooks). **Colonists must handle changing dimensions.** A colony can live **inside the TARDIS** and
+  still detect and work exterior buildings (mines, forestry) outside the door. Oxygen Not Included: Spaced Out is a
+  reference.
+- **Mixed colonies:** all races can live together, with friction. Fights break out; soldiers keep the peace;
+  policies help cohesion.
+- **Prejudice changes over time.** It starts as the home faction's bias and acclimates toward your colony's
+  alignment. Traits raise or lower bigotry. Race hatreds can outlast acclimation (Elves and Orcs), and some pairs
+  are more neutral. Making opposed races get along is very hard and needs careful **neighbourhood placement**.
+  **Segregated workplaces and community buildings are always an option** (an Orc-only tavern).
+- **How dark: all of it.** That includes refusing to work beside a race, segregation, riots, expulsion, lynchings and
+  **slavery**. Slaves can't do every job and try to escape when they get a chance. **Slave handler** is a profession.
+  RimWorld's prisoners, slaves, executions and social fights are the reference.
+- **Race differences: all of them.** Lifespan, birth rate, diet, needs, skills, work speed, combat and day or night
+  activity all differ. Build style works through **beauty**: each race's own blocks raise its beauty need (Elves like
+  Elvish blocks). Alternative breeding for some races is wanted.
+- **Recruitment uses many weights:** the colony's location, who rules that land, your alignment, your race and more.
+  Special NPCs in the world offer **recruitment quests** gated by alignment. They join with better skills than
+  immigrants.
+- **Morality per colonist.** Good and evil mostly comes from players' roleplay, but each colonist has a good/evil value
+  that moves. Races have a **natural morality** it is pulled back toward and a **corruption resistance**. Policies
+  shift morality, which changes mood reactions to looting, executions, fights and so on.
+- **Diplomacy:** alliances, treaties, trade pacts, marriages (to an extent), vassals, tribute, and betrayal with
+  limits and warnings. Between players it's the same set, with players accepting or refusing.
+- **Mixed offspring:** not for every race. Men and Elves **rarely** have children; it is an event that gives every
+  Elf colonist a mood debuff. Subraces of one race interbreed, and their children are native to your kingdom.
+- **Bot rulers are generated**, with some canon lords' names among them. They age and die, and **players can take
+  their crown**: a multi-step questline lets a player become ruler of a realm they're pledged to (details later).
 ### 3. Colonies and living cities
 ### 4. Needs, moods and stats
 ### 5. Policies and government
@@ -60,16 +98,20 @@ Aaron, 2026-12-02:
 Round 1 answered 2026-12-02. Carried to later rounds: which schematic mod (integration), offline colonies
 (multiplayer), biome resources and footholds (economy).
 
-Round 2 (races, relations and prejudice), asked 2026-12-02:
+Round 2 answered 2026-12-02. Carried: the crown questline (conquest round); the TARDIS colony with
+exterior work sites (dimensions round); slavery, prisoners and executions as policies (policies round).
 
-1. Which races and cultures, and is culture separate from race?
-2. Races in other dimensions.
-3. Mixed colonies: allowed, limited or forbidden?
-4. How prejudice works and changes.
-5. How dark: riots, expulsions, thralls and slavery.
-6. What really differs between races.
-7. The player's own race and alignment.
-8. Good and evil: per colony, per realm, can it change?
-9. Relations between realms and between people.
-10. Mixed families.
-11. Bot rulers: canon lords or generated?
+Round 3 (colonies, living cities, needs, moods, stats), asked 2026-12-02:
+
+1. Founding and colony tiers.
+2. Claims and borders.
+3. What makes a city feel alive.
+4. Homes, districts and segregation zones.
+5. The needs list.
+6. Food and famine.
+7. Mood, breaks and inspirations.
+8. Skills and stats.
+9. Life cycle and education.
+10. Health, injury and disease.
+11. Revolts.
+12. Faith.
