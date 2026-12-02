@@ -261,7 +261,7 @@ platform ... respawn if killed or if he dies after 5 minutes". A boss fight come
   restart. Only looked at with a player within 3000 blocks of the delve's anchor (making the plan takes a while).
 - **Behaviour** (`ThroneBehaviour`, numbers in the NPC type's `behaviour_data`): seated, one tick in
   `throne_rise_chance` (4000: every 3-4 minutes on average) he gets up, walks `throne_walk_min`..`throne_walk_max`
-  points of the loop either way (speed `throne_walk_speed`), pausing `throne_pause_min`..`throne_pause_max` ticks at
+  points of the loop either way (speed `throne_walk_speed`, 0.5; a mob's walking pace goes with the square of its speed, so 0.15 left him rooted to the spot: CI 2026-12-02), pausing `throne_pause_min`..`throne_pause_max` ticks at
   each to look about, comes back to the front of the seat, turns to face out and sits back onto it, his feet staying where they stand. Something
   to fight gets him up and the usual fighting goals take over; then he goes back. His `Home` (seat, yaw, walk) is in
   his persistent data.

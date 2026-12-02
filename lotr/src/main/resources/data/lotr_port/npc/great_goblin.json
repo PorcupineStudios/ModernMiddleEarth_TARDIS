@@ -17,7 +17,7 @@
     "throne_walk_max": 6,
     "throne_pause_min": 40,
     "throne_pause_max": 160,
-    "throne_walk_speed": 0.15
+    "throne_walk_speed": 0.5
   },
   "sounds": {
     "ambient": "lotr_port:orc.say",
