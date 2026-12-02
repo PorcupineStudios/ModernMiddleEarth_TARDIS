@@ -114,44 +114,11 @@ public final class TimeHud {
     // ------------------------------------------------------------------ the glasses
 
     static void glasses(GuiGraphics g, Font font, TimeNet.View v, int screenW) {
-        vignette(g, g.guiWidth(), g.guiHeight());
+        vignette(g, g.guiWidth(), g.guiHeight(), 1);
         long run = TimeClient.ticks - TimeClient.viewAt;
         long now = v.now() + run;
         long head = Math.max(0, Math.min(now, v.head() + (long) v.speed() * run));
         long headDay = v.headDay() + (head - v.head());
-        Component stamp = TimeText.stamp(headDay);
-        Component ago = TimeText.ago(head, now);
-        Component speed = speedText(v.speed());
-        int w = Math.max(236, font.width(stamp) + font.width(ago) + font.width(speed) + 84);
-        int x = (screenW - w) / 2;
-        int y = 6;
-        TimeUi.panel(g, x, y, x + w, y + 44);
-        // the transport: rewind, pause / play, fast-forward; the one in use lit
-        int ix = x + 8;
-        int on = TimeUi.GOLD;
-        int off = TimeUi.FAINT;
-        TimeUi.iconFast(g, ix, y + 7, -1, v.speed() < 0 ? on : off);
-        if (v.speed() == 0) {
-            TimeUi.iconPlay(g, ix + 14, y + 7, 1, TimeUi.TEXT);
-        } else {
-            TimeUi.iconPause(g, ix + 14, y + 7, off);
-        }
-        TimeUi.iconFast(g, ix + 25, y + 7, 1, v.speed() > 1 ? on : off);
-        int tx = ix + 42;
-        g.drawString(font, stamp, tx, y + 7, TimeUi.GOLD, false);
-        g.drawString(font, ago, tx + font.width(stamp) + 6, y + 7, TimeUi.DIM, false);
-        g.drawString(font, speed, x + w - 8 - font.width(speed), y + 7, v.speed() == 0 ? TimeUi.DIM : TimeUi.TEXT,
-                false);
-        // the scrubber: the world's first tick on the left, now on the right, squeezed towards now
-        int sx = x + 8;
-        int sw = w - 16;
-        int sy = y + 22;
-        TimeUi.round(g, sx, sy, sx + sw, sy + 3, 1, 0xFF07090C);
-        float f = scrub(head, now);
-        int hx = sx + Math.round(sw * f);
-        g.fill(sx, sy, hx, sy + 3, TimeUi.GOLD_DEEP);
-        TimeUi.disc(g, hx + 0.5F, sy + 1.5F, 3.5F, TimeUi.GOLD);
-        TimeUi.disc(g, hx + 0.5F, sy + 1.5F, 1.5F, 0xFF1A1408);
         // what the keys do, or how much of the past is worked out
         String hint;
         if (v.loaded() < 1) {
@@ -165,6 +132,47 @@ public final class TimeHud {
                     TimeClient.FORWARD.getTranslatedKeyMessage(), TimeClient.TIMELINE.getTranslatedKeyMessage())
                     .getString();
         }
+        readout(g, font, screenW, head, headDay, now, v.speed(), speedText(v.speed()), hint);
+    }
+
+    /**
+     * The playhead readout (the glasses' and the timelapse's on the way through time): the transport, the playhead's
+     * clock, how long ago it is and its speed, the scrubber, and a line of {@code hint} under it.
+     */
+    static void readout(GuiGraphics g, Font font, int screenW, long head, long headDay, long now, long speed,
+            Component speedLabel, String hint) {
+        Component stamp = TimeText.stamp(headDay);
+        Component ago = TimeText.ago(head, now);
+        int w = Math.max(236, font.width(stamp) + font.width(ago) + font.width(speedLabel) + 84);
+        int x = (screenW - w) / 2;
+        int y = 6;
+        TimeUi.panel(g, x, y, x + w, y + 44);
+        // the transport: rewind, pause / play, fast-forward; the one in use lit
+        int ix = x + 8;
+        int on = TimeUi.GOLD;
+        int off = TimeUi.FAINT;
+        TimeUi.iconFast(g, ix, y + 7, -1, speed < 0 ? on : off);
+        if (speed == 0) {
+            TimeUi.iconPlay(g, ix + 14, y + 7, 1, TimeUi.TEXT);
+        } else {
+            TimeUi.iconPause(g, ix + 14, y + 7, off);
+        }
+        TimeUi.iconFast(g, ix + 25, y + 7, 1, speed > 1 ? on : off);
+        int tx = ix + 42;
+        g.drawString(font, stamp, tx, y + 7, TimeUi.GOLD, false);
+        g.drawString(font, ago, tx + font.width(stamp) + 6, y + 7, TimeUi.DIM, false);
+        g.drawString(font, speedLabel, x + w - 8 - font.width(speedLabel), y + 7, speed == 0 ? TimeUi.DIM
+                : TimeUi.TEXT, false);
+        // the scrubber: the world's first tick on the left, now on the right, squeezed towards now
+        int sx = x + 8;
+        int sw = w - 16;
+        int sy = y + 22;
+        TimeUi.round(g, sx, sy, sx + sw, sy + 3, 1, 0xFF07090C);
+        float f = scrub(head, now);
+        int hx = sx + Math.round(sw * f);
+        g.fill(sx, sy, hx, sy + 3, TimeUi.GOLD_DEEP);
+        TimeUi.disc(g, hx + 0.5F, sy + 1.5F, 3.5F, TimeUi.GOLD);
+        TimeUi.disc(g, hx + 0.5F, sy + 1.5F, 1.5F, 0xFF1A1408);
         TimeUi.small(g, font, hint, x + (w - TimeUi.smallWidth(font, hint)) / 2F, y + 32, TimeUi.FAINT);
     }
 
@@ -177,7 +185,7 @@ public final class TimeHud {
         return (float) (1 - Math.log1p(back / 200.0) / Math.log1p(now / 200.0));
     }
 
-    static Component speedText(int speed) {
+    static Component speedText(long speed) {
         if (speed == 0) {
             return Component.translatableWithFallback("tardis_rb.hud.paused", "Paused");
         }
@@ -187,11 +195,11 @@ public final class TimeHud {
         return Component.literal((speed < 0 ? "◀ " : "▶ ") + Math.abs(speed) + "×");
     }
 
-    /** A faint gold edge round the screen: what you see is the past. */
-    static void vignette(GuiGraphics g, int w, int h) {
+    /** A faint gold edge round the screen ({@code strength} 0-1): what you see is the past. */
+    static void vignette(GuiGraphics g, int w, int h, float strength) {
         int steps = 10;
         for (int i = 0; i < steps; i++) {
-            int c = TimeUi.alpha(0xFFE8C860, 0.10F * (1 - i / (float) steps));
+            int c = TimeUi.alpha(0xFFE8C860, 0.10F * strength * (1 - i / (float) steps));
             g.fill(i * 2, i * 2, w - i * 2, i * 2 + 2, c);
             g.fill(i * 2, h - i * 2 - 2, w - i * 2, h - i * 2, c);
             g.fill(i * 2, i * 2 + 2, i * 2 + 2, h - i * 2 - 2, c);

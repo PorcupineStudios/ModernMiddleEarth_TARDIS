@@ -444,33 +444,50 @@ public final class TimeNet {
     }
 
     /**
-     * A trip through time on foot (the Time Watch), for the client's transition: it started, how far the place it
-     * lands in is made ({@code ready}, 0-1), it arrived, or it was called off ({@code message} says why). {@code back}
-     * is a trip into the past (false: towards the present); {@code fromDay} and {@code toDay} are the clock readings
-     * of the moments it leaves and reaches; {@code minTicks} the shortest it lasts.
+     * A trip through time on foot (the Time Watch), for the client's transition: it started, how far it got
+     * ({@code progress}, 0-1 of the timelapse) and how far the place it lands in is made ({@code ready}, 0-1), it is
+     * about to step into the other world ({@code LAND}: the flash), it arrived, or it was called off ({@code message}
+     * says why). {@code back} is a trip into the past (false: towards the present); {@code timelapse} plays the
+     * recorder's changes round the traveller to the moment (false: the vortex). {@code fromDay} and {@code toDay} are
+     * the clock readings of the moments it leaves and reaches, {@code head} the timelapse's playhead and
+     * {@code headDay} its clock reading, {@code now} the present, {@code speed} how many ticks the playhead covers a
+     * tick; {@code minTicks} the shortest it lasts; {@code sunCycles} the most days and nights the sky turns
+     * through; {@code fogBlocks} how far fog lets the traveller see during the timelapse (the edge of what it shows;
+     * 0: no fog).
      */
-    public record Transit(int stage, boolean back, long fromDay, long toDay, float ready, int minTicks, String message)
-            implements CustomPacketPayload {
+    public record Transit(int stage, boolean back, boolean timelapse, long fromDay, long toDay, long head, long headDay,
+            long now, float speed, float progress, float ready, int minTicks, int sunCycles, int fogBlocks,
+            String message) implements CustomPacketPayload {
         public static final int START = 0;
         public static final int PROGRESS = 1;
         public static final int ARRIVE = 2;
         public static final int ABORT = 3;
+        public static final int LAND = 4;
         public static final Type<Transit> TYPE = new Type<>(TardisRB.id("time_transit"));
         public static final StreamCodec<FriendlyByteBuf, Transit> CODEC = CustomPacketPayload.codec(Transit::write,
                 Transit::new);
 
         private Transit(FriendlyByteBuf b) {
-            this(b.readVarInt(), b.readBoolean(), b.readLong(), b.readLong(), b.readFloat(), b.readVarInt(),
-                    b.readUtf(256));
+            this(b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readLong(), b.readLong(), b.readLong(),
+                    b.readLong(), b.readLong(), b.readFloat(), b.readFloat(), b.readFloat(), b.readVarInt(),
+                    b.readVarInt(), b.readVarInt(), b.readUtf(256));
         }
 
         private void write(FriendlyByteBuf b) {
             b.writeVarInt(stage);
             b.writeBoolean(back);
+            b.writeBoolean(timelapse);
             b.writeLong(fromDay);
             b.writeLong(toDay);
+            b.writeLong(head);
+            b.writeLong(headDay);
+            b.writeLong(now);
+            b.writeFloat(speed);
+            b.writeFloat(progress);
             b.writeFloat(ready);
             b.writeVarInt(minTicks);
+            b.writeVarInt(sunCycles);
+            b.writeVarInt(fogBlocks);
             b.writeUtf(message.length() > 256 ? message.substring(0, 256) : message, 256);
         }
 

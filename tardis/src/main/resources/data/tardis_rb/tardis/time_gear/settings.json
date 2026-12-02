@@ -30,6 +30,17 @@
     "min_ticks": 70,
     "home_ticks": 45,
     "max_ticks": 600,
-    "radius": 2
+    "radius": 2,
+    "rewind": {
+      "enabled": true,
+      "ticks": 130,
+      "home_ticks": 90,
+      "radius": 4,
+      "load_per_tick": 40,
+      "scale": 1200,
+      "sun_cycles": 2,
+      "fog": true,
+      "flash_ticks": 5
+    }
   }
 }

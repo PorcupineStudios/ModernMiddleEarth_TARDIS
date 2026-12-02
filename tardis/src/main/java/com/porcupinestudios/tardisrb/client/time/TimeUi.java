@@ -184,6 +184,32 @@ public final class TimeUi {
         }
     }
 
+    /** A full ring shading from {@code inner} at {@code r0} to {@code outer} at {@code r1} (a soft vignette). */
+    public static void glow(GuiGraphics g, float cx, float cy, float r0, float r1, int inner, int outer) {
+        Matrix4f m = g.pose().last().pose();
+        VertexConsumer v = buf(g);
+        int steps = 96;
+        for (int i = 0; i < steps; i++) {
+            double s = Math.PI * 2 * i / steps;
+            double e = Math.PI * 2 * (i + 1) / steps;
+            float sx = (float) Math.sin(s);
+            float sy = (float) -Math.cos(s);
+            float ex = (float) Math.sin(e);
+            float ey = (float) -Math.cos(e);
+            float[] x = {cx + sx * r0, cx + ex * r0, cx + ex * r1, cx + sx * r1};
+            float[] y = {cy + sy * r0, cy + ey * r0, cy + ey * r1, cy + sy * r1};
+            int[] c = {inner, inner, outer, outer};
+            float area = 0;
+            for (int k = 0; k < 4; k++) {
+                area += x[k] * y[(k + 1) % 4] - x[(k + 1) % 4] * y[k];
+            }
+            for (int k = 0; k < 4; k++) {
+                int j = area > 0 ? 3 - k : k; // the GUI's winding, as quad() turns it
+                v.addVertex(m, x[j], y[j], 0).setColor(c[j]);
+            }
+        }
+    }
+
     public static void disc(GuiGraphics g, float cx, float cy, float r, int color) {
         arc(g, cx, cy, 0, r, 0, Math.PI * 2, color);
     }

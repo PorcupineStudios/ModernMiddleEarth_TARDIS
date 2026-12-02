@@ -121,10 +121,11 @@ public final class WatchTravel {
         if (poor.isPresent()) {
             return poor.get();
         }
-        // the past is made while the traveller falls through the vortex (TimeTransit); the fare is paid on landing
+        // the past is made while the traveller watches the world rewind to it, or falls through the vortex
+        // (TimeTransit); the fare is paid on landing
         ServerLevel past = destination(player, to);
         effects(player, true);
-        TimeTransit.begin(player, past, Optional.of(to), GearTuning.get().transit().minTicks(), p -> {
+        TimeTransit.begin(player, past, Optional.of(to), p -> {
             Optional<Component> stop = refused(p).or(() -> fuelShort(p, TimeTravel.now(p.server), to));
             if (stop.isPresent()) {
                 return stop;
@@ -172,7 +173,7 @@ public final class WatchTravel {
                 ? PastWorlds.present(player.server, here.dimension()) : here.dimension();
         // its clock starts when the traveller lands (at the passage's shortest), so they arrive at the moment chosen,
         // not at the moment plus the passage; until then it is made a little before it
-        long lands = TimeTravel.now(player.server) + GearTuning.get().transit().minTicks();
+        long lands = TimeTravel.now(player.server) + TimeTransit.shortest(player, Optional.of(to));
         ServerLevel past = PastWorlds.open(player.server, source, player.getUUID(), to,
                 PastWorlds.sinceOf(player.server, player.getUUID(), to).orElse(lands));
         return past != null ? past : here;
@@ -192,7 +193,7 @@ public final class WatchTravel {
         ServerLevel present = PastWorlds.isPast(here.dimension()) ? Optional.ofNullable(player.server.getLevel(
                 PastWorlds.present(player.server, here.dimension()))).orElse(player.server.overworld()) : here;
         effects(player, true);
-        TimeTransit.begin(player, present, Optional.empty(), GearTuning.get().transit().homeTicks(), p -> {
+        TimeTransit.begin(player, present, Optional.empty(), p -> {
             Optional<Component> stop = refused(p);
             if (stop.isPresent()) {
                 return stop;

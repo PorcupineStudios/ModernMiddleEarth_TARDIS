@@ -65,12 +65,19 @@ public final class PastView {
         long seen;
         int age;
         boolean reset;
+        final int radius;
+        final int loadPerTick;
+        /** Steered by something else (a passage through time): no glasses, no keys, no present, no readout. */
+        final boolean scripted;
 
-        View(ResourceKey<Level> dim, long head, int speed) {
+        View(ResourceKey<Level> dim, long head, int speed, int radius, int loadPerTick, boolean scripted) {
             this.dim = dim;
             this.head = head;
             this.speed = speed;
             this.resume = speed;
+            this.radius = radius;
+            this.loadPerTick = loadPerTick;
+            this.scripted = scripted;
         }
     }
 
@@ -127,21 +134,61 @@ public final class PastView {
         }
         GearTuning.Glasses g = GearTuning.get().glasses();
         View old = VIEWS.get(player.getUUID());
+        if (old != null && old.scripted) {
+            return; // on the way through time: the passage has the lenses
+        }
         if (old != null && old.dim.equals(player.level().dimension())) {
             old.head = head;
             old.reset = true;
             return;
         }
-        View v = new View(player.level().dimension(), head, g.playIndex());
+        View v = new View(player.level().dimension(), head, g.playIndex(), g.radius(), g.loadPerTick(), false);
         v.seen = now;
         VIEWS.put(player.getUUID(), v);
         sendView(player, v);
     }
 
+    /**
+     * Shows a player the past of {@code dim}'s record round them from {@code head}, steered by {@link #steer} (a
+     * passage through time plays it as a timelapse). Replaces any view they had; works in a past too ({@code dim} is
+     * then its present: what is shown is told against the blocks of the level they stand in).
+     */
+    public static void script(ServerPlayer player, ResourceKey<Level> dim, long head, int radius, int loadPerTick) {
+        if (VIEWS.containsKey(player.getUUID())) {
+            end(player);
+        }
+        View v = new View(dim, head, 0, radius, loadPerTick, true);
+        v.seen = TimeTravel.now(player.server);
+        VIEWS.put(player.getUUID(), v);
+    }
+
+    /** Moves a scripted view's playhead (see {@link #script}). */
+    public static void steer(ServerPlayer player, long head) {
+        View v = VIEWS.get(player.getUUID());
+        if (v != null && v.scripted) {
+            move(BlockLog.get(player.server), player.serverLevel(), v, Math.max(0, head));
+        }
+    }
+
+    /** Ends a player's view without a word (the past goes from their client). */
+    public static void end(ServerPlayer player) {
+        if (VIEWS.remove(player.getUUID()) != null) {
+            PacketDistributor.sendToPlayer(player, TimeNet.View.OFF);
+            PacketDistributor.sendToPlayer(player, new TimeNet.Overlay(true, List.of()));
+            PacketDistributor.sendToPlayer(player, TimeNet.Ghosts.NONE);
+        }
+    }
+
+    /** Whether a player's view is steered by something else (see {@link #script}). */
+    public static boolean scripted(ServerPlayer player) {
+        View v = VIEWS.get(player.getUUID());
+        return v != null && v.scripted;
+    }
+
     /** Moves a viewer's playhead to a moment, changing only the blocks between (a jump on the timeline). */
     public static void seek(ServerPlayer player, long moment) {
         View v = VIEWS.get(player.getUUID());
-        if (v == null) {
+        if (v == null || v.scripted) {
             return;
         }
         long now = TimeTravel.now(player.server);
@@ -160,7 +207,8 @@ public final class PastView {
 
     /** Ends a player's view (nothing happens if they aren't looking). */
     public static void stop(ServerPlayer player, Component why) {
-        if (VIEWS.remove(player.getUUID()) != null) {
+        View v = VIEWS.get(player.getUUID());
+        if (v != null && !v.scripted && VIEWS.remove(player.getUUID()) != null) {
             PacketDistributor.sendToPlayer(player, TimeNet.View.OFF);
             PacketDistributor.sendToPlayer(player, new TimeNet.Overlay(true, List.of()));
             PacketDistributor.sendToPlayer(player, TimeNet.Ghosts.NONE);
@@ -171,7 +219,7 @@ public final class PastView {
     /** The playhead's keys: slower (-1), faster (+1), pause or play (0). */
     public static void speed(ServerPlayer player, int step) {
         View v = VIEWS.get(player.getUUID());
-        if (v == null) {
+        if (v == null || v.scripted) {
             return;
         }
         List<Integer> speeds = GearTuning.get().glasses().speeds();
@@ -208,7 +256,7 @@ public final class PastView {
                 VIEWS.remove(id);
                 continue;
             }
-            if (!p.level().dimension().equals(v.dim) || refused(p).isPresent()) {
+            if (!v.scripted && (!p.level().dimension().equals(v.dim) || refused(p).isPresent())) {
                 stop(p, refused(p).orElse(Component.translatableWithFallback("tardis_rb.glasses.ended",
                         "The past fades from the lenses")));
                 continue;
@@ -233,8 +281,8 @@ public final class PastView {
             v.centre = null;
             v.seen = now;
         }
-        recentre(p, v, g);
-        for (int i = 0; i < g.loadPerTick() && !v.queue.isEmpty(); i++) {
+        recentre(p, v);
+        for (int i = 0; i < v.loadPerTick && !v.queue.isEmpty(); i++) {
             long c = v.queue.removeLong(0);
             LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(c), ChunkPos.getZ(c));
             if (chunk == null) {
@@ -243,7 +291,7 @@ public final class PastView {
             load(log, level, v, chunk);
             v.loaded.add(c);
         }
-        int speed = g.speeds().get(Math.min(v.speed, g.speeds().size() - 1));
+        int speed = v.scripted ? 0 : g.speeds().get(Math.min(v.speed, g.speeds().size() - 1));
         if (speed != 0 && v.age % g.stepTicks() == 0) {
             long to = Math.max(0, Math.min(now, v.head + (long) speed * g.stepTicks()));
             if (to >= now - TardisContent.tuning().timeTravel().presentWithin()) {
@@ -254,26 +302,26 @@ public final class PastView {
             }
             move(log, level, v, to);
         }
-        if (v.age % g.refreshTicks() == 0 && now > v.seen) {
+        if (!v.scripted && v.age % g.refreshTicks() == 0 && now > v.seen) {
             present(log, level, v, now);
         }
         flush(p, v);
         if (g.ghosts() && v.age % g.ghostEvery() == 0) {
             ghosts(p, v, g);
         }
-        if (v.age % 10 == 0) {
+        if (!v.scripted && v.age % 10 == 0) {
             sendView(p, v);
         }
     }
 
     /** Keeps the chunks round the wearer in view: new ones queued nearest first, far ones dropped. */
-    private static void recentre(ServerPlayer p, View v, GearTuning.Glasses g) {
+    private static void recentre(ServerPlayer p, View v) {
         ChunkPos at = p.chunkPosition();
         if (at.equals(v.centre)) {
             return;
         }
         v.centre = at;
-        int r = g.radius();
+        int r = v.radius;
         LongOpenHashSet want = new LongOpenHashSet();
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {

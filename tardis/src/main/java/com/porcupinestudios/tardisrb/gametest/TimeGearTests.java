@@ -41,7 +41,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * The personal time gear (Kayla 2026-12-02: "Add the chrono-glasses (port) and handheld time-watch from dr who"):
  * the Chrono-Glasses show a block as it was and follow the playhead and the present; taking them off ends the view;
- * the Time Watch jumps one traveller back for its fuel and brings them home, but not out of an unravelling past; the
+ * the Time Watch jumps one traveller back for its fuel (the world round them rewinding on the way: Kayla's
+ * "playing the deltas in reverse in a timelapse") and brings them home, but not out of an unravelling past; the
  * timeline holds sessions, trips and markers.
  */
 @GameTestHolder(TardisRB.MOD_ID)
@@ -114,8 +115,11 @@ public final class TimeGearTests {
         long wait = Math.max(1, 400 - TimeTravel.now(server) / 2 - 200);
         helper.runAfterDelay(Math.min(wait, 150), () -> {
             ServerPlayer player = TimeTravelTests.mockPlayer(helper);
+            // a block set just now: the timelapse on the way back shows it gone
+            BlockPos mark = helper.absolutePos(new BlockPos(3, 2, 4));
             Runnable cleanup = () -> {
                 TimeTravel.home(player);
+                level.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
                 server.getPlayerList().remove(player);
             };
             BlockPos at = helper.absolutePos(new BlockPos(6, 2, 2));
@@ -124,6 +128,8 @@ public final class TimeGearTests {
             long now = TimeTravel.now(server);
             long target = Math.max(0, now - 200);
             int[] price = new int[2];
+            int[] shortest = new int[1];
+            boolean[] rewound = new boolean[2];
             step(helper, cleanup, () -> {
                 helper.assertTrue(target < now - TardisContent.tuning().timeTravel().presentWithin(),
                         "not far enough into the game to go back: " + now);
@@ -143,6 +149,10 @@ public final class TimeGearTests {
                 ItemStack cell = new ItemStack(Items.AMETHYST_SHARD);
                 cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(price[0], fare + 100, fare + 1000));
                 player.getInventory().add(cell);
+                BlockLog.get(server).claim(level, mark, BlockLog.player(UUID.randomUUID()));
+                level.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+                helper.assertTrue(TimeTransit.timelapse(player, target), "no timelapse for a trip the recorder holds");
+                shortest[0] = TimeTransit.shortest(player, Optional.of(target));
                 Component went = WatchTravel.jump(player, target);
                 // on the way: not there yet, nothing paid yet, and nothing hurts between times
                 helper.assertTrue(TimeTransit.travelling(player), "didn't set off: " + went.getString());
@@ -150,12 +160,22 @@ public final class TimeGearTests {
                 helper.assertTrue(!player.hurt(player.damageSources().magic(), 4), "hurt between times");
                 helper.assertTrue(WatchTravel.jump(player, target).getString().contains("already"),
                         "set off twice");
+                helper.assertTrue(PastView.scripted(player), "no timelapse on the way");
             });
-            int min = GearTuning.get().transit().minTicks();
-            int max = GearTuning.get().transit().maxTicks();
+            int max = GearTuning.get().transit().maxTicks() + GearTuning.get().transit().rewind().flashTicks();
             long left = TimeTravel.now(server);
-            whenLanded(helper, player, max + 20, cleanup, () -> {
-                helper.assertTrue(TimeTravel.now(server) - left >= min, "landed before the passage's shortest time");
+            // on the way the playhead runs back past the block's setting: the timelapse shows it gone
+            Runnable watch = () -> {
+                if (PastView.scripted(player) && PastView.pastAt(player, mark).map(BlockState::isAir).orElse(false)) {
+                    rewound[0] = true;
+                }
+            };
+            whenLanded(helper, player, max + 20, cleanup, watch, () -> {
+                helper.assertTrue(rewound[0], "the timelapse never showed the new block gone");
+                helper.assertTrue(!PastView.viewing(player), "the timelapse outlived the passage");
+                helper.assertTrue(TimeTravel.now(server) - left >= shortest[0] - 1,
+                        "landed before the passage's shortest time: " + (TimeTravel.now(server) - left) + " of "
+                                + shortest[0]);
                 helper.assertTrue(TimeTravel.timeOf(player).isPresent(), "didn't jump");
                 helper.assertTrue(PastWorlds.isPast(player.level().dimension()), "not in a past world");
                 helper.assertTrue(player.serverLevel().getChunkSource().getChunkNow(player.chunkPosition().x + 1,
@@ -179,7 +199,15 @@ public final class TimeGearTests {
                 Paradox.get(server).set(past, 10);
                 Component home = WatchTravel.home(player);
                 helper.assertTrue(TimeTransit.travelling(player), "didn't set off home: " + home.getString());
-                whenLanded(helper, player, max + 20, cleanup, () -> {
+                // going home the timelapse plays forwards: the block set after the moment comes back
+                Runnable forward = () -> {
+                    if (PastView.scripted(player) && PastView.pastAt(player, mark).map(s -> s.is(Blocks.GOLD_BLOCK))
+                            .orElse(false)) {
+                        rewound[1] = true;
+                    }
+                };
+                whenLanded(helper, player, max + 20, cleanup, forward, () -> {
+                    helper.assertTrue(rewound[1], "the timelapse home never showed the block set since");
                     helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "didn't come home");
                     helper.assertTrue(!PastWorlds.isPast(player.level().dimension()), "still in the past world");
                     cleanup.run();
@@ -201,13 +229,14 @@ public final class TimeGearTests {
 
     /** Waits (a tick at a time, at most {@code left}) for a passage through time to end, then runs {@code then}. */
     private static void whenLanded(GameTestHelper helper, ServerPlayer player, int left, Runnable cleanup,
-            Runnable then) {
+            Runnable each, Runnable then) {
         if (!TimeTransit.travelling(player)) {
             step(helper, cleanup, then);
         } else if (left <= 0) {
             step(helper, cleanup, () -> helper.fail("still on the way through time"));
         } else {
-            helper.runAfterDelay(1, () -> whenLanded(helper, player, left - 1, cleanup, then));
+            step(helper, cleanup, each);
+            helper.runAfterDelay(1, () -> whenLanded(helper, player, left - 1, cleanup, each, then));
         }
     }
 

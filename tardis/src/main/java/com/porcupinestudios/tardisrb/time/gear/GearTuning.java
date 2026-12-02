@@ -103,23 +103,71 @@ public record GearTuning(Glasses glasses, Watch watch, Timeline timeline, Transi
     }
 
     /**
-     * The passage through time on foot (the Time Watch): the traveller falls through the vortex while the place they
-     * land in is made, so they never sit at a loading screen.
+     * The passage through time on foot (the Time Watch): the place the traveller lands in is made while they travel,
+     * so they never sit at a loading screen. Where the recorder holds the way, they watch the world round them play
+     * backwards (forwards going home) to the moment ({@code rewind}); otherwise (deep time, no record) they fall
+     * through the vortex.
      *
-     * @param minTicks the shortest the fall into the past lasts (the clock unwinds, then the vortex)
-     * @param homeTicks the shortest the way back to the present lasts
+     * @param minTicks the shortest the fall through the vortex into the past lasts (the clock unwinds, then the vortex)
+     * @param homeTicks the shortest the fall through the vortex back to the present lasts
      * @param maxTicks the longest it waits for the landing place; then it lands anyway
      * @param radius chunks round the landing spot made before landing (0: only its own)
+     * @param rewind the timelapse
      */
-    public record Transit(int minTicks, int homeTicks, int maxTicks, int radius) {
-        static final Transit DEFAULT = new Transit(70, 45, 600, 2);
+    public record Transit(int minTicks, int homeTicks, int maxTicks, int radius, Rewind rewind) {
+        static final Transit DEFAULT = new Transit(70, 45, 600, 2, Rewind.DEFAULT);
         static final Codec<Transit> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 1200).optionalFieldOf("min_ticks", DEFAULT.minTicks).forGetter(Transit::minTicks),
                 Codec.intRange(0, 1200).optionalFieldOf("home_ticks", DEFAULT.homeTicks)
                         .forGetter(Transit::homeTicks),
                 Codec.intRange(1, 6000).optionalFieldOf("max_ticks", DEFAULT.maxTicks).forGetter(Transit::maxTicks),
-                Codec.intRange(0, 8).optionalFieldOf("radius", DEFAULT.radius).forGetter(Transit::radius))
+                Codec.intRange(0, 8).optionalFieldOf("radius", DEFAULT.radius).forGetter(Transit::radius),
+                Rewind.CODEC.optionalFieldOf("rewind", Rewind.DEFAULT).forGetter(Transit::rewind))
                 .apply(i, Transit::new));
+
+        /** The shortest a passage lasts: back into the past or home, as a timelapse or through the vortex. */
+        public int ticks(boolean back, boolean timelapse) {
+            if (timelapse) {
+                return back ? rewind.ticks() : rewind.homeTicks();
+            }
+            return back ? minTicks : homeTicks;
+        }
+    }
+
+    /**
+     * The timelapse on the way through time (Kayla 2026-12-02: "playing the deltas in reverse in a timelapse with the
+     * time overlay on top"): the recorder's changes round the traveller play backwards to the moment they go to
+     * (forwards to the present going home), the sky turning with them, the creatures that were there as ghosts, under
+     * the Chrono-Glasses' playhead readout. The playhead starts slow, speeds up and slows into the moment; it covers
+     * time on a curve squeezed towards the present by {@code scale}, so recent changes are seen undone as well as old.
+     *
+     * @param enabled false: always the vortex
+     * @param ticks how long the rewind into the past lasts
+     * @param homeTicks how long the replay to the present lasts
+     * @param radius chunks round the traveller whose past is shown
+     * @param loadPerTick chunks worked out per tick as it starts
+     * @param scale ticks: how strongly the playhead's curve favours recent time (small: more; large: more even)
+     * @param sunCycles the most days and nights the sky turns through (more would flicker); a longer span spins
+     *     the sun this many times and lands on the moment's hour
+     * @param fog whether fog closes in to the edge of what is shown
+     * @param flashTicks ticks of the flash that covers the step into the other world
+     */
+    public record Rewind(boolean enabled, int ticks, int homeTicks, int radius, int loadPerTick, long scale,
+            int sunCycles, boolean fog, int flashTicks) {
+        static final Rewind DEFAULT = new Rewind(true, 130, 90, 4, 40, 1200, 2, true, 5);
+        static final Codec<Rewind> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Rewind::enabled),
+                Codec.intRange(1, 1200).optionalFieldOf("ticks", DEFAULT.ticks).forGetter(Rewind::ticks),
+                Codec.intRange(1, 1200).optionalFieldOf("home_ticks", DEFAULT.homeTicks).forGetter(Rewind::homeTicks),
+                Codec.intRange(0, 12).optionalFieldOf("radius", DEFAULT.radius).forGetter(Rewind::radius),
+                Codec.intRange(1, 289).optionalFieldOf("load_per_tick", DEFAULT.loadPerTick)
+                        .forGetter(Rewind::loadPerTick),
+                Codec.LONG.optionalFieldOf("scale", DEFAULT.scale).forGetter(Rewind::scale),
+                Codec.intRange(0, 16).optionalFieldOf("sun_cycles", DEFAULT.sunCycles).forGetter(Rewind::sunCycles),
+                Codec.BOOL.optionalFieldOf("fog", DEFAULT.fog).forGetter(Rewind::fog),
+                Codec.intRange(0, 40).optionalFieldOf("flash_ticks", DEFAULT.flashTicks)
+                        .forGetter(Rewind::flashTicks))
+                .apply(i, Rewind::new));
     }
 
     public static final GearTuning DEFAULT = new GearTuning(Glasses.DEFAULT, Watch.DEFAULT, Timeline.DEFAULT,

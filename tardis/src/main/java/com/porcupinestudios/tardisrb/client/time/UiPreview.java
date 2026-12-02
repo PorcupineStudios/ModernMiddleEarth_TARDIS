@@ -171,11 +171,14 @@ public final class UiPreview {
             case 510 -> shot("watch_live");
             // the passage back to when the wall stood
             case 520 -> TimeClient.send(TimeNet.Control.JUMP, built + 5); // early in the wall's 120 ticks
-            case 536 -> shot("transit_1_unwind");
-            case 548 -> shot("transit_2_swallowed");
-            case 566 -> shot("transit_3_vortex");
+            // the timelapse back to it
+            case 534, 570, 600, 625, 645 -> {
+                shot("lapse_" + tick);
+                TardisRB.LOG.info("UI preview: lapse at {}: {}; overlay sections {}, ghosts {}, sky {}", tick,
+                        TransitFx.lapseState(), PastOverlay.size(), Ghosts.count(), mc.level.getDayTime());
+            }
             default -> {
-                if (tick > 566) {
+                if (tick > 520) {
                     arrival(mc);
                 }
             }
@@ -191,8 +194,9 @@ public final class UiPreview {
         float s = TransitFx.phaseSeconds();
         if (shotsTaken == 0 && phase.equals("ARRIVING") && s > 0.08F) {
             shot("transit_4_flash");
+            TardisRB.LOG.info("UI preview: arriving: {}", TransitFx.lapseState());
             shotsTaken++;
-        } else if (shotsTaken == 1 && phase.equals("ARRIVING") && s > 0.55F) {
+        } else if (shotsTaken == 1 && phase.equals("ARRIVING") && s > 0.45F) {
             shot("transit_5_opening");
             shotsTaken++;
         } else if (shotsTaken == 2 && phase.equals("NONE")) {

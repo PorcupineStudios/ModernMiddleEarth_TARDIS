@@ -12,13 +12,23 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * The passage through time on foot, as the traveller sees it (the server side is {@code time/gear/TimeTransit}),
- * made so the past being built never shows as a loading screen:
+ * made so the past being built never shows as a loading screen.
+ *
+ * <p><b>The timelapse</b> (where the recorder holds the way): the world round the traveller plays backwards to the
+ * moment (forwards, going home) under the Chrono-Glasses' playhead readout, slow, then racing, then slowing into the
+ * moment. Blocks come back and go (the glasses' past overlay, steered by the server), creatures walk backwards as
+ * ghosts, the sun runs back across the sky (at most {@code sun_cycles} turns: more would flicker), fog closes in to
+ * the edge of what is shown, and faint tracking lines roll down a sepia wash. A flash covers the step into the other
+ * world, which looks as the timelapse left it; the flash fades onto it.
+ *
+ * <p><b>The vortex</b> (deep time, a world with no record):
  * <ol>
  * <li><b>Unwinding</b>: the world dims and widens, a ghostly clock face swells over it with its hands spinning ever
  * faster backwards (forwards on the way home), ticking, and the view starts to roll;</li>
@@ -32,13 +42,18 @@ import net.neoforged.neoforge.common.NeoForge;
  * not ticking while the past is made).
  */
 public final class TransitFx {
-    private enum Phase { NONE, FALLING, ARRIVING, FADING }
+    private enum Phase { NONE, FALLING, REWINDING, ARRIVING, FADING }
 
     private static final int BG = 0xFF07040F;
     private static final float ARRIVE_SECONDS = 1.7F;
     private static final float FADE_SECONDS = 0.7F;
     /** Longest to wait for the landing place to be drawn once the server says the traveller is there. */
     private static final float DRAW_WAIT_SECONDS = 4;
+    /** The timelapse: its flash rising (the server steps worlds a few ticks after it starts) and fading. */
+    private static final float FLASH_IN_SECONDS = 0.2F;
+    private static final float FLASH_OUT_SECONDS = 1.1F;
+    private static final int FLASH = 0xFFFBF3E2;
+    private static final int SEPIA = 0xFFC8A46A;
 
     private static Phase phase = Phase.NONE;
     private static boolean back = true;
@@ -53,6 +68,22 @@ public final class TransitFx {
     private static long arrivedNs;
     private static float coverAtFade;
     private static int ticksPlayed;
+    // the timelapse
+    private static boolean timelapse;
+    private static long head;
+    private static long headDay;
+    private static long now;
+    private static float speed;
+    private static float progress;
+    private static double shownDay;
+    private static float shownProgress;
+    private static float shownSpeed;
+    private static int sunCycles;
+    private static int fogBlocks;
+    private static boolean landing;
+    private static long landNs;
+    private static long lastFrameNs;
+    private static float tickClock;
 
     private TransitFx() {}
 
@@ -62,6 +93,9 @@ public final class TransitFx {
         NeoForge.EVENT_BUS.addListener(TransitFx::fov);
         NeoForge.EVENT_BUS.addListener(TransitFx::angles);
         NeoForge.EVENT_BUS.addListener(TransitFx::input);
+        NeoForge.EVENT_BUS.addListener(TransitFx::fog);
+        NeoForge.EVENT_BUS.addListener(TransitFx::fogColor);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> frame());
         // the game's own loading screen, while the traveller changes worlds, is part of the fall
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Pre e) -> {
             if (phase != Phase.NONE && e.getScreen() instanceof ReceivingLevelScreen) {
@@ -85,14 +119,34 @@ public final class TransitFx {
         return seconds(phaseNs);
     }
 
+    /** For {@link UiPreview}: how far the timelapse has got (0-1) and its playhead's clock. */
+    static String lapseState() {
+        return String.format("progress %.2f, playhead %d (day time %d), speed %.0f, landing %s", progress, head,
+                headDay, speed, landing);
+    }
+
     // ------------------------------------------------------------------ what the server says
 
     static void receive(TimeNet.Transit t) {
         Minecraft mc = Minecraft.getInstance();
         switch (t.stage()) {
             case TimeNet.Transit.START -> {
-                phase = Phase.FALLING;
+                timelapse = t.timelapse();
+                phase = timelapse ? Phase.REWINDING : Phase.FALLING;
                 back = t.back();
+                head = t.head();
+                headDay = t.headDay();
+                now = t.now();
+                speed = 0;
+                progress = 0;
+                shownDay = t.headDay();
+                shownProgress = 0;
+                shownSpeed = 0;
+                sunCycles = t.sunCycles();
+                fogBlocks = t.fogBlocks();
+                landing = false;
+                lastFrameNs = System.nanoTime();
+                tickClock = 0;
                 fromDay = t.fromDay();
                 toDay = t.toDay();
                 ready = t.ready();
@@ -108,7 +162,19 @@ public final class TransitFx {
                 play(SoundEvents.BEACON_POWER_SELECT, back ? 0.55F : 1.3F, 0.7F);
                 play(SoundEvents.PORTAL_TRIGGER, back ? 1.6F : 2F, 0.25F);
             }
-            case TimeNet.Transit.PROGRESS -> ready = Math.max(ready, t.ready());
+            case TimeNet.Transit.PROGRESS -> {
+                ready = Math.max(ready, t.ready());
+                lapse(t);
+            }
+            case TimeNet.Transit.LAND -> {
+                lapse(t);
+                if (phase == Phase.REWINDING && !landing) {
+                    landing = true;
+                    landNs = System.nanoTime();
+                    play(SoundEvents.AMETHYST_BLOCK_RESONATE, back ? 0.5F : 0.8F, 1F);
+                    play(SoundEvents.ENDERMAN_TELEPORT, back ? 0.6F : 0.9F, 0.7F);
+                }
+            }
             case TimeNet.Transit.ARRIVE -> {
                 ready = 1;
                 arrived = true;
@@ -116,7 +182,8 @@ public final class TransitFx {
             }
             case TimeNet.Transit.ABORT -> {
                 if (phase != Phase.NONE) {
-                    coverAtFade = cover(seconds(startNs));
+                    coverAtFade = phase == Phase.REWINDING ? Math.max(flash(), lapseAmount()) : cover(seconds(startNs));
+                    timelapse = phase == Phase.REWINDING;
                     phase = Phase.FADING;
                     phaseNs = System.nanoTime();
                     play(SoundEvents.BEACON_DEACTIVATE, 0.7F, 0.6F);
@@ -127,6 +194,58 @@ public final class TransitFx {
             }
             default -> { }
         }
+    }
+
+    /** The timelapse's playhead, from the server. */
+    private static void lapse(TimeNet.Transit t) {
+        head = t.head();
+        headDay = t.headDay();
+        now = t.now();
+        speed = t.speed();
+        progress = t.progress();
+    }
+
+    /** Each frame: the shown playhead eases after the server's, the sky turns with it, the clock ticks. */
+    private static void frame() {
+        long ns = System.nanoTime();
+        float dt = Math.min(0.1F, (ns - lastFrameNs) / 1e9F);
+        lastFrameNs = ns;
+        if (phase != Phase.REWINDING) {
+            return;
+        }
+        float k = 1 - (float) Math.exp(-dt * 9);
+        shownProgress += (progress - shownProgress) * k;
+        shownDay += (headDay - shownDay) * k;
+        shownSpeed += (speed - shownSpeed) * k;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && !arrived) {
+            mc.level.setDayTime(sky());
+        }
+        // the clock's ticks: quicker and higher as the playhead races
+        if (!landing && !mc.isPaused()) {
+            double fast = Math.log10(1 + shownSpeed);
+            tickClock += dt * (float) (2 + fast * 2.2);
+            if (tickClock >= 1) {
+                tickClock -= (float) Math.floor(tickClock);
+                play(SoundEvents.NOTE_BLOCK_HAT.value(), (float) Math.min(2, (back ? 1.0 : 1.3) + fast * 0.12),
+                        0.22F);
+            }
+        }
+    }
+
+    /**
+     * The sky's time of day during the timelapse: the playhead's own over a short span; over a long one the sun turns
+     * back {@code sunCycles} times and lands on the moment's hour (a day and night a frame would only flicker).
+     */
+    private static long sky() {
+        long delta = fromDay - toDay;
+        long day = com.porcupinestudios.ringbearer.api.time.DayModel.CLOCK;
+        long cap = (long) sunCycles * day;
+        if (Math.abs(delta) <= cap) {
+            return Math.round(shownDay);
+        }
+        long turn = cap + Math.floorMod(Math.abs(delta), day);
+        return fromDay - Long.signum(delta) * Math.round(turn * (double) smooth(shownProgress));
     }
 
     private static void tick() {
@@ -153,7 +272,14 @@ public final class TransitFx {
                 play(SoundEvents.ENDERMAN_TELEPORT, back ? 0.6F : 0.9F, 0.8F);
                 play(SoundEvents.AMETHYST_BLOCK_RESONATE, back ? 0.5F : 0.8F, 1F);
             }
-        } else if (phase == Phase.ARRIVING && seconds(phaseNs) > ARRIVE_SECONDS) {
+        } else if (phase == Phase.REWINDING) {
+            // through when the server put us there and the land under our feet is drawn (or we've waited enough)
+            if (arrived && mc.level != null && mc.player != null && !(mc.screen instanceof ReceivingLevelScreen)
+                    && (landDrawn(mc) || seconds(arrivedNs) > DRAW_WAIT_SECONDS)) {
+                phase = Phase.ARRIVING;
+                phaseNs = System.nanoTime();
+            }
+        } else if (phase == Phase.ARRIVING && seconds(phaseNs) > (timelapse ? FLASH_OUT_SECONDS : ARRIVE_SECONDS)) {
             phase = Phase.NONE;
         } else if (phase == Phase.FADING && seconds(phaseNs) > FADE_SECONDS) {
             phase = Phase.NONE;
@@ -205,8 +331,34 @@ public final class TransitFx {
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
+    /** How strongly the timelapse's look (wash, fog, readout) is on: 0-1. */
+    private static float lapseAmount() {
+        return switch (phase) {
+            case REWINDING -> smooth(seconds(startNs) / 0.6F);
+            case ARRIVING -> timelapse ? 1 - smooth(seconds(phaseNs) / FLASH_OUT_SECONDS) : 0;
+            case FADING -> timelapse ? coverAtFade * (1 - smooth(seconds(phaseNs) / FADE_SECONDS)) : 0;
+            default -> 0;
+        };
+    }
+
+    /** The timelapse's flash over the step into the other world: 0-1. */
+    private static float flash() {
+        return switch (phase) {
+            case REWINDING -> landing ? smooth(seconds(landNs) / FLASH_IN_SECONDS) : 0;
+            case ARRIVING -> {
+                float t = Math.min(1, seconds(phaseNs) / FLASH_OUT_SECONDS);
+                yield timelapse ? (1 - t) * (1 - t) : 0;
+            }
+            case FADING -> timelapse ? coverAtFade * (1 - smooth(seconds(phaseNs) / FADE_SECONDS)) : 0;
+            default -> 0;
+        };
+    }
+
     /** How strongly the view is pulled (wider field of view, roll): 0-1. */
     private static float pull() {
+        if (timelapse) {
+            return 0.2F * lapseAmount(); // a breath wider; the traveller is watching the world, not falling
+        }
         return switch (phase) {
             case FALLING -> smooth(seconds(startNs) / unwindSeconds());
             case ARRIVING -> 1 - easeOut(seconds(phaseNs) / ARRIVE_SECONDS);
@@ -226,7 +378,7 @@ public final class TransitFx {
 
     private static void angles(ViewportEvent.ComputeCameraAngles e) {
         float p = pull();
-        if (p > 0) {
+        if (p > 0 && !timelapse) {
             float s = seconds(startNs);
             e.setRoll(e.getRoll() + (float) Math.sin(s * 1.7) * 7 * p * (back ? 1 : -1));
         }
@@ -234,7 +386,7 @@ public final class TransitFx {
 
     /** Between times you don't walk. */
     private static void input(MovementInputUpdateEvent e) {
-        if (phase == Phase.FALLING) {
+        if (phase == Phase.FALLING || phase == Phase.REWINDING) {
             var in = e.getInput();
             in.forwardImpulse = 0;
             in.leftImpulse = 0;
@@ -247,6 +399,31 @@ public final class TransitFx {
         }
     }
 
+    /** Fog closes in to the edge of what the timelapse shows (beyond it the world stays the present). */
+    private static void fog(ViewportEvent.RenderFog e) {
+        float a = lapseAmount();
+        if (fogBlocks <= 0 || a <= 0) {
+            return;
+        }
+        float far = e.getFarPlaneDistance();
+        float to = Math.min(far, fogBlocks);
+        float newFar = far + (to - far) * a;
+        e.setFarPlaneDistance(newFar);
+        e.setNearPlaneDistance(Math.min(e.getNearPlaneDistance(), newFar * 0.25F) * a
+                + e.getNearPlaneDistance() * (1 - a));
+        e.setCanceled(true); // the event's values only count when it is cancelled
+    }
+
+    private static void fogColor(ViewportEvent.ComputeFogColor e) {
+        float a = lapseAmount() * 0.35F;
+        if (a <= 0) {
+            return;
+        }
+        e.setRed(e.getRed() + ((SEPIA >> 16 & 255) / 255F - e.getRed()) * a);
+        e.setGreen(e.getGreen() + ((SEPIA >> 8 & 255) / 255F - e.getGreen()) * a);
+        e.setBlue(e.getBlue() + ((SEPIA & 255) / 255F - e.getBlue()) * a);
+    }
+
     // ------------------------------------------------------------------ drawing
 
     /** The GUI layer (above everything). */
@@ -257,6 +434,10 @@ public final class TransitFx {
     }
 
     private static void draw(GuiGraphics g, boolean loadingScreen) {
+        if (timelapse) {
+            drawLapse(g, loadingScreen);
+            return;
+        }
         int w = g.guiWidth();
         int h = g.guiHeight();
         float cx = w / 2F;
@@ -303,6 +484,69 @@ public final class TransitFx {
         if (flash > 0) {
             g.fill(0, 0, w, h, TimeUi.alpha(0xFFF4ECFF, flash));
         }
+    }
+
+    /**
+     * The timelapse's look: a sepia wash, a dark edge and the glasses' gold one, tracking lines rolling down (faster
+     * as the playhead races), the playhead readout, and the flash.
+     */
+    private static void drawLapse(GuiGraphics g, boolean loadingScreen) {
+        Minecraft mc = Minecraft.getInstance();
+        int w = g.guiWidth();
+        int h = g.guiHeight();
+        float a = loadingScreen ? 1 : lapseAmount();
+        float fl = loadingScreen ? 1 : flash();
+        float s = seconds(startNs);
+        if (a > 0.01F && fl < 0.99F) {
+            g.fill(0, 0, w, h, TimeUi.alpha(SEPIA, 0.10F * a));
+            float cx = w / 2F;
+            float cy = h / 2F;
+            float big = (float) Math.sqrt(w * w + h * h) / 2 + 4;
+            // a soft dark edge, like an old lens
+            int mid = TimeUi.alpha(BG, 0.22F * a);
+            TimeUi.glow(g, cx, cy, big * 0.5F, big * 0.82F, TimeUi.alpha(BG, 0), mid);
+            TimeUi.glow(g, cx, cy, big * 0.82F, big + 2, mid, TimeUi.alpha(BG, 0.55F * a));
+            TimeHud.vignette(g, w, h, a);
+            if (phase == Phase.REWINDING && !landing) {
+                float fast = (float) Math.min(1, Math.log10(1 + shownSpeed) / 3);
+                float strength = a * (0.35F + 0.65F * fast);
+                for (int i = 0; i < 3; i++) {
+                    float y = frac(s * (0.18F + 0.5F * fast) + i / 3F + hash(i) * 0.2F) * (h + 20) - 10;
+                    int band = 2 + i % 2;
+                    g.fill(0, (int) y, w, (int) y + band, TimeUi.alpha(0xFFFFFFFF, 0.05F * strength));
+                    g.fill(0, (int) y + band, w, (int) y + band + 1, TimeUi.alpha(0xFF000000, 0.08F * strength));
+                }
+            }
+            if (phase == Phase.REWINDING) {
+                readout(g, mc);
+            }
+        }
+        if (fl > 0) {
+            g.fill(0, 0, w, h, TimeUi.alpha(FLASH, fl));
+        }
+    }
+
+    /** The playhead readout (the glasses' own) on top of the timelapse. */
+    private static void readout(GuiGraphics g, Minecraft mc) {
+        long shownHead = head;
+        long day = Math.round(shownDay);
+        long signed = Math.max(1, Math.round(shownSpeed)) * (back ? -1 : 1);
+        Component label = Component.literal((back ? "◀ " : "▶ ") + String.format("%,d", Math.abs(signed)) + "×");
+        String hint;
+        if (landing) {
+            hint = "";
+        } else if (progress >= 1 && ready < 1) {
+            int dots = (int) (seconds(startNs) * 3 % 4);
+            hint = Component.translatableWithFallback("tardis_rb.transit.gathering", "Gathering the past").getString()
+                    + ".".repeat(dots) + "  " + Math.round(ready * 100) + "%";
+        } else if (back) {
+            hint = Component.translatableWithFallback("tardis_rb.transit.rewinding", "Rewinding to %s",
+                    TimeText.stamp(toDay)).getString();
+        } else {
+            hint = Component.translatableWithFallback("tardis_rb.transit.winding_on", "Winding on to the present")
+                    .getString();
+        }
+        TimeHud.readout(g, mc.font, g.guiWidth(), shownHead, day, now, back ? -2 : 2, label, hint);
     }
 
     private static int ink(int i) {
