@@ -43,7 +43,25 @@ public final class RigSkeleton {
     /** Hide pose: each bone's extra turn when fully hidden (null = none), and how far it sinks (rig blocks). */
     public final Quaternionf[] hidePose;
     public final float hideDrop;
+    /**
+     * Seat pose (null = none): each bone's extra turn seated and half way up (the lean), how far the body sinks
+     * (rig blocks), where the feet go (rig blocks from where they stand: x away from the middle, z forward) and how
+     * far under the seat they look for the floor.
+     */
+    public final Quaternionf[] seatPose;
+    public final Quaternionf[] risePose;
+    public final float seatDrop;
+    public final float seatBack;
+    public final Vector3f seatFeet;
+    public final float seatReach;
     private RigVoxels voxels;
+    /** Keyframed actions, in name order; {@link #action(String)} finds one's index. */
+    public final Action[] actions;
+    private final Map<String, Integer> actionIndex = new HashMap<>();
+    /** Flinch: recoil in radians, how long it lasts, the body bone that recoils with any part (-1 = none). */
+    public final float flinchAngle;
+    public final int flinchTicks;
+    public final int flinchBody;
 
     /** How far any bone or foot reaches from the origin at rest (rig blocks), for render culling. */
     public final float reach;
@@ -55,6 +73,13 @@ public final class RigSkeleton {
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
     public record Chain(int[] bones, float drag, float stiffness, float droop) {}
+
+    /**
+     * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
+     * their point in rig space.
+     */
+    public record Action(String name, int ticks, float[] times, Quaternionf[][] poses, Vector3f[] moves, float[] cueTimes,
+            float[] cueShake, Vector3f[] cueAt, boolean lock) {}
 
     /** A hitbox: {@code local} is its centre in its bone's space. */
     public record Part(String name, int bone, Vector3f local, float width, float height, float damage,
@@ -196,6 +221,74 @@ public final class RigSkeleton {
             drop = def.hide().get().drop() / 16f;
         }
         hideDrop = drop;
+        seatPose = new Quaternionf[count];
+        risePose = new Quaternionf[count];
+        RigDef.Seat seat = def.seat().orElse(null);
+        if (seat != null) {
+            seat.pose().forEach((name, deg) -> {
+                int b = bone(name);
+                if (b >= 0) {
+                    seatPose[b] = rotation(deg);
+                }
+            });
+            seat.rise().forEach((name, deg) -> {
+                int b = bone(name);
+                if (b >= 0) {
+                    risePose[b] = rotation(deg);
+                }
+            });
+        }
+        seatDrop = seat == null ? 0 : seat.drop() / 16f;
+        seatBack = seat == null ? 0 : seat.back() / 16f;
+        seatFeet = seat == null ? new Vector3f() : new Vector3f(seat.feet().get(0) / 16f, -seat.feet().get(1) / 16f,
+                -seat.feet().get(2) / 16f);
+        seatReach = seat == null ? 0 : seat.reach();
+
+        List<String> actionNames = new ArrayList<>(def.actions().keySet());
+        java.util.Collections.sort(actionNames);
+        actions = new Action[actionNames.size()];
+        for (int a = 0; a < actions.length; a++) {
+            RigDef.Action d = def.actions().get(actionNames.get(a));
+            List<RigDef.Key> keys = new ArrayList<>(d.keys());
+            keys.sort(java.util.Comparator.comparingDouble(RigDef.Key::t));
+            float[] times = new float[keys.size()];
+            Quaternionf[][] poses = new Quaternionf[keys.size()][count];
+            Vector3f[] moves = new Vector3f[keys.size()];
+            for (int k = 0; k < keys.size(); k++) {
+                RigDef.Key key = keys.get(k);
+                times[k] = key.t();
+                Quaternionf[] pose = poses[k];
+                key.pose().forEach((name, deg) -> {
+                    int b = bone(name);
+                    if (b >= 0) {
+                        pose[b] = rotation(deg);
+                    }
+                });
+                moves[k] = new Vector3f(key.move().get(0) / 16f, -key.move().get(1) / 16f, -key.move().get(2) / 16f);
+            }
+            int n = d.cues().size();
+            float[] cueTimes = new float[n];
+            float[] cueShake = new float[n];
+            Vector3f[] cueAt = new Vector3f[n];
+            for (int c = 0; c < n; c++) {
+                cueTimes[c] = d.cues().get(c).t();
+                cueShake[c] = d.cues().get(c).shake();
+                cueAt[c] = point(d.cues().get(c).at());
+            }
+            actions[a] = new Action(actionNames.get(a), Math.max(1, d.ticks()), times, poses, moves, cueTimes, cueShake,
+                    cueAt, d.lock());
+            actionIndex.put(actionNames.get(a), a);
+        }
+        RigDef.Flinch fl = def.flinch().orElse(null);
+        flinchAngle = fl == null ? 0 : (float) Math.toRadians(fl.degrees());
+        flinchTicks = fl == null ? 0 : Math.max(1, fl.ticks());
+        flinchBody = fl == null ? -1 : fl.bodyBone().map(this::bone).orElse(-1);
+    }
+
+    /** An action's index by name, or -1. */
+    public int action(String name) {
+        Integer i = actionIndex.get(name);
+        return i == null ? -1 : i;
     }
 
     /** The blocks it hides as (made once per rig). */

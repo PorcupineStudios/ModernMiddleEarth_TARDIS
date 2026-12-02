@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.joml.Matrix4d;
@@ -50,6 +51,17 @@ public class RiggedNpc extends LotrNpc {
     private boolean wasHidden;
     private float hideNow;
     private float hidePrev;
+    private float sitNow;
+    private float sitPrev;
+    private int actionIdx = -1;
+    private int actionStart;
+    private float actionSeq;
+    private int flinchBone = -1;
+    private int flinchStart;
+    private float flinchSeq;
+    @Nullable
+    private String lastPartHit;
+    private int lastPartHitTick;
 
     /** A foot landing, for the client's effects. */
     public record Footfall(RiggedNpc npc, int leg, double x, double y, double z, float heavy, float scale) {}
@@ -150,7 +162,120 @@ public class RiggedNpc extends LotrNpc {
         float u = hideProgress(partial);
         b.hide = u <= 0 ? 0 : smooth(Math.min(1, u / CROUCH));
         b.airborne = !onGround() && !isInWater() && !onClimbable() && getDeltaMovement().y < -0.2;
+        b.sit = sitProgress(partial);
+        if (b.sit > 0) {
+            b.airborne = false;
+        }
+        b.action = actionIdx;
+        b.actionTime = Math.max(0, tickCount - actionStart + partial);
+        b.flinchBone = flinchBone;
+        b.flinchTime = Math.max(0, tickCount - flinchStart + partial);
         return b;
+    }
+
+    // ---------------------------------------------------------------- actions (keyframed moves) and flinches
+
+    /** Synced state: which action plays (index + 1, 0 none), a counter that restarts it, the yaw it holds. */
+    public static final String ACTION = "rig_action";
+    public static final String ACTION_N = "rig_action_n";
+    public static final String ACTION_YAW = "rig_action_yaw";
+    /** Synced state: the bone recoiling from a hit (index + 1) and a counter that restarts the recoil. */
+    public static final String FLINCH = "rig_flinch";
+    public static final String FLINCH_N = "rig_flinch_n";
+
+    /**
+     * Plays one of the rig's actions by name from now, on both sides (server only); a locked action holds the body
+     * facing {@code yaw}. Returns its length in ticks, or -1 if the rig has no such action.
+     */
+    public int playAction(String name, float yaw) {
+        RigSkeleton sk = skeleton();
+        int a = sk == null ? -1 : sk.action(name);
+        if (a < 0 || level().isClientSide) {
+            return -1;
+        }
+        setState(ACTION_YAW, yaw);
+        setState(ACTION, a + 1);
+        setState(ACTION_N, state(ACTION_N) + 1);
+        actionTick(sk); // start it this tick here too
+        return sk.actions[a].ticks();
+    }
+
+    /** Stops the action playing (it snaps back; for a fight that ends mid-swing). */
+    public void stopAction() {
+        setState(ACTION, 0);
+        setState(ACTION_N, state(ACTION_N) + 1);
+    }
+
+    /** The action playing now, or null. */
+    @Nullable
+    public String action() {
+        RigSkeleton sk = skeleton();
+        return sk == null || actionIdx < 0 || actionIdx >= sk.actions.length ? null : sk.actions[actionIdx].name();
+    }
+
+    /** Ticks into the action playing. */
+    public int actionTicks() {
+        return tickCount - actionStart;
+    }
+
+    /** The part last hit and how many ticks ago (for a boss's weak spots), or null if none in {@code within} ticks. */
+    @Nullable
+    public String lastPartHit(int within) {
+        return lastPartHit != null && tickCount - lastPartHitTick <= within ? lastPartHit : null;
+    }
+
+    private void actionTick(RigSkeleton sk) {
+        float n = state(ACTION_N);
+        if (n != actionSeq) {
+            actionSeq = n;
+            int a = (int) state(ACTION) - 1;
+            actionIdx = a >= 0 && a < sk.actions.length ? a : -1;
+            actionStart = tickCount;
+        }
+        if (actionIdx >= 0) {
+            RigSkeleton.Action act = sk.actions[actionIdx];
+            int t = tickCount - actionStart;
+            if (t > act.ticks()) {
+                actionIdx = -1;
+            } else {
+                if (act.lock()) {
+                    float yaw = state(ACTION_YAW);
+                    setYRot(yaw);
+                    setYBodyRot(yaw);
+                    yBodyRotO = yaw;
+                    yRotO = yaw;
+                }
+                if (level().isClientSide) {
+                    for (int c = 0; c < act.cueTimes().length; c++) {
+                        if (act.cueTimes()[c] > t - 1 && act.cueTimes()[c] <= t) {
+                            RigState.Body b = body(1f);
+                            Vector3d w = RigState.toWorld(b).transformPosition(new Vector3d(act.cueAt()[c].x,
+                                    act.cueAt()[c].y, act.cueAt()[c].z));
+                            clientFootfall.accept(new Footfall(this, -1, w.x, w.y, w.z, act.cueShake()[c], b.scale));
+                        }
+                    }
+                }
+            }
+        }
+        float f = state(FLINCH_N);
+        if (f != flinchSeq) {
+            flinchSeq = f;
+            flinchBone = (int) state(FLINCH) - 1;
+            flinchStart = tickCount;
+        }
+    }
+
+    /** Where a point of a bone is in the world now (model pixels, absolute at rest), from the last posed tick. */
+    public Vec3 bonePoint(String bone, float x, float y, float z) {
+        RigSkeleton sk = skeleton();
+        int b = sk == null ? -1 : sk.bone(bone);
+        if (b < 0 || pose == null) {
+            return position();
+        }
+        Vector3f local = RigSkeleton.point(java.util.List.of(x, y, z)).sub(sk.pivot[b]);
+        Vector3f c = pose.point(b, local);
+        Vector3d w = RigState.toWorld(body(1f)).transformPosition(new Vector3d(c.x, c.y, c.z));
+        return new Vec3(w.x, w.y, w.z);
     }
 
     @Override
@@ -163,6 +288,8 @@ public class RiggedNpc extends LotrNpc {
         if (sk.def.hide().isPresent()) {
             hideTick(sk.def.hide().get());
         }
+        seatTick(sk.def.seat().orElse(null));
+        actionTick(sk);
         RigState.Body b = body(1f);
         RigDef.Gait gait = sk.def.gait();
         state.tick(b, this::groundHeight, (leg, x, y, z) -> landed(gait, leg, x, y, z, b.scale));
@@ -268,6 +395,63 @@ public class RiggedNpc extends LotrNpc {
         }
     }
 
+    /** Whether it wants to sit (synced state {@code rig_seated}, set by its behaviour); see {@link #sitProgress}. */
+    public boolean seated() {
+        return state(SEATED) > 0.5f;
+    }
+
+    /** Sits down (true) or gets up (false), facing {@code yaw} while it sits (server). */
+    public void setSeated(boolean sit, float yaw) {
+        if (sit) {
+            setState(SEAT_YAW, yaw);
+        }
+        setState(SEATED, sit ? 1f : 0f);
+    }
+
+    /** How far into sitting, 0 standing to 1 seated, interpolated; both sides step it the same way. */
+    public float sitProgress(float partial) {
+        return Mth.lerp(partial, sitPrev, sitNow);
+    }
+
+    /** Synced state names for the seat. */
+    public static final String SEATED = "rig_seated";
+    public static final String SEAT_YAW = "rig_seat_yaw";
+
+    /**
+     * Sitting on a seat (the Goblin King on his throne): its behaviour sets {@code rig_seated}; both sides then step
+     * the sit over the rig's seat {@code ticks}. While it sits, sits down or gets up it holds still, facing the seat's
+     * way (its head still turns to look about). A creature loaded or first seen seated is already sat down.
+     */
+    private void seatTick(@Nullable RigDef.Seat seat) {
+        if (tickCount <= 1 && seated()) {
+            sitNow = 1;
+            sitPrev = 1;
+        }
+        sitPrev = sitNow;
+        float step = 1f / Math.max(1, seat == null ? 1 : seat.ticks());
+        sitNow = seated() ? Math.min(1, sitNow + step) : Math.max(0, sitNow - step);
+        if (sitNow <= 0 && sitPrev <= 0) {
+            return;
+        }
+        float yaw = state(SEAT_YAW);
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        yBodyRotO = yaw;
+        yRotO = yaw;
+        if (!level().isClientSide) {
+            getNavigation().stop();
+            setDeltaMovement(new net.minecraft.world.phys.Vec3(0, Math.min(0, getDeltaMovement().y), 0));
+        }
+    }
+
+    /** A sitting king isn't shoved off his throne. */
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (sitNow <= 0) {
+            super.knockback(strength, x, z);
+        }
+    }
+
     /** The block a hiding creature looks like (stone if the rig names an unknown one). */
     public static BlockState hideBlock(RigDef.Hide hide) {
         return block(hide.block());
@@ -329,9 +513,22 @@ public class RiggedNpc extends LotrNpc {
         return Double.NaN;
     }
 
-    /** A hit on one of its parts: the part's factor is already applied. */
+    /** A hit on one of its parts: the part's factor is already applied. The part's bone flinches. */
     public boolean hurtPart(RigPart part, DamageSource source, float amount) {
-        return hurt(source, amount);
+        lastPartHit = part.partName();
+        lastPartHitTick = tickCount;
+        boolean hurt = hurt(source, amount);
+        RigSkeleton sk = skeleton();
+        if (hurt && sk != null && sk.flinchTicks > 0 && !level().isClientSide) {
+            for (RigSkeleton.Part p : sk.parts) {
+                if (p.name().equals(part.partName())) {
+                    setState(FLINCH, p.bone() + 1);
+                    setState(FLINCH_N, state(FLINCH_N) + 1);
+                    break;
+                }
+            }
+        }
+        return hurt;
     }
 
     private static float smooth(float t) {
@@ -340,7 +537,7 @@ public class RiggedNpc extends LotrNpc {
 
     @Override
     public boolean isPushable() {
-        return hideNow <= 0 && super.isPushable();
+        return hideNow <= 0 && sitNow <= 0 && super.isPushable();
     }
 
     @Override

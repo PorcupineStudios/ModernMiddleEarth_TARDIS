@@ -459,7 +459,7 @@
           ],
           "throne_seat": [
             {
-              "block": "minecraft:dark_oak_stairs",
+              "block": "minecraft:dark_oak_slab",
               "weight": 1
             }
           ],

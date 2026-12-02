@@ -1,64 +1,32 @@
 {
   "faction": "lotr_port:goblins",
   "skins": [
-    "lotr_port:textures/entity/goblin/great_goblin.png"
+    "lotr_port:textures/entity/rig/goblin_king.png"
   ],
+  "skin_height": 256,
   "model": "goblin",
+  "width": 1.27,
+  "height": 4.0,
   "behaviours": [
-    "orc",
-    "burning_panic"
+    "throne",
+    "boss_fight"
   ],
   "behaviour_data": {
-    "daylight_ticks": 200,
-    "avoid_range": 8,
-    "avoid_speed": 1.5,
-    "avoid_alignment": -500,
-    "burn_panic_speed": 1.5,
-    "skirmish_chance": 20000,
-    "skirmish_min": 40,
-    "skirmish_ticks": 160,
-    "weak_orc": 0,
-    "avoid_good": 0,
-    "eat_chance": 6000,
-    "drink_chance": 6000
+    "throne_rise_chance": 4000,
+    "throne_walk_min": 3,
+    "throne_walk_max": 6,
+    "throne_pause_min": 40,
+    "throne_pause_max": 160,
+    "throne_walk_speed": 0.5
   },
   "sounds": {
     "ambient": "lotr_port:orc.say",
     "hurt": "lotr_port:orc.hurt",
     "death": "lotr_port:orc.death"
   },
-  "scale": 1.7,
-  "health": 160.0,
-  "speed": 0.17,
-  "attack": 7.0,
-  "gear": {
-    "mainhand": [
-      "lotr_port:mordor_battleaxe",
-      "lotr_port:mordor_warhammer"
-    ],
-    "chest": [
-      "lotr_port:angmar_chestplate",
-      "lotr_port:bone_chestplate",
-      "lotr_port:bronze_chestplate",
-      "lotr_port:dol_guldur_chestplate",
-      "lotr_port:gundabad_uruk_chestplate"
-    ],
-    "legs": [
-      "lotr_port:angmar_leggings",
-      "lotr_port:dol_guldur_leggings",
-      "lotr_port:mordor_leggings",
-      "minecraft:leather_leggings"
-    ],
-    "feet": [
-      "lotr_port:angmar_boots",
-      "lotr_port:bone_boots",
-      "lotr_port:dol_guldur_boots",
-      "lotr_port:fur_boots",
-      "lotr_port:gundabad_uruk_boots",
-      "minecraft:leather_boots"
-    ]
-  },
+  "health": 240.0,
+  "speed": 0.2,
+  "attack": 9.0,
   "names": "lotr_port:great_goblin",
-  "speech": "lotr_port:gundabad/orc",
-  "skin_height": 64
+  "speech": "lotr_port:gundabad/orc"
 }

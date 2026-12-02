@@ -25,10 +25,14 @@ import java.util.Optional;
  * @param chains bone chains that lag behind turns (necks, tails, trunks)
  * @param parts hitboxes that follow bones
  * @param hide what the creature turns into while it hides (empty = it can't)
+ * @param seat how it sits down on a seat and gets up again (empty = it can't sit)
+ * @param actions keyframed moves its behaviour plays by name (a boss's attacks), see {@link Action}
+ * @param flinch how a part's bone recoils when that part is hit (empty = it doesn't)
  */
 public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, Optional<String> scaleState,
         Map<String, Bone> bones, Optional<String> body, Optional<String> look, List<Leg> legs, Gait gait,
-        List<Sway> sways, List<Chain> chains, List<Part> parts, Optional<Hide> hide) {
+        List<Sway> sways, List<Chain> chains, List<Part> parts, Optional<Hide> hide, Optional<Seat> seat,
+        Map<String, Action> actions, Optional<Flinch> flinch) {
 
     /** Three numbers. In its own holder so the nested codecs never wait on this record's class init. */
     private static final class V {
@@ -193,6 +197,76 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 .apply(i, Hide::new));
     }
 
+    /**
+     * Sitting on a seat (the Goblin King on his throne). The creature stands in front of the seat, its feet planted;
+     * over {@code ticks} its body moves {@code back} model pixels and sinks {@code drop} onto the seat while its bones
+     * turn to {@code pose} (degrees, like a bone's rotation). Its feet move by {@code feet} (model pixels from where
+     * they stand: x away from the middle, z forward when negative; zero keeps them planted) onto whatever ground is
+     * within {@code reach} blocks under it; the legs bend by IK. On the way it leans into {@code rise} (a heavy body
+     * leans forward over its feet before it lifts off the seat, and keeps leaning until it is down), peaking near the
+     * seated end and gone at either end. Getting up is the same played back: lean, lift and come forward, straighten.
+     */
+    public record Seat(int ticks, float drop, float back, List<Float> feet, float reach, Map<String, List<Float>> pose,
+            Map<String, List<Float>> rise) {
+        public static final Codec<Seat> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("ticks", 40).forGetter(Seat::ticks),
+                Codec.FLOAT.optionalFieldOf("drop", 0f).forGetter(Seat::drop),
+                Codec.FLOAT.optionalFieldOf("back", 0f).forGetter(Seat::back),
+                V.VEC.optionalFieldOf("feet", List.of(0f, 0f, 0f)).forGetter(Seat::feet),
+                Codec.FLOAT.optionalFieldOf("reach", 1f).forGetter(Seat::reach),
+                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Seat::pose),
+                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("rise", Map.of()).forGetter(Seat::rise))
+                .apply(i, Seat::new));
+    }
+
+    /**
+     * One pose of an action at {@code t} ticks: bone rotations on top of everything else (degrees, like a bone's
+     * rotation; a bone not named is at its rest) and the body moved by {@code move} model pixels (x, y down, z back).
+     */
+    public record Key(float t, Map<String, List<Float>> pose, List<Float> move) {
+        public static final Codec<Key> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.fieldOf("t").forGetter(Key::t),
+                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Key::pose),
+                V.VEC.optionalFieldOf("move", List.of(0f, 0f, 0f)).forGetter(Key::move))
+                .apply(i, Key::new));
+    }
+
+    /**
+     * At {@code t} ticks into an action: a thud the client feels, camera shake {@code shake} (0..1, as a footfall's
+     * {@code heavy}) and dust at {@code at} (model pixels at rest, e.g. where the staff hits the floor).
+     */
+    public record Cue(float t, float shake, List<Float> at) {
+        public static final Codec<Cue> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.fieldOf("t").forGetter(Cue::t),
+                Codec.FLOAT.optionalFieldOf("shake", 0.5f).forGetter(Cue::shake),
+                V.VEC.optionalFieldOf("at", List.of(0f, 24f, 0f)).forGetter(Cue::at))
+                .apply(i, Cue::new));
+    }
+
+    /**
+     * A keyframed move (an attack, a roar, a stagger) over {@code ticks}: between keys the pose eases from one to the
+     * next (smoothstep, so it comes to rest on each key: hold a key by repeating it). Before the first key and after
+     * the last it blends from and back to no pose. The behaviour starts it by name ({@code RiggedNpc.playAction}); both
+     * sides play it from the same tick. {@code lock} keeps the creature from turning on its own while it plays.
+     */
+    public record Action(int ticks, List<Key> keys, List<Cue> cues, boolean lock) {
+        public static final Codec<Action> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("ticks").forGetter(Action::ticks),
+                Key.CODEC.listOf().fieldOf("keys").forGetter(Action::keys),
+                Cue.CODEC.listOf().optionalFieldOf("cues", List.of()).forGetter(Action::cues),
+                Codec.BOOL.optionalFieldOf("lock", true).forGetter(Action::lock))
+                .apply(i, Action::new));
+    }
+
+    /** A hit part's bone (and the body's {@code body_bone}) recoils {@code degrees} back and settles over {@code ticks}. */
+    public record Flinch(float degrees, int ticks, Optional<String> bodyBone) {
+        public static final Codec<Flinch> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("degrees", 10f).forGetter(Flinch::degrees),
+                Codec.INT.optionalFieldOf("ticks", 10).forGetter(Flinch::ticks),
+                Codec.STRING.optionalFieldOf("body_bone").forGetter(Flinch::bodyBone))
+                .apply(i, Flinch::new));
+    }
+
     public static final Codec<RigDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().optionalFieldOf("npc_types", List.of()).forGetter(RigDef::npcTypes),
             Codec.INT.listOf().optionalFieldOf("texture", List.of(64, 32)).forGetter(RigDef::texture),
@@ -206,6 +280,9 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
             Sway.CODEC.listOf().optionalFieldOf("sways", List.of()).forGetter(RigDef::sways),
             Chain.CODEC.listOf().optionalFieldOf("chains", List.of()).forGetter(RigDef::chains),
             Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(RigDef::parts),
-            Hide.CODEC.optionalFieldOf("hide").forGetter(RigDef::hide))
+            Hide.CODEC.optionalFieldOf("hide").forGetter(RigDef::hide),
+            Seat.CODEC.optionalFieldOf("seat").forGetter(RigDef::seat),
+            Codec.unboundedMap(Codec.STRING, Action.CODEC).optionalFieldOf("actions", Map.of()).forGetter(RigDef::actions),
+            Flinch.CODEC.optionalFieldOf("flinch").forGetter(RigDef::flinch))
             .apply(i, RigDef::new));
 }
