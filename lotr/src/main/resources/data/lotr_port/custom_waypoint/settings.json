@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "base": 5,
+  "achievements_per_extra": 5,
+  "min_y": -2048,
+  "max_name_length": 32,
+  "unlock_range": 1000,
+  "middle_earth_only": true
+}

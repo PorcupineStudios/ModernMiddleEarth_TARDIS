@@ -137,6 +137,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.tree.TreeOverflow.register();
         Quests.register();
         FastTravel.register();
+        com.porcupinestudios.lotrport.travel.CustomWaypoints.register(); // LOTR's player-made waypoints
         MapNet.register(modBus);
         QuestNet.register(modBus);
         com.porcupinestudios.lotrport.npc.Traders.register(modBus);

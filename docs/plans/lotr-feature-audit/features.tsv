@@ -19,7 +19,7 @@ progress.redbook	Progress and meta	Partial	Red Book	`quest/RedBookItem`, `client
 progress.map	Progress and meta	Ported	Map screen	`client/MapScreen` (LOTRGuiMap rebuilt), `MapTextures`, 105 labels `map/labels.json`, `net/MapNet` (map teleport for operators)
 progress.map_players	Progress and meta	Replaced	Other players on the map, admin hiding	`social/Social.canSee`, `client/VisibilityScreen` (who sees you), colony icons `social/MapPresence`
 progress.fasttravel	Progress and meta	Ported	Waypoints and fast travel	`travel/FastTravel`, 274 `waypoint/`, `fast_travel/settings.json`, `travel/Companions`, `/lotr_travel`, `/lotr waypoint`
-progress.custom_waypoints	Progress and meta	Not ported	Custom waypoints (made by players, shared)	Nothing in the port (missing-features)
+progress.custom_waypoints	Progress and meta	Ported	Custom waypoints (made by players, shared)	`travel/CustomWaypoints` (world saved data), `MapNet.CustomAction`, the map's LOTR widgets; shared through fellowships (2026-12-01)
 progress.fellowships	Progress and meta	Replaced	Fellowships	Colony membership (`colony/members`) and player groups (`social/Social`); no fellowship chat, icons or friendly-fire switch
 progress.menu	Progress and meta	Replaced	LOTR's menu screens, options, notifications, title screen	Management screens on the UI core (`client/ui/UiScreen`, `ui/Views`), config screen, `client/MenuMusic`; LOTR's own main menu backdrop is not ported
 fac.factions	Factions, war and diplomacy	Ported	Factions, ranks, map regions, control zones	`faction/` (`FactionDef`, 29 `faction/` + goblins, `Factions`, `FactionInfluence` zones)

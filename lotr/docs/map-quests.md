@@ -40,7 +40,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   Not yet: hiding the mark from players below the alignment (clients don't have faction data yet).
 - Companions (2026-11-19, `travel/Companions`): fast travel and the map's teleport take the mount you ride (you stay
   on), animals on your lead, tamed pets not sitting and your hired units on follow (within 24 blocks).
-- Not yet: bounty, retrieve and pickpocket quests, custom waypoints, LOTR's quest speech (fellowships and titles:
+- Not yet: bounty, retrieve and pickpocket quests, LOTR's quest speech (fellowships and titles:
   below).
 
 ## Title screen map (2026-11-27, issue #68)
@@ -78,3 +78,33 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   jar's lang files (`client/LegacyLang`); only our additions are in our lang file.
 - GameTests: `CosmeticsTests` (shield, cape and title rules, stamping, fellowship permissions and PvP). The screens
   were not opened in a client when written.
+
+## Custom waypoints (2026-12-01)
+- LOTR's player-made waypoints (`travel/CustomWaypoints`, `CustomWaypoint`): made where you stand, named, renamed,
+  deleted, shared with fellowships you are in. Kept in world saved data `lotr_port_custom_waypoints` (owner's
+  waypoints with the next id, and per viewer which shared ones are unlocked and hidden), not on the player, so a
+  shared waypoint is there while its owner is offline (LOTR copied it into every member's data). Fellowships the
+  owner has left are skipped wherever sharing is read, so leaving or disbanding needs no clean-up.
+- Rules as LOTR's, tuning in `data/lotr_port/custom_waypoint/settings.json` (reloadable): `base` 5 plus one per
+  `achievements_per_extra` 5 achievements (LOTR's check let you make one over the limit; ours stops at it);
+  Middle-earth only; `min_y` (LOTR's config, default no limit); `max_name_length` 32; not on land claimed by
+  someone else (claims' `build` permission, LOTR's banner protection); operators may make them when `enabled` is
+  off. A waypoint shared with you is locked until you come within `unlock_range` 1000 blocks of it (checked each
+  second, a chat line when it opens).
+- Travel: the usual wait and enemy checks (`FastTravel.busy`, `FastTravel.arrive`, so the cooldown and the history
+  entry are the same), landing on the saved block if safe, else the nearest safe spot in the column (LOTR's
+  `getYCoord`). LOTR's per-waypoint use counts (each trip shortened the next wait) are not kept: the port's wait
+  depends only on distance. Map ids are `lotr_port_custom:<owner uuid>/<id>`; `MapNet.Travel` routes them.
+  LOTR's log file (config "Custom Waypoint logging") is history entries `lotr_port:custom_waypoint` instead.
+- Map: `MapNet.MapData.custom` (count, limit, why you can't make one here, your fellowships, the waypoints);
+  `MapNet.CustomAction` (create, delete, rename, share, unshare, hide, unhide), answered with fresh map data that
+  refreshes the open screen in place. LOTR's widgets at LOTR's places: create (greyed when you can't), and for a
+  selected own waypoint delete, rename, share; for a shared one hide/unhide; toggles for custom waypoints and for
+  hidden shared ones. Each opens LOTR's overlay box (LOTR's text from its jar); sharing lists your fellowships as
+  buttons (LOTR typed the fellowship's name instead). Icons from LOTR's map sheet rows: standard waypoints brown
+  (row 200, which the map now uses; it had used the custom and shared rows), own custom grey/white (204), shared
+  yellow (208); an open waypoint that is blocked just now keeps the unlocked icon, as in LOTR. The selected
+  waypoint's lines say which fellowships it is shared with (and by whom).
+- GameTests: `CustomWaypointTests` (settings, ids, make/rename/limit/travel/delete, sharing and unlocking near it,
+  hiding, leaving the fellowship). Making one needs Middle-earth, so where the test level isn't, those tests check
+  only the refusal. Not run or opened in a client when written (the sandbox couldn't reach the Maven repos).
