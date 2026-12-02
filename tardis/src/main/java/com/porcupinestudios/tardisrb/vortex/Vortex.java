@@ -244,7 +244,9 @@ public final class Vortex {
         body.setLane((float) laneX, (float) LANE_Y);
         vortex.addFreshEntity(body);
         CompoundTag trip = new CompoundTag();
-        trip.putString("from_dimension", from.dimension().location().toString());
+        // a past may close while the box is away: the trip remembers the present dimension (landing maps it back)
+        trip.putString("from_dimension", com.porcupinestudios.tardisrb.time.PastWorlds.present(server,
+                from.dimension()).location().toString());
         trip.putLong("from", from.pos().asLong());
         trip.putInt("from_facing", was.get2DDataValue());
         destination.ifPresent(d -> trip.putString("destination", d.toString()));
@@ -256,10 +258,15 @@ public final class Vortex {
         trip.putInt("hits", 0);
         trip.putDouble("inaccuracy", 0);
         trip.putInt("next_obstacle", 24);
+        com.porcupinestudios.tardisrb.time.ParadoxEffects.departing(server, tardis, from, trip);
         trip.put("obstacles", new ListTag());
         // the far end of the tunnel looks out over where it will land (Aaron 2026-11-19)
         ServerLevel endLevel = destination.flatMap(TardisContent::destination)
                 .map(d -> server.getLevel(d.dimension())).orElse(server.getLevel(from.dimension()));
+        if (endLevel != null) {
+            endLevel = com.porcupinestudios.tardisrb.time.TimeTravel.landingLevel(server, tardis, endLevel,
+                    java.util.OptionalLong.empty());
+        }
         Vec3 endBend = bend(length);
         java.util.UUID endPortal = Wormholes.endPortal(vortex, new Vec3(laneX + endBend.x, LANE_Y + endBend.y, length),
                 TardisContent.tuning().vortex().radius() * 1.9, endLevel, target);
@@ -376,6 +383,12 @@ public final class Vortex {
         }
         if (trip.contains("crash")) {
             crashFall(server, tardis, trip, body);
+            return;
+        }
+        if (body.isPresent() && com.porcupinestudios.tardisrb.time.ParadoxEffects.wallCatches(server, tardis, trip,
+                body.get())) {
+            damage(server, tardis, trip, body.get(), Health.get(tardis) + 1);
+            tardis.setModuleData(MODULE, trip);
             return;
         }
         double progress;
@@ -533,6 +546,9 @@ public final class Vortex {
     /** Takes {@code amount} off the trip's health and adds to its inaccuracy; at 0 health it starts to crash. */
     private static void damage(MinecraftServer server, TardisRecord tardis, CompoundTag trip, TardisBody body,
             double amount) {
+        // an unstable past's vortex hits harder (ParadoxEffects.departing)
+        amount *= 1 + trip.getDouble("paradox") * com.porcupinestudios.tardisrb.time.PastTuning.get().escape()
+                .arcDamage();
         double health = Health.add(tardis, -amount);
         trip.putDouble("inaccuracy", trip.getDouble("inaccuracy")
                 + amount * TardisContent.tuning().vortex().damage().driftPerDamage());
@@ -591,6 +607,9 @@ public final class Vortex {
         Course c = course(Vec3.atBottomCenterOf(from.pos()), fromLevel.dimensionType().coordinateScale(),
                 Vec3.atBottomCenterOf(BlockPos.of(trip.getLong("target"))), toLevel.dimensionType().coordinateScale(), f);
         ServerLevel level = c.inTarget() ? toLevel : fromLevel;
+        level = com.porcupinestudios.tardisrb.time.TimeTravel.landingLevel(server, tardis, level,
+                trip.contains("crash_moment") ? java.util.OptionalLong.of(trip.getLong("crash_moment"))
+                        : java.util.OptionalLong.empty());
         BlockPos aim = offCourse(BlockPos.containing(c.pos()), trip.getDouble("inaccuracy"), RandomSource.create());
         Direction facing = FreeFlight.facing(server, tardis);
         Optional<TardisBody> was = FreeFlight.body(server, tardis);
@@ -773,12 +792,15 @@ public final class Vortex {
         int next = trip.getInt("next_obstacle");
         RandomSource random = RandomSource.create(tardis.id().getLeastSignificantBits() ^ next);
         while (next < progress + 96 && next < length - 16) {
-            int n = 1 + random.nextInt(Math.max(1, t.arcsPerSection()));
+            double f = trip.getDouble("paradox"); // an unstable past: more arcs, closer together
+            var escape = com.porcupinestudios.tardisrb.time.PastTuning.get().escape();
+            int n = 1 + random.nextInt(Math.max(1, t.arcsPerSection() + (int) Math.round(escape.arcs() * f)));
             for (int i = 0; i < n; i++) {
                 placeArc(vortex, trip, next, random.nextDouble() * Math.PI,
                         (random.nextDouble() * 2 - 1) * t.radius() * 0.75);
             }
-            next += Math.max(6, t.obstacleGap() / 2 + random.nextInt(Math.max(1, t.obstacleGap())));
+            int gap = (int) Math.round(t.obstacleGap() * (1 - escape.gapShrink() * f));
+            next += Math.max(6, gap / 2 + random.nextInt(Math.max(1, gap)));
         }
         trip.putInt("next_obstacle", next);
     }

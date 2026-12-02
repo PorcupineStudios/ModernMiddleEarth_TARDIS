@@ -75,7 +75,7 @@ public final class ConsoleControls {
     /** Actions with no slot number. */
     public static final List<String> ACTIONS = List.of("screen", "relative", "land", "save", "memory", "facing",
             "destination", "random", "jump", "handbrake", "door", "none", "time_from", "time_unit", "fast_return",
-            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
+            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
             "z_up", "z_down", "step", "reset", "hop");
     /** What gauges can show ({@link #values}). */
     public static final List<String> VALUES = List.of("charge", "rooms");
@@ -129,10 +129,32 @@ public final class ConsoleControls {
         return Component.translatableWithFallback("tardis_rb.console.time", "Target time: %s", timeText(console));
     }
 
-    /** The game tick the time controls aim at, given the tick it is {@code now}; never before 0 or after now. */
+    /**
+     * The game tick the time controls aim at, given the tick it is {@code now}; never before 0 or after now. Counts
+     * every unit as game ticks: {@link #targetTick(MinecraftServer, ConsoleBlockEntity)} reads clock units (days,
+     * hours) off the world's clock instead.
+     */
     public static long targetTick(ConsoleBlockEntity console, long now) {
         long span = timeAmount(console) * timeUnit(console).ticks();
         long t = fromBeginning(console) ? span : now - span;
+        return Math.max(0, Math.min(now, t));
+    }
+
+    /**
+     * The game tick the time controls aim at. A clock unit ("3 days ago") counts back on the world's clock
+     * ({@code WorldClock}), so it lands three dawns back whatever length the days had; "from the beginning of time"
+     * counts from the world's first day time.
+     */
+    public static long targetTick(net.minecraft.server.MinecraftServer server, ConsoleBlockEntity console) {
+        long now = server.overworld().getGameTime();
+        Tuning.TimeUnit unit = timeUnit(console);
+        if (!unit.clock()) {
+            return targetTick(console, now);
+        }
+        long span = timeAmount(console) * unit.ticks();
+        long first = com.porcupinestudios.ringbearer.api.time.WorldClock.dayTimeAt(server, 0);
+        long dayTime = fromBeginning(console) ? first + span : server.overworld().getDayTime() - span;
+        long t = com.porcupinestudios.ringbearer.api.time.WorldClock.gameTimeAt(server, dayTime);
         return Math.max(0, Math.min(now, t));
     }
 
@@ -383,6 +405,10 @@ public final class ConsoleControls {
                 console.setState("time_unit", Math.floorMod(console.state("time_unit") + dir, units));
                 return timeSet(console);
             }
+            case "safe_travel" -> {
+                return com.porcupinestudios.tardisrb.time.TimeTools.setSafe(tardis,
+                        !com.porcupinestudios.tardisrb.time.TimeTools.safe(tardis));
+            }
             case "time_from" -> {
                 console.setState("time_from", console.state("time_from") == 0 ? 1 : 0);
                 return timeSet(console);
@@ -481,6 +507,9 @@ public final class ConsoleControls {
         if (Vortex.inVortex(tardis)) {
             return Flight.Outcome.fail("tardis_rb.vortex.busy", "The TARDIS is in the time vortex");
         }
+        if (com.porcupinestudios.tardisrb.time.ParadoxEffects.holdBack(server, tardis, player)) {
+            return new Flight.Outcome(Optional.empty(), Optional.empty()); // spinning up out of an unstable past
+        }
         GlobalPos from = tardis.location().get();
         if (console.state("fast_return") != 0 && lastSpot(tardis).isPresent()) {
             Flight.Outcome back = goBack(server, tardis, lastSpot(tardis).get(), console, player);
@@ -498,13 +527,19 @@ public final class ConsoleControls {
         Optional<ResourceLocation> to = open.isEmpty() ? Optional.empty()
                 : Optional.of(open.get(Math.floorMod(console.destination(), open.size())));
         Optional<Destination> dest = to.flatMap(TardisContent::destination);
-        boolean sameWorld = dest.isEmpty() || dest.get().dimension().equals(tardis.location().get().dimension());
+        boolean sameWorld = dest.isEmpty() || dest.get().dimension().equals(
+                com.porcupinestudios.tardisrb.time.PastWorlds.present(server, tardis.location().get().dimension()));
         ServerLevel level = server.getLevel(sameWorld ? tardis.location().get().dimension() : dest.get().dimension());
         if (console.state("land") != 0 && level != null) {
             target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     target.getX(), target.getZ()), target.getZ());
         }
         BlockPos aim = target;
+        java.util.Optional<net.minecraft.network.chat.Component> unfuelled =
+                com.porcupinestudios.tardisrb.time.TimeTravel.payFuel(server, tardis, player);
+        if (unfuelled.isPresent()) {
+            return new Flight.Outcome(unfuelled, Optional.empty());
+        }
         java.util.function.Supplier<Flight.Outcome> fly = () -> {
             Flight.Outcome out;
             if (player.isPresent() && TardisContent.tuning().vortex().enabled()
@@ -517,6 +552,9 @@ public final class ConsoleControls {
             }
             if (out.done()) {
                 remember(tardis, from);
+                com.porcupinestudios.tardisrb.time.TimeTravel.fuelSpent(tardis);
+            } else {
+                com.porcupinestudios.tardisrb.time.TimeTravel.refundFuel(server, tardis); // nothing left: fuel back
             }
             return out;
         };

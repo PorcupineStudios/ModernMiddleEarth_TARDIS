@@ -10,6 +10,12 @@
         "count": 4
       }
     ],
-    "charge": 800
+    "charge": 800,
+    "energy": [
+      {
+        "tier": 2,
+        "amount": 4000
+      }
+    ]
   }
 }

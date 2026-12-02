@@ -110,7 +110,19 @@ public final class Repairs {
                 return Optional.of(Component.translatableWithFallback("tardis_rb.repair.items", "Needs %s x %s",
                         missing.get().count(), what));
             }
+            for (Cost.EnergyCost e : cost.energy()) {
+                long have = com.porcupinestudios.ringbearer.api.time.TimeCharge.total(player.get().getInventory(),
+                        e.tier());
+                if (have < e.amount()) {
+                    return Optional.of(Component.translatableWithFallback("tardis_rb.repair.energy",
+                            "Needs %s time energy of tier %s (you carry %s)", e.amount(), e.tier(), have));
+                }
+            }
             take(player.get().getInventory(), cost);
+            for (Cost.EnergyCost e : cost.energy()) {
+                com.porcupinestudios.ringbearer.api.time.TimeCharge.take(player.get().getInventory(), e.tier(),
+                        e.amount());
+            }
         }
         tardis.useCharge(cost.charge());
         return Optional.empty();

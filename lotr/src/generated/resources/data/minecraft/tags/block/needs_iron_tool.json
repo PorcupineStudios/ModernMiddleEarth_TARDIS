@@ -30,6 +30,7 @@
     "lotr_port:topaz_block",
     "lotr_port:topaz_vein",
     "lotr_port:raw_mithril_block",
-    "lotr_port:raw_silver_block"
+    "lotr_port:raw_silver_block",
+    "lotr_port:westernesse_crystal_ore"
   ]
 }

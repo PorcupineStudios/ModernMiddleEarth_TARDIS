@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "CSC",
+    " C "
+  ],
+  "key": {
+    "L": {
+      "item": "tardis_rb:chronon_lens"
+    },
+    "S": {
+      "item": "tardis_rb:stabilizer_coil"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:paradox_damper",
+    "count": 1
+  }
+}

@@ -159,7 +159,7 @@ public final class WeatherSim {
 
     /**
      * Everything that carries the weather from one step to the next (the rest is worked out afresh each step from
-     * these, the day time and the seed): enough to go on exactly where it was (a save, a keyframe, time travel).
+     * these, the day time and the seed): enough to go on exactly where it was (a save, the start of a weather run).
      */
     public record State(long ticks, int nextId, long darkness, float[] vapour, float[] cloud, float[] lift, float[] ash,
             float[] rain, List<Storm> storms) {}
@@ -173,7 +173,10 @@ public final class WeatherSim {
                 rain.clone(), copy);
     }
 
-    /** Puts a whole state back (a save, a keyframe); arrays of the wrong size are left as they are. */
+    /**
+     * Puts a whole state back (a save, a weather run's start); arrays that are null or the wrong size are left as
+     * they are (a fresh model keeps its own fresh air).
+     */
     public synchronized void restore(State st) {
         ticks = st.ticks();
         nextId = st.nextId();
@@ -196,18 +199,6 @@ public final class WeatherSim {
         }
     }
 
-    /**
-     * Rounds the carried fields to half precision, as a keyframe stores them: done to the live model at each
-     * keyframe too, so a replay from the keyframe is the same, bit for bit, as what was played.
-     */
-    public synchronized void quantize() {
-        for (float[] f : new float[][] {vapour, cloud, lift, ash, rain}) {
-            for (int c = 0; c < f.length; c++) {
-                f[c] = Float.float16ToFloat(Float.floatToFloat16(f[c]));
-            }
-        }
-    }
-
     public synchronized void setTicks(long gameTime) {
         ticks = gameTime;
     }
@@ -218,6 +209,11 @@ public final class WeatherSim {
     /** Queues a command; it takes effect before the next step (so a replay applies it at the same point). */
     public synchronized void queue(Command c) {
         pending.add(c);
+    }
+
+    /** The commands queued and not applied yet (a run spinning up beside this one is given them too). */
+    public synchronized List<Command> pendingCommands() {
+        return new ArrayList<>(pending);
     }
 
     /** Applies the commands given by the end of this step (game time {@code ticks + stepTicks}); later ones wait. */

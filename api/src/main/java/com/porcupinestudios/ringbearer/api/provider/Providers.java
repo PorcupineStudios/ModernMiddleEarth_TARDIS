@@ -22,6 +22,13 @@ public final class Providers {
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
     private static List<SeasonProvider> seasons = List.of();
+    private static List<DayModelProvider> dayModels = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
+    private static List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = List.of();
+    private static List<PastProvider> pasts = List.of();
+    private static List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = List.of();
+    private static java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks = java.util.Map.of();
 
     private Providers() {}
 
@@ -35,6 +42,21 @@ public final class Providers {
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
             seasons = List.copyOf(builder.seasons);
+            dayModels = List.copyOf(builder.dayModels);
+            List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
+            layers.addAll(com.porcupinestudios.ringbearer.api.time.TimeLayers.builtIn());
+            layers.sort(java.util.Comparator.comparingInt(com.porcupinestudios.ringbearer.api.time.TimeLayer::order));
+            timeLayers = List.copyOf(layers);
+            unrecorded = List.copyOf(builder.unrecorded);
+            List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> rules = new ArrayList<>(
+                    com.porcupinestudios.ringbearer.api.paradox.BlockRules.rules());
+            rules.addAll(com.porcupinestudios.ringbearer.api.paradox.EntityRules.rules());
+            rules.addAll(com.porcupinestudios.ringbearer.api.paradox.Echoes.rules());
+            rules.addAll(builder.paradoxRules);
+            paradoxRules = List.copyOf(rules);
+            pasts = List.copyOf(builder.pasts);
+            recordedEntities = List.copyOf(builder.recordedEntities);
+            timelineClocks = java.util.Map.copyOf(builder.timelineClocks);
         }));
     }
 
@@ -82,6 +104,69 @@ public final class Providers {
         return java.util.OptionalLong.empty();
     }
 
+    /** How this world's days and years run: the first provider with an answer, else {@link
+     * com.porcupinestudios.ringbearer.api.time.DayModel#VANILLA}. */
+    public static com.porcupinestudios.ringbearer.api.time.DayModel dayModel(MinecraftServer server) {
+        for (DayModelProvider provider : dayModels) {
+            Optional<com.porcupinestudios.ringbearer.api.time.DayModel> m = provider.model(server);
+            if (m.isPresent()) {
+                return m.get();
+            }
+        }
+        return com.porcupinestudios.ringbearer.api.time.DayModel.VANILLA;
+    }
+
+    /** Whether the block recorder records a dimension (no mod excluded it). */
+    public static boolean recorded(ResourceKey<Level> dimension) {
+        for (var test : unrecorded) {
+            if (test.test(dimension)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Where in the past a player is (which crew's stay in which moment, and the past of which dimension): the first
+     * provider with an answer; empty = the present, or a moment that is only seen, not stood in.
+     */
+    public static Optional<com.porcupinestudios.ringbearer.api.paradox.Past> pastOf(
+            net.minecraft.server.level.ServerPlayer player) {
+        for (PastProvider provider : pasts) {
+            Optional<com.porcupinestudios.ringbearer.api.paradox.Past> p = provider.pastOf(player);
+            if (p.isPresent()) {
+                return p;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** A timeline's clock registered in code ({@code age/TimelineClock}), if a mod gave one. */
+    public static Optional<com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClock(
+            net.minecraft.resources.ResourceLocation timeline) {
+        return Optional.ofNullable(timelineClocks.get(timeline));
+    }
+
+    /** Whether a mod asked the entity recorder to keep an entity that isn't living ({@code record/EntityLog}). */
+    public static boolean recordedEntity(net.minecraft.world.entity.Entity entity) {
+        for (var test : recordedEntities) {
+            if (test.test(entity)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The paradox rules: the built-in block rules, then every mod's, in registration order. */
+    public static List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules() {
+        return paradoxRules;
+    }
+
+    /** Every time layer, the built-in ones included, in the order they run. */
+    public static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers() {
+        return timeLayers;
+    }
+
     /** The season at a place: the first provider with an answer, else {@link Season#NONE} (no seasons). */
     public static Season season(Level level, double x, double z) {
         for (SeasonProvider provider : seasons) {
@@ -119,5 +204,13 @@ public final class Providers {
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
+        final List<DayModelProvider> dayModels = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();
+        final List<java.util.function.Predicate<ResourceKey<Level>>> unrecorded = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> paradoxRules = new ArrayList<>();
+        final List<PastProvider> pasts = new ArrayList<>();
+        final List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = new ArrayList<>();
+        final java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks =
+                new java.util.LinkedHashMap<>();
     }
 }

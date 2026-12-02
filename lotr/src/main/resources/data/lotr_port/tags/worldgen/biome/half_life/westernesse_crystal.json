@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "lotr_port:lindon_coast",
+    "lotr_port:blue_mountains",
+    "lotr_port:blue_mountains_foothills",
+    "lotr_port:ered_luin_pine_slopes",
+    "lotr_port:tower_hills",
+    "lotr_port:forodwaith_coast",
+    "lotr_port:far_harad_coast",
+    "lotr_port:umbar_hills",
+    "lotr_port:white_mountains",
+    "lotr_port:dor_en_ernil_hills",
+    "lotr_port:lamedon_hills",
+    "lotr_port:pinnath_gelin_green_downs"
+  ]
+}

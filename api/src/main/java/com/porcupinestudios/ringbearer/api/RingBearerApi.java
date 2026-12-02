@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 
 /**
  * Shared API of the Ring Bearer pack. TARDIS: Ring Bearer and the LOTR port both depend on it and never on each other.
- * It holds three things: the world history log, condition types, and providers. It depends on nothing in either mod.
+ * It holds the world history log, the world clock and time layers (time travel), condition types, and providers. It depends on nothing in either mod.
  */
 @Mod(RingBearerApi.MOD_ID)
 public final class RingBearerApi {
@@ -23,9 +23,21 @@ public final class RingBearerApi {
 
     public RingBearerApi(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, ApiConfig.SPEC);
+        ApiComponents.register(modBus);
         Conditions.register(modBus);
         Providers.register(modBus);
         HistoryRecorder.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.time.WorldClock.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.time.PlayedClock.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.time.TimeLayers.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.time.ClockNet.register(modBus, NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.record.BlockLog.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.record.EntityLog.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.record.RecorderCommand.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.paradox.Echoes.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.paradox.Paradox.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.age.Ages.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.age.AgeCommand.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {

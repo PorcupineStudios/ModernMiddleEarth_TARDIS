@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#lotr_port:half_life/treelight_shard",
+  "features": [
+    "lotr_port:half_life/treelight_shard"
+  ],
+  "step": "underground_ores"
+}

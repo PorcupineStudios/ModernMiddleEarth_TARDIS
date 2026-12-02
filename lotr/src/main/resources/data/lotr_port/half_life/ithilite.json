@@ -1,0 +1,11 @@
+{
+  "block": "lotr_port:ithilite_ore",
+  "tier": 1,
+  "energy": "moonlight",
+  "fading": {
+    "birth": 120,
+    "floor": 12,
+    "half_life": 720000
+  },
+  "cell_capacity": 2000
+}

@@ -144,6 +144,19 @@ public final class TardisBlocks {
     public static final List<DeferredItem<Item>> PARTS = java.util.stream.Stream.of(
             "artron_battery", "hull_plate", "temporal_circuit", "chronon_lens", "stabilizer_coil")
             .map(ITEMS::registerSimpleItem).toList();
+    /** Help against paradox (time/TimeTools): carried, it takes part of each paradoxical action's points. */
+    public static final DeferredItem<Item> PARADOX_DAMPER = ITEMS.registerSimpleItem("paradox_damper",
+            new Item.Properties().durability(1000));
+    /** Skips the spin-up out of an unstable past, burning time energy (time/TimeTools). */
+    public static final DeferredItem<Item> ESCAPE_CAPACITOR = ITEMS.registerSimpleItem("escape_capacitor",
+            new Item.Properties().stacksTo(1));
+    /** Worn, they show the past round the wearer (time/gear/PastView); ported from 1.7.10's Chrono-Glasses. */
+    public static final DeferredItem<Item> CHRONO_GLASSES = ITEMS.register("chrono_glasses",
+            () -> new com.porcupinestudios.tardisrb.time.gear.ChronoGlassesItem(
+                    com.porcupinestudios.tardisrb.time.gear.TimeGear.CHRONO, new Item.Properties().stacksTo(1)));
+    /** A time machine for one (time/gear/WatchTravel). */
+    public static final DeferredItem<Item> TIME_WATCH = ITEMS.register("time_watch",
+            () -> new com.porcupinestudios.tardisrb.time.gear.TimeWatchItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> WINDER_ITEM = ITEMS.registerSimpleBlockItem(WINDER);
     public static final DeferredItem<BlockItem> ALTERNATOR_ITEM = ITEMS.registerSimpleBlockItem(ALTERNATOR);
 

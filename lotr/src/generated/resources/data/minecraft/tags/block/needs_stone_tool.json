@@ -13,6 +13,8 @@
     "lotr_port:morgul_iron_ore_block",
     "lotr_port:tin_ore",
     "lotr_port:raw_morgul_iron_block",
-    "lotr_port:raw_tin_block"
+    "lotr_port:raw_tin_block",
+    "lotr_port:ithilite_ore",
+    "lotr_port:depleted_rock"
   ]
 }

@@ -9,35 +9,41 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import com.porcupinestudios.ringbearer.api.time.DayModel;
 
 /**
  * LOTR's day length (LOTRTime): Middle-earth's clock runs at {@code 24000 / time.dayLength} clock ticks a game tick, so
- * a day lasts 48000 ticks by default. The clock itself still counts 24000 a day, so the sky, beds and the
- * {@link Calendar} (which counts days of clock time) all keep working. Only when Middle-earth is the world type: as a
+ * a day lasts 48000 ticks by default (the shared clock runs it from {@link #model}). The clock itself still counts
+ * 24000 a day, so the sky, beds and the {@link Calendar} (which counts days of clock time) all keep working. Only when Middle-earth is the world type: as a
  * dimension its clock is the overworld's, which this leaves alone.
  */
 public final class MiddleEarthTime {
     private MiddleEarthTime() {}
 
-    public static void register() {
-        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre e) -> {
-            if (e.getLevel() instanceof ServerLevel level && level.getGameTime() % 20 == 0
-                    && level == level.getServer().overworld() && LotrDimensions.isMiddleEarth(level)) {
-                apply(level);
-            }
-        });
+    /**
+     * Middle-earth's days and years for the shared clock ({@code ringbearer_api} {@code time/WorldClock}, which now
+     * runs the clock at this speed and remembers every change, so time travel knows the hour of any tick): the day
+     * length from the config, the Shire Reckoning's year (the calendar's, as the seasons use), and the sun's day long
+     * in summer and short in winter as seen from Hobbiton (season settings {@code seasonal_daylight},
+     * {@code daylight_latitude}: Tolkien put it at Oxford's, about 52 degrees north), plus {@code day_swing} if a pack
+     * wants whole days longer in summer. Only when Middle-earth is the world type (as a dimension it keeps the
+     * overworld's days).
+     */
+    public static java.util.Optional<DayModel> model(net.minecraft.server.MinecraftServer server) {
+        return LotrDimensions.isMiddleEarth(server.overworld()) ? java.util.Optional.of(middleEarth())
+                : java.util.Optional.empty();
     }
 
-    /** Clock ticks a game tick for the configured day length. */
-    public static float perTick() {
-        return (float) Level.TICKS_PER_DAY / LotrConfig.DAY_LENGTH.get();
-    }
-
-    /** Sets the level's clock speed to the configured day length (NeoForge syncs it to clients). */
-    public static void apply(ServerLevel level) {
-        level.setDayTimePerTick(perTick());
+    /** Middle-earth's day model from the config and the season settings (whatever the world type). */
+    public static DayModel middleEarth() {
+        boolean sun = com.porcupinestudios.lotrport.season.Seasons.num("seasonal_daylight", 1) != 0;
+        return new DayModel(LotrConfig.DAY_LENGTH.get(),
+                com.porcupinestudios.lotrport.season.Seasons.num("day_swing", 0), Calendar.yearDays(),
+                Calendar.startDay(),
+                sun ? com.porcupinestudios.lotrport.season.Seasons.num("daylight_latitude", 52) : Double.NaN,
+                com.porcupinestudios.lotrport.season.Seasons.num("daylight_tilt", 23.44),
+                com.porcupinestudios.lotrport.season.Seasons.num("daylight_min", 0.08),
+                com.porcupinestudios.lotrport.season.Seasons.num("daylight_max", 0.92));
     }
 
     /** {@code /lotr time}: the date and the time of day in LOTR ticks; {@code /lotr time set <ticks>} sets it. */
@@ -65,9 +71,12 @@ public final class MiddleEarthTime {
                         })));
     }
 
-    /** How far into today, in ticks of a Middle-earth day. */
+    /** How far into today, in ticks of a Middle-earth day (today's length, which may change with the season). */
     public static int timeOfDay(Level level) {
         long clock = level.getDayTime() % Level.TICKS_PER_DAY;
-        return (int) (clock * LotrConfig.DAY_LENGTH.get() / Level.TICKS_PER_DAY);
+        long length = level instanceof ServerLevel sl ? model(sl.getServer()).map(m -> (long) m.ticksForDay(
+                DayModel.day(level.getDayTime()))).orElse((long) LotrConfig.DAY_LENGTH.get())
+                : LotrConfig.DAY_LENGTH.get();
+        return (int) (clock * length / Level.TICKS_PER_DAY);
     }
 }

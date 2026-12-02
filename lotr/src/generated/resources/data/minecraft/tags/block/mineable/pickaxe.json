@@ -801,6 +801,11 @@
     "lotr_port:weathered_stone",
     "lotr_port:lichen_stone",
     "lotr_port:goblin_brazier",
-    "lotr_port:goblin_cage"
+    "lotr_port:goblin_cage",
+    "lotr_port:ithilite_ore",
+    "lotr_port:westernesse_crystal_ore",
+    "lotr_port:treelight_shard_ore",
+    "lotr_port:song_stone",
+    "lotr_port:depleted_rock"
   ]
 }

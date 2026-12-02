@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#lotr_port:half_life/westernesse_crystal",
+  "features": [
+    "lotr_port:half_life/westernesse_crystal"
+  ],
+  "step": "underground_ores"
+}

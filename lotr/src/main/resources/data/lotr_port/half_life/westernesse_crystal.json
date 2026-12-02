@@ -1,0 +1,11 @@
+{
+  "block": "lotr_port:westernesse_crystal_ore",
+  "tier": 2,
+  "energy": "westlight",
+  "fading": {
+    "birth": 400,
+    "floor": 4,
+    "half_life": 288000
+  },
+  "cell_capacity": 20000
+}

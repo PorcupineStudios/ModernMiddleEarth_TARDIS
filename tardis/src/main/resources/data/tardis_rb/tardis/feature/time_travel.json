@@ -1,0 +1,7 @@
+{
+  "_comment": "Landing in another moment (time/TimeTravel, docs/time-travel.md). The console's time controls are still hidden (control/time_*.json, Aaron 2026-11-19: time comes later); this opens once they show and the vortex drive milestone is passed.",
+  "requirements": {
+    "type": "tardis_rb:milestone",
+    "milestone": "tardis_rb:vortex_drive"
+  }
+}

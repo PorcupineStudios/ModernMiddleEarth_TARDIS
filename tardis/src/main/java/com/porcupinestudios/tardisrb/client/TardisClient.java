@@ -51,6 +51,7 @@ public final class TardisClient {
         event.register(ClientSpacePhysics.ROLL_LEFT);
         event.register(ClientSpacePhysics.ROLL_RIGHT);
         event.register(ClientSpacePhysics.ALIGN);
+        com.porcupinestudios.tardisrb.client.time.TimeClient.keys(event);
     }
 
     @SubscribeEvent
@@ -64,7 +65,13 @@ public final class TardisClient {
     }
 
     @SubscribeEvent
+    public static void layers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
+        com.porcupinestudios.tardisrb.client.time.TimeClient.layers(event);
+    }
+
+    @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
+        com.porcupinestudios.tardisrb.client.time.TimeClient.init();
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
         SkyNet.clientHandler = GlobeRenderer::set;
         SkyNet.clientMapHandler = GlobeRenderer::setMap;

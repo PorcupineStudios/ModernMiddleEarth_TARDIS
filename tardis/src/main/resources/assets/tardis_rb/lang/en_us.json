@@ -225,5 +225,21 @@
   "tardis_rb.vortex.missing": "The time vortex isn't in this world",
   "tardis_rb.vortex.not_in": "The TARDIS isn't in the vortex",
   "tardis_rb.workshop.build": "Build",
-  "tardis_rb.workshop.tab.upgrades": "Upgrades"
+  "tardis_rb.workshop.tab.upgrades": "Upgrades",
+  "item.tardis_rb.paradox_damper": "Paradox Damper",
+  "item.tardis_rb.escape_capacitor": "Escape Capacitor",
+  "tardis_rb.paradox.safe": "Safe travel holds your hand back: that would change what is to come.",
+  "tardis_rb.paradox.damper_broke": "The paradox damper burns out",
+  "tardis_rb.paradox.capacitor": "The Escape Capacitor discharges: the time rotor leaps to speed",
+  "tardis_rb.paradox.capacitor_empty": "The Escape Capacitor needs %s time energy of tier %s",
+  "tardis_rb.console.safe_travel_on": "Safe travel on: the TARDIS won't let its crew change what is to come",
+  "tardis_rb.console.safe_travel_off": "Safe travel off: the crew may change the past, and pay for it",
+  "tardis_rb.time.past_self": "%s, back then",
+  "item.tardis_rb.chrono_glasses": "Chrono-Glasses",
+  "item.tardis_rb.time_watch": "Time Watch",
+  "key.categories.tardis_rb.time": "Time Travel",
+  "key.tardis_rb.timeline": "Open the timeline (Chrono-Glasses)",
+  "key.tardis_rb.rewind": "Rewind, faster (Chrono-Glasses)",
+  "key.tardis_rb.forward": "Fast-forward, faster (Chrono-Glasses)",
+  "key.tardis_rb.pause": "Pause / play (Chrono-Glasses)"
 }

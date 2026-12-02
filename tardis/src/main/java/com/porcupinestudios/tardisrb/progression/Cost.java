@@ -8,11 +8,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
- * What something costs: items (an item or a tag, with a count) and stored charge. A {@code tardis/cost} file is a
+ * What something costs: items (an item or a tag, with a count), stored charge, and time energy by tier (half-life
+ * energy, taken from any item holding the shared API's {@code time_charge}: a charged cell). A {@code tardis/cost} file is a
  * reusable bundle; repairs and research name one by id or write their own inline.
  */
-public record Cost(List<ItemCost> items, long charge) {
-    public static final Cost FREE = new Cost(List.of(), 0);
+public record Cost(List<ItemCost> items, long charge, List<EnergyCost> energy) {
+    public static final Cost FREE = new Cost(List.of(), 0, List.of());
+
+    /** {@code {"tier": 3, "amount": 1000}}: that much time energy of that tier. */
+    public record EnergyCost(int tier, long amount) {
+        public static final Codec<EnergyCost> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 64).fieldOf("tier").forGetter(EnergyCost::tier),
+                Codec.LONG.fieldOf("amount").forGetter(EnergyCost::amount))
+                .apply(i, EnergyCost::new));
+    }
 
     /** {@code {"ingredient": {"item": "minecraft:iron_ingot"}, "count": 4}}; a tag works too. */
     public record ItemCost(Ingredient ingredient, int count) {
@@ -24,7 +33,8 @@ public record Cost(List<ItemCost> items, long charge) {
 
     public static final Codec<Cost> CODEC = RecordCodecBuilder.create(i -> i.group(
             ItemCost.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(Cost::items),
-            Codec.LONG.optionalFieldOf("charge", 0L).forGetter(Cost::charge))
+            Codec.LONG.optionalFieldOf("charge", 0L).forGetter(Cost::charge),
+            EnergyCost.CODEC.listOf().optionalFieldOf("energy", List.of()).forGetter(Cost::energy))
             .apply(i, Cost::new));
 
     /** A cost file's id, or a cost written in place. */
@@ -33,6 +43,6 @@ public record Cost(List<ItemCost> items, long charge) {
     public static final Either<ResourceLocation, Cost> NONE = Either.right(FREE);
 
     public boolean isFree() {
-        return items.isEmpty() && charge <= 0;
+        return items.isEmpty() && charge <= 0 && energy.isEmpty();
     }
 }

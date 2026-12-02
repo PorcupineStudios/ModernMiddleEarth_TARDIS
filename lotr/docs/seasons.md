@@ -48,8 +48,16 @@
   `min_density` 0.15 in a drizzle to all at `full_at` 0.7 of the rain level); light snow above freezing stays sparse
   (`light_snow_density`). Packs draw the same columns. Data `storm_style.json` `precipitation`. Seen headless: sparse
   streaks at 0.8 mm/h, fewer at 0.4.
-- **Time travel**: the season is the date's, and a traveller's date comes from the clock history (`weather/Clock`;
-  `lotr/docs/weather.md`), so the client draws the season of the moment they are in (`SeasonLook.dayTime`).
+- **Time travel**: the season is the date's. The shared clock (`ringbearer_api` `time/WorldClock`) knows the day time
+  of any tick and its clock layer sends a traveller's client their moment's day time, so the client's own clock is
+  already that moment's and `SeasonLook.dayTime` needs no offset (the old `WeatherNet.DayOffset` is gone).
+- **Day and daylight length by season** (2026-12-02, `progress/MiddleEarthTime.model`, data `season/settings.json`):
+  Middle-earth's day lasts `time.dayLength` (48000) ticks; the sun's share of it follows the Shire Reckoning year as
+  seen from Hobbiton (`daylight_latitude` 52, `daylight_tilt` 23.44, clamped to `daylight_min`/`daylight_max`):
+  about 16 hours of sun at midsummer and 8 at midwinter, noon and midnight in place (`seasonal_daylight` 0 turns it
+  off). `day_swing` (0) also makes whole days longer in summer. Sleepers wake at that day's sunrise. The sun's warp is
+  applied to `Level.getTimeOfDay` (`ringbearer_api` `mixin/LevelSunMixin`), so light levels, mobs and the sky all
+  follow it.
 - The thaw was checked headless (`devscripts/thaw_count.txt`; the dev save's `randomTickSpeed` is 0, so the script
   sets 3 during the sprint): 169 three-layer snow patches laid in the Shire, 57 left after a sprinted midsummer at
   27.5 C.

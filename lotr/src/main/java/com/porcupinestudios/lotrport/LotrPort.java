@@ -87,6 +87,7 @@ public final class LotrPort {
         }
         com.porcupinestudios.lotrport.content.farm.Farming.register();
         com.porcupinestudios.lotrport.content.pouch.Pouches.register(modBus);
+        com.porcupinestudios.lotrport.halflife.HalfLife.register(modBus); // half-life ores, charge cells
         com.porcupinestudios.lotrport.content.thrown.Thrown.register(modBus);
         com.porcupinestudios.lotrport.mount.Mounts.register(modBus);
         com.porcupinestudios.lotrport.ring.RingPowers.register(modBus);
@@ -126,7 +127,6 @@ public final class LotrPort {
         NpcData.register();
         NpcSpawns.register();
         NpcSpawner.register();
-        com.porcupinestudios.lotrport.progress.MiddleEarthTime.register();
         com.porcupinestudios.lotrport.weather.Weathers.register(); // the simulated weather (docs/plans/weather.md)
         com.porcupinestudios.lotrport.player.LotrRespawn.register();
         com.porcupinestudios.lotrport.world.delve.DelveSpawns.register();

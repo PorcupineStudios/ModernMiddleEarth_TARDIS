@@ -34,6 +34,14 @@ public final class SharedApiHooks {
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
         // Middle-earth's seasons are the Shire Reckoning's (season/Seasons).
         modBus.addListener(com.porcupinestudios.lotrport.season.Seasons::providers);
+        // Middle-earth's days and years for the shared clock: 48000-tick days, the Shire Reckoning's year, the sun's
+        // day long in summer and short in winter (progress/MiddleEarthTime.model).
+        modBus.addListener((RegisterProvidersEvent event) -> event.dayModel(
+                com.porcupinestudios.lotrport.progress.MiddleEarthTime::model));
+        // What a time traveller gets of Middle-earth: alignment then, the weather then (time/LotrTimeLayers).
+        com.porcupinestudios.lotrport.time.LotrTimeLayers.register(modBus);
+        // What killing Middle-earth's people and moving alignment in the past costs on the paradox meter.
+        com.porcupinestudios.lotrport.time.LotrParadox.register(modBus);
         // Colonists research TARDIS tech for their founder's crew.
         modBus.addListener((RegisterProvidersEvent event) -> event.researchers((server, player) ->
                 Colonies.get(server).researchers(server, player)));

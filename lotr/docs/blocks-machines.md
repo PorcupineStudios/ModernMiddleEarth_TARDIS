@@ -131,6 +131,13 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   name field (`Pouches.Rename` payload). Pick-ups go into pouches when the inventory is full.
 - GameTests `FarmTests`. `GameTestHelper.destroyBlock` drops nothing: use `level.destroyBlock(pos, true)` to test loot.
 
+## Half-life ores and charge cells (2026-12-02, `halflife/`)
+- Four ores of older Ages whose worth fades with the world's played age, a charge cell that drains them into the shared
+  API's `time_charge` component (what the TARDIS spends), depleted rock. Design, numbers and status:
+  `docs/plans/half-life-ores.md` section 6. Blocks are registered by hand, so their mining tags and English names are
+  in the converter's hand tables (`converter/tags.py` HAND, `converter/colonies.py` UI_EN) and copied into the
+  generated files.
+
 ## Create compat (2026-11-06)
 - `converter/create_compat.py` writes 134 cross-mod recipes under `recipe/create/` (conditional on
   `neoforge:mod_loaded` create) and `c:ores/*` / `c:nuggets/*` tags; every match and why is in

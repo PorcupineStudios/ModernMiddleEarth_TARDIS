@@ -56,6 +56,10 @@ side = "BOTH"
 [[mixins]]
 config = "tardis_rb.mixins.json"
 
+# Past worlds: dimension changes inside a past go to the past (time/mixin).
+[[mixins]]
+config = "tardis_rb.time.mixins.json"
+
 # Fast space flight loads no chunks through Immersive Portals either (compat/immportals).
 [[mixins]]
 config = "tardis_rb.immportals.mixins.json"

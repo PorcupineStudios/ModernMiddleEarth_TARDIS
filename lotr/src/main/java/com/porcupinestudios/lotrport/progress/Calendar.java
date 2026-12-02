@@ -47,6 +47,24 @@ public final class Calendar {
         return day / yearLength;
     }
 
+    /** Days in a (non-leap) year of the calendar, or 365 when it has no months. */
+    public static int yearDays() {
+        int yearLength = 0;
+        if (DATA.has("months")) {
+            for (JsonElement m : DATA.getAsJsonArray("months")) {
+                if (!ContentData.bool(m.getAsJsonObject(), "leap_only", false)) {
+                    yearLength += ContentData.integer(m.getAsJsonObject(), "days", 0);
+                }
+            }
+        }
+        return yearLength <= 0 ? 365 : yearLength;
+    }
+
+    /** The calendar day that day time 0 falls on ({@code start_day}). */
+    public static int startDay() {
+        return ContentData.integer(DATA, "start_day", 0);
+    }
+
     /** Today: [year (Third Age), month index, day of month (1-based), weekday index or -1]. */
     public static int[] date(Level level) {
         long ticks = Math.max(1, ContentData.integer(DATA, "ticks_per_day", 24000));

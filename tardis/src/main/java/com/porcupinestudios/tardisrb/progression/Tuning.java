@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior interior, Damage damage,
         ResearchSpeed research, ConsoleTuning console, DoorTuning door, SpaceTuning space, FreeFlight flight,
-        VortexTuning vortex, Alternator alternator) {
+        VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel) {
     /**
      * Flying through the time vortex (Aaron 2026-11-09: dematerialising flies the box through the vortex dimension,
      * dodging obstacles, instead of the 1.7.10 button minigame). {@code enabled}: off = trips land at once.
@@ -333,11 +333,21 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 .apply(i, ConsoleTuning::new));
     }
 
-    /** One unit the time controls count in: its name on the monitor and how many game ticks it is. */
-    public record TimeUnit(String name, long ticks) {
+    /**
+     * One unit the time controls count in: its name on the monitor and how long it is. With {@code clock} false,
+     * {@code ticks} game ticks (1200 = a real minute); with {@code clock} true, that much of the world's clock (1000 = an
+     * hour of the day, 24000 = a day), however many game ticks the days really last (Middle-earth's are 48000, and
+     * may change with the seasons): "3 days ago" is three dawns back.
+     */
+    public record TimeUnit(String name, long ticks, boolean clock) {
+        public TimeUnit(String name, long ticks) {
+            this(name, ticks, false);
+        }
+
         static final Codec<TimeUnit> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(TimeUnit::name),
-                Codec.LONG.fieldOf("ticks").forGetter(TimeUnit::ticks))
+                Codec.LONG.fieldOf("ticks").forGetter(TimeUnit::ticks),
+                Codec.BOOL.optionalFieldOf("clock", false).forGetter(TimeUnit::clock))
                 .apply(i, TimeUnit::new));
     }
 
@@ -347,7 +357,8 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      */
     public record TimeTuning(int digits, List<TimeUnit> units) {
         static final TimeTuning DEFAULT = new TimeTuning(3, List.of(new TimeUnit("minutes", 1200),
-                new TimeUnit("hours", 72_000), new TimeUnit("days", 24_000), new TimeUnit("years", 8_760_000)));
+                new TimeUnit("hours", 1000, true), new TimeUnit("days", 24_000, true),
+                new TimeUnit("years", 8_760_000, true)));
         static final Codec<TimeTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 9).optionalFieldOf("digits", DEFAULT.digits).forGetter(TimeTuning::digits),
                 TimeUnit.CODEC.listOf().optionalFieldOf("units", DEFAULT.units).forGetter(TimeTuning::units))
@@ -538,7 +549,7 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
     public static final Tuning DEFAULT = new Tuning(CrashSite.DEFAULT, Hop.DEFAULT, Winder.DEFAULT, Interior.DEFAULT,
             Damage.DEFAULT, ResearchSpeed.DEFAULT, ConsoleTuning.DEFAULT, DoorTuning.DEFAULT, SpaceTuning.DEFAULT,
-            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT);
+            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT);
 
     public static final Codec<Tuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrashSite.CODEC.optionalFieldOf("crash_site", CrashSite.DEFAULT).forGetter(Tuning::crashSite),
@@ -552,8 +563,58 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
             SpaceTuning.CODEC.optionalFieldOf("space", SpaceTuning.DEFAULT).forGetter(Tuning::space),
             FreeFlight.CODEC.optionalFieldOf("flight", FreeFlight.DEFAULT).forGetter(Tuning::flight),
             VortexTuning.CODEC.optionalFieldOf("vortex", VortexTuning.DEFAULT).forGetter(Tuning::vortex),
-            Alternator.CODEC.optionalFieldOf("alternator", Alternator.DEFAULT).forGetter(Tuning::alternator))
+            Alternator.CODEC.optionalFieldOf("alternator", Alternator.DEFAULT).forGetter(Tuning::alternator),
+            TimeTravelTuning.CODEC.optionalFieldOf("time_travel", TimeTravelTuning.DEFAULT)
+                    .forGetter(Tuning::timeTravel))
             .apply(i, Tuning::new));
+
+    /**
+     * Time travel ({@code time/TimeTravel}): a target less than {@code present_within} ticks ago is the present (the
+     * TARDIS brings its travellers home). A trip into the past burns time energy of {@code fuel_tier} (half-life
+     * energy: Treelight in the LOTR port) from the pilot's cells: {@code fuel_base} + {@code fuel_per_day} x days back,
+     * at most {@code fuel_max}. 0 = free.
+     */
+    public record TimeTravelTuning(long presentWithin, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax,
+            DeepTime deep) {
+        static final TimeTravelTuning DEFAULT = new TimeTravelTuning(100, 3, 0, 0, 0, DeepTime.DEFAULT);
+        static final Codec<TimeTravelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.optionalFieldOf("present_within", DEFAULT.presentWithin)
+                        .forGetter(TimeTravelTuning::presentWithin),
+                Codec.intRange(1, 64).optionalFieldOf("fuel_tier", DEFAULT.fuelTier).forGetter(TimeTravelTuning::fuelTier),
+                Codec.LONG.optionalFieldOf("fuel_base", DEFAULT.fuelBase).forGetter(TimeTravelTuning::fuelBase),
+                Codec.LONG.optionalFieldOf("fuel_per_day", DEFAULT.fuelPerDay).forGetter(TimeTravelTuning::fuelPerDay),
+                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(TimeTravelTuning::fuelMax),
+                DeepTime.CODEC.optionalFieldOf("deep_time", DeepTime.DEFAULT).forGetter(TimeTravelTuning::deep))
+                .apply(i, TimeTravelTuning::new));
+
+        /** The fuel for a trip {@code back} ticks into the past. */
+        public long fuel(long back) {
+            long f = fuelBase + fuelPerDay * Math.max(0, back) / 24_000;
+            return fuelMax > 0 ? Math.min(fuelMax, f) : f;
+        }
+    }
+
+    /**
+     * Deep time: moments before the world's first tick, once the {@code tardis_rb:deep_time} feature opens. At most
+     * {@code limit} ticks before it. Besides the usual fuel back to the first tick, a trip burns {@code fuel_base} +
+     * {@code fuel_per_day} x days before it (at most {@code fuel_max}) of {@code fuel_tier} (4: Song in the LOTR port).
+     */
+    public record DeepTime(long limit, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax) {
+        static final DeepTime DEFAULT = new DeepTime(0, 4, 0, 0, 0);
+        static final Codec<DeepTime> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.optionalFieldOf("limit", DEFAULT.limit).forGetter(DeepTime::limit),
+                Codec.intRange(1, 64).optionalFieldOf("fuel_tier", DEFAULT.fuelTier).forGetter(DeepTime::fuelTier),
+                Codec.LONG.optionalFieldOf("fuel_base", DEFAULT.fuelBase).forGetter(DeepTime::fuelBase),
+                Codec.LONG.optionalFieldOf("fuel_per_day", DEFAULT.fuelPerDay).forGetter(DeepTime::fuelPerDay),
+                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(DeepTime::fuelMax))
+                .apply(i, DeepTime::new));
+
+        /** The deep fuel for a moment {@code before} ticks before the first. */
+        public long fuel(long before) {
+            long f = fuelBase + fuelPerDay * Math.max(0, before) / 24_000;
+            return fuelMax > 0 ? Math.min(fuelMax, f) : f;
+        }
+    }
 
     /**
      * The Artron Alternator (Aaron 2026-11-19: the Create wind-up gear rig over the police box): charge per second =

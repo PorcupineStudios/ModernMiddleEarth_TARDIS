@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "lotr_port:misty_mountains",
+    "lotr_port:blue_mountains",
+    "lotr_port:white_mountains",
+    "lotr_port:grey_mountains",
+    "lotr_port:iron_hills",
+    "lotr_port:red_mountains",
+    "lotr_port:rivendell_hills",
+    "lotr_port:eregion"
+  ]
+}

@@ -60,16 +60,15 @@ public final class SeasonLook {
     private SeasonLook() {}
 
     /** Called once from the client setup. */
-    /** A time traveller's date minus the present's (day-time ticks), from the server; 0 in the present. */
-    private static volatile long dayOffset;
-
-    /** The day time of the moment the player is in (their season, under time travel). */
+    /**
+     * The day time of the moment the player is in (their season, under time travel): the server sends a time
+     * traveller their moment's clock (ringbearer_api {@code time/PlayerClock}), so the level's own is already it.
+     */
     public static long dayTime(ClientLevel level) {
-        return level.getDayTime() + dayOffset;
+        return level.getDayTime();
     }
 
     static void init() {
-        com.porcupinestudios.lotrport.net.WeatherNet.dayOffsetHandler = p -> dayOffset = p.ticks();
         Seasons.clientThread = () -> Minecraft.getInstance().isSameThread();
         Seasons.clientTemperature = SeasonLook::temperature;
         Seasons.clientRate = p -> ClientWeather.rainRate();
@@ -115,7 +114,6 @@ public final class SeasonLook {
     public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
         Seasons.learnBiomes(event.getPlayer().level().registryAccess());
         climate = null;
-        dayOffset = 0;
         RULES.clear();
         step = Integer.MIN_VALUE;
     }

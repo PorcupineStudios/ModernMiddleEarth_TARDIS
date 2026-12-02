@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "lotr_port:misty_mountains",
+    "lotr_port:misty_mountains_foothills",
+    "lotr_port:blue_mountains",
+    "lotr_port:blue_mountains_foothills",
+    "lotr_port:ered_luin_pine_slopes",
+    "lotr_port:eriador_downs",
+    "lotr_port:tower_hills",
+    "lotr_port:white_downs",
+    "lotr_port:coldfells",
+    "lotr_port:ettenmoors",
+    "lotr_port:trollshaws",
+    "lotr_port:trollshaw_pinewoods",
+    "lotr_port:rivendell_hills",
+    "lotr_port:lone_lands_hills",
+    "lotr_port:eregion",
+    "lotr_port:angmar_mountains",
+    "lotr_port:grey_mountains",
+    "lotr_port:grey_mountains_foothills"
+  ]
+}

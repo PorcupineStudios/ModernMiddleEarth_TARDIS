@@ -1,0 +1,12 @@
+{
+  "block": "lotr_port:song_stone",
+  "tier": 4,
+  "energy": "song",
+  "fading": {
+    "birth": 0,
+    "floor": 0,
+    "deep_cap": 5000,
+    "deep_half_life": 348000
+  },
+  "cell_capacity": 100000
+}

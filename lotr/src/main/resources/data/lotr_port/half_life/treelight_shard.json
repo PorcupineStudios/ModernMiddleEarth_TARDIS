@@ -1,0 +1,11 @@
+{
+  "block": "lotr_port:treelight_shard_ore",
+  "tier": 3,
+  "energy": "treelight",
+  "fading": {
+    "birth": 1500,
+    "floor": 0,
+    "half_life": 108000
+  },
+  "cell_capacity": 20000
+}

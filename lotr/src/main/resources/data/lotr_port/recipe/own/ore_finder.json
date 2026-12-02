@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "tools",
+  "pattern": [
+    " A ",
+    "CRC",
+    " C "
+  ],
+  "key": {
+    "C": {"item": "minecraft:copper_ingot"},
+    "R": {"item": "minecraft:redstone"},
+    "A": {"item": "minecraft:amethyst_shard"}
+  },
+  "result": {"id": "lotr_port:ore_finder", "count": 1}
+}
