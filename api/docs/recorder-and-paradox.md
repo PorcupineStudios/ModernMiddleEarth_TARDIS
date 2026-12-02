@@ -12,6 +12,26 @@ energy. Design and status: `docs/plans/past-worlds-and-paradox.md`, `docs/plans/
 - Questions: `changes(dim, chunk, from, to)`, `firstChangeAfter(dim, pos, tick)`, `firstChangesAfter(...)`.
 - Leave a dimension out with `RegisterProvidersEvent.unrecorded(dim -> ...)` (TARDIS interiors and past worlds are).
   Settings: API config `recorder.*`.
+- Loops (Kayla 2026-12-02: "detect create and redstone loops"; `record/LoopFinder`, `BlockLoop`): a block that
+  changes in a cycle (redstone clocks, Create machines, deployer farms) is kept as one loop: its cycle of states, a
+  period (fractions allowed), each step's offset, the actor and block entity data per step, and the beats seen.
+  - As changes come in: each block's changes are settled once per tick (a wire flickering through powers in one
+    tick is one change). A block that changed recently is watched (`loopTrackers` at most); once the same cycle of
+    up to `loopMaxSteps` states repeats `loopConfirmCycles` times, every change continuing the previous one, same
+    actor and data each time round, and every change within `loopJitter` ticks (or `loopJitterShare` of the period)
+    of a steady rhythm, its changes become a loop. The loop then takes each change that keeps time and ends at the
+    first that doesn't (a player stepping in, the machine stopping, a new speed); that change is recorded normally
+    and the block is watched afresh.
+  - At quiet times (average tick under `loopSweepBusyMs`, `loopSweepMicros` a tick): loops that missed a beat are
+    closed, idle watchers dropped, and loops the watchers missed are folded out of the changes in memory and then
+    out of every sealed file not yet looked over (rewritten with its loops; the index marks it `swept`).
+  - Reading: `changes(dim, chunk, from, to)` lists a loop's beats as ordinary changes, at most `loopExpandMax` per
+    loop (past that the first and last in the stretch, which is enough for the block at any moment), so ask about
+    "up to the moment" and "after the moment" separately, as `PastChunks.fill` does. Replayed beats may be a tick or
+    two off (within the tolerance); the states and their order are exact.
+  - `/recorder stats` and `/recorder sweep` (operators). Tests: JUnit `LoopFinderTest`, GameTests
+    `RecorderLoopTests` (a real observer clock; a 13 1/3-tick machine cycle by a fake player, ended by a player; the
+    sweep finding a loop with no room to watch).
 
 ## Entity recorder (`record/EntityLog`)
 - `EntityLog.get(server)` (saved data `ringbearer_entities`, sealed files `data/ringbearer_entities/`): where every

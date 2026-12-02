@@ -56,23 +56,64 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>The past of a block: the {@code before} of the first change after the moment, or the present block if nothing
  * changed it since ({@link #firstChangesAfter}). Thread-safe.
+ *
+ * <p>Loops: a block that changes in a cycle (a redstone clock, a Create machine, a deployer farm) is kept as one
+ * {@link BlockLoop} instead of every change. Each block's changes are settled at the end of every tick and watched
+ * ({@link LoopFinder#tail}); once a cycle has repeated {@code recorder.loopConfirmCycles} times its changes are
+ * folded into a loop, which then takes every change that keeps time and ends at the first that doesn't (a player
+ * stepping in, the machine stopping or speeding up). In quiet ticks ({@link #sweep}) the recorder closes loops that
+ * stopped and looks for loops it missed, first among the changes in memory, then in every sealed file not yet looked
+ * at. Questions about a stretch of time get a loop's beats as ordinary changes ({@link #changes}).
  */
 public final class BlockLog extends SavedData {
     public static final String FILE = "ringbearer_blocks";
     /** Bump when the saved layout changes, and migrate in {@link #load}. */
-    public static final int DATA_VERSION = 1;
+    public static final int DATA_VERSION = 2;
     /** The actor of changes nobody in particular made. */
     public static final String NATURAL = "";
     static final int NATURAL_ID = 0;
     private static final SavedData.Factory<BlockLog> FACTORY = new SavedData.Factory<>(BlockLog::new, BlockLog::load,
             null);
 
-    /** One sealed segment of one region. */
-    record Segment(ResourceKey<Level> dimension, long region, int id, long min, long max, int count) {}
+    /** One sealed segment of one region; {@code swept}: the quiet-time sweep has looked it over for loops. */
+    record Segment(ResourceKey<Level> dimension, long region, int id, long min, long max, int count, boolean swept) {}
 
-    /** A segment read back. */
+    /** A segment read back (its loops keep indices into {@code palette} and {@code actorNames}). */
     private record Decoded(long[] ticks, int[] positions, BlockState[] before, BlockState[] after, String[] actors,
-            Map<Integer, CompoundTag> data) {}
+            Map<Integer, CompoundTag> data, BlockState[] palette, String[] actorNames, List<BlockLoop> loops) {}
+
+    /** A block's changes this tick, settled at the tick's end. */
+    private static final class Touch {
+        final ResourceKey<Level> dim;
+        final long region;
+        final int pos;
+        final long tick;
+        final int before;
+        int after;
+        int actor;
+        @Nullable
+        final CompoundTag data;
+        /** When the block last changed before this tick (as far as memory knows), or {@link Long#MIN_VALUE}. */
+        final long previous;
+
+        Touch(ResourceKey<Level> dim, long region, int pos, long tick, int before, int after, int actor,
+                @Nullable CompoundTag data, long previous) {
+            this.previous = previous;
+            this.dim = dim;
+            this.region = region;
+            this.pos = pos;
+            this.tick = tick;
+            this.before = before;
+            this.after = after;
+            this.actor = actor;
+            this.data = data;
+        }
+    }
+
+    private record TouchKey(ResourceKey<Level> dim, long region, int pos) {}
+
+    /** What the loop finder has done since the server started ({@link #loopStats}). */
+    public record LoopStats(int open, int waiting, int watched, long found, long folded, long beats) {}
 
     private static volatile BlockLog active;
 
@@ -92,6 +133,12 @@ public final class BlockLog extends SavedData {
     };
     /** Who is about to change a block this tick (events that fire before the change), by dimension and position. */
     private final Map<ResourceKey<Level>, Map<BlockPos, String>> claims = new HashMap<>();
+    private final Map<TouchKey, Touch> touches = new LinkedHashMap<>();
+    private int trackCount;
+    private long loopsFound;
+    private long loopsFolded;
+    private long beatsTaken;
+    private long lastHousekeeping;
     @Nullable
     private Path dir;
     private long tick;
@@ -117,6 +164,18 @@ public final class BlockLog extends SavedData {
             BlockLog log = active;
             if (log != null) {
                 log.tick(e.getServer().overworld().getGameTime());
+            }
+        });
+        gameBus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            BlockLog log = active;
+            if (log == null) {
+                return;
+            }
+            log.settleAll();
+            MinecraftServer server = e.getServer();
+            if (server.getAverageTickTimeNanos() <= ApiConfig.RECORDER_LOOP_SWEEP_BUSY_MS.getAsDouble() * 1_000_000) {
+                log.sweep(server.overworld().getGameTime(),
+                        System.nanoTime() + ApiConfig.RECORDER_LOOP_SWEEP_MICROS.getAsInt() * 1000L);
             }
         });
         gameBus.addListener((HistoryRewindEvent e) -> get(e.server()).truncateAfter(e.toTime()));
@@ -149,6 +208,7 @@ public final class BlockLog extends SavedData {
     }
 
     synchronized void tick(long gameTime) {
+        settle(gameTime);
         tick = gameTime;
         claims.clear();
     }
@@ -163,11 +223,288 @@ public final class BlockLog extends SavedData {
         Map<BlockPos, String> c = claims.get(level.dimension());
         String actor = c == null ? NATURAL : c.getOrDefault(pos, NATURAL);
         RegionLog r = region(level.dimension(), pos, true);
-        r.add(now, local(pos), stateId(before), stateId(after), actorId(actor), beforeData,
-                ApiConfig.RECORDER_MERGE_TICKS.getAsInt());
-        if (r.size() >= ApiConfig.RECORDER_SEAL_RECORDS.getAsInt()) {
-            seal(level.dimension(), regionKey(pos), r);
+        int local = local(pos);
+        int b = stateId(before);
+        int a = stateId(after);
+        int who = actorId(actor);
+        if (ApiConfig.RECORDER_LOOPS.get()) {
+            touch(level.dimension(), regionKey(pos), local, now, b, a, who, beforeData, r.lastTick(local));
+            if (r.open.containsKey(local)) {
+                return; // a running loop takes it at the tick's end, or breaks and records it then
+            }
         }
+        r.add(now, local, b, a, who, beforeData, ApiConfig.RECORDER_MERGE_TICKS.getAsInt());
+        maybeSeal(level.dimension(), regionKey(pos), r);
+    }
+
+    private void maybeSeal(ResourceKey<Level> dimension, long key, RegionLog r) {
+        if (r.size() >= ApiConfig.RECORDER_SEAL_RECORDS.getAsInt()) {
+            seal(dimension, key, r);
+        }
+    }
+
+    // ---------------------------------------------------------------- loops
+
+    private void touch(ResourceKey<Level> dim, long region, int pos, long now, int before, int after, int actor,
+            @Nullable CompoundTag data, long previous) {
+        TouchKey k = new TouchKey(dim, region, pos);
+        Touch t = touches.get(k);
+        if (t != null && t.tick == now) {
+            t.after = after;
+            if (actor != NATURAL_ID) {
+                t.actor = actor;
+            }
+            return;
+        }
+        if (t != null) {
+            settle(now); // an older tick's change no tick end settled (changes made between ticks)
+        }
+        touches.put(k, new Touch(dim, region, pos, now, before, after, actor, data, previous));
+    }
+
+    /** Settles every change made so far (the tick's end). */
+    public synchronized void settleAll() {
+        settle(Long.MAX_VALUE);
+    }
+
+    /**
+     * Each block's changes of a finished tick, as one change: a running loop takes it if it keeps time, else the loop
+     * ends and the change is recorded; then the block is watched for a new cycle.
+     */
+    private void settle(long before) {
+        if (touches.isEmpty()) {
+            return;
+        }
+        LoopFinder.Settings s = LoopFinder.Settings.current();
+        int cap = ApiConfig.RECORDER_LOOP_TRACKERS.getAsInt();
+        int merge = ApiConfig.RECORDER_MERGE_TICKS.getAsInt();
+        var it = touches.values().iterator();
+        while (it.hasNext()) {
+            Touch t = it.next();
+            if (t.tick >= before) {
+                continue;
+            }
+            it.remove();
+            RegionLog r = region(t.dim, t.region);
+            if (r == null || t.before == t.after) {
+                continue; // back where it began within the tick: nothing happened
+            }
+            BlockLoop open = r.open.get(t.pos);
+            if (open != null) {
+                long n = open.last + 1;
+                if (open.matches(n, t.tick, t.before, t.after, t.actor, BlockLoop.hash(t.data), s)) {
+                    open.absorb(n, t.tick);
+                    beatsTaken++;
+                    continue;
+                }
+                r.open.remove(t.pos);
+                if (open.seen()) {
+                    r.closed.add(open);
+                }
+                r.add(t.tick, t.pos, t.before, t.after, t.actor, t.data, merge); // the change that broke it
+                maybeSeal(t.dim, t.region, r);
+            }
+            LoopFinder.Seq q = r.tracks.get(t.pos);
+            if (q == null) {
+                // watch only a block that changed recently before this (building, explosions and world edits
+                // change most blocks once), and only while there is room; the sweep finds the rest later
+                if (trackCount >= cap || open == null && (t.previous == Long.MIN_VALUE || t.tick - t.previous
+                        > Math.min(s.maxPeriod(), ApiConfig.RECORDER_LOOP_IDLE_TICKS.getAsInt()))) {
+                    continue;
+                }
+                q = new LoopFinder.Seq(s.window());
+                r.tracks.put(t.pos, q);
+                trackCount++;
+            }
+            q.push(t.tick, t.before, t.after, t.actor, t.data, -1);
+            BlockLoop found = LoopFinder.tail(q, s, t.pos);
+            if (found != null) {
+                r.tracks.remove(t.pos);
+                trackCount--;
+                r.open.put(t.pos, found);
+                r.dropFrom(t.pos, found.start, found.before(0));
+                loopsFound++;
+            }
+        }
+    }
+
+    /**
+     * Quiet-time work, until {@code deadline} ({@link System#nanoTime}): every 100 ticks, stop watching idle blocks
+     * and close loops that missed a beat (the machine stopped, its chunk unloaded); then look for loops among the
+     * changes in memory, region by region; then in one sealed file not yet looked over. Loop finding off: every
+     * loop is closed and nothing is watched.
+     */
+    public synchronized void sweep(long now, long deadline) {
+        boolean on = ApiConfig.RECORDER_LOOPS.get();
+        LoopFinder.Settings s = LoopFinder.Settings.current();
+        if (now - lastHousekeeping >= 100 || now < lastHousekeeping || !on) {
+            lastHousekeeping = now;
+            housekeeping(now, s, on);
+        }
+        if (!on) {
+            return;
+        }
+        int least = 2 * s.confirm();
+        for (Map.Entry<ResourceKey<Level>, Long2ObjectOpenHashMap<RegionLog>> e : hot.entrySet()) {
+            for (RegionLog r : e.getValue().values()) {
+                if (System.nanoTime() > deadline) {
+                    return;
+                }
+                if (r.live >= least && r.size() >= r.sweptAt + 64) {
+                    fold(r, s);
+                    r.sweptAt = r.size();
+                }
+            }
+        }
+        for (Segment seg : List.copyOf(segments)) {
+            if (System.nanoTime() > deadline) {
+                return;
+            }
+            if (!seg.swept()) {
+                compact(seg, s);
+                return; // one file a tick
+            }
+        }
+    }
+
+    private void housekeeping(long now, LoopFinder.Settings s, boolean on) {
+        long idle = ApiConfig.RECORDER_LOOP_IDLE_TICKS.getAsInt();
+        for (Long2ObjectOpenHashMap<RegionLog> m : hot.values()) {
+            for (RegionLog r : m.values()) {
+                var tracks = r.tracks.int2ObjectEntrySet().iterator();
+                while (tracks.hasNext()) {
+                    if (!on || tracks.next().getValue().lastTick < now - idle) {
+                        tracks.remove();
+                        trackCount--;
+                    }
+                }
+                var open = r.open.int2ObjectEntrySet().iterator();
+                while (open.hasNext()) {
+                    BlockLoop l = open.next().getValue();
+                    if (!on || now > l.beatTick(l.last + 1) + l.tolerance(s)) {
+                        open.remove();
+                        if (l.seen()) {
+                            r.closed.add(l);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Folds loops out of a region's changes in memory (ones the watchers missed or had no room for). */
+    private void fold(RegionLog r, LoopFinder.Settings s) {
+        Int2ObjectOpenHashMap<it.unimi.dsi.fastutil.ints.IntArrayList> byPos = new Int2ObjectOpenHashMap<>();
+        for (int i = 0; i < r.size(); i++) {
+            int p = r.positions.getInt(i);
+            if (r.actors.getInt(i) >= 0 && r.befores.getInt(i) != r.afters.getInt(i) && !r.open.containsKey(p)) {
+                byPos.computeIfAbsent(p, k -> new it.unimi.dsi.fastutil.ints.IntArrayList()).add(i);
+            }
+        }
+        for (Int2ObjectOpenHashMap.Entry<it.unimi.dsi.fastutil.ints.IntArrayList> e : byPos.int2ObjectEntrySet()) {
+            it.unimi.dsi.fastutil.ints.IntArrayList idx = e.getValue();
+            if (idx.size() < 2 * s.confirm()) {
+                continue;
+            }
+            idx.sort((x, y) -> Long.compare(r.ticks.getLong(x), r.ticks.getLong(y)));
+            LoopFinder.Seq q = new LoopFinder.Seq(0);
+            for (int i : idx) {
+                q.push(r.ticks.getLong(i), r.befores.getInt(i), r.afters.getInt(i), r.actors.getInt(i), r.data.get(i),
+                        i);
+            }
+            for (LoopFinder.Run run : LoopFinder.runs(q, s, e.getIntKey())) {
+                for (int k = run.from(); k < run.from() + run.count(); k++) {
+                    r.kill(q.source[k]);
+                }
+                r.closed.add(run.loop());
+                loopsFolded++;
+            }
+        }
+    }
+
+    /** Looks a sealed file over for loops; if it finds any, writes the file again with them folded. */
+    private void compact(Segment seg, LoopFinder.Settings s) {
+        Decoded d = read(seg);
+        if (d == null) {
+            markSwept(seg, seg);
+            return;
+        }
+        Int2ObjectOpenHashMap<it.unimi.dsi.fastutil.ints.IntArrayList> byPos = new Int2ObjectOpenHashMap<>();
+        for (int i = 0; i < d.ticks().length; i++) {
+            if (d.before()[i] != d.after()[i]) {
+                byPos.computeIfAbsent(d.positions()[i], k -> new it.unimi.dsi.fastutil.ints.IntArrayList()).add(i);
+            }
+        }
+        boolean[] folded = new boolean[d.ticks().length];
+        List<BlockLoop> found = new ArrayList<>();
+        for (Int2ObjectOpenHashMap.Entry<it.unimi.dsi.fastutil.ints.IntArrayList> e : byPos.int2ObjectEntrySet()) {
+            if (e.getValue().size() < 2 * s.confirm()) {
+                continue;
+            }
+            LoopFinder.Seq q = new LoopFinder.Seq(0);
+            for (int i : e.getValue()) { // a segment's changes are in time order
+                q.push(d.ticks()[i], stateId(d.before()[i]), stateId(d.after()[i]), actorId(d.actors()[i]),
+                        d.data().get(i), i);
+            }
+            for (LoopFinder.Run run : LoopFinder.runs(q, s, e.getIntKey())) {
+                for (int k = run.from(); k < run.from() + run.count(); k++) {
+                    folded[q.source[k]] = true;
+                }
+                found.add(run.loop());
+            }
+        }
+        if (found.isEmpty()) {
+            markSwept(seg, seg);
+            return;
+        }
+        RegionLog r = new RegionLog();
+        for (int i = 0; i < d.ticks().length; i++) {
+            if (!folded[i]) {
+                r.add(d.ticks()[i], d.positions()[i], stateId(d.before()[i]), stateId(d.after()[i]),
+                        actorId(d.actors()[i]), d.data().get(i), -1);
+            }
+        }
+        for (BlockLoop l : d.loops()) {
+            r.closed.add(l.remap(i -> stateId(d.palette()[i]), i -> actorId(d.actorNames()[i])));
+        }
+        r.closed.addAll(found);
+        try {
+            Segment next = write(seg.dimension(), seg.region(), seg.id(), r, true);
+            cache.remove(seg);
+            markSwept(seg, next);
+            loopsFolded += found.size();
+        } catch (IOException ex) {
+            RingBearerApi.LOG.error("Could not fold loops into {}", file(seg), ex);
+            markSwept(seg, seg);
+        }
+    }
+
+    private void markSwept(Segment old, Segment now) {
+        int i = segments.indexOf(old);
+        Segment done = new Segment(now.dimension(), now.region(), now.id(), now.min(), now.max(), now.count(), true);
+        if (i >= 0) {
+            segments.set(i, done);
+        }
+        setDirty();
+    }
+
+    /** Loops running now, waiting to be sealed, blocks watched, and what was found since the server started. */
+    public synchronized LoopStats loopStats() {
+        int open = 0;
+        int waiting = 0;
+        for (Long2ObjectOpenHashMap<RegionLog> m : hot.values()) {
+            for (RegionLog r : m.values()) {
+                open += r.open.size();
+                waiting += r.closed.size();
+            }
+        }
+        return new LoopStats(open, waiting, trackCount, loopsFound, loopsFolded, beatsTaken);
+    }
+
+    /** Whether a block is in a running loop (tests, tools). */
+    public synchronized boolean looping(ResourceKey<Level> dimension, BlockPos pos) {
+        RegionLog r = region(dimension, regionKey(pos));
+        return r != null && r.open.containsKey(local(pos));
     }
 
     /**
@@ -176,6 +513,10 @@ public final class BlockLog extends SavedData {
      */
     public synchronized void claim(ServerLevel level, BlockPos pos, String actor) {
         long now = level.getServer().overworld().getGameTime();
+        Touch t = touches.get(new TouchKey(level.dimension(), regionKey(pos), local(pos)));
+        if (t != null && t.tick == now) {
+            t.actor = actorId(actor);
+        }
         RegionLog r = region(level.dimension(), pos, false);
         if (r == null || !r.claim(now, local(pos), actorId(actor))) {
             claims.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(pos.immutable(), actor);
@@ -212,6 +553,9 @@ public final class BlockLog extends SavedData {
                     collect(out, chunk, rx, rz, from, to, d.ticks()[i], d.positions()[i], d.before()[i],
                             d.after()[i], d.actors()[i], d.data().get(i));
                 }
+                for (BlockLoop l : d.loops()) {
+                    beats(out, chunk, rx, rz, from, to, l, i -> d.palette()[i], i -> d.actorNames()[i]);
+                }
             }
         }
         RegionLog r = region(dimension, key);
@@ -222,6 +566,12 @@ public final class BlockLog extends SavedData {
                             states.get(r.befores.getInt(i)), states.get(r.afters.getInt(i)),
                             actorNames.get(r.actors.getInt(i)), r.data.get(i));
                 }
+            }
+            for (BlockLoop l : r.closed) {
+                beats(out, chunk, rx, rz, from, to, l, states::get, actorNames::get);
+            }
+            for (BlockLoop l : r.open.values()) {
+                beats(out, chunk, rx, rz, from, to, l, states::get, actorNames::get);
             }
         }
         out.sort((a, b) -> Long.compare(a.tick(), b.tick())); // stable: same-tick changes keep their order
@@ -266,6 +616,31 @@ public final class BlockLog extends SavedData {
         return new int[] {mem, sealed, segments.size()};
     }
 
+    /**
+     * A loop's beats from {@code from} to {@code to} as changes: all of them, or only the first and last when there
+     * are more than {@code recorder.loopExpandMax} (enough for the block's state at any moment in the stretch).
+     */
+    private static void beats(List<BlockChange> out, ChunkPos chunk, int rx, int rz, long from, long to, BlockLoop l,
+            java.util.function.IntFunction<BlockState> state, java.util.function.IntFunction<String> actor) {
+        int x = (rx << 9) + RegionLog.x(l.pos);
+        int z = (rz << 9) + RegionLog.z(l.pos);
+        if (x >> 4 != chunk.x || z >> 4 != chunk.z || !l.seen()) {
+            return;
+        }
+        long lo = l.firstAtOrAfter(from);
+        long hi = l.lastAtOrBefore(to);
+        if (lo > hi) {
+            return;
+        }
+        BlockPos pos = new BlockPos(x, RegionLog.y(l.pos), z);
+        long max = ApiConfig.RECORDER_LOOP_EXPAND.getAsInt();
+        for (long n = lo; n <= hi; n = hi - lo + 1 > max && n == lo ? hi : n + 1) {
+            CompoundTag d = l.dataBefore(n);
+            out.add(new BlockChange(l.beatTick(n), pos, state.apply(l.before(n)), state.apply(l.after(n)),
+                    actor.apply(l.actor), d == null ? null : d.copy()));
+        }
+    }
+
     private static void collect(List<BlockChange> out, ChunkPos chunk, int rx, int rz, long from, long to, long t,
             int p, BlockState before, BlockState after, String actor, @Nullable CompoundTag data) {
         if (t < from || t > to) {
@@ -285,19 +660,47 @@ public final class BlockLog extends SavedData {
     public synchronized void sealAll() {
         for (Map.Entry<ResourceKey<Level>, Long2ObjectOpenHashMap<RegionLog>> e : hot.entrySet()) {
             for (Long2ObjectOpenHashMap.Entry<RegionLog> r : e.getValue().long2ObjectEntrySet()) {
-                if (r.getValue().live > 0) {
+                if (r.getValue().hasWork()) {
                     seal(e.getKey(), r.getLongKey(), r.getValue());
                 }
             }
         }
-        hot.values().forEach(Long2ObjectOpenHashMap::clear);
+        // regions with loops running or blocks watched stay in memory (their records are sealed)
+        hot.values().forEach(m -> m.values().removeIf(RegionLog::idle));
     }
 
     private void seal(ResourceKey<Level> dimension, long key, RegionLog r) {
-        if (dir == null || r.live == 0) {
+        if (dir == null || !r.hasWork()) {
             r.clear();
+            pieceWritten(r);
             return;
         }
+        int id = 0;
+        for (Segment s : segments) {
+            if (s.dimension().equals(dimension) && s.region() == key) {
+                id = Math.max(id, s.id() + 1);
+            }
+        }
+        try {
+            segments.add(write(dimension, key, id, r, false));
+            setDirty();
+            r.clear();
+            pieceWritten(r);
+        } catch (IOException ex) {
+            RingBearerApi.LOG.error("Could not seal block history of {} region {}", dimension.location(), key, ex);
+        }
+    }
+
+    /** A running loop's beats so far are sealed: what it keeps in memory starts at its next beat. */
+    private static void pieceWritten(RegionLog r) {
+        for (BlockLoop l : r.open.values()) {
+            l.first = l.last + 1;
+        }
+    }
+
+    /** Writes a region's records, closed loops and running loops' beats so far as segment {@code id}. */
+    private Segment write(ResourceKey<Level> dimension, long key, int id, RegionLog r, boolean swept)
+            throws IOException {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < r.size(); i++) {
             if (r.actors.getInt(i) >= 0) {
@@ -314,9 +717,13 @@ public final class BlockLog extends SavedData {
         int[] a = new int[n];
         int[] w = new int[n];
         ListTag data = new ListTag();
+        long min = Long.MAX_VALUE;
+        long max = Long.MIN_VALUE;
         for (int k = 0; k < n; k++) {
             int i = order.get(k);
             t[k] = r.ticks.getLong(i);
+            min = Math.min(min, t[k]);
+            max = Math.max(max, t[k]);
             p[k] = r.positions.getInt(i);
             b[k] = palette.computeIfAbsent(r.befores.getInt(i), x -> palette.size());
             a[k] = palette.computeIfAbsent(r.afters.getInt(i), x -> palette.size());
@@ -329,12 +736,28 @@ public final class BlockLog extends SavedData {
                 data.add(e);
             }
         }
+        List<BlockLoop> loops = new ArrayList<>(r.closed);
+        for (BlockLoop l : r.open.values()) {
+            if (l.seen()) {
+                loops.add(l.piece());
+            }
+        }
+        ListTag loopTags = new ListTag();
+        for (BlockLoop l : loops) {
+            if (!l.seen()) {
+                continue;
+            }
+            min = Math.min(min, l.firstTick());
+            max = Math.max(max, l.lastTick());
+            loopTags.add(l.save(x -> palette.computeIfAbsent(x, y -> palette.size()),
+                    x -> actorPalette.computeIfAbsent(x, y -> actorPalette.size())));
+        }
         CompoundTag tag = new CompoundTag();
         tag.putInt("dataVersion", DATA_VERSION);
         ListTag pal = new ListTag();
-        palette.keySet().forEach(id -> pal.add(NbtUtils.writeBlockState(states.get(id))));
+        palette.keySet().forEach(i -> pal.add(NbtUtils.writeBlockState(states.get(i))));
         ListTag act = new ListTag();
-        actorPalette.keySet().forEach(id -> act.add(StringTag.valueOf(actorNames.get(id))));
+        actorPalette.keySet().forEach(i -> act.add(StringTag.valueOf(actorNames.get(i))));
         tag.put("palette", pal);
         tag.put("actors", act);
         tag.putLongArray("ticks", t);
@@ -343,21 +766,11 @@ public final class BlockLog extends SavedData {
         tag.putIntArray("after", a);
         tag.putIntArray("actor", w);
         tag.put("data", data);
-        int id = 0;
-        for (Segment s : segments) {
-            if (s.dimension().equals(dimension) && s.region() == key) {
-                id = Math.max(id, s.id() + 1);
-            }
-        }
-        Segment s = new Segment(dimension, key, id, t[0], t[n - 1], n);
-        try {
-            write(file(s), tag);
-            segments.add(s);
-            setDirty();
-            r.clear();
-        } catch (IOException ex) {
-            RingBearerApi.LOG.error("Could not seal block history of {} region {}", dimension.location(), key, ex);
-        }
+        tag.put("loops", loopTags);
+        Segment s = new Segment(dimension, key, id, min == Long.MAX_VALUE ? 0 : min,
+                max == Long.MIN_VALUE ? 0 : max, n + loopTags.size(), swept);
+        write(file(s), tag);
+        return s;
     }
 
     private static void write(Path file, CompoundTag tag) throws IOException {
@@ -401,7 +814,12 @@ public final class BlockLog extends SavedData {
             for (Tag e : tag.getList("data", Tag.TAG_COMPOUND)) {
                 data.put(((CompoundTag) e).getInt("i"), ((CompoundTag) e).getCompound("data"));
             }
-            d = new Decoded(tag.getLongArray("ticks"), tag.getIntArray("pos"), before, after, who, data);
+            List<BlockLoop> loops = new ArrayList<>();
+            for (Tag e : tag.getList("loops", Tag.TAG_COMPOUND)) {
+                loops.add(BlockLoop.load((CompoundTag) e));
+            }
+            d = new Decoded(tag.getLongArray("ticks"), tag.getIntArray("pos"), before, after, who, data, palette,
+                    actors, loops);
             cache.put(s, d);
             return d;
         } catch (IOException ex) {
@@ -418,7 +836,16 @@ public final class BlockLog extends SavedData {
 
     /** Forgets every change after {@code time} (the world was rewound). */
     public synchronized void truncateAfter(long time) {
+        settleAll();
         sealAll();
+        for (Long2ObjectOpenHashMap<RegionLog> m : hot.values()) { // the world changed: watch afresh
+            m.values().forEach(r -> {
+                r.open.clear();
+                r.tracks.clear();
+            });
+            m.values().removeIf(RegionLog::idle);
+        }
+        trackCount = 0;
         List<Segment> keep = new ArrayList<>();
         for (Segment s : List.copyOf(segments)) {
             if (s.max() <= time) {
@@ -437,6 +864,13 @@ public final class BlockLog extends SavedData {
                 for (int i = 0; i < d.ticks().length && d.ticks()[i] <= time; i++) {
                     r.add(d.ticks()[i], d.positions()[i], stateId(d.before()[i]), stateId(d.after()[i]),
                             actorId(d.actors()[i]), d.data().get(i), -1);
+                }
+                for (BlockLoop l : d.loops()) {
+                    BlockLoop kept = l.remap(i -> stateId(d.palette()[i]), i -> actorId(d.actorNames()[i]));
+                    kept.last = kept.lastAtOrBefore(time);
+                    if (kept.seen()) {
+                        r.closed.add(kept);
+                    }
                 }
                 segments.remove(s);
                 int before = segments.size();
@@ -516,6 +950,7 @@ public final class BlockLog extends SavedData {
             e.putLong("min", s.min());
             e.putLong("max", s.max());
             e.putInt("count", s.count());
+            e.putBoolean("swept", s.swept());
             list.add(e);
         }
         tag.put("segments", list);
@@ -529,7 +964,8 @@ public final class BlockLog extends SavedData {
             ResourceLocation dim = ResourceLocation.tryParse(e.getString("dim"));
             if (dim != null) {
                 log.segments.add(new Segment(ResourceKey.create(Registries.DIMENSION, dim), e.getLong("region"),
-                        e.getInt("id"), e.getLong("min"), e.getLong("max"), e.getInt("count")));
+                        e.getInt("id"), e.getLong("min"), e.getLong("max"), e.getInt("count"),
+                        e.getBoolean("swept"))); // dataVersion 1 had no loops: every segment is still to sweep
             }
         }
         return log;

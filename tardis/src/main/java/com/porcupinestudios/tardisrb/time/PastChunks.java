@@ -135,14 +135,17 @@ final class PastChunks {
         }
         long moment = info.get().moment(TimeTravel.now(server));
         ChunkPos cp = chunk.getPos();
-        List<BlockChange> changes = BlockLog.get(server).changes(info.get().source(), cp, 0, Long.MAX_VALUE);
+        // two questions, not one: a block in a recorder loop is answered by the loop's last beat up to the moment and
+        // its first beat after it (a whole loop's beats in one list would be too many)
+        BlockLog log = BlockLog.get(server);
         Map<BlockPos, BlockState> state = new HashMap<>();
         Map<BlockPos, CompoundTag> data = new HashMap<>();
         Map<BlockPos, Boolean> settled = new HashMap<>();
-        for (BlockChange c : changes) {
-            if (c.tick() <= moment) {
-                state.put(c.pos(), c.after());
-            } else if (settled.putIfAbsent(c.pos(), true) == null) {
+        for (BlockChange c : log.changes(info.get().source(), cp, 0, moment)) {
+            state.put(c.pos(), c.after());
+        }
+        for (BlockChange c : log.changes(info.get().source(), cp, moment + 1, Long.MAX_VALUE)) {
+            if (settled.putIfAbsent(c.pos(), true) == null) {
                 state.put(c.pos(), c.before()); // the first change after the moment: what it was then
                 if (c.beforeData() != null) {
                     data.put(c.pos(), c.beforeData());

@@ -6,6 +6,7 @@ import com.porcupinestudios.ringbearer.api.paradox.Past;
 import com.porcupinestudios.ringbearer.api.record.BlockChange;
 import com.porcupinestudios.ringbearer.api.record.BlockLog;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.time.ParadoxEffects;
 import com.porcupinestudios.tardisrb.time.PastTuning;
@@ -168,7 +169,9 @@ public final class PastWorldTests {
         BlockPos later = helper.absolutePos(new BlockPos(1, 2, 2));
         BlockPos free = helper.absolutePos(new BlockPos(3, 2, 3));
         long moment = TimeTravel.now(server);
-        helper.runAfterDelay(2, () -> {
+        // tick 1 must lie further back than time_travel.present_within, or the trip below is "the present"
+        long wait = Math.max(2, TardisContent.tuning().timeTravel().presentWithin() + 10 - moment);
+        helper.runAfterDelay(wait, () -> {
             level.setBlockAndUpdate(later, Blocks.OAK_PLANKS.defaultBlockState());
             BlockLog.get(server).claim(level, later, BlockLog.player(UUID.randomUUID()));
             Past past = new Past(PastWorlds.pastId(UUID.randomUUID(), moment), Level.OVERWORLD, moment);

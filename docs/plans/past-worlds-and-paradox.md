@@ -37,6 +37,8 @@ finish": everything below is built on branch `claude/project-thread-l5t3il` (PR 
     thing is recorded; a past shows copies round its visitors and spawns nothing of its own; killing one that lives
     on is priced (`api/paradox/EntityRules`).
   - GameTests `PastCreatureTests`, `PastToolsTests`.
+- Recorder loops (Kayla, 2026-12-02: "exceptionally robust loop detection systems... as data is recorded or during
+  low-stress times... detect create and redstone loops"): built both ways, `api/docs/recorder-and-paradox.md`.
 - Not built: the safe travel switch has no physical console control yet (the action `safe_travel` exists for one);
   copies of creatures are not saved with the past (a past made again shows them again, except the ones killed while
   the server ran).
