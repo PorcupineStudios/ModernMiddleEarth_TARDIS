@@ -448,14 +448,27 @@ def models():
                 "north": {"uv": [0, 0, 2, 2], "texture": "#rope", "cullface": "north"},
                 "east": {"uv": [0, 0, 8, 2], "texture": "#rope"}, "west": {"uv": [0, 0, 8, 2], "texture": "#rope"},
                 "up": {"uv": [0, 0, 2, 8], "texture": "#rope"}, "down": {"uv": [0, 0, 2, 8], "texture": "#rope"}})]})
-    # a line along its axis (the variants as for the bridge, in multipart form), plus an arm toward each side that
-    # meets a lashed post or a rail across it (flat rails only; ramps keep their line)
+        model(f"rope_rail_knot{suffix}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"rope": tex("goblin_rope"), "particle": tex("goblin_rope")},
+            "elements": [knot(y0 + 11)]})
+    # fence logic (GoblinBlocks.RopeRailBlock.connected): a flat rail with no arm is a line along its axis; with arms,
+    # a knot in the middle and an arm toward each side it ties on to (another rail, a lashed post, a fence, the rock);
+    # a ramp is its tilted line along its axis (the variants as for the bridge, in multipart form)
+    no_arms = {"north": "false", "east": "false", "south": "false", "west": "false"}
     parts = []
     for a in ("x", "z"):
         for h in ("bottom", "top"):
-            for sl in ("flat", "up", "down"):
-                parts.append({"when": {"axis": a, "half": h, "slope": sl}, "apply": variant(
-                    ("rope_rail" if sl == "flat" else "rope_rail_ramp") + ("" if h == "bottom" else "_top"), a, sl)})
+            suffix = "" if h == "bottom" else "_top"
+            parts.append({"when": {"axis": a, "half": h, "slope": "flat", **no_arms},
+                          "apply": variant("rope_rail" + suffix, a, "flat")})
+            for sl in ("up", "down"):
+                parts.append({"when": {"axis": a, "half": h, "slope": sl},
+                              "apply": variant("rope_rail_ramp" + suffix, a, sl)})
+    for h in ("bottom", "top"):
+        suffix = "" if h == "bottom" else "_top"
+        parts.append({"when": {"OR": [{"half": h, side: "true"} for side in ("north", "east", "south", "west")]},
+                      "apply": {"model": f"{NS}:block/rope_rail_knot{suffix}"}})
     for side, yrot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         for h in ("bottom", "top"):
             ap = {"model": f"{NS}:block/rope_rail_arm" + ("" if h == "bottom" else "_top")}

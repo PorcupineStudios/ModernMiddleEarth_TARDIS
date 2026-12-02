@@ -1,6 +1,8 @@
 package com.porcupinestudios.lotrport.world.delve;
 
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Goblin Town's plan rules, checked without a world (GameTests {@code GoblinTests}, and outside the game): every part
@@ -242,6 +244,293 @@ public final class GoblinRules {
             }
         }
         return null;
+    }
+
+    // ---- the scaffolding's walkability (Aaron 2026-12-01, issue #157) ----
+
+    /** Blocks that are the rock (or rock put back), not the scaffolding: what unwritten blocks are too. */
+    private static boolean rockId(String id) {
+        return id.equals("minecraft:stone") || id.equals("minecraft:cobblestone") || id.equals("minecraft:andesite")
+                || id.equals("minecraft:tuff") || id.equals("minecraft:gravel") || id.equals("minecraft:mossy_cobblestone")
+                || id.equals("minecraft:deepslate") || id.equals("minecraft:cobbled_deepslate")
+                || id.equals("minecraft:diorite") || id.equals("minecraft:granite") || id.equals("minecraft:dirt")
+                || id.equals("minecraft:coarse_dirt") || id.equals("minecraft:calcite");
+    }
+
+    static boolean rock(BoxCanvas c, int x, int y, int z) {
+        Mat m = c.get(x, y, z);
+        return m == null ? c.solid(x, y, z) : rockId(m.id);
+    }
+
+    /** What a deck is made of: plank blocks and slabs, rope bridge slats. */
+    static boolean deckId(String id) {
+        return id.endsWith("_planks") || id.endsWith("_slab") || id.equals("lotr_port:rope_bridge")
+                || id.equals("lotr_port:goblin_scaffold");
+    }
+
+    /** Things one walks through (or climbs): not a floor, not in the way. */
+    private static boolean passable(BoxCanvas c, int x, int y, int z) {
+        Mat m = c.get(x, y, z);
+        if (m == null) {
+            return !c.solid(x, y, z);
+        }
+        String id = m.id;
+        return m.isAir() || id.equals("minecraft:ladder") || id.startsWith("minecraft:lantern")
+                || id.equals("minecraft:cobweb") || id.equals("minecraft:glow_lichen") || id.contains("button")
+                || id.contains("torch") || id.equals("minecraft:chain");
+    }
+
+    private static boolean ladder(BoxCanvas c, int x, int y, int z) {
+        Mat m = c.get(x, y, z);
+        return m != null && m.id.equals("minecraft:ladder");
+    }
+
+    private static boolean stand(BoxCanvas c, int x, int y, int z) {
+        Mat f = c.get(x, y - 1, z);
+        boolean floor = f == null ? c.solid(x, y - 1, z) : !passable(c, x, y - 1, z) && !f.id.contains("water")
+                && !f.id.contains("rail") && !f.id.contains("lashed_post") && !f.id.contains("fence");
+        return (floor || ladder(c, x, y, z)) && passable(c, x, y, z) && passable(c, x, y + 1, z);
+    }
+
+    private static long key(int x, int y, int z) {
+        return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+    }
+
+    /**
+     * The scaffolding's rules, built in memory over the whole cavern (null if kept, else every rule broken, the first
+     * few places each); {@code report} gets the numbers.
+     * <ol>
+     * <li>A deck never runs under the rock: the two blocks over every deck block are open.</li>
+     * <li>Decks reach the wall: past the last deck block of every platform row and walkway row is rock, at the deck's
+     * level, at foot height or at head height, never a gap.</li>
+     * <li>Everything holding a deck up ends in the rock: every post, brace and beam is joined, through other
+     * supports, to a block of rock (or stands on a deck, as a rail post does).</li>
+     * <li>All of it is one town: from the landing one can walk (and climb the ladders) onto every platform, walkway
+     * and the throne.</li>
+     * </ol>
+     */
+    public static String checkScaffold(JsonObject spec, long seed, Ground ground, StringBuilder report) {
+        DelveSpec s = DelveSpec.parse(spec);
+        int[] anchor = J.ints(spec.getAsJsonArray("anchor"));
+        DelvePlan plan = GoblinPlanner.plan(s, seed, ground, anchor[0], anchor[1]);
+        if (plan == null) {
+            return "no plan";
+        }
+        RiftShape rift = null;
+        int yLo = Integer.MAX_VALUE;
+        int yHi = Integer.MIN_VALUE;
+        List<GoblinPieces.PlatformPiece> platforms = new ArrayList<>();
+        for (Piece p : plan.pieces) {
+            if (p instanceof GoblinPieces.RiftPiece r) {
+                rift = r.rift;
+            } else if (p instanceof GoblinPieces.PlatformPiece pl) {
+                platforms.add(pl);
+                yLo = Math.min(yLo, pl.y - 24);
+                yHi = Math.max(yHi, pl.y + 6);
+            }
+        }
+        if (rift == null || platforms.isEmpty()) {
+            return "no cavern or no platforms:\n" + plan.summary;
+        }
+        int reach = rift.reach() + 4;
+        int xa = Math.min(rift.x(0, -reach), rift.x(rift.length, reach));
+        int xb = Math.max(rift.x(0, -reach), rift.x(rift.length, reach));
+        int za = Math.min(rift.z(0, -reach), rift.z(rift.length, reach));
+        int zb = Math.max(rift.z(0, -reach), rift.z(rift.length, reach));
+        yLo = Math.max(yLo, rift.bottom - 2);
+        BoxCanvas c = new BoxCanvas(xa, yLo, za, xb, yHi, zb, ground);
+        plan.build(c);
+        List<String> wrong = new ArrayList<>();
+        int[] counts = new int[4];
+        // 1, 2: per row of every platform and walkway, outward from its edge
+        List<int[]> rows = new ArrayList<>();
+        for (GoblinPieces.PlatformPiece p : platforms) {
+            for (int u = p.u0; u <= p.u1; u++) {
+                rows.add(new int[] {u, p.y, p.sign, p.edge[u]});
+            }
+        }
+        for (int[] r : rows) {
+            int u = r[0];
+            int y = r[1];
+            int sign = r[2];
+            int last = Integer.MIN_VALUE;
+            for (int a = r[3]; a <= reach; a++) {
+                int x = rift.x(u, sign * a);
+                int z = rift.z(u, sign * a);
+                Mat m = c.get(x, y - 1, z);
+                if (m != null && (deckId(m.id) || m.id.equals("minecraft:ladder"))) {
+                    last = a;
+                    counts[0]++;
+                    if (rock(c, x, y, z) || rock(c, x, y + 1, z)) {
+                        add(wrong, "a deck runs under the rock at " + x + " " + (y - 1) + " " + z);
+                    }
+                } else if (last != Integer.MIN_VALUE) {
+                    break;
+                }
+            }
+            if (last == Integer.MIN_VALUE) {
+                continue; // a row a bridge or ladder took, or the walkway gave way there (holes)
+            }
+            int x = rift.x(u, sign * (last + 1));
+            int z = rift.z(u, sign * (last + 1));
+            counts[1]++;
+            Mat end = c.get(x, y - 1, z);
+            boolean fall = end != null && end.id.equals("minecraft:water"); // a waterfall's notch by the wall
+            if (!fall && !rock(c, x, y - 1, z) && !rock(c, x, y, z) && !rock(c, x, y + 1, z)) {
+                Mat m = c.get(x, y - 1, z);
+                add(wrong, "a deck stops short of the wall at " + x + " " + (y - 1) + " " + z + " (then " + m + ")");
+            }
+        }
+        // 3: supports, in clusters joined face to face, each touching rock or standing on a deck
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int x = c.minX(); x <= c.maxX(); x++) {
+            for (int z = c.minZ(); z <= c.maxZ(); z++) {
+                for (int y = c.minY() + 1; y < c.maxY(); y++) {
+                    if (!support(c, x, y, z) || seen.contains(key(x, y, z))) {
+                        continue;
+                    }
+                    java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+                    q.add(new int[] {x, y, z});
+                    seen.add(key(x, y, z));
+                    boolean held = false;
+                    int n = 0;
+                    while (!q.isEmpty()) {
+                        int[] p = q.poll();
+                        n++;
+                        for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                            int nx = p[0] + d[0];
+                            int ny = p[1] + d[1];
+                            int nz = p[2] + d[2];
+                            if (ny < c.minY() || ny > c.maxY()) {
+                                continue;
+                            }
+                            if (support(c, nx, ny, nz)) {
+                                if (seen.add(key(nx, ny, nz))) {
+                                    q.add(new int[] {nx, ny, nz});
+                                }
+                            } else if (rock(c, nx, ny, nz)) {
+                                held = true;
+                            } else if (d[1] == -1) {
+                                // standing on a deck (or on whatever stands on one, a rail or the throne's fence)
+                                held |= c.solid(nx, ny, nz);
+                            }
+                        }
+                    }
+                    counts[2]++;
+                    if (!held) {
+                        add(wrong, "a support of " + n + " blocks hangs in the air at " + x + " " + y + " " + z);
+                    }
+                }
+            }
+        }
+        // 4: one town: walk from the landing (or the town's view) and every platform's deck is reached
+        // from the landing, or where its tunnel comes out when it's off in the rock (the tunnel itself isn't checked)
+        int[] from = plan.doorway("entry") != null ? plan.doorway("entry")
+                : plan.doorway("landing") != null ? plan.doorway("landing") : plan.doorway("town");
+        java.util.Set<Long> reached = new java.util.HashSet<>();
+        java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>();
+        if (from != null) {
+            for (int y = from[1] - 2; y <= from[1] + 4; y++) {
+                if (y > c.minY() && y < c.maxY() && stand(c, from[0], y, from[2])) {
+                    open.add(new int[] {from[0], y, from[2]});
+                    reached.add(key(from[0], y, from[2]));
+                    break;
+                }
+            }
+        }
+        if (open.isEmpty()) {
+            add(wrong, "nowhere to stand where the walk starts (" + java.util.Arrays.toString(from) + ")");
+        }
+        while (!open.isEmpty()) {
+            int[] p = open.poll();
+            boolean onLadder = ladder(c, p[0], p[1], p[2]) || ladder(c, p[0], p[1] - 1, p[2]);
+            for (int side = 0; side < 6; side++) {
+                int x = p[0] + (side < 4 ? DelveSpec.DX[side] : 0);
+                int z = p[2] + (side < 4 ? DelveSpec.DZ[side] : 0);
+                if (x < c.minX() || x > c.maxX() || z < c.minZ() || z > c.maxZ()) {
+                    continue;
+                }
+                int[] dys = side < 4 ? new int[] {0, 1, -1} : new int[] {side == 4 ? 1 : -1};
+                if (side >= 4 && !onLadder) {
+                    continue;
+                }
+                for (int dy : dys) {
+                    int y = p[1] + dy;
+                    if (y <= c.minY() + 1 || y >= c.maxY() - 1) {
+                        continue;
+                    }
+                    if (side < 4 && dy == 1 && !passable(c, p[0], p[1] + 2, p[2])) {
+                        continue;
+                    }
+                    if (stand(c, x, y, z) || (side >= 4 && passable(c, x, y, z) && passable(c, x, y + 1, z)
+                            && (ladder(c, x, y, z) || ladder(c, x, y - 1, z)))) {
+                        if (reached.add(key(x, y, z))) {
+                            open.add(new int[] {x, y, z});
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        for (GoblinPieces.PlatformPiece p : platforms) {
+            boolean ok = false;
+            for (int u = p.u0; u <= p.u1 && !ok; u++) {
+                for (int a = p.edge[u] + 1; a < p.wall[u] && !ok; a++) {
+                    ok = reached.contains(key(rift.x(u, p.sign * a), p.y, rift.z(u, p.sign * a)));
+                }
+            }
+            counts[3]++;
+            if (!ok) {
+                int um = (p.u0 + p.u1) / 2;
+                add(wrong, "the gallery (" + (p.u1 - p.u0 + 1) + " rows) at " + rift.x(um, p.sign * p.edge[um]) + " "
+                        + p.y + " " + rift.z(um, p.sign * p.edge[um]) + " can't be walked to from the landing");
+            }
+        }
+        int[] throne = plan.doorway("throne");
+        if (throne != null) {
+            boolean ok = false;
+            for (int dx = -2; dx <= 2 && !ok; dx++) {
+                for (int dz = -2; dz <= 2 && !ok; dz++) {
+                    for (int dy = -1; dy <= 2 && !ok; dy++) {
+                        ok = reached.contains(key(throne[0] + dx, throne[1] + dy, throne[2] + dz));
+                    }
+                }
+            }
+            if (!ok) {
+                add(wrong, "the throne can't be walked to from the landing");
+            }
+        }
+        report.append(String.format("%d deck blocks, %d rows to the wall, %d supports, %d gallery segments, %d places reached%n",
+                counts[0], counts[1], counts[2], counts[3], reached.size()));
+        if (wrong.isEmpty()) {
+            return null;
+        }
+        return String.join("\n", wrong);
+    }
+
+
+    /** Posts, braces and beams. */
+    private static boolean support(BoxCanvas c, int x, int y, int z) {
+        Mat m = c.get(x, y, z);
+        return m != null && (m.id.equals("lotr_port:lashed_post") || m.id.endsWith("_log"));
+    }
+
+    /** Keeps the first few of each kind of problem (what comes before " at "), and a count of the rest. */
+    private static void add(List<String> wrong, String what) {
+        String kind = what.replaceAll(" at .*", "").replaceAll("^a support of \\d+ blocks", "a support");
+        int same = 0;
+        for (int i = 0; i < wrong.size(); i++) {
+            String w = wrong.get(i);
+            if (w.startsWith("(and ") && w.endsWith(" more: " + kind + ")")) {
+                int n = Integer.parseInt(w.substring(5, w.indexOf(' ', 5)));
+                wrong.set(i, "(and " + (n + 1) + " more: " + kind + ")");
+                return;
+            }
+            if (w.replaceAll(" at .*", "").replaceAll("^a support of \\d+ blocks", "a support").equals(kind)) {
+                same++;
+            }
+        }
+        wrong.add(same < 5 ? what : "(and 1 more: " + kind + ")");
     }
 
     private static boolean standable(MemoryCanvas c, int x, int y, int z) {

@@ -193,8 +193,14 @@ public final class GoblinBlocks {
     }
 
     /**
-     * A rope handrail along its axis, 8 pixels over a rope bridge's deck (or 10 over a floor): low, raised half a
-     * block over a raised deck, or a ramp like the deck under it ({@link RopeSlope}); it stops you as a fence would.
+     * A rope handrail, 8 pixels over a rope bridge's deck (or 10 over a floor), low or raised half a block over a
+     * raised deck. Flat, it joins its neighbours as a fence does (issue #143, and Aaron 2026-12-01: rope and poles
+     * need fence logic): an arm toward every side that holds another rail at its height (any axis, or a ramp whose end
+     * meets it), a lashed post (the pole a rope is tied to), a fence, wall or gate, or a solid face (tied off on the
+     * rock); a rail with no arm is a plain line along its axis. A ramp ({@link RopeSlope}) follows the deck under it
+     * and keeps only its line. Which arms a rail has is worked out from its neighbours alone ({@link #connected}), on
+     * placement, on every neighbour change and, for generated rails, by the chunk's post-processing
+     * ({@code DelveFeature} marks them), so a rail never depends on the order its neighbours were placed in.
      */
     public static final class RopeRailBlock extends Block {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -206,6 +212,7 @@ public final class GoblinBlocks {
         public static final BooleanProperty WEST = BlockStateProperties.WEST;
         private static final VoxelShape WALL_Z = Block.box(7, 0, 0, 9, 24, 16);
         private static final VoxelShape WALL_X = Block.box(0, 0, 7, 16, 24, 9);
+        private static final VoxelShape KNOT = Block.box(6.5, 0, 6.5, 9.5, 24, 9.5);
 
         public RopeRailBlock(BlockBehaviour.Properties p) {
             super(p);
@@ -214,7 +221,7 @@ public final class GoblinBlocks {
                     .setValue(SOUTH, false).setValue(WEST, false));
         }
 
-        private static BooleanProperty arm(Direction d) {
+        public static BooleanProperty arm(Direction d) {
             return switch (d) {
                 case NORTH -> NORTH;
                 case EAST -> EAST;
@@ -223,19 +230,67 @@ public final class GoblinBlocks {
             };
         }
 
+        /** Whether any arm is out. */
+        public static boolean anyArm(BlockState s) {
+            return s.getValue(NORTH) || s.getValue(EAST) || s.getValue(SOUTH) || s.getValue(WEST);
+        }
+
         /**
-         * Arms toward the sides across the axis that hold a standing lashed post or a rail running across, so a rail
-         * meets a post at its side and turns a corner (issue #143). Ramps keep only their line.
+         * Whether a flat rail at {@code pos} (at height {@code half}) ties on toward {@code d}: what a fence would join
+         * (fences, walls, gates, solid faces), plus a rail at its height, a ramp whose end comes to its height, or a
+         * lashed post standing, or lying end-on toward it.
          */
-        static BlockState withArms(BlockState s, BlockGetter level, BlockPos pos) {
+        public static boolean connects(BlockGetter level, BlockPos pos, Half half, Direction d) {
+            BlockPos n = pos.relative(d);
+            BlockState o = level.getBlockState(n);
+            int here = 2 * pos.getY() + (half == Half.TOP ? 1 : 0);
+            if (o.getBlock() instanceof RopeRailBlock) {
+                if (o.getValue(SLOPE) == RopeSlope.FLAT) {
+                    return o.getValue(HALF) == half;
+                }
+                return o.getValue(AXIS) == d.getAxis() && RopeSlope.edge(o, n, d.getOpposite()) == here;
+            }
+            // a ramp one down whose high end comes up to this rail
+            BlockState below = level.getBlockState(n.below());
+            if (below.getBlock() instanceof RopeRailBlock && below.getValue(SLOPE) != RopeSlope.FLAT
+                    && below.getValue(AXIS) == d.getAxis()
+                    && RopeSlope.edge(below, n.below(), d.getOpposite()) == here) {
+                return true;
+            }
+            if (o.getBlock() instanceof LashedPostBlock) {
+                Direction.Axis a = o.getValue(RotatedPillarBlock.AXIS);
+                return a == Direction.Axis.Y || a == d.getAxis();
+            }
+            if (o.is(net.minecraft.tags.BlockTags.FENCES) || o.is(net.minecraft.tags.BlockTags.WALLS)
+                    || o.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock) {
+                return true;
+            }
+            return !Block.isExceptionForConnection(o) && o.isFaceSturdy(level, n, d.getOpposite());
+        }
+
+        /**
+         * The rail at pos as its neighbours make it: its ramp (along its axis), then, if flat, its arms, and its axis
+         * turned to the arms when they all lie along one axis (a lone rail keeps the axis it was placed with).
+         */
+        public static BlockState connected(BlockState s, BlockGetter level, BlockPos pos) {
+            s = RopeSlope.shaped(s, level, pos);
+            boolean flat = s.getValue(SLOPE) == RopeSlope.FLAT;
+            boolean x = false;
+            boolean z = false;
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                boolean across = d.getAxis() != s.getValue(AXIS) && s.getValue(SLOPE) == RopeSlope.FLAT;
-                BlockState o = level.getBlockState(pos.relative(d));
-                boolean meets = across && ((o.getBlock() instanceof LashedPostBlock
-                        && o.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y)
-                        || (o.getBlock() instanceof RopeRailBlock && o.getValue(AXIS) == d.getAxis()
-                        && o.getValue(HALF) == s.getValue(HALF)));
-                s = s.setValue(arm(d), meets);
+                boolean c = flat && connects(level, pos, s.getValue(HALF), d);
+                s = s.setValue(arm(d), c);
+                if (c) {
+                    x |= d.getAxis() == Direction.Axis.X;
+                    z |= d.getAxis() == Direction.Axis.Z;
+                }
+            }
+            if (x != z) {
+                Direction.Axis axis = x ? Direction.Axis.X : Direction.Axis.Z;
+                if (axis != s.getValue(AXIS)) {
+                    // turned: its ramp is along the other axis now (still flat, or it wouldn't have arms)
+                    s = s.setValue(AXIS, axis);
+                }
             }
             return s;
         }
@@ -252,28 +307,28 @@ public final class GoblinBlocks {
             boolean top = face == Direction.DOWN || (face != Direction.UP && y > 0.5);
             BlockState s = defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis())
                     .setValue(HALF, top ? Half.TOP : Half.BOTTOM);
-            return withArms(RopeSlope.shaped(s, ctx.getLevel(), ctx.getClickedPos()), ctx.getLevel(),
-                    ctx.getClickedPos());
+            return connected(s, ctx.getLevel(), ctx.getClickedPos());
         }
 
         @Override
         protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor level, BlockPos pos,
                                          BlockPos np) {
-            return withArms(d.getAxis() == s.getValue(AXIS) ? RopeSlope.shaped(s, level, pos) : s, level, pos);
+            return d.getAxis().isHorizontal() ? connected(s, level, pos) : s;
         }
 
         private static VoxelShape armBox(Direction d, double y0, double y1) {
             return switch (d) {
-                case NORTH -> Block.box(6.5, y0, 0, 9.5, y1, 8);
-                case SOUTH -> Block.box(6.5, y0, 8, 9.5, y1, 16);
-                case EAST -> Block.box(8, y0, 6.5, 16, y1, 9.5);
-                default -> Block.box(0, y0, 6.5, 8, y1, 9.5);
+                case NORTH -> Block.box(6.5, y0, 0, 9.5, y1, 9.5);
+                case SOUTH -> Block.box(6.5, y0, 6.5, 9.5, y1, 16);
+                case EAST -> Block.box(6.5, y0, 6.5, 16, y1, 9.5);
+                default -> Block.box(0, y0, 6.5, 9.5, y1, 9.5);
             };
         }
 
         @Override
         protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moving) {
             RopeSlope.reshapeBelow(level, pos, this);
+            reshapeAbove(level, pos);
         }
 
         @Override
@@ -281,6 +336,21 @@ public final class GoblinBlocks {
             super.onRemove(s, level, pos, now, moving);
             if (now.getBlock() != this) {
                 RopeSlope.reshapeBelow(level, pos, this);
+                reshapeAbove(level, pos);
+            }
+        }
+
+        /** Rails one up diagonally may tie on to this one's ramp end, but aren't told when it changes. */
+        private void reshapeAbove(Level level, BlockPos pos) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos n = pos.relative(d).above();
+                BlockState o = level.getBlockState(n);
+                if (o.getBlock() == this) {
+                    BlockState c = connected(o, level, n);
+                    if (c != o) {
+                        level.setBlock(n, c, Block.UPDATE_ALL);
+                    }
+                }
             }
         }
 
@@ -290,13 +360,16 @@ public final class GoblinBlocks {
             RopeSlope slope = s.getValue(SLOPE);
             int y0 = s.getValue(HALF) == Half.TOP ? 8 : 0;
             if (slope == RopeSlope.FLAT) {
-                VoxelShape line = RopeSlope.box(axis, slope, 0, 16, 6.5, 9.5, y0 + 9.5, y0 + 12.5);
+                if (!anyArm(s)) {
+                    return RopeSlope.box(axis, slope, 0, 16, 6.5, 9.5, y0 + 9.5, y0 + 12.5);
+                }
+                VoxelShape shape = Block.box(6.5, y0 + 9.5, 6.5, 9.5, y0 + 12.5, 9.5);
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     if (s.getValue(arm(d))) {
-                        line = Shapes.or(line, armBox(d, y0 + 9.5, y0 + 12.5));
+                        shape = Shapes.or(shape, armBox(d, y0 + 9.5, y0 + 12.5));
                     }
                 }
-                return line;
+                return shape;
             }
             return RopeSlope.or(RopeSlope.box(axis, slope, 0, 8, 6.5, 9.5, y0 + 9.5, y0 + 16.5),
                     RopeSlope.box(axis, slope, 8, 16, 6.5, 9.5, y0 + 13.5, y0 + 20.5));
@@ -304,7 +377,10 @@ public final class GoblinBlocks {
 
         @Override
         protected VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-            VoxelShape wall = s.getValue(AXIS) == Direction.Axis.X ? WALL_X : WALL_Z;
+            if (s.getValue(SLOPE) != RopeSlope.FLAT || !anyArm(s)) {
+                return s.getValue(AXIS) == Direction.Axis.X ? WALL_X : WALL_Z;
+            }
+            VoxelShape wall = KNOT;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 if (s.getValue(arm(d))) {
                     wall = Shapes.or(wall, armBox(d, 0, 24));
@@ -385,6 +461,33 @@ public final class GoblinBlocks {
             if (level instanceof ServerLevel server && level.hasNeighborSignal(pos)) {
                 GoblinTraps.spring(server, pos, null);
             }
+        }
+
+        /**
+         * The block a floor of this look passes for (stone, gravel...), or null for the dusty look, which is its own.
+         * Jade shows the disguise (compat/jade), and pick-block gives it, so neither gives the trap away (Aaron
+         * 2026-12-01: WAILA "breaks immersion by showing it's the goblin trap block").
+         */
+        public static BlockState disguise(BlockState state) {
+            if (!(state.getBlock() instanceof PorchFloorBlock)) {
+                return null;
+            }
+            return switch (state.getValue(LOOK)) {
+                case STONE -> net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+                case GRAVEL -> net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState();
+                case ANDESITE -> net.minecraft.world.level.block.Blocks.ANDESITE.defaultBlockState();
+                case TUFF -> net.minecraft.world.level.block.Blocks.TUFF.defaultBlockState();
+                case COBBLESTONE -> net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+                case DUSTY -> null;
+            };
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level,
+                                                                    BlockPos pos, BlockState state) {
+            BlockState look = disguise(state);
+            return look != null ? new net.minecraft.world.item.ItemStack(look.getBlock())
+                    : super.getCloneItemStack(level, pos, state);
         }
     }
 }

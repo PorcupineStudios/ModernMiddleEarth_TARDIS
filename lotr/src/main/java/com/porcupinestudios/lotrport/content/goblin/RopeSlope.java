@@ -87,7 +87,8 @@ public enum RopeSlope implements StringRepresentable {
             BlockPos n = pos.relative(d).below();
             BlockState o = level.getBlockState(n);
             if (o.getBlock() == block) {
-                BlockState shaped = shaped(o, level, n);
+                BlockState shaped = o.getBlock() instanceof GoblinBlocks.RopeRailBlock
+                        ? GoblinBlocks.RopeRailBlock.connected(o, level, n) : shaped(o, level, n);
                 if (shaped != o) {
                     level.setBlock(n, shaped, Block.UPDATE_ALL);
                 }
