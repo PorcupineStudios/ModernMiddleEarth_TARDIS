@@ -11,7 +11,6 @@
   "shelter_temp": 14,
   "shelter_pull": 0.5,
   "cave_temp": 11,
-  "cave_depth": 8,
   "wet_chill": 7,
   "wet_dry_seconds": 900,
   "water_chill": 2.5,

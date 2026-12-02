@@ -354,17 +354,12 @@ public final class BodyTemperature {
             pull = Rooms.num("open_roof_pull", 0.25);
         }
         t += (num("shelter_temp", 14) - t) * pull;
-        if (!sky) {
-            int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
-            double depth = surface - at.getY();
-            if (depth > 2) {
-                double k = Math.clamp(depth / num("cave_depth", 8), 0, 1);
-                t += (num("cave_temp", 11) - t) * k;
-            }
-        }
+        // underground the earth insulates, however large the cave (Moria): the air is the deep's, the wind is gone
+        double under = Rooms.underground(level, at.above());
+        t += (num("cave_temp", 11) - t) * under;
         float exposure = WindExposure.of(level, p, windU, windV, (int) num("wind_exposure_rays", 3),
                 num("wind_exposure_length", 6));
-        double wind = Math.hypot(windU, windV) * exposure * (1 - room.shelter());
+        double wind = Math.hypot(windU, windV) * exposure * (1 - Math.max(room.shelter(), under));
         double chilled = windChill(t, wind);
         double chill = t - chilled;
         t = chilled;
@@ -564,7 +559,10 @@ public final class BodyTemperature {
             double[] f = felt(p, b.wet());
             double[] ins = insulation(p);
             Rooms.Room r = Rooms.scan(p.serverLevel(), p.blockPosition().above());
-            ctx.getSource().sendSuccess(() -> Component.literal(r.open() ? "outdoors" : String.format(
+            double under = Rooms.underground(p.serverLevel(), p.blockPosition().above());
+            ctx.getSource().sendSuccess(() -> Component.literal(under > 0 ? String.format(
+                    "underground: %d%% insulated by the earth (the air drawn to %.0f C); ", Math.round(under * 100),
+                    num("cave_temp", 11)) : "").append(r.open() ? "outdoors" : String.format(
                     "room: %d blocks of air, %d wall faces (insulation %.1f), %d leaks, %d open to the sky; shelter %d%%,"
                             + " draws the air %d%% of the way to %.0f C, its fires +%.1f C",
                     r.volume(), r.walls(), r.insulation(), r.leaks(), r.sky(), Math.round(r.shelter() * 100),

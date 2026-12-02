@@ -141,6 +141,29 @@ public final class Rooms {
         return new Room(false, volume, walls, leaks, sky, walls == 0 ? 0 : insulation / walls, power, shelter);
     }
 
+    /**
+     * How far underground a place is (0-1): the solid blocks over the head up to the surface (looking up to
+     * {@code underground_scan}), none counting under {@code underground_from} and fully at {@code underground_full}.
+     * Rock overhead, not a house's roof: a one-block roof counts one. Caves, mines and Moria however large, which the
+     * flood fill gives up on, are insulated by the earth round them.
+     */
+    public static double underground(ServerLevel level, BlockPos head) {
+        int scan = (int) num("underground_scan", 24);
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                head.getX(), head.getZ());
+        int solid = 0;
+        BlockPos.MutableBlockPos m = head.mutable();
+        for (int y = head.getY() + 1; y < Math.min(top, head.getY() + 1 + scan); y++) {
+            m.setY(y);
+            if (!passes(level, m, level.getBlockState(m))) {
+                solid++;
+            }
+        }
+        double from = num("underground_from", 2);
+        double full = num("underground_full", 8);
+        return Math.clamp((solid - from) / Math.max(1, full - from), 0, 1);
+    }
+
     /** Whether a block of air has no roof over it (the heightmap, which follows each block placed, unlike sky light). */
     static boolean open(ServerLevel level, BlockPos pos) {
         return pos.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,

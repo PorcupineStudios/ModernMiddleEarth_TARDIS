@@ -287,4 +287,20 @@ public final class SurvivalTests {
         helper.assertTrue(fireHeat > 3, "a fire across the room: " + fireHeat);
         helper.succeed();
     }
+
+    /** Underground is insulated: rock overhead counts, a one-block roof does not; no flood fill needed (Moria). */
+    @GameTest(template = EMPTY, batch = "survival_rooms", timeoutTicks = 100)
+    public static void undergroundIsInsulated(GameTestHelper helper) {
+        BlockPos head = new BlockPos(5, 2, 5);
+        helper.setBlock(head.above(2), Blocks.STONE);
+        double roof = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
+        for (int y = 3; y <= 12; y++) {
+            helper.setBlock(head.atY(y + 0), Blocks.STONE);
+        }
+        helper.setBlock(head.above(), Blocks.AIR); // headroom
+        double rock = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
+        LotrPort.LOG.info("[survival] underground: under a one-block roof {}, under nine blocks of rock {}", roof, rock);
+        helper.assertTrue(roof == 0 && rock == 1, "underground: roof " + roof + ", rock " + rock);
+        helper.succeed();
+    }
 }

@@ -115,6 +115,12 @@ Built as a flood fill with leak detection:
   `wall_k`)): a stone room 50%, wool or a snow house 83%, a glass one 24%. Wind is cut by the shelter.
 - Fires: every heat source in the room or its walls warms all of it by its power (heat x radius) / the cube root of
   the volume x `room_heat` x shelter (a campfire in a 5x4x5 room: +12.5 C across it); near one, the nearer warmth wins.
+- **Underground** (`Rooms.underground`): the solid blocks over the head up to the surface; none count under
+  `underground_from` (2), full at `underground_full` (8). Underground the air is drawn to `cave_temp` (11 C) and the
+  wind is gone, however large the cave: the flood fill gives up on mines and Moria (its levels lie under 14 blocks of
+  cover or more, `lotr/docs/delves.md`), the earth insulates them. Rock, not a roof: a house's one-block roof counts
+  one (the old rule took the heightmap's depth, which made any roof four blocks up half a cave). GameTest
+  `undergroundIsInsulated`.
 - Rescanned when the player moves a block or every `rescan_ticks`. `/lotr_temperature` shows the room. GameTest
   `roomsKeepOutTheWeather`.
 
