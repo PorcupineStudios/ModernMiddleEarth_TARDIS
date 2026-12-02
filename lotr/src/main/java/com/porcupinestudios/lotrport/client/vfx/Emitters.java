@@ -165,7 +165,7 @@ public final class Emitters {
      * blocks ({@code storm_style.json}) that isn't leaves (a forest doesn't keep a storm off), solid enough to stop
      * movement: a house's roof or the rock over a cave.
      */
-    static boolean sheltered(ClientLevel level, net.minecraft.world.phys.Vec3 eye) {
+    public static boolean sheltered(ClientLevel level, net.minecraft.world.phys.Vec3 eye) {
         BlockPos at = BlockPos.containing(eye);
         if (level.canSeeSky(at)) {
             return false;
