@@ -70,6 +70,12 @@ public final class UiPreview {
         }
         tick++;
         switch (tick) {
+            // a run that ended in a past saved the player there: start from the present
+            case 10 -> server(p -> {
+                if (TimeTravel.timeOf(p).isPresent()) {
+                    TimeTravel.home(p);
+                }
+            });
             case 40 -> server(p -> {
                 ServerLevel level = p.serverLevel();
                 p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TardisBlocks.CHRONO_GLASSES.get()));
@@ -163,8 +169,49 @@ public final class UiPreview {
             }
             case 490 -> TimeClient.send(TimeNet.Control.WATCH, 0);
             case 510 -> shot("watch_live");
-            case 520 -> mc.stop();
-            default -> { }
+            // the passage back to when the wall stood
+            case 520 -> TimeClient.send(TimeNet.Control.JUMP, built + 5); // early in the wall's 120 ticks
+            case 536 -> shot("transit_1_unwind");
+            case 548 -> shot("transit_2_swallowed");
+            case 566 -> shot("transit_3_vortex");
+            default -> {
+                if (tick > 566) {
+                    arrival(mc);
+                }
+            }
+        }
+    }
+
+    private static int shotsTaken;
+    private static int quitAt;
+
+    /** Shots of the arrival as it plays, then quits. */
+    private static void arrival(Minecraft mc) {
+        String phase = TransitFx.phaseName();
+        float s = TransitFx.phaseSeconds();
+        if (shotsTaken == 0 && phase.equals("ARRIVING") && s > 0.08F) {
+            shot("transit_4_flash");
+            shotsTaken++;
+        } else if (shotsTaken == 1 && phase.equals("ARRIVING") && s > 0.55F) {
+            shot("transit_5_opening");
+            shotsTaken++;
+        } else if (shotsTaken == 2 && phase.equals("NONE")) {
+            shotsTaken++;
+            quitAt = tick + 30;
+        } else if (shotsTaken == 3 && tick == quitAt) {
+            shot("transit_6_arrived");
+            TardisRB.LOG.info("UI preview: landed in {} at {}, chunk here {}, drawn {}", mc.level.dimension().location(),
+                    mc.player.blockPosition(), mc.level.hasChunk(mc.player.getBlockX() >> 4,
+                            mc.player.getBlockZ() >> 4), mc.levelRenderer.isSectionCompiled(mc.player
+                                    .blockPosition()));
+            TardisRB.LOG.info("UI preview: the wall in this past: {} at {} ({} from here)", mc.level.getBlockState(
+                    wall.above()), wall.above(), wall.subtract(mc.player.blockPosition()));
+            shotsTaken++;
+        } else if (shotsTaken == 4 && tick == quitAt + 120) {
+            shot("transit_7_later");
+            shotsTaken++;
+        } else if (shotsTaken == 5 && tick > quitAt + 125 || tick > 2400) {
+            mc.stop();
         }
     }
 

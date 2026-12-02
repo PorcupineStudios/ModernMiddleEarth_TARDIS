@@ -15,11 +15,12 @@ import com.porcupinestudios.tardisrb.time.TimeTravel;
 import com.porcupinestudios.tardisrb.time.gear.GearTuning;
 import com.porcupinestudios.tardisrb.time.gear.PastView;
 import com.porcupinestudios.tardisrb.time.gear.TimeMarks;
+import com.porcupinestudios.tardisrb.time.gear.TimeTransit;
 import com.porcupinestudios.tardisrb.time.gear.TimelineBuilder;
 import com.porcupinestudios.tardisrb.time.gear.WatchTravel;
 import java.util.List;
-import java.util.UUID;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -106,63 +107,108 @@ public final class TimeGearTests {
         });
     }
 
-    @GameTest(template = "platform", timeoutTicks = 400)
+    @GameTest(template = "platform", timeoutTicks = 1400)
     public static void theWatchJumpsForItsFuelAndComesHome(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         long wait = Math.max(1, 400 - TimeTravel.now(server) / 2 - 200);
         helper.runAfterDelay(Math.min(wait, 150), () -> {
             ServerPlayer player = TimeTravelTests.mockPlayer(helper);
+            Runnable cleanup = () -> {
+                TimeTravel.home(player);
+                server.getPlayerList().remove(player);
+            };
             BlockPos at = helper.absolutePos(new BlockPos(6, 2, 2));
             player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
             player.setGameMode(GameType.SURVIVAL); // the test server's players are creative, who pay nothing
-            try {
-                long now = TimeTravel.now(server);
-                long target = Math.max(0, now - 200);
+            long now = TimeTravel.now(server);
+            long target = Math.max(0, now - 200);
+            int[] price = new int[2];
+            step(helper, cleanup, () -> {
                 helper.assertTrue(target < now - TardisContent.tuning().timeTravel().presentWithin(),
                         "not far enough into the game to go back: " + now);
                 // not holding it
                 Component no = WatchTravel.jump(player, target);
-                helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "jumped without the watch: " + no.getString());
+                helper.assertTrue(!TimeTransit.travelling(player), "set off without the watch: " + no.getString());
                 player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TardisBlocks.TIME_WATCH.get()));
                 // no fuel
                 WatchTravel.jump(player, target);
-                helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "jumped without fuel");
+                helper.assertTrue(!TimeTransit.travelling(player), "set off without fuel");
                 List<long[]> cost = TimeNet.Watch.cost(new long[] {TardisContent.tuning().timeTravel().fuelTier(),
                     TardisContent.tuning().timeTravel().fuelBase(), TardisContent.tuning().timeTravel().fuelPerDay(),
                     TardisContent.tuning().timeTravel().fuelMax()}, new long[] {4, 0, 0, 0},
                         GearTuning.get().watch().fuelMultiplier(), now, target);
-                int tier = (int) cost.get(0)[0];
-                long price = cost.get(0)[1];
+                price[0] = (int) cost.get(0)[0];
+                long fare = cost.get(0)[1];
                 ItemStack cell = new ItemStack(Items.AMETHYST_SHARD);
-                cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(tier, price + 100, price + 1000));
+                cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(price[0], fare + 100, fare + 1000));
                 player.getInventory().add(cell);
                 Component went = WatchTravel.jump(player, target);
-                helper.assertTrue(TimeTravel.timeOf(player).isPresent(), "didn't jump: " + went.getString());
+                // on the way: not there yet, nothing paid yet, and nothing hurts between times
+                helper.assertTrue(TimeTransit.travelling(player), "didn't set off: " + went.getString());
+                helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "landed at once, with no passage");
+                helper.assertTrue(!player.hurt(player.damageSources().magic(), 4), "hurt between times");
+                helper.assertTrue(WatchTravel.jump(player, target).getString().contains("already"),
+                        "set off twice");
+            });
+            int min = GearTuning.get().transit().minTicks();
+            int max = GearTuning.get().transit().maxTicks();
+            long left = TimeTravel.now(server);
+            whenLanded(helper, player, max + 20, cleanup, () -> {
+                helper.assertTrue(TimeTravel.now(server) - left >= min, "landed before the passage's shortest time");
+                helper.assertTrue(TimeTravel.timeOf(player).isPresent(), "didn't jump");
                 helper.assertTrue(PastWorlds.isPast(player.level().dimension()), "not in a past world");
-                helper.assertTrue(TimeCharge.total(player.getInventory(), tier) == 100, "fuel taken: "
-                        + TimeCharge.total(player.getInventory(), tier) + " of " + (price + 100));
+                helper.assertTrue(player.serverLevel().getChunkSource().getChunkNow(player.chunkPosition().x + 1,
+                        player.chunkPosition().z) != null, "landed before the place round them was made: own chunk "
+                        + (player.serverLevel().getChunkSource().getChunkNow(player.chunkPosition().x,
+                                player.chunkPosition().z) != null) + " in " + player.level().dimension().location()
+                        + " after " + (TimeTravel.now(server) - left));
+                helper.assertTrue(TimeCharge.total(player.getInventory(), price[0]) == 100, "fuel taken: "
+                        + TimeCharge.total(player.getInventory(), price[0]));
                 // it rests before the next jump
                 WatchTravel.home(player);
-                helper.assertTrue(TimeTravel.timeOf(player).isPresent(), "went home while the watch rested");
+                helper.assertTrue(!TimeTransit.travelling(player), "set off home while the watch rested");
                 player.getCooldowns().removeCooldown(TardisBlocks.TIME_WATCH.get());
                 // an unravelling past holds on
                 String past = TimeTravel.pastId(player.getUUID(), TimeTravel.visit(server, player.getUUID())
                         .orElseThrow());
                 Paradox.get(server).set(past, 65);
                 Component held = WatchTravel.home(player);
-                helper.assertTrue(TimeTravel.timeOf(player).isPresent(), "escaped an unravelling past: "
+                helper.assertTrue(!TimeTransit.travelling(player), "set off out of an unravelling past: "
                         + held.getString());
                 Paradox.get(server).set(past, 10);
                 Component home = WatchTravel.home(player);
-                helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "didn't come home: " + home.getString());
-                helper.assertTrue(!PastWorlds.isPast(player.level().dimension()), "still in the past world");
-                helper.succeed();
-            } finally {
-                TimeTravel.home(player);
-                server.getPlayerList().remove(player);
-            }
+                helper.assertTrue(TimeTransit.travelling(player), "didn't set off home: " + home.getString());
+                whenLanded(helper, player, max + 20, cleanup, () -> {
+                    helper.assertTrue(TimeTravel.timeOf(player).isEmpty(), "didn't come home");
+                    helper.assertTrue(!PastWorlds.isPast(player.level().dimension()), "still in the past world");
+                    cleanup.run();
+                    helper.succeed();
+                });
+            });
         });
+    }
+
+    /** Runs a test step; if it fails, cleans up first. */
+    private static void step(GameTestHelper helper, Runnable cleanup, Runnable body) {
+        try {
+            body.run();
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+    }
+
+    /** Waits (a tick at a time, at most {@code left}) for a passage through time to end, then runs {@code then}. */
+    private static void whenLanded(GameTestHelper helper, ServerPlayer player, int left, Runnable cleanup,
+            Runnable then) {
+        if (!TimeTransit.travelling(player)) {
+            step(helper, cleanup, then);
+        } else if (left <= 0) {
+            step(helper, cleanup, () -> helper.fail("still on the way through time"));
+        } else {
+            helper.runAfterDelay(1, () -> whenLanded(helper, player, left - 1, cleanup, then));
+        }
     }
 
     @GameTest(template = "platform", timeoutTicks = 200)

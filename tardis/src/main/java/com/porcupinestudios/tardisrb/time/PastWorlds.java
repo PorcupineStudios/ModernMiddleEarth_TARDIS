@@ -246,9 +246,20 @@ public final class PastWorlds extends SavedData {
         server.markWorldsDirty();
         NeoForge.EVENT_BUS.post(new LevelEvent.Load(level));
         com.porcupinestudios.tardisrb.compat.immportals.PastDimensions.changed(server);
+        announce(server);
         TardisRB.LOG.info("Opened the past of {} at tick {} for {} as {}", info.source().location(), info.origin(),
                 info.crew(), info.key().location());
         return level;
+    }
+
+    /** Tells every client which levels there are now (see {@code TimeNet.Levels}). */
+    private static void announce(MinecraftServer server) {
+        List<net.minecraft.resources.ResourceLocation> all = new ArrayList<>();
+        for (ResourceKey<Level> k : server.levelKeys()) {
+            all.add(k.location());
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(
+                new com.porcupinestudios.tardisrb.net.TimeNet.Levels(all));
     }
 
     /** Reopens the pasts open when the server stopped (players may be standing in them). */
@@ -261,12 +272,25 @@ public final class PastWorlds extends SavedData {
         }
     }
 
+    /** Pasts kept open for someone on the way into them (a passage through time), until a present tick. */
+    private static final Map<ResourceKey<Level>, Long> HELD = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Keeps a past open until {@code untilTick} (the present's) though nobody is in it yet: for whatever brings a
+     * traveller in after a while (its chunks are made meanwhile).
+     */
+    public static void hold(ResourceKey<Level> key, long untilTick) {
+        HELD.merge(key, untilTick, Math::max);
+    }
+
     /** Closes every past nobody needs: no traveller of its crew is in its moment, and the TARDIS isn't in it. */
     static void closeUnused(MinecraftServer server) {
         PastWorlds data = get(server);
         if (data.open.isEmpty()) {
             return;
         }
+        long now = TimeTravel.now(server);
+        HELD.values().removeIf(until -> until < now);
         TimeTravel travel = TimeTravel.get(server);
         Set<String> needed = new HashSet<>();
         travel.visits().forEach((player, v) -> needed.add(pastId(TimeTravel.crewOf(player, v), v.moment())));
@@ -277,7 +301,8 @@ public final class PastWorlds extends SavedData {
         for (Info info : List.copyOf(data.open.values())) {
             ServerLevel level = server.getLevel(info.key());
             boolean occupied = level != null && !level.players().isEmpty();
-            if (!occupied && !standing.contains(info.key()) && !needed.contains(info.pastId())) {
+            if (!occupied && !standing.contains(info.key()) && !needed.contains(info.pastId())
+                    && !HELD.containsKey(info.key())) {
                 close(server, info);
             }
         }
@@ -304,6 +329,7 @@ public final class PastWorlds extends SavedData {
                 TardisRB.LOG.error("Could not close the past {}", info.key().location(), e);
             }
             com.porcupinestudios.tardisrb.compat.immportals.PastDimensions.changed(server);
+            announce(server);
         }
         PastChunks.forget(info.key());
         data.open.remove(info.key());

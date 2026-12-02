@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -53,6 +55,10 @@ public final class WatchTravel {
                     "The past holds on: the watch can't pull you out now. Only a TARDIS can"));
         }
         ItemStack held = heldWatch(player);
+        if (TimeTransit.travelling(player)) {
+            return Optional.of(Component.translatableWithFallback("tardis_rb.watch.on_the_way",
+                    "You are already on your way through time"));
+        }
         if (player.getCooldowns().isOnCooldown(held.getItem())) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.watch.resting",
                     "The watch is still winding itself up"));
@@ -111,25 +117,65 @@ public final class WatchTravel {
                     "The watch can't reach before the world began");
         }
         long to = Math.max(-tt.deep().limit(), target);
-        if (!player.getAbilities().instabuild) {
-            List<long[]> cost = TimeNet.Watch.cost(fuel(tt), deep(tt), w.fuelMultiplier(), now, to);
-            for (long[] c : cost) {
-                long have = TimeCharge.total(player.getInventory(), (int) c[0]);
-                if (have < c[1]) {
-                    return Component.translatableWithFallback("tardis_rb.watch.fuel",
-                            "The jump needs %s time energy of tier %s (you carry %s)", c[1], c[0], have);
-                }
+        Optional<Component> poor = fuelShort(player, now, to);
+        if (poor.isPresent()) {
+            return poor.get();
+        }
+        // the past is made while the traveller falls through the vortex (TimeTransit); the fare is paid on landing
+        ServerLevel past = destination(player, to);
+        effects(player, true);
+        TimeTransit.begin(player, past, Optional.of(to), GearTuning.get().transit().minTicks(), p -> {
+            Optional<Component> stop = refused(p).or(() -> fuelShort(p, TimeTravel.now(p.server), to));
+            if (stop.isPresent()) {
+                return stop;
             }
-            for (long[] c : cost) {
-                TimeCharge.take(player.getInventory(), (int) c[0], c[1]);
+            pay(p, TimeTravel.now(p.server), to);
+            TimeTravel.send(p, to, Optional.empty());
+            land(p, w);
+            rest(p, w);
+            return Optional.empty();
+        });
+        return Component.translatableWithFallback("tardis_rb.watch.jumping", "Unwinding to %s",
+                TimeText.stamp(WorldClock.dayTimeAt(player.server, to)));
+    }
+
+    /** What a jump to {@code to} lacks in time energy, or empty (creative needs none). */
+    private static Optional<Component> fuelShort(ServerPlayer player, long now, long to) {
+        if (player.getAbilities().instabuild) {
+            return Optional.empty();
+        }
+        Tuning.TimeTravelTuning tt = TardisContent.tuning().timeTravel();
+        for (long[] c : TimeNet.Watch.cost(fuel(tt), deep(tt), GearTuning.get().watch().fuelMultiplier(), now, to)) {
+            long have = TimeCharge.total(player.getInventory(), (int) c[0]);
+            if (have < c[1]) {
+                return Optional.of(Component.translatableWithFallback("tardis_rb.watch.fuel",
+                        "The jump needs %s time energy of tier %s (you carry %s)", c[1], c[0], have));
             }
         }
-        effects(player, true);
-        TimeTravel.send(player, to, Optional.empty());
-        land(player, w);
-        rest(player, w);
-        return Component.translatableWithFallback("tardis_rb.watch.jumped", "Jumped to %s",
-                TimeText.stamp(WorldClock.dayTimeAt(player.server, to)));
+        return Optional.empty();
+    }
+
+    private static void pay(ServerPlayer player, long now, long to) {
+        if (player.getAbilities().instabuild) {
+            return;
+        }
+        Tuning.TimeTravelTuning tt = TardisContent.tuning().timeTravel();
+        for (long[] c : TimeNet.Watch.cost(fuel(tt), deep(tt), GearTuning.get().watch().fuelMultiplier(), now, to)) {
+            TimeCharge.take(player.getInventory(), (int) c[0], c[1]);
+        }
+    }
+
+    /** The level a jump to {@code to} lands in: the past of the present the player is in (opened now). */
+    private static ServerLevel destination(ServerPlayer player, long to) {
+        ServerLevel here = player.serverLevel();
+        ResourceKey<Level> source = PastWorlds.isPast(here.dimension())
+                ? PastWorlds.present(player.server, here.dimension()) : here.dimension();
+        // its clock starts when the traveller lands (at the passage's shortest), so they arrive at the moment chosen,
+        // not at the moment plus the passage; until then it is made a little before it
+        long lands = TimeTravel.now(player.server) + GearTuning.get().transit().minTicks();
+        ServerLevel past = PastWorlds.open(player.server, source, player.getUUID(), to,
+                PastWorlds.sinceOf(player.server, player.getUUID(), to).orElse(lands));
+        return past != null ? past : here;
     }
 
     /** Takes a player home to the present. */
@@ -142,11 +188,21 @@ public final class WatchTravel {
             return Component.translatableWithFallback("tardis_rb.watch.already_home", "You are in the present");
         }
         GearTuning.Watch w = GearTuning.get().watch();
+        ServerLevel here = player.serverLevel();
+        ServerLevel present = PastWorlds.isPast(here.dimension()) ? Optional.ofNullable(player.server.getLevel(
+                PastWorlds.present(player.server, here.dimension()))).orElse(player.server.overworld()) : here;
         effects(player, true);
-        TimeTravel.home(player);
-        land(player, w);
-        rest(player, w);
-        return Component.translatableWithFallback("tardis_rb.watch.home", "Back in the present");
+        TimeTransit.begin(player, present, Optional.empty(), GearTuning.get().transit().homeTicks(), p -> {
+            Optional<Component> stop = refused(p);
+            if (stop.isPresent()) {
+                return stop;
+            }
+            TimeTravel.home(p);
+            land(p, w);
+            rest(p, w);
+            return Optional.empty();
+        });
+        return Component.translatableWithFallback("tardis_rb.watch.going_home", "Winding on to the present");
     }
 
     private static void rest(ServerPlayer player, GearTuning.Watch w) {
@@ -182,8 +238,9 @@ public final class WatchTravel {
 
     private static void effects(ServerPlayer player, boolean leaving) {
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(), 60, 0.4, 0.8,
-                0.4, 0.05);
+        // round the feet, not in the eyes (the transition is what the traveller sees)
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 0.2, player.getZ(), 50, 0.7,
+                0.15, 0.7, 0.04);
         level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F,
                 leaving ? 0.6F : 0.8F);
     }

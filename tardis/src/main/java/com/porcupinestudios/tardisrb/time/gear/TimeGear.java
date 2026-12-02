@@ -54,6 +54,7 @@ public final class TimeGear {
     public static void register(IEventBus modBus) {
         MATERIALS.register(modBus);
         GearTuning.register();
+        TimeTransit.register();
         TimeNet.register(modBus);
         TimeNet.controlHandler = TimeGear::control;
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
@@ -126,8 +127,19 @@ public final class TimeGear {
                     WatchTravel.open(p, "");
                 }
             }
-            case TimeNet.Control.JUMP -> WatchTravel.open(p, WatchTravel.jump(p, c.value()).getString());
-            case TimeNet.Control.HOME -> WatchTravel.open(p, WatchTravel.home(p).getString());
+            // on the way, the transition takes over the screen; only a refusal goes back to the watch's face
+            case TimeNet.Control.JUMP -> {
+                Component answer = WatchTravel.jump(p, c.value());
+                if (!TimeTransit.travelling(p)) {
+                    WatchTravel.open(p, answer.getString());
+                }
+            }
+            case TimeNet.Control.HOME -> {
+                Component answer = WatchTravel.home(p);
+                if (!TimeTransit.travelling(p)) {
+                    WatchTravel.open(p, answer.getString());
+                }
+            }
             default -> { }
         }
     }

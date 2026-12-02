@@ -28,6 +28,8 @@ public final class TimeNet {
     public static Consumer<Ghosts> ghostHandler = p -> { };
     public static Consumer<Timeline> timelineHandler = p -> { };
     public static Consumer<Watch> watchHandler = p -> { };
+    public static Consumer<Transit> transitHandler = p -> { };
+    public static Consumer<Levels> levelsHandler = p -> { };
     /** Server side: what a client's control asks (time/gear sets it). */
     public static BiConsumer<ServerPlayer, Control> controlHandler = (p, c) -> { };
 
@@ -45,6 +47,8 @@ public final class TimeNet {
         r.playToClient(Ghosts.TYPE, Ghosts.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ghostHandler.accept(p)));
         r.playToClient(Timeline.TYPE, Timeline.CODEC, (p, ctx) -> ctx.enqueueWork(() -> timelineHandler.accept(p)));
         r.playToClient(Watch.TYPE, Watch.CODEC, (p, ctx) -> ctx.enqueueWork(() -> watchHandler.accept(p)));
+        r.playToClient(Transit.TYPE, Transit.CODEC, (p, ctx) -> ctx.enqueueWork(() -> transitHandler.accept(p)));
+        r.playToClient(Levels.TYPE, Levels.CODEC, (p, ctx) -> ctx.enqueueWork(() -> levelsHandler.accept(p)));
         r.playToServer(Control.TYPE, Control.CODEC, (p, ctx) -> ctx.enqueueWork(() -> control(p, ctx)));
     }
 
@@ -437,5 +441,66 @@ public final class TimeNet {
             out.add(r.read(b));
         }
         return out;
+    }
+
+    /**
+     * A trip through time on foot (the Time Watch), for the client's transition: it started, how far the place it
+     * lands in is made ({@code ready}, 0-1), it arrived, or it was called off ({@code message} says why). {@code back}
+     * is a trip into the past (false: towards the present); {@code fromDay} and {@code toDay} are the clock readings
+     * of the moments it leaves and reaches; {@code minTicks} the shortest it lasts.
+     */
+    public record Transit(int stage, boolean back, long fromDay, long toDay, float ready, int minTicks, String message)
+            implements CustomPacketPayload {
+        public static final int START = 0;
+        public static final int PROGRESS = 1;
+        public static final int ARRIVE = 2;
+        public static final int ABORT = 3;
+        public static final Type<Transit> TYPE = new Type<>(TardisRB.id("time_transit"));
+        public static final StreamCodec<FriendlyByteBuf, Transit> CODEC = CustomPacketPayload.codec(Transit::write,
+                Transit::new);
+
+        private Transit(FriendlyByteBuf b) {
+            this(b.readVarInt(), b.readBoolean(), b.readLong(), b.readLong(), b.readFloat(), b.readVarInt(),
+                    b.readUtf(256));
+        }
+
+        private void write(FriendlyByteBuf b) {
+            b.writeVarInt(stage);
+            b.writeBoolean(back);
+            b.writeLong(fromDay);
+            b.writeLong(toDay);
+            b.writeFloat(ready);
+            b.writeVarInt(minTicks);
+            b.writeUtf(message.length() > 256 ? message.substring(0, 256) : message, 256);
+        }
+
+        @Override
+        public Type<Transit> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Every level the server has now, sent when a past opens or closes. The client's list is otherwise the one it got
+     * when it joined, and Immersive Portals drops the chunks of a level that isn't on it: a past opened since would
+     * arrive empty.
+     */
+    public record Levels(List<net.minecraft.resources.ResourceLocation> levels) implements CustomPacketPayload {
+        public static final Type<Levels> TYPE = new Type<>(TardisRB.id("time_levels"));
+        public static final StreamCodec<FriendlyByteBuf, Levels> CODEC = CustomPacketPayload.codec(Levels::write,
+                Levels::new);
+
+        private Levels(FriendlyByteBuf b) {
+            this(b.readList(FriendlyByteBuf::readResourceLocation));
+        }
+
+        private void write(FriendlyByteBuf b) {
+            b.writeCollection(levels, FriendlyByteBuf::writeResourceLocation);
+        }
+
+        @Override
+        public Type<Levels> type() {
+            return TYPE;
+        }
     }
 }

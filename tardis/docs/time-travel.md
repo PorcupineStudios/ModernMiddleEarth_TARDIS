@@ -53,3 +53,6 @@ state that changes in the past: `api/docs/time-layers.md`.
   `TimeEnergyTests` (a cost paid in time energy, short refused with nothing taken), `PastCreatureTests` (the recorder
   follows creatures; a past shows them and spawns none of its own; deep time), `PastToolsTests` (containers carry
   forward, takes make echoes that fade; carrying is priced; safe travel, damper, capacitor).
+- **Clients learn of new pasts** (`PastWorlds.announce`, `TimeNet.Levels`): a client's list of levels is the one it got
+  when it joined, and Immersive Portals drops chunks of a level not on it, so a past opened later arrived with no
+  terrain. Every open and close now sends the list (found 2026-12-02 in the headless client).

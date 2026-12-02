@@ -37,6 +37,24 @@ cost, cooldown, highest paradox stage it can still pull you out of, landing naus
   the jump), violet hands for the target, the seconds hand runs backwards in a past, date window at three. The side
   panel holds the clock, the amount wound, the cost and a legend for the rings.
 
+## The passage through time (`TimeTransit` server, `client/time/TransitFx`)
+- Kayla 2026-12-02: a transition as the watch takes you back, so nobody waits at a loading screen while the past is
+  made. A jump or Home starts at once: the past is opened (`PastWorlds.open`, kept by `PastWorlds.hold` while nobody
+  is in it yet, or `closeUnused` throws it away) and a region ticket (`transit.radius` chunks) makes its chunks in
+  the background. The traveller lands when they are made and `transit.min_ticks` (`home_ticks` going home) have run,
+  or at `max_ticks` whatever. The fare is checked at the start and paid on landing; a refusal then calls it off.
+- The past's clock starts at the expected landing (`since` = now + `min_ticks`), so the traveller arrives at the
+  moment chosen, not that moment plus the passage.
+- On the way: no damage (`LivingIncomingDamageEvent` cancelled), no walking (the client zeroes movement input).
+- The client (`TimeNet.Transit` START, PROGRESS with how much is made, ARRIVE, ABORT): the world dims, a clock face
+  swells with its hands spinning backwards (forwards going home), ticking; the vortex tunnel swallows it, its date
+  counter running from the moment left to the one reached no faster than the landing place is made; the game's own
+  loading screen is drawn as the same tunnel (`ScreenEvent.Render.Pre`); once the chunks round the traveller have
+  come and the one underfoot is drawn, a flash and the tunnel opens from the middle onto the past. Field of view and
+  roll swell and settle. Animated in real time. Screenshots: `UiPreview` (`ui_transit_*.png`).
+- Anything else that moves a player through time without a TARDIS can use `TimeTransit.begin(player, level, moment,
+  minTicks, go)`.
+
 ## Timeline (`TimelineBuilder`, `TimelineScreen`) and markers (`TimeMarks`)
 - One lane per player from the history log's `ringbearer_api:joined`/`left` entries, trips (violet hatching with an
   arc from where they left), markers (red pins, `TimeMarks` saved data `tardis_rb_time_marks`, dataVersion 1; owner

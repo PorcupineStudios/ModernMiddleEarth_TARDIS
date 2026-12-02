@@ -53,6 +53,7 @@ public final class TimeClient {
 
     public static void layers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(TardisRB.id("time_hud"), TimeHud::render);
+        event.registerAboveAll(TardisRB.id("time_transit"), TransitFx::render);
     }
 
     /** Client setup: the handlers and the game-bus listeners. */
@@ -72,6 +73,15 @@ public final class TimeClient {
         TimeNet.ghostHandler = Ghosts::apply;
         TimeNet.timelineHandler = TimelineScreen::show;
         TimeNet.watchHandler = WatchScreen::show;
+        TimeNet.levelsHandler = l -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.getConnection() != null) {
+                var known = mc.getConnection().levels();
+                known.clear();
+                l.levels().forEach(id -> known.add(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.DIMENSION, id)));
+            }
+        };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
@@ -81,6 +91,7 @@ public final class TimeClient {
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> reset());
+        TransitFx.init();
         UiPreview.init();
     }
 

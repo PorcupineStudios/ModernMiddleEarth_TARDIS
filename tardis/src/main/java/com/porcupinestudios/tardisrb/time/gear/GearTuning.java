@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * {@code data/<ns>/tardis/time_gear/*.json} (the file {@code tardis_rb:settings}, or the last one a pack adds).
  * Reloads with {@code /reload}. A piece whose {@code enabled} is false does nothing.
  */
-public record GearTuning(Glasses glasses, Watch watch, Timeline timeline) {
+public record GearTuning(Glasses glasses, Watch watch, Timeline timeline, Transit transit) {
     /**
      * Chrono-Glasses: worn, they show the past round the wearer as it was at a playhead that plays, pauses, rewinds
      * and fast-forwards.
@@ -102,12 +102,34 @@ public record GearTuning(Glasses glasses, Watch watch, Timeline timeline) {
                 .apply(i, Timeline::new));
     }
 
-    public static final GearTuning DEFAULT = new GearTuning(Glasses.DEFAULT, Watch.DEFAULT, Timeline.DEFAULT);
+    /**
+     * The passage through time on foot (the Time Watch): the traveller falls through the vortex while the place they
+     * land in is made, so they never sit at a loading screen.
+     *
+     * @param minTicks the shortest the fall into the past lasts (the clock unwinds, then the vortex)
+     * @param homeTicks the shortest the way back to the present lasts
+     * @param maxTicks the longest it waits for the landing place; then it lands anyway
+     * @param radius chunks round the landing spot made before landing (0: only its own)
+     */
+    public record Transit(int minTicks, int homeTicks, int maxTicks, int radius) {
+        static final Transit DEFAULT = new Transit(70, 45, 600, 2);
+        static final Codec<Transit> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 1200).optionalFieldOf("min_ticks", DEFAULT.minTicks).forGetter(Transit::minTicks),
+                Codec.intRange(0, 1200).optionalFieldOf("home_ticks", DEFAULT.homeTicks)
+                        .forGetter(Transit::homeTicks),
+                Codec.intRange(1, 6000).optionalFieldOf("max_ticks", DEFAULT.maxTicks).forGetter(Transit::maxTicks),
+                Codec.intRange(0, 8).optionalFieldOf("radius", DEFAULT.radius).forGetter(Transit::radius))
+                .apply(i, Transit::new));
+    }
+
+    public static final GearTuning DEFAULT = new GearTuning(Glasses.DEFAULT, Watch.DEFAULT, Timeline.DEFAULT,
+            Transit.DEFAULT);
 
     public static final Codec<GearTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Glasses.CODEC.optionalFieldOf("glasses", Glasses.DEFAULT).forGetter(GearTuning::glasses),
             Watch.CODEC.optionalFieldOf("watch", Watch.DEFAULT).forGetter(GearTuning::watch),
-            Timeline.CODEC.optionalFieldOf("timeline", Timeline.DEFAULT).forGetter(GearTuning::timeline))
+            Timeline.CODEC.optionalFieldOf("timeline", Timeline.DEFAULT).forGetter(GearTuning::timeline),
+            Transit.CODEC.optionalFieldOf("transit", Transit.DEFAULT).forGetter(GearTuning::transit))
             .apply(i, GearTuning::new));
 
     private static final CodecJsonLoader<GearTuning> LOADER = new CodecJsonLoader<>("tardis/time_gear", CODEC);

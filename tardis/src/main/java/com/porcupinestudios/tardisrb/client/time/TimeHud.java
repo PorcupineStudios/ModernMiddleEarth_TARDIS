@@ -31,7 +31,7 @@ public final class TimeHud {
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.screen instanceof TimelineScreen
-                || mc.screen instanceof WatchScreen) {
+                || mc.screen instanceof WatchScreen || TransitFx.active()) {
             return; // those screens show all of it themselves
         }
         if (TimeClient.view.active()) {
