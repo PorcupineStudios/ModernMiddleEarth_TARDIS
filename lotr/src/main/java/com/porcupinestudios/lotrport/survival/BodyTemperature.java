@@ -64,11 +64,19 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class BodyTemperature {
     /** What a player carries: their core temperature (C) and how wet they are (0-1). */
-    public record Body(float core, float wet) {
-        public static final Body NORMAL = new Body(37, 0);
+    public record Body(float core, float wet, float warm, int warmSeconds, float loss, int lossSeconds) {
+        public static final Body NORMAL = new Body(37, 0, 0, 0, 1, 0);
         public static final Codec<Body> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.fieldOf("core").forGetter(Body::core),
-                Codec.FLOAT.optionalFieldOf("wet", 0f).forGetter(Body::wet)).apply(i, Body::new));
+                Codec.FLOAT.optionalFieldOf("wet", 0f).forGetter(Body::wet),
+                Codec.FLOAT.optionalFieldOf("warm", 0f).forGetter(Body::warm),
+                Codec.INT.optionalFieldOf("warm_seconds", 0).forGetter(Body::warmSeconds),
+                Codec.FLOAT.optionalFieldOf("loss", 1f).forGetter(Body::loss),
+                Codec.INT.optionalFieldOf("loss_seconds", 0).forGetter(Body::lossSeconds)).apply(i, Body::new));
+
+        public Body(float core, float wet) {
+            this(core, wet, 0, 0, 1, 0);
+        }
     }
 
     /** Sent each second: the core, the felt temperature, wetness, and the comfort band's edges (for the HUD). */
@@ -101,6 +109,7 @@ public final class BodyTemperature {
     private static JsonObject insulation = new JsonObject();
     private static JsonObject heat = new JsonObject();
     private static Map<Block, JsonObject> heatBlocks = Map.of();
+    private static JsonObject consumables = new JsonObject();
     private static double maxRadius = 6;
 
     private BodyTemperature() {}
@@ -112,6 +121,7 @@ public final class BodyTemperature {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new Loader()));
         NeoForge.EVENT_BUS.addListener(BodyTemperature::tick);
         NeoForge.EVENT_BUS.addListener(BodyTemperature::commands);
+        NeoForge.EVENT_BUS.addListener(BodyTemperature::consumed);
         Avalanches.register();
     }
 
@@ -123,10 +133,21 @@ public final class BodyTemperature {
         return GsonHelper.getAsDouble(GsonHelper.getAsJsonObject(settings, "levels", new JsonObject()), key, def);
     }
 
-    /** {cold, heat} insulation points of what a player wears. */
+    /**
+     * {cold, heat, rain}: insulation points of what a player wears and what their race bears ({@code races}), and the
+     * share of the rain their gear keeps off (0-1).
+     */
     public static double[] insulation(ServerPlayer p) {
         double cold = 0;
         double hot = 0;
+        double rain = 0;
+        var race = com.porcupinestudios.lotrport.player.Races.of(p);
+        JsonObject races = GsonHelper.getAsJsonObject(insulation, "races", new JsonObject());
+        if (race.isPresent() && races.has(race.get().getPath())) {
+            JsonObject r = races.getAsJsonObject(race.get().getPath());
+            cold += GsonHelper.getAsDouble(r, "cold", 0);
+            hot += GsonHelper.getAsDouble(r, "heat", 0);
+        }
         JsonObject pieces = GsonHelper.getAsJsonObject(insulation, "pieces", new JsonObject());
         JsonObject sets = GsonHelper.getAsJsonObject(insulation, "sets", new JsonObject());
         JsonObject items = GsonHelper.getAsJsonObject(insulation, "items", new JsonObject());
@@ -145,13 +166,7 @@ public final class BodyTemperature {
             if (items.has(id.toString())) {
                 entry = items.getAsJsonObject(id.toString());
             } else if (id.getNamespace().equals(LotrPort.MOD_ID)) {
-                // the set: the longest set name the item's id starts with (fur_hat, ranger_hood, harad_robe_shoes)
-                String best = null;
-                for (String set : sets.keySet()) {
-                    if (id.getPath().startsWith(set + "_") && (best == null || set.length() > best.length())) {
-                        best = set;
-                    }
-                }
+                String best = setOf(id.getPath());
                 if (best != null) {
                     entry = sets.getAsJsonObject(best);
                     k = share;
@@ -163,8 +178,27 @@ public final class BodyTemperature {
             }
             cold += GsonHelper.getAsDouble(entry, "cold", 0) * k;
             hot += GsonHelper.getAsDouble(entry, "heat", 0) * k;
+            // rain is given for a full set (or for an item as if a full set of it), shared out by piece
+            rain += GsonHelper.getAsDouble(entry, "rain", 0) * (k == 1 ? share : k);
         }
-        return new double[] {cold, hot};
+        return new double[] {cold, hot, Math.clamp(rain, 0, 1)};
+    }
+
+    /** Whether an item has insulation of its own: listed by id, or in a set. */
+    public static boolean rated(ResourceLocation id) {
+        return GsonHelper.getAsJsonObject(insulation, "items", new JsonObject()).has(id.toString())
+                || setOf(id.getPath()) != null;
+    }
+
+    /** The insulation set an item path belongs to: the longest set name it starts with (fur_hat, harad_robe_shoes), or null. */
+    public static String setOf(String path) {
+        String best = null;
+        for (String set : GsonHelper.getAsJsonObject(insulation, "sets", new JsonObject()).keySet()) {
+            if ((path.startsWith(set + "_") || path.equals(set)) && (best == null || set.length() > best.length())) {
+                best = set;
+            }
+        }
+        return best;
     }
 
     /** The heat near a place from heat sources (C, capped at {@code max_heat}). */
@@ -302,26 +336,29 @@ public final class BodyTemperature {
         // wetness: rain on an exposed player, water; drying by heat and sun
         float wet = b.wet();
         ServerLevel level = p.serverLevel();
+        double[] ins = insulation(p);
         if (p.isInWater()) {
             wet = 1;
         } else if (level.isRainingAt(p.blockPosition().above())) {
-            wet = Math.min(1, wet + 0.04f);
+            wet = Math.min(1, wet + 0.04f * (float) (1 - ins[2])); // cloaks and oiled leather keep some rain off
         } else {
             float dry = (float) (1 / num("wet_dry_seconds", 900));
             wet = Math.max(0, wet - dry);
         }
         double[] f = felt(p, wet);
-        double felt = f[0];
+        // what was eaten or drunk: a hot stew or miruvor warms for a while, a cold drink cools, ale feels warm
+        float warm = b.warmSeconds() > 0 ? b.warm() : 0;
+        float loss = b.lossSeconds() > 0 ? b.loss() : 1;
+        double felt = f[0] + warm;
         if (f[3] > 4) {
             wet = Math.max(0, wet - 0.01f); // drying by the fire
         }
-        double[] ins = insulation(p);
         double per = num("insulation_degrees", 2.5);
         double low = num("comfort_low", 12) - ins[0] * per;
         double high = num("comfort_high", 26) + ins[1] * per;
         double core = b.core();
         if (felt < low) {
-            core += (felt - low) * num("cold_rate", 0.0006);
+            core += (felt - low) * num("cold_rate", 0.0006) * loss;
         } else if (felt > high) {
             core += (felt - high) * num("heat_rate", 0.0004);
         } else {
@@ -333,10 +370,51 @@ public final class BodyTemperature {
             core = Math.clamp(core, num("safe_min", 35.0), num("safe_max", 38.5));
         }
         core = Math.clamp(core, num("body_min", 28), num("body_max", 43));
-        p.setData(BODY, new Body((float) core, wet));
+        p.setData(BODY, new Body((float) core, wet, b.warm(), Math.max(0, b.warmSeconds() - 1), b.loss(),
+                Math.max(0, b.lossSeconds() - 1)));
         effects(p, core, danger);
         deepSnow(p);
         PacketDistributor.sendToPlayer(p, new Sync((float) core, (float) felt, wet, (float) low, (float) high));
+    }
+
+    /** Eating or drinking something listed in {@code consumables.json}. */
+    private static void consumed(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer p && LotrConfig.TEMPERATURE.get()) {
+            consume(p, BuiltInRegistries.ITEM.getKey(event.getItem().getItem()));
+        }
+    }
+
+    /** Applies what a consumable does to body temperature; false when it does nothing. */
+    public static boolean consume(ServerPlayer p, ResourceLocation item) {
+        JsonObject items = GsonHelper.getAsJsonObject(consumables, "items", new JsonObject());
+        if (!items.has(item.toString())) {
+            return false;
+        }
+        JsonObject c = items.getAsJsonObject(item.toString());
+        Body b = p.getData(BODY);
+        int secs = GsonHelper.getAsInt(c, "seconds", 120);
+        float warm = b.warm();
+        int warmS = b.warmSeconds();
+        if (c.has("warm")) {
+            warm = GsonHelper.getAsFloat(c, "warm", 0);
+            warmS = secs;
+        }
+        float loss = b.loss();
+        int lossS = b.lossSeconds();
+        if (c.has("loss")) {
+            loss = GsonHelper.getAsFloat(c, "loss", 1);
+            lossS = secs;
+        }
+        float core = b.core();
+        double dc = GsonHelper.getAsDouble(c, "core", 0);
+        if (dc != 0) {
+            boolean toward = GsonHelper.getAsBoolean(c, "toward_normal", false);
+            if (!toward || (dc > 0 ? core < 37 : core > 37)) {
+                core = (float) (toward ? (dc > 0 ? Math.min(37, core + dc) : Math.max(37, core + dc)) : core + dc);
+            }
+        }
+        p.setData(BODY, new Body(core, b.wet(), warm, warmS, loss, lossS));
+        return true;
     }
 
     private static void effect(ServerPlayer p, net.minecraft.core.Holder<MobEffect> e, int amp) {
@@ -422,9 +500,11 @@ public final class BodyTemperature {
             double[] ins = insulation(p);
             ctx.getSource().sendSuccess(() -> Component.literal(String.format(
                     "body %.1f C; feels %.1f C (air %.1f, wind chill -%.1f at %.0f m/s, %d%% exposed, wet -%.1f, heat +%.1f);"
-                            + " insulation %.1f cold, %.1f heat; wet %d%%",
+                            + " insulation %.1f cold, %.1f heat, keeps off %d%% of the rain; wet %d%%; eaten or drunk %+.1f C"
+                            + " for %d s, heat loss x%.1f for %d s",
                     b.core(), f[0], f[1], f[2], f[6], Math.round(f[5] * 100), f[4], f[3], ins[0], ins[1],
-                    Math.round(b.wet() * 100))), false);
+                    Math.round(ins[2] * 100), Math.round(b.wet() * 100), b.warm(), b.warmSeconds(), b.loss(),
+                    b.lossSeconds())), false);
             return 1;
         }));
     }
@@ -440,6 +520,7 @@ public final class BodyTemperature {
             settings = obj(files, "settings");
             insulation = obj(files, "insulation");
             heat = obj(files, "heat_sources");
+            consumables = obj(files, "consumables");
             Map<Block, JsonObject> blocks = new IdentityHashMap<>();
             double radius = 1;
             JsonObject list = GsonHelper.getAsJsonObject(heat, "blocks", new JsonObject());
@@ -447,8 +528,8 @@ public final class BodyTemperature {
             for (var e : list.entrySet()) {
                 JsonObject v = e.getValue().getAsJsonObject();
                 radius = Math.max(radius, GsonHelper.getAsDouble(v, "radius", 3));
-                if (e.getKey().endsWith("*")) {
-                    prefixes.put(e.getKey().substring(0, e.getKey().length() - 1), v);
+                if (e.getKey().contains("*")) {
+                    prefixes.put(e.getKey(), v);
                 } else {
                     Block b = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(e.getKey()));
                     if (b != Blocks.AIR) {
@@ -460,7 +541,7 @@ public final class BodyTemperature {
                 for (var e : BuiltInRegistries.BLOCK.entrySet()) {
                     String id = e.getKey().location().toString();
                     prefixes.forEach((pre, v) -> {
-                        if (id.startsWith(pre)) {
+                        if (glob(pre, id)) {
                             blocks.putIfAbsent(e.getValue(), v);
                         }
                     });
@@ -468,6 +549,30 @@ public final class BodyTemperature {
             }
             heatBlocks = blocks;
             maxRadius = Math.min(8, radius);
+        }
+
+        /** Whether an id matches a pattern with * standing for any run of characters. */
+        static boolean glob(String pattern, String id) {
+            String[] parts = pattern.split("\\*", -1);
+            int at = 0;
+            for (int i = 0; i < parts.length; i++) {
+                String part = parts[i];
+                if (i == 0) {
+                    if (!id.startsWith(part)) {
+                        return false;
+                    }
+                    at = part.length();
+                } else if (i == parts.length - 1) {
+                    return id.length() - part.length() >= at && id.endsWith(part);
+                } else {
+                    int k = id.indexOf(part, at);
+                    if (k < 0) {
+                        return false;
+                    }
+                    at = k + part.length();
+                }
+            }
+            return at == id.length();
         }
 
         private static JsonObject obj(Map<ResourceLocation, JsonElement> files, String name) {

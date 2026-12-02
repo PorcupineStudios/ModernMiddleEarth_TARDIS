@@ -56,6 +56,11 @@ public final class WeatherSim {
     public record Snapshot(Terrain t, float[] rain, float[] cloud, float[] temp, float[] u, float[] v, float[] dust,
             float[] ash, float[] fog, List<Storm> storms, long ticks, float[] freeU, float[] freeV) {}
 
+    /** The world's weather seed (hard winters, each step's random numbers). */
+    public long seed() {
+        return seed;
+    }
+
     public WeatherSim(Terrain t, long seed) {
         this.t = t;
         int n = t.nx * t.nz;
@@ -258,6 +263,49 @@ public final class WeatherSim {
         return rho * qsat(tc, p) * s.vapourHeight;
     }
 
+    /** What kind of winter the one nearest a day time is: 2 a Fell Winter, 1 a hard winter, 0 an ordinary one. */
+    public static int winterKind(long seed, long dayTime, WeatherSettings s) {
+        long w = Math.round(years(dayTime, s));
+        if (w <= 0) { // a new world's first winter is an ordinary one
+            return 0;
+        }
+        // the same winter for the same world, whenever it is asked (time travel and reloads see it alike)
+        long h = seed ^ (w * 0xD1B54A32D192ED03L);
+        h = (h ^ (h >>> 33)) * 0xFF51AFD7ED558CCDL;
+        h = (h ^ (h >>> 33)) * 0xC4CEB9FE1A85EC53L;
+        h ^= h >>> 33;
+        double u = (h >>> 11) * 0x1.0p-53;
+        return u < s.fellWinterChance ? 2 : u < s.fellWinterChance + s.hardWinterChance ? 1 : 0;
+    }
+
+    /**
+     * How much colder a hard winter makes it now (C, 0 or negative): the Fell Winter's {@code fell_winter_cold} or a
+     * hard winter's {@code hard_winter_cold} at midwinter, easing out {@code winter_span} of a year either side. The
+     * Fell Winter of 2911 froze the Brandywine and let white wolves into the Shire; the Long Winter of 2758 lay five
+     * months (Appendix B).
+     */
+    public static double hardWinter(long seed, long dayTime, WeatherSettings s) {
+        int kind = winterKind(seed, dayTime, s);
+        if (kind == 0) {
+            return 0;
+        }
+        double y = years(dayTime, s);
+        double off = Math.abs(y - Math.round(y)) / Math.max(0.01, s.winterSpan);
+        if (off >= 1) {
+            return 0;
+        }
+        double shape = Math.pow(Math.cos(Math.PI / 2 * off), 2);
+        return -shape * (kind == 2 ? s.fellWinterCold : s.hardWinterCold);
+    }
+
+    /** Years since the calendar's start, midwinter at whole numbers. */
+    public static double years(long dayTime, WeatherSettings s) {
+        if (s.calendarSeasons) {
+            return com.porcupinestudios.lotrport.progress.Calendar.years(dayTime);
+        }
+        return dayTime / 24000.0 / s.yearDays;
+    }
+
     /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
     public static double yearFraction(long dayTime, WeatherSettings s) {
         if (s.calendarSeasons) { // the Shire Reckoning's year, from Yule (midwinter)
@@ -345,6 +393,7 @@ public final class WeatherSim {
         wind(dayTime, s);
         double sum = summer(dayTime, s);
         double noon = afternoon(dayTime);
+        double hard = hardWinter(seed, dayTime, s); // a Fell Winter's cold, or none
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
             // the seasons by latitude: weaker toward the equator, turned round south of it
@@ -353,7 +402,9 @@ public final class WeatherSim {
             double season = ((s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * here
                     // winters are colder than summers are warm, more inland (continental winters)
                     - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -here))
-                    * Math.abs(lat);
+                    * Math.abs(lat)
+                    // a hard winter bites harder northward (the north hemisphere's winters only)
+                    + hard * Math.clamp(lat, 0, 1.2);
             double clear = 1 - Math.min(1, cloud[c] / 0.6);
             double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
                     - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);

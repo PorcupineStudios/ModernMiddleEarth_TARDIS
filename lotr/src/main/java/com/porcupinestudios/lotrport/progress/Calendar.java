@@ -25,6 +25,12 @@ public final class Calendar {
      * midsummer, the Lithe): the weather's seasons (weather/WeatherSim).
      */
     public static double yearFraction(long dayTime) {
+        double y = years(dayTime);
+        return y - Math.floor(y);
+    }
+
+    /** Years since the calendar's start (whole numbers at the year's start, the day after Yule): hard winters. */
+    public static double years(long dayTime) {
         long ticks = Math.max(1, ContentData.integer(DATA, "ticks_per_day", 24000));
         double day = (double) dayTime / ticks + ContentData.integer(DATA, "start_day", 0);
         int yearLength = 0;
@@ -38,7 +44,7 @@ public final class Calendar {
         if (yearLength <= 0) {
             yearLength = 365;
         }
-        return (day % yearLength) / yearLength;
+        return day / yearLength;
     }
 
     /** Today: [year (Third Age), month index, day of month (1-based), weekday index or -1]. */

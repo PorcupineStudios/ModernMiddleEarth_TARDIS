@@ -78,3 +78,19 @@
   1.5, `winter_extra_inland` 6 C: continental winters), the Shire's midwinter mean is -2.8 C, and snow builds up.
   GameTest `theShireHasSnowyWinters`: over ten midwinter days, 18.4 mm as snow on 4 days, 0.9 mm as rain.
 
+## Crops by the weather (2026-12-02, `season/Crops`)
+`season/crops.json`: each crop's `min`, `best_low`, `best_high`, `max` (C); a growth tick goes ahead with the chance
+the curve gives at the weather model's temperature at the crop (so winter fields stand still, the Shire's spring is
+slow, the south grows yams and sugar cane). Under a roof the air is drawn toward `shelter_temp` (a greenhouse); fires
+near a crop add `heat_share` of their heat below `heat_below`. Vanilla and LOTR crop blocks through NeoForge's
+`CropGrowEvent.Pre`; corn, berry bushes and grapevines through `Crops.grows`. Outside Middle-earth as vanilla.
+GameTest `cropsFollowTheWeather`.
+
+## Hard winters (2026-12-02, `WeatherSim.hardWinter`)
+Each winter is ordinary, hard (`hard_winter_chance` 0.2, `hard_winter_cold` 4 C) or a Fell Winter
+(`fell_winter_chance` 0.06, `fell_winter_cold` 9 C), drawn from the world's weather seed and the winter's number, so
+the same world has the same winters (time travel, reloads). The cold peaks at midwinter, eases out `winter_span`
+(0.3) of a year either side, and bites harder northward. Rivers and lakes freeze, snow lies and crops stand still
+by the model's temperature, so a Fell Winter freezes the Brandywine as in 2911. `/lotr_season` names a hard winter.
+GameTest `fellWintersComeRarely`.
+

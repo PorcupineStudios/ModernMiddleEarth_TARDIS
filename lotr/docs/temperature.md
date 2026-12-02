@@ -84,7 +84,16 @@ GameTest `avalanchesRunDownAndBury` (batch `avalanche`: it builds a 22-block ram
 broke away, ran 65 blocks in 81 ticks, hit the pig at the foot, laid 710 layers below. Set off in the headless client
 on the Misty Mountains' highest peak (the shots faced uphill, so the run isn't seen in them).
 
+## Gear, races, food and lights (2026-12-02; `docs/plans/climate-hooks.md`)
+- Every armour set rated (GameTest `everyArmourSetIsRated`); `rain` in a set or item: the share of the rain a full
+  set keeps off (wetting slows by it). Lórien's cloaks 5 cold and 5 heat, 80% of the rain.
+- `races` in `insulation.json`: points a race bears without gear (`player/Races.of`).
+- `consumables.json`: `warm` C felt for `seconds`, `core` at once (`toward_normal`: only toward 37), `loss` x the
+  cold's pull on the body for `seconds` (alcohol). Saved on the body (`Body.warm`, `loss`; optional fields, old
+  saves load). `/lotr_temperature` shows them. GameTest `miruvorWarmsAndAleDeceives`.
+- Heat sources by pattern (`*` anywhere: `lotr_port:*_chandelier`); Morgul's lights chill. GameTest
+  `lotrLightsWarmOrChill`.
+
 ## Not yet
-Frostbite of the hands
-(slower work), shelter you build (igloos, tents), drink and food that warm, NPCs feeling the cold, a whiteout's
-disorientation beyond what the fog does.
+Frostbite of the hands (slower work), shelter you build (snow houses, tents), NPCs and colonists feeling the cold, a
+whiteout's disorientation beyond what the fog does.

@@ -181,4 +181,61 @@ public final class SurvivalTests {
         helper.assertTrue(pigHit, "the pig at the foot wasn't touched");
         helper.succeed();
     }
+
+    /** Every armour set in the mod has its own insulation (none falls to the default), Lórien's cloaks both ways. */
+    @GameTest(template = EMPTY, batch = "survival", timeoutTicks = 100)
+    public static void everyArmourSetIsRated(GameTestHelper helper) {
+        java.util.List<String> unrated = new java.util.ArrayList<>();
+        for (var e : BuiltInRegistries.ITEM.entrySet()) {
+            var id = e.getKey().location();
+            if (id.getNamespace().equals(LotrPort.MOD_ID) && e.getValue() instanceof net.minecraft.world.item.ArmorItem a
+                    && a.getEquipmentSlot() != EquipmentSlot.BODY && !BodyTemperature.rated(id)) {
+                unrated.add(id.getPath());
+            }
+        }
+        helper.assertTrue(unrated.isEmpty(), "armour without insulation: " + unrated);
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        String[] cloak = {"galadhrim_cloak_hood", "galadhrim_cloak_tunic", "galadhrim_cloak_leggings",
+            "galadhrim_cloak_boots"};
+        for (int i = 0; i < 4; i++) {
+            var item = BuiltInRegistries.ITEM.get(LotrPort.id(cloak[i]));
+            if (item != Items.AIR) {
+                p.setItemSlot(slots[i], new ItemStack(item));
+            }
+        }
+        double[] ins = BodyTemperature.insulation(p);
+        LotrPort.LOG.info("[survival] Lorien cloak: {} cold, {} heat, keeps off {} of the rain", ins[0], ins[1], ins[2]);
+        helper.assertTrue(ins[0] >= 4 && ins[1] >= 4 && ins[2] >= 0.6, "Lorien's cloaks: " + java.util.Arrays.toString(ins));
+        helper.succeed();
+    }
+
+    /** Miruvor warms a chilled body at once and for minutes; ale feels warm but the body loses heat faster. */
+    @GameTest(template = EMPTY, batch = "survival", timeoutTicks = 100)
+    public static void miruvorWarmsAndAleDeceives(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        p.setData(BodyTemperature.BODY, new BodyTemperature.Body(35.2f, 0));
+        helper.assertTrue(BodyTemperature.consume(p, LotrPort.id("miruvor")), "miruvor not listed");
+        var b = p.getData(BodyTemperature.BODY);
+        helper.assertTrue(b.core() > 35.9 && b.core() <= 37 && b.warm() > 5 && b.warmSeconds() > 60, "miruvor: " + b);
+        helper.assertTrue(BodyTemperature.consume(p, LotrPort.id("ale")), "ale not listed");
+        b = p.getData(BodyTemperature.BODY);
+        helper.assertTrue(b.warm() > 0 && b.loss() > 1, "ale: " + b);
+        helper.assertTrue(!BodyTemperature.consume(p, LotrPort.id("lembas")), "lembas has no temperature");
+        LotrPort.LOG.info("[survival] after miruvor then ale: {}", b);
+        helper.succeed();
+    }
+
+    /** Chandeliers warm by pattern; Minas Morgul's pale lights chill. */
+    @GameTest(template = EMPTY, batch = "survival", timeoutTicks = 100)
+    public static void lotrLightsWarmOrChill(GameTestHelper helper) {
+        BlockPos at = new BlockPos(8, 2, 8);
+        helper.setBlock(at, BuiltInRegistries.BLOCK.get(LotrPort.id("iron_chandelier")).defaultBlockState());
+        double iron = BodyTemperature.heatNear(helper.getLevel(), helper.absolutePos(at.east()));
+        helper.setBlock(at, BuiltInRegistries.BLOCK.get(LotrPort.id("morgul_chandelier")).defaultBlockState());
+        double morgul = BodyTemperature.heatNear(helper.getLevel(), helper.absolutePos(at.east()));
+        LotrPort.LOG.info("[survival] a block from a chandelier: iron {} C, Morgul {} C", iron, morgul);
+        helper.assertTrue(iron > 1 && morgul < 0, "chandeliers: iron " + iron + ", morgul " + morgul);
+        helper.succeed();
+    }
 }

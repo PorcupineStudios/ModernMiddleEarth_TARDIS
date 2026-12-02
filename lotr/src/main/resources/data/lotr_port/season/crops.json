@@ -1,0 +1,166 @@
+{
+  "comment": "Crops grow by the weather model's temperature at the crop (season/Crops, lotr/docs/seasons.md): no growth at or below 'min', rising to full at 'best_low', full to 'best_high', none at 'max' (C). Roughly the real crops' base and optimum temperatures. Under a roof (a greenhouse) the air is drawn 'shelter_pull' of the way to 'shelter_temp'; heat sources near a crop add 'heat_share' of their heat while it is under 'heat_below'. Ids, or a prefix ending in *.",
+  "shelter_temp": 16,
+  "shelter_pull": 0.6,
+  "heat_share": 0.5,
+  "heat_below": 22,
+  "default": {
+    "min": 5,
+    "best_low": 15,
+    "best_high": 28,
+    "max": 36
+  },
+  "crops": {
+    "minecraft:wheat": {
+      "min": 3,
+      "best_low": 14,
+      "best_high": 25,
+      "max": 34,
+      "why": "cool-season grain: grows in a Shire spring"
+    },
+    "minecraft:carrots": {
+      "min": 4,
+      "best_low": 15,
+      "best_high": 22,
+      "max": 30
+    },
+    "minecraft:potatoes": {
+      "min": 6,
+      "best_low": 15,
+      "best_high": 21,
+      "max": 30,
+      "why": "tubers stop in heat"
+    },
+    "minecraft:beetroots": {
+      "min": 4,
+      "best_low": 15,
+      "best_high": 24,
+      "max": 32
+    },
+    "minecraft:melon_stem": {
+      "min": 12,
+      "best_low": 22,
+      "best_high": 32,
+      "max": 40,
+      "why": "warm-season vine"
+    },
+    "minecraft:attached_melon_stem": {
+      "min": 12,
+      "best_low": 22,
+      "best_high": 32,
+      "max": 40
+    },
+    "minecraft:pumpkin_stem": {
+      "min": 10,
+      "best_low": 18,
+      "best_high": 30,
+      "max": 36
+    },
+    "minecraft:attached_pumpkin_stem": {
+      "min": 10,
+      "best_low": 18,
+      "best_high": 30,
+      "max": 36
+    },
+    "minecraft:sugar_cane": {
+      "min": 13,
+      "best_low": 24,
+      "best_high": 34,
+      "max": 42,
+      "why": "a southern crop"
+    },
+    "minecraft:cactus": {
+      "min": 10,
+      "best_low": 25,
+      "best_high": 40,
+      "max": 50
+    },
+    "minecraft:cocoa": {
+      "min": 18,
+      "best_low": 22,
+      "best_high": 32,
+      "max": 38,
+      "why": "the jungle's"
+    },
+    "minecraft:sweet_berry_bush": {
+      "min": 4,
+      "best_low": 14,
+      "best_high": 24,
+      "max": 32
+    },
+    "minecraft:bamboo": {
+      "min": 10,
+      "best_low": 20,
+      "best_high": 32,
+      "max": 40
+    },
+    "minecraft:bamboo_sapling": {
+      "min": 10,
+      "best_low": 20,
+      "best_high": 32,
+      "max": 40
+    },
+    "lotr_port:leek_block": {
+      "min": 2,
+      "best_low": 13,
+      "best_high": 22,
+      "max": 30,
+      "why": "hardy: grows through a mild winter"
+    },
+    "lotr_port:turnip_block": {
+      "min": 3,
+      "best_low": 12,
+      "best_high": 22,
+      "max": 30,
+      "why": "hardy"
+    },
+    "lotr_port:lettuce_block": {
+      "min": 4,
+      "best_low": 12,
+      "best_high": 20,
+      "max": 28,
+      "why": "a cool-season leaf: stops in summer heat"
+    },
+    "lotr_port:flax_block": {
+      "min": 4,
+      "best_low": 14,
+      "best_high": 24,
+      "max": 32
+    },
+    "lotr_port:pipeweed": {
+      "min": 12,
+      "best_low": 20,
+      "best_high": 30,
+      "max": 38,
+      "why": "tobacco: warm-loving; Longbottom and the Southfarthing grew it best (Prologue)"
+    },
+    "lotr_port:corn_stalks": {
+      "min": 10,
+      "best_low": 22,
+      "best_high": 32,
+      "max": 40,
+      "why": "maize: warm"
+    },
+    "lotr_port:yam_block": {
+      "min": 15,
+      "best_low": 25,
+      "best_high": 32,
+      "max": 40,
+      "why": "tropical: Far Harad"
+    },
+    "lotr_port:grapevine*": {
+      "min": 10,
+      "best_low": 20,
+      "best_high": 30,
+      "max": 38,
+      "why": "Dorwinion and Gondor's vines"
+    },
+    "lotr_port:bare_*": {
+      "min": 4,
+      "best_low": 14,
+      "best_high": 24,
+      "max": 32,
+      "why": "berry bushes ripening"
+    }
+  }
+}

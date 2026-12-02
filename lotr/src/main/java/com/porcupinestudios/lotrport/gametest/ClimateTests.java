@@ -214,4 +214,79 @@ public final class ClimateTests {
     private static double r(double v) {
         return Math.round(v * 100) / 100.0;
     }
+
+    /** Crops grow by the temperature: wheat stands still in frost, pipeweed wants warmth, lettuce stops in heat. */
+    @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
+    public static void cropsFollowTheWeather(GameTestHelper helper) {
+        java.util.function.BiFunction<String, Double, Double> at = (id, t) -> com.porcupinestudios.lotrport.season.Crops
+                .curve(com.porcupinestudios.lotrport.season.Crops.rule(
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(id))), t);
+        helper.assertTrue(at.apply("minecraft:wheat", 0.0) == 0 && at.apply("minecraft:wheat", 20.0) == 1, "wheat");
+        helper.assertTrue(at.apply("lotr_port:pipeweed", 10.0) == 0 && at.apply("lotr_port:pipeweed", 25.0) == 1, "pipeweed");
+        helper.assertTrue(at.apply("lotr_port:lettuce_block", 30.0) == 0, "lettuce in heat");
+        helper.assertTrue(Math.abs(at.apply("lotr_port:yam_block", 20.0) - 0.5) < 1e-9, "yam at 20 C");
+        helper.assertTrue(at.apply("lotr_port:leek_block", 6.0) > 0.3, "leeks in a mild winter");
+        helper.assertTrue(at.apply("lotr_port:bare_blackberry_bush", 0.0) == 0, "berries in frost");
+        // outside Middle-earth (the test level) crops grow as vanilla's
+        helper.assertTrue(com.porcupinestudios.lotrport.season.Crops.factor(helper.getLevel(), helper.absolutePos(
+                new net.minecraft.core.BlockPos(1, 1, 1)), net.minecraft.world.level.block.Blocks.WHEAT) == 1, "outside");
+        helper.succeed();
+    }
+
+    /** Hard winters come as often as the data says, the same for the same world, coldest at midwinter. */
+    @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
+    public static void fellWintersComeRarely(GameTestHelper helper) {
+        WeatherSettings s = WeatherSettings.get();
+        long seed = 12345L;
+        long year = Math.round(365.0 * DAY);
+        int fell = 0;
+        int hard = 0;
+        long fellYear = -1;
+        int n = 2000;
+        for (int y = 1; y <= n; y++) {
+            // the day time whose year count is whole: midwinter
+            long midwinter = Math.round((y + Math.ceil(WeatherSim.years(0, s)) - WeatherSim.years(0, s)) * year);
+            int k = WeatherSim.winterKind(seed, midwinter, s);
+            helper.assertTrue(k == WeatherSim.winterKind(seed, midwinter, s), "not the same twice");
+            if (k == 2) {
+                fell++;
+                if (fellYear < 0) {
+                    fellYear = midwinter;
+                }
+            } else if (k == 1) {
+                hard++;
+            }
+        }
+        double fr = fell / (double) n;
+        double hr = hard / (double) n;
+        LotrPort.LOG.info("[weather] hard winters: {} Fell ({}), {} hard ({}) in {} winters", fell, fr, hard, hr, n);
+        helper.assertTrue(Math.abs(fr - s.fellWinterChance) < 0.02 && Math.abs(hr - s.hardWinterChance) < 0.03,
+                "rates " + fr + " " + hr);
+        helper.assertTrue(fellYear > 0, "no Fell Winter in " + n + " years");
+        double mid = WeatherSim.hardWinter(seed, fellYear, s);
+        double summer = WeatherSim.hardWinter(seed, fellYear + year / 2, s);
+        helper.assertTrue(Math.abs(mid + s.fellWinterCold) < 0.3 && summer == 0, "Fell Winter " + mid + ", summer " + summer);
+        helper.succeed();
+    }
+
+    /** The lands' own weather: Fangorn's still air, the Dead Marshes' fog, Rohan's wind; Mordor and the marshes' climate. */
+    @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
+    public static void landsHaveTheirOwnWeather(GameTestHelper helper) {
+        WeatherSettings s = WeatherSettings.get();
+        java.util.function.Function<String, double[]> w = path -> {
+            for (var e : s.biomeWeather.entrySet()) {
+                String k = e.getKey();
+                if (k.endsWith("*") ? path.startsWith(k.substring(0, k.length() - 1)) : path.equals(k)) {
+                    return e.getValue();
+                }
+            }
+            return new double[] {1, 0};
+        };
+        helper.assertTrue(w.apply("fangorn")[0] < 0.5 && w.apply("fangorn_wasteland")[0] > 0.7, "Fangorn's air");
+        helper.assertTrue(w.apply("dead_marshes")[1] >= 0.4 && w.apply("barrow_downs")[1] > 0.2, "marsh and barrow fog");
+        helper.assertTrue(w.apply("rohan")[0] > 1 && w.apply("shire")[0] == 1, "Rohan's wind");
+        helper.assertTrue(WeatherSettings.byBiome(s.biomeTemperature, "gorgoroth", 99) < 25
+                && WeatherSettings.byBiome(s.biomeTemperature, "dead_marshes_bogs", 0) > 8, "lands' climate");
+        helper.succeed();
+    }
 }

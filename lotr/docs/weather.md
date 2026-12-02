@@ -170,3 +170,11 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   high temperature, rain and snow, cloud, wind) and `front_passage.csv` (a 24 hPa low, 200 km across, put in 380 km west of the Shire
   in late autumn, step by step for two days, with where the low is); `tools/climate/plot_climate.py <dir> <out>`
   (matplotlib) draws them. Run it after tuning the climate and look.
+- **The lands' own weather** (`biome_weather`, `Weathers.traits`, 2026-12-02): by biome path or prefix*, the first
+  match: the wind near the ground times `wind` (still air under Fangorn, Mirkwood, the Old Forest, the jungles;
+  stronger over Rohan, the Wold, the Wind Mountains) and `fog` added (the Dead Marshes, the Nindalf, Midgewater, the
+  Barrow-downs, Dol Guldur). Applied to what players feel and see. More `biome_temperature` corrections: the Dead
+  Marshes and Nindalf 12 C (vanilla 0.4 made them 6 C beside Rohan's 15), the Field of Celebrant 13 (was 21), the
+  Old Forest 13, Morgul Vale 12, the Brown Lands 15, Emyn Muil 11, Dunland 9. GameTest
+  `landsHaveTheirOwnWeather`.
+

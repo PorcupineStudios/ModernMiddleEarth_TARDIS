@@ -85,6 +85,7 @@ public class GrapevineBlock extends Block implements BonemealableBlock {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos soil = farmland(level, pos, Farming.block(post));
         if (soil != null && Farming.lit(level, pos)
+                && com.porcupinestudios.lotrport.season.Crops.grows(level, pos, state.getBlock(), random)
                 && random.nextFloat() < Farming.growth(level, soil.above()) / Farming.settings().grapeDivisor()) {
             level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), 2);
         }

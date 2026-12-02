@@ -64,6 +64,7 @@ public final class Weathers {
                 com.porcupinestudios.lotrport.season.Seasons.learnBiomes(e.getServer().registryAccess()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
                 com.porcupinestudios.lotrport.season.Seasons.registerCommands(e.getDispatcher()));
+        com.porcupinestudios.lotrport.season.Crops.register();
         NeoForge.EVENT_BUS.addListener(Weathers::load);
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
@@ -143,7 +144,30 @@ public final class Weathers {
         if (sim == null) {
             return LocalWeather.CLEAR;
         }
-        return LocalWeather.at(sim.snapshot(), x, y, z, MiddleEarthMap.get().seaLevel(), level.getGameTime());
+        return traits(level, x, y, z,
+                LocalWeather.at(sim.snapshot(), x, y, z, MiddleEarthMap.get().seaLevel(), level.getGameTime()));
+    }
+
+    /** The land's own weather near the ground ({@code biome_weather}): forests' still air, marsh fog, plains' wind. */
+    public static LocalWeather traits(Level level, double x, double y, double z, LocalWeather w) {
+        var map = WeatherSettings.get().biomeWeather;
+        if (map.isEmpty() || w == LocalWeather.CLEAR) {
+            return w;
+        }
+        var key = level.getBiome(BlockPos.containing(x, y, z)).unwrapKey();
+        if (key.isEmpty()) {
+            return w;
+        }
+        String path = key.get().location().getPath();
+        for (var e : map.entrySet()) {
+            String k = e.getKey();
+            if (k.endsWith("*") ? path.startsWith(k.substring(0, k.length() - 1)) : path.equals(k)) {
+                double[] v = e.getValue();
+                return new LocalWeather(w.rain(), w.thunder(), (float) (w.windU() * v[0]), (float) (w.windV() * v[0]),
+                        w.cloud(), w.temperature(), w.dust(), w.ash(), (float) Math.min(1, w.fog() + v[1]), w.blizzard());
+            }
+        }
+        return w;
     }
 
     /**
@@ -446,8 +470,8 @@ public final class Weathers {
                     sendOffset(p, com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p));
                 }
             }
-            LocalWeather w = LocalWeather.at(snap, p.getX(), p.getY(), p.getZ(), MiddleEarthMap.get().seaLevel(),
-                    level.getGameTime(), blizzardBoost(level, p.blockPosition(), s));
+            LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), LocalWeather.at(snap, p.getX(), p.getY(),
+                    p.getZ(), MiddleEarthMap.get().seaLevel(), level.getGameTime(), blizzardBoost(level, p.blockPosition(), s)));
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
                     w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard()));
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {

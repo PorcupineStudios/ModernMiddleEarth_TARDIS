@@ -145,6 +145,18 @@ public final class Seasons {
     }
 
     /** {@code /lotr_season}: the season here; {@code /lotr_season <season>} (ops) moves the date to its middle. */
+    /** "; a Fell Winter" etc. for the winter nearest now, if it is a hard one. */
+    static String winterNote(ServerLevel level) {
+        var sim = com.porcupinestudios.lotrport.weather.Weathers.sim(level);
+        if (sim == null) {
+            return "";
+        }
+        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
+        int k = com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), level.getDayTime(), ws);
+        double now = com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), level.getDayTime(), ws);
+        return k == 0 ? "" : String.format("; %s (%.1f C colder now)", k == 2 ? "a Fell Winter" : "a hard winter", -now);
+    }
+
     public static void registerCommands(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("lotr_season").executes(ctx -> {
             ServerLevel level = ctx.getSource().getLevel();
@@ -156,7 +168,7 @@ public final class Seasons {
             ctx.getSource().sendSuccess(() -> Component.literal(thirds[s.third()] + " "
                     + s.kind().name().toLowerCase() + " (" + Math.round(s.year() * 365) + " days from Yule)"
                     + (Double.isNaN(t) ? "" : String.format(", %.1f C here", t))
-                    + (me ? "" : " (this biome keeps its own temperature)") + String.format(
+                    + (me ? "" : " (this biome keeps its own temperature)") + winterNote(level) + String.format(
                             "; snow: %d columns looked at, %d in precipitation, %d cold enough, %d layers laid",
                             SnowCover.COUNTS[0].get(), SnowCover.COUNTS[1].get(), SnowCover.COUNTS[2].get(),
                             SnowCover.COUNTS[3].get())).append(", ")
@@ -192,7 +204,7 @@ public final class Seasons {
                 })));
     }
 
-    /** The reload listener for {@code data/<ns>/season/settings.json}. */
+    /** The reload listener for {@code data/<ns>/season/settings.json} and {@code crops.json}. */
     public static final class Loader extends SimpleJsonResourceReloadListener {
         public Loader() {
             super(new com.google.gson.Gson(), "season");
@@ -202,6 +214,7 @@ public final class Seasons {
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller p) {
             JsonElement e = files.get(LotrPort.id("settings"));
             settings = e == null ? new JsonObject() : e.getAsJsonObject();
+            Crops.load(files.get(LotrPort.id("crops")));
         }
     }
 }

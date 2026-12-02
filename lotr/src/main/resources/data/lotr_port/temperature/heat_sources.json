@@ -1,5 +1,5 @@
 {
-  "comment": "Blocks that warm (or chill) those near them: 'heat' C at the block, falling to 0 at 'radius' blocks; 'lit' only while the block's lit property is true. Ids or prefix*.",
+  "comment": "Blocks that warm (or chill) those near them: 'heat' C at the block, falling to 0 at 'radius' blocks; 'lit' only while the block's lit property is true. Ids or prefix*. Minas Morgul's pale lights chill (negative heat). A pattern may have a * anywhere (lotr_port:*_chandelier); exact ids win.",
   "blocks": {
     "minecraft:campfire": {
       "heat": 16,
@@ -114,6 +114,60 @@
     "minecraft:powder_snow": {
       "heat": -3,
       "radius": 1.5
+    },
+    "lotr_port:beacon_of_gondor": {
+      "heat": 20,
+      "radius": 8,
+      "lit": true
+    },
+    "lotr_port:orc_torch_block": {
+      "heat": 3,
+      "radius": 2.5
+    },
+    "lotr_port:tauredain_double_torch": {
+      "heat": 3,
+      "radius": 2.5
+    },
+    "lotr_port:morgul_torch": {
+      "heat": -1.5,
+      "radius": 3
+    },
+    "lotr_port:morgul_chandelier": {
+      "heat": -2,
+      "radius": 4
+    },
+    "lotr_port:high_elven_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:wood_elven_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:blue_mallorn_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:golden_mallorn_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:green_mallorn_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:silver_mallorn_torch": {
+      "heat": 1,
+      "radius": 2
+    },
+    "lotr_port:*_chandelier": {
+      "heat": 3,
+      "radius": 3
+    },
+    "minecraft:candle*": {
+      "heat": 0.5,
+      "radius": 1.5,
+      "lit": true
     }
   },
   "max_heat": 30

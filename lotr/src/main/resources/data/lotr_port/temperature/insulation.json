@@ -1,5 +1,5 @@
 {
-  "comment": "Armour insulation by set (lotr_port:<set>_<piece>) or item id: 'cold' keeps you warm, 'heat' keeps you cool (points for a full set, shared out by 'pieces'). Items not listed: leather-like defaults, plate a little worse in heat.",
+  "comment": "Armour insulation by set (lotr_port:<set>_<piece>) or item id: 'cold' keeps you warm, 'heat' keeps you cool (points for a full set, shared out by 'pieces'); 'rain' (0-1) is how much of the rain a full set keeps off (oiled leather, rangers' and elven cloaks). Items not listed: 'default'. 'races': what each player race bears without gear (lotr/docs/temperature.md has the reasons).",
   "pieces": {
     "helmet": 0.2,
     "chestplate": 0.4,
@@ -9,11 +9,13 @@
   "sets": {
     "fur": {
       "cold": 9,
-      "heat": -3
+      "heat": -3,
+      "rain": 0.3
     },
     "gemsbok_hide": {
       "cold": 3,
-      "heat": 2
+      "heat": 2,
+      "rain": 0.4
     },
     "bone": {
       "cold": 1,
@@ -37,19 +39,23 @@
     },
     "ranger": {
       "cold": 4,
-      "heat": 1
+      "heat": 1,
+      "rain": 0.5
     },
     "ithilien_ranger": {
       "cold": 3,
-      "heat": 2
+      "heat": 2,
+      "rain": 0.5
     },
     "galadhrim_cloak": {
-      "cold": 3,
-      "heat": 2
+      "cold": 5,
+      "heat": 5,
+      "rain": 0.8
     },
     "dalish": {
       "cold": 3,
-      "heat": 0
+      "heat": 0,
+      "rain": 0.3
     },
     "rivendell": {
       "cold": 2,
@@ -69,7 +75,8 @@
     },
     "wood_elven_scout": {
       "cold": 3,
-      "heat": 1
+      "heat": 1,
+      "rain": 0.4
     },
     "dorwinion_elven": {
       "cold": 2,
@@ -101,15 +108,18 @@
     },
     "rohirric": {
       "cold": 3,
-      "heat": 0
+      "heat": 0,
+      "rain": 0.3
     },
     "rohirric_marshal": {
       "cold": 3,
-      "heat": 0
+      "heat": 0,
+      "rain": 0.3
     },
     "dunlending": {
       "cold": 4,
-      "heat": 0
+      "heat": 0,
+      "rain": 0.3
     },
     "half_troll": {
       "cold": 3,
@@ -146,28 +156,200 @@
     "utumno": {
       "cold": 0,
       "heat": -1
+    },
+    "angmar": {
+      "cold": 4,
+      "heat": -2,
+      "rain": 0.3
+    },
+    "gundabad_uruk": {
+      "cold": 4,
+      "heat": -2
+    },
+    "arnorian": {
+      "cold": 3,
+      "heat": -1
+    },
+    "lamedon": {
+      "cold": 3,
+      "heat": 0
+    },
+    "pinnath_gelin": {
+      "cold": 3,
+      "heat": 1
+    },
+    "rh_nic": {
+      "cold": 3,
+      "heat": 1
+    },
+    "rh_nic_warlord": {
+      "cold": 3,
+      "heat": 0
+    },
+    "golden_rh_nic": {
+      "cold": 3,
+      "heat": 0
+    },
+    "blackroot_vale": {
+      "cold": 2,
+      "heat": 0,
+      "rain": 0.3
+    },
+    "lossarnach": {
+      "cold": 2,
+      "heat": 0
+    },
+    "dorwinion": {
+      "cold": 2,
+      "heat": 1
+    },
+    "dol_amroth": {
+      "cold": 2,
+      "heat": -1,
+      "rain": 0.3
+    },
+    "gondorian": {
+      "cold": 2,
+      "heat": -2
+    },
+    "winged_gondorian": {
+      "cold": 2,
+      "heat": -2
+    },
+    "black_n_men_rean": {
+      "cold": 2,
+      "heat": -2
+    },
+    "black_uruk": {
+      "cold": 2,
+      "heat": -3
+    },
+    "uruk": {
+      "cold": 2,
+      "heat": -2
+    },
+    "dol_guldur": {
+      "cold": 2,
+      "heat": -2
+    },
+    "uruk_berserker": {
+      "cold": 1,
+      "heat": -1
+    },
+    "mordor": {
+      "cold": 1,
+      "heat": -1
+    },
+    "morgul": {
+      "cold": 1,
+      "heat": -2
+    },
+    "bronze": {
+      "cold": 1,
+      "heat": -2
+    },
+    "ancient": {
+      "cold": 1,
+      "heat": 0
+    },
+    "pelargir": {
+      "cold": 1,
+      "heat": 1,
+      "rain": 0.4
+    },
+    "corsair": {
+      "cold": 1,
+      "heat": 2,
+      "rain": 0.4
+    },
+    "southron_champion": {
+      "cold": 1,
+      "heat": 2
+    },
+    "umbaric": {
+      "cold": 1,
+      "heat": 3
+    },
+    "gulfen": {
+      "cold": 1,
+      "heat": 4
+    },
+    "harnennor": {
+      "cold": 1,
+      "heat": 4
     }
   },
   "items": {
     "minecraft:leather_helmet": {
       "cold": 0.8,
-      "heat": 0.2
+      "heat": 0.2,
+      "rain": 0.3
     },
     "minecraft:leather_chestplate": {
       "cold": 1.6,
-      "heat": 0.4
+      "heat": 0.4,
+      "rain": 0.3
     },
     "minecraft:leather_leggings": {
       "cold": 1.2,
-      "heat": 0.3
+      "heat": 0.3,
+      "rain": 0.3
     },
     "minecraft:leather_boots": {
       "cold": 0.4,
-      "heat": 0.1
+      "heat": 0.1,
+      "rain": 0.3
+    },
+    "lotr_port:harad_turban": {
+      "cold": 0.2,
+      "heat": 1.5
+    },
+    "lotr_port:leather_hat": {
+      "cold": 0.4,
+      "heat": 0.4,
+      "rain": 0.1
+    },
+    "lotr_port:party_hat": {
+      "cold": 0.1,
+      "heat": 0
+    },
+    "lotr_port:lebennin_gambeson": {
+      "cold": 1.6,
+      "heat": -0.2
     }
   },
   "default": {
     "cold": 1,
     "heat": -1
+  },
+  "races": {
+    "elf": {
+      "cold": 3,
+      "heat": 2
+    },
+    "dwarf": {
+      "cold": 2,
+      "heat": 3
+    },
+    "hobbit": {
+      "cold": 1,
+      "heat": 0
+    },
+    "man": {
+      "cold": 0,
+      "heat": 0
+    },
+    "orc": {
+      "cold": 2,
+      "heat": -1
+    },
+    "uruk": {
+      "cold": 2,
+      "heat": 0
+    },
+    "goblin": {
+      "cold": 2,
+      "heat": -2
+    }
   }
 }

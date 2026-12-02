@@ -147,6 +147,163 @@
     "udun": 18,
     "mordor": 15,
     "nan_ungol": 13,
-    "mordor_mountains": 12
-  }
+    "mordor_mountains": 12,
+    "dead_marshes*": 12,
+    "nindalf": 12,
+    "wetwang_reedbeds": 12,
+    "celebrant": 13,
+    "old_forest": 13,
+    "withywindle_willow_groves": 13,
+    "morgul_vale": 12,
+    "brown_lands*": 15,
+    "emyn_muil*": 11,
+    "dunland*": 9
+  },
+  "biome_weather": {
+    "fangorn_wasteland": {
+      "wind": 0.8,
+      "fog": 0
+    },
+    "fangorn_felled_eaves": {
+      "wind": 0.7,
+      "fog": 0
+    },
+    "fangorn*": {
+      "wind": 0.35,
+      "fog": 0.05
+    },
+    "old_forest": {
+      "wind": 0.4,
+      "fog": 0.15
+    },
+    "withywindle_willow_groves": {
+      "wind": 0.4,
+      "fog": 0.15
+    },
+    "mirkwood_mountains": {
+      "wind": 1,
+      "fog": 0
+    },
+    "mirkwood_corrupted": {
+      "wind": 0.35,
+      "fog": 0.25
+    },
+    "mirkwood_spider_nests": {
+      "wind": 0.3,
+      "fog": 0.25
+    },
+    "mirkwood*": {
+      "wind": 0.35,
+      "fog": 0.1
+    },
+    "dol_guldur_shadow_woods": {
+      "wind": 0.35,
+      "fog": 0.3
+    },
+    "dol_guldur": {
+      "wind": 0.6,
+      "fog": 0.3
+    },
+    "elvenking_old_woods": {
+      "wind": 0.45,
+      "fog": 0
+    },
+    "woodland_realm": {
+      "wind": 0.5,
+      "fog": 0
+    },
+    "lothlorien": {
+      "wind": 0.5,
+      "fog": 0
+    },
+    "chetwood_deepwood": {
+      "wind": 0.5,
+      "fog": 0
+    },
+    "eryn_vorn_blackwoods": {
+      "wind": 0.5,
+      "fog": 0.05
+    },
+    "taurethrim_rainforest": {
+      "wind": 0.4,
+      "fog": 0.1
+    },
+    "far_harad_jungle": {
+      "wind": 0.4,
+      "fog": 0.1
+    },
+    "far_harad_cloud_forest": {
+      "wind": 0.5,
+      "fog": 0.35
+    },
+    "dead_marshes_bogs": {
+      "wind": 0.8,
+      "fog": 0.6
+    },
+    "dead_marshes": {
+      "wind": 0.8,
+      "fog": 0.5
+    },
+    "nindalf": {
+      "wind": 0.9,
+      "fog": 0.35
+    },
+    "wetwang_reedbeds": {
+      "wind": 0.9,
+      "fog": 0.35
+    },
+    "long_marshes": {
+      "wind": 1,
+      "fog": 0.3
+    },
+    "midgewater_fens": {
+      "wind": 0.9,
+      "fog": 0.25
+    },
+    "midgewater": {
+      "wind": 0.9,
+      "fog": 0.2
+    },
+    "nurn_black_fens": {
+      "wind": 1,
+      "fog": 0.3
+    },
+    "gladden_iris_fens": {
+      "wind": 1,
+      "fog": 0.2
+    },
+    "ethir_anduin_marshes": {
+      "wind": 1,
+      "fog": 0.2
+    },
+    "barrow_downs": {
+      "wind": 1,
+      "fog": 0.35
+    },
+    "rohan": {
+      "wind": 1.2,
+      "fog": 0
+    },
+    "eastemnet_tall_grass": {
+      "wind": 1.2,
+      "fog": 0
+    },
+    "wold": {
+      "wind": 1.25,
+      "fog": 0
+    },
+    "wind_mountains*": {
+      "wind": 1.3,
+      "fog": 0
+    },
+    "ettenmoor*": {
+      "wind": 1.2,
+      "fog": 0
+    }
+  },
+  "fell_winter_chance": 0.06,
+  "fell_winter_cold": 9,
+  "hard_winter_chance": 0.2,
+  "hard_winter_cold": 4,
+  "winter_span": 0.3
 }

@@ -1,0 +1,104 @@
+{
+  "comment": "What eating or drinking does to body temperature (survival/BodyTemperature): 'warm' C added to what you feel for 'seconds'; 'core' C added to the body at once (only toward 37 when 'toward_normal'); 'loss' multiplies how fast cold draws heat from the body for 'seconds' (alcohol: you feel warm while you lose heat faster). Miruvor: 'fragrant and warm', it kept the hobbits from the snow's deadly drowsiness on Caradhras.",
+  "items": {
+    "lotr_port:miruvor": {
+      "warm": 8,
+      "seconds": 240,
+      "core": 0.8,
+      "toward_normal": true
+    },
+    "lotr_port:leek_soup": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "lotr_port:rabbit_stew": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "lotr_port:torog_stew": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "minecraft:mushroom_stew": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "minecraft:beetroot_soup": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "minecraft:rabbit_stew": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "minecraft:suspicious_stew": {
+      "warm": 5,
+      "seconds": 150
+    },
+    "lotr_port:melon_soup": {
+      "warm": -4,
+      "seconds": 150
+    },
+    "lotr_port:waterskin": {
+      "warm": -3,
+      "seconds": 90,
+      "core": -0.4,
+      "toward_normal": true
+    },
+    "minecraft:potion": {
+      "warm": -2,
+      "seconds": 60,
+      "core": -0.2,
+      "toward_normal": true
+    },
+    "lotr_port:ale": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:dwarven_ale": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:mead": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:cider": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:perry": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:red_wine": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:white_wine": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:carrot_wine": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:pomegranate_wine": {
+      "warm": 3,
+      "seconds": 180,
+      "loss": 1.5
+    },
+    "lotr_port:tears_of_yavanna": {
+      "warm": 3,
+      "seconds": 180
+    }
+  }
+}

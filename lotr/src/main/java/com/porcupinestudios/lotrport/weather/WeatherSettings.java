@@ -142,6 +142,19 @@ public final class WeatherSettings {
      * *): Mordor's biomes are 2.0, a desert's, which made Gorgoroth 50 C on a summer's day.
      */
     public final java.util.Map<String, Double> biomeTemperature;
+    /**
+     * A land's own weather near the ground (biome path or prefix*, first match): {wind multiplier, fog added}: still
+     * air under the great forests (Fangorn's "stuffy" air, Mirkwood's), the Dead Marshes' and the Barrow-downs' fog,
+     * the wind over Rohan's plains.
+     */
+    public final java.util.Map<String, double[]> biomeWeather;
+    /** Hard winters: chance per winter and degrees colder at midwinter; the Fell Winter's, and a merely hard one's. */
+    public final double fellWinterChance;
+    public final double fellWinterCold;
+    public final double hardWinterChance;
+    public final double hardWinterCold;
+    /** How far either side of midwinter (in years) a hard winter reaches. */
+    public final double winterSpan;
     // keyframes for time travel (WeatherHistory)
     public final double keyframeDays;
     public final double keyframeKeepDays;
@@ -268,6 +281,19 @@ public final class WeatherSettings {
         if (o.has("biome_temperature")) {
             o.getAsJsonObject("biome_temperature").entrySet().forEach(e -> biomeTemperature.put(e.getKey(), e.getValue().getAsDouble()));
         }
+        biomeWeather = new java.util.LinkedHashMap<>();
+        if (o.has("biome_weather")) {
+            o.getAsJsonObject("biome_weather").entrySet().forEach(e -> {
+                var v = e.getValue().getAsJsonObject();
+                biomeWeather.put(e.getKey(), new double[] {GsonHelper.getAsDouble(v, "wind", 1),
+                    GsonHelper.getAsDouble(v, "fog", 0)});
+            });
+        }
+        fellWinterChance = GsonHelper.getAsDouble(o, "fell_winter_chance", 0.06);
+        fellWinterCold = GsonHelper.getAsDouble(o, "fell_winter_cold", 9);
+        hardWinterChance = GsonHelper.getAsDouble(o, "hard_winter_chance", 0.2);
+        hardWinterCold = GsonHelper.getAsDouble(o, "hard_winter_cold", 4);
+        winterSpan = GsonHelper.getAsDouble(o, "winter_span", 0.3);
         blizzardBoost = new java.util.LinkedHashMap<>();
         if (o.has("blizzard_boost")) {
             o.getAsJsonObject("blizzard_boost").entrySet().forEach(e -> blizzardBoost.put(e.getKey(), e.getValue().getAsDouble()));
