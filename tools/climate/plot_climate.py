@@ -66,7 +66,7 @@ for i, (ax, p) in enumerate(zip(axes, places)):
     style(ax)
     ax.set_title(NAMES.get(p, p), fontsize=9, color=TEXT, loc="left")
     if i == 0:
-        ax.legend(fontsize=7, frameon=False, loc="upper right", labelcolor=TEXT)
+        ax.legend(fontsize=7, frameon=False, loc="upper center", ncol=2, labelcolor=TEXT)
 fig.tight_layout(rect=(0, 0, 1, 0.96))
 fig.savefig(os.path.join(out, "climate_precipitation.png"), dpi=130)
 
