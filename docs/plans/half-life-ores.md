@@ -26,7 +26,7 @@ Problems:
 - **Everything is spent in an afternoon.** Half-lives of 1 h, 2 h and 20 minutes against a modpack that runs for a
   hundred hours or more: by hour 10 every tier sits at its floor (2 to 5 per block), so a 5,000-unit cell takes over
   1,000 blocks. The early hours are a jackpot nobody is equipped to use.
-- **The tiers cross over.** Tier 3 is worth less than tier 2 from the first hour on (129 vs 354, then 20 vs 251), so
+- **The tiers cross over too early.** Tier 3 is worth less than tier 2 from the first hour on (129 vs 354, then 20 vs 251), so
   the "rarest" ore is the weakest for most of the game.
 - **The clock runs while nobody plays.** World age was server-up time: a server left running empty for a weekend
   (about 3.5 million ticks) finds every ore at its floor on Monday.
@@ -66,7 +66,9 @@ Value per block (proposed) after this many hours of **played** time:
 | 3 Treelight shard (1500, 0, 1.5 h) | 1500 | 944 | 595 | 148 | 14 | 0 | 0 | 0 |
 | 4 Song-stone (0 at creation, toward 5000 with a 14.5-day half-life before it) | deep time only: 1 day (24,000 ticks) before creation ~235, 10 days ~1,900, 100 days ~4,960 | | | | | | | |
 
-- Tiers never cross: at any age, tier 3 >= tier 2 >= tier 1 per block until the higher tier is spent.
+- An older Age's ore is worth more per block until it is nearly spent (Treelight over Westernesse crystal for the
+  first 4 to 5 hours, Westernesse over Ithilite for the first 11), then it fades below: the older the Age, the faster
+  it goes. The 1.7.10 tier 3 fell below tier 2 within the first hour and stayed there.
 - Tier 1 never runs out (floor 12): early game and automation always work in the present.
 - Tier 2 is worth mining in the present through the mid game (hours 5 to 15, about when the TARDIS flies) and is
   spent by hour 30; after that it comes from the past.
