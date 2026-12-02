@@ -302,8 +302,10 @@ public final class GoblinTests {
             helper.fail("the arm stayed after the post went");
         }
         // a raised rail: the post's rope goes out high
-        helper.setBlock(at.east(), GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(
-                BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
+        // placed as a player places it (its arms worked out from its neighbours), which the post then answers
+        helper.setBlock(at.east(), GoblinBlocks.RopeRailBlock.connected(GoblinBlocks.ROPE_RAIL.get().defaultBlockState()
+                .setValue(BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP),
+                helper.getLevel(), helper.absolutePos(at.east())));
         if (helper.getBlockState(at.east().north()).getValue(GoblinBlocks.LashedPostBlock.SOUTH)
                 != GoblinBlocks.LashedPostBlock.Rope.HIGH) {
             helper.fail("the post's rope to a raised rail isn't high");
