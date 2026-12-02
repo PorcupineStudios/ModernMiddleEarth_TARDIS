@@ -851,6 +851,10 @@ public class LotrNpc extends PathfinderMob implements net.minecraft.world.entity
         if (type != null && owner == null && Quests.interact(sp, this)) {
             return InteractionResult.SUCCESS;
         }
+        if (type != null && type.creature() && !(type.trader() || type.captain())) {
+            // animals and monsters (spiders, wargs) don't talk when right-clicked
+            return InteractionResult.PASS;
+        }
         if (type == null || !(type.trader() || type.captain()) || owner != null) {
             return speak(sp) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }

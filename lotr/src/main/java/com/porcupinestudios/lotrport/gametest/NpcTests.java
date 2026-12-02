@@ -232,6 +232,18 @@ public final class NpcTests {
         helper.succeed();
     }
 
+    /** Right-clicking a spider (a creature) must not make it speak, though its data names a speech bank. */
+    @GameTest(template = EMPTY)
+    public static void spiderStaysSilentWhenRightClicked(GameTestHelper helper) {
+        LotrNpc spider = spawn(helper, "mordor_spider");
+        net.minecraft.server.level.ServerPlayer sp = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayerInLevel();
+        net.minecraft.world.InteractionResult r = spider.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(spider.speech().getString().isEmpty(), "spider said " + spider.speech().getString());
+        helper.assertTrue(r != net.minecraft.world.InteractionResult.SUCCESS, "spider interaction consumed");
+        helper.succeed();
+    }
+
     /** A barrow-wight's touch slows, saps and withers (on normal difficulty, 7 s each). */
     @GameTest(template = EMPTY)
     public static void wightsCurseWhatTheyHit(GameTestHelper helper) {
