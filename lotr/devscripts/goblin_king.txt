@@ -64,3 +64,4 @@ shot king_back_on_throne
 wait 1600
 close
 shot king_back_on_throne_2
+quit
