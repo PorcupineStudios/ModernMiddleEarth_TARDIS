@@ -143,7 +143,10 @@ final class RoomPiece extends Piece {
         return false;
     }
 
-    /** Opens a doorway in a node's wall for a corridor ({side, lane, floor y, width, height}) and frames it. */
+    /**
+     * Opens a doorway in a node's wall for a corridor ({side, lane, floor y, width, height, waymark}) and frames it.
+     * A waymark (1) is a carved lintel ({@code waymark}) over the middle: this doorway leads to the nearest road.
+     */
     static void doorway(Draw d, Node n, int[] door) {
         int side = door[0];
         int lane = door[1];
@@ -165,6 +168,11 @@ final class RoomPiece extends Piece {
             d.role(x, y + hh, z, "trim");
             if (Math.abs(v) <= hw) {
                 d.role(x, y - 1, z, "floor_trim");
+            }
+        }
+        if (door.length > 5 && door[5] == 1 && d.p.has("waymark")) {
+            for (int v = -1; v <= 1; v++) {
+                d.role(ew ? wallAt : lane + v, y + hh, ew ? lane + v : wallAt, "waymark");
             }
         }
     }

@@ -8,7 +8,8 @@ import java.util.List;
  * {@code rib} blocks and now and then a lamp in a rib; a hewn one (the deeps) is rough rock, wider and lower in places,
  * only sealed where it meets air or water, with stone supports at the ribs. A change of floor between its ends is
  * stairs in the middle of its longest leg. A collapsed corridor (only ever one leading to a dead end) is choked with
- * rubble halfway.
+ * rubble halfway. A road's floor carries arrows ({@code road_mark}, a chevron every {@code marks} blocks) pointing
+ * the way its {@code forward} says: along the great road towards the far gate, along a side road back to it.
  */
 final class CorridorPiece extends Piece {
     private final int[][] legs;
@@ -17,11 +18,18 @@ final class CorridorPiece extends Piece {
     private final DelveSpec.Style style;
     private final boolean collapsed;
     private final boolean route;
+    private final int marks;
+    private final int forward;
     private final int half;
     private final int h;
     private final int slopeLeg;
 
     CorridorPiece(List<int[]> legs, int yA, int yB, DelveSpec.Style style, boolean collapsed, boolean route) {
+        this(legs, yA, yB, style, collapsed, route, 0, 0);
+    }
+
+    CorridorPiece(List<int[]> legs, int yA, int yB, DelveSpec.Style style, boolean collapsed, boolean route, int marks,
+            int forward) {
         super(0);
         this.legs = legs.toArray(new int[0][]);
         this.yA = yA;
@@ -29,6 +37,8 @@ final class CorridorPiece extends Piece {
         this.style = style;
         this.collapsed = collapsed;
         this.route = route;
+        this.marks = marks;
+        this.forward = forward;
         this.half = style.width() / 2;
         this.h = style.height();
         int longest = 0;
@@ -165,6 +175,11 @@ final class CorridorPiece extends Piece {
                 d.set(x, top - 1, z, d.pick("chamfer", x, top - 1, z).with("facing", Draw.facing(side))
                         .with("half", "top"));
             }
+        }
+        // the road's arrows: a chevron across the floor, its point ahead
+        if (marks > 0 && forward != 0 && Math.abs(lat) < half && d.p.has("road_mark")
+                && Math.floorMod(forward * t + Math.abs(lat), marks) == 0) {
+            d.set(x, f - 1, z, d.pick("road_mark", x, f - 1, z));
         }
         // stairs where the floor steps up to the next column along the leg
         if (leg == slopeLeg && yA != yB) {
