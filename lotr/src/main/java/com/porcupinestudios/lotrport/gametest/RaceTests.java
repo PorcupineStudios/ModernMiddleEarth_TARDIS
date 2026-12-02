@@ -10,7 +10,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Player races: the shipped races load, and a race's size and reach go on the player and come off again. */
+/**
+ * Player races: the shipped races load, a race's size and reach go on the player and come off again, elves fit under
+ * two-block ceilings, women get their race's female skin, and races carry their climate.
+ */
 @GameTestHolder(LotrPort.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class RaceTests {
@@ -72,6 +75,63 @@ public final class RaceTests {
         helper.assertTrue(Races.skinOf(player).model().equals("orc"), "orcs aren't on the orc body");
         player.setData(LotrRegistries.RACE, "lotr_port:uruk");
         helper.assertTrue(Races.skinOf(player).model().equals("uruk"), "Uruks aren't on the Uruk body");
+        helper.succeed();
+    }
+
+    /** Elves are drawn taller than Men but their standing hitbox is capped at a Man's (2026-12-01). */
+    @GameTest(template = "empty")
+    public static void elvesFitUnderTwoBlocks(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setData(LotrRegistries.RACE, "lotr_port:elf");
+        Races.apply(player);
+        helper.assertTrue(player.getScale() > 1.0f, "elves are no longer tall: " + player.getScale());
+        helper.assertTrue(player.getBbHeight() <= 1.8001f, "elf hitbox " + player.getBbHeight() + " tall");
+        helper.assertTrue(player.getEyeHeight() > 1.62f, "elf eyes lowered to " + player.getEyeHeight());
+        helper.assertTrue(player.getDimensions(net.minecraft.world.entity.Pose.STANDING).height() <= 1.8001f,
+                "vanilla's stand-or-crouch check sees a tall elf");
+        player.setData(LotrRegistries.RACE, "lotr_port:man");
+        Races.apply(player);
+        helper.assertTrue(Math.abs(player.getBbHeight() - 1.8f) < 0.001f, "man height " + player.getBbHeight());
+        helper.succeed();
+    }
+
+    /** A woman's body: the race's female skin as the fallback, and the flag synced (2026-12-01). */
+    @GameTest(template = "empty")
+    public static void womenGetTheFemaleSkin(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setData(LotrRegistries.RACE, "lotr_port:dwarf");
+        helper.assertTrue(!Races.skinOf(player).female(), "men by default");
+        Races.setFemale(player, true);
+        Races.Skin skin = Races.skinOf(player);
+        helper.assertTrue(skin.female(), "not synced as a woman");
+        helper.assertTrue(skin.skin().map(r -> r.getPath().contains("dwarf_female")).orElse(false),
+                "dwarf women fall back to " + skin.skin());
+        player.setData(LotrRegistries.RACE, "lotr_port:orc"); // no female_skin: the race's own
+        helper.assertTrue(Races.skinOf(player).skin().map(r -> r.getPath().contains("orc")).orElse(false),
+                "orc women fall back to the orc skin");
+        helper.succeed();
+    }
+
+    /** Races carry a climate from their files, and an admin's tune of it wins (2026-12-01). */
+    @GameTest(template = "empty")
+    public static void racesCarryTheirClimate(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.assertTrue(Races.climate(player).isEmpty(), "a climate without a race");
+        player.setData(LotrRegistries.RACE, "lotr_port:elf");
+        Races.Climate elf = Races.climate(player).orElseThrow();
+        player.setData(LotrRegistries.RACE, "lotr_port:hobbit");
+        Races.Climate hobbit = Races.climate(player).orElseThrow();
+        helper.assertTrue(elf.coldEdge(0) < hobbit.coldEdge(0), "elves don't bear the cold better than hobbits");
+        helper.assertTrue(Races.all().get(LotrPort.id("hobbit")).hunger() > 1.0, "hobbits aren't hungrier");
+        var tunes = com.porcupinestudios.lotrport.player.RaceTunes.get(helper.getLevel().getServer());
+        var tune = new com.porcupinestudios.lotrport.player.RaceTunes.Tune(0.667, -1, -0.75, 0, 0, 1.25,
+                java.util.Optional.of(hobbit)).with("insulation", 20);
+        tunes.set(LotrPort.id("hobbit"), tune);
+        helper.assertTrue(Races.climate(player).orElseThrow().insulation() == 20f, "the tuned insulation");
+        tunes.set(LotrPort.id("hobbit"), null);
+        helper.assertTrue(Races.climate(player).orElseThrow().insulation() == hobbit.insulation(), "tune not cleared");
+        helper.assertTrue(!com.porcupinestudios.lotrport.LotrConfig.RACE_SPAWN_AT_HOME.get(),
+                "choosing a race teleports players home again");
         helper.succeed();
     }
 }

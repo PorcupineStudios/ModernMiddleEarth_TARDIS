@@ -24,7 +24,9 @@ import org.slf4j.Logger;
 /**
  * Players' own skins converted to their race body ({@link RaceSkinRemap}), one texture per skin and body, made on the
  * render thread the first time it's drawn. What each body builds is {@code assets/<ns>/race_skin/<kind>.json}
- * ({@code hang}, {@code ear_y}); resource reloads drop every texture so changes show.
+ * ({@code hang}, {@code ear_y}, {@code ears}, {@code orcish}, {@code beard}); resource reloads drop every texture so
+ * changes show. A slim (Alex) skin's arms are widened, a woman's gets the chest box's texture, and a skin drawn at a
+ * multiple of 64 (HD skin mods) is sampled down to 64.
  */
 public final class RaceSkins {
     private static final Logger LOG = LogUtils.getLogger();
@@ -35,12 +37,17 @@ public final class RaceSkins {
 
     private RaceSkins() {}
 
-    /** The converted texture of {@code skin} for body {@code kind}, or empty if it can't be made (yet). */
-    public static Optional<ResourceLocation> get(ResourceLocation skin, String kind) {
+    /**
+     * The converted texture of {@code skin} for body {@code kind}, or empty if it can't be made (yet).
+     *
+     * @param slim the skin is a slim (Alex) one
+     * @param female the player's body is a woman's
+     */
+    public static Optional<ResourceLocation> get(ResourceLocation skin, String kind, boolean slim, boolean female) {
         if (!NpcModels.KINDS.contains(kind)) {
             return Optional.empty(); // the classic 64x32 body takes LOTR skins only
         }
-        String key = skin + "|" + kind;
+        String key = skin + "|" + kind + "|" + (slim ? "slim" : "wide") + "|" + (female ? "f" : "m");
         Optional<ResourceLocation> done = CACHE.get(key);
         if (done != null) {
             return done;
@@ -58,8 +65,12 @@ public final class RaceSkins {
         }
         Optional<ResourceLocation> made = Optional.empty();
         try (image) {
-            if (image.getWidth() == RaceSkinRemap.SIZE && image.getHeight() == RaceSkinRemap.SIZE) {
-                int[] out = RaceSkinRemap.convert(image.getPixelsRGBA(), rules(kind));
+            int w = image.getWidth();
+            if (w == image.getHeight() && w >= RaceSkinRemap.SIZE && w % RaceSkinRemap.SIZE == 0) {
+                RaceSkinRemap.Rules base = rules(kind);
+                RaceSkinRemap.Rules rules = new RaceSkinRemap.Rules(base.hairRows(), base.feet(), base.ears(),
+                        base.hang(), base.earY(), base.goblin(), base.orcish(), slim, female, base.beard());
+                int[] out = RaceSkinRemap.convert(sample(image), rules);
                 NativeImage converted = new NativeImage(RaceSkinRemap.SIZE, RaceSkinRemap.SIZE, false);
                 for (int y = 0; y < RaceSkinRemap.SIZE; y++) {
                     for (int x = 0; x < RaceSkinRemap.SIZE; x++) {
@@ -77,6 +88,23 @@ public final class RaceSkins {
         }
         CACHE.put(key, made);
         return made;
+    }
+
+    /** The image's pixels at 64 x 64 (an HD skin, 128 or more across, sampled every n-th pixel). */
+    private static int[] sample(NativeImage image) {
+        int[] all = image.getPixelsRGBA();
+        int w = image.getWidth();
+        if (w == RaceSkinRemap.SIZE) {
+            return all;
+        }
+        int step = w / RaceSkinRemap.SIZE;
+        int[] out = new int[RaceSkinRemap.SIZE * RaceSkinRemap.SIZE];
+        for (int y = 0; y < RaceSkinRemap.SIZE; y++) {
+            for (int x = 0; x < RaceSkinRemap.SIZE; x++) {
+                out[y * RaceSkinRemap.SIZE + x] = all[y * step * w + x * step];
+            }
+        }
+        return out;
     }
 
     /** Reads a texture back from the GPU (downloaded skins keep no copy of their pixels). */
@@ -112,8 +140,21 @@ public final class RaceSkins {
             return new RaceSkinRemap.Rules(NpcModels.hairRows(k), "hobbit".equals(k),
                     GsonHelper.getAsBoolean(json, "ears", "elf".equals(k)),
                     GsonHelper.getAsBoolean(json, "hang", true), GsonHelper.getAsInt(json, "ear_y", 2),
-                    "goblin".equals(k), json.has("orcish") ? orcish(json.getAsJsonObject("orcish")) : null);
+                    "goblin".equals(k), json.has("orcish") ? orcish(json.getAsJsonObject("orcish")) : null, false,
+                    false, json.has("beard") ? beard(json.getAsJsonObject("beard")) : null);
         });
+    }
+
+    /**
+     * The {@code beard} block of a body's rules: {@code mask} (12 rows of 32 characters over the hair box's sides, '#'
+     * for beard), {@code colour} ("#rrggbb", used when the skin has no hair colour), {@code female} (women have one).
+     */
+    private static RaceSkinRemap.Beard beard(JsonObject o) {
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        GsonHelper.getAsJsonArray(o, "mask").forEach(e -> rows.add(e.getAsString()));
+        int colour = colour(o, "colour");
+        return RaceSkinRemap.Beard.of(rows, colour != 0 ? colour : 0xFF223A5A, GsonHelper.getAsBoolean(o, "female",
+                false));
     }
 
     /**

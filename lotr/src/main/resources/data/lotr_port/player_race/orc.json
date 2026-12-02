@@ -1,1 +1,28 @@
-{"name": "Orc", "description": "Stooped servants of the Enemy.", "scale": 0.861, "attributes": {"minecraft:generic.attack_damage": 0.5}, "factions": ["lotr_port:mordor", "lotr_port:gundabad", "lotr_port:angmar"], "skin": "lotr_port:textures/entity/orc/player/orc.png", "alignment": {"lotr_port:mordor": 10.0}, "spawn": "lotr_port:barad_dur", "model": "orc", "order": 4, "own_skin": true}
+{
+  "name": "Orc",
+  "description": "Stooped servants of the Enemy.",
+  "scale": 0.861,
+  "attributes": {
+    "minecraft:generic.attack_damage": 0.5
+  },
+  "factions": [
+    "lotr_port:mordor",
+    "lotr_port:gundabad",
+    "lotr_port:angmar"
+  ],
+  "skin": "lotr_port:textures/entity/orc/player/orc.png",
+  "alignment": {
+    "lotr_port:mordor": 10.0
+  },
+  "spawn": "lotr_port:barad_dur",
+  "model": "orc",
+  "order": 4,
+  "own_skin": true,
+  "hunger": 1.15,
+  "temperature": {
+    "comfort_min": 0,
+    "comfort_max": 24,
+    "insulation": 4,
+    "heat_tolerance": 0
+  }
+}

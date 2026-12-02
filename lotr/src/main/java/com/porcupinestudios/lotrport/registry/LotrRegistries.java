@@ -55,6 +55,10 @@ public final class LotrRegistries {
     public static final Supplier<AttachmentType<String>> RACE = ATTACHMENTS.register("race",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
+    /** Whether the player chose a woman's body with their race (LOTR's women: chest, female skin); kept on death. */
+    public static final Supplier<AttachmentType<Boolean>> RACE_FEMALE = ATTACHMENTS.register("race_female",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     /** An operator's size for the player (race_admin screen), 0 = the race's own; kept on death. */
     public static final Supplier<AttachmentType<Float>> RACE_SCALE = ATTACHMENTS.register("race_scale",
             () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).copyOnDeath().build());

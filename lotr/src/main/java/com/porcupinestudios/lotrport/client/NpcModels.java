@@ -24,7 +24,9 @@ import net.minecraft.world.entity.LivingEntity;
  * <li>ear base 4 x 4 x 1 at (0, 32), ear tip 3 x 2 x 1 at (0, 37) (the left ear mirrors the right);</li>
  * <li>nose bridge 2 x 3 x 2 at (16, 32), hooked tip 2 x 1 x 1 at (16, 37).</li>
  * </ul>
- * 64x32 skins keep the classic humanoid.
+ * Every body has LOTR's female chest (a 6 x 3 x 2 box at (24, 0), a child of the body), shown only for a woman with
+ * no chestplate ({@link #fitArmor}); dwarf beards are painted into the hair box, as LOTR's are. 64x32 skins keep the
+ * classic humanoid.
  */
 public final class NpcModels {
     public static final List<String> KINDS = List.of("human", "hobbit", "dwarf", "elf", "orc", "uruk", "goblin");
@@ -53,11 +55,20 @@ public final class NpcModels {
         };
     }
 
-    /**
-     * Hides the race parts armour would cut through: hobbit feet under boots, elf ears under a helmet. Call before
-     * each render of a tall model, since one baked model is shared by everyone drawn on it.
-     */
+    /** {@link #fitArmor(HumanoidModel, LivingEntity, boolean)} for a man (NPCs: no women yet). */
     public static void fitArmor(HumanoidModel<?> model, LivingEntity entity) {
+        fitArmor(model, entity, false);
+    }
+
+    /**
+     * Hides the race parts armour would cut through: hobbit feet under boots, elf ears under a helmet; and shows the
+     * chest for a woman without a chestplate (LOTR's rule). Call before each render of a tall model, since one baked
+     * model is shared by everyone drawn on it.
+     */
+    public static void fitArmor(HumanoidModel<?> model, LivingEntity entity, boolean female) {
+        if (model.body.hasChild("chest")) {
+            model.body.getChild("chest").visible = female && entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        }
         boolean boots = !entity.getItemBySlot(EquipmentSlot.FEET).isEmpty();
         boolean helmet = !entity.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
         for (ModelPart leg : List.of(model.rightLeg, model.leftLeg)) {
@@ -75,6 +86,9 @@ public final class NpcModels {
     public static LayerDefinition tall(String kind) {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0f);
         PartDefinition root = mesh.getRoot();
+        // LOTR's female chest, out from the front of the body; hidden unless fitArmor shows it
+        root.getChild("body").addOrReplaceChild("chest", CubeListBuilder.create().texOffs(24, 0)
+                .addBox(-3f, 2f, -4f, 6, 3, 2), PartPose.ZERO);
         if (hairRows(kind) > 0) {
             int hair = hairRows(kind);
             root.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(0, 32)

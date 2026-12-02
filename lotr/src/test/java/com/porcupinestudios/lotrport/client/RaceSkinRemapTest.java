@@ -132,6 +132,120 @@ class RaceSkinRemapTest {
     }
 
     @Test
+    void slimArmsAreWidenedToFour() {
+        int[] p = skin();
+        int a = abgr(10, 20, 30), b = abgr(40, 50, 60), c = abgr(70, 80, 90);
+        // a slim arm's front, 3 wide at (44, 20): one colour per column
+        fill(p, 44, 20, 1, 12, a);
+        fill(p, 45, 20, 1, 12, b);
+        fill(p, 46, 20, 1, 12, c);
+        fill(p, 47, 20, 4, 12, LEG); // its left side
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(0, false, false, true, 2, false, null, true,
+                false, null));
+        assertEquals(a, at(out, 44, 25));
+        assertEquals(b, at(out, 45, 25), "the middle column");
+        assertEquals(b, at(out, 46, 25), "doubled");
+        assertEquals(c, at(out, 47, 25));
+        assertEquals(LEG, at(out, 48, 25), "the left side moves over by one");
+        assertEquals(LEG, at(out, 51, 25));
+    }
+
+    private static final RaceSkinRemap.Beard BEARD = RaceSkinRemap.Beard.of(java.util.List.of(
+            "", "", "", "", "", "",
+            "........#......................." , // row 6: a front pixel over the jaw
+            "", "",
+            "........########................"), // row 9: below the chin
+            abgr(90, 58, 34), false);
+
+    @Test
+    void dwarfBeardTakesTheHairColour() {
+        int[] p = human();
+        int hair = abgr(200, 160, 60); // blond, on the hat's top
+        fill(p, 40, 0, 8, 8, hair);
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(12, false, false, true, 2, false, null, false,
+                false, BEARD));
+        int jaw = at(out, 8, 46);
+        int chin = at(out, 12, 49);
+        assertTrue(RaceSkinRemap.hsv(jaw)[0] > 0.1f && RaceSkinRemap.hsv(jaw)[0] < 0.15f, "beard in the hair's hue");
+        assertTrue(RaceSkinRemap.hsv(chin)[1] > 0.6f, "a blond beard, not the fallback brown");
+        assertEquals(0, at(out, 12, 50), "only the mask's pixels");
+        int[] woman = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(12, false, false, true, 2, false, null, false,
+                true, BEARD));
+        assertEquals(0, at(woman, 12, 49), "no beard for a woman unless the rules give one");
+    }
+
+    @Test
+    void baldDwarfGetsTheFallbackBeard() {
+        int[] p = human();
+        fill(p, 32, 0, 32, 16, 0); // no hat
+        fill(p, 8, 0, 8, 8, abgr(200, 150, 110)); // a bald, skin-coloured crown
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(12, false, false, true, 2, false, null, false,
+                false, BEARD));
+        float[] chin = RaceSkinRemap.hsv(at(out, 12, 49));
+        float[] fallback = RaceSkinRemap.hsv(abgr(90, 58, 34));
+        assertEquals(Math.round(fallback[0] * 100), Math.round(chin[0] * 100), "the race's beard colour");
+    }
+
+    @Test
+    void womenGetTheChestFromTheShirt() {
+        int[] p = human();
+        int shirt = abgr(40, 120, 200);
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(16, false, false, true, 2, false, null, false,
+                true, null));
+        assertEquals(shirt, at(out, 28, 3), "chest front");
+        assertEquals(shirt, at(out, 28, 0), "chest top");
+        assertEquals(RaceSkinRemap.shade(shirt, 0.8f), at(out, 34, 1), "chest bottom, shaded");
+        int[] man = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(16, false, false, true, 2, false, null));
+        assertEquals(0, at(man, 28, 3), "no chest texture for a man");
+    }
+
+    @Test
+    void orcishWorksUnderAMaskAndWithoutEyeWhites() {
+        int[] p = human();
+        int scarf = abgr(30, 30, 35);
+        fill(p, 0, 13, 32, 3, scarf); // a black scarf over the lower face, round the head
+        fill(p, 9, 12, 2, 1, abgr(60, 40, 30)); // dark eyes, no whites
+        fill(p, 13, 12, 2, 1, abgr(60, 40, 30));
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(0, false, false, false, 2, false, ORC));
+        assertEquals(27, Math.round(RaceSkinRemap.hsv(at(out, 11, 9))[0] * 100), "the brow is still orc skin");
+        boolean glow = at(out, 9, 12) == EYES || at(out, 10, 12) == EYES;
+        assertTrue(glow, "the eyes glow without whites");
+        assertTrue(at(out, 9, 13) != EYES && at(out, 9, 14) != EYES, "not on the scarf");
+    }
+
+    @Test
+    void aBeardOrFringeDoesNotSetTheSkinTone() {
+        int[] p = human();
+        int beard = abgr(70, 45, 30);
+        fill(p, 8, 13, 8, 3, beard); // a dark beard over the lower face
+        fill(p, 8, 8, 8, 2, beard); // and a fringe
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(0, false, false, false, 2, false, ORC));
+        float[] cheek = RaceSkinRemap.hsv(at(out, 8, 11));
+        assertEquals(27, Math.round(cheek[0] * 100), "the cheek is orc skin");
+        assertTrue(Math.abs(cheek[2] - 0.5f) < 0.06f, "at the orc brightness: " + cheek[2]);
+    }
+
+    @Test
+    void paleFacesKeepTheirEyeWhites() {
+        int[] p = human();
+        fill(p, 0, 8, 32, 8, abgr(250, 225, 205)); // a very pale face
+        fill(p, 9, 12, 1, 1, abgr(255, 255, 255));
+        fill(p, 14, 12, 1, 1, abgr(255, 255, 255));
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(0, false, false, false, 2, false, ORC));
+        assertEquals(EYES, at(out, 9, 12), "eye whites glow on a pale face too");
+    }
+
+    @Test
+    void beigeClothesStayClothes() {
+        int[] p = human();
+        int vest = abgr(170, 140, 80); // tan cloth, near the skin's colour (within the face's tolerance)
+        fill(p, 20, 20, 8, 12, vest);
+        int[] out = RaceSkinRemap.convert(p, new RaceSkinRemap.Rules(0, false, false, false, 2, false, ORC));
+        float h = RaceSkinRemap.hsv(at(out, 24, 26))[0];
+        assertTrue(h < 0.2f, "the vest keeps its own hue, not the orc tone: " + h);
+    }
+
+    @Test
     void noHairKeepsTheVanillaHat() {
         int[] out = RaceSkinRemap.convert(skin(), new RaceSkinRemap.Rules(0, false, false, true, 2, false, null));
         assertEquals(HAT, at(out, 40, 8));

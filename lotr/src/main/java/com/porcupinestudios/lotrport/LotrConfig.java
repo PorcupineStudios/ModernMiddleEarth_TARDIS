@@ -43,6 +43,39 @@ public final class LotrConfig {
             .comment("Players may choose again with /lotr_race after they have a race (operators always may).")
             .define("race.allowChange", false);
 
+    public static final ModConfigSpec.BooleanValue RACE_SPAWN_AT_HOME = BUILDER
+            .comment("A player's first race sends them to that race's home waypoint (player_race \"spawn\") and sets",
+                    "their respawn there. Off: they stay where they are (the race still sets starting alignment).")
+            .define("race.spawnAtHome", false);
+
+    public static final ModConfigSpec.BooleanValue RACE_TEMPERATURE = BUILDER
+            .comment("Races feel the temperature in Middle-earth (player_race \"temperature\": comfortable range,",
+                    "insulation, heat tolerance): past it they get hungry faster, then frost (cold) or Weakness",
+                    "(heat). Turn off when another mod (Cold Sweat, Tough As Nails) does temperature.")
+            .define("race.temperature", true);
+
+    public static final ModConfigSpec.DoubleValue RACE_SHELTER = BUILDER
+            .comment("Under a roof (no sky overhead) the felt temperature moves this far towards 15 C (0-1).")
+            .defineInRange("race.shelter", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue RACE_FIRE_WARMTH = BUILDER
+            .comment("Degrees C a fire, campfire, lit furnace or lava (block tag lotr_port:warms_players) adds right",
+                    "beside it, fading to nothing at race.fireRadius.")
+            .defineInRange("race.fireWarmth", 14.0, 0.0, 60.0);
+
+    public static final ModConfigSpec.IntValue RACE_FIRE_RADIUS = BUILDER
+            .comment("How far a fire warms, in blocks.")
+            .defineInRange("race.fireRadius", 4, 1, 8);
+
+    public static final ModConfigSpec.DoubleValue RACE_WET_CHILL = BUILDER
+            .comment("Degrees C colder when in water or rain.")
+            .defineInRange("race.wetChill", 5.0, 0.0, 30.0);
+
+    public static final ModConfigSpec.DoubleValue RACE_LEATHER_INSULATION = BUILDER
+            .comment("Degrees C of insulation per worn piece of warm clothing (item tag",
+                    "minecraft:freeze_immune_wearables: leather armour).")
+            .defineInRange("race.leatherInsulation", 2.0, 0.0, 20.0);
+
     public static final ModConfigSpec.BooleanValue POISON_SHOWN_TO_ALL = BUILDER
             .comment("A poisoned drink says \"Poisoned!\" (in the hand and on Jade) to everyone, not only to whoever",
                     "poisoned it (LOTR: only the poisoner)")

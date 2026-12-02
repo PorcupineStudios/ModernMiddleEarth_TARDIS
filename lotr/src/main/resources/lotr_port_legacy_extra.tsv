@@ -29,3 +29,7 @@ lotr_port/textures/entity/cape/dorwinion_captain.png	assets/lotr/cape/dorwinionC
 lotr_port/textures/entity/cape/dorwinion_elf_captain.png	assets/lotr/cape/dorwinionElfCaptain.png
 lotr_port/textures/entity/cape/gandalf.png	assets/lotr/cape/gandalf.png
 lotr_port/textures/entity/cape/gandalf_santa.png	assets/lotr/cape/santa.png
+lotr_port/textures/entity/dwarf/dwarf_female/0.png	assets/lotr/mob/dwarf/dwarf_female/0.png
+lotr_port/textures/entity/elf/galadhrim_female/0.png	assets/lotr/mob/elf/galadhrim_female/0.png
+lotr_port/textures/entity/hobbit/hobbit_female/0.png	assets/lotr/mob/hobbit/hobbit_female/0.png
+lotr_port/textures/entity/gondor/gondor_female/0.png	assets/lotr/mob/gondor/gondor_female/0.png
