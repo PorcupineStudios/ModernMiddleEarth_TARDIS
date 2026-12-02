@@ -108,9 +108,9 @@ moment's value. An empty server no longer spends the world's ore. Config `halfli
 - **The value function and the played-time clock go in `api`** (`time/PlayedClock`, `time/Fading`), so any mod can
   make a fading resource, and a GameTest checks them like `ChronologyTest`.
 - **Draining in the past**: a cell drains a block at the value of the moment its holder is in (`Providers.timeOf`).
-  With past worlds built from the seed plus logged changes, a block someone drains later in the present is still ore in
-  the past, so draining it there is a duplicate and raises paradox (see the paradox plan); draining ore nobody ever
-  touches later is free and carries home.
+  Past worlds are the present turned back by the block recorder, so a block someone drains later in the present is
+  still ore in the past; draining it there is a duplicate and raises paradox (`ringbearer_api:drain`, priced per unit
+  in the API's paradox settings; see the paradox plan). Draining ore nobody touches later is free and carries home.
 - **Dropped from 1.7.10**: the Radiation/AE2/RFTools generator chain, the Entangled Chest, Genesis Seed, Waystone
   charm and the Stasis Crate (no stored-energy decay, so nothing to protect). Kept as ideas for later layers.
 
@@ -121,3 +121,31 @@ moment's value. An empty server no longer spends the world's ore. Config `halfli
    the ore finder; GameTest: a cell drains a block at the moment's value; a traveller in hour 1 gets hour 1's value.
 3. `api` tags + `tardis` costs and trip fuel through them; GameTest: a cost paid with a tagged cell.
 4. Lang names and textures (Aaron's art; placeholders until then).
+
+## 6. Built (2026-12-02, PR #171)
+
+Kayla: "Continue, finish". Names and numbers as in section 3; all of them are data.
+
+- `api`: `time/Fading`, `time/PlayedClock` (step 1, earlier), and the data component `ringbearer_api:time_charge`
+  (`time/TimeCharge`: tier, energy, capacity; `ApiComponents`). Any item holding it is time energy: `TimeCharge.total`
+  and `take` add up and spend a tier across an inventory. Item tags `ringbearer_api:time_charged` and
+  `time_charged/tier_<n>` (the paradox settings value carried time energy through them).
+- `lotr/halflife`: blocks `ithilite_ore`, `westernesse_crystal_ore`, `treelight_shard_ore`, `song_stone`,
+  `depleted_rock`; item `charge_cell` (one item, bound to the first energy it drains); creative tab "Fading of the
+  Ages". Tier files `data/lotr_port/half_life/*.json` (`block`, `tier`, `energy`, `fading`, `cell_capacity`: 2,000
+  Moonlight, 20,000 Westlight, 20,000 Treelight, 100,000 Song). Using a cell on an ore drains its worth at the holder's
+  moment (`Providers.timeOf`, so a traveller drains the past's worth), records the change as the player's, and leaves
+  depleted rock. In a past the drain goes to the paradox meter first (refused at collapse level).
+- Worldgen: vanilla `minecraft:ore` features in `worldgen/{configured,placed}_feature/half_life/`, biome lists in
+  `tags/worldgen/biome/half_life/`, one `neoforge:add_features` modifier each. Ithilite: 6 veins of 8 per chunk, y 0-60,
+  the mountains and downs of Eriador and the Misty Mountains. Westernesse crystal: 3 of 5, y -40 to 20, the coasts,
+  the Ered Luin and Gondor's hills. Treelight: 1 vein of 3 in 1 chunk of 3, y -60 to -20, the great ranges. Song-stone:
+  1 vein of 2 in 1 chunk of 12 at the bottom of the world everywhere (worth 0 until deep time is built).
+- `tardis`: cost files take `"energy": [{"tier": n, "amount": a}]`; trip fuel is Treelight (`time_travel.fuel_*` in
+  `tuning/main.json`: 200 + 50 per day back, at most 5,000).
+- Textures are placeholders (vanilla calcite, prismarine, glowstone, amethyst, tuff, echo shard) until Aaron's art.
+- GameTests: `lotr` `HalfLifeTests` (the tiers load with these numbers and fade in turn; a cell drains a block at its
+  worth and refuses another energy), `tardis` `TimeEnergyTests`.
+- Not built: the ore finder, lamps, the vortex drive and time-control costs in energy (the `energy` field is ready;
+  no cost file uses it yet), deep time. The cell's recipe (`recipe/own/charge_cell.json`: copper, glass panes, an
+  amethyst shard) is a stand-in.

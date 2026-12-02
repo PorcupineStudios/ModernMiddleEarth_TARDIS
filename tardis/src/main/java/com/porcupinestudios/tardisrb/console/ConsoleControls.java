@@ -531,6 +531,11 @@ public final class ConsoleControls {
                     target.getX(), target.getZ()), target.getZ());
         }
         BlockPos aim = target;
+        java.util.Optional<net.minecraft.network.chat.Component> unfuelled =
+                com.porcupinestudios.tardisrb.time.TimeTravel.payFuel(server, tardis, player);
+        if (unfuelled.isPresent()) {
+            return new Flight.Outcome(unfuelled, Optional.empty());
+        }
         java.util.function.Supplier<Flight.Outcome> fly = () -> {
             Flight.Outcome out;
             if (player.isPresent() && TardisContent.tuning().vortex().enabled()

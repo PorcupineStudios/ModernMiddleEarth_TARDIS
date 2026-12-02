@@ -3,6 +3,8 @@
   "values": [
     "lotr_port:heart_of_the_mountain",
     "lotr_port:obsidian_stalactite",
-    "lotr_port:obsidian_stalagmite"
+    "lotr_port:obsidian_stalagmite",
+    "lotr_port:treelight_shard_ore",
+    "lotr_port:song_stone"
   ]
 }

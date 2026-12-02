@@ -570,14 +570,26 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
     /**
      * Time travel ({@code time/TimeTravel}): a target less than {@code present_within} ticks ago is the present (the
-     * TARDIS brings its travellers home).
+     * TARDIS brings its travellers home). A trip into the past burns time energy of {@code fuel_tier} (half-life
+     * energy: Treelight in the LOTR port) from the pilot's cells: {@code fuel_base} + {@code fuel_per_day} x days back,
+     * at most {@code fuel_max}. 0 = free.
      */
-    public record TimeTravelTuning(long presentWithin) {
-        static final TimeTravelTuning DEFAULT = new TimeTravelTuning(100);
+    public record TimeTravelTuning(long presentWithin, int fuelTier, long fuelBase, long fuelPerDay, long fuelMax) {
+        static final TimeTravelTuning DEFAULT = new TimeTravelTuning(100, 3, 0, 0, 0);
         static final Codec<TimeTravelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.optionalFieldOf("present_within", DEFAULT.presentWithin)
-                        .forGetter(TimeTravelTuning::presentWithin))
+                        .forGetter(TimeTravelTuning::presentWithin),
+                Codec.intRange(1, 64).optionalFieldOf("fuel_tier", DEFAULT.fuelTier).forGetter(TimeTravelTuning::fuelTier),
+                Codec.LONG.optionalFieldOf("fuel_base", DEFAULT.fuelBase).forGetter(TimeTravelTuning::fuelBase),
+                Codec.LONG.optionalFieldOf("fuel_per_day", DEFAULT.fuelPerDay).forGetter(TimeTravelTuning::fuelPerDay),
+                Codec.LONG.optionalFieldOf("fuel_max", DEFAULT.fuelMax).forGetter(TimeTravelTuning::fuelMax))
                 .apply(i, TimeTravelTuning::new));
+
+        /** The fuel for a trip {@code back} ticks into the past. */
+        public long fuel(long back) {
+            long f = fuelBase + fuelPerDay * Math.max(0, back) / 24_000;
+            return fuelMax > 0 ? Math.min(fuelMax, f) : f;
+        }
     }
 
     /**

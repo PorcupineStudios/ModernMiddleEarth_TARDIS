@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#lotr_port:half_life/ithilite",
+  "features": [
+    "lotr_port:half_life/ithilite"
+  ],
+  "step": "underground_ores"
+}

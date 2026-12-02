@@ -62,8 +62,7 @@ final class PastActions {
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (e.getSource().getEntity() instanceof ServerPlayer p && !(e.getEntity() instanceof ServerPlayer)) {
                 past(p).ifPresent(past -> judge(p, ParadoxAction.other(p, past, ParadoxAction.KILL, 1,
-                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType())
-                                + (e.getEntity().hasCustomName() ? "|named" : ""))));
+                        ParadoxAction.killSubject(e.getEntity()))));
             }
         });
     }

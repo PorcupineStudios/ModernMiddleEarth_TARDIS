@@ -264,7 +264,13 @@ HAND = {
                                      # content/goblin/GoblinBlocks (converter/goblin_blocks.py)
                                      "goblin_planks", "goblin_plank_slab", "goblin_plank_stairs", "lashed_post",
                                      "goblin_scaffold", "rope_bridge"],
-    "minecraft:block/mineable/pickaxe": ["goblin_cage", "goblin_brazier"],
+    "minecraft:block/mineable/pickaxe": ["goblin_cage", "goblin_brazier",
+                                         # halflife/HalfLife (docs/plans/half-life-ores.md)
+                                         "ithilite_ore", "westernesse_crystal_ore", "treelight_shard_ore",
+                                         "song_stone", "depleted_rock"],
+    "minecraft:block/needs_stone_tool": ["ithilite_ore", "depleted_rock"],
+    "minecraft:block/needs_iron_tool": ["westernesse_crystal_ore"],
+    "minecraft:block/needs_diamond_tool": ["treelight_shard_ore", "song_stone"],
     "minecraft:block/mineable/hoe": ["spider_egg_sac", "goblin_straw", "rope_rail"],  # spider_egg_sac: lair/EggSacBlock
     "minecraft:block/mineable/shovel": ["porch_floor"],
     "minecraft:block/planks": ["goblin_planks"],

@@ -294,7 +294,11 @@
     "reach": 3
   },
   "time_travel": {
-    "_comment": "Time travel (tardis/docs/time-travel.md): a target less than present_within game ticks ago is the present.",
-    "present_within": 100
+    "_comment": "Time travel (tardis/docs/time-travel.md): a target less than present_within game ticks ago is the present. A trip into the past burns fuel_base + fuel_per_day x days back (at most fuel_max) time energy of fuel_tier (3: Treelight) from the pilot's cells.",
+    "present_within": 100,
+    "fuel_tier": 3,
+    "fuel_base": 200,
+    "fuel_per_day": 50,
+    "fuel_max": 5000
   }
 }

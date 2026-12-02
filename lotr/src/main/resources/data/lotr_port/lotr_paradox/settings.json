@@ -1,0 +1,9 @@
+{
+  "npc": 0.25,
+  "named": 3,
+  "captain": 2,
+  "trader": 1,
+  "hired": 5,
+  "types": {},
+  "alignment_per_point": 0.05
+}

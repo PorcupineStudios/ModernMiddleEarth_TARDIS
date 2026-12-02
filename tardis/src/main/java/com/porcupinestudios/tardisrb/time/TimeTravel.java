@@ -252,6 +252,30 @@ public final class TimeTravel extends SavedData {
         }
     }
 
+    /**
+     * Burns the time energy a trip into the past needs ({@code time_travel.fuel_*}) from the pilot's cells. Gives why
+     * not when they carry too little (a creative pilot, a trip to the present, or no pilot pays nothing).
+     */
+    public static Optional<Component> payFuel(MinecraftServer server, TardisRecord tardis,
+            Optional<ServerPlayer> pilot) {
+        OptionalLong target = targetPast(server, tardis, List.of());
+        if (target.isEmpty() || pilot.isEmpty() || pilot.get().getAbilities().instabuild) {
+            return Optional.empty();
+        }
+        var t = TardisContent.tuning().timeTravel();
+        long fuel = t.fuel(now(server) - target.getAsLong());
+        if (fuel <= 0) {
+            return Optional.empty();
+        }
+        var inv = pilot.get().getInventory();
+        if (!com.porcupinestudios.ringbearer.api.time.TimeCharge.take(inv, t.fuelTier(), fuel)) {
+            return Optional.of(Component.translatableWithFallback("tardis_rb.time.fuel",
+                    "The time rotor needs %s time energy of tier %s for that trip (you carry %s)", fuel, t.fuelTier(),
+                    com.porcupinestudios.ringbearer.api.time.TimeCharge.total(inv, t.fuelTier())));
+        }
+        return Optional.empty();
+    }
+
     /** The console of a TARDIS, if it has an interior and the console stands. */
     public static Optional<ConsoleBlockEntity> console(MinecraftServer server, TardisRecord tardis) {
         Optional<ServerLevel> interior = Interiors.level(server);

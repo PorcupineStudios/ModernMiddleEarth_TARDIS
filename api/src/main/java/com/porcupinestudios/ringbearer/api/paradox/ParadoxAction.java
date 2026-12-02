@@ -31,7 +31,9 @@ public record ParadoxAction(ServerPlayer player, Past past, ResourceLocation kin
     public static final ResourceLocation TAKE = RingBearerApi.id("take");
     /** Energy drained from a fading block (half-life ore); {@code amount} is the energy. */
     public static final ResourceLocation DRAIN = RingBearerApi.id("drain");
+    /** A creature killed; {@code subject} is {@link #killSubject}: {@code <entity type>|<uuid>[|named]}. */
     public static final ResourceLocation KILL = RingBearerApi.id("kill");
+    /** Alignment (or any standing) moved; {@code amount} is the change, {@code subject} the faction. */
     public static final ResourceLocation ALIGNMENT = RingBearerApi.id("alignment");
     /** Items carried home to the present. */
     public static final ResourceLocation CARRY = RingBearerApi.id("carry");
@@ -45,5 +47,31 @@ public record ParadoxAction(ServerPlayer player, Past past, ResourceLocation kin
             String subject) {
         return new ParadoxAction(player, past, kind, player.serverLevel(), Optional.empty(),
                 Blocks.AIR.defaultBlockState(), List.of(), amount, subject);
+    }
+
+    /**
+     * The subject of a {@link #KILL}: {@code <entity type>|<uuid>}, then {@code |named} for a creature with a name. A
+     * rule may look the entity up by its uuid in {@link #level()} while the death is judged (it is still there).
+     */
+    public static String killSubject(net.minecraft.world.entity.Entity entity) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()) + "|"
+                + entity.getUUID() + (entity.hasCustomName() ? "|named" : "");
+    }
+
+    /** The entity type part of a {@link #KILL} subject. */
+    public static String killedType(String subject) {
+        int bar = subject.indexOf('|');
+        return bar < 0 ? subject : subject.substring(0, bar);
+    }
+
+    /** The uuid part of a {@link #KILL} subject, if it has one. */
+    public static java.util.Optional<java.util.UUID> killedId(String subject) {
+        String[] parts = subject.split("\\|");
+        try {
+            return parts.length > 1 ? java.util.Optional.of(java.util.UUID.fromString(parts[1]))
+                    : java.util.Optional.empty();
+        } catch (IllegalArgumentException e) {
+            return java.util.Optional.empty();
+        }
     }
 }
