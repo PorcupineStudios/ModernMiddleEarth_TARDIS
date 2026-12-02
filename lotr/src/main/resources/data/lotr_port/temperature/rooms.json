@@ -1,5 +1,5 @@
 {
-  "comment": "Rooms (survival/Rooms, lotr/docs/temperature.md): the air round a player is flood-filled up to max_volume blocks and max_radius; leaks are open doors and trapdoors and 'leaky' blocks (x leak_weight) and air under the open sky (x sky_weight); more than max_sky cells of sky, or running past the volume or radius, is outdoors. shelter = 1 - leak_gain x the leaks' share of the room's bounds. The room draws the air toward settings' shelter_temp by shelter x (1 - e^(-walls' insulation x wall_k)); its fires warm all of it by their power (heat x radius) / cube root of its volume x room_heat x shelter. Walls: first matching pattern (#tag or id with *), else wall_default. Underground (any cave, mine or Moria, however large): the solid blocks over the head, none counting under underground_from, fully insulated at underground_full: the air is drawn to settings' cave_temp and the wind is gone.",
+  "comment": "Rooms (survival/Rooms, lotr/docs/temperature.md): the air round a player is flood-filled up to max_volume blocks and max_radius; leaks are open doors and trapdoors and 'leaky' blocks (x leak_weight) and air under the open sky (x sky_weight); more than max_sky cells of sky, or running past the volume or radius, is outdoors. shelter = 1 - leak_gain x the leaks' share of the room's bounds. The room draws the air toward settings' shelter_temp by shelter x (1 - e^(-walls' insulation x wall_k)); its fires warm all of it by their power (heat x radius) / cube root of its volume x room_heat x shelter. Walls: first matching pattern (#tag or id with *), else wall_default. Underground (any cave, mine or Moria, however large): the solid blocks over the head, none counting under underground_from, fully insulated at underground_full, times the share of underground_rays level rays (underground_ray long) from the head that don't reach air under the open sky (a thick roof over open ground is no cave): the air is drawn to settings' cave_temp and the wind is gone.",
   "max_volume": 1500,
   "max_radius": 24,
   "max_sky": 3,
@@ -49,5 +49,7 @@
   },
   "underground_from": 2,
   "underground_full": 8,
-  "underground_scan": 24
+  "underground_scan": 24,
+  "underground_rays": 8,
+  "underground_ray": 16
 }

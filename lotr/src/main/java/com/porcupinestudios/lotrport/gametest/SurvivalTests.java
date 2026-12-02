@@ -288,19 +288,52 @@ public final class SurvivalTests {
         helper.succeed();
     }
 
-    /** Underground is insulated: rock overhead counts, a one-block roof does not; no flood fill needed (Moria). */
+    /**
+     * Underground is insulated: rock overhead and round about counts; a one-block roof does not, nor a thick roof
+     * over open ground; no flood fill needed (Moria).
+     */
     @GameTest(template = EMPTY, batch = "survival_rooms", timeoutTicks = 100)
     public static void undergroundIsInsulated(GameTestHelper helper) {
         BlockPos head = new BlockPos(5, 2, 5);
+        // a thick roof on open sides: nine blocks of stone, 3x3, over the head, nothing round about (30 blocks up,
+        // above the barrier ceiling the test framework puts over its structures, where the sky is open)
+        BlockPos high = head.above(30);
+        for (int y = 2; y <= 10; y++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    helper.setBlock(high.offset(dx, y, dz), Blocks.STONE);
+                }
+            }
+        }
+        double thickRoof = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(high));
+        for (int y = 2; y <= 10; y++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    helper.setBlock(high.offset(dx, y, dz), Blocks.AIR);
+                }
+            }
+        }
         helper.setBlock(head.above(2), Blocks.STONE);
         double roof = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
         for (int y = 3; y <= 12; y++) {
             helper.setBlock(head.atY(y + 0), Blocks.STONE);
         }
         helper.setBlock(head.above(), Blocks.AIR); // headroom
+        // and the earth round about: a stone tunnel two blocks long either way, closed at its ends
+        for (int x = 2; x <= 8; x++) {
+            for (int z = 2; z <= 8; z++) {
+                for (int y = 1; y <= 12; y++) {
+                    if (!(z == 5 && y >= 2 && y <= 3 && x >= 3 && x <= 7)) {
+                        helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                    }
+                }
+            }
+        }
         double rock = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
-        LotrPort.LOG.info("[survival] underground: under a one-block roof {}, under nine blocks of rock {}", roof, rock);
-        helper.assertTrue(roof == 0 && rock == 1, "underground: roof " + roof + ", rock " + rock);
+        LotrPort.LOG.info("[survival] underground: under a one-block roof {}, a nine-block roof on open ground {}, in a"
+                + " tunnel in the rock {}", roof, thickRoof, rock);
+        helper.assertTrue(roof == 0 && thickRoof == 0 && rock == 1,
+                "underground: roof " + roof + ", thick roof " + thickRoof + ", rock " + rock);
         helper.succeed();
     }
 }

@@ -119,8 +119,12 @@ Built as a flood fill with leak detection:
   `underground_from` (2), full at `underground_full` (8). Underground the air is drawn to `cave_temp` (11 C) and the
   wind is gone, however large the cave: the flood fill gives up on mines and Moria (its levels lie under 14 blocks of
   cover or more, `lotr/docs/delves.md`), the earth insulates them. Rock, not a roof: a house's one-block roof counts
-  one (the old rule took the heightmap's depth, which made any roof four blocks up half a cave). GameTest
-  `undergroundIsInsulated`.
+  one (the old rule took the heightmap's depth, which made any roof four blocks up half a cave). And shut in round
+  about (`Rooms.enclosed`, Nora: "what if the player just builds a 9 block thick roof"): times the share of
+  `underground_rays` (8) level rays from the head that meet a solid block, or run `underground_ray` (16) blocks,
+  before reaching air under the open sky. A thick roof on open ground is no cave (0); a cave's mouth lets some outside
+  in; a walled bunker counts, as it should. GameTest `undergroundIsInsulated` (built 30 blocks up: the test framework
+  roofs its structures with barriers, so nothing inside one is under open sky).
 - Rescanned when the player moves a block or every `rescan_ticks`. `/lotr_temperature` shows the room. GameTest
   `roomsKeepOutTheWeather`.
 

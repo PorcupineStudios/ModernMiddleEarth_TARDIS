@@ -144,7 +144,8 @@ public final class Rooms {
     /**
      * How far underground a place is (0-1): the solid blocks over the head up to the surface (looking up to
      * {@code underground_scan}), none counting under {@code underground_from} and fully at {@code underground_full}.
-     * Rock overhead, not a house's roof: a one-block roof counts one. Caves, mines and Moria however large, which the
+     * Rock overhead, not a house's roof: a one-block roof counts one; and shut in round about ({@link #enclosed}), so a
+ * thick roof built over open ground is no cave. Caves, mines and Moria however large, which the
      * flood fill gives up on, are insulated by the earth round them.
      */
     public static double underground(ServerLevel level, BlockPos head) {
@@ -161,7 +162,41 @@ public final class Rooms {
         }
         double from = num("underground_from", 2);
         double full = num("underground_full", 8);
-        return Math.clamp((solid - from) / Math.max(1, full - from), 0, 1);
+        double cover = Math.clamp((solid - from) / Math.max(1, full - from), 0, 1);
+        return cover == 0 ? 0 : cover * enclosed(level, head);
+    }
+
+    /**
+     * How shut in by the earth a place is (0-1): the share of {@code underground_rays} level rays from the head that
+     * meet a solid block, or run {@code underground_ray} blocks, before reaching air under the open sky. A thick roof
+     * on open sides is no cave; a cave's mouth lets some of the outside in; a sealed bunker counts.
+     */
+    public static double enclosed(ServerLevel level, BlockPos head) {
+        int rays = Math.max(1, (int) num("underground_rays", 8));
+        double length = num("underground_ray", 16);
+        int shut = 0;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int k = 0; k < rays; k++) {
+            double a = 2 * Math.PI * k / rays;
+            double dx = Math.cos(a);
+            double dz = Math.sin(a);
+            boolean out = false;
+            for (double d = 0.5; d <= length; d += 0.5) {
+                m.set(head.getX() + 0.5 + dx * d, head.getY(), head.getZ() + 0.5 + dz * d);
+                if (!level.isLoaded(m)) {
+                    break;
+                }
+                if (!passes(level, m, level.getBlockState(m))) {
+                    break; // the earth (or a wall)
+                }
+                if (open(level, m)) {
+                    out = true;
+                    break;
+                }
+            }
+            shut += out ? 0 : 1;
+        }
+        return shut / (double) rays;
     }
 
     /** Whether a block of air has no roof over it (the heightmap, which follows each block placed, unlike sky light). */
