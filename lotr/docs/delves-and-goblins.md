@@ -31,8 +31,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   and posture offsets added after vanilla's animation, so walk, swing, crouch and ride stay vanilla's; held items keep
   their shape), plus bat ears and a hooked nose in the rows under y 32 (layout in `NpcModels`). Vanilla's `setupAnim`
   never resets `head.z`/`body.z`: set them, don't add to them.
-- NPCs `goblin`, `goblin_archer`, `great_goblin` (hand-written, `NpcTests.HAND_MADE`): skins painted by
-  `converter/goblin_skins.py` (`textures/entity/goblin/`: 8 warriors, 4 hooded archers, the crowned Great Goblin;
+- NPCs `goblin`, `goblin_archer`, `great_goblin` (hand-written, `NpcTests.HAND_MADE`; since 2026-12-02 the Great
+  Goblin is a big rigged creature of his own, `rig/goblin_king.json`, see `rig.md`): skins painted by
+  `converter/goblin_skins.py` (`textures/entity/goblin/`: 8 warriors, 4 hooded archers, the crowned Great Goblin (unused now);
   colours matched to Goblin Town's blocks), orc name bank and speech. Goblin Town's spawns and the Front Porch's
   ambush are goblins. `converter/body_preview.py` draws a skin on the goblin body (or the humanoid) outside the game.
 - Player race `goblin` (`player_race/goblin.json`: scale 0.8, a little faster, 2 less health, home Goblin Town,

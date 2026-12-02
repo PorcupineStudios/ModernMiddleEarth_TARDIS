@@ -1,0 +1,111 @@
+{
+  "delves": ["lotr_port:goblin_town", "lotr_port:goblin_towns"],
+  "zones": ["town", "throne", "landing", "tunnels"],
+  "exits": ["back_door"],
+  "exit_radius": 4,
+  "start": {
+    "after_boss": ["lotr_port:great_goblin"],
+    "after_boss_delay": 60,
+    "alarm_kills": 4,
+    "alarm_window": 600,
+    "alarm_npcs": ["lotr_port:goblin", "lotr_port:goblin_archer"],
+    "join_radius": 48,
+    "cooldown": 2400
+  },
+  "pursuers": {
+    "npcs": [
+      {"npc": "lotr_port:goblin", "weight": 5},
+      {"npc": "lotr_port:goblin_archer", "weight": 1}
+    ],
+    "wave_base": 3,
+    "wave_per_player": 2,
+    "wave_growth": 0.5,
+    "max_alive": 14,
+    "max_alive_per_player": 6,
+    "first_wave": 20,
+    "wave_interval": 220,
+    "wave_interval_min": 90,
+    "wave_ramp": 0.9,
+    "wave_spread": 50
+  },
+  "spawn": {
+    "min_distance": 12,
+    "max_distance": 28,
+    "height": 14,
+    "ahead": 0.45,
+    "spread": 0.8,
+    "tries": 12,
+    "drop_min": 4,
+    "climb": 0.35,
+    "climb_depth": 6,
+    "climb_speed": 0.2,
+    "leap": 0.45
+  },
+  "pursuit": {
+    "speed": 1.3,
+    "catchup_distance": 16,
+    "catchup_speed": 1.6,
+    "max_per_target": 6,
+    "pounce_chance": 0.04,
+    "pounce_speed": 0.6,
+    "leap_chance": 0.08,
+    "leap_reach": 9,
+    "leap_drop": 14,
+    "lose_distance": 48,
+    "lose_ticks": 300,
+    "follow_range": 48
+  },
+  "bridges": {
+    "chance": 0.45,
+    "deck": ["lotr_port:rope_bridge"],
+    "with": ["lotr_port:rope_rail"],
+    "max_blocks": 160,
+    "min_length": 5,
+    "min_distance": 8,
+    "max_distance": 28,
+    "height": 6,
+    "clear": 3,
+    "warn_ticks": 50,
+    "swing": [30, 70, 100, 84, 93, 90],
+    "step_ticks": 3,
+    "restore_ticks": 3600,
+    "max_cut": 2
+  },
+  "end": {
+    "max_ticks": 12000,
+    "keep_range": 24
+  },
+  "bar": "red",
+  "bar_title": "Escape Goblin Town!",
+  "sounds": {
+    "start": "minecraft:event.raid.horn",
+    "wave": "minecraft:event.raid.horn",
+    "shout": "lotr_port:orc.say",
+    "leap": "lotr_port:orc.say",
+    "cut": "minecraft:item.axe.strip",
+    "snap": "minecraft:entity.leash_knot.break",
+    "escape": "minecraft:ui.toast.challenge_complete"
+  },
+  "lines": {
+    "start": [
+      "The whole town is awake. Run!",
+      "Drums in the deep. They're coming."
+    ],
+    "wave": [
+      "More of them, pouring off the walkways!",
+      "They're coming up the scaffolds!",
+      "Ahead! They're cutting us off!"
+    ],
+    "cut": [
+      "They're hacking at the bridge ahead!",
+      "The bridge! Find another way!"
+    ],
+    "escape": [
+      "Daylight. You made it out.",
+      "The din fades behind you. You're out."
+    ],
+    "caught": [
+      "One of you has fallen. Keep running!"
+    ]
+  }
+}

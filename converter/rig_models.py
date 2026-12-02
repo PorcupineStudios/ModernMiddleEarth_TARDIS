@@ -187,6 +187,8 @@ class Model:
                 speckle(img, fx, fy, fw, fh, col, mat.noise, mat.edge, rnd)
                 if mat.pattern:
                     mat.pattern(img, fx, fy, fw, fh, face, rnd)
+                if det.get("paint"):
+                    det["paint"](img, fx, fy, fw, fh, face, rnd)
                 for (dface, px, py, colour) in det.get("pixels", []):
                     if dface == face and 0 <= px < fw and 0 <= py < fh:
                         img.putpixel((fx + px, fy + py), tuple(colour) + (255,))
@@ -407,6 +409,419 @@ def stone_giant():
     m.write()
 
 
+
+# ---------------------------------------------------------------------------------------------------------- goblin king
+
+def blend(c, t, a):
+    return tuple(clamp(c[k] * (1 - a) + t[k] * a) for k in range(3)) + (255,)
+
+
+def _mul(img, x, y, f):
+    img.putpixel((x, y), shade(img.getpixel((x, y)), f))
+
+
+def flesh(img, x0, y0, w, h, face, rnd):
+    """The Goblin King's skin (Aaron's film references): pale pink-grey, a little darker low on each side, with soft
+    mottling, a few raised boils and loose creases; no pixel noise to read as stone."""
+    for y in range(h):
+        f = 1.05 if face == "top" else 0.86 if face == "bottom" else 1.03 - 0.12 * (y / max(1, h - 1)) ** 1.5
+        for x in range(w):
+            _mul(img, x0 + x, y0 + y, f)
+    for _ in range(max(1, (w * h) // 60)):                          # soft mottling, pink and bruise-violet
+        cx, cy, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(1.5, 4.5)
+        tint = rnd.choice(((196, 128, 124), (168, 122, 140), (226, 190, 176)))
+        for y in range(max(0, int(cy - r)), min(h, int(cy + r) + 1)):
+            for x in range(max(0, int(cx - r)), min(w, int(cx + r) + 1)):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / r
+                if d < 1:
+                    img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), tint, 0.2 * (1 - d * d)))
+    for _ in range(max(0, (w * h) // 110)):                         # boils: a pale top, a red rim, a shadow
+        x, y = rnd.randrange(w), rnd.randrange(h)
+        img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (236, 206, 192), 0.6))
+        for dx, dy in ((-1, 0), (1, 0), (0, -1)):
+            if 0 <= x + dx < w and 0 <= y + dy < h:
+                img.putpixel((x0 + x + dx, y0 + y + dy), blend(img.getpixel((x0 + x + dx, y0 + y + dy)),
+                                                              (176, 104, 100), 0.3))
+        if y + 1 < h:
+            _mul(img, x0 + x, y0 + y + 1, 0.85)
+    if face in ("front", "back", "left", "right") and h > 7:         # loose creases
+        for _ in range(h // 8):
+            y = rnd.randrange(2, h - 1)
+            x = rnd.randrange(max(1, w - 3))
+            for i in range(rnd.randint(3, max(3, w // 3))):
+                if x + i < w:
+                    _mul(img, x0 + x + i, y0 + y, 0.88)
+                    if y + 1 < h:
+                        _mul(img, x0 + x + i, y0 + y + 1, 1.04)
+
+
+def warts(img, x0, y0, w, h, face, rnd):
+    """The goitre: flesh hung in heavy folds, with warts on it."""
+    flesh(img, x0, y0, w, h, face, rnd)
+    for _ in range((w * h) // 18):
+        x, y = rnd.randrange(w), rnd.randrange(h)
+        img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (190, 118, 112), 0.4))
+
+
+def strands(img, x0, y0, w, h, face, rnd):
+    """Lank grey hair: vertical streaks, darker at the roots, hanging to uneven ends (cut out)."""
+    for x in range(w):
+        f = rnd.choice((0.76, 0.86, 0.96, 1.06))
+        for y in range(h):
+            _mul(img, x0 + x, y0 + y, f * (0.8 + 0.2 * y / max(1, h - 1)))
+        if face in ("front", "back", "left", "right") and h > 6:
+            gap = x % 3 == 2 and rnd.random() < 0.7                 # gaps between the locks
+            for y in range((2 if gap else h - rnd.randint(0, h // 3)), h):
+                img.putpixel((x0 + x, y0 + y), (0, 0, 0, 0))
+
+
+def bone_grain(img, x0, y0, w, h, face, rnd):
+    """Crown spikes and the staff's horns: ivory darkening towards the tip (the top of the box), a ring or two."""
+    for y in range(h):
+        f = 0.7 + 0.3 * (y + 1) / h
+        for x in range(w):
+            _mul(img, x0 + x, y0 + y, f * (0.88 if y % 4 == 3 else 1))
+
+
+def lashing(img, x0, y0, w, h, face, rnd):
+    """Rope wound round: diagonal turns."""
+    for y in range(h):
+        for x in range(w):
+            if (x + y) % 3 == 0:
+                _mul(img, x0 + x, y0 + y, 0.7)
+
+
+def hide(img, x0, y0, w, h, face, rnd):
+    """The loincloth: dark stitched hide, worn paler in streaks, its hem torn ragged (cut out)."""
+    for x in range(w):
+        f = rnd.choice((0.86, 0.94, 1.0, 1.08))
+        for y in range(h):
+            _mul(img, x0 + x, y0 + y, f)
+    if face in ("front", "back", "left", "right") and h > 4:
+        for x in range(w):
+            cut = rnd.choice((0, 0, 1, 1, 2))
+            for y in range(h - cut, h):
+                img.putpixel((x0 + x, y0 + y), (0, 0, 0, 0))
+        for x in range(0, w, 3):
+            _mul(img, x0 + x, y0 + 1, 0.7)                          # stitches under the belt
+
+
+def strap(img, x0, y0, w, h, face, rnd):
+    """The belt: a broad leather strap, darker edges, a stitched seam."""
+    for x in range(w):
+        for y in range(h):
+            if y == 0 or y == h - 1:
+                _mul(img, x0 + x, y0 + y, 0.78)
+            elif (x + y) % 4 == 0:
+                _mul(img, x0 + x, y0 + y, 0.88)
+
+
+def king_face(img, x0, y0, w, h, face, rnd):
+    """The Goblin King's face on the head's front (13 x 12; the brow box covers rows 4-5, the nose x 5-7 rows 5-8):
+    deep dark sockets, small mean yellow eyes, flushed cheeks, a wide down-turned mouth with crooked teeth."""
+    if face != "front":
+        return
+    for ex in (1, 8):                                               # sockets, darkest at the top under the brow
+        for x in range(ex, ex + 4):
+            for y, a in ((6, 0.75), (7, 0.6), (8, 0.3)):
+                img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (70, 34, 44), a))
+        ix = ex + 1 if ex == 1 else ex + 1
+        for x in (ix, ix + 1):
+            img.putpixel((x0 + x, y0 + 7), (236, 196, 72, 255))         # the eye
+        img.putpixel((x0 + (ix + 1 if ex == 1 else ix), y0 + 7), (24, 10, 8, 255))   # pupil, looking in
+    for x in (0, 1, 2, 10, 11, 12):                                 # flushed cheeks
+        for y in (8, 9):
+            img.putpixel((x0 + x, y0 + y), blend(img.getpixel((x0 + x, y0 + y)), (200, 112, 112), 0.35))
+    for x in range(2, 11):                                          # the mouth, down at the corners
+        y = 10 if 3 <= x <= 9 else 11
+        img.putpixel((x0 + x, y0 + y), (46, 16, 20, 255))
+        if y == 10:
+            img.putpixel((x0 + x, y0 + 9), blend(img.getpixel((x0 + x, y0 + 9)), (150, 90, 90), 0.5))
+    for x in (3, 5, 8):
+        img.putpixel((x0 + x, y0 + 10), (226, 208, 150, 255))         # crooked teeth
+    img.putpixel((x0 + 9, y0 + 9), (226, 208, 150, 255))
+    for (x, y, f) in ((6, 1, 0.84), (7, 2, 0.84), (5, 2, 0.88), (0, 5, 0.82), (12, 5, 0.82), (4, 0, 0.9)):
+        _mul(img, x0 + x, y0 + y, f)                                # brow furrows
+
+
+def belly_paint(img, x0, y0, w, h, face, rnd):
+    """A navel low on the belly's front."""
+    if face != "front":
+        return
+    cx = w // 2
+    for (x, y, f) in ((cx, h - 4, 0.45), (cx - 1, h - 4, 0.7), (cx, h - 3, 0.62), (cx, h - 5, 1.1)):
+        if 0 <= y < h:
+            _mul(img, x0 + x, y0 + y, f)
+
+
+def skull_face(img, x0, y0, w, h, face, rnd):
+    """The staff's skull: eye holes and a nose hole."""
+    if face != "front":
+        return
+    for (x, y) in ((1, 2), (4, 2), (1, 3), (4, 3), (2, 5), (3, 5)):
+        if x < w and y < h:
+            img.putpixel((x0 + x, y0 + y), (34, 26, 22, 255))
+
+
+def goblin_king():
+    """The Great Goblin, king of Goblin Town (Aaron 2026-12-02, film references: huge, pale and bloated, a great
+    goitre hanging from his chin onto his chest, a crown of bone spikes lashed with rope, lank grey hair, a staff
+    topped with a horned skull). Built for his weight: the belly hangs forward, so his shoulders sit back over his
+    hips and his feet are set wide under the whole mass, toes out; the head pushes forward from a hump of back. His
+    right forearm is held forward with the staff upright in his fist, clear of the arm. The loincloth hangs from a
+    belt that goes all the way round, a flap in front and one behind. About 4.5 blocks to his head standing.
+    He sits on his throne (RigDef.Seat): standing in front of it with his feet planted, he leans forward, lowers
+    himself back onto the seat and settles back; getting up he leans forward over his feet first."""
+    m = Model("goblin_king", 1.1)
+    skin = Material((208, 176, 162), 0.02, top=(214, 184, 170), bottom=(186, 152, 140), pattern=flesh, edge=0.96)
+    goitre = Material((204, 164, 154), 0.025, pattern=warts, edge=0.95)
+    hair = Material((150, 142, 128), 0.04, pattern=strands, edge=0.92)
+    ivory = Material((222, 206, 168), 0.04, pattern=bone_grain, edge=0.9)
+    tip = Material((170, 146, 108), 0.04, edge=0.92)
+    rope = Material((146, 114, 78), 0.06, pattern=lashing, edge=0.88)
+    belt = Material((92, 66, 44), 0.04, pattern=strap, edge=0.9)
+    cloth = Material((88, 64, 46), 0.05, pattern=hide, edge=0.9)
+    wood = Material((74, 54, 38), 0.08, pattern=planks, edge=0.82)
+    skull = Material((200, 184, 148), 0.05, edge=0.88)
+    horn = Material((72, 58, 48), 0.06, pattern=bone_grain, edge=0.82)
+    fur = Material((54, 46, 40), 0.12, pattern=strands, edge=0.82)
+    nail = Material((122, 104, 84), 0.04)
+    sole = Material((176, 142, 130), 0.03, pattern=flesh, edge=0.92)
+
+    # ---- hips and butt, the belt all the way round, a loincloth flap in front and one behind
+    m.bone("hips", None, [0, 4, 0])
+    m.box("hips", [-11, -2, -7], [22, 10, 16], skin)
+    m.box("hips", [-12.5, -2, -8.5], [25, 4, 19], belt)             # belt, all the way round
+    m.box("hips", [-2, -2.5, 10], [4, 5, 1], skull)                  # a bone clasp at the back
+    m.bone("loin_f", "hips", [0, 2, -8.5])
+    m.box("loin_f", [-6, 2, -9], [12, 11, 1], cloth)
+    m.bone("loin_b", "hips", [0, 2, 10.5])
+    m.box("loin_b", [-7, 2, 10.5], [14, 10, 1], cloth)
+
+    # ---- the belly: a great round mass hanging forward over the belt
+    m.bone("belly", "hips", [0, -4, -6])
+    m.box("belly", [-15, -16, -16], [30, 21, 19], skin)
+    m.box("belly", [-11, -13, -18], [22, 15, 2], skin, {"paint": belly_paint})
+
+    # ---- chest, shoulders sitting back over the hips, a hump of back behind the head
+    m.bone("chest", "hips", [0, -14, 0], [-4, 0, 0])
+    m.box("chest", [-15, -31, -8], [30, 18, 17], skin)
+    m.box("chest", [-11, -36, -1], [22, 6, 10], skin)               # the hump
+    m.box("chest", [-21, -32, -6], [8, 10, 13], skin)               # round shoulders
+    m.box("chest", [13, -32, -6], [8, 10, 13], skin)
+    for (x, y, z) in ((-9, -31, -9), (6, -36, 0), (-18, -29, -7), (16, -27, -7), (-5, -19, -9), (9, -15, -9)):
+        m.box("chest", [x, y, z], [1, 1, 1], goitre)                # boils that stand out
+
+    # ---- the head, pushed forward and low from the hump
+    m.bone("head", "chest", [0, -30, -6], [8, 0, 0])
+    m.box("head", [-6.5, -41, -19], [13, 12, 12], skin, {"paint": king_face})
+    m.box("head", [-7, -37, -20], [14, 2, 2], skin)                 # heavy brow
+    m.box("head", [-1.5, -36, -21.5], [3, 4, 3], skin,
+          {"pixels": [("bottom", 0, 0, (70, 36, 36)), ("bottom", 2, 0, (70, 36, 36))]})   # bulbous nose
+    m.box("head", [-7.5, -32, -18], [15, 4, 9], skin)               # jowls
+    m.box("head", [-5, -30, -20], [10, 2, 2], skin)                 # the lower lip
+    m.box("head", [-5.5, -42, -17], [11, 1, 9], skin)               # top of the skull, rounded
+    m.bone("wattle", "head", [0, -28, -13])
+    m.box("wattle", [-6, -29, -19], [12, 6, 8], goitre)             # the goitre: a teardrop onto his chest
+    m.box("wattle", [-7.5, -24, -20], [15, 8, 10], goitre)
+    m.box("wattle", [-6, -16, -19], [12, 3, 8], goitre)
+    for side, sx in (("l", -1), ("r", 1)):
+        ear = m.bone("ear_" + side, "head", [6.5 * sx, -36, -13], [0, 0, -12 * sx])
+        m.box(ear, [6.5 if sx > 0 else -11.5, -37, -13.5], [5, 3, 1], skin)
+        m.box(ear, [11.5 if sx > 0 else -14.5, -38, -13.5], [3, 2, 1], skin)
+    m.bone("hair", "head", [0, -40, -7])
+    m.box("hair", [-6.5, -41, -7.5], [13, 14, 1], hair)              # straggling down onto the hump
+    m.box("hair", [-7.5, -40, -10.5], [1, 14, 3], hair)
+    m.box("hair", [6.5, -40, -10.5], [1, 14, 3], hair)
+    m.bone("crown", "head", [0, -42, -13])
+    m.box("crown", [-7, -43, -19.5], [14, 2, 13], rope)
+    for i, (x, z, h) in enumerate(((-5.5, -18.5, 7), (-2, -19, 10), (1.5, -19, 9), (5, -18.5, 8), (-6.5, -11, 6),
+                                   (6.5, -12, 6), (0, -7.5, 5))):
+        lean_out = (-14 if x < 0 else 14) * min(1, abs(x) / 6)
+        sp = m.bone("crown_spike%d" % i, "crown", [x, -42, z], [10 if z < -15 else -8, 0, lean_out])
+        base = (h * 3 + 4) // 5
+        m.box(sp, [x - 1, -42 - base, z - 1], [2, base, 2], ivory)
+        m.box(sp, [x - 0.5, -42 - h, z - 0.5], [1, h - base, 1], tip)
+
+    # ---- long heavy arms and big hands: the left hangs, the right holds the staff upright out in front
+    for side, sx in (("l", -1), ("r", 1)):
+        arm = m.bone("arm_" + side, "chest", [16 * sx, -29, -1], [-6, 0, -8 * sx] if sx < 0 else [-12, 0, 10])
+        m.box(arm, [13.5 if sx > 0 else -23.5, -31, -6], [10, 16, 10], skin)
+        fa = m.bone("forearm_" + side, arm, [18.5 * sx, -16, -1], None if sx < 0 else [-58, 0, 0])
+        m.box(fa, [14 if sx > 0 else -23, -16, -5.5], [9, 13, 9], skin)
+        m.box(fa, [14 if sx > 0 else -24, -3, -7], [10, 6, 11], skin)                   # hand
+        m.box(fa, [14.5 if sx > 0 else -23.5, 3, -7], [9, 2, 10], skin)                 # fingers curled under
+        m.box(fa, [14.5 if sx > 0 else -23.5, 4, -8], [9, 1, 1], nail)
+    # the staff: through the right fist, turned back upright (it sways with his arm, never along it)
+    st = m.bone("staff", "forearm_r", [19, 0, -1.5], [74, 0, -10])
+    m.box(st, [18, -40, -2.5], [2, 55, 2], wood)
+    m.box(st, [16, -48, -5.5], [6, 7, 7], skull, {"paint": skull_face})
+    m.box(st, [17, -41, -6.5], [4, 2, 4], skull)
+    m.box(st, [14, -49, -3], [3, 2, 2], horn)
+    m.box(st, [21, -49, -3], [3, 2, 2], horn)
+    m.box(st, [13, -48, -3], [1, 4, 2], horn)
+    m.box(st, [24, -48, -3], [1, 4, 2], horn)
+    m.box(st, [17.5, -54, -2.5], [1, 6, 1], horn)
+    m.box(st, [19.5, -54, -2.5], [1, 6, 1], horn)
+    m.box(st, [17, -39, -3.5], [4, 5, 3], fur)
+
+    # ---- short thick legs set wide, feet turned out under the whole weight
+    legs = []
+    for side, sx, grp in (("l", -1, 0), ("r", 1, 1)):
+        hx, kx, fx = 7 * sx, 8.5 * sx, 9.5 * sx
+        up = m.bone("leg_" + side, "hips", [hx, 4, 0])
+        lo = m.bone("leg_" + side + "_lower", up, [kx, 14, -1])
+        m.box(up, [hx + 0.75 * sx - 6.5, 2, -6.5], [13, 12, 13], skin)
+        m.box(lo, [kx - 5, 13, -6], [10, 9, 10], skin)
+        m.box(lo, [fx - 6, 21, -11], [12, 3, 15], sole)                 # broad flat foot
+        for tx in (-5.5, -2, 1.5):                                       # toes, splayed
+            m.box(lo, [fx + tx, 22, -13], [3, 2, 2], sole)
+            m.box(lo, [fx + tx, 23, -13.5], [3, 1, 1], nail)
+        legs.append({"upper": up, "lower": lo, "foot": [fx, 24, -1], "group": grp, "bend": [0, 0, -1],
+                     "spread": 1.0})
+
+    m.extra = {
+        "npc_types": ["lotr_port:great_goblin"],
+        "body": "hips",
+        "look": "head",
+        "legs": legs,
+        # a slow, heavy waddle: short steps, the body rolling side to side over the planted foot
+        "gait": {"step_distance": 0.6, "step_ticks": 11, "step_height": 0.12, "lead": 4, "reach_up": 0.5,
+                 "reach_down": 0.6, "max_tilt": 6, "body_spring": 0.25, "heavy": 0.5, "stomp": 0},
+        "sways": [{"bone": "chest", "axis": "x", "amount": 1.2, "speed": 0.06, "walk": 1},      # breathing
+                  {"bone": "belly", "axis": "x", "amount": 0.8, "speed": 0.06, "phase": 0.4, "walk": 3},
+                  {"bone": "hips", "axis": "z", "amount": 0.5, "speed": 0.29, "walk": 9},       # the waddle
+                  {"bone": "chest", "axis": "z", "amount": 0.3, "speed": 0.29, "phase": 3.4, "walk": 6},
+                  {"bone": "belly", "axis": "z", "amount": 0.3, "speed": 0.29, "phase": 1.2, "walk": 8},
+                  {"bone": "wattle", "axis": "x", "amount": 1.0, "speed": 0.13, "walk": 5},
+                  {"bone": "wattle", "axis": "z", "amount": 0.5, "speed": 0.29, "phase": 1.0, "walk": 6},
+                  {"bone": "arm_l", "axis": "x", "amount": 1.2, "speed": 0.145, "walk": 10},
+                  {"bone": "arm_r", "axis": "x", "amount": -0.4, "speed": 0.145, "walk": 6},
+                  {"bone": "loin_f", "axis": "x", "amount": 1.0, "speed": 0.29, "walk": 9},
+                  {"bone": "loin_b", "axis": "x", "amount": -1.0, "speed": 0.29, "phase": 0.6, "walk": 8},
+                  {"bone": "hair", "axis": "x", "amount": 2, "speed": 0.05, "walk": 2.5},
+                  {"bone": "ear_l", "axis": "y", "amount": 3, "speed": 0.031, "walk": 1},
+                  {"bone": "ear_r", "axis": "y", "amount": -3, "speed": 0.027, "walk": 1}],
+        "parts": [
+            {"name": "head", "bone": "head", "center": [0, -35, -13], "width": 0.95, "height": 0.95, "damage": 1.5},
+            {"name": "goitre", "bone": "wattle", "center": [0, -20, -15], "width": 0.9, "height": 0.9,
+             "damage": 1.2},
+            {"name": "chest", "bone": "chest", "center": [0, -24, 0], "width": 2.0, "height": 1.2},
+            {"name": "belly", "bone": "belly", "center": [0, -6, -6], "width": 1.9, "height": 1.4},
+            {"name": "arm_l", "bone": "forearm_l", "center": [-18.5, -4, -1], "width": 0.7, "height": 1.2,
+             "damage": 0.7},
+            {"name": "arm_r", "bone": "forearm_r", "center": [18.5, -4, -1], "width": 0.7, "height": 1.2,
+             "damage": 0.7},
+            {"name": "leg_l", "bone": "leg_l", "center": [-7.5, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
+            {"name": "leg_r", "bone": "leg_r", "center": [7.5, 8, 0], "width": 0.85, "height": 0.9, "damage": 0.8},
+            {"name": "shin_l", "bone": "leg_l_lower", "center": [-8.5, 19, -1], "width": 0.7, "height": 0.75,
+             "damage": 0.8},
+            {"name": "shin_r", "bone": "leg_r_lower", "center": [8.5, 19, -1], "width": 0.7, "height": 0.75,
+             "damage": 0.8},
+        ],
+        # On the throne. He stands in front of it with his feet planted where they are (feet 0: they never slide);
+        # sitting, his body goes back over the seat and down onto it (back, drop), leaning forward over his feet on
+        # the way (rise) and settling back against the throne at the end (pose): left hand on his knee, the right
+        # still holding the staff, planted upright beside him; the front flap of the loincloth lies over his thighs.
+        "seat": {"ticks": 60, "drop": 9, "back": 11, "feet": [0, 0, 0], "reach": 0.4,
+                 "pose": {"hips": [-8, 0, 0], "chest": [-4, 0, 0], "head": [10, 0, 0],
+                          "arm_l": [-8, 0, -12], "forearm_l": [-34, 0, 0],
+                          "arm_r": [4, 0, 4], "forearm_r": [16, 0, 0], "staff": [-14, 0, -4],
+                          "loin_f": [-62, 0, 0], "loin_b": [10, 0, 0]},
+                 "rise": {"hips": [24, 0, 0], "chest": [10, 0, 0], "head": [-24, 0, 0],
+                          "arm_l": [-22, 0, 0], "forearm_l": [-14, 0, 0], "arm_r": [-14, 0, 0],
+                          "staff": [-18, 0, 0], "loin_f": [-12, 0, 0]}},
+        # A hit part's bone jerks back and the chest with it, on top of whatever he is doing.
+        "flinch": {"degrees": 9, "ticks": 10, "body_bone": "chest"},
+        # His fight's moves (boss_fights/great_goblin.json names them; its hit_tick is when each lands). Each key
+        # is a pose (degrees on top of everything else) and a body offset in px (y down = a crouch: the feet stay
+        # planted, so the knees bend). Between keys the pose eases in and out, so it rests on each key: a key
+        # repeated holds it. After the last key it settles back to standing over the rest of the ticks.
+        "actions": goblin_king_actions(),
+    }
+    m.write()
+
+
+def goblin_king_actions():
+    """The Great Goblin's fight moves. The windups are long and wide so everyone can read them; the strikes fast;
+    the recoveries heavy (his weight carries on past the blow, and he has to haul it back)."""
+    def k(t, move=(0, 0, 0), **pose):
+        return {"t": t, "move": list(move), "pose": {b: list(v) for b, v in pose.items()}}
+
+    # the staff swung round flat at waist height, right to left: winds up twisting away over his right side
+    sweep_wind = dict(hips=(0, -6, 0), chest=(-6, -30, 0), head=(4, 22, 0), arm_l=(-10, 0, 30), wattle=(-6, 0, 6),
+                      loin_f=(0, 0, 8), arm_r=(-15, -36, 11), forearm_r=(-46, 0, 0), staff=(65, -15, 23))
+    sweep_hit = dict(hips=(10, 6, 0), chest=(24, 18, 0), head=(-14, -14, 0), arm_l=(10, 0, 18), wattle=(10, 0, -10),
+                     loin_f=(-10, 0, -10), belly=(4, 0, 0), arm_r=(-16, 8, -1), forearm_r=(13, 0, 0),
+                     staff=(70, 2, -13))
+    sweep_after = dict(hips=(12, 8, 0), chest=(26, 32, 0), head=(-12, -22, 0), arm_l=(14, 0, 14),
+                       wattle=(12, 0, -14), loin_f=(-12, 0, -12), belly=(4, 0, 0), arm_r=(-37, 30, 15),
+                       forearm_r=(50, 0, 0), staff=(66, 9, -20))
+    # both hands overhead, then the staff brought down onto the boards in front of him
+    slam_up = dict(hips=(-4, 0, 0), chest=(-18, 0, 0), head=(-14, 0, 0), wattle=(-10, 0, 0), loin_f=(-6, 0, 0),
+                   arm_r=(-96, 51, 25), forearm_r=(38, 0, 0), staff=(49, 18, -35), arm_l=(-96, -68, -70),
+                   forearm_l=(-2, 0, 0))
+    slam_down = dict(hips=(12, 0, 0), chest=(24, 0, 0), head=(-18, 0, 0), wattle=(16, 0, 0), belly=(6, 0, 0),
+                     loin_f=(-30, 0, 0), loin_b=(12, 0, 0), arm_r=(31, 38, 54), forearm_r=(-59, 0, 0),
+                     staff=(46, -32, 85), arm_l=(-22, -34, -32), forearm_l=(-81, 0, 0))
+    slam_stuck = dict(hips=(12, 0, 0), chest=(26, 0, 0), head=(-10, 0, 0), wattle=(12, 0, 0), belly=(4, 0, 0),
+                      loin_f=(-24, 0, 0), arm_r=(11, 34, 32), forearm_r=(-42, 0, 0), staff=(46, -38, 98),
+                      arm_l=(12, 29, -18), forearm_l=(-88, 0, 0))
+    # the staff couched under his arm and driven straight out
+    thrust_back = dict(hips=(6, -6, 0), chest=(12, -16, 0), head=(-10, 14, 0), arm_l=(-30, 0, 20), wattle=(4, 0, 4),
+                       arm_r=(20, 6, -13), forearm_r=(12, 0, 0), staff=(37, 0, -27))
+    thrust_out = dict(hips=(10, 6, 0), chest=(22, 10, 0), head=(-20, -8, 0), arm_l=(10, 0, 26), wattle=(12, 0, -6),
+                      loin_f=(-20, 0, 0), arm_r=(-48, 4, 0), forearm_r=(48, 0, 0), staff=(61, -8, -1))
+    # a grab with the free (left) hand: up off the floor to his face, squeezed, then flung
+    grab_reach = dict(hips=(4, 6, 0), chest=(8, 16, 0), head=(4, -10, 0), arm_r=(-4, 0, -10), wattle=(-4, 0, 6),
+                      arm_l=(-16, 22, 22), forearm_l=(-77, 0, 0))
+    grab_snatch = dict(hips=(10, -2, 0), chest=(20, -4, 0), head=(-6, 0, 0), arm_r=(0, 0, -14), wattle=(10, 0, 0),
+                       loin_f=(-16, 0, 0), arm_l=(-56, -12, -20), forearm_l=(-4, 0, 0))
+    grab_hold = dict(hips=(-2, 0, 0), chest=(-4, -6, 0), head=(-16, 6, 0), arm_r=(-6, 0, -12), wattle=(-6, 0, 0),
+                     arm_l=(-79, -16, -13), forearm_l=(2, 0, 0))
+    grab_squeeze = dict(hips=(-2, 0, 0), chest=(-2, -8, 0), head=(-12, 10, 0), arm_r=(-6, 0, -12), wattle=(-4, 0, 3),
+                        arm_l=(-63, -20, -11), forearm_l=(-24, 0, 0))
+    grab_cock = dict(hips=(-6, 8, 0), chest=(-14, 18, 0), head=(-8, -8, 0), arm_r=(10, 0, -24), wattle=(-10, 0, 6),
+                     arm_l=(-54, 37, 63), forearm_l=(-47, 0, 0))
+    grab_fling = dict(hips=(10, -10, 0), chest=(22, -18, 0), head=(-14, 12, 0), arm_r=(-14, 0, -8),
+                      wattle=(12, 0, -8), loin_f=(-18, 0, 0), arm_l=(-47, 14, -9), forearm_l=(-98, 0, 0))
+    # rears back, arms flung wide, head up: the bellow that calls his goblins
+    roar_up = dict(hips=(-6, 0, 0), chest=(-20, 0, 0), head=(-30, 0, 0), arm_l=(-36, 0, 58), forearm_l=(-20, 0, 0),
+                   arm_r=(-30, 0, -40), forearm_r=(10, 0, 0), staff=(-10, 0, 10), wattle=(-16, 0, 0),
+                   hair=(14, 0, 0), loin_f=(-6, 0, 0))
+    roar_l = dict(roar_up, head=(-34, 10, 4), chest=(-22, 6, 0), wattle=(-14, 0, 6))
+    roar_r = dict(roar_up, head=(-32, -10, -4), chest=(-22, -6, 0), wattle=(-14, 0, -6))
+    # knocked off balance: reels back a step, then hunches over, winded, chin and head low (the moment to hit them)
+    reel = dict(hips=(-10, 0, 0), chest=(-26, 10, 0), head=(-30, 18, 0), arm_l=(-40, 0, 46), forearm_l=(-30, 0, 0),
+                arm_r=(-20, 0, -40), staff=(-16, 0, 14), wattle=(-18, 0, 0), loin_f=(-10, 0, 0))
+    hunch = dict(hips=(6, 0, 0), chest=(18, -6, 0), head=(2, 8, 0), arm_l=(14, 0, 8), forearm_l=(-30, 0, 0),
+                 arm_r=(4, 0, -22), forearm_r=(10, 0, 0), staff=(0, 0, 18), wattle=(12, 0, 0), belly=(6, 0, 0),
+                 loin_f=(-14, 0, 0))
+    hunch2 = dict(hunch, chest=(15, 6, 0), head=(0, -8, 0), wattle=(9, 0, 0))
+    return {
+        "sweep": {"ticks": 40, "keys": [k(13, (0, 1, 2), **sweep_wind), k(16, (0, 1, 2), **sweep_wind),
+                                        k(21, (0, 6, -3), **sweep_hit), k(27, (0, 6, -4), **sweep_after)],
+                  "cues": [{"t": 21, "shake": 0.25, "at": [0, 24, -30]}]},
+        "slam": {"ticks": 54, "keys": [k(14, (0, -1, 2), **slam_up), k(18, (0, -1, 2), **slam_up),
+                                       k(24, (0, 6, -3), **slam_down), k(42, (0, 5, -2), **slam_stuck)],
+                 "cues": [{"t": 24, "shake": 1.0, "at": [10, 24, -40]}]},
+        "thrust": {"ticks": 36, "keys": [k(10, (0, 5, 3), **thrust_back), k(13, (0, 5, 3), **thrust_back),
+                                         k(16, (0, 6, -6), **thrust_out), k(22, (0, 6, -6), **thrust_out)],
+                   "cues": [{"t": 16, "shake": 0.15, "at": [0, 24, -20]}]},
+        "grab": {"ticks": 76, "keys": [k(12, (0, 2, -1), **grab_reach), k(18, (0, 3, -4), **grab_snatch),
+                                       k(26, (0, 0, 0), **grab_hold), k(34, (0, 0, 0), **grab_squeeze),
+                                       k(42, (0, 0, 0), **grab_hold), k(50, (0, 0, 0), **grab_squeeze),
+                                       k(57, (0, 1, 2), **grab_cock), k(61, (0, 2, -3), **grab_fling)],
+                 "cues": [{"t": 61, "shake": 0.2, "at": [0, 24, -20]}]},
+        "roar": {"ticks": 52, "keys": [k(10, (0, -1, 2), **roar_up), k(18, (0, -1, 2), **roar_l),
+                                       k(26, (0, -1, 2), **roar_r), k(34, (0, -1, 2), **roar_l)],
+                 "cues": [{"t": 12, "shake": 0.45, "at": [0, -36, -16]}]},
+        "stagger": {"ticks": 64, "keys": [k(6, (0, 0, 7), **reel), k(16, (0, 6, 5), **hunch),
+                                          k(32, (0, 6, 5), **hunch2), k(48, (0, 5, 5), **hunch)],
+                    "cues": [{"t": 6, "shake": 0.3, "at": [0, 24, 8]}]},
+    }
+
+
 # ---------------------------------------------------------------------------------------------------------- dragon
 
 def dragon():
@@ -507,3 +922,4 @@ if __name__ == "__main__":
     mumak()
     stone_giant()
     dragon()
+    goblin_king()

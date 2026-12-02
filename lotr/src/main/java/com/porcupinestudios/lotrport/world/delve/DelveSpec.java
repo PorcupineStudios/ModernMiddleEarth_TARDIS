@@ -46,6 +46,30 @@ public final class DelveSpec {
 
     public record Stairwell(int half, int newel, int rail, int gap, int maxRise) {}
 
+    /**
+     * One tier of roads: its corridor style on built levels and on hewn ones (null: the level's own), what a turn
+     * costs the road finder, how much its weights wander, and floor arrows every {@code marks} blocks (0: none).
+     */
+    public record RoadTier(Style style, Style hewnStyle, double turnCost, double wiggle, int marks) {
+        Style on(Level level) {
+            if (level.style().hewn()) {
+                return hewnStyle != null ? hewnStyle : level.style();
+            }
+            return style != null ? style : level.style();
+        }
+    }
+
+    /**
+     * Roads through the maze: the great road along the hidden route (with a hall every {@code hallEvery} nodes, kinds
+     * by {@code halls} weight), side roads from it to each set piece in {@code to} and {@code count} more into the
+     * side mines ({@code length} cells, starting at least {@code spread} nodes apart), and the waymarks: in every
+     * room or junction off the roads, the doorway that leads back to the nearest road carries a carved lintel, with
+     * chance {@code waymarks}. With {@code avenues} [from, to] (shares of the axis), every level gets a side road
+     * along it between those points, joined to the other roads (null: none).
+     */
+    public record Roads(RoadTier great, int[] hallEvery, Map<String, Double> halls, RoadTier side, List<String> to,
+                        int count, int[] length, int spread, double waymarks, double[] avenues) {}
+
     public final String name;
     public final long salt;
     public final int cell;
@@ -65,6 +89,8 @@ public final class DelveSpec {
     public final Stairwell stairwell;
     public final List<SetPiece> setPieces;
     public final Ruin ruin;
+    /** Roads and waymarks through the maze; null for a plain maze with only the hidden route. */
+    public final Roads roads;
     public final Map<String, Palette> palettes;
     /** Folder under {@code structure/} whose templates are this delve's .nbt rooms (kind {@code template}). */
     public final String templates;
@@ -246,10 +272,50 @@ public final class DelveSpec {
         }
         setPieces = List.copyOf(sp);
 
+        if (maze && j.has("roads")) {
+            JsonObject ro = J.o(j, "roads");
+            Map<String, Double> halls = new LinkedHashMap<>();
+            int[] every = {0, 0};
+            if (ro.has("halls")) {
+                JsonObject h = J.o(ro, "halls");
+                every = J.range(h, "every");
+                for (Map.Entry<String, JsonElement> e : J.o(h, "rooms").entrySet()) {
+                    if (!rk.containsKey(e.getKey())) {
+                        throw new IllegalArgumentException("delve " + name + ": no room kind " + e.getKey());
+                    }
+                    halls.put(e.getKey(), e.getValue().getAsDouble());
+                }
+            }
+            List<String> to = new ArrayList<>();
+            if (ro.has("to")) {
+                for (JsonElement e : J.a(ro, "to")) {
+                    to.add(e.getAsString());
+                }
+            }
+            roads = new Roads(tier(J.o(ro, "great"), st), every, Collections.unmodifiableMap(halls),
+                    ro.has("side") ? tier(J.o(ro, "side"), st) : null, List.copyOf(to),
+                    ro.has("count") ? J.i(ro, "count") : 0, ro.has("length") ? J.range(ro, "length") : new int[] {4, 8},
+                    ro.has("spread") ? J.i(ro, "spread") : 4, ro.has("waymarks") ? J.d(ro, "waymarks") : 0,
+                    ro.has("avenues") ? new double[] {J.a(ro, "avenues").get(0).getAsDouble(),
+                            J.a(ro, "avenues").get(1).getAsDouble()} : null);
+        } else {
+            roads = null;
+        }
+
         JsonObject r = J.o(j, "ruin");
         ruin = new Ruin(J.d(r, "rubble") * decay, J.d(r, "holes") * decay, J.d(r, "rough") * decay,
                 J.d(r, "webs") * decay, J.d(r, "broken_pillars") * decay, J.d(r, "collapse") * decay,
                 J.d(r, "bones") * decay);
+    }
+
+    private RoadTier tier(JsonObject o, Map<String, Style> st) {
+        Style style = o.has("style") ? st.get(J.s(o, "style")) : null;
+        Style hewn = o.has("hewn_style") ? st.get(J.s(o, "hewn_style")) : null;
+        if ((o.has("style") && style == null) || (o.has("hewn_style") && hewn == null)) {
+            throw new IllegalArgumentException("delve " + name + ": a road names no style");
+        }
+        return new RoadTier(style, hewn, o.has("turn_cost") ? J.d(o, "turn_cost") : 0,
+                o.has("wiggle") ? J.d(o, "wiggle") : 0, o.has("marks") ? J.i(o, "marks") : 0);
     }
 
     public static DelveSpec parse(JsonObject json) {
@@ -282,6 +348,15 @@ public final class DelveSpec {
         int h = level.style().height();
         for (String kind : level.rooms().keySet()) {
             h = Math.max(h, rooms.get(kind).height()[1]);
+        }
+        if (roads != null) {
+            h = Math.max(h, roads.great().on(level).height());
+            if (roads.side() != null) {
+                h = Math.max(h, roads.side().on(level).height());
+            }
+            for (String kind : roads.halls().keySet()) {
+                h = Math.max(h, rooms.get(kind).height()[1]);
+            }
         }
         return h;
     }

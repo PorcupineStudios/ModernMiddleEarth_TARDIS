@@ -99,6 +99,29 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "functions": [
+            {
+              "function": "lotr_port:delve_map",
+              "delve": "lotr_port:moria",
+              "scale": 2,
+              "coverage": 0.7
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "lotr_port:chests/moria_looted"

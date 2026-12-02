@@ -48,7 +48,9 @@ public final class GoblinPlanner {
     private record Plat(int level, int y, int sign, int u0, int u1, int depth) {}
 
     private final List<Plat> plats = new ArrayList<>();
-    /** The throne's level, y, centre, half width and bridges' half width, for the scaffold to bridge to. */
+    /**
+     * The throne's level, y, centre, half width, bridges' half width and half length, for the scaffold to bridge to.
+     */
     private int[] throneAt;
 
     private GoblinPlanner(DelveSpec spec, long worldSeed, Ground ground, int ax, int az) {
@@ -818,6 +820,11 @@ public final class GoblinPlanner {
      * supports) and bridge, so nothing hangs through a walk.
      */
     private boolean cageClear(List<Gallery> galleries, int u, int v, int y0, int y1) {
+        // nothing hangs into the king's court: he walks there and his crown is five blocks up
+        if (throneAt != null && Math.abs(u - throneAt[2]) <= throneAt[5] + 2 && Math.abs(v) <= throneAt[3] + 2
+                && y1 >= throneAt[1] - 1) {
+            return false;
+        }
         int sign = v < 0 ? -1 : 1;
         int a = Math.abs(v);
         for (int yy = y0; yy <= y1; yy++) {
@@ -1122,8 +1129,17 @@ public final class GoblinPlanner {
         for (int sign : new int[] {-1, 1}) {
             addPlatform(k, y, sign, uc - bh - 3, uc + bh + 3, 5);
         }
-        throneAt = new int[] {k, y, uc, hw, bh};
+        throneAt = new int[] {k, y, uc, hw, bh, hl};
         doorways.put("throne", new int[] {rift.x(uc, 0), y, rift.z(uc, 0), -1});
+        // the Great Goblin's seat (the slab's block, facing out over his court) and his walk round the deck
+        // (ThroneKings reads them)
+        int far = uc + hl - 1;
+        doorways.put("throne_seat", new int[] {rift.x(far - 1, 0), y + 1, rift.z(far - 1, 0), (rift.plusU() + 2) % 4});
+        int[][] walk = GoblinPieces.ThronePiece.walk(uc, hl, hw);
+        for (int i = 0; i < walk.length; i++) {
+            doorways.put("throne_walk_" + i, new int[] {rift.x(walk[i][0], walk[i][1]), y, rift.z(walk[i][0], walk[i][1]),
+                -1});
+        }
         log.append(String.format("  throne on level %d (y %d) at u %d%n", k, y, uc));
     }
 

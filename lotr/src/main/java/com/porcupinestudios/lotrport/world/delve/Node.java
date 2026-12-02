@@ -30,6 +30,14 @@ final class Node {
     /** On the hidden route; never pruned (with {@link #keep}). */
     boolean route;
     boolean keep;
+    /** On a road (the great road or a side road); never pruned. */
+    boolean road;
+    /** The end of a side road: always a room. */
+    boolean destination;
+    /** A hall the great road passes through. */
+    boolean hall;
+    /** The way towards the nearest road (off the roads; null on them or where it is a stair). */
+    Edge home;
     boolean removed;
     /** Doors only from this cell (a gate's inner hall), or -1 for any perimeter cell. */
     int doorCol = -1;

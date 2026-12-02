@@ -225,6 +225,157 @@ public final class DelvePlan {
         return (int) route.stream().map(n -> n.level.name()).distinct().count();
     }
 
+    /**
+     * What is wrong with the roads, empty if nothing: the great road must run the whole hidden route with arrows,
+     * every set piece the data names must sit on a road, and from every room and junction the waymarks (each
+     * node's way home) must lead to a road without going round in circles.
+     */
+    public List<String> roadProblems() {
+        List<String> out = new ArrayList<>();
+        DelveSpec.Roads roads = spec.roads;
+        if (roads == null) {
+            return out;
+        }
+        for (Edge e : edges) {
+            if (e.route && (e.tier != 2 || e.forward == 0)) {
+                out.add("route edge " + e.a + " - " + e.b + " is not great road with arrows");
+            }
+        }
+        for (String id : roads.to()) {
+            boolean placed = false;
+            boolean reached = false;
+            for (Node n : nodes) {
+                if (n.set != null && n.set.id().equals(id)) {
+                    placed = true;
+                    reached |= n.road;
+                }
+            }
+            if (placed && !reached) {
+                out.add("set piece " + id + " is on no road");
+            }
+        }
+        java.util.Set<Node> kept = new java.util.HashSet<>(nodes);
+        int lost = 0;
+        for (Node n : nodes) {
+            Node at = n;
+            int steps = 0;
+            while (!at.road && at.home != null && steps <= nodes.size()) {
+                at = at.home.other(at);
+                steps++;
+            }
+            if (!at.road || !kept.contains(at)) {
+                lost++;
+            }
+        }
+        if (lost > 0) {
+            out.add(lost + " nodes whose waymarks lead to no road");
+        }
+        return out;
+    }
+
+    /** What a map shows, by code: rock, side passage, side road, great road, room, hall or set piece, stair. */
+    public static final byte ROCK = 0;
+    public static final byte PASSAGE = 1;
+    public static final byte SIDE_ROAD = 2;
+    public static final byte GREAT_ROAD = 3;
+    public static final byte ROOM = 4;
+    public static final byte HALL = 5;
+    public static final byte STAIR = 6;
+
+    /**
+     * The level a block height lies on (its floor 2 below to its tallest room above), or -1; the nearest floor
+     * at or below wins where they overlap.
+     */
+    public int levelAt(int y) {
+        int best = -1;
+        for (DelveSpec.Level l : spec.levels) {
+            if (y >= l.floor() - 2 && y <= l.floor() + spec.tallest(l) + 2) {
+                best = l.index();
+            }
+        }
+        return best;
+    }
+
+    /**
+     * A map of one level: {@code size} x {@code size} pixels, each {@code step} blocks, the first pixel's block
+     * corner at ({@code x0}, {@code z0}); row-major by z then x. Corridors are drawn by tier, then junctions as their
+     * widest corridor, rooms, halls and set pieces, stairs, each over the last.
+     */
+    public byte[] chart(int level, int x0, int z0, int step, int size) {
+        byte[] px = new byte[size * size];
+        for (Edge e : edges) {
+            if (e.legs == null || e.a.level.index() != level) {
+                continue;
+            }
+            byte code = e.tier == 2 ? GREAT_ROAD : e.tier == 1 ? SIDE_ROAD : PASSAGE;
+            for (int[] l : e.legs) {
+                paint(px, x0, z0, step, size, Math.min(l[0], l[2]) - e.half, Math.min(l[1], l[3]) - e.half,
+                        Math.max(l[0], l[2]) + e.half, Math.max(l[1], l[3]) + e.half, code);
+            }
+        }
+        for (Node n : nodes) {
+            if (n.level.index() != level) {
+                continue;
+            }
+            byte code;
+            if (n.kind.equals("stair") || n.kind.equals("endless_stair")) {
+                code = STAIR;
+            } else if (n.set != null || n.hall) {
+                code = HALL;
+            } else if (n.kind.equals("junction")) {
+                code = PASSAGE;
+                for (Edge e : n.edges) {
+                    if (!e.removed && e.legs != null) {
+                        code = (byte) Math.max(code, e.tier == 2 ? GREAT_ROAD : e.tier == 1 ? SIDE_ROAD : PASSAGE);
+                    }
+                }
+            } else {
+                code = ROOM;
+            }
+            paint(px, x0, z0, step, size, n.x0(), n.z0(), n.x1(), n.z1(), code);
+        }
+        return px;
+    }
+
+    private static void paint(byte[] px, int x0, int z0, int step, int size, int bx0, int bz0, int bx1, int bz1,
+            byte code) {
+        int i0 = Math.max(0, Math.floorDiv(bx0 - x0, step));
+        int i1 = Math.min(size - 1, Math.floorDiv(bx1 - x0, step));
+        int j0 = Math.max(0, Math.floorDiv(bz0 - z0, step));
+        int j1 = Math.min(size - 1, Math.floorDiv(bz1 - z0, step));
+        for (int j = j0; j <= j1; j++) {
+            for (int i = i0; i <= i1; i++) {
+                if (code >= px[j * size + i] || code >= ROOM) {
+                    px[j * size + i] = code;
+                }
+            }
+        }
+    }
+
+    /** How many times the great road changes heading, and how many corridors it runs (stairs not counted). */
+    public int[] routeTurns() {
+        int turns = 0;
+        int runs = 0;
+        int heading = -1;
+        for (int i = 0; i + 1 < route.size(); i++) {
+            Node a = route.get(i);
+            Node b = route.get(i + 1);
+            if (a.level != b.level) {
+                heading = -1;
+                continue;
+            }
+            int dx = Integer.signum(b.col - a.col);
+            int dz = Integer.signum(b.row - a.row);
+            int h = dx > 0 ? 1 : dx < 0 ? 3 : dz > 0 ? 2 : 0;
+            if (heading >= 0 && h != heading) {
+                turns++;
+            }
+            heading = h;
+            runs++;
+        }
+        return new int[] {turns, runs};
+    }
+
     public int nodeCount() {
         return nodes.size();
     }

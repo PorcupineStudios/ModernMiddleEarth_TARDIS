@@ -62,6 +62,8 @@ public final class DelvePlanner {
     private final Map<DelveSpec.SetPiece, int[]> gates = new HashMap<>();
     private final Map<DelveSpec.SetPiece, Integer> towers = new HashMap<>();
     private final StringBuilder log = new StringBuilder();
+    /** While laying an avenue: the one level the road search may use. */
+    private DelveSpec.Level onLevel;
 
     private DelvePlanner(DelveSpec spec, long worldSeed, Ground ground, List<TemplateInfo> templates) {
         this.spec = spec;
@@ -85,10 +87,13 @@ public final class DelvePlanner {
         candidates();
         List<Node> route = new ArrayList<>();
         boolean complete = route(route);
+        sideRoads(route);
         spanningTree();
         dropIslands(route.isEmpty() ? null : route.get(0));
         prune();
         loops();
+        waymarks();
+        halls(route);
         shape();
         List<Piece> pieces = pieces();
         int live = 0;
@@ -605,8 +610,11 @@ public final class DelvePlanner {
         }
         List<Node> pts = new ArrayList<>(points.values());
         boolean complete = true;
+        DelveSpec.RoadTier great = spec.roads == null ? null : spec.roads.great();
         for (int i = 0; i + 1 < pts.size(); i++) {
-            List<Edge> path = shortest(pts.get(i), pts.get(i + 1), pts);
+            Node goal = pts.get(i + 1);
+            List<Edge> path = great == null ? shortest(pts.get(i), goal, pts)
+                    : search(List.of(pts.get(i)), n -> n == goal, great, 31 + i, false);
             if (path == null) {
                 log.append(String.format("  route: no way from %s to %s%n", pts.get(i).set.id(), pts.get(i + 1).set.id()));
                 complete = false;
@@ -619,13 +627,367 @@ public final class DelvePlanner {
             for (Edge e : path) {
                 keep(e);
                 e.route = true;
-                at = e.other(at);
+                Node next = e.other(at);
+                if (great != null) {
+                    e.tier = 2;
+                    e.forward = e.b == next ? 1 : -1;
+                    at.road = true;
+                    next.road = true;
+                }
+                at = next;
                 at.route = true;
                 out.add(at);
             }
             pts.get(i).route = true;
         }
         return complete;
+    }
+
+    /**
+     * Road finding: the cheapest way from any of {@code from} to a node {@code goal} accepts, where each corridor costs
+     * 1 and each stair {@code stair_cost}, both stretched by up to {@code wiggle} (a hash, so each road wanders its own
+     * way), and every change of heading costs {@code turn_cost} (so roads run straight). Set pieces other than the ends
+     * are avoided, and so (with {@code avoidRoads}) are the roads already laid, so side roads strike out on their own.
+     */
+    private List<Edge> search(List<Node> from, java.util.function.Predicate<Node> goal, DelveSpec.RoadTier tier,
+            int salt, boolean avoidRoads) {
+        int states = nodes.size() * 5;
+        double[] dist = new double[states];
+        int[] prev = new int[states];
+        Edge[] via = new Edge[states];
+        Arrays.fill(dist, Double.MAX_VALUE);
+        Arrays.fill(prev, -1);
+        PriorityQueue<double[]> q = new PriorityQueue<>(Comparator.comparingDouble((double[] o) -> o[0]));
+        for (Node f : from) {
+            dist[f.id * 5 + 4] = 0;
+            q.add(new double[] {0, f.id * 5 + 4});
+        }
+        int end = -1;
+        while (!q.isEmpty()) {
+            double[] top = q.poll();
+            int st = (int) top[1];
+            if (top[0] > dist[st]) {
+                continue;
+            }
+            Node node = nodes.get(st / 5);
+            int heading = st % 5;
+            if (goal.test(node) && !from.contains(node)) {
+                end = st;
+                break;
+            }
+            for (Edge e : node.edges) {
+                Node m = e.other(node);
+                if (onLevel != null && m.level != onLevel) {
+                    continue;
+                }
+                int dir = e.dir < 0 ? 4 : (node == e.a ? e.dir : (e.dir + 2) % 4);
+                double w = (e.dir < 0 ? spec.stairCost : 1)
+                        * (1 + tier.wiggle() * Rng.unit(Rng.hash(seed, salt, e.a.id, e.b.id)));
+                if (dir < 4 && heading < 4 && dir != heading) {
+                    w += tier.turnCost();
+                }
+                if (m.set != null && !goal.test(m)) {
+                    w += AVOID;
+                }
+                if (avoidRoads && m.road && !goal.test(m)) {
+                    w += AVOID / 100;
+                }
+                int ms = m.id * 5 + dir;
+                if (dist[st] + w < dist[ms]) {
+                    dist[ms] = dist[st] + w;
+                    via[ms] = e;
+                    prev[ms] = st;
+                    q.add(new double[] {dist[ms], ms});
+                }
+            }
+        }
+        if (end < 0) {
+            return null;
+        }
+        List<Edge> path = new ArrayList<>();
+        for (int st = end; via[st] != null; st = prev[st]) {
+            path.add(via[st]);
+        }
+        java.util.Collections.reverse(path);
+        return path;
+    }
+
+    /** Lays a road along a path walked from its first node; arrows point back to the start ({@code home}) or on. */
+    private void lay(Node start, List<Edge> path, int tier, boolean arrowsHome) {
+        Node at = start;
+        at.road = true;
+        for (Edge e : path) {
+            Node next = e.other(at);
+            keep(e);
+            if (e.tier < tier) {
+                e.tier = tier;
+                Node towards = arrowsHome ? at : next;
+                e.forward = e.b == towards ? 1 : -1;
+            }
+            next.road = true;
+            at = next;
+        }
+    }
+
+    /**
+     * Side roads off the great road: one to each set piece the data names, an avenue along each level, then
+     * {@code count} spurs striking out from the roads into the side mines on their level, each ending in a room. Every
+     * side road's arrows point towards the great road.
+     */
+    private void sideRoads(List<Node> route) {
+        DelveSpec.Roads roads = spec.roads;
+        if (roads == null || roads.side() == null || route.isEmpty()) {
+            return;
+        }
+        int laid = 0;
+        int salt = 300;
+        for (String id : roads.to()) {
+            DelveSpec.SetPiece sp = null;
+            for (DelveSpec.SetPiece p : spec.setPieces) {
+                if (p.id().equals(id)) {
+                    sp = p;
+                }
+            }
+            if (sp == null || setNode.get(sp) == null) {
+                continue;
+            }
+            List<Node> from = new ArrayList<>(landings.getOrDefault(sp, List.of()));
+            if (from.isEmpty()) {
+                from.add(setNode.get(sp));
+            }
+            if (from.get(0).road) {
+                continue;
+            }
+            List<Edge> path = search(from, n -> n.road, roads.side(), salt++, false);
+            if (path == null || path.isEmpty()) {
+                log.append(String.format("  road: no way from %s to the great road%n", id));
+                continue;
+            }
+            Node start = path.get(0).a;
+            for (Node f : from) {
+                if (path.get(0).a == f || path.get(0).b == f) {
+                    start = f;
+                }
+            }
+            lay(start, path, 1, false);
+            laid++;
+        }
+        int avenues = 0;
+        if (roads.avenues() != null) {
+            for (DelveSpec.Level l : spec.levels) {
+                if (avenue(l, roads, salt)) {
+                    avenues++;
+                }
+                salt += 2;
+            }
+        }
+        // spurs: from the roads laid so far (great road first, then the avenues level by level)
+        List<Node> trunk = new ArrayList<>();
+        java.util.Set<Node> onTrunk = new java.util.HashSet<>();
+        for (Node n : route) {
+            if (n.set == null && onTrunk.add(n)) {
+                trunk.add(n);
+            }
+        }
+        for (Node n : nodes) {
+            if (n.road && n.set == null && onTrunk.add(n)) {
+                trunk.add(n);
+            }
+        }
+        int count = Math.min(roads.count(), trunk.size() / Math.max(1, roads.spread()));
+        int extra = 0;
+        for (int k = 0; k < count; k++) {
+            // evenly along the great road, nudged a little either way
+            int base = (int) ((k + 0.5) * trunk.size() / count);
+            int nudge = Rng.range(Rng.hash(seed, 301, k, 0), -roads.spread() / 2, roads.spread() / 2);
+            Node s0 = trunk.get(Math.max(0, Math.min(trunk.size() - 1, base + nudge)));
+            List<Node> far = new ArrayList<>();
+            for (Node n : nodes) {
+                if (n.level != s0.level || n.set != null || n.road) {
+                    continue;
+                }
+                int d = Math.max(Math.abs(n.col - s0.col), Math.abs(n.row - s0.row));
+                if (d >= roads.length()[0] && d <= roads.length()[1]) {
+                    far.add(n);
+                }
+            }
+            if (far.isEmpty()) {
+                continue;
+            }
+            Node goal = far.get(Rng.range(Rng.hash(seed, 302, k, 0), 0, far.size() - 1));
+            List<Edge> path = search(List.of(s0), n -> n == goal, roads.side(), salt++, true);
+            if (path == null || path.isEmpty()) {
+                continue;
+            }
+            lay(s0, path, 1, true);
+            goal.destination = true;
+            extra++;
+        }
+        arrows();
+        log.append(String.format("  roads: great road %d nodes, %d side roads to set pieces, %d into the mines, "
+                + "%d avenues%n", route.size(), laid, extra, avenues));
+    }
+
+    /** Where a node lies along the axis, 0 at the first gate's end, 1 at the other's. */
+    private double alongAxis(Node n) {
+        double ax = spec.axisA[0];
+        double az = spec.axisA[1];
+        double dx = spec.axisB[0] - ax;
+        double dz = spec.axisB[1] - az;
+        double len = dx * dx + dz * dz;
+        return len == 0 ? 0 : ((centreX(n.col) - ax) * dx + (centreZ(n.row) - az) * dz) / len;
+    }
+
+    /**
+     * A level's avenue: a side road along the axis from the open cell nearest {@code avenues[0]} of the way to the
+     * one nearest {@code avenues[1]} (nearest the axis breaking ties), then the shortest side road from it to the
+     * roads already laid. Levels the great road crosses get one too, so every level has its own way along.
+     */
+    private boolean avenue(DelveSpec.Level l, DelveSpec.Roads roads, int salt) {
+        double[] span = roads.avenues();
+        Node west = null;
+        Node east = null;
+        double bw = Double.MAX_VALUE;
+        double be = Double.MAX_VALUE;
+        for (Node n : nodes) {
+            if (n.level != l || n.set != null) {
+                continue;
+            }
+            double t = alongAxis(n);
+            double off = axisDistance(centreX(n.col), centreZ(n.row)) / spec.halfWidth;
+            double sw = Math.abs(t - span[0]) + 0.3 * off;
+            double se = Math.abs(t - span[1]) + 0.3 * off;
+            if (t < 0.5 && sw < bw) {
+                bw = sw;
+                west = n;
+            }
+            if (t >= 0.5 && se < be) {
+                be = se;
+                east = n;
+            }
+        }
+        if (west == null || east == null) {
+            return false;
+        }
+        Node goal = east;
+        DelveSpec.Level lv = l;
+        List<Edge> path = searchOn(lv, List.of(west), n -> n == goal, roads.side(), salt);
+        if (path == null || path.isEmpty()) {
+            return false;
+        }
+        lay(west, path, 1, false);
+        List<Node> on = new ArrayList<>();
+        Node at = west;
+        on.add(at);
+        for (Edge e : path) {
+            at = e.other(at);
+            on.add(at);
+        }
+        java.util.Set<Node> mine = new java.util.HashSet<>(on);
+        List<Edge> link = search(on, n -> n.road && !mine.contains(n), roads.side(), salt + 1, false);
+        if (link != null && !link.isEmpty()) {
+            Node start = on.contains(link.get(0).a) ? link.get(0).a : link.get(0).b;
+            lay(start, link, 1, false);
+        }
+        return true;
+    }
+
+    /** {@link #search} kept to one level (an avenue). */
+    private List<Edge> searchOn(DelveSpec.Level l, List<Node> from, java.util.function.Predicate<Node> goal,
+            DelveSpec.RoadTier tier, int salt) {
+        onLevel = l;
+        try {
+            return search(from, goal, tier, salt, true);
+        } finally {
+            onLevel = null;
+        }
+    }
+
+    /**
+     * Points every side road's arrows towards the great road: the way, along roads only, with the fewest corridors
+     * and stairs to it.
+     */
+    private void arrows() {
+        ArrayDeque<Node> q = new ArrayDeque<>();
+        boolean[] seen = new boolean[nodes.size()];
+        for (Edge e : edges) {
+            if (e.tier == 2) {
+                for (Node n : new Node[] {e.a, e.b}) {
+                    if (!seen[n.id]) {
+                        seen[n.id] = true;
+                        q.add(n);
+                    }
+                }
+            }
+        }
+        while (!q.isEmpty()) {
+            Node n = q.poll();
+            for (Edge e : n.edges) {
+                if (e.removed || e.tier != 1) {
+                    continue;
+                }
+                Node m = e.other(n);
+                if (!seen[m.id]) {
+                    seen[m.id] = true;
+                    e.forward = e.b == n ? 1 : -1;
+                    q.add(m);
+                }
+            }
+        }
+    }
+
+    /** For every node off the roads, the way that leads (fewest corridors and stairs) to the nearest road. */
+    private void waymarks() {
+        if (spec.roads == null) {
+            return;
+        }
+        ArrayDeque<Node> q = new ArrayDeque<>();
+        boolean[] seen = new boolean[nodes.size()];
+        for (Node n : nodes) {
+            if (!n.removed && n.road) {
+                seen[n.id] = true;
+                q.add(n);
+            }
+        }
+        while (!q.isEmpty()) {
+            Node n = q.poll();
+            for (Edge e : n.edges) {
+                if (e.removed) {
+                    continue;
+                }
+                Node m = e.other(n);
+                if (!seen[m.id] && !m.removed) {
+                    seen[m.id] = true;
+                    m.home = e;
+                    q.add(m);
+                }
+            }
+        }
+    }
+
+    /** Halls on the great road: every {@code every} nodes (stairs and set pieces don't count) one becomes a hall. */
+    private void halls(List<Node> route) {
+        if (spec.roads == null || spec.roads.halls().isEmpty() || spec.roads.hallEvery()[1] <= 0) {
+            return;
+        }
+        int[] every = spec.roads.hallEvery();
+        int gap = 0;
+        int next = Rng.range(Rng.hash(seed, 310, 0, 0), every[0], every[1]);
+        int made = 0;
+        for (Node n : route) {
+            if (n.set != null) {
+                gap = 0;
+                continue;
+            }
+            gap++;
+            if (gap >= next && !n.hasVertical() && !n.hall) {
+                n.hall = true;
+                made++;
+                gap = 0;
+                next = Rng.range(Rng.hash(seed, 311, made, 0), every[0], every[1]);
+            }
+        }
+        log.append(String.format("  %d halls on the great road%n", made));
     }
 
     private List<Edge> shortest(Node from, Node to, List<Node> routePoints) {
@@ -762,7 +1124,7 @@ public final class DelvePlanner {
         for (int pass = 0; pass < spec.prunePasses; pass++) {
             List<Node> ends = new ArrayList<>();
             for (Node n : nodes) {
-                if (!n.removed && !n.keep && !n.route && n.degree() <= 1) {
+                if (!n.removed && !n.keep && !n.route && !n.road && n.degree() <= 1) {
                     ends.add(n);
                 }
             }
@@ -856,10 +1218,26 @@ public final class DelvePlanner {
                 continue;
             }
             int deg = n.degree();
-            double chance = deg <= 1 ? l.deadEndRooms() : l.roomChance();
+            double chance = n.destination ? 1 : deg <= 1 ? l.deadEndRooms() : l.roomChance();
             n.y = l.floor() + Rng.range(Rng.hash(n.hash, 95, 0, 0), -l.floorJitter(), l.floorJitter());
+            if (n.hall) {
+                // a hall on the great road: centred in its cell so the road runs straight through
+                DelveSpec.RoomKind rk = spec.room(pick(spec.roads.halls(), Rng.hash(n.hash, 105, 0, 0)));
+                n.kind = rk.name();
+                n.hx = Math.min((odd(Rng.range(Rng.hash(n.hash, 99, 0, 0), rk.size()[0], rk.size()[1])) - 1) / 2, maxHalf);
+                n.hz = Math.min((odd(Rng.range(Rng.hash(n.hash, 100, 0, 0), rk.size()[0], rk.size()[1])) - 1) / 2, maxHalf);
+                n.h = Rng.range(Rng.hash(n.hash, 101, 0, 0), rk.height()[0], rk.height()[1]);
+                n.y = l.floor();
+                n.variant = pickVariant(rk, Rng.hash(n.hash, 104, 0, 0));
+                continue;
+            }
+            if (n.road && !n.destination) {
+                // roads keep their floor level and run straight through their junctions
+                chance = 0;
+                n.y = l.floor();
+            }
             if (Rng.unit(Rng.hash(n.hash, 96, 0, 0)) < chance) {
-                String kind = pickRoom(l, Rng.hash(n.hash, 97, 0, 0), !templates.isEmpty());
+                String kind = pickRoom(l, Rng.hash(n.hash, 97, 0, 0), !templates.isEmpty() && !n.road);
                 if (kind.equals("template") && !fitTemplate(n, maxHalf)) {
                     kind = pickRoom(l, Rng.hash(n.hash, 98, 0, 0), false);
                 }
@@ -883,10 +1261,54 @@ public final class DelvePlanner {
                 }
             }
             n.kind = "junction";
-            n.hx = l.style().width() / 2 + 1;
+            DelveSpec.Style st = styleAt(n);
+            n.hx = st.width() / 2 + 1;
             n.hz = n.hx;
-            n.h = l.style().height();
+            n.h = st.height();
         }
+    }
+
+    /** The corridor style of an edge: its road tier's on its level, else the level's. */
+    private DelveSpec.Style styleOf(Edge e) {
+        DelveSpec.Level l = e.a.level;
+        if (spec.roads != null && e.tier == 2) {
+            return spec.roads.great().on(l);
+        }
+        if (spec.roads != null && e.tier == 1 && spec.roads.side() != null) {
+            return spec.roads.side().on(l);
+        }
+        return l.style();
+    }
+
+    /** A junction's style: that of the widest corridor meeting it. */
+    private DelveSpec.Style styleAt(Node n) {
+        DelveSpec.Style best = n.level.style();
+        for (Edge e : n.edges) {
+            if (!e.removed && e.dir >= 0) {
+                DelveSpec.Style s = styleOf(e);
+                if (s.width() > best.width() || (s.width() == best.width() && s.height() > best.height())) {
+                    best = s;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static String pick(Map<String, Double> weights, long h) {
+        double total = 0;
+        for (double w : weights.values()) {
+            total += w;
+        }
+        double r = Rng.unit(h) * total;
+        String last = null;
+        for (Map.Entry<String, Double> e : weights.entrySet()) {
+            last = e.getKey();
+            r -= e.getValue();
+            if (r < 0) {
+                return last;
+            }
+        }
+        return last;
     }
 
     private static int odd(int v) {
@@ -1049,15 +1471,18 @@ public final class DelvePlanner {
                 legs.add(new int[] {da[0], m, db[0], m});
                 legs.add(new int[] {db[0], m, db[0], ex});
             }
-            DelveSpec.Style style = e.a.level.style();
+            DelveSpec.Style style = styleOf(e);
+            e.legs = legs.toArray(new int[0][]);
+            e.half = style.width() / 2;
             boolean deadEnd = (!e.a.keep && e.a.degree() == 1) || (!e.b.keep && e.b.degree() == 1);
-            boolean collapsed = !e.route && deadEnd
+            boolean collapsed = !e.route && e.tier == 0 && deadEnd
                     && Rng.unit(Rng.hash(seed, 111, e.a.id, e.b.id)) < spec.ruin.collapse();
-            out.add(new CorridorPiece(legs, da[1], db[1], style, collapsed, e.route));
+            int marks = e.tier == 2 ? spec.roads.great().marks() : e.tier == 1 ? spec.roads.side().marks() : 0;
+            out.add(new CorridorPiece(legs, da[1], db[1], style, collapsed, e.route || e.tier > 0, marks, e.forward));
             doors.computeIfAbsent(e.a.id, k -> new ArrayList<>()).add(new int[] {sideOf(e.a, e), da[0], da[1],
-                    style.width(), style.height()});
+                    style.width(), style.height(), waymark(e.a, e)});
             doors.computeIfAbsent(e.b.id, k -> new ArrayList<>()).add(new int[] {sideOf(e.b, e), db[0], db[1],
-                    style.width(), style.height()});
+                    style.width(), style.height(), waymark(e.b, e)});
         }
         // stairwells: runs of stair nodes joined by kept stairs in one cell column
         Map<Integer, List<Node>> columns = new TreeMap<>();
@@ -1087,7 +1512,7 @@ public final class DelvePlanner {
                 out.add(new TemplatePiece(n, nd));
             } else {
                 out.add(new RoomPiece(spec, n, nd, n.kind.equals("junction") ? null : spec.room(n.kind).params(),
-                        n.variant, n.level.style()));
+                        n.variant, n.kind.equals("junction") ? styleAt(n) : n.level.style()));
             }
         }
         for (DelveSpec.SetPiece sp : spec.setPieces) {
@@ -1114,6 +1539,14 @@ public final class DelvePlanner {
             }
         }
         return out;
+    }
+
+    /** 1 if the doorway where {@code e} leaves {@code n} is the way to the nearest road and gets its lintel. */
+    private int waymark(Node n, Edge e) {
+        if (spec.roads == null || n.home != e) {
+            return 0;
+        }
+        return Rng.unit(Rng.hash(seed, 112, n.id, e.dir)) < spec.roads.waymarks() ? 1 : 0;
     }
 
     private int lowestFloor(Node n) {
