@@ -10,5 +10,16 @@
   "snow_layers_per_mm": 0.4,
   "snow_max_layers": 24,
   "melt_from": 0.5,
-  "melt_layers_per_degree_day": 1.0
+  "melt_layers_per_degree_day": 1.0,
+  "avalanche_trigger_depth": 6,
+  "avalanche_trigger_drop": 3,
+  "avalanche_chance": 0.02,
+  "avalanche_fresh": 4,
+  "avalanche_safe_factor": 0.3,
+  "avalanche_release_radius": 5,
+  "avalanche_keep_layers": 1,
+  "avalanche_width": 5,
+  "avalanche_friction": 0.03,
+  "avalanche_damage": 6,
+  "avalanche_max_ticks": 400
 }

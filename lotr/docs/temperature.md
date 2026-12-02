@@ -55,7 +55,36 @@ handle temperature. I want a living dynamic middle-earth".
 - Seen headless: unprotected on the Misty Mountains' highest peak in a 28 m/s blizzard (-58 C air), the felt
   temperature -85 C (wind chill -31, 67% exposed), the body at 33.6 C after a minute, the thermometer and frost.
 
+## Design principle (Nora, 2026-12-02)
+"weather and temperature should be used as progression gates but not be unforgiving or actively dangerous in most
+areas. Eg. The shire's winter shouldn't typically be deadly, maybe cold enough for hunger to go down faster due to
+shivering, or a maximum HP penalty. The danger zones are misty mountains and harad desert and mount doom currently."
+- **Danger zones** (`danger_zones` in `temperature/settings.json`: the Misty Mountains, the Harad deserts, Gorgoroth
+  and Udûn round Mount Doom): only there do cold and heat slow, weaken, freeze and hurt, and avalanches strike at full
+  force. Warm gear (fur) and cool gear (robes), and fire, are what open them up.
+- **Everywhere else** the body stays between `safe_min` (35 C) and `safe_max` (38.5 C): shivering and sweating burn food,
+  and a chilled (under 35.5) or overheated (over 38.3) body loses `cold_health` (4) or `heat_health` (2) maximum
+  health until it warms or cools (an attribute modifier, removed again). No slowness, freezing or damage.
+- **Mount Doom's heat**: `volcano_heat` (25 C) at the mountain, falling to nothing at `volcano_radius` (2500 blocks),
+  added to what you feel.
+
+## Avalanches (`survival/Avalanches`)
+Most come during and just after a storm, when new snow lies deep on a steep slope, and most are set off by the people
+on them. A player (not creative) on snow at least `avalanche_trigger_depth` (6) layers deep, where the ground drops at
+least `avalanche_trigger_drop` (3) blocks within five downhill, may set one off: `avalanche_chance` (0.02) a second,
+scaled by the depth and the drop, x `avalanche_fresh` (4) while it snows or thaws (above -1 C), x
+`avalanche_safe_factor` (0.3) outside the danger zones. The slab within `avalanche_release_radius` (5) upslope breaks
+away down to `avalanche_keep_layers` and runs down the steepest way (`downhill`: the lowest of 16 points round the
+front, the course kept 60%), speeding up on steep ground and slowing where it levels out (`avalanche_friction`),
+gathering two layers a column across `avalanche_width` (5); whoever it meets is carried off and struck (on first
+contact, then every half second; `avalanche_damage` x its size, x the safe factor and never to death outside the
+danger zones); snow dust and rumbling as it goes. Where it stops it lays what it carried as a mound, deepest in the
+middle, burying whoever is there. Numbers in `data/<ns>/season/settings.json`; ops `/lotr_avalanche [layers]`.
+GameTest `avalanchesRunDownAndBury` (batch `avalanche`: it builds a 22-block ramp beyond its own plot): 720 layers
+broke away, ran 65 blocks in 81 ticks, hit the pig at the foot, laid 710 layers below. Set off in the headless client
+on the Misty Mountains' highest peak (the shots faced uphill, so the run isn't seen in them).
+
 ## Not yet
-Avalanches (deep fresh snow on steep slopes, set off by players, during and after storms), frostbite of the hands
+Frostbite of the hands
 (slower work), shelter you build (igloos, tents), drink and food that warm, NPCs feeling the cold, a whiteout's
 disorientation beyond what the fog does.

@@ -1,5 +1,5 @@
 {
-  "comment": "Body temperature (survival/BodyTemperature, lotr/docs/temperature.md). Temperatures in C. The felt temperature is the weather model's (outside Middle-earth the biome's) with sun, shelter, wind chill, wetness, water and heat sources; the body drifts when it is outside the comfort band, which insulation widens.",
+  "comment": "Body temperature (survival/BodyTemperature, lotr/docs/temperature.md). Temperatures in C. The felt temperature is the weather model's (outside Middle-earth the biome's) with sun, shelter, wind chill, wetness, water and heat sources; the body drifts when it is outside the comfort band, which insulation widens. Outside the danger zones (danger_zones) the body stays between safe_min and safe_max and the weather only costs comfort: shivering and sweating burn food, cold or heat costs cold_health / heat_health maximum health; slowness, weakness, freezing and damage only in the zones (Nora 2026-12-02: weather as a progression gate, not deadly in most places).",
   "comfort_low": 12,
   "comfort_high": 26,
   "insulation_degrees": 2.5,
@@ -27,9 +27,30 @@
     "warm": 37.8,
     "heat_exhaustion": 38.6,
     "heat_stroke": 39.5,
-    "lethal_heat": 40.6
+    "lethal_heat": 40.6,
+    "chilled": 35.5,
+    "overheated": 38.3
   },
   "body_min": 28,
   "body_max": 43,
-  "deep_snow_layers": 3
+  "deep_snow_layers": 3,
+  "danger_zones": [
+    "misty_mountains*",
+    "near_harad",
+    "near_harad_red_desert",
+    "near_harad_semi_desert",
+    "harad_mountains",
+    "haradwaith_drylands",
+    "last_desert",
+    "lostladen",
+    "far_harad_arid*",
+    "gorgoroth",
+    "udun"
+  ],
+  "safe_min": 35.0,
+  "safe_max": 38.5,
+  "cold_health": 4,
+  "heat_health": 2,
+  "volcano_heat": 25,
+  "volcano_radius": 2500
 }

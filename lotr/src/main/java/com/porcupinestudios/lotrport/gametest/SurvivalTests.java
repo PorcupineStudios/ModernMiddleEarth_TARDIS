@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Body temperature, wind exposure and snow cover (lotr/docs/temperature.md, lotr/docs/seasons.md).
@@ -120,6 +121,64 @@ public final class SurvivalTests {
         double perDay = melted / (ticks / (24000.0 * speed / 4096));
         LotrPort.LOG.info("[survival] the thaw at 5.5 C: {} layers a day", Math.round(perDay * 10) / 10.0);
         helper.assertTrue(perDay > 3.5 && perDay < 6.5, "melt rate " + perDay);
+        helper.succeed();
+    }
+
+    /**
+     * An avalanche on a built slope: deep snow on a 22-block ramp breaks away at the top, runs down gathering snow,
+     * carries off a pig at the foot, and leaves a mound of snow where it stops.
+     */
+    @GameTest(template = EMPTY, batch = "avalanche", timeoutTicks = 200)
+    public static void avalanchesRunDownAndBury(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos o = helper.absolutePos(new BlockPos(0, 0, 0));
+        int length = 22;
+        for (int x = 0; x < length + 10; x++) {
+            int h = Math.max(1, 14 - (int) (x * 0.65));
+            for (int z = 0; z < 12; z++) {
+                for (int y = 1; y <= 22; y++) {
+                    BlockPos p = o.offset(x, y, z);
+                    level.setBlock(p, y <= h ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                }
+                if (x < length / 2) {
+                    com.porcupinestudios.lotrport.season.SnowCover.lay(level, o.offset(x, h + 1, z), 10, 24);
+                }
+            }
+        }
+        var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+        BlockPos foot = o.offset(length - 4, Math.max(1, 14 - (int) ((length - 4) * 0.65)) + 1, 6);
+        pig.moveTo(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5);
+        level.addFreshEntity(pig);
+        float health = pig.getHealth();
+        Vec3 pigAt = pig.position();
+        var a = com.porcupinestudios.lotrport.survival.Avalanches.release(level, o.offset(9, 12, 6), 1, 0, true, 0);
+        helper.assertTrue(a != null, "no avalanche broke away");
+        double start = a.front().x;
+        double massAtStart = a.mass;
+        int steps = 0;
+        double furthest = start;
+        while (!a.done && steps < 500) {
+            com.porcupinestudios.lotrport.survival.Avalanches.step(a);
+            furthest = Math.max(furthest, a.front().x);
+            steps++;
+        }
+        int mound = 0;
+        for (int x = length / 2; x < (int) (furthest - o.getX()) + 12; x++) {
+            for (int z = -6; z < 18; z++) {
+                BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                        o.offset(x, 0, z)).below();
+                mound += com.porcupinestudios.lotrport.season.SnowCover.depth(level, top);
+            }
+        }
+        boolean pigHit = pig.getHealth() < health || pig.getDeltaMovement().length() > 0.3 || pig.isRemoved();
+        LotrPort.LOG.info("[survival] avalanche: {} layers broke away, ran {} blocks in {} ticks, {} layers laid below"
+                + " the slab; the pig {}", Math.round(massAtStart), Math.round(furthest - start), steps, mound,
+                pigHit ? "was hit" : "was missed");
+        helper.assertTrue(massAtStart >= 40, "a small slab: " + massAtStart);
+        helper.assertTrue(furthest - start >= 8, "it hardly ran: " + (furthest - start));
+        helper.assertTrue(a.done, "it never stopped");
+        helper.assertTrue(mound >= 40, "no mound below: " + mound);
+        helper.assertTrue(pigHit, "the pig at the foot wasn't touched");
         helper.succeed();
     }
 }

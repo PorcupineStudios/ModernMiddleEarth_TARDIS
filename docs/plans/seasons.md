@@ -75,7 +75,9 @@ passes and gorges as wind tunnels, summits in the free flow) (`lotr/docs/weather
 2026-12-02: a living winter: continental winters (the Shire snowy), snow cover to full blocks and beyond with a
 degree-day thaw, body temperature (felt temperature from the model, wind chill by exposure raycasts, wetness, water,
 heat sources; armour insulation by LOTR set; hypothermia and heat stroke), the wind's push on exposed players, deep
-snow slowing (`lotr/docs/temperature.md`). Avalanches next.
+snow slowing (`lotr/docs/temperature.md`). 
+2026-12-02: avalanches; weather as a progression gate: deadly only in the danger zones (Misty Mountains, Harad
+deserts, Mount Doom), elsewhere hunger and a maximum-health penalty (`lotr/docs/temperature.md`).
 
-Next: avalanches, bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
+Next: bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
 Seasons bridge.

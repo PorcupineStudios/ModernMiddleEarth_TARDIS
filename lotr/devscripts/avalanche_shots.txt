@@ -1,0 +1,21 @@
+# An avalanche on the Misty Mountains (survival/Avalanches): set off above the player with /lotr_avalanche, shot as it
+# runs and after. Creative. Seed 12345, save "vfx".
+wait 300
+close
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/lotr_weather clear
+/time set 6000
+/spreadplayers 52975 -10475 0 1 false @s
+wait 800
+/lotr_avalanche 600
+wait 8
+shot aval_01_running
+wait 40
+shot aval_02_running
+wait 160
+/tp @s ~ ~6 ~
+wait 60
+shot aval_03_after
+quit

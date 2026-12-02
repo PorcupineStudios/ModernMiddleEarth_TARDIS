@@ -112,6 +112,7 @@ public final class BodyTemperature {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new Loader()));
         NeoForge.EVENT_BUS.addListener(BodyTemperature::tick);
         NeoForge.EVENT_BUS.addListener(BodyTemperature::commands);
+        Avalanches.register();
     }
 
     static double num(String key, double def) {
@@ -190,6 +191,41 @@ public final class BodyTemperature {
         return Math.clamp(sum, -cap, cap);
     }
 
+    /** Mount Doom's heat: {@code volcano_heat} C at the mountain, falling to 0 at {@code volcano_radius} blocks. */
+    static double volcanoHeat(ServerLevel level, double x, double z) {
+        var sim = Weathers.sim(level);
+        if (sim == null) {
+            return 0;
+        }
+        double radius = num("volcano_radius", 2500);
+        double best = 0;
+        for (double[] v : sim.t.volcanoes) {
+            double d = Math.hypot(x - v[0], z - v[1]);
+            best = Math.max(best, 1 - d / radius);
+        }
+        return num("volcano_heat", 25) * best;
+    }
+
+    /**
+     * Whether the land here is one of the danger zones ({@code danger_zones}: biome ids or prefix*): there the weather
+     * can harm and kill; everywhere else it only costs comfort (hunger, a little health), so warm or cool gear is what
+     * opens the zones up (Nora, 2026-12-02).
+     */
+    public static boolean dangerous(ServerLevel level, BlockPos at) {
+        var key = level.getBiome(at).unwrapKey();
+        if (key.isEmpty()) {
+            return false;
+        }
+        String name = key.get().location().getPath();
+        for (JsonElement e : GsonHelper.getAsJsonArray(settings, "danger_zones", new com.google.gson.JsonArray())) {
+            String z = e.getAsString();
+            if (z.endsWith("*") ? name.startsWith(z.substring(0, z.length() - 1)) : name.equals(z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The wind chill index (C) for air at {@code t} C and wind {@code ms} m/s (Environment Canada / NWS, 2001). */
     public static double windChill(double t, double ms) {
         double kmh = ms * 3.6;
@@ -243,7 +279,7 @@ public final class BodyTemperature {
             double water = Math.max(1, air);
             t = water - (20 - Math.min(20, water)) * (num("water_chill", 2.5) - 1);
         }
-        double hs = heatNear(level, at);
+        double hs = heatNear(level, at) + volcanoHeat(level, p.getX(), p.getZ());
         t += hs;
         return new double[] {t, air, chill, hs, wetDrop, exposure, Math.hypot(windU, windV)};
     }
@@ -256,6 +292,10 @@ public final class BodyTemperature {
         if (p.isCreative() || p.isSpectator()) {
             if (b.core() != 37 || b.wet() != 0) {
                 p.setData(BODY, Body.NORMAL);
+                var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                if (attr != null) {
+                    attr.removeModifier(HEALTH);
+                }
             }
             return;
         }
@@ -288,9 +328,13 @@ public final class BodyTemperature {
             double rate = f[3] > 4 ? num("fire_recover_rate", 0.03) : num("recover_rate", 0.012);
             core += Math.clamp(37 - core, -rate, rate);
         }
+        boolean danger = dangerous(level, p.blockPosition());
+        if (!danger) { // outside the danger zones the weather is felt, not deadly
+            core = Math.clamp(core, num("safe_min", 35.0), num("safe_max", 38.5));
+        }
         core = Math.clamp(core, num("body_min", 28), num("body_max", 43));
         p.setData(BODY, new Body((float) core, wet));
-        effects(p, core);
+        effects(p, core, danger);
         deepSnow(p);
         PacketDistributor.sendToPlayer(p, new Sync((float) core, (float) felt, wet, (float) low, (float) high));
     }
@@ -299,9 +343,36 @@ public final class BodyTemperature {
         p.addEffect(new MobEffectInstance(e, 50, amp, true, false, true));
     }
 
-    private static void effects(ServerPlayer p, double core) {
+    private static final ResourceLocation HEALTH = LotrPort.id("body_temperature");
+
+    /**
+     * What the body's temperature does. Everywhere: shivering burns food, sweating too, and real cold or heat costs
+     * maximum health ({@code cold_health}, {@code heat_health}) until you warm or cool. Only in a danger zone: the
+     * slowness and weakness of hypothermia and heat stroke, freezing, and damage.
+     */
+    private static void effects(ServerPlayer p, double core, boolean danger) {
         if (core < level("shiver", 36)) {
             p.causeFoodExhaustion(0.15f); // shivering burns food
+        }
+        if (core > level("warm", 37.8)) {
+            p.causeFoodExhaustion(0.1f); // sweating
+        }
+        double lost = core < level("chilled", 35.5) ? num("cold_health", 4)
+                : core > level("overheated", 38.3) ? num("heat_health", 2) : 0;
+        var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (attr != null) {
+            if (lost > 0) {
+                attr.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(HEALTH,
+                        -lost, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                if (p.getHealth() > p.getMaxHealth()) {
+                    p.setHealth(p.getMaxHealth());
+                }
+            } else {
+                attr.removeModifier(HEALTH);
+            }
+        }
+        if (!danger) {
+            return;
         }
         if (core < level("hypothermia", 35)) {
             effect(p, MobEffects.MOVEMENT_SLOWDOWN, core < level("severe_cold", 33) ? 1 : 0);
@@ -315,9 +386,6 @@ public final class BodyTemperature {
         }
         if (core < level("lethal_cold", 31.5)) {
             p.hurt(p.damageSources().freeze(), 1);
-        }
-        if (core > level("warm", 37.8)) {
-            p.causeFoodExhaustion(0.1f); // sweating
         }
         if (core > level("heat_exhaustion", 38.6)) {
             effect(p, MobEffects.WEAKNESS, 0);
