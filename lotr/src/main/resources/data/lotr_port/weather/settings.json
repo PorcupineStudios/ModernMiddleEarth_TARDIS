@@ -318,7 +318,7 @@
     "cold_front_width": 11,
     "cumulus_rh": 0.12,
     "cumulus_warm": 8,
-    "cumulus_cover": 0.75,
+    "cumulus_cover": 0.5,
     "stratocumulus_rh": 0.72,
     "stratus_rh": 0.9,
     "stratus_still_lift": 0.02,

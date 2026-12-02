@@ -88,7 +88,8 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
         Tesselator tess = Tesselator.getInstance();
 
         // sky dome in the biome's sky colour
-        Vec3 sky = level.getSkyColor(camera.getPosition(), partialTick);
+        // under a storm or an overcast the whole dome goes grey (client/vfx/StormSky)
+        Vec3 sky = com.porcupinestudios.lotrport.client.vfx.StormSky.sky(level, level.getSkyColor(camera.getPosition(), partialTick));
         FogRenderer.levelFogColor();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -98,7 +99,12 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
 
         float timeOfDay = level.getTimeOfDay(partialTick);
         float[] glow = getSunriseColor(timeOfDay, partialTick);
-        if (glow != null) {
+        float clearSky = com.porcupinestudios.lotrport.client.vfx.StormSky.clearShare();
+        if (glow != null && clearSky < 1) {
+            glow = glow.clone();
+            glow[3] *= clearSky;
+        }
+        if (glow != null && glow[3] > 0.004f) {
             sunriseGlow(tess, pose, level, partialTick, glow);
         }
 
@@ -106,7 +112,7 @@ public class MiddleEarthSky extends DimensionSpecialEffects {
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE,
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ZERO);
-        float clear = 1.0F - level.getRainLevel(partialTick);
+        float clear = (1.0F - level.getRainLevel(partialTick)) * clearSky;
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
         pose.mulPose(Axis.XP.rotationDegrees(timeOfDay * 360.0F));

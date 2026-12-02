@@ -159,7 +159,7 @@ public final class Clouds {
         double convHeat = s.convectionHeat;
         double cuFrom = GsonHelper.getAsDouble(cs, "cumulus_rh", 0.12);
         double cuWarm = GsonHelper.getAsDouble(cs, "cumulus_warm", 8);
-        double cuMax = GsonHelper.getAsDouble(cs, "cumulus_cover", 0.75);
+        double cuMax = GsonHelper.getAsDouble(cs, "cumulus_cover", 0.5);
         double scFrom = GsonHelper.getAsDouble(cs, "stratocumulus_rh", 0.72);
         double stFrom = GsonHelper.getAsDouble(cs, "stratus_rh", 0.9);
         double stLift = GsonHelper.getAsDouble(cs, "stratus_still_lift", 0.02);

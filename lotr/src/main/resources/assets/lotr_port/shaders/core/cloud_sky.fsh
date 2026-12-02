@@ -10,9 +10,10 @@ uniform sampler2D CoverSampler; // r low cover, g mid cover, b high cover, a wat
 uniform sampler2D KindSampler;  // r low kind, g mid kind, b high kind (bytes), a tower top (50 m a step)
 uniform sampler2D ExtraSampler; // r ground (25 m a step), g rain (mm/h x 20)
 uniform sampler2D NoiseSampler; // tiling noise: r puffs, g fbm, b billows, a fibres
+uniform sampler3D Noise3;       // 64^3 tiling noise (client/vfx/CloudNoise3d): r puffs, g fbm, b billows, a fine fbm
 
 uniform mat4 InvViewProj;
-uniform vec4 Map;      // the map's corner (m east, m south of the eye), its size (m), unused
+uniform vec4 Map;      // the map's corner (m east, m south of the eye), its size (m), the overcast round about (0-1)
 uniform vec4 Eye;      // eye altitude (m), seconds, daylight 0-1, lightning flash 0-1+
 uniform vec3 SunDir;   // toward the sun (or the moon at night)
 uniform vec3 SunColor;
@@ -20,6 +21,7 @@ uniform vec3 SkyColor;
 uniform vec3 HazeColor;
 uniform vec4 Drift;    // how far the wind has carried the low (xy) and high (zw) cloud, m
 uniform vec4 Quality;  // low steps, mid steps, low reach (m), high reach (m)
+uniform vec4 View;     // radians a pixel spans, frame number
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -33,9 +35,13 @@ const float HIGH = 9000.0;
 
 // the noise's detail level for a step of this many metres at this tile size: no finer than the step can see
 float gStep = 1000.0;
+float gT = 1000.0;
 
+// the noise as fine as a pixel there can show: the pixel's footprint at that distance (a little of the step too, so
+// the steps between samples don't alias into grain)
 float lodFor(float scale) {
-    return clamp(log2(max(1.0, gStep / (scale / 256.0))) - 0.5, 0.0, 7.0);
+    float footprint = max(gT * View.x, gStep * 0.12);
+    return clamp(log2(max(1.0, footprint / (scale / 256.0))), 0.0, 7.0);
 }
 
 vec4 noiseAt(vec2 q, float scale) {
@@ -46,6 +52,12 @@ float hash(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
+}
+
+// the low cloud's noise in three dimensions (q tiles per scale metres; z the same scale upward): 2D noise slid with
+// height made columns that drew radial streaks overhead. The 3D texture is 64 texels to 256 of the 2D: 2 levels coarser
+vec4 noiseVol(vec3 q, float scale) {
+    return textureLod(Noise3, q, max(0.0, lodFor(scale) - 2.0));
 }
 
 // distance along d from the eye to the shell at altitude h (the eye below it); -1 if never
@@ -109,12 +121,12 @@ float lowDensity(vec3 p, float alt, out float hf, out float water) {
     if (k == 1) {        // cumulus: flat bases, heaps rising to the tower top
         top = max(base + 700.0, tower);
         scale = 2600.0;
-        sharp = 4.0;
+        sharp = 6.0;
     } else if (k == 2) { // stratocumulus: a lumpy layer
         base = ground + 1000.0;
         top = base + 800.0;
         scale = 5200.0;
-        sharp = 2.5;
+        sharp = 3.5;
     } else if (k == 3) { // stratus: a low grey sheet
         base = ground + 300.0;
         top = base + 450.0;
@@ -140,15 +152,19 @@ float lowDensity(vec3 p, float alt, out float hf, out float water) {
         return 0.0;
     }
     vec2 q = (p.xz + Drift.xy) / scale;
-    vec4 n1 = noiseAt(q + vec2(hf * 0.31, hf * 0.17), scale);
-    vec4 n2 = noiseAt(q * 3.7 + vec2(0.41, 0.13) - vec2(hf * 0.9, hf * 0.4), scale / 3.7);
+    float qz = alt / scale;
+    vec4 n1 = noiseVol(vec3(q, qz), scale);
+    vec4 n2 = noiseVol(vec3(q * 3.7 + vec2(0.41, 0.13), qz * 3.7), scale / 3.7);
+    // the finest detail: billows eating into the edges (fades to its mean where a pixel can't show it)
+    vec4 n3 = noiseVol(vec3(q * 11.0 + vec2(0.17, 0.59), qz * 11.0), scale / 11.0);
+    float fine = (n3.b - 0.5) * 0.16;
     float shape;
     if (k == 1) {
-        shape = 0.72 * n1.r + 0.28 * n2.b;
+        shape = 0.72 * n1.r + 0.28 * n2.b + fine;
         shape -= hf * hf * 0.55;                  // narrowing to rounded tops
         shape *= smoothstep(0.0, 0.05, hf);       // the flat base
     } else if (k == 2) {
-        shape = 0.55 * n1.r + 0.45 * n1.g + 0.15 * (n2.b - 0.5) - abs(hf - 0.45) * 0.5;
+        shape = 0.55 * n1.r + 0.45 * n1.g + 0.15 * (n2.b - 0.5) + fine - abs(hf - 0.45) * 0.5;
     } else if (k == 3) {
         shape = 0.72 + 0.25 * n1.g + 0.08 * (n2.g - 0.5) - abs(hf - 0.5) * 0.5;
     } else if (k == 4) {
@@ -156,7 +172,7 @@ float lowDensity(vec3 p, float alt, out float hf, out float water) {
     } else {
         // cumulonimbus: a heaped tower widening into the anvil near the top
         float anvil = smoothstep(0.75, 0.9, hf) * 0.35;
-        shape = 0.55 + 0.35 * n1.r + 0.15 * n2.b - pow(hf, 2.0) * 0.25 + anvil;
+        shape = 0.55 + 0.35 * n1.r + 0.15 * n2.b + fine - pow(hf, 2.0) * 0.25 + anvil;
     }
     water = cov.a;
     return clamp((shape - (1.0 - c)) * sharp, 0.0, 1.0) * dens;
@@ -187,6 +203,21 @@ float midDensity(vec3 p, float alt) {
     return clamp((shape - (1.0 - c)) * 1.8, 0.0, 1.0) * 0.45;
 }
 
+// whether low cloud could be here: cover over the place and the height between the ground and the tallest a cloud
+// of this cell stands (cheap: three texture reads, no noise)
+bool lowSlab(vec3 p, float alt) {
+    vec2 uv = mapUv(p.xz);
+    if (!inMap(uv)) {
+        return false;
+    }
+    if (texture(CoverSampler, uv).r < 0.02) {
+        return false;
+    }
+    float ground = texture(ExtraSampler, uv).r * 255.0 * 25.0;
+    float tower = texture(KindSampler, uv).a * 255.0 * 50.0;
+    return alt > ground + 200.0 && alt < max(ground + 5200.0, tower + 300.0);
+}
+
 // forward scattering: bright edges toward the sun, a softer glow away from it
 float phase(float cosA) {
     float g = 0.6;
@@ -208,12 +239,8 @@ void main() {
     float ph = phase(cosSun);
     vec3 sun = SunColor * day;
     vec3 ambient = mix(SkyColor, vec3(0.75), 0.35) * (0.25 + 0.75 * day) + vec3(0.04, 0.045, 0.06);
-    // an ordered 4x4 dither of where each pixel's steps fall: a fine regular grain the soft filter takes out
-    int bx = int(mod(gl_FragCoord.x, 4.0));
-    int by = int(mod(gl_FragCoord.y, 4.0));
-    int bi = bx + by * 4;
-    float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-    float jitter = (bayer[bi] + 0.5) / 16.0;
+    // no dither: samples sit at the middle of their steps, the steps short enough (a few pixels' worth) not to band
+    float jitter = 0.5;
     vec3 col = vec3(0.0);
     float trans = 1.0;
 
@@ -251,22 +278,46 @@ void main() {
     float t1 = shell(d, eyeAlt, LOW_MAX);
     if (t0 >= 0.0 && t1 > t0) {
         t1 = min(t1, Quality.z);
-        int steps = int(Quality.x);
-        float dt = (t1 - t0) / float(steps);
-        gStep = dt;
-        for (int i = 0; i < steps; i++) {
+        // coarse steps through clear air, then fine steps (a few pixels long there) through the cloud's slab: the
+        // samples go where the cloud is, so few of them leave it sharp without dithering
+        float span = t1 - t0;
+        float coarse = max(span / Quality.x, 120.0);
+        int budget = int(Quality.x) * 4;
+        bool inside = false;
+        int empty = 0;
+        float t = t0;
+        while (t < t1 && budget > 0) {
+            budget--;
             if (trans < 0.02) {
                 break;
             }
-            float t = t0 + (float(i) + jitter) * dt;
-            vec3 p = d * t;
+            if (!inside) {
+                vec3 pc = d * (t + coarse * 0.5);
+                if (lowSlab(pc, altitude(pc, eyeAlt))) {
+                    inside = true; // the slab starts within this coarse step: go through it finely from its start
+                    empty = 0;
+                } else {
+                    t += coarse;
+                    continue;
+                }
+            }
+            float dt = clamp(t * View.x * 3.0, 25.0, coarse);
+            gStep = dt;
+            gT = t + dt * jitter;
+            vec3 p = d * gT;
             float alt = altitude(p, eyeAlt);
             float hf;
             float water;
             float dens = lowDensity(p, alt, hf, water);
+            t += dt;
             if (dens <= 0.0) {
+                // out of the slab for a while: back to coarse steps
+                if (++empty > 8 && !lowSlab(p, alt)) {
+                    inside = false;
+                }
                 continue;
             }
+            empty = 0;
             // one step toward the light: the cloud's own shadow
             float hf2;
             float w2;
@@ -278,16 +329,35 @@ void main() {
             float shadow = exp(-shadowD * 3.2) * (0.25 + 0.75 * smoothstep(-0.05, 0.45, hf));
             float powder = 1.0 - exp(-dens * 4.0);
             float albedo = mix(1.0, 0.3, water);
-            vec3 lit = (sun * shadow * ph * (0.6 + 0.4 * powder) + ambient * mix(0.42, 0.95, hf)) * albedo
+            vec3 lit = (sun * 1.35 * shadow * ph * (0.6 + 0.4 * powder) + ambient * mix(0.5, 0.95, hf)) * albedo
                     + vec3(flash * 0.6);
             float sigma = 0.0045 * dens;
             float a = 1.0 - exp(-sigma * dt);
             // far low cloud fades into the horizon's haze (its shaded bases, seen edge-on, would make a dark band)
-            float haze = 1.0 - exp(-t / 60000.0);
+            float haze = 1.0 - exp(-gT / 60000.0);
             lit = mix(lit, HazeColor, haze * 0.92);
-            a *= 1.0 - smoothstep(Quality.z * 0.45, Quality.z, t);
+            a *= 1.0 - smoothstep(Quality.z * 0.45, Quality.z, gT);
             col += trans * a * lit;
             trans *= 1.0 - a;
+        }
+    }
+
+    // past the low cloud's reach the deck goes on to the horizon: fill it with cover-weighted haze-grey cloud, so the
+    // marched cloud doesn't end in a rim over clear sky (one cover read)
+    if (trans > 0.02 && t0 >= 0.0) {
+        float tFar = shell(d, eyeAlt, LOW_MIN + 700.0);
+        if (tFar > Quality.z * 0.45) {
+            vec3 pf = d * max(tFar, Quality.z * 0.8);
+            // the cover there; past the map's edge, the overcast round about (StormSky's rings)
+            vec2 uvf = mapUv(pf.xz);
+            bool on = inMap(uvf);
+            float cf = on ? texture(CoverSampler, uvf).r : Map.w;
+            float wet = on ? texture(CoverSampler, uvf).a : Map.w * 0.6;
+            // just where the marched cloud fades out (from 0.45 of the reach to all of it)
+            float deck = smoothstep(0.05, 0.8, cf) * smoothstep(Quality.z * 0.45, Quality.z, tFar) * 0.9;
+            vec3 dc = mix(ambient * mix(0.85, 0.45, wet), HazeColor, 0.75);
+            col += trans * deck * dc;
+            trans *= 1.0 - deck;
         }
     }
 
@@ -304,6 +374,7 @@ void main() {
                 break;
             }
             float t = m0 + (float(i) + jitter) * dt;
+            gT = t;
             vec3 p = d * t;
             float alt = altitude(p, eyeAlt);
             float dens = midDensity(p, alt);

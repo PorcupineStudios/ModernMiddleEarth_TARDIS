@@ -222,3 +222,22 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   the first asking in a period and kept for everyone; lines like "Tomorrow, afternoon: mostly cloudy, moderate
   showers likely (100%), thunder possible (33%), 13 to 18 C, wind W 9 m/s; a cold front passes". The climate seed
   (hard winters) stays the world's in the copies. GameTest `forecastSeesTheLowComing`.
+- **No dithering** (2026-12-02; Nora: "The dithering doesn't look good"): the cloud shader no longer jitters its
+  steps. It steps coarsely through clear air (a cheap test of the cloud map: cover over the place, the height
+  between the ground and the cell's tallest cloud) and finely through a cloud's slab, each fine step a few pixels'
+  worth long at that distance (`View.x`, the radians a pixel spans), its sample at the step's middle; the noise is
+  read no finer than a pixel there shows. The samples go where the cloud is, so few of them leave it sharp without
+  grain. The accumulation pass (`cloud_accum`) stays for a `clouds.frame_weight` under 1 but is skipped by default.
+  A shader that won't compile no longer stops the game loading: the sheets draw instead.
+- **3D noise** (2026-12-02): without dither, the low cloud's 2D noise (slid along with height) showed as slanted
+  columns, which in perspective drew radial streaks overhead. The low cloud now reads a 64^3 tiling 3D noise
+  (`client/vfx/CloudNoise3d`: Perlin-Worley puffs, fbm, Worley billows; 1 MB, made once off the render thread),
+  bound by hand on texture unit 12 (vanilla binds only 2D textures) as `Noise3`; the mid and high cloud keep the
+  2D noise. Past the low cloud's reach the deck goes on to the horizon as cover-weighted haze-grey (the cover there,
+  or past the map's edge StormSky's overcast in `Map.w`), so the cloud doesn't end in a rim over clear sky.
+- **Storm sky** (2026-12-02; Nora: "Storms should change the sky box so unloaded chunks dont show a clear sky";
+  `client/vfx/StormSky`): how overcast it is (the cloud map's low and mid cover overhead and out to ~60 km, the near
+  counting most, the local cloud and rain), eased, greys the sky dome (`MiddleEarthSky`), the fog's colour (the
+  horizon, the land past the loaded chunks, the clouds' haze), the sunrise glow, the stars and the sun; darker for
+  wetter cloud, rain and thunder.
+

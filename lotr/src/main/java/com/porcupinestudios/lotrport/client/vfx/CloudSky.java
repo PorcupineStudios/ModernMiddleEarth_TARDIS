@@ -122,6 +122,11 @@ public final class CloudSky {
         CloudShader.upload(m);
     }
 
+    /** A byte of the cloud map at a place (0-1, bilinear): a cover or the water; 0 off the map or before it comes. */
+    static float coverAt(double x, double z, int offset) {
+        return (float) sample(x, z, offset) / 255f;
+    }
+
     /** The low cloud's cover over a place (0-1), for what is hidden behind it. */
     static float lowCoverAt(double x, double z) {
         return (float) sample(x, z, Clouds.LOW_COVER) / 255f;
