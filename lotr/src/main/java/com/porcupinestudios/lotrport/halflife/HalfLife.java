@@ -54,6 +54,8 @@ public final class HalfLife {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,
             LotrPort.MOD_ID);
     private static final CodecJsonLoader<HalfLifeTier> TIERS = new CodecJsonLoader<>("half_life", HalfLifeTier.CODEC);
+    private static final CodecJsonLoader<OreFinder.Settings> FINDER = new CodecJsonLoader<>("half_life_finder",
+            OreFinder.Settings.CODEC);
 
     public static final DeferredBlock<Block> ITHILITE = ore("ithilite_ore", "Ithilite Ore", MapColor.QUARTZ, 0, 3.0F);
     public static final DeferredBlock<Block> WESTERNESSE = ore("westernesse_crystal_ore", "Westernesse Crystal Ore",
@@ -68,6 +70,8 @@ public final class HalfLife {
     public static final DeferredItem<ChargeCellItem> CELL = ITEMS.register("charge_cell",
             () -> new ChargeCellItem(new Item.Properties().stacksTo(1)
                     .component(ApiComponents.TIME_CHARGE.get(), TimeCharge.EMPTY)));
+    public static final DeferredItem<OreFinder> FINDER_ITEM = ITEMS.register("ore_finder",
+            () -> new OreFinder(new Item.Properties().stacksTo(1)));
 
     static {
         item(DEPLETED);
@@ -83,6 +87,7 @@ public final class HalfLife {
                 out.accept(SONG_STONE.get());
                 out.accept(DEPLETED.get());
                 out.accept(CELL.get());
+                out.accept(FINDER_ITEM.get());
             })
             .build());
 
@@ -92,7 +97,10 @@ public final class HalfLife {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(TIERS));
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
+            e.addListener(TIERS);
+            e.addListener(FINDER);
+        });
     }
 
     private static DeferredBlock<Block> ore(String id, String name, MapColor color, int light, float hardness) {
@@ -138,6 +146,11 @@ public final class HalfLife {
             }
         }
         return Optional.empty();
+    }
+
+    /** The ore finder's numbers ({@code half_life_finder/settings.json}). */
+    public static OreFinder.Settings finder() {
+        return FINDER.entries().values().stream().findFirst().orElse(OreFinder.Settings.DEFAULT);
     }
 
     public static List<HalfLifeTier> tiers() {

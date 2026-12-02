@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.time;
 
+import com.porcupinestudios.ringbearer.api.paradox.Echoes;
 import com.porcupinestudios.ringbearer.api.paradox.Paradox;
 import com.porcupinestudios.ringbearer.api.paradox.ParadoxAction;
 import com.porcupinestudios.ringbearer.api.paradox.Past;
@@ -36,11 +37,19 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * from containers, killing. A refused action (safe travel, a mod's veto) doesn't happen. A free change (nobody touches
  * that block later) carries forward: the same change is made in the present, unless the past has started to unravel
  * (no causality). From {@code collapse_coming}, every paradoxical action strikes back at whoever did it.
+ *
+ * <p>Containers: what the crew take from or leave in a container is judged when they close it. A free change carries
+ * forward slot by slot: each slot the present container still holds as the past one did gets the past's new contents
+ * (so a chest filled in the past is full in the present, unless someone changed that slot since). A paradoxical take
+ * makes the items taken echoes, and so do the drops of a paradoxical break ({@code Echoes}: they fade once carried out
+ * of the past). A refused take is put back.
  */
 final class PastActions {
     private record Opened(ServerLevel level, BlockPos pos, List<ItemStack> before) {}
 
     private static final Map<UUID, Opened> OPEN = new HashMap<>();
+    /** Blocks broken paradoxically this tick, by level and position: their drops become echoes of that past. */
+    private static final Map<String, String> ECHO_DROPS = new HashMap<>();
 
     private PastActions() {}
 
@@ -50,7 +59,7 @@ final class PastActions {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (PlayerInteractEvent.RightClickBlock e) -> {
             if (!e.isCanceled() && e.getEntity() instanceof ServerPlayer p && past(p).isPresent()
                     && p.level().getBlockEntity(e.getPos()) instanceof Container c) {
-                OPEN.put(p.getUUID(), new Opened(p.serverLevel(), e.getPos().immutable(), copy(c)));
+                OPEN.put(p.getUUID(), new Opened(p.serverLevel(), e.getPos().immutable(), slots(c)));
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerContainerEvent.Close e) -> {
@@ -59,10 +68,22 @@ final class PastActions {
                 onClose(p, o);
             }
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.level.BlockDropsEvent e) -> {
+            String past = ECHO_DROPS.remove(dropKey(e.getLevel(), e.getPos()));
+            if (past != null && !e.isCanceled()) {
+                e.getDrops().forEach(item -> Echoes.mark(item.getItem(), past));
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> ECHO_DROPS.clear());
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (e.getSource().getEntity() instanceof ServerPlayer p && !(e.getEntity() instanceof ServerPlayer)) {
-                past(p).ifPresent(past -> judge(p, ParadoxAction.other(p, past, ParadoxAction.KILL, 1,
-                        ParadoxAction.killSubject(e.getEntity()))));
+                past(p).ifPresent(past -> {
+                    if (judge(p, ParadoxAction.other(p, past, ParadoxAction.KILL, 1,
+                            ParadoxAction.killSubject(e.getEntity()))).refused()) {
+                        e.setCanceled(true); // safe travel: the blow that would have killed it doesn't
+                        e.getEntity().setHealth(1);
+                    }
+                });
             }
         });
     }
@@ -88,6 +109,8 @@ final class PastActions {
         } else if (!out.paradoxical()) {
             carry(p, l, past.get(), e.getPos(), e.getState(),
                     net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        } else {
+            ECHO_DROPS.put(dropKey(l, e.getPos()), past.get().id());
         }
     }
 
@@ -113,25 +136,84 @@ final class PastActions {
         if (past.isEmpty() || !(o.level().getBlockEntity(o.pos()) instanceof Container c)) {
             return;
         }
+        List<ItemStack> after = slots(c);
         Map<Item, Integer> diff = new HashMap<>();
         Map<Item, ItemStack> sample = new HashMap<>();
         for (ItemStack s : o.before()) {
-            diff.merge(s.getItem(), s.getCount(), Integer::sum);
-            sample.putIfAbsent(s.getItem(), s);
+            if (!s.isEmpty()) {
+                diff.merge(s.getItem(), s.getCount(), Integer::sum);
+                sample.putIfAbsent(s.getItem(), s);
+            }
         }
-        for (ItemStack s : copy(c)) {
+        boolean changed = false;
+        for (int i = 0; i < after.size(); i++) {
+            ItemStack s = after.get(i);
             diff.merge(s.getItem(), -s.getCount(), Integer::sum);
+            changed |= i >= o.before().size() || !ItemStack.matches(s, o.before().get(i));
+        }
+        if (!changed) {
+            return;
         }
         List<ItemStack> taken = new ArrayList<>();
         diff.forEach((item, n) -> {
-            if (n > 0) {
+            if (n > 0 && sample.containsKey(item)) {
                 taken.add(sample.get(item).copyWithCount(n));
             }
         });
-        if (!taken.isEmpty()) {
-            judge(p, ParadoxAction.block(p, past.get(), ParadoxAction.TAKE, o.level(), o.pos(),
-                    o.level().getBlockState(o.pos()), taken));
+        Paradox.Outcome out = taken.isEmpty() ? Paradox.Outcome.FREE
+                : judge(p, ParadoxAction.block(p, past.get(), ParadoxAction.TAKE, o.level(), o.pos(),
+                        o.level().getBlockState(o.pos()), taken));
+        if (out.refused()) {
+            // the take doesn't happen: the container gets its items back and the taker loses them
+            for (ItemStack t : taken) {
+                p.getInventory().clearOrCountMatchingItems(s -> ItemStack.isSameItemSameComponents(s, t)
+                        && !Echoes.isEcho(s), t.getCount(), p.inventoryMenu.getCraftSlots());
+            }
+            for (int i = 0; i < o.before().size() && i < c.getContainerSize(); i++) {
+                c.setItem(i, o.before().get(i).copy());
+            }
+            c.setChanged();
+        } else if (out.paradoxical()) {
+            for (ItemStack t : taken) {
+                Echoes.markTaken(p, t, t.getCount(), past.get().id());
+            }
+        } else {
+            carryContainer(o.level(), past.get(), o.pos(), o.before(), after);
         }
+    }
+
+    /**
+     * A free container change in the present: each slot that the present container still holds as the past one did
+     * before gets what the past one holds now. Echoes left in the past stay there.
+     */
+    private static void carryContainer(ServerLevel past, Past at, BlockPos pos, List<ItemStack> before,
+            List<ItemStack> after) {
+        MinecraftServer server = past.getServer();
+        if (Paradox.get(server).meter(at.id()) >= PastTuning.get().stages().unravelling()) {
+            return; // no causality
+        }
+        ServerLevel present = server.getLevel(at.source());
+        if (present == null || !present.isLoaded(pos) || !(present.getBlockEntity(pos) instanceof Container c)
+                || present.getBlockState(pos).getBlock() != past.getBlockState(pos).getBlock()) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = 0; i < Math.min(c.getContainerSize(), Math.min(before.size(), after.size())); i++) {
+            ItemStack now = after.get(i);
+            if (ItemStack.matches(now, before.get(i)) || Echoes.isEcho(now)
+                    || !ItemStack.matches(c.getItem(i), before.get(i))) {
+                continue;
+            }
+            c.setItem(i, now.copy());
+            changed = true;
+        }
+        if (changed) {
+            c.setChanged();
+        }
+    }
+
+    private static String dropKey(net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+        return (level instanceof ServerLevel l ? l.dimension().location() : "?") + "@" + pos.asLong();
     }
 
     /** Prices an action, tells the player, and strikes back from {@code collapse_coming}. */
@@ -175,14 +257,12 @@ final class PastActions {
         }
     }
 
-    private static List<ItemStack> copy(Container c) {
+    /** A container's slots, copied, empty ones too. */
+    private static List<ItemStack> slots(Container c) {
         List<ItemStack> out = new ArrayList<>();
         for (int i = 0; i < c.getContainerSize(); i++) {
-            if (!c.getItem(i).isEmpty()) {
-                out.add(c.getItem(i).copy());
-            }
+            out.add(c.getItem(i).copy());
         }
         return out;
     }
-
 }

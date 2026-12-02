@@ -75,7 +75,7 @@ public final class ConsoleControls {
     /** Actions with no slot number. */
     public static final List<String> ACTIONS = List.of("screen", "relative", "land", "save", "memory", "facing",
             "destination", "random", "jump", "handbrake", "door", "none", "time_from", "time_unit", "fast_return",
-            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
+            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
             "z_up", "z_down", "step", "reset", "hop");
     /** What gauges can show ({@link #values}). */
     public static final List<String> VALUES = List.of("charge", "rooms");
@@ -404,6 +404,10 @@ public final class ConsoleControls {
                 int units = Math.max(1, TardisContent.tuning().console().time().units().size());
                 console.setState("time_unit", Math.floorMod(console.state("time_unit") + dir, units));
                 return timeSet(console);
+            }
+            case "safe_travel" -> {
+                return com.porcupinestudios.tardisrb.time.TimeTools.setSafe(tardis,
+                        !com.porcupinestudios.tardisrb.time.TimeTools.safe(tardis));
             }
             case "time_from" -> {
                 console.setState("time_from", console.state("time_from") == 0 ? 1 : 0);

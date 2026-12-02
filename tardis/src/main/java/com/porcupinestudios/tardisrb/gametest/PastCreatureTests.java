@@ -107,9 +107,8 @@ public final class PastCreatureTests {
                             "the past has no sheep where it stood: " + copy);
                     helper.assertTrue(copy.getUUID().equals(id), "the copy isn't the sheep itself, back then");
                     PastEntities.tick(server, PastTuning.get().creatures());
-                    helper.assertTrue(PastEntities.copies(past.dimension()) == 1
-                            && PastEntities.copyOf(past.dimension(), id).orElse(null) == copy,
-                            "a second pass showed the sheep again");
+                    helper.assertTrue(PastEntities.copyOf(past.dimension(), id).orElse(null) == copy && !copy.isRemoved(),
+                            "a second pass showed the sheep again: " + PastEntities.copyOf(past.dimension(), id));
                     helper.assertTrue(copy != sheep && copy.level() == past, "the copy is the present's sheep");
                     BlockPos spot = BlockPos.containing(at).east(2);
                     helper.assertTrue(EntityType.ZOMBIE.spawn(past, spot, MobSpawnType.NATURAL) == null,

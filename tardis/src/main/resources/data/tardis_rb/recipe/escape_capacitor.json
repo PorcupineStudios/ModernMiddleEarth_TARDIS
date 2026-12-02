@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TBT",
+    "BRB",
+    "TBT"
+  ],
+  "key": {
+    "T": {
+      "item": "tardis_rb:temporal_circuit"
+    },
+    "B": {
+      "item": "tardis_rb:artron_battery"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:escape_capacitor",
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package com.porcupinestudios.lotrport.gametest;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.halflife.HalfLife;
 import com.porcupinestudios.lotrport.halflife.HalfLifeTier;
+import com.porcupinestudios.lotrport.halflife.OreFinder;
 import com.porcupinestudios.ringbearer.api.time.TimeCharge;
 import java.util.Map;
 import java.util.TreeMap;
@@ -66,6 +67,32 @@ public final class HalfLifeTests {
         helper.useBlock(rel, player);
         helper.assertBlockPresent(HalfLife.WESTERNESSE.get(), rel); // a Moonlight cell takes no Westlight
         helper.assertTrue(TimeCharge.of(player.getMainHandItem()).energy() == worth, "the cell changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theFinderNamesTheNearestOreAndCostsMoonlight(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos near = new BlockPos(1, 1, 1);
+        BlockPos far = new BlockPos(4, 1, 4);
+        helper.setBlock(near, HalfLife.ITHILITE.get());
+        helper.setBlock(far, HalfLife.ITHILITE.get());
+        helper.setBlock(new BlockPos(3, 1, 1), HalfLife.TREELIGHT.get());
+        player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        OreFinder.Settings s = HalfLife.finder();
+        java.util.List<OreFinder.Found> found = OreFinder.nearestOfEachTier(helper.getLevel(),
+                player.blockPosition(), s.radius());
+        helper.assertTrue(found.size() == 2 && found.get(0).tier().tier() == 1
+                && found.get(0).pos().equals(helper.absolutePos(near)) && found.get(1).tier().tier() == 3,
+                "found " + found);
+        helper.assertTrue(OreFinder.use(player, helper.getLevel(), s).isEmpty(), "the finder worked without energy");
+        ItemStack cell = new ItemStack(HalfLife.CELL.get());
+        cell.set(com.porcupinestudios.ringbearer.api.ApiComponents.TIME_CHARGE.get(), new TimeCharge(1, 500, 2000));
+        player.getInventory().add(cell);
+        helper.assertTrue(OreFinder.use(player, helper.getLevel(), s).isPresent(), "a Moonlight cell didn't pay");
+        helper.assertTrue(TimeCharge.total(player.getInventory(), 1) == 500 - s.cost(),
+                "the finder took " + (500 - TimeCharge.total(player.getInventory(), 1)) + ", not " + s.cost());
         helper.succeed();
     }
 }

@@ -422,7 +422,7 @@ public final class ParadoxEffects {
         }
         double meter = Paradox.get(server).meter(past.get().pastId());
         double secs = PastTuning.get().escape().spinUp(meter, Paradox.settings().max());
-        if (secs <= 0) {
+        if (secs <= 0 || pilot.filter(TimeTools::discharge).isPresent()) {
             return false;
         }
         CompoundTag tag = new CompoundTag();

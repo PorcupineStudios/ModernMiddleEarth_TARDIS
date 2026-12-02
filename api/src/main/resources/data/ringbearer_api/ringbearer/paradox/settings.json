@@ -15,6 +15,10 @@
     "someone": 6,
     "past_self": 25
   },
+  "echoes": {
+    "carry": 1.0,
+    "fade": 6000
+  },
   "default_item_value": 0.05,
   "item_values": {
     "minecraft:diamond": 1.5,

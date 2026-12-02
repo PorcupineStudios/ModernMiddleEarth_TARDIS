@@ -48,6 +48,9 @@ public final class TimeCommand {
                 .then(Commands.literal("home").executes(ctx -> home(ctx, self(ctx)))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> home(ctx, EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("safe").executes(ctx -> safe(ctx, null))
+                        .then(Commands.literal("on").executes(ctx -> safe(ctx, true)))
+                        .then(Commands.literal("off").executes(ctx -> safe(ctx, false))))
                 .then(Commands.literal("where").executes(ctx -> where(ctx, self(ctx)))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> where(ctx, EntityArgument.getPlayer(ctx, "player")))));
@@ -84,6 +87,24 @@ public final class TimeCommand {
             return 0;
         }
         return at(ctx, p, at.getAsLong());
+    }
+
+    /** Safe travel on the TARDIS the player travels with or flies ({@link TimeTools}); no value = show it. */
+    private static int safe(CommandContext<CommandSourceStack> ctx, Boolean on) throws CommandSyntaxException {
+        ServerPlayer p = self(ctx);
+        Optional<com.porcupinestudios.tardisrb.core.TardisRecord> t = TimeTools.crewTardis(p);
+        if (t.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal("You have no TARDIS"));
+            return 0;
+        }
+        if (on == null) {
+            boolean now = TimeTools.safe(t.get());
+            ctx.getSource().sendSuccess(() -> Component.literal("Safe travel is " + (now ? "on" : "off")), false);
+            return now ? 1 : 0;
+        }
+        Component said = TimeTools.setSafe(t.get(), on);
+        ctx.getSource().sendSuccess(() -> said, false);
+        return on ? 1 : 0;
     }
 
     private static int home(CommandContext<CommandSourceStack> ctx, ServerPlayer p) {

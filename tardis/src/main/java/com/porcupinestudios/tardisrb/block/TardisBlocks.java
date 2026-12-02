@@ -144,6 +144,12 @@ public final class TardisBlocks {
     public static final List<DeferredItem<Item>> PARTS = java.util.stream.Stream.of(
             "artron_battery", "hull_plate", "temporal_circuit", "chronon_lens", "stabilizer_coil")
             .map(ITEMS::registerSimpleItem).toList();
+    /** Help against paradox (time/TimeTools): carried, it takes part of each paradoxical action's points. */
+    public static final DeferredItem<Item> PARADOX_DAMPER = ITEMS.registerSimpleItem("paradox_damper",
+            new Item.Properties().durability(1000));
+    /** Skips the spin-up out of an unstable past, burning time energy (time/TimeTools). */
+    public static final DeferredItem<Item> ESCAPE_CAPACITOR = ITEMS.registerSimpleItem("escape_capacitor",
+            new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> WINDER_ITEM = ITEMS.registerSimpleBlockItem(WINDER);
     public static final DeferredItem<BlockItem> ALTERNATOR_ITEM = ITEMS.registerSimpleBlockItem(ALTERNATOR);
 

@@ -128,7 +128,7 @@ public final class TimeTravel extends SavedData {
         // the moment moves on from when its past opened (a past made as the box set off, for the vortex's far end)
         Visit visit = new Visit(to, PastWorlds.sinceOf(server, crew, to).orElse(now), tardis);
         if (old != null && !pastId(player.getUUID(), old).equals(pastId(player.getUUID(), visit))) {
-            Paradox.get(server).leave(server, player.getUUID(), pastId(player.getUUID(), old));
+            leavePast(player, old);
         }
         data.visits.put(player.getUUID(), visit);
         data.setDirty();
@@ -152,13 +152,26 @@ public final class TimeTravel extends SavedData {
         }
         OptionalLong from = timeOf(player);
         if (old != null) {
-            Paradox.get(server).leave(server, player.getUUID(), pastId(player.getUUID(), old));
+            leavePast(player, old);
         }
         data.visits.put(player.getUUID(), new Visit(past.origin(), past.since(), Optional.of(past.crew())));
         data.setDirty();
         long at = past.moment(now(server));
         log(server, player, OptionalLong.of(at));
         TimeLayers.shift(player, from, OptionalLong.of(at));
+    }
+
+    /**
+     * A traveller leaves the past of {@code old}: the echoes they hold come with them (priced as carrying), then they
+     * take their share of its meter as instability.
+     */
+    private static void leavePast(ServerPlayer player, Visit old) {
+        String id = pastId(player.getUUID(), old);
+        com.porcupinestudios.ringbearer.api.paradox.Past past = PastWorlds.pastOf(player)
+                .filter(p -> p.id().equals(id))
+                .orElse(new com.porcupinestudios.ringbearer.api.paradox.Past(id, Level.OVERWORLD, old.moment()));
+        com.porcupinestudios.ringbearer.api.paradox.Echoes.carryHome(player, past);
+        Paradox.get(player.server).leave(player.server, player.getUUID(), id);
     }
 
     /** The crew a traveller belongs to: their TARDIS, or themselves alone. */
@@ -186,7 +199,7 @@ public final class TimeTravel extends SavedData {
         Visit old = data.visits.remove(player.getUUID());
         data.setDirty();
         if (old != null) {
-            Paradox.get(player.server).leave(player.server, player.getUUID(), pastId(player.getUUID(), old));
+            leavePast(player, old);
         }
         log(player.server, player, OptionalLong.empty());
         TimeLayers.shift(player, from, OptionalLong.empty());

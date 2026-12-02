@@ -51,6 +51,7 @@ public final class Providers {
             List<com.porcupinestudios.ringbearer.api.paradox.ParadoxRule> rules = new ArrayList<>(
                     com.porcupinestudios.ringbearer.api.paradox.BlockRules.rules());
             rules.addAll(com.porcupinestudios.ringbearer.api.paradox.EntityRules.rules());
+            rules.addAll(com.porcupinestudios.ringbearer.api.paradox.Echoes.rules());
             rules.addAll(builder.paradoxRules);
             paradoxRules = List.copyOf(rules);
             pasts = List.copyOf(builder.pasts);
