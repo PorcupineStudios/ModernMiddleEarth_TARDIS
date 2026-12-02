@@ -35,6 +35,7 @@ public final class WeatherSim {
     private final float[] windU; // m/s, the surface wind with the storms'
     private final float[] windV;
     private final float[] lift; // m/s of rising air (upslope, storms, cells)
+    private final float[] frontTemp; // C the fronts add this step (worked out afresh each step)
     private final float[] dust; // 0-1
     private final float[] ash; // 0-1+, Orodruin's plume
     private final float[] fog; // 0-1
@@ -77,6 +78,7 @@ public final class WeatherSim {
         windU = new float[n];
         windV = new float[n];
         lift = new float[n];
+        frontTemp = new float[n];
         dust = new float[n];
         ash = new float[n];
         fog = new float[n];
@@ -250,7 +252,7 @@ public final class WeatherSim {
     }
 
     /** How much water vapour a column can hold (kg/m2) over ground h metres high at T. */
-    static double saturation(double tc, double h, WeatherSettings s) {
+    public static double saturation(double tc, double h, WeatherSettings s) {
         double p = 1013 * Math.exp(-h / 8000);
         double rho = RHO * Math.exp(-h / 8500);
         return rho * qsat(tc, p) * s.vapourHeight;
@@ -345,9 +347,13 @@ public final class WeatherSim {
         double noon = afternoon(dayTime);
         // temperature from the biome, the season, the hour under the sky, rain and sinking air
         IntStream.range(0, n).parallel().forEach(c -> {
-            double season = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * sum
+            // the seasons by latitude: weaker toward the equator, turned round south of it
+            double lat = t.seasonScale[c / t.nx];
+            double here = sum * Math.signum(lat == 0 ? 1 : lat);
+            double season = ((s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * here
                     // winters are colder than summers are warm, more inland (continental winters)
-                    - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -sum);
+                    - (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * Math.max(0, -here))
+                    * Math.abs(lat);
             double clear = 1 - Math.min(1, cloud[c] / 0.6);
             double tc = t.baseTemp[c] + season + s.diurnal * (0.4 + 0.6 * clear) * noon * (1 - 0.6 * t.water[c])
                     - Math.min(4, rain[c] * 0.6) + Math.min(6, s.foehn * Math.max(0, -lift[c]) * 0.2);
@@ -357,11 +363,16 @@ public final class WeatherSim {
             freeU[c] = baseU[c];
             freeV[c] = baseV[c];
             lift[c] = 0;
+            frontTemp[c] = 0;
         });
         // storms' winds (turned by mountains like the rest) and rising air
         List<Storm> list = new ArrayList<>(storms);
         for (Storm st : list) {
             stamp(st, s);
+        }
+        // the air the fronts bring: the warm sector, the cold air behind
+        for (int c = 0; c < n; c++) {
+            temp[c] += frontTemp[c];
         }
         // the wind moves the water
         double scale = dt / (t.cell * s.metresPerBlock);
@@ -370,6 +381,7 @@ public final class WeatherSim {
         // rain from rising air, drying in sinking air, evaporation
         double fall = 1 - Math.exp(-dt / s.falloutSeconds);
         double night = smooth((-afternoon(dayTime) - 0.1) / 0.6); // the small hours to dawn
+        double noonNow = afternoon(dayTime);
         IntStream.range(0, t.nz).parallel().forEach(j -> {
             for (int i = 0; i < t.nx; i++) {
                 int c = j * t.nx + i;
@@ -380,6 +392,12 @@ public final class WeatherSim {
                 // air climbing the ground: the free wind's, since blocked air still rains out on the slopes upwind
                 double up = freeU[c] * t.slopeX[c] + freeV[c] * t.slopeZ[c];
                 double w = up * s.upslopeSensitivity + lift[c];
+                // showers: warm humid air over land rising on its own on an afternoon (convection at the grid's scale,
+                // besides the thunderstorm cells): the tropics' and summer's rain where no front or slope lifts the air
+                if (noonNow > 0 && t.water[c] < 0.5) {
+                    double inst = (tc - s.convectionHeat) / 6 + (rh - 0.6) * 4 + 0.5 * noonNow;
+                    w += s.convectionGrid * Math.clamp(inst, 0, 2) * noonNow * (1 - t.water[c]);
+                }
                 lift[c] = (float) w;
                 double cw = 0.35 * RHO * Math.exp(-h / 8500) * qsat(tc, 1013 * Math.exp(-h / 8000)); // kg/m3
                 // air rising for lift_hours cools at the moist lapse rate; each degree raises its humidity ~7%
@@ -405,7 +423,8 @@ public final class WeatherSim {
                 rain[c] = (float) (p / dt * 3600);
                 rainTotal[c] += (float) p;
                 double warm = qsat(tc, 1013) / qsat(15, 1013);
-                double evap = (t.water[c] * s.evapSea + (1 - t.water[c]) * s.evapLand * (1 - 0.8 * t.dry[c]))
+                double evap = (t.water[c] * s.evapSea + (1 - t.water[c]) * s.evapLand * (1 - 0.8 * t.dry[c])
+                        * (0.6 + (s.evapLandHumid - 0.6) * t.humidity[c]))
                         * Math.max(0, 1 - q / ws) * warm * dt / 3600;
                 vapour[c] = (float) (q + evap);
                 cloud[c] = (float) cl;
@@ -427,6 +446,32 @@ public final class WeatherSim {
         spawn(dt, dayTime, s);
         ticks += s.stepTicks;
         publish();
+    }
+
+    /**
+     * The air a low's fronts bring to a place (C), after the Norwegian cyclone model: the warm sector between the warm
+     * front (ahead, equatorward) and the cold front (trailing behind, equatorward) is warm air drawn up from the
+     * equator; behind the cold front and round the poleward side, cold air; just ahead of the warm front, cool air
+     * under its cloud. By the angle round the low from its heading (mirrored south of the equator), its depth, and
+     * fading out past the low's reach. Pure, for tests.
+     */
+    public static double frontAir(Storm st, double dx, double dz, double r, double hemi, WeatherSettings s) {
+        double along = (dx * st.mx + dz * st.mz) / r;
+        double side = (dx * -st.mz + dz * st.mx) / r * hemi; // + toward the equator
+        double a = Math.toDegrees(Math.atan2(side, along)); // 0 ahead, 90 equatorward, 180 behind, -90 poleward
+        double warmFront = 26.6; // Storm.frontPoints: the warm front heads ahead and a little equatorward
+        double coldFront = 118.8; // the cold front trails behind and equatorward
+        double k = Math.min(1, st.depth / 25) * (1 - smooth((r / st.radius - 1.2) / 1.0));
+        if (a > warmFront && a < coldFront) {
+            double edge = Math.min(a - warmFront, coldFront - a);
+            return s.frontWarm * k * smooth(edge / 15);
+        }
+        if (a >= coldFront || a < -100) {
+            double into = a >= coldFront ? a - coldFront : 360 + a - coldFront;
+            return -s.frontCold * k * smooth(into / 25);
+        }
+        // ahead of the warm front, under its cloud
+        return -s.frontAhead * k * smooth((warmFront - a) / 20) * (1 - smooth((-a - 60) / 40));
     }
 
     private void stamp(Storm st, WeatherSettings s) {
@@ -454,9 +499,12 @@ public final class WeatherSim {
                 double k = t.relief[c] < 1 ? 1 : Math.clamp(vt / (s.brunt * t.relief[c]), s.minPermeability, 1);
                 double su;
                 double sv;
+                // the Coriolis force turns lows counter-clockwise in the north, clockwise in the south
+                double hemi = t.seasonScale[j] < 0 ? -1 : 1;
                 if (st.kind == Storm.CYCLONE) { // counter-clockwise (north is -z), drawing air in
-                    su = vt * (dz / r - 0.25 * dx / r);
-                    sv = vt * (-dx / r - 0.25 * dz / r);
+                    su = vt * (hemi * dz / r - 0.25 * dx / r);
+                    sv = vt * (-hemi * dx / r - 0.25 * dz / r);
+                    frontTemp[c] += (float) frontAir(st, dx, dz, r, hemi, s);
                 } else { // a thunderstorm's outflow
                     su = vt * dx / r;
                     sv = vt * dz / r;

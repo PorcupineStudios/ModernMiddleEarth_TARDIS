@@ -60,16 +60,22 @@ public final class Seasons {
         return GsonHelper.getAsDouble(settings, key, fallback);
     }
 
-    /** The season in Middle-earth on this day. */
+    /** The season in Middle-earth on this day (the north's: the Shire's). */
     public static Season of(long dayTime) {
         return new Season(WeatherSim.yearFraction(dayTime, WeatherSettings.get()) + num("lag", 0));
+    }
+
+    /** The season on this day at block z: half a year round south of the equator (weather settings' latitude). */
+    public static Season of(long dayTime, double z) {
+        Season north = of(dayTime);
+        return WeatherSettings.get().seasonScale(z) < 0 ? new Season(north.year() + 0.5) : north;
     }
 
     public static void providers(RegisterProvidersEvent event) {
         event.season((level, x, z) -> {
             var key = level.getBiome(BlockPos.containing(x, 64, z)).unwrapKey();
             return key.isPresent() && key.get().location().getNamespace().equals(LotrPort.MOD_ID)
-                    ? Optional.of(of(level.getDayTime())) : Optional.empty();
+                    ? Optional.of(of(level.getDayTime(), z)) : Optional.empty();
         });
     }
 

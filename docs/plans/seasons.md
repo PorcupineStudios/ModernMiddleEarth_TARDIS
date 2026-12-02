@@ -79,5 +79,10 @@ snow slowing (`lotr/docs/temperature.md`).
 2026-12-02: avalanches; weather as a progression gate: deadly only in the danger zones (Misty Mountains, Harad
 deserts, Mount Doom), elsewhere hunger and a maximum-health penalty (`lotr/docs/temperature.md`).
 
-Next: bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
+2026-12-02: the seasons by latitude (weaker toward the equator, turned round south of it: other worlds and a moved
+`shire_latitude`; the default map runs 60 N to 6 N), fronts that bring their air (the warm sector, the cold air
+behind), Mordor's climate as data, rain inland (humid land's evaporation, afternoon showers, lows that last over land)
+and a climate report plotted by `tools/climate/plot_climate.py` (`lotr/docs/weather.md`). GameTests `ClimateTests`.
+
+Next: Rohan's rain shadow; bare deciduous trees in winter (a bare-branch model by season), blossom in spring, crops by season, the Serene
 Seasons bridge.

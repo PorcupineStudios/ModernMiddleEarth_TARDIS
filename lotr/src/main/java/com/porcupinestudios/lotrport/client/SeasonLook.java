@@ -47,6 +47,13 @@ public final class SeasonLook {
     private static final Map<Biome, Rule> RULES = Collections.synchronizedMap(new IdentityHashMap<>());
     /** The season's weights for the colours (stepped), read by chunk meshing threads. */
     private static volatile float[] weights = {0, 0, 1, 0};
+    private static volatile float[] weightsSouth = {1, 0, 0, 0};
+
+    /** The season's weights at block z: the south's half a year round. */
+    private static float[] weightsAt(double z) {
+        return !Double.isNaN(z) && com.porcupinestudios.lotrport.weather.WeatherSettings.get().seasonScale(z) < 0
+                ? weightsSouth : weights;
+    }
     private static int step = Integer.MIN_VALUE;
     private static boolean on;
 
@@ -130,6 +137,8 @@ public final class SeasonLook {
             }
             double[] w = new Season((q + 0.5) / steps).weights();
             weights = new float[] {(float) w[0], (float) w[1], (float) w[2], (float) w[3]};
+            double[] sw = new Season((q + 0.5) / steps + 0.5).weights(); // south of the equator
+            weightsSouth = new float[] {(float) sw[0], (float) sw[1], (float) sw[2], (float) sw[3]};
             boolean first = step == Integer.MIN_VALUE;
             step = q;
             on = want;
@@ -258,10 +267,10 @@ public final class SeasonLook {
             return colour;
         }
         float[] f = strengths(r, x, z);
-        int c = apply(colour, r.grass, f, 0xFFFFFFFF);
+        int c = apply(colour, r.grass, f, weightsAt(z));
         Tints dry = summerDry;
         if (dry != null && f[4] > 0) { // drought: straw in high summer and into autumn
-            float[] w = weights;
+            float[] w = weightsAt(z);
             c = mix(c, dry.tint[2], (w[2] + 0.5f * w[3]) * dry.amount[2] * f[4]);
         }
         return c;
@@ -270,7 +279,7 @@ public final class SeasonLook {
     /** A Middle-earth biome's leaf colour this season (biome-wide: vanilla asks with no place). */
     public static int foliage(Biome biome, int colour) {
         Rule r = on ? RULES.get(biome) : null;
-        return r == null || r.foliage == null ? colour : apply(colour, r.foliage, strengths(r, Double.NaN, 0), 0xFFFFFFFF);
+        return r == null || r.foliage == null ? colour : apply(colour, r.foliage, strengths(r, Double.NaN, 0), weights);
     }
 
     private static int mix(int c, int tint, float a) {
@@ -281,8 +290,7 @@ public final class SeasonLook {
         return (c & 0xFF000000) | r << 16 | g << 8 | b;
     }
 
-    private static int apply(int c, Tints t, float[] f, int unused) {
-        float[] w = weights;
+    private static int apply(int c, Tints t, float[] f, float[] w) {
         float r = c >> 16 & 255;
         float g = c >> 8 & 255;
         float b = c & 255;
@@ -369,7 +377,7 @@ public final class SeasonLook {
             return 0xFFFFFF;
         }
         float[] f = strengths(r, x, z);
-        float[] w = weights;
+        float[] w = weightsAt(z);
         Tints t = leafKinds[kind];
         if (t == null) {
             return 0xFFFFFF;

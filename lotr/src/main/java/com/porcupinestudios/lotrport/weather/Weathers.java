@@ -206,13 +206,19 @@ public final class Weathers {
         float[] temp = new float[Math.max(256, entries.size())];
         boolean[] dry = new boolean[temp.length];
         float[] wet = new float[temp.length];
+        WeatherSettings s = WeatherSettings.get();
         for (int i = 0; i < entries.size(); i++) {
-            Biome b = registry.get(ResourceLocation.parse(entries.get(i).id()));
+            ResourceLocation id = ResourceLocation.parse(entries.get(i).id());
+            Biome b = registry.get(id);
             temp[i] = b == null ? 0.8f : b.getBaseTemperature();
+            double c = WeatherSettings.byBiome(s.biomeTemperature, id.getPath(), Double.NaN);
+            if (!Double.isNaN(c)) {
+                temp[i] = s.vanillaTemperature(c);
+            }
             dry[i] = b != null && !b.hasPrecipitation();
             wet[i] = b == null ? 0.5f : b.hasPrecipitation() ? b.getModifiedClimateSettings().downfall() : 0;
         }
-        Terrain t = new Terrain(map, WeatherSettings.get(), temp, dry, wet);
+        Terrain t = new Terrain(map, s, temp, dry, wet);
         return new WeatherSim(t, seed);
     }
 
@@ -464,9 +470,10 @@ public final class Weathers {
         for (int j = 0; j < nz; j++) {
             for (int i = 0; i < nx; i++) {
                 int c = t.at(i * step, j * step);
-                double swing = s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c];
+                double lat = Math.abs(t.seasonScale[c / t.nx]);
+                double swing = (s.seasonCoast + (s.seasonInland - s.seasonCoast) * t.inland[c]) * lat;
                 int k = j * nx + i;
-                double extra = s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c];
+                double extra = (s.winterExtraCoast + (s.winterExtraInland - s.winterExtraCoast) * t.inland[c]) * lat;
                 w[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] - swing - extra + 64), 0, 255);
                 su[k] = (byte) Math.clamp(Math.round(t.baseTemp[c] + swing + 64), 0, 255);
                 h[k] = (byte) Math.clamp(Math.round(t.humidity[c] * 255), 0, 255);
@@ -482,14 +489,7 @@ public final class Weathers {
         if (key.isEmpty()) {
             return 1;
         }
-        String name = key.get().location().getPath();
-        for (var e : s.blizzardBoost.entrySet()) {
-            String k = e.getKey();
-            if (k.endsWith("*") ? name.startsWith(k.substring(0, k.length() - 1)) : name.equals(k)) {
-                return e.getValue();
-            }
-        }
-        return 1;
+        return WeatherSettings.byBiome(s.blizzardBoost, key.get().location().getPath(), 1);
     }
 
     /** Lightning somewhere within 96 blocks of a player, where it is raining under the storm. */

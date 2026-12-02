@@ -45,6 +45,10 @@ public final class WeatherSettings {
     public final double vapourHeight;
     public final double evapSea;
     public final double evapLand;
+    /** Rising air from afternoon convection at the grid's scale, per unit of instability (showers). */
+    public final double convectionGrid;
+    /** Land's evaporation (ground and plants) at full humidity, as a multiple of evaporation_land: x0.6 in deserts, rising with humidity to this. */
+    public final double evapLandHumid;
     public final double upslopeSensitivity;
     public final double liftHours;
     public final double falloutSeconds;
@@ -58,6 +62,13 @@ public final class WeatherSettings {
     public final double seasonCoast;
     public final double seasonInland;
     public final double winterExtraCoast;
+    /** The Shire's latitude (degrees): with metres_per_block, every place's latitude; seasons by latitude. */
+    public final double shireLatitude;
+    public final boolean seasonsByLatitude;
+    // fronts: the warm sector, the cold air behind a cold front, the cool air ahead of a warm front (C at depth 25)
+    public final double frontWarm;
+    public final double frontCold;
+    public final double frontAhead;
     public final double winterExtraInland;
     public final double diurnal;
     // cyclones
@@ -126,6 +137,11 @@ public final class WeatherSettings {
     public final double blowingBelow;
     public final double blizzardFreeze;
     public final java.util.Map<String, Double> blizzardBoost;
+    /**
+     * Biomes whose climate is not their vanilla temperature, as a yearly mean in C (biome path, or a prefix ending in
+     * *): Mordor's biomes are 2.0, a desert's, which made Gorgoroth 50 C on a summer's day.
+     */
+    public final java.util.Map<String, Double> biomeTemperature;
     // keyframes for time travel (WeatherHistory)
     public final double keyframeDays;
     public final double keyframeKeepDays;
@@ -163,7 +179,9 @@ public final class WeatherSettings {
         solveIterations = GsonHelper.getAsInt(o, "solve_iterations", 260);
         vapourHeight = GsonHelper.getAsDouble(o, "vapour_height", 2500);
         evapSea = GsonHelper.getAsDouble(o, "evaporation_sea", 0.35);
-        evapLand = GsonHelper.getAsDouble(o, "evaporation_land", 0.05);
+        evapLand = GsonHelper.getAsDouble(o, "evaporation_land", 0.1);
+        convectionGrid = GsonHelper.getAsDouble(o, "convection_grid_lift", 0.08);
+        evapLandHumid = GsonHelper.getAsDouble(o, "evaporation_land_humidity", 4);
         upslopeSensitivity = GsonHelper.getAsDouble(o, "upslope_sensitivity", 2.0);
         liftHours = GsonHelper.getAsDouble(o, "lift_hours", 3);
         falloutSeconds = GsonHelper.getAsDouble(o, "fallout_seconds", 1200);
@@ -176,6 +194,11 @@ public final class WeatherSettings {
         seasonCoast = GsonHelper.getAsDouble(o, "season_coast", 4);
         seasonInland = GsonHelper.getAsDouble(o, "season_inland", 12);
         winterExtraCoast = GsonHelper.getAsDouble(o, "winter_extra_coast", 1.5);
+        shireLatitude = GsonHelper.getAsDouble(o, "shire_latitude", 52);
+        seasonsByLatitude = GsonHelper.getAsBoolean(o, "seasons_by_latitude", true);
+        frontWarm = GsonHelper.getAsDouble(o, "front_warm_sector", 4);
+        frontCold = GsonHelper.getAsDouble(o, "front_cold_air", 6);
+        frontAhead = GsonHelper.getAsDouble(o, "front_ahead", 1.5);
         winterExtraInland = GsonHelper.getAsDouble(o, "winter_extra_inland", 6);
         diurnal = GsonHelper.getAsDouble(o, "diurnal", 5);
         cyclonesPerDay = GsonHelper.getAsDouble(o, "cyclones_per_day", 1.2);
@@ -241,6 +264,10 @@ public final class WeatherSettings {
         blizzardFull = GsonHelper.getAsDouble(o, "blizzard_full", 18);
         blowingBelow = GsonHelper.getAsDouble(o, "blowing_snow_below", -5);
         blizzardFreeze = GsonHelper.getAsDouble(o, "blizzard_freeze", 12);
+        biomeTemperature = new java.util.LinkedHashMap<>();
+        if (o.has("biome_temperature")) {
+            o.getAsJsonObject("biome_temperature").entrySet().forEach(e -> biomeTemperature.put(e.getKey(), e.getValue().getAsDouble()));
+        }
         blizzardBoost = new java.util.LinkedHashMap<>();
         if (o.has("blizzard_boost")) {
             o.getAsJsonObject("blizzard_boost").entrySet().forEach(e -> blizzardBoost.put(e.getKey(), e.getValue().getAsDouble()));
@@ -258,6 +285,23 @@ public final class WeatherSettings {
 
     public static WeatherSettings get() {
         return current;
+    }
+
+    /** The latitude (degrees north; negative south) of a block z: the Shire's, less the distance south. */
+    public double latitude(double blockZ) {
+        return shireLatitude - blockZ * metresPerBlock / 111_000;
+    }
+
+    /**
+     * How much of the seasons a latitude gets, signed: 1 at the Shire's, more toward the poles, little near the
+     * equator (the sun's height changes least there), and negative south of it (the seasons turn round).
+     */
+    public double seasonScale(double blockZ) {
+        if (!seasonsByLatitude) {
+            return 1;
+        }
+        double lat = latitude(blockZ);
+        return Math.sin(Math.toRadians(Math.clamp(lat, -90, 90))) / Math.sin(Math.toRadians(Math.max(1, Math.abs(shireLatitude))));
     }
 
     /** Ticks to model seconds (a game day is 24 hours). */
@@ -281,5 +325,21 @@ public final class WeatherSettings {
             JsonElement e = files.get(LotrPort.id("settings"));
             current = e == null ? DEFAULT : new WeatherSettings(e.getAsJsonObject());
         }
+    }
+
+    /** The value for a biome path in a map keyed by biome path or prefix* (the first match), or {@code fallback}. */
+    public static double byBiome(java.util.Map<String, Double> map, String path, double fallback) {
+        for (var e : map.entrySet()) {
+            String k = e.getKey();
+            if (k.endsWith("*") ? path.startsWith(k.substring(0, k.length() - 1)) : path.equals(k)) {
+                return e.getValue();
+            }
+        }
+        return fallback;
+    }
+
+    /** A yearly mean in C as the vanilla temperature that the model maps to it. */
+    public float vanillaTemperature(double celsius) {
+        return (float) ((celsius - tempOffset) / tempScale);
     }
 }

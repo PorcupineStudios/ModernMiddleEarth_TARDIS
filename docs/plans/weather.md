@@ -96,3 +96,7 @@ the calendar (`lotr/docs/weather.md`).
 2026-12-01: ash and fog on the map's overlay; the Darkness out of Mordor (`/lotr_weather darkness`: Orodruin's ash
 many times over on a wind out of the east, dimming the day wherever it lies, with or without a shader pack). Storm and
 model fog drawn as a haze over shader packs, which ignore the vanilla fog they went through.
+
+2026-12-02: fronts bring their air (the Norwegian cyclone model's warm sector and cold air behind), seasons by
+latitude and hemisphere, rain inland, and the climate report: a year in ten lands and a low passing the Shire,
+plotted (`lotr/docs/weather.md`).

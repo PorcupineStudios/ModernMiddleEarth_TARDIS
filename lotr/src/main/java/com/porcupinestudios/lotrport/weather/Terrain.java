@@ -38,6 +38,8 @@ public final class Terrain {
      */
     /** How humid the climate is, 0 (desert) to 1 (rain forest, a wet coast): the biomes' rainfall and the sea's nearness. */
     public final float[] humidity;
+    /** Each row's share of the seasons (signed: negative south of the equator; WeatherSettings.seasonScale). */
+    public final float[] seasonScale;
 
     public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry) {
         this(map, s, biomeTemp, biomeDry, null);
@@ -57,6 +59,10 @@ public final class Terrain {
         baseTemp = new float[n];
         dry = new float[n];
         humidity = new float[n];
+        seasonScale = new float[nz];
+        for (int j = 0; j < nz; j++) {
+            seasonScale[j] = (float) s.seasonScale(z0 + (j + 0.5) * cell);
+        }
         float[] wetSum = new float[n];
         double sea = map.seaLevel();
         // the land's and the sea's biome temperature apart: the sea's is replaced below by the nearby land's

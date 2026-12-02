@@ -139,3 +139,34 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   second at full over the two a tick they thaw. A winter low over the Misty Mountains' highest peak: a full
   blizzard at 30 m/s. GameTests `BlizzardTests`.
 
+- **Seasons by latitude and hemisphere** (2026-12-02; Nora: "reverse seasons in different hemispheres"): the map has
+  a latitude, `shire_latitude` (52 N, England's) less a degree every 111 km south (`WeatherSettings.latitude`), so
+  the map runs from ~60 N (Forodwaith) to ~6 N (the far south of Far Harad). The seasons' swing (temperature, the
+  climate map's winter and summer, the client's colours) scales with `sin(latitude) / sin(52)` (`seasonScale`, per
+  row in `Terrain.seasonScale`; `seasons_by_latitude`): 1.12 in the far north, 0.69 in Harad, 0.13 at the map's south
+  edge. South of the equator it turns negative: summer at midwinter, Coriolis turning lows clockwise, the season API
+  (`Seasons.of(dayTime, z)`) half a year on, and the grass and leaves coloured by the south's year
+  (`SeasonLook.weightsSouth`). The default map is all northern (the equator lies ~2,600 km beyond its south edge); a
+  pack that moves `shire_latitude`, or another world on the same model, gets a southern hemisphere.
+- **Fronts bring their air** (`WeatherSim.frontAir`, the Norwegian cyclone model): round each low, by the angle from
+  its heading turned toward the equator, the warm sector between the warm front (ahead, 27 degrees) and the trailing
+  cold front (119 degrees) is `front_warm_sector` (4 C) warmer, the air behind the cold front `front_cold_air` (6 C)
+  colder, and the cool air under the warm front's deck `front_ahead` (1.5 C) cooler, scaled by the low's depth
+  (full at 25 hPa) and fading beyond 1.2 radii. Mirrored south of the equator.
+- **Biomes' climate as data**: `biome_temperature` (yearly mean in C by biome path, or a prefix with `*`) replaces a
+  biome's vanilla temperature in the model. Mordor's biomes are 2.0 in vanilla terms, a desert's, which made Gorgoroth
+  51 C at a summer's midday; now Gorgoroth 19, Udun 18, Mordor 15, Nan Ungol 13, its mountains 12 (Mount Doom's own
+  heat is the survival `volcano_heat`).
+- **Rain inland** (2026-12-02, from the climate report): land gives back water by its humidity (`evaporation_land`
+  0.1 kg/m2/h, x0.6 in deserts rising to x`evaporation_land_humidity` 4 in the wettest lands; plants and wet ground),
+  and warm, humid, unstable air over land rises on its own on afternoons (`convection_grid_lift`: showers at the
+  grid's scale beside the thunderstorm cells), so the jungle and summer lands rain without a front. Lows are larger
+  (`radius_min`/`radius_max` 9000-20000 blocks, ~115-260 km) and fill more slowly over land (`friction_per_day` 2.5,
+  `barrier_per_km` 0.05, `dry_per_day` 4): they had filled from 24 to 6 hPa within a day of reaching the coast, so
+  inland lands never saw a front. Rohan stays nearly dry (the White Mountains and the Misty Mountains wring the
+  westerlies out; lows track north-east into Eriador): the next thing to tune.
+- **The climate report** (GameTest `ClimateTests.climateReport`, by hand): `JAVA_TOOL_OPTIONS=-Dlotr_port.climatereport=<dir>
+  ./gradlew :lotr:runGameTestServer` writes `climate_year.csv` (24 days through the year in ten lands (Rivendell's biome is not on the grid at 2 km): mean, low and
+  high temperature, rain and snow, cloud, wind) and `front_passage.csv` (a 24 hPa low, 200 km across, put in 380 km west of the Shire
+  in late autumn, step by step for two days, with where the low is); `tools/climate/plot_climate.py <dir> <out>`
+  (matplotlib) draws them. Run it after tuning the climate and look.
