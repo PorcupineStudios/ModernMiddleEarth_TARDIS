@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Reads and changes alignment. Every change goes through {@link #set}, which fires {@link AlignmentChangeEvent},
- * writes the change to the world history log and breaks a pledge the player no longer qualifies for. Alignment stays
+ * writes the change to the world history log (not while the player is in another moment) and breaks a pledge the player no longer qualifies for. Alignment stays
  * within +-{@link #MAX}, as in LOTR. Rewards (quests, gifts) go through {@link #earn}, which applies LOTR's rules for
  * gains; kills through {@link FactionKills}.
  */
@@ -39,7 +39,10 @@ public final class Alignment {
             return;
         }
         player.setData(LotrRegistries.PLAYER_DATA, data.withAlignment(faction, value));
-        if (LotrConfig.RECORD_ALIGNMENT_HISTORY.get()) {
+        // a time traveller's changes are carried home as one change dated to their moment (time/AlignmentThroughTime);
+        // logging them now would put the past's values into the present's record
+        if (LotrConfig.RECORD_ALIGNMENT_HISTORY.get()
+                && com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(player).isEmpty()) {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("player", player.getUUID());
             tag.putString("faction", faction.toString());

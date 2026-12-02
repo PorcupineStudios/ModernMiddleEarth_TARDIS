@@ -59,7 +59,7 @@ public final class WeatherData extends SavedData {
             state = sim.state();
         }
         if (state != null) {
-            tag.put("state", WeatherState.write(state, false));
+            tag.put("state", WeatherState.write(state));
         }
         return tag;
     }

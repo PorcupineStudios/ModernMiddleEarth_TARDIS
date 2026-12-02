@@ -200,7 +200,7 @@ public final class Pledges {
     }
 
     /** After any alignment change: a pledge the player no longer qualifies for breaks (LOTR's setAlignment). */
-    static void checkStillFit(ServerPlayer player) {
+    public static void checkStillFit(ServerPlayer player) {
         Optional<ResourceLocation> pledged = pledge(player);
         if (pledged.isEmpty()) {
             return;

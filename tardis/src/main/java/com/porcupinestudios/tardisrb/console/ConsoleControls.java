@@ -129,10 +129,32 @@ public final class ConsoleControls {
         return Component.translatableWithFallback("tardis_rb.console.time", "Target time: %s", timeText(console));
     }
 
-    /** The game tick the time controls aim at, given the tick it is {@code now}; never before 0 or after now. */
+    /**
+     * The game tick the time controls aim at, given the tick it is {@code now}; never before 0 or after now. Counts
+     * every unit as game ticks: {@link #targetTick(MinecraftServer, ConsoleBlockEntity)} reads clock units (days,
+     * hours) off the world's clock instead.
+     */
     public static long targetTick(ConsoleBlockEntity console, long now) {
         long span = timeAmount(console) * timeUnit(console).ticks();
         long t = fromBeginning(console) ? span : now - span;
+        return Math.max(0, Math.min(now, t));
+    }
+
+    /**
+     * The game tick the time controls aim at. A clock unit ("3 days ago") counts back on the world's clock
+     * ({@code WorldClock}), so it lands three dawns back whatever length the days had; "from the beginning of time"
+     * counts from the world's first day time.
+     */
+    public static long targetTick(net.minecraft.server.MinecraftServer server, ConsoleBlockEntity console) {
+        long now = server.overworld().getGameTime();
+        Tuning.TimeUnit unit = timeUnit(console);
+        if (!unit.clock()) {
+            return targetTick(console, now);
+        }
+        long span = timeAmount(console) * unit.ticks();
+        long first = com.porcupinestudios.ringbearer.api.time.WorldClock.dayTimeAt(server, 0);
+        long dayTime = fromBeginning(console) ? first + span : server.overworld().getDayTime() - span;
+        long t = com.porcupinestudios.ringbearer.api.time.WorldClock.gameTimeAt(server, dayTime);
         return Math.max(0, Math.min(now, t));
     }
 

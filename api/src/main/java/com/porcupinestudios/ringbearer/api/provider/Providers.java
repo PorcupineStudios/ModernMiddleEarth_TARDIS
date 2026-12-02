@@ -22,6 +22,8 @@ public final class Providers {
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
     private static List<SeasonProvider> seasons = List.of();
+    private static List<DayModelProvider> dayModels = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
 
     private Providers() {}
 
@@ -35,6 +37,11 @@ public final class Providers {
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
             seasons = List.copyOf(builder.seasons);
+            dayModels = List.copyOf(builder.dayModels);
+            List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
+            layers.addAll(com.porcupinestudios.ringbearer.api.time.TimeLayers.builtIn());
+            layers.sort(java.util.Comparator.comparingInt(com.porcupinestudios.ringbearer.api.time.TimeLayer::order));
+            timeLayers = List.copyOf(layers);
         }));
     }
 
@@ -82,6 +89,23 @@ public final class Providers {
         return java.util.OptionalLong.empty();
     }
 
+    /** How this world's days and years run: the first provider with an answer, else {@link
+     * com.porcupinestudios.ringbearer.api.time.DayModel#VANILLA}. */
+    public static com.porcupinestudios.ringbearer.api.time.DayModel dayModel(MinecraftServer server) {
+        for (DayModelProvider provider : dayModels) {
+            Optional<com.porcupinestudios.ringbearer.api.time.DayModel> m = provider.model(server);
+            if (m.isPresent()) {
+                return m.get();
+            }
+        }
+        return com.porcupinestudios.ringbearer.api.time.DayModel.VANILLA;
+    }
+
+    /** Every time layer, the built-in ones included, in the order they run. */
+    public static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers() {
+        return timeLayers;
+    }
+
     /** The season at a place: the first provider with an answer, else {@link Season#NONE} (no seasons). */
     public static Season season(Level level, double x, double z) {
         for (SeasonProvider provider : seasons) {
@@ -119,5 +143,7 @@ public final class Providers {
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
+        final List<DayModelProvider> dayModels = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();
     }
 }

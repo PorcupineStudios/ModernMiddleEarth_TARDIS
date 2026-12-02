@@ -157,10 +157,9 @@ public final class WeatherSettings {
     public final double hardWinterCold;
     /** How far either side of midwinter (in years) a hard winter reaches. */
     public final double winterSpan;
-    // keyframes for time travel (WeatherHistory)
-    public final double keyframeDays;
-    public final double keyframeKeepDays;
-    public final double keyframeThinDays;
+    // weather runs for time travel (WeatherRuns): a fresh run every run_days, spun up spinup_days beside the old one
+    public final double runDays;
+    public final double spinupDays;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -305,9 +304,8 @@ public final class WeatherSettings {
             blizzardBoost.put("misty_mountains", 1.6);
             blizzardBoost.put("forodwaith*", 1.4);
         }
-        keyframeDays = GsonHelper.getAsDouble(o, "keyframe_days", 2);
-        keyframeKeepDays = GsonHelper.getAsDouble(o, "keyframe_keep_days", 30);
-        keyframeThinDays = GsonHelper.getAsDouble(o, "keyframe_thin_days", 20);
+        runDays = Math.max(0.25, GsonHelper.getAsDouble(o, "run_days", 2));
+        spinupDays = Math.max(0.25, GsonHelper.getAsDouble(o, "spinup_days", 2));
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());

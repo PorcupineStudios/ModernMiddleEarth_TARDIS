@@ -1,6 +1,13 @@
 {
   "comment": "Seasons in Middle-earth (season/Seasons, docs/plans/seasons.md). The year is the Shire Reckoning's (weather settings' seasons_from_calendar). Temperatures in C, from the weather model where it happens.",
   "lag": 0.0,
+  "seasonal_daylight": 1,
+  "daylight_latitude": 52,
+  "daylight_tilt": 23.44,
+  "daylight_min": 0.08,
+  "daylight_max": 0.92,
+  "day_swing": 0.0,
+  "daylight_comment": "The sun's day through the year (progress/MiddleEarthTime.model, the shared clock's DayModel): seasonal_daylight 1 makes days long in summer and short in winter as seen from daylight_latitude (Hobbiton: Tolkien put it at Oxford's, about 52 N), the share of daylight kept within daylight_min..daylight_max; 0 keeps vanilla's even day and night. day_swing makes whole days (dawn to dawn, time.dayLength ticks) longer in summer and shorter in winter by that fraction (0 = every day the same length).",
   "snow_below": 0.5,
   "ice_melt_above": 1.5,
   "ice_melt_chance": 0.2,

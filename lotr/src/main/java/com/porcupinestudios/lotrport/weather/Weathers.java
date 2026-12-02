@@ -7,6 +7,7 @@ import com.porcupinestudios.lotrport.net.WeatherNet;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import java.util.List;
+import com.porcupinestudios.ringbearer.api.time.WorldClock;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,9 +43,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Weathers {
     private static final Map<ResourceKey<Level>, WeatherSim> SIMS = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Boolean> BUSY = new ConcurrentHashMap<>();
-    private static final Map<ResourceKey<Level>, WeatherHistory> HISTORY = new ConcurrentHashMap<>();
+    /** Where each level's weather runs start (time travel rebuilds any tick from them). */
+    private static final Map<ResourceKey<Level>, WeatherRuns> RUNS = new ConcurrentHashMap<>();
+    /**
+     * Commands given on the server thread, waiting for the stepping thread to hand them to the live model (and the
+     * run spinning up beside it), so both see them at the same step.
+     */
+    private static final Map<ResourceKey<Level>, java.util.Queue<WeatherSim.Command>> INBOX = new ConcurrentHashMap<>();
+    /** The run spinning up to take over at the next run boundary, per level (null outside the spin-up). */
+    private static final Map<ResourceKey<Level>, WeatherSim> NEXT = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, WeatherData> DATA = new ConcurrentHashMap<>();
-    /** The weather of the moment each time traveller is in (rebuilt from keyframes), and those being worked out. */
+    /** The weather of the moment each time traveller is in (rebuilt from its run), and those being worked out. */
     private static final Map<java.util.UUID, WeatherSim> PAST = new ConcurrentHashMap<>();
     private static final Map<java.util.UUID, Boolean> PAST_BUSY = new ConcurrentHashMap<>();
     /** Players who have the climate map (the seasons' colours). */
@@ -69,16 +78,13 @@ public final class Weathers {
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
         NeoForge.EVENT_BUS.addListener(Weathers::commands);
-        Clock.register();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
                 CLIMATE_SENT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) ->
                 CLIMATE_SENT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener(Weathers::rewind);
-        NeoForge.EVENT_BUS.addListener((com.porcupinestudios.ringbearer.api.history.TimeShiftEvent e) -> {
-            PAST.remove(e.player().getUUID());
-            sendOffset(e.player(), e.time());
-        });
+        // a time traveller's weather is rebuilt for their new moment by the weather time layer (time/LotrTimeLayers);
+        // their date and season come with the shared clock's per-player time (ringbearer_api time/PlayerClock)
         WeatherNet.mapSource = player -> {
             WeatherSim sim = sim(player.level());
             return sim == null ? null : windMap(sim.snapshot(), 2);
@@ -251,8 +257,8 @@ public final class Weathers {
             return;
         }
         WeatherData data = level.getDataStorage().computeIfAbsent(WeatherData.FACTORY, WeatherData.FILE);
-        WeatherHistory hist = level.getDataStorage().computeIfAbsent(WeatherHistory.FACTORY, WeatherHistory.FILE);
-        HISTORY.put(level.dimension(), hist);
+        WeatherRuns runs = level.getDataStorage().computeIfAbsent(WeatherRuns.FACTORY, WeatherRuns.FILE);
+        RUNS.put(level.dimension(), runs);
         DATA.put(level.dimension(), data);
         long seed = level.getSeed();
         long st = WeatherSettings.get().stepTicks;
@@ -266,14 +272,22 @@ public final class Weathers {
                 if (data.legacy) { // a first-layout save: its clock wasn't game time
                     sim.setTicks(now);
                 }
-            } else { // a new world: let the air settle over the land for two days first, ending now
-                sim.setTicks(now - 48000);
-                advance(sim, level, now, null);
-                sim.quantize(); // the first keyframe: any tick from here on can be rebuilt
-                hist.add(sim.state(), WeatherSettings.get());
+                // commands given in the last step before the save were waiting: the log has them
+                for (var e : com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer())
+                        .between(sim.ticks() + 1, Long.MAX_VALUE, COMMAND)) {
+                    if (e.dimension().equals(level.dimension())) {
+                        sim.queue(commandOf(e));
+                    }
+                }
+            } else { // a new world: the first run lets the air settle over the land, ending now
+                long first = now - spinup(WeatherSettings.get());
+                sim.setTicks(first);
+                runs.add(WeatherRuns.Start.first(first));
+                advance(sim, level, now);
             }
             data.sim = sim;
             SIMS.put(level.dimension(), sim);
+            resumeSpinup(level, sim, runs);
             LotrPort.LOG.info("[weather] Middle-earth's weather: {} x {} cells, {} storms, ready in {} ms", sim.t.nx,
                     sim.t.nz, sim.storms().size(), (System.nanoTime() - start) / 1_000_000);
         }, Util.backgroundExecutor()).whenComplete((v, e) -> {
@@ -284,61 +298,181 @@ public final class Weathers {
         });
     }
 
+    /** Ticks a run lasts before the next takes over ({@code run_days} of game time, whole steps). */
+    public static long runTicks(WeatherSettings s) {
+        return Math.max(s.stepTicks, Math.round(s.runDays * 24000 / s.stepTicks) * s.stepTicks);
+    }
+
+    /** Ticks a run spins up beside the one in force ({@code spinup_days}, whole steps, at most a run). */
+    public static long spinup(WeatherSettings s) {
+        return Math.min(runTicks(s), Math.max(s.stepTicks, Math.round(s.spinupDays * 24000 / s.stepTicks) * s.stepTicks));
+    }
+
+    /** The first run boundary after game tick {@code t}. */
+    static long nextBoundary(long t, WeatherSettings s) {
+        long run = runTicks(s);
+        return Math.floorDiv(t, run) * run + run;
+    }
+
     /**
-     * Steps a model to game time {@code target}: each step with the day time the clock gives for its end
-     * ({@link Clock}), the commands queued for it applied first, the step's random numbers from the seed and its
-     * time, and the state rounded at each keyframe time (added to {@code hist} when given). The live model and a
-     * replay both come here, so they agree exactly.
+     * Steps a model to game time {@code target}: each step with the day time the shared clock gives for its end
+     * ({@code WorldClock}), the commands queued for it applied first, the step's random numbers from the seed and its
+     * time. The live model and a replay both come here, so they agree exactly.
      */
-    public static void advance(WeatherSim sim, Level level, long target, WeatherHistory hist) {
-        WeatherSettings s = WeatherSettings.get();
-        long st = s.stepTicks;
-        long key = Math.max(st, Math.round(s.keyframeDays * 24000 / st) * st);
+    public static void advance(WeatherSim sim, Level level, long target) {
+        long st = WeatherSettings.get().stepTicks;
         while (sim.ticks() < target) {
             long next = sim.ticks() + st;
-            sim.step(Clock.dayTimeAt(level, next));
-            if (Math.floorMod(next, key) == 0) {
-                sim.quantize();
-                if (hist != null) {
-                    hist.add(sim.state(), s);
+            sim.step(WorldClock.dayTimeAt(level.getServer(), next));
+        }
+    }
+
+    /**
+     * Steps a level's live weather to {@code target}, run by run: {@code spinup_days} before each run boundary a
+     * fresh run starts beside the one in force (recorded in {@link WeatherRuns}: its storms, nothing else), and at
+     * the boundary it takes over.
+     */
+    static void advanceLive(ServerLevel level, long target) {
+        WeatherSettings s = WeatherSettings.get();
+        long st = s.stepTicks;
+        WeatherRuns runs = RUNS.get(level.dimension());
+        WeatherSim live = SIMS.get(level.dimension());
+        java.util.Queue<WeatherSim.Command> inbox = INBOX.computeIfAbsent(level.dimension(),
+                k -> new java.util.concurrent.ConcurrentLinkedQueue<>());
+        while (live != null && live.ticks() < target) {
+            long t = live.ticks();
+            long boundary = nextBoundary(t, s);
+            WeatherSim next = NEXT.get(level.dimension());
+            for (WeatherSim.Command c; (c = inbox.poll()) != null; ) {
+                live.queue(c);
+                if (next != null) {
+                    next.queue(c);
+                }
+            }
+            if (next == null && runs != null && t >= boundary - spinup(s) && runs.takingOverAt(boundary) == null) {
+                List<WeatherSim.Command> pending = live.pendingCommands();
+                WeatherRuns.Start start = WeatherRuns.Start.of(live.state(), pending, boundary);
+                runs.add(start);
+                next = new WeatherSim(live.t, live.seed());
+                next.restore(start.state());
+                for (WeatherSim.Command c : pending) {
+                    next.queue(c);
+                }
+                NEXT.put(level.dimension(), next);
+            }
+            long day = WorldClock.dayTimeAt(level.getServer(), t + st);
+            live.step(day);
+            if (next != null) {
+                next.step(day);
+                if (next.ticks() >= boundary) { // the fresh run takes over
+                    NEXT.remove(level.dimension());
+                    SIMS.put(level.dimension(), next);
+                    WeatherData data = DATA.get(level.dimension());
+                    if (data != null) {
+                        data.sim = next;
+                    }
+                    live = next;
                 }
             }
         }
     }
 
     /**
-     * The weather as it was at game time {@code t} (time travel, a rewound world): the keyframe before it, with the
-     * logged weather commands since, stepped forward as the live model was. Null if no keyframe is that old. Heavy
-     * (a few seconds per game day replayed): call off the server thread.
+     * The model came back (a load, a rewind) in the middle of a spin-up: the run spinning up beside it is rebuilt from
+     * where it started, as it was played.
      */
-    public static WeatherSim rebuild(ServerLevel level, long t) {
-        WeatherSim live = SIMS.get(level.dimension());
-        WeatherHistory hist = HISTORY.get(level.dimension());
-        if (live == null || hist == null) {
-            return null;
+    private static void resumeSpinup(Level level, WeatherSim live, WeatherRuns runs) {
+        NEXT.remove(level.dimension());
+        WeatherRuns.Start next = runs.takingOverAt(nextBoundary(live.ticks(), WeatherSettings.get()));
+        if (next != null && next.start() <= live.ticks()) {
+            NEXT.put(level.dimension(), replay(level, live.t, live.seed(), next, live.ticks()));
         }
-        WeatherSim.State k = hist.before(t);
-        if (k == null) {
-            return null;
+    }
+
+    /**
+     * A run started fresh at its start, given the commands it carried in and those logged since (a command is logged
+     * at the game tick it was given, never before the live model's tick then), stepped to {@code t}.
+     */
+    public static WeatherSim replay(Level level, Terrain terrain, long seed, WeatherRuns.Start run, long t) {
+        WeatherSim sim = new WeatherSim(terrain, seed);
+        sim.restore(run.state());
+        for (WeatherSim.Command c : run.carried()) {
+            sim.queue(c);
         }
-        WeatherSim sim = new WeatherSim(live.t, level.getSeed());
-        sim.restore(k);
         for (var e : com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer())
-                .between(k.ticks() + 1, t, x -> x.type().equals(COMMAND))) {
-            sim.queue(commandOf(e));
+                .between(run.start(), t, COMMAND)) {
+            if (e.dimension().equals(level.dimension())) {
+                sim.queue(commandOf(e));
+            }
         }
         long st = WeatherSettings.get().stepTicks;
-        advance(sim, level, Math.floorDiv(t, st) * st, null);
+        advance(sim, level, Math.floorDiv(t, st) * st);
         return sim;
     }
 
-    /** Gives a command to the live model (applied before its next step) and logs it for replays. */
+    /**
+     * The weather as it was at game time {@code t} (time travel, a rewound world): the run in force then, started
+     * fresh, with the logged weather commands since, stepped forward as the live model was. Null if no run reaches
+     * back that far (a world older than its weather runs) or the tick is further ahead than one run. Heavy (up to
+     * {@code run_days + spinup_days} of steps, a few seconds): call off the server thread.
+     */
+    public static WeatherSim rebuild(ServerLevel level, long t) {
+        WeatherSim live = SIMS.get(level.dimension());
+        WeatherRuns runs = RUNS.get(level.dimension());
+        WeatherRuns.Start run = runs == null ? null : runs.covering(t);
+        WeatherSettings s = WeatherSettings.get();
+        if (live == null || run == null || t - run.start() > runTicks(s) + spinup(s)) {
+            return null; // the far future isn't written yet: no run covers it
+        }
+        return replay(level, live.t, live.seed(), run, t);
+    }
+
+    /**
+     * For GameTests: plays {@code live} to {@code target} in {@code level} exactly as the live weather is played (runs
+     * spun up and switched, {@code commands} given as the {@code /lotr_weather} commands give them), recording runs
+     * in {@code runs}. Returns the model in force at the end. The level must have no weather of its own.
+     */
+    public static WeatherSim playForTest(ServerLevel level, WeatherSim live, WeatherRuns runs, long target,
+            List<WeatherSim.Command> commands) {
+        ResourceKey<Level> key = level.dimension();
+        if (SIMS.containsKey(key) && SIMS.get(key) != live) {
+            throw new IllegalStateException("the level has weather of its own");
+        }
+        BUSY.put(key, true); // its own weather tick leaves it alone meanwhile
+        try {
+            SIMS.put(key, live);
+            RUNS.put(key, runs);
+            resumeSpinup(level, live, runs); // as a reload does
+            for (WeatherSim.Command c : commands) {
+                command(level, c);
+            }
+            advanceLive(level, target);
+            return SIMS.get(key);
+        } finally {
+            SIMS.remove(key);
+            RUNS.remove(key);
+            NEXT.remove(key);
+            INBOX.remove(key);
+            BUSY.remove(key);
+        }
+    }
+
+    /** The run a past tick's weather comes from (its start), or MIN_VALUE. */
+    static long runOf(ServerLevel level, long t) {
+        WeatherRuns runs = RUNS.get(level.dimension());
+        WeatherRuns.Start run = runs == null ? null : runs.covering(t);
+        return run == null ? Long.MIN_VALUE : run.start();
+    }
+
+    /**
+     * Gives a command to the live model (applied before its next step, handed over by the stepping thread) and logs it
+     * for replays. Server thread; {@code c.gameTime()} is the level's game time now.
+     */
     static void command(ServerLevel level, WeatherSim.Command c) {
-        WeatherSim sim = SIMS.get(level.dimension());
-        if (sim == null) {
+        if (SIMS.get(level.dimension()) == null) {
             return;
         }
-        sim.queue(c);
+        INBOX.computeIfAbsent(level.dimension(), k -> new java.util.concurrent.ConcurrentLinkedQueue<>()).add(c);
         net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
         data.putString("kind", c.kind());
         data.putDouble("x", c.x());
@@ -364,6 +498,7 @@ public final class Weathers {
     /** The world was rolled back to {@code toTime}: the weather goes back with it. */
     private static void rewind(com.porcupinestudios.ringbearer.api.history.HistoryRewindEvent event) {
         PAST.clear();
+        INBOX.clear(); // commands given after the tick rewound to are gone with it
         for (ServerLevel level : event.server().getAllLevels()) {
             WeatherSim live = SIMS.get(level.dimension());
             if (live == null) {
@@ -376,16 +511,24 @@ public final class Weathers {
                 if (data != null) {
                     data.sim = back;
                 }
-                HISTORY.get(level.dimension()).dropAfter(event.toTime());
+                RUNS.get(level.dimension()).dropAfter(event.toTime());
+                resumeSpinup(level, back, RUNS.get(level.dimension()));
             }
         }
     }
 
-    /** Tells a player how far the date of the moment they are in is from the present's (seasons on the client). */
-    private static void sendOffset(ServerPlayer p, java.util.OptionalLong when) {
-        long offset = when.isPresent() ? Clock.dayTimeAt(p.serverLevel(), when.getAsLong()) - p.serverLevel().getDayTime()
-                : 0;
-        PacketDistributor.sendToPlayer(p, new WeatherNet.DayOffset(offset));
+    /** Forgets the past weather built for a player (they moved in time: it is rebuilt for their new moment). */
+    public static void forgetPast(java.util.UUID player) {
+        PAST.remove(player);
+    }
+
+    /**
+     * Whether the weather of game tick {@code t} can be rebuilt in a level, and from which run: the run's start, or
+     * empty (before the weather's first run, or no simulated weather there).
+     */
+    public static java.util.OptionalLong runStart(ServerLevel level, long t) {
+        long start = runOf(level, t);
+        return start == Long.MIN_VALUE ? java.util.OptionalLong.empty() : java.util.OptionalLong.of(start);
     }
 
     /**
@@ -405,7 +548,9 @@ public final class Weathers {
         WeatherSim past = PAST.get(id);
         if (PAST_BUSY.putIfAbsent(id, true) == null) {
             WeatherSim from = past;
-            boolean fresh = from == null || from.ticks() > target || target - from.ticks() > 4 * 24000;
+            // a new run in force since this one was built: rebuild, so the traveller sees the weather that was played
+            boolean fresh = from == null || from.ticks() > target || target - from.ticks() > 4 * 24000
+                    || runOf(level, target) != runOf(level, from.ticks());
             if (fresh || from.ticks() < target) {
                 CompletableFuture.runAsync(() -> {
                     if (fresh) {
@@ -414,7 +559,7 @@ public final class Weathers {
                             PAST.put(id, r);
                         }
                     } else {
-                        advance(from, level, target, null);
+                        advance(from, level, target);
                     }
                 }, Util.backgroundExecutor()).whenComplete((v, e) -> PAST_BUSY.remove(id));
             } else {
@@ -442,9 +587,8 @@ public final class Weathers {
         long time = level.getGameTime();
         long target = Math.floorDiv(time, s.stepTicks) * s.stepTicks;
         if (sim.ticks() < target && BUSY.putIfAbsent(level.dimension(), true) == null) {
-            Clock.sync(level.getServer()); // a day time set this tick is marked before the step reads it
-            WeatherHistory hist = HISTORY.get(level.dimension());
-            CompletableFuture.runAsync(() -> advance(sim, level, target, hist), Util.backgroundExecutor())
+            WorldClock.sync(level.getServer()); // a day time set this tick is anchored before the step reads it
+            CompletableFuture.runAsync(() -> advanceLive(level, target), Util.backgroundExecutor())
                     .whenComplete((v, e) -> {
                         BUSY.remove(level.dimension());
                         if (e != null) {
@@ -466,9 +610,6 @@ public final class Weathers {
             }
             if (sky) {
                 PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, p.getX(), p.getZ())));
-                if (com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p).isPresent()) {
-                    sendOffset(p, com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p));
-                }
             }
             LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), LocalWeather.at(snap, p.getX(), p.getY(),
                     p.getZ(), MiddleEarthMap.get().seaLevel(), level.getGameTime(), blizzardBoost(level, p.blockPosition(), s)));

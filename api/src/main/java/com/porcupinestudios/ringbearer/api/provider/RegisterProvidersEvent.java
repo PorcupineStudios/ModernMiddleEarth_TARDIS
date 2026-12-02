@@ -37,4 +37,18 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     public void time(TimeProvider provider) {
         builder.times.add(provider);
     }
+
+    /** How the world's days and years run: day length, seasons, daylight ({@link Providers#dayModel}). */
+    public void dayModel(DayModelProvider provider) {
+        builder.dayModels.add(provider);
+    }
+
+    /**
+     * Something that is different at another moment and must change for a time traveller (the sky, the weather,
+     * alignment...): see {@code api/docs/time-layers.md}. Layers run in {@link
+     * com.porcupinestudios.ringbearer.api.time.TimeLayer#order} order.
+     */
+    public void timeLayer(com.porcupinestudios.ringbearer.api.time.TimeLayer layer) {
+        builder.timeLayers.add(layer);
+    }
 }

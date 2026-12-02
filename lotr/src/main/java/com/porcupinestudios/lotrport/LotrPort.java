@@ -126,7 +126,6 @@ public final class LotrPort {
         NpcData.register();
         NpcSpawns.register();
         NpcSpawner.register();
-        com.porcupinestudios.lotrport.progress.MiddleEarthTime.register();
         com.porcupinestudios.lotrport.weather.Weathers.register(); // the simulated weather (docs/plans/weather.md)
         com.porcupinestudios.lotrport.player.LotrRespawn.register();
         com.porcupinestudios.lotrport.world.delve.DelveSpawns.register();

@@ -66,6 +66,7 @@ public final class TardisCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("tardis").requires(s -> s.hasPermission(2))
+                .then(com.porcupinestudios.tardisrb.time.TimeCommand.node())
                 .then(Commands.literal("create")
                         .executes(ctx -> create(ctx, "TARDIS"))
                         .then(Commands.argument("name", StringArgumentType.greedyString())

@@ -35,16 +35,22 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class StoryTests {
     private StoryTests() {}
 
-    /** LOTR's 48000-tick day: the clock runs at half speed, and the time of day reads in Middle-earth ticks. */
+    /**
+     * LOTR's 48000-tick day: Middle-earth's day model runs the clock at half speed every day of the year (no
+     * {@code day_swing} by default; the sun's share of it changes with the season), and the time of day reads in
+     * Middle-earth ticks.
+     */
     @GameTest(template = "empty")
     public static void middleEarthDayLasts48000Ticks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        helper.assertTrue(MiddleEarthTime.perTick() == 0.5f, "clock speed " + MiddleEarthTime.perTick());
-        float before = level.getDayTimePerTick();
-        MiddleEarthTime.apply(level);
-        float applied = level.getDayTimePerTick();
-        level.setDayTimePerTick(before < 0 ? -1f : before); // the test server's clock stays as it was
-        helper.assertTrue(applied == 0.5f, "the level's clock runs at " + applied);
+        var model = MiddleEarthTime.middleEarth();
+        for (long day = 0; day < Math.max(1, model.yearDays()); day += 17) {
+            helper.assertTrue(model.ticksForDay(day) == 48000 && model.clockPerTick(day) == 0.5,
+                    "day " + day + " lasts " + model.ticksForDay(day));
+        }
+        double winter = model.daylight(0.0);
+        double summer = model.daylight(0.5);
+        helper.assertTrue(summer > 0.6 && winter < 0.4, "daylight share " + winter + " to " + summer);
         helper.assertTrue(MiddleEarthTime.timeOfDay(level) == level.getDayTime() % 24000 * 2,
                 "time of day " + MiddleEarthTime.timeOfDay(level) + " at clock " + level.getDayTime());
         helper.succeed();

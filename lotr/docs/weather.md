@@ -102,22 +102,32 @@ Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lo
   - Commands (`storm`, `thunderstorm`, `clear`, `darkness`) are queued and applied before the step whose end they
     fall in, and logged in the world history log (`lotr_port:weather_command`), so a replay applies them at the same
     point.
-  - `weather/Clock` logs a `lotr_port:day_clock` mark whenever day time and game time part (`/time set`, the
-    daylight cycle stopped or started), so `Clock.dayTimeAt` gives the date of any past tick.
+  - Each step's day time comes from the shared clock (`ringbearer_api` `time/WorldClock`: anchors only where the
+    clock jumps, a day model with Middle-earth's 48000-tick day and seasonal daylight), so any past tick's date and
+    hour are worked out, not stored (2026-12-02; it replaced `weather/Clock`).
   - The save (`WeatherData`, `dataVersion` 2) keeps everything carried between steps at full precision (the clock,
     storms, the Darkness, vapour, cloud, rising air, ash and the last step's rain), so a reloaded world goes on
-    exactly; version 1 saves are read (their clock is set to the game time).
-  - Keyframes (`WeatherHistory`, file `lotr_port_weather_history`): the state at half precision every
-    `keyframe_days` (2) of game time, kept for `keyframe_keep_days` (30), then one per `keyframe_thin_days` (20); the
-    live model is rounded the same way at that moment, so a replay from a keyframe is exact. `Weathers.rebuild(level,
-    t)` gives the weather at any past tick (the keyframe before, the logged commands since, stepped forward).
-  - A time traveller (`Providers.timeOf`) gets the local weather, storms in sight and the date (`WeatherNet.DayOffset`,
-    so the client's season is that moment's) of the moment they are in, rebuilt off the server thread and stepped on
-    as their tick moves; a `TimeShiftEvent` starts it again. A `HistoryRewindEvent` puts the live weather back to that
-    tick and drops the later keyframes.
-  - Not covered: changing the weather settings with `/reload` changes what a replay gives.
-  - GameTests `WeatherReplayTests`: five days played with a storm put in, rebuilt from the last keyframe, the same bit
-    for bit; a saved state goes on exactly as the live one; the clock across a day-time jump.
+    exactly; version 1 saves are read (their clock is set to the game time). Commands given in the last step before a
+    save are queued again from the log on load.
+  - Runs, not keyframes (`WeatherRuns`, file `lotr_port_weather_runs`, 2026-12-02; the ~500 KB keyframes of
+    `WeatherHistory` are gone): every `run_days` (2) a fresh run takes over. It starts `spinup_days` (2) earlier
+    beside the run in force, from the model's own fresh air plus only the storms alive, the counters and any commands
+    still waiting (`WeatherRuns.Start`, a few hundred bytes), and is stepped with the same day times and commands.
+    `Weathers.rebuild(level, t)` = the run in force at `t`, restarted fresh, given the commands logged since its
+    start, stepped to `t`: exactly what was played, at most 4 days of steps. A reload or rewind in the middle of a
+    spin-up rebuilds the spinning-up run the same way. Cost: at a switch the air jumps to the fresh run's
+    (`weatherReplaysExactlyFromItsRuns` logs by how much). Commands reach the stepping thread through an inbox, so the
+    live run and the spinning-up run take them at the same step.
+  - A time traveller (`Providers.timeOf`) gets the local weather and storms in sight of the moment they are in,
+    rebuilt off the server thread (again whenever their moment moves into another run) and stepped on as their tick
+    moves; the weather time layer (`time/LotrTimeLayers`) starts it again on every shift. Their date and season come
+    with the shared clock layer, which sends their client the moment's day time. A `HistoryRewindEvent` puts the live
+    weather back to that tick and drops the later runs. Guide: `api/docs/time-layers.md`.
+  - Not covered: changing the weather settings with `/reload` changes what a replay gives; the future (no run covers
+    more than one run ahead).
+  - GameTests `WeatherReplayTests`: played past a run switch with a storm put in and a reload in the middle of a
+    spin-up, rebuilt from the runs bit for bit; a saved state goes on exactly as the live one; the clock across a
+    day-time jump.
 - **Wind near the ground from the map's heights** (2026-12-01; Nora: "If we generate height maps upon generating
   mountains we should use them to calculate wind tunnels and the such"): `weather/TerrainWind` reads the heights the
   mountains are generated from (`MiddleEarthMap.mapHeightAt`, two rings of eight points `local_wind_near` 96 and
