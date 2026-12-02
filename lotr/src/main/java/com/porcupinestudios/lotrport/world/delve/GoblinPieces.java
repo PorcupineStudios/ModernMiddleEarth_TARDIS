@@ -806,6 +806,8 @@ final class GoblinPieces {
         private void approach(Draw d, int x, int z, int u, int v, int surf) {
             double out = -u - 1;
             double dist;
+            // how far inside the trench's edge the column lies (large for the bowl: its rim is already round)
+            double edge = 99;
             switch (s.approach()) {
                 case "bowl" -> {
                     double r = Math.hypot(u + s.flat(), v) + (Rng.noise(d.seed + 113, x, floor, z, 5) - 0.5) * 2;
@@ -820,6 +822,7 @@ final class GoblinPieces {
                     if (Math.abs(v - line) > half) {
                         return;
                     }
+                    edge = half - Math.abs(v - line);
                     dist = out;
                 }
                 default -> {
@@ -828,10 +831,17 @@ final class GoblinPieces {
                     if (Math.abs(v) > half) {
                         return;
                     }
+                    edge = half - Math.abs(v);
                     dist = out;
                 }
             }
             int y = floor + (int) Math.floor(dist / s.run());
+            if (edge < 3 && y <= surf) {
+                // the trench's sides slope up to the land instead of standing as sheer square walls, so the mouth
+                // reads as a natural gully (issue #156); the middle keeps its full depth to walk down
+                int bank = surf - 1 - (int) Math.floor(edge * 1.5);
+                y = Math.max(y, Math.min(bank, surf));
+            }
             if (y <= surf) {
                 d.air(x, y, z, x, surf + 2, z);
                 d.fillOpen(x, y - 3, z, x, y - 1, z, "porch_rock");
