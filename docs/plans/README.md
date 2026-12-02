@@ -19,6 +19,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Seasons: research on season mods to build on; weather, snow and ice, colours, shaders and textures through the Shire Reckoning year (2026-12-01) | `docs/plans/seasons.md` |
 | Climate hooks: Tolkien's weather researched, every armour set and race rated, food and drink, crops, hard winters, the lands' own weather (2026-12-02) | `docs/plans/climate-hooks.md` |
 | The Goblin King fight: start/stop hooks, sweeping attacks, climbing hordes, phases, multiplayer (2026-12-02) | `docs/plans/goblin-king-fight.md` |
+| The Goblin Town chase: the town hunts you to the way out, waves ahead and behind, leaps and climbs, bridges cut (2026-12-02) | `docs/plans/goblin-town-chase.md` |
 
 ## Tickets
 
