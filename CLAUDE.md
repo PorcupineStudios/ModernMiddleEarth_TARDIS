@@ -26,9 +26,12 @@ session couldn't open them; the index says how to bring them in):
 - **time**: the world's clock (`WorldClock`: day time of any tick from a few anchors, `DayModel` for day lengths that
   change with the seasons and the seasonal sun) and time layers (`TimeLayer`: what a time traveller gets of each
   system). How to add a layer: `api/docs/time-layers.md`.
-- **record** and **paradox**: the block recorder (every block change, so past worlds are the present turned back) and
-  the paradox meter with its rules; **time energy** (`time/TimeCharge` component) that LOTR's ores make and the TARDIS
-  spends. How to use them: `api/docs/recorder-and-paradox.md`.
+- **record** and **paradox**: the block recorder (every block change, so past worlds are the present turned back), the
+  entity recorder (where every living thing was) and the paradox meter with its rules and echo items; **time energy**
+  (`time/TimeCharge` component) that LOTR's ores make and the TARDIS spends. How to use them:
+  `api/docs/recorder-and-paradox.md`.
+- **age**: ages, named spans of a timeline's history begun by time or story (data `ringbearer/timelines`,
+  `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
   sails and windmills: `Providers.wind`); registered on the mod bus.

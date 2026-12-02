@@ -26,8 +26,20 @@ finish": everything below is built on branch `claude/project-thread-l5t3il` (PR 
   (`data/lotr_port/lotr_paradox/settings.json`).
 - GameTests: `tardis` `PastWorldTests` (the recorder remembers every block; a past world shows its moment's blocks;
   portals in the past lead to the past; paradox prices what is to come, up to a collapse with a player in it).
-- Not built yet: carrying a container's contents home, the CARRY action and echo items, deep time (moments before the
-  world's first tick are clamped to 0), the paradox damper and the safe travel switch, the Escape Capacitor.
+- Built later the same day (Kayla: "Continue until Finish", and "Ordinary mobs should be recorded and mob spawning
+  should be disabled in the past"):
+  - Carrying home: free container changes reach the present slot by slot (`PastActions`); the drops of a paradoxical
+    break and the items of a paradoxical take are echo items (`api/paradox/Echoes`, component `ringbearer_api:echo`);
+    leaving a past carries them out as the `CARRY` action (value x `echoes.carry`), then they fade (`echoes.fade`).
+  - Deep time: feature `tardis_rb:deep_time`, Song-stone fuel, down to `time_travel.deep_time.limit`.
+  - Help: safe travel switch, Paradox Damper, Escape Capacitor (`tardis/time/TimeTools`).
+  - Entity recorder (`api/record/EntityLog`) and the creatures of a past (`tardis/time/PastEntities`): every living
+    thing is recorded; a past shows copies round its visitors and spawns nothing of its own; killing one that lives
+    on is priced (`api/paradox/EntityRules`).
+  - GameTests `PastCreatureTests`, `PastToolsTests`.
+- Not built: the safe travel switch has no physical console control yet (the action `safe_travel` exists for one);
+  copies of creatures are not saved with the past (a past made again shows them again, except the ones killed while
+  the server ran).
 
 ## 1. Past worlds
 

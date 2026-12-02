@@ -22,5 +22,18 @@
   "ringbearer_api.paradox.duplicate": "Someone takes this later: now it exists twice.",
   "ringbearer_api.paradox.contradiction": "Someone builds here later.",
   "ringbearer_api.paradox.natural": "The world itself changes this later.",
-  "ringbearer_api.paradox.drained": "Someone drains this later."
+  "ringbearer_api.paradox.drained": "Someone drains this later.",
+  "ringbearer_api.paradox.carried": "You carry what exists twice out of its time.",
+  "ringbearer_api.paradox.lives_on": "That creature lives on after this moment.",
+  "ringbearer_api.paradox.someone_lives_on": "Someone with a name lives on after this moment.",
+  "ringbearer_api.paradox.past_self": "You strike your own past self.",
+  "ringbearer_api.age.year": "%s, year %s",
+  "ringbearer_api.age.begins": "A new age begins: %s",
+  "ringbearer_api.age.layer": "Age: %s",
+  "ringbearer_api.echo.left_behind": "The echoes you held stay in their own time.",
+  "ringbearer_api.echo.carried": "You carry echoes out of their time; they will fade.",
+  "ringbearer_api.echo.faded": "An echo fades away.",
+  "ringbearer_api.echo.tooltip": "Echo of another time",
+  "ringbearer_api.echo.fades_in": "Fades in %s s",
+  "ringbearer_api.echo.in_past": "Fades once carried out of its time"
 }

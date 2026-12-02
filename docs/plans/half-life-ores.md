@@ -146,6 +146,15 @@ Kayla: "Continue, finish". Names and numbers as in section 3; all of them are da
 - Textures are placeholders (vanilla calcite, prismarine, glowstone, amethyst, tuff, echo shard) until Aaron's art.
 - GameTests: `lotr` `HalfLifeTests` (the tiers load with these numbers and fade in turn; a cell drains a block at its
   worth and refuses another energy), `tardis` `TimeEnergyTests`.
-- Not built: the ore finder, lamps, the vortex drive and time-control costs in energy (the `energy` field is ready;
-  no cost file uses it yet), deep time. The cell's recipe (`recipe/own/charge_cell.json`: copper, glass panes, an
-  amethyst shard) is a stand-in.
+- Later the same day (Kayla: "Continue until Finish"):
+  - The ore finder (`lotr` `halflife/OreFinder`, item `lotr_port:ore_finder`): used in the air it spends 200
+    Moonlight (or a higher tier) from a cell and names the nearest half-life ore of each tier within 24 blocks, with
+    the way, the height and its worth at the holder's moment (in a past, the past's ore at the past's worth).
+    Numbers: `data/lotr_port/half_life_finder/settings.json`. Recipe (`recipe/own/ore_finder.json`) a stand-in.
+  - Energy in real costs: `repair/navigation_4` (4,000 Westlight), `stabilizers_3` (6,000 Westlight), the new
+    `hull_3` (20,000 Treelight, which deep time needs).
+  - Deep time (`tardis`, feature `deep_time`): Song-stone fuel for the part of a trip before tick 0, so Song-stone
+    is worth something (`tardis/docs/time-travel.md`).
+  - GameTest: `HalfLifeTests.theFinderNamesTheNearestOreAndCostsMoonlight`.
+- Not built: lamps, time-control costs in energy. The cell's recipe (`recipe/own/charge_cell.json`: copper, glass
+  panes, an amethyst shard) is a stand-in.
