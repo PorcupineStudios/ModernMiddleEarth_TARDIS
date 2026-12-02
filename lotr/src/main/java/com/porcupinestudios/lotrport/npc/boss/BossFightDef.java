@@ -129,12 +129,21 @@ public record BossFightDef(ResourceLocation npc, float arenaRadius, int leashTic
      * @param perPlayer more for each further player
      * @param maxAlive no wave tops the horde past this many alive
      * @param climbDepth how far below the arena's edge they start climbing
-     * @param climbSpeed blocks a tick up the face
+     * @param climbSpeed blocks a tick up the face (on average: they climb in lurches, hand over hand)
      * @param leap how hard they jump in over the edge
+     * @param spread a wave pours in over this many ticks, not all at once
+     * @param towardPlayers the chance a goblin climbs at the place on the edge nearest a player, not anywhere
+     * @param swarmSpeed how fast they run at the players (navigation speed factor)
+     * @param maxPerTarget they spread over the players, no more than this many on one while another has fewer
+     * @param pounceChance a tick's chance that one a few blocks off leaps at its player
+     * @param pounceSpeed how hard it leaps
+     * @param regrip ticks a goblin knocked off the face (or fallen) lies below before it climbs again
      */
     public record Horde(List<Weighted> npcs, int base, float perPlayer, int maxAlive, int climbDepth,
-            float climbSpeed, float leap) {
-        public static final Horde NONE = new Horde(List.of(), 0, 0, 0, 5, 0.18f, 0.45f);
+            float climbSpeed, float leap, int spread, float towardPlayers, float swarmSpeed, int maxPerTarget,
+            float pounceChance, float pounceSpeed, int regrip) {
+        public static final Horde NONE = new Horde(List.of(), 0, 0, 0, 5, 0.18f, 0.45f, 60, 0.6f, 1.35f, 4, 0.03f,
+                0.6f, 60);
         public static final Codec<Horde> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Weighted.CODEC.listOf().optionalFieldOf("npcs", List.of()).forGetter(Horde::npcs),
                 Codec.INT.optionalFieldOf("wave_base", 3).forGetter(Horde::base),
@@ -142,7 +151,14 @@ public record BossFightDef(ResourceLocation npc, float arenaRadius, int leashTic
                 Codec.INT.optionalFieldOf("wave_max_alive", 16).forGetter(Horde::maxAlive),
                 Codec.INT.optionalFieldOf("climb_depth", 5).forGetter(Horde::climbDepth),
                 Codec.FLOAT.optionalFieldOf("climb_speed", 0.18f).forGetter(Horde::climbSpeed),
-                Codec.FLOAT.optionalFieldOf("leap", 0.45f).forGetter(Horde::leap))
+                Codec.FLOAT.optionalFieldOf("leap", 0.45f).forGetter(Horde::leap),
+                Codec.INT.optionalFieldOf("wave_spread", 60).forGetter(Horde::spread),
+                Codec.FLOAT.optionalFieldOf("toward_players", 0.6f).forGetter(Horde::towardPlayers),
+                Codec.FLOAT.optionalFieldOf("swarm_speed", 1.35f).forGetter(Horde::swarmSpeed),
+                Codec.INT.optionalFieldOf("max_per_target", 4).forGetter(Horde::maxPerTarget),
+                Codec.FLOAT.optionalFieldOf("pounce_chance", 0.03f).forGetter(Horde::pounceChance),
+                Codec.FLOAT.optionalFieldOf("pounce_speed", 0.6f).forGetter(Horde::pounceSpeed),
+                Codec.INT.optionalFieldOf("regrip_ticks", 60).forGetter(Horde::regrip))
                 .apply(i, Horde::new));
     }
 

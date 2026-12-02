@@ -62,6 +62,8 @@ public final class BossFight {
 
     /** The tag on every goblin of the horde (they drop nothing and go when the fight ends). */
     public static final String HORDE_TAG = "lotr_port:horde";
+    /** Synced state on a horde goblin while it climbs (the client draws it reaching up the face). */
+    public static final String CLIMB_STATE = "horde_climb";
     static final ResourceLocation HEALTH_ID = LotrPort.id("boss_fight_players");
     private static final DustParticleOptions MARK = new DustParticleOptions(new Vector3f(0.85f, 0.12f, 0.06f), 1.4f);
     private static final DustParticleOptions MARK_HOT = new DustParticleOptions(new Vector3f(1f, 0.55f, 0.1f), 1.8f);
@@ -87,12 +89,14 @@ public final class BossFight {
     private static final class Climber {
         final LotrNpc npc;
         final ClimbPoint point;
+        final float phase;
         boolean leapt;
         int ticks;
 
         Climber(LotrNpc npc, ClimbPoint point) {
             this.npc = npc;
             this.point = point;
+            this.phase = npc.getRandom().nextFloat() * 6.28f;
         }
     }
 
@@ -110,6 +114,11 @@ public final class BossFight {
     private final Deque<double[]> recent = new ArrayDeque<>();
     private final Set<UUID> horde = new LinkedHashSet<>();
     private final List<Climber> climbers = new ArrayList<>();
+    /** Goblins of a wave still to come: when. */
+    private final List<long[]> pending = new ArrayList<>();
+    private final Map<UUID, Float> slots = new HashMap<>();
+    /** Fallen goblins of the horde lying below the edge: when they climb again. */
+    private final Map<UUID, Long> fallen = new HashMap<>();
     private final List<ClimbPoint> climbPoints;
     private int phase;
     private Mode mode = Mode.RISING;
@@ -250,36 +259,74 @@ public final class BossFight {
         }
     }
 
-    /** Sends a horde wave in now; returns how many goblins it brought. */
+    /**
+     * Sends a horde wave in: they pour in over the next {@code wave_spread} ticks, most of them at the stretch of edge
+     * nearest a player. Returns how many are coming.
+     */
     public int wave() {
         int n = Math.round(def.horde().base() + def.horde().perPlayer() * Math.max(0, players.size() - 1));
-        n = Math.min(n, def.horde().maxAlive() - horde().size());
+        n = Math.min(n, def.horde().maxAlive() - horde().size() - pending.size());
         if (n <= 0 || def.horde().npcs().isEmpty()) {
             return 0;
         }
-        int made = 0;
+        long now = level.getGameTime();
         for (int i = 0; i < n; i++) {
+            long at = now + (long) i * def.horde().spread() / n + boss.getRandom().nextInt(8);
+            pending.add(new long[] {at});
+        }
+        level.playSound(null, centre.x, centre.y - 3, centre.z, sound("lotr_port:orc.say"), SoundSource.HOSTILE, 3f,
+                0.6f); // the shrieking from below before they show
+        return n;
+    }
+
+    /** The goblins whose time to come has come. */
+    private void tickPending() {
+        long now = level.getGameTime();
+        for (Iterator<long[]> it = pending.iterator(); it.hasNext(); ) {
+            if (it.next()[0] > now) {
+                continue;
+            }
+            it.remove();
+            if (horde.size() >= def.horde().maxAlive()) {
+                continue;
+            }
             ResourceLocation type = pickHorde();
             if (climbPoints.isEmpty()) { // a closed room: they run in from round the edge instead
                 Vec3 at = edgeFloor();
-                if (at != null && spawnHorde(type, at, null)) {
-                    made++;
+                if (at != null) {
+                    spawnHorde(type, at, null);
                 }
-            } else {
-                ClimbPoint p = climbPoints.get(boss.getRandom().nextInt(climbPoints.size()));
-                double jitter = (boss.getRandom().nextDouble() - 0.5) * 1.5; // a few at once on one face, not in a stack
-                Vec3 along = new Vec3(-p.in().z, 0, p.in().x).scale(jitter);
-                Vec3 at = p.bottom().add(along).add(0, boss.getRandom().nextInt(3) * 0.7, 0); // some higher up
-                if (spawnHorde(type, at, new ClimbPoint(at, p.top().add(along), p.in(), p.face()))) {
-                    made++;
+                continue;
+            }
+            ClimbPoint p = pickClimbPoint();
+            double jitter = (boss.getRandom().nextDouble() - 0.5) * 1.5; // a few on one face, not in a stack
+            Vec3 along = new Vec3(-p.in().z, 0, p.in().x).scale(jitter);
+            Vec3 face = p.in().scale(0.2); // hugging the face
+            Vec3 at = p.bottom().add(along).add(face).add(0, boss.getRandom().nextInt(3) * 0.7, 0);
+            spawnHorde(type, at, new ClimbPoint(at, p.top().add(along).add(face), p.in(), p.face()));
+        }
+    }
+
+    /** Mostly the climb point nearest one of the players (they come at you), else any. */
+    private ClimbPoint pickClimbPoint() {
+        List<UUID> ps = new ArrayList<>(players);
+        if (!ps.isEmpty() && boss.getRandom().nextFloat() < def.horde().towardPlayers()
+                && level.getEntity(ps.get(boss.getRandom().nextInt(ps.size()))) instanceof Player pl) {
+            ClimbPoint best = null;
+            double bestD = Double.MAX_VALUE;
+            for (ClimbPoint c : climbPoints) {
+                // not right under their feet: a few points along the edge, so they see them coming
+                double d = flat(c.top(), pl.position()) + boss.getRandom().nextDouble() * 4;
+                if (d < bestD) {
+                    bestD = d;
+                    best = c;
                 }
             }
+            if (best != null) {
+                return best;
+            }
         }
-        if (made > 0) {
-            level.playSound(null, centre.x, centre.y, centre.z, sound("lotr_port:orc.say"), SoundSource.HOSTILE,
-                    2f, 0.7f);
-        }
-        return made;
+        return climbPoints.get(boss.getRandom().nextInt(climbPoints.size()));
     }
 
     // ---------------------------------------------------------------- the fight, a tick at a time
@@ -320,7 +367,11 @@ public final class BossFight {
             recent.pollFirst();
         }
         tickRings();
+        tickPending();
         tickClimbers();
+        if (ticks % 10 == 0) {
+            tickSwarm();
+        }
         tickHeld();
         if (now >= nextWaveAt) {
             wave();
@@ -1026,8 +1077,15 @@ public final class BossFight {
             g.setYHeadRot(yaw);
             g.setYBodyRot(yaw);
         }
+        if (climb != null) {
+            g.setState(CLIMB_STATE, 1);
+        }
         level.addFreshEntity(g);
         horde.add(g.getUUID());
+        if (g.behaviours().stream().noneMatch(b -> b instanceof com.porcupinestudios.lotrport.npc.behaviour.ArcherBehaviour
+                || b instanceof com.porcupinestudios.lotrport.npc.behaviour.RangedBehaviour)) {
+            g.goals().addGoal(0, new SwarmGoal(this, g)); // archers stay back and shoot, as their own AI has them
+        }
         if (climb != null) {
             climbers.add(new Climber(g, climb));
         } else {
@@ -1047,21 +1105,37 @@ public final class BossFight {
                 continue;
             }
             if (!c.leapt) {
-                // up the face, hand over hand: a little sway, dust falling from the boards it grips
-                double sway = Mth.sin(c.ticks * 0.6f) * 0.06;
+                if (g.hurtTime > 0 && c.ticks > 2) { // hit on the face: it loses its grip and drops
+                    g.setNoGravity(false);
+                    g.setState(CLIMB_STATE, 0);
+                    g.setDeltaMovement(c.point.in().scale(-0.25).add(0, 0.1, 0));
+                    level.playSound(null, g.getX(), g.getY(), g.getZ(), sound("lotr_port:orc.hurt"),
+                            SoundSource.HOSTILE, 1f, 1.4f);
+                    fallen.put(g.getUUID(), level.getGameTime() + def.horde().regrip());
+                    it.remove();
+                    continue;
+                }
+                // up the face hand over hand, in lurches (a pull, a pause), a little sway, dust falling from the boards
+                float pull = Math.max(0, Mth.sin(c.ticks * 0.45f + c.phase));
+                double sway = Mth.sin(c.ticks * 0.225f + c.phase) * 0.06;
                 Vec3 side = new Vec3(-c.point.in().z, 0, c.point.in().x).scale(sway);
-                double y = Math.min(c.point.top().y, g.getY() + def.horde().climbSpeed());
+                double y = Math.min(c.point.top().y, g.getY() + def.horde().climbSpeed() * 1.6 * pull + 0.02);
                 g.getNavigation().stop();
                 g.setPos(c.point.bottom().x + side.x, y, c.point.bottom().z + side.z);
                 g.setDeltaMovement(0, 0, 0);
-                if (c.ticks % 5 == 0 && !c.point.face().isAir()) {
+                if (c.ticks % 7 == 0 && !c.point.face().isAir()) {
                     level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, c.point.face()),
-                            g.getX() + c.point.in().x * 0.4, g.getY() + 1.4, g.getZ() + c.point.in().z * 0.4, 2,
+                            g.getX() + c.point.in().x * 0.4, g.getY() + 1.6, g.getZ() + c.point.in().z * 0.4, 2,
                             0.2, 0.1, 0.2, 0);
                 }
-                if (y >= c.point.top().y || c.ticks > 400) {
+                if (c.ticks % 40 == 13 && boss.getRandom().nextInt(3) == 0) {
+                    level.playSound(null, g.getX(), g.getY(), g.getZ(), sound("lotr_port:orc.say"), SoundSource.HOSTILE,
+                            0.8f, 1.3f + boss.getRandom().nextFloat() * 0.3f);
+                }
+                if (y >= c.point.top().y || c.ticks > 400) { // over the edge: a leap in
                     c.leapt = true;
                     g.setNoGravity(false);
+                    g.setState(CLIMB_STATE, 0);
                     Vec3 in = c.point.in().scale(def.horde().leap());
                     g.setDeltaMovement(in.x, 0.5, in.z);
                     g.hurtMarked = true;
@@ -1073,6 +1147,121 @@ public final class BossFight {
                 it.remove();
             }
         }
+        // the fallen: after a while on the ground below, back up the nearest face (or gone if none is near)
+        long now = level.getGameTime();
+        for (Iterator<Map.Entry<UUID, Long>> it = fallen.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Long> e = it.next();
+            if (!(level.getEntity(e.getKey()) instanceof LotrNpc g) || !g.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (now < e.getValue() || !g.onGround()) {
+                continue;
+            }
+            it.remove();
+            if (g.getY() > deckY - 1.5) {
+                continue; // landed on the deck after all
+            }
+            ClimbPoint best = null;
+            double bestD = 8;
+            for (ClimbPoint c : climbPoints) {
+                double d = flat(c.bottom(), g.position());
+                if (d < bestD) {
+                    bestD = d;
+                    best = c;
+                }
+            }
+            if (best == null) {
+                g.discard();
+                continue;
+            }
+            Vec3 at = new Vec3(best.bottom().x, Math.max(g.getY(), best.bottom().y), best.bottom().z);
+            g.setNoGravity(true);
+            g.setState(CLIMB_STATE, 1);
+            g.moveTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-best.in().x, best.in().z)), 0);
+            climbers.add(new Climber(g, new ClimbPoint(at, best.top(), best.in(), best.face())));
+        }
+    }
+
+    /**
+     * The horde on the deck spreads over the players: each goes for whoever has fewest on them (up to
+     * {@code max_per_target}, nearest first), and those on one player take places round them, so they surround
+     * rather than queue (their {@link SwarmGoal} runs to the place).
+     */
+    private void tickSwarm() {
+        List<Player> targets = new ArrayList<>();
+        for (UUID id : players) {
+            if (level.getEntity(id) instanceof Player p && canTarget(p) && inArena(p, 2)) {
+                targets.add(p);
+            }
+        }
+        slots.clear();
+        if (targets.isEmpty()) {
+            return;
+        }
+        Map<UUID, List<LotrNpc>> on = new HashMap<>();
+        List<LotrNpc> free = new ArrayList<>();
+        for (LotrNpc g : horde()) {
+            if (isClimbing(g)) {
+                continue;
+            }
+            LivingEntity t = g.getTarget();
+            if (t instanceof Player p && targets.contains(p)) {
+                on.computeIfAbsent(p.getUUID(), k -> new ArrayList<>()).add(g);
+            } else {
+                free.add(g);
+            }
+        }
+        // too many on one while another has room: the farthest of them moves on
+        for (Player p : targets) {
+            List<LotrNpc> list = on.getOrDefault(p.getUUID(), new ArrayList<>());
+            while (list.size() > def.horde().maxPerTarget() && targets.stream().anyMatch(o ->
+                    on.getOrDefault(o.getUUID(), List.of()).size() < def.horde().maxPerTarget())) {
+                LotrNpc far = list.stream().max(java.util.Comparator.comparingDouble(g -> g.distanceToSqr(p))).get();
+                list.remove(far);
+                free.add(far);
+            }
+            on.put(p.getUUID(), list);
+        }
+        for (LotrNpc g : free) {
+            Player best = null;
+            double bestScore = Double.MAX_VALUE;
+            for (Player p : targets) {
+                int n = on.getOrDefault(p.getUUID(), List.of()).size();
+                double score = (n >= def.horde().maxPerTarget() ? 1000 : n * 6) + g.distanceTo(p);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = p;
+                }
+            }
+            if (best != null) {
+                g.setTarget(best);
+                on.computeIfAbsent(best.getUUID(), k -> new ArrayList<>()).add(g);
+            }
+        }
+        // places round each player, starting from the side facing the boss (they drive you towards him)
+        for (Player p : targets) {
+            List<LotrNpc> list = on.getOrDefault(p.getUUID(), List.of());
+            float base = (float) Math.atan2(p.getZ() - boss.getZ(), p.getX() - boss.getX());
+            for (int i = 0; i < list.size(); i++) {
+                slots.put(list.get(i).getUUID(), base + (float) (i * Math.PI * 2 / Math.max(1, list.size())));
+            }
+        }
+    }
+
+    /** Where round its player a horde goblin should be (an angle), or null to just run at them. */
+    @Nullable
+    Float slot(LotrNpc g) {
+        return slots.get(g.getUUID());
+    }
+
+    boolean isClimbing(LotrNpc g) {
+        for (Climber c : climbers) {
+            if (c.npc == g) {
+                return true;
+            }
+        }
+        return fallen.containsKey(g.getUUID());
     }
 
     /** Points a goblin of the horde at the nearest player in the fight. */
@@ -1128,6 +1317,9 @@ public final class BossFight {
         }
         horde.clear();
         climbers.clear();
+        pending.clear();
+        fallen.clear();
+        slots.clear();
     }
 
     // ---------------------------------------------------------------- helpers

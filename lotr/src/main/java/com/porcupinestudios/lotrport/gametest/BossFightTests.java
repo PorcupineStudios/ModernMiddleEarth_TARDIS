@@ -204,7 +204,10 @@ public final class BossFightTests {
         });
     }
 
-    /** A wave: goblins climb up the side of a raised deck from the drop below and end up on it. */
+    /**
+     * A wave: goblins climb up the side of a raised deck from the drop below and end up on it; one hit while it
+     * climbs drops off the face.
+     */
     @GameTest(template = EMPTY, batch = "boss_fight_horde", timeoutTicks = 400)
     public static void hordeClimbsUpTheDeckAndJumpsOn(GameTestHelper helper) {
         ThrownTests.inLoadedArea(helper, 15, 15, () -> {
@@ -220,13 +223,28 @@ public final class BossFightTests {
             Vec3 at = new Vec3(8, 7, 8);
             LotrNpc boss = king(helper, at);
             BossFightDef.Horde horde = new BossFightDef.Horde(
-                    List.of(new BossFightDef.Weighted(LotrPort.id("goblin"), 1)), 3, 0, 6, 5, 0.2f, 0.45f);
+                    List.of(new BossFightDef.Weighted(LotrPort.id("goblin"), 1)), 3, 0, 6, 5, 0.2f, 0.45f, 20, 0.6f,
+                    1.35f, 4, 0.03f, 0.6f, 60);
             BossFight f = BossFights.start(boss, def(helper, horde, 6), helper.absoluteVec(at), "gametest")
                     .orElseThrow();
             helper.assertTrue(f.climbPoints() > 0, "no climb points found round the deck's edge");
             helper.assertTrue(f.wave() > 0, "the wave brought no goblins");
             double top = helper.absoluteVec(at).y;
+            LotrNpc[] knocked = {null};
+            boolean[] dropped = {false};
             helper.succeedWhen(() -> {
+                // one is hit while it climbs: it loses its grip and drops
+                if (knocked[0] == null) {
+                    for (LotrNpc g : f.horde()) {
+                        if (knocked[0] == null && g.state(BossFight.CLIMB_STATE) > 0 && g.tickCount > 5) {
+                            g.hurt(helper.getLevel().damageSources().generic(), 1);
+                            knocked[0] = g;
+                        }
+                    }
+                } else if (!dropped[0]) {
+                    dropped[0] = knocked[0].state(BossFight.CLIMB_STATE) == 0 && !knocked[0].isNoGravity();
+                }
+                helper.assertTrue(dropped[0], "waiting for a climbing goblin to be hit and drop off the face");
                 boolean on = false;
                 for (LotrNpc g : f.horde()) {
                     Vec3 r = helper.relativeVec(g.position());
@@ -238,6 +256,43 @@ public final class BossFightTests {
                 BossFights.stop(boss, BossFight.Outcome.STOPPED);
                 helper.assertTrue(f.horde().isEmpty(), "the horde stayed after the fight");
                 boss.discard();
+            });
+        });
+    }
+
+    /** The horde on the deck spreads over the players: with two players, each has goblins going for them. */
+    @GameTest(template = EMPTY, batch = "boss_fight_swarm", timeoutTicks = 300)
+    public static void hordeSpreadsOverThePlayers(GameTestHelper helper) {
+        ThrownTests.inLoadedArea(helper, 15, 15, () -> {
+            clear(helper, 8);
+            Vec3 at = new Vec3(8.5, 1, 8.5);
+            LotrNpc boss = king(helper, at);
+            List<ServerPlayer> players = new ArrayList<>();
+            for (double x : new double[] {3.5, 13.5}) {
+                ServerPlayer p = helper.makeMockServerPlayerInLevel();
+                Vec3 a = helper.absoluteVec(new Vec3(x, 1, 8.5));
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // targets: not creative
+                p.moveTo(a.x, a.y, a.z, 0, 0);
+                players.add(p);
+            }
+            // no drop round this floor: they come in round its edge
+            BossFightDef.Horde horde = new BossFightDef.Horde(
+                    List.of(new BossFightDef.Weighted(LotrPort.id("goblin"), 1)), 4, 0, 6, 5, 0.2f, 0.45f, 10, 0.6f,
+                    1.35f, 3, 0f, 0.6f, 60);
+            BossFight f = BossFights.start(boss, def(helper, horde, 4), helper.absoluteVec(at), "gametest")
+                    .orElseThrow();
+            helper.assertTrue(f.climbPoints() == 0, "climb points on a flat floor: " + f.climbPoints());
+            helper.assertTrue(f.wave() == 4, "the wave isn't 4 goblins");
+            helper.succeedWhen(() -> {
+                List<LotrNpc> h = f.horde();
+                helper.assertTrue(h.size() == 4, "waiting for the wave: " + h.size());
+                for (ServerPlayer p : players) {
+                    long n = h.stream().filter(g -> g.getTarget() == p).count();
+                    helper.assertTrue(n >= 1 && n <= 3, "a player has " + n + " of the 4 goblins on them");
+                }
+                BossFights.stop(boss, BossFight.Outcome.STOPPED);
+                boss.discard();
+                players.forEach(p -> helper.getLevel().getServer().getPlayerList().remove(p));
             });
         });
     }

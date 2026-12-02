@@ -38,7 +38,14 @@
     "wave_max_alive": 14,
     "climb_depth": 5,
     "climb_speed": 0.15,
-    "leap": 0.45
+    "leap": 0.45,
+    "wave_spread": 80,
+    "toward_players": 0.65,
+    "swarm_speed": 1.35,
+    "max_per_target": 4,
+    "pounce_chance": 0.03,
+    "pounce_speed": 0.6,
+    "regrip_ticks": 60
   },
   "stagger": {"damage": 45, "window": 60, "ticks": 60, "crit": 2.5, "parts": ["head", "goitre"], "action": "stagger",
               "rest": 200},

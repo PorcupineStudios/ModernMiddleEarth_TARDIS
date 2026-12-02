@@ -30,11 +30,21 @@ him after it lands staggers him. `chains`: in a phase with `chain` he can go str
 - Stagger: `stagger.damage` within `window` ticks, a hit while an `exposed` attack recovers, or his grab broken
   (`grab.break_damage` by anyone but the one held). For `ticks` hits on `stagger.parts` (head, goitre) do × `crit`.
 - The horde: at the start the arena's edge is scanned (48 directions) for places where the floor ends over a drop at
-  least `climb_depth` deep; goblins spawn below and climb (moved up the face, no gravity, dust falling), then leap in
-  and go for the nearest player. With no drop anywhere they appear round the edge of the floor. Tagged
-  `lotr_port:horde`: no drops, no XP, removed when the fight ends, and discarded if one loads with no fight (restart).
+  least `climb_depth` deep. A wave pours in over `wave_spread` ticks (a shriek from below first), most goblins
+  (`toward_players`) at the stretch of edge nearest a player. Each climbs the face hand over hand in lurches (no
+  gravity, moved by the fight; synced state `horde_climb` has the client draw it reaching up the face, arms in turn,
+  looking up), dust falling, chattering, then leaps in over the edge. Hit while climbing, it loses its grip and
+  drops; after `regrip_ticks` on the ground below it climbs the nearest face again (none within 8 blocks: gone).
+  With no drop anywhere they appear round the edge of the floor.
+- On the deck they swarm: every 10 ticks the fight spreads them over the players (fewest attackers first, at most
+  `max_per_target` on one while another has room) and gives each a place round its player, starting from the side
+  facing the boss, so they surround and drive you towards him. `SwarmGoal` runs them there at `swarm_speed`; a few
+  blocks off one may leap at its player (`pounce_chance`, `pounce_speed`); close in, their own melee takes over.
+  Archers (ranged behaviours) get no swarm goal: they hang back and shoot.
+- Horde goblins are tagged `lotr_port:horde`: no drops, no XP, removed when the fight ends, and discarded if one loads
+  with no fight (restart).
 - Nothing of a fight is saved: a restart ends it.
 
 ## Tests
-`gametest/BossFightTests` (start/stop and scaling, sweep, slam ring, climbing horde, breaking the grab) and
+`gametest/BossFightTests` (start/stop and scaling, sweep, slam ring, climbing horde and knocking one off, the horde spreading over two players, breaking the grab) and
 `RigTest.goblinKingActionsAndFightDataAgree` (moves and data agree).

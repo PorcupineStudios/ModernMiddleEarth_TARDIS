@@ -751,10 +751,12 @@ def goblin_king_actions():
     # the staff swung round flat at waist height, right to left: winds up twisting away over his right side
     sweep_wind = dict(hips=(0, -6, 0), chest=(-6, -30, 0), head=(4, 22, 0), arm_l=(-10, 0, 30), wattle=(-6, 0, 6),
                       loin_f=(0, 0, 8), arm_r=(-15, -36, 11), forearm_r=(-46, 0, 0), staff=(65, -15, 23))
-    sweep_hit = dict(hips=(0, 6, 0), chest=(10, 18, 0), head=(4, -14, 0), arm_l=(10, 0, 18), wattle=(4, 0, -10),
-                     loin_f=(0, 0, -10), arm_r=(-15, -1, 8), forearm_r=(0, 0, 0), staff=(84, 14, -29))
-    sweep_after = dict(hips=(0, 8, 0), chest=(14, 32, 0), head=(6, -22, 0), arm_l=(14, 0, 14), wattle=(8, 0, -14),
-                       loin_f=(-6, 0, -12), arm_r=(-34, 23, 20), forearm_r=(38, 0, 0), staff=(74, 16, -39))
+    sweep_hit = dict(hips=(10, 6, 0), chest=(24, 18, 0), head=(-14, -14, 0), arm_l=(10, 0, 18), wattle=(10, 0, -10),
+                     loin_f=(-10, 0, -10), belly=(4, 0, 0), arm_r=(-16, 8, -1), forearm_r=(13, 0, 0),
+                     staff=(70, 2, -13))
+    sweep_after = dict(hips=(12, 8, 0), chest=(26, 32, 0), head=(-12, -22, 0), arm_l=(14, 0, 14),
+                       wattle=(12, 0, -14), loin_f=(-12, 0, -12), belly=(4, 0, 0), arm_r=(-37, 30, 15),
+                       forearm_r=(50, 0, 0), staff=(66, 9, -20))
     # both hands overhead, then the staff brought down onto the boards in front of him
     slam_up = dict(hips=(-4, 0, 0), chest=(-18, 0, 0), head=(-14, 0, 0), wattle=(-10, 0, 0), loin_f=(-6, 0, 0),
                    arm_r=(-96, 51, 25), forearm_r=(38, 0, 0), staff=(49, 18, -35), arm_l=(-96, -68, -70),
@@ -766,10 +768,10 @@ def goblin_king_actions():
                       loin_f=(-24, 0, 0), arm_r=(11, 34, 32), forearm_r=(-42, 0, 0), staff=(46, -38, 98),
                       arm_l=(12, 29, -18), forearm_l=(-88, 0, 0))
     # the staff couched under his arm and driven straight out
-    thrust_back = dict(hips=(0, -6, 0), chest=(-4, -16, 0), head=(2, 14, 0), arm_l=(-30, 0, 20), wattle=(-4, 0, 4),
-                       arm_r=(54, -13, -13), forearm_r=(-55, 0, 0), staff=(69, 42, -38))
-    thrust_out = dict(hips=(6, 6, 0), chest=(16, 10, 0), head=(-12, -8, 0), arm_l=(10, 0, 26), wattle=(8, 0, -6),
-                      loin_f=(-16, 0, 0), arm_r=(-26, 7, 11), forearm_r=(-16, 0, 0), staff=(100, -17, 38))
+    thrust_back = dict(hips=(6, -6, 0), chest=(12, -16, 0), head=(-10, 14, 0), arm_l=(-30, 0, 20), wattle=(4, 0, 4),
+                       arm_r=(20, 6, -13), forearm_r=(12, 0, 0), staff=(37, 0, -27))
+    thrust_out = dict(hips=(10, 6, 0), chest=(22, 10, 0), head=(-20, -8, 0), arm_l=(10, 0, 26), wattle=(12, 0, -6),
+                      loin_f=(-20, 0, 0), arm_r=(-48, 4, 0), forearm_r=(48, 0, 0), staff=(61, -8, -1))
     # a grab with the free (left) hand: up off the floor to his face, squeezed, then flung
     grab_reach = dict(hips=(4, 6, 0), chest=(8, 16, 0), head=(4, -10, 0), arm_r=(-4, 0, -10), wattle=(-4, 0, 6),
                       arm_l=(-16, 22, 22), forearm_l=(-77, 0, 0))
@@ -798,13 +800,13 @@ def goblin_king_actions():
     hunch2 = dict(hunch, chest=(15, 6, 0), head=(0, -8, 0), wattle=(9, 0, 0))
     return {
         "sweep": {"ticks": 40, "keys": [k(13, (0, 1, 2), **sweep_wind), k(16, (0, 1, 2), **sweep_wind),
-                                        k(21, (0, 2, -2), **sweep_hit), k(27, (0, 2, -3), **sweep_after)],
+                                        k(21, (0, 6, -3), **sweep_hit), k(27, (0, 6, -4), **sweep_after)],
                   "cues": [{"t": 21, "shake": 0.25, "at": [0, 24, -30]}]},
         "slam": {"ticks": 54, "keys": [k(14, (0, -1, 2), **slam_up), k(18, (0, -1, 2), **slam_up),
                                        k(24, (0, 6, -3), **slam_down), k(42, (0, 5, -2), **slam_stuck)],
                  "cues": [{"t": 24, "shake": 1.0, "at": [10, 24, -40]}]},
-        "thrust": {"ticks": 36, "keys": [k(10, (0, 1, 3), **thrust_back), k(13, (0, 1, 3), **thrust_back),
-                                         k(16, (0, 2, -6), **thrust_out), k(22, (0, 2, -6), **thrust_out)],
+        "thrust": {"ticks": 36, "keys": [k(10, (0, 5, 3), **thrust_back), k(13, (0, 5, 3), **thrust_back),
+                                         k(16, (0, 6, -6), **thrust_out), k(22, (0, 6, -6), **thrust_out)],
                    "cues": [{"t": 16, "shake": 0.15, "at": [0, 24, -20]}]},
         "grab": {"ticks": 76, "keys": [k(12, (0, 2, -1), **grab_reach), k(18, (0, 3, -4), **grab_snatch),
                                        k(26, (0, 0, 0), **grab_hold), k(34, (0, 0, 0), **grab_squeeze),

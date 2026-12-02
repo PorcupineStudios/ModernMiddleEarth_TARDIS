@@ -77,7 +77,32 @@ public class ShapedModel<T extends LivingEntity> extends HumanoidModel<T> {
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                           float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        if (entity instanceof com.porcupinestudios.lotrport.npc.LotrNpc npc
+                && npc.state(com.porcupinestudios.lotrport.npc.boss.BossFight.CLIMB_STATE) > 0) {
+            climbing(ageInTicks + entity.getId() * 1.7f);
+        }
         posture();
+    }
+
+    /**
+     * A goblin of a boss's horde climbing the face in front of it (BossFight): hand over hand, arms reaching up
+     * in turn, knees drawn up, looking up at the edge.
+     */
+    private void climbing(float t) {
+        float s = net.minecraft.util.Mth.sin(t * 0.45f);
+        rightArm.xRot = -2.6f + s * 0.5f;
+        leftArm.xRot = -2.6f - s * 0.5f;
+        rightArm.yRot = 0;
+        leftArm.yRot = 0;
+        rightArm.zRot = -0.12f;
+        leftArm.zRot = 0.12f;
+        rightLeg.xRot = -0.55f - s * 0.45f;
+        leftLeg.xRot = -0.55f + s * 0.45f;
+        rightLeg.zRot = 0.08f;
+        leftLeg.zRot = -0.08f;
+        body.xRot = -0.12f;
+        head.xRot = -0.6f;
+        head.yRot = 0;
     }
 
     /**
