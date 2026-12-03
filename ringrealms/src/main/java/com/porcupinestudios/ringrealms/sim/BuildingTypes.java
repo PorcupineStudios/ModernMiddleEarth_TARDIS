@@ -7,6 +7,7 @@ import com.porcupinestudios.ringrealms.def.ResearchDef;
 import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.def.SiteTypeDef;
 import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.world.RoomQuality;
 import com.porcupinestudios.ringrealms.world.RoomScan;
 import com.porcupinestudios.ringrealms.world.SiteScan;
 import java.util.ArrayList;
@@ -33,7 +34,8 @@ public final class BuildingTypes {
      * the colony may build it.
      */
     public record Choice(String key, ResourceLocation id, boolean room, String name, ResourceLocation category,
-            String description, Optional<ResourceLocation> icon, int rank, Component lock, List<Req> reqs) {
+            String description, Optional<ResourceLocation> icon, int rank, Component lock, List<Req> reqs,
+            Optional<RoomQuality.Score> quality) {
         public boolean available() {
             return lock.getString().isEmpty();
         }
@@ -85,7 +87,7 @@ public final class BuildingTypes {
         blocks(reqs, t.requires(), closed ? scan.contents() : Map.of());
         Component lock = lock(colony, "room", id, t.policies(), t.minLevel());
         return new Choice(key(true, id), id, true, t.name(), t.category(), t.description(), t.icon(), t.rank(), lock,
-                reqs);
+                reqs, Optional.of(RoomQuality.of(scan, t)));
     }
 
     public static Choice site(Colony colony, ResourceLocation id, SiteTypeDef t, SiteScan.Result scan) {
@@ -99,7 +101,7 @@ public final class BuildingTypes {
         blocks(reqs, t.requires(), closed ? scan.contents() : Map.of());
         Component lock = lock(colony, "site", id, t.policies(), t.minLevel());
         return new Choice(key(false, id), id, false, t.name(), t.category(), t.description(), t.icon(), t.rank(), lock,
-                reqs);
+                reqs, Optional.empty());
     }
 
     private static void blocks(List<Req> reqs, List<RoomTypeDef.Requirement> requires,

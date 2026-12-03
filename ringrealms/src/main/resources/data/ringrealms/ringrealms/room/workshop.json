@@ -13,5 +13,28 @@
   "rank": 2,
   "category": "ringrealms:work",
   "icon": "minecraft:smithing_table",
-  "description": "Craftsmen make tools and parts."
+  "description": "Craftsmen make tools and parts.",
+  "optional": [
+    {
+      "name": "Anvil",
+      "block": "#minecraft:anvil",
+      "quality": 10
+    },
+    {
+      "name": "Grindstone",
+      "block": "minecraft:grindstone",
+      "quality": 8
+    },
+    {
+      "name": "Chest or barrel",
+      "block": "#ringrealms:storage",
+      "quality": 5
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

@@ -8,6 +8,7 @@ import com.porcupinestudios.ringrealms.state.PlaceControl;
 import com.porcupinestudios.ringrealms.state.Room;
 import com.porcupinestudios.ringrealms.state.Site;
 import com.porcupinestudios.ringrealms.world.PlaqueBlock;
+import com.porcupinestudios.ringrealms.world.RoomQuality;
 import com.porcupinestudios.ringrealms.world.RoomScan;
 import com.porcupinestudios.ringrealms.world.SiteScan;
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public final class Places {
         int id = forget(colony, plaque, existing);
         if (room) {
             colony.rooms.add(new Room(id, ch.id(), plaque, rs.min(), rs.max(), rs.floor(), rs.beds(), rs.doors(),
-                    RoomScan.quality(rs)));
+                    RoomQuality.of(rs, Defs.ROOMS.entries().get(ch.id())).total()));
             return new Outcome(true, Component.translatable("ringrealms.room.marked", ch.name(), rs.floor(),
                     rs.beds().size()));
         }
@@ -184,7 +185,7 @@ public final class Places {
                 continue;
             }
             colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), r.type(), r.marker(), scan.min(), scan.max(),
-                    scan.floor(), scan.beds(), scan.doors(), RoomScan.quality(scan)));
+                    scan.floor(), scan.beds(), scan.doors(), RoomQuality.of(scan, t).total()));
             clearProblem(colony, r.id());
         }
         for (Site s : new ArrayList<>(colony.sites)) {

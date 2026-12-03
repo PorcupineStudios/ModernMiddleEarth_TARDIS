@@ -18,11 +18,12 @@ import net.minecraft.network.chat.ComponentSerialization;
  * @param workers who works here, as "name, job" lines; {@code residents} who lives here
  * @param current the registered type's key ({@code room:<id>} or {@code site:<id>}), empty when none
  * @param tabs the building categories, in order; {@code types} every type, measured against this building
+ * @param levels the quality bar's bands, lowest first
  */
 public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolean owner, String problem, String kind,
         String typeName, String name, boolean open, List<String> facts, boolean home, int fits, int maxWorkers,
         List<String> workers, List<String> residents, List<Race> races, String current, List<Tab> tabs,
-        List<Type> types) {
+        List<Type> types, List<Level> levels) {
     public static final Codec<PlaqueView> CODEC = RecordCodecBuilder.create(i -> i.group(
             RecordCodecBuilder.<PlaqueView>mapCodec(j -> j.group(
                     UUIDUtil.CODEC.fieldOf("colony").forGetter(PlaqueView::colony),
@@ -34,7 +35,7 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
                     Codec.STRING.fieldOf("type_name").forGetter(PlaqueView::typeName),
                     Codec.STRING.fieldOf("name").forGetter(PlaqueView::name))
                     .apply(j, (a, b, c, d, e, f, g, h) -> new PlaqueView(a, b, c, d, e, f, g, h, true, List.of(),
-                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of())))
+                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of(), List.of())))
                     .forGetter(v -> v),
             Codec.BOOL.fieldOf("open").forGetter(PlaqueView::open),
             Codec.STRING.listOf().fieldOf("facts").forGetter(PlaqueView::facts),
@@ -46,10 +47,28 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
             Race.CODEC.listOf().fieldOf("races").forGetter(PlaqueView::races),
             Codec.STRING.fieldOf("current").forGetter(PlaqueView::current),
             Tab.CODEC.listOf().fieldOf("tabs").forGetter(PlaqueView::tabs),
-            Type.CODEC.listOf().fieldOf("types").forGetter(PlaqueView::types))
-            .apply(i, (h, open, facts, home, fits, max, workers, residents, races, current, tabs, types) ->
+            Type.CODEC.listOf().fieldOf("types").forGetter(PlaqueView::types),
+            Level.CODEC.listOf().fieldOf("levels").forGetter(PlaqueView::levels))
+            .apply(i, (h, open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels) ->
                     new PlaqueView(h.colony, h.plaque, h.colonyName, h.owner, h.problem, h.kind, h.typeName, h.name,
-                            open, facts, home, fits, max, workers, residents, races, current, tabs, types)));
+                            open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels)));
+
+    /** A named band of the quality bar, from {@code from} to the next. */
+    public record Level(String name, double from) {
+        static final Codec<Level> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(Level::name),
+                Codec.DOUBLE.fieldOf("from").forGetter(Level::from))
+                .apply(i, Level::new));
+    }
+
+    /** A line of the quality breakdown, or an optional feature ({@code ok}: the building has it). */
+    public record Points(Component text, boolean ok, double points) {
+        static final Codec<Points> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ComponentSerialization.CODEC.fieldOf("text").forGetter(Points::text),
+                Codec.BOOL.fieldOf("ok").forGetter(Points::ok),
+                Codec.DOUBLE.fieldOf("points").forGetter(Points::points))
+                .apply(i, Points::new));
+    }
 
     /** A tab of building types. */
     public record Tab(String id, String name, String icon) {
@@ -70,7 +89,7 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
 
     /** A building type: {@code lock} is empty when the colony may build it. */
     public record Type(String key, String name, String tab, String description, String icon, Component lock,
-            List<Req> reqs) {
+            List<Req> reqs, double quality, List<Points> breakdown, List<Points> optional) {
         static final Codec<Type> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("key").forGetter(Type::key),
                 Codec.STRING.fieldOf("name").forGetter(Type::name),
@@ -78,8 +97,16 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
                 Codec.STRING.fieldOf("description").forGetter(Type::description),
                 Codec.STRING.fieldOf("icon").forGetter(Type::icon),
                 ComponentSerialization.CODEC.fieldOf("lock").forGetter(Type::lock),
-                Req.CODEC.listOf().fieldOf("reqs").forGetter(Type::reqs))
+                Req.CODEC.listOf().fieldOf("reqs").forGetter(Type::reqs),
+                Codec.DOUBLE.fieldOf("quality").forGetter(Type::quality),
+                Points.CODEC.listOf().fieldOf("breakdown").forGetter(Type::breakdown),
+                Points.CODEC.listOf().fieldOf("optional").forGetter(Type::optional))
                 .apply(i, Type::new));
+
+        /** Whether the type has a quality (rooms do, fenced sites don't). */
+        public boolean rated() {
+            return quality >= 0;
+        }
 
         public boolean locked() {
             return !lock.getString().isEmpty();

@@ -48,6 +48,8 @@ public final class Defs {
     public static final CodecJsonLoader<TraitDef> TRAITS = new CodecJsonLoader<>("ringrealms/trait", TraitDef.CODEC);
     public static final CodecJsonLoader<CategoryDef> CATEGORIES =
             new CodecJsonLoader<>("ringrealms/building_category", CategoryDef.CODEC);
+    public static final CodecJsonLoader<QualityDef> QUALITY =
+            new CodecJsonLoader<>("ringrealms/room_quality", QualityDef.CODEC);
     public static final CodecJsonLoader<CropDef> CROPS = new CodecJsonLoader<>("ringrealms/crop", CropDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
@@ -68,6 +70,7 @@ public final class Defs {
             e.addListener(ROOMS);
             e.addListener(SITES);
             e.addListener(CATEGORIES);
+            e.addListener(QUALITY);
             e.addListener(LEVELS);
             e.addListener(POLICIES);
             e.addListener(SCHEDULES);
@@ -79,6 +82,12 @@ public final class Defs {
             e.addListener(RELATIONS);
             e.addListener(TRAITS);
         });
+    }
+
+    /** How room quality is scored ({@code ringrealms:default}). */
+    public static QualityDef quality() {
+        QualityDef q = QUALITY.entries().get(RingRealms.id("default"));
+        return q == null ? QualityDef.DEFAULT : q;
     }
 
     public static Settings settings() {

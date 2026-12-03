@@ -89,6 +89,38 @@ public final class BuildingTypeTests {
         h.succeed();
     }
 
+    /** A sink is optional in a house: it shows as missing, then counts toward quality with its own breakdown line. */
+    @GameTest(template = "field")
+    public static void optionalFeaturesRaiseQuality(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            BlockPos plaque = house(h, 4, 4, 2);
+            PlaqueView.Type before = type(Plaques.view(level, c, plaque, true, null), HOUSE);
+            check(before.rated() && before.optional().stream().anyMatch(o -> !o.ok()
+                    && o.text().getString().startsWith("Sink")), "no missing sink: " + before.optional());
+            check(before.breakdown().stream().anyMatch(p -> p.text().getString().startsWith("Size")), "no size line");
+            check(Plaques.view(level, c, plaque, true, null).levels().size() == 5, "not five quality bands");
+            h.setBlock(5, 1, 8, net.minecraft.world.level.block.Blocks.WATER_CAULDRON.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+            PlaqueView.Type after = type(Plaques.view(level, c, plaque, true, null), HOUSE);
+            check(after.optional().stream().anyMatch(o -> o.ok() && o.text().getString().startsWith("Sink")),
+                    "the sink isn't seen");
+            check(Math.abs(after.quality() - before.quality() - 10) < 1e-6, "quality " + before.quality() + " -> "
+                    + after.quality());
+            check(after.breakdown().stream().anyMatch(p -> p.text().getString().startsWith("Sink") && p.points() == 10),
+                    "no sink line in the breakdown");
+            double sum = after.breakdown().stream().mapToDouble(PlaqueView.Points::points).sum();
+            check(Math.abs(sum - after.quality()) < 1e-6, "the breakdown doesn't add up: " + sum);
+            choose(level, c, plaque, HOUSE);
+            check(Math.abs(c.rooms.get(0).quality() - after.quality()) < 1e-6, "registered quality differs");
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
     /** A house holds one household (4 beds at most); more beds make it stop being one until it is mended. */
     @GameTest(template = "field")
     public static void houseStaysAHouse(GameTestHelper h) {

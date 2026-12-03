@@ -16,5 +16,23 @@
   "leisure": 0.5,
   "category": "ringrealms:civic",
   "icon": "minecraft:barrel",
-  "description": "Colonists drink and talk in their free hours."
+  "description": "Colonists drink and talk in their free hours.",
+  "optional": [
+    {
+      "name": "Jukebox",
+      "block": "minecraft:jukebox",
+      "quality": 10
+    },
+    {
+      "name": "Fireplace",
+      "block": "minecraft:campfire",
+      "quality": 8
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

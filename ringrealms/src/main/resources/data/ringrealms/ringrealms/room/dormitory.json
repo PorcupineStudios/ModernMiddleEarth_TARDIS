@@ -7,5 +7,24 @@
   "min_floor": 8,
   "min_beds": 3,
   "rank": 2,
-  "thought": "ringrealms:sleeps_in_a_dormitory"
+  "thought": "ringrealms:sleeps_in_a_dormitory",
+  "optional": [
+    {
+      "name": "Sink (a cauldron of water)",
+      "block": "#ringrealms:sinks",
+      "quality": 10
+    },
+    {
+      "name": "Chests for everyone",
+      "block": "#ringrealms:storage",
+      "count": 3,
+      "quality": 8
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

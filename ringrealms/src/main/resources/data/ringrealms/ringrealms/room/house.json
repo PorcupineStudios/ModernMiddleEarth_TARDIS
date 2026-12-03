@@ -8,5 +8,34 @@
   "min_beds": 1,
   "max_beds": 4,
   "thought": "ringrealms:lives_in_a_house",
-  "description": "A home for one household: up to 4 beds. Colonists move here from dormitories when there is room."
+  "description": "A home for one household: up to 4 beds. Colonists move here from dormitories when there is room.",
+  "optional": [
+    {
+      "name": "Sink (a cauldron of water)",
+      "block": "#ringrealms:sinks",
+      "quality": 10
+    },
+    {
+      "name": "Stove",
+      "block": "#ringrealms:cooking",
+      "quality": 8
+    },
+    {
+      "name": "Chest or barrel",
+      "block": "#ringrealms:storage",
+      "quality": 5
+    },
+    {
+      "name": "Seats",
+      "block": "#ringrealms:seats",
+      "count": 2,
+      "quality": 4
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

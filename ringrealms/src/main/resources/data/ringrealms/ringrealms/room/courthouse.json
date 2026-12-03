@@ -13,5 +13,19 @@
   "rank": 3,
   "category": "ringrealms:civic",
   "icon": "minecraft:bell",
-  "description": "A judge weighs cases here under a court."
+  "description": "A judge weighs cases here under a court.",
+  "optional": [
+    {
+      "name": "Benches",
+      "block": "#ringrealms:seats",
+      "count": 4,
+      "quality": 6
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

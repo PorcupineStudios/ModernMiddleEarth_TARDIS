@@ -120,8 +120,8 @@
   "ringrealms.plaque.current": "current",
   "ringrealms.plaque.view_only": "Only the colony's owner can choose what this building is.",
   "ringrealms.plaque.measure_types_tip": "Measure again after you change the building.",
-  "ringrealms.req.closed": "A closed room: walls, roof and a door",
-  "ringrealms.req.closed_not": "A closed room: walls, roof and a door (%s)",
+  "ringrealms.req.closed": "Walls, roof and a door",
+  "ringrealms.req.closed_not": "Walls, roof and a door (%s)",
   "ringrealms.req.fenced": "Fenced in",
   "ringrealms.req.fenced_not": "Fenced in (%s)",
   "ringrealms.req.floor": "At least %s floor blocks (has %s)",
@@ -136,5 +136,12 @@
   "tag.block.minecraft.wooden_stairs": "Wooden stairs",
   "tag.block.minecraft.saplings": "Sapling",
   "tag.block.ringrealms.cooking": "Cooking block (furnace, smoker, campfire)",
-  "tag.block.ringrealms.storage": "Storage block (chest, barrel)"
+  "tag.block.ringrealms.storage": "Storage block (chest, barrel)",
+  "ringrealms.plaque.optional": "Optional",
+  "ringrealms.plaque.quality": "Quality",
+  "ringrealms.quality.size": "Size (%s floor blocks)",
+  "ringrealms.quality.decorations": "Decorations (%s)",
+  "ringrealms.quality.feature_n": "%s (%s, has %s)",
+  "ringrealms.plaque.breakdown": "What makes it up",
+  "ringrealms.plaque.no_quality": "Work sites have no quality."
 }

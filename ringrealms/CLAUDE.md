@@ -14,7 +14,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `rules/` | Pure logic with unit tests: `WeightedRoll`, `Mood`, `Starvation`, `PolicyBudget`, `WorkMath`; `rules/block/` the rule blocks (`Expr`, `Stmt`, `RuleProgram` with JSON import and export, `RuleTreeEdit` the editor's drag-and-drop edits) |
 | `state/` | Saved state: `Colonies` (SavedData `ringrealms_colonies`, `dataVersion` 1), `Colony`, `Colonist` (traits, acclimation, status: free, prisoner, labour, slave), `Room`, `Site`, `Stock`, `BuildOrder`, `JusticeState` and `Case` |
 | `sim/` | The simulation: `ColonySim` (one step: needs, eating, starvation, mood, breaks, work, immigration, rules, levels), `Assign` (homes and jobs), `CatchUp`, `Bodies`, `Schedules`, `Building`, `Places`, `Founding`, `Recruit`, `Policies`, `ColonyTicker`; phase 2: `Research` (points, unlocks, perks), `Machines` (machine posts), `ColonyConditions` (shared condition types), `CreateCompat`; phase 3: `Society` (opinions, morality drift, quarrels, crime, guards, cases, judging, punishments; `rules/Prejudice` its pure maths) |
-| `world/` | Town Hall, Building Plaque (its screen: `client/PlaqueScreen`, `net/Plaques`; settings in `state/PlaceControl`; the player chooses the building's type there, `sim/BuildingTypes` checks locks and requirements, nothing is detected automatically) and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |
+| `world/` | Town Hall, Building Plaque (its screen: `client/PlaqueScreen`, `net/Plaques`; settings in `state/PlaceControl`; the player chooses the building's type there, `sim/BuildingTypes` checks locks and requirements, nothing is detected automatically; `RoomQuality` scores a room for a type, with its breakdown) and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer` |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
@@ -40,7 +40,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (26 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (27 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.

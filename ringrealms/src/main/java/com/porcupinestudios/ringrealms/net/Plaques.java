@@ -13,6 +13,7 @@ import com.porcupinestudios.ringrealms.state.Colony;
 import com.porcupinestudios.ringrealms.state.PlaceControl;
 import com.porcupinestudios.ringrealms.state.Room;
 import com.porcupinestudios.ringrealms.state.Site;
+import com.porcupinestudios.ringrealms.world.RoomQuality;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,9 +34,15 @@ public final class Plaques {
         var rs = Places.scanRoom(level, plaque);
         var ss = Places.scanSite(level, plaque);
         for (BuildingTypes.Choice c : BuildingTypes.all(colony, rs, ss)) {
+            double quality = c.quality().map(RoomQuality.Score::total).orElse(-1.0);
+            List<PlaqueView.Points> parts = c.quality().map(q -> q.parts().stream()
+                    .map(p -> new PlaqueView.Points(p.text(), true, p.points())).toList()).orElse(List.of());
+            List<PlaqueView.Points> optional = c.quality().map(q -> q.features().stream()
+                    .map(f -> new PlaqueView.Points(f.text(), f.has(), f.points())).toList()).orElse(List.of());
             out.add(new PlaqueView.Type(c.key(), c.name(), c.category().toString(), c.description(),
                     c.icon().map(ResourceLocation::toString).orElse(""), c.lock(),
-                    c.reqs().stream().map(r -> new PlaqueView.Req(r.text(), r.ok())).toList()));
+                    c.reqs().stream().map(r -> new PlaqueView.Req(r.text(), r.ok())).toList(), quality, parts,
+                    optional));
         }
         return out;
     }
@@ -53,6 +60,10 @@ public final class Plaques {
         return out;
     }
 
+    static List<PlaqueView.Level> levels() {
+        return Defs.quality().levels().stream().map(l -> new PlaqueView.Level(l.name(), l.from())).toList();
+    }
+
     public static PlaqueView view(ServerLevel level, Colony colony, BlockPos plaque, boolean owner, String problem) {
         Optional<Room> room = colony.rooms.stream().filter(r -> r.marker().equals(plaque)).findFirst();
         Optional<Site> site = colony.sites.stream().filter(s -> s.marker.equals(plaque)).findFirst();
@@ -61,7 +72,7 @@ public final class Plaques {
         List<PlaqueView.Tab> tabs = tabs(types);
         if (room.isEmpty() && site.isEmpty()) {
             return new PlaqueView(colony.id(), plaque, colony.name, owner, p, "none", "", "", true, List.of(), false,
-                    0, -1, List.of(), List.of(), List.of(), "", tabs, types);
+                    0, -1, List.of(), List.of(), List.of(), "", tabs, types, levels());
         }
         int id = room.map(Room::id).orElseGet(() -> site.get().id);
         PlaceControl pc = colony.control(id);
@@ -82,7 +93,8 @@ public final class Plaques {
             Room r = room.get();
             RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
             home = t != null && t.home();
-            facts.add(r.floor() + " floor blocks, quality " + Math.round(r.quality()));
+            facts.add(r.floor() + " floor blocks, quality " + Math.round(r.quality()) + " ("
+                    + Defs.quality().level(r.quality()) + ")");
             facts.add(r.beds().size() + " beds, " + r.doors().size() + " doors");
             for (Colonist c : colony.living()) {
                 if (c.home == r.id()) {
@@ -117,7 +129,7 @@ public final class Plaques {
                         pc.mayLive(e.getKey()))));
         return new PlaqueView(colony.id(), plaque, colony.name, owner, p, room.isPresent() ? "room" : "site",
                 Places.name(type, room.isPresent()), pc.name, pc.open, facts, home, fits, pc.maxWorkers, workers,
-                residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types);
+                residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types, levels());
     }
 
     private static String race(ResourceLocation id) {

@@ -185,8 +185,4 @@ public final class RoomScan {
         return n;
     }
 
-    /** 0-100: size up to 16 floor cells gives 40, quality blocks 6 each up to 60. */
-    public static double quality(Result room) {
-        return Math.min(40, room.floor() * 2.5) + Math.min(60, room.qualityBlocks() * 6);
-    }
 }

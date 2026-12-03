@@ -27,10 +27,12 @@ import net.minecraft.resources.ResourceLocation;
  * @param policies it can only be chosen, and stays in use, while one of these policies is on (empty: none needed)
  * @param minLevel the colony level it needs
  * @param residents for homes, who may live there: {@code any}, {@code free} or {@code slave}
+ * @param optional features it needn't have, each adding to its quality when it does (a sink, lights, a chest)
  */
 public record RoomTypeDef(String name, String kind, int minFloor, List<Requirement> requires, int rank, double leisure,
         ResourceLocation category, String description, Optional<ResourceLocation> icon, int minBeds, int maxBeds,
-        Optional<ResourceLocation> thought, List<ResourceLocation> policies, int minLevel, String residents) {
+        Optional<ResourceLocation> thought, List<ResourceLocation> policies, int minLevel, String residents,
+        List<Feature> optional) {
     public static final ResourceLocation WORK = RingRealms.id("work");
 
     public static final Codec<RoomTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -48,7 +50,8 @@ public record RoomTypeDef(String name, String kind, int minFloor, List<Requireme
             ResourceLocation.CODEC.optionalFieldOf("thought").forGetter(RoomTypeDef::thought),
             ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(RoomTypeDef::policies),
             Codec.INT.optionalFieldOf("min_level", 1).forGetter(RoomTypeDef::minLevel),
-            Codec.STRING.optionalFieldOf("residents", "any").forGetter(RoomTypeDef::residents))
+            Codec.STRING.optionalFieldOf("residents", "any").forGetter(RoomTypeDef::residents),
+            Feature.CODEC.listOf().optionalFieldOf("optional", List.of()).forGetter(RoomTypeDef::optional))
             .apply(i, RoomTypeDef::new));
 
     /** {@code block} is a block id or {@code #tag}. */
@@ -64,6 +67,20 @@ public record RoomTypeDef(String name, String kind, int minFloor, List<Requireme
 
         public ResourceLocation id() {
             return ResourceLocation.parse(isTag() ? block.substring(1) : block);
+        }
+    }
+
+    /** An optional feature: {@code count} of a block or {@code #tag}, called {@code name}, worth {@code quality}. */
+    public record Feature(String name, String block, int count, double quality) {
+        public static final Codec<Feature> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(Feature::name),
+                Codec.STRING.fieldOf("block").forGetter(Feature::block),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(Feature::count),
+                Codec.DOUBLE.optionalFieldOf("quality", 5.0).forGetter(Feature::quality))
+                .apply(i, Feature::new));
+
+        public Requirement asRequirement() {
+            return new Requirement(block, count);
         }
     }
 

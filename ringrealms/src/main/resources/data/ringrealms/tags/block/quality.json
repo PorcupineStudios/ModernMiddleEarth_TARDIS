@@ -18,14 +18,6 @@
       "required": false
     },
     {
-      "id": "#minecraft:candles",
-      "required": false
-    },
-    {
-      "id": "minecraft:lantern",
-      "required": false
-    },
-    {
       "id": "minecraft:chiseled_bookshelf",
       "required": false
     }
