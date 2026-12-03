@@ -1,0 +1,145 @@
+package com.porcupinestudios.ringrealms.net;
+
+import com.porcupinestudios.ringrealms.RingRealms;
+import com.porcupinestudios.ringrealms.rules.block.RuleProgram;
+import com.porcupinestudios.ringrealms.sim.Events;
+import com.porcupinestudios.ringrealms.sim.Policies;
+import com.porcupinestudios.ringrealms.sim.RuleCheck;
+import com.porcupinestudios.ringrealms.state.Colonies;
+import com.porcupinestudios.ringrealms.state.Colony;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** The colony screen's payloads: the view to the client, actions back. */
+public final class RRNet {
+    /** Set by the client entry: opens or refreshes the colony screen. Common code never names client classes. */
+    public static Consumer<ColonyView> clientView = v -> { };
+
+    public record ViewPayload(ColonyView view) implements CustomPacketPayload {
+        public static final Type<ViewPayload> TYPE = new Type<>(RingRealms.id("colony_view"));
+        public static final StreamCodec<FriendlyByteBuf, ViewPayload> CODEC = ByteBufCodecs.fromCodec(ColonyView.CODEC)
+                .<FriendlyByteBuf>cast().map(ViewPayload::new, ViewPayload::view);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** {@code action}: refresh, policy (arg: id), rules (arg: JSON), rename (arg: name). */
+    public record ActionPayload(UUID colony, String action, String arg) implements CustomPacketPayload {
+        public static final Type<ActionPayload> TYPE = new Type<>(RingRealms.id("colony_action"));
+        public static final StreamCodec<FriendlyByteBuf, ActionPayload> CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, ActionPayload::colony,
+                ByteBufCodecs.stringUtf8(64), ActionPayload::action,
+                ByteBufCodecs.stringUtf8(1 << 18), ActionPayload::arg,
+                ActionPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private RRNet() {}
+
+    public static void register(IEventBus modBus) {
+        modBus.addListener((RegisterPayloadHandlersEvent e) -> {
+            var r = e.registrar("1");
+            r.playToClient(ViewPayload.TYPE, ViewPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> clientView.accept(p.view())));
+            r.playToServer(ActionPayload.TYPE, ActionPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> act((ServerPlayer) ctx.player(), p)));
+        });
+    }
+
+    public static boolean mayManage(ServerPlayer player, Colony colony) {
+        return colony.charter.owner().equals(player.getUUID()) || player.hasPermissions(2);
+    }
+
+    public static void open(ServerPlayer player, Colony colony) {
+        send(player, colony, null);
+    }
+
+    private static void send(ServerPlayer player, Colony colony, String problem) {
+        ServerLevel level = player.serverLevel();
+        PacketDistributor.sendToPlayer(player, new ViewPayload(Views.of(level, colony, mayManage(player, colony),
+                problem)));
+    }
+
+    private static void act(ServerPlayer player, ActionPayload p) {
+        Colonies all = Colonies.get(player.getServer());
+        Colony colony = all.get(p.colony()).orElse(null);
+        if (colony == null) {
+            return;
+        }
+        String problem = null;
+        if (!p.action().equals("refresh")) {
+            if (!mayManage(player, colony)) {
+                problem = "Only the colony's owner can change it.";
+            } else {
+                problem = apply(player, colony, p);
+                all.setDirty();
+            }
+        }
+        send(player, colony, problem);
+    }
+
+    private static String apply(ServerPlayer player, Colony colony, ActionPayload p) {
+        switch (p.action()) {
+            case "policy" -> {
+                ResourceLocation id = ResourceLocation.tryParse(p.arg());
+                if (id == null) {
+                    return "No such policy.";
+                }
+                String why = Policies.toggle(colony, id);
+                if (why == null) {
+                    Events.log(player.getServer(), colony, Events.POLICY, null, p.arg());
+                }
+                return why;
+            }
+            case "rules" -> {
+                var parsed = RuleProgram.fromJson(p.arg());
+                if (parsed.error().isPresent()) {
+                    return "Rules not saved: " + parsed.error().get().message();
+                }
+                List<RuleProgram> programs = parsed.getOrThrow();
+                if (programs.size() > RuleCheck.MAX_PROGRAMS) {
+                    return "At most " + RuleCheck.MAX_PROGRAMS + " programs.";
+                }
+                for (RuleProgram prog : programs) {
+                    String why = RuleCheck.allowed(colony, prog);
+                    if (why != null) {
+                        return prog.name() + ": " + why;
+                    }
+                }
+                colony.programs.clear();
+                colony.programs.addAll(programs);
+                return null;
+            }
+            case "rename" -> {
+                String name = p.arg().strip();
+                if (name.isEmpty() || name.length() > 48) {
+                    return "A name is 1 to 48 letters.";
+                }
+                colony.name = name;
+                return null;
+            }
+            default -> {
+                return "Unknown action.";
+            }
+        }
+    }
+}

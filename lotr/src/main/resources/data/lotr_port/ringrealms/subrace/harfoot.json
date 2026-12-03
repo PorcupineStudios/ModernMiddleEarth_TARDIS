@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:hobbit",
+  "name": "Harfoots",
+  "weight": 3,
+  "skill_bonus": {
+    "farming": 1
+  },
+  "names": [
+    "Hamfast",
+    "Rosie",
+    "Tolman",
+    "Bell"
+  ],
+  "home_faction": "lotr_port:hobbit"
+}

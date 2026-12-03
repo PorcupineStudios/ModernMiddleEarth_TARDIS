@@ -1,0 +1,16 @@
+{
+  "race": "ringrealms:man",
+  "name": "Dunlending",
+  "weight": 1,
+  "skill_bonus": {
+    "woodcutting": 2
+  },
+  "names": [
+    "Freca",
+    "Wulf",
+    "Dunhere",
+    "Gaer",
+    "Morwen"
+  ],
+  "home_faction": "lotr_port:dunland"
+}

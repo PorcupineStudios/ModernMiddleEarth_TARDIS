@@ -1,0 +1,12 @@
+{
+  "name": "Militia",
+  "description": "Everyone drills a little.",
+  "category": "order",
+  "complexity": 2,
+  "points": 0,
+  "min_level": 2,
+  "modifiers": {
+    "safety": 1.4,
+    "work_speed": 0.95
+  }
+}

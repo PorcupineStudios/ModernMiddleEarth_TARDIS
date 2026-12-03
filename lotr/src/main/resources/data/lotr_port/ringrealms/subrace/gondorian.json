@@ -1,0 +1,17 @@
+{
+  "race": "ringrealms:man",
+  "name": "Gondorian",
+  "weight": 3,
+  "skill_bonus": {
+    "building": 2
+  },
+  "names": [
+    "Beregond",
+    "Damrod",
+    "Hirgon",
+    "Ioreth",
+    "Mablung",
+    "Targon"
+  ],
+  "home_faction": "lotr_port:gondor"
+}

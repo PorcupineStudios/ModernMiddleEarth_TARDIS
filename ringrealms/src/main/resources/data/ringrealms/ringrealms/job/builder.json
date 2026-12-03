@@ -1,0 +1,10 @@
+{
+  "name": "Builder",
+  "skill": "building",
+  "stat": "strength",
+  "place": "colony",
+  "work": "build",
+  "per_worker": 1,
+  "priority": 50,
+  "default_quota": 2
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Farm",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "minecraft:farmland",
+      "count": 9
+    }
+  ],
+  "rank": 1,
+  "cycle_days": 1,
+  "crop_from_cells": true,
+  "yields": [
+    {
+      "item": "minecraft:wheat",
+      "per_cell": 1
+    }
+  ]
+}

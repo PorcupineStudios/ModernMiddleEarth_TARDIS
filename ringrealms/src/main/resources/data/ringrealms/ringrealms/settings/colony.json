@@ -1,0 +1,58 @@
+{
+  "sim": {
+    "period_ticks": 600,
+    "observe_radius": 64,
+    "colony_radius": 80,
+    "hall_gap": 160,
+    "first_settlers": 4,
+    "starter_food": {
+      "minecraft:bread": 24,
+      "minecraft:wheat_seeds": 16
+    },
+    "max_bodies": 40,
+    "recheck_periods": 20
+  },
+  "food": {
+    "eat_below": 60,
+    "eat_up_to": 95,
+    "starvation_days": [
+      1,
+      2,
+      4
+    ],
+    "starving_work": 0.5,
+    "recover_days": 1
+  },
+  "mood": {
+    "base": 50,
+    "minor_break": 25,
+    "major_break": 10,
+    "inspire": 85,
+    "break_chance_per_day": 0.6,
+    "break_days": 0.5,
+    "inspire_chance_per_day": 0.3,
+    "inspire_days": 1,
+    "inspired_work": 1.5
+  },
+  "immigration": {
+    "every_days": 1,
+    "min_mood": 40,
+    "min_food_days": 2,
+    "needs_bed": true,
+    "max_population": 0
+  },
+  "work": {
+    "skill_max": 20,
+    "skill_gain_per_day": 0.25,
+    "passion_gain": [
+      0.5,
+      1.0,
+      1.5
+    ],
+    "stat_max": 20,
+    "build_per_day": 200,
+    "haul_base": 0.85,
+    "haul_per_worker": 0.1,
+    "haul_max": 1.15
+  }
+}

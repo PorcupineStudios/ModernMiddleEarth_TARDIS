@@ -1,0 +1,16 @@
+{
+  "name": "Social",
+  "decay_per_day": 25,
+  "start": 70,
+  "thoughts": [
+    {
+      "max": 25,
+      "thought": "ringrealms:lonely"
+    },
+    {
+      "max": 100,
+      "thought": "ringrealms:good_company",
+      "min": 80
+    }
+  ]
+}

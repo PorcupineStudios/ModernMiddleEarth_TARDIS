@@ -1,0 +1,90 @@
+package com.porcupinestudios.ringrealms.net;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+
+/** What the colony screen shows, built on the server and sent while the screen is open. */
+public record ColonyView(Head head, Lists lists) {
+    public static final Codec<ColonyView> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Head.CODEC.fieldOf("head").forGetter(ColonyView::head),
+            Lists.CODEC.fieldOf("lists").forGetter(ColonyView::lists))
+            .apply(i, ColonyView::new));
+
+    public record Head(UUID id, String name, int level, String levelName, int population, int beds, double mood,
+            double foodDays, int complexity, int complexityCap, int points, String problem, boolean owner) {
+        static final Codec<Head> CODEC = RecordCodecBuilder.create(i -> i.group(
+                UUIDUtil.CODEC.fieldOf("id").forGetter(Head::id),
+                Codec.STRING.fieldOf("name").forGetter(Head::name),
+                Codec.INT.fieldOf("level").forGetter(Head::level),
+                Codec.STRING.fieldOf("level_name").forGetter(Head::levelName),
+                Codec.INT.fieldOf("population").forGetter(Head::population),
+                Codec.INT.fieldOf("beds").forGetter(Head::beds),
+                Codec.DOUBLE.fieldOf("mood").forGetter(Head::mood),
+                Codec.DOUBLE.fieldOf("food_days").forGetter(Head::foodDays),
+                Codec.INT.fieldOf("complexity").forGetter(Head::complexity),
+                Codec.INT.fieldOf("complexity_cap").forGetter(Head::complexityCap),
+                Codec.INT.fieldOf("points").forGetter(Head::points),
+                Codec.STRING.fieldOf("problem").forGetter(Head::problem),
+                Codec.BOOL.fieldOf("owner").forGetter(Head::owner))
+                .apply(i, Head::new));
+    }
+
+    public record Lists(Map<String, Integer> stock, List<Person> people, List<Policy> policies, String rules,
+            Map<String, Integer> blockLevels, List<String> places, List<Job> jobs, List<String> builds) {
+        static final Codec<Lists> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("stock").forGetter(Lists::stock),
+                Person.CODEC.listOf().fieldOf("people").forGetter(Lists::people),
+                Policy.CODEC.listOf().fieldOf("policies").forGetter(Lists::policies),
+                Codec.STRING.fieldOf("rules").forGetter(Lists::rules),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("block_levels").forGetter(Lists::blockLevels),
+                Codec.STRING.listOf().fieldOf("places").forGetter(Lists::places),
+                Job.CODEC.listOf().fieldOf("jobs").forGetter(Lists::jobs),
+                Codec.STRING.listOf().fieldOf("builds").forGetter(Lists::builds))
+                .apply(i, Lists::new));
+    }
+
+    public record Person(String name, String race, String job, double mood, String state, int starvation,
+            double health, int age, Map<String, Double> needs, List<String> thoughts, String skills) {
+        static final Codec<Person> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(Person::name),
+                Codec.STRING.fieldOf("race").forGetter(Person::race),
+                Codec.STRING.fieldOf("job").forGetter(Person::job),
+                Codec.DOUBLE.fieldOf("mood").forGetter(Person::mood),
+                Codec.STRING.fieldOf("state").forGetter(Person::state),
+                Codec.INT.fieldOf("starvation").forGetter(Person::starvation),
+                Codec.DOUBLE.fieldOf("health").forGetter(Person::health),
+                Codec.INT.fieldOf("age").forGetter(Person::age),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("needs").forGetter(Person::needs),
+                Codec.STRING.listOf().fieldOf("thoughts").forGetter(Person::thoughts),
+                Codec.STRING.fieldOf("skills").forGetter(Person::skills))
+                .apply(i, Person::new));
+    }
+
+    public record Policy(String id, String name, String description, String category, int complexity, int points,
+            int minLevel, boolean active) {
+        static final Codec<Policy> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Policy::id),
+                Codec.STRING.fieldOf("name").forGetter(Policy::name),
+                Codec.STRING.fieldOf("description").forGetter(Policy::description),
+                Codec.STRING.fieldOf("category").forGetter(Policy::category),
+                Codec.INT.fieldOf("complexity").forGetter(Policy::complexity),
+                Codec.INT.fieldOf("points").forGetter(Policy::points),
+                Codec.INT.fieldOf("min_level").forGetter(Policy::minLevel),
+                Codec.BOOL.fieldOf("active").forGetter(Policy::active))
+                .apply(i, Policy::new));
+    }
+
+    public record Job(String id, String name, int workers, int wanted) {
+        static final Codec<Job> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Job::id),
+                Codec.STRING.fieldOf("name").forGetter(Job::name),
+                Codec.INT.fieldOf("workers").forGetter(Job::workers),
+                Codec.INT.fieldOf("wanted").forGetter(Job::wanted))
+                .apply(i, Job::new));
+    }
+
+}

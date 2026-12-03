@@ -1,0 +1,12 @@
+{
+  "name": "Storehouse",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "#ringrealms:storage",
+      "count": 2
+    }
+  ],
+  "rank": 1
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Forester",
+  "skill": "woodcutting",
+  "stat": "strength",
+  "place": "site:ringrealms:forestry",
+  "work": "chop",
+  "per_worker": 16,
+  "priority": 40
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Man",
+  "weight": 4,
+  "adult_age": 18,
+  "lifespan": 80,
+  "food_per_day": 4,
+  "stats": {
+    "strength": {
+      "min": 6,
+      "max": 14
+    },
+    "intelligence": {
+      "min": 6,
+      "max": 14
+    },
+    "charisma": {
+      "min": 7,
+      "max": 15
+    },
+    "wisdom": {
+      "min": 5,
+      "max": 13
+    },
+    "dexterity": {
+      "min": 6,
+      "max": 14
+    }
+  },
+  "passions": {
+    "farming": 0.3,
+    "building": 0.3,
+    "cooking": 0.2,
+    "woodcutting": 0.2,
+    "hauling": 0.15
+  },
+  "morality": 0.2,
+  "corruption_resistance": 0.4,
+  "min_temperature": 0.0,
+  "max_temperature": 1.5,
+  "names": [
+    "Aldric",
+    "Berwyn",
+    "Cora",
+    "Dunstan",
+    "Edith",
+    "Faramund",
+    "Gilda",
+    "Hale",
+    "Ida",
+    "Jorund",
+    "Kenric",
+    "Lida",
+    "Marek",
+    "Nell",
+    "Osric",
+    "Wynn"
+  ]
+}

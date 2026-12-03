@@ -1,0 +1,13 @@
+{
+  "name": "Festivals",
+  "description": "Feast days now and then.",
+  "category": "society",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 2,
+  "modifiers": {
+    "recreation": 1.4,
+    "food_use": 1.1
+  },
+  "thought": "ringrealms:policy_festivals"
+}

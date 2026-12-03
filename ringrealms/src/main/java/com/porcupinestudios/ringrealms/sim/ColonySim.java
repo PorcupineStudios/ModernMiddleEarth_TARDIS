@@ -1,0 +1,661 @@
+package com.porcupinestudios.ringrealms.sim;
+
+import com.porcupinestudios.ringrealms.RRConfig;
+import com.porcupinestudios.ringrealms.def.CropDef;
+import com.porcupinestudios.ringrealms.def.Defs;
+import com.porcupinestudios.ringrealms.def.JobDef;
+import com.porcupinestudios.ringrealms.def.LevelDef;
+import com.porcupinestudios.ringrealms.def.NeedDef;
+import com.porcupinestudios.ringrealms.def.PolicyDef;
+import com.porcupinestudios.ringrealms.def.RaceDef;
+import com.porcupinestudios.ringrealms.def.RoomTypeDef;
+import com.porcupinestudios.ringrealms.def.ScheduleDef;
+import com.porcupinestudios.ringrealms.def.Settings;
+import com.porcupinestudios.ringrealms.def.SiteTypeDef;
+import com.porcupinestudios.ringrealms.def.ThoughtDef;
+import com.porcupinestudios.ringrealms.rules.Mood;
+import com.porcupinestudios.ringrealms.rules.Starvation;
+import com.porcupinestudios.ringrealms.rules.WorkMath;
+import com.porcupinestudios.ringrealms.rules.block.RuleProgram;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.state.Memory;
+import com.porcupinestudios.ringrealms.state.NeedState;
+import com.porcupinestudios.ringrealms.state.Room;
+import com.porcupinestudios.ringrealms.state.Site;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The colony simulation. A step covers the game time since the last one and runs the same way whether or not anyone
+ * is watching: needs (stored as value plus rate, so reading between steps is exact), eating, starvation, thoughts and
+ * mood, breaks and inspirations, jobs and work, immigration, rules and level. Bodies near players only show it and do
+ * the visible part of the work (farms and building, see {@link #bodiesWork}).
+ */
+public final class ColonySim {
+    /** One day, and one year of a colonist's age (Aaron, 2026-12-02). */
+    public static final long DAY = 24000L;
+    public static final String FOOD = "food";
+
+    /** Needs other mods fill: need key -> how well this colonist's situation fills it (1 = holds level). */
+    public interface NeedSource {
+        double supply(ServerLevel level, Colony colony, Colonist colonist);
+    }
+
+    private static final Map<String, NeedSource> SOURCES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private ColonySim() {}
+
+    /** Lets a mod fill a race need it added ({@code ringrealms/need/<key>.json}). */
+    public static void needSource(String need, NeedSource source) {
+        SOURCES.put(need, source);
+    }
+
+    /** Runs steps up to {@code now}, at most one period each (fast-forwards and catch-up go through here). */
+    public static void advance(ServerLevel level, Colony colony, long now) {
+        long period = Math.max(20, Defs.settings().sim().periodTicks());
+        while (now - colony.lastStep > period) {
+            step(level, colony, colony.lastStep + period);
+        }
+        if (now > colony.lastStep) {
+            step(level, colony, now);
+        }
+    }
+
+    public static void step(ServerLevel level, Colony colony, long now) {
+        long dt = now - colony.lastStep;
+        if (dt <= 0) {
+            return;
+        }
+        double days = dt / (double) DAY;
+        Settings s = Defs.settings();
+        RandomSource random = RandomSource.create(colony.id().getLeastSignificantBits() ^ now);
+        boolean recheck = colony.steps % Math.max(1, s.sim().recheckPeriods()) == 0;
+        if (recheck && !colony.seen) {
+            Places.recheck(level, colony);
+        }
+        ageing(level, colony, now);
+        Assign.homes(colony);
+        Assign.jobs(colony);
+        for (Colonist c : colony.colonists) {
+            if (c.alive) {
+                needs(level, colony, c, now, days, s);
+                eat(colony, c, now, s);
+                starvation(level, colony, c, now, days, s);
+            }
+        }
+        for (Colonist c : colony.colonists) {
+            if (c.alive) {
+                c.memories.removeIf(m -> m.until() <= now);
+                c.mood = mood(colony, c, now, s);
+                mentalState(level, colony, c, now, days, s, random);
+            }
+        }
+        work(level, colony, now, days, s);
+        immigration(level, colony, now, s, random);
+        runRules(colony, now);
+        levelUp(level, colony);
+        colony.lastStep = now;
+        colony.steps++;
+    }
+
+    // ---- life and death
+
+    private static void ageing(ServerLevel level, Colony colony, long now) {
+        for (Colonist c : colony.colonists) {
+            if (!c.alive) {
+                continue;
+            }
+            RaceDef race = Defs.race(c.who.race()).orElse(null);
+            if (race != null && race.lifespan() > 0 && c.age(now, DAY) >= race.lifespan()) {
+                die(level, colony, c, now, "old age");
+            }
+        }
+    }
+
+    public static void die(ServerLevel level, Colony colony, Colonist c, long now, String cause) {
+        if (!c.alive) {
+            return;
+        }
+        c.alive = false;
+        c.died = now;
+        c.cause = cause;
+        c.job = null;
+        c.home = -1;
+        for (Colonist o : colony.colonists) {
+            if (o.alive) {
+                remember(o, RingRealms_id("colonist_died"), now);
+            }
+        }
+        Events.log(level.getServer(), colony, Events.DIED, c, cause);
+    }
+
+    private static ResourceLocation RingRealms_id(String path) {
+        return com.porcupinestudios.ringrealms.RingRealms.id(path);
+    }
+
+    /** Gives a colonist a memory thought (lasting the thought's days). */
+    public static void remember(Colonist c, ResourceLocation thought, long now) {
+        ThoughtDef def = Defs.THOUGHTS.entries().get(thought);
+        if (def == null || def.days() <= 0) {
+            return;
+        }
+        c.memories.add(new Memory(thought, now + (long) (def.days() * DAY)));
+    }
+
+    // ---- needs
+
+    private static void needs(ServerLevel level, Colony colony, Colonist c, long now, double days, Settings s) {
+        RaceDef race = Defs.race(c.who.race()).orElse(null);
+        if (race == null) {
+            return;
+        }
+        ScheduleDef schedule = Defs.schedule(race);
+        Room home = c.home >= 0 ? colony.room(c.home).orElse(null) : null;
+        double decayScale = RRConfig.NEED_DECAY.get();
+        for (Map.Entry<ResourceLocation, NeedDef> e : Defs.NEEDS.entries().entrySet()) {
+            NeedDef def = e.getValue();
+            String key = e.getKey().getPath();
+            if (!def.appliesTo(c.who.race())) {
+                continue;
+            }
+            NeedState st = c.needs.computeIfAbsent(key, k -> new NeedState(def.start(), now, 0));
+            double decay = def.decayPerDay() * race.needRate(key) * decayScale;
+            if (key.equals("rest")) {
+                decay *= Policies.modifier(colony, "rest_decay");
+            }
+            double supply = supply(level, colony, c, key, race, schedule, home);
+            double value = st.at(now, DAY);
+            // The bar moves at the net rate from here to the next step: worked out on read in between.
+            st.set(now, value, key.equals(FOOD) ? -decay : decay * (supply - 1));
+        }
+    }
+
+    /** How well the colony fills a need for this colonist: 1 holds it level, above fills, below lets it fall. */
+    private static double supply(ServerLevel level, Colony colony, Colonist c, String need, RaceDef race,
+            ScheduleDef schedule, Room home) {
+        double quality = home == null ? 0 : home.quality() / 100.0;
+        return switch (need) {
+            case "rest" -> (home != null && !home.beds().isEmpty() ? 1.15 : 0.55)
+                    * Math.min(1.3, schedule.share(ScheduleDef.Activity.SLEEP) / (9 / 24.0))
+                    * (c.state.equals("sick") ? 1.3 : 1);
+            case "recreation" -> (0.6 + (hasRoom(colony, "common") ? 0.5 : 0.2))
+                    * Math.min(1.4, schedule.share(ScheduleDef.Activity.LEISURE) / (3 / 24.0))
+                    * Policies.modifier(colony, "recreation");
+            case "social" -> (0.6 + 0.5 * Math.min(1, (colony.living().size() - 1) / 5.0))
+                    * Policies.modifier(colony, "social");
+            case "beauty" -> (0.55 + 0.7 * quality) * Policies.modifier(colony, "beauty");
+            case "comfort" -> (home == null ? 0.5 : 0.85 + 0.4 * quality);
+            case "safety" -> 1.05 * Policies.modifier(colony, "safety");
+            case "temperature" -> {
+                float t = level.getBiome(colony.hall()).value().getBaseTemperature();
+                yield t >= race.extra().minTemperature() && t <= race.extra().maxTemperature() ? 1.1 : 0.5;
+            }
+            default -> {
+                NeedSource src = SOURCES.get(need);
+                yield src == null ? 1.0 : src.supply(level, colony, c);
+            }
+        };
+    }
+
+    private static boolean hasRoom(Colony colony, String kind) {
+        for (Room r : colony.rooms) {
+            RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+            if (t != null && t.kind().equals(kind)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- food
+
+    /** Food in the stores with its nutrition per item, best first (meals before raw food). */
+    public static List<Map.Entry<ResourceLocation, Integer>> foods(Colony colony) {
+        List<Map.Entry<ResourceLocation, Integer>> out = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, Integer> e : colony.stock.view().entrySet()) {
+            int n = nutrition(e.getKey());
+            if (n > 0) {
+                out.add(Map.entry(e.getKey(), n));
+            }
+        }
+        out.sort(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue())
+                .thenComparing(e -> e.getKey().toString()));
+        return out;
+    }
+
+    private static final Map<ResourceLocation, Integer> NUTRITION = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static int nutrition(ResourceLocation item) {
+        return NUTRITION.computeIfAbsent(item, id -> {
+            Item it = BuiltInRegistries.ITEM.get(id);
+            FoodProperties f = new ItemStack(it).get(DataComponents.FOOD);
+            return f == null ? 0 : f.nutrition();
+        });
+    }
+
+    /** Food points in the stores. */
+    public static double foodPoints(Colony colony) {
+        double sum = 0;
+        for (Map.Entry<ResourceLocation, Integer> e : foods(colony)) {
+            sum += e.getValue() * (double) colony.stock.count(e.getKey());
+        }
+        return sum;
+    }
+
+    /** Food points the colony eats a day. */
+    public static double foodPerDay(Colony colony) {
+        double sum = 0;
+        for (Colonist c : colony.colonists) {
+            if (c.alive) {
+                sum += Defs.race(c.who.race()).map(RaceDef::foodPerDay).orElse(4.0);
+            }
+        }
+        return sum * Policies.modifier(colony, "food_use");
+    }
+
+    private static void eat(Colony colony, Colonist c, long now, Settings s) {
+        NeedState food = c.needs.get(FOOD);
+        RaceDef race = Defs.race(c.who.race()).orElse(null);
+        NeedDef def = Defs.NEEDS.entries().get(com.porcupinestudios.ringrealms.RingRealms.id(FOOD));
+        if (food == null || race == null || def == null) {
+            return;
+        }
+        double value = food.at(now, DAY);
+        boolean binge = c.state.equals("binge");
+        if (value >= s.food().eatBelow() && !binge) {
+            return;
+        }
+        double upTo = binge ? 100 : s.food().eatUpTo();
+        // foodPerDay points fill a day's fall of the bar; rations change how far a point goes
+        double perPoint = def.decayPerDay() * race.needRate(FOOD) * RRConfig.NEED_DECAY.get()
+                / Math.max(0.1, race.foodPerDay()) / Math.max(0.1, Policies.modifier(colony, "food_use"));
+        if (binge) {
+            perPoint *= 0.5;
+        }
+        for (Map.Entry<ResourceLocation, Integer> f : foods(colony)) {
+            while (value < upTo && colony.stock.take(f.getKey(), 1) == 1) {
+                value += f.getValue() * perPoint;
+            }
+            if (value >= upTo) {
+                break;
+            }
+        }
+        food.set(now, value, food.rate());
+    }
+
+    private static void starvation(ServerLevel level, Colony colony, Colonist c, long now, double days, Settings s) {
+        NeedState food = c.needs.get(FOOD);
+        if (food == null) {
+            return;
+        }
+        boolean empty = food.at(now, DAY) <= 0.5;
+        double[] steps = s.food().starvationDays().stream().mapToDouble(Double::doubleValue).toArray();
+        double inStep = (now - c.starvationSince) / (double) DAY;
+        int next = Starvation.next(c.starvation, inStep, empty, steps, s.food().recoverDays());
+        if (next == Starvation.DEAD && !RRConfig.STARVATION_KILLS.get()) {
+            next = Starvation.BED;
+        }
+        if (next != c.starvation) {
+            if (next > c.starvation) {
+                Events.log(level.getServer(), colony, Events.STARVING, c, "step " + next);
+            }
+            c.starvation = next;
+            c.starvationSince = now;
+            if (next == Starvation.DEAD) {
+                die(level, colony, c, now, "starvation");
+                return;
+            }
+        } else if (!empty && c.starvation == Starvation.FED) {
+            c.starvationSince = now;
+        }
+        if (c.starvation >= Starvation.BED) {
+            c.health = Math.max(1, c.health - 25 * days);
+        } else {
+            c.health = Math.min(100, c.health + 20 * days);
+        }
+    }
+
+    // ---- mood
+
+    public static double mood(Colony colony, Colonist c, long now, Settings s) {
+        return Mood.of(s.mood().base(), held(colony, c, now));
+    }
+
+    /** Every thought the colonist holds now: from needs, memories, policies, starvation and sickness. */
+    public static List<Mood.Held> held(Colony colony, Colonist c, long now) {
+        List<Mood.Held> held = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, NeedDef> e : Defs.NEEDS.entries().entrySet()) {
+            NeedState st = c.needs.get(e.getKey().getPath());
+            if (st == null) {
+                continue;
+            }
+            double v = st.at(now, DAY);
+            NeedDef.Level best = null;
+            for (NeedDef.Level l : e.getValue().thoughts()) {
+                if (v <= l.max() && l.min().map(m -> v > m).orElse(true) && (best == null || l.max() < best.max())) {
+                    best = l;
+                }
+            }
+            if (best != null) {
+                hold(held, best.thought(), 1);
+            }
+        }
+        for (Memory m : c.memories) {
+            hold(held, m.thought(), 1);
+        }
+        for (ResourceLocation p : colony.policies) {
+            PolicyDef def = Defs.POLICIES.entries().get(p);
+            if (def != null && def.thought().isPresent()) {
+                // a moral policy pleases the good and angers the evil (or the reverse, by the sign of "moral")
+                double scale = def.moral() == 0 ? 1 : 1 + def.moral() * c.morality;
+                hold(held, def.thought().get(), scale);
+            }
+        }
+        if (c.starvation >= Starvation.MOOD) {
+            hold(held, com.porcupinestudios.ringrealms.RingRealms.id("starving"), 1);
+        }
+        if (c.state.equals("sick")) {
+            hold(held, com.porcupinestudios.ringrealms.RingRealms.id("sick"), 1);
+        }
+        return held;
+    }
+
+    private static void hold(List<Mood.Held> held, ResourceLocation id, double scale) {
+        ThoughtDef def = Defs.THOUGHTS.entries().get(id);
+        if (def != null) {
+            held.add(new Mood.Held(id.toString(), def.mood() * scale, def.stack(), def.stackFactor()));
+        }
+    }
+
+    /** The thoughts a colonist holds now, for screens: shown name -> mood (stacks counted as mood counts them). */
+    public static List<Map.Entry<String, Double>> thoughts(Colony colony, Colonist c, long now) {
+        Map<String, Integer> seen = new HashMap<>();
+        Map<String, Double> sums = new java.util.LinkedHashMap<>();
+        for (Mood.Held h : held(colony, c, now)) {
+            int n = seen.merge(h.id(), 1, Integer::sum);
+            if (n > Math.max(1, h.stack())) {
+                continue;
+            }
+            ThoughtDef d = Defs.THOUGHTS.entries().get(ResourceLocation.parse(h.id()));
+            String name = d == null ? h.id() : d.name();
+            sums.merge(name, h.mood() * Math.pow(h.stackFactor(), n - 1), Double::sum);
+        }
+        List<Map.Entry<String, Double>> out = new ArrayList<>(sums.entrySet());
+        out.sort(Comparator.comparingDouble(Map.Entry::getValue));
+        return out;
+    }
+
+    private static void mentalState(ServerLevel level, Colony colony, Colonist c, long now, double days, Settings s,
+            RandomSource random) {
+        if (c.starvation >= Starvation.BED) {
+            c.state = "sick";
+            c.stateUntil = Long.MAX_VALUE;
+            return;
+        }
+        if (c.state.equals("sick")) {
+            c.state = "ok";
+        }
+        if (!c.state.equals("ok") && now >= c.stateUntil) {
+            c.state = "ok";
+        }
+        if (!c.state.equals("ok")) {
+            return;
+        }
+        Mood.Band band = Mood.band(c.mood, s.mood().minorBreak(), s.mood().majorBreak(), s.mood().inspire());
+        switch (band) {
+            case MINOR_BREAK, MAJOR_BREAK -> {
+                if (!RRConfig.BREAKS.get() || random.nextDouble() >= Mood.chanceWithin(s.mood().breakChancePerDay(), days)) {
+                    return;
+                }
+                String kind = band == Mood.Band.MAJOR_BREAK ? "wander" : (random.nextBoolean() ? "sulk" : "binge");
+                c.state = kind;
+                c.stateUntil = now + (long) (s.mood().breakDays() * DAY);
+                Events.log(level.getServer(), colony, Events.BREAK, c, kind);
+            }
+            case INSPIRED -> {
+                if (random.nextDouble() >= Mood.chanceWithin(s.mood().inspireChancePerDay(), days)) {
+                    return;
+                }
+                c.state = "inspired";
+                c.stateUntil = now + (long) (s.mood().inspireDays() * DAY);
+                Events.log(level.getServer(), colony, Events.INSPIRED, c, "");
+            }
+            default -> { }
+        }
+    }
+
+    // ---- work
+
+    /** Whether bodies do a site's work themselves right now (the colony is seen and bodies are on). */
+    public static boolean bodiesWork(Colony colony) {
+        return colony.seen && RRConfig.BODIES.get();
+    }
+
+    /** A worker's speed at their job: skill, stat, race, state, starvation, difficulty and policies. */
+    public static double speed(Colony colony, Colonist c, JobDef job, Settings s) {
+        if (!c.working()) {
+            return 0;
+        }
+        RaceDef race = Defs.race(c.who.race()).orElse(null);
+        double f = WorkMath.speed(c.skill(job.skill()), s.work().skillMax(), c.stat(job.stat()), s.work().statMax());
+        f *= race == null ? 1 : race.jobFactor(c.job);
+        f *= RRConfig.WORK_SPEED.get() * Policies.modifier(colony, "work_speed");
+        if (c.state.equals("inspired")) {
+            f *= s.mood().inspiredWork();
+        }
+        if (c.starvation == Starvation.WORK) {
+            f *= s.food().starvingWork();
+        }
+        return f;
+    }
+
+    private static void work(ServerLevel level, Colony colony, long now, double days, Settings s) {
+        Map<ResourceLocation, List<Colonist>> byJob = new HashMap<>();
+        for (Colonist c : colony.colonists) {
+            if (c.alive && c.job != null) {
+                byJob.computeIfAbsent(c.job, k -> new ArrayList<>()).add(c);
+            }
+        }
+        int haulers = 0;
+        for (Map.Entry<ResourceLocation, List<Colonist>> e : byJob.entrySet()) {
+            JobDef j = Defs.JOBS.entries().get(e.getKey());
+            if (j != null && j.work().equals("haul")) {
+                haulers += (int) e.getValue().stream().filter(Colonist::working).count();
+            }
+        }
+        double haul = Math.min(s.work().haulMax(), s.work().haulBase() + haulers * s.work().haulPerWorker());
+        for (Map.Entry<ResourceLocation, List<Colonist>> e : byJob.entrySet()) {
+            JobDef job = Defs.JOBS.entries().get(e.getKey());
+            if (job == null) {
+                continue;
+            }
+            double units = 0;
+            for (Colonist c : e.getValue()) {
+                double sp = speed(colony, c, job, s);
+                units += sp * days;
+                if (sp > 0) {
+                    gainSkill(colony, c, job, days, s);
+                }
+            }
+            if (units <= 0) {
+                continue;
+            }
+            if (job.atSite()) {
+                siteWork(colony, job, units, days, haul);
+            } else if (job.atRoom()) {
+                roomWork(colony, job, units);
+            } else if (job.work().equals("build")) {
+                Building.earn(colony, units * s.work().buildPerDay());
+            }
+        }
+        if (!colony.seen) {
+            Building.placeOwed(level, colony);
+        }
+    }
+
+    private static void gainSkill(Colony colony, Colonist c, JobDef job, double workDays, Settings s) {
+        List<Double> pg = s.work().passionGain();
+        double factor = pg.isEmpty() ? 1 : pg.get(Math.min(c.passion(job.skill()), pg.size() - 1));
+        double gain = s.work().skillGainPerDay() * workDays * factor * Policies.modifier(colony, "skill_gain");
+        c.skills.merge(job.skill(), gain, (a, b) -> Math.min(s.work().skillMax(), a + b));
+    }
+
+    /**
+     * A site's yield for the work done. Each worker at speed 1 tends {@code perWorker} cells; tended cells ripen once
+     * a crop cycle. Seen sites are worked by bodies instead, so only their crop clock moves here.
+     */
+    private static void siteWork(Colony colony, JobDef job, double units, double days, double haul) {
+        ResourceLocation siteType = job.placeType().orElse(null);
+        List<Site> sites = colony.sites.stream().filter(x -> x.type.equals(siteType)).toList();
+        SiteTypeDef def = siteType == null ? null : Defs.SITES.entries().get(siteType);
+        if (sites.isEmpty() || def == null || days <= 0) {
+            return;
+        }
+        double workers = units / days / sites.size();
+        double cycle = Math.max(0.05, def.cycleDays());
+        for (Site site : sites) {
+            double tended = Math.min(site.cells.size(), job.perWorker() * workers);
+            site.workedCells = (int) Math.round(tended);
+            site.progress += days;
+            if (bodiesWork(colony)) {
+                continue;
+            }
+            List<SiteTypeDef.Yield> yields = def.yields();
+            if (def.cropFromCells() && site.crop != null) {
+                yields = Defs.crop(site.crop).map(CropDef::yields).orElse(yields);
+            }
+            double ripe = tended * days / cycle * haul;
+            for (SiteTypeDef.Yield y : yields) {
+                give(colony, "_site:" + site.id + ":" + y.item(), y.item(), ripe * y.perCell());
+            }
+        }
+    }
+
+    /** Adds whole items and keeps the fraction for next time. */
+    private static void give(Colony colony, String carryKey, ResourceLocation item, double amount) {
+        double total = amount + colony.vars.getOrDefault(carryKey, 0.0);
+        int whole = (int) Math.floor(total);
+        colony.vars.put(carryKey, total - whole);
+        colony.stock.add(item, whole);
+    }
+
+    /** A room job: batches a day of its recipes, while inputs last and the targets aren't met. */
+    private static void roomWork(Colony colony, JobDef job, double units) {
+        ResourceLocation roomType = job.placeType().orElse(null);
+        if (colony.rooms.stream().noneMatch(r -> r.type().equals(roomType))) {
+            return;
+        }
+        double batches = units * job.perWorker() + colony.vars.getOrDefault("_carry:" + job.name(), 0.0);
+        int whole = (int) Math.floor(batches);
+        colony.vars.put("_carry:" + job.name(), batches - whole);
+        for (int b = 0; b < whole; b++) {
+            boolean made = false;
+            for (JobDef.Recipe r : job.recipes()) {
+                if (targetMet(colony, r) || !has(colony, r.consumes())) {
+                    continue;
+                }
+                r.consumes().forEach((item, n) -> colony.stock.take(item, n));
+                r.produces().forEach((item, n) -> colony.stock.add(item, n));
+                made = true;
+                break;
+            }
+            if (!made) {
+                break;
+            }
+        }
+    }
+
+    private static boolean targetMet(Colony colony, JobDef.Recipe r) {
+        for (Map.Entry<ResourceLocation, Integer> out : r.produces().entrySet()) {
+            int target = colony.targets.getOrDefault(out.getKey(), r.keep().orElse(-1));
+            if (target < 0 || colony.stock.count(out.getKey()) < target) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean has(Colony colony, Map<ResourceLocation, Integer> items) {
+        for (Map.Entry<ResourceLocation, Integer> e : items.entrySet()) {
+            if (colony.stock.count(e.getKey()) < e.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ---- growth
+
+    private static void immigration(ServerLevel level, Colony colony, long now, Settings s, RandomSource random) {
+        if (!RRConfig.IMMIGRATION.get() || now < colony.nextImmigrant) {
+            return;
+        }
+        Settings.Immigration im = s.immigration();
+        colony.nextImmigrant = now + (long) (im.everyDays() * DAY / Math.max(0.05,
+                Policies.modifier(colony, "immigration")));
+        List<Colonist> living = colony.living();
+        if (im.maxPopulation() > 0 && living.size() >= im.maxPopulation()) {
+            return;
+        }
+        double mood = living.stream().mapToDouble(c -> c.mood).average().orElse(s.mood().base());
+        if (mood < im.minMood()) {
+            return;
+        }
+        double perDay = Math.max(1, foodPerDay(colony));
+        if (foodPoints(colony) / perDay < im.minFoodDays()) {
+            return;
+        }
+        if (im.needsBed() && Assign.freeBeds(colony) <= 0) {
+            return;
+        }
+        Recruit.roll(level, colony, now, random).ifPresent(c -> {
+            colony.colonists.add(c);
+            Events.log(level.getServer(), colony, Events.ARRIVED, c, c.who.race().toString());
+        });
+    }
+
+    private static void runRules(Colony colony, long now) {
+        if (colony.programs.isEmpty()) {
+            return;
+        }
+        ColonyRuleContext ctx = new ColonyRuleContext(colony, now);
+        for (RuleProgram p : colony.programs) {
+            if (colony.steps % Math.max(1, p.everyPeriods()) == 0 && RuleCheck.allowed(colony, p) == null) {
+                p.run(ctx);
+            }
+        }
+    }
+
+    private static void levelUp(ServerLevel level, Colony colony) {
+        int pop = colony.living().size();
+        int reached = 1;
+        for (LevelDef l : Defs.levels()) {
+            boolean ok = pop >= l.population();
+            for (Map.Entry<ResourceLocation, Integer> r : l.rooms().entrySet()) {
+                long n = colony.rooms.stream().filter(x -> x.type().equals(r.getKey())).count();
+                ok &= n >= r.getValue();
+            }
+            if (ok) {
+                reached = Math.max(reached, l.level());
+            }
+        }
+        if (reached != colony.level) {
+            int old = colony.level;
+            colony.level = reached;
+            Policies.fit(colony);
+            Events.log(level.getServer(), colony, Events.LEVEL, null, old + " -> " + reached);
+        }
+    }
+}

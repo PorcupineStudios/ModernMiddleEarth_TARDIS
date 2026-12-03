@@ -1,0 +1,14 @@
+{
+  "block": "minecraft:beetroots",
+  "yields": [
+    {
+      "item": "minecraft:beetroot",
+      "per_cell": 1
+    },
+    {
+      "item": "minecraft:beetroot_seeds",
+      "per_cell": 0.5
+    }
+  ],
+  "seed": "minecraft:beetroot_seeds"
+}

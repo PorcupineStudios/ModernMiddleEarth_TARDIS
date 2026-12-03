@@ -1,0 +1,14 @@
+{
+  "name": "Kitchen",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "#ringrealms:cooking"
+    },
+    {
+      "block": "minecraft:crafting_table"
+    }
+  ],
+  "rank": 2
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Council of elders",
+  "description": "The old and wise decide together.",
+  "category": "government",
+  "complexity": 2,
+  "points": 0,
+  "min_level": 1,
+  "modifiers": {
+    "skill_gain": 1.1,
+    "social": 1.1
+  },
+  "group": "government"
+}

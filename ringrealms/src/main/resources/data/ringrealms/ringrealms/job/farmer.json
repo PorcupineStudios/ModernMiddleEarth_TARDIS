@@ -1,0 +1,9 @@
+{
+  "name": "Farmer",
+  "skill": "farming",
+  "stat": "dexterity",
+  "place": "site:ringrealms:farm",
+  "work": "farm",
+  "per_worker": 32,
+  "priority": 10
+}

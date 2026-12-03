@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:dwarf",
+  "name": "Iron Hills dwarves",
+  "weight": 2,
+  "skill_bonus": {
+    "hauling": 2
+  },
+  "names": [
+    "Dain",
+    "Nain",
+    "Gror",
+    "Thorin"
+  ],
+  "home_faction": "lotr_port:durins_folk"
+}

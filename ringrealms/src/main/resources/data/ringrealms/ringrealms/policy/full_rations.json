@@ -1,0 +1,13 @@
+{
+  "name": "Full rations",
+  "description": "Everyone eats their fill.",
+  "category": "food",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "modifiers": {
+    "food_use": 1.2
+  },
+  "thought": "ringrealms:policy_full_rations",
+  "group": "rations"
+}

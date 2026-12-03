@@ -1,0 +1,14 @@
+{
+  "block": "minecraft:wheat",
+  "yields": [
+    {
+      "item": "minecraft:wheat",
+      "per_cell": 1
+    },
+    {
+      "item": "minecraft:wheat_seeds",
+      "per_cell": 0.5
+    }
+  ],
+  "seed": "minecraft:wheat_seeds"
+}

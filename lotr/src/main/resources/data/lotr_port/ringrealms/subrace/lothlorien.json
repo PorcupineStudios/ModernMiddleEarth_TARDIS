@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:elf",
+  "name": "Galadhrim",
+  "weight": 1,
+  "skill_bonus": {
+    "woodcutting": 1
+  },
+  "names": [
+    "Haldir",
+    "Orophin",
+    "Rúmil",
+    "Amroth"
+  ],
+  "home_faction": "lotr_port:galadhrim"
+}

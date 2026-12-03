@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:elf",
+  "name": "Elves of Rivendell",
+  "weight": 1,
+  "skill_bonus": {
+    "cooking": 1
+  },
+  "names": [
+    "Elladan",
+    "Elrohir",
+    "Lindir",
+    "Glorfindel"
+  ],
+  "home_faction": "lotr_port:high_elf"
+}

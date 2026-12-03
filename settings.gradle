@@ -13,4 +13,5 @@ rootProject.name = 'RingBearer'
 
 // api: the shared API both mods depend on. tardis and lotr never depend on each other.
 // harness: hitching animals to Create: Aeronautics vehicles (needs Aeronautics); depends on neither mod.
-include 'api', 'tardis', 'lotr', 'harness'
+// ringrealms: colonies and kingdoms (docs/plans/ring-realms.md); depends only on api, LOTR content arrives as data files.
+include 'api', 'tardis', 'lotr', 'harness', 'ringrealms'

@@ -1,0 +1,12 @@
+{
+  "level": 3,
+  "name": "Village",
+  "population": 20,
+  "rooms": {
+    "ringrealms:house": 5,
+    "ringrealms:kitchen": 1,
+    "ringrealms:tavern": 1
+  },
+  "complexity": 8,
+  "points": 3
+}

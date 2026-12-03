@@ -1,0 +1,23 @@
+{
+  "name": "Forestry",
+  "min_area": 16,
+  "max_area": 2048,
+  "requires": [
+    {
+      "block": "#minecraft:saplings",
+      "count": 2
+    }
+  ],
+  "rank": 1,
+  "cycle_days": 4,
+  "yields": [
+    {
+      "item": "minecraft:oak_log",
+      "per_cell": 0.5
+    },
+    {
+      "item": "minecraft:oak_sapling",
+      "per_cell": 0.05
+    }
+  ]
+}

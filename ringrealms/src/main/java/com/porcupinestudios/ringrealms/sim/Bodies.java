@@ -1,0 +1,127 @@
+package com.porcupinestudios.ringrealms.sim;
+
+import com.porcupinestudios.ringrealms.RRContent;
+import com.porcupinestudios.ringrealms.def.Defs;
+import com.porcupinestudios.ringrealms.def.RaceDef;
+import com.porcupinestudios.ringrealms.def.SubraceDef;
+import com.porcupinestudios.ringrealms.body.ColonistEntity;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * Bodies for a seen colony: one per living colonist up to {@code max_bodies}, made where the colonist's schedule
+ * puts them, and taken away when no player is near. They are never saved.
+ */
+public final class Bodies {
+    /** Vanilla's default player skins, for races that name none. */
+    public static final List<String> DEFAULT_SKINS = List.of("steve", "alex", "ari", "efe", "kai", "makena", "noor",
+            "sunny", "zuri");
+    private static final Map<UUID, Map<UUID, UUID>> BODIES = new ConcurrentHashMap<>();
+
+    private Bodies() {}
+
+    public static int count(Colony colony) {
+        return BODIES.getOrDefault(colony.id(), Map.of()).size();
+    }
+
+    /** Makes missing bodies and drops ones whose colonist is gone. */
+    public static void sync(ServerLevel level, Colony colony) {
+        Map<UUID, UUID> mine = BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>());
+        mine.entrySet().removeIf(e -> {
+            Entity body = level.getEntity(e.getValue());
+            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive).orElse(false);
+            if (!keep && body != null) {
+                body.discard();
+            }
+            return !keep;
+        });
+        int max = Defs.settings().sim().maxBodies();
+        long dayTime = level.getServer().overworld().getDayTime();
+        for (Colonist c : colony.colonists) {
+            if (mine.size() >= max) {
+                break;
+            }
+            if (!c.alive || mine.containsKey(c.id())) {
+                continue;
+            }
+            BlockPos at = standable(level, Schedules.place(colony, c, Schedules.activity(c, dayTime)));
+            if (!level.isLoaded(at)) {
+                continue;
+            }
+            ColonistEntity body = RRContent.COLONIST.get().create(level);
+            if (body == null) {
+                continue;
+            }
+            body.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+            String[] skin = skin(c);
+            float scale = Defs.race(c.who.race()).map(RaceDef::scale).orElse(1f);
+            body.bind(colony.id(), c, skin[0], skin[1].equals("slim"), scale);
+            body.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.MOB_SUMMONED, null);
+            level.addFreshEntity(body);
+            mine.put(c.id(), body.getUUID());
+        }
+    }
+
+    /** The texture and arm model ("wide"/"slim") for a colonist. */
+    public static String[] skin(Colonist c) {
+        List<ResourceLocation> skins = c.who.subrace().flatMap(id -> java.util.Optional.ofNullable(
+                Defs.SUBRACES.entries().get(id))).map(SubraceDef::skins).filter(l -> !l.isEmpty())
+                .orElse(Defs.race(c.who.race()).map(RaceDef::skins).orElse(List.of()));
+        if (!skins.isEmpty()) {
+            ResourceLocation s = skins.get(Math.floorMod(c.who.skin(), skins.size()));
+            return new String[] {s.toString(), s.getPath().contains("slim") ? "slim" : "wide"};
+        }
+        String name = DEFAULT_SKINS.get(Math.floorMod(c.who.skin() + c.id().hashCode(), DEFAULT_SKINS.size()));
+        boolean slim = Math.floorMod(c.id().getMostSignificantBits(), 2) == 0;
+        String model = slim ? "slim" : "wide";
+        return new String[] {"minecraft:textures/entity/player/" + model + "/" + name + ".png", model};
+    }
+
+    /** A spot a body can stand at near {@code p}: the ground there if {@code p} is inside a block or floating. */
+    static BlockPos standable(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) {
+            return p;
+        }
+        if (level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) {
+            return p;
+        }
+        for (int dy = 1; dy <= 3; dy++) {
+            BlockPos up = p.above(dy);
+            if (level.getBlockState(up).getCollisionShape(level, up).isEmpty()
+                    && !level.getBlockState(up.below()).getCollisionShape(level, up.below()).isEmpty()) {
+                return up;
+            }
+        }
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
+    }
+
+    public static void remove(ServerLevel level, Colony colony) {
+        Map<UUID, UUID> mine = BODIES.remove(colony.id());
+        if (mine == null) {
+            return;
+        }
+        for (UUID id : mine.values()) {
+            Entity e = level.getEntity(id);
+            if (e != null) {
+                e.discard();
+            }
+        }
+    }
+
+    /** Forgets every body (server stopping). */
+    public static void clear() {
+        BODIES.clear();
+    }
+}

@@ -90,6 +90,8 @@ jobs:
           # LOTR animals
           - mod: harness
             args: -PwithLotr
+          # Ring Realms phase 1: a season unseen, starvation steps, rules, the 100-colonist step budget
+          - mod: ringrealms
     name: GameTests (${{ matrix.mod }})
     steps:
       - uses: actions/checkout@v4
@@ -225,7 +227,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p test-build
-          cp api/build/libs/*.jar tardis/build/libs/*.jar lotr/build/libs/*.jar harness/build/libs/*.jar test-build/
+          cp api/build/libs/*.jar tardis/build/libs/*.jar lotr/build/libs/*.jar harness/build/libs/*.jar ringrealms/build/libs/*.jar test-build/
           rm -f test-build/*-sources.jar
           gh release delete test-build -y --cleanup-tag || true
           gh release create test-build test-build/*.jar --prerelease --target "${{ github.sha }}" \

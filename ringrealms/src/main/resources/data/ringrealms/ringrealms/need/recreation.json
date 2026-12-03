@@ -1,0 +1,16 @@
+{
+  "name": "Recreation",
+  "decay_per_day": 30,
+  "start": 70,
+  "thoughts": [
+    {
+      "max": 25,
+      "thought": "ringrealms:bored"
+    },
+    {
+      "max": 100,
+      "thought": "ringrealms:entertained",
+      "min": 80
+    }
+  ]
+}

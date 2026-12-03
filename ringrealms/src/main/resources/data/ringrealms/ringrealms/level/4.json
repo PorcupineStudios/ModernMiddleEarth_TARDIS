@@ -1,0 +1,12 @@
+{
+  "level": 4,
+  "name": "Town",
+  "population": 50,
+  "rooms": {
+    "ringrealms:house": 12,
+    "ringrealms:tavern": 2,
+    "ringrealms:storehouse": 1
+  },
+  "complexity": 12,
+  "points": 4
+}

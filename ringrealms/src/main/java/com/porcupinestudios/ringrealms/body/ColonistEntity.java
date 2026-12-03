@@ -1,0 +1,138 @@
+package com.porcupinestudios.ringrealms.body;
+
+import com.porcupinestudios.ringrealms.sim.ColonySim;
+import com.porcupinestudios.ringrealms.state.Colonies;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/**
+ * A colonist's body: it walks, works and sleeps while a player is near, and points at its colonist by id. It is
+ * never saved; the colony makes bodies again when it is next seen ({@code sim/Bodies}).
+ */
+public class ColonistEntity extends PathfinderMob {
+    private static final EntityDataAccessor<String> SKIN =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> SLIM =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private UUID colonyId;
+    private UUID colonistId;
+
+    public ColonistEntity(EntityType<? extends ColonistEntity> type, Level level) {
+        super(type, level);
+        if (getNavigation() instanceof GroundPathNavigation nav) {
+            nav.setCanOpenDoors(true);
+            nav.setCanPassDoors(true);
+        }
+        setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder attributes() {
+        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.5)
+                .add(Attributes.FOLLOW_RANGE, 48);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SKIN, "");
+        builder.define(SLIM, false);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(2, new ActivityGoal(this));
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6));
+        goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    public void bind(UUID colony, Colonist c, String skin, boolean slim, float scale) {
+        this.colonyId = colony;
+        this.colonistId = c.id();
+        entityData.set(SKIN, skin);
+        entityData.set(SLIM, slim);
+        var attr = getAttribute(Attributes.SCALE);
+        if (attr != null) {
+            attr.setBaseValue(scale);
+        }
+        setCustomName(net.minecraft.network.chat.Component.literal(c.name()));
+    }
+
+    public UUID colonyId() {
+        return colonyId;
+    }
+
+    public UUID colonistId() {
+        return colonistId;
+    }
+
+    public String skin() {
+        return entityData.get(SKIN);
+    }
+
+    public boolean slim() {
+        return entityData.get(SLIM);
+    }
+
+    /** The colony and colonist this body is for, on the server. */
+    public Optional<Colony> colony() {
+        if (colonyId == null || !(level() instanceof ServerLevel sl)) {
+            return Optional.empty();
+        }
+        return Colonies.get(sl.getServer()).get(colonyId);
+    }
+
+    public Optional<Colonist> colonist() {
+        return colony().flatMap(c -> c.colonist(colonistId));
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel sl) {
+            colony().ifPresent(col -> colonist().ifPresent(c -> {
+                ColonySim.die(sl, col, c, sl.getServer().overworld().getGameTime(),
+                        "killed: " + source.getLocalizedDeathMessage(this).getString());
+                Colonies.get(sl.getServer()).setDirty();
+            }));
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && tickCount % 100 == 0 && colonist().map(c -> !c.alive).orElse(true)) {
+            discard();
+        }
+    }
+}

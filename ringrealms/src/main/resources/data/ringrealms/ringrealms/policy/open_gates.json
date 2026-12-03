@@ -1,0 +1,13 @@
+{
+  "name": "Open gates",
+  "description": "Welcome all newcomers.",
+  "category": "society",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "modifiers": {
+    "immigration": 1.5,
+    "safety": 0.9
+  },
+  "group": "gates"
+}

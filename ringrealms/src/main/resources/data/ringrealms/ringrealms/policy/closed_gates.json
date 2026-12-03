@@ -1,0 +1,13 @@
+{
+  "name": "Closed gates",
+  "description": "No newcomers.",
+  "category": "society",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "modifiers": {
+    "immigration": 0.0,
+    "safety": 1.1
+  },
+  "group": "gates"
+}

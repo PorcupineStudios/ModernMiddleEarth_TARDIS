@@ -1,0 +1,12 @@
+{
+  "name": "Chieftain",
+  "description": "One strong leader decides.",
+  "category": "government",
+  "complexity": 1,
+  "points": 1,
+  "min_level": 1,
+  "modifiers": {
+    "work_speed": 1.05
+  },
+  "group": "government"
+}

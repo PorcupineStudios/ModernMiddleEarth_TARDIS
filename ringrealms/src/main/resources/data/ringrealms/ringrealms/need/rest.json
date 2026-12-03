@@ -1,0 +1,21 @@
+{
+  "name": "Rest",
+  "decay_per_day": 60,
+  "start": 80,
+  "thoughts": [
+    {
+      "max": 30,
+      "thought": "ringrealms:tired",
+      "min": 10
+    },
+    {
+      "max": 10,
+      "thought": "ringrealms:exhausted"
+    },
+    {
+      "max": 100,
+      "thought": "ringrealms:well_rested",
+      "min": 85
+    }
+  ]
+}
