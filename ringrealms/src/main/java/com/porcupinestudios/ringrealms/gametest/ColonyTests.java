@@ -3,6 +3,7 @@ package com.porcupinestudios.ringrealms.gametest;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringrealms.RRContent;
+import com.porcupinestudios.ringrealms.world.PlaqueBlock;
 import com.porcupinestudios.ringrealms.RingRealms;
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.RaceDef;
@@ -138,8 +139,10 @@ public final class ColonyTests {
         h.getLevel().setBlock(h.absolutePos(new BlockPos(dx, 2, z0)), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
                 2);
         furnish.accept(new BlockPos(x0, 0, z0));
-        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 + 1));
-        h.getLevel().setBlock(marker, RRContent.ROOM_MARKER.get().defaultBlockState(), 2);
+        // a plaque hung inside, on the north wall
+        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 2, z0 + 1));
+        h.getLevel().setBlock(marker, RRContent.PLAQUE.get().defaultBlockState()
+                .setValue(PlaqueBlock.FACING, Direction.SOUTH), 2);
         return marker;
     }
 
@@ -170,8 +173,10 @@ public final class ColonyTests {
                         edge ? Blocks.OAK_FENCE.defaultBlockState() : crop, 2);
             }
         }
-        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 + 1));
-        h.getLevel().setBlock(marker, RRContent.SITE_MARKER.get().defaultBlockState(), 2);
+        // a plaque hung outside, on the north fence
+        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 - 1));
+        h.getLevel().setBlock(marker, RRContent.PLAQUE.get().defaultBlockState()
+                .setValue(PlaqueBlock.FACING, Direction.NORTH), 2);
         return marker;
     }
 
@@ -214,22 +219,30 @@ public final class ColonyTests {
         Colony c = colony(h);
         try {
             BlockPos houseMarker = house(h, 4, 4, 4);
-            var msg = Places.markRoom(h.getLevel(), c, houseMarker).getString();
+            var msg = Places.mark(h.getLevel(), c, houseMarker).getString();
             check(c.rooms.size() == 1, "house not marked: " + msg);
             check(c.rooms.get(0).type().equals(RingRealms.id("house")), "room type " + c.rooms.get(0).type());
             check(c.rooms.get(0).beds().size() == 4, "beds " + c.rooms.get(0).beds().size());
             check(c.rooms.get(0).doors().size() == 1, "doors " + c.rooms.get(0).doors().size());
             BlockPos farmMarker = farm(h, 4, 20, 6, Blocks.WHEAT.defaultBlockState());
-            Places.markSite(h.getLevel(), c, farmMarker);
+            Places.mark(h.getLevel(), c, farmMarker);
             check(c.sites.size() == 1, "farm not marked");
             Site s = c.sites.get(0);
             check(s.type.equals(RingRealms.id("farm")), "site type " + s.type);
             check(s.cells.size() == 36, "farm cells " + s.cells.size());
             check(ResourceLocation.withDefaultNamespace("wheat").equals(s.crop), "crop " + s.crop);
+            // a plaque hung outside a house, on its north wall, finds the house behind it
+            BlockPos inside = house(h, 20, 4, 2);
+            h.getLevel().removeBlock(inside, false);
+            BlockPos outside = h.absolutePos(new BlockPos(21, 2, 3));
+            h.getLevel().setBlock(outside, RRContent.PLAQUE.get().defaultBlockState()
+                    .setValue(PlaqueBlock.FACING, Direction.NORTH), 2);
+            msg = Places.mark(h.getLevel(), c, outside).getString();
+            check(c.rooms.size() == 2 && c.rooms.get(1).marker().equals(outside), "outside plaque: " + msg);
             // opening the roof makes it no room; the recheck drops it
             h.setBlock(6, 4, 6, Blocks.AIR);
             Places.recheck(h.getLevel(), c);
-            check(c.rooms.isEmpty(), "roofless house still a room");
+            check(c.rooms.size() == 1 && c.rooms.get(0).marker().equals(outside), "roofless house still a room");
         } finally {
             end(h, c);
         }
@@ -252,9 +265,9 @@ public final class ColonyTests {
             settle(c, MAN, 10, now, random);
             settle(c, HOBBIT, 10, now, random);
             c.stock.add(BREAD, 40);
-            var msg = Places.markRoom(level, c, house(h, 4, 4, 20)).getString();
+            var msg = Places.mark(level, c, house(h, 4, 4, 20)).getString();
             check(c.rooms.size() == 1 && c.rooms.get(0).beds().size() == 20, "house with 20 beds not marked: " + msg);
-            Places.markSite(level, c, farm(h, 4, 22, 12, Blocks.CARROTS.defaultBlockState()));
+            Places.mark(level, c, farm(h, 4, 22, 12, Blocks.CARROTS.defaultBlockState()));
             check(c.sites.size() == 1, "farm not marked");
             long end = now + 30 * DAY + DAY / 2;
             ColonySim.advance(level, c, end);
@@ -335,7 +348,7 @@ public final class ColonyTests {
         try {
             long now = level.getGameTime();
             settle(c, MAN, 4, now, RandomSource.create(3));
-            var msg = Places.markRoom(level, c, room(h, 4, 4, 10, 10, o -> {
+            var msg = Places.mark(level, c, room(h, 4, 4, 10, 10, o -> {
                 h.setBlock(o.getX() + 2, 1, o.getZ() + 5, Blocks.FURNACE);
                 h.setBlock(o.getX() + 3, 1, o.getZ() + 5, Blocks.CRAFTING_TABLE);
             }));
@@ -379,8 +392,8 @@ public final class ColonyTests {
             settle(c, MAN, 50, now, random);
             settle(c, HOBBIT, 50, now, random);
             c.stock.add(BREAD, 100_000);
-            Places.markRoom(level, c, house(h, 4, 4, 20));
-            Places.markSite(level, c, farm(h, 4, 22, 12, Blocks.WHEAT.defaultBlockState()));
+            Places.mark(level, c, house(h, 4, 4, 20));
+            Places.mark(level, c, farm(h, 4, 22, 12, Blocks.WHEAT.defaultBlockState()));
             long period = Defs.settings().sim().periodTicks();
             long t = now;
             for (int i = 0; i < 100; i++) {

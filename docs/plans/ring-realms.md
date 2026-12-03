@@ -132,7 +132,8 @@ large paradox cost, never duplicating them).
   quality blocks and size (to a cap), and from race beauty blocks.
 - **Utilities:** blocks whose bonus counts only when a condition holds (a sink needs water piped by Create).
 - **Work sites are fenced areas:** a room fill over fences, floor only, no height. A fenced field becomes a farm,
-  orchard, ranch and so on. A new marker block (not the plaque) names it.
+  orchard, ranch and so on. The same Building Plaque, hung on its fence, names it (Aaron, 2026-12-03:
+  "we use Plaques").
 - **Districts are painted** on a map, like Cities: Skylines.
 - **Players build.** Colonists help build from **Create schematics**, and after a siege they **repair the city from
   the time record** (the block recorder in `api` already keeps every change).

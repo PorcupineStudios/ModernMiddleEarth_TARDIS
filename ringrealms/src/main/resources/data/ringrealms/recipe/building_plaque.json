@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "minecraft:signs"},
+    {"item": "minecraft:paper"}
+  ],
+  "result": {"id": "ringrealms:building_plaque", "count": 1}
+}

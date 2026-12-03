@@ -53,7 +53,7 @@ public final class ResearchTests {
 
     /** A library (lectern and two bookshelves), marked for the colony. */
     private static void library(GameTestHelper h, Colony c) {
-        var msg = Places.markRoom(h.getLevel(), c, room(h, 4, 4, 10, 10, o -> {
+        var msg = Places.mark(h.getLevel(), c, room(h, 4, 4, 10, 10, o -> {
             h.setBlock(o.getX() + 3, 1, o.getZ() + 5, Blocks.LECTERN);
             h.setBlock(o.getX() + 4, 1, o.getZ() + 5, Blocks.BOOKSHELF);
             h.setBlock(o.getX() + 5, 1, o.getZ() + 5, Blocks.BOOKSHELF);

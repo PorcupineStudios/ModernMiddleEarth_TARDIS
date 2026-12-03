@@ -1,8 +1,7 @@
 {
   "itemGroup.ringrealms": "Ring Realms",
   "block.ringrealms.town_hall": "Town Hall",
-  "block.ringrealms.room_marker": "Room Marker",
-  "block.ringrealms.site_marker": "Site Marker",
+  "block.ringrealms.building_plaque": "Building Plaque",
   "entity.ringrealms.colonist": "Colonist",
   "ringrealms.configuration.title": "Ring Realms",
   "ringrealms.configuration.section.ringrealms.common.toml": "Ring Realms",
@@ -83,5 +82,6 @@
   "ringrealms.command.research_queued": "Queued %s.",
   "ringrealms.command.research_done": "%s is finished.",
   "ringrealms.command.research_points": "Added %s research points.",
-  "ringrealms.command.research_none": "No such research: %s"
+  "ringrealms.command.research_none": "No such research: %s",
+  "ringrealms.plaque.nothing": "Nothing to register here. Room: %s. Fenced site: %s"
 }
