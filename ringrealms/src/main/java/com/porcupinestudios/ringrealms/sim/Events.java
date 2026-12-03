@@ -1,0 +1,47 @@
+package com.porcupinestudios.ringrealms.sim;
+
+import com.porcupinestudios.ringbearer.api.history.HistoryEntry;
+import com.porcupinestudios.ringbearer.api.history.HistoryLog;
+import com.porcupinestudios.ringrealms.RingRealms;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import java.util.Optional;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+
+/**
+ * Colony events in the world history log (recording from day one, root CLAUDE.md), each with the colony id and,
+ * where it matters, the colonist.
+ */
+public final class Events {
+    public static final ResourceLocation FOUNDED = RingRealms.id("colony_founded");
+    public static final ResourceLocation ARRIVED = RingRealms.id("colonist_arrived");
+    public static final ResourceLocation DIED = RingRealms.id("colonist_died");
+    public static final ResourceLocation STARVING = RingRealms.id("colonist_starving");
+    public static final ResourceLocation BREAK = RingRealms.id("mental_break");
+    public static final ResourceLocation INSPIRED = RingRealms.id("inspired");
+    public static final ResourceLocation LEVEL = RingRealms.id("colony_level");
+    public static final ResourceLocation POLICY = RingRealms.id("policy_changed");
+    public static final ResourceLocation BUILT = RingRealms.id("blueprint_built");
+
+    private Events() {}
+
+    public static void log(MinecraftServer server, Colony colony, ResourceLocation type, Colonist who, String detail) {
+        if (server == null) {
+            return;
+        }
+        CompoundTag data = new CompoundTag();
+        data.putUUID("colony", colony.id());
+        data.putString("colony_name", colony.name);
+        if (who != null) {
+            data.putUUID("colonist", who.id());
+            data.putString("name", who.name());
+        }
+        if (detail != null && !detail.isEmpty()) {
+            data.putString("detail", detail);
+        }
+        HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type,
+                colony.charter.dimension(), Optional.of(colony.hall()), data));
+    }
+}

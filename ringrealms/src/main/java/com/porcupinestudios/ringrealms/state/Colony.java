@@ -1,0 +1,141 @@
+package com.porcupinestudios.ringrealms.state;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.porcupinestudios.ringrealms.rules.block.RuleProgram;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+
+/** One colony: its Town Hall, people, rooms, work sites, stores, policies and rule programs. */
+public final class Colony {
+    /** Fixed at founding. */
+    public record Charter(UUID id, UUID owner, ResourceKey<Level> dimension, BlockPos hall, long founded) {
+        static final MapCodec<Charter> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                UUIDUtil.CODEC.fieldOf("id").forGetter(Charter::id),
+                UUIDUtil.CODEC.fieldOf("owner").forGetter(Charter::owner),
+                ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(Charter::dimension),
+                BlockPos.CODEC.fieldOf("hall").forGetter(Charter::hall),
+                Codec.LONG.fieldOf("founded").forGetter(Charter::founded))
+                .apply(i, Charter::new));
+    }
+
+    /** Rule state: programs, and what they set. */
+    public record Rules(List<RuleProgram> programs, Map<ResourceLocation, Integer> quotas,
+            Map<ResourceLocation, Integer> targets, Map<String, Double> vars) {
+        static final MapCodec<Rules> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                RuleProgram.CODEC.listOf().optionalFieldOf("programs", List.of()).forGetter(Rules::programs),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("quotas", Map.of())
+                        .forGetter(Rules::quotas),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("targets", Map.of())
+                        .forGetter(Rules::targets),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("vars", Map.of())
+                        .forGetter(Rules::vars))
+                .apply(i, Rules::new));
+    }
+
+    public static final Codec<Colony> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Charter.CODEC.forGetter(c -> c.charter),
+            Codec.STRING.fieldOf("name").forGetter(c -> c.name),
+            Codec.INT.optionalFieldOf("level", 1).forGetter(c -> c.level),
+            Colonist.CODEC.listOf().optionalFieldOf("colonists", List.of()).forGetter(c -> c.colonists),
+            Room.CODEC.listOf().optionalFieldOf("rooms", List.of()).forGetter(c -> c.rooms),
+            Site.CODEC.listOf().optionalFieldOf("sites", List.of()).forGetter(c -> c.sites),
+            Stock.CODEC.optionalFieldOf("stock", new Stock()).forGetter(c -> c.stock),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(c -> c.policies),
+            Rules.CODEC.forGetter(c -> new Rules(c.programs, c.quotas, c.targets, c.vars)),
+            BuildOrder.CODEC.listOf().optionalFieldOf("builds", List.of()).forGetter(c -> c.builds),
+            Codec.LONG.optionalFieldOf("last_step", 0L).forGetter(c -> c.lastStep),
+            Codec.LONG.optionalFieldOf("last_seen", -1L).forGetter(c -> c.lastSeen),
+            Codec.LONG.optionalFieldOf("next_immigrant", 0L).forGetter(c -> c.nextImmigrant),
+            Codec.INT.optionalFieldOf("steps", 0).forGetter(c -> c.steps),
+            Codec.INT.optionalFieldOf("next_place_id", 1).forGetter(c -> c.nextPlaceId))
+            .apply(i, Colony::new));
+
+    public final Charter charter;
+    public String name;
+    public int level;
+    public final List<Colonist> colonists;
+    public final List<Room> rooms;
+    public final List<Site> sites;
+    public final Stock stock;
+    public final List<ResourceLocation> policies;
+    public final List<RuleProgram> programs;
+    public final Map<ResourceLocation, Integer> quotas;
+    public final Map<ResourceLocation, Integer> targets;
+    public final Map<String, Double> vars;
+    public final List<BuildOrder> builds;
+    /** Game time of the last simulation step. */
+    public long lastStep;
+    /** Game time a player last saw the colony; -1 = never (or not since founding). */
+    public long lastSeen;
+    public long nextImmigrant;
+    /** Steps run so far (rooms and sites are measured again every few). */
+    public int steps;
+    public int nextPlaceId;
+    /** Not saved: whether a player sees the colony right now. */
+    public transient boolean seen;
+
+    private Colony(Charter charter, String name, int level, List<Colonist> colonists, List<Room> rooms,
+            List<Site> sites, Stock stock, List<ResourceLocation> policies, Rules rules, List<BuildOrder> builds,
+            long lastStep, long lastSeen, long nextImmigrant, int steps, int nextPlaceId) {
+        this.charter = charter;
+        this.name = name;
+        this.level = level;
+        this.colonists = new ArrayList<>(colonists);
+        this.rooms = new ArrayList<>(rooms);
+        this.sites = new ArrayList<>(sites);
+        this.stock = stock;
+        this.policies = new ArrayList<>(policies);
+        this.programs = new ArrayList<>(rules.programs());
+        this.quotas = new HashMap<>(rules.quotas());
+        this.targets = new HashMap<>(rules.targets());
+        this.vars = new HashMap<>(rules.vars());
+        this.builds = new ArrayList<>(builds);
+        this.lastStep = lastStep;
+        this.lastSeen = lastSeen;
+        this.nextImmigrant = nextImmigrant;
+        this.steps = steps;
+        this.nextPlaceId = nextPlaceId;
+    }
+
+    public Colony(Charter charter, String name) {
+        this(charter, name, 1, List.of(), List.of(), List.of(), new Stock(), List.of(),
+                new Rules(List.of(), Map.of(), Map.of(), Map.of()), List.of(), charter.founded(), -1,
+                charter.founded(), 0, 1);
+    }
+
+    public UUID id() {
+        return charter.id();
+    }
+
+    public BlockPos hall() {
+        return charter.hall();
+    }
+
+    public List<Colonist> living() {
+        return colonists.stream().filter(c -> c.alive).toList();
+    }
+
+    public Optional<Colonist> colonist(UUID id) {
+        return colonists.stream().filter(c -> c.id().equals(id)).findFirst();
+    }
+
+    public Optional<Room> room(int id) {
+        return rooms.stream().filter(r -> r.id() == id).findFirst();
+    }
+
+    public int newPlaceId() {
+        return nextPlaceId++;
+    }
+}

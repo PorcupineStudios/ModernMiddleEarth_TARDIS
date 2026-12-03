@@ -1,0 +1,142 @@
+package com.porcupinestudios.ringrealms.sim;
+
+import com.porcupinestudios.ringrealms.def.Defs;
+import com.porcupinestudios.ringrealms.def.JobDef;
+import com.porcupinestudios.ringrealms.def.RaceDef;
+import com.porcupinestudios.ringrealms.def.RoomTypeDef;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.state.Room;
+import com.porcupinestudios.ringrealms.state.Site;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+
+/** Beds to homes, colonists to jobs. Stable: people keep their bed and job while it's still wanted. */
+public final class Assign {
+    private Assign() {}
+
+    public static void homes(Colony colony) {
+        Map<Integer, Integer> used = new HashMap<>();
+        for (Colonist c : colony.colonists) {
+            if (!c.alive) {
+                continue;
+            }
+            Room r = c.home >= 0 ? colony.room(c.home).orElse(null) : null;
+            if (r == null || !isHome(r) || used.getOrDefault(r.id(), 0) >= r.beds().size()) {
+                c.home = -1;
+            } else {
+                used.merge(r.id(), 1, Integer::sum);
+            }
+        }
+        for (Colonist c : colony.colonists) {
+            if (!c.alive || c.home >= 0) {
+                continue;
+            }
+            for (Room r : colony.rooms) {
+                if (isHome(r) && used.getOrDefault(r.id(), 0) < r.beds().size()) {
+                    c.home = r.id();
+                    used.merge(r.id(), 1, Integer::sum);
+                    break;
+                }
+            }
+        }
+    }
+
+    private static boolean isHome(Room r) {
+        RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+        return t != null && t.home();
+    }
+
+    public static int beds(Colony colony) {
+        return colony.rooms.stream().filter(Assign::isHome).mapToInt(r -> r.beds().size()).sum();
+    }
+
+    public static int freeBeds(Colony colony) {
+        return beds(colony) - (int) colony.colonists.stream().filter(c -> c.alive).count();
+    }
+
+    /** How many workers a job can use: its quota from rules, else its default, else what its places allow. */
+    public static int wanted(Colony colony, ResourceLocation id, JobDef job) {
+        int capacity = capacity(colony, job);
+        Integer quota = colony.quotas.get(id);
+        if (quota != null && quota >= 0) {
+            return Math.min(quota, capacity);
+        }
+        return job.defaultQuota() >= 0 ? Math.min(job.defaultQuota(), capacity) : capacity;
+    }
+
+    public static int capacity(Colony colony, JobDef job) {
+        ResourceLocation place = job.placeType().orElse(null);
+        if (job.atSite()) {
+            int n = 0;
+            for (Site s : colony.sites) {
+                if (s.type.equals(place)) {
+                    n += (int) Math.ceil(s.cells.size() / Math.max(1.0, job.perWorker()));
+                }
+            }
+            return n;
+        }
+        if (job.atRoom()) {
+            return 2 * (int) colony.rooms.stream().filter(r -> r.type().equals(place)).count();
+        }
+        return switch (job.work()) {
+            case "build" -> colony.builds.isEmpty() ? 0 : 4;
+            case "haul" -> colony.sites.isEmpty() ? 0 : 4;
+            default -> 2;
+        };
+    }
+
+    public static void jobs(Colony colony) {
+        List<Map.Entry<ResourceLocation, JobDef>> jobs = new ArrayList<>(Defs.JOBS.entries().entrySet());
+        jobs.sort(Comparator.comparingInt((Map.Entry<ResourceLocation, JobDef> e) -> e.getValue().priority())
+                .thenComparing(e -> e.getKey().toString()));
+        Map<ResourceLocation, Integer> want = new HashMap<>();
+        for (Map.Entry<ResourceLocation, JobDef> e : jobs) {
+            want.put(e.getKey(), wanted(colony, e.getKey(), e.getValue()));
+        }
+        Map<ResourceLocation, Integer> have = new HashMap<>();
+        for (Colonist c : colony.colonists) {
+            if (!c.alive || c.job == null) {
+                continue;
+            }
+            int n = have.getOrDefault(c.job, 0);
+            if (n < want.getOrDefault(c.job, 0) && allowed(c, c.job)) {
+                have.put(c.job, n + 1);
+            } else {
+                c.job = null;
+            }
+        }
+        for (Map.Entry<ResourceLocation, JobDef> e : jobs) {
+            ResourceLocation id = e.getKey();
+            JobDef job = e.getValue();
+            while (have.getOrDefault(id, 0) < want.get(id)) {
+                Colonist best = null;
+                double bestScore = -1;
+                for (Colonist c : colony.colonists) {
+                    if (!c.alive || c.job != null || !c.working() || !allowed(c, id)) {
+                        continue;
+                    }
+                    double score = c.skill(job.skill()) + 3 * c.passion(job.skill());
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = c;
+                    }
+                }
+                if (best == null) {
+                    break;
+                }
+                best.job = id;
+                have.merge(id, 1, Integer::sum);
+            }
+        }
+    }
+
+    private static boolean allowed(Colonist c, ResourceLocation job) {
+        RaceDef race = Defs.race(c.who.race()).orElse(null);
+        return race == null || race.jobFactor(job) > 0;
+    }
+}

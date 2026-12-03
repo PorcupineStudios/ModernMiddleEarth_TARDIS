@@ -1,0 +1,151 @@
+package com.porcupinestudios.ringrealms.def;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Colony tuning ({@code data/ringrealms/ringrealms/settings/colony.json}; a pack replaces the file to change it).
+ * Every number here is read on use, so {@code /reload} applies changes live.
+ */
+public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work) {
+    public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
+            Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
+            Mood.CODEC.optionalFieldOf("mood", Mood.DEFAULT).forGetter(Settings::mood),
+            Immigration.CODEC.optionalFieldOf("immigration", Immigration.DEFAULT).forGetter(Settings::immigration),
+            Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work))
+            .apply(i, Settings::new));
+
+    public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
+            Work.DEFAULT);
+
+    /**
+     * @param periodTicks how often a colony's simulation steps (unseen and seen alike)
+     * @param observeRadius a player this close to the Town Hall (same dimension) sees the colony: bodies walk
+     * @param colonyRadius rooms and work sites count within this distance of the Town Hall
+     * @param hallGap least distance between two Town Halls
+     * @param firstSettlers colonists a new colony starts with
+     * @param starterFood food items (id -> count) a new colony starts with
+     * @param maxBodies most colonist bodies one colony shows at once (the rest stay simulated)
+     * @param recheckPeriods rooms and sites are measured again every this many steps
+     */
+    public record Sim(int periodTicks, int observeRadius, int colonyRadius, int hallGap, int firstSettlers,
+            Map<String, Integer> starterFood, int maxBodies, int recheckPeriods) {
+        public static final Sim DEFAULT = new Sim(600, 64, 80, 160, 4, Map.of("minecraft:bread", 24,
+                "minecraft:wheat_seeds", 16), 40, 20);
+        public static final Codec<Sim> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("period_ticks", DEFAULT.periodTicks).forGetter(Sim::periodTicks),
+                Codec.INT.optionalFieldOf("observe_radius", DEFAULT.observeRadius).forGetter(Sim::observeRadius),
+                Codec.INT.optionalFieldOf("colony_radius", DEFAULT.colonyRadius).forGetter(Sim::colonyRadius),
+                Codec.INT.optionalFieldOf("hall_gap", DEFAULT.hallGap).forGetter(Sim::hallGap),
+                Codec.INT.optionalFieldOf("first_settlers", DEFAULT.firstSettlers).forGetter(Sim::firstSettlers),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("starter_food", DEFAULT.starterFood)
+                        .forGetter(Sim::starterFood),
+                Codec.INT.optionalFieldOf("max_bodies", DEFAULT.maxBodies).forGetter(Sim::maxBodies),
+                Codec.INT.optionalFieldOf("recheck_periods", DEFAULT.recheckPeriods).forGetter(Sim::recheckPeriods))
+                .apply(i, Sim::new));
+    }
+
+    /**
+     * @param eatBelow a colonist eats when the food need is under this
+     * @param eatUpTo and eats until it reaches this
+     * @param starvationDays days at an empty food bar before each starvation step after the first (mood): work
+     *                       slows, then sick in bed, then death
+     * @param starvingWork work speed while starving (step 2)
+     * @param recoverDays days of being fed for a starvation step to heal
+     */
+    public record Food(double eatBelow, double eatUpTo, List<Double> starvationDays, double starvingWork,
+            double recoverDays) {
+        public static final Food DEFAULT = new Food(60, 95, List.of(1.0, 2.0, 4.0), 0.5, 1.0);
+        public static final Codec<Food> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("eat_below", DEFAULT.eatBelow).forGetter(Food::eatBelow),
+                Codec.DOUBLE.optionalFieldOf("eat_up_to", DEFAULT.eatUpTo).forGetter(Food::eatUpTo),
+                Codec.DOUBLE.listOf().optionalFieldOf("starvation_days", DEFAULT.starvationDays)
+                        .forGetter(Food::starvationDays),
+                Codec.DOUBLE.optionalFieldOf("starving_work", DEFAULT.starvingWork).forGetter(Food::starvingWork),
+                Codec.DOUBLE.optionalFieldOf("recover_days", DEFAULT.recoverDays).forGetter(Food::recoverDays))
+                .apply(i, Food::new));
+
+        public double stepDays(int step) {
+            return starvationDays.isEmpty() ? 1 : starvationDays.get(Math.min(step, starvationDays.size() - 1));
+        }
+    }
+
+    /**
+     * @param base mood with no thoughts
+     * @param minorBreak under this, minor breaks can happen (sulking, binge eating)
+     * @param majorBreak under this, major ones (wandering off, brawls)
+     * @param inspire over this, inspirations can happen
+     * @param breakChancePerDay chance a day, under a threshold, that a break starts
+     * @param breakDays how long a break lasts
+     * @param inspireChancePerDay chance a day, over the threshold, of an inspiration
+     * @param inspireDays how long one lasts
+     * @param inspiredWork work speed while inspired
+     */
+    public record Mood(double base, double minorBreak, double majorBreak, double inspire, double breakChancePerDay,
+            double breakDays, double inspireChancePerDay, double inspireDays, double inspiredWork) {
+        public static final Mood DEFAULT = new Mood(50, 25, 10, 85, 0.6, 0.5, 0.3, 1.0, 1.5);
+        public static final Codec<Mood> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("base", DEFAULT.base).forGetter(Mood::base),
+                Codec.DOUBLE.optionalFieldOf("minor_break", DEFAULT.minorBreak).forGetter(Mood::minorBreak),
+                Codec.DOUBLE.optionalFieldOf("major_break", DEFAULT.majorBreak).forGetter(Mood::majorBreak),
+                Codec.DOUBLE.optionalFieldOf("inspire", DEFAULT.inspire).forGetter(Mood::inspire),
+                Codec.DOUBLE.optionalFieldOf("break_chance_per_day", DEFAULT.breakChancePerDay)
+                        .forGetter(Mood::breakChancePerDay),
+                Codec.DOUBLE.optionalFieldOf("break_days", DEFAULT.breakDays).forGetter(Mood::breakDays),
+                Codec.DOUBLE.optionalFieldOf("inspire_chance_per_day", DEFAULT.inspireChancePerDay)
+                        .forGetter(Mood::inspireChancePerDay),
+                Codec.DOUBLE.optionalFieldOf("inspire_days", DEFAULT.inspireDays).forGetter(Mood::inspireDays),
+                Codec.DOUBLE.optionalFieldOf("inspired_work", DEFAULT.inspiredWork).forGetter(Mood::inspiredWork))
+                .apply(i, Mood::new));
+    }
+
+    /**
+     * @param everyDays at most one newcomer this often
+     * @param minMood the colony's average mood must be at least this
+     * @param minFoodDays and its stores must feed everyone this many days
+     * @param needsBed a newcomer needs a free bed
+     * @param maxPopulation newcomers stop at this many (0 = no limit)
+     */
+    public record Immigration(double everyDays, double minMood, double minFoodDays, boolean needsBed,
+            int maxPopulation) {
+        public static final Immigration DEFAULT = new Immigration(1.0, 40, 2, true, 0);
+        public static final Codec<Immigration> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("every_days", DEFAULT.everyDays).forGetter(Immigration::everyDays),
+                Codec.DOUBLE.optionalFieldOf("min_mood", DEFAULT.minMood).forGetter(Immigration::minMood),
+                Codec.DOUBLE.optionalFieldOf("min_food_days", DEFAULT.minFoodDays).forGetter(Immigration::minFoodDays),
+                Codec.BOOL.optionalFieldOf("needs_bed", DEFAULT.needsBed).forGetter(Immigration::needsBed),
+                Codec.INT.optionalFieldOf("max_population", DEFAULT.maxPopulation).forGetter(Immigration::maxPopulation))
+                .apply(i, Immigration::new));
+    }
+
+    /**
+     * @param skillMax highest skill level
+     * @param skillGainPerDay levels a full day of work adds (times the passion factor)
+     * @param passionGain gain factor for no passion, a passion, a burning passion
+     * @param statMax highest stat
+     * @param buildPerDay blocks one builder places a day when unseen
+     * @param haulBase work sites' yield with no haulers (workers carry their own harvest)
+     * @param haulPerWorker yield added by each hauler
+     * @param haulMax highest yield factor from haulers
+     */
+    public record Work(int skillMax, double skillGainPerDay, List<Double> passionGain, int statMax,
+            double buildPerDay, double haulBase, double haulPerWorker, double haulMax) {
+        public static final Work DEFAULT = new Work(20, 0.25, List.of(0.5, 1.0, 1.5), 20, 200, 0.85, 0.1, 1.15);
+        public static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("skill_max", DEFAULT.skillMax).forGetter(Work::skillMax),
+                Codec.DOUBLE.optionalFieldOf("skill_gain_per_day", DEFAULT.skillGainPerDay)
+                        .forGetter(Work::skillGainPerDay),
+                Codec.DOUBLE.listOf().optionalFieldOf("passion_gain", DEFAULT.passionGain)
+                        .forGetter(Work::passionGain),
+                Codec.INT.optionalFieldOf("stat_max", DEFAULT.statMax).forGetter(Work::statMax),
+                Codec.DOUBLE.optionalFieldOf("build_per_day", DEFAULT.buildPerDay).forGetter(Work::buildPerDay),
+                Codec.DOUBLE.optionalFieldOf("haul_base", DEFAULT.haulBase).forGetter(Work::haulBase),
+                Codec.DOUBLE.optionalFieldOf("haul_per_worker", DEFAULT.haulPerWorker).forGetter(Work::haulPerWorker),
+                Codec.DOUBLE.optionalFieldOf("haul_max", DEFAULT.haulMax).forGetter(Work::haulMax))
+                .apply(i, Work::new));
+    }
+
+}

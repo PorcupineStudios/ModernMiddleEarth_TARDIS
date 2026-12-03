@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+// Ring Realms depends only on the shared API (docs/plans/ring-realms.md, "Where it lives"). The LOTR port and the
+// TARDIS reach it through API providers and data files under data/<their namespace>/ringrealms/, never through code.
+evaluationDependsOn(':api')
+
+dependencies {
+    implementation project(':api')
+}
+
+neoForge {
+    mods {
+        ringbearer_api {
+            sourceSet(project(':api').sourceSets.main)
+        }
+    }
+}
+
+// Every GameTest run starts from a fresh world, so colonies from an earlier run never sit under a new test.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/world') }
+}
