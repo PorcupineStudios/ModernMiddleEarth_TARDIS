@@ -57,6 +57,15 @@ public final class RoomScan {
                 && !(s.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock);
     }
 
+    /**
+     * Whether nothing solid stands above (the motion-blocking heightmap, so glass and leaves make a roof). Not sky
+     * light: light lags a tick behind blocks, and glass lets it through.
+     */
+    static boolean underSky(ServerLevel level, BlockPos p) {
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ())
+                <= p.getY();
+    }
+
     public static Result scan(ServerLevel level, BlockPos start) {
         List<BlockPos> cells = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -86,7 +95,7 @@ public final class RoomScan {
             if (maxX - minX > MAX_SPAN || maxZ - minZ > MAX_SPAN || maxY - minY > MAX_SPAN) {
                 return fail("not closed: wider than " + MAX_SPAN + " blocks");
             }
-            if (level.canSeeSky(p)) {
+            if (underSky(level, p)) {
                 return fail("not closed: open to the sky");
             }
             BlockState inside = level.getBlockState(p);

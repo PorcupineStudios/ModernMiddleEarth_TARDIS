@@ -1,0 +1,18 @@
+{
+  "race": "ringrealms:man",
+  "name": "Rohirrim",
+  "weight": 2,
+  "skill_bonus": {
+    "hauling": 1,
+    "farming": 1
+  },
+  "names": [
+    "Ceorl",
+    "Elfhelm",
+    "Grimbold",
+    "Hama",
+    "Léof",
+    "Wídfara"
+  ],
+  "home_faction": "lotr_port:rohan"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Comfort",
+  "decay_per_day": 25,
+  "start": 60,
+  "thoughts": [
+    {
+      "max": 20,
+      "thought": "ringrealms:uncomfortable"
+    },
+    {
+      "max": 100,
+      "thought": "ringrealms:comfortable",
+      "min": 80
+    }
+  ]
+}

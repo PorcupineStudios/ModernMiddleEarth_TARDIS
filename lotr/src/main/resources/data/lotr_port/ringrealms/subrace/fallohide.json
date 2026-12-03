@@ -1,0 +1,14 @@
+{
+  "race": "ringrealms:hobbit",
+  "name": "Fallohides",
+  "weight": 1,
+  "skill_bonus": {
+    "woodcutting": 1
+  },
+  "names": [
+    "Peregrin",
+    "Meriadoc",
+    "Bandobras"
+  ],
+  "home_faction": "lotr_port:hobbit"
+}

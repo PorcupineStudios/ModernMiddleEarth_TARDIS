@@ -1,0 +1,38 @@
+{
+  "name": "Cook",
+  "skill": "cooking",
+  "stat": "intelligence",
+  "place": "room:ringrealms:kitchen",
+  "work": "cook",
+  "per_worker": 16,
+  "priority": 20,
+  "default_quota": 2,
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:wheat": 3
+      },
+      "produces": {
+        "minecraft:bread": 1
+      }
+    },
+    {
+      "consumes": {
+        "minecraft:potato": 1
+      },
+      "produces": {
+        "minecraft:baked_potato": 1
+      }
+    },
+    {
+      "consumes": {
+        "minecraft:beetroot": 6,
+        "minecraft:bowl": 1
+      },
+      "produces": {
+        "minecraft:beetroot_soup": 1
+      },
+      "keep": 10
+    }
+  ]
+}

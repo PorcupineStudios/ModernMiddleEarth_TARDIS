@@ -1,0 +1,14 @@
+{
+  "name": "Forced labour",
+  "description": "Work under the whip.",
+  "category": "labour",
+  "complexity": 2,
+  "points": 2,
+  "min_level": 2,
+  "modifiers": {
+    "work_speed": 1.35
+  },
+  "thought": "ringrealms:policy_forced_labour",
+  "group": "hours",
+  "moral": -1.0
+}

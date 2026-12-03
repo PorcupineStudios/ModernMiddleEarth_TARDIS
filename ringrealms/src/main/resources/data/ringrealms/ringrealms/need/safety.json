@@ -1,0 +1,11 @@
+{
+  "name": "Safety",
+  "decay_per_day": 10,
+  "start": 80,
+  "thoughts": [
+    {
+      "max": 25,
+      "thought": "ringrealms:afraid"
+    }
+  ]
+}

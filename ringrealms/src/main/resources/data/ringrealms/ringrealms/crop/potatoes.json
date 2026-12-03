@@ -1,0 +1,10 @@
+{
+  "block": "minecraft:potatoes",
+  "yields": [
+    {
+      "item": "minecraft:potato",
+      "per_cell": 2.5
+    }
+  ],
+  "seed": "minecraft:potato"
+}

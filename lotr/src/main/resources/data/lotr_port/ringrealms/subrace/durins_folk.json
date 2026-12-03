@@ -1,0 +1,17 @@
+{
+  "race": "ringrealms:dwarf",
+  "name": "Durin's Folk",
+  "weight": 3,
+  "skill_bonus": {
+    "building": 2
+  },
+  "names": [
+    "Balin",
+    "Dwalin",
+    "Gloin",
+    "Oin",
+    "Ori",
+    "Nori"
+  ],
+  "home_faction": "lotr_port:durins_folk"
+}

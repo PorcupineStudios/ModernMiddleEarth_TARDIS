@@ -1,0 +1,13 @@
+{
+  "name": "Charity",
+  "description": "Share with those in need.",
+  "category": "society",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "modifiers": {
+    "social": 1.1
+  },
+  "thought": "ringrealms:policy_charity",
+  "moral": 1.0
+}

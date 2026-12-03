@@ -20,8 +20,15 @@ public sealed interface Expr {
         out.add(type());
     }
 
-    Codec<Expr> CODEC = Codec.recursive("ringrealms_expr", self -> Codec.STRING.dispatch("type", Expr::type,
-            t -> codec(t, self)));
+    Codec<Expr> CODEC = Codec.recursive("ringrealms_expr", self -> Codec.STRING.partialDispatch("type",
+            b -> com.mojang.serialization.DataResult.success(b.type()), t -> {
+                // an unknown block is a decode error (bad JSON from a player), never an exception
+                try {
+                    return com.mojang.serialization.DataResult.success(codec(t, self));
+                } catch (IllegalArgumentException e) {
+                    return com.mojang.serialization.DataResult.error(e::getMessage);
+                }
+            }));
 
     private static MapCodec<? extends Expr> codec(String type, Codec<Expr> self) {
         return switch (type) {

@@ -1,0 +1,11 @@
+{
+  "name": "Apprentices",
+  "description": "The young learn from the skilled.",
+  "category": "labour",
+  "complexity": 2,
+  "points": -1,
+  "min_level": 2,
+  "modifiers": {
+    "skill_gain": 1.5
+  }
+}

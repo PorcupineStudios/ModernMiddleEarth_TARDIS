@@ -1,0 +1,14 @@
+{
+  "race": "ringrealms:hobbit",
+  "name": "Stoors",
+  "weight": 1,
+  "skill_bonus": {
+    "cooking": 1
+  },
+  "names": [
+    "Déagol",
+    "Sméagol",
+    "Lotho"
+  ],
+  "home_faction": "lotr_port:hobbit"
+}

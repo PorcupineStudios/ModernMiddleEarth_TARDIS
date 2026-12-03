@@ -1,0 +1,11 @@
+{
+  "level": 2,
+  "name": "Hamlet",
+  "population": 8,
+  "rooms": {
+    "ringrealms:house": 2,
+    "ringrealms:kitchen": 1
+  },
+  "complexity": 5,
+  "points": 2
+}

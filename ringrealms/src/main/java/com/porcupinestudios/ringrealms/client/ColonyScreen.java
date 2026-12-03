@@ -1,0 +1,299 @@
+package com.porcupinestudios.ringrealms.client;
+
+import com.porcupinestudios.ringrealms.net.ColonyView;
+import com.porcupinestudios.ringrealms.net.RRNet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The colony screen, opened at the Town Hall: Overview, People, Work, Policies and Rules tabs. Everything shown comes
+ * from the server's {@link ColonyView}; every change goes back as an action and the server answers with a new view.
+ */
+public class ColonyScreen extends Screen {
+    private static final String[] TABS = {"overview", "people", "work", "policies", "rules"};
+    private static final int BG = 0xE0101418;
+    private static final int PANEL = 0xC0202830;
+    private static final int TEXT = 0xFFE8E2D0;
+    private static final int DIM = 0xFF9A9486;
+    private static final int GOOD = 0xFF7FD07F;
+    private static final int BAD = 0xFFE07060;
+    private static final int GOLD = 0xFFE8C060;
+
+    private ColonyView view;
+    private int tab;
+    private int scroll;
+    private int selected;
+    private EditBox nameBox;
+    private int left;
+    private int top;
+    private int w;
+    private int h;
+    /** Policy rows on screen: y and policy id, for clicks. */
+    private final List<Object[]> rows = new ArrayList<>();
+
+    public ColonyScreen(ColonyView view) {
+        super(Component.literal(view.head().name()));
+        this.view = view;
+    }
+
+    public UUID colonyId() {
+        return view.head().id();
+    }
+
+    public void update(ColonyView v) {
+        this.view = v;
+        rebuildWidgets();
+    }
+
+    private void send(String action, String arg) {
+        PacketDistributor.sendToServer(new RRNet.ActionPayload(colonyId(), action, arg));
+    }
+
+    @Override
+    protected void init() {
+        w = Math.min(width - 20, 420);
+        h = Math.min(height - 20, 260);
+        left = (width - w) / 2;
+        top = (height - h) / 2;
+        int tw = (w - 8) / TABS.length;
+        for (int i = 0; i < TABS.length; i++) {
+            int idx = i;
+            Button b = Button.builder(Component.translatable("ringrealms.screen.tab." + TABS[i]), x -> {
+                tab = idx;
+                scroll = 0;
+                rebuildWidgets();
+            }).bounds(left + 4 + i * tw, top + 4, tw - 2, 18).build();
+            b.active = tab != i;
+            addRenderableWidget(b);
+        }
+        addRenderableWidget(Button.builder(Component.literal("↻"), b -> send("refresh", ""))
+                .bounds(left + w - 22, top + h - 22, 18, 18)
+                .tooltip(Tooltip.create(Component.translatable("ringrealms.screen.refresh"))).build());
+        nameBox = null;
+        if (TABS[tab].equals("overview") && view.head().owner()) {
+            nameBox = new EditBox(font, left + 8, top + h - 22, 160, 18, Component.literal("name"));
+            nameBox.setMaxLength(48);
+            nameBox.setValue(view.head().name());
+            addRenderableWidget(nameBox);
+            addRenderableWidget(Button.builder(Component.translatable("ringrealms.screen.rename"),
+                    b -> send("rename", nameBox.getValue())).bounds(left + 172, top + h - 22, 60, 18).build());
+        }
+        if (TABS[tab].equals("rules")) {
+            addRenderableWidget(Button.builder(Component.translatable("ringrealms.screen.open_editor"),
+                    b -> minecraft.setScreen(new RuleEditorScreen(view, this)))
+                    .bounds(left + 8, top + 30, 160, 20).build());
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        int y = top + 28;
+        switch (TABS[tab]) {
+            case "overview" -> overview(g, y);
+            case "people" -> people(g, y, mx, my);
+            case "work" -> work(g, y);
+            case "policies" -> policies(g, y, mx, my);
+            case "rules" -> rules(g, y + 28);
+            default -> { }
+        }
+        if (!view.head().problem().isEmpty()) {
+            g.drawString(font, view.head().problem(), left + 8, top + h - 34, BAD);
+        }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+        super.renderBackground(g, mx, my, pt);
+        g.fill(left, top, left + w, top + h, BG);
+        g.renderOutline(left, top, w, h, 0xFF5A5040);
+    }
+
+    private void overview(GuiGraphics g, int y) {
+        ColonyView.Head hd = view.head();
+        g.drawString(font, hd.name(), left + 8, y, GOLD);
+        g.drawString(font, Component.translatable("ringrealms.screen.level", hd.level(), hd.levelName()),
+                left + 8, y + 12, TEXT);
+        g.drawString(font, Component.translatable("ringrealms.screen.people", hd.population(), hd.beds()),
+                left + 8, y + 24, TEXT);
+        g.drawString(font, Component.translatable("ringrealms.screen.mood", Math.round(hd.mood())), left + 8, y + 36,
+                hd.mood() < 30 ? BAD : hd.mood() > 65 ? GOOD : TEXT);
+        g.drawString(font, Component.translatable("ringrealms.screen.food", String.format("%.1f", hd.foodDays())),
+                left + 8, y + 48, hd.foodDays() < 2 ? BAD : TEXT);
+        g.drawString(font, Component.translatable("ringrealms.screen.policy_budget", hd.complexity(),
+                hd.complexityCap(), hd.points()), left + 8, y + 60, TEXT);
+        int x2 = left + w / 2;
+        g.drawString(font, Component.translatable("ringrealms.screen.stores"), x2, y, GOLD);
+        int i = 0;
+        for (Map.Entry<String, Integer> e : view.lists().stock().entrySet()) {
+            int row = i / 2;
+            int col = i % 2;
+            if (y + 12 + row * 10 > top + h - 40) {
+                break;
+            }
+            String item = e.getKey().contains(":") ? e.getKey().substring(e.getKey().indexOf(':') + 1) : e.getKey();
+            g.drawString(font, e.getValue() + " " + item, x2 + col * 100, y + 12 + row * 10, TEXT);
+            i++;
+        }
+        int by = y + 80;
+        for (String b : view.lists().builds()) {
+            g.drawString(font, font.plainSubstrByWidth(b, w / 2 - 12), left + 8, by, DIM);
+            by += 10;
+        }
+    }
+
+    private void bar(GuiGraphics g, int x, int y, int width, double v) {
+        g.fill(x, y, x + width, y + 5, 0xFF303030);
+        int c = v < 25 ? BAD : v < 50 ? 0xFFE0C060 : GOOD;
+        g.fill(x, y, x + (int) (width * Math.max(0, Math.min(100, v)) / 100), y + 5, c);
+    }
+
+    private void people(GuiGraphics g, int y, int mx, int my) {
+        List<ColonyView.Person> ps = view.lists().people();
+        int listW = w / 2 - 8;
+        int rowsFit = (top + h - 30 - y) / 12;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, ps.size() - rowsFit)));
+        for (int i = 0; i < rowsFit && i + scroll < ps.size(); i++) {
+            ColonyView.Person p = ps.get(i + scroll);
+            int ry = y + i * 12;
+            if (i + scroll == selected) {
+                g.fill(left + 6, ry - 1, left + 6 + listW, ry + 10, PANEL);
+            }
+            g.drawString(font, font.plainSubstrByWidth(p.name(), 70), left + 8, ry, TEXT);
+            g.drawString(font, font.plainSubstrByWidth(p.job(), 60), left + 80, ry, DIM);
+            bar(g, left + 144, ry + 2, listW - 140, p.mood());
+        }
+        if (selected >= ps.size()) {
+            return;
+        }
+        ColonyView.Person p = ps.get(selected);
+        int x = left + w / 2 + 4;
+        g.fill(x - 2, y - 2, left + w - 6, top + h - 28, PANEL);
+        g.drawString(font, p.name(), x, y, GOLD);
+        g.drawString(font, font.plainSubstrByWidth(p.race(), w / 2 - 14), x, y + 10, TEXT);
+        g.drawString(font, Component.translatable("ringrealms.screen.person", p.age(), Math.round(p.health()),
+                p.state()), x, y + 20, p.starvation() > 0 || !p.state().equals("ok") ? BAD : DIM);
+        g.drawString(font, font.plainSubstrByWidth(p.skills(), w / 2 - 14), x, y + 30, DIM);
+        int ny = y + 42;
+        for (Map.Entry<String, Double> n : p.needs().entrySet()) {
+            g.drawString(font, n.getKey(), x, ny, TEXT);
+            bar(g, x + 70, ny + 2, w / 2 - 90, n.getValue());
+            ny += 10;
+        }
+        ny += 2;
+        for (String t : p.thoughts()) {
+            if (ny > top + h - 38) {
+                break;
+            }
+            g.drawString(font, font.plainSubstrByWidth(t, w / 2 - 14), x, ny, t.contains(" -") ? BAD : GOOD);
+            ny += 10;
+        }
+    }
+
+    private void work(GuiGraphics g, int y) {
+        g.drawString(font, Component.translatable("ringrealms.screen.jobs"), left + 8, y, GOLD);
+        int ry = y + 12;
+        for (ColonyView.Job j : view.lists().jobs()) {
+            g.drawString(font, j.name() + ": " + j.workers() + " / " + j.wanted(), left + 8, ry,
+                    j.workers() < j.wanted() ? BAD : TEXT);
+            ry += 10;
+        }
+        int x2 = left + w / 2;
+        g.drawString(font, Component.translatable("ringrealms.screen.places"), x2, y, GOLD);
+        ry = y + 12;
+        for (String p : view.lists().places()) {
+            if (ry > top + h - 36) {
+                break;
+            }
+            g.drawString(font, font.plainSubstrByWidth(p, w / 2 - 10), x2, ry, TEXT);
+            ry += 10;
+        }
+    }
+
+    private void policies(GuiGraphics g, int y, int mx, int my) {
+        rows.clear();
+        List<ColonyView.Policy> ps = view.lists().policies();
+        int rowsFit = (top + h - 40 - y) / 11;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, ps.size() - rowsFit)));
+        String category = "";
+        int ry = y;
+        ColonyView.Policy hover = null;
+        for (int i = scroll; i < ps.size() && ry < top + h - 40; i++) {
+            ColonyView.Policy p = ps.get(i);
+            if (!p.category().equals(category)) {
+                category = p.category();
+                g.drawString(font, category.toUpperCase(java.util.Locale.ROOT), left + 8, ry, GOLD);
+                ry += 11;
+                if (ry >= top + h - 40) {
+                    break;
+                }
+            }
+            boolean locked = p.minLevel() > view.head().level();
+            if (mx >= left + 6 && mx < left + w - 6 && my >= ry - 1 && my < ry + 10) {
+                g.fill(left + 6, ry - 1, left + w - 6, ry + 10, PANEL);
+                hover = p;
+            }
+            g.drawString(font, (p.active() ? "■ " : "□ ") + p.name(), left + 12, ry,
+                    locked ? DIM : p.active() ? GOOD : TEXT);
+            String cost = "cx " + p.complexity() + "   " + (p.points() > 0 ? "+" : "") + p.points() + " pts"
+                    + (locked ? "   level " + p.minLevel() : "");
+            g.drawString(font, cost, left + w - 12 - font.width(cost), ry, p.points() < 0 ? BAD : DIM);
+            rows.add(new Object[] {ry, p.id()});
+            ry += 11;
+        }
+        if (hover != null && !hover.description().isEmpty()) {
+            g.renderTooltip(font, font.split(Component.literal(hover.description()), 200), mx, my);
+        }
+    }
+
+    private void rules(GuiGraphics g, int y) {
+        g.drawString(font, Component.translatable("ringrealms.screen.rules_intro"), left + 8, y, TEXT);
+        int n = view.lists().rules().split("\"name\"", -1).length - 1;
+        g.drawString(font, Component.translatable("ringrealms.screen.rules_count", n), left + 8, y + 12, DIM);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (super.mouseClicked(mx, my, button)) {
+            return true;
+        }
+        int y = top + 28;
+        if (TABS[tab].equals("people") && mx < left + w / 2) {
+            int i = (int) ((my - y + 1) / 12) + scroll;
+            if (my >= y - 1 && i >= 0 && i < view.lists().people().size()) {
+                selected = i;
+                return true;
+            }
+        }
+        if (TABS[tab].equals("policies") && view.head().owner()) {
+            for (Object[] r : rows) {
+                int ry = (int) r[0];
+                if (my >= ry - 1 && my < ry + 10 && mx >= left + 6 && mx < left + w - 6) {
+                    send("policy", (String) r[1]);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        scroll = Math.max(0, scroll - (int) Math.signum(sy));
+        return true;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

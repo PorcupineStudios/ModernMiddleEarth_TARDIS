@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:elf",
+  "name": "Elves of Lindon",
+  "weight": 1,
+  "skill_bonus": {
+    "building": 1
+  },
+  "names": [
+    "Cirdan",
+    "Erestor",
+    "Gildor",
+    "Galdor"
+  ],
+  "home_faction": "lotr_port:high_elf"
+}

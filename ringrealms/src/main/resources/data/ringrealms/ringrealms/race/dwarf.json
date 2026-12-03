@@ -1,0 +1,62 @@
+{
+  "name": "Dwarf",
+  "weight": 2,
+  "scale": 0.8,
+  "adult_age": 30,
+  "lifespan": 250,
+  "food_per_day": 5,
+  "need_rates": {
+    "beauty": 1.2,
+    "recreation": 0.8
+  },
+  "stats": {
+    "strength": {
+      "min": 10,
+      "max": 18
+    },
+    "intelligence": {
+      "min": 6,
+      "max": 14
+    },
+    "charisma": {
+      "min": 3,
+      "max": 11
+    },
+    "wisdom": {
+      "min": 6,
+      "max": 14
+    },
+    "dexterity": {
+      "min": 6,
+      "max": 14
+    }
+  },
+  "passions": {
+    "building": 0.5,
+    "woodcutting": 0.2,
+    "cooking": 0.2,
+    "hauling": 0.3
+  },
+  "job_factors": {
+    "ringrealms:builder": 1.25,
+    "ringrealms:farmer": 0.85
+  },
+  "morality": 0.1,
+  "corruption_resistance": 0.6,
+  "min_temperature": -0.5,
+  "max_temperature": 1.2,
+  "names": [
+    "Balin",
+    "Dain",
+    "Dis",
+    "Farin",
+    "Gror",
+    "Hepa",
+    "Kili",
+    "Loni",
+    "Nar",
+    "Thrain",
+    "Vali",
+    "Frerin"
+  ]
+}

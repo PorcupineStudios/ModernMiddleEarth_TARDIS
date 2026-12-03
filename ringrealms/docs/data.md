@@ -1,0 +1,36 @@
+# Ring Realms data
+
+Every file is `data/<namespace>/ringrealms/<kind>/<id>.json` and reloads with `/reload`. Another mod or a datapack
+adds races, needs and the rest by adding files; it overrides one by using the same id. Ids below are
+`<namespace>:<id>`.
+
+| Kind | Fields (defaults in brackets) |
+|---|---|
+| `race` | `name`, `weight` [1], `skins`, `scale` [1], `adult_age` [18], `lifespan` [80, 0 = never], `food_per_day` [4], `need_rates` (need -> factor), `stats` (stat -> `{min, max}`), `passions` (skill -> chance), `barred_jobs`, `job_factors` (job id -> factor), `morality` [0], `corruption_resistance` [0.5], `nocturnal`, `names`, `schedule`, `min_temperature` [0], `max_temperature` [1.2] |
+| `subrace` | `race`, `name`, `weight` [1, 0 = never rolled], `skill_bonus` (skill -> levels), `names`, `home_faction`, `skins` |
+| `need` | `name`, `decay_per_day` [50], `start` [80], `thoughts` (`{max, min?, thought}`), `races` (empty = all). The need's id path is its key: `food`, `rest`, `recreation`, `social`, `beauty`, `comfort`, `safety`, `temperature` have built-in supplies; others use `ColonySim.needSource` |
+| `thought` | `name`, `mood`, `days` [0 = while its cause holds], `stack` [1], `stack_factor` [0.5] |
+| `job` | `name`, `skill`, `stat`, `place` (`site:<type>`, `room:<type>` or `colony`), `work` (`farm`, `chop`, `cook`, `build`, `haul`, `tend`), `per_worker` (cells for sites, batches a day for rooms), `recipes` (`{consumes, produces, keep?}`), `priority` [50, lower fills first], `default_quota` [-1 = as many as places allow] |
+| `room` | `name`, `kind` (`home`, `work`, `common`), `min_floor` [4], `requires` (`{block: id or #tag, count}`), `rank`, `leisure` |
+| `site` | `name`, `min_area` [9], `max_area` [1024], `requires`, `rank`, `cycle_days` [1], `yields` (`{item, per_cell}`), `crop_from_cells` (yield from the crop growing in it) |
+| `crop` | `block`, `yields`, `seed` |
+| `level` | `level`, `name`, `population`, `rooms` (room type -> count), `complexity` (policy cap), `points` |
+| `policy` | `name`, `description`, `category`, `complexity` [1], `points` [0, positive gives, negative costs], `min_level` [1], `group` (one per group), `modifiers` (`work_speed`, `food_use`, `rest_decay`, `recreation`, `social`, `safety`, `immigration`, `skill_gain`, `beauty`), `thought`, `moral` (-1..1: how much good or evil colonists like it) |
+| `schedule` | `slots` (`{from: hour after sunrise, activity: sleep/work/eat/leisure}`) |
+| `rule_blocks` | block type -> colony level that unlocks it |
+| `settings` | `ringrealms:colony` only: `sim`, `food`, `mood`, `immigration`, `work` (see `def/Settings.java`) |
+
+Block tags: `ringrealms:quality` (raises room quality), `ringrealms:cooking`, `ringrealms:storage`.
+
+## Rule programs
+A colony's rules are a list of programs, exported and imported as JSON from the rule editor:
+```json
+[{"name": "Bread", "every_periods": 1, "body": [
+  {"type": "if", "cond": {"type": "compare", "op": "<",
+     "a": {"type": "stock", "item": "minecraft:bread"}, "b": {"type": "num", "value": 20}},
+   "then": [{"type": "set_quota", "job": "ringrealms:cook", "value": {"type": "num", "value": 2}}],
+   "else": [{"type": "set_quota", "job": "ringrealms:cook", "value": {"type": "num", "value": 0}}]}]}]
+```
+Commands: `if`, `set_var`, `set_quota`, `set_target`. Values: `num`, `read` (population, mood, food_days, food,
+hour, day, level, idle, starving, sick, beds_free, season_day), `stock`, `get`, `math` (+ - * / min max), `compare`,
+`logic` (and, or), `not`. At most 32 programs and 256 blocks a colony.

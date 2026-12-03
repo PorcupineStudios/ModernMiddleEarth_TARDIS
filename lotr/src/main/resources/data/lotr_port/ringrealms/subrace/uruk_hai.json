@@ -1,0 +1,14 @@
+{
+  "race": "ringrealms:orc",
+  "name": "Uruk-hai",
+  "weight": 1,
+  "skill_bonus": {
+    "woodcutting": 2
+  },
+  "names": [
+    "Lugdush",
+    "Mauhúr",
+    "Uglúk"
+  ],
+  "home_faction": "lotr_port:isengard"
+}

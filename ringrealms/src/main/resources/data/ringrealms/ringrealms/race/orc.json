@@ -1,0 +1,63 @@
+{
+  "name": "Orc",
+  "weight": 2,
+  "scale": 0.95,
+  "adult_age": 12,
+  "lifespan": 50,
+  "food_per_day": 4,
+  "need_rates": {
+    "beauty": 0.3,
+    "comfort": 0.6,
+    "social": 0.7
+  },
+  "stats": {
+    "strength": {
+      "min": 9,
+      "max": 17
+    },
+    "intelligence": {
+      "min": 3,
+      "max": 11
+    },
+    "charisma": {
+      "min": 2,
+      "max": 10
+    },
+    "wisdom": {
+      "min": 2,
+      "max": 10
+    },
+    "dexterity": {
+      "min": 6,
+      "max": 14
+    }
+  },
+  "passions": {
+    "hauling": 0.4,
+    "woodcutting": 0.5,
+    "building": 0.2
+  },
+  "barred_jobs": [
+    "ringrealms:cook"
+  ],
+  "job_factors": {
+    "ringrealms:farmer": 0.7
+  },
+  "morality": -0.6,
+  "corruption_resistance": 0.3,
+  "nocturnal": true,
+  "min_temperature": -0.5,
+  "max_temperature": 2.0,
+  "names": [
+    "Bolg",
+    "Gorbag",
+    "Grishnak",
+    "Lugdush",
+    "Mauhur",
+    "Muzgash",
+    "Radbug",
+    "Shagrat",
+    "Snaga",
+    "Ufthak"
+  ]
+}

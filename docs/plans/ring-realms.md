@@ -276,7 +276,8 @@ animals eventually.
 
 ## Build order
 
-**Phase 1: one colony's survival** (Aaron: the first piece). Proposed contents:
+**Phase 1: one colony's survival** (Aaron: the first piece). Built 2026-12-03 in `ringrealms/` (see
+`ringrealms/CLAUDE.md`, including what is not verified yet); its GameTests pass. Contents:
 1. The `ringrealms` mod skeleton, saved data, config screen, history events.
 2. Races and subraces from data (two-step roll), stats, skills, passions; a few rare-species hooks with no species
    yet.

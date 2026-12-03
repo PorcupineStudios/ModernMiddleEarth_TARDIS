@@ -1,0 +1,60 @@
+{
+  "name": "Elf",
+  "weight": 1,
+  "scale": 1.05,
+  "adult_age": 50,
+  "lifespan": 0,
+  "food_per_day": 3,
+  "need_rates": {
+    "beauty": 1.4,
+    "rest": 0.6,
+    "temperature": 0.5
+  },
+  "stats": {
+    "strength": {
+      "min": 5,
+      "max": 13
+    },
+    "intelligence": {
+      "min": 9,
+      "max": 17
+    },
+    "charisma": {
+      "min": 8,
+      "max": 16
+    },
+    "wisdom": {
+      "min": 10,
+      "max": 18
+    },
+    "dexterity": {
+      "min": 9,
+      "max": 17
+    }
+  },
+  "passions": {
+    "woodcutting": 0.05,
+    "farming": 0.3,
+    "cooking": 0.3,
+    "building": 0.2
+  },
+  "job_factors": {
+    "ringrealms:forester": 0.6
+  },
+  "morality": 0.6,
+  "corruption_resistance": 0.8,
+  "min_temperature": -0.5,
+  "max_temperature": 2.0,
+  "names": [
+    "Aerin",
+    "Calen",
+    "Elros",
+    "Finrod",
+    "Galion",
+    "Idril",
+    "Lindir",
+    "Miriel",
+    "Orophin",
+    "Tauriel"
+  ]
+}

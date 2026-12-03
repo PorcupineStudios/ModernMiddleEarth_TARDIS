@@ -1,0 +1,13 @@
+{
+  "name": "Curfew",
+  "description": "Indoors at night.",
+  "category": "order",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "modifiers": {
+    "safety": 1.3,
+    "social": 0.85
+  },
+  "thought": "ringrealms:policy_curfew"
+}

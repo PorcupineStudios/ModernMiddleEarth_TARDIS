@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:elf",
+  "name": "Wood-elves",
+  "weight": 1,
+  "skill_bonus": {
+    "farming": 1
+  },
+  "names": [
+    "Galion",
+    "Tauriel",
+    "Feren",
+    "Elros"
+  ],
+  "home_faction": "lotr_port:wood_elf"
+}

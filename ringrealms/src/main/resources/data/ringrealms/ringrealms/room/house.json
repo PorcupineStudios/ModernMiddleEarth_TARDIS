@@ -1,0 +1,11 @@
+{
+  "name": "House",
+  "kind": "home",
+  "min_floor": 4,
+  "requires": [
+    {
+      "block": "#minecraft:beds"
+    }
+  ],
+  "rank": 1
+}

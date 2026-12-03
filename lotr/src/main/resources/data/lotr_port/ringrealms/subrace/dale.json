@@ -1,0 +1,17 @@
+{
+  "race": "ringrealms:man",
+  "name": "Men of Dale",
+  "weight": 1,
+  "skill_bonus": {
+    "building": 1,
+    "cooking": 1
+  },
+  "names": [
+    "Bard",
+    "Brand",
+    "Bain",
+    "Sigrid",
+    "Tilda"
+  ],
+  "home_faction": "lotr_port:dale"
+}

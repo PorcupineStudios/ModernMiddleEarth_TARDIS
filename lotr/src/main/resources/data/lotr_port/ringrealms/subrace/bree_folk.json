@@ -1,0 +1,17 @@
+{
+  "race": "ringrealms:man",
+  "name": "Bree-folk",
+  "weight": 1,
+  "skill_bonus": {
+    "cooking": 2
+  },
+  "names": [
+    "Barliman",
+    "Bob",
+    "Nob",
+    "Harry",
+    "Mat",
+    "Bill"
+  ],
+  "home_faction": "lotr_port:bree"
+}

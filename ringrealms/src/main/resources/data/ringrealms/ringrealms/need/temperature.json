@@ -1,0 +1,11 @@
+{
+  "name": "Temperature",
+  "decay_per_day": 40,
+  "start": 80,
+  "thoughts": [
+    {
+      "max": 25,
+      "thought": "ringrealms:too_cold_or_hot"
+    }
+  ]
+}

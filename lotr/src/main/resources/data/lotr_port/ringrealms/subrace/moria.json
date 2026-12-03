@@ -1,0 +1,14 @@
+{
+  "race": "ringrealms:orc",
+  "name": "Goblins of Moria",
+  "weight": 2,
+  "skill_bonus": {
+    "building": 1
+  },
+  "names": [
+    "Durbûrz",
+    "Bolg",
+    "Azog"
+  ],
+  "home_faction": "lotr_port:gundabad"
+}

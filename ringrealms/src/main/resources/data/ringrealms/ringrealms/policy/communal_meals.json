@@ -1,0 +1,13 @@
+{
+  "name": "Communal meals",
+  "description": "Eat together in the hall.",
+  "category": "food",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "modifiers": {
+    "social": 1.25,
+    "food_use": 0.95
+  },
+  "thought": "ringrealms:policy_communal_meals"
+}

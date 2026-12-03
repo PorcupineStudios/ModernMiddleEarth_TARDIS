@@ -1,0 +1,12 @@
+{
+  "name": "Gardens and flowers",
+  "description": "Time spent on beauty.",
+  "category": "society",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "modifiers": {
+    "beauty": 1.4,
+    "work_speed": 0.97
+  }
+}

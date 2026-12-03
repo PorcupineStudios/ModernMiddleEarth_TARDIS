@@ -1,0 +1,16 @@
+{
+  "name": "Beauty",
+  "decay_per_day": 20,
+  "start": 60,
+  "thoughts": [
+    {
+      "max": 20,
+      "thought": "ringrealms:ugly_surroundings"
+    },
+    {
+      "max": 100,
+      "thought": "ringrealms:beautiful_surroundings",
+      "min": 80
+    }
+  ]
+}

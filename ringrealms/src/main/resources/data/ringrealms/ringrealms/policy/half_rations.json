@@ -1,0 +1,13 @@
+{
+  "name": "Half rations",
+  "description": "Stretch the stores.",
+  "category": "food",
+  "complexity": 1,
+  "points": 1,
+  "min_level": 1,
+  "modifiers": {
+    "food_use": 0.6
+  },
+  "thought": "ringrealms:policy_half_rations",
+  "group": "rations"
+}

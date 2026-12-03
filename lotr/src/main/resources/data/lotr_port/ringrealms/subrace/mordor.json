@@ -1,0 +1,15 @@
+{
+  "race": "ringrealms:orc",
+  "name": "Mordor orcs",
+  "weight": 3,
+  "skill_bonus": {
+    "hauling": 2
+  },
+  "names": [
+    "Gorbag",
+    "Shagrat",
+    "Snaga",
+    "Radbug"
+  ],
+  "home_faction": "lotr_port:mordor"
+}

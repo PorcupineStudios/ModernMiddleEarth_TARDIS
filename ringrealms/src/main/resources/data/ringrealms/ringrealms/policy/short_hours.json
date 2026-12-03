@@ -1,0 +1,14 @@
+{
+  "name": "Short hours",
+  "description": "Less work, more leisure.",
+  "category": "labour",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "modifiers": {
+    "work_speed": 0.85,
+    "recreation": 1.3
+  },
+  "thought": "ringrealms:policy_short_hours",
+  "group": "hours"
+}
