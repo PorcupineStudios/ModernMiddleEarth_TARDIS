@@ -210,7 +210,7 @@ public final class ColonySim {
     }
 
     private static boolean hasRoom(Colony colony, String kind) {
-        for (Room r : colony.rooms) {
+        for (Room r : colony.openRooms()) {
             RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
             if (t != null && t.kind().equals(kind)) {
                 return true;
@@ -529,8 +529,8 @@ public final class ColonySim {
         if (t == null) {
             return true;
         }
-        return job.atRoom() ? colony.rooms.stream().anyMatch(r -> r.type().equals(t))
-                : colony.sites.stream().anyMatch(x -> x.type.equals(t));
+        return job.atRoom() ? colony.openRooms().stream().anyMatch(r -> r.type().equals(t))
+                : colony.openSites().stream().anyMatch(x -> x.type.equals(t));
     }
 
     private static void gainSkill(Colony colony, Colonist c, JobDef job, double workDays, Settings s) {
@@ -546,14 +546,17 @@ public final class ColonySim {
      */
     private static void siteWork(Colony colony, JobDef job, double units, double days, double haul) {
         ResourceLocation siteType = job.placeType().orElse(null);
-        List<Site> sites = colony.sites.stream().filter(x -> x.type.equals(siteType)).toList();
+        List<Site> sites = colony.openSites().stream().filter(x -> x.type.equals(siteType)).toList();
         SiteTypeDef def = siteType == null ? null : Defs.SITES.entries().get(siteType);
         if (sites.isEmpty() || def == null || days <= 0) {
             return;
         }
-        double workers = units / days / sites.size();
+        // workers spread over the sites by how many each fits (its plaque may limit it)
+        double all = units / days;
+        double fits = sites.stream().mapToInt(x -> Assign.siteCapacity(colony, x, job)).sum();
         double cycle = Math.max(0.05, def.cycleDays());
         for (Site site : sites) {
+            double workers = fits <= 0 ? 0 : all * Assign.siteCapacity(colony, site, job) / fits;
             double tended = Math.min(site.cells.size(), job.perWorker() * workers);
             site.workedCells = (int) Math.round(tended);
             site.progress += days;
@@ -582,7 +585,7 @@ public final class ColonySim {
     /** A room job: batches a day of its recipes, while inputs last and the targets aren't met. */
     private static void roomWork(Colony colony, JobDef job, double units) {
         ResourceLocation roomType = job.placeType().orElse(null);
-        if (colony.rooms.stream().noneMatch(r -> r.type().equals(roomType))) {
+        if (colony.openRooms().stream().noneMatch(r -> r.type().equals(roomType))) {
             return;
         }
         double batches = units * job.perWorker() + colony.vars.getOrDefault("_carry:" + job.name(), 0.0);
@@ -672,7 +675,7 @@ public final class ColonySim {
         for (LevelDef l : Defs.levels()) {
             boolean ok = pop >= l.population();
             for (Map.Entry<ResourceLocation, Integer> r : l.rooms().entrySet()) {
-                long n = colony.rooms.stream().filter(x -> x.type().equals(r.getKey())).count();
+                long n = colony.openRooms().stream().filter(x -> x.type().equals(r.getKey())).count();
                 ok &= n >= r.getValue();
             }
             if (ok) {

@@ -60,15 +60,17 @@ public final class Colony {
             Codec.LONG.optionalFieldOf("next_immigrant", 0L).forGetter(c -> c.nextImmigrant),
             Codec.INT.optionalFieldOf("steps", 0).forGetter(c -> c.steps),
             Codec.INT.optionalFieldOf("next_place_id", 1).forGetter(c -> c.nextPlaceId),
-            Progress.CODEC.forGetter(c -> new Progress(c.research, c.machines)))
+            Progress.CODEC.forGetter(c -> new Progress(c.research, c.machines,
+                    c.controls.values().stream().filter(pc -> !pc.isDefault()).toList())))
             .apply(i, Colony::new));
 
     /** Research and machines (phase 2), a group of its own (codecs hold at most 16 fields). */
-    public record Progress(ResearchState research, List<MachinePost> machines) {
+    public record Progress(ResearchState research, List<MachinePost> machines, List<PlaceControl> controls) {
         static final MapCodec<Progress> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ResearchState.CODEC.optionalFieldOf("research").forGetter(p -> java.util.Optional.of(p.research)),
-                MachinePost.CODEC.listOf().optionalFieldOf("machines", List.of()).forGetter(Progress::machines))
-                .apply(i, (r, m) -> new Progress(r.orElseGet(ResearchState::new), m)));
+                MachinePost.CODEC.listOf().optionalFieldOf("machines", List.of()).forGetter(Progress::machines),
+                PlaceControl.CODEC.listOf().optionalFieldOf("place_controls", List.of()).forGetter(Progress::controls))
+                .apply(i, (r, m, pc) -> new Progress(r.orElseGet(ResearchState::new), m, pc)));
     }
 
     public final Charter charter;
@@ -94,6 +96,8 @@ public final class Colony {
     public int nextPlaceId;
     public final ResearchState research;
     public final List<MachinePost> machines;
+    /** What the player set on each building's plaque, by place id. */
+    public final Map<Integer, PlaceControl> controls = new HashMap<>();
     /** Not saved: whether a player sees the colony right now. */
     public transient boolean seen;
 
@@ -120,12 +124,13 @@ public final class Colony {
         this.nextPlaceId = nextPlaceId;
         this.research = progress.research();
         this.machines = new ArrayList<>(progress.machines());
+        progress.controls().forEach(pc -> controls.put(pc.id, pc));
     }
 
     public Colony(Charter charter, String name) {
         this(charter, name, 1, List.of(), List.of(), List.of(), new Stock(), List.of(),
                 new Rules(List.of(), Map.of(), Map.of(), Map.of()), List.of(), charter.founded(), -1,
-                charter.founded(), 0, 1, new Progress(new ResearchState(), List.of()));
+                charter.founded(), 0, 1, new Progress(new ResearchState(), List.of(), List.of()));
     }
 
     public UUID id() {
@@ -146,6 +151,26 @@ public final class Colony {
 
     public Optional<Room> room(int id) {
         return rooms.stream().filter(r -> r.id() == id).findFirst();
+    }
+
+    /** The player's settings for a place (a shared default when none were made; change only via {@link #edit}). */
+    public PlaceControl control(int placeId) {
+        PlaceControl pc = controls.get(placeId);
+        return pc == null ? new PlaceControl(placeId) : pc;
+    }
+
+    public PlaceControl edit(int placeId) {
+        return controls.computeIfAbsent(placeId, PlaceControl::new);
+    }
+
+    /** Rooms in use (not closed on their plaque). */
+    public List<Room> openRooms() {
+        return rooms.stream().filter(r -> control(r.id()).open).toList();
+    }
+
+    /** Sites in use (not closed on their plaque). */
+    public List<Site> openSites() {
+        return sites.stream().filter(s -> control(s.id).open).toList();
     }
 
     public int newPlaceId() {

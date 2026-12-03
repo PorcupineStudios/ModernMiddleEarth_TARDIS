@@ -26,7 +26,7 @@ public final class Assign {
                 continue;
             }
             Room r = c.home >= 0 ? colony.room(c.home).orElse(null) : null;
-            if (r == null || !isHome(r) || used.getOrDefault(r.id(), 0) >= r.beds().size()) {
+            if (r == null || !isHome(r) || !mayLive(colony, r, c) || used.getOrDefault(r.id(), 0) >= r.beds().size()) {
                 c.home = -1;
             } else {
                 used.merge(r.id(), 1, Integer::sum);
@@ -36,8 +36,8 @@ public final class Assign {
             if (!c.alive || c.home >= 0) {
                 continue;
             }
-            for (Room r : colony.rooms) {
-                if (isHome(r) && used.getOrDefault(r.id(), 0) < r.beds().size()) {
+            for (Room r : colony.openRooms()) {
+                if (isHome(r) && mayLive(colony, r, c) && used.getOrDefault(r.id(), 0) < r.beds().size()) {
                     c.home = r.id();
                     used.merge(r.id(), 1, Integer::sum);
                     break;
@@ -46,13 +46,19 @@ public final class Assign {
         }
     }
 
+    /** The room is in use and its plaque lets the colonist's race live there. */
+    private static boolean mayLive(Colony colony, Room r, Colonist c) {
+        var pc = colony.control(r.id());
+        return pc.open && pc.mayLive(c.who.race());
+    }
+
     private static boolean isHome(Room r) {
         RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
         return t != null && t.home();
     }
 
     public static int beds(Colony colony) {
-        return colony.rooms.stream().filter(Assign::isHome).mapToInt(r -> r.beds().size()).sum();
+        return colony.openRooms().stream().filter(Assign::isHome).mapToInt(r -> r.beds().size()).sum();
     }
 
     public static int freeBeds(Colony colony) {
@@ -72,25 +78,34 @@ public final class Assign {
         return job.defaultQuota() >= 0 ? Math.min(job.defaultQuota(), capacity) : capacity;
     }
 
+    /** Workers one work room fits. */
+    public static final int ROOM_WORKERS = 2;
+
+    /** Workers one site fits: its cells over what a worker tends, under its plaque's limit. */
+    public static int siteCapacity(Colony colony, Site s, JobDef job) {
+        return colony.control(s.id).cap((int) Math.ceil(s.cells.size() / Math.max(1.0, job.perWorker())));
+    }
+
     public static int capacity(Colony colony, JobDef job) {
         ResourceLocation place = job.placeType().orElse(null);
         if (job.atSite()) {
             int n = 0;
-            for (Site s : colony.sites) {
+            for (Site s : colony.openSites()) {
                 if (s.type.equals(place)) {
-                    n += (int) Math.ceil(s.cells.size() / Math.max(1.0, job.perWorker()));
+                    n += siteCapacity(colony, s, job);
                 }
             }
             return n;
         }
         if (job.atRoom()) {
-            return 2 * (int) colony.rooms.stream().filter(r -> r.type().equals(place)).count();
+            return colony.openRooms().stream().filter(r -> r.type().equals(place))
+                    .mapToInt(r -> colony.control(r.id()).cap(ROOM_WORKERS)).sum();
         }
         return switch (job.work()) {
             case "build" -> colony.builds.isEmpty() ? 0 : 4;
             case "operate" -> colony.machines.size();
             case "repair" -> colony.machines.isEmpty() ? 0 : 2;
-            case "haul" -> colony.sites.isEmpty() ? 0 : 4;
+            case "haul" -> colony.openSites().isEmpty() ? 0 : 4;
             default -> 2;
         };
     }

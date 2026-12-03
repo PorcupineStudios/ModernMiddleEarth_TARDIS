@@ -11,6 +11,7 @@ import com.porcupinestudios.ringrealms.state.Colony;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,6 +28,36 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class RRNet {
     /** Set by the client entry: opens or refreshes the colony screen. Common code never names client classes. */
     public static Consumer<ColonyView> clientView = v -> { };
+    /** Set by the client entry: opens or refreshes a Building Plaque's screen. */
+    public static Consumer<PlaqueView> clientPlaque = v -> { };
+
+    public record PlaqueViewPayload(PlaqueView view) implements CustomPacketPayload {
+        public static final Type<PlaqueViewPayload> TYPE = new Type<>(RingRealms.id("plaque_view"));
+        public static final StreamCodec<FriendlyByteBuf, PlaqueViewPayload> CODEC = ByteBufCodecs
+                .fromCodec(PlaqueView.CODEC).<FriendlyByteBuf>cast().map(PlaqueViewPayload::new, PlaqueViewPayload::view);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** A change on a plaque's screen; see {@link Plaques#apply}. */
+    public record PlaqueActionPayload(UUID colony, BlockPos plaque, String action, String arg)
+            implements CustomPacketPayload {
+        public static final Type<PlaqueActionPayload> TYPE = new Type<>(RingRealms.id("plaque_action"));
+        public static final StreamCodec<FriendlyByteBuf, PlaqueActionPayload> CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, PlaqueActionPayload::colony,
+                BlockPos.STREAM_CODEC, PlaqueActionPayload::plaque,
+                ByteBufCodecs.stringUtf8(32), PlaqueActionPayload::action,
+                ByteBufCodecs.stringUtf8(256), PlaqueActionPayload::arg,
+                PlaqueActionPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 
     public record ViewPayload(ColonyView view) implements CustomPacketPayload {
         public static final Type<ViewPayload> TYPE = new Type<>(RingRealms.id("colony_view"));
@@ -63,6 +94,10 @@ public final class RRNet {
                     (p, ctx) -> ctx.enqueueWork(() -> clientView.accept(p.view())));
             r.playToServer(ActionPayload.TYPE, ActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> act((ServerPlayer) ctx.player(), p)));
+            r.playToClient(PlaqueViewPayload.TYPE, PlaqueViewPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> clientPlaque.accept(p.view())));
+            r.playToServer(PlaqueActionPayload.TYPE, PlaqueActionPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> plaque((ServerPlayer) ctx.player(), p)));
         });
     }
 
@@ -72,6 +107,35 @@ public final class RRNet {
 
     public static void open(ServerPlayer player, Colony colony) {
         send(player, colony, null);
+    }
+
+    public static void openPlaque(ServerPlayer player, Colony colony, BlockPos plaque, String problem) {
+        PacketDistributor.sendToPlayer(player, new PlaqueViewPayload(Plaques.view(player.serverLevel(), colony, plaque,
+                mayManage(player, colony), problem)));
+    }
+
+    private static void plaque(ServerPlayer player, PlaqueActionPayload p) {
+        Colonies all = Colonies.get(player.getServer());
+        Colony colony = all.get(p.colony()).orElse(null);
+        // the plaque must be loaded, in the colony's world and within reach
+        if (colony == null || !colony.charter.dimension().equals(player.level().dimension())
+                || player.distanceToSqr(p.plaque().getCenter()) > 64 * 64) {
+            return;
+        }
+        String problem = null;
+        if (p.action().equals("open_colony")) {
+            open(player, colony);
+            return;
+        }
+        if (!p.action().equals("refresh")) {
+            if (!mayManage(player, colony)) {
+                problem = "Only the colony's owner can change it.";
+            } else {
+                problem = Plaques.apply(player.serverLevel(), colony, p.plaque(), p.action(), p.arg());
+                all.setDirty();
+            }
+        }
+        openPlaque(player, colony, p.plaque(), problem);
     }
 
     private static void send(ServerPlayer player, Colony colony, String problem) {

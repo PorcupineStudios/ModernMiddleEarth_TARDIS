@@ -21,6 +21,16 @@ public final class RRClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(RRContent.COLONIST.get(), ColonistRenderer::new));
         RRNet.clientView = RRClient::view;
+        RRNet.clientPlaque = RRClient::plaque;
+    }
+
+    private static void plaque(com.porcupinestudios.ringrealms.net.PlaqueView view) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof PlaqueScreen s && s.plaque().equals(view.plaque())) {
+            s.update(view);
+        } else {
+            mc.setScreen(new PlaqueScreen(view));
+        }
     }
 
     private static void view(ColonyView view) {

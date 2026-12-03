@@ -163,7 +163,7 @@ public class ActivityGoal extends Goal {
     /** A cell of one of the job's sites with work to do, tried a few at random (cheap each tick). */
     private BlockPos findCell(ServerLevel level, Colony colony, JobDef def, CellTest test) {
         ResourceLocation type = def.placeType().orElse(null);
-        List<Site> sites = colony.sites.stream().filter(s -> s.type.equals(type)).toList();
+        List<Site> sites = colony.openSites().stream().filter(s -> s.type.equals(type)).toList();
         if (sites.isEmpty()) {
             return null;
         }

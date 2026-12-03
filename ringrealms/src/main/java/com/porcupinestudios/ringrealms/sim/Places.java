@@ -24,6 +24,8 @@ public final class Places {
      * ({@link PlaqueBlock#starts}) is in a closed room of a known type, else a fenced site. Returns what happened.
      */
     public static Component mark(ServerLevel level, Colony colony, BlockPos plaque) {
+        // measuring again keeps the place's id, so its plaque settings stay
+        int id = placeId(colony, plaque).orElseGet(colony::newPlaceId);
         colony.rooms.removeIf(r -> r.marker().equals(plaque));
         colony.sites.removeIf(s -> s.marker.equals(plaque));
         RoomScan.Result room = scanRoom(level, plaque);
@@ -32,7 +34,7 @@ public final class Places {
             if (type.isEmpty()) {
                 return Component.translatable("ringrealms.room.no_type", room.floor());
             }
-            colony.rooms.add(new Room(colony.newPlaceId(), type.get(), plaque, room.min(), room.max(), room.floor(),
+            colony.rooms.add(new Room(id, type.get(), plaque, room.min(), room.max(), room.floor(),
                     room.beds(), room.doors(), RoomScan.quality(room)));
             return Component.translatable("ringrealms.room.marked", name(type.get(), true), room.floor(),
                     room.beds().size());
@@ -46,7 +48,7 @@ public final class Places {
             return Component.translatable("ringrealms.site.no_type", site.floor().size());
         }
         List<Long> cells = site.floor().stream().map(BlockPos::asLong).toList();
-        colony.sites.add(new Site(colony.newPlaceId(), type.get(), plaque, cells, SiteScan.crop(site), 0, 0, 0));
+        colony.sites.add(new Site(id, type.get(), plaque, cells, SiteScan.crop(site), 0, 0, 0));
         return Component.translatable("ringrealms.site.marked", name(type.get(), false), cells.size());
     }
 
@@ -73,6 +75,27 @@ public final class Places {
             first = first == null ? r : first;
         }
         return first;
+    }
+
+    /** The id of the room or site a plaque registered. */
+    public static Optional<Integer> placeId(Colony colony, BlockPos plaque) {
+        for (Room r : colony.rooms) {
+            if (r.marker().equals(plaque)) {
+                return Optional.of(r.id());
+            }
+        }
+        for (Site s : colony.sites) {
+            if (s.marker.equals(plaque)) {
+                return Optional.of(s.id);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** What a place is called: its plaque name, else its type's name. */
+    public static String title(Colony colony, int id, ResourceLocation type, boolean room) {
+        String n = colony.control(id).name;
+        return n.isEmpty() ? name(type, room) : n;
     }
 
     public static String name(ResourceLocation type, boolean room) {
@@ -114,6 +137,7 @@ public final class Places {
 
     /** Forgets a room or site whose marker was broken. */
     public static boolean unmark(Colony colony, BlockPos marker) {
+        placeId(colony, marker).ifPresent(colony.controls::remove);
         return colony.rooms.removeIf(r -> r.marker().equals(marker)) | colony.sites.removeIf(s -> s.marker.equals(marker));
     }
 }

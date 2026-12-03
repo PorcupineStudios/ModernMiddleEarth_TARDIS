@@ -14,11 +14,11 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `rules/` | Pure logic with unit tests: `WeightedRoll`, `Mood`, `Starvation`, `PolicyBudget`, `WorkMath`; `rules/block/` the rule blocks (`Expr`, `Stmt`, `RuleProgram` with JSON import and export) |
 | `state/` | Saved state: `Colonies` (SavedData `ringrealms_colonies`, `dataVersion` 1), `Colony`, `Colonist`, `Room`, `Site`, `Stock`, `BuildOrder` |
 | `sim/` | The simulation: `ColonySim` (one step: needs, eating, starvation, mood, breaks, work, immigration, rules, levels), `Assign` (homes and jobs), `CatchUp`, `Bodies`, `Schedules`, `Building`, `Places`, `Founding`, `Recruit`, `Policies`, `ColonyTicker`; phase 2: `Research` (points, unlocks, perks), `Machines` (machine posts), `ColonyConditions` (shared condition types), `CreateCompat` |
-| `world/` | Town Hall, Building Plaque and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |
+| `world/` | Town Hall, Building Plaque (its screen: `client/PlaqueScreen`, `net/Plaques`; settings in `state/PlaceControl`) and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen`, `RuleEditorScreen`, `ColonistRenderer` |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -35,7 +35,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (13 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (14 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0) and build their own rooms and farms so the real scans run.

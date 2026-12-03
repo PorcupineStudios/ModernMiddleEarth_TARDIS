@@ -2,6 +2,7 @@ package com.porcupinestudios.ringrealms.world;
 
 import com.mojang.serialization.MapCodec;
 import com.porcupinestudios.ringrealms.def.Defs;
+import com.porcupinestudios.ringrealms.net.RRNet;
 import com.porcupinestudios.ringrealms.sim.Places;
 import com.porcupinestudios.ringrealms.state.Colonies;
 import com.porcupinestudios.ringrealms.state.Colony;
@@ -34,7 +35,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The Building Plaque: hung on a wall or a fence, it registers the room or the fenced work site it belongs to with
  * the nearest colony its placer runs. It may hang inside, or outside on the wall or fence (then the place behind it,
- * or behind a door beside it, is measured). Using it measures again; breaking it forgets the place.
+ * or behind a door beside it, is measured). Using it opens its screen, which controls the building; breaking it
+ * forgets the place.
  */
 public class PlaqueBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PlaqueBlock> CODEC = simpleCodec(PlaqueBlock::new);
@@ -139,11 +141,24 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
         }
     }
 
+    /** Opens the plaque's screen (measuring first if nothing is registered here yet). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level instanceof ServerLevel sl && player instanceof ServerPlayer p) {
-            mark(sl, pos, p);
+            Optional<Colony> c = Colonies.get(sl.getServer()).near(sl.dimension(), pos,
+                    Defs.settings().sim().colonyRadius());
+            if (c.isEmpty()) {
+                p.displayClientMessage(Component.translatable("ringrealms.marker.no_colony"), true);
+            } else {
+                String problem = null;
+                if (Places.placeId(c.get(), pos).isEmpty() && colony(sl, pos, p).isPresent()) {
+                    Component r = Places.mark(sl, c.get(), pos);
+                    Colonies.get(sl.getServer()).setDirty();
+                    problem = Places.placeId(c.get(), pos).isPresent() ? null : r.getString();
+                }
+                RRNet.openPlaque(p, c.get(), pos, problem);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
