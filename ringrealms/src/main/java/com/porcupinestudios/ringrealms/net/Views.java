@@ -66,12 +66,12 @@ public final class Views {
         }
         List<String> places = new ArrayList<>();
         for (Room r : colony.rooms) {
-            places.add(Places.name(r.type(), true) + " (" + r.floor() + " floor, " + r.beds().size() + " beds, quality "
-                    + Math.round(r.quality()) + ")");
+            places.add(Places.title(colony, r.id(), r.type(), true) + " (" + r.floor() + " floor, " + r.beds().size()
+                    + " beds, quality " + Math.round(r.quality()) + ")" + state(colony, r.id()));
         }
         for (Site s : colony.sites) {
-            places.add(Places.name(s.type, false) + " (" + s.cells.size() + " blocks"
-                    + (s.crop == null ? "" : ", " + s.crop.getPath()) + ")");
+            places.add(Places.title(colony, s.id, s.type, false) + " (" + s.cells.size() + " blocks"
+                    + (s.crop == null ? "" : ", " + s.crop.getPath()) + ")" + state(colony, s.id));
         }
         List<ColonyView.Job> jobs = new ArrayList<>();
         Defs.JOBS.entries().entrySet().stream()
@@ -101,6 +101,12 @@ public final class Views {
                 });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
                 blocks, places, jobs, builds, research));
+    }
+
+    /** A place's state as the colony screen lists it: closed on its plaque, or needing mending. */
+    private static String state(Colony colony, int id) {
+        var pc = colony.control(id);
+        return !pc.problem.isEmpty() ? " - not in use: " + pc.problem : !pc.open ? " - closed" : "";
     }
 
     private static ColonyView.Person person(Colony colony, Colonist c, long now) {

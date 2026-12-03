@@ -96,4 +96,14 @@ class RuleTreeEditTest {
         RuleTreeEdit.remove(p, null, p.get(0));
         assertEquals(0, p.size());
     }
+
+    @Test
+    void deepNestingIsRefused() {
+        String deep = "{\"type\":\"not\",\"a\":".repeat(5000) + "{\"type\":\"num\",\"value\":1}"
+                + "}".repeat(5000);
+        String text = "[{\"name\":\"P\",\"body\":[{\"type\":\"set_var\",\"name\":\"x\",\"value\":" + deep
+                + "}]}]";
+        assertTrue(RuleProgram.fromJson(text).error().isPresent());
+        assertTrue(RuleProgram.fromJson(PROGRAM).isSuccess());
+    }
 }
