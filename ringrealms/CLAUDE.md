@@ -45,5 +45,8 @@ matrix entry. Tests set `Defs.overrideSettings` (hall gap
   (2026-12-03), but no schematic has been ordered in a game. Blueprints from `structure:<id>` and `file:<path>` are
   tested.
 - A machine post wired to a real Create clutch: the post's signal is tested, the clutch is Create's own behaviour.
-- The screens and the renderer have not been opened in a client.
+- The screens (colony, plaque, drag-and-drop rule editor) and the renderer have not been opened in a client; the
+  editor's tree edits are unit-tested (`RuleTreeEditTest`), the plaque's controls GameTested (`PlaqueTests`).
+- Known debt from the 2026-12-03 audit: need supply numbers in `ColonySim.supply`, newcomer rolls in `Recruit`
+  (passion and skill odds) and the rule reading `season_day` (96-day year) are still Java constants, not data.
 - Bodies' visible work (`ActivityGoal`) is not GameTested; only their spawning is.
