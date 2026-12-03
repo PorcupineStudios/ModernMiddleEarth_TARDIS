@@ -185,33 +185,6 @@ public final class RoomScan {
         return n;
     }
 
-    /** The best fitting room type, if any. */
-    public static Optional<ResourceLocation> type(Result room) {
-        return type(room, t -> true);
-    }
-
-    /** The best room type the room fits, among those {@code allowed} (types still locked by research are not). */
-    public static Optional<ResourceLocation> type(Result room, java.util.function.Predicate<ResourceLocation> allowed) {
-        ResourceLocation best = null;
-        int bestRank = Integer.MIN_VALUE;
-        for (Map.Entry<ResourceLocation, RoomTypeDef> e : Defs.ROOMS.entries().entrySet()) {
-            RoomTypeDef t = e.getValue();
-            if (room.floor() < t.minFloor() || !allowed.test(e.getKey())) {
-                continue;
-            }
-            boolean ok = true;
-            for (RoomTypeDef.Requirement r : t.requires()) {
-                ok &= count(room.contents(), r) >= r.count();
-            }
-            int rank = t.rank() * 100 + t.requires().size();
-            if (ok && (rank > bestRank || rank == bestRank && e.getKey().toString().compareTo(best.toString()) < 0)) {
-                best = e.getKey();
-                bestRank = rank;
-            }
-        }
-        return Optional.ofNullable(best);
-    }
-
     /** 0-100: size up to 16 floor cells gives 40, quality blocks 6 each up to 60. */
     public static double quality(Result room) {
         return Math.min(40, room.floor() * 2.5) + Math.min(60, room.qualityBlocks() * 6);

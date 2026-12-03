@@ -11,5 +11,8 @@
       "count": 2
     }
   ],
-  "rank": 2
+  "rank": 2,
+  "category": "ringrealms:learning",
+  "icon": "minecraft:lectern",
+  "description": "Scholars research here, using paper and books from the stores."
 }

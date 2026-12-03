@@ -10,5 +10,8 @@
       "block": "minecraft:crafting_table"
     }
   ],
-  "rank": 2
+  "rank": 2,
+  "category": "ringrealms:work",
+  "icon": "minecraft:smithing_table",
+  "description": "Craftsmen make tools and parts."
 }

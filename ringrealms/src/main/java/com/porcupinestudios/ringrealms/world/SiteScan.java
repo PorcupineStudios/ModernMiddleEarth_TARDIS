@@ -113,33 +113,6 @@ public final class SiteScan {
         return new Result(true, "", floor, contents);
     }
 
-    public static Optional<ResourceLocation> type(Result site) {
-        return type(site, t -> true);
-    }
-
-    /** The best site type, among those {@code allowed} (types still locked by research are not). */
-    public static Optional<ResourceLocation> type(Result site, java.util.function.Predicate<ResourceLocation> allowed) {
-        ResourceLocation best = null;
-        int bestRank = Integer.MIN_VALUE;
-        for (Map.Entry<ResourceLocation, SiteTypeDef> e : Defs.SITES.entries().entrySet()) {
-            SiteTypeDef t = e.getValue();
-            int area = site.floor().size();
-            if (area < t.minArea() || area > t.maxArea() || !allowed.test(e.getKey())) {
-                continue;
-            }
-            boolean ok = true;
-            for (RoomTypeDef.Requirement r : t.requires()) {
-                ok &= RoomScan.count(site.contents(), r) >= r.count();
-            }
-            int rank = t.rank() * 100 + t.requires().size();
-            if (ok && (rank > bestRank || rank == bestRank && e.getKey().toString().compareTo(best.toString()) < 0)) {
-                best = e.getKey();
-                bestRank = rank;
-            }
-        }
-        return Optional.ofNullable(best);
-    }
-
     /** The crop growing most in the site (a block with a crop file), if any. */
     public static Optional<ResourceLocation> crop(Result site) {
         ResourceLocation best = null;

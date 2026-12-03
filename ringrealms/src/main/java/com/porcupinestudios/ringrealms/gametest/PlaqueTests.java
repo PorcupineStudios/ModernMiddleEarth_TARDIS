@@ -50,9 +50,9 @@ public final class PlaqueTests {
             settle(c, MAN, 2, level.getGameTime(), random);
             settle(c, HOBBIT, 2, level.getGameTime(), random);
             BlockPos home = house(h, 4, 4, 4);
-            Places.mark(level, c, home);
+            ColonyTests.choose(level, c, home, ColonyTests.HOUSE);
             BlockPos field = farm(h, 4, 22, 12, Blocks.WHEAT.defaultBlockState());
-            Places.mark(level, c, field);
+            ColonyTests.choose(level, c, field, ColonyTests.FARM);
             check(c.rooms.size() == 1 && c.sites.size() == 1, "house and farm not registered");
             Assign.homes(c);
             check(housed(c, MAN) == 2 && housed(c, HOBBIT) == 2, "not everyone housed");

@@ -3,6 +3,8 @@ package com.porcupinestudios.ringrealms.def;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * A work site type ({@code ringrealms/site/<id>.json}): a fenced area outside (a farm, orchard, forestry, ranch),
@@ -12,14 +14,16 @@ import java.util.List;
  * @param minArea fewest cells
  * @param maxArea most cells (the fill stops beyond, and the area doesn't count as fenced)
  * @param requires blocks on (or one above) the floor, and how many
- * @param rank which wins when several fit
+ * @param rank its place in its tab (higher first)
  * @param cycleDays for farms: days a crop takes to ripen when unseen (seen crops grow by the game's own ticks)
  * @param yields per worked cell and cycle: items gathered (a farm reads its crop from the cells instead when
  *               {@code crop_from_cells} is set)
  * @param cropFromCells farms: yields come from the crops growing in the cells
+ * @param category, description, icon, policies, minLevel as for rooms ({@link RoomTypeDef})
  */
 public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDef.Requirement> requires, int rank,
-        double cycleDays, List<Yield> yields, boolean cropFromCells) {
+        double cycleDays, List<Yield> yields, boolean cropFromCells, ResourceLocation category, String description,
+        Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel) {
     public static final Codec<SiteTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(SiteTypeDef::name),
             Codec.INT.optionalFieldOf("min_area", 9).forGetter(SiteTypeDef::minArea),
@@ -29,7 +33,12 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
             Codec.INT.optionalFieldOf("rank", 0).forGetter(SiteTypeDef::rank),
             Codec.DOUBLE.optionalFieldOf("cycle_days", 1.0).forGetter(SiteTypeDef::cycleDays),
             Yield.CODEC.listOf().optionalFieldOf("yields", List.of()).forGetter(SiteTypeDef::yields),
-            Codec.BOOL.optionalFieldOf("crop_from_cells", false).forGetter(SiteTypeDef::cropFromCells))
+            Codec.BOOL.optionalFieldOf("crop_from_cells", false).forGetter(SiteTypeDef::cropFromCells),
+            ResourceLocation.CODEC.optionalFieldOf("category", RoomTypeDef.WORK).forGetter(SiteTypeDef::category),
+            Codec.STRING.optionalFieldOf("description", "").forGetter(SiteTypeDef::description),
+            ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(SiteTypeDef::icon),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(SiteTypeDef::policies),
+            Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel))
             .apply(i, SiteTypeDef::new));
 
     public record Yield(net.minecraft.resources.ResourceLocation item, double perCell) {

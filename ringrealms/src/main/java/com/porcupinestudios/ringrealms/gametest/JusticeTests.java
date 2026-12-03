@@ -83,7 +83,7 @@ public final class JusticeTests {
             Colonist elf = one(c, ELF, now, random);
             Colonist orc = one(c, ORC, now, random);
             Colonist dwarf = one(c, DWARF, now, random);
-            Places.mark(level, c, house(h, 4, 4, 2));
+            ColonyTests.choose(level, c, house(h, 4, 4, 2), ColonyTests.HOUSE);
             Assign.homes(c);
             check(elf.home >= 0 && elf.home == orc.home, "elf and orc not housed together");
             Settings s = Defs.settings();
@@ -152,10 +152,10 @@ public final class JusticeTests {
                 g.job = GUARD;
             }
             // a cell: a bed behind iron bars
-            Places.mark(level, c, room(h, 4, 4, 8, 9, o -> {
+            ColonyTests.choose(level, c, room(h, 4, 4, 8, 9, o -> {
                 bed(h, o.getX() + 2, o.getZ() + 2);
                 h.setBlock(o.getX() + 3, 1, o.getZ() + 2, Blocks.IRON_BARS);
-            }));
+            }), "room:ringrealms:cell");
             check(c.rooms.size() == 1 && c.rooms.get(0).type().equals(RingRealms.id("cell")),
                     "cell not registered: " + c.rooms);
             check(Society.freeCells(c, Defs.settings()) == 1, "free cells " + Society.freeCells(c, Defs.settings()));

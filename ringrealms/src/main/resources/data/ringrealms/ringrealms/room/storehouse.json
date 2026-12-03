@@ -8,5 +8,8 @@
       "count": 2
     }
   ],
-  "rank": 1
+  "rank": 1,
+  "category": "ringrealms:food",
+  "icon": "minecraft:chest",
+  "description": "Keeps the colony's stores."
 }

@@ -394,6 +394,11 @@ public final class ColonySim {
         for (ResourceLocation t : Society.thoughts(colony, c, Defs.settings())) {
             hold(held, t, 1);
         }
+        // the thought of the home they live in (a house of their own, a crowded dormitory)
+        if (c.home >= 0) {
+            colony.room(c.home).map(r -> Defs.ROOMS.entries().get(r.type())).flatMap(t -> t == null
+                    ? java.util.Optional.empty() : t.thought()).ifPresent(t -> hold(held, t, 1));
+        }
         return held;
     }
 

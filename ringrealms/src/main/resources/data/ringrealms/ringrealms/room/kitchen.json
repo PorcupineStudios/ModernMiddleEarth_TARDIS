@@ -10,5 +10,8 @@
       "block": "minecraft:crafting_table"
     }
   ],
-  "rank": 2
+  "rank": 2,
+  "category": "ringrealms:food",
+  "icon": "minecraft:furnace",
+  "description": "Cooks turn the harvest into meals."
 }

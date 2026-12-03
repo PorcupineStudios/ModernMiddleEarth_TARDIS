@@ -128,11 +128,15 @@ large paradox cost, never duplicating them).
 - **Founding:** cheap, but gated by **prestige**, around mid-game. Best on unclaimed land; founding inside a realm's
   land makes it your major enemy, and it attacks in waves.
 - **Levels:** every level runs the same systems; levels unlock things and give **complexity** for policies.
-- **Rooms you mark:** homes and buildings are found by a room fill (like the plaque today). Home quality comes from
-  quality blocks and size (to a cap), and from race beauty blocks.
+- **Rooms you mark:** a Building Plaque's room fill measures the building, and the player chooses its type on the
+  plaque's screen (Aaron, 2026-12-03: "an actual room selection screen, not an automatic detection"): tabs by
+  category, each type's requirements ticked against the building, a lock on types research, a policy or the colony's
+  level keeps out. Houses (one household, up to 4 beds) and dormitories (many beds, disliked) are different types;
+  colonists move to a house when one has room. Home quality comes from quality blocks and size (to a cap), and from
+  race beauty blocks.
 - **Utilities:** blocks whose bonus counts only when a condition holds (a sink needs water piped by Create).
 - **Work sites are fenced areas:** a room fill over fences, floor only, no height. A fenced field becomes a farm,
-  orchard, ranch and so on. The same Building Plaque, hung on its fence, names it (Aaron, 2026-12-03:
+  orchard, ranch and so on, as the player chooses. The same Building Plaque, hung on its fence, names it (Aaron, 2026-12-03:
   "we use Plaques").
 - **Districts are painted** on a map, like Cities: Skylines.
 - **Players build.** Colonists help build from **Create schematics**, and after a siege they **repair the city from

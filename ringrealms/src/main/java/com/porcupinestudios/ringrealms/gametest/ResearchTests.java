@@ -53,11 +53,11 @@ public final class ResearchTests {
 
     /** A library (lectern and two bookshelves), marked for the colony. */
     private static void library(GameTestHelper h, Colony c) {
-        var msg = Places.mark(h.getLevel(), c, room(h, 4, 4, 10, 10, o -> {
+        var msg = ColonyTests.choose(h.getLevel(), c, room(h, 4, 4, 10, 10, o -> {
             h.setBlock(o.getX() + 3, 1, o.getZ() + 5, Blocks.LECTERN);
             h.setBlock(o.getX() + 4, 1, o.getZ() + 5, Blocks.BOOKSHELF);
             h.setBlock(o.getX() + 5, 1, o.getZ() + 5, Blocks.BOOKSHELF);
-        }));
+        }), "room:ringrealms:library");
         check(c.rooms.size() == 1 && c.rooms.get(0).type().equals(RingRealms.id("library")),
                 "library not marked: " + msg.getString());
     }
@@ -94,7 +94,7 @@ public final class ResearchTests {
             c.stock.add(BOOK, 20);
             library(h, c);
             // housed folk are content enough not to steal the paper and books this test counts (JusticeTests)
-            Places.mark(level, c, ColonyTests.house(h, 24, 4, 5));
+            ColonyTests.choose(level, c, ColonyTests.house(h, 24, 4, 5), ColonyTests.DORMITORY);
             post(h, c);
             check(Research.queue(level, c, RingRealms.id("woodworking")) == null, "woodworking not queued");
             check(Research.queue(level, c, RingRealms.id("machinery")) == null, "machinery not queued");

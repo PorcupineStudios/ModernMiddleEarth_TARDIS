@@ -10,5 +10,8 @@
       "block": "minecraft:bell"
     }
   ],
-  "rank": 3
+  "rank": 3,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:bell",
+  "description": "A judge weighs cases here under a court."
 }

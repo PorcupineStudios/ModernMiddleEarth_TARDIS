@@ -1,6 +1,8 @@
 package com.porcupinestudios.ringrealms.sim;
 
 import com.porcupinestudios.ringrealms.def.Defs;
+import com.porcupinestudios.ringrealms.def.RoomTypeDef;
+import com.porcupinestudios.ringrealms.def.SiteTypeDef;
 import com.porcupinestudios.ringrealms.state.Colony;
 import com.porcupinestudios.ringrealms.state.PlaceControl;
 import com.porcupinestudios.ringrealms.state.Room;
@@ -16,47 +18,75 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
-/** Rooms and work sites: registering them from markers, and measuring them again. */
+/** Rooms and work sites: registering them as the type chosen on their plaque, and measuring them again. */
 public final class Places {
     private Places() {}
 
+    /** What choosing a type did: registered it, or the reason not. */
+    public record Outcome(boolean ok, Component message) {}
+
     /**
-     * Registers the room or fenced site a Building Plaque belongs to: a room if any of the plaque's measuring points
-     * ({@link PlaqueBlock#starts}) is in a closed room of a known type, else a fenced site. Returns what happened.
+     * Makes the building behind a plaque the chosen type ({@code room:<id>} or {@code site:<id>}), if the colony may
+     * have it and the building meets its requirements. A building already registered here keeps its id and settings
+     * (and stays as it was when the new type doesn't fit). Returns what happened.
+     */
+    public static Outcome choose(ServerLevel level, Colony colony, BlockPos plaque, String key) {
+        Optional<Integer> existing = placeId(colony, plaque);
+        boolean room = key.startsWith("room:");
+        RoomScan.Result rs = room ? scanRoom(level, plaque) : null;
+        SiteScan.Result ss = room ? null : scanSite(level, plaque);
+        Optional<BuildingTypes.Choice> c = BuildingTypes.choice(colony, key, rs, ss);
+        if (c.isEmpty()) {
+            return new Outcome(false, Component.translatable("ringrealms.plaque.no_such_type", key));
+        }
+        BuildingTypes.Choice ch = c.get();
+        if (!ch.available()) {
+            return new Outcome(false, ch.lock());
+        }
+        if (!ch.fits()) {
+            return new Outcome(false, Component.translatable("ringrealms.plaque.not_yet", ch.name(), ch.missing()));
+        }
+        int id = forget(colony, plaque, existing);
+        if (room) {
+            colony.rooms.add(new Room(id, ch.id(), plaque, rs.min(), rs.max(), rs.floor(), rs.beds(), rs.doors(),
+                    RoomScan.quality(rs)));
+            return new Outcome(true, Component.translatable("ringrealms.room.marked", ch.name(), rs.floor(),
+                    rs.beds().size()));
+        }
+        List<Long> cells = ss.floor().stream().map(BlockPos::asLong).toList();
+        colony.sites.add(new Site(id, ch.id(), plaque, cells, SiteScan.crop(ss), 0, 0, 0));
+        return new Outcome(true, Component.translatable("ringrealms.site.marked", ch.name(), cells.size()));
+    }
+
+    /**
+     * Measures a registered building again as its own type. One that no longer meets it is kept, unused, with the
+     * problem until it is mended.
      */
     public static Component mark(ServerLevel level, Colony colony, BlockPos plaque) {
-        Optional<Integer> existing = placeId(colony, plaque);
-        RoomScan.Result room = scanRoom(level, plaque);
-        Component why;
-        if (room.closed()) {
-            Optional<ResourceLocation> type = RoomScan.type(room, t -> Research.unlocked(colony, "room", t));
-            if (type.isPresent()) {
-                // measuring again keeps the place's id, so its plaque settings stay
-                int id = forget(colony, plaque, existing);
-                colony.rooms.add(new Room(id, type.get(), plaque, room.min(), room.max(), room.floor(),
-                        room.beds(), room.doors(), RoomScan.quality(room)));
-                return Component.translatable("ringrealms.room.marked", name(type.get(), true), room.floor(),
-                        room.beds().size());
-            }
-            why = Component.translatable("ringrealms.room.no_type", room.floor());
-        } else {
-            SiteScan.Result site = scanSite(level, plaque);
-            if (site.closed()) {
-                Optional<ResourceLocation> type = SiteScan.type(site, t -> Research.unlocked(colony, "site", t));
-                if (type.isPresent()) {
-                    int id = forget(colony, plaque, existing);
-                    List<Long> cells = site.floor().stream().map(BlockPos::asLong).toList();
-                    colony.sites.add(new Site(id, type.get(), plaque, cells, SiteScan.crop(site), 0, 0, 0));
-                    return Component.translatable("ringrealms.site.marked", name(type.get(), false), cells.size());
-                }
-                why = Component.translatable("ringrealms.site.no_type", site.floor().size());
-            } else {
-                why = Component.translatable("ringrealms.plaque.nothing", room.problem(), site.problem());
+        Optional<String> key = typeKey(colony, plaque);
+        if (key.isEmpty()) {
+            return Component.translatable("ringrealms.plaque.choose_first");
+        }
+        Outcome r = choose(level, colony, plaque, key.get());
+        if (!r.ok()) {
+            colony.edit(placeId(colony, plaque).orElseThrow()).problem = r.message().getString();
+        }
+        return r.message();
+    }
+
+    /** The registered building's type key ({@code room:<id>} or {@code site:<id>}). */
+    public static Optional<String> typeKey(Colony colony, BlockPos plaque) {
+        for (Room r : colony.rooms) {
+            if (r.marker().equals(plaque)) {
+                return Optional.of(BuildingTypes.key(true, r.type()));
             }
         }
-        // a registered building that no longer measures is kept, unused, until it is mended
-        existing.ifPresent(id -> colony.edit(id).problem = why.getString());
-        return why;
+        for (Site s : colony.sites) {
+            if (s.marker.equals(plaque)) {
+                return Optional.of(BuildingTypes.key(false, s.type));
+            }
+        }
+        return Optional.empty();
     }
 
     /** Takes the plaque's old room or site away; returns the id the new one keeps. */
@@ -72,7 +102,7 @@ public final class Places {
     }
 
     /** The room behind a plaque: the first closed one from its measuring points, else the first try. */
-    static RoomScan.Result scanRoom(ServerLevel level, BlockPos plaque) {
+    public static RoomScan.Result scanRoom(ServerLevel level, BlockPos plaque) {
         RoomScan.Result first = null;
         for (BlockPos start : PlaqueBlock.starts(level, plaque)) {
             RoomScan.Result r = RoomScan.scan(level, start);
@@ -84,7 +114,7 @@ public final class Places {
         return first;
     }
 
-    static SiteScan.Result scanSite(ServerLevel level, BlockPos plaque) {
+    public static SiteScan.Result scanSite(ServerLevel level, BlockPos plaque) {
         SiteScan.Result first = null;
         for (BlockPos start : PlaqueBlock.starts(level, plaque)) {
             SiteScan.Result r = SiteScan.scan(level, start);
@@ -143,13 +173,17 @@ public final class Places {
             if (scan.unloaded()) {
                 continue;
             }
-            Optional<ResourceLocation> type = scan.closed()
-                    ? RoomScan.type(scan, t -> Research.unlocked(colony, "room", t)) : Optional.empty();
-            if (type.isEmpty()) {
-                colony.edit(r.id()).problem = scan.closed() ? "nothing in it makes it a known room" : scan.problem();
+            RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+            if (t == null) {
+                colony.edit(r.id()).problem = "its type " + r.type() + " no longer exists";
                 continue;
             }
-            colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), type.get(), r.marker(), scan.min(), scan.max(),
+            BuildingTypes.Choice ch = BuildingTypes.room(colony, r.type(), t, scan);
+            if (!ch.available() || !ch.fits()) {
+                colony.edit(r.id()).problem = ch.available() ? ch.missing() : ch.lock().getString();
+                continue;
+            }
+            colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), r.type(), r.marker(), scan.min(), scan.max(),
                     scan.floor(), scan.beds(), scan.doors(), RoomScan.quality(scan)));
             clearProblem(colony, r.id());
         }
@@ -165,13 +199,16 @@ public final class Places {
             if (scan.unloaded()) {
                 continue;
             }
-            Optional<ResourceLocation> type = scan.closed()
-                    ? SiteScan.type(scan, t -> Research.unlocked(colony, "site", t)) : Optional.empty();
-            if (type.isEmpty()) {
-                colony.edit(s.id).problem = scan.closed() ? "nothing in it makes it a known site" : scan.problem();
+            SiteTypeDef t = Defs.SITES.entries().get(s.type);
+            if (t == null) {
+                colony.edit(s.id).problem = "its type " + s.type + " no longer exists";
                 continue;
             }
-            s.type = type.get();
+            BuildingTypes.Choice ch = BuildingTypes.site(colony, s.type, t, scan);
+            if (!ch.available() || !ch.fits()) {
+                colony.edit(s.id).problem = ch.available() ? ch.missing() : ch.lock().getString();
+                continue;
+            }
             s.cells = scan.floor().stream().map(BlockPos::asLong).toList();
             SiteScan.crop(scan).ifPresent(c -> s.crop = c);
             clearProblem(colony, s.id);

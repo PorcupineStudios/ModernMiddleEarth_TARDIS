@@ -2,28 +2,53 @@ package com.porcupinestudios.ringrealms.def;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.porcupinestudios.ringrealms.RingRealms;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A room type ({@code ringrealms/room/<id>.json}): a room marked with a Room Marker is measured by a room fill and
- * becomes the best fitting type whose requirements it meets (highest {@code rank}).
+ * A room type ({@code ringrealms/room/<id>.json}). The player chooses it on a Building Plaque's screen (Aaron,
+ * 2026-12-03: chosen, never detected); the room then has to meet its requirements to be registered and stay in use.
  *
  * @param name shown name
- * @param kind {@code home} (people sleep there), {@code work} (a job is worked there) or {@code common} (meals, leisure)
+ * @param kind {@code home} (people sleep there), {@code work} (a job is worked there), {@code common} (meals,
+ *             leisure) or {@code cell} (prisoners)
  * @param minFloor fewest floor cells
  * @param requires blocks (or {@code #tags}) and how many of each the room needs
- * @param rank which type wins when several fit (higher wins)
+ * @param rank its place in its tab (higher first); for homes, colonists move to the highest they may live in
  * @param leisure for common rooms: recreation it gives a visitor an hour
+ * @param category the plaque screen tab it is listed under ({@code ringrealms/building_category})
+ * @param description a line on the plaque screen
+ * @param icon an item shown beside it
+ * @param minBeds fewest beds
+ * @param maxBeds most beds, -1 any number (a house is one household's, a dormitory has many)
+ * @param thought held by those who live (homes) or work in it, while they do
+ * @param policies it can only be chosen, and stays in use, while one of these policies is on (empty: none needed)
+ * @param minLevel the colony level it needs
+ * @param residents for homes, who may live there: {@code any}, {@code free} or {@code slave}
  */
-public record RoomTypeDef(String name, String kind, int minFloor, List<Requirement> requires, int rank, double leisure) {
+public record RoomTypeDef(String name, String kind, int minFloor, List<Requirement> requires, int rank, double leisure,
+        ResourceLocation category, String description, Optional<ResourceLocation> icon, int minBeds, int maxBeds,
+        Optional<ResourceLocation> thought, List<ResourceLocation> policies, int minLevel, String residents) {
+    public static final ResourceLocation WORK = RingRealms.id("work");
+
     public static final Codec<RoomTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(RoomTypeDef::name),
             Codec.STRING.optionalFieldOf("kind", "work").forGetter(RoomTypeDef::kind),
             Codec.INT.optionalFieldOf("min_floor", 4).forGetter(RoomTypeDef::minFloor),
             Requirement.CODEC.listOf().optionalFieldOf("requires", List.of()).forGetter(RoomTypeDef::requires),
             Codec.INT.optionalFieldOf("rank", 0).forGetter(RoomTypeDef::rank),
-            Codec.DOUBLE.optionalFieldOf("leisure", 0.0).forGetter(RoomTypeDef::leisure))
+            Codec.DOUBLE.optionalFieldOf("leisure", 0.0).forGetter(RoomTypeDef::leisure),
+            ResourceLocation.CODEC.optionalFieldOf("category", WORK).forGetter(RoomTypeDef::category),
+            Codec.STRING.optionalFieldOf("description", "").forGetter(RoomTypeDef::description),
+            ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(RoomTypeDef::icon),
+            Codec.INT.optionalFieldOf("min_beds", 0).forGetter(RoomTypeDef::minBeds),
+            Codec.INT.optionalFieldOf("max_beds", -1).forGetter(RoomTypeDef::maxBeds),
+            ResourceLocation.CODEC.optionalFieldOf("thought").forGetter(RoomTypeDef::thought),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(RoomTypeDef::policies),
+            Codec.INT.optionalFieldOf("min_level", 1).forGetter(RoomTypeDef::minLevel),
+            Codec.STRING.optionalFieldOf("residents", "any").forGetter(RoomTypeDef::residents))
             .apply(i, RoomTypeDef::new));
 
     /** {@code block} is a block id or {@code #tag}. */
@@ -44,5 +69,14 @@ public record RoomTypeDef(String name, String kind, int minFloor, List<Requireme
 
     public boolean home() {
         return kind.equals("home");
+    }
+
+    /** Whether a colonist of this status may live here (homes). */
+    public boolean admits(boolean slave) {
+        return switch (residents) {
+            case "free" -> !slave;
+            case "slave" -> slave;
+            default -> true;
+        };
     }
 }

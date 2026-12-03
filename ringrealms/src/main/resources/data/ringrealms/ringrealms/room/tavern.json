@@ -13,5 +13,8 @@
     }
   ],
   "rank": 2,
-  "leisure": 0.5
+  "leisure": 0.5,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:barrel",
+  "description": "Colonists drink and talk in their free hours."
 }

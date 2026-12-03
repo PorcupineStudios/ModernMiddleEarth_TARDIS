@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The Building Plaque: hung on a wall or a fence, it registers the room or the fenced work site it belongs to with
- * the nearest colony its placer runs. It may hang inside, or outside on the wall or fence (then the place behind it,
+ * the nearest colony its placer runs, as the type the player chooses on its screen. It may hang inside, or outside on the wall or fence (then the place behind it,
  * or behind a door beside it, is measured). Using it opens its screen, which controls the building; breaking it
  * forgets the place.
  */
@@ -126,26 +126,21 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
                 .filter(c -> c.charter.owner().equals(player.getUUID()) || player.hasPermissions(2));
     }
 
-    private void mark(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        Optional<Colony> c = colony(level, pos, player);
-        if (c.isEmpty()) {
-            player.displayClientMessage(Component.translatable("ringrealms.marker.no_colony"), true);
-            return;
-        }
-        Component result = Places.mark(level, c.get(), pos);
-        Colonies.get(level.getServer()).setDirty();
-        player.displayClientMessage(result, true);
-    }
-
+    /** Placed by a colony's owner: the screen opens at once, to choose what the building is. */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel sl && placer instanceof ServerPlayer p) {
-            mark(sl, pos, p);
+            Optional<Colony> c = colony(sl, pos, p);
+            if (c.isEmpty()) {
+                p.displayClientMessage(Component.translatable("ringrealms.marker.no_colony"), true);
+                return;
+            }
+            RRNet.openPlaque(p, c.get(), pos, null);
         }
     }
 
-    /** Opens the plaque's screen (measuring first if nothing is registered here yet). */
+    /** Opens the plaque's screen: the building's controls, or the list of types to choose from. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
@@ -155,13 +150,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
             if (c.isEmpty()) {
                 p.displayClientMessage(Component.translatable("ringrealms.marker.no_colony"), true);
             } else {
-                String problem = null;
-                if (Places.placeId(c.get(), pos).isEmpty() && colony(sl, pos, p).isPresent()) {
-                    Component r = Places.mark(sl, c.get(), pos);
-                    Colonies.get(sl.getServer()).setDirty();
-                    problem = Places.placeId(c.get(), pos).isPresent() ? null : r.getString();
-                }
-                RRNet.openPlaque(p, c.get(), pos, problem);
+                RRNet.openPlaque(p, c.get(), pos, null);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

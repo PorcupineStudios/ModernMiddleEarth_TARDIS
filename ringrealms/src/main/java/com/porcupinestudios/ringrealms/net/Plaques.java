@@ -1,10 +1,12 @@
 package com.porcupinestudios.ringrealms.net;
 
+import com.porcupinestudios.ringrealms.def.CategoryDef;
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.JobDef;
 import com.porcupinestudios.ringrealms.def.RaceDef;
 import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.sim.Assign;
+import com.porcupinestudios.ringrealms.sim.BuildingTypes;
 import com.porcupinestudios.ringrealms.sim.Places;
 import com.porcupinestudios.ringrealms.state.Colonist;
 import com.porcupinestudios.ringrealms.state.Colony;
@@ -25,14 +27,41 @@ import net.minecraft.server.level.ServerLevel;
 public final class Plaques {
     private Plaques() {}
 
+    /** Every building type for the screen's tabs, measured against what stands around the plaque. */
+    static List<PlaqueView.Type> types(ServerLevel level, Colony colony, BlockPos plaque) {
+        List<PlaqueView.Type> out = new ArrayList<>();
+        var rs = Places.scanRoom(level, plaque);
+        var ss = Places.scanSite(level, plaque);
+        for (BuildingTypes.Choice c : BuildingTypes.all(colony, rs, ss)) {
+            out.add(new PlaqueView.Type(c.key(), c.name(), c.category().toString(), c.description(),
+                    c.icon().map(ResourceLocation::toString).orElse(""), c.lock(),
+                    c.reqs().stream().map(r -> new PlaqueView.Req(r.text(), r.ok())).toList()));
+        }
+        return out;
+    }
+
+    static List<PlaqueView.Tab> tabs(List<PlaqueView.Type> types) {
+        List<PlaqueView.Tab> out = new ArrayList<>();
+        for (PlaqueView.Type t : types) {
+            if (out.stream().noneMatch(x -> x.id().equals(t.tab()))) {
+                ResourceLocation id = ResourceLocation.parse(t.tab());
+                CategoryDef c = Defs.CATEGORIES.entries().get(id);
+                out.add(new PlaqueView.Tab(t.tab(), c == null ? id.getPath() : c.name(),
+                        c == null ? "" : c.icon().map(ResourceLocation::toString).orElse("")));
+            }
+        }
+        return out;
+    }
+
     public static PlaqueView view(ServerLevel level, Colony colony, BlockPos plaque, boolean owner, String problem) {
         Optional<Room> room = colony.rooms.stream().filter(r -> r.marker().equals(plaque)).findFirst();
         Optional<Site> site = colony.sites.stream().filter(s -> s.marker.equals(plaque)).findFirst();
         String p = problem == null ? "" : problem;
+        List<PlaqueView.Type> types = owner ? types(level, colony, plaque) : List.of();
+        List<PlaqueView.Tab> tabs = tabs(types);
         if (room.isEmpty() && site.isEmpty()) {
-            return new PlaqueView(colony.id(), plaque, colony.name, owner,
-                    p.isEmpty() ? "Nothing is registered here yet. Measure to find the room or fenced site." : p,
-                    "none", "", "", true, List.of(), false, 0, -1, List.of(), List.of(), List.of());
+            return new PlaqueView(colony.id(), plaque, colony.name, owner, p, "none", "", "", true, List.of(), false,
+                    0, -1, List.of(), List.of(), List.of(), "", tabs, types);
         }
         int id = room.map(Room::id).orElseGet(() -> site.get().id);
         PlaceControl pc = colony.control(id);
@@ -88,7 +117,7 @@ public final class Plaques {
                         pc.mayLive(e.getKey()))));
         return new PlaqueView(colony.id(), plaque, colony.name, owner, p, room.isPresent() ? "room" : "site",
                 Places.name(type, room.isPresent()), pc.name, pc.open, facts, home, fits, pc.maxWorkers, workers,
-                residents, races);
+                residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types);
     }
 
     private static String race(ResourceLocation id) {
@@ -96,14 +125,28 @@ public final class Plaques {
     }
 
     /**
-     * Applies one change from the screen. {@code action}: measure, forget, rename (arg: name, empty = the type's),
+     * Applies one change from the screen. {@code action}: choose (arg: a type key, registers or changes the type),
+     * measure, forget, rename (arg: name, empty = the type's),
      * open (arg: true/false), workers (arg: limit, -1 = none), race (arg: race id, toggles it; "all" clears).
      * Returns a problem, or null.
      */
     public static String apply(ServerLevel level, Colony colony, BlockPos plaque, String action, String arg) {
+        if (action.equals("choose")) {
+            Places.Outcome o = Places.choose(level, colony, plaque, arg);
+            if (!o.ok()) {
+                return o.message().getString();
+            }
+            Assign.homes(colony);
+            Assign.jobs(colony);
+            return null;
+        }
         if (action.equals("measure")) {
-            Component c = Places.mark(level, colony, plaque);
-            return Places.placeId(colony, plaque).isPresent() ? null : c.getString();
+            if (Places.placeId(colony, plaque).isEmpty()) {
+                return null; // the view measures every type again
+            }
+            Places.mark(level, colony, plaque);
+            String problem = colony.control(Places.placeId(colony, plaque).get()).problem;
+            return problem.isEmpty() ? null : problem;
         }
         Optional<Integer> id = Places.placeId(colony, plaque);
         if (id.isEmpty()) {

@@ -19,6 +19,10 @@ import net.minecraft.resources.ResourceLocation;
 public final class Assign {
     private Assign() {}
 
+    /**
+     * Beds to colonists. People keep a bed they may still use, then everyone moves to the best home they may live in
+     * that has room: slaves to slave quarters first, everyone to the highest ranked type (a house over a dormitory).
+     */
     public static void homes(Colony colony) {
         Map<Integer, Integer> used = new HashMap<>();
         for (Colonist c : colony.colonists) {
@@ -36,24 +40,46 @@ public final class Assign {
                 used.merge(r.id(), 1, Integer::sum);
             }
         }
+        List<Room> homes = new ArrayList<>(colony.openRooms().stream().filter(Assign::isHome).toList());
         for (Colonist c : colony.colonists) {
-            if (!c.alive || c.home >= 0 || c.is(Colonist.PRISONER)) {
+            if (!c.alive || c.is(Colonist.PRISONER)) {
                 continue;
             }
-            for (Room r : colony.openRooms()) {
-                if (isHome(r) && mayLive(colony, r, c) && used.getOrDefault(r.id(), 0) < r.beds().size()) {
-                    c.home = r.id();
-                    used.merge(r.id(), 1, Integer::sum);
-                    break;
+            int now = c.home >= 0 ? colony.room(c.home).map(r -> score(r, c)).orElse(Integer.MIN_VALUE)
+                    : Integer.MIN_VALUE;
+            Room best = null;
+            int bestScore = now;
+            for (Room r : homes) {
+                int sc = score(r, c);
+                if (sc > bestScore && mayLive(colony, r, c) && used.getOrDefault(r.id(), 0) < r.beds().size()) {
+                    best = r;
+                    bestScore = sc;
                 }
+            }
+            if (best != null) {
+                if (c.home >= 0) {
+                    used.merge(c.home, -1, Integer::sum);
+                }
+                c.home = best.id();
+                used.merge(best.id(), 1, Integer::sum);
             }
         }
     }
 
-    /** The room is in use and its plaque lets the colonist's race live there. */
+    /** How much a colonist would rather live in a room: slaves in slave-only homes first, then the type's rank. */
+    private static int score(Room r, Colonist c) {
+        RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+        if (t == null) {
+            return Integer.MIN_VALUE;
+        }
+        return (c.is(Colonist.SLAVE) && t.residents().equals("slave") ? 1000 : 0) + t.rank();
+    }
+
+    /** The room is in use, its type takes this colonist, and its plaque lets their race live there. */
     private static boolean mayLive(Colony colony, Room r, Colonist c) {
         var pc = colony.control(r.id());
-        return pc.usable() && pc.mayLive(c.who.race());
+        RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+        return pc.usable() && pc.mayLive(c.who.race()) && t != null && t.admits(c.is(Colonist.SLAVE));
     }
 
     private static boolean isHome(Room r) {

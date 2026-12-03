@@ -4,11 +4,12 @@
   "min_floor": 2,
   "requires": [
     {
-      "block": "#minecraft:beds"
-    },
-    {
       "block": "minecraft:iron_bars"
     }
   ],
-  "rank": 3
+  "rank": 3,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:iron_bars",
+  "min_beds": 1,
+  "description": "Holds one prisoner a bed behind iron bars."
 }

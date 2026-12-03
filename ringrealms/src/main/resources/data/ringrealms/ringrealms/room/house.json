@@ -2,10 +2,11 @@
   "name": "House",
   "kind": "home",
   "min_floor": 4,
-  "requires": [
-    {
-      "block": "#minecraft:beds"
-    }
-  ],
-  "rank": 1
+  "rank": 3,
+  "category": "ringrealms:housing",
+  "icon": "minecraft:red_bed",
+  "min_beds": 1,
+  "max_beds": 4,
+  "thought": "ringrealms:lives_in_a_house",
+  "description": "A home for one household: up to 4 beds. Colonists move here from dormitories when there is room."
 }
