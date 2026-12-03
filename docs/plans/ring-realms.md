@@ -83,7 +83,37 @@ Aaron, 2026-12-02:
 - **Bot rulers are generated**, with some canon lords' names among them. They age and die, and **players can take
   their crown**: a multi-step questline lets a player become ruler of a realm they're pledged to (details later).
 ### 3. Colonies and living cities
+Aaron, 2026-12-02:
+- **Founding is cheap but gated by Prestige**, and comes mid-game (numbers to set). Settlements have **levels**, but
+  every level runs the same systems; a level only unlocks things.
+- **Influence holds land, tile by tile.** It grows naturally and by conquest. Colonies give influence to nearby tiles
+  by size and level, and patrolling armies give influence near them. Influence is local, not one number for the
+  kingdom, but some buffs apply to every tile (+1 to all kingdom tiles). Border tiles make **influence rolls**: the
+  higher the neighbour's influence, the likelier it takes the tile. **Overexpansion** is a real danger that can lose
+  influence fast.
+- **Founding inside a realm's land is allowed**, but you become its major enemy at once and it attacks you wave after
+  wave (like settling too close to an enemy in RimWorld). Unclaimed land is the best place.
+- **A living city: all of it** (meals together, tavern, children playing, gossip, patrols, markets, festivals,
+  courting, funerals). Colonists keep schedules that are cheap or faked but immersive, like Cities: Skylines' people.
+- **Homes are rooms you mark** (room fill). **Districts are painted**, like Cities: Skylines districts. Home quality
+  comes from quality blocks and size (up to a cap). **Utilities** are special blocks whose bonus only counts when a
+  condition is met (a sink needs water piped to it with Create).
+
 ### 4. Needs, moods and stats
+Aaron, 2026-12-02:
+- **Needs:** food, rest, recreation, beauty, comfort, social, safety, temperature, plus hooks for race needs.
+- **Food:** nutrition and food quality per race are likely. Custom crops in the style of Pam's HarvestCraft, tied to
+  the seasons, make farms seasonal. **Starvation in steps:** mood, then work performance, then sick in bed, then
+  death.
+- **Mood:** RimWorld-style thoughts with breaks at thresholds, and inspirations when mood is high.
+- **Skills and stats:** most jobs have their own skill, and some jobs share one. **Passions come mostly from race**,
+  with very rare outliers. **Stats** are separate from skills and also affect work: strength, intelligence, charisma,
+  wisdom and dexterity.
+- **Life cycle:** one day is one year. Races differ in the age they come of age and in lifespan. Some, like Elves,
+  never die of old age but take longer to grow up. **Sailing West** is an event.
+- **Health starts basic:** general health, with injuries and sickness per colonist.
+- **Revolts typically start a civil war.**
+- **Faith:** left out for now.
 ### 5. Policies and government
 ### 6. Automation and work
 ### 7. Research and the tech tree
@@ -101,17 +131,19 @@ Round 1 answered 2026-12-02. Carried to later rounds: which schematic mod (integ
 Round 2 answered 2026-12-02. Carried: the crown questline (conquest round); the TARDIS colony with
 exterior work sites (dimensions round); slavery, prisoners and executions as policies (policies round).
 
-Round 3 (colonies, living cities, needs, moods, stats), asked 2026-12-02:
+Round 3 answered 2026-12-02.
 
-1. Founding and colony tiers.
-2. Claims and borders.
-3. What makes a city feel alive.
-4. Homes, districts and segregation zones.
-5. The needs list.
-6. Food and famine.
-7. Mood, breaks and inspirations.
-8. Skills and stats.
-9. Life cycle and education.
-10. Health, injury and disease.
-11. Revolts.
-12. Faith.
+Round 4 (policies, automation, research), asked 2026-12-02:
+
+1. Prestige: whose, earned how, spent on what.
+2. Influence tiles: size and how a kingdom is shaped.
+3. How policies are set and paid for.
+4. Government types.
+5. Crime, justice and prisoners.
+6. Governors for colonies you're away from.
+7. How much colonies run themselves.
+8. Create and machines.
+9. Hauling and storage inside a colony.
+10. Work sites outside the walls (mines, forestry), visible or abstract.
+11. Research: where it comes from, what it unlocks, per colony or kingdom, per race.
+12. Losing, stealing and capturing knowledge.
