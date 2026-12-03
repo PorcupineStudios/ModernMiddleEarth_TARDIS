@@ -1,258 +1,304 @@
-# Ring Realms: design interview
+# Ring Realms: design
 
-Started 2026-12-02. A running record of Aaron's answers about Ring Realms, the colonist and kingdoms mod
-(TekTopia-like living colonies plus an RTS layer, across modded dimensions and races). Each round adds his answers
-under its topic; open questions sit at the bottom. No code yet.
+Written 2026-12-02 from Aaron's interview (his answers, word for word in meaning: `docs/plans/ring-realms-interview.md`).
+Where this design adds detail he didn't give, it says **proposed**. Nothing is built yet.
 
-## What already exists (start point for the questions)
+## Summary
 
-Most of the 1.7.10 RingRealms has been rebuilt inside `lotr_port` (`colony/`, `society/`, `war/`, `journey/`,
-`road/`, `ai/`, `colonist/`): see `lotr/docs/colonies-and-kingdoms.md`, `colonies.md`, `colonists.md` and the plan
-`docs/plans/colony-core.md`. In short:
+Ring Realms is a colony and kingdoms mod for the TARDIS: Ring Bearer pack: TekTopia's living villages grown into a
+RimWorld and Dwarf Fortress depth of people, with Mount and Blade style warfare on top. Players found colonies, fill
+them with colonists of many races, run them through deep policies and Scratch-like rules, trade regional goods by
+caravan along roads they build, and fight sieges that really break walls. Bot realms live and grow beside players,
+and a server can turn them down or off. It works in any dimension, including inside the TARDIS.
 
-- Colonies: a Charter founds a Hall; immigration by approval on a board; rare races recruited through envoy quests.
-- Buildings: player-built rooms registered by a Building Plaque; types by measured contents.
-- Work: jobs and recipes in data, mostly simulated (bodies walk about only near players, capped).
-- People: traits, one happiness number from mood memories, kin and households, quarrels, grudges, brawls, unity.
-- Policies: Hall events (feasts, weddings) and edicts with slots and upkeep.
-- Research: tiers of research points, a tech tree in lanes with forks, milestones.
-- Economy: colony stock and treasury, a market with prices from stock, caravans with rule trees, delivery hatches.
-- Roads: worn by traffic, built up by waymakers (plan `docs/plans/roads.md`).
-- Wars: declare, muster, march, siege the Hall, raids, peace terms, vassals, AI rulers with counted armies.
-- Scale budget: 50 colonies of 120 colonists inside 2 ms a tick (GameTest).
+**Pillars** (from the interview):
+1. **Living, not faked.** Everything you see is really happening; what you don't see is simulated cheaply and caught
+   up so the world looks like time passed. Performance cheats are allowed only when nobody can tell.
+2. **Forgiving to survive, hard to master.** Starvation and revolts exist, but a careless player limps on rather than
+   dies at once. Difficulty is configurable.
+3. **Player-written automation.** One rule-block editor runs governors, caravans, workloads, loadouts and offline
+   defence.
+4. **A sandbox for multiplayer.** No set endgame. Expansion, raiding and trade are rewarded; diplomacy and roleplay
+   decide the rest.
+5. **Open to other mods.** Races, goods, needs and maps come in through hooks and data, so LOTR is the first content
+   set, not the only one.
 
-## Answers
+## Where it lives
 
-### 1. Vision and scope
-Aaron, 2026-12-02:
-- **Its own mod**, separate from `lotr_port`, and a **fresh design**: the colony code already in `lotr_port` and the
-  1.7.10 RingRealms list are sources of questions and parts, not law ("I don't think that AI understood my vision").
-- **Work is visible when you're there, simulated when nobody is looking**, with smart catch-up so a place looks like
-  time has passed since you last saw it (crops grown, piles moved, people elsewhere).
-- **RTS means armies, Mount and Blade style.** You lead troops in person or from afar, with a partial strategic map.
-  The piece taken from RTS games is **bot factions that live and grow**, which a server can switch off when it has
-  enough players.
-- **Players build.** Colonists help build blueprints through a schematic mod (the modern Schematica equivalent, to
-  pick), and use the time-travel record to **repair their city after a destructive siege**.
-- **Scale:** at least 5 colonies per player, at least 100 colonists per colony, and a fast server. Performance cheats
-  are fine only when they take nothing away from what players see.
-- **No fixed endgame; it is a multiplayer sandbox.** Peace, conquering Middle-earth, good against evil, roleplay and
-  diplomacy are up to players. Expansion is rewarded: sieges and raids take the enemy's resources, and automation is
-  **biome specific** (for mithril you need a foothold in the Misty Mountains and mines there).
-- **Forgiving to survive, hard to master and optimise.** Revolts and starvation exist. Difficulty is configurable.
-  Offline players' colonies need a rule (multiplayer round).
-- **Inspirations:** RimWorld, Bannerlord (Mount and Blade), Dwarf Fortress.
+- **A fifth mod in this repo**, folder `ringrealms/`, mod id `ringrealms` (proposed), depending only on
+  `ringbearer_api`. Its own design, written fresh; the colony code in `lotr_port` is a source of parts and ideas.
+- **The colony code in `lotr_port` is removed once Ring Realms works** (colonies, wars, caravans, research,
+  immigration and the screens around them). Borders, AI rulers and roads in `lotr_port` are reviewed at that point:
+  the parts Ring Realms replaces go too.
+- **LOTR's content reaches Ring Realms through the shared API and data files** (Aaron, 2026-12-02), so neither mod
+  depends on the other. The options he weighed:
 
-### 2. Races, relations and prejudice
-Aaron, 2026-12-02:
-- **Three levels: race, subrace, rare species.**
-  - Races (Man, Dwarf, Elf, Hobbit, Orc...). Colonists are generalists: most can do most work. A race can be barred
-    from a work type or take a skill penalty in it.
-  - Subraces (Gondorian, Rohirrim...) inherit almost everything from their race and use LOTR's faction names. **Rolled
-    after the race**: a race with 10 subraces still has weight 1 in the first roll, then a second roll picks the
-    subrace. A subrace's skill changes are small. **The big difference is alignment.** Until fully acclimated to your
-    faction, they keep their home faction's grudges and opinions.
-  - Rare species (Trolls, Ents, Beornings...). They have custom behaviour outside the normal jobs, can be heavily
-    limited, and get special abilities. Each species has a cap per colony and its own housing rules.
-- **Other dimensions:** Narnia-style talking animals and fauns are on the roadmap, not now. Other mods must be able to
-  add races easily (hooks). **Colonists must handle changing dimensions.** A colony can live **inside the TARDIS** and
-  still detect and work exterior buildings (mines, forestry) outside the door. Oxygen Not Included: Spaced Out is a
-  reference.
-- **Mixed colonies:** all races can live together, with friction. Fights break out; soldiers keep the peace;
-  policies help cohesion.
-- **Prejudice changes over time.** It starts as the home faction's bias and acclimates toward your colony's
-  alignment. Traits raise or lower bigotry. Race hatreds can outlast acclimation (Elves and Orcs), and some pairs
-  are more neutral. Making opposed races get along is very hard and needs careful **neighbourhood placement**.
-  **Segregated workplaces and community buildings are always an option** (an Orc-only tavern).
-- **How dark: all of it.** That includes refusing to work beside a race, segregation, riots, expulsion, lynchings and
-  **slavery**. Slaves can't do every job and try to escape when they get a chance. **Slave handler** is a profession.
-  RimWorld's prisoners, slaves, executions and social fights are the reference.
-- **Race differences: all of them.** Lifespan, birth rate, diet, needs, skills, work speed, combat and day or night
-  activity all differ. Build style works through **beauty**: each race's own blocks raise its beauty need (Elves like
-  Elvish blocks). Alternative breeding for some races is wanted.
-- **Recruitment uses many weights:** the colony's location, who rules that land, your alignment, your race and more.
-  Special NPCs in the world offer **recruitment quests** gated by alignment. They join with better skills than
+| Option | Pros | Cons |
+|---|---|---|
+| **Shared API plus data files** (chosen) | Matches the repo's rule (mods share only through `api`). LOTR answers questions (alignment, faction of a place, map pixel, a race's look) through API providers, and ships Ring Realms data files (races, subraces, goods, recruit quests) that sit unused when Ring Realms is absent. Any other mod (Narnia later) adds races the same way. Each mod builds and tests alone. | The API grows and needs care so it stays general. Content that needs code (a rare species' custom behaviour) needs an API interface first. |
+| **LOTR plugs into Ring Realms** | Strong typing: LOTR registers races and quests in Java against Ring Realms' own classes. | `lotr_port` carries Ring Realms code paths behind an optional dependency, and must be built against it. Other content mods would have to do the same. |
+| **Ring Realms has a LOTR part** | Quickest to start: Ring Realms reads LOTR's classes directly. | Ring Realms knows LOTR's internals; a change in `lotr_port` can break it. Hardest to keep clean as both grow. |
+
+The TARDIS joins the same way: an API provider for "an interior and its door" (proposed), so
+colonists can live inside without Ring Realms depending on `tardis`.
+
+Rules carried from the repo (`CLAUDE.md`): tuning data loads through reload listeners so `/reload` and KubeJS apply
+it live; every number a pack maker might tune is in data; configs are COMMON or CLIENT, readable and polished, and
+editable from Mods > Config; saved data uses Codecs with a `dataVersion`; payloads are `CustomPacketPayload` +
+`StreamCodec`; each phase's done-when gets a GameTest; the history log records colony events from day one.
+
+## Simulation: seen and unseen
+
+- **Seen** (a player near, or watching through a palantír): colonists are real entities that walk, carry, build and
+  fight.
+- **Unseen:** a colony runs as data on a slower step (proposed: a colony day split into a few work periods). Needs
+  are stored as a value plus the tick it was set and worked out when read, so idle colonists cost nothing per tick.
+- **Catch-up when you return** (proposed): before bodies appear, the colony applies what happened while unseen.
+  Crops advance by their growth model, items move between stores as the hauling record says, buildings in
+  progress gain the blocks the builders' hours paid for, and each colonist is placed where their schedule puts them
+  now (in the field, at the tavern, asleep). The aim is Cities: Skylines' trick: schedules are cheap and mostly
+  faked, but always consistent with what you then see.
+- **Turning simulation into bodies mid-event:** a battle, a caravan or a fire that is being simulated becomes bodies
+  in its current state when a player arrives.
+- **Budget** (proposed, to measure): 5 colonies per player of 100+ colonists each; on a 10-player server that is 50
+  colonies and 5,000 people, the same target as the existing colony core's 50 x 120 GameTest (2 ms a tick average).
+
+## People
+
+### Races, subraces and rare species
+- **Race** (Man, Dwarf, Elf, Hobbit, Orc...): needs, lifespan, coming-of-age age, birth rate, diet, passions, base
+  stats, natural morality and corruption resistance, day or night activity, beauty blocks, jobs barred or penalised.
+- **Subrace** (Gondorian, Rohirrim...): inherits from its race; small skill changes; LOTR's faction names; a **home
+  alignment** with its home faction's grudges and opinions, held until acclimated to your realm.
+- **Rolls:** first the race (each race weight 1 times the recruitment biases), then the subrace in a second roll. A
+  race with ten subraces is not ten times as likely.
+- **Rare species** (Trolls, Ents, Beornings...): a cap per colony, own housing rules, special abilities, and custom
+  behaviour that may follow no job at all.
+- **All of it is data plus hooks**, so other mods add races (Narnia's talking animals and fauns are on the roadmap).
+- **Mixed offspring:** subraces of one race interbreed and their children are natives of your realm. Men and Elves
+  rarely have a child, as an event that saddens every Elf colonist. Some races breed in other ways (data says how).
+
+### Stats, skills and passions
+- **Stats:** strength, intelligence, charisma, wisdom, dexterity. They affect work and combat.
+- **Skills:** one per job, some shared between jobs, rising with use.
+- **Passions:** mostly from race, with very rare outliers.
+
+### Needs and mood
+- **Needs:** food, rest, recreation, beauty, comfort, social, safety, temperature (the pack already has body
+  temperature), plus race needs added by hook.
+- **Mood:** RimWorld-style thoughts with values, durations and stacking. Breaks at low thresholds (sulking, binges,
+  brawls, desertion and worse); inspirations at high mood.
+- **Food:** nutrition and quality per race; seasonal crops in the style of Pam's HarvestCraft tied to the seasons.
+  **Starvation in steps:** mood, then work speed, then sick in bed, then death.
+- **Health starts simple:** a health value, injuries and sickness per colonist.
+
+### Morality and prejudice
+- **Morality** is a good/evil value per colonist, pulled back toward the race's natural morality, resisted by its
+  corruption resistance, and pushed by policies. It changes how colonists feel about looting, executions, fights and
+  wars.
+- **Prejudice** starts as the home faction's bias and **acclimates** toward your realm over time. Traits raise or
+  lower bigotry. Some race hatreds outlast acclimation (Elves and Orcs). Opposed races living near each other quarrel
+  and fight; soldiers keep the peace; cohesion policies help.
+- **Segregation is a tool:** districts and segregated workplaces or community buildings (an Orc-only tavern) are
+  always options.
+
+### Life cycle
+One day is one year. Races come of age and die at their own ages; some (Elves) never die of age but grow up slowly.
+**Sailing West** is an event. Death is mostly permanent (later: resurrection, wraiths and Nazgûl through rare
+species or items like the One Ring, and a time-travel rescue that snatches a colonist from just before death at a
+large paradox cost, never duplicating them).
+
+### Recruitment
+- **Immigrants** are weighted by many biases: the colony's place, who rules that land, your alignment, your race,
+  your prestige.
+- **Recruitment quests:** special NPCs in the world, gated by alignment, who join with better skills than
   immigrants.
-- **Morality per colonist.** Good and evil mostly comes from players' roleplay, but each colonist has a good/evil value
-  that moves. Races have a **natural morality** it is pulled back toward and a **corruption resistance**. Policies
-  shift morality, which changes mood reactions to looting, executions, fights and so on.
-- **Diplomacy:** alliances, treaties, trade pacts, marriages (to an extent), vassals, tribute, and betrayal with
-  limits and warnings. Between players it's the same set, with players accepting or refusing.
-- **Mixed offspring:** not for every race. Men and Elves **rarely** have children; it is an event that gives every
-  Elf colonist a mood debuff. Subraces of one race interbreed, and their children are native to your kingdom.
-- **Bot rulers are generated**, with some canon lords' names among them. They age and die, and **players can take
-  their crown**: a multi-step questline lets a player become ruler of a realm they're pledged to (details later).
-### 3. Colonies and living cities
-Aaron, 2026-12-02:
-- **Founding is cheap but gated by Prestige**, and comes mid-game (numbers to set). Settlements have **levels**, but
-  every level runs the same systems; a level only unlocks things.
-- **Influence holds land, tile by tile.** It grows naturally and by conquest. Colonies give influence to nearby tiles
-  by size and level, and patrolling armies give influence near them. Influence is local, not one number for the
-  kingdom, but some buffs apply to every tile (+1 to all kingdom tiles). Border tiles make **influence rolls**: the
-  higher the neighbour's influence, the likelier it takes the tile. **Overexpansion** is a real danger that can lose
-  influence fast.
-- **Founding inside a realm's land is allowed**, but you become its major enemy at once and it attacks you wave after
-  wave (like settling too close to an enemy in RimWorld). Unclaimed land is the best place.
-- **A living city: all of it** (meals together, tavern, children playing, gossip, patrols, markets, festivals,
-  courting, funerals). Colonists keep schedules that are cheap or faked but immersive, like Cities: Skylines' people.
-- **Homes are rooms you mark** (room fill). **Districts are painted**, like Cities: Skylines districts. Home quality
-  comes from quality blocks and size (up to a cap). **Utilities** are special blocks whose bonus only counts when a
-  condition is met (a sink needs water piped to it with Create).
+- **Captives and slaves** (below) are a third way in.
 
-### 4. Needs, moods and stats
-Aaron, 2026-12-02:
-- **Needs:** food, rest, recreation, beauty, comfort, social, safety, temperature, plus hooks for race needs.
-- **Food:** nutrition and food quality per race are likely. Custom crops in the style of Pam's HarvestCraft, tied to
-  the seasons, make farms seasonal. **Starvation in steps:** mood, then work performance, then sick in bed, then
-  death.
-- **Mood:** RimWorld-style thoughts with breaks at thresholds, and inspirations when mood is high.
-- **Skills and stats:** most jobs have their own skill, and some jobs share one. **Passions come mostly from race**,
-  with very rare outliers. **Stats** are separate from skills and also affect work: strength, intelligence, charisma,
-  wisdom and dexterity.
-- **Life cycle:** one day is one year. Races differ in the age they come of age and in lifespan. Some, like Elves,
-  never die of old age but take longer to grow up. **Sailing West** is an event.
-- **Health starts basic:** general health, with injuries and sickness per colonist.
-- **Revolts typically start a civil war.**
-- **Faith:** left out for now.
-### 5. Policies and government
-Aaron, 2026-12-02:
-- **Prestige belongs to the player.** It comes from questlines, kingdom size, sieges won and similar. It is lost by
-  losing land and by defeats. It weighs into many biases (recruitment and more), but mainly it is a **requirement**
-  for things and for research.
-- **Influence tiles are LOTR map pixels** (the map's resolution may be raised). Influence decays with distance from
-  the capital, colonies, soldier patrols and so on.
-- **Policies: Stellaris-style, with great depth and a lot of content.** Colony level gives **complexity**, the budget
-  of how many policies you hold (each policy has its own complexity). Policies also have a **point cost that can be
-  positive or negative**, so taking bad policies pays for good ones. Stellaris is the reference for the sheer number.
-- **Government is per colony (more like mayors than rulers)** and is itself policy: democracy, tribal, monarchy,
-  socialism, capitalism, communism and so on. **Corruption** exists, including rigged elections.
-- **Crime and justice:** most real crimes, including theft, assault, murder, desertion and escaped slaves. Crimes are
-  caught by you, by witnesses (some false) and by guards. Policies decide how cases are judged, including trial by
-  court. Witnesses, guards and judges can all be corrupt.
+### Crime, justice, prisoners and slavery
+- **Crimes:** theft, assault, murder, desertion, escape and more. Caught by you, by guards, or by witnesses (who may
+  lie).
+- **Judgement is set by policy,** including trial by court. Witnesses, guards and judges can be corrupt.
+- **Punishments:** fines, prison, labour, exile, enslavement, execution.
+- **Slavery:** slaves can't do every job and try to escape when they can. Slave handler is a profession.
+  RimWorld's prisoners, slaves and executions are the model.
 
-### 6. Automation and work
-Aaron, 2026-12-02:
-- **Governors, stewards or mayors run colonies by player rules.** The rule system is almost programming, built from
-  **Scratch-style blocks** so non-technical players can use it. The same system drives governors, caravan trips,
-  workloads and more: everything is customisable and set by the player. **Default loadouts**, with **import and
-  export**. Corruption makes governors sometimes stray from the rules.
-- **Most things are automatic**, changed by policies and rule sets.
-- **Create gets a patch that changes its progression.** Precision mechanisms are made by hand by colonists; machines
-  need colonists to man them and regular fixing and oil. Machines replace some jobs, but late-game jobs keep
-  colonists relevant.
-- **Hauling is physical.** Colony chests are not locked to players; policies set how players can take and give items
-  (including automated imports). **Trade caravans are crucial**, since no colony has every regional item. Caravans
-  use carts; Create trains or physics wagons are roadmap.
-- **Work sites are fenced areas.** A room fill over fences that ignores height and only checks floor and fences. A
-  fenced field can be a farm, orchard, ranch and so on. A new marker block replaces the plaque for these.
+## Colonies
 
-### 7. Research and the tech tree
-Aaron, 2026-12-02:
-- **Graveyard Keeper style** in what it unlocks. Points come from colonists' labour, time and consumed items (paper
-  and books for tier 1).
-- **Race-specific research** can only be worked by researchers of that race.
-- Unlocks advanced buildings, new colony recipes, perk upgrades and policy options.
-- **Looting a library** gives research points, a very small share of what it held (most is lost in the raid).
-  **Allies can trade research points.**
-### 8. Caravans, roads and the economy
-Aaron, 2026-12-02:
-- **Currencies with exchange.** Bad policies can cause **hyperinflation**. **Barter is a policy.** Whether the
-  treasury is per colony or per kingdom is set by kingdom policy.
-- **Regional goods are exclusive**, many of them down to the biome, so players spread out, run caravans and trade
-  across kingdoms. Other mods must be able to add them easily (hooks).
-- **Supply and demand market per colony.**
-- **Wages, spending and wealth classes:** yes to all.
-- **Caravans:** you choose how many merchants, animals and guards go in a group. A caravan shows on the Middle-earth
-  map to its owner and optionally to allies; **watchtowers see enemy caravans**. **Raiding caravans is intended.**
-  Carrying progresses: merchants carry goods by hand, then pack animals, then carts, then Create vehicles. Mounts make
-  merchants faster.
-- **Road danger:** neutral threats (easier) and coordinated attacks (harder), so guards patrol and travel with
-  caravans.
-- **Roads: the existing roads plan stands.** A route walked often enough wears a low-tier path. Caravan routes and
-  roads are **drawn in a special menu**. Waymakers raise a road's quality, making it faster to travel for everyone,
-  players included.
-- **Roads as strategy:** they carry influence (less decay along them) and speed. **Bridges are especially good to
-  blockade.** Blockades are a valid strategy, alongside **open borders and tolls**.
-- **Bot realms trade too**, by smart rules with difficulty levels.
-- **Inflation yes; loans between players yes.**
-- **Rule blocks:** many readable variables and manual variables, maths, if/then and logic gates. **Blocks are
-  unlocked by colony level and research.** They can read everything listed (stock, season, time, threats, mood,
-  prices, war state, caravans out) and do almost anything a player can (send a named caravan group, set production
-  targets, draft and so on). Import and export are JSON. One universal editor, split into categories.
-- **Armies must be fed.** Most Art of War principles should hold (supply lines, foraging, starving a siege).
-### 9. Conquest, sieges and RTS controls
-Aaron, 2026-12-02:
-- **Soldiers fight; villagers stand their ground only under the right policy.** A Bannerlord-style promotion system
-  comes later. At first, **stats and equipment** set attack, health and so on. Equipment is standardised by
-  **loadouts** that hook into the rule blocks (for example a rule that fires on "soldier trained").
-- **Large battles.** At least 25 against 25, more if possible. (Research on how Bannerlord manages it: below.)
-- **Armies move on the map.** You set patrols and targets there. Far battles auto-resolve. You can be there in person;
-  **watching from afar takes a palantír**.
-- **Bodies near players, simulation otherwise**, and a simulated battle turns into bodies on the spot when a player
-  arrives.
-- **Sieges: everything** (rams, ladders, towers, trebuchets and catapults, sappers, fire, starving out, sallies,
-  manned walls). **Fully destructive, no limits**; construction colonists rebuild. **Won by surrender or by holding
-  the Town Hall.**
-- **Occupation:** conquered colonists hate your people for a while, as immigrants keep their home alignment. The
-  exception: people who hated their old king are quickly won over by changing the policies they hated.
-- **Death is mostly permanent.** Later: resurrection, or turning the dead into wraiths or Nazgûl through rare-species
-  colonists or special items such as the One Ring. Also a **rescue mission through time**: at a large paradox cost,
-  snatch a colonist from the moment before death. If they weren't going to die then, no copy is made; there is only
-  ever one of each colonist.
-- **War reasons:** depending on culture, colonists resent frivolous wars or demand wars. **War claims** remove the
-  penalty.
-- **The crown questline:** high alignment, a pledge, then a pledge-only quest that differs by kingdom. Gondor: prove
-  your heritage to take the throne from the Steward, which means finding the sword that was broken.
-- **Gear:** soldiers wear what the colony makes, quality matters, and race gear matters. Armour and weapon presets,
-  plus rule blocks that fire when a soldier finishes training.
-- **Fear and morale are combat strategy** (Art of War principles).
-- **Ships and naval warfare:** wanted, roadmap.
+- **Founding:** cheap, but gated by **prestige**, around mid-game. Best on unclaimed land; founding inside a realm's
+  land makes it your major enemy, and it attacks in waves.
+- **Levels:** every level runs the same systems; levels unlock things and give **complexity** for policies.
+- **Rooms you mark:** homes and buildings are found by a room fill (like the plaque today). Home quality comes from
+  quality blocks and size (to a cap), and from race beauty blocks.
+- **Utilities:** blocks whose bonus counts only when a condition holds (a sink needs water piped by Create).
+- **Work sites are fenced areas:** a room fill over fences, floor only, no height. A fenced field becomes a farm,
+  orchard, ranch and so on. A new marker block (not the plaque) names it.
+- **Districts are painted** on a map, like Cities: Skylines.
+- **Players build.** Colonists help build from **Create schematics**, and after a siege they **repair the city from
+  the time record** (the block recorder in `api` already keeps every change).
+- **A living city:** schedules for work, meals together, the tavern, children playing, gossip, patrols, market days,
+  festivals, courting, funerals.
+- **Hauling is physical:** goods are carried, first by hand, then by pack animals, then carts. Colony chests are not
+  locked to players; **policies** decide how players take and give items, including automated imports.
+- **Revolts** usually start a civil war.
 
-**How Bannerlord keeps big battles cheap.** Web search was blocked in this session, so this is from general knowledge
-and should be checked before it is relied on:
-- A hard cap on live agents (the battle size setting, a few hundred up to about 1,000 soldiers), with the rest of
-  each army arriving as **reinforcement waves** when troops die or flee.
-- **Formation-level AI.** Team tactics pick a behaviour for each formation, and each soldier only keeps its slot in
-  the formation and fights whoever is next to it. The expensive thinking happens a few times per formation, not per
-  soldier.
-- **Level of detail.** Far agents animate and update less often. Corpses and dropped items are cleared.
-- What it suggests for Minecraft: a squad brain per formation that plans movement once (one path or flow field shared
-  by the squad), soldiers as light entities steering to slots; reduced tick rate for soldiers far from any player;
-  waves to keep live bodies under a server cap while the rest stay in the simulation; simulated fighting between
-  squads that no player can see, even inside a battle with bodies.
-### 10. Dimensions and other mods
-### 11. Multiplayer
-### 12. Where it lives in the code
+## Government and policies
 
-## Open questions
+- **Stellaris-style depth with a lot of content.** Each policy has a **complexity** (colony level sets how much you
+  can hold) and a **point cost that can be negative**, so bad policies pay for good ones.
+- **Government is a policy, per colony**, closer to mayors than kings: monarchy, democracy, tribal, capitalism,
+  socialism, communism and more. **Corruption** reaches elections, guards, witnesses, judges and governors.
+- **Categories** (proposed, to fill with many policies each): government, economy (currency, barter, taxes, wages,
+  treasury per colony or kingdom), labour (hours, rations, villagers defending), society (race laws, segregation,
+  expulsion, festivals), justice (trials, punishments, slavery), military (conscription, loot, executions of
+  captives), items (how players use colony stores).
+- **Morality and culture react:** a policy pleases some colonists and angers others by their morality and race.
 
-Round 1 answered 2026-12-02. Carried to later rounds: which schematic mod (integration), offline colonies
-(multiplayer), biome resources and footholds (economy).
+## Rule blocks
 
-Round 2 answered 2026-12-02. Carried: the crown questline (conquest round); the TARDIS colony with
-exterior work sites (dimensions round); slavery, prisoners and executions as policies (policies round).
+One universal editor, split by category, used for governors, caravans, workloads, loadouts, and later offline wars.
+- **Scratch-style blocks** for non-programmers: readable variables (stock, season, time, threats, mood, prices, war
+  state, caravans out and everything else a player can see), manual variables, maths, if/then and logic gates.
+- **Actions:** almost anything a player can do: send a named caravan group, set production targets, draft soldiers,
+  change policy, post work orders, equip a loadout.
+- **Triggers** (proposed): on a timer, on an event (soldier trained, raid sighted, stock below), on demand.
+- **Unlocked by colony level and research.**
+- **Default loadouts** shipped, and **import/export as JSON**.
+- **Corruption** makes a governor sometimes stray from the rules.
+- **Proposed tech note:** blocks compile to the shared condition registry in `api` where they are conditions, so
+  quests and the story engine can reuse them.
 
-Round 3 answered 2026-12-02.
+## Research
 
-Round 4 answered 2026-12-02. Carried: what exactly the rule blocks can do (economy round asks; the
-whole system is detailed in the write-up).
+- **Graveyard Keeper style unlocks:** advanced buildings, colony recipes, perk upgrades, policy options, rule
+  blocks.
+- **Points come from colonists' labour, time and consumed items** (paper and books for tier 1).
+- **Race research** can only be worked by researchers of that race.
+- **Prestige gates** some research.
+- **Looting a library** gives a small share of its points; **allies can trade points**.
 
-Round 5 answered 2026-12-02.
+## Machines (Create)
 
-Round 6 answered 2026-12-02.
+A Create patch changes its progression (planned by Aaron): precision mechanisms are made by hand by colonists;
+machines need colonists to man them and regular fixing and oil. Machines replace some jobs; late-game jobs keep
+colonists relevant.
 
-Round 7 (dimensions, multiplayer, integration), asked 2026-12-02:
+## Economy
 
-1. A colony in the TARDIS when it travels.
-2. Influence tiles outside Middle-earth.
-3. Colonists, caravans and armies through portals.
-4. Colonies and time travel.
-5. Offline players' colonies.
-6. Several players in one kingdom.
-7. Newcomers against old empires.
-8. Bot factions: how much a server can turn down.
-9. How Ring Realms and LOTR connect in the code.
-10. The colony code already in `lotr_port`.
-11. The schematic mod.
-12. Other mods to support.
-13. The first playable slice.
+- **Currencies with exchange rates**; bad policies cause hyperinflation; barter is a policy. **Loans between
+  players.**
+- **Supply and demand market per colony.** Wages, spending and **wealth classes** with their own needs.
+- **Regional goods are exclusive**, many by biome (mithril only from a Misty Mountains foothold), so players spread
+  out, run caravans and trade across kingdoms. Added through data and hooks.
+- **Supplying armies** follows Art of War principles: armies must be fed, by supply lines, carried stores or
+  foraging.
+
+## Caravans and roads
+
+- **Caravan groups:** you choose how many merchants, pack animals and guards go. Carrying improves over time
+  (hands, pack animals, carts, Create vehicles later); mounts speed merchants up.
+- **Seen on the map** by the owner and, optionally, allies; **watchtowers** see enemy caravans. **Raiding caravans is
+  intended.**
+- **Threats:** neutral (bandits, beasts; easier) and coordinated attacks (harder). Guards patrol and escort.
+- **Roads** follow `docs/plans/roads.md`: a route walked often wears a low path; caravan routes and roads are drawn
+  in a special menu; waymakers raise road tiers, which are faster for everyone.
+- **Roads are strategy:** they carry influence (less decay along them) and speed. **Bridges blockade well.**
+  Blockades, open borders and tolls are tools.
+- **Bot realms trade too**, by rules with difficulty levels.
+
+## Territory: influence and prestige
+
+- **Influence per tile; a tile is a LOTR map pixel** (resolution may rise). Colonies give influence by size and
+  level, patrols near them, roads carry it; it decays with distance from the capital, colonies and patrols. Some
+  buffs add to every tile of the kingdom.
+- **Border rolls:** each border tile rolls; the higher the neighbour's influence, the likelier it changes hands.
+  **Overexpansion** loses influence fast.
+- **Other dimensions** will get maps and influence too (later); until then they need a stand-in grid (proposed:
+  tiles of a few chunks).
+- **Prestige belongs to the player:** earned by questlines, kingdom size, sieges won; lost with land and defeats.
+  Mostly a requirement (founding, research), and a weight in many biases.
+
+## War
+
+- **Soldiers fight;** villagers stand their ground only under the right policy. At first stats and equipment decide
+  strength; a Bannerlord promotion tree comes later. **Loadouts** (armour and weapon presets) equip soldiers, and
+  rule blocks fire on events like "soldier trained". Race gear and quality matter.
+- **Armies move on the map;** you set patrols and targets. Far battles auto-resolve; you can be there in person;
+  watching from afar takes a **palantír**.
+- **Battles:** at least 25 against 25, more if possible. Proposed approach (from Bannerlord, unverified: see the
+  interview file): a squad brain per formation with one shared path, light soldiers steering to formation slots,
+  fewer updates far from players, and **reinforcement waves** under a server cap while the rest of the army stays
+  simulated. A simulated battle becomes bodies in its current state when a player arrives.
+- **Sieges, fully destructive with no limits:** rams, ladders, towers, trebuchets, sappers, fire, starving out,
+  sallies, manned walls. **Won by surrender or holding the Town Hall.** Construction colonists rebuild afterwards.
+- **Morale and fear** are strategy (Art of War): banners, captains, war horns, terrifying units.
+- **Reasons for war:** depending on culture, colonists resent frivolous wars or demand them; **war claims** remove
+  the penalty.
+- **Occupation:** conquered colonists hate you for a while, unless they hated their old ruler, in which case
+  changing the policies they hated wins them fast.
+- **Raids** take resources; sieges and raids are how expansion pays.
+- **Ships and naval war:** roadmap.
+
+## Diplomacy and bot realms
+
+- **Tools:** alliances, war pacts, peace treaties, trade pacts, marriages (to an extent), vassals, tribute, open
+  borders, tolls, and betrayal with limits and warnings. The same set works between players (who accept or refuse)
+  and bot realms.
+- **Bot realms** have generated rulers (some with canon names) who age and die. They grow, trade and fight by smart
+  rules; difficulty and every setting are in readable configs, and servers can turn them down or off.
+- **Taking a crown:** a player pledged to a realm with high alignment can take its throne through a pledge-only
+  questline that differs by realm (Gondor: prove your heritage by finding the sword that was broken, and take the
+  throne from the Steward).
+
+## Multiplayer
+
+- **Several players in one kingdom**, with an **in-depth permission system** (proposed: per kingdom and per colony,
+  over treasury, war, diplomacy, policies, rules, stores, building and justice).
+- **Offline colonies:** a config; by default, raid protection while offline. Later, offline wars run on the
+  defender's rule blocks.
+- **Protecting newcomers:** to be decided later.
+
+## Dimensions, portals and the TARDIS
+
+- **Colonists, caravans and armies cross dimensions**, and pathfinding plans through portals, including
+  **Immersive Portals** and the TARDIS door (which colonists can open and close).
+- **A colony inside the TARDIS:** a **recall** sends every colonist inside, a view shows who is still out, and
+  exterior work sites (mines, forestry) go inactive while the TARDIS is away, keeping all their rules and settings.
+  Oxygen Not Included: Spaced Out is the reference for colonies spread over places.
+- **Time travel:** not decided. Present and past colonies can't both be simulated, so either a very simple past or
+  Doctor Who's **fixed moments in time**: a recording to watch, not change.
+
+## Other mods
+
+Create (schematics for building, machines, later vehicles), JEI, Jade, map mods (Xaero's, JourneyMap; the custom
+maps later use the same hooks), Immersive Portals, Curios, KubeJS through reload listeners; the harness mod for draught
+animals eventually.
+
+## Build order
+
+**Phase 1: one colony's survival** (Aaron: the first piece). Proposed contents:
+1. The `ringrealms` mod skeleton, saved data, config screen, history events.
+2. Races and subraces from data (two-step roll), stats, skills, passions; a few rare-species hooks with no species
+   yet.
+3. Founding (prestige gate stubbed by config), the Town Hall, room fill for homes and workplaces, fenced work sites.
+4. Needs, thoughts and mood, with breaks and inspirations; starvation steps; basic health.
+5. Jobs with visible work near players (farm, gather, haul, cook, build from a Create schematic) and the unseen
+   simulation with catch-up.
+6. Schedules for a living day.
+7. The rule-block editor with a first set of blocks (workloads and production targets), JSON import and export.
+8. Colony levels, complexity and the first policies.
+
+Done when (GameTests): a colony of 20 colonists of two races feeds itself through a season with nobody watching and
+looks caught up when a player arrives; starving colonists go through the four steps; a rule set changes production
+when stock falls; the colony stays inside its tick budget at 100 colonists.
+
+**Later phases** (order proposed): research and machines; prejudice, morality, crime and justice; caravans, roads
+and markets; territory, influence and prestige; diplomacy and bot realms; war and sieges; multiplayer permissions
+and offline rules; dimensions and the TARDIS colony; remove the old colony code from `lotr_port`.
+
+## Still open
+
+- Influence outside Middle-earth until real maps exist.
+- Colonies and time travel (simple past or fixed moments).
+- Protecting new players from big empires.
+- All numbers: prestige costs, complexity per level, battle caps, budgets.
