@@ -115,8 +115,45 @@ Aaron, 2026-12-02:
 - **Revolts typically start a civil war.**
 - **Faith:** left out for now.
 ### 5. Policies and government
+Aaron, 2026-12-02:
+- **Prestige belongs to the player.** It comes from questlines, kingdom size, sieges won and similar. It is lost by
+  losing land and by defeats. It weighs into many biases (recruitment and more), but mainly it is a **requirement**
+  for things and for research.
+- **Influence tiles are LOTR map pixels** (the map's resolution may be raised). Influence decays with distance from
+  the capital, colonies, soldier patrols and so on.
+- **Policies: Stellaris-style, with great depth and a lot of content.** Colony level gives **complexity**, the budget
+  of how many policies you hold (each policy has its own complexity). Policies also have a **point cost that can be
+  positive or negative**, so taking bad policies pays for good ones. Stellaris is the reference for the sheer number.
+- **Government is per colony (more like mayors than rulers)** and is itself policy: democracy, tribal, monarchy,
+  socialism, capitalism, communism and so on. **Corruption** exists, including rigged elections.
+- **Crime and justice:** most real crimes, including theft, assault, murder, desertion and escaped slaves. Crimes are
+  caught by you, by witnesses (some false) and by guards. Policies decide how cases are judged, including trial by
+  court. Witnesses, guards and judges can all be corrupt.
+
 ### 6. Automation and work
+Aaron, 2026-12-02:
+- **Governors, stewards or mayors run colonies by player rules.** The rule system is almost programming, built from
+  **Scratch-style blocks** so non-technical players can use it. The same system drives governors, caravan trips,
+  workloads and more: everything is customisable and set by the player. **Default loadouts**, with **import and
+  export**. Corruption makes governors sometimes stray from the rules.
+- **Most things are automatic**, changed by policies and rule sets.
+- **Create gets a patch that changes its progression.** Precision mechanisms are made by hand by colonists; machines
+  need colonists to man them and regular fixing and oil. Machines replace some jobs, but late-game jobs keep
+  colonists relevant.
+- **Hauling is physical.** Colony chests are not locked to players; policies set how players can take and give items
+  (including automated imports). **Trade caravans are crucial**, since no colony has every regional item. Caravans
+  use carts; Create trains or physics wagons are roadmap.
+- **Work sites are fenced areas.** A room fill over fences that ignores height and only checks floor and fences. A
+  fenced field can be a farm, orchard, ranch and so on. A new marker block replaces the plaque for these.
+
 ### 7. Research and the tech tree
+Aaron, 2026-12-02:
+- **Graveyard Keeper style** in what it unlocks. Points come from colonists' labour, time and consumed items (paper
+  and books for tier 1).
+- **Race-specific research** can only be worked by researchers of that race.
+- Unlocks advanced buildings, new colony recipes, perk upgrades and policy options.
+- **Looting a library** gives research points, a very small share of what it held (most is lost in the raid).
+  **Allies can trade research points.**
 ### 8. Caravans, roads and the economy
 ### 9. Conquest, sieges and RTS controls
 ### 10. Dimensions and other mods
@@ -133,17 +170,20 @@ exterior work sites (dimensions round); slavery, prisoners and executions as pol
 
 Round 3 answered 2026-12-02.
 
-Round 4 (policies, automation, research), asked 2026-12-02:
+Round 4 answered 2026-12-02. Carried: what exactly the rule blocks can do (economy round asks; the
+whole system is detailed in the write-up).
 
-1. Prestige: whose, earned how, spent on what.
-2. Influence tiles: size and how a kingdom is shaped.
-3. How policies are set and paid for.
-4. Government types.
-5. Crime, justice and prisoners.
-6. Governors for colonies you're away from.
-7. How much colonies run themselves.
-8. Create and machines.
-9. Hauling and storage inside a colony.
-10. Work sites outside the walls (mines, forestry), visible or abstract.
-11. Research: where it comes from, what it unlocks, per colony or kingdom, per race.
-12. Losing, stealing and capturing knowledge.
+Round 5 (caravans, roads and the economy), asked 2026-12-02:
+
+1. Money and treasuries.
+2. Regional goods and scarcity.
+3. Markets and prices.
+4. Wages, personal wealth and classes.
+5. Caravans: who, what, how they travel, what threatens them.
+6. Bandits and road danger.
+7. Roads: building, tiers, upkeep, bridges and tunnels.
+8. Roads as strategy.
+9. Trading with bot realms.
+10. Debt, loans and collapse.
+11. The rule blocks.
+12. Feeding and supplying armies.
