@@ -9,9 +9,9 @@ import com.porcupinestudios.ringrealms.net.ColonyView;
 import com.porcupinestudios.ringrealms.net.RRNet;
 import com.porcupinestudios.ringrealms.rules.block.RuleBlocks;
 import com.porcupinestudios.ringrealms.rules.block.RuleProgram;
+import com.porcupinestudios.ringrealms.rules.block.RuleTreeEdit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -21,11 +21,12 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The rule-block editor, Scratch style: programs as stacks of coloured blocks, value blocks nested inside them. Click
- * a block to select it, click a block in the palette to put it there (values replace a value, commands go after the
- * selected command, or into a selected empty slot), and type into the field box to change a number, name or item.
- * Copy and Paste move programs as JSON through the clipboard. The editor works on the JSON itself, so what it saves
- * is exactly what export gives.
+ * The rule-block editor, Scratch style: programs as stacks of coloured blocks, value blocks nested inside them. Drag
+ * a block from the palette onto a program (a command onto a line of a stack, a value onto a value slot), drag blocks
+ * around inside the programs, drag a program's header onto another to reorder them, and drag anything back onto the
+ * palette to throw it away. Clicking a block selects it to type its number, name or item in the field box; clicking
+ * a selected operator again cycles it. Copy and Paste move programs as JSON through the clipboard. The editor works
+ * on the JSON itself ({@link RuleTreeEdit}), so what it saves is exactly what export gives.
  */
 public class RuleEditorScreen extends Screen {
     private static final int LINE = 13;
@@ -50,6 +51,28 @@ public class RuleEditorScreen extends Screen {
     private int canvasX;
     private int canvasTop;
     private int canvasBottom;
+    /** Lines a dragged command can be dropped on (before {@code list[index]}), and program headers. */
+    private final List<Row> rows = new ArrayList<>();
+    private final List<Row> heads = new ArrayList<>();
+    /** The block pressed on, before the mouse moves far enough to drag it. */
+    private Chip pressed;
+    private double pressX;
+    private double pressY;
+    private Drag drag;
+
+    /** A line of a stack: dropping a command here puts it before {@code list[index]}. */
+    private record Row(int x, int y, JsonArray list, int index) {}
+
+    /**
+     * A block being dragged: what it is, where it came from (null parent: new from the palette) and its kind:
+     * "command", "value" or "program".
+     */
+    private record Drag(JsonElement element, JsonElement parent, String key, int index, String kind, String label,
+            int color) {
+        boolean fresh() {
+            return parent == null;
+        }
+    }
 
     /** Where a block lives: a field of an object, or an index of an array. */
     private record Ref(JsonElement parent, String key, int index, boolean statement) {
@@ -179,10 +202,9 @@ public class RuleEditorScreen extends Screen {
         if (selected == null) {
             return;
         }
-        if (selected.parent() instanceof JsonArray a && selected.index() < a.size()) {
-            a.remove(selected.index());
-        } else if (selected.parent() instanceof JsonObject o && !selected.statement()) {
-            o.add(selected.key(), template("num"));
+        JsonElement e = selected.get();
+        if (e != null) {
+            RuleTreeEdit.remove(selected.parent(), selected.key(), e);
         }
         selected = null;
     }
@@ -267,50 +289,6 @@ public class RuleEditorScreen extends Screen {
         return o;
     }
 
-    private void insert(String type) {
-        boolean statement = RuleBlocks.COMMANDS.contains(type);
-        if (selected == null) {
-            message = "Select a block or a slot first.";
-            return;
-        }
-        if (statement) {
-            if (!selected.statement()) {
-                message = "A command goes in a stack, not in a value slot.";
-                return;
-            }
-            JsonArray list;
-            int at;
-            if (selected.parent() instanceof JsonArray a) {
-                list = a;
-                at = Math.min(a.size(), selected.index() + (selected.get() == null ? 0 : 1));
-            } else {
-                list = ((JsonObject) selected.parent()).getAsJsonArray(selected.key());
-                at = list.size();
-            }
-            JsonArray copy = new JsonArray();
-            for (int i = 0; i < list.size(); i++) {
-                if (i == at) {
-                    copy.add(template(type));
-                }
-                copy.add(list.get(i));
-            }
-            if (at >= list.size()) {
-                copy.add(template(type));
-            }
-            while (list.size() > 0) {
-                list.remove(0);
-            }
-            list.addAll(copy);
-            selected = new Ref(list, null, at, true);
-        } else {
-            if (selected.statement()) {
-                message = "A value goes in a value slot.";
-                return;
-            }
-            selected.set(template(type));
-        }
-    }
-
     // ---- layout
 
     private int color(String type) {
@@ -370,6 +348,7 @@ public class RuleEditorScreen extends Screen {
             JsonObject s = list.get(i).isJsonObject() ? list.get(i).getAsJsonObject() : new JsonObject();
             String t = s.has("type") ? s.get("type").getAsString() : "?";
             newLine(indent);
+            rows.add(new Row(x, y, list, i));
             switch (t) {
                 case "if" -> {
                     chip("if", C_CONTROL, ref);
@@ -377,7 +356,7 @@ public class RuleEditorScreen extends Screen {
                     chip("then", C_CONTROL, ref);
                     layoutStack(arr(s, "then"), indent + 1);
                     newLine(indent);
-                    chip("else", C_CONTROL, new Ref(s, "else", 0, true));
+                    chip("else", C_CONTROL, ref);
                     layoutStack(arr(s, "else"), indent + 1);
                     newLine(indent);
                     chip("end", C_CONTROL, ref);
@@ -398,6 +377,7 @@ public class RuleEditorScreen extends Screen {
             }
         }
         newLine(indent);
+        rows.add(new Row(x, y, list, list.size()));
         chip("+", C_SLOT, new Ref(list, null, list.size(), true));
     }
 
@@ -422,6 +402,8 @@ public class RuleEditorScreen extends Screen {
 
     private void layout() {
         chips.clear();
+        rows.clear();
+        heads.clear();
         y = canvasTop - scroll * LINE - LINE;
         for (int i = 0; i < programs.size(); i++) {
             if (!programs.get(i).isJsonObject()) {
@@ -430,12 +412,16 @@ public class RuleEditorScreen extends Screen {
             JsonObject p = programs.get(i).getAsJsonObject();
             newLine(0);
             Ref head = new Ref(programs, null, i, false);
+            heads.add(new Row(x, y, programs, i));
+            // a command dropped on the header goes first in the program
+            rows.add(new Row(x, y, arr(p, "body"), 0));
             boolean on = !p.has("enabled") || p.get("enabled").getAsBoolean();
             chip((on ? "▶ " : "⏸ ") + str(p, "name") + "  every " + fmt(p.get("every_periods")), C_HEAD,
                     head);
             layoutStack(arr(p, "body"), 1);
             y += 4;
         }
+        heads.add(new Row(canvasX, y + LINE, programs, programs.size()));
         palette.clear();
         int py = canvasTop;
         for (String b : RuleBlocks.COMMANDS) {
@@ -462,19 +448,29 @@ public class RuleEditorScreen extends Screen {
         super.render(g, mx, my, pt);
         g.drawString(font, title, 8, 8, 0xFFE8C060);
         g.drawString(font, Component.translatable("ringrealms.rules.help"), canvasX, 8, 0xFF9A9486);
+        Object target = drag == null ? null : target(mx, my);
         g.enableScissor(canvasX - 2, canvasTop - 2, width - 4, canvasBottom);
         for (Chip c : chips) {
             if (c.y() < canvasTop - LINE || c.y() > canvasBottom) {
                 continue;
             }
-            boolean sel = c.ref() != null && c.ref().same(selected);
-            g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + LINE - 2, c.color());
-            if (sel) {
+            boolean sel = drag == null && c.ref() != null && c.ref().same(selected);
+            boolean lifted = drag != null && c.ref() != null && !drag.fresh() && c.ref().get() == drag.element();
+            g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + LINE - 2, lifted ? (c.color() & 0x00FFFFFF) | 0x60000000
+                    : c.color());
+            if (sel || (target instanceof Ref r && c.ref() != null && r.same(c.ref()))) {
                 g.renderOutline(c.x() - 1, c.y() - 1, c.w() + 2, LINE, 0xFFFFFFFF);
             }
             g.drawString(font, c.text(), c.x() + 3, c.y() + 2, 0xFFFFFFFF);
         }
+        if (target instanceof Row r) {
+            // where the block will land
+            g.fill(r.x() - 2, r.y() - 2, Math.min(width - 6, r.x() + 140), r.y(), 0xFFFFFFFF);
+        }
         g.disableScissor();
+        if (target == TRASH) {
+            g.fill(4, canvasTop - 2, canvasX - 6, canvasBottom, 0x40E07060);
+        }
         for (Chip c : palette) {
             g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + LINE - 2, c.color());
             g.drawString(font, c.text(), c.x() + 3, c.y() + 2, c.locked() ? 0xFF909090 : 0xFFFFFFFF);
@@ -486,6 +482,109 @@ public class RuleEditorScreen extends Screen {
             g.drawString(font, Component.translatable("ringrealms.rules.field", fieldKey(o)), 304, height - 30,
                     0xFF9A9486);
         }
+        if (drag != null) {
+            // the block follows the mouse
+            int w = font.width(drag.label()) + 6;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(mx + 4, my + 4, mx + 4 + w, my + 4 + LINE - 2, (drag.color() & 0x00FFFFFF) | 0xD0000000);
+            g.drawString(font, drag.label(), mx + 7, my + 6, 0xFFFFFFFF);
+            g.pose().popPose();
+        }
+    }
+
+    /** The palette, as a drop target: whatever is dropped there is thrown away. */
+    private static final Object TRASH = new Object();
+
+    /** Where the dragged block would go: a {@link Row}, a value slot {@link Ref}, {@link #TRASH} or null. */
+    private Object target(double mx, double my) {
+        if (mx < canvasX - 4) {
+            return drag.fresh() ? null : TRASH;
+        }
+        if (my < canvasTop || my > canvasBottom) {
+            return null;
+        }
+        switch (drag.kind()) {
+            case "command" -> {
+                for (Row r : rows) {
+                    if (my >= r.y() && my < r.y() + LINE && mx >= r.x() - 6) {
+                        return RuleTreeEdit.contains(drag.element(), r.list()) ? null : r;
+                    }
+                }
+            }
+            case "program" -> {
+                for (Row r : heads) {
+                    if (my >= r.y() - 2 && my < r.y() + LINE) {
+                        return r;
+                    }
+                }
+            }
+            default -> {
+                for (Chip c : chips) {
+                    Ref ref = c.ref();
+                    if (ref != null && !ref.statement() && ref.parent() instanceof JsonObject o && hit(c, mx, my)) {
+                        return RuleTreeEdit.contains(drag.element(), o) ? null : ref;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private void drop(double mx, double my) {
+        Object t = target(mx, my);
+        Drag d = drag;
+        drag = null;
+        if (t == null) {
+            return;
+        }
+        selected = null;
+        if (t == TRASH) {
+            RuleTreeEdit.remove(d.parent(), d.key(), d.element());
+            message = "Thrown away.";
+            return;
+        }
+        boolean ok;
+        if (t instanceof Row r) {
+            ok = RuleTreeEdit.move(d.fresh() ? null : (JsonArray) d.parent(), d.index(), d.element(), r.list(),
+                    r.index());
+        } else {
+            Ref r = (Ref) t;
+            ok = RuleTreeEdit.setValue(d.parent() instanceof JsonObject o ? o : null, d.key(), d.element(),
+                    (JsonObject) r.parent(), r.key());
+            if (ok) {
+                selected = r;
+            }
+        }
+        message = ok ? "" : "A block can't go inside itself.";
+    }
+
+    /** Starts dragging what was pressed on, once the mouse has moved a little. */
+    private Drag lift(Chip c) {
+        if (c.template() != null) {
+            if (c.locked()) {
+                message = "That block unlocks at a higher colony level.";
+                return null;
+            }
+            String kind = RuleBlocks.COMMANDS.contains(c.template()) ? "command" : "value";
+            return new Drag(template(c.template()), null, null, -1, kind, c.text(), c.color());
+        }
+        Ref ref = c.ref();
+        JsonElement e = ref == null ? null : ref.get();
+        if (e == null) {
+            return null;
+        }
+        String label = c.text();
+        if (ref.parent() == programs) {
+            return new Drag(e, programs, null, ref.index(), "program", label, C_HEAD);
+        }
+        if (ref.statement() && ref.parent() instanceof JsonArray) {
+            return new Drag(e, ref.parent(), null, ref.index(), "command", label, c.color());
+        }
+        if (ref.parent() instanceof JsonObject) {
+            return new Drag(e, ref.parent(), ref.key(), -1, "value", label, c.color());
+        }
+        return null;
     }
 
     @Override
@@ -493,32 +592,66 @@ public class RuleEditorScreen extends Screen {
         if (super.mouseClicked(mx, my, button)) {
             return true;
         }
-        for (Chip c : palette) {
-            if (hit(c, mx, my)) {
-                if (c.locked()) {
-                    message = "That block unlocks at a higher colony level.";
-                } else {
-                    insert(c.template());
-                }
-                return true;
-            }
-        }
-        if (my < canvasTop || my > canvasBottom) {
+        if (button != 0) {
             return false;
         }
-        for (Chip c : chips) {
-            if (c.ref() != null && hit(c, mx, my)) {
-                if (selected != null && c.ref().same(selected)) {
-                    cycle(c.ref());
-                }
-                selected = c.ref();
-                if (selected.get() instanceof JsonObject o && fieldKey(o) != null && o.has(fieldKey(o))) {
-                    field.setValue(o.get(fieldKey(o)).getAsString());
-                }
-                return true;
+        pressed = null;
+        for (Chip c : palette) {
+            if (hit(c, mx, my)) {
+                pressed = c;
             }
         }
-        return false;
+        if (pressed == null && my >= canvasTop && my <= canvasBottom) {
+            for (Chip c : chips) {
+                if (c.ref() != null && hit(c, mx, my)) {
+                    pressed = c;
+                    break;
+                }
+            }
+        }
+        pressX = mx;
+        pressY = my;
+        return pressed != null;
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (drag == null && pressed != null && Math.abs(mx - pressX) + Math.abs(my - pressY) > 3) {
+            drag = lift(pressed);
+            pressed = null;
+        }
+        return drag != null || super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (drag != null) {
+            drop(mx, my);
+            return true;
+        }
+        Chip c = pressed;
+        pressed = null;
+        if (c != null) {
+            click(c);
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    /** A click without a drag: select a block to type into it; a second click cycles an operator. */
+    private void click(Chip c) {
+        if (c.template() != null) {
+            message = c.locked() ? "That block unlocks at a higher colony level."
+                    : "Drag it onto a program: commands onto a line, values onto a value.";
+            return;
+        }
+        if (selected != null && c.ref().same(selected)) {
+            cycle(c.ref());
+        }
+        selected = c.ref();
+        if (selected.get() instanceof JsonObject o && fieldKey(o) != null && o.has(fieldKey(o))) {
+            field.setValue(o.get(fieldKey(o)).getAsString());
+        }
     }
 
     /** Clicking a selected operator or program header again cycles it (op, or on/off). */
@@ -560,10 +693,5 @@ public class RuleEditorScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    @SuppressWarnings("unused")
-    private static Map<String, String> none() {
-        return Map.of();
     }
 }

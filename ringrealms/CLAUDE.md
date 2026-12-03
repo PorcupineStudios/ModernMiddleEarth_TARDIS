@@ -11,7 +11,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | Package | What |
 |---|---|
 | `def/` | Data definitions (codecs) and `Defs`, the reload listeners for `data/<ns>/ringrealms/<kind>/*.json` |
-| `rules/` | Pure logic with unit tests: `WeightedRoll`, `Mood`, `Starvation`, `PolicyBudget`, `WorkMath`; `rules/block/` the rule blocks (`Expr`, `Stmt`, `RuleProgram` with JSON import and export) |
+| `rules/` | Pure logic with unit tests: `WeightedRoll`, `Mood`, `Starvation`, `PolicyBudget`, `WorkMath`; `rules/block/` the rule blocks (`Expr`, `Stmt`, `RuleProgram` with JSON import and export, `RuleTreeEdit` the editor's drag-and-drop edits) |
 | `state/` | Saved state: `Colonies` (SavedData `ringrealms_colonies`, `dataVersion` 1), `Colony`, `Colonist`, `Room`, `Site`, `Stock`, `BuildOrder` |
 | `sim/` | The simulation: `ColonySim` (one step: needs, eating, starvation, mood, breaks, work, immigration, rules, levels), `Assign` (homes and jobs), `CatchUp`, `Bodies`, `Schedules`, `Building`, `Places`, `Founding`, `Recruit`, `Policies`, `ColonyTicker`; phase 2: `Research` (points, unlocks, perks), `Machines` (machine posts), `ColonyConditions` (shared condition types), `CreateCompat` |
 | `world/` | Town Hall, Building Plaque (its screen: `client/PlaqueScreen`, `net/Plaques`; settings in `state/PlaceControl`) and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |

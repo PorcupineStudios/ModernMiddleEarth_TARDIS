@@ -68,7 +68,7 @@
   "ringrealms.rules.paste": "Paste JSON",
   "ringrealms.rules.save": "Save",
   "ringrealms.rules.set": "Set",
-  "ringrealms.rules.help": "Click a block, then a palette block to add it. Click again to cycle.",
+  "ringrealms.rules.help": "Drag blocks onto a program. Drag onto the palette to throw away. Click to type, again to cycle.",
   "ringrealms.rules.field": "Typing sets: %s",
   "block.ringrealms.machine_post": "Machine Post",
   "item.ringrealms.machine_oil": "Machine Oil",
