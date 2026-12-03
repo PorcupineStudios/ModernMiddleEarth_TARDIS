@@ -155,6 +155,31 @@ Aaron, 2026-12-02:
 - **Looting a library** gives research points, a very small share of what it held (most is lost in the raid).
   **Allies can trade research points.**
 ### 8. Caravans, roads and the economy
+Aaron, 2026-12-02:
+- **Currencies with exchange.** Bad policies can cause **hyperinflation**. **Barter is a policy.** Whether the
+  treasury is per colony or per kingdom is set by kingdom policy.
+- **Regional goods are exclusive**, many of them down to the biome, so players spread out, run caravans and trade
+  across kingdoms. Other mods must be able to add them easily (hooks).
+- **Supply and demand market per colony.**
+- **Wages, spending and wealth classes:** yes to all.
+- **Caravans:** you choose how many merchants, animals and guards go in a group. A caravan shows on the Middle-earth
+  map to its owner and optionally to allies; **watchtowers see enemy caravans**. **Raiding caravans is intended.**
+  Carrying progresses: merchants carry goods by hand, then pack animals, then carts, then Create vehicles. Mounts make
+  merchants faster.
+- **Road danger:** neutral threats (easier) and coordinated attacks (harder), so guards patrol and travel with
+  caravans.
+- **Roads: the existing roads plan stands.** A route walked often enough wears a low-tier path. Caravan routes and
+  roads are **drawn in a special menu**. Waymakers raise a road's quality, making it faster to travel for everyone,
+  players included.
+- **Roads as strategy:** they carry influence (less decay along them) and speed. **Bridges are especially good to
+  blockade.** Blockades are a valid strategy, alongside **open borders and tolls**.
+- **Bot realms trade too**, by smart rules with difficulty levels.
+- **Inflation yes; loans between players yes.**
+- **Rule blocks:** many readable variables and manual variables, maths, if/then and logic gates. **Blocks are
+  unlocked by colony level and research.** They can read everything listed (stock, season, time, threats, mood,
+  prices, war state, caravans out) and do almost anything a player can (send a named caravan group, set production
+  targets, draft and so on). Import and export are JSON. One universal editor, split into categories.
+- **Armies must be fed.** Most Art of War principles should hold (supply lines, foraging, starving a siege).
 ### 9. Conquest, sieges and RTS controls
 ### 10. Dimensions and other mods
 ### 11. Multiplayer
@@ -173,17 +198,20 @@ Round 3 answered 2026-12-02.
 Round 4 answered 2026-12-02. Carried: what exactly the rule blocks can do (economy round asks; the
 whole system is detailed in the write-up).
 
-Round 5 (caravans, roads and the economy), asked 2026-12-02:
+Round 5 answered 2026-12-02.
 
-1. Money and treasuries.
-2. Regional goods and scarcity.
-3. Markets and prices.
-4. Wages, personal wealth and classes.
-5. Caravans: who, what, how they travel, what threatens them.
-6. Bandits and road danger.
-7. Roads: building, tiers, upkeep, bridges and tunnels.
-8. Roads as strategy.
-9. Trading with bot realms.
-10. Debt, loans and collapse.
-11. The rule blocks.
-12. Feeding and supplying armies.
+Round 6 (conquest, sieges and RTS controls), asked 2026-12-02:
+
+1. Who fights: drafted colonists, professionals, mercenaries; troop trees.
+2. Leading in person: orders and formations; battle size.
+3. Leading from afar: armies on the map, auto-resolve, watching.
+4. When a battle has bodies and when it is simulated.
+5. Sieges: engines, walls, ladders, starving out, what wins.
+6. Limits on block destruction.
+7. Raids vs conquest; occupation and conquered colonists.
+8. Death, wounds, prisoners, ransom; captains and heroes.
+9. Declaring war: reasons, war goals, war score, warmonger cost.
+10. The crown questline.
+11. Gear, armouries and quality.
+12. Morale and routing.
+13. Ships and water.
