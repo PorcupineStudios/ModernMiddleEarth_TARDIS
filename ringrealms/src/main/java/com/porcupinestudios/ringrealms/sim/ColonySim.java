@@ -118,6 +118,7 @@ public final class ColonySim {
             }
         }
         work(level, colony, now, days, s);
+        Society.step(level, colony, now, days, s, random);
         immigration(level, colony, now, s, random);
         runRules(level, colony, now);
         levelUp(level, colony);
@@ -390,6 +391,9 @@ public final class ColonySim {
         if (c.state.equals("sick")) {
             hold(held, com.porcupinestudios.ringrealms.RingRealms.id("sick"), 1);
         }
+        for (ResourceLocation t : Society.thoughts(colony, c, Defs.settings())) {
+            hold(held, t, 1);
+        }
         return held;
     }
 
@@ -521,7 +525,8 @@ public final class ColonySim {
             if (units <= 0) {
                 continue;
             }
-            if (job.work().equals("research") || job.work().equals("operate")) {
+            if (job.work().equals("research") || job.work().equals("operate") || job.work().equals("guard")
+                    || job.work().equals("judge") || job.work().equals("handle")) {
                 continue;
             } else if (job.work().equals("repair")) {
                 oilings += units * job.perWorker();

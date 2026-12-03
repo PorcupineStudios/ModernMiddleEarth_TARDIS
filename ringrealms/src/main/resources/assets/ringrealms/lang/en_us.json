@@ -101,5 +101,14 @@
   "ringrealms.plaque.residents": "Living here",
   "ringrealms.plaque.workers": "Working here",
   "ringrealms.plaque.nobody": "Nobody",
-  "ringrealms.plaque.more": "and %s more"
+  "ringrealms.plaque.more": "and %s more",
+  "ringrealms.screen.tab.justice": "Justice",
+  "ringrealms.screen.justice_mode": "Cases are judged by: %s",
+  "ringrealms.justice.mode.owner": "you, by hand",
+  "ringrealms.justice.mode.magistrate": "a magistrate, on evidence",
+  "ringrealms.justice.mode.court": "a court",
+  "ringrealms.justice.mode.mob": "the mob",
+  "ringrealms.screen.no_cases": "No cases.",
+  "ringrealms.screen.held": "Held",
+  "ringrealms.screen.free": "Free"
 }

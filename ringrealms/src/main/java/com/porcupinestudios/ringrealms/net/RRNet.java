@@ -70,7 +70,10 @@ public final class RRNet {
         }
     }
 
-    /** {@code action}: refresh, policy (arg: id), rules (arg: JSON), rename (arg: name). */
+    /**
+     * {@code action}: refresh, policy (arg: id), rules (arg: JSON), research (arg: id), rename (arg: name), verdict
+     * (arg: case id:guilty|innocent), free (arg: colonist id).
+     */
     public record ActionPayload(UUID colony, String action, String arg) implements CustomPacketPayload {
         public static final Type<ActionPayload> TYPE = new Type<>(RingRealms.id("colony_action"));
         public static final StreamCodec<FriendlyByteBuf, ActionPayload> CODEC = StreamCodec.composite(
@@ -204,6 +207,40 @@ public final class RRNet {
                     return null;
                 }
                 return com.porcupinestudios.ringrealms.sim.Research.queue(player.serverLevel(), colony, id);
+            }
+            case "verdict" -> {
+                // arg: "<case id>:guilty" or "<case id>:innocent"; only while the owner judges by hand
+                String[] parts = p.arg().split(":");
+                if (parts.length != 2 || !com.porcupinestudios.ringrealms.sim.Society.mode(colony)
+                        .equals(com.porcupinestudios.ringrealms.sim.Society.OWNER)) {
+                    return "Cases are judged by policy now.";
+                }
+                int id;
+                try {
+                    id = Integer.parseInt(parts[0]);
+                } catch (NumberFormatException e) {
+                    return "No such case.";
+                }
+                var k = colony.justice.open().stream().filter(c -> c.id == id).findFirst().orElse(null);
+                if (k == null) {
+                    return "That case is closed.";
+                }
+                ServerLevel level = player.server.getLevel(colony.charter.dimension());
+                if (level == null) {
+                    return "The colony's world isn't loaded.";
+                }
+                com.porcupinestudios.ringrealms.sim.Society.verdict(level, colony, k, parts[1].equals("guilty"), null,
+                        level.getServer().overworld().getGameTime(), Defs.settings());
+                return null;
+            }
+            case "free" -> {
+                java.util.UUID id;
+                try {
+                    id = java.util.UUID.fromString(p.arg());
+                } catch (IllegalArgumentException e) {
+                    return "No such colonist.";
+                }
+                return com.porcupinestudios.ringrealms.sim.Society.free(colony, id) ? null : "Nobody to free.";
             }
             case "rename" -> {
                 String name = p.arg().strip();

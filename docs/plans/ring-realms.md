@@ -316,7 +316,29 @@ the colony then fills; race research gets no points from other races; a fork clo
 project waits for prestige; a machine post stops its machine with no operator and when worn out, and runs again once
 manned and oiled.
 
-**Later phases** (order proposed): prejudice, morality, crime and justice; caravans, roads
+**Phase 3: prejudice, morality, crime and justice** (Aaron, 2026-12-03: "do phase 3"). Contents:
+1. Morality moves: each day it is pulled back toward the race's natural morality, and policies (and traits) push it,
+   resisted by the race's corruption resistance.
+2. Prejudice from data (`ringrealms/relation/*.json`, race or subrace to race or subrace): a home bias that fades as
+   a colonist **acclimates** to the colony, and a **lasting** part that never fades (Elves and Orcs). **Traits**
+   (`ringrealms/trait/*.json`, rolled at arrival) raise or lower bigotry, acclimation, crime and corruptibility.
+3. Friction: colonists hold thoughts about hated housemates and workmates and quarrel; quarrels turn into assaults
+   and, rarely, murder. Guards keep the peace; cohesion policies help. Segregation is the plaque's race filter.
+4. Crimes: theft, assault, murder, desertion and escape. They are caught by guards, by witnesses (some lie and
+   accuse the innocent) or not at all. Guards, witnesses and judges can be corrupt.
+5. Judgement by policy: the owner judges by hand (the Justice tab), a magistrate convicts on evidence, a court with a
+   judge in a courthouse weighs it (a corrupt judge acquits), or a mob lynches. Punishments by policy per crime:
+   fines, prison (cells), forced labour, exile, enslavement, execution.
+6. Prisoners and slaves: prisoners sit in cells and don't work; slaves can't do every job (`free_only` jobs), try to
+   escape, and slave handlers stop them. Executions please the evil and grieve the good.
+7. A Justice tab, `/ringrealms justice ...` commands, rule readings and history events.
+
+Done when (GameTests): an Elf and an Orc sharing a house hate it and quarrel while the lasting hatred outlives
+acclimation; morality drifts back to the race's and a policy pushes it; guards catch a thief whom a magistrate
+imprisons off work for the sentence; an honest judge convicts and a corrupt one acquits; slaves keep off free-only
+jobs and escape without handlers but not with them; an execution grieves the good and pleases the evil.
+
+**Later phases** (order proposed): caravans, roads
 and markets; territory, influence and prestige; diplomacy and bot realms; war and sieges; multiplayer permissions
 and offline rules; dimensions and the TARDIS colony; remove the old colony code from `lotr_port`.
 

@@ -1,0 +1,10 @@
+{
+  "name": "Slave handler",
+  "skill": "guarding",
+  "stat": "strength",
+  "place": "colony",
+  "work": "handle",
+  "per_worker": 4,
+  "priority": 62,
+  "free_only": true
+}

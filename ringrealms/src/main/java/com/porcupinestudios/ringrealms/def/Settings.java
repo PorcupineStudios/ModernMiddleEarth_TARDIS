@@ -10,18 +10,20 @@ import java.util.Map;
  * Colony tuning ({@code data/ringrealms/ringrealms/settings/colony.json}; a pack replaces the file to change it).
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
-public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines) {
+public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
+        JusticeSettings justice) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
             Mood.CODEC.optionalFieldOf("mood", Mood.DEFAULT).forGetter(Settings::mood),
             Immigration.CODEC.optionalFieldOf("immigration", Immigration.DEFAULT).forGetter(Settings::immigration),
             Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work),
-            Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines))
+            Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines),
+            JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT, Machines.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT);
 
     /**
      * Machine posts (the Create patch): a post lets its machine run while an operator is posted and its wear is

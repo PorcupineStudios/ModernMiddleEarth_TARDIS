@@ -1,0 +1,7 @@
+{
+  "name": "Light-fingered",
+  "chance": 0.05,
+  "modifiers": {
+    "crime": 3.0
+  }
+}

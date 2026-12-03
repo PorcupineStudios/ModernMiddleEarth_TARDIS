@@ -6,5 +6,6 @@
   "work": "repair",
   "per_worker": 4,
   "priority": 35,
-  "default_quota": 1
+  "default_quota": 1,
+  "free_only": true
 }

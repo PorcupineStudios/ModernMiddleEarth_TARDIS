@@ -42,6 +42,10 @@ public final class ColonyRuleContext implements RuleContext {
             case "machines" -> colony.machines.size();
             case "machines_running" -> colony.machines.stream().filter(m -> m.running).count();
             case "machine_wear" -> colony.machines.stream().mapToDouble(m -> m.wear).max().orElse(0);
+            case "crimes_open" -> colony.justice.open().size();
+            case "prisoners" -> colony.living().stream().filter(c -> c.is(Colonist.PRISONER)).count();
+            case "slaves" -> colony.living().stream().filter(c -> c.is(Colonist.SLAVE)).count();
+            case "guards" -> Society.workers(colony, "guard").size();
             default -> {
                 if (name.startsWith("workers:")) {
                     ResourceLocation job = ResourceLocation.tryParse(name.substring(8));

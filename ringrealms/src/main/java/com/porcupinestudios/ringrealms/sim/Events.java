@@ -25,6 +25,9 @@ public final class Events {
     public static final ResourceLocation POLICY = RingRealms.id("policy_changed");
     public static final ResourceLocation BUILT = RingRealms.id("blueprint_built");
     public static final ResourceLocation RESEARCH = RingRealms.id("research_done");
+    public static final ResourceLocation CRIME = RingRealms.id("crime");
+    public static final ResourceLocation VERDICT = RingRealms.id("verdict");
+    public static final ResourceLocation LEFT = RingRealms.id("colonist_left");
 
     /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
     private static long at = -1;

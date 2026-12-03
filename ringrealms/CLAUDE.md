@@ -12,13 +12,13 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 |---|---|
 | `def/` | Data definitions (codecs) and `Defs`, the reload listeners for `data/<ns>/ringrealms/<kind>/*.json` |
 | `rules/` | Pure logic with unit tests: `WeightedRoll`, `Mood`, `Starvation`, `PolicyBudget`, `WorkMath`; `rules/block/` the rule blocks (`Expr`, `Stmt`, `RuleProgram` with JSON import and export, `RuleTreeEdit` the editor's drag-and-drop edits) |
-| `state/` | Saved state: `Colonies` (SavedData `ringrealms_colonies`, `dataVersion` 1), `Colony`, `Colonist`, `Room`, `Site`, `Stock`, `BuildOrder` |
-| `sim/` | The simulation: `ColonySim` (one step: needs, eating, starvation, mood, breaks, work, immigration, rules, levels), `Assign` (homes and jobs), `CatchUp`, `Bodies`, `Schedules`, `Building`, `Places`, `Founding`, `Recruit`, `Policies`, `ColonyTicker`; phase 2: `Research` (points, unlocks, perks), `Machines` (machine posts), `ColonyConditions` (shared condition types), `CreateCompat` |
+| `state/` | Saved state: `Colonies` (SavedData `ringrealms_colonies`, `dataVersion` 1), `Colony`, `Colonist` (traits, acclimation, status: free, prisoner, labour, slave), `Room`, `Site`, `Stock`, `BuildOrder`, `JusticeState` and `Case` |
+| `sim/` | The simulation: `ColonySim` (one step: needs, eating, starvation, mood, breaks, work, immigration, rules, levels), `Assign` (homes and jobs), `CatchUp`, `Bodies`, `Schedules`, `Building`, `Places`, `Founding`, `Recruit`, `Policies`, `ColonyTicker`; phase 2: `Research` (points, unlocks, perks), `Machines` (machine posts), `ColonyConditions` (shared condition types), `CreateCompat`; phase 3: `Society` (opinions, morality drift, quarrels, crime, guards, cases, judging, punishments; `rules/Prejudice` its pure maths) |
 | `world/` | Town Hall, Building Plaque (its screen: `client/PlaqueScreen`, `net/Plaques`; settings in `state/PlaceControl`) and machine post blocks, `RoomScan` (room fill) and `SiteScan` (fence fill) |
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep) |
-| `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen`, `RuleEditorScreen`, `ColonistRenderer` |
-| `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls |
+| `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer` |
+| `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -27,6 +27,11 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   grows the farms' crops to their clock and places the blocks builders owed, and `Bodies.sync` spawns bodies.
 - Seen farms produce from what bodies really harvest; unseen ones from the site's yield. Never both.
 - Bodies are never saved (`shouldBeSaved` false); they are made again from the colony.
+- Society (`Society.step`, after work each step): sentences end, morality drifts, colonists who hate each other's
+  people quarrel where they live and work, the miserable steal and desert, prisoners and unwatched slaves escape,
+  guards and witnesses report, cases are judged (by the owner, a magistrate, a court's judge or a mob, set by
+  policy), and sentences are carried out. A colonist who deserts, escapes or is exiled is kept as not alive with that
+  `cause`.
 - Research: anything a project names in `unlocks` (`job:`, `room:`, `site:`, `policy:`, `rule_block:`) is locked for
   a colony until it finishes that project (`Research.unlocked`). Perks multiply into `Policies.modifier`.
 - The Create patch is the built-in data pack `src/main/resources/compat/create`, added only when Create is loaded;
@@ -35,10 +40,10 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (15 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (22 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
-0) and build their own rooms and farms so the real scans run.
+0, no desertion) and build their own rooms and farms so the real scans run.
 
 ## Not verified yet
 - The Create schematic hookup (`sim/Schematics`): its component ids were checked against Create 6.0.10's jar

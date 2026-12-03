@@ -64,10 +64,14 @@ public final class ColonyTests {
 
     private ColonyTests() {}
 
-    /** The shipped settings, but Town Halls may stand next to each other (tests run side by side). */
+    /**
+     * The shipped settings, but Town Halls may stand next to each other (tests run side by side) and nobody deserts
+     * (a starving or homeless test colonist would otherwise walk off mid-test; JusticeTests tests desertion with
+     * settings of its own).
+     */
     static void settings() {
-        Settings s = Settings.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"sim\":{\"hall_gap\":0}}"))
-                .getOrThrow();
+        Settings s = Settings.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                "{\"sim\":{\"hall_gap\":0},\"justice\":{\"crime\":{\"desert_per_day\":0}}}")).getOrThrow();
         Defs.overrideSettings(s);
     }
 

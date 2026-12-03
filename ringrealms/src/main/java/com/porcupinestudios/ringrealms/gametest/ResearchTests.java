@@ -93,6 +93,8 @@ public final class ResearchTests {
             c.stock.add(PAPER, 30);
             c.stock.add(BOOK, 20);
             library(h, c);
+            // housed folk are content enough not to steal the paper and books this test counts (JusticeTests)
+            Places.mark(level, c, ColonyTests.house(h, 24, 4, 5));
             post(h, c);
             check(Research.queue(level, c, RingRealms.id("woodworking")) == null, "woodworking not queued");
             check(Research.queue(level, c, RingRealms.id("machinery")) == null, "machinery not queued");

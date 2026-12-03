@@ -43,6 +43,9 @@ public final class Defs {
             new CodecJsonLoader<>("ringrealms/research", ResearchDef.CODEC);
     public static final CodecJsonLoader<ResearchTierDef> RESEARCH_TIERS =
             new CodecJsonLoader<>("ringrealms/research_tier", ResearchTierDef.CODEC);
+    public static final CodecJsonLoader<RelationDef> RELATIONS =
+            new CodecJsonLoader<>("ringrealms/relation", RelationDef.CODEC);
+    public static final CodecJsonLoader<TraitDef> TRAITS = new CodecJsonLoader<>("ringrealms/trait", TraitDef.CODEC);
     public static final CodecJsonLoader<CropDef> CROPS = new CodecJsonLoader<>("ringrealms/crop", CropDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
@@ -70,6 +73,8 @@ public final class Defs {
             e.addListener(CROPS);
             e.addListener(RESEARCH);
             e.addListener(RESEARCH_TIERS);
+            e.addListener(RELATIONS);
+            e.addListener(TRAITS);
         });
     }
 

@@ -1,0 +1,14 @@
+{
+  "name": "Cell",
+  "kind": "cell",
+  "min_floor": 2,
+  "requires": [
+    {
+      "block": "#minecraft:beds"
+    },
+    {
+      "block": "minecraft:iron_bars"
+    }
+  ],
+  "rank": 3
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Courthouse",
+  "kind": "work",
+  "min_floor": 9,
+  "requires": [
+    {
+      "block": "minecraft:lectern"
+    },
+    {
+      "block": "minecraft:bell"
+    }
+  ],
+  "rank": 3
+}

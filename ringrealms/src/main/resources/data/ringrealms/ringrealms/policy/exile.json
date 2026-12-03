@@ -1,0 +1,16 @@
+{
+  "name": "Exile",
+  "description": "Criminals are driven out.",
+  "category": "justice",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "group": "sentences",
+  "punishments": {
+    "theft": "exile",
+    "assault": "exile",
+    "murder": "exile",
+    "desertion": "exile",
+    "escape": "exile"
+  }
+}

@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * from the server's {@link ColonyView}; every change goes back as an action and the server answers with a new view.
  */
 public class ColonyScreen extends Screen {
-    private static final String[] TABS = {"overview", "people", "work", "policies", "research", "rules"};
+    private static final String[] TABS = {"overview", "people", "work", "policies", "research", "justice", "rules"};
     private static final int BG = 0xE0101418;
     private static final int PANEL = 0xC0202830;
     private static final int TEXT = 0xFFE8E2D0;
@@ -104,6 +104,7 @@ public class ColonyScreen extends Screen {
             case "work" -> work(g, y);
             case "policies" -> policies(g, y, mx, my);
             case "research" -> research(g, y, mx, my);
+            case "justice" -> justice(g, y, mx, my);
             case "rules" -> rules(g, y + 28);
             default -> { }
         }
@@ -184,7 +185,8 @@ public class ColonyScreen extends Screen {
         g.drawString(font, Component.translatable("ringrealms.screen.person", p.age(), Math.round(p.health()),
                 p.state()), x, y + 20, p.starvation() > 0 || !p.state().equals("ok") ? BAD : DIM);
         g.drawString(font, font.plainSubstrByWidth(p.skills(), w / 2 - 14), x, y + 30, DIM);
-        int ny = y + 42;
+        g.drawString(font, font.plainSubstrByWidth(p.social(), w / 2 - 14), x, y + 40, DIM);
+        int ny = y + 52;
         for (Map.Entry<String, Double> n : p.needs().entrySet()) {
             g.drawString(font, n.getKey(), x, ny, TEXT);
             bar(g, x + 70, ny + 2, w / 2 - 90, n.getValue());
@@ -305,6 +307,61 @@ public class ColonyScreen extends Screen {
         }
     }
 
+    /**
+     * Cases (open first; Guilty and Innocent buttons while the owner judges by hand) and the held: prisoners,
+     * labourers and slaves, each with a Free button. Rows: {y, action, arg, x0, x1}.
+     */
+    private void justice(GuiGraphics g, int y, int mx, int my) {
+        rows.clear();
+        ColonyView.Justice j = view.lists().justice();
+        boolean byHand = j.mode().equals("owner");
+        g.drawString(font, Component.translatable("ringrealms.screen.justice_mode",
+                Component.translatable("ringrealms.justice.mode." + j.mode())), left + 8, y, GOLD);
+        int ry = y + 14;
+        int colW = w * 3 / 5;
+        int rowsFit = (top + h - 40 - ry) / 11;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, j.cases().size() - rowsFit)));
+        if (j.cases().isEmpty()) {
+            g.drawString(font, Component.translatable("ringrealms.screen.no_cases"), left + 8, ry, DIM);
+        }
+        for (int i = scroll; i < j.cases().size() && ry < top + h - 40; i++) {
+            ColonyView.CaseRow c = j.cases().get(i);
+            int textW = colW - (c.open() && byHand && view.head().owner() ? 64 : 8);
+            g.drawString(font, font.plainSubstrByWidth(c.text(), textW), left + 8, ry, c.open() ? TEXT : DIM);
+            if (c.open() && byHand && view.head().owner()) {
+                int bx = left + colW - 58;
+                button(g, bx, ry, "✔", GOOD, mx, my);
+                button(g, bx + 28, ry, "✖", BAD, mx, my);
+                rows.add(new Object[] {ry, "verdict", c.id() + ":guilty", bx, bx + 24});
+                rows.add(new Object[] {ry, "verdict", c.id() + ":innocent", bx + 28, bx + 52});
+            }
+            ry += 11;
+        }
+        int x2 = left + colW + 6;
+        g.drawString(font, Component.translatable("ringrealms.screen.held"), x2, y + 14, GOLD);
+        int hy = y + 26;
+        for (ColonyView.Held held : j.held()) {
+            if (hy > top + h - 40) {
+                break;
+            }
+            int textW = w - colW - (view.head().owner() ? 44 : 14);
+            g.drawString(font, font.plainSubstrByWidth(held.text(), textW), x2, hy, TEXT);
+            if (view.head().owner()) {
+                int bx = left + w - 36;
+                button(g, bx, hy, Component.translatable("ringrealms.screen.free").getString(), GOOD, mx, my);
+                rows.add(new Object[] {hy, "free", held.id(), bx, bx + 30});
+            }
+            hy += 11;
+        }
+    }
+
+    private void button(GuiGraphics g, int x, int y, String label, int color, int mx, int my) {
+        int bw = Math.max(24, font.width(label) + 6);
+        boolean over = mx >= x && mx < x + bw && my >= y - 1 && my < y + 10;
+        g.fill(x, y - 1, x + bw, y + 10, over ? 0xFF4A4A3A : PANEL);
+        g.drawString(font, label, x + (bw - font.width(label)) / 2, y + 1, color);
+    }
+
     private void rules(GuiGraphics g, int y) {
         g.drawString(font, Component.translatable("ringrealms.screen.rules_intro"), left + 8, y, TEXT);
         int n = view.lists().rules().split("\"name\"", -1).length - 1;
@@ -322,6 +379,15 @@ public class ColonyScreen extends Screen {
             if (my >= y - 1 && i >= 0 && i < view.lists().people().size()) {
                 selected = i;
                 return true;
+            }
+        }
+        if (TABS[tab].equals("justice") && view.head().owner()) {
+            for (Object[] r : rows) {
+                int ry = (int) r[0];
+                if (my >= ry - 1 && my < ry + 10 && mx >= (int) r[3] && mx < (int) r[4]) {
+                    send((String) r[1], (String) r[2]);
+                    return true;
+                }
             }
         }
         if (TABS[tab].equals("research") && view.head().owner()) {

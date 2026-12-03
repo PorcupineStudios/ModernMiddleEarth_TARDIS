@@ -140,6 +140,21 @@ public final class RRCommand {
                                         return 1;
                                     }).orElseGet(() -> noColony(s));
                                 }))))
+                .then(Commands.literal("justice")
+                        .then(Commands.literal("cases").executes(c -> {
+                            CommandSourceStack s = c.getSource();
+                            return nearest(s).map(col -> {
+                                s.sendSuccess(() -> Component.literal(col.name + ": judged by "
+                                        + com.porcupinestudios.ringrealms.sim.Society.mode(col)), false);
+                                for (var k : col.justice.cases) {
+                                    String who = col.colonist(k.accused).map(x -> x.name()).orElse("someone");
+                                    s.sendSuccess(() -> Component.literal("#" + k.id + " " + k.crime + ": " + who
+                                            + " (" + k.evidence + ") " + k.status
+                                            + (k.punishment.isEmpty() ? "" : ", " + k.punishment)), false);
+                                }
+                                return col.justice.cases.size();
+                            }).orElseGet(() -> noColony(s));
+                        })))
                 .then(Commands.literal("prestige").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("add").then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("points", IntegerArgumentType.integer()).executes(c -> {

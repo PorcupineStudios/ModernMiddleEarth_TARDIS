@@ -35,7 +35,7 @@ public record ColonyView(Head head, Lists lists) {
 
     public record Lists(Map<String, Integer> stock, List<Person> people, List<Policy> policies, String rules,
             Map<String, Integer> blockLevels, List<String> places, List<Job> jobs, List<String> builds,
-            List<Project> research) {
+            List<Project> research, Justice justice) {
         static final Codec<Lists> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("stock").forGetter(Lists::stock),
                 Person.CODEC.listOf().fieldOf("people").forGetter(Lists::people),
@@ -45,12 +45,13 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.STRING.listOf().fieldOf("places").forGetter(Lists::places),
                 Job.CODEC.listOf().fieldOf("jobs").forGetter(Lists::jobs),
                 Codec.STRING.listOf().fieldOf("builds").forGetter(Lists::builds),
-                Project.CODEC.listOf().fieldOf("research").forGetter(Lists::research))
+                Project.CODEC.listOf().fieldOf("research").forGetter(Lists::research),
+                Justice.CODEC.fieldOf("justice").forGetter(Lists::justice))
                 .apply(i, Lists::new));
     }
 
     public record Person(String name, String race, String job, double mood, String state, int starvation,
-            double health, int age, Map<String, Double> needs, List<String> thoughts, String skills) {
+            double health, int age, Map<String, Double> needs, List<String> thoughts, String skills, String social) {
         static final Codec<Person> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Person::name),
                 Codec.STRING.fieldOf("race").forGetter(Person::race),
@@ -62,7 +63,8 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.INT.fieldOf("age").forGetter(Person::age),
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("needs").forGetter(Person::needs),
                 Codec.STRING.listOf().fieldOf("thoughts").forGetter(Person::thoughts),
-                Codec.STRING.fieldOf("skills").forGetter(Person::skills))
+                Codec.STRING.fieldOf("skills").forGetter(Person::skills),
+                Codec.STRING.fieldOf("social").forGetter(Person::social))
                 .apply(i, Person::new));
     }
 
@@ -94,6 +96,32 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.STRING.fieldOf("state").forGetter(Project::state),
                 Codec.STRING.fieldOf("reason").forGetter(Project::reason))
                 .apply(i, Project::new));
+    }
+
+    /**
+     * The Justice tab: how cases are judged, the cases (open first), and who is held (prisoners, labourers, slaves).
+     */
+    public record Justice(String mode, List<CaseRow> cases, List<Held> held) {
+        static final Codec<Justice> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("mode").forGetter(Justice::mode),
+                CaseRow.CODEC.listOf().fieldOf("cases").forGetter(Justice::cases),
+                Held.CODEC.listOf().fieldOf("held").forGetter(Justice::held))
+                .apply(i, Justice::new));
+    }
+
+    public record CaseRow(int id, String text, boolean open) {
+        static final Codec<CaseRow> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("id").forGetter(CaseRow::id),
+                Codec.STRING.fieldOf("text").forGetter(CaseRow::text),
+                Codec.BOOL.fieldOf("open").forGetter(CaseRow::open))
+                .apply(i, CaseRow::new));
+    }
+
+    public record Held(String id, String text) {
+        static final Codec<Held> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Held::id),
+                Codec.STRING.fieldOf("text").forGetter(Held::text))
+                .apply(i, Held::new));
     }
 
     public record Job(String id, String name, int workers, int wanted) {

@@ -25,6 +25,10 @@ public final class Assign {
             if (!c.alive) {
                 continue;
             }
+            if (c.is(Colonist.PRISONER)) {
+                c.home = -1; // prisoners sleep in the cells
+                continue;
+            }
             Room r = c.home >= 0 ? colony.room(c.home).orElse(null) : null;
             if (r == null || !isHome(r) || !mayLive(colony, r, c) || used.getOrDefault(r.id(), 0) >= r.beds().size()) {
                 c.home = -1;
@@ -33,7 +37,7 @@ public final class Assign {
             }
         }
         for (Colonist c : colony.colonists) {
-            if (!c.alive || c.home >= 0) {
+            if (!c.alive || c.home >= 0 || c.is(Colonist.PRISONER)) {
                 continue;
             }
             for (Room r : colony.openRooms()) {
@@ -103,6 +107,10 @@ public final class Assign {
         }
         return switch (job.work()) {
             case "build" -> colony.builds.isEmpty() ? 0 : 4;
+            // a guard for every per_worker colonists; a handler for every per_worker slaves
+            case "guard" -> (int) Math.ceil(colony.living().size() / Math.max(1.0, job.perWorker()));
+            case "handle" -> (int) Math.ceil(colony.colonists.stream().filter(c -> c.alive && c.is(Colonist.SLAVE))
+                    .count() / Math.max(1.0, job.perWorker()));
             case "operate" -> colony.machines.size();
             case "repair" -> colony.machines.isEmpty() ? 0 : 2;
             case "haul" -> colony.openSites().isEmpty() ? 0 : 4;
@@ -124,7 +132,7 @@ public final class Assign {
                 continue;
             }
             int n = have.getOrDefault(c.job, 0);
-            if (n < want.getOrDefault(c.job, 0) && allowed(c, c.job)) {
+            if (n < want.getOrDefault(c.job, 0) && allowed(c, c.job) && !c.is(Colonist.PRISONER)) {
                 have.put(c.job, n + 1);
             } else {
                 c.job = null;
@@ -156,6 +164,12 @@ public final class Assign {
     }
 
     private static boolean allowed(Colonist c, ResourceLocation job) {
+        if (c.is(Colonist.SLAVE)) {
+            JobDef def = Defs.JOBS.entries().get(job);
+            if (def != null && def.freeOnly()) {
+                return false;
+            }
+        }
         RaceDef race = Defs.race(c.who.race()).orElse(null);
         return race == null || race.jobFactor(job) > 0;
     }

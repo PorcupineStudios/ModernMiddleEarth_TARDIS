@@ -100,7 +100,31 @@ public final class Views {
                             st.state().name(), st.reason()));
                 });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
-                blocks, places, jobs, builds, research));
+                blocks, places, jobs, builds, research, justice(colony, now)));
+    }
+
+    private static ColonyView.Justice justice(Colony colony, long now) {
+        List<ColonyView.CaseRow> rows = new ArrayList<>();
+        List<com.porcupinestudios.ringrealms.state.Case> cases = new ArrayList<>(colony.justice.cases);
+        cases.sort(Comparator.comparing((com.porcupinestudios.ringrealms.state.Case k) -> !k.open())
+                .thenComparing(k -> -k.at));
+        for (var k : cases) {
+            String accused = colony.colonist(k.accused).map(Colonist::name).orElse("someone");
+            String by = k.by == null ? "" : colony.colonist(k.by).map(Colonist::name).orElse("someone");
+            String text = "#" + k.id + " " + k.crime + ": " + accused + " (" + k.evidence + " " + by + ", day "
+                    + (k.at - colony.charter.founded()) / ColonySim.DAY + ")"
+                    + (k.open() ? "" : " - " + k.status + (k.punishment.isEmpty() ? "" : ", " + k.punishment));
+            rows.add(new ColonyView.CaseRow(k.id, text, k.open()));
+        }
+        List<ColonyView.Held> held = new ArrayList<>();
+        for (Colonist c : colony.living()) {
+            if (!c.is(Colonist.FREE)) {
+                String until = c.statusUntil > 0 ? ", " + String.format("%.1f", (c.statusUntil - now)
+                        / (double) ColonySim.DAY) + " days left" : "";
+                held.add(new ColonyView.Held(c.id().toString(), c.name() + " - " + c.status + until));
+            }
+        }
+        return new ColonyView.Justice(com.porcupinestudios.ringrealms.sim.Society.mode(colony), rows, held);
     }
 
     /** A place's state as the colony screen lists it: closed on its plaque, or needing mending. */
@@ -126,8 +150,19 @@ public final class Views {
         c.skills.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed()).limit(4)
                 .forEach(e -> skills.append(skills.isEmpty() ? "" : ", ").append(e.getKey()).append(' ')
                         .append(Math.round(e.getValue())).append("*".repeat(c.passion(e.getKey()))));
+        StringBuilder social = new StringBuilder();
+        for (ResourceLocation t : c.traits) {
+            var def = Defs.TRAITS.entries().get(t);
+            social.append(def == null ? t.getPath() : def.name()).append(", ");
+        }
+        if (!c.is(Colonist.FREE)) {
+            social.append(c.status).append(", ");
+        }
+        social.append("morality ").append(String.format("%+.1f", c.morality)).append(", acclimated ")
+                .append(Math.round(c.acclimation * 100)).append('%');
         return new ColonyView.Person(c.name(), sub == null ? race : sub + " (" + race + ")", job, c.mood, c.state,
-                c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString());
+                c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString(),
+                social.toString());
     }
 
 }

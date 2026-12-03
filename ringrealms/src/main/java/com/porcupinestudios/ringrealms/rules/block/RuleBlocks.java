@@ -11,7 +11,7 @@ public final class RuleBlocks {
     /** What {@code read} can read. */
     public static final List<String> READINGS = List.of("population", "mood", "food_days", "food", "hour", "day",
             "level", "idle", "starving", "sick", "beds_free", "season_day", "research_done", "research_queued",
-            "machines", "machines_running", "machine_wear");
+            "machines", "machines_running", "machine_wear", "crimes_open", "prisoners", "slaves", "guards");
     public static final List<String> MATH_OPS = List.of("+", "-", "*", "/", "min", "max");
     public static final List<String> COMPARE_OPS = List.of("<", "<=", ">", ">=", "=", "!=");
     public static final List<String> LOGIC_OPS = List.of("and", "or");
