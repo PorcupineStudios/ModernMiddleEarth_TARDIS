@@ -23,7 +23,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Past worlds (a portal in the past leads to the past of the other dimension, Immersive Portals included) and paradox (open rules, consequences that build, a harder escape through the vortex) (2026-12-02); built with the full block recorder | `docs/plans/past-worlds-and-paradox.md` |
 | The Goblin King fight: start/stop hooks, sweeping attacks, climbing hordes, phases, multiplayer (2026-12-02) | `docs/plans/goblin-king-fight.md` |
 | The Goblin Town chase: the town hunts you to the way out, waves ahead and behind, leaps and climbs, bridges cut (2026-12-02) | `docs/plans/goblin-town-chase.md` |
-| Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phase 1 (one colony's survival) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
+| Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phases 1 (one colony's survival) and 2 (research and machines) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
 
 ## Tickets
 

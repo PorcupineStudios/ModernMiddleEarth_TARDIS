@@ -3,23 +3,50 @@ package com.porcupinestudios.ringrealms.def;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
 
 /**
  * Colony tuning ({@code data/ringrealms/ringrealms/settings/colony.json}; a pack replaces the file to change it).
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
-public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work) {
+public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
             Mood.CODEC.optionalFieldOf("mood", Mood.DEFAULT).forGetter(Settings::mood),
             Immigration.CODEC.optionalFieldOf("immigration", Immigration.DEFAULT).forGetter(Settings::immigration),
-            Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work))
+            Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work),
+            Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT);
+
+    /**
+     * Machine posts (the Create patch): a post lets its machine run while an operator is posted and its wear is
+     * under {@code maxWear}; running wears it, mechanics take wear off with oil from the stores.
+     *
+     * @param wearPerDay wear a running machine gains a day
+     * @param maxWear wear at which it stops until fixed
+     * @param oil the item mechanics use
+     * @param wearPerOil wear one oil takes off
+     * @param fixFrom mechanics only fix machines worn at least this much (so oil isn't spent on new machines)
+     * @param colonyRadius how far from the Town Hall a post joins the colony
+     */
+    public record Machines(double wearPerDay, double maxWear, ResourceLocation oil, double wearPerOil, double fixFrom,
+            int colonyRadius) {
+        public static final Machines DEFAULT = new Machines(20, 100,
+                ResourceLocation.fromNamespaceAndPath("ringrealms", "machine_oil"), 25, 25, 80);
+        public static final Codec<Machines> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("wear_per_day", DEFAULT.wearPerDay).forGetter(Machines::wearPerDay),
+                Codec.DOUBLE.optionalFieldOf("max_wear", DEFAULT.maxWear).forGetter(Machines::maxWear),
+                ResourceLocation.CODEC.optionalFieldOf("oil", DEFAULT.oil).forGetter(Machines::oil),
+                Codec.DOUBLE.optionalFieldOf("wear_per_oil", DEFAULT.wearPerOil).forGetter(Machines::wearPerOil),
+                Codec.DOUBLE.optionalFieldOf("fix_from", DEFAULT.fixFrom).forGetter(Machines::fixFrom),
+                Codec.INT.optionalFieldOf("colony_radius", DEFAULT.colonyRadius).forGetter(Machines::colonyRadius))
+                .apply(i, Machines::new));
+    }
 
     /**
      * @param periodTicks how often a colony's simulation steps (unseen and seen alike)

@@ -39,6 +39,10 @@ public final class Defs {
             new CodecJsonLoader<>("ringrealms/schedule", ScheduleDef.CODEC);
     public static final CodecJsonLoader<Settings> SETTINGS =
             new CodecJsonLoader<>("ringrealms/settings", Settings.CODEC);
+    public static final CodecJsonLoader<ResearchDef> RESEARCH =
+            new CodecJsonLoader<>("ringrealms/research", ResearchDef.CODEC);
+    public static final CodecJsonLoader<ResearchTierDef> RESEARCH_TIERS =
+            new CodecJsonLoader<>("ringrealms/research_tier", ResearchTierDef.CODEC);
     public static final CodecJsonLoader<CropDef> CROPS = new CodecJsonLoader<>("ringrealms/crop", CropDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
@@ -64,6 +68,8 @@ public final class Defs {
             e.addListener(SETTINGS);
             e.addListener(RULE_BLOCKS);
             e.addListener(CROPS);
+            e.addListener(RESEARCH);
+            e.addListener(RESEARCH_TIERS);
         });
     }
 
@@ -105,6 +111,16 @@ public final class Defs {
     /** The crop grown from this block, if any. */
     public static Optional<CropDef> crop(ResourceLocation block) {
         return CROPS.entries().values().stream().filter(c -> c.block().equals(block)).findFirst();
+    }
+
+    /** What a point costs at a tier (nothing when the tier has no file). */
+    public static Map<ResourceLocation, Double> researchCost(int tier) {
+        for (ResearchTierDef t : RESEARCH_TIERS.entries().values()) {
+            if (t.tier() == tier) {
+                return t.perPoint();
+            }
+        }
+        return Map.of();
     }
 
     /** Levels from lowest. */

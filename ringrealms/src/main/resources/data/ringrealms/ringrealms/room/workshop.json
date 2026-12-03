@@ -1,0 +1,14 @@
+{
+  "name": "Workshop",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "minecraft:smithing_table"
+    },
+    {
+      "block": "minecraft:crafting_table"
+    }
+  ],
+  "rank": 2
+}

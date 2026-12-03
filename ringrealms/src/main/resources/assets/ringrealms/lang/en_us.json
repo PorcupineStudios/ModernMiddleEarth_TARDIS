@@ -70,5 +70,18 @@
   "ringrealms.rules.save": "Save",
   "ringrealms.rules.set": "Set",
   "ringrealms.rules.help": "Click a block, then a palette block to add it. Click again to cycle.",
-  "ringrealms.rules.field": "Typing sets: %s"
+  "ringrealms.rules.field": "Typing sets: %s",
+  "block.ringrealms.machine_post": "Machine Post",
+  "item.ringrealms.machine_oil": "Machine Oil",
+  "ringrealms.machine.added": "Machine post added to %s. Wire it to a clutch: it stops the machine until an operator is posted.",
+  "ringrealms.machine.state": "Machine %s, wear %s of %s.",
+  "ringrealms.machine.running": "running",
+  "ringrealms.machine.stopped": "stopped",
+  "ringrealms.screen.tab.research": "Research",
+  "ringrealms.screen.research_intro": "Click a project to queue it, or a queued one to take it out of the queue.",
+  "ringrealms.screen.machines": "Machines: %s running of %s",
+  "ringrealms.command.research_queued": "Queued %s.",
+  "ringrealms.command.research_done": "%s is finished.",
+  "ringrealms.command.research_points": "Added %s research points.",
+  "ringrealms.command.research_none": "No such research: %s"
 }

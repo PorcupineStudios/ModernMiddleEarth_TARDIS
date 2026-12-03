@@ -1,0 +1,10 @@
+{
+  "name": "Crop rotation",
+  "description": "Fields rest in turn and yield more.",
+  "lane": "agriculture",
+  "tier": 1,
+  "cost": 50,
+  "perks": {
+    "farm_yield": 1.15
+  }
+}

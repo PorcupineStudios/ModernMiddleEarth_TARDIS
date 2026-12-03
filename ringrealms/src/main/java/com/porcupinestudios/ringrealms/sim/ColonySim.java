@@ -476,6 +476,9 @@ public final class ColonySim {
             }
         }
         double haul = Math.min(s.work().haulMax(), s.work().haulBase() + haulers * s.work().haulPerWorker());
+        double operators = 0;
+        double oilings = 0;
+        List<Research.Contribution> scholars = new ArrayList<>();
         for (Map.Entry<ResourceLocation, List<Colonist>> e : byJob.entrySet()) {
             JobDef job = Defs.JOBS.entries().get(e.getKey());
             if (job == null) {
@@ -487,12 +490,21 @@ public final class ColonySim {
                 units += sp * days;
                 if (sp > 0) {
                     gainSkill(colony, c, job, days, s);
+                    if (job.work().equals("research") && hasPlace(colony, job)) {
+                        scholars.add(new Research.Contribution(c.who.race(), sp * days * job.perWorker()));
+                    } else if (job.work().equals("operate") && c.working()) {
+                        operators += 1;
+                    }
                 }
             }
             if (units <= 0) {
                 continue;
             }
-            if (job.atSite()) {
+            if (job.work().equals("research") || job.work().equals("operate")) {
+                continue;
+            } else if (job.work().equals("repair")) {
+                oilings += units * job.perWorker();
+            } else if (job.atSite()) {
                 siteWork(colony, job, units, days, haul);
             } else if (job.atRoom()) {
                 roomWork(colony, job, units);
@@ -503,6 +515,22 @@ public final class ColonySim {
         if (!colony.seen) {
             Building.placeOwed(level, colony);
         }
+        if (!scholars.isEmpty()) {
+            Research.work(level, colony, scholars, now);
+        }
+        if (!colony.machines.isEmpty()) {
+            Machines.step(level, colony, operators, oilings, days);
+        }
+    }
+
+    /** Whether the colony has a place of the job's room or site type. */
+    private static boolean hasPlace(Colony colony, JobDef job) {
+        ResourceLocation t = job.placeType().orElse(null);
+        if (t == null) {
+            return true;
+        }
+        return job.atRoom() ? colony.rooms.stream().anyMatch(r -> r.type().equals(t))
+                : colony.sites.stream().anyMatch(x -> x.type.equals(t));
     }
 
     private static void gainSkill(Colony colony, Colonist c, JobDef job, double workDays, Settings s) {
@@ -536,7 +564,7 @@ public final class ColonySim {
             if (def.cropFromCells() && site.crop != null) {
                 yields = Defs.crop(site.crop).map(CropDef::yields).orElse(yields);
             }
-            double ripe = tended * days / cycle * haul;
+            double ripe = tended * days / cycle * haul * Policies.modifier(colony, "farm_yield");
             for (SiteTypeDef.Yield y : yields) {
                 give(colony, "_site:" + site.id + ":" + y.item(), y.item(), ripe * y.perCell());
             }

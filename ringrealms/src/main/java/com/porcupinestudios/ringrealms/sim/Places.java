@@ -25,7 +25,7 @@ public final class Places {
         if (!scan.closed()) {
             return Component.translatable("ringrealms.room.not_room", scan.problem());
         }
-        Optional<ResourceLocation> type = RoomScan.type(scan);
+        Optional<ResourceLocation> type = RoomScan.type(scan, t -> Research.unlocked(colony, "room", t));
         if (type.isEmpty()) {
             return Component.translatable("ringrealms.room.no_type", scan.floor());
         }
@@ -43,7 +43,7 @@ public final class Places {
         if (!scan.closed()) {
             return Component.translatable("ringrealms.site.not_site", scan.problem());
         }
-        Optional<ResourceLocation> type = SiteScan.type(scan);
+        Optional<ResourceLocation> type = SiteScan.type(scan, t -> Research.unlocked(colony, "site", t));
         if (type.isEmpty()) {
             return Component.translatable("ringrealms.site.no_type", scan.floor().size());
         }
@@ -69,7 +69,7 @@ public final class Places {
                 continue;
             }
             RoomScan.Result scan = RoomScan.scan(level, r.marker());
-            Optional<ResourceLocation> type = scan.closed() ? RoomScan.type(scan) : Optional.empty();
+            Optional<ResourceLocation> type = scan.closed() ? RoomScan.type(scan, t -> Research.unlocked(colony, "room", t)) : Optional.empty();
             colony.rooms.remove(r);
             type.ifPresent(t -> colony.rooms.add(new Room(r.id(), t, r.marker(), scan.min(), scan.max(), scan.floor(),
                     scan.beds(), scan.doors(), RoomScan.quality(scan))));
@@ -79,7 +79,7 @@ public final class Places {
                 continue;
             }
             SiteScan.Result scan = SiteScan.scan(level, s.marker);
-            Optional<ResourceLocation> type = scan.closed() ? SiteScan.type(scan) : Optional.empty();
+            Optional<ResourceLocation> type = scan.closed() ? SiteScan.type(scan, t -> Research.unlocked(colony, "site", t)) : Optional.empty();
             if (type.isEmpty()) {
                 colony.sites.remove(s);
                 continue;

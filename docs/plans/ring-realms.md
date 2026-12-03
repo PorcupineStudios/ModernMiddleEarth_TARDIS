@@ -293,7 +293,29 @@ Done when (GameTests): a colony of 20 colonists of two races feeds itself throug
 looks caught up when a player arrives; starving colonists go through the four steps; a rule set changes production
 when stock falls; the colony stays inside its tick budget at 100 colonists.
 
-**Later phases** (order proposed): research and machines; prejudice, morality, crime and justice; caravans, roads
+**Phase 2: research and machines** (Aaron, 2026-12-03: "work on phase 2"). Built 2026-12-03 in `ringrealms/`; its
+GameTests pass with and without Create. Contents:
+1. Research projects as data (`ringrealms/research/*.json`): a lane, a tier, a cost in points, prerequisites,
+   forks (taking one closes its rivals), a race (only researchers of that race work it), a prestige gate, a colony
+   level gate and an optional milestone condition (the shared `ringbearer_api` conditions, with new colony
+   condition types).
+2. Points from labour, time and consumed items: scholars work in a library room; each tier's points cost items
+   (`ringrealms/research_tier/*.json`: paper for tier 1, books for tier 2...). A hook adds points from elsewhere
+   (looted libraries and traded points arrive with war and diplomacy).
+3. Unlocks, Graveyard Keeper style: whatever a project names in its unlocks (jobs, rooms, sites, policies, rule
+   blocks) stays locked until it is done; perks add colony modifiers like policies do.
+4. A Research tab in the colony screen (queue projects), `/ringrealms research ...` commands, rule-block readings.
+5. The Create patch, only when Create is installed: precision mechanisms are made by hand by colonists (the
+   sequenced assembly recipe is removed; a tinker job makes them in a workshop), and machines need colonists: a
+   machine post block, wired to a Create clutch, lets a machine run only while an operator is posted and its wear is
+   below the limit; mechanics fix wear with oil from the stores.
+
+Done when (GameTests): scholars in a library research a tier 1 project unseen, consuming paper, and it unlocks a job
+the colony then fills; race research gets no points from other races; a fork closes its rival; a prestige-gated
+project waits for prestige; a machine post stops its machine with no operator and when worn out, and runs again once
+manned and oiled.
+
+**Later phases** (order proposed): prejudice, morality, crime and justice; caravans, roads
 and markets; territory, influence and prestige; diplomacy and bot realms; war and sieges; multiplayer permissions
 and offline rules; dimensions and the TARDIS colony; remove the old colony code from `lotr_port`.
 

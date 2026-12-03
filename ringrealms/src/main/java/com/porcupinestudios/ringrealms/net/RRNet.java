@@ -1,5 +1,6 @@
 package com.porcupinestudios.ringrealms.net;
 
+import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.RingRealms;
 import com.porcupinestudios.ringrealms.rules.block.RuleProgram;
 import com.porcupinestudios.ringrealms.sim.Events;
@@ -128,6 +129,17 @@ public final class RRNet {
                 colony.programs.clear();
                 colony.programs.addAll(programs);
                 return null;
+            }
+            case "research" -> {
+                ResourceLocation id = ResourceLocation.tryParse(p.arg());
+                if (id == null || !Defs.RESEARCH.entries().containsKey(id)) {
+                    return "No such research.";
+                }
+                if (colony.research.queue.contains(id)) {
+                    com.porcupinestudios.ringrealms.sim.Research.unqueue(colony, id);
+                    return null;
+                }
+                return com.porcupinestudios.ringrealms.sim.Research.queue(player.serverLevel(), colony, id);
             }
             case "rename" -> {
                 String name = p.arg().strip();

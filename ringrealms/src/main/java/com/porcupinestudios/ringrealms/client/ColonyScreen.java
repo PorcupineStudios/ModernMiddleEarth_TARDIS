@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * from the server's {@link ColonyView}; every change goes back as an action and the server answers with a new view.
  */
 public class ColonyScreen extends Screen {
-    private static final String[] TABS = {"overview", "people", "work", "policies", "rules"};
+    private static final String[] TABS = {"overview", "people", "work", "policies", "research", "rules"};
     private static final int BG = 0xE0101418;
     private static final int PANEL = 0xC0202830;
     private static final int TEXT = 0xFFE8E2D0;
@@ -103,6 +103,7 @@ public class ColonyScreen extends Screen {
             case "people" -> people(g, y, mx, my);
             case "work" -> work(g, y);
             case "policies" -> policies(g, y, mx, my);
+            case "research" -> research(g, y, mx, my);
             case "rules" -> rules(g, y + 28);
             default -> { }
         }
@@ -255,6 +256,55 @@ public class ColonyScreen extends Screen {
         }
     }
 
+    private void research(GuiGraphics g, int y, int mx, int my) {
+        rows.clear();
+        g.drawString(font, Component.translatable("ringrealms.screen.research_intro"), left + 8, y, DIM);
+        y += 12;
+        List<ColonyView.Project> ps = view.lists().research();
+        int rowsFit = (top + h - 40 - y) / 11;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, ps.size() - rowsFit)));
+        String lane = "";
+        int ry = y;
+        ColonyView.Project hover = null;
+        for (int i = scroll; i < ps.size() && ry < top + h - 40; i++) {
+            ColonyView.Project p = ps.get(i);
+            if (!p.lane().equals(lane)) {
+                lane = p.lane();
+                g.drawString(font, lane.toUpperCase(java.util.Locale.ROOT), left + 8, ry, GOLD);
+                ry += 11;
+                if (ry >= top + h - 40) {
+                    break;
+                }
+            }
+            if (mx >= left + 6 && mx < left + w - 6 && my >= ry - 1 && my < ry + 10) {
+                g.fill(left + 6, ry - 1, left + w - 6, ry + 10, PANEL);
+                hover = p;
+            }
+            int color = switch (p.state()) {
+                case "DONE" -> GOOD;
+                case "QUEUED" -> GOLD;
+                case "CLOSED", "BLOCKED" -> DIM;
+                default -> TEXT;
+            };
+            String mark = switch (p.state()) {
+                case "DONE" -> "✔ ";
+                case "QUEUED" -> "▶ ";
+                case "CLOSED" -> "✖ ";
+                default -> "□ ";
+            };
+            g.drawString(font, mark + p.name() + "  (tier " + p.tier() + ")", left + 12, ry, color);
+            String right = p.state().equals("DONE") ? "done" : Math.round(p.progress()) + " / " + Math.round(p.cost())
+                    + (p.reason().isEmpty() ? "" : "   " + p.reason());
+            g.drawString(font, font.plainSubstrByWidth(right, w / 2 - 12), left + w - 12
+                    - font.width(font.plainSubstrByWidth(right, w / 2 - 12)), ry, DIM);
+            rows.add(new Object[] {ry, p.id()});
+            ry += 11;
+        }
+        if (hover != null && !hover.description().isEmpty()) {
+            g.renderTooltip(font, font.split(Component.literal(hover.description()), 200), mx, my);
+        }
+    }
+
     private void rules(GuiGraphics g, int y) {
         g.drawString(font, Component.translatable("ringrealms.screen.rules_intro"), left + 8, y, TEXT);
         int n = view.lists().rules().split("\"name\"", -1).length - 1;
@@ -272,6 +322,15 @@ public class ColonyScreen extends Screen {
             if (my >= y - 1 && i >= 0 && i < view.lists().people().size()) {
                 selected = i;
                 return true;
+            }
+        }
+        if (TABS[tab].equals("research") && view.head().owner()) {
+            for (Object[] r : rows) {
+                int ry = (int) r[0];
+                if (my >= ry - 1 && my < ry + 10 && mx >= left + 6 && mx < left + w - 6) {
+                    send("research", (String) r[1]);
+                    return true;
+                }
             }
         }
         if (TABS[tab].equals("policies") && view.head().owner()) {

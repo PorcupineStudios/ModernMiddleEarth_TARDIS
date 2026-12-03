@@ -1,0 +1,10 @@
+{
+  "name": "Woodworking",
+  "description": "Benches and tools: workshops.",
+  "lane": "industry",
+  "tier": 1,
+  "cost": 40,
+  "unlocks": [
+    "room:ringrealms:workshop"
+  ]
+}

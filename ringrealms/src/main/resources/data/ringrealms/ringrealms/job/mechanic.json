@@ -1,0 +1,10 @@
+{
+  "name": "Mechanic",
+  "skill": "machining",
+  "stat": "intelligence",
+  "place": "colony",
+  "work": "repair",
+  "per_worker": 4,
+  "priority": 35,
+  "default_quota": 1
+}

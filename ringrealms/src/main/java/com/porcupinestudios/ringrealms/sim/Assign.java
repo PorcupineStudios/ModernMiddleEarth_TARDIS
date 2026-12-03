@@ -61,6 +61,9 @@ public final class Assign {
 
     /** How many workers a job can use: its quota from rules, else its default, else what its places allow. */
     public static int wanted(Colony colony, ResourceLocation id, JobDef job) {
+        if (!Research.unlocked(colony, "job", id)) {
+            return 0;
+        }
         int capacity = capacity(colony, job);
         Integer quota = colony.quotas.get(id);
         if (quota != null && quota >= 0) {
@@ -85,6 +88,8 @@ public final class Assign {
         }
         return switch (job.work()) {
             case "build" -> colony.builds.isEmpty() ? 0 : 4;
+            case "operate" -> colony.machines.size();
+            case "repair" -> colony.machines.isEmpty() ? 0 : 2;
             case "haul" -> colony.sites.isEmpty() ? 0 : 4;
             default -> 2;
         };

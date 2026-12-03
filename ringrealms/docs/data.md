@@ -10,15 +10,17 @@ adds races, needs and the rest by adding files; it overrides one by using the sa
 | `subrace` | `race`, `name`, `weight` [1, 0 = never rolled], `skill_bonus` (skill -> levels), `names`, `home_faction`, `skins` |
 | `need` | `name`, `decay_per_day` [50], `start` [80], `thoughts` (`{max, min?, thought}`), `races` (empty = all). The need's id path is its key: `food`, `rest`, `recreation`, `social`, `beauty`, `comfort`, `safety`, `temperature` have built-in supplies; others use `ColonySim.needSource` |
 | `thought` | `name`, `mood`, `days` [0 = while its cause holds], `stack` [1], `stack_factor` [0.5] |
-| `job` | `name`, `skill`, `stat`, `place` (`site:<type>`, `room:<type>` or `colony`), `work` (`farm`, `chop`, `cook`, `build`, `haul`, `tend`), `per_worker` (cells for sites, batches a day for rooms), `recipes` (`{consumes, produces, keep?}`), `priority` [50, lower fills first], `default_quota` [-1 = as many as places allow] |
+| `job` | `name`, `skill`, `stat`, `place` (`site:<type>`, `room:<type>` or `colony`), `work` (`farm`, `chop`, `cook`, `build`, `haul`, `tend`, `research` (points a day per worker), `operate` (mans a machine post), `repair` (oilings a day); any other value runs the recipes), `per_worker` (cells for sites, batches a day for rooms), `recipes` (`{consumes, produces, keep?}`), `priority` [50, lower fills first], `default_quota` [-1 = as many as places allow] |
 | `room` | `name`, `kind` (`home`, `work`, `common`), `min_floor` [4], `requires` (`{block: id or #tag, count}`), `rank`, `leisure` |
 | `site` | `name`, `min_area` [9], `max_area` [1024], `requires`, `rank`, `cycle_days` [1], `yields` (`{item, per_cell}`), `crop_from_cells` (yield from the crop growing in it) |
 | `crop` | `block`, `yields`, `seed` |
 | `level` | `level`, `name`, `population`, `rooms` (room type -> count), `complexity` (policy cap), `points` |
-| `policy` | `name`, `description`, `category`, `complexity` [1], `points` [0, positive gives, negative costs], `min_level` [1], `group` (one per group), `modifiers` (`work_speed`, `food_use`, `rest_decay`, `recreation`, `social`, `safety`, `immigration`, `skill_gain`, `beauty`), `thought`, `moral` (-1..1: how much good or evil colonists like it) |
+| `policy` | `name`, `description`, `category`, `complexity` [1], `points` [0, positive gives, negative costs], `min_level` [1], `group` (one per group), `modifiers` (`work_speed`, `food_use`, `rest_decay`, `recreation`, `social`, `safety`, `immigration`, `skill_gain`, `beauty`, `farm_yield`, `research_speed`), `thought`, `moral` (-1..1: how much good or evil colonists like it) |
 | `schedule` | `slots` (`{from: hour after sunrise, activity: sleep/work/eat/leisure}`) |
+| `research` | `name`, `description`, `lane`, `tier` [1], `cost`, `requires`, `excludes` (fork rivals), `race`, `prestige` [0], `min_level` [1], `milestone` (a shared `ringbearer_api` condition; Ring Realms adds `ringrealms:colony_level` `{min}`, `ringrealms:population` `{min}`, `ringrealms:research_done` `{research}`), `unlocks` (`job:<id>`, `room:<id>`, `site:<id>`, `policy:<id>`, `rule_block:<type>`: locked until done), `perks` (modifiers like a policy's) |
+| `research_tier` | `tier`, `name`, `per_point` (item -> amount used per point) |
 | `rule_blocks` | block type -> colony level that unlocks it |
-| `settings` | `ringrealms:colony` only: `sim`, `food`, `mood`, `immigration`, `work` (see `def/Settings.java`) |
+| `settings` | `ringrealms:colony` only: `sim`, `food`, `mood`, `immigration`, `work`, `machines` (`wear_per_day`, `max_wear`, `oil`, `wear_per_oil`, `fix_from`, `colony_radius`) (see `def/Settings.java`) |
 
 Block tags: `ringrealms:quality` (raises room quality), `ringrealms:cooking`, `ringrealms:storage`.
 
@@ -32,5 +34,11 @@ A colony's rules are a list of programs, exported and imported as JSON from the 
    "else": [{"type": "set_quota", "job": "ringrealms:cook", "value": {"type": "num", "value": 0}}]}]}]
 ```
 Commands: `if`, `set_var`, `set_quota`, `set_target`. Values: `num`, `read` (population, mood, food_days, food,
-hour, day, level, idle, starving, sick, beds_free, season_day), `stock`, `get`, `math` (+ - * / min max), `compare`,
+hour, day, level, idle, starving, sick, beds_free, season_day, research_done, research_queued, machines,
+machines_running, machine_wear), `stock`, `get`, `math` (+ - * / min max), `compare`,
 `logic` (and, or), `not`. At most 32 programs and 256 blocks a colony.
+
+## The Create patch
+`src/main/resources/compat/create` is a data pack Ring Realms adds (above Create's data) only when Create is loaded.
+It removes `create:sequenced_assembly/precision_mechanism` and adds the tinker's job (precision mechanisms made by
+hand in a workshop) and the Precision work project that unlocks it.

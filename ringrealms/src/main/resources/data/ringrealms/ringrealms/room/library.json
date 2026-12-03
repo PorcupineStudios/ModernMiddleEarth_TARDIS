@@ -1,0 +1,15 @@
+{
+  "name": "Library",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "minecraft:lectern"
+    },
+    {
+      "block": "minecraft:bookshelf",
+      "count": 2
+    }
+  ],
+  "rank": 2
+}

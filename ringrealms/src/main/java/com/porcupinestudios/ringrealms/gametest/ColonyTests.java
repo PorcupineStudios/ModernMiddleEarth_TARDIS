@@ -64,14 +64,14 @@ public final class ColonyTests {
     private ColonyTests() {}
 
     /** The shipped settings, but Town Halls may stand next to each other (tests run side by side). */
-    private static void settings() {
+    static void settings() {
         Settings s = Settings.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"sim\":{\"hall_gap\":0}}"))
                 .getOrThrow();
         Defs.overrideSettings(s);
     }
 
     /** A colony at the test's corner with no settlers or food; removed again by {@link #end}. */
-    private static Colony colony(GameTestHelper h) {
+    static Colony colony(GameTestHelper h) {
         settings();
         ServerLevel level = h.getLevel();
         BlockPos hall = h.absolutePos(new BlockPos(1, 1, 1));
@@ -90,13 +90,13 @@ public final class ColonyTests {
         return c;
     }
 
-    private static void end(GameTestHelper h, Colony c) {
+    static void end(GameTestHelper h, Colony c) {
         Bodies.remove(h.getLevel(), c);
         Colonies.get(h.getLevel().getServer()).remove(c.id());
         Defs.overrideSettings(null);
     }
 
-    private static void settle(Colony c, ResourceLocation raceId, int n, long now, RandomSource random) {
+    static void settle(Colony c, ResourceLocation raceId, int n, long now, RandomSource random) {
         RaceDef race = Defs.race(raceId).orElseThrow(() -> new AssertionError("race not loaded: " + raceId));
         for (int i = 0; i < n; i++) {
             c.colonists.add(Recruit.make(raceId, race, Optional.empty(), Optional.empty(), c, now, random));
@@ -104,7 +104,7 @@ public final class ColonyTests {
     }
 
     /** Ground of planks under the whole test area, air above. */
-    private static void ground(GameTestHelper h, int size) {
+    static void ground(GameTestHelper h, int size) {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) {
                 h.setBlock(x, 0, z, Blocks.OAK_PLANKS);
@@ -121,7 +121,7 @@ public final class ColonyTests {
      * A closed room: plank walls three high, a roof, an oak door in the north wall, interior {@code x0+1..x1-1} by
      * {@code z0+1..z1-1} at y 1. {@code furnish} fills the inside. Returns the marker's (absolute) place.
      */
-    private static BlockPos room(GameTestHelper h, int x0, int z0, int x1, int z1, Consumer<BlockPos> furnish) {
+    static BlockPos room(GameTestHelper h, int x0, int z0, int x1, int z1, Consumer<BlockPos> furnish) {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean wall = x == x0 || x == x1 || z == z0 || z == z1;
@@ -143,14 +143,14 @@ public final class ColonyTests {
         return marker;
     }
 
-    private static void bed(GameTestHelper h, int x, int z) {
+    static void bed(GameTestHelper h, int x, int z) {
         BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), foot.setValue(BedBlock.PART, BedPart.FOOT), 2);
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z + 1)), foot.setValue(BedBlock.PART, BedPart.HEAD), 2);
     }
 
     /** A house with {@code beds} beds in two rows. */
-    private static BlockPos house(GameTestHelper h, int x0, int z0, int beds) {
+    static BlockPos house(GameTestHelper h, int x0, int z0, int beds) {
         int across = (beds + 1) / 2;
         return room(h, x0, z0, x0 + across + 2, z0 + 7, o -> {
             for (int i = 0; i < beds; i++) {
@@ -160,7 +160,7 @@ public final class ColonyTests {
     }
 
     /** A fenced farm of {@code n} by {@code n} farmland with {@code crop} on it; returns the marker's place. */
-    private static BlockPos farm(GameTestHelper h, int x0, int z0, int n, BlockState crop) {
+    static BlockPos farm(GameTestHelper h, int x0, int z0, int n, BlockState crop) {
         for (int x = x0; x <= x0 + n + 1; x++) {
             for (int z = z0; z <= z0 + n + 1; z++) {
                 boolean edge = x == x0 || x == x0 + n + 1 || z == z0 || z == z0 + n + 1;
@@ -175,7 +175,7 @@ public final class ColonyTests {
         return marker;
     }
 
-    private static void check(boolean ok, String message) {
+    static void check(boolean ok, String message) {
         if (!ok) {
             throw new AssertionError(message);
         }

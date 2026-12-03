@@ -1,0 +1,19 @@
+{
+  "name": "Common custom",
+  "description": "Everyone has a say. Closes Codified law.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 120,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "excludes": [
+    "ringrealms:codified_law"
+  ],
+  "unlocks": [
+    "policy:ringrealms:commune"
+  ],
+  "perks": {
+    "social": 1.1
+  }
+}

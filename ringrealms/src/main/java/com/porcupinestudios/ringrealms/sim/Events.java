@@ -24,6 +24,7 @@ public final class Events {
     public static final ResourceLocation LEVEL = RingRealms.id("colony_level");
     public static final ResourceLocation POLICY = RingRealms.id("policy_changed");
     public static final ResourceLocation BUILT = RingRealms.id("blueprint_built");
+    public static final ResourceLocation RESEARCH = RingRealms.id("research_done");
 
     private Events() {}
 

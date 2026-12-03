@@ -177,11 +177,16 @@ public final class RoomScan {
 
     /** The best fitting room type, if any. */
     public static Optional<ResourceLocation> type(Result room) {
+        return type(room, t -> true);
+    }
+
+    /** The best room type the room fits, among those {@code allowed} (types still locked by research are not). */
+    public static Optional<ResourceLocation> type(Result room, java.util.function.Predicate<ResourceLocation> allowed) {
         ResourceLocation best = null;
         int bestRank = Integer.MIN_VALUE;
         for (Map.Entry<ResourceLocation, RoomTypeDef> e : Defs.ROOMS.entries().entrySet()) {
             RoomTypeDef t = e.getValue();
-            if (room.floor() < t.minFloor()) {
+            if (room.floor() < t.minFloor() || !allowed.test(e.getKey())) {
                 continue;
             }
             boolean ok = true;

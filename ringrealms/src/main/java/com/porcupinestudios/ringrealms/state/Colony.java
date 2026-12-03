@@ -59,8 +59,17 @@ public final class Colony {
             Codec.LONG.optionalFieldOf("last_seen", -1L).forGetter(c -> c.lastSeen),
             Codec.LONG.optionalFieldOf("next_immigrant", 0L).forGetter(c -> c.nextImmigrant),
             Codec.INT.optionalFieldOf("steps", 0).forGetter(c -> c.steps),
-            Codec.INT.optionalFieldOf("next_place_id", 1).forGetter(c -> c.nextPlaceId))
+            Codec.INT.optionalFieldOf("next_place_id", 1).forGetter(c -> c.nextPlaceId),
+            Progress.CODEC.forGetter(c -> new Progress(c.research, c.machines)))
             .apply(i, Colony::new));
+
+    /** Research and machines (phase 2), a group of its own (codecs hold at most 16 fields). */
+    public record Progress(ResearchState research, List<MachinePost> machines) {
+        static final MapCodec<Progress> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ResearchState.CODEC.optionalFieldOf("research").forGetter(p -> java.util.Optional.of(p.research)),
+                MachinePost.CODEC.listOf().optionalFieldOf("machines", List.of()).forGetter(Progress::machines))
+                .apply(i, (r, m) -> new Progress(r.orElseGet(ResearchState::new), m)));
+    }
 
     public final Charter charter;
     public String name;
@@ -83,12 +92,14 @@ public final class Colony {
     /** Steps run so far (rooms and sites are measured again every few). */
     public int steps;
     public int nextPlaceId;
+    public final ResearchState research;
+    public final List<MachinePost> machines;
     /** Not saved: whether a player sees the colony right now. */
     public transient boolean seen;
 
     private Colony(Charter charter, String name, int level, List<Colonist> colonists, List<Room> rooms,
             List<Site> sites, Stock stock, List<ResourceLocation> policies, Rules rules, List<BuildOrder> builds,
-            long lastStep, long lastSeen, long nextImmigrant, int steps, int nextPlaceId) {
+            long lastStep, long lastSeen, long nextImmigrant, int steps, int nextPlaceId, Progress progress) {
         this.charter = charter;
         this.name = name;
         this.level = level;
@@ -107,12 +118,14 @@ public final class Colony {
         this.nextImmigrant = nextImmigrant;
         this.steps = steps;
         this.nextPlaceId = nextPlaceId;
+        this.research = progress.research();
+        this.machines = new ArrayList<>(progress.machines());
     }
 
     public Colony(Charter charter, String name) {
         this(charter, name, 1, List.of(), List.of(), List.of(), new Stock(), List.of(),
                 new Rules(List.of(), Map.of(), Map.of(), Map.of()), List.of(), charter.founded(), -1,
-                charter.founded(), 0, 1);
+                charter.founded(), 0, 1, new Progress(new ResearchState(), List.of()));
     }
 
     public UUID id() {

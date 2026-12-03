@@ -30,6 +30,11 @@ public final class ColonyRuleContext implements RuleContext {
             case "sick" -> colony.living().stream().filter(c -> c.state.equals("sick")).count();
             case "beds_free" -> Assign.freeBeds(colony);
             case "season_day" -> ((now - colony.charter.founded()) / ColonySim.DAY) % 96;
+            case "research_done" -> colony.research.done.size();
+            case "research_queued" -> colony.research.queue.size();
+            case "machines" -> colony.machines.size();
+            case "machines_running" -> colony.machines.stream().filter(m -> m.running).count();
+            case "machine_wear" -> colony.machines.stream().mapToDouble(m -> m.wear).max().orElse(0);
             default -> {
                 if (name.startsWith("workers:")) {
                     ResourceLocation job = ResourceLocation.tryParse(name.substring(8));

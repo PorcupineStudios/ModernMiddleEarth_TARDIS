@@ -34,7 +34,8 @@ public record ColonyView(Head head, Lists lists) {
     }
 
     public record Lists(Map<String, Integer> stock, List<Person> people, List<Policy> policies, String rules,
-            Map<String, Integer> blockLevels, List<String> places, List<Job> jobs, List<String> builds) {
+            Map<String, Integer> blockLevels, List<String> places, List<Job> jobs, List<String> builds,
+            List<Project> research) {
         static final Codec<Lists> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("stock").forGetter(Lists::stock),
                 Person.CODEC.listOf().fieldOf("people").forGetter(Lists::people),
@@ -43,7 +44,8 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("block_levels").forGetter(Lists::blockLevels),
                 Codec.STRING.listOf().fieldOf("places").forGetter(Lists::places),
                 Job.CODEC.listOf().fieldOf("jobs").forGetter(Lists::jobs),
-                Codec.STRING.listOf().fieldOf("builds").forGetter(Lists::builds))
+                Codec.STRING.listOf().fieldOf("builds").forGetter(Lists::builds),
+                Project.CODEC.listOf().fieldOf("research").forGetter(Lists::research))
                 .apply(i, Lists::new));
     }
 
@@ -76,6 +78,22 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.INT.fieldOf("min_level").forGetter(Policy::minLevel),
                 Codec.BOOL.fieldOf("active").forGetter(Policy::active))
                 .apply(i, Policy::new));
+    }
+
+    /** A research project as the screen shows it; {@code state} is a {@code Research.State} name. */
+    public record Project(String id, String name, String description, String lane, int tier, double cost,
+            double progress, String state, String reason) {
+        static final Codec<Project> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Project::id),
+                Codec.STRING.fieldOf("name").forGetter(Project::name),
+                Codec.STRING.fieldOf("description").forGetter(Project::description),
+                Codec.STRING.fieldOf("lane").forGetter(Project::lane),
+                Codec.INT.fieldOf("tier").forGetter(Project::tier),
+                Codec.DOUBLE.fieldOf("cost").forGetter(Project::cost),
+                Codec.DOUBLE.fieldOf("progress").forGetter(Project::progress),
+                Codec.STRING.fieldOf("state").forGetter(Project::state),
+                Codec.STRING.fieldOf("reason").forGetter(Project::reason))
+                .apply(i, Project::new));
     }
 
     public record Job(String id, String name, int workers, int wanted) {

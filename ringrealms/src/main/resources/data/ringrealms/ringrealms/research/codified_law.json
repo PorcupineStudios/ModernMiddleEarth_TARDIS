@@ -1,0 +1,19 @@
+{
+  "name": "Codified law",
+  "description": "Written law and a council of elders. Closes Common custom.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 120,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "excludes": [
+    "ringrealms:common_custom"
+  ],
+  "unlocks": [
+    "policy:ringrealms:council"
+  ],
+  "perks": {
+    "safety": 1.1
+  }
+}

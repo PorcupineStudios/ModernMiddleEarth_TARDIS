@@ -1,0 +1,10 @@
+{
+  "name": "Brewing",
+  "description": "Ale and a place to drink it: taverns.",
+  "lane": "society",
+  "tier": 1,
+  "cost": 60,
+  "unlocks": [
+    "room:ringrealms:tavern"
+  ]
+}

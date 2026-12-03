@@ -45,6 +45,11 @@ public final class RRContent {
     public static final DeferredBlock<MarkerBlock> SITE_MARKER = BLOCKS.register("site_marker",
             () -> new MarkerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5f)
                     .sound(SoundType.WOOD).noOcclusion(), false));
+    public static final DeferredBlock<com.porcupinestudios.ringrealms.world.MachinePostBlock> MACHINE_POST =
+            BLOCKS.register("machine_post", () -> new com.porcupinestudios.ringrealms.world.MachinePostBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.COPPER)));
+    public static final Supplier<BlockItem> MACHINE_POST_ITEM = ITEMS.registerSimpleBlockItem(MACHINE_POST);
+    public static final Supplier<net.minecraft.world.item.Item> MACHINE_OIL = ITEMS.registerSimpleItem("machine_oil");
     public static final Supplier<BlockItem> TOWN_HALL_ITEM = ITEMS.registerSimpleBlockItem(TOWN_HALL);
     public static final Supplier<BlockItem> ROOM_MARKER_ITEM = ITEMS.registerSimpleBlockItem(ROOM_MARKER);
     public static final Supplier<BlockItem> SITE_MARKER_ITEM = ITEMS.registerSimpleBlockItem(SITE_MARKER);
@@ -60,6 +65,8 @@ public final class RRContent {
                 out.accept(TOWN_HALL_ITEM.get());
                 out.accept(ROOM_MARKER_ITEM.get());
                 out.accept(SITE_MARKER_ITEM.get());
+                out.accept(MACHINE_POST_ITEM.get());
+                out.accept(MACHINE_OIL.get());
             }).build());
 
     private RRContent() {}
@@ -71,6 +78,8 @@ public final class RRContent {
         TABS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(COLONIST.get(), ColonistEntity.attributes().build()));
         RRNet.register(modBus);
+        com.porcupinestudios.ringrealms.sim.ColonyConditions.register(modBus);
+        com.porcupinestudios.ringrealms.sim.CreateCompat.register(modBus);
         ColonyTicker.register();
         RRCommand.register();
         NeoForge.EVENT_BUS.addListener(RRContent::onBreak);

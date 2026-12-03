@@ -85,8 +85,22 @@ public final class Views {
             builds.add(b.source + " at " + b.anchor.toShortString() + ": " + total + " blocks, " + b.missing
                     + " waiting for materials");
         }
+        long running = colony.machines.stream().filter(m -> m.running).count();
+        if (!colony.machines.isEmpty()) {
+            places.add("Machines: " + running + " running of " + colony.machines.size());
+        }
+        List<ColonyView.Project> research = new ArrayList<>();
+        Defs.RESEARCH.entries().entrySet().stream().sorted(Comparator.comparing(
+                (Map.Entry<ResourceLocation, com.porcupinestudios.ringrealms.def.ResearchDef> e) -> e.getValue().lane())
+                .thenComparingInt(e -> e.getValue().tier()).thenComparing(e -> e.getValue().name())).forEach(e -> {
+                    var r = e.getValue();
+                    var st = com.porcupinestudios.ringrealms.sim.Research.status(level, colony, e.getKey());
+                    research.add(new ColonyView.Project(e.getKey().toString(), r.name(), r.description(), r.lane(),
+                            r.tier(), r.cost(), colony.research.progress.getOrDefault(e.getKey(), 0.0),
+                            st.state().name(), st.reason()));
+                });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
-                blocks, places, jobs, builds));
+                blocks, places, jobs, builds, research));
     }
 
     private static ColonyView.Person person(Colony colony, Colonist c, long now) {

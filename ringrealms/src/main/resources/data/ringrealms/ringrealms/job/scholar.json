@@ -1,0 +1,9 @@
+{
+  "name": "Scholar",
+  "skill": "scholarship",
+  "stat": "intelligence",
+  "place": "room:ringrealms:library",
+  "work": "research",
+  "per_worker": 20,
+  "priority": 45
+}

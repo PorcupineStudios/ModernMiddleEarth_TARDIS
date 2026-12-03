@@ -1,0 +1,9 @@
+{
+  "name": "Machine operator",
+  "skill": "machining",
+  "stat": "dexterity",
+  "place": "colony",
+  "work": "operate",
+  "per_worker": 1,
+  "priority": 30
+}

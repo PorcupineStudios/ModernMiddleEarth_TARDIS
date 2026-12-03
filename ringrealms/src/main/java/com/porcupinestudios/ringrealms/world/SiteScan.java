@@ -104,12 +104,17 @@ public final class SiteScan {
     }
 
     public static Optional<ResourceLocation> type(Result site) {
+        return type(site, t -> true);
+    }
+
+    /** The best site type, among those {@code allowed} (types still locked by research are not). */
+    public static Optional<ResourceLocation> type(Result site, java.util.function.Predicate<ResourceLocation> allowed) {
         ResourceLocation best = null;
         int bestRank = Integer.MIN_VALUE;
         for (Map.Entry<ResourceLocation, SiteTypeDef> e : Defs.SITES.entries().entrySet()) {
             SiteTypeDef t = e.getValue();
             int area = site.floor().size();
-            if (area < t.minArea() || area > t.maxArea()) {
+            if (area < t.minArea() || area > t.maxArea() || !allowed.test(e.getKey())) {
                 continue;
             }
             boolean ok = true;
