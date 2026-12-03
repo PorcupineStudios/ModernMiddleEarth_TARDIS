@@ -49,7 +49,7 @@ public final class Assign {
     /** The room is in use and its plaque lets the colonist's race live there. */
     private static boolean mayLive(Colony colony, Room r, Colonist c) {
         var pc = colony.control(r.id());
-        return pc.open && pc.mayLive(c.who.race());
+        return pc.usable() && pc.mayLive(c.who.race());
     }
 
     private static boolean isHome(Room r) {

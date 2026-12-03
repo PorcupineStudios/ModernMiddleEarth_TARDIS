@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -38,13 +39,15 @@ public final class RRContent {
 
     public static final DeferredBlock<TownHallBlock> TOWN_HALL = BLOCKS.register("town_hall",
             () -> new TownHallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3f, 1200f)
+                    .pushReaction(PushReaction.BLOCK)
                     .sound(SoundType.WOOD)));
     public static final DeferredBlock<PlaqueBlock> PLAQUE = BLOCKS.register("building_plaque",
             () -> new PlaqueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1f)
                     .sound(SoundType.HANGING_SIGN).noOcclusion()));
     public static final DeferredBlock<com.porcupinestudios.ringrealms.world.MachinePostBlock> MACHINE_POST =
             BLOCKS.register("machine_post", () -> new com.porcupinestudios.ringrealms.world.MachinePostBlock(
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.COPPER)));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.COPPER)
+                            .pushReaction(PushReaction.BLOCK)));
     public static final Supplier<BlockItem> MACHINE_POST_ITEM = ITEMS.registerSimpleBlockItem(MACHINE_POST);
     public static final Supplier<net.minecraft.world.item.Item> MACHINE_OIL = ITEMS.registerSimpleItem("machine_oil");
     public static final Supplier<BlockItem> TOWN_HALL_ITEM = ITEMS.registerSimpleBlockItem(TOWN_HALL);

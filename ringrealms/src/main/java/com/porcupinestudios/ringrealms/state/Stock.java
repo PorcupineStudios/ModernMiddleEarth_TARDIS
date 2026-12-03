@@ -30,7 +30,7 @@ public final class Stock {
         if (n <= 0) {
             return;
         }
-        items.merge(item, n, Integer::sum);
+        items.merge(item, n, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
     }
 
     /** Takes up to {@code n}; returns how many were taken. */

@@ -79,7 +79,8 @@ public class MachinePostBlock extends Block {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel sl) {
-            Optional<Colony> c = colony(sl, pos);
+            Optional<Colony> c = colony(sl, pos).filter(col -> !(placer instanceof ServerPlayer p)
+                    || col.charter.owner().equals(p.getUUID()) || p.hasPermissions(2));
             c.ifPresent(col -> {
                 Machines.add(col, pos);
                 Colonies.get(sl.getServer()).setDirty();

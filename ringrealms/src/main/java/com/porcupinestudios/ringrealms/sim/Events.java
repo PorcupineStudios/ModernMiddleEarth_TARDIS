@@ -26,7 +26,14 @@ public final class Events {
     public static final ResourceLocation BUILT = RingRealms.id("blueprint_built");
     public static final ResourceLocation RESEARCH = RingRealms.id("research_done");
 
+    /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
+    private static long at = -1;
+
     private Events() {}
+
+    static void at(long tick) {
+        at = tick;
+    }
 
     public static void log(MinecraftServer server, Colony colony, ResourceLocation type, Colonist who, String detail) {
         if (server == null) {
@@ -42,7 +49,8 @@ public final class Events {
         if (detail != null && !detail.isEmpty()) {
             data.putString("detail", detail);
         }
-        HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type,
+        long tick = at >= 0 ? at : server.overworld().getGameTime();
+        HistoryLog.get(server).append(new HistoryEntry(tick, type,
                 colony.charter.dimension(), Optional.of(colony.hall()), data));
     }
 }

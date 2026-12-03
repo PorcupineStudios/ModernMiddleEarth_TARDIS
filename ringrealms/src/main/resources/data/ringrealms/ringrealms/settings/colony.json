@@ -10,7 +10,8 @@
       "minecraft:wheat_seeds": 16
     },
     "max_bodies": 40,
-    "recheck_periods": 20
+    "recheck_periods": 20,
+    "forget_dead_days": 30
   },
   "food": {
     "eat_below": 60,

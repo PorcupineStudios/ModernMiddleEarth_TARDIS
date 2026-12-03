@@ -36,6 +36,9 @@ public final class Plaques {
         }
         int id = room.map(Room::id).orElseGet(() -> site.get().id);
         PlaceControl pc = colony.control(id);
+        if (p.isEmpty() && !pc.problem.isEmpty()) {
+            p = "Not in use: " + pc.problem + ". Mend it, then Measure.";
+        }
         ResourceLocation type = room.map(Room::type).orElseGet(() -> site.get().type);
         List<String> facts = new ArrayList<>();
         boolean home = false;

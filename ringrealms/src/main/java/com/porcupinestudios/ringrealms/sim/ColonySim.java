@@ -62,9 +62,14 @@ public final class ColonySim {
         SOURCES.put(need, source);
     }
 
+    /** Most steps one call to {@link #advance} runs; longer gaps take longer steps. */
+    public static final long MAX_STEPS = 2000;
+
     /** Runs steps up to {@code now}, at most one period each (fast-forwards and catch-up go through here). */
     public static void advance(ServerLevel level, Colony colony, long now) {
         long period = Math.max(20, Defs.settings().sim().periodTicks());
+        // a very long gap (a colony in a dimension nobody loaded for a year) is covered in fewer, longer steps
+        period = Math.max(period, (now - colony.lastStep) / MAX_STEPS);
         while (now - colony.lastStep > period) {
             step(level, colony, colony.lastStep + period);
         }
@@ -78,14 +83,24 @@ public final class ColonySim {
         if (dt <= 0) {
             return;
         }
+        Events.at(now);
+        try {
+            stepAt(level, colony, now, dt);
+        } finally {
+            Events.at(-1);
+        }
+    }
+
+    private static void stepAt(ServerLevel level, Colony colony, long now, long dt) {
         double days = dt / (double) DAY;
         Settings s = Defs.settings();
         RandomSource random = RandomSource.create(colony.id().getLeastSignificantBits() ^ now);
         boolean recheck = colony.steps % Math.max(1, s.sim().recheckPeriods()) == 0;
-        if (recheck && !colony.seen) {
+        if (recheck) {
             Places.recheck(level, colony);
         }
         ageing(level, colony, now);
+        forgetDead(colony, now, s);
         Assign.homes(colony);
         Assign.jobs(colony);
         for (Colonist c : colony.colonists) {
@@ -104,7 +119,7 @@ public final class ColonySim {
         }
         work(level, colony, now, days, s);
         immigration(level, colony, now, s, random);
-        runRules(colony, now);
+        runRules(level, colony, now);
         levelUp(level, colony);
         colony.lastStep = now;
         colony.steps++;
@@ -122,6 +137,12 @@ public final class ColonySim {
                 die(level, colony, c, now, "old age");
             }
         }
+    }
+
+    /** The dead stay in the colony's records for {@code forget_dead_days}, then only in the history log. */
+    private static void forgetDead(Colony colony, long now, Settings s) {
+        long keep = (long) (s.sim().forgetDeadDays() * DAY);
+        colony.colonists.removeIf(c -> !c.alive && now - c.died > keep);
     }
 
     public static void die(ServerLevel level, Colony colony, Colonist c, long now, String cause) {
@@ -657,11 +678,13 @@ public final class ColonySim {
         });
     }
 
-    private static void runRules(Colony colony, long now) {
+    private static void runRules(ServerLevel level, Colony colony, long now) {
         if (colony.programs.isEmpty()) {
             return;
         }
-        ColonyRuleContext ctx = new ColonyRuleContext(colony, now);
+        var world = level.getServer().overworld();
+        // the day time at this step (catch-up steps are in the past)
+        ColonyRuleContext ctx = new ColonyRuleContext(colony, now, world.getDayTime() - (world.getGameTime() - now));
         for (RuleProgram p : colony.programs) {
             if (colony.steps % Math.max(1, p.everyPeriods()) == 0 && RuleCheck.allowed(colony, p) == null) {
                 p.run(ctx);

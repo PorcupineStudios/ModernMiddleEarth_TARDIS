@@ -29,7 +29,14 @@ public final class SiteScan {
     public static final int MAX_CELLS = 4096;
     private static final int REACH = 3;
 
-    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {}
+    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {
+        public boolean unloaded() {
+            return problem.equals(UNLOADED);
+        }
+    }
+
+    /** The problem of a scan that reached an unloaded chunk: it says nothing about the site. */
+    public static final String UNLOADED = "part of the site isn't loaded";
 
     private SiteScan() {}
 
@@ -72,7 +79,7 @@ public final class SiteScan {
         while (!queue.isEmpty()) {
             int[] c = queue.poll();
             if (!level.isLoaded(new BlockPos(c[0], y, c[1]))) {
-                return new Result(false, "part of the site isn't loaded", List.of(), Map.of());
+                return new Result(false, UNLOADED, List.of(), Map.of());
             }
             if (floor.size() >= MAX_CELLS) {
                 return new Result(false, "not fenced in: more than " + MAX_CELLS + " blocks", List.of(), Map.of());
@@ -95,6 +102,9 @@ public final class SiteScan {
                     continue;
                 }
                 seen.add(key);
+                if (!level.isLoaded(new BlockPos(nx, y, nz))) {
+                    return new Result(false, UNLOADED, List.of(), Map.of());
+                }
                 if (!fenced(level, nx, y, nz)) {
                     queue.add(new int[] {nx, nz});
                 }

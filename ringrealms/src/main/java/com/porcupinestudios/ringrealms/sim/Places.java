@@ -2,6 +2,7 @@ package com.porcupinestudios.ringrealms.sim;
 
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.state.PlaceControl;
 import com.porcupinestudios.ringrealms.state.Room;
 import com.porcupinestudios.ringrealms.state.Site;
 import com.porcupinestudios.ringrealms.world.PlaqueBlock;
@@ -24,32 +25,50 @@ public final class Places {
      * ({@link PlaqueBlock#starts}) is in a closed room of a known type, else a fenced site. Returns what happened.
      */
     public static Component mark(ServerLevel level, Colony colony, BlockPos plaque) {
-        // measuring again keeps the place's id, so its plaque settings stay
-        int id = placeId(colony, plaque).orElseGet(colony::newPlaceId);
-        colony.rooms.removeIf(r -> r.marker().equals(plaque));
-        colony.sites.removeIf(s -> s.marker.equals(plaque));
+        Optional<Integer> existing = placeId(colony, plaque);
         RoomScan.Result room = scanRoom(level, plaque);
+        Component why;
         if (room.closed()) {
             Optional<ResourceLocation> type = RoomScan.type(room, t -> Research.unlocked(colony, "room", t));
-            if (type.isEmpty()) {
-                return Component.translatable("ringrealms.room.no_type", room.floor());
+            if (type.isPresent()) {
+                // measuring again keeps the place's id, so its plaque settings stay
+                int id = forget(colony, plaque, existing);
+                colony.rooms.add(new Room(id, type.get(), plaque, room.min(), room.max(), room.floor(),
+                        room.beds(), room.doors(), RoomScan.quality(room)));
+                return Component.translatable("ringrealms.room.marked", name(type.get(), true), room.floor(),
+                        room.beds().size());
             }
-            colony.rooms.add(new Room(id, type.get(), plaque, room.min(), room.max(), room.floor(),
-                    room.beds(), room.doors(), RoomScan.quality(room)));
-            return Component.translatable("ringrealms.room.marked", name(type.get(), true), room.floor(),
-                    room.beds().size());
+            why = Component.translatable("ringrealms.room.no_type", room.floor());
+        } else {
+            SiteScan.Result site = scanSite(level, plaque);
+            if (site.closed()) {
+                Optional<ResourceLocation> type = SiteScan.type(site, t -> Research.unlocked(colony, "site", t));
+                if (type.isPresent()) {
+                    int id = forget(colony, plaque, existing);
+                    List<Long> cells = site.floor().stream().map(BlockPos::asLong).toList();
+                    colony.sites.add(new Site(id, type.get(), plaque, cells, SiteScan.crop(site), 0, 0, 0));
+                    return Component.translatable("ringrealms.site.marked", name(type.get(), false), cells.size());
+                }
+                why = Component.translatable("ringrealms.site.no_type", site.floor().size());
+            } else {
+                why = Component.translatable("ringrealms.plaque.nothing", room.problem(), site.problem());
+            }
         }
-        SiteScan.Result site = scanSite(level, plaque);
-        if (!site.closed()) {
-            return Component.translatable("ringrealms.plaque.nothing", room.problem(), site.problem());
+        // a registered building that no longer measures is kept, unused, until it is mended
+        existing.ifPresent(id -> colony.edit(id).problem = why.getString());
+        return why;
+    }
+
+    /** Takes the plaque's old room or site away; returns the id the new one keeps. */
+    private static int forget(Colony colony, BlockPos plaque, Optional<Integer> existing) {
+        colony.rooms.removeIf(r -> r.marker().equals(plaque));
+        colony.sites.removeIf(s -> s.marker.equals(plaque));
+        int id = existing.orElseGet(colony::newPlaceId);
+        PlaceControl pc = colony.controls.get(id);
+        if (pc != null) {
+            pc.problem = "";
         }
-        Optional<ResourceLocation> type = SiteScan.type(site, t -> Research.unlocked(colony, "site", t));
-        if (type.isEmpty()) {
-            return Component.translatable("ringrealms.site.no_type", site.floor().size());
-        }
-        List<Long> cells = site.floor().stream().map(BlockPos::asLong).toList();
-        colony.sites.add(new Site(id, type.get(), plaque, cells, SiteScan.crop(site), 0, 0, 0));
-        return Component.translatable("ringrealms.site.marked", name(type.get(), false), cells.size());
+        return id;
     }
 
     /** The room behind a plaque: the first closed one from its measuring points, else the first try. */
@@ -107,37 +126,71 @@ public final class Places {
         return t == null ? type.toString() : t.name();
     }
 
-    /** Measures every loaded room and site again; ones that no longer fit any type are dropped. */
+    /**
+     * Measures every loaded room and site again. One that no longer fits its type keeps its place but gets a problem
+     * (unused until mended); one whose plaque is gone is forgotten; one reaching into unloaded chunks waits.
+     */
     public static void recheck(ServerLevel level, Colony colony) {
         for (Room r : new ArrayList<>(colony.rooms)) {
             if (!level.isLoaded(r.marker())) {
                 continue;
             }
+            if (!(level.getBlockState(r.marker()).getBlock() instanceof PlaqueBlock)) {
+                unmark(colony, r.marker());
+                continue;
+            }
             RoomScan.Result scan = scanRoom(level, r.marker());
-            Optional<ResourceLocation> type = scan.closed() ? RoomScan.type(scan, t -> Research.unlocked(colony, "room", t)) : Optional.empty();
-            colony.rooms.remove(r);
-            type.ifPresent(t -> colony.rooms.add(new Room(r.id(), t, r.marker(), scan.min(), scan.max(), scan.floor(),
-                    scan.beds(), scan.doors(), RoomScan.quality(scan))));
+            if (scan.unloaded()) {
+                continue;
+            }
+            Optional<ResourceLocation> type = scan.closed()
+                    ? RoomScan.type(scan, t -> Research.unlocked(colony, "room", t)) : Optional.empty();
+            if (type.isEmpty()) {
+                colony.edit(r.id()).problem = scan.closed() ? "nothing in it makes it a known room" : scan.problem();
+                continue;
+            }
+            colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), type.get(), r.marker(), scan.min(), scan.max(),
+                    scan.floor(), scan.beds(), scan.doors(), RoomScan.quality(scan)));
+            clearProblem(colony, r.id());
         }
         for (Site s : new ArrayList<>(colony.sites)) {
             if (!level.isLoaded(s.marker)) {
                 continue;
             }
+            if (!(level.getBlockState(s.marker).getBlock() instanceof PlaqueBlock)) {
+                unmark(colony, s.marker);
+                continue;
+            }
             SiteScan.Result scan = scanSite(level, s.marker);
-            Optional<ResourceLocation> type = scan.closed() ? SiteScan.type(scan, t -> Research.unlocked(colony, "site", t)) : Optional.empty();
+            if (scan.unloaded()) {
+                continue;
+            }
+            Optional<ResourceLocation> type = scan.closed()
+                    ? SiteScan.type(scan, t -> Research.unlocked(colony, "site", t)) : Optional.empty();
             if (type.isEmpty()) {
-                colony.sites.remove(s);
+                colony.edit(s.id).problem = scan.closed() ? "nothing in it makes it a known site" : scan.problem();
                 continue;
             }
             s.type = type.get();
             s.cells = scan.floor().stream().map(BlockPos::asLong).toList();
             SiteScan.crop(scan).ifPresent(c -> s.crop = c);
+            clearProblem(colony, s.id);
         }
     }
 
-    /** Forgets a room or site whose marker was broken. */
+    private static void clearProblem(Colony colony, int id) {
+        PlaceControl pc = colony.controls.get(id);
+        if (pc != null) {
+            pc.problem = "";
+        }
+    }
+
+    /** Forgets a room or site whose plaque was broken, with its settings and what its work left over. */
     public static boolean unmark(Colony colony, BlockPos marker) {
-        placeId(colony, marker).ifPresent(colony.controls::remove);
+        placeId(colony, marker).ifPresent(id -> {
+            colony.controls.remove(id);
+            colony.vars.keySet().removeIf(k -> k.startsWith("_site:" + id + ":"));
+        });
         return colony.rooms.removeIf(r -> r.marker().equals(marker)) | colony.sites.removeIf(s -> s.marker.equals(marker));
     }
 }

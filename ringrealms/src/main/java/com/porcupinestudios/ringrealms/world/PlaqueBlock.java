@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -90,7 +91,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
 
     /**
      * Where to measure from, in order: the plaque's own cell (it hangs inside), the cell behind the wall or fence it
-     * hangs on (it hangs outside), and the far side of any door within two blocks.
+     * hangs on (it hangs outside; first when it hangs on a fence), and the far side of any door within two blocks.
      */
     public static List<BlockPos> starts(Level level, BlockPos pos) {
         List<BlockPos> out = new ArrayList<>();
@@ -100,7 +101,10 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
             return out;
         }
         Direction back = st.getValue(FACING).getOpposite();
-        out.add(pos.relative(back, 2));
+        BlockState wall = level.getBlockState(pos.relative(back));
+        boolean onFence = wall.is(BlockTags.FENCES) || wall.is(BlockTags.WALLS) || wall.is(BlockTags.FENCE_GATES);
+        // hung on a fence: the field behind it first, since the plaque's own side may be inside a walled town
+        out.add(onFence ? 0 : 1, pos.relative(back, 2));
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 0, 2))) {
             BlockState d = level.getBlockState(p);
             if (d.getBlock() instanceof DoorBlock) {

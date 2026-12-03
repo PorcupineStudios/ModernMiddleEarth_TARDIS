@@ -9,10 +9,16 @@ import net.minecraft.resources.ResourceLocation;
 public final class ColonyRuleContext implements RuleContext {
     private final Colony colony;
     private final long now;
+    private final long dayTime;
 
-    public ColonyRuleContext(Colony colony, long now) {
+    /**
+     * @param now the step's game time
+     * @param dayTime the time of day then (game time doesn't move with sleeping or {@code /time set}; day time does)
+     */
+    public ColonyRuleContext(Colony colony, long now, long dayTime) {
         this.colony = colony;
         this.now = now;
+        this.dayTime = dayTime;
     }
 
     @Override
@@ -22,7 +28,8 @@ public final class ColonyRuleContext implements RuleContext {
             case "mood" -> colony.living().stream().mapToDouble(c -> c.mood).average().orElse(0);
             case "food" -> ColonySim.foodPoints(colony);
             case "food_days" -> ColonySim.foodPoints(colony) / Math.max(1, ColonySim.foodPerDay(colony));
-            case "hour" -> (int) ((now % ColonySim.DAY) / 1000);
+            // hour 0 is dawn, as day time counts it
+            case "hour" -> (int) (Math.floorMod(dayTime, ColonySim.DAY) / 1000);
             case "day" -> (now - colony.charter.founded()) / ColonySim.DAY;
             case "level" -> colony.level;
             case "idle" -> colony.living().stream().filter(c -> c.job == null).count();

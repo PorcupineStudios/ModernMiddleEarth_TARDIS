@@ -239,10 +239,19 @@ public final class ColonyTests {
                     .setValue(PlaqueBlock.FACING, Direction.NORTH), 2);
             msg = Places.mark(h.getLevel(), c, outside).getString();
             check(c.rooms.size() == 2 && c.rooms.get(1).marker().equals(outside), "outside plaque: " + msg);
-            // opening the roof makes it no room; the recheck drops it
+            // opening the roof makes it no room: the recheck keeps it registered but unused, and mending it
+            // brings it back with its settings
+            int first = c.rooms.get(0).id();
             h.setBlock(6, 4, 6, Blocks.AIR);
             Places.recheck(h.getLevel(), c);
-            check(c.rooms.size() == 1 && c.rooms.get(0).marker().equals(outside), "roofless house still a room");
+            check(c.rooms.size() == 2 && c.openRooms().size() == 1, "roofless house still in use");
+            check(!c.control(first).problem.isEmpty(), "roofless house has no problem");
+            h.setBlock(6, 4, 6, Blocks.OAK_PLANKS);
+            Places.recheck(h.getLevel(), c);
+            check(c.openRooms().size() == 2 && c.control(first).problem.isEmpty(), "mended house not back");
+            // a plaque that is gone forgets its house
+            h.getLevel().removeBlock(outside, false);
+            check(c.rooms.size() == 1, "house of a broken plaque kept");
         } finally {
             end(h, c);
         }
@@ -435,6 +444,56 @@ public final class ColonyTests {
             check(c.builds.isEmpty(), "build not finished: " + (c.builds.isEmpty() ? "" : c.builds.get(0).missing
                     + " missing"));
             check(Building.done(level, order), "blueprint doesn't stand");
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /**
+     * Doors and beds: a blueprint's two-block pieces cost one item and go up whole (a lone door half used to break
+     * and be paid for again and again).
+     */
+    @GameTest(template = "field")
+    public static void buildersDoorsAndBeds(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 4, now, RandomSource.create(9));
+            c.stock.add(BREAD, 200);
+            // build the model, save it as a blueprint, then clear it away
+            BlockPos at = h.absolutePos(new BlockPos(20, 1, 20));
+            for (int x = 0; x < 3; x++) {
+                level.setBlock(at.offset(x, 0, 0), Blocks.COBBLESTONE.defaultBlockState(), 2);
+            }
+            BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+            level.setBlock(at.offset(0, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
+            level.setBlock(at.offset(0, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+            BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+            level.setBlock(at.offset(1, 1, 0), bed.setValue(BedBlock.PART, BedPart.FOOT), 2);
+            level.setBlock(at.offset(2, 1, 0), bed.setValue(BedBlock.PART, BedPart.HEAD), 2);
+            ResourceLocation id = RingRealms.id("test_door_bed_" + Long.toHexString(level.getGameTime()));
+            var template = level.getStructureManager().getOrCreate(id);
+            template.fillFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 1), false, null);
+            for (BlockPos p : BlockPos.betweenClosed(at, at.offset(2, 2, 0))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+            c.stock.add(ResourceLocation.withDefaultNamespace("cobblestone"), 3);
+            c.stock.add(ResourceLocation.withDefaultNamespace("oak_door"), 5);
+            c.stock.add(ResourceLocation.withDefaultNamespace("red_bed"), 5);
+            BuildOrder order = new BuildOrder("structure:" + id, at, "none", "none", 0, 0, 0);
+            check(Building.pieces(level, order).size() == 7, "pieces " + Building.pieces(level, order).size());
+            c.builds.add(order);
+            ColonySim.advance(level, c, now + 2 * DAY);
+            check(c.builds.isEmpty(), "build not finished");
+            check(level.getBlockState(at.offset(0, 2, 0)).is(Blocks.OAK_DOOR)
+                    && level.getBlockState(at.offset(2, 1, 0)).is(Blocks.RED_BED), "a door or bed is missing a half");
+            check(c.stock.count(ResourceLocation.withDefaultNamespace("oak_door")) == 4
+                    && c.stock.count(ResourceLocation.withDefaultNamespace("red_bed")) == 4,
+                    "paid " + (5 - c.stock.count(ResourceLocation.withDefaultNamespace("oak_door"))) + " doors, "
+                            + (5 - c.stock.count(ResourceLocation.withDefaultNamespace("red_bed"))) + " beds");
         } finally {
             end(h, c);
         }

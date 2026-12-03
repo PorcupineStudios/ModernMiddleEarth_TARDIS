@@ -163,14 +163,14 @@ public final class Colony {
         return controls.computeIfAbsent(placeId, PlaceControl::new);
     }
 
-    /** Rooms in use (not closed on their plaque). */
+    /** Rooms in use (not closed on their plaque, not broken). */
     public List<Room> openRooms() {
-        return rooms.stream().filter(r -> control(r.id()).open).toList();
+        return rooms.stream().filter(r -> control(r.id()).usable()).toList();
     }
 
-    /** Sites in use (not closed on their plaque). */
+    /** Sites in use (not closed on their plaque, not broken). */
     public List<Site> openSites() {
-        return sites.stream().filter(s -> control(s.id).open).toList();
+        return sites.stream().filter(s -> control(s.id).usable()).toList();
     }
 
     public int newPlaceId() {
