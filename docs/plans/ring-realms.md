@@ -181,6 +181,45 @@ Aaron, 2026-12-02:
   targets, draft and so on). Import and export are JSON. One universal editor, split into categories.
 - **Armies must be fed.** Most Art of War principles should hold (supply lines, foraging, starving a siege).
 ### 9. Conquest, sieges and RTS controls
+Aaron, 2026-12-02:
+- **Soldiers fight; villagers stand their ground only under the right policy.** A Bannerlord-style promotion system
+  comes later. At first, **stats and equipment** set attack, health and so on. Equipment is standardised by
+  **loadouts** that hook into the rule blocks (for example a rule that fires on "soldier trained").
+- **Large battles.** At least 25 against 25, more if possible. (Research on how Bannerlord manages it: below.)
+- **Armies move on the map.** You set patrols and targets there. Far battles auto-resolve. You can be there in person;
+  **watching from afar takes a palantír**.
+- **Bodies near players, simulation otherwise**, and a simulated battle turns into bodies on the spot when a player
+  arrives.
+- **Sieges: everything** (rams, ladders, towers, trebuchets and catapults, sappers, fire, starving out, sallies,
+  manned walls). **Fully destructive, no limits**; construction colonists rebuild. **Won by surrender or by holding
+  the Town Hall.**
+- **Occupation:** conquered colonists hate your people for a while, as immigrants keep their home alignment. The
+  exception: people who hated their old king are quickly won over by changing the policies they hated.
+- **Death is mostly permanent.** Later: resurrection, or turning the dead into wraiths or Nazgûl through rare-species
+  colonists or special items such as the One Ring. Also a **rescue mission through time**: at a large paradox cost,
+  snatch a colonist from the moment before death. If they weren't going to die then, no copy is made; there is only
+  ever one of each colonist.
+- **War reasons:** depending on culture, colonists resent frivolous wars or demand wars. **War claims** remove the
+  penalty.
+- **The crown questline:** high alignment, a pledge, then a pledge-only quest that differs by kingdom. Gondor: prove
+  your heritage to take the throne from the Steward, which means finding the sword that was broken.
+- **Gear:** soldiers wear what the colony makes, quality matters, and race gear matters. Armour and weapon presets,
+  plus rule blocks that fire when a soldier finishes training.
+- **Fear and morale are combat strategy** (Art of War principles).
+- **Ships and naval warfare:** wanted, roadmap.
+
+**How Bannerlord keeps big battles cheap.** Web search was blocked in this session, so this is from general knowledge
+and should be checked before it is relied on:
+- A hard cap on live agents (the battle size setting, a few hundred up to about 1,000 soldiers), with the rest of
+  each army arriving as **reinforcement waves** when troops die or flee.
+- **Formation-level AI.** Team tactics pick a behaviour for each formation, and each soldier only keeps its slot in
+  the formation and fights whoever is next to it. The expensive thinking happens a few times per formation, not per
+  soldier.
+- **Level of detail.** Far agents animate and update less often. Corpses and dropped items are cleared.
+- What it suggests for Minecraft: a squad brain per formation that plans movement once (one path or flow field shared
+  by the squad), soldiers as light entities steering to slots; reduced tick rate for soldiers far from any player;
+  waves to keep live bodies under a server cap while the rest stay in the simulation; simulated fighting between
+  squads that no player can see, even inside a battle with bodies.
 ### 10. Dimensions and other mods
 ### 11. Multiplayer
 ### 12. Where it lives in the code
@@ -200,18 +239,20 @@ whole system is detailed in the write-up).
 
 Round 5 answered 2026-12-02.
 
-Round 6 (conquest, sieges and RTS controls), asked 2026-12-02:
+Round 6 answered 2026-12-02.
 
-1. Who fights: drafted colonists, professionals, mercenaries; troop trees.
-2. Leading in person: orders and formations; battle size.
-3. Leading from afar: armies on the map, auto-resolve, watching.
-4. When a battle has bodies and when it is simulated.
-5. Sieges: engines, walls, ladders, starving out, what wins.
-6. Limits on block destruction.
-7. Raids vs conquest; occupation and conquered colonists.
-8. Death, wounds, prisoners, ransom; captains and heroes.
-9. Declaring war: reasons, war goals, war score, warmonger cost.
-10. The crown questline.
-11. Gear, armouries and quality.
-12. Morale and routing.
-13. Ships and water.
+Round 7 (dimensions, multiplayer, integration), asked 2026-12-02:
+
+1. A colony in the TARDIS when it travels.
+2. Influence tiles outside Middle-earth.
+3. Colonists, caravans and armies through portals.
+4. Colonies and time travel.
+5. Offline players' colonies.
+6. Several players in one kingdom.
+7. Newcomers against old empires.
+8. Bot factions: how much a server can turn down.
+9. How Ring Realms and LOTR connect in the code.
+10. The colony code already in `lotr_port`.
+11. The schematic mod.
+12. Other mods to support.
+13. The first playable slice.
