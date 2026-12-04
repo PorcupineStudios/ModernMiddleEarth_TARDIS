@@ -35,7 +35,8 @@ session couldn't open them; the index says how to bring them in):
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
-  sails and windmills: `Providers.wind`); registered on the mod bus.
+  sails and windmills: `Providers.wind`), roads near a place and their wear (`Providers.road`/`travelled`, for Ring
+  Realms' caravans; LOTR answers with `road/CaravanRoads`); registered on the mod bus.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
 (`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).

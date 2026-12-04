@@ -1,0 +1,12 @@
+{
+  "name": "Bridge",
+  "min_area": 1,
+  "max_area": 2048,
+  "rank": 0,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:oak_planks",
+  "description": "A deck of solid blocks over a river or lake, joining land to land. Caravans' routes cross water only on a road or a bridge.",
+  "bridge": {
+    "max_clearance": 12
+  }
+}

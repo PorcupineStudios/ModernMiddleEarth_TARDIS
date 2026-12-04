@@ -10,6 +10,7 @@ import com.porcupinestudios.ringrealms.state.Site;
 import com.porcupinestudios.ringrealms.world.PlaqueBlock;
 import com.porcupinestudios.ringrealms.world.RoomQuality;
 import com.porcupinestudios.ringrealms.world.RoomScan;
+import com.porcupinestudios.ringrealms.world.BridgeScan;
 import com.porcupinestudios.ringrealms.world.SiteScan;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,7 @@ public final class Places {
         Optional<Integer> existing = placeId(colony, plaque);
         boolean room = key.startsWith("room:");
         RoomScan.Result rs = room ? scanRoom(level, plaque) : null;
-        SiteScan.Result ss = room ? null : scanSite(level, plaque);
+        SiteScan.Result ss = room ? null : scanSite(level, plaque, siteType(key));
         Optional<BuildingTypes.Choice> c = BuildingTypes.choice(colony, key, rs, ss);
         if (c.isEmpty()) {
             return new Outcome(false, Component.translatable("ringrealms.plaque.no_such_type", key));
@@ -113,6 +114,19 @@ public final class Places {
             first = first == null ? r : first;
         }
         return first;
+    }
+
+    private static SiteTypeDef siteType(String key) {
+        ResourceLocation id = key.startsWith("site:") ? ResourceLocation.tryParse(key.substring(5)) : null;
+        return id == null ? null : Defs.SITES.entries().get(id);
+    }
+
+    /** The site at the plaque as this type sees it: a bridge's deck, else the fenced field. */
+    public static SiteScan.Result scanSite(ServerLevel level, BlockPos plaque, SiteTypeDef type) {
+        if (type != null && type.bridge().isPresent()) {
+            return BridgeScan.scan(level, plaque, type.bridge().get(), Math.max(type.maxArea(), 1));
+        }
+        return scanSite(level, plaque);
     }
 
     public static SiteScan.Result scanSite(ServerLevel level, BlockPos plaque) {
@@ -211,7 +225,7 @@ public final class Places {
                 }
                 continue;
             }
-            SiteScan.Result scan = scanSite(level, s.marker);
+            SiteScan.Result scan = scanSite(level, s.marker, t);
             if (scan.unloaded()) {
                 continue;
             }

@@ -2,14 +2,51 @@ package com.porcupinestudios.ringrealms.def;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 
 /** Phase 4's numbers ({@code colony.json}, "trade"): markets and prices, caravans. */
-public record TradeSettings(Market market, Caravans caravan) {
-    public static final TradeSettings DEFAULT = new TradeSettings(Market.DEFAULT, Caravans.DEFAULT);
+public record TradeSettings(Market market, Caravans caravan, Routes routes) {
+    public static final TradeSettings DEFAULT = new TradeSettings(Market.DEFAULT, Caravans.DEFAULT, Routes.DEFAULT);
     public static final Codec<TradeSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Market.CODEC.optionalFieldOf("market", Market.DEFAULT).forGetter(TradeSettings::market),
-            Caravans.CODEC.optionalFieldOf("caravan", Caravans.DEFAULT).forGetter(TradeSettings::caravan))
+            Caravans.CODEC.optionalFieldOf("caravan", Caravans.DEFAULT).forGetter(TradeSettings::caravan),
+            Routes.CODEC.optionalFieldOf("routes", Routes.DEFAULT).forGetter(TradeSettings::routes))
             .apply(i, TradeSettings::new));
+
+    /**
+     * Caravan routes ({@code sim/TradeRoutes}): A* over a grid of {@code cell} blocks. A cell's cost is its width in
+     * blocks times: {@code road_costs[tier - 1]} on a road (tiers 1 track, 2 road, 3 paved: from the API's road
+     * providers, or a road surface block, {@code #ringrealms:road_surface}), {@code rough_cost} in rough biomes
+     * ({@code #ringrealms:rough}), else 1. Water (in a loaded chunk the real surface, else biomes
+     * {@code #ringrealms:water}) is crossed only on a road or a registered bridge.
+     *
+     * @param cell the grid's cell width in blocks
+     * @param margin cells the search may stray outside the box round both ends
+     * @param maxNodes most cells one search looks at before giving up
+     * @param keepDays how long a planned route is kept before it is planned again (bridges built or broken plan
+     *                 again at once)
+     * @param waterDepth blocks under the surface (or a deck) searched for water
+     */
+    public record Routes(int cell, List<Double> roadCosts, double roughCost, int margin, int maxNodes,
+            double keepDays, int waterDepth) {
+        public static final Routes DEFAULT = new Routes(16, List.of(0.7, 0.5, 0.35), 3, 32, 60000, 1, 12);
+        public static final Codec<Routes> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 256).optionalFieldOf("cell", DEFAULT.cell).forGetter(Routes::cell),
+                Codec.DOUBLE.listOf().optionalFieldOf("road_costs", DEFAULT.roadCosts).forGetter(Routes::roadCosts),
+                Codec.DOUBLE.optionalFieldOf("rough_cost", DEFAULT.roughCost).forGetter(Routes::roughCost),
+                Codec.INT.optionalFieldOf("margin", DEFAULT.margin).forGetter(Routes::margin),
+                Codec.INT.optionalFieldOf("max_nodes", DEFAULT.maxNodes).forGetter(Routes::maxNodes),
+                Codec.DOUBLE.optionalFieldOf("keep_days", DEFAULT.keepDays).forGetter(Routes::keepDays),
+                Codec.INT.optionalFieldOf("water_depth", DEFAULT.waterDepth).forGetter(Routes::waterDepth))
+                .apply(i, Routes::new));
+
+        public double roadCost(int tier) {
+            if (tier <= 0 || roadCosts.isEmpty()) {
+                return 1;
+            }
+            return roadCosts.get(Math.min(tier, roadCosts.size()) - 1);
+        }
+    }
 
     /**
      * Caravans ({@code sim/Caravans}). Pack animals are the entity types in {@code #ringrealms:pack_animals}.

@@ -54,7 +54,8 @@ public record ColonyView(Head head, Lists lists) {
     /**
      * The Caravans tab: the prefabs, who may join, where they could go, and pack animals near the Hall.
      *
-     * @param destinations other colonies' names, with " (no market)" when they can't trade
+     * @param destinations other colonies' names, with " (no market)" when they can't trade, and the way there (days and
+     *                     share on roads, or why there is none)
      */
     public record Caravans(List<CaravanRow> rows, List<Candidate> candidates, List<String> destinations,
             int packAnimals) {

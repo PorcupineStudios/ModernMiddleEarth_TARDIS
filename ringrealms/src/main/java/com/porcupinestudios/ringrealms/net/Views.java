@@ -136,7 +136,15 @@ public final class Views {
         }
         List<String> dest = new ArrayList<>();
         for (Colony o : com.porcupinestudios.ringrealms.sim.Caravans.destinations(level, colony)) {
-            dest.add(o.name + (com.porcupinestudios.ringrealms.sim.Market.closed(o) == null ? "" : " (no market)"));
+            var route = com.porcupinestudios.ringrealms.sim.TradeRoutes.route(level, colony, o);
+            long leg = com.porcupinestudios.ringrealms.sim.Caravans.legTicks(level, colony, o, 0);
+            String way = route.found() ? String.format(java.util.Locale.ROOT, " (%.1f days%s)",
+                    leg / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY,
+                    route.roadShare() > 0 ? String.format(java.util.Locale.ROOT, ", %d%% road",
+                            Math.round(route.roadShare() * 100)) : "")
+                    : " (no way: " + route.why() + ")";
+            dest.add(o.name + (com.porcupinestudios.ringrealms.sim.Market.closed(o) == null ? "" : " (no market)")
+                    + way);
         }
         return new ColonyView.Caravans(rows, candidates, dest,
                 com.porcupinestudios.ringrealms.sim.Caravans.packAnimals(level, colony).size());

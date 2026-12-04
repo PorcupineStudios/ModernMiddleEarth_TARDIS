@@ -51,7 +51,7 @@ public final class CaravanTests {
     }
 
     /** A second colony, "Bree", with a staffed market, at {@code (x, z)} of the test. */
-    private static Colony bree(GameTestHelper h, UUID owner, int x, int z) {
+    static Colony bree(GameTestHelper h, UUID owner, int x, int z) {
         ServerLevel level = h.getLevel();
         BlockPos hall = h.absolutePos(new BlockPos(x, 1, z));
         level.setBlock(hall, RRContent.TOWN_HALL.get().defaultBlockState(), 3);

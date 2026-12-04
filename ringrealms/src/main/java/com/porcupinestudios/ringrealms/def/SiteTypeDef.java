@@ -66,14 +66,35 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
         return real.hive();
     }
 
-    /** The ways a site is worked for real; read from the site's own JSON object (a codec group holds 16 fields). */
-    public record Real(Optional<Dig> dig, Optional<Herd> herd, Optional<Fish> fish, Optional<Hive> hive) {
+    public Optional<Bridge> bridge() {
+        return real.bridge();
+    }
+
+    /**
+     * The ways a site is worked for real, and what else makes a site unlike a fenced field; read from the site's own
+     * JSON object (a codec group holds 16 fields).
+     */
+    public record Real(Optional<Dig> dig, Optional<Herd> herd, Optional<Fish> fish, Optional<Hive> hive,
+            Optional<Bridge> bridge) {
         public static final com.mojang.serialization.MapCodec<Real> MAP = RecordCodecBuilder.mapCodec(i -> i.group(
                 Dig.CODEC.optionalFieldOf("dig").forGetter(Real::dig),
                 Herd.CODEC.optionalFieldOf("herd").forGetter(Real::herd),
                 Fish.CODEC.optionalFieldOf("fish").forGetter(Real::fish),
-                Hive.CODEC.optionalFieldOf("hive").forGetter(Real::hive))
+                Hive.CODEC.optionalFieldOf("hive").forGetter(Real::hive),
+                Bridge.CODEC.optionalFieldOf("bridge").forGetter(Real::bridge))
                 .apply(i, Real::new));
+    }
+
+    /**
+     * A bridge ({@code world/BridgeScan}): not a fenced field but a deck of solid blocks over water joining land to
+     * land; caravans' routes cross water on it. {@code min_area}/{@code max_area} count the deck's cells over water.
+     *
+     * @param maxClearance most blocks between the deck and the water under it
+     */
+    public record Bridge(int maxClearance) {
+        public static final Codec<Bridge> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("max_clearance", 12).forGetter(Bridge::maxClearance))
+                .apply(i, Bridge::new));
     }
 
     /**

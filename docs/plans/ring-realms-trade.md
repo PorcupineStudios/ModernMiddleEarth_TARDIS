@@ -119,6 +119,14 @@ Status (2026-12-04): done, unwatched. `sim/Caravans`, the Caravans tab, rule blo
 
 ## 4. Roads and bridges
 
+Status (2026-12-04): done. `ringbearer_api` `RoadProvider` (`road(level, x, z, radius)`: the best road within
+`radius`, since a route cell is wider than a road; `travelled(level, route, radius)`), LOTR's `road/CaravanRoads`
+(`caravan_wear` in `road_works/settings.json`), `sim/TradeRoutes` (settings `trade.routes`), the Bridge site type
+(`world/BridgeScan`), `RouteTests` and `RoadWorksTests.caravansSeeAndWearRoadWorks`. Besides the provider, a loaded
+column topped with a road block (`#ringrealms:road_surface`) is a road, and a loaded column's real water counts as
+water whatever its biome. The colony screen's Caravans tab shows each destination's days and road share, or why
+there is no way.
+
 - New `ringbearer_api` provider **`RoadProvider`**: `road(level, x, z)` (is this column on a road, and its tier),
   and `travelled(level, route)` (a caravan walked this way). The LOTR port answers from Middle-earth's map roads
   (`world/map/Roads`) and its road works (`road/RoadWorks`), and `travelled` adds wear to the road works stretches the

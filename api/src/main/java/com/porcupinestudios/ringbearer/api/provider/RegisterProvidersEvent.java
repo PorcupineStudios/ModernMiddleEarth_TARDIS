@@ -28,6 +28,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.seasons.add(provider);
     }
 
+    /** Roads for caravans and other unseen travellers ({@link Providers#road}). */
+    public void road(RoadProvider provider) {
+        builder.roads.add(provider);
+    }
+
     /** The wind at a place, for sails, windmills and the like ({@link Providers#wind}). */
     public void wind(WindProvider provider) {
         builder.winds.add(provider);

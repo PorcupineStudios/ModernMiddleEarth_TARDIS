@@ -1,5 +1,6 @@
 package com.porcupinestudios.ringrealms.net;
 
+import com.porcupinestudios.ringrealms.def.SiteTypeDef;
 import com.porcupinestudios.ringrealms.def.CategoryDef;
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.JobDef;
@@ -33,7 +34,11 @@ public final class Plaques {
         List<PlaqueView.Type> out = new ArrayList<>();
         var rs = Places.scanRoom(level, plaque);
         var ss = Places.scanSite(level, plaque);
-        for (BuildingTypes.Choice c : BuildingTypes.all(colony, rs, ss)) {
+        java.util.Map<SiteTypeDef.Bridge, com.porcupinestudios.ringrealms.world.SiteScan.Result> bridges =
+                new java.util.HashMap<>();
+        for (BuildingTypes.Choice c : BuildingTypes.all(colony, rs, t -> t.bridge().isEmpty() ? ss
+                : bridges.computeIfAbsent(t.bridge().get(),
+                        b -> com.porcupinestudios.ringrealms.world.BridgeScan.scan(level, plaque, b, t.maxArea())))) {
             double quality = c.quality().map(RoomQuality.Score::total).orElse(-1.0);
             List<PlaqueView.Points> parts = c.quality().map(q -> q.parts().stream()
                     .map(p -> new PlaqueView.Points(p.text(), true, p.points())).toList()).orElse(List.of());

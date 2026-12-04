@@ -124,6 +124,8 @@
   "ringrealms.req.closed_not": "Walls, roof and a door (%s)",
   "ringrealms.req.fenced": "Fenced in",
   "ringrealms.req.fenced_not": "Fenced in (%s)",
+  "ringrealms.req.bridge": "A deck over water, land at both ends",
+  "ringrealms.req.bridge_not": "A deck over water, land at both ends (%s)",
   "ringrealms.req.floor": "At least %s floor blocks (has %s)",
   "ringrealms.req.min_beds": "At least %s beds (has %s)",
   "ringrealms.req.max_beds": "At most %s beds (has %s)",

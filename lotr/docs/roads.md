@@ -13,7 +13,11 @@ change. Road works are a separate layer laid on top of the land.
   (lay the biome's LOTR road blocks from `roads.json` instead), `coverage` (share of columns laid), `half_width`,
   `route_road` (routes treat it as road). Shipped: `trail`, `dirt_path` (traffic), `gravel_road`, `cobble_road`,
   `paved_road` (waymakers).
-- **Settings** `road_works/settings.json`: `columns_per_tick` (512).
+- **Settings** `road_works/settings.json`: `columns_per_tick` (512), `caravan_wear` (4: wear a Ring Realms caravan
+  adds to a stretch for each route point on it).
+- **Ring Realms' caravans** (`CaravanRoads`, the shared API's road provider): the map's roads count as tier 3 in
+  Middle-earth, a stretch as its tier's rank + 1; a caravan home again wears the stretches its route passed, so
+  caravans wear trails into dirt paths. GameTest `RoadWorksTests.caravansSeeAndWearRoadWorks`.
 - **Saved data** `RoadWorks`, file `lotr_port_road_works` (`dataVersion` 1): stretches with an id, dimension, line of
   points, tier, wear, source (`traffic`, `waymaker`, `command`) and the chunks their tier has been laid in.
   `add`, `setTier`, `addWear`, `remove`, `at(dim, x, z)` (the stretch a column is on), `touching(dim, chunk)`.

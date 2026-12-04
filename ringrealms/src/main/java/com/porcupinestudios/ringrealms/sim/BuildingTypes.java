@@ -56,9 +56,15 @@ public final class BuildingTypes {
 
     /** Every room and site type, measured against what stands around this plaque, in tab then rank order. */
     public static List<Choice> all(Colony colony, RoomScan.Result room, SiteScan.Result site) {
+        return all(colony, room, t -> site);
+    }
+
+    /** As {@link #all(Colony, RoomScan.Result, SiteScan.Result)}, with each site type measured by its own scan. */
+    public static List<Choice> all(Colony colony, RoomScan.Result room,
+            java.util.function.Function<SiteTypeDef, SiteScan.Result> site) {
         List<Choice> out = new ArrayList<>();
         Defs.ROOMS.entries().forEach((id, t) -> out.add(room(colony, id, t, room)));
-        Defs.SITES.entries().forEach((id, t) -> out.add(site(colony, id, t, site)));
+        Defs.SITES.entries().forEach((id, t) -> out.add(site(colony, id, t, site.apply(t))));
         out.sort(Comparator.comparingInt((Choice c) -> order(c.category())).thenComparing(c -> c.category().toString())
                 .thenComparing(Comparator.comparingInt(Choice::rank).reversed()).thenComparing(Choice::name));
         return out;
@@ -93,8 +99,9 @@ public final class BuildingTypes {
     public static Choice site(Colony colony, ResourceLocation id, SiteTypeDef t, SiteScan.Result scan) {
         List<Req> reqs = new ArrayList<>();
         boolean closed = scan != null && scan.closed();
-        reqs.add(new Req(closed ? Component.translatable("ringrealms.req.fenced")
-                : Component.translatable("ringrealms.req.fenced_not", scan == null ? "" : scan.problem()), closed));
+        String shape = t.bridge().isPresent() ? "ringrealms.req.bridge" : "ringrealms.req.fenced";
+        reqs.add(new Req(closed ? Component.translatable(shape)
+                : Component.translatable(shape + "_not", scan == null ? "" : scan.problem()), closed));
         int area = closed ? scan.floor().size() : 0;
         reqs.add(new Req(Component.translatable("ringrealms.req.area", t.minArea(), t.maxArea(), area),
                 closed && area >= t.minArea() && area <= t.maxArea()));

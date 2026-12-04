@@ -5,6 +5,7 @@ import com.porcupinestudios.lotrport.road.RoadData;
 import com.porcupinestudios.lotrport.road.RoadPaving;
 import com.porcupinestudios.lotrport.road.RoadTier;
 import com.porcupinestudios.lotrport.road.RoadWorks;
+import com.porcupinestudios.ringbearer.api.provider.Providers;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -92,6 +93,40 @@ public final class RoadWorksTests {
                     "traffic alone made " + s.tier());
             works.setTier(server, s, COBBLE);
             helper.assertTrue(s.tier().equals(COBBLE), "waymakers couldn't set a cobble road");
+        } finally {
+            works.remove(s.id);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Ring Realms' caravans (through the shared API's road provider, {@code road/CaravanRoads}) see a stretch as road
+     * by its tier, and a route along it wears it: {@code caravan_wear} per route point.
+     */
+    @GameTest(template = "empty", batch = "road_works")
+    public static void caravansSeeAndWearRoadWorks(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var level = helper.getLevel();
+        RoadWorks works = RoadWorks.get(server);
+        RoadWorks.Stretch s = works.add(server, level.dimension(),
+                List.of(new RoadWorks.Point(910_000, 910_000), new RoadWorks.Point(910_100, 910_000)), TRAIL,
+                RoadWorks.TRAFFIC);
+        try {
+            int tier = Providers.road(level, 910_050, 910_000, 0);
+            helper.assertTrue(tier == 1, "a trail reads as road tier " + tier + ", not 1");
+            helper.assertTrue(Providers.road(level, 910_050, 910_010, 0) == 0, "road ten blocks off the stretch");
+            helper.assertTrue(Providers.road(level, 910_050, 910_010, 10) == 1,
+                    "no road within ten blocks and the trail's width of a column ten off");
+            helper.assertTrue(Providers.road(level, 910_050, 911_000, 8) == 0, "road far from any stretch");
+            List<BlockPos> route = new java.util.ArrayList<>();
+            for (int x = 910_000; x <= 910_100; x += 10) {
+                route.add(new BlockPos(x, 0, 910_000));
+            }
+            long before = s.wear();
+            Providers.travelled(level, route, 0);
+            long per = RoadData.settings().caravanWear();
+            helper.assertTrue(per > 0 && s.wear() == before + per * route.size(),
+                    "wear " + s.wear() + " after " + route.size() + " route points at " + per);
         } finally {
             works.remove(s.id);
         }

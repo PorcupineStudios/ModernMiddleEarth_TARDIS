@@ -325,6 +325,7 @@ public final class Caravans {
 
     /** Back home: the cargo and coin go into the stores, members back to work, animals back by the Hall. */
     static void home(ServerLevel level, Colony colony, Caravan c, Caravan.Trip t) {
+        Colonies.get(level.getServer()).get(t.to).ifPresent(dest -> TradeRoutes.travelled(level, colony, dest));
         double valueIn = 0;
         for (Map.Entry<ResourceLocation, Integer> e : t.cargo.view().entrySet()) {
             colony.stock.add(e.getKey(), e.getValue());

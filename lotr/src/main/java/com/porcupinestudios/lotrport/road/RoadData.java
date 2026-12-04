@@ -15,12 +15,17 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /** Road tiers ({@code road_tier/}) and the road works settings ({@code road_works/settings.json}); both reload. */
 public final class RoadData {
-    /** {@code columns_per_tick}: how many ground columns road works lay per server tick (spread over ticks). */
-    public record Settings(int columnsPerTick) {
-        public static final Settings DEFAULT = new Settings(512);
+    /**
+     * {@code columns_per_tick}: how many ground columns road works lay per server tick (spread over ticks);
+     * {@code caravan_wear}: wear a Ring Realms caravan adds to a stretch for each route point on it.
+     */
+    public record Settings(int columnsPerTick, int caravanWear) {
+        public static final Settings DEFAULT = new Settings(512, 4);
         public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 65536).optionalFieldOf("columns_per_tick", DEFAULT.columnsPerTick)
-                        .forGetter(Settings::columnsPerTick))
+                        .forGetter(Settings::columnsPerTick),
+                Codec.intRange(0, 1 << 20).optionalFieldOf("caravan_wear", DEFAULT.caravanWear)
+                        .forGetter(Settings::caravanWear))
                 .apply(i, Settings::new));
     }
 

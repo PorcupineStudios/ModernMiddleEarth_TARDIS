@@ -136,7 +136,9 @@ public final class Logistics {
         }
         List<String> out = new ArrayList<>();
         for (Site s : colony.openSites()) {
-            out.add(key(s));
+            if (!TradeRoutes.bridge(s)) {
+                out.add(key(s));
+            }
         }
         for (Room r : colony.openRooms()) {
             if (worked.contains(r.type())) {
