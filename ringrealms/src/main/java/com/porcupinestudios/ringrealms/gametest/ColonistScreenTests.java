@@ -40,7 +40,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  */
 @GameTestHolder(RingRealms.MOD_ID)
 @PrefixGameTestTemplate(false)
-@SuppressWarnings("removal") // the mock player helper; NeoForge has no other yet
 public final class ColonistScreenTests {
     private static final ResourceLocation MAN = RingRealms.id("man");
 
@@ -62,10 +61,21 @@ public final class ColonistScreenTests {
     }
 
     /** The menu shift-right-click opens (a mock player can't be sent NeoForge's open-screen packet). */
-    /** Takes the test's mock players out of the world again. */
+    /**
+     * A stand-in player. NeoForge's fake player, not the game test's mock one: a mock player logs in, and other mods'
+     * login packets (Create's) can't be sent over its connection.
+     */
+    private static ServerPlayer player(GameTestHelper h) {
+        ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "tester"));
+        p.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(2, 1, 2)));
+        return p;
+    }
+
+    /** Fake players are never in the world; nothing to take out. */
     private static void leave(GameTestHelper h, ServerPlayer... players) {
         for (ServerPlayer p : players) {
-            h.getLevel().getServer().getPlayerList().remove(p);
+            p.containerMenu = p.inventoryMenu;
         }
     }
 
@@ -78,22 +88,16 @@ public final class ColonistScreenTests {
     /** Shift-right-click opens the screen with the colonist's data; a plain right-click does not. */
     @GameTest(template = "field")
     public static void shiftClickOpensScreen(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(h);
         Setup s = setup(h, player);
         try {
             player.setShiftKeyDown(false);
             s.body().interact(player, InteractionHand.MAIN_HAND);
             check(!(player.containerMenu instanceof ColonistMenu), "opened without shift");
-            // with shift it opens the screen: the mock player's connection then refuses NeoForge's packet
+            // with shift the click is taken to open the screen (a fake player has no screen to show it on)
             player.setShiftKeyDown(true);
-            boolean tried = false;
-            try {
-                s.body().interact(player, InteractionHand.MAIN_HAND);
-                tried = player.containerMenu instanceof ColonistMenu;
-            } catch (RuntimeException e) {
-                tried = String.valueOf(e.getMessage()).contains("open_screen");
-            }
-            check(tried, "shift-right-click did not open the screen");
+            var result = s.body().interact(player, InteractionHand.MAIN_HAND);
+            check(result.consumesAction(), "shift-right-click was not taken: " + result);
             player.containerMenu = player.inventoryMenu;
             ColonistMenu m = open(player, s.body());
             check(m.view.head().name().equals(s.colonist().name()), "name " + m.view.head().name());
@@ -112,7 +116,7 @@ public final class ColonistScreenTests {
     /** Armour put in the screen is worn by the body; shift-click sends it to its slot; it is saved with them. */
     @GameTest(template = "field")
     public static void gearIsWornAndSaved(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(h);
         Setup s = setup(h, player);
         ServerLevel level = h.getLevel();
         try {
@@ -148,13 +152,13 @@ public final class ColonistScreenTests {
     /** Someone else's colonist: the screen opens to look, but nothing can be moved. */
     @GameTest(template = "field")
     public static void onlyOwnerMovesItems(GameTestHelper h) {
-        ServerPlayer owner = h.makeMockServerPlayerInLevel();
+        ServerPlayer owner = player(h);
         ServerPlayer player = owner;
         ServerPlayer[] others = new ServerPlayer[1];
         Setup s = setup(h, owner);
         try {
             s.colonist().inventory.set(Colonist.PACK, new ItemStack(Items.BREAD, 3));
-            ServerPlayer other = h.makeMockServerPlayerInLevel();
+            ServerPlayer other = player(h);
             other.moveTo(owner.position());
             others[0] = other;
             ColonistMenu m = open(other, s.body());
@@ -176,7 +180,7 @@ public final class ColonistScreenTests {
     /** A hungry colonist eats the food in their pack before the stores'. */
     @GameTest(template = "field")
     public static void packFoodEatenFirst(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(h);
         Setup s = setup(h, player);
         ServerLevel level = h.getLevel();
         Colony c = s.colony();
@@ -201,7 +205,7 @@ public final class ColonistScreenTests {
     /** A body killed drops what the colonist wore and carried. */
     @GameTest(template = "field")
     public static void deathDropsInventory(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(h);
         Setup s = setup(h, player);
         ServerLevel level = h.getLevel();
         try {
