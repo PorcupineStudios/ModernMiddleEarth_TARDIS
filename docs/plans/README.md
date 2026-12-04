@@ -24,6 +24,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | The Goblin King fight: start/stop hooks, sweeping attacks, climbing hordes, phases, multiplayer (2026-12-02) | `docs/plans/goblin-king-fight.md` |
 | The Goblin Town chase: the town hunts you to the way out, waves ahead and behind, leaps and climbs, bridges cut (2026-12-02) | `docs/plans/goblin-town-chase.md` |
 | Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phase 1 (one colony's survival) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
+| Stormlight Archive (a sixth mod): Roshar as a looping globe, stone ground with stonegrass and crem, Shadesmar as a cartogram of attention, highstorms, flora and fauna, perpendicularities; phase 1 (the world) built 2026-12-04 in `stormlight_archive/` | `docs/plans/stormlight-archive.md` |
 
 ## Tickets
 

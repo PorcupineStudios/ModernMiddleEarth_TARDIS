@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/snow_height4",
+  "textures": {
+    "texture": "stormlight_archive:block/crem",
+    "particle": "stormlight_archive:block/crem"
+  }
+}

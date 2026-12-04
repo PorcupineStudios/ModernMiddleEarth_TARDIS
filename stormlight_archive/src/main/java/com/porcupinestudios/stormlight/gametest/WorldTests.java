@@ -1,0 +1,230 @@
+package com.porcupinestudios.stormlight.gametest;
+
+import com.porcupinestudios.stormlight.SAContent;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import com.porcupinestudios.stormlight.world.HeightMapping;
+import com.porcupinestudios.stormlight.world.Realms;
+import com.porcupinestudios.stormlight.world.RosharMap;
+import com.porcupinestudios.stormlight.world.ShadesmarMap;
+import com.porcupinestudios.stormlight.world.WorldWrap;
+import net.minecraft.core.BlockPos;
+import com.porcupinestudios.stormlight.world.MapBiomes;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Phase 1's done-when (docs/plans/stormlight-archive.md): the map loads and every biome in it is registered; Kholinar
+ * is at world 0, 0 in Alethkar; Roshar and Shadesmar repeat exactly once round, and players crossing the seam are
+ * moved round; heights and positions cross between the realms and back; Shadesmar shrinks the empty lands more than
+ * the settled ones; both dimensions' terrain generates from the maps; crem layers stack, rockbuds need rock.
+ */
+@GameTestHolder(StormlightArchive.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class WorldTests {
+    private WorldTests() {
+    }
+
+    @GameTest(template = "empty")
+    public static void everyMapBiomeIsRegistered(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        for (RosharMap.Entry e : RosharMap.get().entries()) {
+            helper.assertTrue(biomes.containsKey(e.biome()), "Roshar biome not registered: " + e.biome());
+        }
+        for (ShadesmarMap.Entry e : ShadesmarMap.get().entries()) {
+            helper.assertTrue(biomes.containsKey(e.biome()), "Shadesmar biome not registered: " + e.biome());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void kholinarIsAtTheOriginInAlethkar(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        helper.assertTrue(map.biomeAt(0, 0).getPath().equals("alethkar"), "world 0, 0 is " + map.biomeAt(0, 0));
+        helper.assertTrue(map.groundAt(0, 0) > map.seaLevel(), "Kholinar is under the sea: " + map.groundAt(0, 0));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theWorldRepeatsOnceRound(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        ShadesmarMap sm = ShadesmarMap.get();
+        int c = map.circumference();
+        int cs = sm.circumference();
+        for (int i = 0; i < 400; i++) {
+            int x = (int) (map.seamX() + (long) i * 977 % c);
+            int z = (i * 613 % 2000 - 1000) * map.blocksPerPixel() / 4;
+            helper.assertTrue(map.biomeIndexAt(x, z) == map.biomeIndexAt(x + c, z), "biome differs a circumference on");
+            helper.assertTrue(Math.abs(map.surfaceAt(x, z) - map.surfaceAt(x + c, z)) < 1e-3,
+                    "Roshar's ground differs a circumference on at " + x + ", " + z);
+            int xs = (int) (sm.seamX() + (long) i * 331 % cs);
+            helper.assertTrue(Math.abs(sm.groundAt(xs, z) - sm.groundAt(xs + cs, z)) < 1e-3,
+                    "Shadesmar's ground differs a circumference on at " + xs + ", " + z);
+        }
+        // the seam itself joins: the last column before it and the first after are close in height
+        double before = map.surfaceAt(map.seamX() + c - 1, 0);
+        double after = map.surfaceAt(map.seamX(), 0);
+        helper.assertTrue(Math.abs(before - after) < 2, "a step at the seam: " + before + " / " + after);
+        helper.assertTrue(WorldWrap.wrapShift(map.seamX() - 5, map.seamX(), c) == c, "crossing west is not moved east");
+        helper.assertTrue(WorldWrap.wrapShift(map.seamX() + c + 5, map.seamX(), c) == -c, "crossing east is not moved west");
+        helper.assertTrue(WorldWrap.wrapShift(0, map.seamX(), c) == 0, "the middle of the world is moved");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void heightsCrossAndComeBack(GameTestHelper helper) {
+        double sea = 63;
+        double hv = ShadesmarMap.get().hv();
+        for (double y = -20; y <= 440; y += 7) {
+            double back = HeightMapping.toPhysical(HeightMapping.toShadesmar(y, sea, hv), sea, hv);
+            helper.assertTrue(Math.abs(back - y) < 1e-6, "height " + y + " came back as " + back);
+        }
+        helper.assertTrue(HeightMapping.toShadesmar(sea + 10, sea, hv) - sea > 8, "low ground is squashed too much");
+        helper.assertTrue(HeightMapping.toShadesmar(sea + 570, sea, hv) - sea < 85, "the highest peaks are not squashed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void placesCrossTheRealmsAndComeBack(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        ShadesmarMap sm = ShadesmarMap.get();
+        double worst = 0;
+        for (int i = 0; i < 200; i++) {
+            double mx = (i * 37.7) % map.width();
+            double mz = map.height() * (0.25 + 0.5 * ((i * 0.618) % 1));
+            double[] s = sm.toShadesmarMap(mx, mz);
+            double[] p = sm.toPhysicalMap(s[0], s[1]);
+            double dx = Math.abs(p[0] - mx);
+            dx = Math.min(dx, map.width() - dx);
+            worst = Math.max(worst, Math.hypot(dx, p[1] - mz));
+        }
+        // there and back: within a tenth of a map pixel (a few blocks)
+        helper.assertTrue(worst < 0.1, "a place came back " + worst + " map pixels away");
+        helper.assertTrue(sm.circumference() < map.circumference() * 0.45,
+                "Shadesmar is not much smaller round: " + sm.circumference() + " vs " + map.circumference());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void emptyLandsShrinkMoreThanSettledOnes(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        ShadesmarMap sm = ShadesmarMap.get();
+        // ten map pixels east from Kholinar, and ten east across the far ocean, measured in Shadesmar
+        double kx = map.mapX(0), kz = map.mapZ(0);
+        double settled = spanInShadesmar(sm, map, kx, kz);
+        double ocean = spanInShadesmar(sm, map, (kx + map.width() / 2.0) % map.width(), kz);
+        helper.assertTrue(settled > ocean * 3, "settled " + settled + " vs far ocean " + ocean);
+        helper.succeed();
+    }
+
+    private static double spanInShadesmar(ShadesmarMap sm, RosharMap map, double mx, double mz) {
+        double[] a = sm.toShadesmarMap(mx, mz);
+        double[] b = sm.toShadesmarMap((mx + 10) % map.width(), mz);
+        double dx = Math.abs(b[0] - a[0]);
+        return Math.hypot(Math.min(dx, sm.width() - dx), b[1] - a[1]);
+    }
+
+    /**
+     * A realm's chunk generator: its level's when the level exists; the GameTest server skips datapack dimensions, so
+     * otherwise the same generator is built from the loaded biomes and noise settings (as lotr's MiddleEarthTests).
+     */
+    private record Gen(ChunkGenerator generator, RandomState random, LevelHeightAccessor height) {
+        int surface(int x, int z) {
+            return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, random);
+        }
+
+        BlockState at(int x, int y, int z) {
+            return generator.getBaseColumn(x, z, height, random).getBlock(y);
+        }
+    }
+
+    private static Gen gen(GameTestHelper helper, String realm) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel level = realm.equals("roshar") ? Realms.roshar(server) : Realms.shadesmar(server);
+        if (level != null) {
+            return new Gen(level.getChunkSource().getGenerator(), level.getChunkSource().randomState(), level);
+        }
+        RegistryAccess registries = server.registryAccess();
+        Holder<NoiseGeneratorSettings> settings = registries.registryOrThrow(Registries.NOISE_SETTINGS)
+                .getHolderOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, StormlightArchive.id(realm)));
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
+        ChunkGenerator generator = new NoiseBasedChunkGenerator(realm.equals("roshar")
+                ? new MapBiomes.Roshar(biomes) : new MapBiomes.Shadesmar(biomes), settings);
+        RandomState random = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1173L);
+        NoiseSettings noise = settings.value().noiseSettings();
+        return new Gen(generator, random, LevelHeightAccessor.create(noise.minY(), noise.height()));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void rosharTerrainFollowsTheMap(GameTestHelper helper) {
+        Gen roshar = gen(helper, "roshar");
+        RosharMap map = RosharMap.get();
+        int checked = 0;
+        for (int i = 0; i < 40; i++) {
+            int x = (int) (map.seamX() + (long) i * 6551 % map.circumference());
+            int z = (i * 97 % 400 - 200) * map.blocksPerPixel();
+            double expected = Math.max(map.surfaceAt(x, z), map.seaLevel());
+            int top = roshar.surface(x, z);
+            helper.assertTrue(Math.abs(top - expected) < 3, "ground at " + x + ", " + z + " is y " + top
+                    + ", the map says " + expected);
+            checked++;
+        }
+        helper.assertTrue(roshar.at(0, (int) map.surfaceAt(0, 0) - 2, 0).is(Blocks.STONE), "Kholinar is not rock");
+        helper.assertTrue(checked == 40, "columns checked: " + checked);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void shadesmarHasBeadSeasOverRoshar(GameTestHelper helper) {
+        Gen shadesmar = gen(helper, "shadesmar");
+        ShadesmarMap sm = ShadesmarMap.get();
+        double[] s = sm.toShadesmarMap(RosharMap.get().mapX(0), RosharMap.get().mapZ(0)); // over Kholinar
+        int x = (int) sm.blockX(s[0]);
+        int z = (int) sm.blockZ(s[1]);
+        helper.assertTrue(shadesmar.at(x, 62, z).is(SAContent.BEADS.get()),
+                "no beads over Kholinar: " + shadesmar.at(x, 62, z));
+        helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar are not at the bead line");
+        // over the far ocean: obsidian ground above the bead line
+        double[] o = sm.toShadesmarMap((RosharMap.get().mapX(0) + RosharMap.get().width() / 2.0)
+                % RosharMap.get().width(), RosharMap.get().mapZ(0));
+        int ox = (int) sm.blockX(o[0]);
+        int oz = (int) sm.blockZ(o[1]);
+        helper.assertTrue(shadesmar.at(ox, 64, oz).is(Blocks.OBSIDIAN), "no obsidian over the far ocean: "
+                + shadesmar.at(ox, 64, oz));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void cremStacksAndRockbudsNeedRock(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 1, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        helper.setBlock(floor.above(), SAContent.ROCKBUD.get());
+        helper.setBlock(new BlockPos(3, 1, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 2, 1), SAContent.CREM_LAYER.get().defaultBlockState().setValue(SnowLayerBlock.LAYERS, 8));
+        helper.assertBlockPresent(SAContent.ROCKBUD.get(), floor.above());
+        helper.destroyBlock(floor);
+        helper.runAfterDelay(2, () -> {
+            helper.assertBlockNotPresent(SAContent.ROCKBUD.get(), floor.above());
+            helper.assertBlockProperty(new BlockPos(3, 2, 1), SnowLayerBlock.LAYERS, 8);
+            helper.succeed();
+        });
+    }
+
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stormlight_archive:block/stonegrass_top",
+    "side": "stormlight_archive:block/stonegrass_side",
+    "bottom": "minecraft:block/stone"
+  }
+}

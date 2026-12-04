@@ -1,0 +1,52 @@
+# Stormlight Archive: roadmap and design (2026-12-04)
+
+A sixth mod in this repo, `stormlight_archive/` (mod id `stormlight_archive`): Roshar from Brandon Sanderson's
+Stormlight Archive. Depends only on `ringbearer_api`. Phase 1 is built; the rest is the plan.
+
+Sources for the setting (all opened 2026-12-04): Coppermind's Roshar page (only Shinovar has soil; grass retracts;
+crem builds up on the windward side), Tor.com's *The Ecology of The Way of Kings*, Reactor's *The Ecology of Roshar*
+and *Everything We Know About Shadesmar* (Sanderson: empty space is compressed in the Cognitive Realm). Place
+positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by the map generator, not committed.
+
+## Decisions so far
+- **The world loops.** A globe players can walk and sail round. Equidistant cylindrical map with its standard
+  parallel at 28.8 S (the atlas's centre), so blocks are square at Roshar's latitudes. Terrain repeats every
+  circumference; players crossing the seam are moved round (`WorldWrap`). Seam in open sea opposite Kholinar.
+- **Poles.** Pack ice, then a walkable ice sheet. Over a pole, a real globe sends you back on the same edge at x + W/2;
+  not built yet.
+- **Ground is stone, not soil.** Only Shinovar has soil. Elsewhere: bare biome rock, crem, and stonegrass. Design
+  targets (field guide, not canon): bare stone never under 20% of a biome; stonegrass 0% (Kharbranth, Storm Barrens)
+  to 50% (Marat), average 20%.
+- **Stonegrass** is stone with grass growing from pinholes. The grass pulls in near movement. Never a block-state
+  change (remeshing, packets): a client-side disturbance map (128x128, last-touched times, entities stamped 10-20 Hz)
+  read by an instanced tuft renderer's vertex shader. Snap down ~0.15 s, wait 2-4 s, ease back. Cost scales with the
+  entities near the camera, capped (nearest 256). Its own renderer so Iris packs don't drop it; a config falls back to
+  static tufts; shader alias to `minecraft:short_grass`.
+- **Crem works like snow**: 1-8 layers and a full block. Highstorms lay it through the random tick vanilla uses for
+  snow, more on east faces and in hollows, capped per column. Wet after a storm, dry a day later, banded terracotta
+  after many storms. Walls and roofs collect it on their east side.
+- **Shadesmar is a cartogram of attention**, not 1:1. Attention = cities (capitals more), rivers, coasts and shipping
+  lanes, low for wilds, lowest for open sea and poles. Settled country ~1:1, Frostlands ~2.7x shrunk, far ocean ~8x,
+  poles ~16x; about 23% as far round. Fixed at world generation (player colonies growing it would need chunk regen).
+- **Shadesmar heights** are logarithmic above sea level (`hv` 24): +10 stays +8, +64 becomes +31, the tallest peaks
+  +79. Shadesmar is a short dimension (-32 to 160). Bead depth under the beads follows the compressed height of the
+  land above it (design, not canon).
+- **Bead ripples** (client): a damped wave field (two-buffer wave equation, 128x128 round the camera), entities push
+  dents and rims; heavy damping and quantised jitter so beads shuffle, not flow; beads drawn procedurally on a custom
+  surface whose normals tilt with the ripple; far beads blend to their average colour.
+
+## Phases
+| Phase | What | Done when | Status |
+|---|---|---|---|
+| 1 | The world: map pipeline, Roshar and Shadesmar dimensions and world type, the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
+| 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; rivers carved from `roshar_rivers.png`; Shattered Plains chasms (seeded log-polar cracks, the same function as the map overlay) | A seed's chasms match its map; a highstorm adds layers on east faces; tufts retract client-side with no block updates | Planned |
+| 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Planned |
+| 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
+| 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
+| 6 | Pole crossing; spren and Surgebinding; links to the TARDIS through the API's providers | | Later |
+
+## Field guide
+Biomes by country with block palettes and wildlife, and the ground-mix chart:
+https://claude.ai/artifact/DjegpzawZ4PKkWmrhphFvn (claude.ai doc; its numbers are in
+`stormlight_archive/tools/export_mod_data.py` `GROUND`). Map viewer with the Physical/Shadesmar toggle:
+https://claude.ai/artifact/KCaeGLPLYU1HtL6XbUwrLh.

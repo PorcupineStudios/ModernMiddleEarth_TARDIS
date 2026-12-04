@@ -1,0 +1,36 @@
+package com.porcupinestudios.stormlight;
+
+import com.mojang.logging.LogUtils;
+import com.porcupinestudios.stormlight.command.StormlightCommand;
+import com.porcupinestudios.stormlight.world.SAWorldgen;
+import com.porcupinestudios.stormlight.world.WorldWrap;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+/**
+ * The Stormlight Archive: Roshar, a world that loops round its globe, and Shadesmar, where empty lands shrink.
+ * Depends only on the shared API. Read {@code stormlight_archive/CLAUDE.md} first; the roadmap is
+ * {@code docs/plans/stormlight-archive.md}.
+ */
+@Mod(StormlightArchive.MOD_ID)
+public final class StormlightArchive {
+    public static final String MOD_ID = "stormlight_archive";
+    public static final Logger LOG = LogUtils.getLogger();
+
+    public StormlightArchive(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, SAConfig.SPEC);
+        SAContent.register(modBus);
+        SAWorldgen.register(modBus);
+        NeoForge.EVENT_BUS.addListener(WorldWrap::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(StormlightCommand::register);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+}

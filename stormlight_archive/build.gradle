@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+// The Stormlight Archive mod depends only on the shared API (stormlight_archive/CLAUDE.md), never on lotr_port or
+// tardis_rb: Roshar reaches the TARDIS through the API's providers.
+evaluationDependsOn(':api')
+
+dependencies {
+    implementation project(':api')
+}
+
+neoForge {
+    mods {
+        ringbearer_api {
+            sourceSet(project(':api').sourceSets.main)
+        }
+    }
+}
+
+// Every GameTest run starts from a fresh world.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/world') }
+}

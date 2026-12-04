@@ -1,0 +1,10 @@
+{
+  "type": "stormlight_archive:roshar",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "stormlight_archive:roshar",
+    "biome_source": {
+      "type": "stormlight_archive:roshar"
+    }
+  }
+}

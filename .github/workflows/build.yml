@@ -92,6 +92,8 @@ jobs:
             args: -PwithLotr
           # Ring Realms phase 1: a season unseen, starvation steps, rules, the 100-colonist step budget
           - mod: ringrealms
+          # Stormlight Archive phase 1: the map, the loop, crossing between the realms, real chunks of both
+          - mod: stormlight_archive
     name: GameTests (${{ matrix.mod }})
     steps:
       - uses: actions/checkout@v4
