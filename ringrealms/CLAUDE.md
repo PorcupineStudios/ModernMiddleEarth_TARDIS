@@ -28,7 +28,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 - Farms and forestries (`sim/Fields`) give only what comes out of the ground. Seen, bodies reap, sow, fell and plant;
   unseen, each step grows the site's crops and saplings by its `cycle_days` and then does the owed cells' work in the
   world (`_owed:<site>`), loading the chunks if `work_unloaded_land` is on. Nothing is given by the numbers.
-- Quarries (`sim/Quarry`) are dug for real: layer by layer with a stair from the gate, every block's own drops; bodies
+- Quarries (`sim/Quarry`) are dug for real: layer by layer with a stair cut into the walls from the gate (solid rock under each step; the pit goes no deeper than the stair), every block's own drops; bodies
   mine while seen, otherwise the work is owed (`_dig:<site>` in the colony's vars) and dug whenever the ground is
   loaded. Fishery, pasture and apiary still yield by the numbers; their bodies only act the work out.
 - Colonists open fence gates (`body/ColonistNavigation` counts a shut gate as a door; `ActivityGoal.gates` opens and

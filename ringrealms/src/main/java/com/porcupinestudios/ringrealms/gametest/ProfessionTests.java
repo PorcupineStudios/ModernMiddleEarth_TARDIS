@@ -373,6 +373,9 @@ public final class ProfessionTests {
             BlockPos s0 = plan.ring().get(0).atY(plan.top());
             BlockPos s1 = plan.ring().get(1).atY(plan.top() - 1);
             check(!level.getBlockState(s0).isAir() && !level.getBlockState(s1).isAir(), "no stair at " + s0 + ", " + s1);
+            // the steps are cut into the wall: the rock under them stays
+            check(!level.getBlockState(s0.below()).isAir() && !level.getBlockState(s1.below()).isAir(),
+                    "a step was undercut at " + s0 + ", " + s1);
             check(c.vars.getOrDefault("_dig:" + c.sites.get(0).id, 0.0) < 1, "work still owed though loaded");
         } finally {
             end(h, c);

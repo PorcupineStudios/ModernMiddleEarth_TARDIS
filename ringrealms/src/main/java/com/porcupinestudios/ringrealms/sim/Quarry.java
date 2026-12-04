@@ -19,26 +19,24 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A quarry dug for real: the fenced area is taken down layer by layer from the top, to {@code max_depth} below its
- * floor, and every block mined gives its own drops (as mined with the job's tool). A stair is left in the rock along
- * the inside of the fence, one step a layer, starting at the cell nearest the plaque, so workers walk down and out
- * with ordinary pathfinding. Blocks touching water or lava are left (they would let it in), and so is anything that
+ * floor, and every block mined gives its own drops (as mined with the job's tool). A stair is cut into the walls: the
+ * cells along the inside of the fence, from the gate round, then the next ring in, each a step one lower than the last
+ * with all its rock left under it, so workers walk down and out with ordinary pathfinding; the pit goes no deeper
+ * than the stair. Blocks touching water or lava are left (they would let it in), and so is anything that
  * can't be mined or holds a block entity. Bodies mine while a player is near; otherwise the work is owed and dug for
  * real at the colony's step, its chunks loaded for it ({@link #digOwed}, {@link Fields#load}).
  */
 public final class Quarry {
-    /** A quarry's shape: its columns, the stair ring (inside the fence, from the plaque), its top and bottom. */
-    public record Plan(Set<Long> columns, List<BlockPos> ring, int top, int bottom) {
-        /** Whether this block is a step of the stair: the ring's k-th column keeps its block k layers down. */
+    /**
+     * A quarry's shape: its columns, the stair (inside the fence, round and round inward from the gate: the k-th cell
+     * is the step k blocks down, and keeps all the rock under it, so the steps are cut into the wall), its top and
+     * bottom.
+     */
+    public record Plan(Set<Long> columns, List<BlockPos> ring, Map<Long, Integer> steps, int top, int bottom) {
+        /** Whether this block is left for the stair: a step, or the rock under one. */
         public boolean step(BlockPos p) {
-            if (ring.isEmpty()) {
-                return false;
-            }
-            int k = top - p.getY();
-            if (k < 0) {
-                return false;
-            }
-            BlockPos s = ring.get(k % ring.size());
-            return s.getX() == p.getX() && s.getZ() == p.getZ();
+            Integer y = steps.get(BlockPos.asLong(p.getX(), 0, p.getZ()));
+            return y != null && p.getY() <= y;
         }
 
         /** The top of the stair: where the quarry is entered. */
@@ -72,55 +70,75 @@ public final class Quarry {
             columns.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
             top = Math.max(top, p.getY());
         }
-        Plan plan = new Plan(columns, ring(level, site, columns), top, top - dig.maxDepth() + 1);
+        List<BlockPos> ring = stair(level, site, columns, dig.maxDepth());
+        Map<Long, Integer> steps = new HashMap<>();
+        for (int k = 0; k < ring.size(); k++) {
+            steps.put(BlockPos.asLong(ring.get(k).getX(), 0, ring.get(k).getZ()), top - k);
+        }
+        // no deeper than the stair goes, so the way out is always one step up from the floor
+        int bottom = ring.isEmpty() ? top - dig.maxDepth() + 1 : top - ring.size() + 1;
+        Plan plan = new Plan(columns, List.copyOf(ring), steps, top, bottom);
         PLANS.put(key, new Cached(site.cells.hashCode(), plan));
         return plan;
     }
 
-    /** The cells along the fence, in order round it, starting from the one nearest the plaque. */
-    static List<BlockPos> ring(ServerLevel level, Site site, Set<Long> columns) {
-        List<BlockPos> edge = new ArrayList<>();
-        for (int i = 0; i < site.cells.size(); i++) {
-            BlockPos p = site.cell(i);
-            for (Direction d : Direction.Plane.HORIZONTAL) {
-                if (!columns.contains(BlockPos.asLong(p.getX() + d.getStepX(), 0, p.getZ() + d.getStepZ()))) {
-                    edge.add(p.atY(0));
-                    break;
-                }
-            }
+    /**
+     * The stair's cells, one step each: round the inside of the fence from the cell nearest the gate (the plaque if
+     * there is no gate), then round the next ring in, and so on, {@code depth} steps at most.
+     */
+    static List<BlockPos> stair(ServerLevel level, Site site, Set<Long> columns, int depth) {
+        Set<BlockPos> left = new HashSet<>();
+        for (long c : columns) {
+            left.add(new BlockPos(BlockPos.getX(c), 0, BlockPos.getZ(c)));
         }
-        if (edge.isEmpty()) {
-            return List.of();
-        }
-        // the stair starts by the gate (by the plaque if there is none): where workers come in
-        BlockPos door = gate(level, site, edge);
-        BlockPos from = (door == null ? site.marker : door).atY(0);
-        BlockPos start = edge.get(0);
-        for (BlockPos p : edge) {
-            if (p.distSqr(from) < start.distSqr(from)) {
-                start = p;
-            }
-        }
-        Set<BlockPos> left = new HashSet<>(edge);
         List<BlockPos> out = new ArrayList<>();
-        BlockPos at = start;
-        while (at != null) {
-            out.add(at);
-            left.remove(at);
-            BlockPos next = null;
-            for (Direction d : Direction.Plane.HORIZONTAL) {
-                if (left.contains(at.relative(d))) {
-                    next = at.relative(d);
-                    break;
+        BlockPos door = gate(level, site);
+        BlockPos from = (door == null ? site.marker : door).atY(0);
+        while (!left.isEmpty() && out.size() < depth) {
+            List<BlockPos> edge = edge(left);
+            BlockPos at = edge.get(0);
+            for (BlockPos p : edge) {
+                if (p.distSqr(from) < at.distSqr(from)) {
+                    at = p;
                 }
             }
-            at = next;
+            Set<BlockPos> lap = new HashSet<>(edge);
+            while (at != null && out.size() < depth) {
+                out.add(at);
+                lap.remove(at);
+                left.remove(at);
+                BlockPos next = null;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    if (lap.contains(at.relative(d))) {
+                        next = at.relative(d);
+                        break;
+                    }
+                }
+                at = next;
+            }
+            // the next ring in starts beside where this one ended
+            from = out.get(out.size() - 1);
         }
         return out;
     }
 
+    /** The cells of {@code cells} with a side open to the outside of it. */
+    private static List<BlockPos> edge(Set<BlockPos> cells) {
+        List<BlockPos> edge = new ArrayList<>();
+        for (BlockPos p : cells) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (!cells.contains(p.relative(d))) {
+                    edge.add(p);
+                    break;
+                }
+            }
+        }
+        edge.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
+        return edge;
+    }
+
     /** A fence gate beside the quarry's edge, if it has one. */
-    private static BlockPos gate(ServerLevel level, Site site, List<BlockPos> edge) {
+    private static BlockPos gate(ServerLevel level, Site site) {
         for (int i = 0; i < site.cells.size(); i++) {
             BlockPos c = site.cell(i);
             for (Direction d : Direction.Plane.HORIZONTAL) {
