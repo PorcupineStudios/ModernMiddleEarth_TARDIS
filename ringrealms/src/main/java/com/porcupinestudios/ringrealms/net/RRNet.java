@@ -59,6 +59,20 @@ public final class RRNet {
         }
     }
 
+    /** A colonist's screen's data, refreshed while it is open (see {@code menu/ColonistMenu}). */
+    public record ColonistViewPayload(int containerId, ColonistView view) implements CustomPacketPayload {
+        public static final Type<ColonistViewPayload> TYPE = new Type<>(RingRealms.id("colonist_view"));
+        public static final StreamCodec<FriendlyByteBuf, ColonistViewPayload> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ColonistViewPayload::containerId,
+                ColonistView.STREAM_CODEC, ColonistViewPayload::view,
+                ColonistViewPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record ViewPayload(ColonyView view) implements CustomPacketPayload {
         public static final Type<ViewPayload> TYPE = new Type<>(RingRealms.id("colony_view"));
         public static final StreamCodec<FriendlyByteBuf, ViewPayload> CODEC = ByteBufCodecs.fromCodec(ColonyView.CODEC)
@@ -99,6 +113,12 @@ public final class RRNet {
                     (p, ctx) -> ctx.enqueueWork(() -> act((ServerPlayer) ctx.player(), p)));
             r.playToClient(PlaqueViewPayload.TYPE, PlaqueViewPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> clientPlaque.accept(p.view())));
+            r.playToClient(ColonistViewPayload.TYPE, ColonistViewPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player().containerMenu instanceof com.porcupinestudios.ringrealms.menu.ColonistMenu m
+                        && m.containerId == p.containerId()) {
+                    m.view = p.view();
+                }
+            }));
             r.playToServer(PlaqueActionPayload.TYPE, PlaqueActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> plaque((ServerPlayer) ctx.player(), p)));
         });

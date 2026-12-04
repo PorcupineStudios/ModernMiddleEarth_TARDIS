@@ -307,6 +307,18 @@ public final class ColonySim {
         if (binge) {
             perPoint *= 0.5;
         }
+        // food in their own pack first (a meal a player gave them), then the stores
+        for (int i = Colonist.PACK; i < Colonist.INVENTORY_SIZE && value < upTo; i++) {
+            ItemStack own = c.inventory.get(i);
+            FoodProperties f = own.isEmpty() ? null : own.get(DataComponents.FOOD);
+            while (f != null && f.nutrition() > 0 && value < upTo && !own.isEmpty()) {
+                own.shrink(1);
+                value += f.nutrition() * perPoint;
+            }
+            if (own.isEmpty()) {
+                c.inventory.set(i, ItemStack.EMPTY);
+            }
+        }
         for (Map.Entry<ResourceLocation, Integer> f : foods(colony)) {
             while (value < upTo && colony.stock.take(f.getKey(), 1) == 1) {
                 value += f.getValue() * perPoint;

@@ -74,6 +74,7 @@ public final class RRContent {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
+        com.porcupinestudios.ringrealms.menu.ColonistMenu.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(COLONIST.get(), ColonistEntity.attributes().build()));
         RRNet.register(modBus);
         com.porcupinestudios.ringrealms.sim.ColonyConditions.register(modBus);

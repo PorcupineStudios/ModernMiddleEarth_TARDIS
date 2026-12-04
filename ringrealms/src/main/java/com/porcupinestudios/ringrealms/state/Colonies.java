@@ -91,7 +91,7 @@ public final class Colonies extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("dataVersion", DATA_VERSION);
-        LIST.encodeStart(NbtOps.INSTANCE, new ArrayList<>(colonies.values()))
+        LIST.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), new ArrayList<>(colonies.values()))
                 .resultOrPartial(e -> RingRealms.LOG.error("Colonies not saved: {}", e))
                 .ifPresent(t -> tag.put("colonies", t));
         return tag;
@@ -101,7 +101,7 @@ public final class Colonies extends SavedData {
         Colonies out = new Colonies();
         Tag list = migrate(tag.getInt("dataVersion"), tag.get("colonies"));
         if (list != null) {
-            LIST.parse(new Dynamic<>(NbtOps.INSTANCE, list))
+            LIST.parse(new Dynamic<>(registries.createSerializationContext(NbtOps.INSTANCE), list))
                     .resultOrPartial(e -> RingRealms.LOG.error("Some colonies could not be read: {}", e))
                     .ifPresent(l -> l.forEach(c -> out.colonies.put(c.id(), c)));
         }

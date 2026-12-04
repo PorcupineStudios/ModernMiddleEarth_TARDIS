@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * One colonist, kept as data whether or not a body walks for them. Bodies ({@code body/ColonistEntity}) only point at
@@ -54,6 +55,26 @@ public final class Colonist {
                 .apply(i, Social::new));
     }
 
+    /** Whether they live, and when and how they died (a group of its own; flattened, so saves read the same). */
+    record Life(boolean alive, long died, String cause) {
+        static final MapCodec<Life> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.BOOL.optionalFieldOf("alive", true).forGetter(Life::alive),
+                Codec.LONG.optionalFieldOf("died", 0L).forGetter(Life::died),
+                Codec.STRING.optionalFieldOf("cause", "").forGetter(Life::cause))
+                .apply(i, Life::new));
+    }
+
+    /** Inventory slots: armour (head, chest, legs, feet), the tool hand, the off hand, then the pack. */
+    public static final int HEAD = 0;
+    public static final int CHEST = 1;
+    public static final int LEGS = 2;
+    public static final int FEET = 3;
+    public static final int MAIN_HAND = 4;
+    public static final int OFF_HAND = 5;
+    public static final int PACK = 6;
+    public static final int PACK_SIZE = 9;
+    public static final int INVENTORY_SIZE = PACK + PACK_SIZE;
+
     public static final String FREE = "free";
     public static final String PRISONER = "prisoner";
     public static final String LABOUR = "labour";
@@ -73,10 +94,9 @@ public final class Colonist {
             Codec.STRING.optionalFieldOf("state", "ok").forGetter(c -> c.state),
             Codec.LONG.optionalFieldOf("state_until", 0L).forGetter(c -> c.stateUntil),
             Codec.DOUBLE.optionalFieldOf("morality", 0.0).forGetter(c -> c.morality),
-            Codec.BOOL.optionalFieldOf("alive", true).forGetter(c -> c.alive),
-            Codec.LONG.optionalFieldOf("died", 0L).forGetter(c -> c.died),
-            Codec.STRING.optionalFieldOf("cause", "").forGetter(c -> c.cause),
-            Social.CODEC.forGetter(c -> new Social(c.traits, c.acclimation, c.status, c.statusUntil, c.loot)))
+            Life.CODEC.forGetter(c -> new Life(c.alive, c.died, c.cause)),
+            Social.CODEC.forGetter(c -> new Social(c.traits, c.acclimation, c.status, c.statusUntil, c.loot)),
+            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("inventory", List.of()).forGetter(c -> c.inventory))
             .apply(i, Colonist::new));
 
     public final Who who;
@@ -104,12 +124,14 @@ public final class Colonist {
     public String status;
     public long statusUntil;
     public final Map<ResourceLocation, Integer> loot;
+    /** What they wear and carry, {@link #INVENTORY_SIZE} slots (empty stacks where nothing is). */
+    public final List<ItemStack> inventory;
     /** Not saved: the mood worked out at the last step. */
     public transient double mood = 50;
 
     private Colonist(Who who, Map<String, Double> skills, Map<String, NeedState> needs, List<Memory> memories,
             double health, int starvation, long starvationSince, Optional<ResourceLocation> job, int home, String state,
-            long stateUntil, double morality, boolean alive, long died, String cause, Social social) {
+            long stateUntil, double morality, Life life, Social social, List<ItemStack> inventory) {
         this.who = who;
         this.skills = new HashMap<>(skills);
         this.needs = new HashMap<>(needs);
@@ -122,19 +144,23 @@ public final class Colonist {
         this.state = state;
         this.stateUntil = stateUntil;
         this.morality = morality;
-        this.alive = alive;
-        this.died = died;
-        this.cause = cause;
+        this.alive = life.alive();
+        this.died = life.died();
+        this.cause = life.cause();
         this.traits = new ArrayList<>(social.traits());
         this.acclimation = social.acclimation();
         this.status = social.status();
         this.statusUntil = social.statusUntil();
         this.loot = new HashMap<>(social.loot());
+        this.inventory = new ArrayList<>();
+        for (int i = 0; i < INVENTORY_SIZE; i++) {
+            this.inventory.add(i < inventory.size() ? inventory.get(i).copy() : ItemStack.EMPTY);
+        }
     }
 
     public Colonist(Who who, Map<String, Double> skills, double morality) {
-        this(who, skills, Map.of(), List.of(), 100, 0, 0, Optional.empty(), -1, "ok", 0, morality, true, 0, "",
-                new Social(List.of(), 0, FREE, 0, Map.of()));
+        this(who, skills, Map.of(), List.of(), 100, 0, 0, Optional.empty(), -1, "ok", 0, morality,
+                new Life(true, 0, ""), new Social(List.of(), 0, FREE, 0, Map.of()), List.of());
     }
 
     public UUID id() {

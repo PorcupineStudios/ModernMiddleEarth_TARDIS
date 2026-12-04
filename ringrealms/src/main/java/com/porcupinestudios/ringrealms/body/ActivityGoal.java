@@ -350,6 +350,13 @@ public class ActivityGoal extends Goal {
     private void hold(JobDef def) {
         ItemStack want = def == null ? ItemStack.EMPTY
                 : def.tool().map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).orElse(ItemStack.EMPTY);
+        // a tool the colonist was given is the one they work with
+        ItemStack own = colony == null ? ItemStack.EMPTY : colony.colonist(body.colonistId())
+                .map(p -> p.inventory.get(com.porcupinestudios.ringrealms.state.Colonist.MAIN_HAND))
+                .orElse(ItemStack.EMPTY);
+        if (def != null && !own.isEmpty()) {
+            want = own.copy();
+        }
         var trip = def != null && def.work().equals("haul") && colony != null
                 ? Logistics.trip(colony, body.colonistId()) : null;
         if (trip != null && !trip.carry.isEmpty()) {
@@ -358,7 +365,7 @@ public class ActivityGoal extends Goal {
             want = new ItemStack(BuiltInRegistries.ITEM.get(most.getKey()), Math.min(64, most.getValue()));
         }
         ItemStack has = body.getMainHandItem();
-        if (!ItemStack.isSameItem(has, want) || has.isEmpty() != want.isEmpty()) {
+        if (!ItemStack.matches(has, want)) {
             body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, want);
         }
     }

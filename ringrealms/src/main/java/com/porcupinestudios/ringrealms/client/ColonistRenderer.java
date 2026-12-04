@@ -21,6 +21,11 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
         super(ctx, new ColonistModel(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
         this.wide = this.model;
         this.slim = new ColonistModel(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        // the armour a colonist is given in their inventory is worn
+        addLayer(new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(this,
+                new net.minecraft.client.model.HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
+                new net.minecraft.client.model.HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
+                ctx.getModelManager()));
     }
 
     @Override
@@ -36,8 +41,11 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
         return id == null || entity.skin().isEmpty() ? FALLBACK : id;
     }
 
+    /** Set while a screen draws a colonist's portrait: no name over their head there. */
+    public static boolean portrait;
+
     @Override
     protected boolean shouldShowName(ColonistEntity entity) {
-        return RRClientConfig.NAMES.get() && entity.hasCustomName() && super.shouldShowName(entity);
+        return !portrait && RRClientConfig.NAMES.get() && entity.hasCustomName() && super.shouldShowName(entity);
     }
 }

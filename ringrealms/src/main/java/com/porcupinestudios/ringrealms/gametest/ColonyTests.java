@@ -79,11 +79,16 @@ public final class ColonyTests {
 
     /** A colony at the test's corner with no settlers or food; removed again by {@link #end}. */
     static Colony colony(GameTestHelper h) {
+        return colony(h, UUID.randomUUID());
+    }
+
+    /** {@link #colony(GameTestHelper)} owned by {@code owner}. */
+    static Colony colony(GameTestHelper h, UUID owner) {
         settings();
         ServerLevel level = h.getLevel();
         BlockPos hall = h.absolutePos(new BlockPos(1, 1, 1));
         level.setBlock(hall, RRContent.TOWN_HALL.get().defaultBlockState(), 3);
-        Founding.Result r = Founding.found(level, hall, UUID.randomUUID(), "Test", true);
+        Founding.Result r = Founding.found(level, hall, owner, "Test", true);
         if (!r.ok()) {
             throw new AssertionError("founding failed: " + r.problem().getString());
         }

@@ -22,6 +22,8 @@ public final class RRClient {
                 e.registerEntityRenderer(RRContent.COLONIST.get(), ColonistRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener(new ColonistAnimations()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(com.porcupinestudios.ringrealms.menu.ColonistMenu.TYPE.get(), ColonistScreen::new));
         RRNet.clientView = RRClient::view;
         RRNet.clientPlaque = RRClient::plaque;
     }

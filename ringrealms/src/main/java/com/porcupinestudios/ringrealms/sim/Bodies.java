@@ -74,6 +74,7 @@ public final class Bodies {
             String[] skin = skin(c);
             float scale = Defs.race(c.who.race()).map(RaceDef::scale).orElse(1f);
             body.bind(colony.id(), c, skin[0], skin[1].equals("slim"), scale);
+            body.dress(c);
             body.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.MOB_SUMMONED, null);
             level.addFreshEntity(body);
             mine.put(c.id(), body.getUUID());

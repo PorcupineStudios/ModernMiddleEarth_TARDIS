@@ -99,6 +99,32 @@ public class ColonistEntity extends PathfinderMob {
         setCustomName(net.minecraft.network.chat.Component.literal(c.name()));
     }
 
+    /** Wears the armour and off-hand item from the colonist's inventory (the tool hand is the work goal's). */
+    public void dress(Colonist c) {
+        int[] slots = {Colonist.HEAD, Colonist.CHEST, Colonist.LEGS, Colonist.FEET, Colonist.OFF_HAND};
+        net.minecraft.world.entity.EquipmentSlot[] to = {net.minecraft.world.entity.EquipmentSlot.HEAD,
+                net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS,
+                net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.OFFHAND};
+        for (int i = 0; i < slots.length; i++) {
+            net.minecraft.world.item.ItemStack want = c.inventory.get(slots[i]);
+            if (!net.minecraft.world.item.ItemStack.matches(getItemBySlot(to[i]), want)) {
+                setItemSlot(to[i], want.copy());
+            }
+        }
+    }
+
+    /** Shift-right-click: the colonist's screen (overview, needs, skills, social, inventory). */
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (!player.isShiftKeyDown() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return super.mobInteract(player, hand);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.porcupinestudios.ringrealms.menu.ColonistMenu.open(sp, this);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
     public UUID colonyId() {
         return colonyId;
     }
@@ -163,6 +189,13 @@ public class ColonistEntity extends PathfinderMob {
         super.die(source);
         if (level() instanceof ServerLevel sl) {
             colony().ifPresent(col -> colonist().ifPresent(c -> {
+                // what they wore and carried falls where they fell
+                for (int i = 0; i < c.inventory.size(); i++) {
+                    if (!c.inventory.get(i).isEmpty()) {
+                        spawnAtLocation(c.inventory.get(i));
+                        c.inventory.set(i, net.minecraft.world.item.ItemStack.EMPTY);
+                    }
+                }
                 ColonySim.die(sl, col, c, sl.getServer().overworld().getGameTime(),
                         "killed: " + source.getLocalizedDeathMessage(this).getString());
                 Colonies.get(sl.getServer()).setDirty();
