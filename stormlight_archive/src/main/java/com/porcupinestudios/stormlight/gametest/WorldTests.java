@@ -293,4 +293,37 @@ public final class WorldTests {
         });
     }
 
+    /**
+     * The map: what the server sends goes over the wire and back unchanged (the Shattered Plains overlay too, and only
+     * once per world), and the map's teleport refuses a player who isn't on Roshar or in Shadesmar.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void mapDataTravelsAndTeleportNeedsRoshar(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.succeedWhen(() -> {
+            com.porcupinestudios.stormlight.world.PlainsOverlay overlay =
+                    com.porcupinestudios.stormlight.world.PlainsOverlay.current();
+            helper.assertTrue(overlay != null, "the plains overlay is still being worked out");
+            com.porcupinestudios.stormlight.net.MapNet.MapData data =
+                    com.porcupinestudios.stormlight.net.MapNet.data(player, 0);
+            helper.assertTrue(data.plains().codes().length == overlay.codes().length, "overlay not sent: " + data.plains().codes().length + " of " + overlay.codes().length + ", hash " + overlay.seedHash() + "/" + data.plains().seedHash());
+            io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+            com.porcupinestudios.stormlight.net.MapNet.MapData.CODEC.encode(buf, data);
+            helper.assertTrue(buf.readableBytes() < 1 << 20, "map packet is " + buf.readableBytes() + " bytes");
+            com.porcupinestudios.stormlight.net.MapNet.MapData back =
+                    com.porcupinestudios.stormlight.net.MapNet.MapData.CODEC.decode(buf);
+            helper.assertTrue(java.util.Arrays.equals(back.plains().codes(), data.plains().codes())
+                    && back.plains().kinds().equals(data.plains().kinds())
+                    && back.plains().originX() == data.plains().originX() && back.realm() == data.realm(),
+                    "map data changed on the way");
+            com.porcupinestudios.stormlight.net.MapNet.MapData again =
+                    com.porcupinestudios.stormlight.net.MapNet.data(player, overlay.seedHash());
+            helper.assertTrue(!again.plains().hasCodes(), "overlay sent again to a client that has it");
+            helper.assertTrue(data.realm() == com.porcupinestudios.stormlight.net.MapNet.REALM_NONE,
+                    "the test level is not Roshar");
+            BlockPos before = player.blockPosition();
+            helper.assertTrue(!com.porcupinestudios.stormlight.net.MapNet.teleport(player, 1000, 1000)
+                    && player.blockPosition().equals(before), "teleported from outside Roshar");
+        });
+    }
 }

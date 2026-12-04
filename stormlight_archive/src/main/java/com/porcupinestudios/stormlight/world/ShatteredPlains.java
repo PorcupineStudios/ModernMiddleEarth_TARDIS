@@ -165,6 +165,10 @@ public final class ShatteredPlains {
         return new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble()};
     }
 
+    public long seed() {
+        return seed;
+    }
+
     public int sectors() {
         return sectors;
     }
@@ -386,13 +390,54 @@ public final class ShatteredPlains {
         if (s.t() < 1.15) {
             return chasmBiome;
         }
-        int pick = (int) Math.floorMod(s.plateau() >>> 17, (long) weightTotal);
+        return kinds.get(kindIndex(s.plateau()));
+    }
+
+    /** Which of {@link #kinds()} a plateau is (its biome). */
+    public int kindIndex(long plateau) {
+        int pick = (int) Math.floorMod(plateau >>> 17, (long) weightTotal);
         for (int i = 0; i < kinds.size(); i++) {
             if (pick < kindWeights.get(i)) {
-                return kinds.get(i);
+                return i;
             }
         }
-        return kinds.get(kinds.size() - 1);
+        return kinds.size() - 1;
+    }
+
+    /** A plateau's height step, 0 to {@code tierCount - 1}. */
+    public int tierIndex(long plateau) {
+        return (int) Math.floorMod(plateau >>> 7, tierCount);
+    }
+
+    public int tierCount() {
+        return tierCount;
+    }
+
+    /** How far out from the centre the plains shape the land (blocks). */
+    public double extent() {
+        return fadeTo;
+    }
+
+    /** Map overlay codes ({@link PlainsOverlay}): nothing, chasm, the core plateau, then plateaus by kind and tier. */
+    public static final int CODE_NONE = 0;
+    public static final int CODE_CHASM = 1;
+    public static final int CODE_CORE = 2;
+    public static final int CODE_PLATEAU = 3;
+    /** Painted as the plains on the map but past the shattering: the plains' plain rim. */
+    public static final int CODE_RIM = 0xFF;
+
+    public int overlayCode(double x, double z) {
+        Sample s = sample(x, z);
+        if (s.fade() < 0.2) {
+            return CODE_NONE;
+        }
+        if (s.core()) {
+            return CODE_CORE;
+        }
+        if (s.t() < 1.15) {
+            return CODE_CHASM;
+        }
+        return CODE_PLATEAU + kindIndex(s.plateau()) * 16 + tierIndex(s.plateau());
     }
 
     /**

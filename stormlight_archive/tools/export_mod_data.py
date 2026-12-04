@@ -219,7 +219,7 @@ write(os.path.join(mapdir, "roshar_map.json"), {
                   "sway": 0.35, "sway_length": 9, "bridge_threshold": 0.62,
                   "tilt_share": 0.14, "tilt_slope": [0.18, 0.4], "tilt_max": 30, "tilt_step": 3,
                   "spire_share": 0.05, "spire_height": [35, 85], "spire_radius": [6, 12]},
-        "chasm_biome": f"{NS}:shattered_plains_chasm", "core_biome": f"{NS}:shattered_plains_stormseat",
+        "map_overlay_cell": 8, "map_overlay_margin": 1.12, "chasm_biome": f"{NS}:shattered_plains_chasm", "core_biome": f"{NS}:shattered_plains_stormseat",
         "kinds": [{"biome": f"{NS}:shattered_plains", "weight": 40},
                   {"biome": f"{NS}:shattered_plains_rockbud_fields", "weight": 25},
                   {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
@@ -298,8 +298,15 @@ F = {
         "can_be_placed_on": ["minecraft:tuff", "minecraft:stone", "minecraft:terracotta", "minecraft:orange_terracotta",
                              "minecraft:yellow_terracotta", "minecraft:brown_terracotta", "minecraft:red_terracotta",
                              "minecraft:white_terracotta", "minecraft:light_gray_terracotta", f"{NS}:crem"]}}, in_depth(40)),
-    "chasm_pools": feature("chasm_pools", {"type": "minecraft:lake", "config": {
-        "fluid": simple(state("minecraft:water", {"level": "0"})), "barrier": simple(state("minecraft:clay"))}}, rare_surface(4)),
+    # small clay-bottomed pools, vanilla's lush-cave pool feature: it stays near its chunk (minecraft:lake reaches two
+    # chunks out and crashed feature generation, "Requested chunk unavailable")
+    "chasm_pools": feature("chasm_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": "#minecraft:moss_replaceable", "ground_state": simple(state("minecraft:clay")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {
+            "to_place": simple(state("minecraft:seagrass"))}}, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.5,
+        "vegetation_chance": 0.15, "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4},
+        "extra_edge_column_chance": 0.4}}, rare_surface(4)),
     "stormseat_rubble": feature("stormseat_rubble", {"type": "minecraft:block_column", "config": {
         "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 5},
                     "provider": weighted([(state("minecraft:cracked_stone_bricks"), 3), (state("minecraft:stone_bricks"), 2),
@@ -502,5 +509,51 @@ model("beads", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:
                 "textures": {"all": f"{NS}:block/beads"}})
 state("beads", {"": {"model": f"{NS}:block/beads"}})
 item("beads")
+# ------------------------------------------------------------------ the map screen (client/MapScreen)
+# the painted maps (our own renders, no labels baked in) and the labels drawn over them, in each map's own pixels
+MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")
+os.makedirs(MAP_TEX, exist_ok=True)
+Image.open(os.path.join(GD, "roshar_parchment.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "roshar.png"), optimize=True)
+Image.open(os.path.join(SD, "view_sm_render.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "shadesmar.png"), optimize=True)
+smv = json.load(open(os.path.join(SD, "sm_view.json")))
+# zoom powers (screen px per map px = 2^power) each kind shows between, its size, colour, and whether it is a dot
+LABEL_KINDS = {"major": (-3.5, 0.5, 2.6, "ffffff", False), "sea": (-3.5, 1.0, 2.0, "d8ecff", False),
+               "region": (-2.0, 2.5, 1.1, "fff4dc", False), "city": (-1.5, 4.5, 1.0, "ffffff", True)}
+SM_KINDS = {"m": "major", "s": "sea", "r": "region", "c": "city"}
+def labels_of(points, shift=0.0, size=1.0):
+    out = []
+    for name, kind, x, z in points:
+        lo, hi, scale, colour, dot = LABEL_KINDS[kind]
+        lo, hi = lo + shift, hi + shift
+        out.append({"name": name, "kind": kind, "x": round(x, 1), "z": round(z, 1), "min_zoom": lo, "max_zoom": hi,
+                    "scale": round(scale * size, 2), "color": colour, "dot": dot})
+    return out
+write(os.path.join(ASSETS, "map", "labels.json"), {
+    "roshar": {"texture": f"{NS}:textures/gui/map/roshar.png", "width": meta["width"], "height": meta["height"],
+               "labels": labels_of([(w["name"], w["kind"], w["x"], w["z"]) for w in meta["waypoints"]
+                                    if w["realm"] == "physical"])},
+    "shadesmar": {"texture": f"{NS}:textures/gui/map/shadesmar.png", "width": smv["WS"], "height": smv["HS"],
+                  "labels": labels_of([(n, SM_KINDS[k], x * smv["WS"] / smv["VSW"], z * smv["HS"] / smv["VSH"])
+                                       for n, k, x, z in smv["wp"]], shift=1.5, size=0.6)},
+    # the Shattered Plains drawn from the world's own chasms (the server sends them): colours by what a pixel is
+    "plains": {"chasm": "ff3a2a1e", "plateau_low": "ffa8916c", "plateau_high": "fff2e4c4", "core": "fffff4d6",
+               "rim": "ffb4a07c"},
+    "zoom": {"min": -3, "max": 4, "start": -1, "pan_pixels_per_tick": 12, "zoom_millis": 300}})
+lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
+             "key.stormlight_archive.map": "Open the map of Roshar",
+             "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
+             "screen.stormlight_archive.map.roshar": "Roshar",
+             "screen.stormlight_archive.map.shadesmar": "Shadesmar",
+             "screen.stormlight_archive.map.coords": "x: %s, z: %s",
+             "screen.stormlight_archive.map.tp": "Press '%s' to /tp",
+             "screen.stormlight_archive.map.elsewhere": "You are not on Roshar",
+             "screen.stormlight_archive.map.widget.zoom_in": "Zoom in",
+             "screen.stormlight_archive.map.widget.zoom_out": "Zoom out",
+             "screen.stormlight_archive.map.widget.fullscreen": "Fullscreen",
+             "screen.stormlight_archive.map.widget.labels": "Toggle labels",
+             "screen.stormlight_archive.map.widget.plains": "Toggle the Shattered Plains' chasms",
+             "screen.stormlight_archive.map.widget.realm": "Show the other realm",
+             "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})
+
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
 print("wrote", RES)

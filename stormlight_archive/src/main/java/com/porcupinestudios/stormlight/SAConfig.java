@@ -12,6 +12,8 @@ public final class SAConfig {
     public static final ModConfigSpec.BooleanValue WRAP_WORLD;
     /** Permission level for /stormlight realm (crossing between Roshar and Shadesmar before perpendicularities). */
     public static final ModConfigSpec.IntValue REALM_COMMAND_LEVEL;
+    /** Permission level for the map's teleport key (creative players may always use it). */
+    public static final ModConfigSpec.IntValue MAP_TELEPORT_LEVEL;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -22,6 +24,9 @@ public final class SAConfig {
         REALM_COMMAND_LEVEL = b.comment("Permission level needed for /stormlight realm (0 lets every player cross).")
                 .translation("stormlight_archive.configuration.realm_command_level")
                 .defineInRange("realm_command_level", 2, 0, 4);
+        MAP_TELEPORT_LEVEL = b.comment("Permission level needed to teleport from the map (creative players always may).")
+                .translation("stormlight_archive.configuration.map_teleport_level")
+                .defineInRange("map_teleport_level", 2, 0, 4);
         b.pop();
         SPEC = b.build();
     }

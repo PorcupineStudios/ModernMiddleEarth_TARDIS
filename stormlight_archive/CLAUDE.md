@@ -14,6 +14,8 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`; `SAContent` registers them with stonegrass and crem |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
+| `client/` | `SAClient` (config screen, keys), `MapScreen` (the map: M, or N with the LOTR port installed; T teleports), `DevScript` (dev only: scripted screenshots) |
+| `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `gametest/` | `WorldTests`: phase 1's done-when |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
@@ -38,12 +40,23 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
   with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
   the dimension's default fluid, climbable, no collision); physical sea is obsidian. Its floor under the beads is as
   deep as the land above it was high. Build height -32 to 160.
+- **The map screen** works like the LOTR port's (`lotr/.../client/MapScreen`): framed or fullscreen, zoom in powers
+  of two, drag or WASD, labels fading by zoom, biome and block x, z under the cursor, T to teleport there (permission
+  level `map_teleport_level` in the COMMON config, or creative). It loops east and west with the world, shows Roshar
+  or Shadesmar (widget), and draws this world's Shattered Plains from `PlainsOverlay`, which the server works out from
+  the seed at start (under a second) and sends deflated, once per world; the seed never leaves the server. Textures
+  and labels: `assets/stormlight_archive/{textures/gui/map,map/labels.json}`, from `export_mod_data.py`.
 - **World type** "Roshar" (`stormlight_archive:roshar` preset): the overworld is Roshar. In other worlds Roshar and
   Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
 
 ## Tests
 `./gradlew :stormlight_archive:runGameTestServer` (CI matrix entry `stormlight_archive`) and
 `./gradlew :stormlight_archive:test` (JUnit; Shattered Plains previews in `build/plains-preview/`).
+Screens, headless: make a creative Roshar save (`run/server.properties` `level-type=stormlight_archive\:roshar`, run
+the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `confirmedExperimentalSettings` in its
+`level.dat`; `run/options.txt` `onboardAccessibility:false`), then
+`JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/map_shots.txt xvfb-run -a ./gradlew
+:stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition, highstorms, rivers carved from `roshar_rivers.png`,

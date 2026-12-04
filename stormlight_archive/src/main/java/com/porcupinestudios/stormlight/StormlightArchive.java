@@ -2,6 +2,8 @@ package com.porcupinestudios.stormlight;
 
 import com.mojang.logging.LogUtils;
 import com.porcupinestudios.stormlight.command.StormlightCommand;
+import com.porcupinestudios.stormlight.net.MapNet;
+import com.porcupinestudios.stormlight.world.PlainsOverlay;
 import com.porcupinestudios.stormlight.world.SAWorldgen;
 import com.porcupinestudios.stormlight.world.ShatteredPlains;
 import com.porcupinestudios.stormlight.world.WorldWrap;
@@ -31,8 +33,11 @@ public final class StormlightArchive {
         NeoForge.EVENT_BUS.addListener(WorldWrap::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(StormlightCommand::register);
         // the Shattered Plains' chasms follow the world seed
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) ->
-                ShatteredPlains.setWorldSeed(e.getServer().getWorldData().worldGenOptions().seed()));
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> {
+            ShatteredPlains.setWorldSeed(e.getServer().getWorldData().worldGenOptions().seed());
+            PlainsOverlay.warm(); // the map's chasms, worked out off the server thread
+        });
+        MapNet.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

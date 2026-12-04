@@ -51,6 +51,16 @@ https://claude.ai/artifact/DjegpzawZ4PKkWmrhphFvn (claude.ai doc; its numbers ar
 `stormlight_archive/tools/export_mod_data.py` `GROUND`). Map viewer with the Physical/Shadesmar toggle:
 https://claude.ai/artifact/KCaeGLPLYU1HtL6XbUwrLh.
 
+## Map screen (built, 2026-12-04)
+The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): key M (N when the LOTR port is installed,
+whose M opens Middle-earth's map), T teleports operators and creative players to the cursor (`map_teleport_level`),
+coordinates and biome under the map. It loops with the world, switches between Roshar and Shadesmar, and draws the
+world's own Shattered Plains (`world/PlainsOverlay`). Checked headless with `devscripts/map_shots.txt`: the map opens,
+zooms, shows the plains' chasms, T moved the player to the block under the cursor (`/stormlight where` agreed),
+fullscreen and the Shadesmar view draw. The same run found and fixed a crash: the chasm pools used `minecraft:lake`,
+which reaches two chunks out ("Requested chunk unavailable during world generation"); they are vanilla's contained
+`waterlogged_vegetation_patch` now.
+
 ## Shattered Plains (built, 2026-12-04)
 `world/ShatteredPlains`, seeded by the world seed, so every world shatters differently; all its numbers are in
 `roshar_map.json` under `shattered_plains` (written by `tools/export_mod_data.py`).

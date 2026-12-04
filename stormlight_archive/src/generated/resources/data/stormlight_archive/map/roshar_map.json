@@ -295,6 +295,8 @@
         12
       ]
     },
+    "map_overlay_cell": 8,
+    "map_overlay_margin": 1.12,
     "chasm_biome": "stormlight_archive:shattered_plains_chasm",
     "core_biome": "stormlight_archive:shattered_plains_stormseat",
     "kinds": [

@@ -289,6 +289,11 @@ public final class RosharMap {
         return biomes[pz * width + px] & 0xFF;
     }
 
+    /** Whether the painted map has the Shattered Plains here (before the plains place their own biomes). */
+    public boolean paintedPlains(int blockX, int blockZ) {
+        return mapBiomeIndexAt(blockX, blockZ) == plainsIndex;
+    }
+
     public int biomeIndexAt(int blockX, int blockZ) {
         int index = mapBiomeIndexAt(blockX, blockZ);
         if (index == plainsIndex) {
