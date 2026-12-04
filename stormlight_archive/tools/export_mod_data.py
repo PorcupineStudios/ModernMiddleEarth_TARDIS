@@ -59,7 +59,18 @@ GROUND = {
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
     "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"), "purelake": ("stone", 0, 0, "sea"),
     "pack_ice": ("stone", 0, 0, "sea"), "polar_ice_sheet": ("packed_ice", 0, 0, "ice"),
+    # the Shattered Plains (placed by world/ShatteredPlains.java, not painted on the map)
+    "shattered_plains_chasm": ("tuff", 0, 0, "chasm"),
+    "shattered_plains_rockbud_fields": ("tuff", 0.15, 0.15, None),
+    "shattered_plains_crem_crust": ("tuff", 0, 0.6, None),
+    "shattered_plains_shalebark": ("tuff", 0.05, 0.2, None),
+    "shattered_plains_stormseat": ("stone", 0.02, 0.25, None),
 }
+PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
+          "shattered_plains_crem_crust", "shattered_plains_shalebark", "shattered_plains_stormseat"]
+PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_rockbud_fields": (128, 110, 86),
+                  "shattered_plains_crem_crust": (150, 124, 92), "shattered_plains_shalebark": (116, 100, 96),
+                  "shattered_plains_stormseat": (132, 126, 120)}
 # hills: blocks of relief from the noise (the biome's "roughness" in the globe generator, scaled)
 ROUGH = {b: 0 for b in GROUND}
 ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 12, "thaylen_peaks": 10,
@@ -98,12 +109,19 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
         elif special == "ice":
             floor_seq = [{"type": "minecraft:block", "result_state": {"Name": "minecraft:snow_block"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:packed_ice"}}
+        elif special == "chasm":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": round(norm.inv_cdf(0.62), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:moss_block"}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary", "min_threshold": round(norm.inv_cdf(0.5), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}},
+                         {"type": "minecraft:block", "result_state": {"Name": "minecraft:mud"}}]
+            under = {"type": "minecraft:block", "result_state": {"Name": crem_block}}
         elif special == "sea":
             floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": 0.0, "max_threshold": 1e9},
                           "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}},
                          {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:sandstone"}}
-        if special not in ("soil", "ice", "sea"):
+        if special not in ("soil", "ice", "sea", "chasm"):
             if g > 0:
                 floor_seq.append({"type": "minecraft:condition",
                                   "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface",
@@ -134,7 +152,7 @@ def bedrock(min_y):
                         "true_at_and_below": {"above_bottom": 0}, "false_at_and_above": {"above_bottom": 5}},
             "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:bedrock"}}}
 
-def router(realm, min_y, top):
+def router(realm, min_y, top, density=None):
     terrain = {"type": "minecraft:flat_cache", "argument": {"type": f"{NS}:map_terrain", "realm": realm}}
     # density = (surface - y) / 8: positive is solid. Linear in y, so every column crosses zero once: no floating rock.
     final = {"type": "minecraft:interpolated", "argument": {"type": "minecraft:mul", "argument1": 0.125, "argument2": {
@@ -142,12 +160,15 @@ def router(realm, min_y, top):
         "argument2": {"type": "minecraft:y_clamped_gradient", "from_y": min_y, "to_y": top,
                       "from_value": -min_y, "to_value": -top}}}}
     zero = 0.0
+    # the 2D estimate stays for the preliminary surface; the final rock can be a full 3D function
+    full = final if density is None else {"type": "minecraft:interpolated", "argument": {"type": density}}
     return {"barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero,
             "temperature": zero, "vegetation": zero, "continents": zero, "erosion": zero, "depth": zero,
-            "ridges": zero, "initial_density_without_jaggedness": final, "final_density": final,
+            "ridges": zero, "initial_density_without_jaggedness": final, "final_density": full,
             "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero}
 
-def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None):
+def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
+               features=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -155,7 +176,7 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
     if grass:
         eff["grass_color"] = to_int(grass); eff["foliage_color"] = to_int(grass)
     return {"has_precipitation": precip, "temperature": temp, "downfall": down, "effects": eff,
-            "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": []}
+            "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
 # ------------------------------------------------------------------ the map files
 mapdir = os.path.join(DATA, "map")
@@ -165,6 +186,13 @@ shutil.copy(os.path.join(GD, "roshar_height.png"), os.path.join(mapdir, "roshar_
 shutil.copy(os.path.join(SD, "shadesmar_biomes_warped.png"), os.path.join(mapdir, "shadesmar_biomes.png"))
 shutil.copy(os.path.join(SD, "shadesmar_warp.bin"), os.path.join(mapdir, "shadesmar_warp.bin"))
 kholinar = next(w for w in meta["waypoints"] if w["id"] == "kholinar")
+narak = next(w for w in meta["waypoints"] if w["id"] == "narak")
+# the plains' radius: how far the painted biome reaches from Narak (95th percentile), in blocks
+_bio = np.asarray(Image.open(os.path.join(GD, "roshar_biomes.png")).convert("RGB")).astype(np.int32)
+_sp_hex = next(c for c, b in meta["biomes"].items() if b == "shattered_plains")
+_spc = tuple(int(_sp_hex[i:i + 2], 16) for i in (1, 3, 5))
+_ys, _xs = np.nonzero((_bio[..., 0] == _spc[0]) & (_bio[..., 1] == _spc[1]) & (_bio[..., 2] == _spc[2]))
+plains_radius = float(np.percentile(np.hypot(_xs + 0.5 - narak["x"], _ys + 0.5 - narak["z"]), 95)) * BLOCKS_PER_PIXEL
 legend = [{"color": c, "biome": f"{NS}:{b}", "variation": ROUGH.get(b, 0)} for c, b in meta["biomes"].items()]
 legend.sort(key=lambda e: e["biome"] != f"{NS}:ocean")     # ocean first: unknown colours read as ocean
 BEAD_PREFIXES = ("sea_", "bead_", "luminous", "radiant", "empyrean", "astral", "basin", "glasswater", "salavashi",
@@ -178,6 +206,24 @@ write(os.path.join(mapdir, "roshar_map.json"), {
     "height_compression": {"hv": HV},
     "roshar": {"biomes": "roshar_biomes.png", "height": "roshar_height.png", "height_units_per_block": 64,
                "height_offset": -64, "legend": legend},
+    "shattered_plains": {
+        "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",
+        "center": [round(narak["x"], 2), round(narak["z"], 2)], "radius_blocks": round(plains_radius),
+        "core_radius": 0.05, "rim_fade": [0.8, 1.05], "core_lift": 12, "wall_noise": 2.5,
+        "spokes": {"sectors": [5, 8], "half_width": [10, 15], "depth": 52},
+        "major": {"cell": 0.42, "jitter": [0.55, 1.0], "half_width": [9, 16], "depth": 56},
+        "minor": {"cell_blocks": 115, "half_width": [4, 9], "depth": 40, "great_plateau_share": 0.18},
+        "tiers": {"step": 5, "count": 9},
+        "shape": {"_comment": "Chasm walls: half-width x lip at the top, x undercut at the waist, x foot at the floor; each strata band (blocks) moves the wall up to strata_amp in or out; slot canyons sway by sway x half-width every sway_length blocks; rock bridges where 3D noise passes bridge_threshold.",
+                  "lip": 0.8, "undercut": 1.3, "foot": 0.95, "strata_band": 6, "strata_amp": 2.0,
+                  "sway": 0.35, "sway_length": 9, "bridge_threshold": 0.62,
+                  "tilt_share": 0.14, "tilt_slope": [0.18, 0.4], "tilt_max": 30, "tilt_step": 3,
+                  "spire_share": 0.05, "spire_height": [35, 85], "spire_radius": [6, 12]},
+        "chasm_biome": f"{NS}:shattered_plains_chasm", "core_biome": f"{NS}:shattered_plains_stormseat",
+        "kinds": [{"biome": f"{NS}:shattered_plains", "weight": 40},
+                  {"biome": f"{NS}:shattered_plains_rockbud_fields", "weight": 25},
+                  {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
+                  {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
     "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
                   "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend},
 })
@@ -194,12 +240,97 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "block.stormlight_archive.crem_layer": "Crem Layer", "block.stormlight_archive.rockbud": "Rockbud",
         "block.stormlight_archive.beads": "Shadesmar Beads"}
 SKY_R, FOG_R = (122, 168, 214), (196, 206, 214)
+
+# ------------------------------------------------------------------ features (the Shattered Plains first)
+def feature(name, configured, placement):
+    write(os.path.join(DATA, "worldgen", "configured_feature", f"{name}.json"), configured)
+    write(os.path.join(DATA, "worldgen", "placed_feature", f"{name}.json"),
+          {"feature": f"{NS}:{name}", "placement": placement})
+    return f"{NS}:{name}"
+
+def state(name, props=None):
+    d = {"Name": name}
+    if props:
+        d["Properties"] = props
+    return d
+
+def patch(block_provider, tries, spread, survive_state=None):
+    preds = [{"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}]
+    if survive_state:
+        preds.append({"type": "minecraft:would_survive", "state": survive_state})
+    return {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": spread, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": block_provider}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": preds}}]}}}
+
+simple = lambda st: {"type": "minecraft:simple_state_provider", "state": st}
+weighted = lambda entries: {"type": "minecraft:weighted_state_provider", "entries": [{"weight": w, "data": d} for d, w in entries]}
+on_surface = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]
+rare_surface = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                               {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]
+in_depth = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
+                       "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}}, {"type": "minecraft:biome"}]
+ROCKBUD = state(f"{NS}:rockbud")
+CREM_LAYERS = weighted([(state(f"{NS}:crem_layer", {"layers": str(n)}), w) for n, w in ((1, 6), (2, 4), (3, 3), (4, 2), (6, 1))])
+F = {
+    "rockbuds_sparse": feature("rockbuds_sparse", patch(simple(ROCKBUD), 6, 6, ROCKBUD), on_surface(1)),
+    "rockbuds_field": feature("rockbuds_field", patch(simple(ROCKBUD), 40, 7, ROCKBUD), on_surface(4)),
+    "crem_drifts": feature("crem_drifts", patch(CREM_LAYERS, 40, 6, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(3)),
+    "crem_drifts_thick": feature("crem_drifts_thick", patch(CREM_LAYERS, 64, 7, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(8)),
+    "crem_spires": feature("crem_spires", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 7},
+                    "provider": weighted([(state(f"{NS}:crem"), 3), (state("minecraft:terracotta"), 1), (state("minecraft:brown_terracotta"), 1)])}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, on_surface(2)),
+    "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
+    # shalebark: dead coral fans and blocks stand in until the mod has its own
+    "shalebark": feature("shalebark", patch(weighted([(state("minecraft:dead_fire_coral_fan", {"waterlogged": "false"}), 3),
+                                                      (state("minecraft:dead_horn_coral_fan", {"waterlogged": "false"}), 3),
+                                                      (state("minecraft:dead_brain_coral", {"waterlogged": "false"}), 2)]), 48, 6,
+                                            state("minecraft:dead_horn_coral_fan", {"waterlogged": "false"})), on_surface(5)),
+    "chasm_moss": feature("chasm_moss", patch(weighted([(state("minecraft:moss_carpet"), 6), (state("minecraft:fern"), 1),
+                                                        (state("minecraft:short_grass"), 1)]), 64, 7, state("minecraft:moss_carpet")), on_surface(6)),
+    "chasm_vines": feature("chasm_vines", {"type": "minecraft:vines", "config": {}}, in_depth(140)),
+    "chasm_lichen": feature("chasm_lichen", {"type": "minecraft:multiface_growth", "config": {
+        "block": "minecraft:glow_lichen", "search_range": 20, "can_place_on_floor": False, "can_place_on_ceiling": True,
+        "can_place_on_wall": True, "chance_of_spreading": 0.5,
+        "can_be_placed_on": ["minecraft:tuff", "minecraft:stone", "minecraft:terracotta", "minecraft:orange_terracotta",
+                             "minecraft:yellow_terracotta", "minecraft:brown_terracotta", "minecraft:red_terracotta",
+                             "minecraft:white_terracotta", "minecraft:light_gray_terracotta", f"{NS}:crem"]}}, in_depth(40)),
+    "chasm_pools": feature("chasm_pools", {"type": "minecraft:lake", "config": {
+        "fluid": simple(state("minecraft:water", {"level": "0"})), "barrier": simple(state("minecraft:clay"))}}, rare_surface(4)),
+    "stormseat_rubble": feature("stormseat_rubble", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 5},
+                    "provider": weighted([(state("minecraft:cracked_stone_bricks"), 3), (state("minecraft:stone_bricks"), 2),
+                                          (state("minecraft:mossy_stone_bricks"), 1), (state(f"{NS}:crem"), 2)])}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, on_surface(6)),
+}
+def steps(lakes=(), local=(), veg=()):
+    out = [[] for _ in range(11)]
+    out[1] = list(lakes); out[3] = list(local); out[9] = list(veg)
+    return out
+PLAINS_FEATURES = {
+    "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["crem_drifts"]]),
+    "shattered_plains_rockbud_fields": steps(veg=[F["rockbuds_field"], F["crem_drifts"]]),
+    "shattered_plains_crem_crust": steps(local=[F["crem_spires"]], veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
+    "shattered_plains_shalebark": steps(local=[F["boulders"]], veg=[F["shalebark"], F["rockbuds_sparse"]]),
+    "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
+    "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"]]),
+}
+for b, c in PLAINS_COLOURS.items():
+    t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
+    grass = (80, 128, 64) if b.endswith("chasm") else (130, 120, 80)
+    write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
+          biome_json(t, dwn, c, SKY_R, FOG_R, grass=grass, features=PLAINS_FEATURES[b]))
+    lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
 for c, b in meta["biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     t, dwn = CLIMATE.get(b, (0.6, 0.4))
     grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, rgb, SKY_R, FOG_R, precip=t < 1.1, grass=grass))
+          biome_json(t, dwn, rgb, SKY_R, FOG_R, precip=t < 1.1, grass=grass, features=PLAINS_FEATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -213,11 +344,17 @@ write(os.path.join(DATA, "worldgen", "noise_settings", "roshar.json"), {
     "sea_level": SEA, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False,
     "legacy_random_source": False, "default_block": {"Name": "minecraft:stone"},
     "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
-    "noise": {"min_y": -64, "height": 512, "size_horizontal": 1, "size_vertical": 2},
-    "noise_router": router("roshar", -64, 448), "spawn_target": [],
+    # 4-block cells both ways, so the plains' ledges and overhangs survive the interpolation
+    "noise": {"min_y": -64, "height": 512, "size_horizontal": 1, "size_vertical": 1},
+    "noise_router": router("roshar", -64, 448, f"{NS}:roshar_density"), "spawn_target": [],
     "surface_rule": {"type": "minecraft:sequence", "sequence": [bedrock(-64), {
         "type": "minecraft:condition", "if_true": {"type": "minecraft:above_preliminary_surface"},
-        "then_run": {"type": "minecraft:sequence", "sequence": surface_rules(f"{NS}:", ground_r, f"{NS}:crem", f"{NS}:stonegrass")}}]}})
+        "then_run": {"type": "minecraft:sequence", "sequence": surface_rules(f"{NS}:", ground_r, f"{NS}:crem", f"{NS}:stonegrass")}},
+        # the plains' chasm walls: banded rock and crem, like the slot canyons Sanderson drew on
+        {"type": "minecraft:condition", "if_true": {"type": "minecraft:biome", "biome_is": [f"{NS}:{b}" for b in PLAINS]},
+         "then_run": {"type": "minecraft:condition",
+                      "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": 0}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+                      "then_run": {"type": "minecraft:bandlands"}}}]}})
 sm_rules = []
 for c, b in meta["shadesmar_biomes"].items():
     is_beads = b.startswith(BEAD_PREFIXES)

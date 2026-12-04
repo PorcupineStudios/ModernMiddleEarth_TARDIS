@@ -11,7 +11,7 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`; `SAContent` registers them with stonegrass and crem |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `gametest/` | `WorldTests`: phase 1's done-when |
@@ -29,8 +29,10 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
 - **Ground is stone, not soil.** Surface rules pick the floor per biome from two noises: stonegrass and crem shares
   (the field guide's targets, in `export_mod_data.py` `GROUND`), the biome's rock otherwise. Grass block and dirt
   only in Shinovar.
-- **Terrain** = surface height minus y (noise settings JSON, `router()`), so every column crosses zero once: no
-  floating rock, no caves yet. Build height -64 to 448.
+- **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
+  every column crosses zero once: no floating rock, no caves yet. Build height -64 to 448.
+- **Shattered Plains** (`ShatteredPlains`): seeded chasms between plateaus of many heights and kinds, with overhangs,
+  strata, slot canyons, bridges, tilted slabs and spires. Design and numbers: the roadmap's Shattered Plains section.
 - **Shadesmar** is a separate, smaller map: a cartogram of attention (`tools/shadesmar_warp.py`): settled lands near
   1:1, wilds and open sea shrunk, about 23% as far round. `shadesmar_warp.bin` maps positions both ways; heights cross
   with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
@@ -40,7 +42,8 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
   Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
 
 ## Tests
-`./gradlew :stormlight_archive:runGameTestServer` (CI matrix entry `stormlight_archive`).
+`./gradlew :stormlight_archive:runGameTestServer` (CI matrix entry `stormlight_archive`) and
+`./gradlew :stormlight_archive:test` (JUnit; Shattered Plains previews in `build/plains-preview/`).
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition, highstorms, rivers carved from `roshar_rivers.png`,

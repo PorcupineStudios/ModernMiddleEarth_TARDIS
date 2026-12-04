@@ -39,7 +39,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 | Phase | What | Done when | Status |
 |---|---|---|---|
 | 1 | The world: map pipeline, Roshar and Shadesmar dimensions and world type, the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
-| 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; rivers carved from `roshar_rivers.png`; Shattered Plains chasms (seeded log-polar cracks, the same function as the map overlay) | A seed's chasms match its map; a highstorm adds layers on east faces; tufts retract client-side with no block updates | Planned |
+| 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; rivers carved from `roshar_rivers.png`. (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates | Planned |
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Planned |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
 | 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
@@ -50,3 +50,19 @@ Biomes by country with block palettes and wildlife, and the ground-mix chart:
 https://claude.ai/artifact/DjegpzawZ4PKkWmrhphFvn (claude.ai doc; its numbers are in
 `stormlight_archive/tools/export_mod_data.py` `GROUND`). Map viewer with the Physical/Shadesmar toggle:
 https://claude.ai/artifact/KCaeGLPLYU1HtL6XbUwrLh.
+
+## Shattered Plains (built, 2026-12-04)
+`world/ShatteredPlains`, seeded by the world seed, so every world shatters differently; all its numbers are in
+`roshar_map.json` under `shattered_plains` (written by `tools/export_mod_data.py`).
+- Cracks: spokes out from Narak, major chasms on a log-polar Voronoi (rings of cells that grow outward), minor chasms on
+  a Cartesian Voronoi; a share of major cells stay whole as great plateaus. The cracks fade out at the rim.
+- Each plateau has its own height (9 tiers of 5 blocks above the plain) and kind (biome): rockbud fields, crem crust,
+  shalebark, plain; the chasm floors are their own biome; Narak's core plateau is Stormseat.
+- 3D shape (`world/RosharDensity`, the Roshar router's final density): walls with an overhanging lip, an undercut and
+  a foot; strata bands that step the walls in and out; narrow chasms sway as slot canyons, with rock bridges; a share
+  of plateaus are tilted slabs rising in steps; a few carry spires.
+- Features per biome (datapack JSON): rockbuds, crem drifts and spires, boulders, shalebark, moss, vines and lichen and
+  pools in the chasms.
+- Tests: `ShatteredPlainsTest` (JUnit, `:stormlight_archive:test`) checks shares, tiers, kinds, seed variety and
+  overhangs, and writes top-down previews and a block patch to `build/plains-preview/`; the GameTest
+  `shatteredPlainsAreChasmsBetweenPlateaus` checks a real generator's chasm depth and biomes.

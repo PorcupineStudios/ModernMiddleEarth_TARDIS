@@ -6,6 +6,8 @@ import com.porcupinestudios.stormlight.world.HeightMapping;
 import com.porcupinestudios.stormlight.world.Realms;
 import com.porcupinestudios.stormlight.world.RosharMap;
 import com.porcupinestudios.stormlight.world.ShadesmarMap;
+import com.porcupinestudios.stormlight.world.ShatteredPlains;
+import net.minecraft.resources.ResourceLocation;
 import com.porcupinestudios.stormlight.world.WorldWrap;
 import net.minecraft.core.BlockPos;
 import com.porcupinestudios.stormlight.world.MapBiomes;
@@ -34,7 +36,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Phase 1's done-when (docs/plans/stormlight-archive.md): the map loads and every biome in it is registered; Kholinar
  * is at world 0, 0 in Alethkar; Roshar and Shadesmar repeat exactly once round, and players crossing the seam are
  * moved round; heights and positions cross between the realms and back; Shadesmar shrinks the empty lands more than
- * the settled ones; both dimensions' terrain generates from the maps; crem layers stack, rockbuds need rock.
+ * the settled ones; both dimensions' terrain generates from the maps; the Shattered Plains are deep chasms between
+ * plateaus of every kind, with the Stormseat at Narak; crem layers stack, rockbuds need rock.
  */
 @GameTestHolder(StormlightArchive.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -150,6 +153,23 @@ public final class WorldTests {
             return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, random);
         }
 
+        /** The open ground of a column: under an overhanging lip or a rock bridge, the floor below the air. */
+        int floor(int x, int z) {
+            int top = surface(x, z);
+            net.minecraft.world.level.NoiseColumn col = generator.getBaseColumn(x, z, height, random);
+            int y = top - 1;
+            while (y > height.getMinBuildHeight() && !col.getBlock(y).isAir()) {
+                y--;
+            }
+            if (y <= height.getMinBuildHeight()) {
+                return top;
+            }
+            while (y > height.getMinBuildHeight() && col.getBlock(y).isAir()) {
+                y--;
+            }
+            return y + 1;
+        }
+
         BlockState at(int x, int y, int z) {
             return generator.getBaseColumn(x, z, height, random).getBlock(y);
         }
@@ -208,6 +228,52 @@ public final class WorldTests {
         int oz = (int) sm.blockZ(o[1]);
         helper.assertTrue(shadesmar.at(ox, 64, oz).is(Blocks.OBSIDIAN), "no obsidian over the far ocean: "
                 + shadesmar.at(ox, 64, oz));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void shatteredPlainsAreChasmsBetweenPlateaus(GameTestHelper helper) {
+        Gen roshar = gen(helper, "roshar");
+        RosharMap map = RosharMap.get();
+        ShatteredPlains plains = ShatteredPlains.current();
+        int found = 0;
+        java.util.Set<ResourceLocation> plateauBiomes = new java.util.HashSet<>();
+        for (int ray = 0; ray < 24 && found < 6; ray++) {
+            double a = ray * 2 * Math.PI / 24 + 0.13;
+            Double chasmX = null, chasmZ = null;
+            for (double r = plains.radius() * 0.2; r < plains.radius() * 0.75; r += 2) {
+                double x = plains.centerX() + Math.cos(a) * r;
+                double z = plains.centerZ() + Math.sin(a) * r;
+                ShatteredPlains.Sample s = plains.sample(x, z);
+                if (chasmX == null && s.inChasm() && s.t() < 0.4) {
+                    chasmX = x;
+                    chasmZ = z;
+                } else if (chasmX != null && s.t() > 2.5) {
+                    int floor = roshar.floor((int) Math.floor(chasmX), (int) Math.floor(chasmZ));
+                    int top = roshar.surface((int) Math.floor(x), (int) Math.floor(z));
+                    helper.assertTrue(top - floor > 25, "a chasm only " + (top - floor) + " deep at " + chasmX + ", "
+                            + chasmZ);
+                    ResourceLocation chasmBiome = map.biomeAt((int) Math.floor(chasmX), (int) Math.floor(chasmZ));
+                    helper.assertTrue(chasmBiome.equals(plains.chasmBiome()), "chasm floor is " + chasmBiome);
+                    plateauBiomes.add(map.biomeAt((int) Math.floor(x), (int) Math.floor(z)));
+                    found++;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(found >= 6, "chasms found along the rays: " + found);
+        // and across the plains every plateau kind turns up
+        for (int i = 0; i < 4000; i++) {
+            double a = i * 2.399963;
+            double r = plains.radius() * 0.75 * Math.sqrt((i + 0.5) / 4000.0);
+            plateauBiomes.add(map.biomeAt((int) (plains.centerX() + Math.cos(a) * r),
+                    (int) (plains.centerZ() + Math.sin(a) * r)));
+        }
+        for (ResourceLocation kind : plains.kinds()) {
+            helper.assertTrue(plateauBiomes.contains(kind), "no plateau of kind " + kind);
+        }
+        helper.assertTrue(map.biomeAt((int) plains.centerX(), (int) plains.centerZ()).equals(plains.coreBiome()),
+                "Narak's plateau is not the Stormseat");
         helper.succeed();
     }
 

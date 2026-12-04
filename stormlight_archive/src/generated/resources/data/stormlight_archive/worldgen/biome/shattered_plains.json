@@ -19,5 +19,22 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:boulders"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:crem_drifts"
+    ],
+    []
+  ]
 }

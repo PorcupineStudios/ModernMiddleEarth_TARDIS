@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "layers": [
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 2,
+          "max_inclusive": 7
+        },
+        "provider": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            {
+              "weight": 3,
+              "data": {
+                "Name": "stormlight_archive:crem"
+              }
+            },
+            {
+              "weight": 1,
+              "data": {
+                "Name": "minecraft:terracotta"
+              }
+            },
+            {
+              "weight": 1,
+              "data": {
+                "Name": "minecraft:brown_terracotta"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "direction": "up",
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": "minecraft:air"
+    },
+    "prioritize_tip": false
+  }
+}

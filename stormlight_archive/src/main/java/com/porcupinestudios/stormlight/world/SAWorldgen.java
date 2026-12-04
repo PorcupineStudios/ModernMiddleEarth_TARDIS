@@ -19,6 +19,7 @@ public final class SAWorldgen {
         BIOME_SOURCES.register("roshar", () -> MapBiomes.Roshar.CODEC);
         BIOME_SOURCES.register("shadesmar", () -> MapBiomes.Shadesmar.CODEC);
         DENSITY_FUNCTIONS.register("map_terrain", () -> MapTerrain.MAP_CODEC);
+        DENSITY_FUNCTIONS.register("roshar_density", () -> RosharDensity.MAP_CODEC);
     }
 
     private SAWorldgen() {

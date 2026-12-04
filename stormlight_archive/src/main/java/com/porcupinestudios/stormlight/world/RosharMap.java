@@ -42,6 +42,9 @@ public final class RosharMap {
     private final byte[] biomes;
     private final List<Entry> entries;
     private final int oceanIndex;
+    /** The map index of the Shattered Plains biome (-1 if the map has none). */
+    private final int plainsIndex;
+    private final Map<ResourceLocation, Integer> indexById = new HashMap<>();
     private final int hw;
     private final int hh;
     private final float[] ground;
@@ -119,8 +122,34 @@ public final class RosharMap {
             byColour.put(colour, list.size());
             list.add(new Entry(id, o.get("variation").getAsDouble()));
         }
+        // biomes the map doesn't paint but systems on it place (the Shattered Plains' chasms and plateau kinds)
+        int plains = -1;
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).biome().getPath().equals("shattered_plains")) {
+                plains = i;
+            }
+        }
+        if (json.has("shattered_plains")) {
+            JsonObject sp = json.getAsJsonObject("shattered_plains");
+            List<String> extra = new ArrayList<>();
+            extra.add(sp.get("chasm_biome").getAsString());
+            extra.add(sp.get("core_biome").getAsString());
+            for (JsonElement e : sp.getAsJsonArray("kinds")) {
+                extra.add(e.getAsJsonObject().get("biome").getAsString());
+            }
+            for (String id : extra) {
+                ResourceLocation rl = ResourceLocation.parse(id);
+                if (list.stream().noneMatch(en -> en.biome().equals(rl))) {
+                    list.add(new Entry(rl, 1));
+                }
+            }
+        }
+        this.plainsIndex = plains;
         this.entries = List.copyOf(list);
         this.oceanIndex = ocean;
+        for (int i = 0; i < entries.size(); i++) {
+            indexById.put(entries.get(i).biome(), i);
+        }
 
         BufferedImage img = readImage(roshar.get("biomes").getAsString());
         this.width = img.getWidth();
@@ -253,10 +282,29 @@ public final class RosharMap {
         return (mapZ - originZ) * bpp;
     }
 
-    public int biomeIndexAt(int blockX, int blockZ) {
+    /** The map's own biome (what is painted), before systems like the Shattered Plains place theirs. */
+    public int mapBiomeIndexAt(int blockX, int blockZ) {
         int px = Math.floorMod(Math.floorDiv(blockX, bpp) + (int) Math.floor(originX), width);
         int pz = Mth.clamp(Math.floorDiv(blockZ, bpp) + (int) Math.floor(originZ), 0, height - 1);
         return biomes[pz * width + px] & 0xFF;
+    }
+
+    public int biomeIndexAt(int blockX, int blockZ) {
+        int index = mapBiomeIndexAt(blockX, blockZ);
+        if (index == plainsIndex) {
+            ResourceLocation placed = ShatteredPlains.current().biome(unwrapX(blockX), blockZ);
+            if (placed != null) {
+                Integer i = indexById.get(placed);
+                return i == null ? index : i;
+            }
+        }
+        return index;
+    }
+
+    /** A world x moved into the first copy of the world east of the seam (where the plains' centre is). */
+    public double unwrapX(double blockX) {
+        return seamX() + Math.floorMod((long) Math.floor(blockX - seamX()), (long) circumference())
+                + (blockX - Math.floor(blockX));
     }
 
     public ResourceLocation biomeAt(int blockX, int blockZ) {
@@ -276,8 +324,8 @@ public final class RosharMap {
         return bilinear(variation, mapX(blockX) * hw / width - 0.5, mapZ(blockZ) * hh / height - 0.5);
     }
 
-    /** The terrain's surface: ground height plus hills from noise that repeats exactly once round the world. */
-    public double surfaceAt(double blockX, double blockZ) {
+    /** The land before the Shattered Plains shape it: ground height plus hills that repeat once round the world. */
+    public double baseSurfaceAt(double blockX, double blockZ) {
         double g = groundAt(blockX, blockZ);
         double v = variationAt(blockX, blockZ);
         if (v <= 0.01) {
@@ -286,6 +334,17 @@ public final class RosharMap {
         // hills fade out towards the coast so beaches stay low
         double fade = Mth.clamp((g - seaLevel) / 6.0, 0, 1);
         return g + v * fade * noise.sample(blockX - seamX(), blockZ);
+    }
+
+    /**
+     * The terrain's top surface in 2D (heights, crossing between realms, tests). The plains' rock in 3D, with its
+     * overhangs, is {@link RosharDensity}.
+     */
+    public double surfaceAt(double blockX, double blockZ) {
+        double surface = baseSurfaceAt(blockX, blockZ);
+        ShatteredPlains plains = ShatteredPlains.current();
+        double ux = unwrapX(blockX);
+        return plains.near(ux, blockZ) ? plains.surface(ux, blockZ, surface) : surface;
     }
 
     private float sample(float[] grid, int x, int z) {
