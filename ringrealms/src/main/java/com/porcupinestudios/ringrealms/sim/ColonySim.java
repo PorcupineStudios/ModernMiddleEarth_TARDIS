@@ -613,7 +613,8 @@ public final class ColonySim {
             double tended = Math.min(site.cells.size(), job.perWorker() * workers);
             site.workedCells = (int) Math.round(tended);
             site.progress += days;
-            if (bodiesWork(colony)) {
+            // only farmers' and foresters' bodies really harvest; other land work yields as if unseen
+            if (bodiesWork(colony) && (job.work().equals("farm") || job.work().equals("chop"))) {
                 continue;
             }
             List<SiteTypeDef.Yield> yields = def.yields();

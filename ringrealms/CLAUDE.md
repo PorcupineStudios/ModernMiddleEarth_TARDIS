@@ -25,7 +25,8 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   rate, worked out when read, so a step costs the same however long it covers. Unseen colonies are advanced by
   `ColonyTicker`; when a player comes within `observe_radius` of the Hall, `CatchUp.arrive` runs the missed steps,
   grows the farms' crops to their clock and places the blocks builders owed, and `Bodies.sync` spawns bodies.
-- Seen farms produce from what bodies really harvest; unseen ones from the site's yield. Never both.
+- Seen farms and forestries produce from what bodies really harvest; unseen ones from the site's yield. Never both.
+  Other land (quarry, fishery, pasture, apiary) always yields by the numbers; its bodies only act the work out.
 - Bodies are never saved (`shouldBeSaved` false); they are made again from the colony.
 - Society (`Society.step`, after work each step): sentences end, morality drifts, colonists who hate each other's
   people quarrel where they live and work, the miserable steal and desert, prisoners and unwatched slaves escape,

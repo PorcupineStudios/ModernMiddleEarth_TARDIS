@@ -223,7 +223,7 @@ public final class ProfessionTests {
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z + 1)), foot.setValue(BedBlock.PART, BedPart.HEAD), 2);
     }
 
-    /** Quarries, fisheries, pastures and apiaries yield from their land while the colony is unseen. */
+    /** Quarries, fisheries, pastures and apiaries yield from their land, seen or not. */
     @GameTest(template = "field")
     public static void landProfessions(GameTestHelper h) {
         ground(h, 40);
@@ -248,6 +248,7 @@ public final class ProfessionTests {
             String a = choose(level, c, apiary, "site:ringrealms:apiary").getString();
             check(c.sites.size() == 4, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
             stock(c, Map.of("bread", 200));
+            c.seen = true; // with a player near: these bodies only act out the work, so the yield must still come
             ColonySim.advance(level, c, now + 4 * ColonySim.DAY);
             check(count(c, "cobblestone") > 0, "the quarry gave nothing: " + c.stock.view());
             check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
