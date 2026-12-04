@@ -7,6 +7,7 @@ import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.def.ScheduleDef.Activity;
 import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
+import com.porcupinestudios.ringrealms.sim.Quarry;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
 import com.porcupinestudios.ringrealms.state.BuildOrder;
@@ -58,6 +59,8 @@ public class ActivityGoal extends Goal {
     private int stillTicks;
     /** Where the navigation is taking the body, and the trunk it is on ({@link Routes}), if any. */
     private BlockPos navTarget;
+    /** Fence gates this body opened, to shut once it is past them. */
+    private final java.util.Set<BlockPos> opened = new java.util.HashSet<>();
     private String trunkKey;
     private net.minecraft.world.level.pathfinder.Path trunkPath;
     private Colony colony;
@@ -98,6 +101,7 @@ public class ActivityGoal extends Goal {
         if (cooldown > 0) {
             cooldown--;
         }
+        gates(level);
         if (rescue(level, colony)) {
             return;
         }
@@ -147,6 +151,37 @@ public class ActivityGoal extends Goal {
                     walk(target);
                 }
             }
+        }
+    }
+
+    /** Opens a shut fence gate on the body's way (where it stands or its next step) and shuts those it has passed. */
+    private void gates(ServerLevel level) {
+        var path = body.getNavigation().getPath();
+        if (path != null && !path.isDone()) {
+            for (BlockPos p : new BlockPos[] {body.blockPosition(), path.getNextNodePos()}) {
+                BlockState s = level.getBlockState(p);
+                if (ColonistNavigation.shutGate(s) && !far(p, 2.0)) {
+                    level.setBlock(p, s.setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, true), 10);
+                    level.playSound(null, p, net.minecraft.sounds.SoundEvents.FENCE_GATE_OPEN,
+                            net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+                    opened.add(p.immutable());
+                }
+            }
+        }
+        if (!opened.isEmpty()) {
+            opened.removeIf(p -> {
+                if (!far(p, 2.5)) {
+                    return false;
+                }
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock
+                        && s.getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN)) {
+                    level.setBlock(p, s.setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, false), 10);
+                    level.playSound(null, p, net.minecraft.sounds.SoundEvents.FENCE_GATE_CLOSE,
+                            net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+                }
+                return true;
+            });
         }
     }
 
@@ -201,6 +236,7 @@ public class ActivityGoal extends Goal {
             trunkKey = null;
         }
         navTarget = null;
+        Routes.stats(colony).rescued++;
         BlockPos to = Bodies.standable(level, target != null && !lost ? target : hall.above());
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, body.getX(), body.getY() + 1, body.getZ(),
                 8, 0.3, 0.5, 0.3, 0.02);
@@ -263,10 +299,10 @@ public class ActivityGoal extends Goal {
         navTarget = p;
         trunkKey = null;
         trunkPath = null;
-        Routes.Place place = Routes.placeOf(colony, p);
+        Routes.Place place = Routes.placeOf(level, colony, p);
         int join = sim.joinDistance();
         if (place != null && far(place.anchor(), join)) {
-            Routes.Place here = Routes.placeOf(colony, body.blockPosition());
+            Routes.Place here = Routes.placeOf(level, colony, body.blockPosition());
             if (here == null || !here.key().equals(place.key())) {
                 long now = level.getGameTime();
                 Routes.Trunk trunk = Routes.trunk(colony, place.key(), now, (long) (sim.trunkMaxAgeDays() * ColonySim.DAY));
@@ -328,6 +364,15 @@ public class ActivityGoal extends Goal {
         switch (def.work()) {
             case "farm" -> job = findCell(level, colony, def, this::farmWork);
             case "chop" -> job = findCell(level, colony, def, this::chopWork);
+            case "dig" -> {
+                job = nextDig(level, colony, c, def);
+                if (job != null) {
+                    BlockPos stand = standFor(level, job);
+                    target = stand;
+                    walk(stand);
+                    return;
+                }
+            }
             case "build" -> {
                 if (!colony.builds.isEmpty()) {
                     job = Building.nextPiece(level, colony, colony.builds.get(0)).map(Building.Piece::pos).orElse(null);
@@ -431,6 +476,36 @@ public class ActivityGoal extends Goal {
         return s.getCollisionShape(level, p).isEmpty() && s.getFluidState().isEmpty();
     }
 
+    /** The quarry block to mine next, for this colonist's quarry (its own pick when there are several). */
+    private BlockPos nextDig(ServerLevel level, Colony colony, Colonist c, JobDef def) {
+        ResourceLocation type = def.placeType().orElse(null);
+        var siteDef = type == null ? null : Defs.SITES.entries().get(type);
+        if (siteDef == null || siteDef.dig().isEmpty()) {
+            return null;
+        }
+        List<Site> sites = colony.openSites().stream().filter(s -> s.type.equals(type)).toList();
+        if (sites.isEmpty()) {
+            return null;
+        }
+        Site site = sites.get((int) ((c.id().getLeastSignificantBits() >>> 1) % sites.size()));
+        return Quarry.next(level, colony, site, siteDef.dig().get(), body.blockPosition());
+    }
+
+    /** Where to stand to mine {@code b}: beside it on the same layer, else on the rim above, else on it. */
+    private static BlockPos standFor(ServerLevel level, BlockPos b) {
+        for (int dy = 0; dy <= 1; dy++) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos floor = b.relative(d).above(dy);
+                BlockPos feet = floor.above();
+                if (!level.getBlockState(floor).getCollisionShape(level, floor).isEmpty() && open(level, feet)
+                        && open(level, feet.above())) {
+                    return feet;
+                }
+            }
+        }
+        return b.above();
+    }
+
     private interface CellTest {
         boolean wants(ServerLevel level, Colony colony, BlockPos floor);
     }
@@ -500,6 +575,11 @@ public class ActivityGoal extends Goal {
         switch (def.work()) {
             case "farm" -> harvest(level, colony, floor);
             case "chop" -> chop(level, colony, floor);
+            case "dig" -> {
+                if (Quarry.minable(level, job)) {
+                    Quarry.mine(level, colony, job, body.getMainHandItem());
+                }
+            }
             case "build" -> {
                 if (!colony.builds.isEmpty()) {
                     BuildOrder b = colony.builds.get(0);

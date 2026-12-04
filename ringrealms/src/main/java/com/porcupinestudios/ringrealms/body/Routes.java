@@ -60,6 +60,8 @@ public final class Routes {
         public int learned;
         public int joined;
         public int dropped;
+        /** Bodies put down by {@code ActivityGoal.rescue} because they were stuck or lost. */
+        public int rescued;
     }
 
     private static final Map<UUID, Map<String, Trunk>> TRUNKS = new ConcurrentHashMap<>();
@@ -132,7 +134,7 @@ public final class Routes {
     }
 
     /** The room or site {@code p} is in, with its way in: a room's first door, the site cell nearest its plaque. */
-    public static Place placeOf(Colony colony, BlockPos p) {
+    public static Place placeOf(net.minecraft.server.level.ServerLevel level, Colony colony, BlockPos p) {
         for (Room r : colony.openRooms()) {
             if (p.getX() >= r.min().getX() && p.getX() <= r.max().getX() && p.getZ() >= r.min().getZ()
                     && p.getZ() <= r.max().getZ() && p.getY() >= r.min().getY() - 1 && p.getY() <= r.max().getY() + 1) {
@@ -155,6 +157,13 @@ public final class Routes {
                 }
             }
             if (inside && nearest != null) {
+                var def = com.porcupinestudios.ringrealms.def.Defs.SITES.entries().get(s.type);
+                if (def != null && def.dig().isPresent()) {
+                    // a quarry is entered at the top of its stair, which stays when the rest is dug away
+                    BlockPos top = com.porcupinestudios.ringrealms.sim.Quarry.plan(level, colony, s, def.dig().get())
+                            .entrance();
+                    return new Place("site:" + s.id, top == null ? nearest.above() : top);
+                }
                 return new Place("site:" + s.id, nearest.above());
             }
         }

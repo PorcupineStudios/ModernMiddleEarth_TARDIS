@@ -53,6 +53,11 @@ public class ColonistEntity extends PathfinderMob {
         }
     }
 
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new ColonistNavigation(this, level);
+    }
+
     public static AttributeSupplier.Builder attributes() {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.5)
                 .add(Attributes.FOLLOW_RANGE, 48);

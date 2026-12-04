@@ -250,7 +250,6 @@ public final class ProfessionTests {
             stock(c, Map.of("bread", 200));
             c.seen = true; // with a player near: these bodies only act out the work, so the yield must still come
             ColonySim.advance(level, c, now + 6 * ColonySim.DAY);
-            check(count(c, "cobblestone") > 0, "the quarry gave nothing: " + c.stock.view());
             check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
             check(count(c, "white_wool", "rabbit_hide", "beef", "mutton") > 0, "the pasture gave nothing: "
                     + c.stock.view());
@@ -296,5 +295,88 @@ public final class ProfessionTests {
             until(b.animation().equals("ringrealms:hammer"), "animation '" + b.animation() + "'");
             end(h, c);
         });
+    }
+
+    /** Blocks gone from the test quarry's four known layers. */
+    private static int dugOut(GameTestHelper h) {
+        int removed = 0;
+        for (int x = 5; x <= 9; x++) {
+            for (int z = 5; z <= 9; z++) {
+                for (int y = -3; y <= 0; y++) {
+                    if (h.getLevel().getBlockState(h.absolutePos(new BlockPos(x, y, z))).isAir()) {
+                        removed++;
+                    }
+                }
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * A 5 by 5 quarry over four known layers (the test floor sits just above the world's bottom): stone, an iron ore,
+     * a coal ore, and a water pocket at one side.
+     */
+    static BlockPos quarry(GameTestHelper h, int x0, int z0) {
+        BlockPos plaque = site(h, x0, z0, 5, Blocks.STONE.defaultBlockState(), Blocks.AIR.defaultBlockState());
+        for (int x = x0 + 1; x <= x0 + 5; x++) {
+            for (int z = z0 + 1; z <= z0 + 5; z++) {
+                for (int y = -3; y <= -1; y++) {
+                    h.setBlock(x, y, z, Blocks.STONE);
+                }
+            }
+        }
+        h.setBlock(x0 + 3, -1, z0 + 3, Blocks.IRON_ORE);
+        h.setBlock(x0 + 2, -2, z0 + 4, Blocks.COAL_ORE);
+        h.setBlock(x0 + 5, -2, z0 + 3, Blocks.WATER);
+        h.setBlock(x0 + 3, 1, z0, Blocks.OAK_FENCE_GATE); // the way in, in the north fence
+        return plaque;
+    }
+
+    /**
+     * Unseen, a quarry's owed work is dug for real: the goods are exactly the blocks taken (stone as cobblestone, ore
+     * as raw iron and coal), a stair is left from the plaque down, and the rock round the water is left standing.
+     */
+    @GameTest(template = "field")
+    public static void quarryDigsRealGround(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 1, now, RandomSource.create(17));
+            research(c, "stonecraft");
+            String q = choose(level, c, quarry(h, 4, 4), "site:ringrealms:quarry").getString();
+            check(c.sites.size() == 1, "quarry refused: " + q);
+            var dig = com.porcupinestudios.ringrealms.def.Defs.SITES.entries().get(RingRealms.id("quarry")).dig().get();
+            int dug = com.porcupinestudios.ringrealms.sim.Quarry.digOwed(level, c, c.sites.get(0), dig, 40,
+                    new net.minecraft.world.item.ItemStack(Items.IRON_PICKAXE));
+            int removed = dugOut(h);
+            int goods = c.stock.view().values().stream().mapToInt(Integer::intValue).sum();
+            check(dug == 40 && removed == 40, dug + " dug, " + removed + " blocks gone");
+            check(goods == removed, goods + " goods for " + removed + " blocks: " + c.stock.view());
+            check(count(c, "raw_iron") == 1 && count(c, "cobblestone") == 39, "goods " + c.stock.view());
+            // layer 2 is under way: the rock beside the water stands, the water stays
+            check(level.getBlockState(h.absolutePos(new BlockPos(8, -2, 7))).is(Blocks.STONE)
+                    && level.getBlockState(h.absolutePos(new BlockPos(9, -2, 6))).is(Blocks.STONE),
+                    "the rock beside the water was dug");
+            check(!level.getBlockState(h.absolutePos(new BlockPos(9, -2, 7))).getFluidState().isEmpty(),
+                    "the water is gone");
+            // the simulation digs a quarryman's owed day the same way
+            c.stock.add(mc("bread"), 50);
+            Colonist p = c.living().get(0);
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            check(RingRealms.id("quarryman").equals(p.job), "no quarryman: " + p.job);
+            check(dugOut(h) > removed, "the owed day dug nothing");
+            // the stair: the plaque's corner cell keeps its top block, the next cell round keeps the one below
+            var plan = com.porcupinestudios.ringrealms.sim.Quarry.plan(level, c, c.sites.get(0),
+                    com.porcupinestudios.ringrealms.def.Defs.SITES.entries().get(RingRealms.id("quarry")).dig().get());
+            BlockPos s0 = plan.ring().get(0).atY(plan.top());
+            BlockPos s1 = plan.ring().get(1).atY(plan.top() - 1);
+            check(!level.getBlockState(s0).isAir() && !level.getBlockState(s1).isAir(), "no stair at " + s0 + ", " + s1);
+            check(c.vars.getOrDefault("_dig:" + c.sites.get(0).id, 0.0) < 1, "work still owed though loaded");
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
     }
 }

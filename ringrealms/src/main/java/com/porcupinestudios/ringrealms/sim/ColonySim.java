@@ -541,7 +541,7 @@ public final class ColonySim {
                     healing += units * job.perWorker();
                 }
             } else if (job.atSite()) {
-                siteWork(colony, job, units, days, haul);
+                siteWork(level, colony, job, units, days, haul);
             } else if (job.atRoom()) {
                 roomWork(colony, job, units);
             } else if (job.work().equals("build")) {
@@ -597,7 +597,8 @@ public final class ColonySim {
      * A site's yield for the work done. Each worker at speed 1 tends {@code perWorker} cells; tended cells ripen once
      * a crop cycle. Seen sites are worked by bodies instead, so only their crop clock moves here.
      */
-    private static void siteWork(Colony colony, JobDef job, double units, double days, double haul) {
+    private static void siteWork(ServerLevel level, Colony colony, JobDef job, double units, double days,
+            double haul) {
         ResourceLocation siteType = job.placeType().orElse(null);
         List<Site> sites = colony.openSites().stream().filter(x -> x.type.equals(siteType)).toList();
         SiteTypeDef def = siteType == null ? null : Defs.SITES.entries().get(siteType);
@@ -613,6 +614,21 @@ public final class ColonySim {
             double tended = Math.min(site.cells.size(), job.perWorker() * workers);
             site.workedCells = (int) Math.round(tended);
             site.progress += days;
+            if (def.dig().isPresent()) {
+                // a quarry gives what is really in its ground: bodies mine it, else the work is owed and dug here
+                if (!bodiesWork(colony)) {
+                    SiteTypeDef.Dig dig = def.dig().get();
+                    String k = "_dig:" + site.id;
+                    double owed = colony.vars.getOrDefault(k, 0.0)
+                            + workers * days * dig.blocksPerDay() * Policies.modifier(colony, def.yieldPerk());
+                    int dug = Quarry.digOwed(level, colony, site, dig, (int) Math.min(Math.floor(owed), dig.maxPerStep()),
+                            job.tool().map(t -> new net.minecraft.world.item.ItemStack(
+                                    net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
+                                    .orElse(net.minecraft.world.item.ItemStack.EMPTY));
+                    colony.vars.put(k, Math.min(owed - dug, 8.0 * dig.maxPerStep())); // dug out or unloaded: don't hoard
+                }
+                continue;
+            }
             // only farmers' and foresters' bodies really harvest; other land work yields as if unseen
             if (bodiesWork(colony) && (job.work().equals("farm") || job.work().equals("chop"))) {
                 continue;

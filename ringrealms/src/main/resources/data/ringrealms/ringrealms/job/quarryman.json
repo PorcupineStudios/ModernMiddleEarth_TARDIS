@@ -3,7 +3,7 @@
   "skill": "mining",
   "stat": "strength",
   "place": "site:ringrealms:quarry",
-  "work": "tend",
+  "work": "dig",
   "per_worker": 12,
   "priority": 35,
   "animation": "ringrealms:pickaxe",

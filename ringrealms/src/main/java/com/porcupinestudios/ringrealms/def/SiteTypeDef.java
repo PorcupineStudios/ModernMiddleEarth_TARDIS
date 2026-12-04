@@ -20,12 +20,14 @@ import net.minecraft.resources.ResourceLocation;
  *               {@code crop_from_cells} is set)
  * @param cropFromCells farms: yields come from the crops growing in the cells
  * @param category, description, icon, policies, minLevel as for rooms ({@link RoomTypeDef})
+ * @param dig a quarry: its ground is dug for real ({@code sim/Quarry}) instead of yielding by the numbers
  * @param yieldPerk the colony modifier its yields are multiplied by (research perks and policies), {@code farm_yield}
  *                  unless set
  */
 public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDef.Requirement> requires, int rank,
         double cycleDays, List<Yield> yields, boolean cropFromCells, ResourceLocation category, String description,
-        Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel, String yieldPerk) {
+        Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel, String yieldPerk,
+        Optional<Dig> dig) {
     public static final Codec<SiteTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(SiteTypeDef::name),
             Codec.INT.optionalFieldOf("min_area", 9).forGetter(SiteTypeDef::minArea),
@@ -41,8 +43,22 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
             ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(SiteTypeDef::icon),
             ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(SiteTypeDef::policies),
             Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel),
-            Codec.STRING.optionalFieldOf("yield_perk", "farm_yield").forGetter(SiteTypeDef::yieldPerk))
+            Codec.STRING.optionalFieldOf("yield_perk", "farm_yield").forGetter(SiteTypeDef::yieldPerk),
+            Dig.CODEC.optionalFieldOf("dig").forGetter(SiteTypeDef::dig))
             .apply(i, SiteTypeDef::new));
+
+    /**
+     * @param maxDepth layers dug below the floor
+     * @param blocksPerDay blocks a worker at speed 1 digs a day when nobody is watching (owed work)
+     * @param maxPerStep most owed blocks dug in one step (so a long absence doesn't stall the server)
+     */
+    public record Dig(int maxDepth, double blocksPerDay, int maxPerStep) {
+        public static final Codec<Dig> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("max_depth", 24).forGetter(Dig::maxDepth),
+                Codec.DOUBLE.optionalFieldOf("blocks_per_day", 48.0).forGetter(Dig::blocksPerDay),
+                Codec.INT.optionalFieldOf("max_per_step", 256).forGetter(Dig::maxPerStep))
+                .apply(i, Dig::new));
+    }
 
     public record Yield(net.minecraft.resources.ResourceLocation item, double perCell) {
         public static final Codec<Yield> CODEC = RecordCodecBuilder.create(i -> i.group(

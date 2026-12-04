@@ -9,31 +9,13 @@
     }
   ],
   "rank": 1,
-  "cycle_days": 1,
-  "yields": [
-    {
-      "item": "minecraft:cobblestone",
-      "per_cell": 0.5
-    },
-    {
-      "item": "minecraft:coal",
-      "per_cell": 0.05
-    },
-    {
-      "item": "minecraft:flint",
-      "per_cell": 0.03
-    },
-    {
-      "item": "minecraft:raw_iron",
-      "per_cell": 0.02
-    },
-    {
-      "item": "minecraft:raw_copper",
-      "per_cell": 0.02
-    }
-  ],
   "category": "ringrealms:land",
   "icon": "minecraft:iron_pickaxe",
-  "description": "Quarrymen cut stone from bare rock, and find coal and ore in it.",
-  "yield_perk": "quarry_yield"
+  "description": "Quarrymen dig the fenced ground layer by layer, leaving a stair along the fence; it gives whatever stone and ore is really there.",
+  "yield_perk": "quarry_yield",
+  "dig": {
+    "max_depth": 24,
+    "blocks_per_day": 48,
+    "max_per_step": 256
+  }
 }

@@ -196,13 +196,23 @@ public final class Places {
                 unmark(colony, s.marker);
                 continue;
             }
-            SiteScan.Result scan = scanSite(level, s.marker);
-            if (scan.unloaded()) {
-                continue;
-            }
             SiteTypeDef t = Defs.SITES.entries().get(s.type);
             if (t == null) {
                 colony.edit(s.id).problem = "its type " + s.type + " no longer exists";
+                continue;
+            }
+            if (t.dig().isPresent()) {
+                // a quarry's ground is meant to go: it keeps the shape it was registered with, only locks apply
+                var lock = BuildingTypes.lock(colony, "site", s.type, t.policies(), t.minLevel());
+                if (lock != null && !lock.getString().isEmpty()) {
+                    colony.edit(s.id).problem = lock.getString();
+                } else {
+                    clearProblem(colony, s.id);
+                }
+                continue;
+            }
+            SiteScan.Result scan = scanSite(level, s.marker);
+            if (scan.unloaded()) {
                 continue;
             }
             BuildingTypes.Choice ch = BuildingTypes.site(colony, s.type, t, scan);

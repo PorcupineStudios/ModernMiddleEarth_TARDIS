@@ -290,4 +290,43 @@ public final class BodyTests {
             end(h, c);
         });
     }
+
+    /** A quarryman's body mines the pit for real, then climbs out by the stair when sent elsewhere. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 2400)
+    public static void quarrymanDigsAndClimbsOut(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "quarryman", 34);
+        c.research.done.add(RingRealms.id("stonecraft"));
+        String msg = choose(level, c, ProfessionTests.quarry(h, 4, 4), "site:ringrealms:quarry").getString();
+        check(c.sites.size() == 1, "quarry refused: " + msg);
+        var dig = com.porcupinestudios.ringrealms.def.Defs.SITES.entries().get(RingRealms.id("quarry")).dig().get();
+        int dug = com.porcupinestudios.ringrealms.sim.Quarry.digOwed(level, c, c.sites.get(0), dig, 60,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+        check(dug == 60, "dug " + dug);
+        BlockPos stove = kitchen(h, c);
+        int before = c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone"));
+        hour(level, 2);
+        Bodies.sync(level, c);
+        BlockPos bottom = h.absolutePos(new BlockPos(7, -1, 7));
+        ColonistEntity b = body(level, c, bottom);
+        b.teleportTo(bottom.getX() + 0.5, bottom.getY(), bottom.getZ() + 0.5);
+        int[] phase = {0};
+        h.succeedWhen(() -> {
+            if (phase[0] == 0) {
+                p.job = RingRealms.id("quarryman");
+                until(c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone")) >= before + 3,
+                        "mined " + (c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone")) - before));
+                phase[0] = 1;
+                b.teleportTo(bottom.getX() + 0.5, bottom.getY(), bottom.getZ() + 0.5);
+                Routes.stats(c).rescued = 0;
+            }
+            p.job = RingRealms.id("cook");
+            until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5, "still in the pit at "
+                    + b.blockPosition());
+            check(Routes.stats(c).rescued == 0, "it had to be lifted out");
+            end(h, c);
+        });
+    }
 }
