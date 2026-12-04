@@ -1,0 +1,26 @@
+{
+  "name": "Bree-land",
+  "biomes": [
+    "lotr_port:breeland",
+    "lotr_port:chetwood",
+    "lotr_port:chetwood_deepwood",
+    "lotr_port:midgewater",
+    "lotr_port:midgewater_fens"
+  ],
+  "goods": [
+    "lotr_port:ale"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:wheat": 3
+        },
+        "produces": {
+          "lotr_port:ale": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

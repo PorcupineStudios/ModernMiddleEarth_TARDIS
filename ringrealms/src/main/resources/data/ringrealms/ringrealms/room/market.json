@@ -1,0 +1,31 @@
+{
+  "name": "Market",
+  "kind": "work",
+  "min_floor": 9,
+  "requires": [
+    {
+      "block": "minecraft:barrel",
+      "count": 1
+    },
+    {
+      "block": "minecraft:lectern",
+      "count": 1
+    }
+  ],
+  "rank": 2,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:emerald",
+  "description": "Merchants keep the colony's prices here. The owner buys, sells, donates and takes at its stall, and caravans trade at it.",
+  "optional": [
+    {
+      "name": "Scales (a lantern)",
+      "block": "minecraft:lantern",
+      "quality": 6
+    },
+    {
+      "name": "Awning (banners)",
+      "block": "#minecraft:banners",
+      "quality": 6
+    }
+  ]
+}

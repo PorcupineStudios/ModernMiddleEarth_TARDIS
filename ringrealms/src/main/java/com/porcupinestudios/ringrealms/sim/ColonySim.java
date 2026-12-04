@@ -22,6 +22,7 @@ import com.porcupinestudios.ringrealms.state.Colony;
 import com.porcupinestudios.ringrealms.state.Memory;
 import com.porcupinestudios.ringrealms.state.NeedState;
 import com.porcupinestudios.ringrealms.state.Room;
+import com.porcupinestudios.ringrealms.state.Stock;
 import com.porcupinestudios.ringrealms.state.Site;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,9 +63,14 @@ public final class ColonySim {
         SOURCES.put(need, source);
     }
 
+    /** Most steps one call to {@link #advance} runs; longer gaps take longer steps. */
+    public static final long MAX_STEPS = 2000;
+
     /** Runs steps up to {@code now}, at most one period each (fast-forwards and catch-up go through here). */
     public static void advance(ServerLevel level, Colony colony, long now) {
         long period = Math.max(20, Defs.settings().sim().periodTicks());
+        // a very long gap (a colony in a dimension nobody loaded for a year) is covered in fewer, longer steps
+        period = Math.max(period, (now - colony.lastStep) / MAX_STEPS);
         while (now - colony.lastStep > period) {
             step(level, colony, colony.lastStep + period);
         }
@@ -78,14 +84,25 @@ public final class ColonySim {
         if (dt <= 0) {
             return;
         }
+        Events.at(now);
+        Regions.locate(level, colony);
+        try {
+            stepAt(level, colony, now, dt);
+        } finally {
+            Events.at(-1);
+        }
+    }
+
+    private static void stepAt(ServerLevel level, Colony colony, long now, long dt) {
         double days = dt / (double) DAY;
         Settings s = Defs.settings();
         RandomSource random = RandomSource.create(colony.id().getLeastSignificantBits() ^ now);
         boolean recheck = colony.steps % Math.max(1, s.sim().recheckPeriods()) == 0;
-        if (recheck && !colony.seen) {
+        if (recheck) {
             Places.recheck(level, colony);
         }
         ageing(level, colony, now);
+        forgetDead(colony, now, s);
         Assign.homes(colony);
         Assign.jobs(colony);
         for (Colonist c : colony.colonists) {
@@ -103,8 +120,11 @@ public final class ColonySim {
             }
         }
         work(level, colony, now, days, s);
+        Society.step(level, colony, now, days, s, random);
+        Market.days(colony, days);
+        Caravans.step(level, colony, now);
         immigration(level, colony, now, s, random);
-        runRules(colony, now);
+        runRules(level, colony, now);
         levelUp(level, colony);
         colony.lastStep = now;
         colony.steps++;
@@ -122,6 +142,12 @@ public final class ColonySim {
                 die(level, colony, c, now, "old age");
             }
         }
+    }
+
+    /** The dead stay in the colony's records for {@code forget_dead_days}, then only in the history log. */
+    private static void forgetDead(Colony colony, long now, Settings s) {
+        long keep = (long) (s.sim().forgetDeadDays() * DAY);
+        colony.colonists.removeIf(c -> !c.alive && now - c.died > keep);
     }
 
     public static void die(ServerLevel level, Colony colony, Colonist c, long now, String cause) {
@@ -210,7 +236,7 @@ public final class ColonySim {
     }
 
     private static boolean hasRoom(Colony colony, String kind) {
-        for (Room r : colony.rooms) {
+        for (Room r : colony.openRooms()) {
             RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
             if (t != null && t.kind().equals(kind)) {
                 return true;
@@ -283,6 +309,18 @@ public final class ColonySim {
                 / Math.max(0.1, race.foodPerDay()) / Math.max(0.1, Policies.modifier(colony, "food_use"));
         if (binge) {
             perPoint *= 0.5;
+        }
+        // food in their own pack first (a meal a player gave them), then the stores
+        for (int i = Colonist.PACK; i < Colonist.INVENTORY_SIZE && value < upTo; i++) {
+            ItemStack own = c.inventory.get(i);
+            FoodProperties f = own.isEmpty() ? null : own.get(DataComponents.FOOD);
+            while (f != null && f.nutrition() > 0 && value < upTo && !own.isEmpty()) {
+                own.shrink(1);
+                value += f.nutrition() * perPoint;
+            }
+            if (own.isEmpty()) {
+                c.inventory.set(i, ItemStack.EMPTY);
+            }
         }
         for (Map.Entry<ResourceLocation, Integer> f : foods(colony)) {
             while (value < upTo && colony.stock.take(f.getKey(), 1) == 1) {
@@ -368,6 +406,14 @@ public final class ColonySim {
         }
         if (c.state.equals("sick")) {
             hold(held, com.porcupinestudios.ringrealms.RingRealms.id("sick"), 1);
+        }
+        for (ResourceLocation t : Society.thoughts(colony, c, Defs.settings())) {
+            hold(held, t, 1);
+        }
+        // the thought of the home they live in (a house of their own, a crowded dormitory)
+        if (c.home >= 0) {
+            colony.room(c.home).map(r -> Defs.ROOMS.entries().get(r.type())).flatMap(t -> t == null
+                    ? java.util.Optional.empty() : t.thought()).ifPresent(t -> hold(held, t, 1));
         }
         return held;
     }
@@ -476,6 +522,10 @@ public final class ColonySim {
             }
         }
         double haul = Math.min(s.work().haulMax(), s.work().haulBase() + haulers * s.work().haulPerWorker());
+        double operators = 0;
+        double oilings = 0;
+        double healing = 0;
+        List<Research.Contribution> scholars = new ArrayList<>();
         for (Map.Entry<ResourceLocation, List<Colonist>> e : byJob.entrySet()) {
             JobDef job = Defs.JOBS.entries().get(e.getKey());
             if (job == null) {
@@ -487,15 +537,29 @@ public final class ColonySim {
                 units += sp * days;
                 if (sp > 0) {
                     gainSkill(colony, c, job, days, s);
+                    if (job.work().equals("research") && hasPlace(colony, job)) {
+                        scholars.add(new Research.Contribution(c.who.race(), sp * days * job.perWorker()));
+                    } else if (job.work().equals("operate") && c.working()) {
+                        operators += 1;
+                    }
                 }
             }
             if (units <= 0) {
                 continue;
             }
-            if (job.atSite()) {
-                siteWork(colony, job, units, days, haul);
+            if (job.work().equals("research") || job.work().equals("operate") || job.work().equals("guard")
+                    || job.work().equals("judge") || job.work().equals("handle") || job.work().equals("trade")) {
+                continue;
+            } else if (job.work().equals("repair")) {
+                oilings += units * job.perWorker();
+            } else if (job.work().equals("heal")) {
+                if (hasPlace(colony, job)) {
+                    healing += units * job.perWorker();
+                }
+            } else if (job.atSite()) {
+                siteWork(level, colony, job, units, days, haul);
             } else if (job.atRoom()) {
-                roomWork(colony, job, units);
+                roomWork(level, colony, e.getKey(), job, units);
             } else if (job.work().equals("build")) {
                 Building.earn(colony, units * s.work().buildPerDay());
             }
@@ -503,6 +567,41 @@ public final class ColonySim {
         if (!colony.seen) {
             Building.placeOwed(level, colony);
         }
+        if (healing > 0) {
+            heal(colony, healing);
+        }
+        if (!scholars.isEmpty()) {
+            Research.work(level, colony, scholars, now);
+        }
+        if (!colony.machines.isEmpty()) {
+            Machines.step(level, colony, operators, oilings, days);
+        }
+        Logistics.step(level, colony, days);
+        Chests.sync(level, colony);
+    }
+
+    /** Healers' work: health shared out among the hurt, the worst first, none past full. */
+    static void heal(Colony colony, double points) {
+        List<Colonist> hurt = new ArrayList<>(colony.colonists.stream().filter(c -> c.alive && c.health < 100)
+                .toList());
+        hurt.sort(java.util.Comparator.comparingDouble(c -> c.health));
+        for (int i = 0; i < hurt.size() && points > 0; i++) {
+            Colonist c = hurt.get(i);
+            double share = points / (hurt.size() - i);
+            double give = Math.min(share, 100 - c.health);
+            c.health += give;
+            points -= give;
+        }
+    }
+
+    /** Whether the colony has a place of the job's room or site type. */
+    private static boolean hasPlace(Colony colony, JobDef job) {
+        ResourceLocation t = job.placeType().orElse(null);
+        if (t == null) {
+            return true;
+        }
+        return job.atRoom() ? colony.openRooms().stream().anyMatch(r -> r.type().equals(t))
+                : colony.openSites().stream().anyMatch(x -> x.type.equals(t));
     }
 
     private static void gainSkill(Colony colony, Colonist c, JobDef job, double workDays, Settings s) {
@@ -516,27 +615,105 @@ public final class ColonySim {
      * A site's yield for the work done. Each worker at speed 1 tends {@code perWorker} cells; tended cells ripen once
      * a crop cycle. Seen sites are worked by bodies instead, so only their crop clock moves here.
      */
-    private static void siteWork(Colony colony, JobDef job, double units, double days, double haul) {
+    private static void siteWork(ServerLevel level, Colony colony, JobDef job, double units, double days,
+            double haul) {
         ResourceLocation siteType = job.placeType().orElse(null);
-        List<Site> sites = colony.sites.stream().filter(x -> x.type.equals(siteType)).toList();
+        List<Site> sites = colony.openSites().stream().filter(x -> x.type.equals(siteType)).toList();
         SiteTypeDef def = siteType == null ? null : Defs.SITES.entries().get(siteType);
         if (sites.isEmpty() || def == null || days <= 0) {
             return;
         }
-        double workers = units / days / sites.size();
+        // workers spread over the sites by how many each fits (its plaque may limit it)
+        double all = units / days;
+        double fits = sites.stream().mapToInt(x -> Assign.siteCapacity(colony, x, job)).sum();
         double cycle = Math.max(0.05, def.cycleDays());
         for (Site site : sites) {
+            double workers = fits <= 0 ? 0 : all * Assign.siteCapacity(colony, site, job) / fits;
             double tended = Math.min(site.cells.size(), job.perWorker() * workers);
             site.workedCells = (int) Math.round(tended);
             site.progress += days;
-            if (bodiesWork(colony)) {
+            if (def.dig().isPresent()) {
+                // a quarry gives what is really in its ground: bodies mine it, else the work is owed and dug here
+                if (!bodiesWork(colony)) {
+                    SiteTypeDef.Dig dig = def.dig().get();
+                    String k = "_dig:" + site.id;
+                    double owed = colony.vars.getOrDefault(k, 0.0)
+                            + workers * days * dig.blocksPerDay() * Policies.modifier(colony, def.yieldPerk());
+                    int dug = Quarry.digOwed(level, colony, site, dig, (int) Math.min(Math.floor(owed), dig.maxPerStep()),
+                            job.tool().map(t -> new net.minecraft.world.item.ItemStack(
+                                    net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
+                                    .orElse(net.minecraft.world.item.ItemStack.EMPTY));
+                    colony.vars.put(k, Math.min(owed - dug, 8.0 * dig.maxPerStep())); // dug out or unloaded: don't hoard
+                }
+                continue;
+            }
+            if (def.herd().isPresent()) {
+                // a pasture gives what its real animals give: bodies tend and butcher them while seen, else the
+                // work is owed and done here (its chunks kept loaded so the animals are there)
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                SiteTypeDef.Herd herd = def.herd().get();
+                boolean butcher = job.work().equals("butcher");
+                String k = "_herd:" + job.work() + ":" + site.id;
+                double perDay = butcher ? herd.slaughterPerDay() : herd.tendPerDay();
+                double owed = colony.vars.getOrDefault(k, 0.0)
+                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
+                if (Herds.ready(level, site)) {
+                    if (!butcher) {
+                        Herds.regrow(level, site, days);
+                    }
+                    owed -= Herds.work(level, colony, site, herd, butcher, (int) Math.min(Math.floor(owed), 64));
+                }
+                colony.vars.put(k, Math.min(owed, Math.max(1, perDay))); // nothing to do: don't hoard
+                continue;
+            }
+            if (def.fish().isPresent() || def.hive().isPresent()) {
+                // a fishery's catch is rolled at its real water, an apiary's honey taken from hives the bees filled
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                String k = "_gather:" + site.id;
+                double perDay = def.fish().map(SiteTypeDef.Fish::catchesPerDay)
+                        .orElseGet(() -> def.hive().get().harvestsPerDay());
+                double owed = colony.vars.getOrDefault(k, 0.0)
+                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
+                int n = (int) Math.min(Math.floor(owed), 64);
+                if (def.fish().isPresent()) {
+                    if (n > 0 && Fields.load(level, site)[0]) {
+                        owed -= Gather.fish(level, colony, site, def.fish().get(), job.tool().map(t ->
+                                new net.minecraft.world.item.ItemStack(
+                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
+                                .orElse(net.minecraft.world.item.ItemStack.EMPTY), n);
+                    }
+                } else if (Herds.ready(level, site)) {
+                    owed -= Gather.hives(level, colony, site, def.hive().get(), n);
+                }
+                colony.vars.put(k, Math.min(owed, Math.max(1, perDay)));
+                continue;
+            }
+            if (job.work().equals("farm") || job.work().equals("chop")) {
+                // farms and forestries give what is really reaped and felled: bodies do it while seen, else the
+                // owed cells are worked in the world here (its chunks loaded for it)
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                String k = "_owed:" + site.id;
+                double owed = colony.vars.getOrDefault(k, 0.0) + tended * days / cycle;
+                boolean[] ground = Fields.load(level, site);
+                if (ground[0]) {
+                    // unwatched land is grown by the clock (its chunks are mostly unloaded, so the game doesn't)
+                    Fields.grow(level, site, def, days * Policies.modifier(colony, def.yieldPerk()), level.random);
+                    owed -= Fields.work(level, colony, site, job.work(), (int) Math.floor(owed));
+                }
+                colony.vars.put(k, Math.min(owed, site.cells.size()));
                 continue;
             }
             List<SiteTypeDef.Yield> yields = def.yields();
             if (def.cropFromCells() && site.crop != null) {
                 yields = Defs.crop(site.crop).map(CropDef::yields).orElse(yields);
             }
-            double ripe = tended * days / cycle * haul;
+            double ripe = tended * days / cycle * haul * Policies.modifier(colony, def.yieldPerk());
             for (SiteTypeDef.Yield y : yields) {
                 give(colony, "_site:" + site.id + ":" + y.item(), y.item(), ripe * y.perCell());
             }
@@ -551,45 +728,59 @@ public final class ColonySim {
         colony.stock.add(item, whole);
     }
 
-    /** A room job: batches a day of its recipes, while inputs last and the targets aren't met. */
-    private static void roomWork(Colony colony, JobDef job, double units) {
+    /**
+     * A room job: batches a day of its recipes, while inputs last and the targets aren't met, in turn over its rooms.
+     * Each room works from its own depot: inputs couriers brought, outputs left for them to take.
+     */
+    private static void roomWork(ServerLevel level, Colony colony, ResourceLocation jobId, JobDef job,
+            double units) {
         ResourceLocation roomType = job.placeType().orElse(null);
-        if (colony.rooms.stream().noneMatch(r -> r.type().equals(roomType))) {
+        List<Room> rooms = colony.openRooms().stream().filter(r -> r.type().equals(roomType)).toList();
+        if (rooms.isEmpty()) {
             return;
         }
         double batches = units * job.perWorker() + colony.vars.getOrDefault("_carry:" + job.name(), 0.0);
         int whole = (int) Math.floor(batches);
         colony.vars.put("_carry:" + job.name(), batches - whole);
+        int turn = (int) (colony.vars.getOrDefault("_turn:" + job.name(), 0.0) % rooms.size());
         for (int b = 0; b < whole; b++) {
             boolean made = false;
-            for (JobDef.Recipe r : job.recipes()) {
-                if (targetMet(colony, r) || !has(colony, r.consumes())) {
+            for (int k = 0; k < rooms.size() && !made; k++) {
+                Room room = rooms.get(turn++ % rooms.size());
+                Stock depot = Logistics.depot(colony, room);
+                if (Logistics.full(level, colony, Logistics.key(room))) {
                     continue;
                 }
-                r.consumes().forEach((item, n) -> colony.stock.take(item, n));
-                r.produces().forEach((item, n) -> colony.stock.add(item, n));
-                made = true;
-                break;
+                for (JobDef.Recipe r : Regions.recipes(colony, jobId, job)) {
+                    if (targetMet(colony, r) || !has(depot, r.consumes())) {
+                        continue;
+                    }
+                    r.consumes().forEach((item, n) -> depot.take(item, n));
+                    r.produces().forEach((item, n) -> depot.add(item, n));
+                    made = true;
+                    break;
+                }
             }
             if (!made) {
                 break;
             }
         }
+        colony.vars.put("_turn:" + job.name(), (double) (turn % rooms.size()));
     }
 
     private static boolean targetMet(Colony colony, JobDef.Recipe r) {
         for (Map.Entry<ResourceLocation, Integer> out : r.produces().entrySet()) {
             int target = colony.targets.getOrDefault(out.getKey(), r.keep().orElse(-1));
-            if (target < 0 || colony.stock.count(out.getKey()) < target) {
+            if (target < 0 || Logistics.total(colony, out.getKey()) < target) {
                 return false;
             }
         }
         return true;
     }
 
-    private static boolean has(Colony colony, Map<ResourceLocation, Integer> items) {
+    private static boolean has(Stock stock, Map<ResourceLocation, Integer> items) {
         for (Map.Entry<ResourceLocation, Integer> e : items.entrySet()) {
-            if (colony.stock.count(e.getKey()) < e.getValue()) {
+            if (stock.count(e.getKey()) < e.getValue()) {
                 return false;
             }
         }
@@ -626,11 +817,14 @@ public final class ColonySim {
         });
     }
 
-    private static void runRules(Colony colony, long now) {
+    private static void runRules(ServerLevel level, Colony colony, long now) {
         if (colony.programs.isEmpty()) {
             return;
         }
-        ColonyRuleContext ctx = new ColonyRuleContext(colony, now);
+        var world = level.getServer().overworld();
+        // the day time at this step (catch-up steps are in the past)
+        ColonyRuleContext ctx = new ColonyRuleContext(level, colony, now,
+                world.getDayTime() - (world.getGameTime() - now));
         for (RuleProgram p : colony.programs) {
             if (colony.steps % Math.max(1, p.everyPeriods()) == 0 && RuleCheck.allowed(colony, p) == null) {
                 p.run(ctx);
@@ -644,7 +838,7 @@ public final class ColonySim {
         for (LevelDef l : Defs.levels()) {
             boolean ok = pop >= l.population();
             for (Map.Entry<ResourceLocation, Integer> r : l.rooms().entrySet()) {
-                long n = colony.rooms.stream().filter(x -> x.type().equals(r.getKey())).count();
+                long n = colony.openRooms().stream().filter(x -> x.type().equals(r.getKey())).count();
                 ok &= n >= r.getValue();
             }
             if (ok) {

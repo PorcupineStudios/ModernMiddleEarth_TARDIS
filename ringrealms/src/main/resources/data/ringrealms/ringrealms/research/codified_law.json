@@ -1,0 +1,22 @@
+{
+  "name": "Codified law",
+  "description": "Written law, a council of elders and courts with judges. Closes Common custom.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 120,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "excludes": [
+    "ringrealms:common_custom"
+  ],
+  "unlocks": [
+    "policy:ringrealms:council",
+    "policy:ringrealms:court",
+    "job:ringrealms:judge",
+    "room:ringrealms:courthouse"
+  ],
+  "perks": {
+    "safety": 1.1
+  }
+}

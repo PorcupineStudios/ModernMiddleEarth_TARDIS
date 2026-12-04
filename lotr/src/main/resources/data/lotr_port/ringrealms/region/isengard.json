@@ -1,0 +1,24 @@
+{
+  "name": "Isengard",
+  "biomes": [
+    "lotr_port:nan_curunir",
+    "lotr_port:rohan_uruk_highlands"
+  ],
+  "goods": [
+    "lotr_port:uruk_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 1,
+          "minecraft:coal": 3
+        },
+        "produces": {
+          "lotr_port:uruk_steel_ingot": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

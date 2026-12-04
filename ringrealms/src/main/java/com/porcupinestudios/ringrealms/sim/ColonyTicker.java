@@ -53,6 +53,10 @@ public final class ColonyTicker {
                 ColonySim.advance(level, colony, now);
                 all.setDirty();
             }
+            // a watched colony's chests show its goods, and what players put in or take out is counted
+            if (colony.seen && now % Math.max(20, Defs.settings().logistics().syncTicks()) == 0) {
+                Chests.sync(level, colony);
+            }
             if (colony.seen && RRConfig.BODIES.get()) {
                 Bodies.sync(level, colony);
             } else if (colony.seen) {

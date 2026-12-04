@@ -26,3 +26,18 @@ neoForge {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete file('run/world') }
 }
+
+// Create (optional, never compiled against): the Create patch is a data pack Ring Realms turns on when Create is
+// loaded (sim/CreateCompat). Dev runs and the GameTest server load Create only with -PwithCreate; CI runs the
+// Ring Realms GameTests that way so the patch is tested.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    if (project.hasProperty('withCreate')) {
+        runtimeOnly "maven.modrinth:create:${create_version}"
+    }
+}

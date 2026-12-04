@@ -1,0 +1,25 @@
+{
+  "name": "Rivendell",
+  "biomes": [
+    "lotr_port:rivendell",
+    "lotr_port:rivendell_hills",
+    "lotr_port:imladris_autumn_woods"
+  ],
+  "goods": [
+    "lotr_port:miruvor"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:honey_bottle": 1,
+          "minecraft:apple": 2
+        },
+        "produces": {
+          "lotr_port:miruvor": 1
+        },
+        "keep": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Dorwinion",
+  "biomes": [
+    "lotr_port:dorwinion",
+    "lotr_port:dorwinion_hills"
+  ],
+  "goods": [
+    "lotr_port:red_wine"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "lotr_port:red_grapes": 3,
+          "minecraft:glass_bottle": 1
+        },
+        "produces": {
+          "lotr_port:red_wine": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

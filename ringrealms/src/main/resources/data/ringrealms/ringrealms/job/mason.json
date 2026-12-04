@@ -1,0 +1,51 @@
+{
+  "name": "Mason",
+  "skill": "masonry",
+  "stat": "strength",
+  "place": "room:ringrealms:masonry",
+  "work": "tend",
+  "per_worker": 16,
+  "priority": 35,
+  "animation": "ringrealms:hammer",
+  "tool": "minecraft:iron_pickaxe",
+  "station": "minecraft:stonecutter",
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:cobblestone": 8,
+        "minecraft:coal": 1
+      },
+      "produces": {
+        "minecraft:stone": 8
+      },
+      "keep": 64
+    },
+    {
+      "consumes": {
+        "minecraft:stone": 4
+      },
+      "produces": {
+        "minecraft:stone_bricks": 4
+      },
+      "keep": 128
+    },
+    {
+      "consumes": {
+        "minecraft:cobblestone": 3
+      },
+      "produces": {
+        "minecraft:cobblestone_wall": 3
+      },
+      "keep": 16
+    },
+    {
+      "consumes": {
+        "minecraft:stone_bricks": 3
+      },
+      "produces": {
+        "minecraft:stone_brick_stairs": 4
+      },
+      "keep": 32
+    }
+  ]
+}

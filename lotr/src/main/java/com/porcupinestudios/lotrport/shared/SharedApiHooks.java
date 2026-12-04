@@ -32,6 +32,9 @@ public final class SharedApiHooks {
         // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
         modBus.addListener((RegisterProvidersEvent event) -> event.wind(
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // Middle-earth's roads for Ring Realms' caravans: map roads and road works; caravans wear road works.
+        modBus.addListener((RegisterProvidersEvent event) -> event.road(
+                new com.porcupinestudios.lotrport.road.CaravanRoads()));
         // Middle-earth's seasons are the Shire Reckoning's (season/Seasons).
         modBus.addListener(com.porcupinestudios.lotrport.season.Seasons::providers);
         // Middle-earth's days and years for the shared clock: 48000-tick days, the Shire Reckoning's year, the sun's

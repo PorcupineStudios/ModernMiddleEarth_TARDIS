@@ -1,0 +1,10 @@
+{
+  "name": "Honest",
+  "chance": 0.1,
+  "group": "honesty",
+  "modifiers": {
+    "crime": 0.3,
+    "corruptibility": 0.2
+  },
+  "morality_per_day": 0.003
+}

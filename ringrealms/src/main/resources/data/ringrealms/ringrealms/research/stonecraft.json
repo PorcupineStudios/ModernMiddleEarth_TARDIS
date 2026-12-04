@@ -1,0 +1,11 @@
+{
+  "name": "Stonecraft",
+  "description": "Cutting and dressing stone: quarries and masonries.",
+  "lane": "industry",
+  "tier": 1,
+  "cost": 40,
+  "unlocks": [
+    "site:ringrealms:quarry",
+    "room:ringrealms:masonry"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Pasture",
+  "min_area": 25,
+  "max_area": 2048,
+  "requires": [
+    {
+      "block": "minecraft:grass_block",
+      "count": 16
+    },
+    {
+      "block": "minecraft:hay_block"
+    }
+  ],
+  "rank": 1,
+  "category": "ringrealms:land",
+  "icon": "minecraft:hay_block",
+  "description": "Herders shear, milk and breed the animals you pen here; butchers take those over the keep.",
+  "yield_perk": "herd_yield",
+  "herd": {
+    "keep": 4,
+    "breed_up_to": 12,
+    "tend_per_day": 24,
+    "slaughter_per_day": 6,
+    "collect": [
+      {
+        "entity": "minecraft:cow",
+        "takes": "minecraft:bucket",
+        "gives": "minecraft:milk_bucket",
+        "every_days": 1
+      },
+      {
+        "entity": "minecraft:goat",
+        "takes": "minecraft:bucket",
+        "gives": "minecraft:milk_bucket",
+        "every_days": 1
+      }
+    ]
+  }
+}

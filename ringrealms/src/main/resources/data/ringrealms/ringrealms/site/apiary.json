@@ -1,0 +1,22 @@
+{
+  "name": "Apiary",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "#minecraft:beehives",
+      "count": 2
+    }
+  ],
+  "rank": 1,
+  "category": "ringrealms:food",
+  "icon": "minecraft:honeycomb",
+  "description": "Beekeepers take honeycomb from the hives your bees have filled.",
+  "yield_perk": "farm_yield",
+  "hive": {
+    "gives": {
+      "minecraft:honeycomb": 3
+    },
+    "harvests_per_day": 24
+  }
+}

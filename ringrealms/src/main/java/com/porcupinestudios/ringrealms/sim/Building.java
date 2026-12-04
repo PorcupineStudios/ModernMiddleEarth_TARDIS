@@ -25,10 +25,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.LevelResource;
@@ -147,9 +151,45 @@ public final class Building {
         return Mirror.NONE;
     }
 
+    /**
+     * The item a piece costs; AIR for pieces that come with another (a door's upper half, a bed's head, a tall
+     * plant's top) or that no item places (water, fire): those are put up free with their partner, or skipped.
+     */
     public static Item item(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            return Items.AIR;
+        }
+        if (state.hasProperty(BlockStateProperties.BED_PART)
+                && state.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) {
+            return Items.AIR;
+        }
         return state.getBlock().asItem();
     }
+
+    /** Whether a piece is up: its block stands there (its shape and connections are the world's business). */
+    public static boolean standing(ServerLevel level, Piece p) {
+        return level.getBlockState(p.pos()).is(p.state().getBlock());
+    }
+
+    /** The half put up free with a piece: a door's (or tall plant's) top, a bed's head. */
+    static Optional<Piece> partner(Piece p) {
+        BlockState s = p.state();
+        if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {
+            return Optional.of(new Piece(p.pos().above(),
+                    s.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER)));
+        }
+        if (s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT
+                && s.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return Optional.of(new Piece(p.pos().relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING)),
+                    s.setValue(BlockStateProperties.BED_PART, BedPart.HEAD)));
+        }
+        return Optional.empty();
+    }
+
+    /** Most pieces one look for the next piece checks (a big blueprint short of items mustn't stall a tick). */
+    public static final int MAX_LOOK = 4096;
 
     /**
      * The next piece the builders can put up: not yet in the world, its item in the stores, its chunk loaded.
@@ -162,7 +202,8 @@ public final class Building {
             return Optional.empty();
         }
         int missing = 0;
-        for (int tries = 0; tries < pieces.size(); tries++) {
+        int look = Math.min(pieces.size(), MAX_LOOK);
+        for (int tries = 0; tries < look; tries++) {
             if (b.next >= pieces.size()) {
                 b.next = 0;
             }
@@ -170,12 +211,13 @@ public final class Building {
             if (!level.isLoaded(p.pos())) {
                 return Optional.empty();
             }
-            if (level.getBlockState(p.pos()).equals(p.state())) {
+            Item it = item(p.state());
+            if (standing(level, p) || it == Items.AIR) {
+                // up already, or comes free with its partner, or no item places it (skipped)
                 b.next++;
                 continue;
             }
-            Item it = item(p.state());
-            if (it == Items.AIR || colony.stock.count(BuiltInRegistries.ITEM.getKey(it)) <= 0) {
+            if (colony.stock.count(BuiltInRegistries.ITEM.getKey(it)) <= 0) {
                 missing++;
                 b.next++;
                 continue;
@@ -184,7 +226,7 @@ public final class Building {
             return Optional.of(p);
         }
         b.missing = missing;
-        if (missing == 0) {
+        if (missing == 0 && look == pieces.size()) {
             finish(level, colony, b);
         }
         return Optional.empty();
@@ -196,7 +238,11 @@ public final class Building {
         if (colony.stock.take(id, 1) != 1) {
             return false;
         }
-        level.setBlock(p.pos(), p.state(), 3);
+        // known shape: neighbours don't reshape it (a lone door half would break), as a structure is placed
+        level.setBlock(p.pos(), p.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        // the free half that goes with it (a door's top, a bed's head)
+        partner(p).filter(q -> level.getBlockState(q.pos()).canBeReplaced())
+                .ifPresent(q -> level.setBlock(q.pos(), q.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         b.next++;
         return true;
     }
@@ -231,7 +277,7 @@ public final class Building {
     /** Whether all of a blueprint stands (for tests and screens). */
     public static boolean done(ServerLevel level, BuildOrder b) {
         for (Piece p : pieces(level, b)) {
-            if (!level.getBlockState(p.pos()).equals(p.state())) {
+            if (item(p.state()) != Items.AIR && !standing(level, p)) {
                 return false;
             }
         }

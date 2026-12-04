@@ -1,0 +1,12 @@
+{
+  "name": "Hobbit hospitality",
+  "description": "Only hobbits can work it.",
+  "lane": "hobbit",
+  "tier": 1,
+  "cost": 60,
+  "race": "ringrealms:hobbit",
+  "perks": {
+    "food_use": 0.95,
+    "social": 1.1
+  }
+}

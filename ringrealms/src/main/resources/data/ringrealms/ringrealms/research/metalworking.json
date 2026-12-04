@@ -1,0 +1,10 @@
+{
+  "name": "Metalworking",
+  "description": "Bellows and anvils: smithies and blacksmiths.",
+  "lane": "industry",
+  "tier": 1,
+  "cost": 50,
+  "unlocks": [
+    "room:ringrealms:smithy"
+  ]
+}

@@ -5,5 +5,7 @@
   "place": "site:ringrealms:farm",
   "work": "farm",
   "per_worker": 32,
-  "priority": 10
+  "priority": 10,
+  "animation": "ringrealms:hoe",
+  "tool": "minecraft:iron_hoe"
 }

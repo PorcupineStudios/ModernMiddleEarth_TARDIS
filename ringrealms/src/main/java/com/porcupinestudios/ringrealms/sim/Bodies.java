@@ -31,6 +31,13 @@ public final class Bodies {
 
     private Bodies() {}
 
+    /** A colonist's body, if it has one now. */
+    public static Entity body(ServerLevel level, Colony colony, UUID colonist) {
+        UUID id = BODIES.getOrDefault(colony.id(), Map.of()).get(colonist);
+        Entity e = id == null ? null : level.getEntity(id);
+        return e != null && e.isAlive() ? e : null;
+    }
+
     public static int count(Colony colony) {
         return BODIES.getOrDefault(colony.id(), Map.of()).size();
     }
@@ -40,7 +47,7 @@ public final class Bodies {
         Map<UUID, UUID> mine = BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>());
         mine.entrySet().removeIf(e -> {
             Entity body = level.getEntity(e.getValue());
-            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive).orElse(false);
+            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive && !c.state.equals(Caravans.AWAY)).orElse(false);
             if (!keep && body != null) {
                 body.discard();
             }
@@ -52,7 +59,7 @@ public final class Bodies {
             if (mine.size() >= max) {
                 break;
             }
-            if (!c.alive || mine.containsKey(c.id())) {
+            if (!c.alive || mine.containsKey(c.id()) || c.state.equals(Caravans.AWAY)) {
                 continue;
             }
             BlockPos at = standable(level, Schedules.place(colony, c, Schedules.activity(c, dayTime)));
@@ -67,6 +74,7 @@ public final class Bodies {
             String[] skin = skin(c);
             float scale = Defs.race(c.who.race()).map(RaceDef::scale).orElse(1f);
             body.bind(colony.id(), c, skin[0], skin[1].equals("slim"), scale);
+            body.dress(c);
             body.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.MOB_SUMMONED, null);
             level.addFreshEntity(body);
             mine.put(c.id(), body.getUUID());
@@ -89,7 +97,7 @@ public final class Bodies {
     }
 
     /** A spot a body can stand at near {@code p}: the ground there if {@code p} is inside a block or floating. */
-    static BlockPos standable(ServerLevel level, BlockPos p) {
+    public static BlockPos standable(ServerLevel level, BlockPos p) {
         if (!level.isLoaded(p)) {
             return p;
         }

@@ -1,0 +1,6 @@
+{
+  "from": "ringrealms:elf",
+  "to": "ringrealms:dwarf",
+  "opinion": -30,
+  "lasting": -5
+}

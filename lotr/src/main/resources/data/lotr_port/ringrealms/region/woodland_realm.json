@@ -1,0 +1,30 @@
+{
+  "name": "The Woodland Realm",
+  "biomes": [
+    "lotr_port:woodland_realm",
+    "lotr_port:woodland_realm_hills",
+    "lotr_port:elvenking_old_woods",
+    "lotr_port:mirkwood_north",
+    "lotr_port:mirkwood_enchanted",
+    "lotr_port:mirkwood_mountains",
+    "lotr_port:enchanted_river"
+  ],
+  "goods": [
+    "lotr_port:elven_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 2,
+          "minecraft:gold_nugget": 2,
+          "minecraft:coal": 1
+        },
+        "produces": {
+          "lotr_port:elven_steel_ingot": 1
+        },
+        "keep": 16
+      }
+    ]
+  }
+}

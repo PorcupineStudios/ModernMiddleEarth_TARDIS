@@ -1,0 +1,12 @@
+{
+  "name": "Guard",
+  "skill": "guarding",
+  "stat": "strength",
+  "place": "colony",
+  "work": "guard",
+  "per_worker": 10,
+  "priority": 65,
+  "free_only": true,
+  "animation": "ringrealms:guard",
+  "tool": "minecraft:iron_sword"
+}

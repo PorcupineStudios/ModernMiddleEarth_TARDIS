@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "name": "Books",
+  "per_point": {
+    "minecraft:book": 0.05
+  }
+}

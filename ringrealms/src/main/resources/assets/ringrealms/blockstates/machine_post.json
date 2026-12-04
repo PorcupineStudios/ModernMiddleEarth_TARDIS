@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "ringrealms:block/machine_post_on"
+    },
+    "powered=true": {
+      "model": "ringrealms:block/machine_post"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Beekeeper",
+  "skill": "husbandry",
+  "stat": "dexterity",
+  "place": "site:ringrealms:apiary",
+  "work": "hive",
+  "per_worker": 24,
+  "priority": 40,
+  "animation": "ringrealms:tend",
+  "tool": "minecraft:shears",
+  "station": "#minecraft:beehives"
+}

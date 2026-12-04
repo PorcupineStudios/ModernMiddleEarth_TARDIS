@@ -1,0 +1,26 @@
+{
+  "name": "The Blue Mountains",
+  "biomes": [
+    "lotr_port:blue_mountains",
+    "lotr_port:blue_mountains_foothills",
+    "lotr_port:ered_luin_pine_slopes"
+  ],
+  "goods": [
+    "lotr_port:blue_dwarven_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 2,
+          "minecraft:lapis_lazuli": 1,
+          "minecraft:coal": 1
+        },
+        "produces": {
+          "lotr_port:blue_dwarven_steel_ingot": 1
+        },
+        "keep": 16
+      }
+    ]
+  }
+}

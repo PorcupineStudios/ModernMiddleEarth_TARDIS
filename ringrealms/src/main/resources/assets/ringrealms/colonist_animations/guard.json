@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.guard": {
+      "loop": true,
+      "animation_length": 6.0,
+      "bones": {
+        "rightArm": {
+          "rotation": [20, 0, 0]
+        },
+        "leftArm": {
+          "rotation": [-10, 0, -25]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "1.5": [0, 35, 0],
+            "3.0": [0, 0, 0],
+            "4.5": [0, -35, 0],
+            "6.0": [0, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

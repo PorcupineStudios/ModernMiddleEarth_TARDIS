@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.tend": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [60, 10, 0],
+            "1.0": [82, 10, 0],
+            "2.0": [60, 10, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [55, -10, 0],
+            "1.0": [70, -10, 0],
+            "2.0": [55, -10, 0]
+          }
+        },
+        "head": {
+          "rotation": [-20, 0, 0]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Lore of the Eldar",
+  "description": "Only elves can work it.",
+  "lane": "elf",
+  "tier": 2,
+  "cost": 100,
+  "race": "ringrealms:elf",
+  "perks": {
+    "beauty": 1.2,
+    "research_speed": 1.1
+  }
+}

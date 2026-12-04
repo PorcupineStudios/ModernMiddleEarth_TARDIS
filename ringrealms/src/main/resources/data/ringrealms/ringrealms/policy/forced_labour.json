@@ -10,5 +10,6 @@
   },
   "thought": "ringrealms:policy_forced_labour",
   "group": "hours",
-  "moral": -1.0
+  "moral": -1.0,
+  "morality_per_day": -0.004
 }

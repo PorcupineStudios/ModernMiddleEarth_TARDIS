@@ -1,0 +1,32 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.heal": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [35, 15, 0],
+            "1.0": [45, 5, 0],
+            "2.0": [35, 15, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [40, -15, 0],
+            "1.0": [32, -20, 0],
+            "2.0": [40, -15, 0]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [-40, 0, 0],
+            "1.0": [-35, 10, 0],
+            "2.0": [-40, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

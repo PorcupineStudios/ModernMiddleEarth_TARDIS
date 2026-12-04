@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.hammer": {
+      "loop": true,
+      "animation_length": 0.7,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [110, 0, 5],
+            "0.2": [40, 0, 0],
+            "0.3": [48, 0, 0],
+            "0.7": [110, 0, 5]
+          }
+        },
+        "leftArm": {
+          "rotation": [40, -25, 0]
+        },
+        "head": {
+          "rotation": [-30, 0, 0]
+        }
+      }
+    }
+  }
+}
