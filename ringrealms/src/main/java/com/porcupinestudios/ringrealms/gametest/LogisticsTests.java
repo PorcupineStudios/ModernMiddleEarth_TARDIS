@@ -223,7 +223,10 @@ public final class LogisticsTests {
         c.stock.add(COAL, 10);
         BodyTests.hour(level, 2);
         Bodies.sync(level, c);
+        // no unwatched step: it would carry the goods by the numbers before the body gets there
+        c.lastStep = level.getGameTime() + 1_000_000;
         h.succeedWhen(() -> {
+            c.lastStep = level.getGameTime() + 1_000_000;
             c.living().get(0).job = RingRealms.id("courier");
             BodyTests.until(Logistics.stats(c).bodyStops >= 2 && Logistics.depot(c, m).count(COBBLE) > 0,
                     "stops " + Logistics.stats(c).bodyStops + ", masonry " + Logistics.depot(c, m).view());

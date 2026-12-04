@@ -482,7 +482,8 @@ public final class Logistics {
         boolean bodies = ColonySim.bodiesWork(colony);
         for (var it = colony.depots.trips.iterator(); it.hasNext();) {
             Depots.Trip t = it.next();
-            if (!bodies || t.courier == null || Bodies.body(level, colony, t.courier) == null) {
+            // a body still walking its trip finishes it; one gone (unwatched, unloaded) has it done now
+            if (t.courier == null || Bodies.body(level, colony, t.courier) == null) {
                 finish(colony, t);
                 it.remove();
             }
