@@ -32,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -48,15 +49,23 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
     private static final int SOIL_DEPTH = 4;
     private final int ground;
     private final int maxFoundation;
+    /** Blocks round the footprint over which the land slopes to the pad (0: none), see {@link #skirt}. */
+    private final int skirt;
     /** The template's air in world positions, set at the start of each {@link #postProcess}. */
     private it.unimi.dsi.fastutil.longs.LongSet cleared = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
 
     public LotrStructurePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos middle,
             Rotation rotation, int ground, int maxFoundation) {
+        this(manager, id, middle, rotation, ground, maxFoundation, 0);
+    }
+
+    public LotrStructurePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos middle,
+            Rotation rotation, int ground, int maxFoundation, int skirt) {
         super(LotrStructures.PIECE.get(), 0, manager, id, id.toString(), settings(manager, id, rotation),
                 corner(manager, id, middle));
         this.ground = ground;
         this.maxFoundation = maxFoundation;
+        this.skirt = skirt;
     }
 
     public LotrStructurePiece(StructureTemplateManager manager, CompoundTag tag) {
@@ -64,6 +73,7 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 id -> settings(manager, id, Rotation.valueOf(tag.getString("Rot"))));
         this.ground = tag.getInt("Ground");
         this.maxFoundation = tag.getInt("MaxFoundation");
+        this.skirt = tag.getInt("Skirt");
     }
 
     private static StructurePlaceSettings settings(StructureTemplateManager manager, ResourceLocation id,
@@ -84,6 +94,7 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
         tag.putString("Rot", placeSettings.getRotation().name());
         tag.putInt("Ground", ground);
         tag.putInt("MaxFoundation", maxFoundation);
+        tag.putInt("Skirt", skirt);
     }
 
     /**
@@ -143,8 +154,67 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 }
             }
         }
+        skirt(level, mine, box, y);
         compactDoubleChests(level, mine, box);
         tidy(level, mine, box);
+    }
+
+    /** How far the land round the pad may stand above or below it, {@code d} blocks out: a slope of 1 in 2. */
+    public static int allowed(int d) {
+        return (d + 1) / 2;
+    }
+
+    /**
+     * The land round the footprint slopes to the pad: a column {@code d} blocks out (up to {@code skirt}) is raised
+     * with dirt, or cut down, until it is within {@link #allowed} of the pad's height. The Beardifier only blends the
+     * terrain density, so on hills and in hollows the pad still stood on a flat-topped plateau with straight dirt
+     * walls (#178). Every column's result depends only on its distance and its own terrain, so chunks agree.
+     */
+    private void skirt(WorldGenLevel level, BoundingBox mine, BoundingBox box, int y) {
+        if (skirt <= 0) {
+            return;
+        }
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(mine.minX() - skirt, box.minX()); x <= Math.min(mine.maxX() + skirt, box.maxX()); x++) {
+            for (int z = Math.max(mine.minZ() - skirt, box.minZ()); z <= Math.min(mine.maxZ() + skirt, box.maxZ()); z++) {
+                int dx = Math.max(Math.max(mine.minX() - x, x - mine.maxX()), 0);
+                int dz = Math.max(Math.max(mine.minZ() - z, z - mine.maxZ()), 0);
+                int d = (int) Math.ceil(Math.sqrt((double) dx * dx + (double) dz * dz));
+                if (d < 1 || d > skirt) {
+                    continue;
+                }
+                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+                while (top > level.getMinBuildHeight() && isCover(level.getBlockState(at.set(x, top, z)))) {
+                    top--;
+                }
+                if (!level.getBlockState(at.set(x, top + 1, z)).getFluidState().isEmpty()) {
+                    continue; // lakes and rivers stay
+                }
+                BlockState surface = level.getBlockState(at.set(x, top, z));
+                int lo = y - allowed(d);
+                int hi = y + allowed(d);
+                if (top < lo) {
+                    for (int yy = top + 1; yy <= lo; yy++) {
+                        level.setBlock(at.set(x, yy, z), (lo - yy < SOIL_DEPTH ? Blocks.DIRT : Blocks.STONE)
+                                .defaultBlockState(), 2);
+                    }
+                    level.setBlock(at.set(x, lo, z), surface.is(BlockTags.DIRT) ? surface
+                            : Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                } else if (top > hi) {
+                    int sky = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z),
+                            level.getMaxBuildHeight() - 1);
+                    for (int yy = hi + 1; yy <= sky; yy++) {
+                        level.setBlock(at.set(x, yy, z), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    level.setBlock(at.set(x, hi, z), surface, 2);
+                }
+            }
+        }
+    }
+
+    /** Trees, plants and the like stand on the land but aren't it. */
+    private static boolean isCover(BlockState state) {
+        return state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || !state.blocksMotion();
     }
 
     /** The plants LOTR's houses fill pots with (a tag); picked from the position, the same every run. */

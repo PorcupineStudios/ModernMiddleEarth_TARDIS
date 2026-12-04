@@ -205,6 +205,32 @@ public final class StructureTests {
         helper.succeed();
     }
 
+    /** #178: a building raised above the land gets a slope round it, not a flat pad with straight walls. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void raisedPadHasSlopingSkirt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(0, 0, -600);
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1;
+        int ground = 4;
+        int pad = surface + 6;
+        LotrStructurePiece piece = new LotrStructurePiece(level.getStructureManager(), LotrPort.id("hobbit_tavern/0"),
+                at.atY(pad - ground), Rotation.NONE, ground, 16, 12);
+        BoundingBox mine = piece.getBoundingBox();
+        BoundingBox all = new BoundingBox(mine.minX() - 16, level.getMinBuildHeight(), mine.minZ() - 16,
+                mine.maxX() + 16, mine.maxY(), mine.maxZ() + 16);
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, all,
+                new ChunkPos(at), at);
+        int z = (mine.minZ() + mine.maxZ()) / 2;
+        int previous = Integer.MAX_VALUE;
+        for (int d = 1; d <= 12; d++) {
+            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, mine.minX() - d, z) - 1;
+            helper.assertTrue(top >= pad - LotrStructurePiece.allowed(d), "d " + d + ": top " + top + " is under the slope");
+            helper.assertTrue(previous - top <= 1, "d " + d + ": a step of " + (previous - top));
+            previous = top;
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void foundationsLeaveCellarsEmpty(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
