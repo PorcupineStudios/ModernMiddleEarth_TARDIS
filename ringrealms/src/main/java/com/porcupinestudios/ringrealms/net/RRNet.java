@@ -31,6 +31,38 @@ public final class RRNet {
     /** Set by the client entry: opens or refreshes a Building Plaque's screen. */
     public static Consumer<PlaqueView> clientPlaque = v -> { };
 
+    /** Set by the client entry: opens or refreshes a market's screen. */
+    public static Consumer<MarketView> clientMarket = v -> { };
+
+    public record MarketViewPayload(MarketView view) implements CustomPacketPayload {
+        public static final Type<MarketViewPayload> TYPE = new Type<>(RingRealms.id("market_view"));
+        public static final StreamCodec<FriendlyByteBuf, MarketViewPayload> CODEC = ByteBufCodecs
+                .fromCodec(MarketView.CODEC).<FriendlyByteBuf>cast().map(MarketViewPayload::new, MarketViewPayload::view);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** A trade on a market's screen: {@code action} refresh, buy, sell, donate or take, {@code count} of {@code item}. */
+    public record MarketActionPayload(UUID colony, BlockPos plaque, String action, ResourceLocation item, int count)
+            implements CustomPacketPayload {
+        public static final Type<MarketActionPayload> TYPE = new Type<>(RingRealms.id("market_action"));
+        public static final StreamCodec<FriendlyByteBuf, MarketActionPayload> CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, MarketActionPayload::colony,
+                BlockPos.STREAM_CODEC, MarketActionPayload::plaque,
+                ByteBufCodecs.stringUtf8(16), MarketActionPayload::action,
+                ResourceLocation.STREAM_CODEC, MarketActionPayload::item,
+                ByteBufCodecs.VAR_INT, MarketActionPayload::count,
+                MarketActionPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record PlaqueViewPayload(PlaqueView view) implements CustomPacketPayload {
         public static final Type<PlaqueViewPayload> TYPE = new Type<>(RingRealms.id("plaque_view"));
         public static final StreamCodec<FriendlyByteBuf, PlaqueViewPayload> CODEC = ByteBufCodecs
@@ -119,6 +151,10 @@ public final class RRNet {
                     m.view = p.view();
                 }
             }));
+            r.playToClient(MarketViewPayload.TYPE, MarketViewPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> clientMarket.accept(p.view())));
+            r.playToServer(MarketActionPayload.TYPE, MarketActionPayload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> market((ServerPlayer) ctx.player(), p)));
             r.playToServer(PlaqueActionPayload.TYPE, PlaqueActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> plaque((ServerPlayer) ctx.player(), p)));
         });
@@ -150,6 +186,10 @@ public final class RRNet {
             open(player, colony);
             return;
         }
+        if (p.action().equals("open_market")) {
+            openMarket(player, colony, p.plaque(), null);
+            return;
+        }
         if (!p.action().equals("refresh")) {
             if (!mayManage(player, colony)) {
                 problem = "Only the colony's owner can change it.";
@@ -159,6 +199,36 @@ public final class RRNet {
             }
         }
         openPlaque(player, colony, p.plaque(), problem);
+    }
+
+    public static void openMarket(ServerPlayer player, Colony colony, BlockPos plaque,
+            com.porcupinestudios.ringrealms.sim.Market.Result last) {
+        PacketDistributor.sendToPlayer(player, new MarketViewPayload(MarketView.of(colony, plaque, player, last,
+                player.server.overworld().getGameTime())));
+    }
+
+    private static void market(ServerPlayer player, MarketActionPayload p) {
+        Colonies all = Colonies.get(player.getServer());
+        Colony colony = all.get(p.colony()).orElse(null);
+        if (colony == null || !colony.charter.dimension().equals(player.level().dimension())
+                || player.distanceToSqr(p.plaque().getCenter()) > 16 * 16) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        long now = player.server.overworld().getGameTime();
+        int n = Math.max(0, Math.min(64 * 36, p.count()));
+        com.porcupinestudios.ringrealms.sim.Market.Result r = switch (p.action()) {
+            case "buy" -> com.porcupinestudios.ringrealms.sim.Market.buy(level, colony, player, p.item(), n);
+            case "sell" -> com.porcupinestudios.ringrealms.sim.Market.sell(level, colony, player, p.item(), n);
+            case "donate" -> com.porcupinestudios.ringrealms.sim.Market.donate(level, colony, player, p.item(), n,
+                    now);
+            case "take" -> com.porcupinestudios.ringrealms.sim.Market.take(level, colony, player, p.item(), n, now);
+            default -> null;
+        };
+        if (r != null && r.ok()) {
+            all.setDirty();
+        }
+        openMarket(player, colony, p.plaque(), r);
     }
 
     private static void send(ServerPlayer player, Colony colony, String problem) {

@@ -120,6 +120,7 @@ public final class ColonySim {
         }
         work(level, colony, now, days, s);
         Society.step(level, colony, now, days, s, random);
+        Market.days(colony, days);
         immigration(level, colony, now, s, random);
         runRules(level, colony, now);
         levelUp(level, colony);
@@ -545,7 +546,7 @@ public final class ColonySim {
                 continue;
             }
             if (job.work().equals("research") || job.work().equals("operate") || job.work().equals("guard")
-                    || job.work().equals("judge") || job.work().equals("handle")) {
+                    || job.work().equals("judge") || job.work().equals("handle") || job.work().equals("trade")) {
                 continue;
             } else if (job.work().equals("repair")) {
                 oilings += units * job.perWorker();

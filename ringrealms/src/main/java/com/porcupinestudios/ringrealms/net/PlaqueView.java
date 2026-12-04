@@ -19,11 +19,12 @@ import net.minecraft.network.chat.ComponentSerialization;
  * @param current the registered type's key ({@code room:<id>} or {@code site:<id>}), empty when none
  * @param tabs the building categories, in order; {@code types} every type, measured against this building
  * @param levels the quality bar's bands, lowest first
+ * @param market the building is a market: the screen offers to trade
  */
 public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolean owner, String problem, String kind,
         String typeName, String name, boolean open, List<String> facts, boolean home, int fits, int maxWorkers,
         List<String> workers, List<String> residents, List<Race> races, String current, List<Tab> tabs,
-        List<Type> types, List<Level> levels) {
+        List<Type> types, List<Level> levels, boolean market) {
     public static final Codec<PlaqueView> CODEC = RecordCodecBuilder.create(i -> i.group(
             RecordCodecBuilder.<PlaqueView>mapCodec(j -> j.group(
                     UUIDUtil.CODEC.fieldOf("colony").forGetter(PlaqueView::colony),
@@ -35,7 +36,7 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
                     Codec.STRING.fieldOf("type_name").forGetter(PlaqueView::typeName),
                     Codec.STRING.fieldOf("name").forGetter(PlaqueView::name))
                     .apply(j, (a, b, c, d, e, f, g, h) -> new PlaqueView(a, b, c, d, e, f, g, h, true, List.of(),
-                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of(), List.of())))
+                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of(), List.of(), false)))
                     .forGetter(v -> v),
             Codec.BOOL.fieldOf("open").forGetter(PlaqueView::open),
             Codec.STRING.listOf().fieldOf("facts").forGetter(PlaqueView::facts),
@@ -48,10 +49,13 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
             Codec.STRING.fieldOf("current").forGetter(PlaqueView::current),
             Tab.CODEC.listOf().fieldOf("tabs").forGetter(PlaqueView::tabs),
             Type.CODEC.listOf().fieldOf("types").forGetter(PlaqueView::types),
-            Level.CODEC.listOf().fieldOf("levels").forGetter(PlaqueView::levels))
-            .apply(i, (h, open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels) ->
+            Level.CODEC.listOf().fieldOf("levels").forGetter(PlaqueView::levels),
+            Codec.BOOL.optionalFieldOf("market", false).forGetter(PlaqueView::market))
+            .apply(i, (h, open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels,
+                    market) ->
                     new PlaqueView(h.colony, h.plaque, h.colonyName, h.owner, h.problem, h.kind, h.typeName, h.name,
-                            open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels)));
+                            open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels,
+                            market)));
 
     /** A named band of the quality bar, from {@code from} to the next. */
     public record Level(String name, double from) {

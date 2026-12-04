@@ -28,10 +28,12 @@ import net.minecraft.resources.ResourceLocation;
  *                {@code court} (a judge weighs it), {@code mob} (lynching)
  * @param punishments per crime, the punishment it sets (fine, prison, labour, exile, enslave, execute)
  * @param moralityPerDay how far it pushes every colonist's morality a day (negative toward evil)
+ * @param market what it does to the colony's market (taking, gifts, barter, debasement)
  */
 public record PolicyDef(String name, String description, String category, int complexity, int points, int minLevel,
         Optional<String> group, Map<String, Double> modifiers, Optional<ResourceLocation> thought, double moral,
-        Optional<String> justice, Map<String, String> punishments, double moralityPerDay) {
+        Optional<String> justice, Map<String, String> punishments, double moralityPerDay,
+        Optional<MarketRules> market) {
     public static final Codec<PolicyDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(PolicyDef::name),
             Codec.STRING.optionalFieldOf("description", "").forGetter(PolicyDef::description),
@@ -47,7 +49,8 @@ public record PolicyDef(String name, String description, String category, int co
             Codec.STRING.optionalFieldOf("justice").forGetter(PolicyDef::justice),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("punishments", Map.of())
                     .forGetter(PolicyDef::punishments),
-            Codec.DOUBLE.optionalFieldOf("morality_per_day", 0.0).forGetter(PolicyDef::moralityPerDay))
+            Codec.DOUBLE.optionalFieldOf("morality_per_day", 0.0).forGetter(PolicyDef::moralityPerDay),
+            MarketRules.CODEC.optionalFieldOf("market").forGetter(PolicyDef::market))
             .apply(i, PolicyDef::new));
 
     public static List<String> knownModifiers() {

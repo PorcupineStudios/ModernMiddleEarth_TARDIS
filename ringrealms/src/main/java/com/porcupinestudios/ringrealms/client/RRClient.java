@@ -26,6 +26,16 @@ public final class RRClient {
                 e.register(com.porcupinestudios.ringrealms.menu.ColonistMenu.TYPE.get(), ColonistScreen::new));
         RRNet.clientView = RRClient::view;
         RRNet.clientPlaque = RRClient::plaque;
+        RRNet.clientMarket = RRClient::market;
+    }
+
+    private static void market(com.porcupinestudios.ringrealms.net.MarketView view) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof MarketScreen s && s.plaque().equals(view.plaque())) {
+            s.update(view);
+        } else {
+            mc.setScreen(new MarketScreen(view));
+        }
     }
 
     private static void plaque(com.porcupinestudios.ringrealms.net.PlaqueView view) {

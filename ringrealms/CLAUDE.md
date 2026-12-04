@@ -18,7 +18,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer`; `ColonistScreen` with `menu/ColonistMenu` and `net/ColonistView` (shift-right-click a colonist: Overview, Needs, Skills, Social, Inventory) |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: shift-right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: shift-right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear; `MarketTests`: buying and selling with coin and prices following supply, policies ruling taking and giving (Lord's due, No gifts, Tithe), barter credit and a debased coin |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -51,6 +51,12 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   registry-aware ops (`Colonies` saves through `createSerializationContext`). The body wears the armour and off hand
   (`ColonistEntity.dress`), works with a tool given in the tool hand instead of its job's, and drops it all when
   killed; food in the pack is eaten before the stores'. Only the owner (or an operator) moves items on the screen.
+- Markets (`sim/Market`, plan `docs/plans/ring-realms-trade.md`): a room whose job works `trade` (the Market, its
+  merchant) lets players trade at its plaque (Trade button, `client/MarketScreen`, `net/MarketView`). Prices are an
+  item's value (`value/*.json`) times a supply factor; coin is the highest-priority loaded `currency`; the treasury is
+  the coins in the stores. Anyone buys and sells; giving and the lord's taking follow the policies' `market` rules
+  (`Market.rules`). Coin worth, barter credit and tithe counts are colony vars (`_coin_worth`, `_barter_credit`,
+  `_tithe:*`). Only plain items (no components) trade.
 - Colonists open fence gates (`body/ColonistNavigation` counts a shut gate as a door; `ActivityGoal.gates` opens and
   shuts it), so a fenced site needs a gate for bodies to walk in and out.
 - Bodies are never saved (`shouldBeSaved` false); they are made again from the colony. A body that makes no
@@ -72,7 +78,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (57 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (60 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.

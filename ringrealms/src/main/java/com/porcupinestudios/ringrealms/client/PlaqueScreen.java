@@ -135,6 +135,10 @@ public class PlaqueScreen extends Screen {
         int bw = 150;
         addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.colony"),
                 b -> send("open_colony", "")).bounds(left + w - 98, top + h - 24, 90, 18).build());
+        if (view.market()) {
+            addRenderableWidget(Button.builder(Component.translatable("ringrealms.market.trade").withColor(GOLD),
+                    b -> send("open_market", "")).bounds(left + w - 98, top + h - 46, 90, 18).build());
+        }
         if (!view.owner()) {
             return;
         }

@@ -14,6 +14,9 @@ Ring Realms still never depends on `lotr_port`: Middle-earth's lands and goods a
 
 ## 1. Markets
 
+Status (2026-12-04): done. `sim/Market`, the Trade button on a market's plaque, `MarketTests` (done-when 1 and 2,
+plus barter and debasement). Rule readings `price` and `treasury` are not added yet.
+
 - **Prices.** Every item has a base value (`ringrealms/value/*.json`: item or item tag -> value; unlisted items are
   worth `default_value`). A colony's price for an item is its base value times a supply factor: what the stores hold
   against what the colony uses in `target_days` (food eaten, recipe inputs, building materials), clamped between

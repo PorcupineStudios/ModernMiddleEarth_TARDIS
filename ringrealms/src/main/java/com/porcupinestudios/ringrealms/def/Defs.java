@@ -51,6 +51,11 @@ public final class Defs {
     public static final CodecJsonLoader<QualityDef> QUALITY =
             new CodecJsonLoader<>("ringrealms/room_quality", QualityDef.CODEC);
     public static final CodecJsonLoader<CropDef> CROPS = new CodecJsonLoader<>("ringrealms/crop", CropDef.CODEC);
+    /** Item values for prices ({@code ringrealms/value/*.json}: item id or {@code #tag} -> value). */
+    public static final CodecJsonLoader<Map<String, Double>> VALUES =
+            new CodecJsonLoader<>("ringrealms/value", Codec.unboundedMap(Codec.STRING, Codec.DOUBLE));
+    public static final CodecJsonLoader<CurrencyDef> CURRENCIES =
+            new CodecJsonLoader<>("ringrealms/currency", CurrencyDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
             new CodecJsonLoader<>("ringrealms/rule_blocks", Codec.unboundedMap(Codec.STRING, Codec.INT));
@@ -81,6 +86,8 @@ public final class Defs {
             e.addListener(RESEARCH_TIERS);
             e.addListener(RELATIONS);
             e.addListener(TRAITS);
+            e.addListener(VALUES);
+            e.addListener(CURRENCIES);
         });
     }
 

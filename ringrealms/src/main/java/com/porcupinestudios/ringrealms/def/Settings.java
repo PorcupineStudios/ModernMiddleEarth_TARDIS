@@ -11,7 +11,7 @@ import java.util.Map;
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
 public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
-        JusticeSettings justice, Logistics logistics) {
+        JusticeSettings justice, Logistics logistics, TradeSettings trade) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
@@ -20,11 +20,12 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
             Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work),
             Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines),
             JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice),
-            Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics))
+            Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics),
+            TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT);
 
     /**
      * Couriers and depots ({@code sim/Logistics}).

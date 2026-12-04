@@ -72,7 +72,7 @@ public final class Plaques {
         List<PlaqueView.Tab> tabs = tabs(types);
         if (room.isEmpty() && site.isEmpty()) {
             return new PlaqueView(colony.id(), plaque, colony.name, owner, p, "none", "", "", true, List.of(), false,
-                    0, -1, List.of(), List.of(), List.of(), "", tabs, types, levels());
+                    0, -1, List.of(), List.of(), List.of(), "", tabs, types, levels(), false);
         }
         int id = room.map(Room::id).orElseGet(() -> site.get().id);
         PlaceControl pc = colony.control(id);
@@ -129,7 +129,8 @@ public final class Plaques {
                         pc.mayLive(e.getKey()))));
         return new PlaqueView(colony.id(), plaque, colony.name, owner, p, room.isPresent() ? "room" : "site",
                 Places.name(type, room.isPresent()), pc.name, pc.open, facts, home, fits, pc.maxWorkers, workers,
-                residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types, levels());
+                residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types, levels(),
+                room.isPresent() && com.porcupinestudios.ringrealms.sim.Market.isMarket(room.get().type()));
     }
 
     private static String race(ResourceLocation id) {

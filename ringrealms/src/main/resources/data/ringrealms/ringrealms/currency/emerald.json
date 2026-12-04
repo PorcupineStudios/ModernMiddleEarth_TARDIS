@@ -1,0 +1,9 @@
+{
+  "name": "Emeralds",
+  "priority": 0,
+  "unit_value": 4,
+  "coins": {
+    "minecraft:emerald": 1,
+    "minecraft:emerald_block": 9
+  }
+}
