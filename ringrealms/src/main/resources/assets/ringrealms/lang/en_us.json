@@ -227,5 +227,17 @@
   "ringrealms.market.have": "You",
   "ringrealms.market.buy_price": "Buy",
   "ringrealms.market.sell_price": "Sell",
-  "ringrealms.market.tithe_left": "Tithe left: %s"
+  "ringrealms.market.tithe_left": "Tithe left: %s",
+  "ringrealms.screen.tab.caravans": "Caravans",
+  "ringrealms.caravan.name_hint": "Caravan name",
+  "ringrealms.caravan.form": "Form",
+  "ringrealms.caravan.disband": "Disband",
+  "ringrealms.caravan.send": "Send",
+  "ringrealms.caravan.orders_hint": "Name > Colony | sell item>keep | buy item*count",
+  "ringrealms.caravan.none": "No caravans yet. Name one, click colonists to give them a role (merchant, guard, drover), add pack animals and Form it. Rules can then read it and send it by name.",
+  "ringrealms.caravan.profit": "last profit %s, %s trips",
+  "ringrealms.caravan.form_title": "Form a caravan (click a colonist for a role)",
+  "ringrealms.caravan.animals": "%s/%s animals",
+  "ringrealms.caravan.destinations": "Colonies to trade with: %s",
+  "ringrealms.caravan.no_destinations": "No other colony in this world to trade with yet."
 }

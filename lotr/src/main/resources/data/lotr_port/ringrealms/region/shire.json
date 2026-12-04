@@ -1,0 +1,15 @@
+{
+  "name": "The Shire",
+  "biomes": [
+    "lotr_port:shire",
+    "lotr_port:shire_marshes",
+    "lotr_port:shire_moors",
+    "lotr_port:shire_woodlands",
+    "lotr_port:woody_end_hollows",
+    "lotr_port:northfarthing_heather_moors",
+    "lotr_port:tower_hills"
+  ],
+  "goods": [
+    "lotr_port:pipe_weed_leaf"
+  ]
+}

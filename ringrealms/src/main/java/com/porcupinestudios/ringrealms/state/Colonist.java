@@ -190,7 +190,7 @@ public final class Colonist {
 
     public boolean working() {
         return alive && starvation < 3 && !state.equals("sick") && !state.equals("sulk") && !state.equals("wander")
-                && !status.equals(PRISONER);
+                && !state.equals("away") && !status.equals(PRISONER);
     }
 
     public boolean is(String s) {

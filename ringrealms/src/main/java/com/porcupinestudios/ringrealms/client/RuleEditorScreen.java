@@ -161,7 +161,7 @@ public class RuleEditorScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> minecraft.setScreen(parent))
                 .bounds(x + 360, y, 70, 18).build());
         field = new EditBox(font, x, y + 22, 240, 18, Component.literal("field"));
-        field.setMaxLength(128);
+        field.setMaxLength(512);
         addRenderableWidget(field);
         addRenderableWidget(Button.builder(Component.translatable("ringrealms.rules.set"), b -> setField())
                 .bounds(x + 244, y + 22, 50, 18).build());
@@ -216,7 +216,8 @@ public class RuleEditorScreen extends Screen {
         }
         return switch (o.has("type") ? o.get("type").getAsString() : "") {
             case "num" -> "value";
-            case "read", "get", "set_var" -> "name";
+            case "read", "get", "set_var", "caravan" -> "name";
+            case "send_caravan" -> "orders";
             case "stock", "set_target" -> "item";
             case "set_quota" -> "job";
             default -> null;
@@ -232,6 +233,13 @@ public class RuleEditorScreen extends Screen {
             return;
         }
         String v = field.getValue().strip();
+        if (key.equals("orders")) {
+            String why = com.porcupinestudios.ringrealms.rules.block.CaravanOrders.parse(v, o);
+            if (why != null) {
+                message = why;
+            }
+            return;
+        }
         if (key.equals("value")) {
             try {
                 o.addProperty(key, Double.parseDouble(v));
@@ -284,6 +292,16 @@ public class RuleEditorScreen extends Screen {
                 o.addProperty("item", "minecraft:bread");
                 o.add("value", template("num"));
             }
+            case "caravan" -> {
+                o.addProperty("name", "Traders");
+                o.addProperty("reading", "home");
+            }
+            case "send_caravan" -> {
+                o.addProperty("name", "Traders");
+                o.addProperty("to", "");
+                o.add("sell", new JsonArray());
+                o.add("buy", new JsonArray());
+            }
             default -> { }
         }
         return o;
@@ -294,8 +312,8 @@ public class RuleEditorScreen extends Screen {
     private int color(String type) {
         return switch (type) {
             case "if" -> C_CONTROL;
-            case "set_var", "set_quota", "set_target" -> C_ACTION;
-            case "read", "stock", "get" -> C_READ;
+            case "set_var", "set_quota", "set_target", "send_caravan" -> C_ACTION;
+            case "read", "stock", "get", "caravan" -> C_READ;
             case "math", "compare", "logic", "not" -> C_OP;
             default -> C_VALUE;
         };
@@ -322,6 +340,7 @@ public class RuleEditorScreen extends Screen {
             case "read" -> chip("read " + str(o, "name"), C_READ, ref);
             case "stock" -> chip("stock " + str(o, "item"), C_READ, ref);
             case "get" -> chip("var " + str(o, "name"), C_READ, ref);
+            case "caravan" -> chip("caravan " + str(o, "name") + ": " + str(o, "reading"), C_READ, ref);
             case "not" -> {
                 chip("not", C_OP, ref);
                 layoutValue(new Ref(o, "a", 0, false));
@@ -373,6 +392,9 @@ public class RuleEditorScreen extends Screen {
                     chip("keep " + str(s, "item") + " at", C_ACTION, ref);
                     layoutValue(new Ref(s, "value", 0, false));
                 }
+                case "send_caravan" -> chip("send caravan " + str(s, "name") + " to " + str(s, "to")
+                        + (arr(s, "sell").isEmpty() ? "" : ", selling " + arr(s, "sell").size())
+                        + (arr(s, "buy").isEmpty() ? "" : ", buying " + arr(s, "buy").size()), C_ACTION, ref);
                 default -> chip(t, C_SLOT, ref);
             }
         }
@@ -672,7 +694,9 @@ public class RuleEditorScreen extends Screen {
             cycle(c.ref());
         }
         selected = c.ref();
-        if (selected.get() instanceof JsonObject o && fieldKey(o) != null && o.has(fieldKey(o))) {
+        if (selected.get() instanceof JsonObject o && "orders".equals(fieldKey(o))) {
+            field.setValue(com.porcupinestudios.ringrealms.rules.block.CaravanOrders.format(o));
+        } else if (selected.get() instanceof JsonObject o && fieldKey(o) != null && o.has(fieldKey(o))) {
             field.setValue(o.get(fieldKey(o)).getAsString());
         }
     }
@@ -693,12 +717,13 @@ public class RuleEditorScreen extends Screen {
             case "compare" -> RuleBlocks.COMPARE_OPS;
             case "logic" -> RuleBlocks.LOGIC_OPS;
             case "read" -> RuleBlocks.READINGS;
+            case "caravan" -> RuleBlocks.CARAVAN_READINGS;
             default -> null;
         };
         if (ops == null) {
             return;
         }
-        String key = t.equals("read") ? "name" : "op";
+        String key = t.equals("read") ? "name" : t.equals("caravan") ? "reading" : "op";
         int i = ops.indexOf(str(o, key));
         o.addProperty(key, ops.get((i + 1) % ops.size()));
     }

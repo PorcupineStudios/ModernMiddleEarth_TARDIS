@@ -1,0 +1,36 @@
+{
+  "name": "Rhûn",
+  "biomes": [
+    "lotr_port:rhun",
+    "lotr_port:rhun_dry_steppe",
+    "lotr_port:rhun_forest",
+    "lotr_port:rhun_island",
+    "lotr_port:rhun_island_forest",
+    "lotr_port:rhun_land",
+    "lotr_port:rhun_land_hills",
+    "lotr_port:rhun_land_steppe",
+    "lotr_port:rhun_red_forest",
+    "lotr_port:last_desert",
+    "lotr_port:wind_mountains",
+    "lotr_port:wind_mountains_foothills",
+    "lotr_port:red_mountains",
+    "lotr_port:red_mountains_foothills"
+  ],
+  "goods": [
+    "lotr_port:plum_kvass"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "lotr_port:plum": 3,
+          "minecraft:glass_bottle": 1
+        },
+        "produces": {
+          "lotr_port:plum_kvass": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

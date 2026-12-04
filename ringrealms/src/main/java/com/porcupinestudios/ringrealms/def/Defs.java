@@ -54,6 +54,7 @@ public final class Defs {
     /** Item values for prices ({@code ringrealms/value/*.json}: item id or {@code #tag} -> value). */
     public static final CodecJsonLoader<Map<String, Double>> VALUES =
             new CodecJsonLoader<>("ringrealms/value", Codec.unboundedMap(Codec.STRING, Codec.DOUBLE));
+    public static final CodecJsonLoader<RegionDef> REGIONS = new CodecJsonLoader<>("ringrealms/region", RegionDef.CODEC);
     public static final CodecJsonLoader<CurrencyDef> CURRENCIES =
             new CodecJsonLoader<>("ringrealms/currency", CurrencyDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
@@ -88,6 +89,7 @@ public final class Defs {
             e.addListener(TRAITS);
             e.addListener(VALUES);
             e.addListener(CURRENCIES);
+            e.addListener(REGIONS);
         });
     }
 

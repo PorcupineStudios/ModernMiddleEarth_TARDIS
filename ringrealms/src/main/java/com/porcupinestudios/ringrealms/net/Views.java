@@ -100,7 +100,46 @@ public final class Views {
                             st.state().name(), st.reason()));
                 });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
-                blocks, places, jobs, builds, research, justice(colony, now)));
+                blocks, places, jobs, builds, research, justice(colony, now), caravans(level, colony, now)));
+    }
+
+    static ColonyView.Caravans caravans(ServerLevel level, Colony colony, long now) {
+        List<ColonyView.CaravanRow> rows = new ArrayList<>();
+        for (var c : colony.caravans) {
+            List<String> members = new ArrayList<>();
+            c.members.forEach((id, role) -> colony.colonist(id).ifPresent(p -> members.add(p.name() + " (" + role
+                    + ")")));
+            String status;
+            if (c.trip == null) {
+                status = "home";
+            } else if (!c.trip.back) {
+                status = String.format(java.util.Locale.ROOT, "to %s, %.1f days left", c.trip.toName,
+                        Math.max(0, c.trip.arrive - now) / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY);
+            } else {
+                status = String.format(java.util.Locale.ROOT, "coming home from %s, %.1f days", c.trip.toName,
+                        Math.max(0, c.trip.home - now) / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY);
+            }
+            rows.add(new ColonyView.CaravanRow(c.name, members, c.trip == null ? c.animals.size()
+                    : c.trip.animals.size(), status, c.lastProfit, c.trips, c.trip != null && !c.trip.report.isEmpty()
+                    ? c.trip.report : c.lastReport));
+        }
+        List<ColonyView.Candidate> candidates = new ArrayList<>();
+        for (var p : colony.living()) {
+            if (!p.is(com.porcupinestudios.ringrealms.state.Colonist.FREE)) {
+                continue;
+            }
+            String job = p.job == null ? "idle" : com.porcupinestudios.ringrealms.def.Defs.JOBS.entries()
+                    .getOrDefault(p.job, null) == null ? p.job.getPath()
+                    : com.porcupinestudios.ringrealms.def.Defs.JOBS.entries().get(p.job).name();
+            candidates.add(new ColonyView.Candidate(p.id().toString(), p.name(), job,
+                    com.porcupinestudios.ringrealms.sim.Caravans.of(colony, p.id()).map(c -> c.name).orElse("")));
+        }
+        List<String> dest = new ArrayList<>();
+        for (Colony o : com.porcupinestudios.ringrealms.sim.Caravans.destinations(level, colony)) {
+            dest.add(o.name + (com.porcupinestudios.ringrealms.sim.Market.closed(o) == null ? "" : " (no market)"));
+        }
+        return new ColonyView.Caravans(rows, candidates, dest,
+                com.porcupinestudios.ringrealms.sim.Caravans.packAnimals(level, colony).size());
     }
 
     private static ColonyView.Justice justice(Colony colony, long now) {

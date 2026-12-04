@@ -35,7 +35,7 @@ public record ColonyView(Head head, Lists lists) {
 
     public record Lists(Map<String, Integer> stock, List<Person> people, List<Policy> policies, String rules,
             Map<String, Integer> blockLevels, List<String> places, List<Job> jobs, List<String> builds,
-            List<Project> research, Justice justice) {
+            List<Project> research, Justice justice, Caravans caravans) {
         static final Codec<Lists> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("stock").forGetter(Lists::stock),
                 Person.CODEC.listOf().fieldOf("people").forGetter(Lists::people),
@@ -46,8 +46,48 @@ public record ColonyView(Head head, Lists lists) {
                 Job.CODEC.listOf().fieldOf("jobs").forGetter(Lists::jobs),
                 Codec.STRING.listOf().fieldOf("builds").forGetter(Lists::builds),
                 Project.CODEC.listOf().fieldOf("research").forGetter(Lists::research),
-                Justice.CODEC.fieldOf("justice").forGetter(Lists::justice))
+                Justice.CODEC.fieldOf("justice").forGetter(Lists::justice),
+                Caravans.CODEC.fieldOf("caravans").forGetter(Lists::caravans))
                 .apply(i, Lists::new));
+    }
+
+    /**
+     * The Caravans tab: the prefabs, who may join, where they could go, and pack animals near the Hall.
+     *
+     * @param destinations other colonies' names, with " (no market)" when they can't trade
+     */
+    public record Caravans(List<CaravanRow> rows, List<Candidate> candidates, List<String> destinations,
+            int packAnimals) {
+        static final Codec<Caravans> CODEC = RecordCodecBuilder.create(i -> i.group(
+                CaravanRow.CODEC.listOf().fieldOf("rows").forGetter(Caravans::rows),
+                Candidate.CODEC.listOf().fieldOf("candidates").forGetter(Caravans::candidates),
+                Codec.STRING.listOf().fieldOf("destinations").forGetter(Caravans::destinations),
+                Codec.INT.fieldOf("pack_animals").forGetter(Caravans::packAnimals))
+                .apply(i, Caravans::new));
+    }
+
+    /** One prefab: its members as "name (role)", animals, where it is, last profit and trips, the last report. */
+    public record CaravanRow(String name, List<String> members, int animals, String status, double lastProfit,
+            int trips, String report) {
+        static final Codec<CaravanRow> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(CaravanRow::name),
+                Codec.STRING.listOf().fieldOf("members").forGetter(CaravanRow::members),
+                Codec.INT.fieldOf("animals").forGetter(CaravanRow::animals),
+                Codec.STRING.fieldOf("status").forGetter(CaravanRow::status),
+                Codec.DOUBLE.fieldOf("last_profit").forGetter(CaravanRow::lastProfit),
+                Codec.INT.fieldOf("trips").forGetter(CaravanRow::trips),
+                Codec.STRING.fieldOf("report").forGetter(CaravanRow::report))
+                .apply(i, CaravanRow::new));
+    }
+
+    /** A colonist who could join: {@code caravan} names the one they are in ("" if none). */
+    public record Candidate(String id, String name, String job, String caravan) {
+        static final Codec<Candidate> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Candidate::id),
+                Codec.STRING.fieldOf("name").forGetter(Candidate::name),
+                Codec.STRING.fieldOf("job").forGetter(Candidate::job),
+                Codec.STRING.fieldOf("caravan").forGetter(Candidate::caravan))
+                .apply(i, Candidate::new));
     }
 
     public record Person(String name, String race, String job, double mood, String state, int starvation,

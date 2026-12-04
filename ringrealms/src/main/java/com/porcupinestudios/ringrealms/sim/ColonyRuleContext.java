@@ -4,9 +4,11 @@ import com.porcupinestudios.ringrealms.rules.block.RuleContext;
 import com.porcupinestudios.ringrealms.state.Colonist;
 import com.porcupinestudios.ringrealms.state.Colony;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 
 /** A colony as rule programs see it. */
 public final class ColonyRuleContext implements RuleContext {
+    private final ServerLevel level;
     private final Colony colony;
     private final long now;
     private final long dayTime;
@@ -16,6 +18,11 @@ public final class ColonyRuleContext implements RuleContext {
      * @param dayTime the time of day then (game time doesn't move with sleeping or {@code /time set}; day time does)
      */
     public ColonyRuleContext(Colony colony, long now, long dayTime) {
+        this(null, colony, now, dayTime);
+    }
+
+    public ColonyRuleContext(ServerLevel level, Colony colony, long now, long dayTime) {
+        this.level = level;
         this.colony = colony;
         this.now = now;
         this.dayTime = dayTime;
@@ -55,6 +62,22 @@ public final class ColonyRuleContext implements RuleContext {
                 yield 0;
             }
         };
+    }
+
+    @Override
+    public double caravan(String name, String reading) {
+        return Caravans.read(colony, name, reading, now);
+    }
+
+    @Override
+    public void sendCaravan(String name, String to, java.util.List<com.porcupinestudios.ringrealms.state.Caravan.Order> sell,
+            java.util.List<com.porcupinestudios.ringrealms.state.Caravan.Order> buy) {
+        if (level != null) {
+            String why = Caravans.send(level, colony, name, to, sell, buy, now);
+            if (why != null) {
+                colony.vars.put("_caravan_refused", (double) now);
+            }
+        }
     }
 
     @Override

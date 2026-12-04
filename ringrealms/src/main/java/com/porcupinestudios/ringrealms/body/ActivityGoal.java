@@ -83,8 +83,11 @@ public class ActivityGoal extends Goal {
     private record Spot(BlockPos stand, BlockPos face) {}
 
     /** What the body is about, for a failing test's message. */
+    /** What the last decision was (for test failures). */
+    private String why = "";
+
     public String debug() {
-        return "job " + (job == null ? "-" : job.toShortString()) + ", target "
+        return "last " + why + ", job " + (job == null ? "-" : job.toShortString()) + ", target "
                 + (target == null ? "-" : target.toShortString()) + ", nav "
                 + (navTarget == null ? "-" : navTarget.toShortString()) + ", still " + stillTicks + ", cracking "
                 + (cracking == null ? "-" : cracking.toShortString()) + ", nav done " + body.getNavigation().isDone();
@@ -164,6 +167,7 @@ public class ActivityGoal extends Goal {
         }
         think = 20;
         Activity a = Schedules.activity(c, level.getServer().overworld().getDayTime());
+        why = a.name().toLowerCase(java.util.Locale.ROOT);
         working = a == Activity.WORK;
         hold(working ? jobDef(c) : null);
         if (!working) {
@@ -481,6 +485,7 @@ public class ActivityGoal extends Goal {
         switch (def.work()) {
             case "haul" -> {
                 var trip = Logistics.claim(level, colony, c.id(), body.position());
+                why += trip == null ? " no trip" : trip.next() == null ? " trip " + trip.id + " has no stop" : " trip";
                 if (trip != null && trip.next() != null) {
                     BlockPos chest = Logistics.where(level, colony, trip.next().key());
                     BlockPos stand = beside(level, chest);
@@ -752,7 +757,7 @@ public class ActivityGoal extends Goal {
         if (above.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(above);
         }
-        return ground.getBlock() instanceof FarmBlock && above.isAir() && Fields.seedFor(workDepot == null ? colony.stock : workDepot, null) != null;
+        return ground.getBlock() instanceof FarmBlock && above.isAir() && Fields.seedFor(colony, workDepot == null ? colony.stock : workDepot, null) != null;
     }
 
     private boolean chopWork(ServerLevel level, Colony colony, BlockPos floor) {
@@ -785,7 +790,7 @@ public class ActivityGoal extends Goal {
         body.getLookControl().setLookAt(job.getX() + 0.5, job.getY() + 0.5, job.getZ() + 0.5);
         BlockPos floor = job.below();
         switch (def.work()) {
-            case "farm" -> Fields.reap(level, depot, floor);
+            case "farm" -> Fields.reap(level, colony, depot, floor);
             case "chop" -> Fields.chop(level, depot, floor);
             case "haul" -> {
                 var trip = Logistics.trip(colony, c.id());
@@ -810,7 +815,7 @@ public class ActivityGoal extends Goal {
                     var fish = sd.fish().get();
                     if (body.getRandom().nextDouble() < fish.biteChance()
                             && com.porcupinestudios.ringrealms.sim.Gather.water(level, site).size() >= fish.minWater()) {
-                        com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, depot, job, body.getMainHandItem(),
+                        com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, colony, depot, job, body.getMainHandItem(),
                                 fish);
                     }
                 }

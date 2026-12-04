@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "minecraft:gameplay/fishing",
+          "weight": 92
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotr_port:coral",
+          "weight": 8
+        }
+      ]
+    }
+  ]
+}

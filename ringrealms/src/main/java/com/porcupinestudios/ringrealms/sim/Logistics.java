@@ -210,7 +210,7 @@ public final class Logistics {
             if (colony.living().stream().noneMatch(c -> jobId != null && jobId.equals(c.job))) {
                 continue;
             }
-            for (JobDef.Recipe r : j.recipes()) {
+            for (JobDef.Recipe r : Regions.recipes(colony, jobId, j)) {
                 r.consumes().forEach((item, n) -> out.merge(item, n * s.inputBatches(), Math::max));
             }
             switch (j.work()) {

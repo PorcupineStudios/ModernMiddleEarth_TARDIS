@@ -48,11 +48,14 @@ public final class Gather {
         return out;
     }
 
-    /** One catch at {@code water}, rolled from the fishery's loot table with {@code rod}, into the stores. */
-    public static List<ItemStack> catchAt(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, BlockPos water, ItemStack rod,
-            SiteTypeDef.Fish fish) {
-        LootTable table = level.getServer().reloadableRegistries()
-                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, fish.lootTable()));
+    /**
+     * One catch at {@code water}, rolled from the fishery's loot table (or its land's, {@code Regions.fishingLoot})
+     * with {@code rod}, into the stores.
+     */
+    public static List<ItemStack> catchAt(ServerLevel level, Colony colony,
+            com.porcupinestudios.ringrealms.state.Stock store, BlockPos water, ItemStack rod, SiteTypeDef.Fish fish) {
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(
+                Registries.LOOT_TABLE, Regions.fishingLoot(colony).orElse(fish.lootTable())));
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(water))
                 .withParameter(LootContextParams.TOOL, rod.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.FISHING_ROD) : rod)
@@ -76,7 +79,7 @@ public final class Gather {
             return 0;
         }
         for (int i = 0; i < catches; i++) {
-            catchAt(level, Logistics.depot(colony, site), water.get(level.random.nextInt(water.size())), rod, fish);
+            catchAt(level, colony, Logistics.depot(colony, site), water.get(level.random.nextInt(water.size())), rod, fish);
         }
         return catches;
     }

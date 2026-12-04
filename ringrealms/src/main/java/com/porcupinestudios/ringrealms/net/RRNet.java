@@ -160,6 +160,11 @@ public final class RRNet {
         });
     }
 
+    private static com.google.gson.JsonObject withType(com.google.gson.JsonObject o, String type) {
+        o.addProperty("type", type);
+        return o;
+    }
+
     public static boolean mayManage(ServerPlayer player, Colony colony) {
         return colony.charter.owner().equals(player.getUUID()) || player.hasPermissions(2);
     }
@@ -331,6 +336,38 @@ public final class RRNet {
                     return "No such colonist.";
                 }
                 return com.porcupinestudios.ringrealms.sim.Society.free(colony, id) ? null : "Nobody to free.";
+            }
+            case "caravan_form" -> {
+                // arg: {"name": "...", "members": {"<colonist id>": "merchant|guard|drover"}, "animals": n}
+                try {
+                    var o = com.google.gson.JsonParser.parseString(p.arg()).getAsJsonObject();
+                    java.util.Map<UUID, String> members = new java.util.LinkedHashMap<>();
+                    o.getAsJsonObject("members").entrySet().forEach(e -> members.put(UUID.fromString(e.getKey()),
+                            e.getValue().getAsString()));
+                    return com.porcupinestudios.ringrealms.sim.Caravans.form(player.serverLevel(), colony,
+                            o.get("name").getAsString(), members, o.has("animals") ? o.get("animals").getAsInt() : 0);
+                } catch (RuntimeException e) {
+                    return "Bad caravan.";
+                }
+            }
+            case "caravan_disband" -> {
+                return com.porcupinestudios.ringrealms.sim.Caravans.disband(colony, p.arg()) ? null
+                        : "Only a caravan at home can be disbanded.";
+            }
+            case "caravan_send" -> {
+                // arg: "Name > Colony | sell item>keep, ... | buy item*count, ..."
+                var o = new com.google.gson.JsonObject();
+                String why = com.porcupinestudios.ringrealms.rules.block.CaravanOrders.parse(p.arg(), o);
+                if (why != null) {
+                    return why;
+                }
+                var cmd = com.porcupinestudios.ringrealms.rules.block.Stmt.CODEC.parse(
+                        com.mojang.serialization.JsonOps.INSTANCE, withType(o, "send_caravan")).result().orElse(null);
+                if (!(cmd instanceof com.porcupinestudios.ringrealms.rules.block.Stmt.SendCaravan s)) {
+                    return "Bad orders.";
+                }
+                return com.porcupinestudios.ringrealms.sim.Caravans.send(player.serverLevel(), colony, s.name(),
+                        s.to(), s.sell(), s.buy(), player.server.overworld().getGameTime());
             }
             case "rename" -> {
                 String name = p.arg().strip();

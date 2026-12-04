@@ -165,14 +165,12 @@ public final class Market {
         }
         for (Map.Entry<ResourceLocation, Integer> e : holders.entrySet()) {
             JobDef j = Defs.JOBS.entries().get(e.getKey());
-            if (j == null || j.recipes().isEmpty()) {
-                continue;
-            }
-            for (JobDef.Recipe r : j.recipes()) {
+            List<JobDef.Recipe> recipes = j == null ? List.of() : Regions.recipes(colony, e.getKey(), j);
+            for (JobDef.Recipe r : recipes) {
                 Integer per = r.consumes().get(item);
                 if (per != null) {
                     // each worker makes per_worker batches a day, shared among the job's recipes
-                    need += per * j.perWorker() * e.getValue() * m.targetDays() / j.recipes().size();
+                    need += per * j.perWorker() * e.getValue() * m.targetDays() / recipes.size();
                 }
             }
         }
@@ -187,9 +185,9 @@ public final class Market {
         return Math.max(m.minFactor(), Math.min(m.maxFactor(), f));
     }
 
-    /** What the colony charges for one, in value. */
+    /** What the colony charges for one, in value: its value, its supply, and whether it is a good of this land. */
     public static double buyValue(Colony colony, ResourceLocation item) {
-        return value(item) * factor(colony, item);
+        return value(item) * factor(colony, item) * Regions.priceFactor(colony, item);
     }
 
     /** What the colony pays for one, in value. */
@@ -238,7 +236,7 @@ public final class Market {
     }
 
     /** Takes units from the stores' coins (with change put back). False if there isn't enough. */
-    static boolean pay(Colony colony, CurrencyDef cur, long units) {
+    public static boolean pay(Colony colony, CurrencyDef cur, long units) {
         long have = treasury(colony, cur);
         if (have < units) {
             return false;

@@ -85,6 +85,7 @@ public final class ColonySim {
             return;
         }
         Events.at(now);
+        Regions.locate(level, colony);
         try {
             stepAt(level, colony, now, dt);
         } finally {
@@ -121,6 +122,7 @@ public final class ColonySim {
         work(level, colony, now, days, s);
         Society.step(level, colony, now, days, s, random);
         Market.days(colony, days);
+        Caravans.step(level, colony, now);
         immigration(level, colony, now, s, random);
         runRules(level, colony, now);
         levelUp(level, colony);
@@ -557,7 +559,7 @@ public final class ColonySim {
             } else if (job.atSite()) {
                 siteWork(level, colony, job, units, days, haul);
             } else if (job.atRoom()) {
-                roomWork(level, colony, job, units);
+                roomWork(level, colony, e.getKey(), job, units);
             } else if (job.work().equals("build")) {
                 Building.earn(colony, units * s.work().buildPerDay());
             }
@@ -730,7 +732,8 @@ public final class ColonySim {
      * A room job: batches a day of its recipes, while inputs last and the targets aren't met, in turn over its rooms.
      * Each room works from its own depot: inputs couriers brought, outputs left for them to take.
      */
-    private static void roomWork(ServerLevel level, Colony colony, JobDef job, double units) {
+    private static void roomWork(ServerLevel level, Colony colony, ResourceLocation jobId, JobDef job,
+            double units) {
         ResourceLocation roomType = job.placeType().orElse(null);
         List<Room> rooms = colony.openRooms().stream().filter(r -> r.type().equals(roomType)).toList();
         if (rooms.isEmpty()) {
@@ -748,7 +751,7 @@ public final class ColonySim {
                 if (Logistics.full(level, colony, Logistics.key(room))) {
                     continue;
                 }
-                for (JobDef.Recipe r : job.recipes()) {
+                for (JobDef.Recipe r : Regions.recipes(colony, jobId, job)) {
                     if (targetMet(colony, r) || !has(depot, r.consumes())) {
                         continue;
                     }
@@ -820,7 +823,8 @@ public final class ColonySim {
         }
         var world = level.getServer().overworld();
         // the day time at this step (catch-up steps are in the past)
-        ColonyRuleContext ctx = new ColonyRuleContext(colony, now, world.getDayTime() - (world.getGameTime() - now));
+        ColonyRuleContext ctx = new ColonyRuleContext(level, colony, now,
+                world.getDayTime() - (world.getGameTime() - now));
         for (RuleProgram p : colony.programs) {
             if (colony.steps % Math.max(1, p.everyPeriods()) == 0 && RuleCheck.allowed(colony, p) == null) {
                 p.run(ctx);

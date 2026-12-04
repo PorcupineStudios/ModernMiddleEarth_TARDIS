@@ -35,16 +35,19 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Fields {
     private Fields() {}
 
-    /** The seed to sow: the crop's own, else any crop's seed the stores hold. */
-    public static Item seedFor(Stock store, Block crop) {
+    /**
+     * The seed to sow: the crop's own, else any crop's seed the stores hold; only crops the colony's land allows
+     * ({@code Regions.sows}).
+     */
+    public static Item seedFor(Colony colony, Stock store, Block crop) {
         if (crop != null) {
             Optional<CropDef> def = Defs.crop(BuiltInRegistries.BLOCK.getKey(crop));
-            if (def.isPresent() && store.count(def.get().seed()) > 0) {
+            if (def.isPresent() && Regions.sows(colony, def.get()) && store.count(def.get().seed()) > 0) {
                 return BuiltInRegistries.ITEM.get(def.get().seed());
             }
         }
         for (CropDef d : Defs.CROPS.entries().values()) {
-            if (store.count(d.seed()) > 0) {
+            if (Regions.sows(colony, d) && store.count(d.seed()) > 0) {
                 return BuiltInRegistries.ITEM.get(d.seed());
             }
         }
@@ -70,12 +73,12 @@ public final class Fields {
     }
 
     /** Reaps a ripe crop on {@code floor} and sows it again, or sows bare farmland. Whether there was work. */
-    public static boolean reap(ServerLevel level, Stock store, BlockPos floor) {
+    public static boolean reap(ServerLevel level, Colony colony, Stock store, BlockPos floor) {
         BlockPos at = floor.above();
         BlockState above = level.getBlockState(at);
         if (above.getBlock() instanceof CropBlock crop && crop.isMaxAge(above)) {
             keep(store, level, at, above);
-            Item seed = seedFor(store, above.getBlock());
+            Item seed = seedFor(colony, store, above.getBlock());
             if (seed != null && store.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
                 level.setBlock(at, crop.getStateForAge(0), 3);
             } else {
@@ -84,7 +87,7 @@ public final class Fields {
             return true;
         }
         if (above.isAir() && level.getBlockState(floor).getBlock() instanceof FarmBlock) {
-            Item seed = seedFor(store, null);
+            Item seed = seedFor(colony, store, null);
             if (seed instanceof BlockItem bi && store.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
                 level.setBlock(at, bi.getBlock().defaultBlockState(), 3);
                 return true;
@@ -250,7 +253,7 @@ public final class Fields {
         for (; i < n && done < cells; i++) {
             BlockPos floor = site.cell((start + i) % n);
             boolean worked = kind.equals("chop") ? fell(level, store, floor) > 0 || plant(level, store, floor)
-                    : reap(level, store, floor);
+                    : reap(level, colony, store, floor);
             if (worked) {
                 done++;
             }

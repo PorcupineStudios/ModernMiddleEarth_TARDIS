@@ -28,6 +28,7 @@ public final class Events {
     public static final ResourceLocation CRIME = RingRealms.id("crime");
     public static final ResourceLocation VERDICT = RingRealms.id("verdict");
     public static final ResourceLocation LEFT = RingRealms.id("colonist_left");
+    public static final ResourceLocation CARAVAN = RingRealms.id("caravan");
 
     /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
     private static long at = -1;

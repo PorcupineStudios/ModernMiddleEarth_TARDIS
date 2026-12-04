@@ -42,6 +42,12 @@ plus barter and debasement). Rule readings `price` and `treasury` are not added 
 
 ## 2. Regional goods
 
+Status (2026-12-04): done. `sim/Regions`, 33 land files in `lotr/src/main/resources/data/lotr_port/ringrealms/region/`
+(generated once from a table; biomes and items checked by `RingRealmsDataTests` in the LOTR port), `RegionTests`. Changes
+from the table below, to keep every good real: Eriador's good is leeks (sown), not athelas (no gathering job yet);
+Lindon's pearls and the Gulf's coral come from a land's own fishing loot table (`fishing_loot`); swan feathers come
+from swans kept in a pasture (their loot); cocoa is made by cooks from cocoa beans; Gondor's good is lebethron wood.
+
 `data/lotr_port/ringrealms/region/<land>.json`: a land's name, its biomes, its goods, and how its goods are made.
 A colony is in a land when the biome at its Town Hall is one of the land's. A land's goods are:
 - **dug or grown there** (mithril in the Misty Mountains, gulduril in Dol Guldur, salt by the Sea of Nurnen): the
@@ -93,6 +99,9 @@ The first set, one or more per land (all items checked to exist in `lotr_port`):
 Where a land's good is dug, felled or caught, LOTR's world generation already keeps it there.
 
 ## 3. Caravan prefabs
+
+Status (2026-12-04): done, unwatched. `sim/Caravans`, the Caravans tab, rule blocks `caravan` (level 2) and
+`send_caravan` (level 2), `CaravanTests`. Members don't walk as bodies yet (a later step, as planned).
 
 - A **caravan prefab** is a named group the owner forms on the colony screen's **Caravans** tab: pick colonists as
   merchants, guards and drovers, and pack animals from a pasture. Members stay in their jobs at home and are taken

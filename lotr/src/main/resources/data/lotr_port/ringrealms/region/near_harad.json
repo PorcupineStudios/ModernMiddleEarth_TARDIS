@@ -1,0 +1,22 @@
+{
+  "name": "Near Harad",
+  "biomes": [
+    "lotr_port:near_harad",
+    "lotr_port:near_harad_fertile",
+    "lotr_port:near_harad_fertile_forest",
+    "lotr_port:near_harad_hills",
+    "lotr_port:near_harad_oasis",
+    "lotr_port:near_harad_red_desert",
+    "lotr_port:near_harad_riverbank",
+    "lotr_port:near_harad_semi_desert",
+    "lotr_port:harnedor",
+    "lotr_port:harnedor_scrublands",
+    "lotr_port:harondor",
+    "lotr_port:lostladen",
+    "lotr_port:haradwaith_drylands",
+    "lotr_port:harad_mountains"
+  ],
+  "goods": [
+    "lotr_port:date"
+  ]
+}

@@ -47,7 +47,7 @@ public final class Bodies {
         Map<UUID, UUID> mine = BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>());
         mine.entrySet().removeIf(e -> {
             Entity body = level.getEntity(e.getValue());
-            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive).orElse(false);
+            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive && !c.state.equals(Caravans.AWAY)).orElse(false);
             if (!keep && body != null) {
                 body.discard();
             }
@@ -59,7 +59,7 @@ public final class Bodies {
             if (mine.size() >= max) {
                 break;
             }
-            if (!c.alive || mine.containsKey(c.id())) {
+            if (!c.alive || mine.containsKey(c.id()) || c.state.equals(Caravans.AWAY)) {
                 continue;
             }
             BlockPos at = standable(level, Schedules.place(colony, c, Schedules.activity(c, dayTime)));
