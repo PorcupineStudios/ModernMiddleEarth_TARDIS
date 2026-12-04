@@ -223,7 +223,7 @@ public final class ProfessionTests {
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z + 1)), foot.setValue(BedBlock.PART, BedPart.HEAD), 2);
     }
 
-    /** Quarries, fisheries, pastures and apiaries yield from their land, seen or not. */
+    /** Fisheries catch from their real water (the fishing loot table) and apiaries take only from full hives. */
     @GameTest(template = "field")
     public static void landProfessions(GameTestHelper h) {
         ground(h, 40);
@@ -241,16 +241,20 @@ public final class ProfessionTests {
                     Blocks.WATER.defaultBlockState()), "site:ringrealms:fishery").getString();
             String p = "";
             BlockPos apiary = site(h, 27, 4, 5, Blocks.GRASS_BLOCK.defaultBlockState(), air);
-            h.setBlock(29, 1, 6, Blocks.BEEHIVE);
-            h.setBlock(31, 1, 8, Blocks.BEEHIVE);
+            BlockState full = Blocks.BEEHIVE.defaultBlockState().setValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL, 5);
+            h.setBlock(29, 1, 6, full);
+            h.setBlock(31, 1, 8, full);
+            h.setBlock(30, 1, 6, Blocks.BEEHIVE); // empty: the bees haven't filled it, so it gives nothing
             String a = choose(level, c, apiary, "site:ringrealms:apiary").getString();
             check(c.sites.size() == 3, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
             stock(c, Map.of("bread", 200));
-            c.seen = true; // with a player near: these bodies only act out the work, so the yield must still come
             ColonySim.advance(level, c, now + 6 * ColonySim.DAY);
             check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
-            check(count(c, "honeycomb") > 0, "no honeycomb: " + c.stock.view() + " jobs "
+            // only the two full hives gave, three each, and they start again
+            check(count(c, "honeycomb") == 6, "honeycomb " + c.stock.view() + " jobs "
                     + c.living().stream().map(x -> x.job + "/" + x.state).toList());
+            check(h.getBlockState(new BlockPos(29, 1, 6)).getValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL) == 0,
+                    "the hive wasn't emptied");
         } finally {
             end(h, c);
         }

@@ -391,6 +391,32 @@ public class ActivityGoal extends Goal {
                     return;
                 }
             }
+            case "fish" -> {
+                Spot s = spot(level, colony, c, def);
+                if (s != null) {
+                    place = s.stand();
+                    if (s.face() != null && level.getFluidState(s.face()).is(net.minecraft.tags.FluidTags.WATER)) {
+                        job = s.face();
+                        target = place;
+                        walk(place);
+                        return;
+                    }
+                }
+            }
+            case "hive" -> {
+                BlockPos hive = fullHive(level, colony, def);
+                BlockPos stand = hive == null ? null : beside(level, hive);
+                if (stand != null) {
+                    job = hive;
+                    target = stand;
+                    walk(stand);
+                    return;
+                }
+                Spot s = spot(level, colony, c, def);
+                if (s != null) {
+                    place = s.stand();
+                }
+            }
             case "herd", "butcher" -> {
                 task = herdTask(level, colony, c, def);
                 if (task != null) {
@@ -565,6 +591,34 @@ public class ActivityGoal extends Goal {
         return best;
     }
 
+    /** The full hive nearest the body in its job's apiaries, if any. */
+    private BlockPos fullHive(ServerLevel level, Colony colony, JobDef def) {
+        BlockPos best = null;
+        for (com.porcupinestudios.ringrealms.state.Site site : colony.openSites()) {
+            if (!def.placeType().map(site.type::equals).orElse(false)) {
+                continue;
+            }
+            for (BlockPos p : com.porcupinestudios.ringrealms.sim.Gather.fullHives(level, site)) {
+                if (best == null || p.distSqr(body.blockPosition()) < best.distSqr(body.blockPosition())) {
+                    best = p;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** A site of the job's type its body works at, with its definition. */
+    private com.porcupinestudios.ringrealms.state.Site siteOf(Colony colony, JobDef def, BlockPos near) {
+        com.porcupinestudios.ringrealms.state.Site best = null;
+        for (com.porcupinestudios.ringrealms.state.Site site : colony.openSites()) {
+            if (def.placeType().map(site.type::equals).orElse(false)
+                    && (best == null || site.marker.distSqr(near) < best.marker.distSqr(near))) {
+                best = site;
+            }
+        }
+        return best;
+    }
+
     /** A herder's or butcher's next animal, in the pasture of its work place. */
     private Herds.Task herdTask(ServerLevel level, Colony colony, Colonist c, JobDef def) {
         BlockPos place = Schedules.place(colony, c, Activity.WORK);
@@ -611,6 +665,27 @@ public class ActivityGoal extends Goal {
         switch (def.work()) {
             case "farm" -> Fields.reap(level, colony, floor);
             case "chop" -> Fields.chop(level, colony, floor);
+            case "fish" -> {
+                body.swing(InteractionHand.MAIN_HAND);
+                var site = siteOf(colony, def, job);
+                var sd = site == null ? null : Defs.SITES.entries().get(site.type);
+                if (sd != null && sd.fish().isPresent()
+                        && level.getFluidState(job).is(net.minecraft.tags.FluidTags.WATER)) {
+                    var fish = sd.fish().get();
+                    if (body.getRandom().nextDouble() < fish.biteChance()
+                            && com.porcupinestudios.ringrealms.sim.Gather.water(level, site).size() >= fish.minWater()) {
+                        com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, colony, job, body.getMainHandItem(),
+                                fish);
+                    }
+                }
+            }
+            case "hive" -> {
+                var site = siteOf(colony, def, job);
+                var sd = site == null ? null : Defs.SITES.entries().get(site.type);
+                if (sd != null && sd.hive().isPresent()) {
+                    com.porcupinestudios.ringrealms.sim.Gather.harvest(level, colony, job, sd.hive().get());
+                }
+            }
             case "herd", "butcher" -> {
                 if (task != null && task.animal().distanceToSqr(body) < 3.0 * 3.0) {
                     if (task.what().equals("slaughter")) {

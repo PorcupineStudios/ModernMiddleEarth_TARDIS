@@ -21,14 +21,16 @@ import net.minecraft.resources.ResourceLocation;
  * @param cropFromCells farms: yields come from the crops growing in the cells
  * @param category, description, icon, policies, minLevel as for rooms ({@link RoomTypeDef})
  * @param dig a quarry: its ground is dug for real ({@code sim/Quarry}) instead of yielding by the numbers
- * @param herd a pasture: its real animals are sheared, milked, bred and slaughtered ({@code sim/Herds})
+ * @param real how the site is worked for real (all its fields sit at the top level of the JSON): {@code dig} a
+ *             quarry ({@code sim/Quarry}), {@code herd} a pasture's animals ({@code sim/Herds}), {@code fish} a
+ *             fishery's water and {@code hive} an apiary's hives ({@code sim/Gather})
  * @param yieldPerk the colony modifier its yields are multiplied by (research perks and policies), {@code farm_yield}
  *                  unless set
  */
 public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDef.Requirement> requires, int rank,
         double cycleDays, List<Yield> yields, boolean cropFromCells, ResourceLocation category, String description,
         Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel, String yieldPerk,
-        Optional<Dig> dig, Optional<Herd> herd) {
+        Real real) {
     public static final Codec<SiteTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(SiteTypeDef::name),
             Codec.INT.optionalFieldOf("min_area", 9).forGetter(SiteTypeDef::minArea),
@@ -45,9 +47,66 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
             ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(SiteTypeDef::policies),
             Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel),
             Codec.STRING.optionalFieldOf("yield_perk", "farm_yield").forGetter(SiteTypeDef::yieldPerk),
-            Dig.CODEC.optionalFieldOf("dig").forGetter(SiteTypeDef::dig),
-            Herd.CODEC.optionalFieldOf("herd").forGetter(SiteTypeDef::herd))
+            Real.MAP.forGetter(SiteTypeDef::real))
             .apply(i, SiteTypeDef::new));
+
+    public Optional<Dig> dig() {
+        return real.dig();
+    }
+
+    public Optional<Herd> herd() {
+        return real.herd();
+    }
+
+    public Optional<Fish> fish() {
+        return real.fish();
+    }
+
+    public Optional<Hive> hive() {
+        return real.hive();
+    }
+
+    /** The ways a site is worked for real; read from the site's own JSON object (a codec group holds 16 fields). */
+    public record Real(Optional<Dig> dig, Optional<Herd> herd, Optional<Fish> fish, Optional<Hive> hive) {
+        public static final com.mojang.serialization.MapCodec<Real> MAP = RecordCodecBuilder.mapCodec(i -> i.group(
+                Dig.CODEC.optionalFieldOf("dig").forGetter(Real::dig),
+                Herd.CODEC.optionalFieldOf("herd").forGetter(Real::herd),
+                Fish.CODEC.optionalFieldOf("fish").forGetter(Real::fish),
+                Hive.CODEC.optionalFieldOf("hive").forGetter(Real::hive))
+                .apply(i, Real::new));
+    }
+
+    /**
+     * A fishery: fishers catch from the site's water with the job's tool, each catch a roll of {@code loot_table}.
+     *
+     * @param lootTable what a catch is rolled from (vanilla fishing by default; treasure needs a real hook, so none)
+     * @param catchesPerDay catches a fisher at speed 1 makes a day when nobody is watching
+     * @param biteChance chance a body's cast brings something up
+     * @param minWater water blocks the site must still hold for anything to bite
+     */
+    public record Fish(ResourceLocation lootTable, double catchesPerDay, double biteChance, int minWater) {
+        public static final Codec<Fish> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.optionalFieldOf("loot_table",
+                        ResourceLocation.withDefaultNamespace("gameplay/fishing")).forGetter(Fish::lootTable),
+                Codec.DOUBLE.optionalFieldOf("catches_per_day", 12.0).forGetter(Fish::catchesPerDay),
+                Codec.DOUBLE.optionalFieldOf("bite_chance", 0.25).forGetter(Fish::biteChance),
+                Codec.INT.optionalFieldOf("min_water", 9).forGetter(Fish::minWater))
+                .apply(i, Fish::new));
+    }
+
+    /**
+     * An apiary: beekeepers take from hives the bees have filled (honey level 5) and the hive starts again.
+     *
+     * @param gives what one full hive gives (vanilla shears give 3 honeycomb)
+     * @param harvestsPerDay full hives a beekeeper at speed 1 empties a day when nobody is watching
+     */
+    public record Hive(java.util.Map<ResourceLocation, Integer> gives, double harvestsPerDay) {
+        public static final Codec<Hive> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("gives",
+                        java.util.Map.of(ResourceLocation.withDefaultNamespace("honeycomb"), 3)).forGetter(Hive::gives),
+                Codec.DOUBLE.optionalFieldOf("harvests_per_day", 24.0).forGetter(Hive::harvestsPerDay))
+                .apply(i, Hive::new));
+    }
 
     /**
      * @param keep adults of each kind the butchers leave

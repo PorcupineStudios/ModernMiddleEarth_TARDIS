@@ -48,3 +48,17 @@ work reach the stores then, not before.
   honeycomb from hives that are full (bees and flowers needed).
 - Done when: per stage, GameTests show the goods match the blocks or animals removed, owed work is done on arrival,
   and nothing is given while a site's chunks are unloaded.
+
+## Status (2026-12-04)
+All five stages are built and GameTested (47 GameTests pass; `./gradlew :ringrealms:runGameTestServer`). How each
+differs from the plan above:
+- Quarry: the stair is cut into the walls (Aaron's sketch, 2026-12-04): from the gate round the inside of the fence,
+  then the next ring in, with solid rock under every step; the pit goes no deeper than the stair. A cave opening is
+  not fenced off yet; only blocks touching water or lava are left.
+- Forestry and farming: owed work is done at each colony step rather than on arrival, with the site's chunks loaded
+  for it (`work_unloaded_land`), so stores fill while the player is away.
+- Ranching: the keep count is the site's data (`herd.keep`), not yet a plaque setting. Unwatched pastures keep their
+  chunks loaded by a ticket so the animals live; butchering does not route hides to the tanner beyond what the
+  animals' loot gives (cows give leather).
+- Fishery: bodies don't throw a real hook; a cast is a roll of the fishing loot table at a real water block (so no
+  treasure). Apiary: bees must fill the hives; nothing fills them by the clock.

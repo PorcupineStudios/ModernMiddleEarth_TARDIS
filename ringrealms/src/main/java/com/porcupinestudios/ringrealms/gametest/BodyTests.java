@@ -358,4 +358,30 @@ public final class BodyTests {
             end(h, c);
         });
     }
+
+    /** A beekeeper's body goes to the hive the bees have filled and takes its honeycomb; the empty hive is left be. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void beekeeperTakesFullHive(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "beekeeper", 47);
+        BlockPos plaque = ProfessionTests.site(h, 4, 4, 6, Blocks.GRASS_BLOCK.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
+        h.setBlock(6, 1, 6, Blocks.BEEHIVE);
+        h.setBlock(9, 1, 9, Blocks.BEEHIVE.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL, 5));
+        h.setBlock(9, 1, 4, Blocks.OAK_FENCE_GATE);
+        String msg = choose(level, c, plaque, "site:ringrealms:apiary").getString();
+        check(c.sites.size() == 1, "apiary refused: " + msg);
+        hour(level, 2);
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            p.job = RingRealms.id("beekeeper");
+            until(c.stock.count(ResourceLocation.withDefaultNamespace("honeycomb")) == 3, "stores " + c.stock.view());
+            until(h.getBlockState(new BlockPos(9, 1, 9))
+                    .getValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL) == 0, "the hive is still full");
+            end(h, c);
+        });
+    }
 }

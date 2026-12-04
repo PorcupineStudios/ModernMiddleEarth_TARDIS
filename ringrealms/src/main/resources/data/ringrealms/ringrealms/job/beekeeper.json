@@ -3,7 +3,7 @@
   "skill": "husbandry",
   "stat": "dexterity",
   "place": "site:ringrealms:apiary",
-  "work": "tend",
+  "work": "hive",
   "per_worker": 24,
   "priority": 40,
   "animation": "ringrealms:tend",

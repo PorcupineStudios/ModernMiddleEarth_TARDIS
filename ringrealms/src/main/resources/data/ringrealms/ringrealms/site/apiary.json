@@ -9,15 +9,14 @@
     }
   ],
   "rank": 1,
-  "cycle_days": 2,
-  "yields": [
-    {
-      "item": "minecraft:honeycomb",
-      "per_cell": 0.08
-    }
-  ],
   "category": "ringrealms:food",
   "icon": "minecraft:honeycomb",
-  "description": "Beekeepers smoke the hives and take honeycomb.",
-  "yield_perk": "farm_yield"
+  "description": "Beekeepers take honeycomb from the hives your bees have filled.",
+  "yield_perk": "farm_yield",
+  "hive": {
+    "gives": {
+      "minecraft:honeycomb": 3
+    },
+    "harvests_per_day": 24
+  }
 }

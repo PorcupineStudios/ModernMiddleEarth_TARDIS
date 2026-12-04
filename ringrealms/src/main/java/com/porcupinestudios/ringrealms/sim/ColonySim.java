@@ -650,6 +650,30 @@ public final class ColonySim {
                 colony.vars.put(k, Math.min(owed, Math.max(1, perDay))); // nothing to do: don't hoard
                 continue;
             }
+            if (def.fish().isPresent() || def.hive().isPresent()) {
+                // a fishery's catch is rolled at its real water, an apiary's honey taken from hives the bees filled
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                String k = "_gather:" + site.id;
+                double perDay = def.fish().map(SiteTypeDef.Fish::catchesPerDay)
+                        .orElseGet(() -> def.hive().get().harvestsPerDay());
+                double owed = colony.vars.getOrDefault(k, 0.0)
+                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
+                int n = (int) Math.min(Math.floor(owed), 64);
+                if (def.fish().isPresent()) {
+                    if (n > 0 && Fields.load(level, site)[0]) {
+                        owed -= Gather.fish(level, colony, site, def.fish().get(), job.tool().map(t ->
+                                new net.minecraft.world.item.ItemStack(
+                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
+                                .orElse(net.minecraft.world.item.ItemStack.EMPTY), n);
+                    }
+                } else if (Herds.ready(level, site)) {
+                    owed -= Gather.hives(level, colony, site, def.hive().get(), n);
+                }
+                colony.vars.put(k, Math.min(owed, Math.max(1, perDay)));
+                continue;
+            }
             if (job.work().equals("farm") || job.work().equals("chop")) {
                 // farms and forestries give what is really reaped and felled: bodies do it while seen, else the
                 // owed cells are worked in the world here (its chunks loaded for it)
