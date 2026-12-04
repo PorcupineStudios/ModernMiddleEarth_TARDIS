@@ -26,6 +26,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phases 1 (one colony's survival) and 2 (research and machines) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
 | Ring Realms shared routes (trunk paths, path budget) and real work (quarries dig, land yields what is really there, owed work done on arrival) | `docs/plans/ring-realms-real-work.md` |
 | Ring Realms workplace chests, storehouses and couriers (depots, requests and offers, round trips, chests mirrored) | `docs/plans/ring-realms-logistics.md` |
+| Ring Realms phase 4: markets the owner trades at (policies), regional goods per land, caravan prefabs in rules, roads and bridges | `docs/plans/ring-realms-trade.md` |
 
 ## Tickets
 
