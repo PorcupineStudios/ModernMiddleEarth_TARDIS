@@ -53,6 +53,13 @@ public class ColonistEntity extends PathfinderMob {
         }
     }
 
+    /** Colonists walk their own fields: they never trample farmland (and the crop on it) to dirt. */
+    @Override
+    public boolean canTrample(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
+            float fallDistance) {
+        return false;
+    }
+
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
         return new ColonistNavigation(this, level);

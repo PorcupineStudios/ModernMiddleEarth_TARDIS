@@ -213,6 +213,7 @@ public final class Quarry {
         BlockState s = level.getBlockState(p);
         for (ItemStack drop : Block.getDrops(s, level, p, null, null, tool)) {
             colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
+            Pickup.show(level, net.minecraft.world.phys.Vec3.atCenterOf(p), drop);
         }
         level.levelEvent(2001, p, Block.getId(s));
         level.removeBlock(p, false);

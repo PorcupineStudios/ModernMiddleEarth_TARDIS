@@ -60,6 +60,7 @@ public final class Gather {
         List<ItemStack> got = table.getRandomItems(params);
         for (ItemStack s : got) {
             colony.stock.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
+            Pickup.show(level, Vec3.atCenterOf(water).add(0, 0.6, 0), s);
         }
         level.sendParticles(ParticleTypes.SPLASH, water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 10, 0.3, 0,
                 0.3, 0.1);
@@ -107,7 +108,10 @@ public final class Gather {
         if (!full(s) || !(s.getBlock() instanceof BeehiveBlock block)) {
             return false;
         }
-        hive.gives().forEach((item, n) -> colony.stock.add(item, n));
+        hive.gives().forEach((item, n) -> {
+            colony.stock.add(item, n);
+            Pickup.show(level, Vec3.atCenterOf(p), new ItemStack(BuiltInRegistries.ITEM.get(item), n));
+        });
         block.resetHoneyLevel(level, s, p);
         level.playSound(null, p, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1, 1);
         return true;

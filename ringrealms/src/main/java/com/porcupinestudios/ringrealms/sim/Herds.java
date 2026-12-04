@@ -197,10 +197,11 @@ public final class Herds {
         return a == null ? null : new Task("slaughter", a, null, null);
     }
 
-    private static void keep(Colony colony, List<ItemStack> items) {
+    private static void keep(Colony colony, Animal from, List<ItemStack> items) {
         for (ItemStack s : items) {
             if (!s.isEmpty()) {
                 colony.stock.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
+                Pickup.show((ServerLevel) from.level(), from.position().add(0, 0.6, 0), s);
             }
         }
     }
@@ -216,7 +217,7 @@ public final class Herds {
                 if (!shearable(level, a)) {
                     return false;
                 }
-                keep(colony, ((IShearable) a).onSheared(null, SHEARS, level, a.blockPosition()));
+                keep(colony, a, ((IShearable) a).onSheared(null, SHEARS, level, a.blockPosition()));
                 return true;
             }
             case "collect" -> {
@@ -225,6 +226,7 @@ public final class Herds {
                     return false;
                 }
                 colony.stock.add(c.gives(), 1);
+                Pickup.show(level, a.position().add(0, 0.6, 0), new ItemStack(BuiltInRegistries.ITEM.get(c.gives())));
                 a.getPersistentData().putLong(COLLECTED, level.getGameTime());
                 level.playSound(null, a, SoundEvents.COW_MILK, SoundSource.NEUTRAL, 1, 1);
                 return true;
@@ -256,7 +258,7 @@ public final class Herds {
                         .withParameter(LootContextParams.ORIGIN, a.position())
                         .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
                         .create(LootContextParamSets.ENTITY);
-                keep(colony, table.getRandomItems(params));
+                keep(colony, a, table.getRandomItems(params));
                 level.sendParticles(ParticleTypes.POOF, a.getX(), a.getY() + 0.5, a.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
                 level.playSound(null, a, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 1, 1);
                 a.remove(Entity.RemovalReason.KILLED);

@@ -143,5 +143,10 @@
   "ringrealms.quality.decorations": "Decorations (%s)",
   "ringrealms.quality.feature_n": "%s (%s, has %s)",
   "ringrealms.plaque.breakdown": "What makes it up",
-  "ringrealms.plaque.no_quality": "Work sites have no quality."
+  "ringrealms.plaque.no_quality": "Work sites have no quality.",
+  "ringrealms.screen.stores_empty": "Nothing in store.",
+  "ringrealms.screen.jobs_unplaced": "%s more jobs need a building or a site.",
+  "ringrealms.screen.none_held": "Nobody is held.",
+  "ringrealms.rules.none": "No rules yet. Press New to start one.",
+  "ringrealms.screen.more": "▼ scroll for more"
 }

@@ -63,6 +63,7 @@ public final class Fields {
     private static void keep(Colony colony, ServerLevel level, BlockPos at, BlockState s) {
         for (ItemStack drop : Block.getDrops(s, level, at, level.getBlockEntity(at))) {
             colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
+            Pickup.show(level, net.minecraft.world.phys.Vec3.atCenterOf(at), drop);
         }
         level.levelEvent(2001, at, Block.getId(s));
     }

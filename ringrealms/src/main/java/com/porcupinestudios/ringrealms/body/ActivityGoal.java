@@ -9,6 +9,7 @@ import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
 import com.porcupinestudios.ringrealms.sim.Fields;
 import com.porcupinestudios.ringrealms.sim.Herds;
+import com.porcupinestudios.ringrealms.sim.Pickup;
 import com.porcupinestudios.ringrealms.sim.Quarry;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
@@ -68,6 +69,10 @@ public class ActivityGoal extends Goal {
     private Colony colony;
     /** The animal a herder or butcher is after, if any. */
     private Herds.Task task;
+    /** The block this body is cracking now, and the ticks a stroke takes. */
+    private BlockPos cracking;
+    private BlockPos lastCracked;
+    private int crackTicks;
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
@@ -129,6 +134,7 @@ public class ActivityGoal extends Goal {
                 walk(target);
             }
             animate(c);
+            crack(level, colony, c);
             if (job != null && !far(job, 2.6) && cooldown == 0) {
                 act(level, colony, c);
             }
@@ -280,6 +286,50 @@ public class ActivityGoal extends Goal {
             BlockPos f = spot.face();
             body.getLookControl().setLookAt(f.getX() + 0.5, f.getY() + 0.5, f.getZ() + 0.5);
         }
+    }
+
+    /** Ticks between two strokes of work at the worker's speed. */
+    private int actTicks(Colony colony, Colonist c, JobDef def) {
+        double speed = Math.max(0.1, ColonySim.speed(colony, c, def, Defs.settings()));
+        return (int) Math.max(5, Defs.settings().sim().bodyActTicks() / speed);
+    }
+
+    /** The block a stroke of work breaks: the rock being dug, the log being chopped. */
+    private BlockPos breaking(ServerLevel level, JobDef def) {
+        if (job == null || def == null) {
+            return null;
+        }
+        return switch (def.work()) {
+            case "dig" -> job;
+            case "chop" -> Fields.log(level, job.below());
+            default -> null;
+        };
+    }
+
+    /** A block being dug or chopped cracks bit by bit until the stroke that breaks it, as when a player mines it. */
+    private void crack(ServerLevel level, Colony colony, Colonist c) {
+        JobDef def = jobDef(c);
+        BlockPos b = !working || job == null || far(job, 2.6) ? null : breaking(level, def);
+        if (b == null) {
+            // stepped back or turned to something else: the cracks go, the stroke's time is kept
+            if (cracking != null) {
+                level.destroyBlockProgress(body.getId(), cracking, -1);
+                cracking = null;
+            }
+            return;
+        }
+        if (!b.equals(lastCracked)) {
+            // a new block: a whole stroke to break it
+            if (cracking != null) {
+                level.destroyBlockProgress(body.getId(), cracking, -1);
+            }
+            lastCracked = b;
+            crackTicks = actTicks(colony, c, def);
+            cooldown = Math.max(cooldown, crackTicks);
+        }
+        cracking = b;
+        int stage = (int) Math.min(9, 10 * (1 - cooldown / (double) Math.max(1, crackTicks)));
+        level.destroyBlockProgress(body.getId(), b, stage);
     }
 
     /** The job's tool in the main hand (or nothing). */
@@ -655,8 +705,19 @@ public class ActivityGoal extends Goal {
         if (def == null) {
             return;
         }
-        double speed = Math.max(0.1, ColonySim.speed(colony, c, def, Defs.settings()));
-        cooldown = (int) Math.max(5, Defs.settings().sim().bodyActTicks() / speed);
+        cooldown = actTicks(colony, c, def);
+        Pickup.by(body);
+        try {
+            doAct(level, colony, c, def);
+        } finally {
+            Pickup.by(null);
+        }
+        job = null;
+        think = 0;
+        Colonies.get(level.getServer()).setDirty();
+    }
+
+    private void doAct(ServerLevel level, Colony colony, Colonist c, JobDef def) {
         if (def.animation().isEmpty()) {
             body.swing(InteractionHand.MAIN_HAND);
         }
@@ -709,8 +770,5 @@ public class ActivityGoal extends Goal {
             }
             default -> { }
         }
-        job = null;
-        think = 0;
-        Colonies.get(level.getServer()).setDirty();
     }
 }

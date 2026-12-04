@@ -142,7 +142,7 @@ public class RuleEditorScreen extends Screen {
     @Override
     protected void init() {
         canvasX = 118;
-        canvasTop = 24;
+        canvasTop = 34;
         canvasBottom = height - 52;
         int y = height - 46;
         int x = 8;
@@ -443,11 +443,34 @@ public class RuleEditorScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+        super.renderBackground(g, mx, my, pt);
+        // the palette and the canvas each on a panel, the controls on a bar below
+        g.fill(4, canvasTop - 6, canvasX - 8, canvasBottom + 2, 0xD0101418);
+        g.renderOutline(4, canvasTop - 6, canvasX - 12, canvasBottom - canvasTop + 8, 0xFF5A5040);
+        g.fill(canvasX - 4, canvasTop - 6, width - 4, canvasBottom + 2, 0xD0101418);
+        g.renderOutline(canvasX - 4, canvasTop - 6, width - canvasX, canvasBottom - canvasTop + 8, 0xFF5A5040);
+        g.fill(4, height - 50, width - 4, height - 4, 0xD0101418);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         layout();
         super.render(g, mx, my, pt);
         g.drawString(font, title, 8, 8, 0xFFE8C060);
-        g.drawString(font, Component.translatable("ringrealms.rules.help"), canvasX, 8, 0xFF9A9486);
+        int hy = 6;
+        for (var line : font.split(Component.translatable("ringrealms.rules.help"), width - canvasX - 8)) {
+            if (hy > canvasTop - 14) {
+                break;
+            }
+            g.drawString(font, line, canvasX, hy, 0xFF9A9486);
+            hy += 10;
+        }
+        if (programs.isEmpty()) {
+            Component none = Component.translatable("ringrealms.rules.none");
+            g.drawString(font, none, canvasX + (width - canvasX - font.width(none)) / 2, (canvasTop + canvasBottom) / 2,
+                    0xFF9A9486);
+        }
         Object target = drag == null ? null : target(mx, my);
         g.enableScissor(canvasX - 2, canvasTop - 2, width - 4, canvasBottom);
         for (Chip c : chips) {

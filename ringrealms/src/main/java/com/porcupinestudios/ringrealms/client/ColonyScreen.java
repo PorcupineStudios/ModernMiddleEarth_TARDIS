@@ -9,7 +9,6 @@ import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -75,9 +74,8 @@ public class ColonyScreen extends Screen {
             b.active = tab != i;
             addRenderableWidget(b);
         }
-        addRenderableWidget(Button.builder(Component.literal("↻"), b -> send("refresh", ""))
-                .bounds(left + w - 22, top + h - 22, 18, 18)
-                .tooltip(Tooltip.create(Component.translatable("ringrealms.screen.refresh"))).build());
+        addRenderableWidget(Button.builder(Component.translatable("ringrealms.screen.refresh"), b -> send("refresh", ""))
+                .bounds(left + w - 64, top + h - 22, 60, 18).build());
         nameBox = null;
         if (TABS[tab].equals("overview") && view.head().owner()) {
             nameBox = new EditBox(font, left + 8, top + h - 22, 160, 18, Component.literal("name"));
@@ -136,14 +134,30 @@ public class ColonyScreen extends Screen {
         int x2 = left + w / 2;
         g.drawString(font, Component.translatable("ringrealms.screen.stores"), x2, y, GOLD);
         int i = 0;
-        for (Map.Entry<String, Integer> e : view.lists().stock().entrySet()) {
+        int colW = (left + w - 8 - x2) / 2;
+        List<Map.Entry<String, Integer>> stock = new ArrayList<>(view.lists().stock().entrySet());
+        stock.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
+        if (stock.isEmpty()) {
+            g.drawString(font, Component.translatable("ringrealms.screen.stores_empty"), x2, y + 14, DIM);
+        }
+        for (Map.Entry<String, Integer> e : stock) {
             int row = i / 2;
             int col = i % 2;
-            if (y + 12 + row * 10 > top + h - 40) {
+            int ry = y + 12 + row * 18;
+            if (ry + 16 > top + h - 30) {
+                String more = "+" + (stock.size() - i);
+                g.drawString(font, more, left + w - 10 - font.width(more), ry, DIM);
                 break;
             }
-            String item = e.getKey().contains(":") ? e.getKey().substring(e.getKey().indexOf(':') + 1) : e.getKey();
-            g.drawString(font, e.getValue() + " " + item, x2 + col * 100, y + 12 + row * 10, TEXT);
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.tryParse(e.getKey()));
+            var stack = new net.minecraft.world.item.ItemStack(item);
+            int ix = x2 + col * colW;
+            g.renderItem(stack, ix, ry);
+            String count = compact(e.getValue());
+            g.drawString(font, count, ix + 18, ry + 4, GOLD);
+            g.drawString(font, font.plainSubstrByWidth(stack.getHoverName().getString(), colW - 22 - font.width(count)),
+                    ix + 22 + font.width(count), ry + 4, TEXT);
             i++;
         }
         int by = y + 80;
@@ -151,6 +165,17 @@ public class ColonyScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(b, w / 2 - 12), left + 8, by, DIM);
             by += 10;
         }
+    }
+
+    /** A list goes on below: scroll for the rest. */
+    private void more(GuiGraphics g) {
+        Component c = Component.translatable("ringrealms.screen.more");
+        g.drawString(font, c, left + (w - font.width(c)) / 2, top + h - 36, DIM);
+    }
+
+    /** 12, 1.2k, 34k: a count that fits beside an icon. */
+    private static String compact(int n) {
+        return n < 1000 ? Integer.toString(n) : n < 10000 ? String.format("%.1fk", n / 1000.0) : (n / 1000) + "k";
     }
 
     private void bar(GuiGraphics g, int x, int y, int width, double v) {
@@ -184,9 +209,15 @@ public class ColonyScreen extends Screen {
         g.drawString(font, font.plainSubstrByWidth(p.race(), w / 2 - 14), x, y + 10, TEXT);
         g.drawString(font, Component.translatable("ringrealms.screen.person", p.age(), Math.round(p.health()),
                 p.state()), x, y + 20, p.starvation() > 0 || !p.state().equals("ok") ? BAD : DIM);
-        g.drawString(font, font.plainSubstrByWidth(p.skills(), w / 2 - 14), x, y + 30, DIM);
-        g.drawString(font, font.plainSubstrByWidth(p.social(), w / 2 - 14), x, y + 40, DIM);
-        int ny = y + 52;
+        int ty = y + 30;
+        for (String text : new String[] {p.skills(), p.social()}) {
+            var lines = font.split(Component.literal(text), w / 2 - 14);
+            for (int k = 0; k < Math.min(2, lines.size()); k++) {
+                g.drawString(font, lines.get(k), x, ty, DIM);
+                ty += 10;
+            }
+        }
+        int ny = ty + 2;
         for (Map.Entry<String, Double> n : p.needs().entrySet()) {
             g.drawString(font, n.getKey(), x, ny, TEXT);
             bar(g, x + 70, ny + 2, w / 2 - 90, n.getValue());
@@ -205,10 +236,26 @@ public class ColonyScreen extends Screen {
     private void work(GuiGraphics g, int y) {
         g.drawString(font, Component.translatable("ringrealms.screen.jobs"), left + 8, y, GOLD);
         int ry = y + 12;
+        int idle = 0;
         for (ColonyView.Job j : view.lists().jobs()) {
-            g.drawString(font, j.name() + ": " + j.workers() + " / " + j.wanted(), left + 8, ry,
-                    j.workers() < j.wanted() ? BAD : TEXT);
-            ry += 10;
+            if (j.workers() == 0 && j.wanted() == 0) {
+                idle++;
+                continue;
+            }
+            if (ry > top + h - 40) {
+                continue;
+            }
+            g.drawString(font, j.name(), left + 8, ry, TEXT);
+            String n = j.workers() + " / " + j.wanted();
+            g.drawString(font, n, left + w / 2 - 12 - font.width(n), ry, j.workers() < j.wanted() ? BAD : GOOD);
+            ry += 11;
+        }
+        if (idle > 0) {
+            int ly = ry + 4;
+            for (var line : font.split(Component.translatable("ringrealms.screen.jobs_unplaced", idle), w / 2 - 16)) {
+                g.drawString(font, line, left + 8, ly, DIM);
+                ly += 10;
+            }
         }
         int x2 = left + w / 2;
         g.drawString(font, Component.translatable("ringrealms.screen.places"), x2, y, GOLD);
@@ -252,6 +299,13 @@ public class ColonyScreen extends Screen {
             g.drawString(font, cost, left + w - 12 - font.width(cost), ry, p.points() < 0 ? BAD : DIM);
             rows.add(new Object[] {ry, p.id()});
             ry += 11;
+        }
+        if (ry >= top + h - 40) {
+            more(g);
+        }
+        if (scroll > 0) {
+            String up = "▲";
+            g.drawString(font, up, left + w / 2 - font.width(up) / 2, top + 26, DIM);
         }
         if (hover != null && !hover.description().isEmpty()) {
             g.renderTooltip(font, font.split(Component.literal(hover.description()), 200), mx, my);
@@ -302,6 +356,13 @@ public class ColonyScreen extends Screen {
             rows.add(new Object[] {ry, p.id()});
             ry += 11;
         }
+        if (ry >= top + h - 40) {
+            more(g);
+        }
+        if (scroll > 0) {
+            String up = "▲";
+            g.drawString(font, up, left + w / 2 - font.width(up) / 2, top + 26, DIM);
+        }
         if (hover != null && !hover.description().isEmpty()) {
             g.renderTooltip(font, font.split(Component.literal(hover.description()), 200), mx, my);
         }
@@ -340,6 +401,9 @@ public class ColonyScreen extends Screen {
         int x2 = left + colW + 6;
         g.drawString(font, Component.translatable("ringrealms.screen.held"), x2, y + 14, GOLD);
         int hy = y + 26;
+        if (j.held().isEmpty()) {
+            g.drawString(font, Component.translatable("ringrealms.screen.none_held"), x2, hy, DIM);
+        }
         for (ColonyView.Held held : j.held()) {
             if (hy > top + h - 40) {
                 break;
