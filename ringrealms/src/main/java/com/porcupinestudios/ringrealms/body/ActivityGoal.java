@@ -82,6 +82,14 @@ public class ActivityGoal extends Goal {
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
+    /** What the body is about, for a failing test's message. */
+    public String debug() {
+        return "job " + (job == null ? "-" : job.toShortString()) + ", target "
+                + (target == null ? "-" : target.toShortString()) + ", nav "
+                + (navTarget == null ? "-" : navTarget.toShortString()) + ", still " + stillTicks + ", cracking "
+                + (cracking == null ? "-" : cracking.toShortString()) + ", nav done " + body.getNavigation().isDone();
+    }
+
     public ActivityGoal(ColonistEntity body) {
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));

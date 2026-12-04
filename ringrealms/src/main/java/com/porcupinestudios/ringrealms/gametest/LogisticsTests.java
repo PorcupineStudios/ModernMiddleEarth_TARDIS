@@ -211,12 +211,6 @@ public final class LogisticsTests {
         h.succeed();
     }
 
-    private static String describe(ServerLevel level, Colony c) {
-        var b = Bodies.body(level, c, c.living().get(0).id());
-        return b == null ? "none" : b.blockPosition().toShortString() + " hour "
-                + com.porcupinestudios.ringrealms.sim.Schedules.hour(level.getDayTime());
-    }
-
     /** A courier's body walks to the storehouse and the masonry's chest and carries the cobblestone over. */
     @GameTest(template = "field", batch = BodyTests.DAY, timeoutTicks = 2400)
     public static void courierBodyCarries(GameTestHelper h) {
@@ -239,8 +233,7 @@ public final class LogisticsTests {
             BodyTests.until(Logistics.stats(c).bodyStops >= 2 && Logistics.depot(c, m).count(COBBLE) > 0,
                     "stops " + Logistics.stats(c).bodyStops + ", masonry " + Logistics.depot(c, m).view()
                             + ", stores " + c.stock.view() + ", plans " + Logistics.plan(level, c).size()
-                            + ", trips " + c.depots.trips.size() + ", body " + describe(level, c) + ", jobs "
-                            + c.living().stream().map(p -> p.job + "/" + p.working()).toList());
+                            + ", trips " + c.depots.trips.size() + "; " + BodyTests.describe(level, c));
             end(h, c);
         });
     }

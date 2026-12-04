@@ -71,6 +71,18 @@ public final class BodyTests {
         return p;
     }
 
+    /** The colony's bodies and colonists in words, for a failing test's message. */
+    static String describe(ServerLevel level, Colony c) {
+        StringBuilder out = new StringBuilder("hour " + com.porcupinestudios.ringrealms.sim.Schedules.hour(
+                level.getDayTime()) + ", seen " + c.seen);
+        for (Colonist p : c.living()) {
+            var b = Bodies.body(level, c, p.id());
+            out.append("; ").append(p.name()).append(' ').append(p.job).append(' ').append(p.state).append(" working ")
+                    .append(p.working()).append(" body ").append(b instanceof ColonistEntity e ? e.debug() : "none");
+        }
+        return out.toString();
+    }
+
     static ColonistEntity body(ServerLevel level, Colony c, BlockPos near) {
         List<ColonistEntity> bodies = level.getEntitiesOfClass(ColonistEntity.class, new AABB(near).inflate(40),
                 b -> c.id().equals(b.colonyId()));
@@ -129,7 +141,8 @@ public final class BodyTests {
         h.succeedWhen(() -> {
             p.job = RingRealms.id("forester");
             until(com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("oak_log")) >= 2, "felled "
-                    + com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("oak_log")));
+                    + com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("oak_log"))
+                    + "; " + describe(level, c));
             end(h, c);
         });
     }

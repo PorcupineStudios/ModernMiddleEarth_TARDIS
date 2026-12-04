@@ -39,6 +39,7 @@ public class ColonistEntity extends PathfinderMob {
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
     private UUID colonyId;
+    private ActivityGoal activity;
     private UUID colonistId;
 
     public ColonistEntity(EntityType<? extends ColonistEntity> type, Level level) {
@@ -82,7 +83,8 @@ public class ColonistEntity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        goalSelector.addGoal(2, new ActivityGoal(this));
+        activity = new ActivityGoal(this);
+        goalSelector.addGoal(2, activity);
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
@@ -123,6 +125,11 @@ public class ColonistEntity extends PathfinderMob {
             com.porcupinestudios.ringrealms.menu.ColonistMenu.open(sp, this);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** What the body is doing, in words (tests print it when they fail). */
+    public String debug() {
+        return blockPosition().toShortString() + " " + (activity == null ? "" : activity.debug());
     }
 
     public UUID colonyId() {
