@@ -14,6 +14,8 @@ import static com.porcupinestudios.ringrealms.gametest.ColonyTests.settle;
 
 import com.porcupinestudios.ringrealms.RingRealms;
 import com.porcupinestudios.ringrealms.body.ColonistEntity;
+import com.porcupinestudios.ringrealms.body.PathBudget;
+import com.porcupinestudios.ringrealms.body.Routes;
 import com.porcupinestudios.ringrealms.sim.Assign;
 import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
@@ -184,6 +186,107 @@ public final class BodyTests {
         h.succeedWhen(() -> {
             ColonistEntity b = body(level, c, h.absolutePos(new BlockPos(6, 1, 6)));
             until(b.isSleeping(), "awake at " + b.blockPosition());
+            end(h, c);
+        });
+    }
+
+    private static BlockPos kitchen(GameTestHelper h, Colony c) {
+        String msg = choose(h.getLevel(), c, room(h, 24, 24, 30, 30, o -> {
+            h.setBlock(o.getX() + 3, 1, o.getZ() + 4, Blocks.FURNACE);
+            h.setBlock(o.getX() + 5, 1, o.getZ() + 5, Blocks.CRAFTING_TABLE);
+        }), "room:ringrealms:kitchen").getString();
+        check(c.rooms.size() == 1, "kitchen refused: " + msg);
+        return h.absolutePos(new BlockPos(27, 1, 28));
+    }
+
+    /** Every colonist a cook, bodies made and all put down by the Hall. */
+    private static List<ColonistEntity> cooksAtTheHall(GameTestHelper h, Colony c, int n, long seed) {
+        ServerLevel level = h.getLevel();
+        settle(c, MAN, n, level.getGameTime(), RandomSource.create(seed));
+        c.living().forEach(p -> p.job = RingRealms.id("cook"));
+        hour(level, 2);
+        Bodies.sync(level, c);
+        BlockPos start = h.absolutePos(new BlockPos(3, 1, 4));
+        List<ColonistEntity> bodies = level.getEntitiesOfClass(ColonistEntity.class, new AABB(start).inflate(60),
+                b -> c.id().equals(b.colonyId()));
+        for (int i = 0; i < bodies.size(); i++) {
+            bodies.get(i).teleportTo(start.getX() + 0.5 + i % 4, start.getY(), start.getZ() + 0.5 + i / 4 % 4);
+        }
+        return bodies;
+    }
+
+    /** The first body to walk to a place leaves its path as the trunk; the next joins it instead of searching. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void bodiesShareATrunk(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        BlockPos stove = kitchen(h, c);
+        List<ColonistEntity> bodies = cooksAtTheHall(h, c, 2, 31);
+        check(bodies.size() == 2, "bodies " + bodies.size());
+        h.succeedWhen(() -> {
+            c.living().forEach(p -> p.job = RingRealms.id("cook"));
+            var st = Routes.stats(c);
+            until(st.learned == 1 && st.joined >= 1, "learned " + st.learned + ", joined " + st.joined);
+            for (ColonistEntity b : bodies) {
+                until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5, "not in the kitchen: "
+                        + b.blockPosition());
+            }
+            end(h, c);
+        });
+    }
+
+    /** A trunk that a wall has since cut is dropped when a body sticks on it, and the body still gets there. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1600)
+    public static void cutTrunkIsDropped(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        BlockPos stove = kitchen(h, c);
+        List<ColonistEntity> bodies = cooksAtTheHall(h, c, 1, 32);
+        ColonistEntity b = bodies.get(0);
+        boolean[] walled = {false};
+        h.succeedWhen(() -> {
+            c.living().forEach(p -> p.job = RingRealms.id("cook"));
+            var st = Routes.stats(c);
+            until(st.learned >= 1, "no trunk yet");
+            if (!walled[0]) {
+                until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5, "first walk");
+                // a glass wall across the whole field between the Hall and the kitchen, then back to the Hall
+                for (int x = 0; x < 40; x++) {
+                    for (int y = 1; y <= 3; y++) {
+                        h.setBlock(x, y, 15, Blocks.GLASS);
+                    }
+                }
+                BlockPos start = h.absolutePos(new BlockPos(3, 1, 4));
+                b.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+                walled[0] = true;
+            }
+            until(st.dropped >= 1, "trunk not dropped");
+            until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5, "not back in the kitchen: "
+                    + b.blockPosition());
+            end(h, c);
+        });
+    }
+
+    /** Forty bodies setting off at once search no more than the budget a tick, and all get going. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void pathBudgetHolds(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        BlockPos stove = kitchen(h, c);
+        PathBudget.resetMost();
+        List<ColonistEntity> bodies = cooksAtTheHall(h, c, 40, 33);
+        check(bodies.size() >= 30, "bodies " + bodies.size());
+        int budget = com.porcupinestudios.ringrealms.def.Defs.settings().sim().pathBudget();
+        h.succeedWhen(() -> {
+            c.living().forEach(p -> p.job = RingRealms.id("cook"));
+            until(PathBudget.most() <= budget, "searches in a tick: " + PathBudget.most());
+            long there = bodies.stream().filter(b -> b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 8 * 8)
+                    .count();
+            until(there >= bodies.size() * 3 / 4, there + " of " + bodies.size() + " reached the kitchen");
+            check(PathBudget.most() <= budget, "searches in a tick: " + PathBudget.most());
             end(h, c);
         });
     }

@@ -14,7 +14,10 @@
     "forget_dead_days": 30,
     "stuck_ticks": 100,
     "lost_distance": 32,
-    "body_act_ticks": 40
+    "body_act_ticks": 40,
+    "join_distance": 12,
+    "path_budget": 8,
+    "trunk_max_age_days": 1
   },
   "food": {
     "eat_below": 60,

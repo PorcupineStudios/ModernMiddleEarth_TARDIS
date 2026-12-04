@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class ActivityGoal extends Goal {
     private static final double SPEED = 0.6;
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     private final ColonistEntity body;
     private BlockPos target;
     private BlockPos job;
@@ -55,6 +56,11 @@ public class ActivityGoal extends Goal {
     /** Where the body was when it last made headway, and for how many ticks it hasn't since. */
     private net.minecraft.world.phys.Vec3 lastPos;
     private int stillTicks;
+    /** Where the navigation is taking the body, and the trunk it is on ({@link Routes}), if any. */
+    private BlockPos navTarget;
+    private String trunkKey;
+    private net.minecraft.world.level.pathfinder.Path trunkPath;
+    private Colony colony;
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
@@ -87,6 +93,7 @@ public class ActivityGoal extends Goal {
             return;
         }
         Colony colony = colonyOpt.get();
+        this.colony = colony;
         Colonist c = cOpt.get();
         if (cooldown > 0) {
             cooldown--;
@@ -95,7 +102,9 @@ public class ActivityGoal extends Goal {
             return;
         }
         if (--think > 0) {
+            checkTrunk();
             if (target != null && body.getNavigation().isDone() && far(target, 2.5)) {
+                navTarget = null; // arrived at a trunk's end, or the last search fell short: plan again
                 walk(target);
             }
             animate(c);
@@ -142,6 +151,26 @@ public class ActivityGoal extends Goal {
     }
 
     /**
+     * A trunk the body was following that let it down: the navigation gave up on it, or swapped it for a path of
+     * its own around something in the way, short of the trunk's end. It is dropped for the next body to learn anew.
+     */
+    private void checkTrunk() {
+        if (trunkKey == null || trunkPath == null) {
+            return;
+        }
+        var nav = body.getNavigation();
+        BlockPos end = trunkPath.getTarget();
+        boolean swapped = nav.getPath() != trunkPath && nav.getPath() != null;
+        if ((swapped || nav.isDone()) && far(end, 2.5)) {
+            Routes.broken(colony, trunkKey);
+        }
+        if (swapped || nav.isDone()) {
+            trunkKey = null;
+            trunkPath = null;
+        }
+    }
+
+    /**
      * A body that is lost (fell out of the world, wandered past the colony) or has made no headway towards its
      * target for {@code stuck_ticks} (walled in, no path, caught on a fence) is put down where it was going, with a
      * puff of smoke: the colony's simulation, not the pathfinder, decides where colonists are.
@@ -167,6 +196,11 @@ public class ActivityGoal extends Goal {
                 return false;
             }
         }
+        if (trunkKey != null) {
+            Routes.broken(colony, trunkKey);
+            trunkKey = null;
+        }
+        navTarget = null;
         BlockPos to = Bodies.standable(level, target != null && !lost ? target : hall.above());
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, body.getX(), body.getY() + 1, body.getZ(),
                 8, 0.3, 0.5, 0.3, 0.02);
@@ -208,8 +242,74 @@ public class ActivityGoal extends Goal {
         return body.distanceToSqr(p.getX() + 0.5, p.getY(), p.getZ() + 0.5) > d * d;
     }
 
+    /**
+     * Sets off for {@code p}, unless already on the way there. Into a room or site from outside it, the body joins
+     * the place's trunk route if one passes within {@code join_distance} (a short search onto it), else searches in
+     * full to the place's way in and leaves that path as the trunk; inside, or at the trunk's end, it searches in full
+     * to {@code p}. Searches beyond the tick's {@code path_budget} wait for the next tick.
+     */
     private void walk(BlockPos p) {
-        body.getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, SPEED);
+        var nav = body.getNavigation();
+        if (p.equals(navTarget) && !nav.isDone()) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) body.level();
+        var sim = Defs.settings().sim();
+        // no search can start in mid-air (just put down, falling): wait for the ground
+        if (colony == null || !body.onGround() && !body.isInWater() || !PathBudget.take(level, sim.pathBudget())) {
+            navTarget = null;
+            return;
+        }
+        navTarget = p;
+        trunkKey = null;
+        trunkPath = null;
+        Routes.Place place = Routes.placeOf(colony, p);
+        int join = sim.joinDistance();
+        if (place != null && far(place.anchor(), join)) {
+            Routes.Place here = Routes.placeOf(colony, body.blockPosition());
+            if (here == null || !here.key().equals(place.key())) {
+                long now = level.getGameTime();
+                Routes.Trunk trunk = Routes.trunk(colony, place.key(), now, (long) (sim.trunkMaxAgeDays() * ColonySim.DAY));
+                if (trunk != null) {
+                    int i = trunk.nearest(body.getX(), body.getY(), body.getZ());
+                    BlockPos node = trunk.nodes().get(i).asBlockPos();
+                    if (!far(node, join)) {
+                        List<net.minecraft.world.level.pathfinder.Node> lead = new java.util.ArrayList<>();
+                        if (far(node, 1.5)) {
+                            var leg = nav.createPath(node, 0);
+                            if (leg == null || !leg.canReach()) {
+                                Routes.broken(colony, place.key());
+                                trunk = null;
+                            } else {
+                                for (int k = 0; k < leg.getNodeCount() - 1; k++) {
+                                    lead.add(leg.getNode(k));
+                                }
+                            }
+                        }
+                        if (trunk != null) {
+                            trunkPath = trunk.from(i, lead);
+                            nav.moveTo(trunkPath, SPEED);
+                            trunkKey = place.key();
+                            Routes.joined(colony);
+                            return;
+                        }
+                    }
+                } else {
+                    var full = nav.createPath(place.anchor(), 0);
+                    if (LOGGER.isDebugEnabled()) {
+                        LOGGER.debug("trunk search {} -> {}: {}", body.blockPosition(), place, full);
+                    }
+                    if (full != null && full.canReach()) {
+                        Routes.learn(colony, place.key(), full, now);
+                        nav.moveTo(full, SPEED);
+                        trunkPath = nav.getPath();
+                        trunkKey = place.key();
+                        return;
+                    }
+                }
+            }
+        }
+        nav.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, SPEED);
     }
 
     private JobDef jobDef(Colonist c) {

@@ -106,6 +106,7 @@ public final class ColonyTests {
 
     static void end(GameTestHelper h, Colony c) {
         Bodies.remove(h.getLevel(), c);
+        com.porcupinestudios.ringrealms.body.Routes.forget(c);
         Colonies.get(h.getLevel().getServer()).remove(c.id());
         Defs.overrideSettings(null);
     }

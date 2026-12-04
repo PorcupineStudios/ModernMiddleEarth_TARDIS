@@ -18,7 +18,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer` |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, and a stuck body gets free (their own batches: they set the hour) |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds (their own batches: they set the hour) |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -30,6 +30,9 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 - Bodies are never saved (`shouldBeSaved` false); they are made again from the colony. A body that makes no
   headway for `stuck_ticks`, or strays `lost_distance` past the colony, is put down where it was going
   (`ActivityGoal.rescue`): the simulation, not the pathfinder, decides where colonists are.
+- Routes (`body/Routes`, `body/PathBudget`): the first body to walk into a room or site from outside leaves its path
+  to the place's way in as a trunk; later bodies plan a short leg onto it and search in full only inside the place.
+  A trunk that lets a body down is dropped and learned again. Searches are capped at `path_budget` a tick.
 - Society (`Society.step`, after work each step): sentences end, morality drifts, colonists who hate each other's
   people quarrel where they live and work, the miserable steal and desert, prisoners and unwatched slaves escape,
   guards and witnesses report, cases are judged (by the owner, a magistrate, a court's judge or a mob, set by
@@ -43,7 +46,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (37 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (40 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.
