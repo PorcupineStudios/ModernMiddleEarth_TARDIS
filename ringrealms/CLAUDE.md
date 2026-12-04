@@ -18,7 +18,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer` |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, a body works at its station with its tool and animation |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, and a stuck body gets free (their own batches: they set the hour) |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -27,7 +27,9 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   grows the farms' crops to their clock and places the blocks builders owed, and `Bodies.sync` spawns bodies.
 - Seen farms and forestries produce from what bodies really harvest; unseen ones from the site's yield. Never both.
   Other land (quarry, fishery, pasture, apiary) always yields by the numbers; its bodies only act the work out.
-- Bodies are never saved (`shouldBeSaved` false); they are made again from the colony.
+- Bodies are never saved (`shouldBeSaved` false); they are made again from the colony. A body that makes no
+  headway for `stuck_ticks`, or strays `lost_distance` past the colony, is put down where it was going
+  (`ActivityGoal.rescue`): the simulation, not the pathfinder, decides where colonists are.
 - Society (`Society.step`, after work each step): sentences end, morality drifts, colonists who hate each other's
   people quarrel where they live and work, the miserable steal and desert, prisoners and unwatched slaves escape,
   guards and witnesses report, cases are judged (by the owner, a magistrate, a court's judge or a mob, set by
@@ -41,7 +43,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (33 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (37 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.
@@ -55,5 +57,5 @@ matrix entry. Tests set `Defs.overrideSettings` (hall gap
   editor's tree edits are unit-tested (`RuleTreeEditTest`), the plaque's controls GameTested (`PlaqueTests`).
 - Known debt from the 2026-12-03 audit: need supply numbers in `ColonySim.supply`, newcomer rolls in `Recruit`
   (passion and skill odds) and the rule reading `season_day` (96-day year) are still Java constants, not data.
-- Bodies' visible work: a blacksmith at its anvil (tool, animation) is GameTested; farming, chopping and building
-  by bodies are not. The animations were looked at in a headless client (2026-12-04), not played in a real game.
+- Bodies' visible work: reaping, felling, sleeping, a blacksmith at its anvil and a stuck body's rescue are
+  GameTested; building by bodies is not. The animations were looked at in a headless client (2026-12-04), not played in a real game.

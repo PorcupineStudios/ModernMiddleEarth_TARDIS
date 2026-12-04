@@ -1,0 +1,190 @@
+package com.porcupinestudios.ringrealms.gametest;
+
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.FARM;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.HOUSE;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.check;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.choose;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.colony;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.end;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.farm;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.ground;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.house;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.room;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.settle;
+
+import com.porcupinestudios.ringrealms.RingRealms;
+import com.porcupinestudios.ringrealms.body.ColonistEntity;
+import com.porcupinestudios.ringrealms.sim.Assign;
+import com.porcupinestudios.ringrealms.sim.Bodies;
+import com.porcupinestudios.ringrealms.sim.ColonySim;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Colonists' bodies doing the visible work near a player: farmers reap, foresters fell, sleepers go to bed, and a body
+ * that is stuck gets free by itself. Day tests share a batch that sets a working hour; the night one its own.
+ */
+@GameTestHolder(RingRealms.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class BodyTests {
+    static final String DAY = "ringrealms_bodies";
+    static final String NIGHT = "ringrealms_bodies_night";
+    private static final ResourceLocation MAN = RingRealms.id("man");
+
+    private BodyTests() {}
+
+    /** For conditions waited on: not yet (the test keeps waiting), not a crash. */
+    static void until(boolean ok, String message) {
+        if (!ok) {
+            throw new GameTestAssertException(message);
+        }
+    }
+
+    /** Sets the hour of the day (0 is sunrise). Only from a test in a batch of its own. */
+    static void hour(ServerLevel level, int hour) {
+        long day = level.getDayTime() / ColonySim.DAY;
+        level.setDayTime(day * ColonySim.DAY + hour * 1000L + 500);
+    }
+
+    /** One colonist with a job, nobody else's jobs open, its body made. */
+    static Colonist worker(GameTestHelper h, Colony c, String job, long seed) {
+        ServerLevel level = h.getLevel();
+        settle(c, MAN, 1, level.getGameTime(), RandomSource.create(seed));
+        Colonist p = c.living().get(0);
+        p.job = RingRealms.id(job);
+        // c.seen stays false: with no player near, the ticker would take the bodies away again
+        return p;
+    }
+
+    static ColonistEntity body(ServerLevel level, Colony c, BlockPos near) {
+        List<ColonistEntity> bodies = level.getEntitiesOfClass(ColonistEntity.class, new AABB(near).inflate(40),
+                b -> c.id().equals(b.colonyId()));
+        until(!bodies.isEmpty(), "no body");
+        return bodies.get(0);
+    }
+
+    /** A farmer's body reaps the ripe wheat into the stores and sows the cell again. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void farmerReaps(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "farmer", 21);
+        String msg = choose(level, c, farm(h, 4, 4, 3, ((CropBlock) Blocks.WHEAT).getStateForAge(7)), FARM).getString();
+        check(c.sites.size() == 1, "farm refused: " + msg);
+        c.stock.add(ResourceLocation.withDefaultNamespace("wheat_seeds"), 20);
+        hour(level, 2);
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            p.job = RingRealms.id("farmer");
+            until(c.stock.count(ResourceLocation.withDefaultNamespace("wheat")) >= 2, "reaped "
+                    + c.stock.count(ResourceLocation.withDefaultNamespace("wheat")));
+            int sown = 0;
+            for (int x = 5; x <= 7; x++) {
+                for (int z = 5; z <= 7; z++) {
+                    var st = level.getBlockState(h.absolutePos(new BlockPos(x, 1, z)));
+                    if (st.getBlock() instanceof CropBlock crop && !crop.isMaxAge(st)) {
+                        sown++;
+                    }
+                }
+            }
+            until(sown > 0, "nothing sown again");
+            end(h, c);
+        });
+    }
+
+    /** A forester's body fells a tree standing in the forestry (its trunk is not the floor). */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void foresterFells(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "forester", 22);
+        BlockPos plaque = ProfessionTests.site(h, 4, 4, 5, Blocks.DIRT.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
+        h.setBlock(6, 1, 6, Blocks.OAK_SAPLING);
+        h.setBlock(8, 1, 6, Blocks.OAK_SAPLING);
+        for (int y = 1; y <= 4; y++) {
+            h.setBlock(7, y, 8, Blocks.OAK_LOG);
+        }
+        String msg = choose(level, c, plaque, "site:ringrealms:forestry").getString();
+        check(c.sites.size() == 1, "forestry refused: " + msg);
+        hour(level, 2);
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            p.job = RingRealms.id("forester");
+            until(c.stock.count(ResourceLocation.withDefaultNamespace("oak_log")) >= 2, "felled "
+                    + c.stock.count(ResourceLocation.withDefaultNamespace("oak_log")));
+            end(h, c);
+        });
+    }
+
+    /** A body walled in where it can't reach its work is put down at its work after {@code stuck_ticks}. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void stuckBodyGetsFree(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "cook", 23);
+        String msg = choose(level, c, room(h, 4, 4, 10, 10, o -> {
+            h.setBlock(o.getX() + 3, 1, o.getZ() + 4, Blocks.FURNACE);
+            h.setBlock(o.getX() + 5, 1, o.getZ() + 5, Blocks.CRAFTING_TABLE);
+        }), "room:ringrealms:kitchen").getString();
+        check(c.rooms.size() == 1, "kitchen refused: " + msg);
+        // a glass box well away from the kitchen
+        for (int x = 24; x <= 26; x++) {
+            for (int z = 24; z <= 26; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    boolean inside = x == 25 && z == 25 && y < 3;
+                    h.setBlock(x, y, z, inside ? Blocks.AIR : Blocks.GLASS);
+                }
+            }
+        }
+        hour(level, 2);
+        Bodies.sync(level, c);
+        BlockPos box = h.absolutePos(new BlockPos(25, 1, 25));
+        BlockPos stove = h.absolutePos(new BlockPos(7, 1, 8));
+        ColonistEntity b = body(level, c, box);
+        b.teleportTo(box.getX() + 0.5, box.getY(), box.getZ() + 0.5);
+        h.succeedWhen(() -> {
+            p.job = RingRealms.id("cook");
+            until(b.distanceToSqr(stove.getX() + 0.5, stove.getY(), stove.getZ() + 0.5) < 4 * 4,
+                    "still away from the stove: " + b.blockPosition());
+            end(h, c);
+        });
+    }
+
+    /** At night a body goes to its bed at home and sleeps. */
+    @GameTest(template = "field", batch = NIGHT, timeoutTicks = 1200)
+    public static void sleepersGoToBed(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        settle(c, MAN, 1, level.getGameTime(), RandomSource.create(24));
+        String msg = choose(level, c, house(h, 4, 4, 1), HOUSE).getString();
+        check(c.rooms.size() == 1, "house refused: " + msg);
+        Assign.homes(c);
+        Colonist p = c.living().get(0);
+        check(p.home >= 0, "no home");
+        hour(level, 17);
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            ColonistEntity b = body(level, c, h.absolutePos(new BlockPos(6, 1, 6)));
+            until(b.isSleeping(), "awake at " + b.blockPosition());
+            end(h, c);
+        });
+    }
+}

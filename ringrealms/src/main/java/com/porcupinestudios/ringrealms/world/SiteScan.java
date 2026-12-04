@@ -55,13 +55,14 @@ public final class SiteScan {
         return false;
     }
 
-    /** The floor of a column: the highest solid block from a little above {@code y} down. */
+    /** The floor of a column: the highest solid block from a little above {@code y} down; trees stand on it. */
     public static Optional<BlockPos> floor(ServerLevel level, int x, int y, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int dy = 2; dy >= -6; dy--) {
             p.set(x, y + dy, z);
             BlockState s = level.getBlockState(p);
-            if (!s.isAir() && !s.getCollisionShape(level, p).isEmpty() && !fence(s)) {
+            if (!s.isAir() && !s.getCollisionShape(level, p).isEmpty() && !fence(s)
+                    && !s.is(net.minecraft.tags.BlockTags.LOGS) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) {
                 return Optional.of(p.immutable());
             }
         }

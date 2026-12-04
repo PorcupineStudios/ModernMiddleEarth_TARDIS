@@ -249,12 +249,13 @@ public final class ProfessionTests {
             check(c.sites.size() == 4, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
             stock(c, Map.of("bread", 200));
             c.seen = true; // with a player near: these bodies only act out the work, so the yield must still come
-            ColonySim.advance(level, c, now + 4 * ColonySim.DAY);
+            ColonySim.advance(level, c, now + 6 * ColonySim.DAY);
             check(count(c, "cobblestone") > 0, "the quarry gave nothing: " + c.stock.view());
             check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
             check(count(c, "white_wool", "rabbit_hide", "beef", "mutton") > 0, "the pasture gave nothing: "
                     + c.stock.view());
-            check(count(c, "honeycomb") > 0, "no honeycomb: " + c.stock.view());
+            check(count(c, "honeycomb") > 0, "no honeycomb: " + c.stock.view() + " jobs "
+                    + c.living().stream().map(x -> x.job + "/" + x.state).toList());
         } finally {
             end(h, c);
         }

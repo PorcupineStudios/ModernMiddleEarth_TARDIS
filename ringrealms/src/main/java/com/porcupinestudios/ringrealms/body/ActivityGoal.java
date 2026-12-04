@@ -5,6 +5,7 @@ import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.JobDef;
 import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.def.ScheduleDef.Activity;
+import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
@@ -51,6 +52,9 @@ public class ActivityGoal extends Goal {
     private Spot spot;
     private String spotKey = "";
     private int spotAge;
+    /** Where the body was when it last made headway, and for how many ticks it hasn't since. */
+    private net.minecraft.world.phys.Vec3 lastPos;
+    private int stillTicks;
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
@@ -86,6 +90,9 @@ public class ActivityGoal extends Goal {
         Colonist c = cOpt.get();
         if (cooldown > 0) {
             cooldown--;
+        }
+        if (rescue(level, colony)) {
+            return;
         }
         if (--think > 0) {
             if (target != null && body.getNavigation().isDone() && far(target, 2.5)) {
@@ -132,6 +139,45 @@ public class ActivityGoal extends Goal {
                 }
             }
         }
+    }
+
+    /**
+     * A body that is lost (fell out of the world, wandered past the colony) or has made no headway towards its
+     * target for {@code stuck_ticks} (walled in, no path, caught on a fence) is put down where it was going, with a
+     * puff of smoke: the colony's simulation, not the pathfinder, decides where colonists are.
+     */
+    private boolean rescue(ServerLevel level, Colony colony) {
+        var sim = Defs.settings().sim();
+        BlockPos hall = colony.hall();
+        boolean lost = body.getY() < level.getMinBuildHeight()
+                || body.distanceToSqr(hall.getX(), hall.getY(), hall.getZ())
+                        > Math.pow(sim.colonyRadius() + sim.lostDistance(), 2);
+        if (!lost) {
+            if (target == null || body.isSleeping() || !far(target, 2.5)) {
+                stillTicks = 0;
+                lastPos = body.position();
+                return false;
+            }
+            if (lastPos == null || body.position().distanceToSqr(lastPos) > 1.0) {
+                lastPos = body.position();
+                stillTicks = 0;
+                return false;
+            }
+            if (++stillTicks < sim.stuckTicks()) {
+                return false;
+            }
+        }
+        BlockPos to = Bodies.standable(level, target != null && !lost ? target : hall.above());
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, body.getX(), body.getY() + 1, body.getZ(),
+                8, 0.3, 0.5, 0.3, 0.02);
+        body.getNavigation().stop();
+        body.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+        body.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        body.fallDistance = 0;
+        lastPos = body.position();
+        stillTicks = 0;
+        think = 0;
+        return true;
     }
 
     /** Plays the job's animation while the body is at its work, facing what it works on. */
@@ -345,7 +391,7 @@ public class ActivityGoal extends Goal {
             return;
         }
         double speed = Math.max(0.1, ColonySim.speed(colony, c, def, Defs.settings()));
-        cooldown = (int) Math.max(5, 40 / speed);
+        cooldown = (int) Math.max(5, Defs.settings().sim().bodyActTicks() / speed);
         if (def.animation().isEmpty()) {
             body.swing(InteractionHand.MAIN_HAND);
         }

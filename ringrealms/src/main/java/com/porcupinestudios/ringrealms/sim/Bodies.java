@@ -89,7 +89,7 @@ public final class Bodies {
     }
 
     /** A spot a body can stand at near {@code p}: the ground there if {@code p} is inside a block or floating. */
-    static BlockPos standable(ServerLevel level, BlockPos p) {
+    public static BlockPos standable(ServerLevel level, BlockPos p) {
         if (!level.isLoaded(p)) {
             return p;
         }

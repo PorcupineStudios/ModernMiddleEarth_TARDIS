@@ -62,9 +62,10 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param forgetDeadDays days the dead stay in the colony's records (the history log keeps them for good)
      */
     public record Sim(int periodTicks, int observeRadius, int colonyRadius, int hallGap, int firstSettlers,
-            Map<String, Integer> starterFood, int maxBodies, int recheckPeriods, double forgetDeadDays) {
+            Map<String, Integer> starterFood, int maxBodies, int recheckPeriods, double forgetDeadDays,
+            int stuckTicks, int lostDistance, int bodyActTicks) {
         public static final Sim DEFAULT = new Sim(600, 64, 80, 160, 4, Map.of("minecraft:bread", 24,
-                "minecraft:wheat_seeds", 16), 40, 20, 30);
+                "minecraft:wheat_seeds", 16), 40, 20, 30, 100, 32, 40);
         public static final Codec<Sim> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("period_ticks", DEFAULT.periodTicks).forGetter(Sim::periodTicks),
                 Codec.INT.optionalFieldOf("observe_radius", DEFAULT.observeRadius).forGetter(Sim::observeRadius),
@@ -76,7 +77,10 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.INT.optionalFieldOf("max_bodies", DEFAULT.maxBodies).forGetter(Sim::maxBodies),
                 Codec.INT.optionalFieldOf("recheck_periods", DEFAULT.recheckPeriods).forGetter(Sim::recheckPeriods),
                 Codec.DOUBLE.optionalFieldOf("forget_dead_days", DEFAULT.forgetDeadDays)
-                        .forGetter(Sim::forgetDeadDays))
+                        .forGetter(Sim::forgetDeadDays),
+                Codec.INT.optionalFieldOf("stuck_ticks", DEFAULT.stuckTicks).forGetter(Sim::stuckTicks),
+                Codec.INT.optionalFieldOf("lost_distance", DEFAULT.lostDistance).forGetter(Sim::lostDistance),
+                Codec.INT.optionalFieldOf("body_act_ticks", DEFAULT.bodyActTicks).forGetter(Sim::bodyActTicks))
                 .apply(i, Sim::new));
     }
 

@@ -11,7 +11,10 @@
     },
     "max_bodies": 40,
     "recheck_periods": 20,
-    "forget_dead_days": 30
+    "forget_dead_days": 30,
+    "stuck_ticks": 100,
+    "lost_distance": 32,
+    "body_act_ticks": 40
   },
   "food": {
     "eat_below": 60,
