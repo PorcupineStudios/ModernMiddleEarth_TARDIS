@@ -21,7 +21,7 @@ public final class LotrCommand {
     private LotrCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("lotr")
+        var lotr = dispatcher.register(Commands.literal("lotr")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("alignment")
                         .then(Commands.literal("get")
@@ -66,6 +66,10 @@ public final class LotrCommand {
                                     "The world history log holds " + size + " entries"), false);
                             return size;
                         })));
+        // /lotr_alignment: the same get/set tree under its own root, since players type it that way.
+        dispatcher.register(Commands.literal("lotr_alignment")
+                .requires(source -> source.hasPermission(2))
+                .redirect(lotr.getChild("alignment")));
     }
 
     /** Test travel: into Middle-earth at the map origin, or back to the overworld spawn when already there. */
