@@ -21,13 +21,14 @@ import net.minecraft.resources.ResourceLocation;
  * @param cropFromCells farms: yields come from the crops growing in the cells
  * @param category, description, icon, policies, minLevel as for rooms ({@link RoomTypeDef})
  * @param dig a quarry: its ground is dug for real ({@code sim/Quarry}) instead of yielding by the numbers
+ * @param herd a pasture: its real animals are sheared, milked, bred and slaughtered ({@code sim/Herds})
  * @param yieldPerk the colony modifier its yields are multiplied by (research perks and policies), {@code farm_yield}
  *                  unless set
  */
 public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDef.Requirement> requires, int rank,
         double cycleDays, List<Yield> yields, boolean cropFromCells, ResourceLocation category, String description,
         Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel, String yieldPerk,
-        Optional<Dig> dig) {
+        Optional<Dig> dig, Optional<Herd> herd) {
     public static final Codec<SiteTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(SiteTypeDef::name),
             Codec.INT.optionalFieldOf("min_area", 9).forGetter(SiteTypeDef::minArea),
@@ -44,8 +45,36 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
             ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(SiteTypeDef::policies),
             Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel),
             Codec.STRING.optionalFieldOf("yield_perk", "farm_yield").forGetter(SiteTypeDef::yieldPerk),
-            Dig.CODEC.optionalFieldOf("dig").forGetter(SiteTypeDef::dig))
+            Dig.CODEC.optionalFieldOf("dig").forGetter(SiteTypeDef::dig),
+            Herd.CODEC.optionalFieldOf("herd").forGetter(SiteTypeDef::herd))
             .apply(i, SiteTypeDef::new));
+
+    /**
+     * @param keep adults of each kind the butchers leave
+     * @param breedUpTo herders breed a kind while it has fewer than this (babies count)
+     * @param tendPerDay shearings, milkings and breedings a herder at speed 1 does a day when nobody is watching
+     * @param slaughterPerDay animals a butcher at speed 1 slaughters a day when nobody is watching
+     * @param collect what is gathered from living animals with a container (milk): by entity type
+     */
+    public record Herd(int keep, int breedUpTo, double tendPerDay, double slaughterPerDay, List<Collect> collect) {
+        public static final Codec<Herd> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("keep", 4).forGetter(Herd::keep),
+                Codec.INT.optionalFieldOf("breed_up_to", 12).forGetter(Herd::breedUpTo),
+                Codec.DOUBLE.optionalFieldOf("tend_per_day", 24.0).forGetter(Herd::tendPerDay),
+                Codec.DOUBLE.optionalFieldOf("slaughter_per_day", 6.0).forGetter(Herd::slaughterPerDay),
+                Collect.CODEC.listOf().optionalFieldOf("collect", List.of()).forGetter(Herd::collect))
+                .apply(i, Herd::new));
+    }
+
+    /** An animal gathered from: it takes {@code takes} from the stores and gives {@code gives}, once in {@code every_days}. */
+    public record Collect(ResourceLocation entity, ResourceLocation takes, ResourceLocation gives, double everyDays) {
+        public static final Codec<Collect> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("entity").forGetter(Collect::entity),
+                ResourceLocation.CODEC.fieldOf("takes").forGetter(Collect::takes),
+                ResourceLocation.CODEC.fieldOf("gives").forGetter(Collect::gives),
+                Codec.DOUBLE.optionalFieldOf("every_days", 1.0).forGetter(Collect::everyDays))
+                .apply(i, Collect::new));
+    }
 
     /**
      * @param maxDepth layers dug below the floor

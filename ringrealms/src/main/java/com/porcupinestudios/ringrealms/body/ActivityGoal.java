@@ -8,6 +8,7 @@ import com.porcupinestudios.ringrealms.def.ScheduleDef.Activity;
 import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
 import com.porcupinestudios.ringrealms.sim.Fields;
+import com.porcupinestudios.ringrealms.sim.Herds;
 import com.porcupinestudios.ringrealms.sim.Quarry;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
@@ -65,6 +66,8 @@ public class ActivityGoal extends Goal {
     private String trunkKey;
     private net.minecraft.world.level.pathfinder.Path trunkPath;
     private Colony colony;
+    /** The animal a herder or butcher is after, if any. */
+    private Herds.Task task;
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
@@ -108,6 +111,19 @@ public class ActivityGoal extends Goal {
         }
         if (--think > 0) {
             checkTrunk();
+            if (task != null) {
+                // the animal walks about: follow it
+                if (!task.animal().isAlive()) {
+                    task = null;
+                    job = null;
+                } else {
+                    job = task.animal().blockPosition();
+                    if (target != null && job.distSqr(target) > 4) {
+                        target = job;
+                        walk(target);
+                    }
+                }
+            }
             if (target != null && body.getNavigation().isDone() && far(target, 2.5)) {
                 navTarget = null; // arrived at a trunk's end, or the last search fell short: plan again
                 walk(target);
@@ -129,6 +145,7 @@ public class ActivityGoal extends Goal {
             body.stopSleeping();
         }
         job = null;
+        task = null;
         switch (a) {
             case SLEEP -> {
                 BlockPos bed = Schedules.place(colony, c, a);
@@ -374,6 +391,17 @@ public class ActivityGoal extends Goal {
                     return;
                 }
             }
+            case "herd", "butcher" -> {
+                task = herdTask(level, colony, c, def);
+                if (task != null) {
+                    job = task.animal().blockPosition();
+                } else {
+                    Spot s = spot(level, colony, c, def);
+                    if (s != null) {
+                        place = s.stand();
+                    }
+                }
+            }
             case "build" -> {
                 if (!colony.builds.isEmpty()) {
                     job = Building.nextPiece(level, colony, colony.builds.get(0)).map(Building.Piece::pos).orElse(null);
@@ -537,6 +565,23 @@ public class ActivityGoal extends Goal {
         return best;
     }
 
+    /** A herder's or butcher's next animal, in the pasture of its work place. */
+    private Herds.Task herdTask(ServerLevel level, Colony colony, Colonist c, JobDef def) {
+        BlockPos place = Schedules.place(colony, c, Activity.WORK);
+        for (com.porcupinestudios.ringrealms.state.Site site : colony.openSites()) {
+            var sd = Defs.SITES.entries().get(site.type);
+            if (sd == null || sd.herd().isEmpty() || !def.placeType().map(site.type::equals).orElse(false)) {
+                continue;
+            }
+            if (site.marker.distSqr(place) > 64 * 64) {
+                continue;
+            }
+            return def.work().equals("butcher") ? Herds.nextSlaughter(level, colony, site, sd.herd().get(), body.position())
+                    : Herds.nextTend(level, colony, site, sd.herd().get(), body.position());
+        }
+        return null;
+    }
+
     private boolean farmWork(ServerLevel level, Colony colony, BlockPos floor) {
         BlockState ground = level.getBlockState(floor);
         BlockState above = level.getBlockState(floor.above());
@@ -566,6 +611,15 @@ public class ActivityGoal extends Goal {
         switch (def.work()) {
             case "farm" -> Fields.reap(level, colony, floor);
             case "chop" -> Fields.chop(level, colony, floor);
+            case "herd", "butcher" -> {
+                if (task != null && task.animal().distanceToSqr(body) < 3.0 * 3.0) {
+                    if (task.what().equals("slaughter")) {
+                        body.swing(InteractionHand.MAIN_HAND);
+                    }
+                    Herds.act(level, colony, task);
+                }
+                task = null;
+            }
             case "dig" -> {
                 if (Quarry.minable(level, job)) {
                     Quarry.mine(level, colony, job, body.getMainHandItem());

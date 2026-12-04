@@ -239,20 +239,16 @@ public final class ProfessionTests {
                     .getString();
             String f = choose(level, c, site(h, 11, 4, 5, Blocks.DIRT.defaultBlockState(),
                     Blocks.WATER.defaultBlockState()), "site:ringrealms:fishery").getString();
-            BlockPos pasture = site(h, 19, 4, 5, Blocks.GRASS_BLOCK.defaultBlockState(), air);
-            h.setBlock(22, 1, 7, Blocks.HAY_BLOCK);
-            String p = choose(level, c, pasture, "site:ringrealms:pasture").getString();
+            String p = "";
             BlockPos apiary = site(h, 27, 4, 5, Blocks.GRASS_BLOCK.defaultBlockState(), air);
             h.setBlock(29, 1, 6, Blocks.BEEHIVE);
             h.setBlock(31, 1, 8, Blocks.BEEHIVE);
             String a = choose(level, c, apiary, "site:ringrealms:apiary").getString();
-            check(c.sites.size() == 4, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
+            check(c.sites.size() == 3, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
             stock(c, Map.of("bread", 200));
             c.seen = true; // with a player near: these bodies only act out the work, so the yield must still come
             ColonySim.advance(level, c, now + 6 * ColonySim.DAY);
             check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
-            check(count(c, "white_wool", "rabbit_hide", "beef", "mutton") > 0, "the pasture gave nothing: "
-                    + c.stock.view());
             check(count(c, "honeycomb") > 0, "no honeycomb: " + c.stock.view() + " jobs "
                     + c.living().stream().map(x -> x.job + "/" + x.state).toList());
         } finally {
@@ -455,6 +451,54 @@ public final class ProfessionTests {
             check(standing == 0, standing + " logs left standing");
             check(saplings > 0 || count(c, "oak_sapling") == 0, "saplings in store but none planted: "
                     + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /**
+     * An unwatched pasture gives only what its animals give: sheep are sheared, cows milked into buckets from the
+     * stores, the kind with more adults than {@code keep} is slaughtered for its own loot, and a kind with its food in
+     * the stores is bred.
+     */
+    @GameTest(template = "field")
+    public static void pastureWorkedForReal(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 4, now, RandomSource.create(41));
+            research(c, "animal_husbandry");
+            BlockPos plaque = site(h, 4, 4, 9, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.AIR.defaultBlockState());
+            h.setBlock(9, 1, 9, Blocks.HAY_BLOCK);
+            String msg = choose(level, c, plaque, "site:ringrealms:pasture").getString();
+            check(c.sites.size() == 1, "pasture refused: " + msg);
+            for (int i = 0; i < 3; i++) {
+                h.spawn(net.minecraft.world.entity.EntityType.SHEEP, 6 + i * 2, 1, 6);
+            }
+            for (int i = 0; i < 6; i++) {
+                h.spawn(net.minecraft.world.entity.EntityType.COW, 5 + i, 1, 11);
+            }
+            var site = c.sites.get(0);
+            check(com.porcupinestudios.ringrealms.sim.Herds.animals(level, site).size() == 9, "animals not penned: "
+                    + com.porcupinestudios.ringrealms.sim.Herds.animals(level, site).size());
+            stock(c, Map.of("bread", 100, "bucket", 2, "wheat", 4));
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            var jobs = c.living().stream().map(x -> String.valueOf(x.job)).toList();
+            check(jobs.contains("ringrealms:herder") && jobs.contains("ringrealms:butcher"), "jobs " + jobs);
+            check(count(c, "white_wool") >= 3, "sheep not sheared: " + c.stock.view());
+            check(count(c, "milk_bucket") == 2 && count(c, "bucket") == 0, "cows not milked: " + c.stock.view());
+            check(count(c, "beef") > 0, "nothing slaughtered: " + c.stock.view());
+            List<net.minecraft.world.entity.animal.Animal> left = com.porcupinestudios.ringrealms.sim.Herds.animals(level,
+                    site);
+            long cows = left.stream().filter(a -> a instanceof net.minecraft.world.entity.animal.Cow && !a.isBaby())
+                    .count();
+            long calves = left.stream().filter(a -> a instanceof net.minecraft.world.entity.animal.Cow && a.isBaby())
+                    .count();
+            check(cows == 4, cows + " cows kept, 4 wanted");
+            check(calves >= 1 && count(c, "wheat") <= 2, calves + " calves bred, wheat " + count(c, "wheat"));
         } finally {
             end(h, c);
         }

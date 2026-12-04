@@ -3,7 +3,7 @@
   "skill": "husbandry",
   "stat": "endurance",
   "place": "site:ringrealms:pasture",
-  "work": "tend",
+  "work": "herd",
   "per_worker": 48,
   "priority": 30,
   "animation": "ringrealms:feed",

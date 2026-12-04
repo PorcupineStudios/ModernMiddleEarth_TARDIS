@@ -12,27 +12,28 @@
     }
   ],
   "rank": 1,
-  "cycle_days": 2,
-  "yields": [
-    {
-      "item": "minecraft:white_wool",
-      "per_cell": 0.03
-    },
-    {
-      "item": "minecraft:rabbit_hide",
-      "per_cell": 0.06
-    },
-    {
-      "item": "minecraft:beef",
-      "per_cell": 0.03
-    },
-    {
-      "item": "minecraft:mutton",
-      "per_cell": 0.03
-    }
-  ],
   "category": "ringrealms:land",
   "icon": "minecraft:hay_block",
-  "description": "Herders keep the flocks: wool, hides and meat.",
-  "yield_perk": "herd_yield"
+  "description": "Herders shear, milk and breed the animals you pen here; butchers take those over the keep.",
+  "yield_perk": "herd_yield",
+  "herd": {
+    "keep": 4,
+    "breed_up_to": 12,
+    "tend_per_day": 24,
+    "slaughter_per_day": 6,
+    "collect": [
+      {
+        "entity": "minecraft:cow",
+        "takes": "minecraft:bucket",
+        "gives": "minecraft:milk_bucket",
+        "every_days": 1
+      },
+      {
+        "entity": "minecraft:goat",
+        "takes": "minecraft:bucket",
+        "gives": "minecraft:milk_bucket",
+        "every_days": 1
+      }
+    ]
+  }
 }

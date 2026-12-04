@@ -329,4 +329,33 @@ public final class BodyTests {
             end(h, c);
         });
     }
+
+    /** A butcher's body walks up to the cows over the keep and slaughters them for their own loot. */
+    @GameTest(template = "field", batch = DAY, timeoutTicks = 1200)
+    public static void butcherSlaughters(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        Colonist p = worker(h, c, "butcher", 43);
+        c.research.done.add(RingRealms.id("animal_husbandry"));
+        BlockPos plaque = ProfessionTests.site(h, 4, 4, 7, Blocks.GRASS_BLOCK.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
+        h.setBlock(8, 1, 8, Blocks.HAY_BLOCK);
+        h.setBlock(9, 1, 4, Blocks.OAK_FENCE_GATE);
+        String msg = choose(level, c, plaque, "site:ringrealms:pasture").getString();
+        check(c.sites.size() == 1, "pasture refused: " + msg);
+        for (int i = 0; i < 6; i++) {
+            h.spawn(net.minecraft.world.entity.EntityType.COW, 5 + i, 1, 10);
+        }
+        var site = c.sites.get(0);
+        hour(level, 2);
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            p.job = RingRealms.id("butcher");
+            long cows = com.porcupinestudios.ringrealms.sim.Herds.animals(level, site).size();
+            until(cows == 4 && c.stock.count(ResourceLocation.withDefaultNamespace("beef")) > 0, cows + " cows, stores "
+                    + c.stock.view());
+            end(h, c);
+        });
+    }
 }

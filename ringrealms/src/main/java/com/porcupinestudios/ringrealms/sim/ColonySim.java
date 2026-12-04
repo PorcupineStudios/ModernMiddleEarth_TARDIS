@@ -629,6 +629,27 @@ public final class ColonySim {
                 }
                 continue;
             }
+            if (def.herd().isPresent()) {
+                // a pasture gives what its real animals give: bodies tend and butcher them while seen, else the
+                // work is owed and done here (its chunks kept loaded so the animals are there)
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                SiteTypeDef.Herd herd = def.herd().get();
+                boolean butcher = job.work().equals("butcher");
+                String k = "_herd:" + job.work() + ":" + site.id;
+                double perDay = butcher ? herd.slaughterPerDay() : herd.tendPerDay();
+                double owed = colony.vars.getOrDefault(k, 0.0)
+                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
+                if (Herds.ready(level, site)) {
+                    if (!butcher) {
+                        Herds.regrow(level, site, days);
+                    }
+                    owed -= Herds.work(level, colony, site, herd, butcher, (int) Math.min(Math.floor(owed), 64));
+                }
+                colony.vars.put(k, Math.min(owed, Math.max(1, perDay))); // nothing to do: don't hoard
+                continue;
+            }
             if (job.work().equals("farm") || job.work().equals("chop")) {
                 // farms and forestries give what is really reaped and felled: bodies do it while seen, else the
                 // owed cells are worked in the world here (its chunks loaded for it)
