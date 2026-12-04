@@ -70,10 +70,15 @@ public class ActivityGoal extends Goal {
         Optional<Colony> colonyOpt = body.colony();
         Optional<Colonist> cOpt = body.colonist();
         if (colonyOpt.isEmpty() || cOpt.isEmpty()) {
+            wake();
             return;
         }
         Colony colony = colonyOpt.get();
         Colonist c = cOpt.get();
+        if (body.isSleeping() && (body.getNavigation().isInProgress()
+                || Schedules.activity(c, level.getServer().overworld().getDayTime()) != Activity.SLEEP)) {
+            wake();
+        }
         if (cooldown > 0) {
             cooldown--;
         }
@@ -88,8 +93,8 @@ public class ActivityGoal extends Goal {
         }
         think = 20;
         Activity a = Schedules.activity(c, level.getServer().overworld().getDayTime());
-        if (a != Activity.SLEEP && body.isSleeping()) {
-            body.stopSleeping();
+        if (a != Activity.SLEEP) {
+            wake();
         }
         job = null;
         switch (a) {
@@ -115,6 +120,21 @@ public class ActivityGoal extends Goal {
                     walk(target);
                 }
             }
+        }
+    }
+
+    @Override
+    public void stop() {
+        wake();
+    }
+
+    /** Gets the body out of the sleep pose: it must never stay asleep once its goal stops or it walks. */
+    private void wake() {
+        if (body.isSleeping()) {
+            body.stopSleeping();
+        }
+        if (body.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+            body.setPose(net.minecraft.world.entity.Pose.STANDING);
         }
     }
 
