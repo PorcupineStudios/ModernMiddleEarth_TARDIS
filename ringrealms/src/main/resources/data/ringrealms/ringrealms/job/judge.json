@@ -6,5 +6,7 @@
   "work": "judge",
   "per_worker": 1,
   "priority": 55,
-  "free_only": true
+  "free_only": true,
+  "animation": "ringrealms:talk",
+  "station": "minecraft:lectern"
 }

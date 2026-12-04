@@ -6,5 +6,6 @@
   "work": "operate",
   "per_worker": 1,
   "priority": 30,
-  "free_only": true
+  "free_only": true,
+  "animation": "ringrealms:craft"
 }

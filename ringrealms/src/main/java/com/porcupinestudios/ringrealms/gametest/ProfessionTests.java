@@ -1,0 +1,298 @@
+package com.porcupinestudios.ringrealms.gametest;
+
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.check;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.choose;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.colony;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.end;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.ground;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.room;
+import static com.porcupinestudios.ringrealms.gametest.ColonyTests.settle;
+
+import com.porcupinestudios.ringrealms.RRContent;
+import com.porcupinestudios.ringrealms.RingRealms;
+import com.porcupinestudios.ringrealms.body.ColonistEntity;
+import com.porcupinestudios.ringrealms.sim.Bodies;
+import com.porcupinestudios.ringrealms.sim.ColonySim;
+import com.porcupinestudios.ringrealms.state.Colonist;
+import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.world.PlaqueBlock;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The professions and their buildings: each makes its goods from the stores or its land, and bodies work at it. */
+@GameTestHolder(RingRealms.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class ProfessionTests {
+    private static final ResourceLocation MAN = RingRealms.id("man");
+
+    private ProfessionTests() {}
+
+    /** For conditions waited on: not yet (the test keeps waiting), not a crash. */
+    private static void until(boolean ok, String message) {
+        if (!ok) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException(message);
+        }
+    }
+
+    private static ResourceLocation mc(String path) {
+        return ResourceLocation.withDefaultNamespace(path);
+    }
+
+    private static void stock(Colony c, Map<String, Integer> items) {
+        items.forEach((k, v) -> c.stock.add(mc(k), v));
+    }
+
+    private static int count(Colony c, String... items) {
+        int n = 0;
+        for (String i : items) {
+            n += c.stock.count(mc(i));
+        }
+        return n;
+    }
+
+    private static void research(Colony c, String id) {
+        c.research.done.add(RingRealms.id(id));
+    }
+
+    private static void at(GameTestHelper h, BlockPos o, int dx, int dz, Block b) {
+        h.setBlock(o.getX() + dx, 1, o.getZ() + dz, b);
+    }
+
+    /** A fenced site of {@code n} by {@code n} cells: {@code floor} under, {@code above} on top; returns its plaque. */
+    static BlockPos site(GameTestHelper h, int x0, int z0, int n, BlockState floor, BlockState above) {
+        ServerLevel level = h.getLevel();
+        for (int x = x0; x <= x0 + n + 1; x++) {
+            for (int z = z0; z <= z0 + n + 1; z++) {
+                boolean edge = x == x0 || x == x0 + n + 1 || z == z0 || z == z0 + n + 1;
+                level.setBlock(h.absolutePos(new BlockPos(x, 0, z)), edge ? Blocks.OAK_PLANKS.defaultBlockState() : floor,
+                        2);
+                level.setBlock(h.absolutePos(new BlockPos(x, 1, z)), edge ? Blocks.OAK_FENCE.defaultBlockState() : above,
+                        2);
+            }
+        }
+        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 - 1));
+        level.setBlock(marker, RRContent.PLAQUE.get().defaultBlockState().setValue(PlaqueBlock.FACING, Direction.NORTH),
+                2);
+        return marker;
+    }
+
+    private static BlockPos smithy(GameTestHelper h, int x0, int z0) {
+        return room(h, x0, z0, x0 + 6, z0 + 6, o -> {
+            at(h, o, 3, 4, Blocks.ANVIL);
+            at(h, o, 5, 5, Blocks.FURNACE);
+        });
+    }
+
+    /** A smithy is locked until Metalworking; then blacksmiths smelt ore and forge tools. */
+    @GameTest(template = "field")
+    public static void blacksmithsForge(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 4, now, RandomSource.create(11));
+            BlockPos plaque = smithy(h, 4, 4);
+            String no = choose(level, c, plaque, "room:ringrealms:smithy").getString();
+            check(c.rooms.isEmpty(), "a smithy before Metalworking: " + no);
+            research(c, "metalworking");
+            String msg = choose(level, c, plaque, "room:ringrealms:smithy").getString();
+            check(c.rooms.size() == 1, "smithy refused: " + msg);
+            stock(c, Map.of("raw_iron", 30, "coal", 30, "stick", 20, "bread", 100));
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            long smiths = c.living().stream().filter(p -> RingRealms.id("blacksmith").equals(p.job)).count();
+            check(smiths >= 1, "no blacksmith: " + c.living().stream().map(p -> p.job).toList());
+            check(count(c, "raw_iron") < 30, "no ore smelted");
+            int made = count(c, "iron_ingot", "iron_hoe", "iron_axe", "iron_pickaxe", "shears", "bucket", "iron_nugget");
+            check(made > 0, "nothing forged: " + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /** Carpenters saw logs into planks and more; masons (after Stonecraft) dress cobble into stone and bricks. */
+    @GameTest(template = "field")
+    public static void carpentersAndMasons(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 6, now, RandomSource.create(12));
+            research(c, "woodworking");
+            research(c, "stonecraft");
+            String a = choose(level, c, room(h, 4, 4, 10, 10, o -> {
+                at(h, o, 3, 4, Blocks.CRAFTING_TABLE);
+                at(h, o, 5, 5, Blocks.CHEST);
+            }), "room:ringrealms:workshop").getString();
+            String b = choose(level, c, room(h, 14, 4, 20, 10, o -> at(h, o, 3, 4, Blocks.STONECUTTER)),
+                    "room:ringrealms:masonry").getString();
+            check(c.rooms.size() == 2, "rooms refused: " + a + " / " + b);
+            stock(c, Map.of("oak_log", 20, "cobblestone", 64, "coal", 10, "bread", 100));
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            check(count(c, "oak_log") < 20 && count(c, "oak_planks", "stick", "bowl", "chest", "oak_slab") > 0,
+                    "no carpentry: " + c.stock.view());
+            check(count(c, "stone", "stone_bricks", "cobblestone_wall") > 0, "no masonry: " + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /** Weavers spin string into wool; tanners (after Animal husbandry) cure hides into leather. */
+    @GameTest(template = "field")
+    public static void weaversAndTanners(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 6, now, RandomSource.create(13));
+            research(c, "animal_husbandry");
+            String a = choose(level, c, room(h, 4, 4, 10, 10, o -> at(h, o, 3, 4, Blocks.LOOM)),
+                    "room:ringrealms:weavery").getString();
+            String b = choose(level, c, room(h, 14, 4, 20, 10, o -> {
+                at(h, o, 3, 4, Blocks.WATER_CAULDRON);
+                at(h, o, 5, 5, Blocks.BARREL);
+            }), "room:ringrealms:tannery").getString();
+            check(c.rooms.size() == 2, "rooms refused: " + a + " / " + b);
+            stock(c, Map.of("string", 40, "rabbit_hide", 40, "bread", 100));
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            check(count(c, "white_wool", "white_carpet", "white_bed", "white_banner") > 0, "no weaving: "
+                    + c.stock.view());
+            check(count(c, "rabbit_hide") < 40 && count(c, "leather", "leather_boots", "leather_chestplate", "lead") > 0,
+                    "no tanning: " + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /** In an infirmary (after Medicine) the hurt mend faster than the day's own rest would mend them. */
+    @GameTest(template = "field")
+    public static void healersMend(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 4, now, RandomSource.create(14));
+            research(c, "letters");
+            research(c, "medicine");
+            String msg = choose(level, c, room(h, 4, 4, 11, 11, o -> {
+                bed(h, o.getX() + 2, o.getZ() + 3);
+                bed(h, o.getX() + 5, o.getZ() + 3);
+                at(h, o, 3, 6, Blocks.BREWING_STAND);
+            }), "room:ringrealms:infirmary").getString();
+            check(c.rooms.size() == 1, "infirmary refused: " + msg);
+            stock(c, Map.of("bread", 100));
+            List<Colonist> people = c.living();
+            people.get(0).health = 10;
+            people.get(1).health = 10;
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            check(c.living().stream().anyMatch(p -> RingRealms.id("healer").equals(p.job)), "no healer");
+            // a day's own rest gives 20
+            check(people.get(0).health > 35 && people.get(1).health > 35, "healers didn't help: "
+                    + people.get(0).health + ", " + people.get(1).health);
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    private static void bed(GameTestHelper h, int x, int z) {
+        BlockState foot = Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), foot.setValue(BedBlock.PART, BedPart.FOOT), 2);
+        h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z + 1)), foot.setValue(BedBlock.PART, BedPart.HEAD), 2);
+    }
+
+    /** Quarries, fisheries, pastures and apiaries yield from their land while the colony is unseen. */
+    @GameTest(template = "field")
+    public static void landProfessions(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 10, now, RandomSource.create(15));
+            research(c, "stonecraft");
+            research(c, "animal_husbandry");
+            BlockState air = Blocks.AIR.defaultBlockState();
+            String q = choose(level, c, site(h, 3, 4, 5, Blocks.STONE.defaultBlockState(), air), "site:ringrealms:quarry")
+                    .getString();
+            String f = choose(level, c, site(h, 11, 4, 5, Blocks.DIRT.defaultBlockState(),
+                    Blocks.WATER.defaultBlockState()), "site:ringrealms:fishery").getString();
+            BlockPos pasture = site(h, 19, 4, 5, Blocks.GRASS_BLOCK.defaultBlockState(), air);
+            h.setBlock(22, 1, 7, Blocks.HAY_BLOCK);
+            String p = choose(level, c, pasture, "site:ringrealms:pasture").getString();
+            BlockPos apiary = site(h, 27, 4, 5, Blocks.GRASS_BLOCK.defaultBlockState(), air);
+            h.setBlock(29, 1, 6, Blocks.BEEHIVE);
+            h.setBlock(31, 1, 8, Blocks.BEEHIVE);
+            String a = choose(level, c, apiary, "site:ringrealms:apiary").getString();
+            check(c.sites.size() == 4, "sites refused: " + q + " / " + f + " / " + p + " / " + a);
+            stock(c, Map.of("bread", 200));
+            ColonySim.advance(level, c, now + 4 * ColonySim.DAY);
+            check(count(c, "cobblestone") > 0, "the quarry gave nothing: " + c.stock.view());
+            check(count(c, "cod", "salmon") > 0, "no fish: " + c.stock.view());
+            check(count(c, "white_wool", "rabbit_hide", "beef", "mutton") > 0, "the pasture gave nothing: "
+                    + c.stock.view());
+            check(count(c, "honeycomb") > 0, "no honeycomb: " + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /**
+     * A blacksmith's body goes to the anvil at work, holds the hammer and plays the hammering animation. Its own batch:
+     * it sets the time of day to a working hour.
+     */
+    @GameTest(template = "field", batch = "ringrealms_bodies", timeoutTicks = 400)
+    public static void bodiesWorkAtTheirStation(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        long now = level.getGameTime();
+        settle(c, MAN, 1, now, RandomSource.create(16));
+        research(c, "metalworking");
+        String msg = choose(level, c, smithy(h, 4, 4), "room:ringrealms:smithy").getString();
+        check(c.rooms.size() == 1, "smithy refused: " + msg);
+        Colonist smith = c.living().get(0);
+        smith.job = RingRealms.id("blacksmith");
+        c.quotas.put(RingRealms.id("guard"), 0);
+        c.quotas.put(RingRealms.id("hauler"), 0);
+        long day = level.getDayTime() / ColonySim.DAY;
+        level.setDayTime(day * ColonySim.DAY + 2500); // hour 2: work
+        BlockPos anvil = h.absolutePos(new BlockPos(7, 1, 8));
+        Bodies.sync(level, c);
+        h.succeedWhen(() -> {
+            smith.job = RingRealms.id("blacksmith");
+            List<ColonistEntity> bodies = level.getEntitiesOfClass(ColonistEntity.class, new AABB(anvil).inflate(20),
+                    b -> c.id().equals(b.colonyId()));
+            until(!bodies.isEmpty(), "no body");
+            ColonistEntity b = bodies.get(0);
+            until(b.getMainHandItem().is(Items.MACE), "holds " + b.getMainHandItem());
+            until(b.distanceToSqr(anvil.getX() + 0.5, anvil.getY(), anvil.getZ() + 0.5) < 2.5 * 2.5,
+                    "not at the anvil: " + b.blockPosition() + " anvil " + anvil);
+            until(b.animation().equals("ringrealms:hammer"), "animation '" + b.animation() + "'");
+            end(h, c);
+        });
+    }
+}

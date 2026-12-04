@@ -6,5 +6,7 @@
   "work": "handle",
   "per_worker": 4,
   "priority": 62,
-  "free_only": true
+  "free_only": true,
+  "animation": "ringrealms:guard",
+  "tool": "minecraft:lead"
 }

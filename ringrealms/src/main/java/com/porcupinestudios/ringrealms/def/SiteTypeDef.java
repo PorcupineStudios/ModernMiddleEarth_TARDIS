@@ -20,10 +20,12 @@ import net.minecraft.resources.ResourceLocation;
  *               {@code crop_from_cells} is set)
  * @param cropFromCells farms: yields come from the crops growing in the cells
  * @param category, description, icon, policies, minLevel as for rooms ({@link RoomTypeDef})
+ * @param yieldPerk the colony modifier its yields are multiplied by (research perks and policies), {@code farm_yield}
+ *                  unless set
  */
 public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDef.Requirement> requires, int rank,
         double cycleDays, List<Yield> yields, boolean cropFromCells, ResourceLocation category, String description,
-        Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel) {
+        Optional<ResourceLocation> icon, List<ResourceLocation> policies, int minLevel, String yieldPerk) {
     public static final Codec<SiteTypeDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(SiteTypeDef::name),
             Codec.INT.optionalFieldOf("min_area", 9).forGetter(SiteTypeDef::minArea),
@@ -38,7 +40,8 @@ public record SiteTypeDef(String name, int minArea, int maxArea, List<RoomTypeDe
             Codec.STRING.optionalFieldOf("description", "").forGetter(SiteTypeDef::description),
             ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(SiteTypeDef::icon),
             ResourceLocation.CODEC.listOf().optionalFieldOf("policies", List.of()).forGetter(SiteTypeDef::policies),
-            Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel))
+            Codec.INT.optionalFieldOf("min_level", 1).forGetter(SiteTypeDef::minLevel),
+            Codec.STRING.optionalFieldOf("yield_perk", "farm_yield").forGetter(SiteTypeDef::yieldPerk))
             .apply(i, SiteTypeDef::new));
 
     public record Yield(net.minecraft.resources.ResourceLocation item, double perCell) {

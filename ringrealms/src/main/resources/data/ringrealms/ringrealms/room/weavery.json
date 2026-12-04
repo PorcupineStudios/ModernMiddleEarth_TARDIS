@@ -1,0 +1,39 @@
+{
+  "name": "Weavery",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "minecraft:loom"
+    }
+  ],
+  "rank": 2,
+  "category": "ringrealms:work",
+  "icon": "minecraft:loom",
+  "description": "Weavers spin string into wool, and make beds and banners.",
+  "optional": [
+    {
+      "name": "A second loom",
+      "block": "minecraft:loom",
+      "quality": 10,
+      "count": 2
+    },
+    {
+      "name": "Wool bales",
+      "block": "#minecraft:wool",
+      "quality": 6,
+      "count": 3
+    },
+    {
+      "name": "Chest or barrel",
+      "block": "#ringrealms:storage",
+      "quality": 5
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "quality": 6,
+      "count": 2
+    }
+  ]
+}

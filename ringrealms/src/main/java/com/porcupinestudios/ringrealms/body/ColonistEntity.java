@@ -34,6 +34,9 @@ public class ColonistEntity extends PathfinderMob {
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> SLIM =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
+    /** The work animation playing now ({@code ns:name}), or empty; set by {@link ActivityGoal}. */
+    private static final EntityDataAccessor<String> ANIM =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
     private UUID colonyId;
     private UUID colonistId;
@@ -45,6 +48,9 @@ public class ColonistEntity extends PathfinderMob {
             nav.setCanPassDoors(true);
         }
         setPersistenceRequired();
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            setDropChance(slot, 0); // tools are only shown, never taken from the stores
+        }
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -57,6 +63,7 @@ public class ColonistEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(SKIN, "");
         builder.define(SLIM, false);
+        builder.define(ANIM, "");
     }
 
     @Override
@@ -94,6 +101,16 @@ public class ColonistEntity extends PathfinderMob {
 
     public boolean slim() {
         return entityData.get(SLIM);
+    }
+
+    public String animation() {
+        return entityData.get(ANIM);
+    }
+
+    public void setAnimation(String anim) {
+        if (!entityData.get(ANIM).equals(anim)) {
+            entityData.set(ANIM, anim);
+        }
     }
 
     /** The colony and colonist this body is for, on the server. */

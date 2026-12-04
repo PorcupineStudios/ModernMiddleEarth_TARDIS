@@ -138,6 +138,10 @@ large paradox cost, never duplicating them).
 - **Work sites are fenced areas:** a room fill over fences, floor only, no height. A fenced field becomes a farm,
   orchard, ranch and so on, as the player chooses. The same Building Plaque, hung on its fence, names it (Aaron, 2026-12-03:
   "we use Plaques").
+- **Professions have buildings** (Aaron, 2026-12-04: "flesh out the professions and add their buildings"): smithy,
+  carpentry, masonry, weavery, tannery and infirmary rooms; quarry, fishery, pasture and apiary sites; each job holds
+  its tool and plays a work animation at its station. Animations are Blockbench files in a resource pack, so new ones
+  need no code (`ringrealms/docs/data.md`).
 - **Districts are painted** on a map, like Cities: Skylines.
 - **Players build.** Colonists help build from **Create schematics**, and after a siege they **repair the city from
   the time record** (the block recorder in `api` already keeps every change).

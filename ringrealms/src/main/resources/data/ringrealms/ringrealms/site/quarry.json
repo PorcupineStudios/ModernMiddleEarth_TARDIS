@@ -1,0 +1,39 @@
+{
+  "name": "Quarry",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "#ringrealms:quarry_stone",
+      "count": 9
+    }
+  ],
+  "rank": 1,
+  "cycle_days": 1,
+  "yields": [
+    {
+      "item": "minecraft:cobblestone",
+      "per_cell": 0.5
+    },
+    {
+      "item": "minecraft:coal",
+      "per_cell": 0.05
+    },
+    {
+      "item": "minecraft:flint",
+      "per_cell": 0.03
+    },
+    {
+      "item": "minecraft:raw_iron",
+      "per_cell": 0.02
+    },
+    {
+      "item": "minecraft:raw_copper",
+      "per_cell": 0.02
+    }
+  ],
+  "category": "ringrealms:land",
+  "icon": "minecraft:iron_pickaxe",
+  "description": "Quarrymen cut stone from bare rock, and find coal and ore in it.",
+  "yield_perk": "quarry_yield"
+}

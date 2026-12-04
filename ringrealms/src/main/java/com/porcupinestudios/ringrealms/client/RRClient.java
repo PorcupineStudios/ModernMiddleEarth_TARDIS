@@ -13,13 +13,15 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-/** Client entry: the config screen (Mods > Config), the colonist renderer and the colony screens. */
+/** Client entry: the config screen (Mods > Config), the colonist renderer and animations, and the colony screens. */
 @Mod(value = RingRealms.MOD_ID, dist = Dist.CLIENT)
 public final class RRClient {
     public RRClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(RRContent.COLONIST.get(), ColonistRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener(new ColonistAnimations()));
         RRNet.clientView = RRClient::view;
         RRNet.clientPlaque = RRClient::plaque;
     }

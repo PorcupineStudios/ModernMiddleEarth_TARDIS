@@ -1,11 +1,12 @@
 {
   "name": "Deep delving",
-  "description": "Dwarven craft lore. Only dwarves can work it.",
+  "description": "Dwarven craft lore: quarries yield more. Only dwarves can work it.",
   "lane": "dwarf",
   "tier": 2,
   "cost": 100,
   "race": "ringrealms:dwarf",
   "perks": {
-    "work_speed": 1.05
+    "work_speed": 1.05,
+    "quarry_yield": 1.25
   }
 }

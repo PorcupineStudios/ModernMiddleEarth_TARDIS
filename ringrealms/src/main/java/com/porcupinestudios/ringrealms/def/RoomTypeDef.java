@@ -68,6 +68,12 @@ public record RoomTypeDef(String name, String kind, int minFloor, List<Requireme
         public ResourceLocation id() {
             return ResourceLocation.parse(isTag() ? block.substring(1) : block);
         }
+
+        /** Whether a block state is this block, or in this tag. */
+        public boolean matches(net.minecraft.world.level.block.state.BlockState state) {
+            return isTag() ? state.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, id()))
+                    : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(id());
+        }
     }
 
     /** An optional feature: {@code count} of a block or {@code #tag}, called {@code name}, worth {@code quality}. */

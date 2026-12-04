@@ -19,5 +19,7 @@
       },
       "keep": 16
     }
-  ]
+  ],
+  "animation": "ringrealms:craft",
+  "station": "minecraft:crafting_table"
 }

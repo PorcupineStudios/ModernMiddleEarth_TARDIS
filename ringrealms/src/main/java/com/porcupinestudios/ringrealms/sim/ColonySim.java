@@ -508,6 +508,7 @@ public final class ColonySim {
         double haul = Math.min(s.work().haulMax(), s.work().haulBase() + haulers * s.work().haulPerWorker());
         double operators = 0;
         double oilings = 0;
+        double healing = 0;
         List<Research.Contribution> scholars = new ArrayList<>();
         for (Map.Entry<ResourceLocation, List<Colonist>> e : byJob.entrySet()) {
             JobDef job = Defs.JOBS.entries().get(e.getKey());
@@ -535,6 +536,10 @@ public final class ColonySim {
                 continue;
             } else if (job.work().equals("repair")) {
                 oilings += units * job.perWorker();
+            } else if (job.work().equals("heal")) {
+                if (hasPlace(colony, job)) {
+                    healing += units * job.perWorker();
+                }
             } else if (job.atSite()) {
                 siteWork(colony, job, units, days, haul);
             } else if (job.atRoom()) {
@@ -546,11 +551,28 @@ public final class ColonySim {
         if (!colony.seen) {
             Building.placeOwed(level, colony);
         }
+        if (healing > 0) {
+            heal(colony, healing);
+        }
         if (!scholars.isEmpty()) {
             Research.work(level, colony, scholars, now);
         }
         if (!colony.machines.isEmpty()) {
             Machines.step(level, colony, operators, oilings, days);
+        }
+    }
+
+    /** Healers' work: health shared out among the hurt, the worst first, none past full. */
+    static void heal(Colony colony, double points) {
+        List<Colonist> hurt = new ArrayList<>(colony.colonists.stream().filter(c -> c.alive && c.health < 100)
+                .toList());
+        hurt.sort(java.util.Comparator.comparingDouble(c -> c.health));
+        for (int i = 0; i < hurt.size() && points > 0; i++) {
+            Colonist c = hurt.get(i);
+            double share = points / (hurt.size() - i);
+            double give = Math.min(share, 100 - c.health);
+            c.health += give;
+            points -= give;
         }
     }
 
@@ -598,7 +620,7 @@ public final class ColonySim {
             if (def.cropFromCells() && site.crop != null) {
                 yields = Defs.crop(site.crop).map(CropDef::yields).orElse(yields);
             }
-            double ripe = tended * days / cycle * haul * Policies.modifier(colony, "farm_yield");
+            double ripe = tended * days / cycle * haul * Policies.modifier(colony, def.yieldPerk());
             for (SiteTypeDef.Yield y : yields) {
                 give(colony, "_site:" + site.id + ":" + y.item(), y.item(), ripe * y.perCell());
             }

@@ -10,9 +10,9 @@ adds races, needs and the rest by adding files; it overrides one by using the sa
 | `subrace` | `race`, `name`, `weight` [1, 0 = never rolled], `skill_bonus` (skill -> levels), `names`, `home_faction`, `skins` |
 | `need` | `name`, `decay_per_day` [50], `start` [80], `thoughts` (`{max, min?, thought}`), `races` (empty = all). The need's id path is its key: `food`, `rest`, `recreation`, `social`, `beauty`, `comfort`, `safety`, `temperature` have built-in supplies; others use `ColonySim.needSource` |
 | `thought` | `name`, `mood`, `days` [0 = while its cause holds], `stack` [1], `stack_factor` [0.5] |
-| `job` | `name`, `skill`, `stat`, `place` (`site:<type>`, `room:<type>` or `colony`), `work` (`farm`, `chop`, `cook`, `build`, `haul`, `tend`, `research` (points a day per worker), `operate` (mans a machine post), `repair` (oilings a day); any other value runs the recipes), `per_worker` (cells for sites, batches a day for rooms), `recipes` (`{consumes, produces, keep?}`), `priority` [50, lower fills first], `default_quota` [-1 = as many as places allow], `free_only` [false: slaves may not take it]. Work types with no output of their own: `guard` (`per_worker` colonists a guard keeps watch over), `judge` (judges court cases), `handle` (`per_worker` slaves a handler watches) |
+| `job` | `name`, `skill`, `stat`, `place` (`site:<type>`, `room:<type>` or `colony`), `work` (`farm`, `chop`, `cook`, `build`, `haul`, `tend`, `research` (points a day per worker), `operate` (mans a machine post), `repair` (oilings a day); any other value runs the recipes), `per_worker` (cells for sites, batches a day for rooms), `recipes` (`{consumes, produces, keep?}`), `priority` [50, lower fills first], `default_quota` [-1 = as many as places allow], `free_only` [false: slaves may not take it], `animation` (the body's work animation, `ns:name` from `assets/<ns>/colonist_animations/`), `tool` (item id the body holds at work; only shown), `station` (block or `#tag` in its room or site the body stands beside and faces: an anvil, a loom, `minecraft:water` for fishers). `heal`: an infirmary's healers give `per_worker` health a day (times their speed), shared among the hurt, worst first. Work types with no output of their own: `guard` (`per_worker` colonists a guard keeps watch over), `judge` (judges court cases), `handle` (`per_worker` slaves a handler watches) |
 | `room` | `name`, `kind` (`home`, `work`, `common`, `cell`: one prisoner a bed), `category` (its tab on the plaque screen) [`ringrealms:work`], `description`, `icon` (item), `min_floor` [4], `min_beds` [0], `max_beds` [-1 = any], `requires` (`{block: id or #tag, count}`), `rank` (order in its tab, higher first; homes: colonists move to the highest they may use), `leisure`, `thought` (held by those who live or work there), `policies` (one must be on to choose it or keep it in use), `min_level` [1], `residents` (homes: `any`, `free`, `slave`; slaves go to slave-only homes first), `optional` (`{name, block: id or #tag, count, quality}`: features it needn't have, each adding its quality when present) |
-| `site` | `name`, `category`, `description`, `icon`, `policies`, `min_level` (as for rooms), `min_area` [9], `max_area` [1024], `requires`, `rank`, `cycle_days` [1], `yields` (`{item, per_cell}`), `crop_from_cells` (yield from the crop growing in it) |
+| `site` | `name`, `category`, `description`, `icon`, `policies`, `min_level` (as for rooms), `min_area` [9], `max_area` [1024], `requires`, `rank`, `cycle_days` [1], `yields` (`{item, per_cell}`), `crop_from_cells` (yield from the crop growing in it), `yield_perk` [`farm_yield`: the modifier its yields are multiplied by; shipped sites use `quarry_yield`, `fish_yield`, `herd_yield`] |
 | `building_category` | `name`, `order` (tabs from the lowest), `icon` (item): the tabs of the plaque screen |
 | `room_quality` | `ringrealms:default` only: `per_floor`, `size_max`, `per_decoration` (blocks in `#ringrealms:quality`), `decoration_max`, `levels` (`{name, from}`: the bands of the plaque screen's quality bar). A room's quality is size + decorations + its optional features, at most 100 |
 | `crop` | `block`, `yields`, `seed` |
@@ -26,7 +26,7 @@ adds races, needs and the rest by adding files; it overrides one by using the sa
 | `rule_blocks` | block type -> colony level that unlocks it |
 | `settings` | `ringrealms:colony` only: `sim`, `food`, `mood`, `immigration`, `work`, `machines` (`wear_per_day`, `max_wear`, `oil`, `wear_per_oil`, `fix_from`, `colony_radius`), `justice` (`friction`: `acclimation_per_day`, `morality_pull_per_day`, `hate_below`, `quarrel_per_day`, `assault_share`, `murder_share`, `assault_damage`, `peace_per_guard`; `crime`: `mood_below`, `theft_per_day`, `steal_max`, `desert_mood_below`, `desert_per_day`, `escape_per_day`, `guard_catch`, `witness_catch`, `false_witness_per_day`, `corruption`, `case_days`, `judge_base`, `judge_per_skill`; `sentences`: `punishments` and `days` per crime, `cell` room type) (see `def/Settings.java`, `def/JusticeSettings.java`) |
 
-Block tags: `ringrealms:quality` (decorations: raise room quality), `ringrealms:cooking`, `ringrealms:storage`, `ringrealms:sinks` (a cauldron of water; add modded sinks), `ringrealms:lights`, `ringrealms:seats`.
+Block tags: `ringrealms:quality` (decorations: raise room quality), `ringrealms:cooking`, `ringrealms:storage`, `ringrealms:sinks` (a cauldron of water; add modded sinks), `ringrealms:lights`, `ringrealms:seats`, `ringrealms:forges` (furnace, blast furnace), `ringrealms:quarry_stone` (bare rock a quarry needs).
 
 ## Rule programs
 A colony's rules are a list of programs, exported and imported as JSON from the rule editor:
@@ -41,6 +41,33 @@ Commands: `if`, `set_var`, `set_quota`, `set_target`. Values: `num`, `read` (pop
 hour, day, level, idle, starving, sick, beds_free, season_day, research_done, research_queued, machines,
 machines_running, machine_wear, crimes_open, prisoners, slaves, guards), `stock`, `get`, `math` (+ - * / min max), `compare`,
 `logic` (and, or), `not`. At most 32 programs and 256 blocks a colony.
+
+## Professions shipped
+| Job | Building (type) | Unlocked by | Makes |
+|---|---|---|---|
+| Farmer, Forester | Farm, Forestry (sites) | | crops, logs |
+| Fisher | Fishery (site: fenced water) | | cod, salmon |
+| Beekeeper | Apiary (site: beehives) | | honeycomb |
+| Herder | Pasture (site: grass and a hay bale) | Animal husbandry | wool, hides, beef, mutton |
+| Quarryman | Quarry (site: bare rock) | Stonecraft | cobblestone, coal, flint, raw iron and copper |
+| Cook | Kitchen | | bread, baked potatoes, soup, machine oil |
+| Carpenter | Carpentry (`workshop`) | Woodworking | planks, sticks, bowls, chests, barrels, slabs |
+| Blacksmith | Smithy (anvil and furnace) | Metalworking | ingots, tools, shears, buckets, nuggets |
+| Mason | Masonry (stonecutter) | Stonecraft | stone, stone bricks, walls, stairs |
+| Weaver | Weavery (loom) | | wool from string, beds, carpets, banners |
+| Tanner | Tannery (cauldron and barrel) | Animal husbandry | leather, leather goods, books, leads |
+| Healer | Infirmary (2 beds and a brewing stand) | Medicine | health for the hurt |
+| Scholar, Judge, Guard, Hauler, Builder, Machinist, Mechanic, Slave handler | as before | | |
+
+## Colonist animations
+`assets/<ns>/colonist_animations/*.json` (a resource pack, so `F3+T` reloads them) are Blockbench animation files
+(Bedrock format 1.8.0, made with Blockbench's animation editor on a player model): `animation.colonist.<name>` is
+`<ns>:<name>`. Bones `head`, `body`, `rightArm`, `leftArm`, `rightLeg`, `leftLeg`; channels `rotation` (degrees)
+and `position` (pixels), fixed or keyframed by seconds, blended linearly; `loop` and `animation_length`. Molang isn't
+read. Only the bones named move, so a carry keeps the walk's legs. Rotations follow Blockbench's Java convention (as
+GeckoLib): positive x raises an arm forward. The body plays its job's animation while it is at its work spot; the
+18 shipped: hoe, chop, hammer, place, stir, read, pickaxe, carry, saw, weave, scrape, heal, feed, fish, guard, talk,
+tend, craft (`body/WorkAnimation` reads them, `client/ColonistModel` plays them).
 
 ## The Create patch
 `src/main/resources/compat/create` is a data pack Ring Realms adds (above Create's data) only when Create is loaded.

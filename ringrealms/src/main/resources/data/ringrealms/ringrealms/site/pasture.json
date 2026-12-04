@@ -1,0 +1,38 @@
+{
+  "name": "Pasture",
+  "min_area": 25,
+  "max_area": 2048,
+  "requires": [
+    {
+      "block": "minecraft:grass_block",
+      "count": 16
+    },
+    {
+      "block": "minecraft:hay_block"
+    }
+  ],
+  "rank": 1,
+  "cycle_days": 2,
+  "yields": [
+    {
+      "item": "minecraft:white_wool",
+      "per_cell": 0.03
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "per_cell": 0.06
+    },
+    {
+      "item": "minecraft:beef",
+      "per_cell": 0.03
+    },
+    {
+      "item": "minecraft:mutton",
+      "per_cell": 0.03
+    }
+  ],
+  "category": "ringrealms:land",
+  "icon": "minecraft:hay_block",
+  "description": "Herders keep the flocks: wool, hides and meat.",
+  "yield_perk": "herd_yield"
+}

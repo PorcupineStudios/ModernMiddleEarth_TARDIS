@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Colonists drawn with the player model (wide or slim arms) and their race's skin. */
+/** Colonists drawn with the player model (wide or slim arms), their race's skin and their work animation. */
 public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, PlayerModel<ColonistEntity>> {
     private static final ResourceLocation FALLBACK =
             ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
@@ -18,9 +18,9 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
     private final PlayerModel<ColonistEntity> slim;
 
     public ColonistRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        super(ctx, new ColonistModel(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
         this.wide = this.model;
-        this.slim = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this.slim = new ColonistModel(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
     }
 
     @Override

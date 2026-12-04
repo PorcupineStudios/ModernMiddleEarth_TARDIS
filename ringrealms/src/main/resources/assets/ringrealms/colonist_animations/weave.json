@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.weave": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [55, 15, 0],
+            "0.4": [72, 15, 0],
+            "0.8": [55, 15, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [72, -15, 0],
+            "0.4": [55, -15, 0],
+            "0.8": [72, -15, 0]
+          }
+        },
+        "head": {
+          "rotation": [-15, 0, 0]
+        }
+      }
+    }
+  }
+}

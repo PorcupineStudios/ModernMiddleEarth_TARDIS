@@ -3,6 +3,7 @@ package com.porcupinestudios.ringrealms.body;
 import com.porcupinestudios.ringrealms.def.CropDef;
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.JobDef;
+import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.def.ScheduleDef.Activity;
 import com.porcupinestudios.ringrealms.sim.Building;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
@@ -11,6 +12,7 @@ import com.porcupinestudios.ringrealms.state.BuildOrder;
 import com.porcupinestudios.ringrealms.state.Colonies;
 import com.porcupinestudios.ringrealms.state.Colonist;
 import com.porcupinestudios.ringrealms.state.Colony;
+import com.porcupinestudios.ringrealms.state.Room;
 import com.porcupinestudios.ringrealms.state.Site;
 import java.util.EnumSet;
 import java.util.List;
@@ -34,7 +36,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * What a body does: its colonist's activity for the hour, at its place. At work, farmers harvest ripe crops and
  * replant, foresters fell logs and plant saplings, builders put up the blueprint, and the rest go to their workplace
- * and work there. Harvests go to the colony's stores, so a seen colony's food really comes from these hands.
+ * and work there, beside their job's station (an anvil, a loom, the water's edge) when it names one. At their work
+ * they hold the job's tool and play its animation ({@code client/ColonistAnimations}). Harvests go to the colony's stores, so a seen colony's food really comes from these hands.
  */
 public class ActivityGoal extends Goal {
     private static final double SPEED = 0.6;
@@ -43,6 +46,13 @@ public class ActivityGoal extends Goal {
     private BlockPos job;
     private int think;
     private int cooldown;
+    private boolean working;
+    /** Where a job without cells to work stands, and the station it faces; found again now and then. */
+    private Spot spot;
+    private String spotKey = "";
+    private int spotAge;
+
+    private record Spot(BlockPos stand, BlockPos face) {}
 
     public ActivityGoal(ColonistEntity body) {
         this.body = body;
@@ -81,6 +91,7 @@ public class ActivityGoal extends Goal {
             if (target != null && body.getNavigation().isDone() && far(target, 2.5)) {
                 walk(target);
             }
+            animate(c);
             if (job != null && !far(job, 2.6) && cooldown == 0) {
                 act(level, colony, c);
             }
@@ -88,6 +99,11 @@ public class ActivityGoal extends Goal {
         }
         think = 20;
         Activity a = Schedules.activity(c, level.getServer().overworld().getDayTime());
+        working = a == Activity.WORK;
+        hold(working ? jobDef(c) : null);
+        if (!working) {
+            body.setAnimation("");
+        }
         if (a != Activity.SLEEP && body.isSleeping()) {
             body.stopSleeping();
         }
@@ -115,6 +131,30 @@ public class ActivityGoal extends Goal {
                     walk(target);
                 }
             }
+        }
+    }
+
+    /** Plays the job's animation while the body is at its work, facing what it works on. */
+    private void animate(Colonist c) {
+        if (!working) {
+            return;
+        }
+        JobDef def = jobDef(c);
+        boolean at = job != null ? !far(job, 2.6) : target != null && !far(target, 1.6);
+        body.setAnimation(def != null && at ? def.animation() : "");
+        if (at && job == null && spot != null && spot.face() != null && spot.stand().equals(target)) {
+            BlockPos f = spot.face();
+            body.getLookControl().setLookAt(f.getX() + 0.5, f.getY() + 0.5, f.getZ() + 0.5);
+        }
+    }
+
+    /** The job's tool in the main hand (or nothing). */
+    private void hold(JobDef def) {
+        ItemStack want = def == null ? ItemStack.EMPTY
+                : def.tool().map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).orElse(ItemStack.EMPTY);
+        ItemStack has = body.getMainHandItem();
+        if (!ItemStack.isSameItem(has, want) || has.isEmpty() != want.isEmpty()) {
+            body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, want);
         }
     }
 
@@ -147,13 +187,102 @@ public class ActivityGoal extends Goal {
                     job = Building.nextPiece(level, colony, colony.builds.get(0)).map(Building.Piece::pos).orElse(null);
                 }
             }
-            default -> { }
+            default -> {
+                Spot s = spot(level, colony, c, def);
+                if (s != null) {
+                    place = s.stand();
+                }
+            }
         }
         target = job != null ? job : place;
-        if (job == null && !far(place, 3) && body.getRandom().nextInt(3) == 0) {
+        if (job == null && def.animation().isEmpty() && !far(place, 3) && body.getRandom().nextInt(3) == 0) {
             body.swing(InteractionHand.MAIN_HAND);
         }
         walk(target);
+    }
+
+    /**
+     * Where to stand for a job worked in place: beside one of its station blocks in its room or site (the colonist's
+     * own pick when there are several), else on a dry cell of its site; null for the place's middle.
+     */
+    private Spot spot(ServerLevel level, Colony colony, Colonist c, JobDef def) {
+        ResourceLocation type = def.placeType().orElse(null);
+        if (type == null) {
+            return null;
+        }
+        String key = c.job + "|" + def.place();
+        if (key.equals(spotKey) && spotAge-- > 0) {
+            return spot;
+        }
+        spotKey = key;
+        spotAge = 10;
+        long seed = c.id().getLeastSignificantBits() >>> 1;
+        Optional<RoomTypeDef.Requirement> station = def.station().map(b -> new RoomTypeDef.Requirement(b, 1));
+        List<BlockPos> blocks = new java.util.ArrayList<>();
+        List<BlockPos> dry = new java.util.ArrayList<>();
+        if (def.atRoom()) {
+            List<Room> rooms = colony.openRooms().stream().filter(r -> r.type().equals(type)).toList();
+            if (rooms.isEmpty() || station.isEmpty()) {
+                return spot = null;
+            }
+            Room r = rooms.get((int) (seed % rooms.size()));
+            for (BlockPos p : BlockPos.betweenClosed(r.min(), r.max())) {
+                if (level.isLoaded(p) && station.get().matches(level.getBlockState(p))) {
+                    blocks.add(p.immutable());
+                }
+            }
+        } else {
+            List<Site> sites = colony.openSites().stream().filter(x -> x.type.equals(type)).toList();
+            if (sites.isEmpty()) {
+                return spot = null;
+            }
+            Site site = sites.get((int) (seed % sites.size()));
+            for (int i = 0; i < site.cells.size(); i++) {
+                BlockPos floor = site.cell(i);
+                if (!level.isLoaded(floor)) {
+                    continue;
+                }
+                BlockState above = level.getBlockState(floor.above());
+                if (station.isPresent() && station.get().matches(above)) {
+                    blocks.add(floor.above());
+                } else if (station.isPresent() && station.get().matches(level.getBlockState(floor))) {
+                    blocks.add(floor);
+                } else if (above.getCollisionShape(level, floor.above()).isEmpty() && above.getFluidState().isEmpty()) {
+                    dry.add(floor.above());
+                }
+            }
+            if (blocks.isEmpty()) {
+                return spot = dry.isEmpty() ? null : new Spot(dry.get((int) (seed % dry.size())), null);
+            }
+        }
+        // the colonist's own station, then the first of the others with room to stand beside it
+        for (int k = 0; k < blocks.size(); k++) {
+            BlockPos b = blocks.get((int) ((seed + k) % blocks.size()));
+            BlockPos stand = beside(level, b);
+            if (stand != null) {
+                return spot = new Spot(stand, b);
+            }
+        }
+        return spot = null;
+    }
+
+    /** A place to stand next to {@code b}: open at feet and head, solid (not water) underfoot. */
+    private static BlockPos beside(ServerLevel level, BlockPos b) {
+        for (int dy = 0; dy >= -1; dy--) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos p = b.relative(d).above(dy);
+                if (open(level, p) && open(level, p.above())
+                        && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) {
+                    return p;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean open(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        return s.getCollisionShape(level, p).isEmpty() && s.getFluidState().isEmpty();
     }
 
     private interface CellTest {
@@ -217,7 +346,9 @@ public class ActivityGoal extends Goal {
         }
         double speed = Math.max(0.1, ColonySim.speed(colony, c, def, Defs.settings()));
         cooldown = (int) Math.max(5, 40 / speed);
-        body.swing(InteractionHand.MAIN_HAND);
+        if (def.animation().isEmpty()) {
+            body.swing(InteractionHand.MAIN_HAND);
+        }
         body.getLookControl().setLookAt(job.getX() + 0.5, job.getY() + 0.5, job.getZ() + 0.5);
         BlockPos floor = job.below();
         switch (def.work()) {

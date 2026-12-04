@@ -1,0 +1,23 @@
+{
+  "name": "Apiary",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "#minecraft:beehives",
+      "count": 2
+    }
+  ],
+  "rank": 1,
+  "cycle_days": 2,
+  "yields": [
+    {
+      "item": "minecraft:honeycomb",
+      "per_cell": 0.08
+    }
+  ],
+  "category": "ringrealms:food",
+  "icon": "minecraft:honeycomb",
+  "description": "Beekeepers smoke the hives and take honeycomb.",
+  "yield_perk": "farm_yield"
+}

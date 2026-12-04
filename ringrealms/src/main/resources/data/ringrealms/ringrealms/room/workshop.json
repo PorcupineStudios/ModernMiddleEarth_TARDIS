@@ -1,40 +1,42 @@
 {
-  "name": "Workshop",
+  "name": "Carpentry",
   "kind": "work",
   "min_floor": 6,
   "requires": [
     {
-      "block": "minecraft:smithing_table"
+      "block": "minecraft:crafting_table"
     },
     {
-      "block": "minecraft:crafting_table"
+      "block": "#ringrealms:storage"
     }
   ],
   "rank": 2,
   "category": "ringrealms:work",
-  "icon": "minecraft:smithing_table",
-  "description": "Craftsmen make tools and parts.",
+  "icon": "minecraft:crafting_table",
+  "description": "Carpenters saw logs into planks, sticks, chests and barrels.",
   "optional": [
     {
-      "name": "Anvil",
-      "block": "#minecraft:anvil",
-      "quality": 10
+      "name": "A second bench",
+      "block": "minecraft:crafting_table",
+      "quality": 8,
+      "count": 2
     },
     {
       "name": "Grindstone",
       "block": "minecraft:grindstone",
-      "quality": 8
+      "quality": 6
     },
     {
-      "name": "Chest or barrel",
-      "block": "#ringrealms:storage",
-      "quality": 5
+      "name": "Log pile",
+      "block": "#minecraft:logs",
+      "quality": 4,
+      "count": 4
     },
     {
       "name": "Lights",
       "block": "#ringrealms:lights",
-      "count": 2,
-      "quality": 6
+      "quality": 6,
+      "count": 2
     }
   ]
 }

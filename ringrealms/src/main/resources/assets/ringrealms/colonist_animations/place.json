@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.place": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [25, 0, 0],
+            "0.4": [85, 10, 0],
+            "0.6": [80, 10, 0],
+            "1.0": [25, 0, 0]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [-10, 0, 0],
+            "0.4": [-25, 0, 0],
+            "1.0": [-10, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,5 +6,7 @@
   "work": "guard",
   "per_worker": 10,
   "priority": 65,
-  "free_only": true
+  "free_only": true,
+  "animation": "ringrealms:guard",
+  "tool": "minecraft:iron_sword"
 }

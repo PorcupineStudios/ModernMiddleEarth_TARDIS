@@ -43,5 +43,8 @@
       },
       "keep": 8
     }
-  ]
+  ],
+  "animation": "ringrealms:stir",
+  "tool": "minecraft:wooden_shovel",
+  "station": "#ringrealms:cooking"
 }
