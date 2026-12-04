@@ -18,15 +18,17 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer` |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair (their own batches: they set the hour) |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms and forestries worked unseen take real ground, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair (their own batches: they set the hour) |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
   rate, worked out when read, so a step costs the same however long it covers. Unseen colonies are advanced by
-  `ColonyTicker`; when a player comes within `observe_radius` of the Hall, `CatchUp.arrive` runs the missed steps,
-  grows the farms' crops to their clock and places the blocks builders owed, and `Bodies.sync` spawns bodies.
-- Seen farms and forestries produce from what bodies really harvest; unseen ones from the site's yield. Never both.
-  Quarries (`sim/Quarry`) are dug for real: layer by layer with a stair from the gate, every block's own drops; bodies
+  `ColonyTicker`; when a player comes within `observe_radius` of the Hall, `CatchUp.arrive` runs the missed steps and
+  places the blocks builders owed, and `Bodies.sync` spawns bodies.
+- Farms and forestries (`sim/Fields`) give only what comes out of the ground. Seen, bodies reap, sow, fell and plant;
+  unseen, each step grows the site's crops and saplings by its `cycle_days` and then does the owed cells' work in the
+  world (`_owed:<site>`), loading the chunks if `work_unloaded_land` is on. Nothing is given by the numbers.
+- Quarries (`sim/Quarry`) are dug for real: layer by layer with a stair from the gate, every block's own drops; bodies
   mine while seen, otherwise the work is owed (`_dig:<site>` in the colony's vars) and dug whenever the ground is
   loaded. Fishery, pasture and apiary still yield by the numbers; their bodies only act the work out.
 - Colonists open fence gates (`body/ColonistNavigation` counts a shut gate as a door; `ActivityGoal.gates` opens and
@@ -50,7 +52,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (42 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (44 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.

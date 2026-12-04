@@ -379,4 +379,82 @@ public final class ProfessionTests {
         }
         h.succeed();
     }
+
+    /**
+     * Unwatched farm work is done in the world: only ripe crops are reaped, for their own drops, and each is sown again
+     * from what it gave; green ones are left standing.
+     */
+    @GameTest(template = "field")
+    public static void unseenFarmReapsWhatIsRipe(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            settle(c, MAN, 1, level.getGameTime(), RandomSource.create(31));
+            var carrots = (net.minecraft.world.level.block.CropBlock) Blocks.CARROTS;
+            String msg = choose(level, c, site(h, 4, 4, 4, Blocks.FARMLAND.defaultBlockState(),
+                    carrots.getStateForAge(0)), ColonyTests.FARM).getString();
+            check(c.sites.size() == 1, "farm refused: " + msg);
+            var site = c.sites.get(0);
+            for (int i = 0; i < site.cells.size(); i += 2) {
+                level.setBlock(site.cell(i).above(), carrots.getStateForAge(carrots.getMaxAge()), 2);
+            }
+            int ripe = (site.cells.size() + 1) / 2;
+            int worked = com.porcupinestudios.ringrealms.sim.Fields.work(level, c, site, "farm", site.cells.size());
+            check(worked == ripe, worked + " cells worked, " + ripe + " were ripe");
+            check(count(c, "carrot") >= ripe, "the harvest " + c.stock.view() + " for " + ripe + " ripe");
+            for (int i = 0; i < site.cells.size(); i++) {
+                BlockState s = level.getBlockState(site.cell(i).above());
+                check(s.is(Blocks.CARROTS) && carrots.getAge(s) == 0, "cell " + i + " is " + s);
+            }
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /** Unwatched forestry: saplings grow into trees by the clock, are felled whole for their logs and planted again. */
+    @GameTest(template = "field")
+    public static void unseenForestryFellsRealTrees(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            settle(c, MAN, 1, level.getGameTime(), RandomSource.create(37));
+            research(c, "forestry");
+            BlockPos plaque = site(h, 4, 4, 7, Blocks.DIRT.defaultBlockState(), Blocks.AIR.defaultBlockState());
+            h.setBlock(6, 1, 6, Blocks.OAK_SAPLING);
+            h.setBlock(10, 1, 10, Blocks.OAK_SAPLING);
+            String msg = choose(level, c, plaque, "site:ringrealms:forestry").getString();
+            check(c.sites.size() == 1, "forestry refused: " + msg);
+            var site = c.sites.get(0);
+            var def = com.porcupinestudios.ringrealms.def.Defs.SITES.entries().get(RingRealms.id("forestry"));
+            com.porcupinestudios.ringrealms.sim.Fields.grow(level, site, def, 100, RandomSource.create(5));
+            int logs = 0;
+            for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(new BlockPos(4, 1, 4)),
+                    h.absolutePos(new BlockPos(12, 12, 12)))) {
+                if (level.getBlockState(q).is(net.minecraft.tags.BlockTags.LOGS)) {
+                    logs++;
+                }
+            }
+            check(logs >= 8, "the saplings didn't grow: " + logs + " logs");
+            com.porcupinestudios.ringrealms.sim.Fields.work(level, c, site, "chop", site.cells.size());
+            check(count(c, "oak_log") == logs, count(c, "oak_log") + " logs kept of " + logs + " grown: "
+                    + c.stock.view());
+            int standing = 0;
+            int saplings = 0;
+            for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(new BlockPos(4, 1, 4)),
+                    h.absolutePos(new BlockPos(12, 12, 12)))) {
+                BlockState s = level.getBlockState(q);
+                standing += s.is(net.minecraft.tags.BlockTags.LOGS) ? 1 : 0;
+                saplings += s.is(net.minecraft.tags.BlockTags.SAPLINGS) ? 1 : 0;
+            }
+            check(standing == 0, standing + " logs left standing");
+            check(saplings > 0 || count(c, "oak_sapling") == 0, "saplings in store but none planted: "
+                    + c.stock.view());
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
 }

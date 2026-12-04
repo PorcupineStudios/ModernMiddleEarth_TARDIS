@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * the inside of the fence, one step a layer, starting at the cell nearest the plaque, so workers walk down and out
  * with ordinary pathfinding. Blocks touching water or lava are left (they would let it in), and so is anything that
  * can't be mined or holds a block entity. Bodies mine while a player is near; otherwise the work is owed and dug for
- * real whenever the quarry's ground is loaded ({@link #digOwed}).
+ * real at the colony's step, its chunks loaded for it ({@link #digOwed}, {@link Fields#load}).
  */
 public final class Quarry {
     /** A quarry's shape: its columns, the stair ring (inside the fence, from the plaque), its top and bottom. */
@@ -206,7 +206,7 @@ public final class Quarry {
      */
     public static int digOwed(ServerLevel level, Colony colony, Site site, SiteTypeDef.Dig dig, int blocks,
             ItemStack tool) {
-        if (site.cells.isEmpty() || !level.isLoaded(site.marker) || !level.isLoaded(site.cell(0))) {
+        if (site.cells.isEmpty() || !Fields.load(level, site)[0]) {
             return 0;
         }
         BlockPos from = plan(level, colony, site, dig).entrance();

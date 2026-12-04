@@ -63,9 +63,10 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      */
     public record Sim(int periodTicks, int observeRadius, int colonyRadius, int hallGap, int firstSettlers,
             Map<String, Integer> starterFood, int maxBodies, int recheckPeriods, double forgetDeadDays,
-            int stuckTicks, int lostDistance, int bodyActTicks, int joinDistance, int pathBudget, double trunkMaxAgeDays) {
+            int stuckTicks, int lostDistance, int bodyActTicks, int joinDistance, int pathBudget, double trunkMaxAgeDays,
+            boolean workUnloadedLand) {
         public static final Sim DEFAULT = new Sim(600, 64, 80, 160, 4, Map.of("minecraft:bread", 24,
-                "minecraft:wheat_seeds", 16), 40, 20, 30, 100, 32, 40, 12, 8, 1);
+                "minecraft:wheat_seeds", 16), 40, 20, 30, 100, 32, 40, 12, 8, 1, true);
         public static final Codec<Sim> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("period_ticks", DEFAULT.periodTicks).forGetter(Sim::periodTicks),
                 Codec.INT.optionalFieldOf("observe_radius", DEFAULT.observeRadius).forGetter(Sim::observeRadius),
@@ -84,7 +85,9 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.INT.optionalFieldOf("join_distance", DEFAULT.joinDistance).forGetter(Sim::joinDistance),
                 Codec.INT.optionalFieldOf("path_budget", DEFAULT.pathBudget).forGetter(Sim::pathBudget),
                 Codec.DOUBLE.optionalFieldOf("trunk_max_age_days", DEFAULT.trunkMaxAgeDays)
-                        .forGetter(Sim::trunkMaxAgeDays))
+                        .forGetter(Sim::trunkMaxAgeDays),
+                Codec.BOOL.optionalFieldOf("work_unloaded_land", DEFAULT.workUnloadedLand)
+                        .forGetter(Sim::workUnloadedLand))
                 .apply(i, Sim::new));
     }
 

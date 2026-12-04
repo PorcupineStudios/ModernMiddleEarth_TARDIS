@@ -629,8 +629,21 @@ public final class ColonySim {
                 }
                 continue;
             }
-            // only farmers' and foresters' bodies really harvest; other land work yields as if unseen
-            if (bodiesWork(colony) && (job.work().equals("farm") || job.work().equals("chop"))) {
+            if (job.work().equals("farm") || job.work().equals("chop")) {
+                // farms and forestries give what is really reaped and felled: bodies do it while seen, else the
+                // owed cells are worked in the world here (its chunks loaded for it)
+                if (bodiesWork(colony)) {
+                    continue;
+                }
+                String k = "_owed:" + site.id;
+                double owed = colony.vars.getOrDefault(k, 0.0) + tended * days / cycle;
+                boolean[] ground = Fields.load(level, site);
+                if (ground[0]) {
+                    // unwatched land is grown by the clock (its chunks are mostly unloaded, so the game doesn't)
+                    Fields.grow(level, site, def, days * Policies.modifier(colony, def.yieldPerk()), level.random);
+                    owed -= Fields.work(level, colony, site, job.work(), (int) Math.floor(owed));
+                }
+                colony.vars.put(k, Math.min(owed, site.cells.size()));
                 continue;
             }
             List<SiteTypeDef.Yield> yields = def.yields();

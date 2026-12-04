@@ -7,6 +7,7 @@ import com.porcupinestudios.ringrealms.def.RoomTypeDef;
 import com.porcupinestudios.ringrealms.def.ScheduleDef.Activity;
 import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
+import com.porcupinestudios.ringrealms.sim.Fields;
 import com.porcupinestudios.ringrealms.sim.Quarry;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
@@ -542,21 +543,11 @@ public class ActivityGoal extends Goal {
         if (above.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(above);
         }
-        return ground.getBlock() instanceof FarmBlock && above.isAir() && seedFor(colony, null) != null;
+        return ground.getBlock() instanceof FarmBlock && above.isAir() && Fields.seedFor(colony, null) != null;
     }
 
     private boolean chopWork(ServerLevel level, Colony colony, BlockPos floor) {
-        return log(level, floor) != null || level.getBlockState(floor.above()).isAir()
-                && level.getBlockState(floor).is(BlockTags.DIRT) && sapling(colony) != null;
-    }
-
-    private static BlockPos log(ServerLevel level, BlockPos floor) {
-        for (int dy = 1; dy <= 8; dy++) {
-            if (level.getBlockState(floor.above(dy)).is(BlockTags.LOGS)) {
-                return floor.above(dy);
-            }
-        }
-        return null;
+        return Fields.log(level, floor) != null || Fields.canPlant(level, floor) && Fields.sapling(colony) != null;
     }
 
     /** Does the job at {@link #job}, at the worker's speed. */
@@ -573,8 +564,8 @@ public class ActivityGoal extends Goal {
         body.getLookControl().setLookAt(job.getX() + 0.5, job.getY() + 0.5, job.getZ() + 0.5);
         BlockPos floor = job.below();
         switch (def.work()) {
-            case "farm" -> harvest(level, colony, floor);
-            case "chop" -> chop(level, colony, floor);
+            case "farm" -> Fields.reap(level, colony, floor);
+            case "chop" -> Fields.chop(level, colony, floor);
             case "dig" -> {
                 if (Quarry.minable(level, job)) {
                     Quarry.mine(level, colony, job, body.getMainHandItem());
@@ -592,73 +583,5 @@ public class ActivityGoal extends Goal {
         job = null;
         think = 0;
         Colonies.get(level.getServer()).setDirty();
-    }
-
-    private void harvest(ServerLevel level, Colony colony, BlockPos floor) {
-        BlockPos at = floor.above();
-        BlockState above = level.getBlockState(at);
-        if (above.getBlock() instanceof CropBlock crop && crop.isMaxAge(above)) {
-            for (ItemStack drop : Block.getDrops(above, level, at, null)) {
-                colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
-            }
-            level.levelEvent(2001, at, Block.getId(above));
-            Item seed = seedFor(colony, above.getBlock());
-            if (seed != null && colony.stock.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
-                level.setBlock(at, crop.getStateForAge(0), 3);
-            } else {
-                level.removeBlock(at, false);
-            }
-            return;
-        }
-        if (above.isAir() && level.getBlockState(floor).getBlock() instanceof FarmBlock) {
-            Item seed = seedFor(colony, null);
-            if (seed instanceof BlockItem bi && colony.stock.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
-                level.setBlock(at, bi.getBlock().defaultBlockState(), 3);
-            }
-        }
-    }
-
-    /** The seed to plant: the crop's own, else any crop's seed the stores hold. */
-    private static Item seedFor(Colony colony, Block crop) {
-        if (crop != null) {
-            Optional<CropDef> def = Defs.crop(BuiltInRegistries.BLOCK.getKey(crop));
-            if (def.isPresent() && colony.stock.count(def.get().seed()) > 0) {
-                return BuiltInRegistries.ITEM.get(def.get().seed());
-            }
-        }
-        for (CropDef d : Defs.CROPS.entries().values()) {
-            if (colony.stock.count(d.seed()) > 0) {
-                return BuiltInRegistries.ITEM.get(d.seed());
-            }
-        }
-        return null;
-    }
-
-    private static Item sapling(Colony colony) {
-        for (var e : colony.stock.view().entrySet()) {
-            Item it = BuiltInRegistries.ITEM.get(e.getKey());
-            if (new ItemStack(it).is(ItemTags.SAPLINGS)) {
-                return it;
-            }
-        }
-        return null;
-    }
-
-    private void chop(ServerLevel level, Colony colony, BlockPos floor) {
-        BlockPos log = log(level, floor);
-        if (log != null) {
-            BlockState s = level.getBlockState(log);
-            for (ItemStack drop : Block.getDrops(s, level, log, null)) {
-                colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
-            }
-            level.levelEvent(2001, log, Block.getId(s));
-            level.removeBlock(log, false);
-            return;
-        }
-        Item sap = sapling(colony);
-        if (sap instanceof BlockItem bi && level.getBlockState(floor.above()).isAir()
-                && colony.stock.take(BuiltInRegistries.ITEM.getKey(sap), 1) == 1) {
-            level.setBlock(floor.above(), bi.getBlock().defaultBlockState(), 3);
-        }
     }
 }

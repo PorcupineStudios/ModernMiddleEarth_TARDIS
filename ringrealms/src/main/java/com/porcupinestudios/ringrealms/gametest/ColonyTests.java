@@ -1,5 +1,7 @@
 package com.porcupinestudios.ringrealms.gametest;
 
+import com.porcupinestudios.ringrealms.body.Routes;
+
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringrealms.RRContent;
@@ -309,15 +311,16 @@ public final class ColonyTests {
             // a player arrives
             c.seen = true;
             CatchUp.arrive(level, c, end);
-            int grown = 0;
+            // 40 bread can't feed 20 for 30 days: the rest came out of the ground, and every cell stands sown again
+            int sown = 0;
             for (int i = 0; i < farm.cells.size(); i++) {
                 BlockState s = level.getBlockState(farm.cell(i).above());
-                if (s.getBlock() instanceof CropBlock crop && crop.getAge(s) > 0) {
-                    grown++;
+                if (s.getBlock() instanceof CropBlock) {
+                    sown++;
                 }
             }
-            check(grown >= Math.min(farm.workedCells, farm.cells.size() - 1),
-                    "crops not caught up: " + grown + " of " + farm.workedCells + " grown");
+            int grown = sown;
+            check(sown >= farm.cells.size() - 1, "farm not kept sown: " + sown + " of " + farm.cells.size());
             LOGGER.info("Ring Realms season: {} alive, mood {}, stores {}, farm worked {} cells, {} crops grown",
                     c.living().size(), Math.round(c.living().stream().mapToDouble(p -> p.mood).average().orElse(0)),
                     c.stock.view(), farm.workedCells, grown);
