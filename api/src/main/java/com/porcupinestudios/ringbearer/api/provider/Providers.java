@@ -29,6 +29,7 @@ public final class Providers {
     private static List<PastProvider> pasts = List.of();
     private static List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = List.of();
     private static java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks = java.util.Map.of();
+    private static List<MapProvider> maps = List.of();
 
     private Providers() {}
 
@@ -57,6 +58,7 @@ public final class Providers {
             pasts = List.copyOf(builder.pasts);
             recordedEntities = List.copyOf(builder.recordedEntities);
             timelineClocks = java.util.Map.copyOf(builder.timelineClocks);
+            maps = List.copyOf(builder.maps);
         }));
     }
 
@@ -197,7 +199,36 @@ public final class Providers {
         return new Wind(Math.cos(a) * speed, Math.sin(a) * speed, 0.25 + 0.3 * rain, 0.03);
     }
 
+    /** Every registered world map, in registration order. */
+    public static List<MapProvider> maps() {
+        return maps;
+    }
+
+    /**
+     * The map the map key opens for a player: the first that fits {@link MapProvider.Fit#HERE}, else the first that
+     * fits {@link MapProvider.Fit#ANYWHERE}, else none.
+     */
+    public static Optional<MapProvider> mapFor(net.minecraft.server.level.ServerPlayer player) {
+        return mapFor(maps, player);
+    }
+
+    /** The same choice among the given maps (tests). */
+    public static Optional<MapProvider> mapFor(List<MapProvider> candidates, net.minecraft.server.level.ServerPlayer player) {
+        MapProvider anywhere = null;
+        for (MapProvider m : candidates) {
+            MapProvider.Fit fit = m.fit(player);
+            if (fit == MapProvider.Fit.HERE) {
+                return Optional.of(m);
+            }
+            if (fit == MapProvider.Fit.ANYWHERE && anywhere == null) {
+                anywhere = m;
+            }
+        }
+        return Optional.ofNullable(anywhere);
+    }
+
     static final class Builder {
+        final List<MapProvider> maps = new ArrayList<>();
         final List<CrashSiteProvider> crashSites = new ArrayList<>();
         final List<ResearcherProvider> researchers = new ArrayList<>();
         final List<PlanetProvider> planets = new ArrayList<>();

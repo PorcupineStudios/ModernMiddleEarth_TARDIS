@@ -55,9 +55,8 @@ public final class LotrClient {
     public static final ModelLayerLocation NPC_LAYER = new ModelLayerLocation(LotrPort.id("npc"), "main");
     public static final ModelLayerLocation NPC_TALL_LAYER = new ModelLayerLocation(LotrPort.id("npc"), "tall");
 
-    /** Opens the Middle-earth map (M, as LOTR's map is reached from the Red Book). */
-    public static final KeyMapping MAP_KEY = new KeyMapping("key.lotr_port.map", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_M, "key.categories.lotr_port");
+    // The map key (M) is the shared API's (ringbearer_api client/MapKey): it opens the map of where the player is,
+    // Middle-earth's here (shared/SharedApiHooks registers it), Roshar's on Roshar.
 
     /** On the map screen: teleport to the block under the cursor (operators and creative players), as LOTR's. */
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.lotr_port.map_teleport",
@@ -310,7 +309,6 @@ public final class LotrClient {
 
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
-        event.register(MAP_KEY);
         event.register(MENU_KEY);
         event.register(FACTIONS_KEY);
         event.register(JUKEBOX_KEY);

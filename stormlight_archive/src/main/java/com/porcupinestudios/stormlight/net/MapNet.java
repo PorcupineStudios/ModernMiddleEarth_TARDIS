@@ -19,15 +19,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import com.porcupinestudios.ringbearer.api.provider.MapProvider;
+import com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * The map screen's packets, the way LOTR's map works: the client asks for the map ({@link OpenMap}), the server
- * answers with where the player is and what they may do ({@link MapData}), and the teleport key sends a block column
+ * The map screen's packets, the way LOTR's map works. The shared map key (M, the API's {@code MapKey}) asks the server,
+ * which opens the map that fits where the player is: this mod's {@link MapProvider} fits on Roshar and in Shadesmar
+ * and answers with where the player is and what they may do ({@link MapData}); the teleport key sends a block column
  * ({@link Teleport}). The Shattered Plains' chasms come from the world seed, which stays on the server: the server
- * sends the worked-out overlay instead, once per world (the client says which one it has). The client side handler is
- * set by client setup ({@link #clientHandler}), so common code never names a screen.
+ * sends the worked-out overlay instead, once per world and connection (it remembers whom it sent it to). The client
+ * side handler is set by client setup ({@link #clientHandler}), so common code never names a screen.
  */
 public final class MapNet {
     public static final int REALM_NONE = 0;
@@ -40,17 +44,46 @@ public final class MapNet {
     private MapNet() {
     }
 
+    /** Which world's plains overlay each connected player has been sent. */
+    private static final java.util.Map<java.util.UUID, Integer> SENT = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static void register(IEventBus modBus) {
         modBus.addListener(MapNet::payloads);
+        modBus.addListener((RegisterProvidersEvent e) -> e.map(PROVIDER));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
+                        SENT.remove(e.getEntity().getUUID()));
+    }
+
+    /** Roshar's map on Roshar, Shadesmar's in Shadesmar (the screen shows the realm the player is in). */
+    public static final MapProvider PROVIDER = new MapProvider() {
+        @Override
+        public ResourceLocation id() {
+            return StormlightArchive.id("roshar");
+        }
+
+        @Override
+        public Fit fit(ServerPlayer player) {
+            return realm(player) == REALM_NONE ? Fit.NONE : Fit.HERE;
+        }
+
+        @Override
+        public void open(ServerPlayer player) {
+            PacketDistributor.sendToPlayer(player, data(player));
+        }
+    };
+
+    /** What the map shows this player now, with the plains overlay if they haven't had this world's yet. */
+    public static MapData data(ServerPlayer player) {
+        MapData d = data(player, SENT.getOrDefault(player.getUUID(), 0));
+        if (d.plains().hasCodes()) {
+            SENT.put(player.getUUID(), d.plains().seedHash());
+        }
+        return d;
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
-        r.playToServer(OpenMap.TYPE, OpenMap.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp) {
-                ctx.reply(data(sp, p.plainsHave()));
-            }
-        }));
         r.playToServer(Teleport.TYPE, Teleport.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) {
                 teleport(sp, p.x(), p.z());
@@ -189,18 +222,6 @@ public final class MapNet {
 
         public boolean hasCodes() {
             return codes.length > 0;
-        }
-    }
-
-    /** Client asks for the map, saying which world's plains overlay it already has (0 for none). */
-    public record OpenMap(int plainsHave) implements CustomPacketPayload {
-        public static final Type<OpenMap> TYPE = new Type<>(StormlightArchive.id("open_map"));
-        public static final StreamCodec<ByteBuf, OpenMap> CODEC = StreamCodec.composite(
-                ByteBufCodecs.INT, OpenMap::plainsHave, OpenMap::new);
-
-        @Override
-        public Type<OpenMap> type() {
-            return TYPE;
         }
     }
 

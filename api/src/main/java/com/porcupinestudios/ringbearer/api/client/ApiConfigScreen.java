@@ -12,5 +12,6 @@ public final class ApiConfigScreen {
     public ApiConfigScreen(net.neoforged.bus.api.IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
+        MapKey.register(modBus);
     }
 }

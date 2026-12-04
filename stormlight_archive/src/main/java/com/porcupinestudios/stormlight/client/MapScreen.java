@@ -111,10 +111,6 @@ public final class MapScreen extends Screen {
         Minecraft.getInstance().setScreen(new MapScreen(data));
     }
 
-    /** The key: ask the server for the map, saying which world's plains this client already has. */
-    public static void request() {
-        PacketDistributor.sendToServer(new MapNet.OpenMap(plains.seedHash()));
-    }
 
     private void centreOnPlayer() {
         if (data.realm() == shown) {
@@ -666,7 +662,7 @@ public final class MapScreen extends Screen {
             onClose();
             return true;
         }
-        if (SAClient.MAP_KEY.matches(keyCode, scanCode)) {
+        if (com.porcupinestudios.ringbearer.api.client.MapKey.KEY.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }

@@ -297,6 +297,25 @@ public final class WorldTests {
      * The map: what the server sends goes over the wire and back unchanged (the Shattered Plains overlay too, and only
      * once per world), and the map's teleport refuses a player who isn't on Roshar or in Shadesmar.
      */
+    private static com.porcupinestudios.ringbearer.api.provider.MapProvider fakeMap(String name,
+            com.porcupinestudios.ringbearer.api.provider.MapProvider.Fit fit) {
+        return new com.porcupinestudios.ringbearer.api.provider.MapProvider() {
+            @Override
+            public ResourceLocation id() {
+                return StormlightArchive.id("test_" + name);
+            }
+
+            @Override
+            public Fit fit(net.minecraft.server.level.ServerPlayer player) {
+                return fit;
+            }
+
+            @Override
+            public void open(net.minecraft.server.level.ServerPlayer player) {
+            }
+        };
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void mapDataTravelsAndTeleportNeedsRoshar(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -321,6 +340,22 @@ public final class WorldTests {
             helper.assertTrue(!again.plains().hasCodes(), "overlay sent again to a client that has it");
             helper.assertTrue(data.realm() == com.porcupinestudios.stormlight.net.MapNet.REALM_NONE,
                     "the test level is not Roshar");
+            // the shared map key: this mod's map is registered, and it doesn't claim a level that isn't Roshar
+            helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.maps()
+                    .contains(com.porcupinestudios.stormlight.net.MapNet.PROVIDER), "Roshar's map not registered");
+            helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.mapFor(player)
+                    .filter(m -> m == com.porcupinestudios.stormlight.net.MapNet.PROVIDER).isEmpty(),
+                    "Roshar's map opens outside Roshar");
+            // the choice: a map that fits here beats one that opens anywhere, whatever the order; none fits, none opens
+            var anywhere = fakeMap("anywhere", com.porcupinestudios.ringbearer.api.provider.MapProvider.Fit.ANYWHERE);
+            var here = fakeMap("here", com.porcupinestudios.ringbearer.api.provider.MapProvider.Fit.HERE);
+            var none = fakeMap("none", com.porcupinestudios.ringbearer.api.provider.MapProvider.Fit.NONE);
+            helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.mapFor(
+                    java.util.List.of(anywhere, none, here), player).orElse(null) == here, "HERE should win");
+            helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.mapFor(
+                    java.util.List.of(none, anywhere), player).orElse(null) == anywhere, "ANYWHERE is the fallback");
+            helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.mapFor(
+                    java.util.List.of(none), player).isEmpty(), "no map should open");
             BlockPos before = player.blockPosition();
             helper.assertTrue(!com.porcupinestudios.stormlight.net.MapNet.teleport(player, 1000, 1000)
                     && player.blockPosition().equals(before), "teleported from outside Roshar");

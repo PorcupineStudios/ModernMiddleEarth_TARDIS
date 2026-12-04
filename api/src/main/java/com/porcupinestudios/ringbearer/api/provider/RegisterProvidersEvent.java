@@ -79,6 +79,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.timelineClocks.put(timeline, clock);
     }
 
+    /** A world map the shared map key opens where it fits ({@link MapProvider}, {@link Providers#mapFor}). */
+    public void map(MapProvider provider) {
+        builder.maps.add(provider);
+    }
+
     /** Asks the entity recorder to also keep entities that aren't living (vehicles, displays...): {@code record/EntityLog}. */
     public void recordedEntity(java.util.function.Predicate<net.minecraft.world.entity.Entity> test) {
         builder.recordedEntities.add(test);

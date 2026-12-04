@@ -32,6 +32,25 @@ public final class SharedApiHooks {
         // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
         modBus.addListener((RegisterProvidersEvent event) -> event.wind(
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // The shared map key (M) opens Middle-earth's map in Middle-earth, and anywhere no other world's map fits (as
+        // LOTR's map always opened).
+        modBus.addListener((RegisterProvidersEvent event) -> event.map(new com.porcupinestudios.ringbearer.api.provider.MapProvider() {
+            @Override
+            public net.minecraft.resources.ResourceLocation id() {
+                return LotrPort.id("middle_earth");
+            }
+
+            @Override
+            public Fit fit(net.minecraft.server.level.ServerPlayer player) {
+                return LotrDimensions.isMiddleEarth(player.serverLevel()) ? Fit.HERE : Fit.ANYWHERE;
+            }
+
+            @Override
+            public void open(net.minecraft.server.level.ServerPlayer player) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        com.porcupinestudios.lotrport.net.MapNet.data(player));
+            }
+        }));
         // Middle-earth's seasons are the Shire Reckoning's (season/Seasons).
         modBus.addListener(com.porcupinestudios.lotrport.season.Seasons::providers);
         // Middle-earth's days and years for the shared clock: 48000-tick days, the Shire Reckoning's year, the sun's

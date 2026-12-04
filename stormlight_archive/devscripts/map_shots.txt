@@ -44,4 +44,19 @@ wait 5
 scroll 1
 wait 10
 shot map_shadesmar
+key 256
+wait 5
+# M in Shadesmar opens Shadesmar's map; in the Nether (no map fits, no LOTR here) it says there is none
+/stormlight realm
+wait 120
+map
+wait 30
+shot map_in_shadesmar
+key 256
+wait 5
+/execute in minecraft:the_nether run tp @s 0 120 0
+wait 80
+map
+wait 10
+shot map_in_nether
 quit

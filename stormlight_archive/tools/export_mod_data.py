@@ -540,7 +540,6 @@ write(os.path.join(ASSETS, "map", "labels.json"), {
                "rim": "ffb4a07c"},
     "zoom": {"min": -3, "max": 4, "start": -1, "pan_pixels_per_tick": 12, "zoom_millis": 300}})
 lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
-             "key.stormlight_archive.map": "Open the map of Roshar",
              "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
              "screen.stormlight_archive.map.roshar": "Roshar",
              "screen.stormlight_archive.map.shadesmar": "Shadesmar",

@@ -77,7 +77,6 @@
   "generator.stormlight_archive.roshar": "Roshar",
   "itemGroup.stormlight_archive": "Stormlight Archive",
   "key.categories.stormlight_archive": "Stormlight Archive",
-  "key.stormlight_archive.map": "Open the map of Roshar",
   "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
   "screen.stormlight_archive.map.coords": "x: %s, z: %s",
   "screen.stormlight_archive.map.elsewhere": "You are not on Roshar",

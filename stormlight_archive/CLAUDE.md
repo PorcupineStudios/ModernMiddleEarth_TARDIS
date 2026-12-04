@@ -14,7 +14,7 @@ positions only (`tools/`), and textures are made by `tools/export_mod_data.py`.
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`; `SAContent` registers them with stonegrass and crem |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
-| `client/` | `SAClient` (config screen, keys), `MapScreen` (the map: M, or N with the LOTR port installed; T teleports), `DevScript` (dev only: scripted screenshots) |
+| `client/` | `SAClient` (config screen, keys), `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots) |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `gametest/` | `WorldTests`: phase 1's done-when |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there) |

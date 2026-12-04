@@ -52,8 +52,8 @@ https://claude.ai/artifact/DjegpzawZ4PKkWmrhphFvn (claude.ai doc; its numbers ar
 https://claude.ai/artifact/KCaeGLPLYU1HtL6XbUwrLh.
 
 ## Map screen (built, 2026-12-04)
-The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): key M (N when the LOTR port is installed,
-whose M opens Middle-earth's map), T teleports operators and creative players to the cursor (`map_teleport_level`),
+The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`
+and `MapProvider`: M opens Middle-earth's map in Middle-earth, Roshar's on Roshar, Shadesmar's in Shadesmar), T teleports operators and creative players to the cursor (`map_teleport_level`),
 coordinates and biome under the map. It loops with the world, switches between Roshar and Shadesmar, and draws the
 world's own Shattered Plains (`world/PlainsOverlay`). Checked headless with `devscripts/map_shots.txt`: the map opens,
 zooms, shows the plains' chasms, T moved the player to the block under the cursor (`/stormlight where` agreed),

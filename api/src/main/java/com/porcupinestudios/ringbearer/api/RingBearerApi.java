@@ -26,6 +26,7 @@ public final class RingBearerApi {
         ApiComponents.register(modBus);
         Conditions.register(modBus);
         Providers.register(modBus);
+        com.porcupinestudios.ringbearer.api.map.MapKeyNet.register(modBus);
         HistoryRecorder.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.WorldClock.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.PlayedClock.register(NeoForge.EVENT_BUS);
