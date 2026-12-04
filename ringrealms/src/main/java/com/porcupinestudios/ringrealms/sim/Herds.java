@@ -101,8 +101,8 @@ public final class Herds {
     }
 
     /** The food in the stores this animal breeds on, if there are two of it. */
-    static ResourceLocation food(Colony colony, Animal a) {
-        for (var e : colony.stock.view().entrySet()) {
+    static ResourceLocation food(com.porcupinestudios.ringrealms.state.Stock store, Animal a) {
+        for (var e : store.view().entrySet()) {
             if (e.getValue() >= 2 && a.isFood(new ItemStack(BuiltInRegistries.ITEM.get(e.getKey())))) {
                 return e.getKey();
             }
@@ -119,12 +119,12 @@ public final class Herds {
                 && sh.isShearable(null, SHEARS, level, a.blockPosition());
     }
 
-    private static SiteTypeDef.Collect collectFrom(ServerLevel level, Colony colony, SiteTypeDef.Herd herd, Animal a) {
+    private static SiteTypeDef.Collect collectFrom(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, SiteTypeDef.Herd herd, Animal a) {
         if (a.isBaby()) {
             return null;
         }
         for (SiteTypeDef.Collect c : herd.collect()) {
-            if (c.entity().equals(kind(a)) && colony.stock.count(c.takes()) > 0) {
+            if (c.entity().equals(kind(a)) && store.count(c.takes()) > 0) {
                 long last = a.getPersistentData().contains(COLLECTED) ? a.getPersistentData().getLong(COLLECTED)
                         : Long.MIN_VALUE / 2;
                 if (level.getGameTime() - last >= c.everyDays() * ColonySim.DAY) {
@@ -150,6 +150,7 @@ public final class Herds {
 
     /** A herder's next piece of work nearest {@code near}: shearing, gathering or breeding; null when there is none. */
     public static Task nextTend(ServerLevel level, Colony colony, Site site, SiteTypeDef.Herd herd, Vec3 near) {
+        var store = Logistics.depot(colony, site);
         List<Animal> all = animals(level, site);
         Map<ResourceLocation, List<Animal>> byKind = new HashMap<>();
         for (Animal a : all) {
@@ -161,13 +162,13 @@ public final class Herds {
                 tasks.add(new Task("shear", a, null, null));
                 continue;
             }
-            SiteTypeDef.Collect c = collectFrom(level, colony, herd, a);
+            SiteTypeDef.Collect c = collectFrom(level, store, herd, a);
             if (c != null) {
                 tasks.add(new Task("collect", a, null, c));
                 continue;
             }
             List<Animal> same = byKind.get(kind(a));
-            if (same.size() < herd.breedUpTo() && !a.isBaby() && a.getAge() == 0 && food(colony, a) != null) {
+            if (same.size() < herd.breedUpTo() && !a.isBaby() && a.getAge() == 0 && food(store, a) != null) {
                 for (Animal m : same) {
                     if (m != a && !m.isBaby() && m.getAge() == 0) {
                         tasks.add(new Task("breed", a, m, null));
@@ -197,17 +198,17 @@ public final class Herds {
         return a == null ? null : new Task("slaughter", a, null, null);
     }
 
-    private static void keep(Colony colony, Animal from, List<ItemStack> items) {
+    private static void keep(com.porcupinestudios.ringrealms.state.Stock store, Animal from, List<ItemStack> items) {
         for (ItemStack s : items) {
             if (!s.isEmpty()) {
-                colony.stock.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
+                store.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
                 Pickup.show((ServerLevel) from.level(), from.position().add(0, 0.6, 0), s);
             }
         }
     }
 
     /** Does a piece of work for real. Whether it was done (the animal may have gone or changed meanwhile). */
-    public static boolean act(ServerLevel level, Colony colony, Task t) {
+    public static boolean act(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, Task t) {
         Animal a = t.animal();
         if (!a.isAlive()) {
             return false;
@@ -217,15 +218,15 @@ public final class Herds {
                 if (!shearable(level, a)) {
                     return false;
                 }
-                keep(colony, a, ((IShearable) a).onSheared(null, SHEARS, level, a.blockPosition()));
+                keep(store, a, ((IShearable) a).onSheared(null, SHEARS, level, a.blockPosition()));
                 return true;
             }
             case "collect" -> {
                 SiteTypeDef.Collect c = t.collect();
-                if (colony.stock.take(c.takes(), 1) != 1) {
+                if (store.take(c.takes(), 1) != 1) {
                     return false;
                 }
-                colony.stock.add(c.gives(), 1);
+                store.add(c.gives(), 1);
                 Pickup.show(level, a.position().add(0, 0.6, 0), new ItemStack(BuiltInRegistries.ITEM.get(c.gives())));
                 a.getPersistentData().putLong(COLLECTED, level.getGameTime());
                 level.playSound(null, a, SoundEvents.COW_MILK, SoundSource.NEUTRAL, 1, 1);
@@ -233,7 +234,7 @@ public final class Herds {
             }
             case "breed" -> {
                 Animal m = t.mate();
-                ResourceLocation food = food(colony, a);
+                ResourceLocation food = food(store, a);
                 if (m == null || !m.isAlive() || a.getAge() != 0 || m.getAge() != 0 || food == null) {
                     return false;
                 }
@@ -241,7 +242,7 @@ public final class Herds {
                 if (baby == null) {
                     return false;
                 }
-                colony.stock.take(food, 2);
+                store.take(food, 2);
                 baby.setBaby(true);
                 baby.moveTo(a.getX(), a.getY(), a.getZ(), a.getYRot(), 0);
                 level.addFreshEntityWithPassengers(baby);
@@ -258,7 +259,7 @@ public final class Herds {
                         .withParameter(LootContextParams.ORIGIN, a.position())
                         .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
                         .create(LootContextParamSets.ENTITY);
-                keep(colony, a, table.getRandomItems(params));
+                keep(store, a, table.getRandomItems(params));
                 level.sendParticles(ParticleTypes.POOF, a.getX(), a.getY() + 0.5, a.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
                 level.playSound(null, a, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 1, 1);
                 a.remove(Entity.RemovalReason.KILLED);
@@ -278,7 +279,7 @@ public final class Herds {
         while (done < actions) {
             Task t = butcher ? nextSlaughter(level, colony, site, herd, from)
                     : nextTend(level, colony, site, herd, from);
-            if (t == null || !act(level, colony, t)) {
+            if (t == null || !act(level, Logistics.depot(colony, site), t)) {
                 break;
             }
             done++;

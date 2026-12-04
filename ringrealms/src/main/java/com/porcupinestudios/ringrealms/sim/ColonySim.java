@@ -22,6 +22,7 @@ import com.porcupinestudios.ringrealms.state.Colony;
 import com.porcupinestudios.ringrealms.state.Memory;
 import com.porcupinestudios.ringrealms.state.NeedState;
 import com.porcupinestudios.ringrealms.state.Room;
+import com.porcupinestudios.ringrealms.state.Stock;
 import com.porcupinestudios.ringrealms.state.Site;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -543,7 +544,7 @@ public final class ColonySim {
             } else if (job.atSite()) {
                 siteWork(level, colony, job, units, days, haul);
             } else if (job.atRoom()) {
-                roomWork(colony, job, units);
+                roomWork(level, colony, job, units);
             } else if (job.work().equals("build")) {
                 Building.earn(colony, units * s.work().buildPerDay());
             }
@@ -560,6 +561,8 @@ public final class ColonySim {
         if (!colony.machines.isEmpty()) {
             Machines.step(level, colony, operators, oilings, days);
         }
+        Logistics.step(level, colony, days);
+        Chests.sync(level, colony);
     }
 
     /** Healers' work: health shared out among the hurt, the worst first, none past full. */
@@ -710,45 +713,58 @@ public final class ColonySim {
         colony.stock.add(item, whole);
     }
 
-    /** A room job: batches a day of its recipes, while inputs last and the targets aren't met. */
-    private static void roomWork(Colony colony, JobDef job, double units) {
+    /**
+     * A room job: batches a day of its recipes, while inputs last and the targets aren't met, in turn over its rooms.
+     * Each room works from its own depot: inputs couriers brought, outputs left for them to take.
+     */
+    private static void roomWork(ServerLevel level, Colony colony, JobDef job, double units) {
         ResourceLocation roomType = job.placeType().orElse(null);
-        if (colony.openRooms().stream().noneMatch(r -> r.type().equals(roomType))) {
+        List<Room> rooms = colony.openRooms().stream().filter(r -> r.type().equals(roomType)).toList();
+        if (rooms.isEmpty()) {
             return;
         }
         double batches = units * job.perWorker() + colony.vars.getOrDefault("_carry:" + job.name(), 0.0);
         int whole = (int) Math.floor(batches);
         colony.vars.put("_carry:" + job.name(), batches - whole);
+        int turn = (int) (colony.vars.getOrDefault("_turn:" + job.name(), 0.0) % rooms.size());
         for (int b = 0; b < whole; b++) {
             boolean made = false;
-            for (JobDef.Recipe r : job.recipes()) {
-                if (targetMet(colony, r) || !has(colony, r.consumes())) {
+            for (int k = 0; k < rooms.size() && !made; k++) {
+                Room room = rooms.get(turn++ % rooms.size());
+                Stock depot = Logistics.depot(colony, room);
+                if (Logistics.full(level, colony, Logistics.key(room))) {
                     continue;
                 }
-                r.consumes().forEach((item, n) -> colony.stock.take(item, n));
-                r.produces().forEach((item, n) -> colony.stock.add(item, n));
-                made = true;
-                break;
+                for (JobDef.Recipe r : job.recipes()) {
+                    if (targetMet(colony, r) || !has(depot, r.consumes())) {
+                        continue;
+                    }
+                    r.consumes().forEach((item, n) -> depot.take(item, n));
+                    r.produces().forEach((item, n) -> depot.add(item, n));
+                    made = true;
+                    break;
+                }
             }
             if (!made) {
                 break;
             }
         }
+        colony.vars.put("_turn:" + job.name(), (double) (turn % rooms.size()));
     }
 
     private static boolean targetMet(Colony colony, JobDef.Recipe r) {
         for (Map.Entry<ResourceLocation, Integer> out : r.produces().entrySet()) {
             int target = colony.targets.getOrDefault(out.getKey(), r.keep().orElse(-1));
-            if (target < 0 || colony.stock.count(out.getKey()) < target) {
+            if (target < 0 || Logistics.total(colony, out.getKey()) < target) {
                 return false;
             }
         }
         return true;
     }
 
-    private static boolean has(Colony colony, Map<ResourceLocation, Integer> items) {
+    private static boolean has(Stock stock, Map<ResourceLocation, Integer> items) {
         for (Map.Entry<ResourceLocation, Integer> e : items.entrySet()) {
-            if (colony.stock.count(e.getKey()) < e.getValue()) {
+            if (stock.count(e.getKey()) < e.getValue()) {
                 return false;
             }
         }

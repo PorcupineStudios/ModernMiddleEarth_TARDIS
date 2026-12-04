@@ -62,5 +62,21 @@
     "haul_base": 0.85,
     "haul_per_worker": 0.1,
     "haul_max": 1.15
+  },
+  "logistics": {
+    "carry": 128,
+    "min_load": 32,
+    "input_batches": 4,
+    "seed_keep": 16,
+    "sapling_keep": 8,
+    "feed_keep": 8,
+    "container_keep": 4,
+    "walk_speed": 0.2,
+    "stop_ticks": 40,
+    "work_ticks": 9000,
+    "self_haul_ticks": 2000,
+    "depot_stacks": 27,
+    "hall_radius": 3,
+    "sync_ticks": 20
   }
 }

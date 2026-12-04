@@ -5,6 +5,7 @@ import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.SiteTypeDef;
 import com.porcupinestudios.ringrealms.state.Colony;
 import com.porcupinestudios.ringrealms.state.Site;
+import com.porcupinestudios.ringrealms.state.Stock;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Optional;
@@ -35,23 +36,23 @@ public final class Fields {
     private Fields() {}
 
     /** The seed to sow: the crop's own, else any crop's seed the stores hold. */
-    public static Item seedFor(Colony colony, Block crop) {
+    public static Item seedFor(Stock store, Block crop) {
         if (crop != null) {
             Optional<CropDef> def = Defs.crop(BuiltInRegistries.BLOCK.getKey(crop));
-            if (def.isPresent() && colony.stock.count(def.get().seed()) > 0) {
+            if (def.isPresent() && store.count(def.get().seed()) > 0) {
                 return BuiltInRegistries.ITEM.get(def.get().seed());
             }
         }
         for (CropDef d : Defs.CROPS.entries().values()) {
-            if (colony.stock.count(d.seed()) > 0) {
+            if (store.count(d.seed()) > 0) {
                 return BuiltInRegistries.ITEM.get(d.seed());
             }
         }
         return null;
     }
 
-    public static Item sapling(Colony colony) {
-        for (var e : colony.stock.view().entrySet()) {
+    public static Item sapling(Stock store) {
+        for (var e : store.view().entrySet()) {
             Item it = BuiltInRegistries.ITEM.get(e.getKey());
             if (new ItemStack(it).is(ItemTags.SAPLINGS)) {
                 return it;
@@ -60,22 +61,22 @@ public final class Fields {
         return null;
     }
 
-    private static void keep(Colony colony, ServerLevel level, BlockPos at, BlockState s) {
+    private static void keep(Stock store, ServerLevel level, BlockPos at, BlockState s) {
         for (ItemStack drop : Block.getDrops(s, level, at, level.getBlockEntity(at))) {
-            colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
+            store.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
             Pickup.show(level, net.minecraft.world.phys.Vec3.atCenterOf(at), drop);
         }
         level.levelEvent(2001, at, Block.getId(s));
     }
 
     /** Reaps a ripe crop on {@code floor} and sows it again, or sows bare farmland. Whether there was work. */
-    public static boolean reap(ServerLevel level, Colony colony, BlockPos floor) {
+    public static boolean reap(ServerLevel level, Stock store, BlockPos floor) {
         BlockPos at = floor.above();
         BlockState above = level.getBlockState(at);
         if (above.getBlock() instanceof CropBlock crop && crop.isMaxAge(above)) {
-            keep(colony, level, at, above);
-            Item seed = seedFor(colony, above.getBlock());
-            if (seed != null && colony.stock.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
+            keep(store, level, at, above);
+            Item seed = seedFor(store, above.getBlock());
+            if (seed != null && store.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
                 level.setBlock(at, crop.getStateForAge(0), 3);
             } else {
                 level.removeBlock(at, false);
@@ -83,8 +84,8 @@ public final class Fields {
             return true;
         }
         if (above.isAir() && level.getBlockState(floor).getBlock() instanceof FarmBlock) {
-            Item seed = seedFor(colony, null);
-            if (seed instanceof BlockItem bi && colony.stock.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
+            Item seed = seedFor(store, null);
+            if (seed instanceof BlockItem bi && store.take(BuiltInRegistries.ITEM.getKey(seed), 1) == 1) {
                 level.setBlock(at, bi.getBlock().defaultBlockState(), 3);
                 return true;
             }
@@ -103,18 +104,18 @@ public final class Fields {
     }
 
     /** Takes one log of the tree on {@code floor} (a body's blow), or plants a sapling. Whether there was work. */
-    public static boolean chop(ServerLevel level, Colony colony, BlockPos floor) {
+    public static boolean chop(ServerLevel level, Stock store, BlockPos floor) {
         BlockPos log = log(level, floor);
         if (log != null) {
-            keep(colony, level, log, level.getBlockState(log));
+            keep(store, level, log, level.getBlockState(log));
             level.removeBlock(log, false);
             return true;
         }
-        return plant(level, colony, floor);
+        return plant(level, store, floor);
     }
 
     /** Fells the whole tree on {@code floor}: its logs and the leaves on them, all for their drops. */
-    public static int fell(ServerLevel level, Colony colony, BlockPos floor) {
+    public static int fell(ServerLevel level, Stock store, BlockPos floor) {
         BlockPos start = log(level, floor);
         if (start == null) {
             return 0;
@@ -131,7 +132,7 @@ public final class Fields {
             if (!logBlock && !s.is(BlockTags.LEAVES)) {
                 continue;
             }
-            keep(colony, level, p, s);
+            keep(store, level, p, s);
             level.removeBlock(p, false);
             n++;
             for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
@@ -162,13 +163,13 @@ public final class Fields {
     }
 
     /** Plants a sapling from the stores where {@link #canPlant} allows. */
-    public static boolean plant(ServerLevel level, Colony colony, BlockPos floor) {
+    public static boolean plant(ServerLevel level, Stock store, BlockPos floor) {
         if (!canPlant(level, floor)) {
             return false;
         }
         BlockPos at = floor.above();
-        Item sap = sapling(colony);
-        if (sap instanceof BlockItem bi && colony.stock.take(BuiltInRegistries.ITEM.getKey(sap), 1) == 1) {
+        Item sap = sapling(store);
+        if (sap instanceof BlockItem bi && store.take(BuiltInRegistries.ITEM.getKey(sap), 1) == 1) {
             level.setBlock(at, bi.getBlock().defaultBlockState(), 3);
             return true;
         }
@@ -241,14 +242,15 @@ public final class Fields {
         if (n == 0 || cells <= 0) {
             return 0;
         }
+        Stock store = Logistics.depot(colony, site);
         String key = "_at:" + site.id;
         int start = (int) (colony.vars.getOrDefault(key, 0.0) % n);
         int done = 0;
         int i = 0;
         for (; i < n && done < cells; i++) {
             BlockPos floor = site.cell((start + i) % n);
-            boolean worked = kind.equals("chop") ? fell(level, colony, floor) > 0 || plant(level, colony, floor)
-                    : reap(level, colony, floor);
+            boolean worked = kind.equals("chop") ? fell(level, store, floor) > 0 || plant(level, store, floor)
+                    : reap(level, store, floor);
             if (worked) {
                 done++;
             }

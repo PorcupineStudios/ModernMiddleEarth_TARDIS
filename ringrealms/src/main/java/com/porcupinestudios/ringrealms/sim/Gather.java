@@ -49,7 +49,7 @@ public final class Gather {
     }
 
     /** One catch at {@code water}, rolled from the fishery's loot table with {@code rod}, into the stores. */
-    public static List<ItemStack> catchAt(ServerLevel level, Colony colony, BlockPos water, ItemStack rod,
+    public static List<ItemStack> catchAt(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, BlockPos water, ItemStack rod,
             SiteTypeDef.Fish fish) {
         LootTable table = level.getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, fish.lootTable()));
@@ -59,7 +59,7 @@ public final class Gather {
                 .create(LootContextParamSets.FISHING);
         List<ItemStack> got = table.getRandomItems(params);
         for (ItemStack s : got) {
-            colony.stock.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
+            store.add(BuiltInRegistries.ITEM.getKey(s.getItem()), s.getCount());
             Pickup.show(level, Vec3.atCenterOf(water).add(0, 0.6, 0), s);
         }
         level.sendParticles(ParticleTypes.SPLASH, water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 10, 0.3, 0,
@@ -76,7 +76,7 @@ public final class Gather {
             return 0;
         }
         for (int i = 0; i < catches; i++) {
-            catchAt(level, colony, water.get(level.random.nextInt(water.size())), rod, fish);
+            catchAt(level, Logistics.depot(colony, site), water.get(level.random.nextInt(water.size())), rod, fish);
         }
         return catches;
     }
@@ -103,13 +103,13 @@ public final class Gather {
     }
 
     /** Empties a full hive into the stores (what the site's {@code hive} gives); the bees fill it again. */
-    public static boolean harvest(ServerLevel level, Colony colony, BlockPos p, SiteTypeDef.Hive hive) {
+    public static boolean harvest(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, BlockPos p, SiteTypeDef.Hive hive) {
         BlockState s = level.getBlockState(p);
         if (!full(s) || !(s.getBlock() instanceof BeehiveBlock block)) {
             return false;
         }
         hive.gives().forEach((item, n) -> {
-            colony.stock.add(item, n);
+            store.add(item, n);
             Pickup.show(level, Vec3.atCenterOf(p), new ItemStack(BuiltInRegistries.ITEM.get(item), n));
         });
         block.resetHoneyLevel(level, s, p);
@@ -124,7 +124,7 @@ public final class Gather {
             if (n >= harvests) {
                 break;
             }
-            if (harvest(level, colony, p, hive)) {
+            if (harvest(level, Logistics.depot(colony, site), p, hive)) {
                 n++;
             }
         }

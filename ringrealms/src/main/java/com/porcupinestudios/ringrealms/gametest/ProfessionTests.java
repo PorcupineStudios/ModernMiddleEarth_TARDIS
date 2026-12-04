@@ -61,7 +61,7 @@ public final class ProfessionTests {
     private static int count(Colony c, String... items) {
         int n = 0;
         for (String i : items) {
-            n += c.stock.count(mc(i));
+            n += com.porcupinestudios.ringrealms.sim.Logistics.total(c, mc(i));
         }
         return n;
     }
@@ -118,7 +118,7 @@ public final class ProfessionTests {
             ColonySim.advance(level, c, now + ColonySim.DAY);
             long smiths = c.living().stream().filter(p -> RingRealms.id("blacksmith").equals(p.job)).count();
             check(smiths >= 1, "no blacksmith: " + c.living().stream().map(p -> p.job).toList());
-            check(count(c, "raw_iron") < 30, "no ore smelted");
+            check(count(c, "raw_iron") < 30, "no ore smelted: depots " + c.depots.stores);
             int made = count(c, "iron_ingot", "iron_hoe", "iron_axe", "iron_pickaxe", "shears", "bucket", "iron_nugget");
             check(made > 0, "nothing forged: " + c.stock.view());
         } finally {
@@ -278,7 +278,7 @@ public final class ProfessionTests {
         Colonist smith = c.living().get(0);
         smith.job = RingRealms.id("blacksmith");
         c.quotas.put(RingRealms.id("guard"), 0);
-        c.quotas.put(RingRealms.id("hauler"), 0);
+        c.quotas.put(RingRealms.id("courier"), 0);
         long day = level.getDayTime() / ColonySim.DAY;
         level.setDayTime(day * ColonySim.DAY + 2500); // hour 2: work
         BlockPos anvil = h.absolutePos(new BlockPos(7, 1, 8));
@@ -351,10 +351,10 @@ public final class ProfessionTests {
             int dug = com.porcupinestudios.ringrealms.sim.Quarry.digOwed(level, c, c.sites.get(0), dig, 40,
                     new net.minecraft.world.item.ItemStack(Items.IRON_PICKAXE));
             int removed = dugOut(h);
-            int goods = c.stock.view().values().stream().mapToInt(Integer::intValue).sum();
+            int goods = c.stock.total() + c.depots.stores.values().stream().mapToInt(x -> x.total()).sum();
             check(dug == 40 && removed == 40, dug + " dug, " + removed + " blocks gone");
             check(goods == removed, goods + " goods for " + removed + " blocks: " + c.stock.view());
-            check(count(c, "raw_iron") == 1 && count(c, "cobblestone") == 39, "goods " + c.stock.view());
+            check(count(c, "raw_iron") == 1 && count(c, "cobblestone") == 39, "goods " + c.depots.stores);
             // layer 2 is under way: the rock beside the water stands, the water stays
             check(level.getBlockState(h.absolutePos(new BlockPos(8, -2, 7))).is(Blocks.STONE)
                     && level.getBlockState(h.absolutePos(new BlockPos(9, -2, 6))).is(Blocks.STONE),

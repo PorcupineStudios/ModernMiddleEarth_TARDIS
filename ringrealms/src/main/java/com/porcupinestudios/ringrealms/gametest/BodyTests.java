@@ -92,8 +92,8 @@ public final class BodyTests {
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("farmer");
-            until(c.stock.count(ResourceLocation.withDefaultNamespace("wheat")) >= 2, "reaped "
-                    + c.stock.count(ResourceLocation.withDefaultNamespace("wheat")));
+            until(com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("wheat")) >= 2, "reaped "
+                    + com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("wheat")));
             int sown = 0;
             for (int x = 5; x <= 7; x++) {
                 for (int z = 5; z <= 7; z++) {
@@ -128,8 +128,8 @@ public final class BodyTests {
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("forester");
-            until(c.stock.count(ResourceLocation.withDefaultNamespace("oak_log")) >= 2, "felled "
-                    + c.stock.count(ResourceLocation.withDefaultNamespace("oak_log")));
+            until(com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("oak_log")) >= 2, "felled "
+                    + com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("oak_log")));
             end(h, c);
         });
     }
@@ -306,7 +306,7 @@ public final class BodyTests {
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
         check(dug == 60, "dug " + dug);
         BlockPos stove = kitchen(h, c);
-        int before = c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone"));
+        int before = com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("cobblestone"));
         hour(level, 2);
         Bodies.sync(level, c);
         BlockPos bottom = h.absolutePos(new BlockPos(7, -1, 7));
@@ -316,8 +316,8 @@ public final class BodyTests {
         h.succeedWhen(() -> {
             if (phase[0] == 0) {
                 p.job = RingRealms.id("quarryman");
-                until(c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone")) >= before + 3,
-                        "mined " + (c.stock.count(ResourceLocation.withDefaultNamespace("cobblestone")) - before));
+                until(com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("cobblestone")) >= before + 3,
+                        "mined " + (com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("cobblestone")) - before));
                 phase[0] = 1;
                 b.teleportTo(bottom.getX() + 0.5, bottom.getY(), bottom.getZ() + 0.5);
                 Routes.stats(c).rescued = 0;
@@ -353,7 +353,7 @@ public final class BodyTests {
         h.succeedWhen(() -> {
             p.job = RingRealms.id("butcher");
             long cows = com.porcupinestudios.ringrealms.sim.Herds.animals(level, site).size();
-            until(cows == 4 && c.stock.count(ResourceLocation.withDefaultNamespace("beef")) > 0, cows + " cows, stores "
+            until(cows == 4 && com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("beef")) > 0, cows + " cows, stores "
                     + c.stock.view());
             end(h, c);
         });
@@ -378,7 +378,7 @@ public final class BodyTests {
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("beekeeper");
-            until(c.stock.count(ResourceLocation.withDefaultNamespace("honeycomb")) == 3, "stores " + c.stock.view());
+            until(com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("honeycomb")) == 3, "stores " + c.stock.view());
             until(h.getBlockState(new BlockPos(9, 1, 9))
                     .getValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL) == 0, "the hive is still full");
             end(h, c);

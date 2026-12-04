@@ -11,7 +11,7 @@ import java.util.Map;
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
 public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
-        JusticeSettings justice) {
+        JusticeSettings justice, Logistics logistics) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
@@ -19,11 +19,49 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
             Immigration.CODEC.optionalFieldOf("immigration", Immigration.DEFAULT).forGetter(Settings::immigration),
             Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work),
             Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines),
-            JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice))
+            JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice),
+            Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT);
+
+    /**
+     * Couriers and depots ({@code sim/Logistics}).
+     *
+     * @param carry items a courier carries on one trip
+     * @param minLoad fewest items an output-only trip waits for (unless the depot is full)
+     * @param inputBatches recipe batches of inputs a workplace asks for
+     * @param seedKeep seeds a farm keeps, {@code saplingKeep} saplings a forestry, {@code feedKeep} feed a pasture,
+     *                 {@code containerKeep} buckets and such a pasture
+     * @param walkSpeed blocks a courier walks a tick, {@code stopTicks} ticks it spends at each chest
+     * @param workTicks working ticks in a courier's day, {@code selfHaulTicks} in a worker's day for carrying its own
+     *                  goods when the colony has no courier
+     * @param depotStacks stacks a workplace without a chest can hold before its work stops
+     * @param hallRadius chests this close to the Town Hall are storehouse chests
+     * @param syncTicks how often chests and depots are matched while a player is near
+     */
+    public record Logistics(int carry, int minLoad, int inputBatches, int seedKeep, int saplingKeep, int feedKeep,
+            int containerKeep, double walkSpeed, int stopTicks, int workTicks, int selfHaulTicks, int depotStacks,
+            int hallRadius, int syncTicks) {
+        public static final Logistics DEFAULT = new Logistics(128, 32, 4, 16, 8, 8, 4, 0.2, 40, 9000, 2000, 27, 3, 20);
+        public static final Codec<Logistics> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("carry", DEFAULT.carry).forGetter(Logistics::carry),
+                Codec.INT.optionalFieldOf("min_load", DEFAULT.minLoad).forGetter(Logistics::minLoad),
+                Codec.INT.optionalFieldOf("input_batches", DEFAULT.inputBatches).forGetter(Logistics::inputBatches),
+                Codec.INT.optionalFieldOf("seed_keep", DEFAULT.seedKeep).forGetter(Logistics::seedKeep),
+                Codec.INT.optionalFieldOf("sapling_keep", DEFAULT.saplingKeep).forGetter(Logistics::saplingKeep),
+                Codec.INT.optionalFieldOf("feed_keep", DEFAULT.feedKeep).forGetter(Logistics::feedKeep),
+                Codec.INT.optionalFieldOf("container_keep", DEFAULT.containerKeep).forGetter(Logistics::containerKeep),
+                Codec.DOUBLE.optionalFieldOf("walk_speed", DEFAULT.walkSpeed).forGetter(Logistics::walkSpeed),
+                Codec.INT.optionalFieldOf("stop_ticks", DEFAULT.stopTicks).forGetter(Logistics::stopTicks),
+                Codec.INT.optionalFieldOf("work_ticks", DEFAULT.workTicks).forGetter(Logistics::workTicks),
+                Codec.INT.optionalFieldOf("self_haul_ticks", DEFAULT.selfHaulTicks).forGetter(Logistics::selfHaulTicks),
+                Codec.INT.optionalFieldOf("depot_stacks", DEFAULT.depotStacks).forGetter(Logistics::depotStacks),
+                Codec.INT.optionalFieldOf("hall_radius", DEFAULT.hallRadius).forGetter(Logistics::hallRadius),
+                Codec.INT.optionalFieldOf("sync_ticks", DEFAULT.syncTicks).forGetter(Logistics::syncTicks))
+                .apply(i, Logistics::new));
+    }
 
     /**
      * Machine posts (the Create patch): a post lets its machine run while an operator is posted and its wear is

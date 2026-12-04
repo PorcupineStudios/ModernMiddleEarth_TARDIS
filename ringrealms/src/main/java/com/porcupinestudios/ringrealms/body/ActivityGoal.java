@@ -9,6 +9,7 @@ import com.porcupinestudios.ringrealms.sim.Bodies;
 import com.porcupinestudios.ringrealms.sim.Building;
 import com.porcupinestudios.ringrealms.sim.Fields;
 import com.porcupinestudios.ringrealms.sim.Herds;
+import com.porcupinestudios.ringrealms.sim.Logistics;
 import com.porcupinestudios.ringrealms.sim.Pickup;
 import com.porcupinestudios.ringrealms.sim.Quarry;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
@@ -72,6 +73,11 @@ public class ActivityGoal extends Goal {
     /** The block this body is cracking now, and the ticks a stroke takes. */
     private BlockPos cracking;
     private BlockPos lastCracked;
+    /** The depot of the site this body works at (its goods go there, its seeds come from there). */
+    private com.porcupinestudios.ringrealms.state.Stock workDepot;
+    /** A chest this body opened, and when to shut it. */
+    private BlockPos openChest;
+    private long shutAt;
     private int crackTicks;
 
     private record Spot(BlockPos stand, BlockPos face) {}
@@ -111,6 +117,14 @@ public class ActivityGoal extends Goal {
             cooldown--;
         }
         gates(level);
+        if (openChest != null && level.getGameTime() >= shutAt) {
+            if (level.getBlockEntity(openChest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) {
+                level.blockEvent(openChest, level.getBlockState(openChest).getBlock(), 1, 0);
+                level.playSound(null, openChest, net.minecraft.sounds.SoundEvents.CHEST_CLOSE,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1);
+            }
+            openChest = null;
+        }
         if (rescue(level, colony)) {
             return;
         }
@@ -336,6 +350,13 @@ public class ActivityGoal extends Goal {
     private void hold(JobDef def) {
         ItemStack want = def == null ? ItemStack.EMPTY
                 : def.tool().map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).orElse(ItemStack.EMPTY);
+        var trip = def != null && def.work().equals("haul") && colony != null
+                ? Logistics.trip(colony, body.colonistId()) : null;
+        if (trip != null && !trip.carry.isEmpty()) {
+            // a courier carries its load: the most of it shows in hand
+            var most = trip.carry.view().entrySet().stream().max(java.util.Map.Entry.comparingByValue()).get();
+            want = new ItemStack(BuiltInRegistries.ITEM.get(most.getKey()), Math.min(64, most.getValue()));
+        }
         ItemStack has = body.getMainHandItem();
         if (!ItemStack.isSameItem(has, want) || has.isEmpty() != want.isEmpty()) {
             body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, want);
@@ -429,7 +450,31 @@ public class ActivityGoal extends Goal {
             walk(place);
             return;
         }
+        workDepot = colony.stock;
+        if (def.atSite()) {
+            var site = siteOf(colony, def, place);
+            if (site != null) {
+                workDepot = Logistics.depot(colony, site);
+                if (Logistics.full(level, colony, Logistics.key(site))) {
+                    // its chest is full: nothing to do until a courier comes
+                    target = place;
+                    walk(place);
+                    return;
+                }
+            }
+        }
         switch (def.work()) {
+            case "haul" -> {
+                var trip = Logistics.claim(level, colony, c.id(), body.position());
+                if (trip != null && trip.next() != null) {
+                    BlockPos chest = Logistics.where(level, colony, trip.next().key());
+                    BlockPos stand = beside(level, chest);
+                    job = chest;
+                    target = stand == null ? chest : stand;
+                    walk(target);
+                    return;
+                }
+            }
             case "farm" -> job = findCell(level, colony, def, this::farmWork);
             case "chop" -> job = findCell(level, colony, def, this::chopWork);
             case "dig" -> {
@@ -692,11 +737,11 @@ public class ActivityGoal extends Goal {
         if (above.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(above);
         }
-        return ground.getBlock() instanceof FarmBlock && above.isAir() && Fields.seedFor(colony, null) != null;
+        return ground.getBlock() instanceof FarmBlock && above.isAir() && Fields.seedFor(workDepot == null ? colony.stock : workDepot, null) != null;
     }
 
     private boolean chopWork(ServerLevel level, Colony colony, BlockPos floor) {
-        return Fields.log(level, floor) != null || Fields.canPlant(level, floor) && Fields.sapling(colony) != null;
+        return Fields.log(level, floor) != null || Fields.canPlant(level, floor) && Fields.sapling(workDepot == null ? colony.stock : workDepot) != null;
     }
 
     /** Does the job at {@link #job}, at the worker's speed. */
@@ -718,14 +763,29 @@ public class ActivityGoal extends Goal {
     }
 
     private void doAct(ServerLevel level, Colony colony, Colonist c, JobDef def) {
+        com.porcupinestudios.ringrealms.state.Stock depot = workDepot == null ? colony.stock : workDepot;
         if (def.animation().isEmpty()) {
             body.swing(InteractionHand.MAIN_HAND);
         }
         body.getLookControl().setLookAt(job.getX() + 0.5, job.getY() + 0.5, job.getZ() + 0.5);
         BlockPos floor = job.below();
         switch (def.work()) {
-            case "farm" -> Fields.reap(level, colony, floor);
-            case "chop" -> Fields.chop(level, colony, floor);
+            case "farm" -> Fields.reap(level, depot, floor);
+            case "chop" -> Fields.chop(level, depot, floor);
+            case "haul" -> {
+                var trip = Logistics.trip(colony, c.id());
+                if (trip != null && trip.next() != null) {
+                    if (level.getBlockEntity(job) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) {
+                        level.blockEvent(job, level.getBlockState(job).getBlock(), 1, 1);
+                        level.playSound(null, job, net.minecraft.sounds.SoundEvents.CHEST_OPEN,
+                                net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1);
+                        openChest = job;
+                        shutAt = level.getGameTime() + 20;
+                    }
+                    Logistics.arrive(colony, trip);
+                    hold(def);
+                }
+            }
             case "fish" -> {
                 body.swing(InteractionHand.MAIN_HAND);
                 var site = siteOf(colony, def, job);
@@ -735,7 +795,7 @@ public class ActivityGoal extends Goal {
                     var fish = sd.fish().get();
                     if (body.getRandom().nextDouble() < fish.biteChance()
                             && com.porcupinestudios.ringrealms.sim.Gather.water(level, site).size() >= fish.minWater()) {
-                        com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, colony, job, body.getMainHandItem(),
+                        com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, depot, job, body.getMainHandItem(),
                                 fish);
                     }
                 }
@@ -744,7 +804,7 @@ public class ActivityGoal extends Goal {
                 var site = siteOf(colony, def, job);
                 var sd = site == null ? null : Defs.SITES.entries().get(site.type);
                 if (sd != null && sd.hive().isPresent()) {
-                    com.porcupinestudios.ringrealms.sim.Gather.harvest(level, colony, job, sd.hive().get());
+                    com.porcupinestudios.ringrealms.sim.Gather.harvest(level, depot, job, sd.hive().get());
                 }
             }
             case "herd", "butcher" -> {
@@ -752,13 +812,13 @@ public class ActivityGoal extends Goal {
                     if (task.what().equals("slaughter")) {
                         body.swing(InteractionHand.MAIN_HAND);
                     }
-                    Herds.act(level, colony, task);
+                    Herds.act(level, depot, task);
                 }
                 task = null;
             }
             case "dig" -> {
                 if (Quarry.minable(level, job)) {
-                    Quarry.mine(level, colony, job, body.getMainHandItem());
+                    Quarry.mine(level, depot, job, body.getMainHandItem());
                 }
             }
             case "build" -> {

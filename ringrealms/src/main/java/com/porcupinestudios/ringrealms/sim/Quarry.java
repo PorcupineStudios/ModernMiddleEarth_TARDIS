@@ -209,10 +209,10 @@ public final class Quarry {
     }
 
     /** Mines one block for real: its drops (as with {@code tool}) go to the stores. */
-    public static void mine(ServerLevel level, Colony colony, BlockPos p, ItemStack tool) {
+    public static void mine(ServerLevel level, com.porcupinestudios.ringrealms.state.Stock store, BlockPos p, ItemStack tool) {
         BlockState s = level.getBlockState(p);
         for (ItemStack drop : Block.getDrops(s, level, p, null, null, tool)) {
-            colony.stock.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
+            store.add(BuiltInRegistries.ITEM.getKey(drop.getItem()), drop.getCount());
             Pickup.show(level, net.minecraft.world.phys.Vec3.atCenterOf(p), drop);
         }
         level.levelEvent(2001, p, Block.getId(s));
@@ -235,7 +235,7 @@ public final class Quarry {
             if (p == null) {
                 break;
             }
-            mine(level, colony, p, tool);
+            mine(level, Logistics.depot(colony, site), p, tool);
             dug++;
         }
         return dug;

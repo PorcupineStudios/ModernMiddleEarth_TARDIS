@@ -31,6 +31,13 @@ public final class Bodies {
 
     private Bodies() {}
 
+    /** A colonist's body, if it has one now. */
+    public static Entity body(ServerLevel level, Colony colony, UUID colonist) {
+        UUID id = BODIES.getOrDefault(colony.id(), Map.of()).get(colonist);
+        Entity e = id == null ? null : level.getEntity(id);
+        return e != null && e.isAlive() ? e : null;
+    }
+
     public static int count(Colony colony) {
         return BODIES.getOrDefault(colony.id(), Map.of()).size();
     }
