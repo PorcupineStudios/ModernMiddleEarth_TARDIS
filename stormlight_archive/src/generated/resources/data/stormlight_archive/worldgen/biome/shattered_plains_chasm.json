@@ -34,7 +34,8 @@
     [
       "stormlight_archive:chasm_moss",
       "stormlight_archive:chasm_vines",
-      "stormlight_archive:chasm_lichen"
+      "stormlight_archive:chasm_lichen",
+      "stormlight_archive:chasmvine"
     ],
     []
   ]

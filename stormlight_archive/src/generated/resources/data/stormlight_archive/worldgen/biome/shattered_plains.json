@@ -33,7 +33,8 @@
     [],
     [
       "stormlight_archive:rockbuds_sparse",
-      "stormlight_archive:crem_drifts"
+      "stormlight_archive:crem_drifts",
+      "stormlight_archive:shalebark_fans_sparse"
     ],
     []
   ]

@@ -10,7 +10,8 @@ Writes the bundled map (data/stormlight_archive/map/), biomes, noise settings, d
 type, block models, generated 16x16 textures and en_us names. Tuning lives in the tables below and in the map JSON;
 re-run after changing them. Ground mixes (bare stone / crem / stonegrass) are the field guide's design targets.
 """
-import json, math, os, shutil, sys
+import json
+import fnmatch, re, math, os, shutil, sys
 from statistics import NormalDist
 import numpy as np
 from PIL import Image
@@ -44,7 +45,7 @@ GROUND = {
     "misted_foothills": ("andesite", 0.3, 0.15, None), "steen_coast": ("andesite", 0.15, 0.25, None),
     "iri_plains": ("smooth_sandstone", 0.45, 0.2, None), "rira_woods": ("stone", 0.3, 0.3, None),
     "babatharnam_jungle": ("stone", 0.3, 0.45, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
-    "azir_scrubland": ("red_sandstone", 0.1, 0.3, None), "emul_rocklands": ("red_sandstone", 0.05, 0.15, None),
+    "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
     "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": ("stone", 0.2, 0.6, None),
     "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
     "hexi_highlands": ("granite", 0.15, 0.2, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
@@ -54,7 +55,7 @@ GROUND = {
     "herdaz_crags": ("granite", 0.1, 0.15, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": ("tuff", 0.02, 0.18, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
-    "frostlands": ("diorite", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
+    "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": ("stone", 0.4, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
     "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"), "purelake": ("stone", 0, 0, "sea"),
@@ -272,6 +273,17 @@ in_depth = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecra
                       {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
                        "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}}, {"type": "minecraft:biome"}]
 ROCKBUD = state(f"{NS}:rockbud")
+SHALEBARK_FANS = weighted([(state(f"{NS}:shalebark_fan_{c}"), w) for c, w in (("rose", 3), ("ember", 3), ("gold", 2), ("blue", 1))])
+SHALEBARK_BLOCKS = weighted([(state(f"{NS}:shalebark_{c}"), w) for c, w in
+                             (("ochre", 3), ("ember", 2), ("rose", 2), ("teal", 1), ("bleached", 2))])
+# hang from a ceiling: scan up through air to rock, then start one below it
+under_ceiling = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                           {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
+                            "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}},
+                           {"type": "minecraft:environment_scan", "direction_of_search": "up", "max_steps": 16,
+                            "target_condition": {"type": "minecraft:solid"},
+                            "allowed_search_condition": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}},
+                           {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
 CREM_LAYERS = weighted([(state(f"{NS}:crem_layer", {"layers": str(n)}), w) for n, w in ((1, 6), (2, 4), (3, 3), (4, 2), (6, 1))])
 F = {
     "rockbuds_sparse": feature("rockbuds_sparse", patch(simple(ROCKBUD), 6, 6, ROCKBUD), on_surface(1)),
@@ -284,11 +296,23 @@ F = {
         "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
         "prioritize_tip": False}}, on_surface(2)),
     "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
-    # shalebark: dead coral fans and blocks stand in until the mod has its own
-    "shalebark": feature("shalebark", patch(weighted([(state("minecraft:dead_fire_coral_fan", {"waterlogged": "false"}), 3),
-                                                      (state("minecraft:dead_horn_coral_fan", {"waterlogged": "false"}), 3),
-                                                      (state("minecraft:dead_brain_coral", {"waterlogged": "false"}), 2)]), 48, 6,
-                                            state("minecraft:dead_horn_coral_fan", {"waterlogged": "false"})), on_surface(5)),
+    # shalebark: the stony coral-like plant, as fans on the rock and low crusted mounds
+    "shalebark": feature("shalebark", patch(SHALEBARK_FANS, 48, 6, state(f"{NS}:shalebark_fan_rose")), on_surface(5)),
+    "shalebark_mounds": feature("shalebark_mounds", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2}, "provider": SHALEBARK_BLOCKS}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, on_surface(3)),
+    "shalebark_fans_sparse": feature("shalebark_fans_sparse", patch(SHALEBARK_FANS, 12, 5, state(f"{NS}:shalebark_fan_rose")), on_surface(1)),
+    "azish_scrub": feature("azish_scrub", patch(weighted([(state(f"{NS}:azish_scrub"), 5), (state(f"{NS}:dead_prickletac"), 1)]),
+                                                24, 6, state(f"{NS}:azish_scrub")), on_surface(2)),
+    "azish_boulders": feature("azish_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:azish_stone")}}, rare_surface(8)),
+    "redrock_boulders": feature("redrock_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:redrock")}}, rare_surface(4)),
+    "shale_boulders": feature("shale_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:frostland_shale")}}, rare_surface(6)),
+    "chasmvine": feature("chasmvine", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 8},
+                    "provider": simple(state(f"{NS}:chasmvine"))}],
+        "direction": "down", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, under_ceiling(48)),
     "chasm_moss": feature("chasm_moss", patch(weighted([(state("minecraft:moss_carpet"), 6), (state("minecraft:fern"), 1),
                                                         (state("minecraft:short_grass"), 1)]), 64, 7, state("minecraft:moss_carpet")), on_surface(6)),
     "chasm_vines": feature("chasm_vines", {"type": "minecraft:vines", "config": {}}, in_depth(140)),
@@ -319,12 +343,20 @@ def steps(lakes=(), local=(), veg=()):
     out[1] = list(lakes); out[3] = list(local); out[9] = list(veg)
     return out
 PLAINS_FEATURES = {
-    "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["crem_drifts"]]),
+    "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["crem_drifts"], F["shalebark_fans_sparse"]]),
     "shattered_plains_rockbud_fields": steps(veg=[F["rockbuds_field"], F["crem_drifts"]]),
     "shattered_plains_crem_crust": steps(local=[F["crem_spires"]], veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
-    "shattered_plains_shalebark": steps(local=[F["boulders"]], veg=[F["shalebark"], F["rockbuds_sparse"]]),
+    "shattered_plains_shalebark": steps(local=[F["boulders"], F["shalebark_mounds"]], veg=[F["shalebark"], F["rockbuds_sparse"]]),
     "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
-    "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"]]),
+    "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
+    # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
+    "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_fans_sparse"]]),
+    "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_fans_sparse"]]),
+    "natanatan": steps(veg=[F["rockbuds_sparse"], F["shalebark_fans_sparse"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
+    "makabak_plains": steps(veg=[F["azish_scrub"]]),
+    "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
+    "frostlands": steps(local=[F["shale_boulders"]], veg=[F["rockbuds_sparse"]]),
 }
 for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
@@ -474,6 +506,109 @@ for by in range(0, 16, 4):
                     beads[by + y, bx + x] = [20, 18, 40, 170]
 Image.fromarray(np.clip(beads, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(tex, "beads.png"))
 
+# ------------------------------------------------------------------ third-party textures, recoloured for Roshar
+# Free texture packs (tools/third_party/README.md): each block's texture is a source file run through a recolour.
+# Share-alike: the shipped textures keep their source's licence; credits.md lists each with its author.
+TP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "third_party")
+
+def _hsv_adjust(rgb, hue=0.0, sat=1.0, val=1.0, tint=None, tint_amount=0.0):
+    """Hue shift (turns), saturation and value scale, then a blend toward a tint colour (keeping the shading)."""
+    a = rgb.astype(float) / 255
+    mx, mn = a.max(-1), a.min(-1)
+    v = mx
+    s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-9), 0)
+    d = np.maximum(mx - mn, 1e-9)
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    h = np.where(mx == r, ((g - bl) / d) % 6, np.where(mx == g, (bl - r) / d + 2, (r - g) / d + 4)) / 6
+    h = np.where(mx == mn, 0, h)
+    h = (h + hue) % 1
+    s = np.clip(s * sat, 0, 1)
+    v = np.clip(v * val, 0, 1)
+    i = np.floor(h * 6).astype(int) % 6
+    f = h * 6 - np.floor(h * 6)
+    p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+    out = np.stack([np.choose(i, [v, q, p, p, t, v]), np.choose(i, [t, v, v, q, p, p]),
+                    np.choose(i, [p, p, t, v, v, q])], -1)
+    if tint is not None:
+        lum = out.mean(-1, keepdims=True)
+        out = out * (1 - tint_amount) + lum / max(np.mean(tint) / 255, 1e-3) * (np.array(tint) / 255) * tint_amount
+    return np.clip(out * 255, 0, 255)
+
+MT, PPCE = "minetest_game", "pixel_perfection_ce"
+# block name: (source folder, file, recolour, model kind)
+THIRD_PARTY = {
+    "azish_stone": (MT, "default_desert_stone", dict(hue=-0.01, sat=1.1), "cube"),
+    "azish_stone_bricks": (MT, "default_desert_stone_brick", dict(hue=-0.01, sat=1.1), "cube"),
+    "azish_sandstone_bricks": (MT, "default_desert_sandstone_brick", dict(sat=1.15, val=0.97), "cube"),
+    "redrock": (PPCE, "red_sandstone", dict(sat=0.85, val=0.92), "cube"),
+    "cut_redrock": (PPCE, "cut_red_sandstone", dict(sat=0.85, val=0.92), "cube"),
+    "glyph_redrock": (PPCE, "chiseled_red_sandstone", dict(sat=0.85, val=0.92), "cube"),
+    "frostland_shale": (MT, "default_silver_sandstone", dict(tint=(196, 204, 214), tint_amount=0.35), "cube"),
+    "frostland_shale_bricks": (MT, "default_silver_sandstone_brick", dict(tint=(196, 204, 214), tint_amount=0.35), "cube"),
+    "alethi_stone_bricks": (MT, "default_stone_block", dict(tint=(112, 118, 132), tint_amount=0.45, val=0.95), "cube"),
+    "shalebark_ochre": (MT, "default_coral_brown", dict(sat=0.75, val=1.05), "cube"),
+    "shalebark_ember": (MT, "default_coral_orange", dict(sat=0.6, val=0.85), "cube"),
+    "shalebark_rose": (MT, "default_coral_pink", dict(sat=0.45, val=0.85, hue=0.02), "cube"),
+    "shalebark_teal": (MT, "default_coral_cyan", dict(sat=0.5, val=0.8), "cube"),
+    "shalebark_bleached": (MT, "default_coral_skeleton", dict(tint=(226, 214, 196), tint_amount=0.3), "cube"),
+    "shalebark_fan_rose": (PPCE, "brain_coral_fan", dict(sat=0.55, val=0.9), "cross"),
+    "shalebark_fan_ember": (PPCE, "fire_coral_fan", dict(sat=0.6, val=0.9, hue=0.03), "cross"),
+    "shalebark_fan_gold": (PPCE, "horn_coral_fan", dict(sat=0.6, val=0.9), "cross"),
+    "shalebark_fan_blue": (PPCE, "tube_coral_fan", dict(sat=0.45, val=0.95, hue=0.04), "cross"),
+    "azish_scrub": (MT, "default_dry_grass_3", dict(hue=-0.03, sat=0.9), "cross"),
+    "dead_prickletac": (MT, "default_dry_shrub", dict(sat=0.8, val=1.1), "cross"),
+    "chasmvine": (PPCE, "weeping_vines_plant", dict(hue=0.30, sat=0.7, val=0.9), "cross"),
+    "sphere_lamp": (PPCE, "sea_lantern", dict(hue=0.06, sat=1.6, val=1.0), "cube"),
+    "shadesmar_glass": (MT, "default_obsidian_glass", dict(), "glass"),
+}
+
+def _mt_authors():
+    """Author of each Minetest Game texture, from its credits file (sections "Name (licence):" then "- `file`")."""
+    who, out = None, {}
+    for line in open(os.path.join(TP, MT, "CREDITS.md"), encoding="utf-8"):
+        m = re.match(r"^([^-\s`].*?) \((CC[^)]*)\):\s*$", line.strip())
+        if m:
+            who = f"{m.group(1)} ({m.group(2)})"
+            continue
+        m = re.match(r"^- `([^`]+)`(.*)$", line.strip())
+        if m and who:
+            out[m.group(1)] = who + (m.group(2).replace(" -- ", "; ") if m.group(2) else "")
+    return out
+
+MT_AUTHORS = _mt_authors()
+credits = ["# Texture credits", "",
+           "Textures recoloured for Roshar from free texture packs, under their original licences (share-alike: these "
+           "recoloured versions are under the same licence).", "",
+           "| Block | Source | Author and licence |", "|---|---|---|"]
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    img = Image.open(os.path.join(TP, src, file + ".png")).convert("RGBA")
+    img = img.crop((0, 0, img.width, img.width))                  # first frame of an animation strip
+    arr = np.array(img)
+    rgb = _hsv_adjust(arr[..., :3], **recolour)
+    alpha = arr[..., 3:].astype(float)
+    if kind == "cube" and alpha.min() < 255:
+        # a full block needs every pixel: the gaps between the branches become the same rock, darker
+        under = rgb[alpha[..., 0] > 0].mean(0) * 0.5
+        rgb = rgb * (alpha / 255) + under * (1 - alpha / 255)
+        alpha = np.full_like(alpha, 255)
+    out = np.concatenate([rgb, alpha], -1)
+    Image.fromarray(out.astype(np.uint8), "RGBA").save(os.path.join(tex, name + ".png"))
+    if src == MT:
+        who = MT_AUTHORS.get(file + ".png") or next((w for pat, w in MT_AUTHORS.items() if "*" in pat
+                                                     and fnmatch.fnmatch(file + ".png", pat)),
+                                                    "Minetest Game contributors (CC BY-SA 3.0)")
+        where = f"Minetest Game `{file}.png`"
+    else:
+        who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
+        where = f"Pixel Perfection CE `{file}.png`"
+    credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+credits += ["", "Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, "
+            "https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE "
+            "(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: hue, saturation and brightness "
+            "adjusted, a colour tint, and the first frame only of animated textures.", ""]
+with open(os.path.join(ASSETS, "credits.md"), "w", encoding="utf-8") as fh:
+    fh.write("\n".join(credits))
+
 # ------------------------------------------------------------------ models and blockstates
 def model(name, obj):
     write(os.path.join(ASSETS, "models", "block", f"{name}.json"), obj)
@@ -509,6 +644,45 @@ model("beads", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:
                 "textures": {"all": f"{NS}:block/beads"}})
 state("beads", {"": {"model": f"{NS}:block/beads"}})
 item("beads")
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    if kind == "cube":
+        model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
+    elif kind == "glass":
+        model(name, {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+                     "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
+    else:
+        model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
+                     "textures": {"cross": f"{NS}:block/{name}"}})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
+    state(name, {"": {"model": f"{NS}:block/{name}"}})
+STONE_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cube" and n != "sphere_lamp"]
+PLANT_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cross"]
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
+      {"replace": False, "values": [f"{NS}:stonegrass", f"{NS}:rockbud"] + [f"{NS}:{n}" for n in STONE_LIKE]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
+      {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
+# Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
+      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale"]})
+# the original blocks drop themselves too
+for name in ("stonegrass", "crem", "rockbud"):
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
+         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# loot: each drops itself (glass only with silk touch, like vanilla glass; plants only with shears or silk touch)
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
+    if kind in ("glass", "cross"):
+        entry["conditions"] = [{"condition": "minecraft:any_of", "terms": [
+            {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+            {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+                {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n in THIRD_PARTY})
 # ------------------------------------------------------------------ the map screen (client/MapScreen)
 # the painted maps (our own renders, no labels baked in) and the labels drawn over them, in each map's own pixels
 MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")

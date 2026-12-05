@@ -1,0 +1,31 @@
+# Texture credits
+
+Textures recoloured for Roshar from free texture packs, under their original licences (share-alike: these recoloured versions are under the same licence).
+
+| Block | Source | Author and licence |
+|---|---|---|
+| `stormlight_archive:azish_stone` | Minetest Game `default_desert_stone.png` | VanessaE (CC BY-SA 3.0) |
+| `stormlight_archive:azish_stone_bricks` | Minetest Game `default_desert_stone_brick.png` | paramat (CC BY-SA 3.0) |
+| `stormlight_archive:azish_sandstone_bricks` | Minetest Game `default_desert_sandstone_brick.png` | kaeza (CC-BY-SA 3.0) |
+| `stormlight_archive:redrock` | Pixel Perfection CE `red_sandstone.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:cut_redrock` | Pixel Perfection CE `cut_red_sandstone.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:glyph_redrock` | Pixel Perfection CE `chiseled_red_sandstone.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:frostland_shale` | Minetest Game `default_silver_sandstone.png` | paramat (CC BY-SA 3.0); Derived from a texture by GreenXenith (CC-BY-SA 3.0) |
+| `stormlight_archive:frostland_shale_bricks` | Minetest Game `default_silver_sandstone_brick.png` | paramat (CC BY-SA 3.0); Derived from a texture by GreenXenith (CC-BY-SA 3.0) |
+| `stormlight_archive:alethi_stone_bricks` | Minetest Game `default_stone_block.png` | paramat (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_ochre` | Minetest Game `default_coral_brown.png` | Pithydon (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_ember` | Minetest Game `default_coral_orange.png` | Pithydon (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_rose` | Minetest Game `default_coral_pink.png` | Topywo (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_teal` | Minetest Game `default_coral_cyan.png` | Topywo (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_bleached` | Minetest Game `default_coral_skeleton.png` | Pithydon (CC BY-SA 3.0) |
+| `stormlight_archive:shalebark_fan_rose` | Pixel Perfection CE `brain_coral_fan.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:shalebark_fan_ember` | Pixel Perfection CE `fire_coral_fan.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:shalebark_fan_gold` | Pixel Perfection CE `horn_coral_fan.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:shalebark_fan_blue` | Pixel Perfection CE `tube_coral_fan.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:azish_scrub` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
+| `stormlight_archive:dead_prickletac` | Minetest Game `default_dry_shrub.png` | Extex101 (CC BY-SA 3.0); Derived from the original texture by celeron55 |
+| `stormlight_archive:chasmvine` | Pixel Perfection CE `weeping_vines_plant.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:sphere_lamp` | Pixel Perfection CE `sea_lantern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:shadesmar_glass` | Minetest Game `default_obsidian_glass.png` | PilzAdam (CC BY-SA 3.0) |
+
+Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: hue, saturation and brightness adjusted, a colour tint, and the first frame only of animated textures.

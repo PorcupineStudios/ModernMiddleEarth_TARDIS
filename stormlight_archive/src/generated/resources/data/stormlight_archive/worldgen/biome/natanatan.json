@@ -19,5 +19,20 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:shalebark_fans_sparse"
+    ],
+    []
+  ]
 }

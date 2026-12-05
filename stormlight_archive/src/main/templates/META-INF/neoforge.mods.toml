@@ -7,6 +7,7 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
+credits = "Some block textures are recoloured from Minetest Game (CC BY-SA 3.0) and Pixel Perfection CE by XSSheep and contributors (CC BY-SA 4.0); full list in assets/stormlight_archive/credits.md"
 description = '''${mod_description}'''
 
 [[dependencies.${mod_id}]]

@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only, like the LOTR port's: drives the client from a script to check screens with no mouse or keyboard (a
  * Claude session, the cloud sandbox). Off unless the JVM has {@code -Dstormlight_archive.devscript=<file in the run
  * folder>}; with {@code -PquickPlay=<save>} the client opens the save and runs it once the player is in. One step per
- * line: {@code wait <ticks>}, {@code /<command>}, {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
+ * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
  * (window pixels), {@code click <x> <y>} (GUI-scaled, in the open screen), {@code key <glfw key>} (in the open screen),
  * {@code scroll <n>} (in the open screen), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
  * {@code #} starts a comment.
@@ -59,6 +59,7 @@ final class DevScript {
                             msg -> StormlightArchive.LOG.info("[devscript] {}", msg.getString()));
                     return;
                 }
+                case "goto_biome" -> gotoBiome(mc, w[1]);
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
                 case "click" -> {
@@ -92,6 +93,35 @@ final class DevScript {
                 }
             }
         }
+    }
+
+    /** Singleplayer only: moves the player to the nearest column of a biome (within 6400 blocks), on its surface. */
+    private static void gotoBiome(Minecraft mc, String id) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+                net.minecraft.resources.ResourceLocation.parse(id));
+        java.util.UUID who = mc.player.getUUID();
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayer(who);
+            if (sp == null) {
+                return;
+            }
+            var level = sp.serverLevel();
+            var found = level.findClosestBiome3d(h -> h.is(key), sp.blockPosition(), 6400, 32, 64);
+            if (found == null) {
+                StormlightArchive.LOG.warn("[devscript] no {} nearby", id);
+                return;
+            }
+            var pos = found.getFirst();
+            level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    pos.getX(), pos.getZ());
+            sp.teleportTo(level, pos.getX() + 0.5, y + 1, pos.getZ() + 0.5, sp.getYRot(), 20f);
+            StormlightArchive.LOG.info("[devscript] {} at {} {} {}", id, pos.getX(), y, pos.getZ());
+        });
     }
 
     private static void mouse(Minecraft mc, double x, double y) {

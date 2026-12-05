@@ -774,7 +774,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:red_sandstone"
+                            "Name": "stormlight_archive:azish_stone"
                           }
                         }
                       ]
@@ -792,7 +792,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:red_sandstone"
+                        "Name": "stormlight_archive:azish_stone"
                       }
                     }
                   }
@@ -855,7 +855,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:red_sandstone"
+                            "Name": "stormlight_archive:redrock"
                           }
                         }
                       ]
@@ -873,7 +873,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:red_sandstone"
+                        "Name": "stormlight_archive:redrock"
                       }
                     }
                   }
@@ -2373,7 +2373,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:diorite"
+                            "Name": "stormlight_archive:frostland_shale"
                           }
                         }
                       ]
@@ -2391,7 +2391,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:diorite"
+                        "Name": "stormlight_archive:frostland_shale"
                       }
                     }
                   }

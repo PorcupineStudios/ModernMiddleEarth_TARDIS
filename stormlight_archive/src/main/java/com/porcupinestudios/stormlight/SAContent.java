@@ -2,7 +2,11 @@ package com.porcupinestudios.stormlight;
 
 import com.porcupinestudios.stormlight.block.BeadsBlock;
 import com.porcupinestudios.stormlight.block.CremLayerBlock;
+import com.porcupinestudios.stormlight.block.HangingVineBlock;
+import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -44,7 +48,67 @@ public final class SAContent {
                     .noCollission().noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).replaceable());
 
+    // ---- blocks with textures from free texture packs (Minetest Game, Pixel Perfection CE), recoloured for Roshar by
+    // tools/export_mod_data.py; credits in assets/stormlight_archive/credits.md
+
+    /** Building stone and natural rock, by region: Azir's red stone, the Frostlands' pale shale, Alethi masonry. */
+    public static final List<DeferredBlock<Block>> STONES = new ArrayList<>();
+    /** Shalebark: the stony, coral-like plant that crusts eastern rock, as blocks. */
+    public static final List<DeferredBlock<Block>> SHALEBARK = new ArrayList<>();
+    /** Small plants on bare rock: shalebark fans, Azish scrub. */
+    public static final List<DeferredBlock<RockPlantBlock>> PLANTS = new ArrayList<>();
+
+    private static DeferredBlock<Block> stone(String name, MapColor colour, float hardness) {
+        DeferredBlock<Block> b = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                .mapColor(colour).strength(hardness, 6f));
+        STONES.add(b);
+        return b;
+    }
+
     static {
+        stone("azish_stone", MapColor.TERRACOTTA_RED, 1.5f);
+        stone("azish_stone_bricks", MapColor.TERRACOTTA_RED, 1.5f);
+        stone("azish_sandstone_bricks", MapColor.SAND, 0.8f);
+        stone("redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("cut_redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("glyph_redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("frostland_shale", MapColor.QUARTZ, 1.2f);
+        stone("frostland_shale_bricks", MapColor.QUARTZ, 1.2f);
+        stone("alethi_stone_bricks", MapColor.STONE, 1.5f);
+        for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
+            SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
+                    .requiresCorrectToolForDrops()));
+        }
+        for (String p : new String[] {"shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold",
+                "shalebark_fan_blue", "azish_scrub", "dead_prickletac"}) {
+            PLANTS.add(BLOCKS.registerBlock(p, RockPlantBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(p.startsWith("shalebark") ? SoundType.CORAL_BLOCK : SoundType.GRASS)
+                    .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)));
+        }
+    }
+
+    /** Vines hanging in the chasms of the Shattered Plains. */
+    public static final DeferredBlock<HangingVineBlock> CHASMVINE = BLOCKS.registerBlock("chasmvine",
+            HangingVineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY));
+    /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
+    public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
+                    .lightLevel(s -> 15));
+    /** Dark glass, as Shadesmar's obsidian looks up close. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> SHADESMAR_GLASS =
+            BLOCKS.registerBlock("shadesmar_glass", net.minecraft.world.level.block.TransparentBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).mapColor(MapColor.COLOR_BLACK).strength(0.6f));
+
+    static {
+        STONES.forEach(ITEMS::registerSimpleBlockItem);
+        SHALEBARK.forEach(ITEMS::registerSimpleBlockItem);
+        PLANTS.forEach(ITEMS::registerSimpleBlockItem);
+        ITEMS.registerSimpleBlockItem(CHASMVINE);
+        ITEMS.registerSimpleBlockItem(SPHERE_LAMP);
+        ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);
         ITEMS.registerSimpleBlockItem(CREM_LAYER);
