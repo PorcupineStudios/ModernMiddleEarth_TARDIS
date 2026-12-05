@@ -45,6 +45,9 @@ public final class CaravanBodies {
     private static final Map<String, Map<UUID, UUID>> MEMBERS = new ConcurrentHashMap<>();
     private static final Map<String, List<UUID>> ANIMALS = new ConcurrentHashMap<>();
 
+    /** For GameTests: places watched as if a player stood there (a mock player trips Create's payloads). */
+    public static final List<Vec3> TEST_VIEWERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private CaravanBodies() {}
 
     public static void register() {
@@ -143,6 +146,11 @@ public final class CaravanBodies {
     /** Whether a player is near enough to see the caravan where it is now. */
     static boolean watched(ServerLevel level, Vec3 at) {
         double r = Defs.settings().sim().observeRadius();
+        for (Vec3 v : TEST_VIEWERS) {
+            if (v.distanceToSqr(at.x, v.y, at.z) <= r * r) {
+                return true;
+            }
+        }
         for (ServerPlayer p : level.players()) {
             double dx = p.getX() - at.x;
             double dz = p.getZ() - at.z;

@@ -144,14 +144,12 @@ public final class CaravanTests {
      * goes; and watching never moves its times.
      */
     @GameTest(template = "field", timeoutTicks = 400)
-    @SuppressWarnings("removal")
     public static void caravanGathersAndIsSeenOnItsRoute(GameTestHelper h) {
         ground(h, 44);
         UUID owner = UUID.randomUUID();
         Colony c = colony(h, owner);
         ServerLevel level = h.getLevel();
         Colony d = null;
-        net.minecraft.world.entity.player.Player viewer = null;
         try {
             d = bree(h, owner, 30, 30);
             d.stock.add(EMERALD, 300);
@@ -179,8 +177,7 @@ public final class CaravanTests {
             check(at.distanceTo(hall) > 8, "halfway is still at the Hall: " + at);
             // a viewer stands where it should be halfway: its members are there
             com.porcupinestudios.ringrealms.sim.CaravanBodies.stow(level, c, t);
-            viewer = h.makeMockServerPlayerInLevel();
-            viewer.teleportTo(at.x, h.absolutePos(new BlockPos(0, 1, 0)).getY(), at.z);
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.TEST_VIEWERS.add(at);
             com.porcupinestudios.ringrealms.sim.CaravanBodies.tick(level, c, mid);
             check(com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t) == 2,
                     "members shown: " + com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t));
@@ -189,17 +186,14 @@ public final class CaravanTests {
                     e -> c.id().equals(e.colonyId()));
             check(near.size() == 2, near.size() + " members where the schedule puts the caravan");
             // the viewer goes: so do the bodies; the trip's times never moved
-            viewer.discard();
-            viewer = null;
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.TEST_VIEWERS.clear();
             com.porcupinestudios.ringrealms.sim.CaravanBodies.tick(level, c, mid);
             check(com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t) == 0, "bodies stayed unwatched");
             check(t.trip.depart == depart && t.trip.arrive == arrive, "watching moved the trip's times");
             ColonySim.advance(level, c, now + ColonySim.DAY);
             check(t.home(), "not home a day later");
         } finally {
-            if (viewer != null) {
-                viewer.discard();
-            }
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.TEST_VIEWERS.clear();
             end(h, c);
             if (d != null) {
                 end(h, d);
