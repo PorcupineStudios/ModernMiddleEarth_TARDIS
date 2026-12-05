@@ -3,23 +3,91 @@ package com.porcupinestudios.ringrealms.def;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
 
 /**
  * Colony tuning ({@code data/ringrealms/ringrealms/settings/colony.json}; a pack replaces the file to change it).
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
-public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work) {
+public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
+        JusticeSettings justice, Logistics logistics, TradeSettings trade) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
             Mood.CODEC.optionalFieldOf("mood", Mood.DEFAULT).forGetter(Settings::mood),
             Immigration.CODEC.optionalFieldOf("immigration", Immigration.DEFAULT).forGetter(Settings::immigration),
-            Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work))
+            Work.CODEC.optionalFieldOf("work", Work.DEFAULT).forGetter(Settings::work),
+            Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines),
+            JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice),
+            Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics),
+            TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT);
+
+    /**
+     * Couriers and depots ({@code sim/Logistics}).
+     *
+     * @param carry items a courier carries on one trip
+     * @param minLoad fewest items an output-only trip waits for (unless the depot is full)
+     * @param inputBatches recipe batches of inputs a workplace asks for
+     * @param seedKeep seeds a farm keeps, {@code saplingKeep} saplings a forestry, {@code feedKeep} feed a pasture,
+     *                 {@code containerKeep} buckets and such a pasture
+     * @param walkSpeed blocks a courier walks a tick, {@code stopTicks} ticks it spends at each chest
+     * @param workTicks working ticks in a courier's day, {@code selfHaulTicks} in a worker's day for carrying its own
+     *                  goods when the colony has no courier
+     * @param depotStacks stacks a workplace without a chest can hold before its work stops
+     * @param hallRadius chests this close to the Town Hall are storehouse chests
+     * @param syncTicks how often chests and depots are matched while a player is near
+     */
+    public record Logistics(int carry, int minLoad, int inputBatches, int seedKeep, int saplingKeep, int feedKeep,
+            int containerKeep, double walkSpeed, int stopTicks, int workTicks, int selfHaulTicks, int depotStacks,
+            int hallRadius, int syncTicks) {
+        public static final Logistics DEFAULT = new Logistics(128, 32, 4, 16, 8, 8, 4, 0.2, 40, 9000, 2000, 27, 3, 20);
+        public static final Codec<Logistics> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("carry", DEFAULT.carry).forGetter(Logistics::carry),
+                Codec.INT.optionalFieldOf("min_load", DEFAULT.minLoad).forGetter(Logistics::minLoad),
+                Codec.INT.optionalFieldOf("input_batches", DEFAULT.inputBatches).forGetter(Logistics::inputBatches),
+                Codec.INT.optionalFieldOf("seed_keep", DEFAULT.seedKeep).forGetter(Logistics::seedKeep),
+                Codec.INT.optionalFieldOf("sapling_keep", DEFAULT.saplingKeep).forGetter(Logistics::saplingKeep),
+                Codec.INT.optionalFieldOf("feed_keep", DEFAULT.feedKeep).forGetter(Logistics::feedKeep),
+                Codec.INT.optionalFieldOf("container_keep", DEFAULT.containerKeep).forGetter(Logistics::containerKeep),
+                Codec.DOUBLE.optionalFieldOf("walk_speed", DEFAULT.walkSpeed).forGetter(Logistics::walkSpeed),
+                Codec.INT.optionalFieldOf("stop_ticks", DEFAULT.stopTicks).forGetter(Logistics::stopTicks),
+                Codec.INT.optionalFieldOf("work_ticks", DEFAULT.workTicks).forGetter(Logistics::workTicks),
+                Codec.INT.optionalFieldOf("self_haul_ticks", DEFAULT.selfHaulTicks).forGetter(Logistics::selfHaulTicks),
+                Codec.INT.optionalFieldOf("depot_stacks", DEFAULT.depotStacks).forGetter(Logistics::depotStacks),
+                Codec.INT.optionalFieldOf("hall_radius", DEFAULT.hallRadius).forGetter(Logistics::hallRadius),
+                Codec.INT.optionalFieldOf("sync_ticks", DEFAULT.syncTicks).forGetter(Logistics::syncTicks))
+                .apply(i, Logistics::new));
+    }
+
+    /**
+     * Machine posts (the Create patch): a post lets its machine run while an operator is posted and its wear is
+     * under {@code maxWear}; running wears it, mechanics take wear off with oil from the stores.
+     *
+     * @param wearPerDay wear a running machine gains a day
+     * @param maxWear wear at which it stops until fixed
+     * @param oil the item mechanics use
+     * @param wearPerOil wear one oil takes off
+     * @param fixFrom mechanics only fix machines worn at least this much (so oil isn't spent on new machines)
+     * @param colonyRadius how far from the Town Hall a post joins the colony
+     */
+    public record Machines(double wearPerDay, double maxWear, ResourceLocation oil, double wearPerOil, double fixFrom,
+            int colonyRadius) {
+        public static final Machines DEFAULT = new Machines(20, 100,
+                ResourceLocation.fromNamespaceAndPath("ringrealms", "machine_oil"), 25, 25, 80);
+        public static final Codec<Machines> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("wear_per_day", DEFAULT.wearPerDay).forGetter(Machines::wearPerDay),
+                Codec.DOUBLE.optionalFieldOf("max_wear", DEFAULT.maxWear).forGetter(Machines::maxWear),
+                ResourceLocation.CODEC.optionalFieldOf("oil", DEFAULT.oil).forGetter(Machines::oil),
+                Codec.DOUBLE.optionalFieldOf("wear_per_oil", DEFAULT.wearPerOil).forGetter(Machines::wearPerOil),
+                Codec.DOUBLE.optionalFieldOf("fix_from", DEFAULT.fixFrom).forGetter(Machines::fixFrom),
+                Codec.INT.optionalFieldOf("colony_radius", DEFAULT.colonyRadius).forGetter(Machines::colonyRadius))
+                .apply(i, Machines::new));
+    }
 
     /**
      * @param periodTicks how often a colony's simulation steps (unseen and seen alike)
@@ -30,11 +98,14 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param starterFood food items (id -> count) a new colony starts with
      * @param maxBodies most colonist bodies one colony shows at once (the rest stay simulated)
      * @param recheckPeriods rooms and sites are measured again every this many steps
+     * @param forgetDeadDays days the dead stay in the colony's records (the history log keeps them for good)
      */
     public record Sim(int periodTicks, int observeRadius, int colonyRadius, int hallGap, int firstSettlers,
-            Map<String, Integer> starterFood, int maxBodies, int recheckPeriods) {
+            Map<String, Integer> starterFood, int maxBodies, int recheckPeriods, double forgetDeadDays,
+            int stuckTicks, int lostDistance, int bodyActTicks, int joinDistance, int pathBudget, double trunkMaxAgeDays,
+            boolean workUnloadedLand) {
         public static final Sim DEFAULT = new Sim(600, 64, 80, 160, 4, Map.of("minecraft:bread", 24,
-                "minecraft:wheat_seeds", 16), 40, 20);
+                "minecraft:wheat_seeds", 16), 40, 20, 30, 100, 32, 40, 12, 8, 1, true);
         public static final Codec<Sim> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("period_ticks", DEFAULT.periodTicks).forGetter(Sim::periodTicks),
                 Codec.INT.optionalFieldOf("observe_radius", DEFAULT.observeRadius).forGetter(Sim::observeRadius),
@@ -44,7 +115,18 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("starter_food", DEFAULT.starterFood)
                         .forGetter(Sim::starterFood),
                 Codec.INT.optionalFieldOf("max_bodies", DEFAULT.maxBodies).forGetter(Sim::maxBodies),
-                Codec.INT.optionalFieldOf("recheck_periods", DEFAULT.recheckPeriods).forGetter(Sim::recheckPeriods))
+                Codec.INT.optionalFieldOf("recheck_periods", DEFAULT.recheckPeriods).forGetter(Sim::recheckPeriods),
+                Codec.DOUBLE.optionalFieldOf("forget_dead_days", DEFAULT.forgetDeadDays)
+                        .forGetter(Sim::forgetDeadDays),
+                Codec.INT.optionalFieldOf("stuck_ticks", DEFAULT.stuckTicks).forGetter(Sim::stuckTicks),
+                Codec.INT.optionalFieldOf("lost_distance", DEFAULT.lostDistance).forGetter(Sim::lostDistance),
+                Codec.INT.optionalFieldOf("body_act_ticks", DEFAULT.bodyActTicks).forGetter(Sim::bodyActTicks),
+                Codec.INT.optionalFieldOf("join_distance", DEFAULT.joinDistance).forGetter(Sim::joinDistance),
+                Codec.INT.optionalFieldOf("path_budget", DEFAULT.pathBudget).forGetter(Sim::pathBudget),
+                Codec.DOUBLE.optionalFieldOf("trunk_max_age_days", DEFAULT.trunkMaxAgeDays)
+                        .forGetter(Sim::trunkMaxAgeDays),
+                Codec.BOOL.optionalFieldOf("work_unloaded_land", DEFAULT.workUnloadedLand)
+                        .forGetter(Sim::workUnloadedLand))
                 .apply(i, Sim::new));
     }
 
@@ -130,10 +212,12 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param haulBase work sites' yield with no haulers (workers carry their own harvest)
      * @param haulPerWorker yield added by each hauler
      * @param haulMax highest yield factor from haulers
+     * @param seenBacklogDays watched, bodies work a site's owed work; what is owed past this many days of the site's
+     *                        rate is worked off by the step, so bodies that fall behind lose nothing
      */
     public record Work(int skillMax, double skillGainPerDay, List<Double> passionGain, int statMax,
-            double buildPerDay, double haulBase, double haulPerWorker, double haulMax) {
-        public static final Work DEFAULT = new Work(20, 0.25, List.of(0.5, 1.0, 1.5), 20, 200, 0.85, 0.1, 1.15);
+            double buildPerDay, double haulBase, double haulPerWorker, double haulMax, double seenBacklogDays) {
+        public static final Work DEFAULT = new Work(20, 0.25, List.of(0.5, 1.0, 1.5), 20, 200, 0.85, 0.1, 1.15, 0.1);
         public static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("skill_max", DEFAULT.skillMax).forGetter(Work::skillMax),
                 Codec.DOUBLE.optionalFieldOf("skill_gain_per_day", DEFAULT.skillGainPerDay)
@@ -144,7 +228,9 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.DOUBLE.optionalFieldOf("build_per_day", DEFAULT.buildPerDay).forGetter(Work::buildPerDay),
                 Codec.DOUBLE.optionalFieldOf("haul_base", DEFAULT.haulBase).forGetter(Work::haulBase),
                 Codec.DOUBLE.optionalFieldOf("haul_per_worker", DEFAULT.haulPerWorker).forGetter(Work::haulPerWorker),
-                Codec.DOUBLE.optionalFieldOf("haul_max", DEFAULT.haulMax).forGetter(Work::haulMax))
+                Codec.DOUBLE.optionalFieldOf("haul_max", DEFAULT.haulMax).forGetter(Work::haulMax),
+                Codec.DOUBLE.optionalFieldOf("seen_backlog_days", DEFAULT.seenBacklogDays)
+                        .forGetter(Work::seenBacklogDays))
                 .apply(i, Work::new));
     }
 

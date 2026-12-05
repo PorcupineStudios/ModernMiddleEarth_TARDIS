@@ -1,0 +1,12 @@
+{
+  "name": "Merchant",
+  "skill": "trading",
+  "stat": "charisma",
+  "place": "room:ringrealms:market",
+  "work": "trade",
+  "per_worker": 1,
+  "priority": 50,
+  "default_quota": 1,
+  "animation": "ringrealms:talk",
+  "station": "minecraft:lectern"
+}

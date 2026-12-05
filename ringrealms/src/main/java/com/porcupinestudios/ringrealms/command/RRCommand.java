@@ -117,6 +117,44 @@ public final class RRCommand {
                                 .executes(c -> order(c, "structure:" + ResourceLocationArgument.getId(c, "id")))))
                         .then(Commands.literal("file").then(Commands.argument("path", StringArgumentType.greedyString())
                                 .executes(c -> order(c, "file:" + StringArgumentType.getString(c, "path"))))))
+                .then(Commands.literal("research")
+                        .then(Commands.literal("queue").then(Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider
+                                        .suggestResource(Defs.RESEARCH.entries().keySet(), b))
+                                .executes(c -> research(c, "queue"))))
+                        .then(Commands.literal("finish").requires(s -> s.hasPermission(2))
+                                .then(Commands.argument("id", ResourceLocationArgument.id())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider
+                                                .suggestResource(Defs.RESEARCH.entries().keySet(), b))
+                                        .executes(c -> research(c, "finish"))))
+                        .then(Commands.literal("points").requires(s -> s.hasPermission(2))
+                                .then(Commands.argument("points", IntegerArgumentType.integer(1)).executes(c -> {
+                                    CommandSourceStack s = c.getSource();
+                                    int n = IntegerArgumentType.getInteger(c, "points");
+                                    return nearest(s).map(col -> {
+                                        double put = com.porcupinestudios.ringrealms.sim.Research.addPoints(
+                                                s.getLevel(), col, n, s.getServer().overworld().getGameTime());
+                                        Colonies.get(s.getServer()).setDirty();
+                                        s.sendSuccess(() -> Component.translatable(
+                                                "ringrealms.command.research_points", Math.round(put)), true);
+                                        return 1;
+                                    }).orElseGet(() -> noColony(s));
+                                }))))
+                .then(Commands.literal("justice")
+                        .then(Commands.literal("cases").executes(c -> {
+                            CommandSourceStack s = c.getSource();
+                            return nearest(s).map(col -> {
+                                s.sendSuccess(() -> Component.literal(col.name + ": judged by "
+                                        + com.porcupinestudios.ringrealms.sim.Society.mode(col)), false);
+                                for (var k : col.justice.cases) {
+                                    String who = col.colonist(k.accused).map(x -> x.name()).orElse("someone");
+                                    s.sendSuccess(() -> Component.literal("#" + k.id + " " + k.crime + ": " + who
+                                            + " (" + k.evidence + ") " + k.status
+                                            + (k.punishment.isEmpty() ? "" : ", " + k.punishment)), false);
+                                }
+                                return col.justice.cases.size();
+                            }).orElseGet(() -> noColony(s));
+                        })))
                 .then(Commands.literal("prestige").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("add").then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("points", IntegerArgumentType.integer()).executes(c -> {
@@ -128,6 +166,36 @@ public final class RRCommand {
                                             p.getName(), pr.of(p.getUUID())), true);
                                     return 1;
                                 }))))));
+    }
+
+    private static int research(CommandContext<CommandSourceStack> c, String what) {
+        CommandSourceStack s = c.getSource();
+        ResourceLocation id = ResourceLocationArgument.getId(c, "id");
+        var def = Defs.RESEARCH.entries().get(id);
+        if (def == null) {
+            s.sendFailure(Component.translatable("ringrealms.command.research_none", id.toString()));
+            return 0;
+        }
+        return nearest(s).map(col -> {
+            boolean mayManage = s.hasPermission(2) || s.getPlayer() != null
+                    && col.charter.owner().equals(s.getPlayer().getUUID());
+            if (!mayManage) {
+                return noColony(s);
+            }
+            if (what.equals("finish")) {
+                com.porcupinestudios.ringrealms.sim.Research.finish(s.getLevel(), col, id, def);
+                s.sendSuccess(() -> Component.translatable("ringrealms.command.research_done", def.name()), true);
+            } else {
+                String why = com.porcupinestudios.ringrealms.sim.Research.queue(s.getLevel(), col, id);
+                if (why != null) {
+                    s.sendFailure(Component.literal(why));
+                    return 0;
+                }
+                s.sendSuccess(() -> Component.translatable("ringrealms.command.research_queued", def.name()), true);
+            }
+            Colonies.get(s.getServer()).setDirty();
+            return 1;
+        }).orElseGet(() -> noColony(s));
     }
 
     private static int info(CommandContext<CommandSourceStack> c) {

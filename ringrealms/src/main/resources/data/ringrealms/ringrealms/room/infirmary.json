@@ -1,0 +1,48 @@
+{
+  "name": "Infirmary",
+  "kind": "work",
+  "min_floor": 8,
+  "requires": [
+    {
+      "block": "#minecraft:beds",
+      "count": 2
+    },
+    {
+      "block": "minecraft:brewing_stand"
+    }
+  ],
+  "rank": 3,
+  "category": "ringrealms:civic",
+  "icon": "minecraft:brewing_stand",
+  "description": "Healers tend the hurt and sick: they mend faster than on their own.",
+  "optional": [
+    {
+      "name": "Sink (a cauldron of water)",
+      "block": "#ringrealms:sinks",
+      "quality": 10
+    },
+    {
+      "name": "Herb pots",
+      "block": "#minecraft:flower_pots",
+      "quality": 6,
+      "count": 2
+    },
+    {
+      "name": "More beds",
+      "block": "#minecraft:beds",
+      "quality": 6,
+      "count": 4
+    },
+    {
+      "name": "Chest or barrel",
+      "block": "#ringrealms:storage",
+      "quality": 5
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "quality": 6,
+      "count": 2
+    }
+  ]
+}

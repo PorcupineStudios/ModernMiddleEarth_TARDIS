@@ -33,6 +33,18 @@
         "minecraft:beetroot_soup": 1
       },
       "keep": 10
+    },
+    {
+      "consumes": {
+        "minecraft:wheat_seeds": 8
+      },
+      "produces": {
+        "ringrealms:machine_oil": 1
+      },
+      "keep": 8
     }
-  ]
+  ],
+  "animation": "ringrealms:stir",
+  "tool": "minecraft:wooden_shovel",
+  "station": "#ringrealms:cooking"
 }

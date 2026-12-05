@@ -59,7 +59,7 @@ public final class Schedules {
             case WORK -> {
                 JobDef job = c.job == null ? null : Defs.JOBS.entries().get(c.job);
                 if (job != null && job.atSite()) {
-                    List<Site> sites = colony.sites.stream().filter(s -> job.placeType().map(s.type::equals)
+                    List<Site> sites = colony.openSites().stream().filter(s -> job.placeType().map(s.type::equals)
                             .orElse(false)).toList();
                     if (!sites.isEmpty()) {
                         Site site = sites.get((int) Math.floorMod(seed, sites.size()));
@@ -69,7 +69,7 @@ public final class Schedules {
                     }
                 }
                 if (job != null && job.atRoom()) {
-                    for (Room r : colony.rooms) {
+                    for (Room r : colony.openRooms()) {
                         if (job.placeType().map(r.type()::equals).orElse(false)) {
                             return r.center();
                         }
@@ -84,7 +84,7 @@ public final class Schedules {
                 if (c.state.equals("wander")) {
                     return near(colony.hall(), seed, 24);
                 }
-                for (Room r : colony.rooms) {
+                for (Room r : colony.openRooms()) {
                     RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
                     if (t != null && t.kind().equals("common")) {
                         return r.center();

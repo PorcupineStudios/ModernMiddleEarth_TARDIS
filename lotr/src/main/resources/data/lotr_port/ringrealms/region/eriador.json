@@ -1,0 +1,26 @@
+{
+  "name": "Eriador and the Lone-lands",
+  "biomes": [
+    "lotr_port:eriador",
+    "lotr_port:eriador_downs",
+    "lotr_port:lone_lands",
+    "lotr_port:lone_lands_hills",
+    "lotr_port:barrow_downs",
+    "lotr_port:minhiriath",
+    "lotr_port:old_forest",
+    "lotr_port:withywindle_willow_groves",
+    "lotr_port:white_downs",
+    "lotr_port:trollshaws",
+    "lotr_port:trollshaw_pinewoods",
+    "lotr_port:ettenmoors",
+    "lotr_port:ettenmoor_crags",
+    "lotr_port:coldfells",
+    "lotr_port:angle",
+    "lotr_port:enedwaith",
+    "lotr_port:eryn_vorn",
+    "lotr_port:eryn_vorn_blackwoods"
+  ],
+  "goods": [
+    "lotr_port:leek"
+  ]
+}

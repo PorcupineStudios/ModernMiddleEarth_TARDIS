@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "ringrealms:block/building_plaque"},
+    "facing=east": {"model": "ringrealms:block/building_plaque", "y": 90},
+    "facing=south": {"model": "ringrealms:block/building_plaque", "y": 180},
+    "facing=west": {"model": "ringrealms:block/building_plaque", "y": 270}
+  }
+}

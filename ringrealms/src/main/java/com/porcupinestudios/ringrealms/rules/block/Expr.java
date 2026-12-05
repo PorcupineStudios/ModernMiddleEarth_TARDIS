@@ -49,6 +49,7 @@ public sealed interface Expr {
                     self.fieldOf("a").forGetter(Logic::a),
                     self.fieldOf("b").forGetter(Logic::b)).apply(i, Logic::new));
             case "not" -> self.fieldOf("a").xmap(Not::new, Not::a);
+            case "caravan" -> Caravan.CODEC;
             default -> throw new IllegalArgumentException("Unknown rule value block: " + type);
         };
     }
@@ -93,6 +94,25 @@ public sealed interface Expr {
 
         public double eval(RuleContext ctx) {
             return ctx.stock(item);
+        }
+    }
+
+    /**
+     * A caravan prefab, called by its name: {@code reading} is one of {@link RuleBlocks#CARAVAN_READINGS} (home 1 or
+     * 0, away, members, animals, cargo, days_out, last_profit, trips).
+     */
+    record Caravan(String name, String reading) implements Expr {
+        static final MapCodec<Caravan> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(Caravan::name),
+                Codec.STRING.optionalFieldOf("reading", "home").forGetter(Caravan::reading))
+                .apply(i, Caravan::new));
+
+        public String type() {
+            return "caravan";
+        }
+
+        public double eval(RuleContext ctx) {
+            return ctx.caravan(name, reading);
         }
     }
 

@@ -10,5 +10,31 @@
       "block": "minecraft:crafting_table"
     }
   ],
-  "rank": 2
+  "rank": 2,
+  "category": "ringrealms:food",
+  "icon": "minecraft:furnace",
+  "description": "Cooks turn the harvest into meals.",
+  "optional": [
+    {
+      "name": "Sink (a cauldron of water)",
+      "block": "#ringrealms:sinks",
+      "quality": 10
+    },
+    {
+      "name": "Barrel",
+      "block": "minecraft:barrel",
+      "quality": 5
+    },
+    {
+      "name": "Smoker",
+      "block": "minecraft:smoker",
+      "quality": 8
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
- * The room fill: from a Room Marker, every open cell reachable without passing a wall or a door. A room must close
+ * The room fill: from a Building Plaque, every open cell reachable without passing a wall or a door. A room must close
  * within {@link #MAX_CELLS} cells and {@link #MAX_SPAN} blocks across; what it holds (inside, and in its walls, floor
  * and ceiling) decides its type.
  */
@@ -40,7 +40,14 @@ public final class RoomScan {
 
     /** A measured room, or why it isn't one. */
     public record Result(boolean closed, String problem, List<BlockPos> cells, BlockPos min, BlockPos max, int floor,
-            Map<Block, Integer> contents, List<BlockPos> beds, List<BlockPos> doors, int qualityBlocks) {}
+            Map<Block, Integer> contents, List<BlockPos> beds, List<BlockPos> doors, int qualityBlocks) {
+        public boolean unloaded() {
+            return problem.equals(UNLOADED);
+        }
+    }
+
+    /** The problem of a scan that reached an unloaded chunk: it says nothing about the room. */
+    public static final String UNLOADED = "part of the room isn't loaded";
 
     private RoomScan() {}
 
@@ -80,7 +87,7 @@ public final class RoomScan {
         while (!queue.isEmpty()) {
             BlockPos p = queue.poll();
             if (!level.isLoaded(p)) {
-                return fail("part of the room isn't loaded");
+                return fail(UNLOADED);
             }
             cells.add(p);
             if (cells.size() > MAX_CELLS) {
@@ -106,6 +113,9 @@ public final class RoomScan {
                 BlockPos n = p.relative(d);
                 if (seen.contains(n)) {
                     continue;
+                }
+                if (!level.isLoaded(n)) {
+                    return fail(UNLOADED);
                 }
                 if (open(level, n)) {
                     seen.add(n);
@@ -175,30 +185,4 @@ public final class RoomScan {
         return n;
     }
 
-    /** The best fitting room type, if any. */
-    public static Optional<ResourceLocation> type(Result room) {
-        ResourceLocation best = null;
-        int bestRank = Integer.MIN_VALUE;
-        for (Map.Entry<ResourceLocation, RoomTypeDef> e : Defs.ROOMS.entries().entrySet()) {
-            RoomTypeDef t = e.getValue();
-            if (room.floor() < t.minFloor()) {
-                continue;
-            }
-            boolean ok = true;
-            for (RoomTypeDef.Requirement r : t.requires()) {
-                ok &= count(room.contents(), r) >= r.count();
-            }
-            int rank = t.rank() * 100 + t.requires().size();
-            if (ok && (rank > bestRank || rank == bestRank && e.getKey().toString().compareTo(best.toString()) < 0)) {
-                best = e.getKey();
-                bestRank = rank;
-            }
-        }
-        return Optional.ofNullable(best);
-    }
-
-    /** 0-100: size up to 16 floor cells gives 40, quality blocks 6 each up to 60. */
-    public static double quality(Result room) {
-        return Math.min(40, room.floor() * 2.5) + Math.min(60, room.qualityBlocks() * 6);
-    }
 }

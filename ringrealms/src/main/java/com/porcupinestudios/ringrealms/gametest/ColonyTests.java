@@ -1,8 +1,11 @@
 package com.porcupinestudios.ringrealms.gametest;
 
+import com.porcupinestudios.ringrealms.body.Routes;
+
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringrealms.RRContent;
+import com.porcupinestudios.ringrealms.world.PlaqueBlock;
 import com.porcupinestudios.ringrealms.RingRealms;
 import com.porcupinestudios.ringrealms.def.Defs;
 import com.porcupinestudios.ringrealms.def.RaceDef;
@@ -63,20 +66,29 @@ public final class ColonyTests {
 
     private ColonyTests() {}
 
-    /** The shipped settings, but Town Halls may stand next to each other (tests run side by side). */
-    private static void settings() {
-        Settings s = Settings.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"sim\":{\"hall_gap\":0}}"))
-                .getOrThrow();
+    /**
+     * The shipped settings, but Town Halls may stand next to each other (tests run side by side) and nobody deserts
+     * (a starving or homeless test colonist would otherwise walk off mid-test; JusticeTests tests desertion with
+     * settings of its own).
+     */
+    static void settings() {
+        Settings s = Settings.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                "{\"sim\":{\"hall_gap\":0},\"justice\":{\"crime\":{\"desert_per_day\":0}}}")).getOrThrow();
         Defs.overrideSettings(s);
     }
 
     /** A colony at the test's corner with no settlers or food; removed again by {@link #end}. */
-    private static Colony colony(GameTestHelper h) {
+    static Colony colony(GameTestHelper h) {
+        return colony(h, UUID.randomUUID());
+    }
+
+    /** {@link #colony(GameTestHelper)} owned by {@code owner}. */
+    static Colony colony(GameTestHelper h, UUID owner) {
         settings();
         ServerLevel level = h.getLevel();
         BlockPos hall = h.absolutePos(new BlockPos(1, 1, 1));
         level.setBlock(hall, RRContent.TOWN_HALL.get().defaultBlockState(), 3);
-        Founding.Result r = Founding.found(level, hall, UUID.randomUUID(), "Test", true);
+        Founding.Result r = Founding.found(level, hall, owner, "Test", true);
         if (!r.ok()) {
             throw new AssertionError("founding failed: " + r.problem().getString());
         }
@@ -90,13 +102,26 @@ public final class ColonyTests {
         return c;
     }
 
-    private static void end(GameTestHelper h, Colony c) {
+    /** Registers the building behind a plaque as a type ({@code room:<id>} or {@code site:<id>}), as its screen does. */
+    static net.minecraft.network.chat.Component choose(ServerLevel level, Colony c, BlockPos plaque, String type) {
+        return Places.choose(level, c, plaque, type).message();
+    }
+
+    static final String HOUSE = "room:ringrealms:house";
+    static final String DORMITORY = "room:ringrealms:dormitory";
+    static final String FARM = "site:ringrealms:farm";
+
+    static void end(GameTestHelper h, Colony c) {
         Bodies.remove(h.getLevel(), c);
+        com.porcupinestudios.ringrealms.body.Routes.forget(c);
+        com.porcupinestudios.ringrealms.sim.Quarry.forget(c);
+        com.porcupinestudios.ringrealms.sim.Logistics.forget(c);
+        com.porcupinestudios.ringrealms.sim.Chests.forget(c);
         Colonies.get(h.getLevel().getServer()).remove(c.id());
         Defs.overrideSettings(null);
     }
 
-    private static void settle(Colony c, ResourceLocation raceId, int n, long now, RandomSource random) {
+    static void settle(Colony c, ResourceLocation raceId, int n, long now, RandomSource random) {
         RaceDef race = Defs.race(raceId).orElseThrow(() -> new AssertionError("race not loaded: " + raceId));
         for (int i = 0; i < n; i++) {
             c.colonists.add(Recruit.make(raceId, race, Optional.empty(), Optional.empty(), c, now, random));
@@ -104,7 +129,7 @@ public final class ColonyTests {
     }
 
     /** Ground of planks under the whole test area, air above. */
-    private static void ground(GameTestHelper h, int size) {
+    static void ground(GameTestHelper h, int size) {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) {
                 h.setBlock(x, 0, z, Blocks.OAK_PLANKS);
@@ -121,7 +146,7 @@ public final class ColonyTests {
      * A closed room: plank walls three high, a roof, an oak door in the north wall, interior {@code x0+1..x1-1} by
      * {@code z0+1..z1-1} at y 1. {@code furnish} fills the inside. Returns the marker's (absolute) place.
      */
-    private static BlockPos room(GameTestHelper h, int x0, int z0, int x1, int z1, Consumer<BlockPos> furnish) {
+    static BlockPos room(GameTestHelper h, int x0, int z0, int x1, int z1, Consumer<BlockPos> furnish) {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean wall = x == x0 || x == x1 || z == z0 || z == z1;
@@ -138,19 +163,21 @@ public final class ColonyTests {
         h.getLevel().setBlock(h.absolutePos(new BlockPos(dx, 2, z0)), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
                 2);
         furnish.accept(new BlockPos(x0, 0, z0));
-        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 + 1));
-        h.getLevel().setBlock(marker, RRContent.ROOM_MARKER.get().defaultBlockState(), 2);
+        // a plaque hung inside, on the north wall
+        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 2, z0 + 1));
+        h.getLevel().setBlock(marker, RRContent.PLAQUE.get().defaultBlockState()
+                .setValue(PlaqueBlock.FACING, Direction.SOUTH), 2);
         return marker;
     }
 
-    private static void bed(GameTestHelper h, int x, int z) {
+    static void bed(GameTestHelper h, int x, int z) {
         BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), foot.setValue(BedBlock.PART, BedPart.FOOT), 2);
         h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z + 1)), foot.setValue(BedBlock.PART, BedPart.HEAD), 2);
     }
 
     /** A house with {@code beds} beds in two rows. */
-    private static BlockPos house(GameTestHelper h, int x0, int z0, int beds) {
+    static BlockPos house(GameTestHelper h, int x0, int z0, int beds) {
         int across = (beds + 1) / 2;
         return room(h, x0, z0, x0 + across + 2, z0 + 7, o -> {
             for (int i = 0; i < beds; i++) {
@@ -160,7 +187,7 @@ public final class ColonyTests {
     }
 
     /** A fenced farm of {@code n} by {@code n} farmland with {@code crop} on it; returns the marker's place. */
-    private static BlockPos farm(GameTestHelper h, int x0, int z0, int n, BlockState crop) {
+    static BlockPos farm(GameTestHelper h, int x0, int z0, int n, BlockState crop) {
         for (int x = x0; x <= x0 + n + 1; x++) {
             for (int z = z0; z <= z0 + n + 1; z++) {
                 boolean edge = x == x0 || x == x0 + n + 1 || z == z0 || z == z0 + n + 1;
@@ -170,12 +197,14 @@ public final class ColonyTests {
                         edge ? Blocks.OAK_FENCE.defaultBlockState() : crop, 2);
             }
         }
-        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 + 1));
-        h.getLevel().setBlock(marker, RRContent.SITE_MARKER.get().defaultBlockState(), 2);
+        // a plaque hung outside, on the north fence
+        BlockPos marker = h.absolutePos(new BlockPos(x0 + 1, 1, z0 - 1));
+        h.getLevel().setBlock(marker, RRContent.PLAQUE.get().defaultBlockState()
+                .setValue(PlaqueBlock.FACING, Direction.NORTH), 2);
         return marker;
     }
 
-    private static void check(boolean ok, String message) {
+    static void check(boolean ok, String message) {
         if (!ok) {
             throw new AssertionError(message);
         }
@@ -214,22 +243,39 @@ public final class ColonyTests {
         Colony c = colony(h);
         try {
             BlockPos houseMarker = house(h, 4, 4, 4);
-            var msg = Places.markRoom(h.getLevel(), c, houseMarker).getString();
+            var msg = choose(h.getLevel(), c, houseMarker, HOUSE).getString();
             check(c.rooms.size() == 1, "house not marked: " + msg);
             check(c.rooms.get(0).type().equals(RingRealms.id("house")), "room type " + c.rooms.get(0).type());
             check(c.rooms.get(0).beds().size() == 4, "beds " + c.rooms.get(0).beds().size());
             check(c.rooms.get(0).doors().size() == 1, "doors " + c.rooms.get(0).doors().size());
             BlockPos farmMarker = farm(h, 4, 20, 6, Blocks.WHEAT.defaultBlockState());
-            Places.markSite(h.getLevel(), c, farmMarker);
+            choose(h.getLevel(), c, farmMarker, FARM);
             check(c.sites.size() == 1, "farm not marked");
             Site s = c.sites.get(0);
             check(s.type.equals(RingRealms.id("farm")), "site type " + s.type);
             check(s.cells.size() == 36, "farm cells " + s.cells.size());
             check(ResourceLocation.withDefaultNamespace("wheat").equals(s.crop), "crop " + s.crop);
-            // opening the roof makes it no room; the recheck drops it
+            // a plaque hung outside a house, on its north wall, finds the house behind it
+            BlockPos inside = house(h, 20, 4, 2);
+            h.getLevel().removeBlock(inside, false);
+            BlockPos outside = h.absolutePos(new BlockPos(21, 2, 3));
+            h.getLevel().setBlock(outside, RRContent.PLAQUE.get().defaultBlockState()
+                    .setValue(PlaqueBlock.FACING, Direction.NORTH), 2);
+            msg = choose(h.getLevel(), c, outside, HOUSE).getString();
+            check(c.rooms.size() == 2 && c.rooms.get(1).marker().equals(outside), "outside plaque: " + msg);
+            // opening the roof makes it no room: the recheck keeps it registered but unused, and mending it
+            // brings it back with its settings
+            int first = c.rooms.get(0).id();
             h.setBlock(6, 4, 6, Blocks.AIR);
             Places.recheck(h.getLevel(), c);
-            check(c.rooms.isEmpty(), "roofless house still a room");
+            check(c.rooms.size() == 2 && c.openRooms().size() == 1, "roofless house still in use");
+            check(!c.control(first).problem.isEmpty(), "roofless house has no problem");
+            h.setBlock(6, 4, 6, Blocks.OAK_PLANKS);
+            Places.recheck(h.getLevel(), c);
+            check(c.openRooms().size() == 2 && c.control(first).problem.isEmpty(), "mended house not back");
+            // a plaque that is gone forgets its house
+            h.getLevel().removeBlock(outside, false);
+            check(c.rooms.size() == 1, "house of a broken plaque kept");
         } finally {
             end(h, c);
         }
@@ -252,9 +298,9 @@ public final class ColonyTests {
             settle(c, MAN, 10, now, random);
             settle(c, HOBBIT, 10, now, random);
             c.stock.add(BREAD, 40);
-            var msg = Places.markRoom(level, c, house(h, 4, 4, 20)).getString();
+            var msg = choose(level, c, house(h, 4, 4, 20), DORMITORY).getString();
             check(c.rooms.size() == 1 && c.rooms.get(0).beds().size() == 20, "house with 20 beds not marked: " + msg);
-            Places.markSite(level, c, farm(h, 4, 22, 12, Blocks.CARROTS.defaultBlockState()));
+            choose(level, c, farm(h, 4, 22, 12, Blocks.CARROTS.defaultBlockState()), FARM);
             check(c.sites.size() == 1, "farm not marked");
             long end = now + 30 * DAY + DAY / 2;
             ColonySim.advance(level, c, end);
@@ -272,15 +318,16 @@ public final class ColonyTests {
             // a player arrives
             c.seen = true;
             CatchUp.arrive(level, c, end);
-            int grown = 0;
+            // 40 bread can't feed 20 for 30 days: the rest came out of the ground, and every cell stands sown again
+            int sown = 0;
             for (int i = 0; i < farm.cells.size(); i++) {
                 BlockState s = level.getBlockState(farm.cell(i).above());
-                if (s.getBlock() instanceof CropBlock crop && crop.getAge(s) > 0) {
-                    grown++;
+                if (s.getBlock() instanceof CropBlock) {
+                    sown++;
                 }
             }
-            check(grown >= Math.min(farm.workedCells, farm.cells.size() - 1),
-                    "crops not caught up: " + grown + " of " + farm.workedCells + " grown");
+            int grown = sown;
+            check(sown >= farm.cells.size() - 1, "farm not kept sown: " + sown + " of " + farm.cells.size());
             LOGGER.info("Ring Realms season: {} alive, mood {}, stores {}, farm worked {} cells, {} crops grown",
                     c.living().size(), Math.round(c.living().stream().mapToDouble(p -> p.mood).average().orElse(0)),
                     c.stock.view(), farm.workedCells, grown);
@@ -335,10 +382,10 @@ public final class ColonyTests {
         try {
             long now = level.getGameTime();
             settle(c, MAN, 4, now, RandomSource.create(3));
-            var msg = Places.markRoom(level, c, room(h, 4, 4, 10, 10, o -> {
+            var msg = choose(level, c, room(h, 4, 4, 10, 10, o -> {
                 h.setBlock(o.getX() + 2, 1, o.getZ() + 5, Blocks.FURNACE);
                 h.setBlock(o.getX() + 3, 1, o.getZ() + 5, Blocks.CRAFTING_TABLE);
-            }));
+            }), "room:ringrealms:kitchen");
             check(c.rooms.size() == 1 && c.rooms.get(0).type().equals(RingRealms.id("kitchen")), "kitchen not marked: " + msg.getString());
             String json = "{\"name\":\"Bread\",\"body\":[{\"type\":\"if\",\"cond\":{\"type\":\"compare\",\"op\":\"<\","
                     + "\"a\":{\"type\":\"stock\",\"item\":\"minecraft:bread\"},\"b\":{\"type\":\"num\",\"value\":20}},"
@@ -379,8 +426,8 @@ public final class ColonyTests {
             settle(c, MAN, 50, now, random);
             settle(c, HOBBIT, 50, now, random);
             c.stock.add(BREAD, 100_000);
-            Places.markRoom(level, c, house(h, 4, 4, 20));
-            Places.markSite(level, c, farm(h, 4, 22, 12, Blocks.WHEAT.defaultBlockState()));
+            choose(level, c, house(h, 4, 4, 20), DORMITORY);
+            choose(level, c, farm(h, 4, 22, 12, Blocks.WHEAT.defaultBlockState()), FARM);
             long period = Defs.settings().sim().periodTicks();
             long t = now;
             for (int i = 0; i < 100; i++) {
@@ -422,6 +469,56 @@ public final class ColonyTests {
             check(c.builds.isEmpty(), "build not finished: " + (c.builds.isEmpty() ? "" : c.builds.get(0).missing
                     + " missing"));
             check(Building.done(level, order), "blueprint doesn't stand");
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
+    /**
+     * Doors and beds: a blueprint's two-block pieces cost one item and go up whole (a lone door half used to break
+     * and be paid for again and again).
+     */
+    @GameTest(template = "field")
+    public static void buildersDoorsAndBeds(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 4, now, RandomSource.create(9));
+            c.stock.add(BREAD, 200);
+            // build the model, save it as a blueprint, then clear it away
+            BlockPos at = h.absolutePos(new BlockPos(20, 1, 20));
+            for (int x = 0; x < 3; x++) {
+                level.setBlock(at.offset(x, 0, 0), Blocks.COBBLESTONE.defaultBlockState(), 2);
+            }
+            BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+            level.setBlock(at.offset(0, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
+            level.setBlock(at.offset(0, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+            BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+            level.setBlock(at.offset(1, 1, 0), bed.setValue(BedBlock.PART, BedPart.FOOT), 2);
+            level.setBlock(at.offset(2, 1, 0), bed.setValue(BedBlock.PART, BedPart.HEAD), 2);
+            ResourceLocation id = RingRealms.id("test_door_bed_" + Long.toHexString(level.getGameTime()));
+            var template = level.getStructureManager().getOrCreate(id);
+            template.fillFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 1), false, null);
+            for (BlockPos p : BlockPos.betweenClosed(at, at.offset(2, 2, 0))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+            c.stock.add(ResourceLocation.withDefaultNamespace("cobblestone"), 3);
+            c.stock.add(ResourceLocation.withDefaultNamespace("oak_door"), 5);
+            c.stock.add(ResourceLocation.withDefaultNamespace("red_bed"), 5);
+            BuildOrder order = new BuildOrder("structure:" + id, at, "none", "none", 0, 0, 0);
+            check(Building.pieces(level, order).size() == 7, "pieces " + Building.pieces(level, order).size());
+            c.builds.add(order);
+            ColonySim.advance(level, c, now + 2 * DAY);
+            check(c.builds.isEmpty(), "build not finished");
+            check(level.getBlockState(at.offset(0, 2, 0)).is(Blocks.OAK_DOOR)
+                    && level.getBlockState(at.offset(2, 1, 0)).is(Blocks.RED_BED), "a door or bed is missing a half");
+            check(c.stock.count(ResourceLocation.withDefaultNamespace("oak_door")) == 4
+                    && c.stock.count(ResourceLocation.withDefaultNamespace("red_bed")) == 4,
+                    "paid " + (5 - c.stock.count(ResourceLocation.withDefaultNamespace("oak_door"))) + " doors, "
+                            + (5 - c.stock.count(ResourceLocation.withDefaultNamespace("red_bed"))) + " beds");
         } finally {
             end(h, c);
         }

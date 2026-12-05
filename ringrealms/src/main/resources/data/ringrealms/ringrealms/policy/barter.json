@@ -1,0 +1,16 @@
+{
+  "name": "Barter",
+  "description": "No coin changes hands. What the lord sells the colony pays for what they buy from it, by value.",
+  "category": "economy",
+  "complexity": 1,
+  "points": 1,
+  "min_level": 1,
+  "group": "currency",
+  "market": {
+    "take": "pay",
+    "tithe_share": 0.0,
+    "donate": true,
+    "barter": true,
+    "debase_per_day": 0
+  }
+}

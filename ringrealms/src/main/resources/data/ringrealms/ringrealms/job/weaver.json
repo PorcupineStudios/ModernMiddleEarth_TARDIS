@@ -1,0 +1,52 @@
+{
+  "name": "Weaver",
+  "skill": "weaving",
+  "stat": "dexterity",
+  "place": "room:ringrealms:weavery",
+  "work": "tend",
+  "per_worker": 12,
+  "priority": 35,
+  "animation": "ringrealms:weave",
+  "tool": "minecraft:string",
+  "station": "minecraft:loom",
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:string": 4
+      },
+      "produces": {
+        "minecraft:white_wool": 1
+      },
+      "keep": 32
+    },
+    {
+      "consumes": {
+        "minecraft:white_wool": 3,
+        "minecraft:oak_planks": 3
+      },
+      "produces": {
+        "minecraft:white_bed": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:white_wool": 2
+      },
+      "produces": {
+        "minecraft:white_carpet": 3
+      },
+      "keep": 12
+    },
+    {
+      "consumes": {
+        "minecraft:white_wool": 6,
+        "minecraft:stick": 1
+      },
+      "produces": {
+        "minecraft:white_banner": 1
+      },
+      "keep": 2
+    }
+  ]
+}

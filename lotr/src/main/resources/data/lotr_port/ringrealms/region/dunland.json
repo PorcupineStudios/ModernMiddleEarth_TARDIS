@@ -1,0 +1,11 @@
+{
+  "name": "Dunland",
+  "biomes": [
+    "lotr_port:dunland",
+    "lotr_port:dunland_scrub",
+    "lotr_port:adornland"
+  ],
+  "goods": [
+    "lotr_port:flax"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Scholar",
+  "skill": "scholarship",
+  "stat": "intelligence",
+  "place": "room:ringrealms:library",
+  "work": "research",
+  "per_worker": 20,
+  "priority": 45,
+  "free_only": true,
+  "animation": "ringrealms:read",
+  "tool": "minecraft:book",
+  "station": "minecraft:lectern"
+}

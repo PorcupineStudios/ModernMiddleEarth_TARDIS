@@ -1,0 +1,25 @@
+{
+  "name": "Lothlórien",
+  "biomes": [
+    "lotr_port:lothlorien",
+    "lotr_port:lothlorien_edge",
+    "lotr_port:celebrant"
+  ],
+  "goods": [
+    "lotr_port:lembas"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:wheat": 3,
+          "minecraft:honey_bottle": 1
+        },
+        "produces": {
+          "lotr_port:lembas": 2
+        },
+        "keep": 16
+      }
+    ]
+  }
+}

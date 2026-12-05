@@ -5,5 +5,7 @@
   "place": "site:ringrealms:forestry",
   "work": "chop",
   "per_worker": 16,
-  "priority": 40
+  "priority": 40,
+  "animation": "ringrealms:chop",
+  "tool": "minecraft:iron_axe"
 }

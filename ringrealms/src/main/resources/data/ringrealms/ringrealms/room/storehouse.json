@@ -8,5 +8,22 @@
       "count": 2
     }
   ],
-  "rank": 1
+  "rank": 1,
+  "category": "ringrealms:food",
+  "icon": "minecraft:chest",
+  "description": "Keeps the colony's stores.",
+  "optional": [
+    {
+      "name": "More storage",
+      "block": "#ringrealms:storage",
+      "count": 6,
+      "quality": 10
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
 }

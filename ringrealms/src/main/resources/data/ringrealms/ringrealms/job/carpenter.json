@@ -1,0 +1,87 @@
+{
+  "name": "Carpenter",
+  "skill": "carpentry",
+  "stat": "dexterity",
+  "place": "room:ringrealms:workshop",
+  "work": "tend",
+  "per_worker": 12,
+  "priority": 25,
+  "animation": "ringrealms:saw",
+  "tool": "minecraft:iron_axe",
+  "station": "minecraft:crafting_table",
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:oak_log": 1
+      },
+      "produces": {
+        "minecraft:oak_planks": 4
+      },
+      "keep": 64
+    },
+    {
+      "consumes": {
+        "minecraft:spruce_log": 1
+      },
+      "produces": {
+        "minecraft:spruce_planks": 4
+      },
+      "keep": 64
+    },
+    {
+      "consumes": {
+        "minecraft:birch_log": 1
+      },
+      "produces": {
+        "minecraft:birch_planks": 4
+      },
+      "keep": 64
+    },
+    {
+      "consumes": {
+        "minecraft:oak_planks": 2
+      },
+      "produces": {
+        "minecraft:stick": 4
+      },
+      "keep": 32
+    },
+    {
+      "consumes": {
+        "minecraft:oak_planks": 3
+      },
+      "produces": {
+        "minecraft:bowl": 4
+      },
+      "keep": 16
+    },
+    {
+      "consumes": {
+        "minecraft:oak_planks": 8
+      },
+      "produces": {
+        "minecraft:chest": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:oak_planks": 6,
+        "minecraft:oak_slab": 2
+      },
+      "produces": {
+        "minecraft:barrel": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:oak_planks": 3
+      },
+      "produces": {
+        "minecraft:oak_slab": 6
+      },
+      "keep": 12
+    }
+  ]
+}

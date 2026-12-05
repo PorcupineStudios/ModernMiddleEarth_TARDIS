@@ -1,0 +1,14 @@
+{
+  "name": "Royal charter",
+  "description": "A charter from a ruler of renown draws settlers. Needs 50 prestige.",
+  "lane": "society",
+  "tier": 3,
+  "cost": 250,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "prestige": 50,
+  "perks": {
+    "immigration": 1.3
+  }
+}

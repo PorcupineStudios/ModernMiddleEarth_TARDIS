@@ -1,0 +1,28 @@
+{
+  "per_floor": 2,
+  "size_max": 30,
+  "per_decoration": 5,
+  "decoration_max": 40,
+  "levels": [
+    {
+      "name": "Awful",
+      "from": 0
+    },
+    {
+      "name": "Poor",
+      "from": 20
+    },
+    {
+      "name": "Meh",
+      "from": 40
+    },
+    {
+      "name": "Good",
+      "from": 60
+    },
+    {
+      "name": "Great",
+      "from": 80
+    }
+  ]
+}

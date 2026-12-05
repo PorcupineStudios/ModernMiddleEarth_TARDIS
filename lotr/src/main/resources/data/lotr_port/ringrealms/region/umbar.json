@@ -1,0 +1,25 @@
+{
+  "name": "Umbar",
+  "biomes": [
+    "lotr_port:umbar",
+    "lotr_port:umbar_forest",
+    "lotr_port:umbar_hills"
+  ],
+  "goods": [
+    "lotr_port:pomegranate_wine"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "lotr_port:pomegranate": 3,
+          "minecraft:glass_bottle": 1
+        },
+        "produces": {
+          "lotr_port:pomegranate_wine": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

@@ -9,5 +9,6 @@
     "social": 1.1
   },
   "thought": "ringrealms:policy_charity",
-  "moral": 1.0
+  "moral": 1.0,
+  "morality_per_day": 0.003
 }

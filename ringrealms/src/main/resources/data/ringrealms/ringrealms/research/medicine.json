@@ -1,0 +1,13 @@
+{
+  "name": "Medicine",
+  "description": "Herb lore and bandages: infirmaries and healers.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 90,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "unlocks": [
+    "room:ringrealms:infirmary"
+  ]
+}

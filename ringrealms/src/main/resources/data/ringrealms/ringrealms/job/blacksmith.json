@@ -1,0 +1,91 @@
+{
+  "name": "Blacksmith",
+  "skill": "smithing",
+  "stat": "strength",
+  "place": "room:ringrealms:smithy",
+  "work": "tend",
+  "per_worker": 8,
+  "priority": 30,
+  "animation": "ringrealms:hammer",
+  "tool": "minecraft:mace",
+  "station": "#minecraft:anvil",
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:raw_iron": 1,
+        "minecraft:coal": 1
+      },
+      "produces": {
+        "minecraft:iron_ingot": 1
+      },
+      "keep": 64
+    },
+    {
+      "consumes": {
+        "minecraft:raw_copper": 1,
+        "minecraft:coal": 1
+      },
+      "produces": {
+        "minecraft:copper_ingot": 1
+      },
+      "keep": 32
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 2,
+        "minecraft:stick": 2
+      },
+      "produces": {
+        "minecraft:iron_hoe": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 3,
+        "minecraft:stick": 2
+      },
+      "produces": {
+        "minecraft:iron_axe": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 3,
+        "minecraft:stick": 2
+      },
+      "produces": {
+        "minecraft:iron_pickaxe": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 2
+      },
+      "produces": {
+        "minecraft:shears": 1
+      },
+      "keep": 2
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 3
+      },
+      "produces": {
+        "minecraft:bucket": 1
+      },
+      "keep": 4
+    },
+    {
+      "consumes": {
+        "minecraft:iron_ingot": 1
+      },
+      "produces": {
+        "minecraft:iron_nugget": 9
+      },
+      "keep": 18
+    }
+  ]
+}

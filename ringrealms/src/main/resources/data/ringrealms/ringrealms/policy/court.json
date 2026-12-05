@@ -1,0 +1,11 @@
+{
+  "name": "Court",
+  "description": "A judge in a courthouse weighs each case.",
+  "category": "justice",
+  "complexity": 2,
+  "points": -1,
+  "min_level": 2,
+  "group": "judgement",
+  "justice": "court",
+  "morality_per_day": 0.002
+}
