@@ -536,31 +536,61 @@ def _hsv_adjust(rgb, hue=0.0, sat=1.0, val=1.0, tint=None, tint_amount=0.0):
 
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour, model kind)
+# Colour ramps (shadow, middle, light): a set of blocks that go together shares one, so stone and its bricks, and each
+# shalebark block and its fan, are the same colours; the source's shading (contrast-stretched) picks along the ramp.
+RAMPS = {
+    "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
+    "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
+    "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
+    "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
+    "alethi": [(58, 64, 80), (104, 112, 128), (156, 162, 174)],      # Alethi masonry, blue-grey
+    "sb_ochre": [(96, 74, 46), (168, 136, 84), (224, 198, 142)],     # shalebark: one value range, five hues
+    "sb_ember": [(104, 50, 34), (176, 96, 64), (228, 150, 108)],
+    "sb_rose": [(96, 50, 70), (164, 94, 122), (218, 156, 178)],
+    "sb_teal": [(38, 78, 82), (78, 136, 134), (140, 194, 186)],
+    "sb_bleached": [(158, 148, 132), (206, 198, 184), (242, 236, 224)],
+}
+MT, PPCE = "minetest_game", "pixel_perfection_ce"
+# block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
 THIRD_PARTY = {
-    "azish_stone": (MT, "default_desert_stone", dict(hue=-0.01, sat=1.1), "cube"),
-    "azish_stone_bricks": (MT, "default_desert_stone_brick", dict(hue=-0.01, sat=1.1), "cube"),
-    "azish_sandstone_bricks": (MT, "default_desert_sandstone_brick", dict(sat=1.15, val=0.97), "cube"),
-    "redrock": (PPCE, "red_sandstone", dict(sat=0.85, val=0.92), "cube"),
-    "cut_redrock": (PPCE, "cut_red_sandstone", dict(sat=0.85, val=0.92), "cube"),
-    "glyph_redrock": (PPCE, "chiseled_red_sandstone", dict(sat=0.85, val=0.92), "cube"),
-    "frostland_shale": (MT, "default_silver_sandstone", dict(tint=(196, 204, 214), tint_amount=0.35), "cube"),
-    "frostland_shale_bricks": (MT, "default_silver_sandstone_brick", dict(tint=(196, 204, 214), tint_amount=0.35), "cube"),
-    "alethi_stone_bricks": (MT, "default_stone_block", dict(tint=(112, 118, 132), tint_amount=0.45, val=0.95), "cube"),
-    "shalebark_ochre": (MT, "default_coral_brown", dict(sat=0.75, val=1.05), "cube"),
-    "shalebark_ember": (MT, "default_coral_orange", dict(sat=0.6, val=0.85), "cube"),
-    "shalebark_rose": (MT, "default_coral_pink", dict(sat=0.45, val=0.85, hue=0.02), "cube"),
-    "shalebark_teal": (MT, "default_coral_cyan", dict(sat=0.5, val=0.8), "cube"),
-    "shalebark_bleached": (MT, "default_coral_skeleton", dict(tint=(226, 214, 196), tint_amount=0.3), "cube"),
-    "shalebark_fan_rose": (PPCE, "brain_coral_fan", dict(sat=0.55, val=0.9), "cross"),
-    "shalebark_fan_ember": (PPCE, "fire_coral_fan", dict(sat=0.6, val=0.9, hue=0.03), "cross"),
-    "shalebark_fan_gold": (PPCE, "horn_coral_fan", dict(sat=0.6, val=0.9), "cross"),
-    "shalebark_fan_blue": (PPCE, "tube_coral_fan", dict(sat=0.45, val=0.95, hue=0.04), "cross"),
-    "azish_scrub": (MT, "default_dry_grass_3", dict(hue=-0.03, sat=0.9), "cross"),
+    "azish_stone": (MT, "default_desert_stone", dict(ramp="azish", contrast=1.0), "cube"),
+    "azish_stone_bricks": (MT, "default_desert_stone_brick", dict(ramp="azish", contrast=1.15), "cube"),
+    "azish_sandstone_bricks": (MT, "default_desert_sandstone_brick", dict(ramp="azish_sand", contrast=1.1), "cube"),
+    "redrock": (PPCE, "red_sandstone", dict(ramp="redrock"), "cube"),
+    "cut_redrock": (PPCE, "cut_red_sandstone", dict(ramp="redrock", contrast=1.1), "cube"),
+    "glyph_redrock": (PPCE, "chiseled_red_sandstone", dict(ramp="redrock", contrast=1.15), "cube"),
+    "frostland_shale": (MT, "default_silver_sandstone", dict(ramp="shale", contrast=0.55), "cube"),
+    "frostland_shale_bricks": (MT, "default_silver_sandstone_brick", dict(ramp="shale", contrast=1.3), "cube"),
+    "alethi_stone_bricks": (MT, "default_stone_block", dict(ramp="alethi", contrast=1.1), "cube"),
+    "shalebark_ochre": (MT, "default_coral_brown", dict(ramp="sb_ochre", contrast=0.8), "cube"),
+    "shalebark_ember": (MT, "default_coral_orange", dict(ramp="sb_ember", contrast=0.85), "cube"),
+    "shalebark_rose": (MT, "default_coral_pink", dict(ramp="sb_rose"), "cube"),
+    "shalebark_teal": (MT, "default_coral_cyan", dict(ramp="sb_teal"), "cube"),
+    "shalebark_bleached": (MT, "default_coral_skeleton", dict(ramp="sb_bleached", contrast=1.6), "cube"),
+    "shalebark_fan_rose": (PPCE, "brain_coral_fan", dict(ramp="sb_rose"), "cross"),
+    "shalebark_fan_ember": (PPCE, "fire_coral_fan", dict(ramp="sb_ember"), "cross"),
+    "shalebark_fan_gold": (PPCE, "horn_coral_fan", dict(ramp="sb_ochre"), "cross"),
+    "shalebark_fan_blue": (PPCE, "tube_coral_fan", dict(ramp="sb_teal"), "cross"),
+    "azish_scrub": (MT, "default_dry_grass_3", dict(ramp="azish_sand"), "cross"),
     "dead_prickletac": (MT, "default_dry_shrub", dict(sat=0.8, val=1.1), "cross"),
     "chasmvine": (PPCE, "weeping_vines_plant", dict(hue=0.30, sat=0.7, val=0.9), "cross"),
     "sphere_lamp": (PPCE, "sea_lantern", dict(hue=0.06, sat=1.6, val=1.0), "cube"),
     "shadesmar_glass": (MT, "default_obsidian_glass", dict(), "glass"),
 }
+
+def _ramp(rgb, alpha, ramp, contrast=1.0):
+    """Gradient-map a texture onto a ramp: luminance, stretched to its own 3rd-97th percentile (of opaque pixels)
+    and scaled by contrast about the middle, picks a colour along shadow-middle-light."""
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    vis = lum[alpha > 0] if (alpha > 0).any() else lum.ravel()
+    lo, hi = np.percentile(vis, 3), np.percentile(vis, 97)
+    t = np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1)
+    t = np.clip(0.5 + (t - 0.5) * contrast, 0, 1)
+    c = np.array(RAMPS[ramp], float)
+    lowhalf = t[..., None] < 0.5
+    a = c[0] + (c[1] - c[0]) * (t[..., None] * 2)
+    b = c[1] + (c[2] - c[1]) * (t[..., None] * 2 - 1)
+    return np.where(lowhalf, a, b)
 
 def _mt_authors():
     """Author of each Minetest Game texture, from its credits file (sections "Name (licence):" then "- `file`")."""
@@ -584,11 +614,18 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     img = Image.open(os.path.join(TP, src, file + ".png")).convert("RGBA")
     img = img.crop((0, 0, img.width, img.width))                  # first frame of an animation strip
     arr = np.array(img)
-    rgb = _hsv_adjust(arr[..., :3], **recolour)
     alpha = arr[..., 3:].astype(float)
+    if "ramp" in recolour:
+        rgb = _ramp(arr[..., :3].astype(float), alpha[..., 0], recolour["ramp"], recolour.get("contrast", 1.0))
+    else:
+        rgb = _hsv_adjust(arr[..., :3], **recolour)
     if kind == "cube" and alpha.min() < 255:
-        # a full block needs every pixel: the gaps between the branches become the same rock, darker
-        under = rgb[alpha[..., 0] > 0].mean(0) * 0.5
+        # a full block needs every pixel: the gaps between the branches are filled between the ramp's shadow and
+        # middle, so these read as the same family as the solid ones
+        if "ramp" in recolour:
+            under = np.array(RAMPS[recolour["ramp"]][0], float) * 0.55 + np.array(RAMPS[recolour["ramp"]][1], float) * 0.45
+        else:
+            under = rgb[alpha[..., 0] > 0].mean(0) * 0.5
         rgb = rgb * (alpha / 255) + under * (1 - alpha / 255)
         alpha = np.full_like(alpha, 255)
     out = np.concatenate([rgb, alpha], -1)
@@ -604,8 +641,8 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
 credits += ["", "Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, "
             "https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE "
-            "(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: hue, saturation and brightness "
-            "adjusted, a colour tint, and the first frame only of animated textures.", ""]
+            "(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, "
+            "saturation and brightness adjusted), and the first frame only of animated textures.", ""]
 with open(os.path.join(ASSETS, "credits.md"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(credits))
 
