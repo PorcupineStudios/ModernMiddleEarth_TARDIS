@@ -25,7 +25,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Blocks, their items and the creative tab. */
 public final class SAContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(StormlightArchive.MOD_ID);
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(StormlightArchive.MOD_ID);
+    /** Items (public: creature spawn eggs register here too, so they join the creative tab). */
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(StormlightArchive.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, StormlightArchive.MOD_ID);
 

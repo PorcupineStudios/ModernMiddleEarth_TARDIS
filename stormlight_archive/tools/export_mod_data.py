@@ -168,8 +168,14 @@ def router(realm, min_y, top, density=None):
             "ridges": zero, "initial_density_without_jaggedness": final, "final_density": full,
             "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero}
 
+# creatures that spawn by biome: (entity, weight, min, max); chulls graze the eastern rocklands
+CHULL = (f"{NS}:chull", 6, 1, 3)
+CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "natanatan",
+                                  "marat_steppe", "iri_plains", "shattered_plains", "shattered_plains_rockbud_fields",
+                                  "shattered_plains_crem_crust", "shattered_plains_shalebark")}
+
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
-               features=None):
+               features=None, creatures=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -177,7 +183,8 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
     if grass:
         eff["grass_color"] = to_int(grass); eff["foliage_color"] = to_int(grass)
     return {"has_precipitation": precip, "temperature": temp, "downfall": down, "effects": eff,
-            "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": features or []}
+            "spawners": {"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                      for t, w, a, b in (creatures or [])]} if creatures else {}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
 # ------------------------------------------------------------------ the map files
 mapdir = os.path.join(DATA, "map")
@@ -362,14 +369,15 @@ for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
     grass = (80, 128, 64) if b.endswith("chasm") else (130, 120, 80)
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, c, SKY_R, FOG_R, grass=grass, features=PLAINS_FEATURES[b]))
+          biome_json(t, dwn, c, SKY_R, FOG_R, grass=grass, features=PLAINS_FEATURES[b], creatures=CREATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
 for c, b in meta["biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     t, dwn = CLIMATE.get(b, (0.6, 0.4))
     grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, rgb, SKY_R, FOG_R, precip=t < 1.1, grass=grass, features=PLAINS_FEATURES.get(b)))
+          biome_json(t, dwn, rgb, SKY_R, FOG_R, precip=t < 1.1, grass=grass, features=PLAINS_FEATURES.get(b),
+                     creatures=CREATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -764,6 +772,26 @@ lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
              "screen.stormlight_archive.map.widget.plains": "Toggle the Shattered Plains' chasms",
              "screen.stormlight_archive.map.widget.realm": "Show the other realm",
              "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})
+
+# ------------------------------------------------------------------ creatures (tools/chull.py: rig, skin, sounds)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chull as chull_tool
+sound_entries, sound_lang = chull_tool.export(RES)
+write(os.path.join(ASSETS, "sounds.json"), sound_entries)
+lang.update(sound_lang)
+# the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)
+write(os.path.join(DATA, "creature", "chull.json"), {
+    "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
+    "max_health": 40.0, "movement_speed": 0.16, "armor": 8.0, "knockback_resistance": 0.6, "step_height": 1.0,
+    "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5})
+write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:rockbud"]})
+# chulls pull carts with the harness mod (data only: read if that mod is installed)
+write(os.path.join(RES, "data", "ringbearer_harness", "draught", "stormlight_chull.json"), {
+    "entities": [f"{NS}:chull"], "tow_point": [0.0, 0.8, 1.4], "min_gap": 0.5, "max_gap": 3.0, "max_pull": 900.0,
+    "max_push": 400.0, "stiffness_hz": 1.0, "damping_ratio": 0.6, "smoothing_hz": 3.0, "slack": 1.0,
+    "break_distance": 10.0})
+lang.update({f"entity.{NS}.chull": "Chull", f"item.{NS}.chull_spawn_egg": "Chull Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
 print("wrote", RES)

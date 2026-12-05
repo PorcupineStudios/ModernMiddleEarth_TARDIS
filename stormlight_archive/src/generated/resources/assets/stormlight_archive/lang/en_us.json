@@ -97,7 +97,9 @@
   "block.stormlight_archive.sphere_lamp": "Sphere Lamp",
   "block.stormlight_archive.stonegrass": "Stonegrass",
   "commands.stormlight_archive.realm.failed": "Could not cross: the other realm isn't loaded in this world",
+  "entity.stormlight_archive.chull": "Chull",
   "generator.stormlight_archive.roshar": "Roshar",
+  "item.stormlight_archive.chull_spawn_egg": "Chull Spawn Egg",
   "itemGroup.stormlight_archive": "Stormlight Archive",
   "key.categories.stormlight_archive": "Stormlight Archive",
   "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
@@ -116,5 +118,10 @@
   "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
   "stormlight_archive.configuration.title": "Stormlight Archive",
   "stormlight_archive.configuration.world": "World",
-  "stormlight_archive.configuration.wrap_world": "Roshar and Shadesmar loop"
+  "stormlight_archive.configuration.wrap_world": "Roshar and Shadesmar loop",
+  "subtitles.stormlight_archive.entity.chull.ambient": "Chull thrums",
+  "subtitles.stormlight_archive.entity.chull.clack": "Chull clacks",
+  "subtitles.stormlight_archive.entity.chull.death": "Chull dies",
+  "subtitles.stormlight_archive.entity.chull.hurt": "Chull hurts",
+  "subtitles.stormlight_archive.entity.chull.step": "Chull walks"
 }

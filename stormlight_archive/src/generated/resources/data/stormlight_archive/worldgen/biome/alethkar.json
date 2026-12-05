@@ -16,7 +16,16 @@
     "grass_color": 8884816,
     "foliage_color": 8884816
   },
-  "spawners": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:chull",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [

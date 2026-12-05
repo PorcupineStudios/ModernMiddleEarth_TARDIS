@@ -361,4 +361,23 @@ public final class WorldTests {
                     && player.blockPosition().equals(before), "teleported from outside Roshar");
         });
     }
+
+    /**
+     * The chull: it spawns with its stats (from {@code creature/chull.json}), eats and breeds on its food tag
+     * (rockbuds), makes a calf, and clacks without trouble; it may spawn on bare rock in daylight.
+     */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void chullSpawnsWithItsStatsAndBreedsOnRockbuds(GameTestHelper helper) {
+        com.porcupinestudios.stormlight.entity.Chull chull =
+                helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), new BlockPos(1, 2, 1));
+        helper.assertTrue(chull.getMaxHealth() == 40f, "chull health " + chull.getMaxHealth());
+        helper.assertTrue(chull.getArmorValue() == 8, "chull armour " + chull.getArmorValue());
+        helper.assertTrue(chull.isFood(new net.minecraft.world.item.ItemStack(SAContent.ROCKBUD.get())),
+                "chulls should eat rockbuds");
+        helper.assertTrue(!chull.isFood(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT)),
+                "chulls don't eat wheat");
+        helper.assertTrue(chull.getBreedOffspring(helper.getLevel(), chull) != null, "no calf");
+        chull.clack();
+        helper.succeedWhen(() -> helper.assertTrue(chull.isAlive(), "the chull died"));
+    }
 }

@@ -51,6 +51,12 @@ https://claude.ai/artifact/DjegpzawZ4PKkWmrhphFvn (claude.ai doc; its numbers ar
 `stormlight_archive/tools/export_mod_data.py` `GROUND`). Map viewer with the Physical/Shadesmar toggle:
 https://claude.ai/artifact/KCaeGLPLYU1HtL6XbUwrLh.
 
+## Creatures (started 2026-12-05)
+The chull is the first: rig, skin and sounds made by `tools/chull.py` (no third-party art), animated in
+`client/ChullModel` (tripod walking gait, idle life, the head and eyestalks looking, a keyframed claw clack). No usable
+chull or skyeel models were found online (only official minis and concept art), so creatures are built here. Next:
+skyeels, axehounds, cremlings, chasmfiends.
+
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`
 and `MapProvider`: M opens Middle-earth's map in Middle-earth, Roshar's on Roshar, Shadesmar's in Shadesmar), T teleports operators and creative players to the cursor (`map_teleport_level`),

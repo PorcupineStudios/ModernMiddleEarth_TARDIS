@@ -16,11 +16,12 @@ there). Never add a texture without its licence and author.
 |---|---|
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
+| `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
-| `client/` | `SAClient` (config screen, keys), `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots) |
+| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots) |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `gametest/` | `WorldTests`: phase 1's done-when |
-| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there) |
+| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
 ## How the world works
@@ -53,6 +54,11 @@ there). Never add a texture without its licence and author.
   or Shadesmar (widget), and draws this world's Shattered Plains from `PlainsOverlay`, which the server works out from
   the seed at start (under a second) and sends deflated, once per world; the seed never leaves the server. Textures
   and labels: `assets/stormlight_archive/{textures/gui/map,map/labels.json}`, from `export_mod_data.py`.
+- **Creatures** are made by a tool each (`tools/chull.py`): the rig as bones and boxes (texture offsets packed by the
+  tool, the skin painted per box face by what the box is), and sounds synthesised and encoded with ffmpeg. The model
+  class only animates named bones. Chulls: docile, slow, armoured; eat and breed on `#stormlight_archive:chull_food`
+  (rockbuds); spawn by biome (`CREATURES` in the export) on bare rock in daylight; pull carts with the harness mod
+  (`data/ringbearer_harness/draught/stormlight_chull.json`). Film them: `devscripts/chull_shots.txt`.
 - **World type** "Roshar" (`stormlight_archive:roshar` preset): the overworld is Roshar. In other worlds Roshar and
   Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
 
@@ -67,4 +73,4 @@ the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition, highstorms, rivers carved from `roshar_rivers.png`,
-plants and creatures, the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.
+more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.
