@@ -38,7 +38,9 @@ public final class Caravan {
                 Codec.LONG.optionalFieldOf("home", 0L).forGetter(t -> t.home),
                 Codec.BOOL.optionalFieldOf("back", false).forGetter(t -> t.back),
                 CompoundTag.CODEC.listOf().optionalFieldOf("animals", List.of()).forGetter(t -> t.animals),
-                Codec.STRING.optionalFieldOf("report", "").forGetter(t -> t.report))
+                Codec.STRING.optionalFieldOf("report", "").forGetter(t -> t.report),
+                Codec.LONG.optionalFieldOf("depart", -1L).forGetter(t -> t.depart),
+                net.minecraft.core.BlockPos.CODEC.listOf().optionalFieldOf("route", List.of()).forGetter(t -> t.route))
                 .apply(i, Trip::new));
 
         public final UUID to;
@@ -57,9 +59,19 @@ public final class Caravan {
         /** The pack animals, taken out of the world while away. */
         public final List<CompoundTag> animals;
         public String report;
+        /** When it sets off from the Town Hall, the members having gathered there since {@code left}. */
+        public final long depart;
+        /**
+         * The way, from the home Hall to the far one (the way back runs it backwards): where the caravan is at any
+         * tick follows from this and the trip's times alone, watched or not.
+         */
+        public final List<net.minecraft.core.BlockPos> route;
 
         public Trip(UUID to, String toName, List<Order> buy, Stock cargo, long coins, double valueOut, long left,
-                long arrive, long home, boolean back, List<CompoundTag> animals, String report) {
+                long arrive, long home, boolean back, List<CompoundTag> animals, String report, long depart,
+                List<net.minecraft.core.BlockPos> route) {
+            this.depart = depart < 0 ? left : depart;
+            this.route = List.copyOf(route);
             this.to = to;
             this.toName = toName;
             this.buy = List.copyOf(buy);

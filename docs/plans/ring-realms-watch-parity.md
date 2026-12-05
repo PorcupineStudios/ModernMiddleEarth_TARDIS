@@ -9,6 +9,11 @@ Aaron, 2026-12-04:
 > the entire time and letting it travel in a simulation. For all intents and purposes it should take the same time.
 > Same with work stations and production
 
+Status (2026-12-05): built. `sim/WorkLedger`, `sim/FieldClock`, `Fields.growSites`, `sim/CaravanBodies`,
+`ActivityGoal.caravan`; GameTests `ProfessionTests.quarryOwesTheSameWatchedOrNot` and
+`CaravanTests.caravanGathersAndIsSeenOnItsRoute`. Not yet watched in a real client: caravan bodies walking a
+whole route, and pack animals following them.
+
 ## The rule
 
 **Watching changes what you see, never what happens.** For every system with bodies (seen) and a simulation
@@ -65,5 +70,5 @@ and home. Where the caravan is at any tick follows from those times and the rout
    walk along it, and the caravan comes home at the same tick as an unwatched one.
 
 ## Settings (data)
-`colony.json` `sim.seen_backlog_days` (0.1); `trade.caravan.gather_hours` (1), `trade.caravan.catch_up` (24),
+`colony.json` `work.seen_backlog_days` (0.1); `trade.caravan.gather_hours` (1), `trade.caravan.catch_up` (24),
 `trade.caravan.lead_blocks` (3).

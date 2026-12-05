@@ -240,8 +240,14 @@ public final class Caravans {
             p.stateUntil = Long.MAX_VALUE;
         }
         long leg = legTicks(level, colony, dest, cap == 0 ? 0 : load / (double) cap);
-        c.trip = new Caravan.Trip(dest.id(), dest.name, buy, cargo, coins, valueOut, now, now + leg, 0, false,
-                animals, "");
+        long depart = now + (long) (settings().gatherHours() * ColonySim.DAY / 24);
+        List<BlockPos> route = new ArrayList<>();
+        route.add(colony.hall());
+        route.addAll(TradeRoutes.route(level, colony, dest).points());
+        route.add(dest.hall());
+        c.trip = new Caravan.Trip(dest.id(), dest.name, buy, cargo, coins, valueOut, now, depart + leg, 0, false,
+                animals, "", depart, route);
+        CaravanBodies.sent(level, colony, c);
         Chests.sync(level, colony);
         Events.log(level.getServer(), colony, Events.CARAVAN, null, c.name + " left for " + dest.name);
         return null;
@@ -326,6 +332,7 @@ public final class Caravans {
     /** Back home: the cargo and coin go into the stores, members back to work, animals back by the Hall. */
     static void home(ServerLevel level, Colony colony, Caravan c, Caravan.Trip t) {
         Colonies.get(level.getServer()).get(t.to).ifPresent(dest -> TradeRoutes.travelled(level, colony, dest));
+        CaravanBodies.home(level, colony, c);
         double valueIn = 0;
         for (Map.Entry<ResourceLocation, Integer> e : t.cargo.view().entrySet()) {
             colony.stock.add(e.getKey(), e.getValue());

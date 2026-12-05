@@ -24,6 +24,7 @@ public final class ColonyTicker {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Bodies.clear());
         FieldClock.register();
+        CaravanBodies.register();
     }
 
     private static void tick(MinecraftServer server) {
@@ -58,6 +59,7 @@ public final class ColonyTicker {
             if (colony.seen && now % Math.max(20, Defs.settings().logistics().syncTicks()) == 0) {
                 Chests.sync(level, colony);
             }
+            CaravanBodies.tick(level, colony, now);
             if (colony.seen && RRConfig.BODIES.get()) {
                 Bodies.sync(level, colony);
             } else if (colony.seen) {

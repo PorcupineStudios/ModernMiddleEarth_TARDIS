@@ -27,6 +27,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms shared routes (trunk paths, path budget) and real work (quarries dig, land yields what is really there, owed work done on arrival) | `docs/plans/ring-realms-real-work.md` |
 | Ring Realms workplace chests, storehouses and couriers (depots, requests and offers, round trips, chests mirrored) | `docs/plans/ring-realms-logistics.md` |
 | Ring Realms phase 4: markets the owner trades at (policies), regional goods per land, caravan prefabs in rules, roads and bridges | `docs/plans/ring-realms-trade.md` |
+| Ring Realms watch parity (core rule: watching changes nothing): one work ledger for bodies and the step, fields on one clock, caravans gathering and seen on their route | `docs/plans/ring-realms-watch-parity.md` |
 | Ring Realms player's-eye audit (2026-12-04): the experience so far, what holds it back, proposals from a first-hour fix to threats, visitors and earned prestige | `docs/plans/ring-realms-player-audit.md` |
 
 ## Tickets

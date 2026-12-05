@@ -47,7 +47,7 @@ public final class Bodies {
         Map<UUID, UUID> mine = BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>());
         mine.entrySet().removeIf(e -> {
             Entity body = level.getEntity(e.getValue());
-            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive && !c.state.equals(Caravans.AWAY)).orElse(false);
+            boolean keep = body != null && body.isAlive() && colony.colonist(e.getKey()).map(c -> c.alive).orElse(false);
             if (!keep && body != null) {
                 body.discard();
             }
@@ -79,6 +79,17 @@ public final class Bodies {
             level.addFreshEntity(body);
             mine.put(c.id(), body.getUUID());
         }
+    }
+
+    /** Hands a colonist's body over (to its caravan): this map forgets it. Gives the entity id, or null. */
+    public static UUID release(Colony colony, UUID colonist) {
+        Map<UUID, UUID> mine = BODIES.get(colony.id());
+        return mine == null ? null : mine.remove(colonist);
+    }
+
+    /** Takes a colonist's body back (from its caravan, home again). */
+    public static void adopt(Colony colony, UUID colonist, UUID body) {
+        BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>()).put(colonist, body);
     }
 
     /** The texture and arm model ("wide"/"slim") for a colonist. */

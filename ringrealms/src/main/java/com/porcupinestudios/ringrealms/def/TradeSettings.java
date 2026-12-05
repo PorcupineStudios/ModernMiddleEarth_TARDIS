@@ -57,10 +57,14 @@ public record TradeSettings(Market market, Caravans caravan, Routes routes) {
      * @param minDays shortest leg
      * @param coinShare share of the treasury a caravan takes to buy with
      * @param maxMembers most colonists in one caravan
+     * @param gatherHours hours the members and animals take to gather at the Town Hall before setting off
+     * @param catchUp watched, a caravan's bodies more than this many blocks from where its schedule puts it are put
+     *                there (a river, a cliff, a mob in the way): the schedule, not the pathfinder, decides
+     * @param leadBlocks watched, how far ahead of its scheduled place a caravan's bodies walk
      */
     public record Caravans(int carryPerMember, int carryPerAnimal, double blocksPerDay, double loadedSlowdown,
-            double minDays, double coinShare, int maxMembers) {
-        public static final Caravans DEFAULT = new Caravans(64, 256, 2400, 0.3, 0.1, 0.5, 8);
+            double minDays, double coinShare, int maxMembers, double gatherHours, double catchUp, double leadBlocks) {
+        public static final Caravans DEFAULT = new Caravans(64, 256, 2400, 0.3, 0.1, 0.5, 8, 1, 24, 3);
         public static final Codec<Caravans> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("carry_per_member", DEFAULT.carryPerMember).forGetter(Caravans::carryPerMember),
                 Codec.INT.optionalFieldOf("carry_per_animal", DEFAULT.carryPerAnimal).forGetter(Caravans::carryPerAnimal),
@@ -69,7 +73,10 @@ public record TradeSettings(Market market, Caravans caravan, Routes routes) {
                         .forGetter(Caravans::loadedSlowdown),
                 Codec.DOUBLE.optionalFieldOf("min_days", DEFAULT.minDays).forGetter(Caravans::minDays),
                 Codec.DOUBLE.optionalFieldOf("coin_share", DEFAULT.coinShare).forGetter(Caravans::coinShare),
-                Codec.INT.optionalFieldOf("max_members", DEFAULT.maxMembers).forGetter(Caravans::maxMembers))
+                Codec.INT.optionalFieldOf("max_members", DEFAULT.maxMembers).forGetter(Caravans::maxMembers),
+                Codec.DOUBLE.optionalFieldOf("gather_hours", DEFAULT.gatherHours).forGetter(Caravans::gatherHours),
+                Codec.DOUBLE.optionalFieldOf("catch_up", DEFAULT.catchUp).forGetter(Caravans::catchUp),
+                Codec.DOUBLE.optionalFieldOf("lead_blocks", DEFAULT.leadBlocks).forGetter(Caravans::leadBlocks))
                 .apply(i, Caravans::new));
     }
 

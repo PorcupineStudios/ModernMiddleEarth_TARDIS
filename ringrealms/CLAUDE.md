@@ -18,7 +18,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer`; `ColonistScreen` with `menu/ColonistMenu` and `net/ColonistView` (shift-right-click a colonist: Overview, Needs, Skills, Social, Inventory) |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: shift-right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear; `MarketTests`: buying and selling with coin and prices following supply, policies ruling taking and giving (Lord's due, No gifts, Tithe), barter credit and a debased coin; `RegionTests`: a land's crop sown only at home, a land's recipe run only there, its good cheap at home and dear away; `CaravanTests`: a caravan formed from chosen colonists is sent by a rule, sells and buys at another colony, and comes home with goods and profit; `RouteTests`: a route takes a road, a river blocks it, a Bridge plaque lets it cross, a broken deck blocks it again |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: shift-right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear; `MarketTests`: buying and selling with coin and prices following supply, policies ruling taking and giving (Lord's due, No gifts, Tithe), barter credit and a debased coin; `RegionTests`: a land's crop sown only at home, a land's recipe run only there, its good cheap at home and dear away; `CaravanTests`: a caravan formed from chosen colonists is sent by a rule, sells and buys at another colony, and comes home with goods and profit; `CaravanTests.caravanGathersAndIsSeenOnItsRoute`: gathering at the Hall, a viewer on the route sees its members, times unchanged; `ProfessionTests.quarryOwesTheSameWatchedOrNot`; `RouteTests`: a route takes a road, a river blocks it, a Bridge plaque lets it cross, a broken deck blocks it again |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -63,9 +63,17 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   fisheries its own loot table.
 - Caravans (`sim/Caravans`, `state/Caravan`): prefabs formed on the colony screen's Caravans tab (members with roles,
   pack animals near the Hall), read and sent by rule blocks `caravan` and `send_caravan` (or by hand on the tab).
-  Unwatched only for now: while out, members are in state `away` (no body, no work) and the animals are saved into
-  the trip and out of the world; at the far colony it sells and buys at that market's prices (coin exchanged by
-  value) and on return unloads into the stores. Leg time: the route's length at `blocks_per_day`.
+  A trip's times and route are fixed when it is sent: members gather at the Hall for `gather_hours`, walk out, trade
+  at the far colony's market prices (coin exchanged by value), walk back and unload into the stores. Members are in
+  state `away` (no work). Where the caravan is at any tick follows from the trip alone (`CaravanBodies.at`); a player
+  within `observe_radius` of that place sees its members and pack animals there for real (`sim/CaravanBodies`,
+  `ActivityGoal.caravan`), walking `lead_blocks` ahead and put back on schedule past `catch_up`; unwatched, the
+  animals are saved in the trip. Leg time: the route's length at `blocks_per_day`.
+- **Watching changes nothing** (Aaron, 2026-12-04, a core rule; plan `docs/plans/ring-realms-watch-parity.md`): a
+  site's owed work (`sim/WorkLedger`) is filled by the step at one rate watched or not; bodies only do owed work, and
+  past `seen_backlog_days` the step does the rest. Builders place only owed placements. Colony farms and forestries
+  grow by their site's clock only (`Fields.growSites`; `sim/FieldClock` stops the game's random growth there). Any
+  new seen/unseen system follows this, with a GameTest comparing the two.
 - Caravan routes (`sim/TradeRoutes`): A* between Town Halls over a grid of `routes.cell` blocks. Roads are cheap: the API's
   road providers (Middle-earth's map roads and road works, through `Providers.road`) or a loaded column topped with
   `#ringrealms:road_surface`. Water (a loaded column's real water, else `#ringrealms:water` biomes) is crossed only
@@ -94,7 +102,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (64 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (66 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.

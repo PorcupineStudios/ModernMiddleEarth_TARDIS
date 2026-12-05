@@ -137,6 +137,10 @@ public class ActivityGoal extends Goal {
             }
             openChest = null;
         }
+        if (c.state.equals(com.porcupinestudios.ringrealms.sim.Caravans.AWAY)) {
+            caravan(level, colony, c);
+            return;
+        }
         if (rescue(level, colony)) {
             return;
         }
@@ -380,6 +384,44 @@ public class ActivityGoal extends Goal {
         ItemStack has = body.getMainHandItem();
         if (!ItemStack.matches(has, want)) {
             body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, want);
+        }
+    }
+
+    /**
+     * Out with a caravan: walk a little ahead of where its schedule puts it, along its route; put down where the
+     * schedule says if fallen more than {@code catch_up} behind. The schedule, never the walking, decides the trip.
+     */
+    private void caravan(ServerLevel level, Colony colony, Colonist c) {
+        var car = com.porcupinestudios.ringrealms.sim.CaravanBodies.of(colony, c.id());
+        if (car == null) {
+            return;
+        }
+        body.setAnimation("");
+        hold(null);
+        if (body.isSleeping()) {
+            body.stopSleeping();
+        }
+        long now = level.getServer().overworld().getGameTime();
+        var s = Defs.settings().trade().caravan();
+        net.minecraft.world.phys.Vec3 at = com.porcupinestudios.ringrealms.sim.CaravanBodies.at(colony, car, now);
+        why = "caravan " + car.name;
+        if (body.distanceToSqr(at.x, body.getY(), at.z) > s.catchUp() * s.catchUp()) {
+            BlockPos g = com.porcupinestudios.ringrealms.sim.CaravanBodies.groundAt(level, at);
+            if (g != null) {
+                body.getNavigation().stop();
+                body.teleportTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5);
+            }
+            return;
+        }
+        if (--think > 0 && !body.getNavigation().isDone()) {
+            return;
+        }
+        think = 10;
+        net.minecraft.world.phys.Vec3 ahead = com.porcupinestudios.ringrealms.sim.CaravanBodies.at(colony, car,
+                now + com.porcupinestudios.ringrealms.sim.CaravanBodies.lead(car));
+        BlockPos g = com.porcupinestudios.ringrealms.sim.CaravanBodies.groundAt(level, ahead);
+        if (g != null && far(g, 1.5)) {
+            body.getNavigation().moveTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5, SPEED);
         }
     }
 

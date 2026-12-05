@@ -137,4 +137,74 @@ public final class CaravanTests {
         }
         h.succeed();
     }
+
+    /**
+     * Caravans you can watch ({@code docs/plans/ring-realms-watch-parity.md}): a caravan gathers at the Hall before it
+     * leaves; a viewer on its route sees its members there, put where its schedule says; they go when the viewer
+     * goes; and watching never moves its times.
+     */
+    @GameTest(template = "field", timeoutTicks = 400)
+    @SuppressWarnings("removal")
+    public static void caravanGathersAndIsSeenOnItsRoute(GameTestHelper h) {
+        ground(h, 44);
+        UUID owner = UUID.randomUUID();
+        Colony c = colony(h, owner);
+        ServerLevel level = h.getLevel();
+        Colony d = null;
+        net.minecraft.world.entity.player.Player viewer = null;
+        try {
+            d = bree(h, owner, 30, 30);
+            d.stock.add(EMERALD, 300);
+            long now = level.getGameTime();
+            settle(c, MAN, 3, now, RandomSource.create(95));
+            c.stock.add(WHEAT, 200);
+            Colonist merchant = c.living().get(0);
+            Colonist guard = c.living().get(1);
+            Map<UUID, String> members = new LinkedHashMap<>();
+            members.put(merchant.id(), Caravan.MERCHANT);
+            members.put(guard.id(), Caravan.GUARD);
+            check(Caravans.form(level, c, "Traders", members, 0) == null, "form refused");
+            String why = Caravans.send(level, c, "Traders", "Bree", java.util.List.of(new Caravan.Order(WHEAT, 100)),
+                    java.util.List.of(), now);
+            check(why == null, "send refused: " + why);
+            Caravan t = Caravans.find(c, "Traders").orElseThrow();
+            long depart = t.trip.depart;
+            long arrive = t.trip.arrive;
+            check(depart > now, "set off with no gathering");
+            var hall = net.minecraft.world.phys.Vec3.atBottomCenterOf(c.hall());
+            check(com.porcupinestudios.ringrealms.sim.CaravanBodies.at(c, t, now).distanceTo(hall) < 1,
+                    "not gathering at the Hall");
+            long mid = (depart + arrive) / 2;
+            var at = com.porcupinestudios.ringrealms.sim.CaravanBodies.at(c, t, mid);
+            check(at.distanceTo(hall) > 8, "halfway is still at the Hall: " + at);
+            // a viewer stands where it should be halfway: its members are there
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.stow(level, c, t);
+            viewer = h.makeMockServerPlayerInLevel();
+            viewer.teleportTo(at.x, h.absolutePos(new BlockPos(0, 1, 0)).getY(), at.z);
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.tick(level, c, mid);
+            check(com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t) == 2,
+                    "members shown: " + com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t));
+            var near = level.getEntitiesOfClass(com.porcupinestudios.ringrealms.body.ColonistEntity.class,
+                    new net.minecraft.world.phys.AABB(at.x - 4, at.y - 64, at.z - 4, at.x + 4, at.y + 320, at.z + 4),
+                    e -> c.id().equals(e.colonyId()));
+            check(near.size() == 2, near.size() + " members where the schedule puts the caravan");
+            // the viewer goes: so do the bodies; the trip's times never moved
+            viewer.discard();
+            viewer = null;
+            com.porcupinestudios.ringrealms.sim.CaravanBodies.tick(level, c, mid);
+            check(com.porcupinestudios.ringrealms.sim.CaravanBodies.shown(c, t) == 0, "bodies stayed unwatched");
+            check(t.trip.depart == depart && t.trip.arrive == arrive, "watching moved the trip's times");
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            check(t.home(), "not home a day later");
+        } finally {
+            if (viewer != null) {
+                viewer.discard();
+            }
+            end(h, c);
+            if (d != null) {
+                end(h, d);
+            }
+        }
+        h.succeed();
+    }
 }
