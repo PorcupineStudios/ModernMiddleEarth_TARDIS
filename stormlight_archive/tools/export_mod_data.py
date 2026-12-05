@@ -783,8 +783,17 @@ lang.update(sound_lang)
 write(os.path.join(DATA, "creature", "chull.json"), {
     "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
     "max_health": 40.0, "movement_speed": 0.16, "armor": 8.0, "knockback_resistance": 0.6, "step_height": 1.0,
-    "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5})
+    "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5,
+    "rig_above_height": 2.0})
 write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:rockbud"]})
+# big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
+write(os.path.join(DATA, "ringbearer", "navigation", "chull.json"), {
+    "min_height": 2.0, "step": 1.0, "crush": f"#{NS}:chull_crushes", "turn": 6.0, "sync_path": True})
+write(os.path.join(DATA, "tags", "block", "chull_crushes.json"), {"values": [
+    "#minecraft:leaves", "#minecraft:flowers", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern",
+    "minecraft:dead_bush", "minecraft:moss_carpet", f"{NS}:rockbud", f"{NS}:crem_layer", f"{NS}:azish_scrub",
+    f"{NS}:dead_prickletac", f"{NS}:shalebark_fan_rose", f"{NS}:shalebark_fan_ember", f"{NS}:shalebark_fan_gold",
+    f"{NS}:shalebark_fan_blue", f"{NS}:chasmvine"]})
 # chulls pull carts with the harness mod (data only: read if that mod is installed)
 write(os.path.join(RES, "data", "ringbearer_harness", "draught", "stormlight_chull.json"), {
     "entities": [f"{NS}:chull"], "tow_point": [0.0, 0.8, 1.4], "min_gap": 0.5, "max_gap": 3.0, "max_pull": 900.0,

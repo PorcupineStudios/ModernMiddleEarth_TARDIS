@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import org.joml.Matrix4d;
 import org.joml.Matrix4f;
@@ -104,7 +104,8 @@ public final class RigPose {
             RigSkeleton.Chain chain = sk.chains[ch];
             for (int i = 0; i < chain.bones().length; i++) {
                 float yaw = RigState.lerp(partial, state.prevChainYaw[ch][i], state.chainYaw[ch][i]) * awake;
-                Quaternionf q = new Quaternionf().rotationY(yaw).rotateX(chain.droop() * walk);
+                float bob = RigState.lerp(partial, state.prevChainPitch[ch][i], state.chainPitch[ch][i]) * awake;
+                Quaternionf q = new Quaternionf().rotationY(yaw).rotateX(chain.droop() * walk + bob);
                 int b = chain.bones()[i];
                 anim[b] = anim[b] == null ? q : anim[b].mul(q);
             }

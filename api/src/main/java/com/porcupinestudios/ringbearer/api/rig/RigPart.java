@@ -1,6 +1,5 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
-import com.porcupinestudios.lotrport.npc.RiggedNpc;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -20,16 +19,16 @@ import net.neoforged.neoforge.entity.PartEntity;
 /**
  * One hitbox of a rigged creature (head, body, a leg...), as the Ender Dragon's parts: arrows, swords and the
  * crosshair hit it, and the damage goes to the creature times the part's factor. It is moved every tick to where its
- * bone is. Unused slots (a rig with fewer parts than {@link RiggedNpc#MAX_PARTS}) are switched off.
+ * bone is. Unused slots (a rig with fewer parts than {@link RigDriver#MAX_PARTS}) are switched off.
  */
-public class RigPart extends PartEntity<RiggedNpc> {
+public class RigPart extends PartEntity<net.minecraft.world.entity.Mob> {
     private EntityDimensions size = EntityDimensions.scalable(0.1f, 0.1f);
     private boolean active;
     private boolean solid;
     private float damage = 1;
     private String partName = "";
 
-    public RigPart(RiggedNpc parent) {
+    public RigPart(net.minecraft.world.entity.Mob parent) {
         super(parent);
         noPhysics = true;
         refreshDimensions();
@@ -95,7 +94,7 @@ public class RigPart extends PartEntity<RiggedNpc> {
         if (!active || isInvulnerableTo(source)) {
             return false;
         }
-        return getParent().hurtPart(this, source, amount * damage);
+        return getParent() instanceof RigHost h && h.rig().hurtPart(this, source, amount * damage);
     }
 
     @Override

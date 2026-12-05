@@ -316,7 +316,7 @@ exactly like the Front Porch but are safe; the deep falls into Gollum's watery c
 Aaron: "make him sit on his throne typically, rarely but occasionally getting up and walking around ... the right size
 (pretty large) ... all animations smooth (getting in and out of his seat) ... walking paths for him on his throne
 platform ... respawn if killed or if he dies after 5 minutes". A boss fight comes later (start/stop hooks to call).
-- **The king**: NPC `great_goblin` on rig `goblin_king` (`converter/rig_models.py`, see `rig.md`: sitting), about 4.7
+- **The king**: NPC `great_goblin` on rig `goblin_king` (`converter/rig_models.py`, see `api/docs/rigs.md`: sitting), about 4.7
   blocks to the top of his head, hitbox 1.4 x 4.4, health 240, behaviour `throne`.
 - **The throne** (`ThronePiece`): a dais at the deck's far end (a step row, then a floor a block up, `daisHalf`
   either side), a seat of slabs a row deep (`throne_seat`, now dark oak slabs) with log arm rests, a back of logs

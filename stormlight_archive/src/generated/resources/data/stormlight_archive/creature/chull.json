@@ -9,5 +9,6 @@
   "panic_speed": 1.3,
   "wander_speed": 0.7,
   "tempt_speed": 1.0,
-  "clack_chance": 0.5
+  "clack_chance": 0.5,
+  "rig_above_height": 2.0
 }

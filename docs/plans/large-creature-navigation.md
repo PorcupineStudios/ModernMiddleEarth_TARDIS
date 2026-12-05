@@ -1,8 +1,8 @@
-# Large creature navigation (plan, 2026-12-05)
+# Large creature navigation (plan, 2026-12-05; phase 1 built the same day, `api/docs/large-navigation.md`)
 
 Pathfinding and movement for creatures from about 2 to 30 blocks: chulls up to 3 blocks, chasmfiends (Stormlight),
 dragons, stone giants and big ents (LOTR). Shared by every mod, so it lives in `api` (`navigation` package), like the
-other shared systems. LOTR's rigs (`lotr/docs/rig.md`: IK legs on the real ground, body tilt, multipart hitboxes) stay
+other shared systems. LOTR's rigs (`api/docs/rigs.md`: IK legs on the real ground, body tilt, multipart hitboxes) stay
 the look and the hitboxes; this plan is where the creature goes and how its body moves there.
 
 ## Why vanilla fails

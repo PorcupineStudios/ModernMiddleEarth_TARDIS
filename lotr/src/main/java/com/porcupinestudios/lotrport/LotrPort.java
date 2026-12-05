@@ -148,7 +148,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.net.FactionNet.register(modBus);
         com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
         com.porcupinestudios.lotrport.survival.BodyTemperature.register(modBus); // body temperature (temperature.md)
-        com.porcupinestudios.lotrport.rig.Rigs.register(modBus);
+        // rigs (data/<ns>/rig) are loaded and synced by the API (ringbearer_api rig/Rigs)
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);
         com.porcupinestudios.lotrport.land.LandEntities.register(modBus);
         com.porcupinestudios.lotrport.colony.members.Permissions.register();

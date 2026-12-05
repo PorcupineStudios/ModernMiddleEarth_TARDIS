@@ -218,6 +218,89 @@ SUBTITLES = {"ambient": "Chull thrums", "clack": "Chull clacks", "hurt": "Chull 
              "step": "Chull walks"}
 
 
+# ---------------------------------------------------------------- the rig, for chulls over two blocks tall
+def _rot(deg):
+    """Minecraft's part rotation (z, then y, then x: R = Rz Ry Rx), degrees."""
+    x, y, z = (math.radians(v) for v in deg)
+    rx = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]])
+    ry = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+    rz = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+def _rest():
+    """Each bone's rest transform (rotation, position) in model pixels, from the root down."""
+    out = {}
+    for b in BONES:
+        r = _rot(b["rotation"])
+        if b["parent"] is None:
+            out[b["name"]] = (r, np.array(b["pivot"], float))
+        else:
+            pr, pp = out[b["parent"]]
+            out[b["name"]] = (pr @ r, pp + pr @ np.array(b["pivot"], float))
+    return out
+
+
+def rig_json():
+    """The same bones as a rig ({@code data/stormlight_archive/rig/chull.json}, the API's RigDef): absolute pivots,
+    the legs for IK with their rest foot tips, a tripod gait, springy tail and antennae, part hitboxes, the clack."""
+    rest = _rest()
+    absolute = {}
+    for b in BONES:                       # Blockbench pivots: the sum of offsets, unrotated
+        absolute[b["name"]] = (np.array(b["pivot"], float) if b["parent"] is None
+                               else absolute[b["parent"]] + np.array(b["pivot"], float))
+    bones = {}
+    for b in BONES:
+        bones[b["name"]] = {**({"parent": b["parent"]} if b["parent"] else {}),
+                            "pivot": [round(float(v), 3) for v in absolute[b["name"]]],
+                            "rotation": b["rotation"],
+                            "cubes": [{"uv": x["uv"], "origin": x["origin"], "size": x["size"]} for x in b["boxes"]]}
+    legs = []
+    for side in ("left", "right"):
+        for i in range(3):
+            r, p = rest[f"shin_{side}_{i}"]
+            tip = p + r @ np.array([0, 7, 0], float)
+            group = 0 if (side == "left") == (i % 2 == 0) else 1      # tripods: L0 R1 L2 / R0 L1 R2
+            legs.append({"upper": f"leg_{side}_{i}", "lower": f"shin_{side}_{i}",
+                         "foot": [round(float(tip[0]), 2), 24.0, round(float(tip[2]), 2)], "group": group,
+                         "spread": 1.15})
+    clack = {"ticks": 18, "lock": False, "keys": [
+        {"t": 0, "pose": {}},
+        {"t": 3, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0], "jaw_left": [45, 0, 0], "jaw_right": [45, 0, 0]}},
+        {"t": 5, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0]}},
+        {"t": 7, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0], "jaw_left": [45, 0, 0], "jaw_right": [45, 0, 0]}},
+        {"t": 9, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0]}},
+        {"t": 11, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0], "jaw_left": [45, 0, 0], "jaw_right": [45, 0, 0]}},
+        {"t": 13, "pose": {"arm_left": [-25, 0, 0], "arm_right": [-25, 0, 0]}},
+        {"t": 18, "pose": {}}]}
+    return {
+        "_comment": "Written by stormlight_archive/tools/chull.py: the chull's rig, used once a chull is over two blocks tall.",
+        "texture": [TEX_W, TEX_H], "scale": 1.0, "bones": bones, "body": "body", "look": "head", "legs": legs,
+        "gait": {"step_distance": 0.45, "step_ticks": 6, "step_height": 0.18, "lead": 3, "reach_up": 0.7,
+                 "reach_down": 1.2, "max_tilt": 18, "body_spring": 0.28, "heavy": 0.35, "stomp": 0, "overlap": 0.6},
+        "sways": [{"bone": "mandible_left", "axis": "y", "amount": 8, "speed": 0.5},
+                  {"bone": "mandible_right", "axis": "y", "amount": -8, "speed": 0.5},
+                  {"bone": "jaw_left", "axis": "x", "amount": 6, "speed": 0.07, "phase": 0},
+                  {"bone": "jaw_right", "axis": "x", "amount": 6, "speed": 0.07, "phase": 2},
+                  {"bone": "eyestalk_left", "axis": "z", "amount": 6, "speed": 0.06},
+                  {"bone": "eyestalk_right", "axis": "z", "amount": 6, "speed": 0.06, "phase": 2.3},
+                  {"bone": "body", "axis": "x", "amount": 1, "speed": 0.08, "walk": 0}],
+        "chains": [{"bones": ["tail1", "tail2", "tail3"], "drag": 0.5, "stiffness": 0.12, "droop": 2,
+                    "wobble": 0.55, "bounce": 4},
+                   {"bones": ["antenna_left"], "drag": 0.9, "stiffness": 0.1, "wobble": 0.9, "bounce": 8},
+                   {"bones": ["antenna_right"], "drag": 0.9, "stiffness": 0.1, "wobble": 0.9, "bounce": 8},
+                   {"bones": ["arm_left", "forearm_left"], "drag": 0.3, "stiffness": 0.2, "wobble": 0.4, "bounce": 2},
+                   {"bones": ["arm_right", "forearm_right"], "drag": 0.3, "stiffness": 0.2, "wobble": 0.4, "bounce": 2}],
+        "parts": [{"name": "shell", "bone": "body", "center": [0, 6, 0], "width": 1.3, "height": 0.9, "solid": True},
+                  {"name": "head", "bone": "head", "center": [0, 9, -13], "width": 0.7, "height": 0.6, "damage": 1.2},
+                  {"name": "claw_left", "bone": "pincer_left", "center": [-9, 12, -24], "width": 0.5, "height": 0.4,
+                   "damage": 0.6},
+                  {"name": "claw_right", "bone": "pincer_right", "center": [9, 12, -24], "width": 0.5, "height": 0.4,
+                   "damage": 0.6},
+                  {"name": "tail", "bone": "tail2", "center": [0, 9, 14], "width": 0.8, "height": 0.5}],
+        "actions": {"clack": clack}}
+
+
 def export(res):
     rng = np.random.default_rng(1847)
     assets = os.path.join(res, "assets", NS)
@@ -230,6 +313,9 @@ def export(res):
                      for b in BONES]}
     with open(os.path.join(assets, "models", "entity", "chull.json"), "w") as f:
         json.dump(rig, f, indent=1)
+    os.makedirs(os.path.join(res, "data", NS, "rig"), exist_ok=True)
+    with open(os.path.join(res, "data", NS, "rig", "chull.json"), "w") as f:
+        json.dump(rig_json(), f, indent=1)
     img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
     paint(img, rng)
     os.makedirs(os.path.join(assets, "textures", "entity"), exist_ok=True)

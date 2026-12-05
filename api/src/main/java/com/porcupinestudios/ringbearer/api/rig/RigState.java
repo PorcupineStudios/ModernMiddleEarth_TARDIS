@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import org.joml.Matrix4d;
 import org.joml.Vector3d;
@@ -75,9 +75,19 @@ public final class RigState {
     /** Per chain, per bone: yaw bend (radians), this tick and the last. */
     public final float[][] chainYaw;
     public final float[][] prevChainYaw;
+    /** Per chain, per bone: pitch bend from the body's bounce (radians), this tick and the last. */
+    public final float[][] chainPitch;
+    public final float[][] prevChainPitch;
+    /** Spring speeds (radians a tick), for chains with wobble or bounce. */
+    private final float[][] chainYawV;
+    private final float[][] chainPitchV;
+    private double lastY = Double.NaN;
+    private double lastVy;
     public float walk;
     public float prevWalk;
     private float lastYaw = Float.NaN;
+    /** How far a heavy footfall has pushed the body down (blocks at scale 1), springing back over a few ticks. */
+    private float thump;
     private int lastGroup = -1;
     private int stillTicks;
 
@@ -87,11 +97,21 @@ public final class RigState {
         for (int i = 0; i < legs.length; i++) {
             legs[i] = new LegState();
         }
-        chainYaw = new float[skeleton.chains.length][];
-        prevChainYaw = new float[skeleton.chains.length][];
-        for (int i = 0; i < chainYaw.length; i++) {
-            chainYaw[i] = new float[skeleton.chains[i].bones().length];
-            prevChainYaw[i] = new float[chainYaw[i].length];
+        int nc = skeleton.chains.length;
+        chainYaw = new float[nc][];
+        prevChainYaw = new float[nc][];
+        chainPitch = new float[nc][];
+        prevChainPitch = new float[nc][];
+        chainYawV = new float[nc][];
+        chainPitchV = new float[nc][];
+        for (int i = 0; i < nc; i++) {
+            int n = skeleton.chains[i].bones().length;
+            chainYaw[i] = new float[n];
+            prevChainYaw[i] = new float[n];
+            chainPitch[i] = new float[n];
+            prevChainPitch[i] = new float[n];
+            chainYawV[i] = new float[n];
+            chainPitchV[i] = new float[n];
         }
     }
 
@@ -109,6 +129,7 @@ public final class RigState {
         prevWalk = walk;
         for (int c = 0; c < chainYaw.length; c++) {
             System.arraycopy(chainYaw[c], 0, prevChainYaw[c], 0, chainYaw[c].length);
+            System.arraycopy(chainPitch[c], 0, prevChainPitch[c], 0, chainPitch[c].length);
         }
         walk += (body.walk - walk) * 0.3f;
         stillTicks = body.walk < 0.05f ? stillTicks + 1 : 0;
@@ -158,6 +179,7 @@ public final class RigState {
             if (l.t >= 1) {
                 l.stepping = false;
                 l.foot.set(l.to);
+                thump += g.heavy() * 0.05f; // weight: the body sinks a little onto a heavy foot
                 if (footfall != null) {
                     footfall.landed(i, l.foot.x, l.foot.y, l.foot.z);
                 }
@@ -320,7 +342,8 @@ public final class RigState {
             wantRoll = (float) Math.atan2(left / nl - right / nr, sk.leftRightX);
         }
         float k = g.bodySpring();
-        lift += (wantLift - lift) * k;
+        thump *= 0.55f;
+        lift += (wantLift - thump - lift) * k;
         pitch += (clamp(wantPitch, max) - pitch) * k;
         roll += (clamp(wantRoll, max) - roll) * k;
     }
@@ -331,12 +354,33 @@ public final class RigState {
         }
         float turn = (float) Math.toRadians(wrap(body.yaw - lastYaw));
         lastYaw = body.yaw;
+        // the body's vertical speed change this tick (its bounce), blocks a tick per tick
+        double vy = Double.isNaN(lastY) ? 0 : body.y + lift * body.scale - lastY;
+        double accel = vy - lastVy;
+        lastY = body.y + lift * body.scale;
+        lastVy = vy;
         for (int c = 0; c < chainYaw.length; c++) {
             RigSkeleton.Chain ch = skeleton.chains[c];
             float[] a = chainYaw[c];
+            if (ch.wobble() <= 0 && ch.bounce() == 0) { // the plain lag: no momentum
+                for (int i = 0; i < a.length; i++) {
+                    a[i] = a[i] * (1 - ch.stiffness()) - turn * ch.drag() * (i + 1) / a.length;
+                    a[i] = clamp(a[i], 1.2f);
+                }
+                continue;
+            }
+            // a damped spring per bone: stiffness pulls it home, damping falls as wobble rises, so it overshoots
+            float k = ch.stiffness();
+            float damp = 2 * (float) Math.sqrt(k) * (1 - 0.85f * Math.min(1, ch.wobble()));
+            float[] v = chainYawV[c];
+            float[] p = chainPitch[c];
+            float[] pv = chainPitchV[c];
             for (int i = 0; i < a.length; i++) {
-                a[i] = a[i] * (1 - ch.stiffness()) - turn * ch.drag() * (i + 1) / a.length;
-                a[i] = clamp(a[i], 1.2f);
+                float share = (i + 1f) / a.length;
+                v[i] += -k * a[i] - damp * v[i] - turn * ch.drag() * share * k * 4;
+                a[i] = clamp(a[i] + v[i], 1.2f);
+                pv[i] += -k * p[i] - damp * pv[i] + (float) (accel * ch.bounce() * share * 20);
+                p[i] = clamp(p[i] + pv[i], 0.9f);
             }
         }
     }

@@ -380,4 +380,80 @@ public final class WorldTests {
         chull.clack();
         helper.succeedWhen(() -> helper.assertTrue(chull.isAlive(), "the chull died"));
     }
+
+    /** A chull of the given size standing on a stone floor across the test area, at a relative position. */
+    private static com.porcupinestudios.stormlight.entity.Chull bigChull(GameTestHelper helper, double scale, BlockPos at) {
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        com.porcupinestudios.stormlight.entity.Chull chull =
+                helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), at);
+        chull.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(scale);
+        chull.refreshDimensions();
+        return chull;
+    }
+
+    /**
+     * A big chull (2.1 blocks tall, so on the rig and the large navigation) crosses a field of boulders and a hedge of
+     * leaves to a spot on the far side: it steps over the boulders (its step grows with it) and crushes the leaves on
+     * its way (mobGriefing), and its rig is in use. A small chull stays on vanilla's navigation.
+     */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void bigChullCrossesBouldersAndCrushesAHedge(GameTestHelper helper) {
+        com.porcupinestudios.stormlight.entity.Chull chull = bigChull(helper, 1.3, new BlockPos(3, 2, 2));
+        for (int[] b : new int[][] {{6, 4}, {9, 5}, {4, 6}, {11, 3}, {7, 11}, {12, 12}, {3, 12}}) {
+            helper.setBlock(new BlockPos(b[0], 2, b[1]), net.minecraft.world.level.block.Blocks.COBBLESTONE);
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int y = 2; y <= 3; y++) {
+                helper.setBlock(new BlockPos(x, y, 8), net.minecraft.world.level.block.Blocks.OAK_LEAVES
+                        .defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+            }
+        }
+        BlockPos target = helper.absolutePos(new BlockPos(12, 2, 13));
+        helper.assertTrue(chull.large(), "a 2.1-block chull should count as large: " + chull.standingHeight());
+        com.porcupinestudios.stormlight.entity.Chull small = helper.spawn(
+                com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), new BlockPos(13, 2, 2));
+        helper.assertTrue(!small.large(), "a small chull shouldn't be on the rig");
+        helper.onEachTick(() -> {
+            if (chull.getNavigation().isDone()) {
+                chull.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.2);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(chull.rig().skeleton() != null, "the big chull has no rig");
+            int leaves = 0;
+            for (int x = 0; x < 16; x++) {
+                leaves += helper.getBlockState(new BlockPos(x, 2, 8)).is(net.minecraft.tags.BlockTags.LEAVES) ? 1 : 0;
+            }
+            helper.assertTrue(leaves < 16, "it hasn't crushed any of the hedge");
+            double d = chull.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(target));
+            helper.assertTrue(d < 2.5, "still " + String.format("%.1f", d) + " blocks from the far side");
+        });
+    }
+
+    /** Paths for a big chull across the test area stay cheap: 100 of them within 2 seconds. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void bigChullPathsStayCheap(GameTestHelper helper) {
+        com.porcupinestudios.stormlight.entity.Chull chull = bigChull(helper, 1.6, new BlockPos(2, 2, 2));
+        for (int x = 3; x < 14; x += 3) {
+            for (int z = 3; z < 14; z += 4) {
+                helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.COBBLESTONE);
+            }
+        }
+        BlockPos target = helper.absolutePos(new BlockPos(13, 2, 13));
+        helper.runAfterDelay(10, () -> { // once it stands on the floor (a mob in the air can't path)
+            long start = System.nanoTime();
+            int found = 0;
+            for (int i = 0; i < 100; i++) {
+                found += chull.getNavigation().createPath(target, 0) != null ? 1 : 0;
+            }
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            helper.assertTrue(found == 100, "only " + found + " of 100 paths found");
+            helper.assertTrue(ms < 2000, "100 paths took " + ms + " ms");
+            helper.succeed();
+        });
+    }
 }

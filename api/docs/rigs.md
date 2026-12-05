@@ -1,7 +1,25 @@
 # Rigs: procedural animation for big creatures
 
-Read when touching `rig/`, `npc/RiggedNpc`, `client/RigRenderer` or a `data/<ns>/rig/*.json` file.
-Proposal agreed with Aaron 2026-11-16: https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX
+Read when touching the API's `rig/` (`RigDef`, `RigSkeleton`, `RigState`, `RigPose`, `Ik`, `RigVoxels`, `RigPart`,
+`Rigs`, `RigDriver`, `RigHost`), `client/rig/RigRenderer`, a mob that uses them (LOTR's `npc/RiggedNpc`, the Stormlight
+Archive's `entity/Chull`) or a `data/<ns>/rig/*.json` file. Proposal agreed with Aaron 2026-11-16:
+https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX
+
+## In the API (since 2026-12-05)
+Moved from the LOTR port so every mod's big creatures share it (Aaron 2026-12-05). The logic that was in `RiggedNpc`
+is `RigDriver`; a mob implements `RigHost` (its driver, which rig it uses now, a synced float state by name, who its
+allies are) and forwards a handful of methods (the driver's class comment lists them: part ids, parts, tick,
+dimensions, culling box, pushing, collisions). `Rigs` loads `data/<ns>/rig/*.json` for every mod and syncs it
+(payload `ringbearer_api:rigs`); a mob finds its rig by id (`Rigs.byId`) or by type (`Rigs.forType`, LOTR's
+`npc_types`). `RigRenderer` (API client) draws any `RigHost`; a mod's renderer calls `RigRenderer.draw` and falls back to
+its own model when it returns false. LOTR's `RiggedNpc` is now a thin `RigHost` keeping its old method names, and the
+rig unit test stays in LOTR (`lotr/src/test/.../api/rig/RigTest`, the rig's package) because it checks LOTR's rigs.
+- Springs (2026-12-05): a chain's `wobble` (0..1) makes it a damped spring with momentum, overshooting and swinging
+  back after a turn; `bounce` pitches it against the body's rise and fall (each heavy step, a landing). A heavy gait
+  sinks the body a little onto each landing foot. Old rigs (no wobble or bounce) move as before.
+- Used by: LOTR's spiders, mûmak, dragon, stone giant and Great Goblin; chulls over two blocks tall
+  (`data/stormlight_archive/rig/chull.json`, written by `stormlight_archive/tools/chull.py`).
+- Moving big creatures (pathfinding, crushing, the client steering along the path): `large-navigation.md`.
 
 ## How it fits
 - A rig file `data/<ns>/rig/<name>.json` (`RigDef`, reloads with /reload, synced to clients by `Rigs.Sync` on join and

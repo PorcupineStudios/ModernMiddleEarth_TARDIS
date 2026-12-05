@@ -13,5 +13,6 @@ public final class ApiConfigScreen {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
         MapKey.register(modBus);
+        com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.init();
     }
 }

@@ -50,6 +50,6 @@ session and ask for it to be saved).
 | TARDIS code architecture and hooks | https://claude.ai/artifact/ELT5R1mp3XythfpsNpyKJE | `docs/plans/tardis-architecture.md` |
 | LOTR class map | https://claude.ai/artifact/KqhSSTCuKXGuwKHBoYJdcu | `docs/plans/lotr-class-map.md` |
 | RingRealms colonies (referenced by `lotr/docs/colonies.md`) | https://claude.ai/artifact/VLwZ5N7pkVMJW4PCYXh41G | `docs/plans/colonies-design.md` |
-| Creature rigs proposal (referenced by `lotr/docs/rig.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
+| Creature rigs proposal (referenced by `api/docs/rigs.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
 
 When one is copied in, move its row to the table above and point the CLAUDE.md or doc that links it at the file.

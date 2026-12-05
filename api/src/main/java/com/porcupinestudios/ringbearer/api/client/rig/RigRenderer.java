@@ -1,14 +1,15 @@
-package com.porcupinestudios.lotrport.client;
+package com.porcupinestudios.ringbearer.api.client.rig;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.porcupinestudios.lotrport.npc.RiggedNpc;
-import com.porcupinestudios.lotrport.rig.RigDef;
-import com.porcupinestudios.lotrport.rig.RigPose;
-import com.porcupinestudios.lotrport.rig.RigSkeleton;
-import com.porcupinestudios.lotrport.rig.RigState;
-import com.porcupinestudios.lotrport.rig.RigVoxels;
+import com.porcupinestudios.ringbearer.api.rig.RigDriver;
+import com.porcupinestudios.ringbearer.api.rig.RigHost;
+import com.porcupinestudios.ringbearer.api.rig.RigDef;
+import com.porcupinestudios.ringbearer.api.rig.RigPose;
+import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
+import com.porcupinestudios.ringbearer.api.rig.RigState;
+import com.porcupinestudios.ringbearer.api.rig.RigVoxels;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +40,9 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Draws a {@link RiggedNpc}: each bone's boxes under the matrix its rig pose gives (legs reaching for the feet the rig
- * planted), in the NPC's skin. Also the client side of footfalls: step sound, dust and, for heavy creatures, a camera
+ * Draws any mob on a rig ({@link RigHost}, {@link RigDriver}): each bone's boxes under the matrix its rig pose gives
+ * (legs reaching for the feet the rig planted), in the mob's skin. A mod's renderer calls {@link #draw} and falls back
+ * to its own model when it returns false. Also the client side of footfalls: step sound, dust and, for heavy creatures, a camera
  * shake that fades with distance.
  */
 public final class RigRenderer {
@@ -54,7 +56,7 @@ public final class RigRenderer {
     private RigRenderer() {}
 
     public static void init() {
-        RiggedNpc.clientFootfall = RigRenderer::footfall;
+        RigDriver.clientFootfall = RigRenderer::footfall;
         NeoForge.EVENT_BUS.addListener(RigRenderer::camera);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             shakePrev = shake;
@@ -63,18 +65,19 @@ public final class RigRenderer {
     }
 
     /** Draws it; false when it has no rig on this side (the caller falls back to the creature model). */
-    public static boolean draw(RiggedNpc npc, ResourceLocation texture, float partial, PoseStack stack,
-            MultiBufferSource buffers, int light) {
-        RigSkeleton sk = npc.skeleton();
-        RigState state = npc.rigState();
-        RigPose pose = npc.renderPose();
+    public static <T extends net.minecraft.world.entity.LivingEntity & RigHost> boolean draw(T npc,
+            ResourceLocation texture, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+        RigDriver rig = npc.rig();
+        RigSkeleton sk = rig.skeleton();
+        RigState state = rig.rigState();
+        RigPose pose = rig.renderPose();
         if (sk == null || state == null || pose == null) {
             return false;
         }
-        RigState.Body body = npc.body(partial);
-        float u = sk.def.hide().isPresent() ? npc.hideProgress(partial) : 0;
-        if (u > RiggedNpc.CROUCH) { // settling into (or breaking out of) its blocks
-            float v = (u - RiggedNpc.CROUCH) / (1 - RiggedNpc.CROUCH);
+        RigState.Body body = rig.body(partial);
+        float u = sk.def.hide().isPresent() ? rig.hideProgress(partial) : 0;
+        if (u > RigDriver.CROUCH) { // settling into (or breaking out of) its blocks
+            float v = (u - RigDriver.CROUCH) / (1 - RigDriver.CROUCH);
             drawVoxels(sk, body.yaw, v >= 1 ? 1 : 0.55f + 0.45f * v * v * (3 - 2 * v), stack, buffers, light);
             if (v >= 1) {
                 return true;
@@ -180,7 +183,7 @@ public final class RigRenderer {
                     if (out[b] == null) {
                         out[b] = new TextureAtlasSprite[cubes.size()];
                     }
-                    out[b][c] = shapes.getParticleIcon(RiggedNpc.block(cubes.get(c).block().get()));
+                    out[b][c] = shapes.getParticleIcon(RigDriver.block(cubes.get(c).block().get()));
                 }
             }
         }
@@ -196,7 +199,7 @@ public final class RigRenderer {
         RigVoxels vox = sk.voxels();
         BlockState[] states = new BlockState[vox.blocks.size()];
         for (int i = 0; i < states.length; i++) {
-            states[i] = RiggedNpc.block(vox.blocks.get(i));
+            states[i] = RigDriver.block(vox.blocks.get(i));
         }
         var blocks = Minecraft.getInstance().getBlockRenderer();
         stack.pushPose();
@@ -240,7 +243,7 @@ public final class RigRenderer {
         return out;
     }
 
-    private static void footfall(RiggedNpc.Footfall f) {
+    private static void footfall(RigDriver.Footfall f) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
@@ -252,8 +255,8 @@ public final class RigRenderer {
         }
         float volume = Math.min(2f, 0.15f + 0.25f * f.scale() * (1 + f.heavy()));
         float pitch = Math.max(0.4f, 1.1f - 0.12f * f.scale() - 0.3f * f.heavy());
-        var sound = ground.getSoundType(mc.level, below, f.npc()).getStepSound();
-        mc.level.playLocalSound(f.x(), f.y(), f.z(), sound, SoundSource.HOSTILE, volume, pitch, false);
+        var sound = ground.getSoundType(mc.level, below, f.mob()).getStepSound();
+        mc.level.playLocalSound(f.x(), f.y(), f.z(), sound, f.mob().getSoundSource(), volume, pitch, false);
         int dust = (int) (f.heavy() * 8 + (f.scale() > 2 ? 2 : 0));
         for (int i = 0; i < dust; i++) {
             double a = mc.level.random.nextDouble() * Math.PI * 2;

@@ -15,6 +15,17 @@ public class ChullRenderer extends MobRenderer<Chull, ChullModel> {
         super(context, new ChullModel(context.bakeLayer(ChullModel.LAYER)), 1.1f);
     }
 
+    /** A big chull is drawn on its rig; a small one with the plain model. */
+    @Override
+    public void render(Chull chull, float yaw, float partialTick, PoseStack pose,
+                       net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+        if (com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.draw(chull, TEXTURE, partialTick, pose, buffers,
+                light)) {
+            return;
+        }
+        super.render(chull, yaw, partialTick, pose, buffers, light);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(Chull chull) {
         return TEXTURE;

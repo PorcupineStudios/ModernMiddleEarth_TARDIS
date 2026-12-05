@@ -133,7 +133,7 @@ public final class LotrClient {
         HudNet.bonusHandler = AlignmentPopups::receive;
         HudNet.drainHandler = LotrHud::drain;
         com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;
-        RigRenderer.init();
+        // rig drawing and footfalls: the API (ringbearer_api client/rig/RigRenderer)
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;
         com.porcupinestudios.lotrport.colony.members.HallNet.hallHandler = HallScreen::show;
         com.porcupinestudios.lotrport.colony.work.LedgerNet.citizenHandler = CitizenScreen::show;

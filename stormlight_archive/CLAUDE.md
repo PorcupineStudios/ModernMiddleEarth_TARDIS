@@ -59,6 +59,10 @@ there). Never add a texture without its licence and author.
   class only animates named bones. Chulls: docile, slow, armoured; eat and breed on `#stormlight_archive:chull_food`
   (rockbuds); spawn by biome (`CREATURES` in the export) on bare rock in daylight; pull carts with the harness mod
   (`data/ringbearer_harness/draught/stormlight_chull.json`). Film them: `devscripts/chull_shots.txt`.
+  Over `rig_above_height` (2 blocks; their size is the `minecraft:generic.scale` attribute) chulls use the API's rig
+  (`data/stormlight_archive/rig/chull.json`, from `tools/chull.py`) and large navigation
+  (`data/stormlight_archive/ringbearer/navigation/chull.json`): `api/docs/rigs.md`, `api/docs/large-navigation.md`.
+  Film them: `devscripts/big_chull_shots.txt`.
 - **World type** "Roshar" (`stormlight_archive:roshar` preset): the overworld is Roshar. In other worlds Roshar and
   Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
 

@@ -1,8 +1,8 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -24,9 +24,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The rig folder ({@code data/<ns>/rig/*.json}, {@link RigDef}): loaded on the server, reloaded with /reload, and sent
- * to every client on join and reload (a dedicated client has no data packs). Each side keeps its own copy, so a
- * single-player client and its server never share a skeleton.
+ * The rig folder ({@code data/<ns>/rig/*.json}, {@link RigDef}), for every mod's rigged creatures: loaded on the
+ * server, reloaded with /reload, and sent to every client on join and reload (a dedicated client has no data packs).
+ * Each side keeps its own copy, so a single-player client and its server never share a skeleton. A creature finds its
+ * rig by id ({@link #byId}) or, as LOTR's NPCs do, by the type named in the rig's {@code npc_types} ({@link #forType}).
  */
 public final class Rigs {
     private static final CodecJsonLoader<RigDef> LOADER = new CodecJsonLoader<>("rig", RigDef.CODEC) {
@@ -86,6 +87,12 @@ public final class Rigs {
         return id == null ? null : s.byId.get(id);
     }
 
+    /** A rig by id on this side ({@code stormlight_archive:chull} is {@code data/stormlight_archive/rig/chull.json}). */
+    @Nullable
+    public static RigSkeleton byId(Level level, ResourceLocation id) {
+        return side(level.isClientSide).byId.get(id);
+    }
+
     /** Whether an NPC type is drawn on a rig (server: decides which entity a spawn becomes). */
     public static boolean rigged(ResourceLocation npcType) {
         return server.byType.containsKey(npcType);
@@ -132,7 +139,7 @@ public final class Rigs {
 
     /** Every rig as JSON text, by id. */
     public record Sync(Map<String, String> json) implements CustomPacketPayload {
-        public static final Type<Sync> TYPE = new Type<>(LotrPort.id("rigs"));
+        public static final Type<Sync> TYPE = new Type<>(RingBearerApi.id("rigs"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = ByteBufCodecs
                 .<RegistryFriendlyByteBuf, String, String, Map<String, String>>map(LinkedHashMap::new,
                         ByteBufCodecs.STRING_UTF8, ByteBufCodecs.stringUtf8(1 << 20))

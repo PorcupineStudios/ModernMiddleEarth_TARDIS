@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +13,9 @@ import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** The rig maths: IK lengths and reach, rest pose, stepping in turns, and the body following the ground. */
+/**
+ * Kept in the LOTR mod (same package as the rig, in the API) because it checks LOTR's shipped rigs and boss data too.
+ * The rig maths: IK lengths and reach, rest pose, stepping in turns, and the body following the ground. */
 class RigTest {
     /** An eight-legged body like LOTR's spider: hips at y 17, femur 10 px out, tibia 7 px down to the ground. */
     static RigDef spider() {
@@ -156,7 +158,7 @@ class RigTest {
     void chainsLagBehindTurns() {
         RigDef d = spider();
         RigDef withTail = new RigDef(d.npcTypes(), d.texture(), d.scale(), d.scaleState(), d.bones(), d.body(),
-                d.look(), d.legs(), d.gait(), d.sways(), List.of(new RigDef.Chain(List.of("thorax"), 0.5f, 0.2f, 0)),
+                d.look(), d.legs(), d.gait(), d.sways(), List.of(new RigDef.Chain(List.of("thorax"), 0.5f, 0.2f, 0, 0, 0)),
                 d.parts(), d.hide(), d.seat(), d.actions(), d.flinch());
         RigState state = new RigState(new RigSkeleton(withTail));
         RigState.Body body = new RigState.Body();
@@ -168,6 +170,30 @@ class RigTest {
             state.tick(body, FLAT, null);
         }
         assertEquals(0f, state.chainYaw[0][0], 1e-3f, "and it settles");
+    }
+
+    /** A springy chain (wobble) overshoots past straight after a turn, swings back and still settles. */
+    @Test
+    void wobblyChainsOvershootAndSettle() {
+        RigDef d = spider();
+        RigDef withTail = new RigDef(d.npcTypes(), d.texture(), d.scale(), d.scaleState(), d.bones(), d.body(),
+                d.look(), d.legs(), d.gait(), d.sways(),
+                List.of(new RigDef.Chain(List.of("thorax"), 0.5f, 0.2f, 0, 0.8f, 0)),
+                d.parts(), d.hide(), d.seat(), d.actions(), d.flinch());
+        RigState state = new RigState(new RigSkeleton(withTail));
+        RigState.Body body = new RigState.Body();
+        state.tick(body, FLAT, null);
+        body.yaw = 30;
+        state.tick(body, FLAT, null);
+        float most = 0;
+        float least = 0;
+        for (int t = 0; t < 200; t++) {
+            state.tick(body, FLAT, null);
+            most = Math.max(most, state.chainYaw[0][0]);
+            least = Math.min(least, state.chainYaw[0][0]);
+        }
+        assertTrue(least < 0 && most > 0.02f, "it swings both ways: " + least + " .. " + most);
+        assertEquals(0f, state.chainYaw[0][0], 1e-3f, "and settles");
     }
 
     /** The stone giant's hide pile is its own crouched boxes in blocks, and the crouch poses cleanly. */

@@ -39,7 +39,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
 | Boss fights: start/stop hooks and events, `/lotr_boss`, attacks, the climbing horde, staggers (the Great Goblin) | `boss-fights.md` |
 | Chases out of goblin towns: start/stop hooks and events, `/lotr_chase`, waves, leaping and climbing hunters, cut bridges | `chases.md` |
-| Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |
+| Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs (in the API since 2026-12-05): `api/docs/rigs.md` (repo root) |
 | Animals and their spawning, mounts and NPC riders, Rhosgobel rabbits, the harness mod's hooks | `animals-mounts.md` |
 | LOTR structures: rolls, rates, overlaps, foundations, doors, template NPCs; natural NPC spawning; landmark sites (the Last Homely House) | `structures.md` |
 | Map screen, waypoints (custom ones too), fast travel and companions, mini-quests, the Red Book, the title screen map | `map-quests.md` |

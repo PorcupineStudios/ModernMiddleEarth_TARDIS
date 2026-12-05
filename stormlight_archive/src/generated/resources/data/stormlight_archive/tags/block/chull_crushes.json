@@ -1,0 +1,20 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:flowers",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:dead_bush",
+    "minecraft:moss_carpet",
+    "stormlight_archive:rockbud",
+    "stormlight_archive:crem_layer",
+    "stormlight_archive:azish_scrub",
+    "stormlight_archive:dead_prickletac",
+    "stormlight_archive:shalebark_fan_rose",
+    "stormlight_archive:shalebark_fan_ember",
+    "stormlight_archive:shalebark_fan_gold",
+    "stormlight_archive:shalebark_fan_blue",
+    "stormlight_archive:chasmvine"
+  ]
+}

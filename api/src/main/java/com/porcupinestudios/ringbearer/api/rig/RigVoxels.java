@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import java.util.ArrayList;
 import java.util.HashMap;

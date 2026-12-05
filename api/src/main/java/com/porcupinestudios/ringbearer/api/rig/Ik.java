@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;

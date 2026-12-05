@@ -34,6 +34,12 @@ session couldn't open them; the index says how to bring them in):
   `api/docs/recorder-and-paradox.md`.
 - **age**: ages, named spans of a timeline's history begun by time or story (data `ringbearer/timelines`,
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
+- **rig** and **navigation**: big creatures for every mod. Rigs (`rig/RigDriver`, `RigHost`, `client/rig/RigRenderer`,
+  data `<ns>/rig/*.json`): procedural bodies with IK legs on the real ground, springy chains, keyframed actions, part
+  hitboxes, hiding as blocks, sitting (`api/docs/rigs.md`). Navigation (`navigation/LargeNavigation`, data
+  `<ns>/ringbearer/navigation/*.json`): crushing plants, steps that grow with size, and the client steering the body along
+  its path between position updates (`api/docs/large-navigation.md`). LOTR's spiders, mûmak, dragon, stone giant and
+  Great Goblin and Stormlight's big chulls use them.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
   sails and windmills: `Providers.wind`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the

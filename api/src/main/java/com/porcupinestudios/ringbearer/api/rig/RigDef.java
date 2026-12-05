@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -149,13 +149,19 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
     /**
      * Bones that swing behind the body when it turns and settle back on a spring: each bone takes {@code drag} of the
      * turn and returns {@code stiffness} of its bend a tick. {@code droop} degrees of pitch per bone while walking.
+     * {@code wobble} (0..1, default 0) makes it a real spring with momentum: it overshoots and swings back before it
+     * settles, more the higher (a tail, antennae, an ent's branches). {@code bounce} (degrees per block a tick of the
+     * body's rise or fall) pitches the chain against the body's up and down, on the same spring: a tail that lags each
+     * heavy step, a dragon's neck that dips as it lands.
      */
-    public record Chain(List<String> bones, float drag, float stiffness, float droop) {
+    public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().fieldOf("bones").forGetter(Chain::bones),
                 Codec.FLOAT.optionalFieldOf("drag", 0.4f).forGetter(Chain::drag),
                 Codec.FLOAT.optionalFieldOf("stiffness", 0.15f).forGetter(Chain::stiffness),
-                Codec.FLOAT.optionalFieldOf("droop", 0f).forGetter(Chain::droop))
+                Codec.FLOAT.optionalFieldOf("droop", 0f).forGetter(Chain::droop),
+                Codec.FLOAT.optionalFieldOf("wobble", 0f).forGetter(Chain::wobble),
+                Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce))
                 .apply(i, Chain::new));
     }
 

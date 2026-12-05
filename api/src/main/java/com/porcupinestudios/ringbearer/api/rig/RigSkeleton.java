@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.rig;
+package com.porcupinestudios.ringbearer.api.rig;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,7 +72,7 @@ public final class RigSkeleton {
 
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
-    public record Chain(int[] bones, float drag, float stiffness, float droop) {}
+    public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce) {}
 
     /**
      * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
@@ -164,7 +164,8 @@ public final class RigSkeleton {
         for (RigDef.Chain c : def.chains()) {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
             if (ids.length > 0) {
-                chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop())));
+                chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop()), c.wobble(),
+                        (float) Math.toRadians(c.bounce())));
             }
         }
         chains = chainList.toArray(new Chain[0]);
