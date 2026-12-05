@@ -508,4 +508,42 @@ public final class ProfessionTests {
         }
         h.succeed();
     }
+
+    /**
+     * Watching changes nothing ({@code docs/plans/ring-realms-watch-parity.md}): a quarryman's day owes the same
+     * blocks watched or not. Unwatched the step digs them; watched it leaves bodies a short backlog and digs the rest,
+     * so dug plus owed is the same either way, and bodies (none here) could only take from that backlog.
+     */
+    @GameTest(template = "field")
+    public static void quarryOwesTheSameWatchedOrNot(GameTestHelper h) {
+        ground(h, 40);
+        Colony c = colony(h);
+        ServerLevel level = h.getLevel();
+        try {
+            long now = level.getGameTime();
+            settle(c, MAN, 1, now, RandomSource.create(17));
+            research(c, "stonecraft");
+            String q = choose(level, c, quarry(h, 4, 4), "site:ringrealms:quarry").getString();
+            check(c.sites.size() == 1, "quarry refused: " + q);
+            c.stock.add(mc("bread"), 200);
+            String k = "_dig:" + c.sites.get(0).id;
+            ColonySim.advance(level, c, now + ColonySim.DAY);
+            double unwatched = dugOut(h) + c.vars.getOrDefault(k, 0.0);
+            int before = dugOut(h);
+            double owedBefore = c.vars.getOrDefault(k, 0.0);
+            c.seen = true; // watched, but no bodies made: only the step's share is dug
+            ColonySim.advance(level, c, now + 2 * ColonySim.DAY);
+            double watched = dugOut(h) - before + c.vars.getOrDefault(k, 0.0) - owedBefore;
+            check(unwatched > 5 && Math.abs(watched - unwatched) <= Math.max(2, unwatched * 0.1),
+                    "a day owes " + unwatched + " unwatched but " + watched + " watched");
+            double keep = Math.max(1, unwatched * com.porcupinestudios.ringrealms.def.Defs.settings().work()
+                    .seenBacklogDays());
+            check(c.vars.getOrDefault(k, 0.0) <= keep + 1,
+                    "watched, bodies are left " + c.vars.getOrDefault(k, 0.0) + " blocks, more than the backlog " + keep);
+        } finally {
+            c.seen = false;
+            end(h, c);
+        }
+        h.succeed();
+    }
 }

@@ -208,7 +208,37 @@ public final class Fields {
         return new boolean[] {true, was};
     }
 
-    /** Grows what stood unwatched for {@code days}: crops ripen in the site's cycle, saplings grow into trees. */
+    /** Site types worked by farming or felling: their cells grow by the site's clock only. */
+    public static boolean grown(SiteTypeDef def, net.minecraft.resources.ResourceLocation type) {
+        for (var j : Defs.JOBS.entries().values()) {
+            if ((j.work().equals("farm") || j.work().equals("chop")) && j.placeType().map(type::equals).orElse(false)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Grows every farm's and forestry's cells by {@code days} of their site's clock, watched or not. Days whose land
+     * couldn't be loaded are kept ({@code _grow:<site>}) and grown when it is.
+     */
+    public static void growSites(ServerLevel level, Colony colony, double days) {
+        for (Site site : colony.openSites()) {
+            SiteTypeDef def = Defs.SITES.entries().get(site.type);
+            if (def == null || !grown(def, site.type)) {
+                continue;
+            }
+            String k = "_grow:" + site.id;
+            double owed = colony.vars.getOrDefault(k, 0.0) + days;
+            if (load(level, site)[0]) {
+                grow(level, site, def, owed * Policies.modifier(colony, def.yieldPerk()), level.random);
+                owed = 0;
+            }
+            colony.vars.put(k, owed);
+        }
+    }
+
+    /** Grows a site's cells by {@code days}: crops ripen in the site's cycle, saplings grow into trees. */
     public static void grow(ServerLevel level, Site site, SiteTypeDef def, double days, RandomSource random) {
         double cycle = Math.max(0.05, def.cycleDays());
         double f = days / cycle;
@@ -227,10 +257,15 @@ public final class Fields {
                 int age = Math.min(crop.getMaxAge(), crop.getAge(s) + step);
                 level.setBlock(at, crop.getStateForAge(age), 2);
             } else if (s.getBlock() instanceof SaplingBlock sap && random.nextDouble() < Math.min(1, f)) {
-                sap.advanceTree(level, at, s, random);
-                BlockState again = level.getBlockState(at);
-                if (again.getBlock() instanceof SaplingBlock) {
-                    sap.advanceTree(level, at, again, random);
+                FieldClock.growing = true;
+                try {
+                    sap.advanceTree(level, at, s, random);
+                    BlockState again = level.getBlockState(at);
+                    if (again.getBlock() instanceof SaplingBlock) {
+                        sap.advanceTree(level, at, again, random);
+                    }
+                } finally {
+                    FieldClock.growing = false;
                 }
             }
         }

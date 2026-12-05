@@ -71,6 +71,20 @@ public final class BodyTests {
         return p;
     }
 
+    /**
+     * Work owed at the job's sites, as the colony's step would have owed it: bodies only do owed work, so watching
+     * gets no more done than not ({@code sim/WorkLedger}).
+     */
+    static void owe(Colony c, String job, double n) {
+        var def = com.porcupinestudios.ringrealms.def.Defs.JOBS.entries().get(RingRealms.id(job));
+        for (var site : c.sites) {
+            String k = com.porcupinestudios.ringrealms.sim.WorkLedger.key(site, def);
+            if (k != null && def.placeType().map(site.type::equals).orElse(false)) {
+                c.vars.put(k, n);
+            }
+        }
+    }
+
     /** The colony's bodies and colonists in words, for a failing test's message. */
     static String describe(ServerLevel level, Colony c) {
         StringBuilder out = new StringBuilder("hour " + com.porcupinestudios.ringrealms.sim.Schedules.hour(
@@ -101,6 +115,7 @@ public final class BodyTests {
         check(c.sites.size() == 1, "farm refused: " + msg);
         c.stock.add(ResourceLocation.withDefaultNamespace("wheat_seeds"), 20);
         hour(level, 2);
+        owe(c, "farmer", 64);
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("farmer");
@@ -137,6 +152,7 @@ public final class BodyTests {
         String msg = choose(level, c, plaque, "site:ringrealms:forestry").getString();
         check(c.sites.size() == 1, "forestry refused: " + msg);
         hour(level, 2);
+        owe(c, "forester", 64);
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("forester");
@@ -321,6 +337,7 @@ public final class BodyTests {
         BlockPos stove = kitchen(h, c);
         int before = com.porcupinestudios.ringrealms.sim.Logistics.total(c, ResourceLocation.withDefaultNamespace("cobblestone"));
         hour(level, 2);
+        owe(c, "quarryman", 64);
         Bodies.sync(level, c);
         BlockPos bottom = h.absolutePos(new BlockPos(7, -1, 7));
         ColonistEntity b = body(level, c, bottom);
@@ -362,6 +379,7 @@ public final class BodyTests {
         }
         var site = c.sites.get(0);
         hour(level, 2);
+        owe(c, "butcher", 64);
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("butcher");
@@ -388,6 +406,7 @@ public final class BodyTests {
         String msg = choose(level, c, plaque, "site:ringrealms:apiary").getString();
         check(c.sites.size() == 1, "apiary refused: " + msg);
         hour(level, 2);
+        owe(c, "beekeeper", 64);
         Bodies.sync(level, c);
         h.succeedWhen(() -> {
             p.job = RingRealms.id("beekeeper");

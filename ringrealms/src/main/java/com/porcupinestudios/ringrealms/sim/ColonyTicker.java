@@ -23,6 +23,7 @@ public final class ColonyTicker {
     public static void register() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Bodies.clear());
+        FieldClock.register();
     }
 
     private static void tick(MinecraftServer server) {

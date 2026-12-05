@@ -41,7 +41,8 @@ import net.minecraft.world.level.storage.LevelResource;
  * Builders putting up blueprints, block by block, paying one item from the stores for each. A blueprint is a
  * structure file: a Create schematic ({@code file:<path under the world's server folder>}) or a structure template
  * ({@code structure:<id>}). Unseen builders earn placements that are put in place while the area is loaded; seen
- * builders place them with their own hands ({@code body/ColonistEntity}).
+ * builders place them with their own hands ({@code body/ColonistEntity}), one owed placement each, so watching
+ * builds no faster.
  */
 public final class Building {
     /** One block of a blueprint, in world space. */
@@ -255,11 +256,16 @@ public final class Building {
 
     /** Places what unseen builders earned, while the blueprint's area is loaded. */
     public static void placeOwed(ServerLevel level, Colony colony) {
+        placeOwed(level, colony, Integer.MAX_VALUE);
+    }
+
+    /** Places up to {@code most} of what builders earned. */
+    public static void placeOwed(ServerLevel level, Colony colony, int most) {
         if (colony.builds.isEmpty()) {
             return;
         }
         BuildOrder b = colony.builds.get(0);
-        while (b.owed >= 1) {
+        for (int placed = 0; b.owed >= 1 && placed < most; placed++) {
             Optional<Piece> p = nextPiece(level, colony, b);
             if (p.isEmpty() || !place(level, colony, b, p.get())) {
                 break;

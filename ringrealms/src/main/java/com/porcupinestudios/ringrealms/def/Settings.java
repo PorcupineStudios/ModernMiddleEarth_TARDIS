@@ -212,10 +212,12 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param haulBase work sites' yield with no haulers (workers carry their own harvest)
      * @param haulPerWorker yield added by each hauler
      * @param haulMax highest yield factor from haulers
+     * @param seenBacklogDays watched, bodies work a site's owed work; what is owed past this many days of the site's
+     *                        rate is worked off by the step, so bodies that fall behind lose nothing
      */
     public record Work(int skillMax, double skillGainPerDay, List<Double> passionGain, int statMax,
-            double buildPerDay, double haulBase, double haulPerWorker, double haulMax) {
-        public static final Work DEFAULT = new Work(20, 0.25, List.of(0.5, 1.0, 1.5), 20, 200, 0.85, 0.1, 1.15);
+            double buildPerDay, double haulBase, double haulPerWorker, double haulMax, double seenBacklogDays) {
+        public static final Work DEFAULT = new Work(20, 0.25, List.of(0.5, 1.0, 1.5), 20, 200, 0.85, 0.1, 1.15, 0.1);
         public static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("skill_max", DEFAULT.skillMax).forGetter(Work::skillMax),
                 Codec.DOUBLE.optionalFieldOf("skill_gain_per_day", DEFAULT.skillGainPerDay)
@@ -226,7 +228,9 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.DOUBLE.optionalFieldOf("build_per_day", DEFAULT.buildPerDay).forGetter(Work::buildPerDay),
                 Codec.DOUBLE.optionalFieldOf("haul_base", DEFAULT.haulBase).forGetter(Work::haulBase),
                 Codec.DOUBLE.optionalFieldOf("haul_per_worker", DEFAULT.haulPerWorker).forGetter(Work::haulPerWorker),
-                Codec.DOUBLE.optionalFieldOf("haul_max", DEFAULT.haulMax).forGetter(Work::haulMax))
+                Codec.DOUBLE.optionalFieldOf("haul_max", DEFAULT.haulMax).forGetter(Work::haulMax),
+                Codec.DOUBLE.optionalFieldOf("seen_backlog_days", DEFAULT.seenBacklogDays)
+                        .forGetter(Work::seenBacklogDays))
                 .apply(i, Work::new));
     }
 

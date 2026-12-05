@@ -12,6 +12,7 @@ import com.porcupinestudios.ringrealms.sim.Herds;
 import com.porcupinestudios.ringrealms.sim.Logistics;
 import com.porcupinestudios.ringrealms.sim.Pickup;
 import com.porcupinestudios.ringrealms.sim.Quarry;
+import com.porcupinestudios.ringrealms.sim.WorkLedger;
 import com.porcupinestudios.ringrealms.sim.ColonySim;
 import com.porcupinestudios.ringrealms.sim.Schedules;
 import com.porcupinestudios.ringrealms.state.BuildOrder;
@@ -480,6 +481,13 @@ public class ActivityGoal extends Goal {
                     walk(place);
                     return;
                 }
+                if (!def.work().equals("fish") && !WorkLedger.owed(colony, site, def)) {
+                    // the work owed so far is done: watching gets no more done than not (the step fills the ledger)
+                    why += " waiting: nothing owed";
+                    target = place;
+                    walk(place);
+                    return;
+                }
             }
         }
         switch (def.work()) {
@@ -544,7 +552,8 @@ public class ActivityGoal extends Goal {
                 }
             }
             case "build" -> {
-                if (!colony.builds.isEmpty()) {
+                // a placement each, of those the builders have earned
+                if (!colony.builds.isEmpty() && colony.builds.get(0).owed >= 1) {
                     job = Building.nextPiece(level, colony, colony.builds.get(0)).map(Building.Piece::pos).orElse(null);
                 }
             }
@@ -790,8 +799,18 @@ public class ActivityGoal extends Goal {
         body.getLookControl().setLookAt(job.getX() + 0.5, job.getY() + 0.5, job.getZ() + 0.5);
         BlockPos floor = job.below();
         switch (def.work()) {
-            case "farm" -> Fields.reap(level, colony, depot, floor);
-            case "chop" -> Fields.chop(level, depot, floor);
+            case "farm" -> {
+                if (Fields.reap(level, colony, depot, floor)) {
+                    WorkLedger.spend(colony, siteOf(colony, def, job), def);
+                }
+            }
+            case "chop" -> {
+                // a whole tree felled (or a sapling planted) is one cell's work, as unwatched
+                boolean tree = Fields.log(level, floor) != null;
+                if (Fields.chop(level, depot, floor) && (!tree || Fields.log(level, floor) == null)) {
+                    WorkLedger.spend(colony, siteOf(colony, def, job), def);
+                }
+            }
             case "haul" -> {
                 var trip = Logistics.trip(colony, c.id());
                 if (trip != null && trip.next() != null) {
@@ -813,18 +832,21 @@ public class ActivityGoal extends Goal {
                 if (sd != null && sd.fish().isPresent()
                         && level.getFluidState(job).is(net.minecraft.tags.FluidTags.WATER)) {
                     var fish = sd.fish().get();
-                    if (body.getRandom().nextDouble() < fish.biteChance()
+                    // a cast catches only while a catch is owed (the step fills it at catches_per_day)
+                    if (WorkLedger.owed(colony, site, def) && body.getRandom().nextDouble() < fish.biteChance()
                             && com.porcupinestudios.ringrealms.sim.Gather.water(level, site).size() >= fish.minWater()) {
                         com.porcupinestudios.ringrealms.sim.Gather.catchAt(level, colony, depot, job, body.getMainHandItem(),
                                 fish);
+                        WorkLedger.spend(colony, site, def);
                     }
                 }
             }
             case "hive" -> {
                 var site = siteOf(colony, def, job);
                 var sd = site == null ? null : Defs.SITES.entries().get(site.type);
-                if (sd != null && sd.hive().isPresent()) {
-                    com.porcupinestudios.ringrealms.sim.Gather.harvest(level, depot, job, sd.hive().get());
+                if (sd != null && sd.hive().isPresent()
+                        && com.porcupinestudios.ringrealms.sim.Gather.harvest(level, depot, job, sd.hive().get())) {
+                    WorkLedger.spend(colony, site, def);
                 }
             }
             case "herd", "butcher" -> {
@@ -832,20 +854,25 @@ public class ActivityGoal extends Goal {
                     if (task.what().equals("slaughter")) {
                         body.swing(InteractionHand.MAIN_HAND);
                     }
-                    Herds.act(level, depot, task);
+                    if (Herds.act(level, depot, task)) {
+                        WorkLedger.spend(colony, siteOf(colony, def, job), def);
+                    }
                 }
                 task = null;
             }
             case "dig" -> {
                 if (Quarry.minable(level, job)) {
                     Quarry.mine(level, depot, job, body.getMainHandItem());
+                    WorkLedger.spend(colony, siteOf(colony, def, job), def);
                 }
             }
             case "build" -> {
                 if (!colony.builds.isEmpty()) {
                     BuildOrder b = colony.builds.get(0);
-                    Building.nextPiece(level, colony, b).filter(p -> p.pos().equals(job))
-                            .ifPresent(p -> Building.place(level, colony, b, p));
+                    if (b.owed >= 1 && Building.nextPiece(level, colony, b).filter(p -> p.pos().equals(job))
+                            .map(p -> Building.place(level, colony, b, p)).orElse(false)) {
+                        b.owed -= 1;
+                    }
                 }
             }
             default -> { }

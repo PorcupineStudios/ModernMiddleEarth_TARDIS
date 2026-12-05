@@ -564,8 +564,20 @@ public final class ColonySim {
                 Building.earn(colony, units * s.work().buildPerDay());
             }
         }
+        // the land grows by its sites' clocks, watched or not (the game's own growth is stopped there)
+        Fields.growSites(level, colony, days);
         if (!colony.seen) {
             Building.placeOwed(level, colony);
+        } else if (!colony.builds.isEmpty()) {
+            // watched builders place what is owed; past their backlog the step places it, so none is lost
+            double perDay = byJob.entrySet().stream().filter(e -> Defs.JOBS.entries().get(e.getKey()) != null
+                    && Defs.JOBS.entries().get(e.getKey()).work().equals("build"))
+                    .mapToDouble(e -> e.getValue().stream().mapToDouble(c -> speed(colony, c,
+                            Defs.JOBS.entries().get(e.getKey()), s)).sum() * s.work().buildPerDay()).sum();
+            int n = WorkLedger.excess(colony.builds.get(0).owed, perDay);
+            if (n > 0) {
+                Building.placeOwed(level, colony, n);
+            }
         }
         if (healing > 0) {
             heal(colony, healing);
@@ -632,79 +644,77 @@ public final class ColonySim {
             double tended = Math.min(site.cells.size(), job.perWorker() * workers);
             site.workedCells = (int) Math.round(tended);
             site.progress += days;
+            boolean bodies = bodiesWork(colony);
             if (def.dig().isPresent()) {
-                // a quarry gives what is really in its ground: bodies mine it, else the work is owed and dug here
-                if (!bodiesWork(colony)) {
-                    SiteTypeDef.Dig dig = def.dig().get();
-                    String k = "_dig:" + site.id;
-                    double owed = colony.vars.getOrDefault(k, 0.0)
-                            + workers * days * dig.blocksPerDay() * Policies.modifier(colony, def.yieldPerk());
-                    int dug = Quarry.digOwed(level, colony, site, dig, (int) Math.min(Math.floor(owed), dig.maxPerStep()),
+                // a quarry gives what is really in its ground: the owed blocks are dug by bodies while seen, else here
+                SiteTypeDef.Dig dig = def.dig().get();
+                String k = WorkLedger.key(site, def, job.work());
+                double perDay = workers * dig.blocksPerDay() * Policies.modifier(colony, def.yieldPerk());
+                double owed = colony.vars.getOrDefault(k, 0.0) + perDay * days;
+                int n = bodies ? WorkLedger.excess(owed, perDay) : (int) Math.floor(owed);
+                if (n > 0) {
+                    owed -= Quarry.digOwed(level, colony, site, dig, Math.min(n, dig.maxPerStep()),
                             job.tool().map(t -> new net.minecraft.world.item.ItemStack(
                                     net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
                                     .orElse(net.minecraft.world.item.ItemStack.EMPTY));
-                    colony.vars.put(k, Math.min(owed - dug, 8.0 * dig.maxPerStep())); // dug out or unloaded: don't hoard
                 }
+                colony.vars.put(k, Math.min(owed, 8.0 * dig.maxPerStep())); // dug out or unloaded: don't hoard
                 continue;
             }
             if (def.herd().isPresent()) {
-                // a pasture gives what its real animals give: bodies tend and butcher them while seen, else the
-                // work is owed and done here (its chunks kept loaded so the animals are there)
-                if (bodiesWork(colony)) {
-                    continue;
-                }
+                // a pasture gives what its real animals give: the owed tasks are done by bodies while seen, else here
+                // (its chunks kept loaded so the animals are there)
                 SiteTypeDef.Herd herd = def.herd().get();
                 boolean butcher = job.work().equals("butcher");
-                String k = "_herd:" + job.work() + ":" + site.id;
-                double perDay = butcher ? herd.slaughterPerDay() : herd.tendPerDay();
-                double owed = colony.vars.getOrDefault(k, 0.0)
-                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
+                String k = WorkLedger.key(site, def, job.work());
+                double perDay = workers * (butcher ? herd.slaughterPerDay() : herd.tendPerDay())
+                        * Policies.modifier(colony, def.yieldPerk());
+                double owed = colony.vars.getOrDefault(k, 0.0) + perDay * days;
                 if (Herds.ready(level, site)) {
-                    if (!butcher) {
+                    if (!butcher && !bodies) {
                         Herds.regrow(level, site, days);
                     }
-                    owed -= Herds.work(level, colony, site, herd, butcher, (int) Math.min(Math.floor(owed), 64));
+                    int n = bodies ? WorkLedger.excess(owed, perDay) : (int) Math.floor(owed);
+                    if (n > 0) {
+                        owed -= Herds.work(level, colony, site, herd, butcher, Math.min(n, 64));
+                    }
                 }
                 colony.vars.put(k, Math.min(owed, Math.max(1, perDay))); // nothing to do: don't hoard
                 continue;
             }
             if (def.fish().isPresent() || def.hive().isPresent()) {
-                // a fishery's catch is rolled at its real water, an apiary's honey taken from hives the bees filled
-                if (bodiesWork(colony)) {
-                    continue;
-                }
-                String k = "_gather:" + site.id;
-                double perDay = def.fish().map(SiteTypeDef.Fish::catchesPerDay)
-                        .orElseGet(() -> def.hive().get().harvestsPerDay());
-                double owed = colony.vars.getOrDefault(k, 0.0)
-                        + workers * days * perDay * Policies.modifier(colony, def.yieldPerk());
-                int n = (int) Math.min(Math.floor(owed), 64);
-                if (def.fish().isPresent()) {
-                    if (n > 0 && Fields.load(level, site)[0]) {
-                        owed -= Gather.fish(level, colony, site, def.fish().get(), job.tool().map(t ->
-                                new net.minecraft.world.item.ItemStack(
-                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
-                                .orElse(net.minecraft.world.item.ItemStack.EMPTY), n);
+                // a fishery's catch is rolled at its real water, an apiary's honey taken from hives the bees filled;
+                // the owed catches and harvests are made by bodies while seen, else here
+                String k = WorkLedger.key(site, def, job.work());
+                double perDay = workers * def.fish().map(SiteTypeDef.Fish::catchesPerDay)
+                        .orElseGet(() -> def.hive().get().harvestsPerDay()) * Policies.modifier(colony, def.yieldPerk());
+                double owed = colony.vars.getOrDefault(k, 0.0) + perDay * days;
+                int n = Math.min(bodies ? WorkLedger.excess(owed, perDay) : (int) Math.floor(owed), 64);
+                if (n > 0) {
+                    if (def.fish().isPresent()) {
+                        if (Fields.load(level, site)[0]) {
+                            owed -= Gather.fish(level, colony, site, def.fish().get(), job.tool().map(t ->
+                                    new net.minecraft.world.item.ItemStack(
+                                            net.minecraft.core.registries.BuiltInRegistries.ITEM.get(t)))
+                                    .orElse(net.minecraft.world.item.ItemStack.EMPTY), n);
+                        }
+                    } else if (Herds.ready(level, site)) {
+                        owed -= Gather.hives(level, colony, site, def.hive().get(), n);
                     }
-                } else if (Herds.ready(level, site)) {
-                    owed -= Gather.hives(level, colony, site, def.hive().get(), n);
                 }
                 colony.vars.put(k, Math.min(owed, Math.max(1, perDay)));
                 continue;
             }
             if (job.work().equals("farm") || job.work().equals("chop")) {
-                // farms and forestries give what is really reaped and felled: bodies do it while seen, else the
-                // owed cells are worked in the world here (its chunks loaded for it)
-                if (bodiesWork(colony)) {
-                    continue;
-                }
-                String k = "_owed:" + site.id;
-                double owed = colony.vars.getOrDefault(k, 0.0) + tended * days / cycle;
-                boolean[] ground = Fields.load(level, site);
-                if (ground[0]) {
-                    // unwatched land is grown by the clock (its chunks are mostly unloaded, so the game doesn't)
-                    Fields.grow(level, site, def, days * Policies.modifier(colony, def.yieldPerk()), level.random);
-                    owed -= Fields.work(level, colony, site, job.work(), (int) Math.floor(owed));
+                // farms and forestries give what is really reaped and felled: the owed cells are worked by bodies
+                // while seen, else here in the world (its chunks loaded for it); the land grows by the site's clock
+                // either way (Fields.growSites)
+                String k = WorkLedger.key(site, def, job.work());
+                double perDay = tended / cycle;
+                double owed = colony.vars.getOrDefault(k, 0.0) + perDay * days;
+                int n = bodies ? WorkLedger.excess(owed, perDay) : (int) Math.floor(owed);
+                if (n > 0 && Fields.load(level, site)[0]) {
+                    owed -= Fields.work(level, colony, site, job.work(), n);
                 }
                 colony.vars.put(k, Math.min(owed, site.cells.size()));
                 continue;
