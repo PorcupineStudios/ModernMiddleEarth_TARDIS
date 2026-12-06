@@ -57,6 +57,35 @@ The chull is the first: rig, skin and sounds made by `tools/chull.py` (no third-
 chull or skyeel models were found online (only official minis and concept art), so creatures are built here. Next:
 skyeels, axehounds, cremlings, chasmfiends.
 
+### Chull growth (built 2026-12-05)
+Aaron: six stages, molting, gemhearts worth more the bigger the chull; slow enough that farming them doesn't pay;
+not every chull can grow old, with rare large outliers; early stages close together and each later one much longer;
+some ways to speed it up a little, never fully. Built in `entity/ChullGrowth` from `growth` in `creature/chull.json`
+(the table is `CHULL_GROWTH` in `tools/export_mod_data.py`; every number below is data):
+
+| Stage | Height | Health | Armour | Growth to the next molt |
+|---|---|---|---|---|
+| 1 cremling | 0.35 | 6 | 1 | 12,000 ticks (half a day) |
+| 2 juvenile | 0.8 | 14 | 3 | 1.5 days |
+| 3 young | 1.3 | 26 | 5 | 4.5 days |
+| 4 adult | 1.8 | 40 | 8 | 13.5 days |
+| 5 great | 2.5 | 70 | 10 | 40.5 days |
+| 6 elder | 3.2 | 110 | 12 | last stage |
+
+- Each stage takes three times the last, about 60 in-game days of growth from larva to elder. Growth only happens
+  while the chull is loaded (near a player).
+- Speed: fed (a rockbud) in the last day, x1.5; crowded (6 more chulls within 12 blocks), x0.5; never above x2 however
+  the bonuses stack (the cap leaves room for later ones).
+- Potential: rolled at birth and hidden, the last stage it can reach: 70% adult, 25% great, 5% elder. Calves take a
+  parent's potential 60% of the time. On the Shattered Plains the two biggest are 4x likelier.
+- Wild spawns take a stage up to their potential: mostly young and adults; about 1 in 2,000 an elder (about 1 in 300 on
+  the Shattered Plains).
+- Molting: 10 seconds standing still, clacking and shedding grit; drops chull molt shells; then soft for a minute
+  (armour -6). Breeding from adult up; a calf hatches at stage 1 (vanilla's baby flag is not used).
+- Gemhearts on death: adults 35% a small gemheart, great chulls a gemheart, elders a great gemheart.
+- Over 2 blocks (great, elder) the chull uses the API rig and large navigation.
+- GameTest `chullsMoltThroughStagesUpToTheirPotential`; film: `devscripts/growth_shots.txt`.
+
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`
 and `MapProvider`: M opens Middle-earth's map in Middle-earth, Roshar's on Roshar, Shadesmar's in Shadesmar), T teleports operators and creative players to the cursor (`map_teleport_level`),

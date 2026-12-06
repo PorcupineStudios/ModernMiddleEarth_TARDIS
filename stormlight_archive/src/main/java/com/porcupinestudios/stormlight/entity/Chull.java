@@ -69,6 +69,203 @@ public class Chull extends Animal implements com.porcupinestudios.ringbearer.api
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(RIG_STATE, new net.minecraft.nbt.CompoundTag());
+        builder.define(STAGE, 4);
+        builder.define(MOLTING, 0);
+    }
+
+    // ---- growth: six stages a molt apart ({@link ChullGrowth})
+
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> STAGE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(Chull.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
+    /** Ticks left of a molt in progress (synced, so clients show it). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MOLTING =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(Chull.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.resources.ResourceLocation SOFT = StormlightArchive.id("soft_shell");
+    private int potential = 4;
+    /** Progress through the current stage, 0 to 1. */
+    private double grown;
+    private long fedUntil;
+    private int softTicks;
+
+    public int stage() {
+        return entityData.get(STAGE);
+    }
+
+    public int potential() {
+        return potential;
+    }
+
+    public double grown() {
+        return grown;
+    }
+
+    public boolean molting() {
+        return entityData.get(MOLTING) > 0;
+    }
+
+    public boolean softShelled() {
+        return softTicks > 0;
+    }
+
+    /** Sets its stage, potential and progress (spawning, breeding, commands and tests). */
+    public void setGrowth(int stage, int potential, double grown) {
+        ChullGrowth g = growth();
+        this.potential = Math.max(1, Math.min(potential, g.maxStage()));
+        entityData.set(STAGE, Math.max(1, Math.min(stage, g.maxStage())));
+        this.grown = Math.max(0, Math.min(grown, 1));
+        applyStage();
+    }
+
+    /** Its size, health and armour from its stage (health keeps its share of the maximum). */
+    private void applyStage() {
+        ChullGrowth.Stage s = growth().stage(stage());
+        float share = getMaxHealth() > 0 ? getHealth() / getMaxHealth() : 1;
+        getAttribute(Attributes.SCALE).setBaseValue(s.height() / getType().getDimensions().height());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(s.health());
+        getAttribute(Attributes.ARMOR).setBaseValue(s.armor());
+        setHealth(Math.max(1, s.health() * share));
+        refreshDimensions();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (STAGE.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    /** Server, each tick: grows (faster when fed lately, slower when crowded, never past the cap), molts when due. */
+    private void growthTick() {
+        ChullGrowth g = growth();
+        int molt = entityData.get(MOLTING);
+        if (molt > 0) {
+            getNavigation().stop();
+            if (molt % 20 == 0) {
+                clack();
+            }
+            entityData.set(MOLTING, molt - 1);
+            if (molt == 1) {
+                finishMolt();
+            }
+            return;
+        }
+        if (softTicks > 0 && --softTicks == 0) {
+            getAttribute(Attributes.ARMOR).removeModifier(SOFT);
+        }
+        int stage = stage();
+        ChullGrowth.Stage s = g.stage(stage);
+        if (stage >= potential || s.ticks() <= 0) {
+            return;
+        }
+        int neighbours = tickCount % 100 == 0 ? crowd() : lastCrowd;
+        grown += g.speed(level().getGameTime() < fedUntil, neighbours) / s.ticks();
+        if (grown >= 1 && (onGround() || isNoAi())) {
+            entityData.set(MOLTING, g.moltTicks);
+        }
+    }
+
+    private int lastCrowd;
+
+    private int crowd() {
+        lastCrowd = level().getEntitiesOfClass(Chull.class, getBoundingBox().inflate(growth().crowdRadius),
+                c -> c != this).size();
+        return lastCrowd;
+    }
+
+    /** The molt ends: one stage bigger, the shed shell left behind, and soft for a while (low armour). */
+    private void finishMolt() {
+        ChullGrowth g = growth();
+        grown = 0;
+        entityData.set(STAGE, Math.min(stage() + 1, g.maxStage()));
+        applyStage();
+        spawnAtLocation(new ItemStack(SAEntities.CHULL_MOLT.get(), Math.max(1, stage() / 2)));
+        softTicks = g.softTicks;
+        var armor = getAttribute(Attributes.ARMOR);
+        armor.removeModifier(SOFT);
+        armor.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SOFT, g.softArmor,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        playSound(SASounds.CHULL_HURT.get(), 1.2f, 0.6f);
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Stage", stage());
+        tag.putInt("Potential", potential);
+        tag.putDouble("Grown", grown);
+        tag.putLong("FedUntil", fedUntil);
+        tag.putInt("Molting", entityData.get(MOLTING));
+        tag.putInt("SoftTicks", softTicks);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("Stage")) {
+            setGrowth(tag.getInt("Stage"), tag.contains("Potential") ? tag.getInt("Potential") : tag.getInt("Stage"),
+                    tag.getDouble("Grown"));
+            fedUntil = tag.getLong("FedUntil");
+            entityData.set(MOLTING, tag.getInt("Molting"));
+            softTicks = tag.getInt("SoftTicks");
+        }
+    }
+
+    /** A new wild chull: a potential, then a stage no higher (elders likelier on the Shattered Plains). */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, MobSpawnType reason,
+            @javax.annotation.Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        var result = super.finalizeSpawn(level, difficulty, reason, data);
+        if (reason != MobSpawnType.BREEDING) {
+            ChullGrowth g = growth();
+            boolean plains = level.getBiome(blockPosition()).unwrapKey()
+                    .map(k -> k.location().getPath().startsWith("shattered_plains")).orElse(false);
+            int pot = g.rollPotential(plains, random);
+            setGrowth(g.rollWildStage(pot, plains, random), pot, random.nextDouble() * 0.8);
+            setHealth(getMaxHealth());
+        }
+        return result;
+    }
+
+    /** Adults breed; feeding any chull its food speeds its growth for a while. */
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (isFood(held) && !level().isClientSide) {
+            fedUntil = level().getGameTime() + growth().fedTicks;
+        }
+        if (isFood(held) && stage() < growth().breedFromStage) {
+            if (!level().isClientSide) {
+                usePlayerItem(player, hand, held);
+                playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT, 0.8f, 0.6f);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return stage() >= growth().breedFromStage && !molting() && super.canFallInLove();
+    }
+
+    /** Gemhearts by stage: none from the young, small from some adults, great ones from elders. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        ChullGrowth.Gemheart best = null;
+        for (ChullGrowth.Gemheart g : growth().gemhearts) {
+            if (stage() >= g.stage() && (best == null || g.stage() > best.stage())) {
+                best = g;
+            }
+        }
+        if (best != null && random.nextFloat() < best.chance()) {
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(best.item())
+                    .ifPresent(item -> spawnAtLocation(new ItemStack(item)));
+        }
     }
 
     @Override
@@ -155,11 +352,21 @@ public class Chull extends Animal implements com.porcupinestudios.ringbearer.api
         return rig.cullingBox(super.getBoundingBoxForCulling());
     }
 
+    private static ChullGrowth growth;
+
     static CreatureStats stats() {
         if (stats == null) {
             stats = CreatureStats.load("chull");
         }
         return stats;
+    }
+
+    /** How chulls grow (the {@code growth} table of {@code creature/chull.json}). */
+    public static ChullGrowth growth() {
+        if (growth == null) {
+            growth = new ChullGrowth(stats().json().getAsJsonObject("growth"));
+        }
+        return growth;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -191,9 +398,22 @@ public class Chull extends Animal implements com.porcupinestudios.ringbearer.api
         return stack.is(FOOD);
     }
 
+    /** Size comes from the stage, never vanilla's baby flag (breeding and spawn eggs would set it). */
+    @Override
+    public void setBaby(boolean baby) {
+        super.setBaby(false);
+    }
+
+    /** A calf hatches as a cremling-sized larva (stage 1), with a potential often taken from a parent. */
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob other) {
-        return SAEntities.CHULL.get().create(level);
+        Chull calf = SAEntities.CHULL.get().create(level);
+        if (calf != null) {
+            int otherPotential = other instanceof Chull c ? c.potential() : potential;
+            calf.setGrowth(1, growth().inheritPotential(potential, otherPotential, random), 0);
+            calf.setAge(0); // its size is its stage, not vanilla's baby flag
+        }
+        return calf;
     }
 
     /** Spawns on any solid ground in daylight (Roshar's ground is rock, so not vanilla's grass rule). */
@@ -246,6 +466,15 @@ public class Chull extends Animal implements com.porcupinestudios.ringbearer.api
     public void tick() {
         super.tick();
         rig.tick();
+        if (!level().isClientSide && isAlive()) {
+            growthTick();
+        }
+        if (level().isClientSide && molting() && random.nextInt(3) == 0) {
+            level().addParticle(new net.minecraft.core.particles.BlockParticleOption(
+                    net.minecraft.core.particles.ParticleTypes.BLOCK,
+                    net.minecraft.world.level.block.Blocks.BROWN_TERRACOTTA.defaultBlockState()),
+                    getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0.05, 0);
+        }
         if (level().isClientSide && clackState.isStarted() && tickCount - clackTick > 20) {
             clackState.stop();                            // the clack lasts 0.9 s
         }

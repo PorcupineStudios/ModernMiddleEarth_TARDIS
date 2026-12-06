@@ -381,6 +381,57 @@ public final class WorldTests {
         helper.succeedWhen(() -> helper.assertTrue(chull.isAlive(), "the chull died"));
     }
 
+    /**
+     * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
+     * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
+     * potential and elders are rare; an elder drops a great gemhearts and the young drop none.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void chullsMoltThroughStagesUpToTheirPotential(GameTestHelper helper) {
+        var g = com.porcupinestudios.stormlight.entity.Chull.growth();
+        helper.assertTrue(g.stages.size() == 6, "six stages, not " + g.stages.size());
+        for (int s = 1; s < 5; s++) {
+            helper.assertTrue(g.stage(s + 1).ticks() == 0 || g.stage(s + 1).ticks() >= 2 * g.stage(s).ticks(),
+                    "each stage should take at least twice the last");
+        }
+        helper.assertTrue(g.speed(true, 0) <= g.cap && g.speed(true, 0) > 1, "food speeds growth, within the cap");
+        helper.assertTrue(g.speed(false, g.crowdCount) < 1, "crowding slows growth");
+        var random = net.minecraft.util.RandomSource.create(7);
+        int elders = 0;
+        for (int i = 0; i < 20000; i++) {
+            int pot = g.rollPotential(false, random);
+            int stage = g.rollWildStage(pot, false, random);
+            helper.assertTrue(stage <= pot, "wild stage " + stage + " over potential " + pot);
+            elders += stage == g.maxStage() ? 1 : 0;
+        }
+        helper.assertTrue(elders < 40, "wild elders should be rare: " + elders + " in 20000");
+
+        var larva = bigChull(helper, 1, new BlockPos(3, 2, 3));
+        larva.setGrowth(1, 6, 0.995);
+        var adult = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), new BlockPos(11, 2, 3));
+        adult.setGrowth(4, 4, 0.999);
+        var calf = adult.getBreedOffspring(helper.getLevel(), adult);
+        helper.assertTrue(calf != null && ((com.porcupinestudios.stormlight.entity.Chull) calf).stage() == 1
+                && !calf.isBaby(), "a calf hatches at stage 1");
+        helper.assertTrue(!larva.canFallInLove(), "larvae don't breed");
+        var elder = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), new BlockPos(5, 2, 11));
+        elder.setGrowth(6, 6, 0);
+        helper.assertTrue(elder.large() && !larva.large(), "elders use the rig, larvae don't");
+        helper.runAfterDelay(20, elder::kill);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(larva.stage() == 2, "the larva hasn't molted: stage " + larva.stage()
+                    + (larva.molting() ? " (molting)" : ""));
+            helper.assertTrue(Math.abs(larva.getBbHeight() - g.stage(2).height()) < 0.05,
+                    "juvenile height " + larva.getBbHeight());
+            helper.assertTrue(larva.softShelled(), "freshly molted chulls are soft");
+            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.entity.SAEntities.CHULL_MOLT.get(),
+                    new BlockPos(3, 2, 3), 4);
+            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.entity.SAEntities.GREAT_GEMHEART.get(),
+                    new BlockPos(5, 2, 11), 5);
+            helper.assertTrue(adult.stage() == 4 && !adult.molting(), "the adult grew past its potential");
+        });
+    }
+
     /** A chull of the given size standing on a stone floor across the test area, at a relative position. */
     private static com.porcupinestudios.stormlight.entity.Chull bigChull(GameTestHelper helper, double scale, BlockPos at) {
         for (int x = 0; x < 16; x++) {

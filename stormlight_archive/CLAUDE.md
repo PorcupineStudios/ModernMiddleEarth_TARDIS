@@ -63,6 +63,10 @@ there). Never add a texture without its licence and author.
   (`data/stormlight_archive/rig/chull.json`, from `tools/chull.py`) and large navigation
   (`data/stormlight_archive/ringbearer/navigation/chull.json`): `api/docs/rigs.md`, `api/docs/large-navigation.md`.
   Film them: `devscripts/big_chull_shots.txt`.
+  Chulls grow through six stages a molt apart (`entity/ChullGrowth`, `growth` in `creature/chull.json`): each stage
+  three times longer than the last, a hidden potential caps how far each can grow, food speeds it and crowding slows it
+  within a cap, and the bigger stages drop gemhearts. Numbers and why: the roadmap's Chull growth section. Film:
+  `devscripts/growth_shots.txt`.
 - **World type** "Roshar" (`stormlight_archive:roshar` preset): the overworld is Roshar. In other worlds Roshar and
   Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
 

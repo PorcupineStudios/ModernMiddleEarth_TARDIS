@@ -774,6 +774,67 @@ lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
              "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})
 
 # ------------------------------------------------------------------ creatures (tools/chull.py: rig, skin, sounds)
+# Chull growth (entity/ChullGrowth): six stages a molt apart. Each stage takes three times the last (half a day, then
+# 1.5, 4.5, 13.5 and 40.5 in-game days of ticking near a player), so the early molts come quickly and an elder is
+# about 60 days of growth from a larva. Food lately makes it 1.5x faster, crowding (6 more within 12 blocks) halves it,
+# and nothing makes it more than 2x. Each chull's hidden potential is the last stage it can reach: 70% stop as adults,
+# 25% at great, 5% can become elders; a calf takes a parent's potential 60% of the time (else a new roll).
+CHULL_GROWTH = {
+    "stages": [
+        {"name": "cremling", "height": 0.35, "health": 6, "armor": 1, "ticks": 12000},
+        {"name": "juvenile", "height": 0.8, "health": 14, "armor": 3, "ticks": 36000},
+        {"name": "young", "height": 1.3, "health": 26, "armor": 5, "ticks": 108000},
+        {"name": "adult", "height": 1.8, "health": 40, "armor": 8, "ticks": 324000},
+        {"name": "great", "height": 2.5, "health": 70, "armor": 10, "ticks": 972000},
+        {"name": "elder", "height": 3.2, "health": 110, "armor": 12, "ticks": 0}],
+    "speed": {"fed": 1.5, "fed_ticks": 24000, "cap": 2.0},
+    "crowding": {"radius": 12.0, "count": 6, "factor": 0.5},
+    "potential_weights": {"4": 70, "5": 25, "6": 5},
+    "inherit_chance": 0.6,
+    "wild_stage_weights": {"1": 10, "2": 15, "3": 30, "4": 40, "5": 4, "6": 1},
+    "plains_elder_boost": 4.0,
+    "molt_ticks": 200, "soft_ticks": 1200, "soft_armor": -6.0, "breed_from_stage": 4,
+    "gemhearts": [{"stage": 4, "item": f"{NS}:small_gemheart", "chance": 0.35},
+                  {"stage": 5, "item": f"{NS}:gemheart", "chance": 1.0},
+                  {"stage": 6, "item": f"{NS}:great_gemheart", "chance": 1.0}]}
+
+def paint_items():
+    """Drawn here: a shed shell and three gemhearts (a cut gem, bigger and brighter with the stage)."""
+    out = os.path.join(ASSETS, "textures", "item")
+    os.makedirs(out, exist_ok=True)
+    yy, xx = np.mgrid[0:16, 0:16] + 0.5
+    def gem(name, r, light, dark):
+        img = np.zeros((16, 16, 4), np.uint8)
+        d = np.abs(xx - 8) + np.abs(yy - 8.5) * 0.8  # a rhombus
+        inside = d < r
+        shade = np.clip(1.15 - (xx + yy) / 26 + ((xx - 8) * (yy - 8) < 0) * 0.12, 0, 1)
+        col = np.array(dark)[None, None, :] * (1 - shade[..., None]) + np.array(light)[None, None, :] * shade[..., None]
+        edge = inside & (d > r - 1.1)
+        img[inside, :3] = col[inside]
+        img[edge, :3] = (np.array(dark) * 0.6).astype(np.uint8)
+        img[inside, 3] = 255
+        hl = inside & (np.abs(xx - (8 - r * 0.35)) < 1) & (np.abs(yy - (8.5 - r * 0.35)) < 1)
+        img[hl, :3] = 255
+        Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    gem("small_gemheart", 4.2, (150, 230, 170), (20, 90, 50))
+    gem("gemheart", 6.0, (120, 245, 160), (10, 100, 45))
+    gem("great_gemheart", 7.6, (190, 255, 210), (5, 120, 60))
+    img = np.zeros((16, 16, 4), np.uint8)  # the shell: a curved plate with segment lines
+    d = ((xx - 8) / 7) ** 2 + ((yy - 9) / 5) ** 2
+    inside = d < 1
+    v = np.clip(1 - d * 0.5 - (yy - 4) / 30, 0, 1)
+    img[inside, 0] = (110 + 80 * v)[inside]
+    img[inside, 1] = (90 + 60 * v)[inside]
+    img[inside, 2] = (75 + 45 * v)[inside]
+    img[inside & (np.abs((xx % 4) - 2) < 0.5)] = (70, 55, 45, 255)
+    img[inside, 3] = 255
+    Image.fromarray(img, "RGBA").save(os.path.join(out, "chull_molt.png"))
+    for n, title in (("chull_molt", "Chull Molt"), ("small_gemheart", "Small Gemheart"), ("gemheart", "Gemheart"),
+                     ("great_gemheart", "Great Gemheart")):
+        write(os.path.join(ASSETS, "models", "item", f"{n}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
+        lang[f"item.{NS}.{n}"] = title
+paint_items()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chull as chull_tool
 sound_entries, sound_lang = chull_tool.export(RES)
@@ -784,7 +845,7 @@ write(os.path.join(DATA, "creature", "chull.json"), {
     "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
     "max_health": 40.0, "movement_speed": 0.16, "armor": 8.0, "knockback_resistance": 0.6, "step_height": 1.0,
     "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5,
-    "rig_above_height": 2.0})
+    "rig_above_height": 2.0, "growth": CHULL_GROWTH})
 write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:rockbud"]})
 # big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
 write(os.path.join(DATA, "ringbearer", "navigation", "chull.json"), {

@@ -32,6 +32,11 @@ public final class CreatureStats {
         }
     }
 
+    /** The whole file, for nested tables (a chull's growth stages). */
+    public JsonObject json() {
+        return json;
+    }
+
     public double get(String key) {
         return json.get(key).getAsDouble();
     }

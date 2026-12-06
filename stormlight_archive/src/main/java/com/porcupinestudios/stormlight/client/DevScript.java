@@ -60,7 +60,7 @@ final class DevScript {
                     return;
                 }
                 case "goto_biome" -> gotoBiome(mc, w[1]);
-                case "hud" -> mc.options.hideGui = !"off".equals(w[1]);
+                case "hud" -> mc.options.hideGui = "off".equals(w[1]); // hud off: hide the hotbar, hand and chat
                 case "clack" -> {
                     var server = mc.getSingleplayerServer();
                     java.util.UUID who = mc.player.getUUID();

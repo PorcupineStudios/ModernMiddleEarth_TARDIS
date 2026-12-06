@@ -33,8 +33,5 @@ public class ChullRenderer extends MobRenderer<Chull, ChullModel> {
 
     @Override
     protected void scale(Chull chull, PoseStack pose, float partialTick) {
-        if (chull.isBaby()) {
-            pose.scale(0.5f, 0.5f, 0.5f);
-        }
     }
 }

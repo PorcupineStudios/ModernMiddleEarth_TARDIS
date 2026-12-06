@@ -27,6 +27,17 @@ public final class SAEntities {
     public static final DeferredItem<Item> CHULL_SPAWN_EGG = SAContent.ITEMS.register("chull_spawn_egg",
             () -> new DeferredSpawnEggItem(CHULL, 0x5C4A42, 0xB8A48C, new Item.Properties()));
 
+    /** A shed chull shell, left behind by each molt. */
+    public static final DeferredItem<Item> CHULL_MOLT = SAContent.ITEMS.register("chull_molt",
+            () -> new Item(new Item.Properties()));
+    /** Gemhearts, by the size of the chull they came from ({@code growth.gemhearts} in creature/chull.json). */
+    public static final DeferredItem<Item> SMALL_GEMHEART = SAContent.ITEMS.register("small_gemheart",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> GEMHEART = SAContent.ITEMS.register("gemheart",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> GREAT_GEMHEART = SAContent.ITEMS.register("great_gemheart",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE).stacksTo(16)));
+
     private SAEntities() {
     }
 
