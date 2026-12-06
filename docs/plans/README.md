@@ -29,6 +29,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms phase 4: markets the owner trades at (policies), regional goods per land, caravan prefabs in rules, roads and bridges | `docs/plans/ring-realms-trade.md` |
 | Ring Realms watch parity (core rule: watching changes nothing): one work ledger for bodies and the step, fields on one clock, caravans gathering and seen on their route | `docs/plans/ring-realms-watch-parity.md` |
 | Ring Realms player's-eye audit (2026-12-04): the experience so far, what holds it back, proposals from a first-hour fix to threats, visitors and earned prestige | `docs/plans/ring-realms-player-audit.md` |
+| Ring Realms screens and buildings without a wiki (proposal, 2026-12-06): a Ledger item and key for the colony screen, plan-first plaques with live requirements and room outlines, auto-measure, in-world labels, plain clicks on colonists and merchants, a self-ticking first-steps list | `docs/plans/ring-realms-ux.md` |
 
 ## Tickets
 
