@@ -88,17 +88,17 @@
     "gemhearts": [
       {
         "stage": 4,
-        "item": "stormlight_archive:small_gemheart",
+        "item": "stormlight_archive:tiny_gemheart",
         "chance": 0.35
       },
       {
         "stage": 5,
-        "item": "stormlight_archive:gemheart",
+        "item": "stormlight_archive:tiny_gemheart",
         "chance": 1.0
       },
       {
         "stage": 6,
-        "item": "stormlight_archive:great_gemheart",
+        "item": "stormlight_archive:small_gemheart",
         "chance": 1.0
       }
     ]

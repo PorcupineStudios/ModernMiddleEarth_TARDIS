@@ -794,9 +794,10 @@ CHULL_GROWTH = {
     "wild_stage_weights": {"1": 10, "2": 15, "3": 30, "4": 40, "5": 4, "6": 1},
     "plains_elder_boost": 4.0,
     "molt_ticks": 200, "soft_ticks": 1200, "soft_armor": -6.0, "breed_from_stage": 4,
-    "gemhearts": [{"stage": 4, "item": f"{NS}:small_gemheart", "chance": 0.35},
-                  {"stage": 5, "item": f"{NS}:gemheart", "chance": 1.0},
-                  {"stage": 6, "item": f"{NS}:great_gemheart", "chance": 1.0}]}
+    # chulls only carry tiny and small gemhearts, even elders (Aaron): the big ones are for chasmfiends
+    "gemhearts": [{"stage": 4, "item": f"{NS}:tiny_gemheart", "chance": 0.35},
+                  {"stage": 5, "item": f"{NS}:tiny_gemheart", "chance": 1.0},
+                  {"stage": 6, "item": f"{NS}:small_gemheart", "chance": 1.0}]}
 
 def paint_items():
     """Drawn here: a shed shell and three gemhearts (a cut gem, bigger and brighter with the stage)."""
@@ -816,9 +817,8 @@ def paint_items():
         hl = inside & (np.abs(xx - (8 - r * 0.35)) < 1) & (np.abs(yy - (8.5 - r * 0.35)) < 1)
         img[hl, :3] = 255
         Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
-    gem("small_gemheart", 4.2, (150, 230, 170), (20, 90, 50))
-    gem("gemheart", 6.0, (120, 245, 160), (10, 100, 45))
-    gem("great_gemheart", 7.6, (190, 255, 210), (5, 120, 60))
+    gem("tiny_gemheart", 3.4, (150, 230, 170), (20, 90, 50))
+    gem("small_gemheart", 5.0, (130, 245, 165), (10, 100, 45))
     img = np.zeros((16, 16, 4), np.uint8)  # the shell: a curved plate with segment lines
     d = ((xx - 8) / 7) ** 2 + ((yy - 9) / 5) ** 2
     inside = d < 1
@@ -829,8 +829,8 @@ def paint_items():
     img[inside & (np.abs((xx % 4) - 2) < 0.5)] = (70, 55, 45, 255)
     img[inside, 3] = 255
     Image.fromarray(img, "RGBA").save(os.path.join(out, "chull_molt.png"))
-    for n, title in (("chull_molt", "Chull Molt"), ("small_gemheart", "Small Gemheart"), ("gemheart", "Gemheart"),
-                     ("great_gemheart", "Great Gemheart")):
+    for n, title in (("chull_molt", "Chull Molt"), ("tiny_gemheart", "Tiny Gemheart"),
+                     ("small_gemheart", "Small Gemheart")):
         write(os.path.join(ASSETS, "models", "item", f"{n}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
         lang[f"item.{NS}.{n}"] = title

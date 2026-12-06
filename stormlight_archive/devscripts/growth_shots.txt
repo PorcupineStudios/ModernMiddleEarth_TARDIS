@@ -153,9 +153,8 @@ wait 25
 shot elder_03
 hud on
 /gamemode creative
+/give @s stormlight_archive:tiny_gemheart
 /give @s stormlight_archive:small_gemheart
-/give @s stormlight_archive:gemheart
-/give @s stormlight_archive:great_gemheart
 /give @s stormlight_archive:chull_molt 3
 wait 20
 shot items

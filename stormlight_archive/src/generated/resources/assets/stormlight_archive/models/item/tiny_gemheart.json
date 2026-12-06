@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "stormlight_archive:item/great_gemheart"
+    "layer0": "stormlight_archive:item/tiny_gemheart"
   }
 }

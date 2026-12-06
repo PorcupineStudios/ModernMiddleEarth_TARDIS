@@ -82,9 +82,23 @@ some ways to speed it up a little, never fully. Built in `entity/ChullGrowth` fr
   the Shattered Plains).
 - Molting: 10 seconds standing still, clacking and shedding grit; drops chull molt shells; then soft for a minute
   (armour -6). Breeding from adult up; a calf hatches at stage 1 (vanilla's baby flag is not used).
-- Gemhearts on death: adults 35% a small gemheart, great chulls a gemheart, elders a great gemheart.
+- Gemhearts on death: adults 35% a tiny gemheart, great chulls a tiny gemheart, elders a small gemheart. Chulls never
+  carry bigger, however old (Aaron 2026-12-05: they go from very small to small, never medium); the big gemhearts are
+  for greatshells such as chasmfiends.
 - Over 2 blocks (great, elder) the chull uses the API rig and large navigation.
 - GameTest `chullsMoltThroughStagesUpToTheirPotential`; film: `devscripts/growth_shots.txt`.
+
+### Gemhearts and gem cutting (planned, Aaron 2026-12-05)
+- A gemheart drops raw and uncut, its size set by the species and the creature's stage. In the books chasmfiend
+  gemhearts are emeralds (greatshells use them to bear their own weight); the stone of other species is ours to pick,
+  one or a few per species.
+- Raw gemhearts can't be made into spheres by players. Cutting is a colonist job: a gem cutter at a lapidary workshop
+  in a colony (Ring Realms, through data like LOTR's content) slowly cuts raw gemhearts into gems, losing some of the
+  stone. Better tools or a more skilled cutter make it faster, within a hard cap per workshop, so how many cutters and
+  workshops a colony can keep is the limit on gems, not how many creatures a player kills.
+- Players sort and set cut gems into spheres (chips, marks, broams) themselves; a bigger heart gives far more.
+- Against farms: the slow, capped chull growth above, crowding, chulls only carrying tiny and small hearts, and gems
+  being used up (fabrials, Soulcasting) so they leave the economy.
 
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`

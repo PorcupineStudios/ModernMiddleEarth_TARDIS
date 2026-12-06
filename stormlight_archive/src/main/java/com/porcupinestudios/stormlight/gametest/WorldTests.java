@@ -384,7 +384,7 @@ public final class WorldTests {
     /**
      * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
      * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
-     * potential and elders are rare; an elder drops a great gemhearts and the young drop none.
+     * potential and elders are rare; an elder drops a small gemheart (chulls never carry bigger)s and the young drop none.
      */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void chullsMoltThroughStagesUpToTheirPotential(GameTestHelper helper) {
@@ -426,7 +426,7 @@ public final class WorldTests {
             helper.assertTrue(larva.softShelled(), "freshly molted chulls are soft");
             helper.assertItemEntityPresent(com.porcupinestudios.stormlight.entity.SAEntities.CHULL_MOLT.get(),
                     new BlockPos(3, 2, 3), 4);
-            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.entity.SAEntities.GREAT_GEMHEART.get(),
+            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.entity.SAEntities.SMALL_GEMHEART.get(),
                     new BlockPos(5, 2, 11), 5);
             helper.assertTrue(adult.stage() == 4 && !adult.molting(), "the adult grew past its potential");
         });
