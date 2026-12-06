@@ -100,6 +100,31 @@ some ways to speed it up a little, never fully. Built in `entity/ChullGrowth` fr
 - Against farms: the slow, capped chull growth above, crowding, chulls only carrying tiny and small hearts, and gems
   being used up (fabrials, Soulcasting) so they leave the economy.
 
+### Soulcasting (planned, Aaron 2026-12-05)
+Each gem is tied to one Essence, and Soulcasting turns a block into that Essence:
+
+| Gem | Essence | In the mod |
+|---|---|---|
+| Sapphire | clear gas (air) | turns blocks to air |
+| Smokestone | opaque gas (smoke, fog) | smoke or fog |
+| Ruby | fire | fire |
+| Diamond | quartz, glass, crystal | glass and quartz |
+| Emerald | wood and plants (grain for food) | wood and food |
+| Garnet | blood and most liquids | liquids |
+| Zircon | oil and tallow | oil and tallow |
+| Amethyst | metal | metal (costs far more) |
+| Topaz | rock and stone | stone |
+| Heliodor | meat and flesh | meat |
+
+- At first players don't Soulcast themselves. They use a Soulcaster fabrial, which is rare and is found or earned,
+  loaded with gems. The player picks a target block and the gem decides what it becomes.
+- Each cast burns Stormlight from the gem, and big casts slowly crack or drain it, so gemhearts get used up (the
+  economy sink).
+- Limits: Stormlight per block, a small radius, valuable results (metal) costing far more than stone, recharging in
+  highstorms, and an overused Soulcaster can fail or crack, so it can't run nonstop. Every number is data.
+- Later: Elsecallers and Lightweavers Soulcast directly with their spren's help, as late-game Surgebinding.
+- Colonies: a Soulcaster ardent makes food for the settlement, using up emeralds over time.
+
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`
 and `MapProvider`: M opens Middle-earth's map in Middle-earth, Roshar's on Roshar, Shadesmar's in Shadesmar), T teleports operators and creative players to the cursor (`map_teleport_level`),
