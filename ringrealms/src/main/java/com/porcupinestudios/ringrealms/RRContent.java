@@ -52,6 +52,9 @@ public final class RRContent {
     public static final Supplier<net.minecraft.world.item.Item> MACHINE_OIL = ITEMS.registerSimpleItem("machine_oil");
     public static final Supplier<BlockItem> TOWN_HALL_ITEM = ITEMS.registerSimpleBlockItem(TOWN_HALL);
     public static final Supplier<BlockItem> PLAQUE_ITEM = ITEMS.registerSimpleBlockItem(PLAQUE);
+    public static final Supplier<com.porcupinestudios.ringrealms.world.LedgerItem> LEDGER = ITEMS.register(
+            "steward_ledger", () -> new com.porcupinestudios.ringrealms.world.LedgerItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     public static final Supplier<EntityType<ColonistEntity>> COLONIST = ENTITIES.register("colonist",
             () -> EntityType.Builder.<ColonistEntity>of(ColonistEntity::new, MobCategory.MISC).sized(0.6f, 1.8f)
@@ -63,6 +66,7 @@ public final class RRContent {
             .displayItems((params, out) -> {
                 out.accept(TOWN_HALL_ITEM.get());
                 out.accept(PLAQUE_ITEM.get());
+                out.accept(LEDGER.get());
                 out.accept(MACHINE_POST_ITEM.get());
                 out.accept(MACHINE_OIL.get());
             }).build());
@@ -80,6 +84,8 @@ public final class RRContent {
         com.porcupinestudios.ringrealms.sim.ColonyConditions.register(modBus);
         com.porcupinestudios.ringrealms.sim.CreateCompat.register(modBus);
         ColonyTicker.register();
+        com.porcupinestudios.ringrealms.sim.Remeasure.register();
+        com.porcupinestudios.ringrealms.net.PlaqueLabels.register();
         RRCommand.register();
         NeoForge.EVENT_BUS.addListener(RRContent::onBreak);
     }

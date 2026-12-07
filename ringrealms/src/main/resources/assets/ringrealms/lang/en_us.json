@@ -80,8 +80,6 @@
   "ringrealms.command.research_points": "Added %s research points.",
   "ringrealms.command.research_none": "No such research: %s",
   "ringrealms.plaque.colony": "Colony...",
-  "ringrealms.plaque.measure": "Measure",
-  "ringrealms.plaque.measure_tip": "Measure the room or fenced site again, after you change it.",
   "ringrealms.plaque.forget": "Forget",
   "ringrealms.plaque.forget_tip": "The colony stops using this building. Its plaque stays; choose a type to register it again.",
   "ringrealms.plaque.in_use": "In use",
@@ -119,7 +117,6 @@
   "ringrealms.plaque.locked": "Locked",
   "ringrealms.plaque.current": "current",
   "ringrealms.plaque.view_only": "Only the colony's owner can choose what this building is.",
-  "ringrealms.plaque.measure_types_tip": "Measure again after you change the building.",
   "ringrealms.req.closed": "Walls, roof and a door",
   "ringrealms.req.closed_not": "Walls, roof and a door (%s)",
   "ringrealms.req.fenced": "Fenced in",
@@ -241,5 +238,15 @@
   "ringrealms.caravan.form_title": "Form a caravan (click a colonist for a role)",
   "ringrealms.caravan.animals": "%s/%s animals",
   "ringrealms.caravan.destinations": "Colonies to trade with: %s",
-  "ringrealms.caravan.no_destinations": "No other colony in this world to trade with yet."
+  "ringrealms.caravan.no_destinations": "No other colony in this world to trade with yet.",
+  "item.ringrealms.steward_ledger": "Steward's Ledger",
+  "item.ringrealms.steward_ledger.tip": "Use it to open the colony you stand in, or your own nearest colony. The colony key (H) does the same.",
+  "ringrealms.ledger.none": "You aren't in a colony, and you have none of your own.",
+  "ringrealms.ledger.given": "You were given a Steward's Ledger: use it, or press the colony key (H), to open your colony from anywhere.",
+  "key.categories.ringrealms": "Ring Realms",
+  "key.ringrealms.colony": "Open colony",
+  "ringrealms.label.problem": "Not in use: %s",
+  "ringrealms.label.closed": "Closed",
+  "ringrealms.configuration.plaque_labels": "Plaque labels",
+  "ringrealms.configuration.problem_marks": "Problem marks distance"
 }

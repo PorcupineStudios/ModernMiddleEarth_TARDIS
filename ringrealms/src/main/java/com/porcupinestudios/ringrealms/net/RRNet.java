@@ -33,6 +33,7 @@ public final class RRNet {
 
     /** Set by the client entry: opens or refreshes a market's screen. */
     public static Consumer<MarketView> clientMarket = v -> { };
+    public static Consumer<PlaqueLabels.Payload> clientLabels = v -> { };
 
     public record MarketViewPayload(MarketView view) implements CustomPacketPayload {
         public static final Type<MarketViewPayload> TYPE = new Type<>(RingRealms.id("market_view"));
@@ -134,6 +135,18 @@ public final class RRNet {
         }
     }
 
+    /** The colony key: open the colony the player stands in, or their own nearest ({@code sim/ColonyAccess}). */
+    public record OpenColonyPayload() implements CustomPacketPayload {
+        public static final OpenColonyPayload INSTANCE = new OpenColonyPayload();
+        public static final Type<OpenColonyPayload> TYPE = new Type<>(RingRealms.id("open_colony"));
+        public static final StreamCodec<FriendlyByteBuf, OpenColonyPayload> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     private RRNet() {}
 
     public static void register(IEventBus modBus) {
@@ -155,6 +168,10 @@ public final class RRNet {
                     (p, ctx) -> ctx.enqueueWork(() -> clientMarket.accept(p.view())));
             r.playToServer(MarketActionPayload.TYPE, MarketActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> market((ServerPlayer) ctx.player(), p)));
+            r.playToServer(OpenColonyPayload.TYPE, OpenColonyPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() ->
+                    com.porcupinestudios.ringrealms.sim.ColonyAccess.open((ServerPlayer) ctx.player())));
+            r.playToClient(PlaqueLabels.Payload.TYPE, PlaqueLabels.Payload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> clientLabels.accept(p)));
             r.playToServer(PlaqueActionPayload.TYPE, PlaqueActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> plaque((ServerPlayer) ctx.player(), p)));
         });

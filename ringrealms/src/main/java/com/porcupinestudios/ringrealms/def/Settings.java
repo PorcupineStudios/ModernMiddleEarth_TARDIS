@@ -11,7 +11,7 @@ import java.util.Map;
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
 public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
-        JusticeSettings justice, Logistics logistics, TradeSettings trade) {
+        JusticeSettings justice, Logistics logistics, TradeSettings trade, Buildings buildings) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
@@ -21,11 +21,28 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
             Machines.CODEC.optionalFieldOf("machines", Machines.DEFAULT).forGetter(Settings::machines),
             JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice),
             Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics),
-            TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade))
+            TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade),
+            Buildings.CODEC.optionalFieldOf("buildings", Buildings.DEFAULT).forGetter(Settings::buildings))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
-            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT);
+            Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT,
+            Buildings.DEFAULT);
+
+    /**
+     * Buildings looking after themselves ({@code sim/Remeasure}, {@code net/PlaqueLabels}).
+     *
+     * @param remeasureTicks a block changed in or around a registered building has it measured again this many ticks
+     *                       later, and no building is measured more often than this
+     * @param labelTicks how often players near a colony are sent its plaques' labels (only when they changed)
+     */
+    public record Buildings(int remeasureTicks, int labelTicks) {
+        public static final Buildings DEFAULT = new Buildings(40, 40);
+        public static final Codec<Buildings> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("remeasure_ticks", DEFAULT.remeasureTicks).forGetter(Buildings::remeasureTicks),
+                Codec.INT.optionalFieldOf("label_ticks", DEFAULT.labelTicks).forGetter(Buildings::labelTicks))
+                .apply(i, Buildings::new));
+    }
 
     /**
      * Couriers and depots ({@code sim/Logistics}).

@@ -27,6 +27,9 @@ public final class RRClient {
         RRNet.clientView = RRClient::view;
         RRNet.clientPlaque = RRClient::plaque;
         RRNet.clientMarket = RRClient::market;
+        RRNet.clientLabels = PlaqueLabelRenderer::accept;
+        PlaqueLabelRenderer.register();
+        ColonyKey.register(modBus);
     }
 
     private static void market(com.porcupinestudios.ringrealms.net.MarketView view) {

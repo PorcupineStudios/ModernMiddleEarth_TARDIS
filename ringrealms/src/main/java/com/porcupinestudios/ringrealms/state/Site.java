@@ -46,6 +46,23 @@ public final class Site {
         this.workedCells = workedCells;
     }
 
+    private List<Long> boundsOf;
+    private net.minecraft.world.level.levelgen.structure.BoundingBox bounds;
+
+    /** The box around the site's cells and its plaque (worked out again when the cells change; not saved). */
+    public net.minecraft.world.level.levelgen.structure.BoundingBox bounds() {
+        if (bounds == null || boundsOf != cells) {
+            net.minecraft.world.level.levelgen.structure.BoundingBox b =
+                    new net.minecraft.world.level.levelgen.structure.BoundingBox(marker);
+            for (long c : cells) {
+                b.encapsulate(BlockPos.of(c));
+            }
+            bounds = b;
+            boundsOf = cells;
+        }
+        return bounds;
+    }
+
     public BlockPos cell(int i) {
         return BlockPos.of(cells.get(i));
     }

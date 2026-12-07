@@ -110,6 +110,17 @@ public class PlaqueScreen extends Screen {
         }
     }
 
+    private int ticks;
+
+    /** The building is measured again by itself as it changes; the screen asks for it every two seconds. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (++ticks % 40 == 0) {
+            send("refresh", "");
+        }
+    }
+
     private void send(String action, String arg) {
         PacketDistributor.sendToServer(new RRNet.PlaqueActionPayload(view.colony(), view.plaque(), action, arg));
     }
@@ -189,9 +200,6 @@ public class PlaqueScreen extends Screen {
             }
             y += 24;
         }
-        addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.measure"),
-                b -> send("measure", "")).bounds(x, top + h - 24, 60, 18)
-                .tooltip(Tooltip.create(Component.translatable("ringrealms.plaque.measure_tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.change_type"),
                 b -> {
                     choosing = true;
@@ -199,10 +207,10 @@ public class PlaqueScreen extends Screen {
                     PlaqueView.Type t = find(selected);
                     tab = t == null ? tab : t.tab();
                     rebuildWidgets();
-                }).bounds(x + 62, top + h - 24, 86, 18)
+                }).bounds(x, top + h - 24, 86, 18)
                 .tooltip(Tooltip.create(Component.translatable("ringrealms.plaque.change_tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.forget").withColor(BAD),
-                b -> send("forget", "")).bounds(x + 150, top + h - 24, 56, 18)
+                b -> send("forget", "")).bounds(x + 88, top + h - 24, 56, 18)
                 .tooltip(Tooltip.create(Component.translatable("ringrealms.plaque.forget_tip"))).build());
     }
 
@@ -235,14 +243,11 @@ public class PlaqueScreen extends Screen {
                 .bounds(left + w - 158, top + h - 24, 150, 18).build();
         make.active = t != null && !current && !t.locked() && t.fits();
         addRenderableWidget(make);
-        addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.measure"),
-                b -> send("measure", "")).bounds(listX(), top + h - 24, 60, 18)
-                .tooltip(Tooltip.create(Component.translatable("ringrealms.plaque.measure_types_tip"))).build());
         if (view.registered()) {
             addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.back"), b -> {
                 choosing = false;
                 rebuildWidgets();
-            }).bounds(listX() + 64, top + h - 24, 50, 18).build());
+            }).bounds(listX(), top + h - 24, 50, 18).build());
         }
     }
 

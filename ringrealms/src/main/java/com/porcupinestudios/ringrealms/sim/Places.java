@@ -177,67 +177,92 @@ public final class Places {
      */
     public static void recheck(ServerLevel level, Colony colony) {
         for (Room r : new ArrayList<>(colony.rooms)) {
-            if (!level.isLoaded(r.marker())) {
-                continue;
-            }
-            if (!(level.getBlockState(r.marker()).getBlock() instanceof PlaqueBlock)) {
-                unmark(colony, r.marker());
-                continue;
-            }
-            RoomScan.Result scan = scanRoom(level, r.marker());
-            if (scan.unloaded()) {
-                continue;
-            }
-            RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
-            if (t == null) {
-                colony.edit(r.id()).problem = "its type " + r.type() + " no longer exists";
-                continue;
-            }
-            BuildingTypes.Choice ch = BuildingTypes.room(colony, r.type(), t, scan);
-            if (!ch.available() || !ch.fits()) {
-                colony.edit(r.id()).problem = ch.available() ? ch.missing() : ch.lock().getString();
-                continue;
-            }
-            colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), r.type(), r.marker(), scan.min(), scan.max(),
-                    scan.floor(), scan.beds(), scan.doors(), RoomQuality.of(scan, t).total()));
-            clearProblem(colony, r.id());
+            recheckRoom(level, colony, r);
         }
         for (Site s : new ArrayList<>(colony.sites)) {
-            if (!level.isLoaded(s.marker)) {
-                continue;
-            }
-            if (!(level.getBlockState(s.marker).getBlock() instanceof PlaqueBlock)) {
-                unmark(colony, s.marker);
-                continue;
-            }
-            SiteTypeDef t = Defs.SITES.entries().get(s.type);
-            if (t == null) {
-                colony.edit(s.id).problem = "its type " + s.type + " no longer exists";
-                continue;
-            }
-            if (t.dig().isPresent()) {
-                // a quarry's ground is meant to go: it keeps the shape it was registered with, only locks apply
-                var lock = BuildingTypes.lock(colony, "site", s.type, t.policies(), t.minLevel());
-                if (lock != null && !lock.getString().isEmpty()) {
-                    colony.edit(s.id).problem = lock.getString();
-                } else {
-                    clearProblem(colony, s.id);
-                }
-                continue;
-            }
-            SiteScan.Result scan = scanSite(level, s.marker, t);
-            if (scan.unloaded()) {
-                continue;
-            }
-            BuildingTypes.Choice ch = BuildingTypes.site(colony, s.type, t, scan);
-            if (!ch.available() || !ch.fits()) {
-                colony.edit(s.id).problem = ch.available() ? ch.missing() : ch.lock().getString();
-                continue;
-            }
-            s.cells = scan.floor().stream().map(BlockPos::asLong).toList();
-            SiteScan.crop(scan).ifPresent(c -> s.crop = c);
-            clearProblem(colony, s.id);
+            recheckSite(level, colony, s);
         }
+    }
+
+    /** Measures one registered building again (its id), as {@link #recheck} does; false if it isn't there. */
+    public static boolean recheck(ServerLevel level, Colony colony, int id) {
+        for (Room r : new ArrayList<>(colony.rooms)) {
+            if (r.id() == id) {
+                recheckRoom(level, colony, r);
+                return true;
+            }
+        }
+        for (Site s : new ArrayList<>(colony.sites)) {
+            if (s.id == id) {
+                recheckSite(level, colony, s);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void recheckRoom(ServerLevel level, Colony colony, Room r) {
+        if (!level.isLoaded(r.marker())) {
+            return;
+        }
+        if (!(level.getBlockState(r.marker()).getBlock() instanceof PlaqueBlock)) {
+            unmark(colony, r.marker());
+            return;
+        }
+        RoomScan.Result scan = scanRoom(level, r.marker());
+        if (scan.unloaded()) {
+            return;
+        }
+        RoomTypeDef t = Defs.ROOMS.entries().get(r.type());
+        if (t == null) {
+            colony.edit(r.id()).problem = "its type " + r.type() + " no longer exists";
+            return;
+        }
+        BuildingTypes.Choice ch = BuildingTypes.room(colony, r.type(), t, scan);
+        if (!ch.available() || !ch.fits()) {
+            colony.edit(r.id()).problem = ch.available() ? ch.missing() : ch.lock().getString();
+            return;
+        }
+        colony.rooms.set(colony.rooms.indexOf(r), new Room(r.id(), r.type(), r.marker(), scan.min(), scan.max(),
+                scan.floor(), scan.beds(), scan.doors(), RoomQuality.of(scan, t).total()));
+        clearProblem(colony, r.id());
+    }
+
+    private static void recheckSite(ServerLevel level, Colony colony, Site s) {
+        if (!level.isLoaded(s.marker)) {
+            return;
+        }
+        if (!(level.getBlockState(s.marker).getBlock() instanceof PlaqueBlock)) {
+            unmark(colony, s.marker);
+            return;
+        }
+        SiteTypeDef t = Defs.SITES.entries().get(s.type);
+        if (t == null) {
+            colony.edit(s.id).problem = "its type " + s.type + " no longer exists";
+            return;
+        }
+        if (t.dig().isPresent()) {
+            // a quarry's ground is meant to go: it keeps the shape it was registered with, only locks apply
+            var lock = BuildingTypes.lock(colony, "site", s.type, t.policies(), t.minLevel());
+            if (lock != null && !lock.getString().isEmpty()) {
+                colony.edit(s.id).problem = lock.getString();
+            } else {
+                clearProblem(colony, s.id);
+            }
+            return;
+        }
+        SiteScan.Result scan = scanSite(level, s.marker, t);
+        if (scan.unloaded()) {
+            return;
+        }
+        BuildingTypes.Choice ch = BuildingTypes.site(colony, s.type, t, scan);
+        if (!ch.available() || !ch.fits()) {
+            colony.edit(s.id).problem = ch.available() ? ch.missing() : ch.lock().getString();
+            return;
+        }
+        s.cells = scan.floor().stream().map(BlockPos::asLong).toList();
+        SiteScan.crop(scan).ifPresent(c -> s.crop = c);
+        clearProblem(colony, s.id);
     }
 
     private static void clearProblem(Colony colony, int id) {
