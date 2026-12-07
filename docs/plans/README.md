@@ -36,8 +36,8 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 
 Work items are GitHub issues in the project "Ring Bearer sprints" (https://github.com/users/PorcupineStudios/projects/1).
 An issue body has the headings `### Story`, `### Mod`, `### Done when`, `### Size` and `### Plan it comes from`, and the
-labels `story`, `mod:<api|tardis|lotr|harness>` and `size:S/M/L`. New ones go in with Status Todo and no milestone; a
-sprint gives them its milestone. LOTR's missing features (from the audit above) are issues #14 to #72. Filing by
+labels `story`, `mod:<api|tardis|lotr|harness|ringrealms>` and `size:S/M/L`. New ones go in with Status Todo and no milestone; a
+sprint gives them its milestone. Ring Realms' stories are #191 to #232 (`docs/plans/user-stories.md`, RR-). LOTR's missing features (from the audit above) are issues #14 to #72. Filing by
 script: `gh issue create --repo PorcupineStudios/ModernMiddleEarth_TARDIS ...`, then `gh project item-add 1 --owner
 PorcupineStudios --url <issue>`.
 
