@@ -114,7 +114,7 @@ public final class AiRulers extends SavedData {
     /** The dimension AI colonies are founded in: Middle-earth, or the overworld when there is none. */
     public static ResourceKey<Level> dimension(MinecraftServer server) {
         ServerLevel me = LotrDimensions.middleEarth(server);
-        return me == null ? Level.OVERWORLD : me.dimension();
+        return me == null ? com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH : me.dimension();
     }
 
     /** The daily random source for a ruler: the same seed, day and ruler always give the same decisions. */

@@ -42,7 +42,7 @@ public final class TerrainPreview {
         }
         try {
             String[] p = arg.split(",");
-            run(server.overworld(), Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()),
+            run(LotrDimensions.middleEarth(server), Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()),
                     Integer.parseInt(p[2].trim()), server.getServerDirectory().resolve("terrain_preview"));
         } catch (Exception e) {
             LotrPort.LOG.error("[preview] failed", e);
