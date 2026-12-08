@@ -115,16 +115,38 @@ public class ActivityGoal extends Goal {
     }
 
     @Override
+    public void stop() {
+        wake();
+    }
+
+    /** Gets the body out of the sleep pose: it must never stay lying down once its goal stops or it walks (#180). */
+    private void wake() {
+        if (body.isSleeping()) {
+            body.stopSleeping();
+        }
+        if (body.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+            body.setPose(net.minecraft.world.entity.Pose.STANDING);
+        }
+    }
+
+    @Override
     public void tick() {
         ServerLevel level = (ServerLevel) body.level();
         Optional<Colony> colonyOpt = body.colony();
         Optional<Colonist> cOpt = body.colonist();
         if (colonyOpt.isEmpty() || cOpt.isEmpty()) {
+            wake();
             return;
         }
         Colony colony = colonyOpt.get();
         this.colony = colony;
         Colonist c = cOpt.get();
+        // a body walking, or whose hour isn't sleep, gets up at once, not at the next think (#180: colonists walked
+        // about lying down)
+        if (body.isSleeping() && (body.getNavigation().isInProgress()
+                || Schedules.activity(c, level.getServer().overworld().getDayTime()) != Activity.SLEEP)) {
+            wake();
+        }
         if (cooldown > 0) {
             cooldown--;
         }
@@ -178,8 +200,8 @@ public class ActivityGoal extends Goal {
         if (!working) {
             body.setAnimation("");
         }
-        if (a != Activity.SLEEP && body.isSleeping()) {
-            body.stopSleeping();
+        if (a != Activity.SLEEP) {
+            wake();
         }
         job = null;
         task = null;
