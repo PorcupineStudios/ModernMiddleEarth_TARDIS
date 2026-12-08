@@ -46,7 +46,7 @@ public final class CrashSite {
         if (level == null) {
             level = server.overworld();
         }
-        BlockPos spawn = level.getSharedSpawnPos().east(t.offset());
+        BlockPos spawn = com.porcupinestudios.ringbearer.api.world.Worlds.spawn(level).east(t.offset());
         BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
         Tuning.Hop hop = TardisContent.tuning().hop();
         BlockPos spot = Landing.find(level, top, hop.landingRadius(), hop.landingHeight()).orElse(top);

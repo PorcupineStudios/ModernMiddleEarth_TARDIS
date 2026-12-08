@@ -5,6 +5,7 @@ import com.porcupinestudios.lotrport.world.map.MapBiomeSource;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import com.porcupinestudios.lotrport.world.map.Roads;
 import com.porcupinestudios.ringbearer.api.provider.Providers;
+import com.porcupinestudios.ringbearer.api.world.Worlds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * CI check for a new Middle-earth world: started with {@code -Dlotr_port.worldcheck=true} on a server whose
- * {@code level-type} is {@code lotr_port:middle_earth}. Checks the spawn and the TARDIS crash site are in Middle-earth,
+ * CI check for a new world: started with {@code -Dlotr_port.worldcheck=true} on a dedicated server with a normal world.
+ * Checks the Overworld stayed vanilla, Middle-earth is the start world, and its spawn and the TARDIS crash site are there,
  * generates a chunk in every biome on the map and on a road, prints WORLDCHECK PASSED or WORLDCHECK FAILED, and stops
  * the JVM without saving (the check world is thrown away).
  */
@@ -34,53 +35,67 @@ final class WorldCheck {
         }
         String problem = null;
         try {
-            ServerLevel overworld = server.overworld();
-            BlockPos spawn = overworld.getSharedSpawnPos();
-            String biome = overworld.getBiome(spawn).unwrapKey().map(k -> k.location().toString()).orElse("?");
-            LotrPort.LOG.info("[worldcheck] seed {}", overworld.getSeed());
-            LotrPort.LOG.info("[worldcheck] overworld is Middle-earth: {}, startsInMiddleEarth: {}, spawn {} in {}",
-                    LotrDimensions.overworldIsMiddleEarth(server), LotrWorldData.get(server).startsInMiddleEarth(),
-                    spawn.toShortString(), biome);
-            if (!LotrDimensions.overworldIsMiddleEarth(server)) {
-                problem = "the overworld is not generated from the Middle-earth map";
-            } else if (!LotrWorldData.get(server).startsInMiddleEarth()) {
-                problem = "the world was not marked as starting in Middle-earth";
+            ServerLevel me = LotrDimensions.middleEarth(server);
+            if (me == null) {
+                throw new IllegalStateException("no Middle-earth dimension (" + LotrDimensions.MIDDLE_EARTH.location() + ")");
+            }
+            BlockPos spawn = Worlds.spawn(me);
+            String biome = me.getBiome(spawn).unwrapKey().map(k -> k.location().toString()).orElse("?");
+            LotrPort.LOG.info("[worldcheck] seed {}", me.getSeed());
+            LotrPort.LOG.info("[worldcheck] start world: {}, Overworld vanilla: {}, Middle-earth spawn {} in {}",
+                    Worlds.start(server).location(), !(server.overworld().getChunkSource().getGenerator()
+                            .getBiomeSource() instanceof MapBiomeSource), spawn.toShortString(), biome);
+            if (!(me.getChunkSource().getGenerator().getBiomeSource() instanceof MapBiomeSource)) {
+                problem = "Middle-earth is not generated from the map";
+            } else if (server.overworld().getChunkSource().getGenerator().getBiomeSource() instanceof MapBiomeSource) {
+                problem = "the Overworld is generated from the Middle-earth map; it must stay vanilla";
+            } else if (!LotrDimensions.startsInMiddleEarth(server)) {
+                problem = "the start world is " + Worlds.start(server).location() + ", not Middle-earth";
             } else if (biome.contains("ocean")) {
                 problem = "the world spawns in the ocean";
-            } else if (spawn.getY() < overworld.getSeaLevel()) {
+            } else if (spawn.getY() < me.getSeaLevel()) {
                 problem = "the spawn is below sea level at y " + spawn.getY();
-            } else if (Providers.startDimension(server) != Level.OVERWORLD) {
+            } else if (Providers.startDimension(server) != LotrDimensions.MIDDLE_EARTH) {
                 problem = "the TARDIS would crash in " + Providers.startDimension(server).location()
                         + ", not at the Middle-earth spawn";
-            } else if (server.getLevel(LotrDimensions.VANILLA_OVERWORLD) == null) {
-                problem = "no vanilla Overworld dimension (" + LotrDimensions.VANILLA_OVERWORLD.location() + ")";
+            } else {
+                // a player with no bed respawns at Middle-earth's spawn, not the Overworld's (api PlayerRespawnMixin)
+                var t = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server.overworld())
+                        .findRespawnPositionAndUseSpawnBlock(false,
+                                net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+                LotrPort.LOG.info("[worldcheck] bedless respawn: {} at {}", t.newLevel().dimension().location(),
+                        t.pos());
+                if (t.newLevel() != me || !BlockPos.containing(t.pos()).equals(spawn)) {
+                    problem = "a player without a bed respawns in " + t.newLevel().dimension().location() + " at "
+                            + t.pos() + ", not at Middle-earth's spawn " + spawn.toShortString();
+                }
             }
             if (problem == null) {
-                problem = everyBiomeGenerates(overworld);
+                problem = everyBiomeGenerates(me);
             }
             if (problem == null) {
-                problem = roadsAreLaid(overworld);
+                problem = roadsAreLaid(me);
             }
             if (problem == null) {
-                problem = keptRoadsAreBare(overworld);
+                problem = keptRoadsAreBare(me);
             }
             if (problem == null) {
-                problem = enclosuresAreBuilt(overworld);
+                problem = enclosuresAreBuilt(me);
             }
             if (problem == null) {
-                problem = spiderNestIsBuilt(overworld);
+                problem = spiderNestIsBuilt(me);
             }
             if (problem == null) {
-                problem = rivendellIsBuilt(overworld);
+                problem = rivendellIsBuilt(me);
             }
             if (problem == null) {
-                problem = moriaIsBuilt(overworld);
+                problem = moriaIsBuilt(me);
             }
             if (problem == null) {
-                problem = goblinTownIsBuilt(overworld);
+                problem = goblinTownIsBuilt(me);
             }
             if (problem == null) {
-                problem = TreeCheck.start(overworld);
+                problem = TreeCheck.start(me);
             }
             if (problem == null) {
                 problem = StructureCheck.start(server);

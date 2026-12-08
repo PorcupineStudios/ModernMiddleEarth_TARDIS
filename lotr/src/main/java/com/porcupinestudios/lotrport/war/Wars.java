@@ -975,7 +975,7 @@ public final class Wars extends SavedData {
     private static void log(MinecraftServer server, ResourceLocation type, War war, CompoundTag tag) {
         Optional<Colony> target = colonyOf(server, war.defender);
         HistoryLog.get(server).append(new HistoryEntry(now(server), type,
-                target.map(Colony::dimension).orElse(Level.OVERWORLD), target.map(Colony::hall), tag));
+                target.map(Colony::dimension).orElse(com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH), target.map(Colony::hall), tag));
     }
 
     @Override

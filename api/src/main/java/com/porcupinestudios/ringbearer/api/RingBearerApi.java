@@ -28,6 +28,7 @@ public final class RingBearerApi {
         Providers.register(modBus);
         HistoryRecorder.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.WorldClock.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.world.Worlds.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.PlayedClock.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.TimeLayers.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.ClockNet.register(modBus, NeoForge.EVENT_BUS);

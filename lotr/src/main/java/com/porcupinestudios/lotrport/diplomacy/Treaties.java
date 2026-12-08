@@ -625,7 +625,7 @@ public final class Treaties extends SavedData {
     }
 
     private static void history(MinecraftServer server, ResourceLocation type, CompoundTag tag) {
-        HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type, Level.OVERWORLD,
+        HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type, com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH,
                 Optional.empty(), tag));
     }
 
