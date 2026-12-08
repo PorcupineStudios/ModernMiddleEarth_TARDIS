@@ -100,8 +100,12 @@ public final class Views {
                             st.state().name(), st.reason()));
                 });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
-                blocks, places, jobs, builds, research, justice(colony, now), caravans(level, colony, now)));
+                blocks, places, jobs, builds, research, justice(colony, now), caravans(level, colony, now)),
+                com.porcupinestudios.ringrealms.sim.ColonyJournal.latest(colony, JOURNAL_LINES));
     }
+
+    /** Journal entries the colony screen is sent. */
+    public static final int JOURNAL_LINES = 40;
 
     static ColonyView.Caravans caravans(ServerLevel level, Colony colony, long now) {
         List<ColonyView.CaravanRow> rows = new ArrayList<>();

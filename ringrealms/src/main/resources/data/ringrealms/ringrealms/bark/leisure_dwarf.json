@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.leisure_dwarf.1",
+    "ringrealms.bark.leisure_dwarf.2"
+  ],
+  "activity": "leisure",
+  "races": [
+    "ringrealms:dwarf"
+  ]
+}

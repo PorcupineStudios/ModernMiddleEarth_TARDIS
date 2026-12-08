@@ -33,6 +33,21 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
             int light) {
         this.model = entity.slim() ? slim : wide;
         super.render(entity, yaw, partialTicks, pose, buffers, light);
+        // what the colonist is saying (sim/Barks), above the name
+        net.minecraft.network.chat.Component said = portrait ? null : BarkBubbles.of(entity.getId());
+        if (said != null) {
+            pose.pushPose();
+            pose.translate(0, shouldShowName(entity) ? 0.3 : 0, 0);
+            super.renderNameTag(entity, said, pose, buffers, light, partialTicks);
+            pose.popPose();
+        }
+    }
+
+    /** A sitting colonist (off work at a seat, {@code body/OffWork}) is drawn lower, on the seat. */
+    @Override
+    public net.minecraft.world.phys.Vec3 getRenderOffset(ColonistEntity entity, float partialTicks) {
+        return entity.sitting() ? new net.minecraft.world.phys.Vec3(0, -0.6 * entity.getScale(), 0)
+                : super.getRenderOffset(entity, partialTicks);
     }
 
     @Override

@@ -7,11 +7,15 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 
-/** What the colony screen shows, built on the server and sent while the screen is open. */
-public record ColonyView(Head head, Lists lists) {
+/**
+ * What the colony screen shows, built on the server and sent while the screen is open. {@code journal}: the colony's
+ * latest events, newest first ({@code sim/ColonyJournal}, drawn by {@code client/JournalPanel}).
+ */
+public record ColonyView(Head head, Lists lists, List<JournalLine> journal) {
     public static final Codec<ColonyView> CODEC = RecordCodecBuilder.create(i -> i.group(
             Head.CODEC.fieldOf("head").forGetter(ColonyView::head),
-            Lists.CODEC.fieldOf("lists").forGetter(ColonyView::lists))
+            Lists.CODEC.fieldOf("lists").forGetter(ColonyView::lists),
+            JournalLine.CODEC.listOf().optionalFieldOf("journal", List.of()).forGetter(ColonyView::journal))
             .apply(i, ColonyView::new));
 
     public record Head(UUID id, String name, int level, String levelName, int population, int beds, double mood,

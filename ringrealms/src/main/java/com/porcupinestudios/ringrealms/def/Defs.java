@@ -61,6 +61,9 @@ public final class Defs {
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
             new CodecJsonLoader<>("ringrealms/rule_blocks", Codec.unboundedMap(Codec.STRING, Codec.INT));
 
+    /** Things colonists say ({@code sim/Barks}). */
+    public static final CodecJsonLoader<BarkDef> BARKS = new CodecJsonLoader<>("ringrealms/bark", BarkDef.CODEC);
+
     /** Settings used when no file is loaded (tests may set their own). */
     private static Settings override;
 
@@ -90,6 +93,7 @@ public final class Defs {
             e.addListener(VALUES);
             e.addListener(CURRENCIES);
             e.addListener(REGIONS);
+            e.addListener(BARKS);
         });
     }
 

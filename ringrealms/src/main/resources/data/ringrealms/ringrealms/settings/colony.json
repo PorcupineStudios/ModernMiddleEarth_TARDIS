@@ -78,5 +78,22 @@
     "depot_stacks": 27,
     "hall_radius": 3,
     "sync_ticks": 20
+  },
+  "life": {
+    "journal_keep": 100,
+    "journal_repeat_ticks": 24000,
+    "bark_ticks": 100,
+    "bark_radius": 12,
+    "bark_chance": 0.08,
+    "bark_cooldown": 1200,
+    "bark_show_ticks": 80,
+    "greet_radius": 6,
+    "greet_cooldown": 6000,
+    "react_radius": 24,
+    "sad_speed": 0.6,
+    "happy_speed": 1.15,
+    "seat_search": 12,
+    "chat_radius": 16,
+    "feast_every_days": 7
   }
 }

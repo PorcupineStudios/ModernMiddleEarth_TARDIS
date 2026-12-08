@@ -11,6 +11,8 @@ public final class RRClientConfig {
     public static final ModConfigSpec.BooleanValue PLAQUE_LABELS;
     /** How far away a red mark shows over a building with a problem (0: never). */
     public static final ModConfigSpec.IntValue PROBLEM_MARKS;
+    /** Show what colonists say over their heads. */
+    public static final ModConfigSpec.BooleanValue BARKS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -23,6 +25,9 @@ public final class RRClientConfig {
         PROBLEM_MARKS = b.comment("How far away (blocks) a red mark shows over a building with a problem; 0 hides them.")
                 .translation("ringrealms.configuration.problem_marks")
                 .defineInRange("problem_marks", 48, 0, 256);
+        BARKS = b.comment("Show what colonists say over their heads.")
+                .translation("ringrealms.configuration.barks")
+                .define("barks", true);
         SPEC = b.build();
     }
 

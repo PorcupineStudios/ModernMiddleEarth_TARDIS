@@ -1,0 +1,8 @@
+{
+  "lines": [
+    "ringrealms.bark.colonist_died.1",
+    "ringrealms.bark.colonist_died.2"
+  ],
+  "thought": "ringrealms:colonist_died",
+  "weight": 3
+}

@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.greet_orc.1",
+    "ringrealms.bark.greet_orc.2"
+  ],
+  "greet": true,
+  "races": [
+    "ringrealms:orc"
+  ]
+}

@@ -257,6 +257,7 @@ public final class Society {
         JusticeSettings.Friction f = s.justice().friction();
         ColonySim.remember(attacker, id("quarrel"), now);
         ColonySim.remember(victim, id("quarrel"), now);
+        Events.log(level.getServer(), colony, Events.QUARREL, attacker, victim.name());
         if (random.nextDouble() >= f.assaultShare()) {
             return;
         }

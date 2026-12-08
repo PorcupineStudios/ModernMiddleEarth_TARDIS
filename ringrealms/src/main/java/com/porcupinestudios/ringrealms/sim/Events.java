@@ -12,7 +12,7 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Colony events in the world history log (recording from day one, root CLAUDE.md), each with the colony id and,
- * where it matters, the colonist.
+ * where it matters, the colonist. Each also goes in the colony's journal for the player ({@link ColonyJournal}).
  */
 public final class Events {
     public static final ResourceLocation FOUNDED = RingRealms.id("colony_founded");
@@ -29,6 +29,7 @@ public final class Events {
     public static final ResourceLocation VERDICT = RingRealms.id("verdict");
     public static final ResourceLocation LEFT = RingRealms.id("colonist_left");
     public static final ResourceLocation CARAVAN = RingRealms.id("caravan");
+    public static final ResourceLocation QUARREL = RingRealms.id("quarrel");
 
     /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
     private static long at = -1;
@@ -56,5 +57,6 @@ public final class Events {
         long tick = at >= 0 ? at : server.overworld().getGameTime();
         HistoryLog.get(server).append(new HistoryEntry(tick, type,
                 colony.charter.dimension(), Optional.of(colony.hall()), data));
+        ColonyJournal.record(server, colony, type, who == null ? null : who.name(), detail, tick);
     }
 }

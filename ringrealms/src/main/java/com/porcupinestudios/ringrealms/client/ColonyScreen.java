@@ -18,8 +18,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * from the server's {@link ColonyView}; every change goes back as an action and the server answers with a new view.
  */
 public class ColonyScreen extends Screen {
-    private static final String[] TABS = {"overview", "people", "work", "policies", "research", "justice", "caravans",
-        "rules"};
+    private static final String[] TABS = {"overview", "journal", "people", "work", "policies", "research", "justice",
+        "caravans", "rules"};
     private static final int BG = 0xE0101418;
     private static final int PANEL = 0xC0202830;
     private static final int TEXT = 0xFFE8E2D0;
@@ -108,6 +108,7 @@ public class ColonyScreen extends Screen {
         int y = top + 28;
         switch (TABS[tab]) {
             case "overview" -> overview(g, y);
+            case "journal" -> journal(g, y);
             case "people" -> people(g, y, mx, my);
             case "work" -> work(g, y);
             case "policies" -> policies(g, y, mx, my);
@@ -435,6 +436,12 @@ public class ColonyScreen extends Screen {
         boolean over = mx >= x && mx < x + bw && my >= y - 1 && my < y + 10;
         g.fill(x, y - 1, x + bw, y + 10, over ? 0xFF4A4A3A : PANEL);
         g.drawString(font, label, x + (bw - font.width(label)) / 2, y + 1, color);
+    }
+
+    /** What happened lately in the colony ({@link JournalPanel}); the mouse wheel scrolls it. */
+    private void journal(GuiGraphics g, int y) {
+        int total = JournalPanel.render(g, font, left + 8, y, w - 16, top + h - 8 - y, view.journal(), scroll);
+        scroll = Math.min(scroll, Math.max(0, total - 1));
     }
 
     private void rules(GuiGraphics g, int y) {
