@@ -17,6 +17,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 /** Everything mods registered through {@link RegisterProvidersEvent}, and the questions answered from it. */
 public final class Providers {
     private static List<CrashSiteProvider> crashSites = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds = List.of();
     private static List<ResearcherProvider> researchers = List.of();
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
@@ -38,6 +39,7 @@ public final class Providers {
             Builder builder = new Builder();
             ModLoader.postEvent(new RegisterProvidersEvent(builder));
             crashSites = List.copyOf(builder.crashSites);
+            startWorlds = List.copyOf(builder.startWorlds);
             researchers = List.copyOf(builder.researchers);
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
@@ -62,7 +64,10 @@ public final class Providers {
         }));
     }
 
-    /** The dimension this world starts in: the first provider with an answer, else the Overworld. */
+    /**
+     * The dimension this world starts in (where the TARDIS wreck lands): the first crash-site provider with an answer,
+     * else the start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds#start}).
+     */
     public static ResourceKey<Level> startDimension(MinecraftServer server) {
         for (CrashSiteProvider provider : crashSites) {
             Optional<ResourceKey<Level>> dim = provider.startDimension(server);
@@ -70,7 +75,12 @@ public final class Providers {
                 return dim.get();
             }
         }
-        return Level.OVERWORLD;
+        return com.porcupinestudios.ringbearer.api.world.Worlds.start(server);
+    }
+
+    /** The worlds players can start in, in registration order ({@link RegisterProvidersEvent#startWorld}). */
+    public static List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds() {
+        return startWorlds;
     }
 
     /** Researchers working for any of these players, added up over every provider (each player counted once). */
@@ -224,6 +234,7 @@ public final class Providers {
 
     static final class Builder {
         final List<CrashSiteProvider> crashSites = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds = new ArrayList<>();
         final List<ResearcherProvider> researchers = new ArrayList<>();
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();

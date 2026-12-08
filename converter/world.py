@@ -1130,18 +1130,7 @@ class World:
         })
         write_json(os.path.join(d, "dimension", "middle_earth.json"),
                    {"type": f"{NS}:middle_earth", "generator": generator})
-        write_json(os.path.join(d, "worldgen", "world_preset", "middle_earth.json"), {"dimensions": {
-            # Middle-earth's own dimension type: its build limit (TOP_Y) is over vanilla's 320
-            "minecraft:overworld": {"type": f"{NS}:middle_earth", "generator": generator},
-            "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {
-                "type": "minecraft:noise", "settings": "minecraft:nether",
-                "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:nether"}}},
-            "minecraft:the_end": {"type": "minecraft:the_end", "generator": {
-                "type": "minecraft:noise", "settings": "minecraft:end",
-                "biome_source": {"type": "minecraft:the_end"}}},
-        }})
-        write_json(os.path.join(self.data, "minecraft", "tags", "worldgen", "world_preset", "normal.json"),
-                   {"replace": False, "values": [f"{NS}:middle_earth"]})
+        # No world preset: Middle-earth is always its own dimension and the Overworld stays vanilla (2026-12-08).
         for key, noise in self.ground_noises.items():
             write_json(os.path.join(d, "worldgen", "noise", key + ".json"), noise)
         for name, octave, amps in (("podzol", -4, [1.0, 1.0]), ("rocky", -5, [1.0, 0.0, 0.0, 1.0]),

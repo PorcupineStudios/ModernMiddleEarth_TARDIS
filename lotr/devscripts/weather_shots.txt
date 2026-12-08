@@ -1,6 +1,6 @@
 # The simulated weather seen from the ground (docs/plans/weather.md, slice 2): a deep low to the west and a
 # thunderstorm to the south-west, at noon and at dusk; then the map screen's weather overlay (key V). Seed 12345,
-# save "vfx" (its overworld is Middle-earth). Spectator mode. Yaw: 0 south, 90 west, 180 north, -90 east.
+# save "vfx" (new players are placed in Middle-earth). Spectator mode. Yaw: 0 south, 90 west, 180 north, -90 east.
 wait 300
 close
 /gamemode spectator

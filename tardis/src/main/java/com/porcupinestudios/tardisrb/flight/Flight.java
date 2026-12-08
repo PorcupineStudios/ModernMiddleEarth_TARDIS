@@ -128,7 +128,7 @@ public final class Flight {
         if (toLevel == null || fromLevel == null) {
             return Outcome.fail("tardis_rb.jump.missing", "That dimension isn't in this world");
         }
-        BlockPos aim = target.orElseGet(toLevel::getSharedSpawnPos);
+        BlockPos aim = target.orElseGet(() -> com.porcupinestudios.ringbearer.api.world.Worlds.spawn(toLevel));
         JumpEvent.Plan plan = NeoForge.EVENT_BUS.post(new JumpEvent.Plan(tardis, from, GlobalPos.of(dest.dimension(),
                 aim)));
         if (plan.isCanceled()) {

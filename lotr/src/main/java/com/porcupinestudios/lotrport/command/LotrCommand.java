@@ -72,7 +72,7 @@ public final class LotrCommand {
                 .redirect(lotr.getChild("alignment")));
     }
 
-    /** Test travel: into Middle-earth at the map origin, or back to the overworld spawn when already there. */
+    /** Test travel: into Middle-earth at its spawn, or back to the Overworld spawn when already there. */
     private static int travel(ServerPlayer player) {
         MinecraftServer server = player.getServer();
         ServerLevel middleEarth = LotrDimensions.middleEarth(server);
@@ -80,10 +80,8 @@ public final class LotrCommand {
             player.sendSystemMessage(Component.literal("This world has no Middle-earth"));
             return 0;
         }
-        ServerLevel target = player.serverLevel() == middleEarth && middleEarth != server.overworld()
-                ? server.overworld()
-                : middleEarth;
-        BlockPos spawn = target == server.overworld() ? target.getSharedSpawnPos() : BlockPos.ZERO;
+        ServerLevel target = player.serverLevel() == middleEarth ? server.overworld() : middleEarth;
+        BlockPos spawn = com.porcupinestudios.ringbearer.api.world.Worlds.spawn(target);
         BlockPos pos = LotrDimensions.surface(target, spawn.getX(), spawn.getZ());
         player.teleportTo(target, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(),
                 player.getXRot());
