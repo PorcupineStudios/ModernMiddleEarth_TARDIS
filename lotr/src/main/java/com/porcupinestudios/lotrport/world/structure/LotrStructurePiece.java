@@ -32,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -48,15 +49,23 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
     private static final int SOIL_DEPTH = 4;
     private final int ground;
     private final int maxFoundation;
+    /** Blocks round the footprint over which the land slopes to the pad (0: none), see {@link #skirt}. */
+    private final int skirt;
     /** The template's air in world positions, set at the start of each {@link #postProcess}. */
     private it.unimi.dsi.fastutil.longs.LongSet cleared = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
 
     public LotrStructurePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos middle,
             Rotation rotation, int ground, int maxFoundation) {
+        this(manager, id, middle, rotation, ground, maxFoundation, 0);
+    }
+
+    public LotrStructurePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos middle,
+            Rotation rotation, int ground, int maxFoundation, int skirt) {
         super(LotrStructures.PIECE.get(), 0, manager, id, id.toString(), settings(manager, id, rotation),
                 corner(manager, id, middle));
         this.ground = ground;
         this.maxFoundation = maxFoundation;
+        this.skirt = skirt;
     }
 
     public LotrStructurePiece(StructureTemplateManager manager, CompoundTag tag) {
@@ -64,6 +73,7 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 id -> settings(manager, id, Rotation.valueOf(tag.getString("Rot"))));
         this.ground = tag.getInt("Ground");
         this.maxFoundation = tag.getInt("MaxFoundation");
+        this.skirt = tag.getInt("Skirt");
     }
 
     private static StructurePlaceSettings settings(StructureTemplateManager manager, ResourceLocation id,
@@ -84,6 +94,7 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
         tag.putString("Rot", placeSettings.getRotation().name());
         tag.putInt("Ground", ground);
         tag.putInt("MaxFoundation", maxFoundation);
+        tag.putInt("Skirt", skirt);
     }
 
     /**
@@ -143,8 +154,116 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 }
             }
         }
+        skirt(level, mine, box, y);
         compactDoubleChests(level, mine, box);
         tidy(level, mine, box);
+    }
+
+    /** How far the land round the pad may stand above or below it, {@code d} blocks out: a slope of 1 in 2. */
+    public static int allowed(int d) {
+        return (d + 1) / 2;
+    }
+
+    /** Most blocks {@link #wobble} adds to {@link #allowed}. */
+    public static final int WOBBLE = 2;
+    private static final net.minecraft.world.level.levelgen.synth.SimplexNoise NOISE =
+            new net.minecraft.world.level.levelgen.synth.SimplexNoise(
+                    new net.minecraft.world.level.levelgen.LegacyRandomSource(0x534B495254L));
+
+    /**
+     * Extra slack for the slope at a column, 0 to {@link #WOBBLE}, from slow noise and growing with the distance
+     * {@code d}: the skirt's edge wanders like land, not a cone round the pad (#178: "natural random looking").
+     */
+    public static int wobble(int x, int z, int d) {
+        double n = (NOISE.getValue(x / 11.0, z / 11.0) + 1) / 2; // 0..1
+        return (int) Math.round(n * WOBBLE * Math.min(1.0, d / 6.0));
+    }
+
+    /**
+     * The land round the footprint slopes to the pad: a column {@code d} blocks out (up to {@code skirt}) is raised
+     * with dirt, or cut down, until it is within {@link #allowed} of the pad's height. The Beardifier only blends the
+     * terrain density, so on hills and in hollows the pad still stood on a flat-topped plateau with straight dirt
+     * walls (#178). Every column's result depends only on its distance and its own terrain, so chunks agree.
+     */
+    /**
+     * The skirt's part in {@code box}, for a chunk the footprint doesn't reach: placement only post-processes a piece
+     * in chunks its box touches, so {@link LotrStructure#afterPlace} calls this for the chunks round it (without it
+     * the slope stopped in a straight cliff at the footprint's chunk border).
+     */
+    void skirtOnly(WorldGenLevel level, BoundingBox box) {
+        skirt(level, boundingBox, box, templatePosition.getY() + ground);
+    }
+
+    /** Blocks round the footprint the slope reaches. */
+    int skirt() {
+        return skirt;
+    }
+
+    private void skirt(WorldGenLevel level, BoundingBox mine, BoundingBox box, int y) {
+        if (skirt <= 0) {
+            return;
+        }
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(mine.minX() - skirt, box.minX()); x <= Math.min(mine.maxX() + skirt, box.maxX()); x++) {
+            for (int z = Math.max(mine.minZ() - skirt, box.minZ()); z <= Math.min(mine.maxZ() + skirt, box.maxZ()); z++) {
+                int dx = Math.max(Math.max(mine.minX() - x, x - mine.maxX()), 0);
+                int dz = Math.max(Math.max(mine.minZ() - z, z - mine.maxZ()), 0);
+                int d = (int) Math.ceil(Math.sqrt((double) dx * dx + (double) dz * dz));
+                if (d < 1 || d > skirt) {
+                    continue;
+                }
+                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+                while (top > level.getMinBuildHeight() && isCover(level.getBlockState(at.set(x, top, z)))) {
+                    top--;
+                }
+                if (!level.getBlockState(at.set(x, top + 1, z)).getFluidState().isEmpty()) {
+                    continue; // lakes and rivers stay
+                }
+                BlockState surface = level.getBlockState(at.set(x, top, z));
+                int slack = allowed(d) + wobble(x, z, d);
+                int lo = y - slack;
+                int hi = y + slack;
+                // a mountain stays a mountain and a ravine a ravine: only land within the skirt's own reach of the
+                // slope is moved
+                if (top < lo - skirt || top > hi + skirt) {
+                    continue;
+                }
+                if (top < lo) {
+                    for (int yy = top + 1; yy <= lo; yy++) {
+                        level.setBlock(at.set(x, yy, z), (lo - yy < SOIL_DEPTH ? Blocks.DIRT : Blocks.STONE)
+                                .defaultBlockState(), 2);
+                    }
+                    level.setBlock(at.set(x, lo, z), surface.is(BlockTags.DIRT) ? surface
+                            : Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                } else if (top > hi && solid(level, at, x, z, hi, top)) {
+                    int sky = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z),
+                            level.getMaxBuildHeight() - 1);
+                    for (int yy = hi + 1; yy <= sky; yy++) {
+                        level.setBlock(at.set(x, yy, z), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    level.setBlock(at.set(x, hi, z), surface, 2);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether the column is solid ground from {@code from} up to {@code to}: land cut down must hold no cave, tunnel
+     * or room (Moria's West-gate passage was cut open and floored, 2026-12-08).
+     */
+    private static boolean solid(WorldGenLevel level, BlockPos.MutableBlockPos at, int x, int z, int from, int to) {
+        for (int yy = from; yy <= to; yy++) {
+            BlockState s = level.getBlockState(at.set(x, yy, z));
+            if (!s.getFluidState().isEmpty() || isCover(s) && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Trees, plants and the like stand on the land but aren't it. */
+    private static boolean isCover(BlockState state) {
+        return state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || !state.blocksMotion();
     }
 
     /** The plants LOTR's houses fill pots with (a tag); picked from the position, the same every run. */
@@ -171,6 +290,9 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                         now = heldTorch(state, level, at);
                     } else if (state.is(Blocks.FLOWER_POT)) {
                         now = potted(at);
+                    } else if (block instanceof net.minecraft.world.level.block.SkullBlock
+                            && state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION) == 0) {
+                        now = skullTurned(state, at);
                     }
                     if (now != state) {
                         level.setBlock(at, now, 2);
@@ -178,6 +300,15 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 }
             }
         }
+    }
+
+    /**
+     * A floor skull or head turned by its position (#176): LOTR kept a skull's turn in its tile entity, which the
+     * export doesn't carry, so every template skull came out at rotation 0, all facing the same way. Same every run.
+     */
+    static BlockState skullTurned(BlockState state, BlockPos pos) {
+        int turn = (int) Math.floorMod(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY(), pos.getZ()) >> 8, 16L);
+        return state.setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, turn);
     }
 
     private static BlockState potted(BlockPos pos) {
