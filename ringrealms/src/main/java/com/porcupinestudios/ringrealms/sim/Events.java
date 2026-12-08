@@ -57,6 +57,6 @@ public final class Events {
         long tick = at >= 0 ? at : server.overworld().getGameTime();
         HistoryLog.get(server).append(new HistoryEntry(tick, type,
                 colony.charter.dimension(), Optional.of(colony.hall()), data));
-        ColonyJournal.record(server, colony, type, who == null ? null : who.name(), detail, tick);
+        ColonyJournal.record(server, colony, type, who, detail, tick);
     }
 }

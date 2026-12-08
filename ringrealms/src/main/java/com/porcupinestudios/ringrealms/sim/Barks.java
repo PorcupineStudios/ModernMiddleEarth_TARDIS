@@ -161,7 +161,7 @@ public final class Barks {
      * Bodies near a colony event react to it: up to three of those within {@code react_radius} of the Hall or of the
      * colonist it is about. Only for a colony being watched; nothing else follows from it.
      */
-    static void react(MinecraftServer server, Colony colony, ResourceLocation type, String who) {
+    static void react(MinecraftServer server, Colony colony, ResourceLocation type, Colonist about) {
         if (!colony.seen || server == null) {
             return;
         }
@@ -173,11 +173,10 @@ public final class Barks {
         long now = level.getGameTime();
         long dayTime = server.overworld().getDayTime();
         Vec3 at = colony.hall().getCenter();
-        for (Colonist c : colony.living()) {
-            if (c.name().equals(who) && Bodies.body(level, colony, c.id()) instanceof ColonistEntity b) {
-                at = b.position();
-            }
+        if (about != null && Bodies.body(level, colony, about.id()) instanceof ColonistEntity b) {
+            at = b.position();
         }
+        String who = about == null ? "" : about.name();
         final Vec3 centre = at;
         List<ColonistEntity> near = new ArrayList<>();
         for (Colonist c : colony.living()) {
@@ -198,11 +197,11 @@ public final class Barks {
             if (c == null) {
                 continue;
             }
-            boolean self = c.name().equals(who);
+            boolean self = about != null && c.id().equals(about.id());
             BarkDef pick = pick(colony, c, dayTime, now, b.getRandom(), d -> d.event().map(type::equals).orElse(false)
                     && d.self().map(s -> s == self).orElse(true));
             if (pick != null) {
-                say(level, b, c, pick, ownerName(server, colony), who == null ? "" : who, b.getRandom());
+                say(level, b, c, pick, ownerName(server, colony), who, b.getRandom());
                 n++;
             }
         }

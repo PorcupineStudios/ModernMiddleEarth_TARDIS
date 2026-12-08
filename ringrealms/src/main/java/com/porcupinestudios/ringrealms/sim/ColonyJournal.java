@@ -22,17 +22,19 @@ public final class ColonyJournal {
     private ColonyJournal() {}
 
     /** Writes an event to the colony's journal; bodies near it react if it is fresh. */
-    static void record(MinecraftServer server, Colony colony, ResourceLocation type, String who, String detail,
-            long tick) {
+    static void record(MinecraftServer server, Colony colony, ResourceLocation type,
+            com.porcupinestudios.ringrealms.state.Colonist colonist, String detail, long tick) {
         var life = Defs.settings().life();
-        Journal.Entry e = new Journal.Entry(tick, type.toString(), who == null ? "" : who, words(type, detail));
+        String who = colonist == null ? null : colonist.name();
+        Journal.Entry e = new Journal.Entry(tick, type.toString(), colonist == null ? "" : colonist.id().toString(),
+                who == null ? "" : who, words(type, detail));
         if (!colony.journal.add(e, life.journalKeep(), life.journalRepeatTicks())) {
             return;
         }
         long now = server.overworld().getGameTime();
         // a step run late (catch-up) is history, not news: nobody reacts to it
         if (now - tick <= 2L * Math.max(1, Defs.settings().sim().periodTicks())) {
-            Barks.react(server, colony, type, who);
+            Barks.react(server, colony, type, colonist);
         }
     }
 

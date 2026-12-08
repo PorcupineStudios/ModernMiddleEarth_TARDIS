@@ -15,13 +15,15 @@ public final class Journal {
      *
      * @param tick when it happened (a catch-up step's entries carry the step's time)
      * @param type the event's id ({@code ringrealms:colonist_died})
+     * @param whoId the colonist's id, or "" (two colonists may share a name)
      * @param who the colonist's name, or ""
      * @param detail what more there is to say, in words, or ""
      */
-    public record Entry(long tick, String type, String who, String detail) {
+    public record Entry(long tick, String type, String whoId, String who, String detail) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.fieldOf("tick").forGetter(Entry::tick),
                 Codec.STRING.fieldOf("type").forGetter(Entry::type),
+                Codec.STRING.optionalFieldOf("who_id", "").forGetter(Entry::whoId),
                 Codec.STRING.optionalFieldOf("who", "").forGetter(Entry::who),
                 Codec.STRING.optionalFieldOf("detail", "").forGetter(Entry::detail))
                 .apply(i, Entry::new));
@@ -53,7 +55,7 @@ public final class Journal {
             if (e.tick() - o.tick() >= repeat) {
                 break;
             }
-            if (o.type().equals(e.type()) && o.who().equals(e.who()) && !e.who().isEmpty()) {
+            if (o.type().equals(e.type()) && o.whoId().equals(e.whoId()) && !e.whoId().isEmpty()) {
                 return false;
             }
         }

@@ -49,6 +49,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class LifeTests {
     /** Free hours: tests in this batch set the hour to the leisure after the day's work. */
     static final String LEISURE = "ringrealms_life_leisure";
+    /**
+     * Tests that change the settings (every bark said at once) have batches of their own: settings are global, and
+     * another test's colony would set them back mid-test.
+     */
+    static final String TALK = "ringrealms_life_talk";
+    static final String PARITY = "ringrealms_life_parity";
     private static final ResourceLocation MAN = RingRealms.id("man");
 
     private LifeTests() {}
@@ -142,7 +148,7 @@ public final class LifeTests {
     }
 
     /** Near a watcher every body may speak, and the owner close by is greeted first. */
-    @GameTest(template = "field", batch = LEISURE, timeoutTicks = 400)
+    @GameTest(template = "field", batch = TALK, timeoutTicks = 400)
     public static void colonistsSpeakAndGreet(GameTestHelper h) {
         ground(h, 40);
         Colony c = colony(h);
@@ -183,7 +189,7 @@ public final class LifeTests {
      * and talking near a watcher comes out of the day exactly as the same colony left alone (its saved form compared
      * whole: people, needs, memories, stores, journal).
      */
-    @GameTest(template = "field", batch = LEISURE, timeoutTicks = 1200)
+    @GameTest(template = "field", batch = PARITY, timeoutTicks = 1200)
     public static void freeHoursChangeNothing(GameTestHelper h) {
         ground(h, 40);
         Colony c = colony(h);
