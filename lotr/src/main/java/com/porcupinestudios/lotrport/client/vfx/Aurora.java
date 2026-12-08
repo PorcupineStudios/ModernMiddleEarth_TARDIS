@@ -45,29 +45,41 @@ public final class Aurora {
             int h = 64;
             NativeImage img = new NativeImage(w, h, false);
             java.util.Random r = new java.util.Random(0x4155524FL);
-            float[] rays = new float[w];
-            for (int i = 0; i < w; i++) {
-                rays[i] = 0.35f + 0.65f * r.nextFloat();
-            }
-            for (int i = 0; i < 3; i++) { // soften the rays across
-                float[] s = new float[w];
-                for (int x = 0; x < w; x++) {
-                    s[x] = (rays[(x + w - 1) % w] + 2 * rays[x] + rays[(x + 1) % w]) / 4;
-                }
-                rays = s;
-            }
+            float[] rays = rayProfile(w, 0x4155524FL);
             for (int y = 0; y < h; y++) {
                 float v = y / (float) (h - 1); // 0 top, 1 bottom edge
-                float body = (float) Math.pow(v, 1.6) * (1 - (float) Math.pow(v, 14)); // bright low, a soft lower edge
+                float body = Mth.sin(v * Mth.PI * 0.5f) * (1 - v * v * v * v * v * v); // soft at both edges
                 for (int x = 0; x < w; x++) {
                     float a = body * rays[x];
                     img.setPixelRGBA(x, y, ((int) (Mth.clamp(a, 0, 1) * 255) << 24) | 0xFFFFFF);
                 }
             }
-            texture = Minecraft.getInstance().getTextureManager().register(LotrPort.MOD_ID + "_aurora",
-                    new DynamicTexture(img));
+            DynamicTexture dyn = new DynamicTexture(img);
+            dyn.setFilter(true, false); // smooth between texels
+            texture = Minecraft.getInstance().getTextureManager().register(LotrPort.MOD_ID + "_aurora", dyn);
         }
         return texture;
+    }
+
+    /**
+     * Brightness of each texture column, 0..1, wrapping round: soft swells with gentle contrast, blurred many times
+     * so neighbouring columns differ only slightly (no hard spikes).
+     */
+    public static float[] rayProfile(int w, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        float[] rays = new float[w];
+        for (int i = 0; i < w; i++) {
+            rays[i] = 0.6f + 0.4f * r.nextFloat();
+        }
+        for (int pass = 0; pass < 12; pass++) {
+            float[] s = new float[w];
+            for (int x = 0; x < w; x++) {
+                s[x] = (rays[(x + w - 2) % w] + 4 * rays[(x + w - 1) % w] + 6 * rays[x]
+                        + 4 * rays[(x + 1) % w] + rays[(x + 2) % w]) / 16;
+            }
+            rays = s;
+        }
+        return rays;
     }
 
     /**
@@ -94,7 +106,7 @@ public final class Aurora {
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         RenderSystem.depthMask(false);
-        int segments = 48;
+        int segments = 192;
         for (int c = 0; c < 3; c++) {
             float span = 1.25f - c * 0.2f; // radians either side of north
             float base = 22 + c * 12;
@@ -114,7 +126,7 @@ public final class Aurora {
                 float edge = Mth.sin(s * Mth.PI); // fade at the ends of the curtain
                 float pulse = 0.75f + 0.25f * Mth.sin(t * 0.5f + s * 13 + c * 3);
                 float a = a0 * edge * pulse;
-                float u = s * 3 + t * 0.01f * (c + 1);
+                float u = s * 1.5f + t * 0.01f * (c + 1);
                 b.addVertex(sky, x, y1, z).setUv(u, 0).setColor(0.55f, 0.35f, 1f, a * 0.5f);
                 b.addVertex(sky, x * 1.02f, y0, z * 1.02f).setUv(u, 1).setColor(0.25f, 1f, 0.55f, a);
             }
