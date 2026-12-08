@@ -425,6 +425,28 @@ public final class LotrStructure extends Structure {
         return false;
     }
 
+    /** Reach the chunks the skirt slopes into, not only the default 12 blocks round the pieces. */
+    @Override
+    public net.minecraft.world.level.levelgen.structure.BoundingBox adjustBoundingBox(
+            net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        return super.adjustBoundingBox(box).inflatedBy(Math.max(0, skirt - 12), 0, Math.max(0, skirt - 12));
+    }
+
+    /** Slopes the land in chunks round a building that its own box doesn't reach (#178). */
+    @Override
+    public void afterPlace(net.minecraft.world.level.WorldGenLevel level,
+            net.minecraft.world.level.StructureManager structures,
+            net.minecraft.world.level.chunk.ChunkGenerator generator, net.minecraft.util.RandomSource random,
+            net.minecraft.world.level.levelgen.structure.BoundingBox box, ChunkPos chunk,
+            net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer pieces) {
+        for (var piece : pieces.pieces()) {
+            if (piece instanceof LotrStructurePiece p && p.skirt() > 0 && !p.getBoundingBox().intersects(box)
+                    && p.getBoundingBox().inflatedBy(p.skirt()).intersects(box)) {
+                p.skirtOnly(level, box);
+            }
+        }
+    }
+
     @Override
     public StructureType<?> type() {
         return LotrStructures.LOTR.get();

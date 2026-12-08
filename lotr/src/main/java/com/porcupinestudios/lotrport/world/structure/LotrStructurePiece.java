@@ -164,12 +164,41 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
         return (d + 1) / 2;
     }
 
+    /** Most blocks {@link #wobble} adds to {@link #allowed}. */
+    public static final int WOBBLE = 2;
+    private static final net.minecraft.world.level.levelgen.synth.SimplexNoise NOISE =
+            new net.minecraft.world.level.levelgen.synth.SimplexNoise(
+                    new net.minecraft.world.level.levelgen.LegacyRandomSource(0x534B495254L));
+
+    /**
+     * Extra slack for the slope at a column, 0 to {@link #WOBBLE}, from slow noise and growing with the distance
+     * {@code d}: the skirt's edge wanders like land, not a cone round the pad (#178: "natural random looking").
+     */
+    public static int wobble(int x, int z, int d) {
+        double n = (NOISE.getValue(x / 11.0, z / 11.0) + 1) / 2; // 0..1
+        return (int) Math.round(n * WOBBLE * Math.min(1.0, d / 6.0));
+    }
+
     /**
      * The land round the footprint slopes to the pad: a column {@code d} blocks out (up to {@code skirt}) is raised
      * with dirt, or cut down, until it is within {@link #allowed} of the pad's height. The Beardifier only blends the
      * terrain density, so on hills and in hollows the pad still stood on a flat-topped plateau with straight dirt
      * walls (#178). Every column's result depends only on its distance and its own terrain, so chunks agree.
      */
+    /**
+     * The skirt's part in {@code box}, for a chunk the footprint doesn't reach: placement only post-processes a piece
+     * in chunks its box touches, so {@link LotrStructure#afterPlace} calls this for the chunks round it (without it
+     * the slope stopped in a straight cliff at the footprint's chunk border).
+     */
+    void skirtOnly(WorldGenLevel level, BoundingBox box) {
+        skirt(level, boundingBox, box, templatePosition.getY() + ground);
+    }
+
+    /** Blocks round the footprint the slope reaches. */
+    int skirt() {
+        return skirt;
+    }
+
     private void skirt(WorldGenLevel level, BoundingBox mine, BoundingBox box, int y) {
         if (skirt <= 0) {
             return;
@@ -191,8 +220,9 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                     continue; // lakes and rivers stay
                 }
                 BlockState surface = level.getBlockState(at.set(x, top, z));
-                int lo = y - allowed(d);
-                int hi = y + allowed(d);
+                int slack = allowed(d) + wobble(x, z, d);
+                int lo = y - slack;
+                int hi = y + slack;
                 if (top < lo) {
                     for (int yy = top + 1; yy <= lo; yy++) {
                         level.setBlock(at.set(x, yy, z), (lo - yy < SOIL_DEPTH ? Blocks.DIRT : Blocks.STONE)
@@ -241,6 +271,9 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                         now = heldTorch(state, level, at);
                     } else if (state.is(Blocks.FLOWER_POT)) {
                         now = potted(at);
+                    } else if (block instanceof net.minecraft.world.level.block.SkullBlock
+                            && state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION) == 0) {
+                        now = skullTurned(state, at);
                     }
                     if (now != state) {
                         level.setBlock(at, now, 2);
@@ -248,6 +281,15 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 }
             }
         }
+    }
+
+    /**
+     * A floor skull or head turned by its position (#176): LOTR kept a skull's turn in its tile entity, which the
+     * export doesn't carry, so every template skull came out at rotation 0, all facing the same way. Same every run.
+     */
+    static BlockState skullTurned(BlockState state, BlockPos pos) {
+        int turn = (int) Math.floorMod(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY(), pos.getZ()) >> 8, 16L);
+        return state.setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, turn);
     }
 
     private static BlockState potted(BlockPos pos) {

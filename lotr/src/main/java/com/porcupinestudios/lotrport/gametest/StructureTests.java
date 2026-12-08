@@ -224,10 +224,71 @@ public final class StructureTests {
         int previous = Integer.MAX_VALUE;
         for (int d = 1; d <= 12; d++) {
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, mine.minX() - d, z) - 1;
-            helper.assertTrue(top >= pad - LotrStructurePiece.allowed(d), "d " + d + ": top " + top + " is under the slope");
-            helper.assertTrue(previous - top <= 1, "d " + d + ": a step of " + (previous - top));
+            helper.assertTrue(top >= pad - LotrStructurePiece.allowed(d) - LotrStructurePiece.WOBBLE,
+                    "d " + d + ": top " + top + " is under the slope");
+            helper.assertTrue(previous - top <= 1 + LotrStructurePiece.WOBBLE, "d " + d + ": a step of " + (previous - top));
             previous = top;
         }
+        helper.succeed();
+    }
+
+    /**
+     * #178: the slope reaches chunks the building's own box doesn't touch (placement only post-processes a piece in
+     * the chunks its box reaches; the structure's afterPlace slopes the rest).
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void skirtReachesChunksPastTheFootprint(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(0, 0, -700);
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1;
+        int ground = 4;
+        int pad = surface + 6;
+        LotrStructurePiece piece = new LotrStructurePiece(level.getStructureManager(), LotrPort.id("hobbit_tavern/0"),
+                at.atY(pad - ground), Rotation.NONE, ground, 16, 12);
+        int off = piece.getBoundingBox().minX() & 15;
+        if (off != 2) { // the footprint starts 2 blocks into its chunk: the chunk west of it is within the skirt
+            piece = new LotrStructurePiece(level.getStructureManager(), LotrPort.id("hobbit_tavern/0"),
+                    at.offset(2 - off, 0, 0).atY(pad - ground), Rotation.NONE, ground, 16, 12);
+        }
+        BoundingBox mine = piece.getBoundingBox();
+        // the chunk column just west of the footprint's westmost chunk
+        int chunkX = (mine.minX() >> 4) - 1;
+        BoundingBox chunkBox = new BoundingBox(chunkX << 4, level.getMinBuildHeight(), mine.minZ(),
+                (chunkX << 4) + 15, level.getMaxBuildHeight() - 1, mine.maxZ());
+        helper.assertTrue(!mine.intersects(chunkBox), "the test chunk overlaps the footprint");
+        var structure = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .stream().filter(s -> s instanceof com.porcupinestudios.lotrport.world.structure.LotrStructure)
+                .findFirst().orElseThrow();
+        structure.afterPlace(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random,
+                chunkBox, new ChunkPos(at), new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(
+                        java.util.List.of(piece)));
+        int z = (mine.minZ() + mine.maxZ()) / 2;
+        int d = mine.minX() - ((chunkX << 4) + 15);
+        {
+            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, (chunkX << 4) + 15, z) - 1;
+            helper.assertTrue(top >= pad - LotrStructurePiece.allowed(d) - LotrStructurePiece.WOBBLE,
+                    "d " + d + ": top " + top + " is under the slope past the footprint's chunk");
+        }
+        helper.succeed();
+    }
+
+    /** #176: template skulls (all at rotation 0 from the export) are turned by their position when tidied. */
+    @GameTest(template = "empty")
+    public static void templateSkullsFaceEveryWay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos a = helper.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos b = helper.absolutePos(new BlockPos(15, 1, 0));
+        java.util.Set<Integer> turns = new java.util.HashSet<>();
+        for (int x = 0; x <= 15; x++) {
+            helper.setBlock(new BlockPos(x, 1, 0), net.minecraft.world.level.block.Blocks.SKELETON_SKULL);
+        }
+        BoundingBox all = BoundingBox.fromCorners(a, b);
+        LotrStructurePiece.tidy(level, all, all);
+        for (int x = 0; x <= 15; x++) {
+            turns.add(helper.getBlockState(new BlockPos(x, 1, 0))
+                    .getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
+        }
+        helper.assertTrue(turns.size() > 4, "skulls face only " + turns);
         helper.succeed();
     }
 
