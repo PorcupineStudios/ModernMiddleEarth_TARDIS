@@ -45,6 +45,24 @@ public final class WorldTests {
     private WorldTests() {
     }
 
+    /**
+     * Roshar is its own dimension and a start world of lower priority than Middle-earth (docs/plans/world-structure.md);
+     * the Overworld is never Roshar.
+     */
+    @GameTest(template = "empty")
+    public static void rosharIsItsOwnDimensionAndAStartWorld(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        helper.assertTrue(!Realms.isRoshar(server.overworld()) && !Realms.isShadesmar(server.overworld()),
+                "the Overworld counts as Roshar or Shadesmar");
+        var roshar = com.porcupinestudios.ringbearer.api.provider.Providers.startWorlds().stream()
+                .filter(w -> w.dimension() == Realms.ROSHAR).findFirst();
+        helper.assertTrue(roshar.isPresent(), "Roshar isn't registered as a start world");
+        helper.assertTrue(roshar.get().priority() == 0, "Roshar's start priority is " + roshar.get().priority());
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.startWorlds().stream()
+                .noneMatch(w -> w.dimension() == Realms.SHADESMAR), "Shadesmar is a start world");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void everyMapBiomeIsRegistered(GameTestHelper helper) {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);

@@ -16,8 +16,8 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     }
 
     /**
-     * A world players can start in (its dimension and how to find its spawn): the first registered is the default
-     * start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds}).
+     * A world players can start in (its dimension, priority and how to find its spawn): the highest priority is the
+     * default start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds}).
      */
     public void startWorld(com.porcupinestudios.ringbearer.api.world.StartWorld world) {
         builder.startWorlds.add(world);

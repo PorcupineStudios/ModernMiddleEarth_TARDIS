@@ -22,7 +22,7 @@ public final class SharedApiHooks {
         // Middle-earth is a start world (the default one when this mod is installed): new players, the TARDIS wreck
         // and bedless respawns go to its spawn, found on dry land near the map's centre (the Shire).
         modBus.addListener((RegisterProvidersEvent event) -> event.startWorld(new StartWorld(
-                LotrDimensions.MIDDLE_EARTH, com.porcupinestudios.lotrport.world.LotrWorldgen::findSpawn)));
+                LotrDimensions.MIDDLE_EARTH, 10, com.porcupinestudios.lotrport.world.LotrWorldgen::findSpawn)));
         // Middle-earth is a planet at full size (Aaron, 2026-11-04): exactly LOTR's map, looping at its edges, and the
         // globe seen from space is painted from the map.
         modBus.addListener((RegisterProvidersEvent event) -> event.planet(level ->

@@ -43,7 +43,7 @@ session couldn't open them; the index says how to bring them in):
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
   `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
-  "where is this player" is `level.dimension()`. The start world (config `worlds.startWorld`, else the first
+  "where is this player" is `level.dimension()`. The start world (config `worlds.startWorld`, else the highest-priority
   `StartWorld` a mod registers) is saved per world; new players start there and bedless respawns go there. Use
   `Worlds.spawn(level)`, never `getSharedSpawnPos` (other dimensions share the Overworld's). Plan:
   `docs/plans/world-structure.md`.

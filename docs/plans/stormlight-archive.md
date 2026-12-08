@@ -38,7 +38,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 ## Phases
 | Phase | What | Done when | Status |
 |---|---|---|---|
-| 1 | The world: map pipeline, Roshar and Shadesmar dimensions and world type, the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
+| 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
 | 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; rivers carved from `roshar_rivers.png`. (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates | Planned |
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Planned |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
