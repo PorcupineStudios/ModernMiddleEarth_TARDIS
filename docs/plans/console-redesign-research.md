@@ -27,6 +27,9 @@ so nothing here was re-checked online.
 - **Dark cockpit** (Airbus): lamps are off when all is well; only what needs you lights up.
 
 ## What this means for our console
+Chosen 2026-12-08: all but 3 (the launch board was turned down); 6 (automation earned, manual still pays) is the
+favourite. They are folded into `console-redesign.md`, section 3a.
+
 1. **Hard means less information, not awkward clicking.** Tier 1 WHERE (Iron Lung): only rough coordinate readouts,
    and you plot against a map yourself. Click boxes stay big and clean at every tier.
 2. **Shape coding across styles.** Each control kind keeps a silhouette in every style (a handbrake always ends in a

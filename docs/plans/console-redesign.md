@@ -38,11 +38,12 @@ Six panels, panel 0 faces the main door. Each panel is one **station** with thre
 | 0 (door) | OUTSIDE | Door | facing, phase key + lever, thrusters, yoke | exterior lamps |
 | 1 | WHERE: X | 2 Regulate | X levers and wheels | X total |
 | 2 | WHERE: Z + Y | Target screen | Z levers and wheels, Y, land, relative | Z / Y total |
-| 3 (faces the door) | GO | 3 Dematerialise | handbrake, throttle, randomiser, fast return, stabilisers | launch lamps |
+| 3 (faces the door) | GO | 3 Dematerialise | handbrake, throttle, randomiser, fast return, stabilisers | charge and regulator needle |
 | 4 | WHEN | Dimension dial | time drums, unit, ago/from, telepathic circuits | target time |
 | 5 | SHIP | 1 Prime | memory bank + save/load, room chooser, delete room | charge, health, rooms |
 
-Take-off: Prime (5), Regulate (1), Dematerialise (3) on alternate rim corners; the next one's lamp lights. A crew can
+Take-off: Prime (5), Regulate (1), Dematerialise (3) on alternate rim corners, with no lamps guiding the order (a
+launch board that lights what is still missing was considered and turned down, 2026-12-08). A crew can
 split it; the number of steps comes from the GO tier (section 3).
 
 ## 3. Control tiers (progression)
@@ -59,6 +60,21 @@ station's sockets to controls; a socket can be empty at low tiers.
 | SHIP | gauges only, 5 memory slots | 20 memory slots, room chooser | room map screen |
 
 All numbers (slot counts, error band, ritual length, which conditions) are data.
+
+## 3a. Design rules (from `console-redesign-research.md`, chosen 2026-12-08)
+- **Hard means less information, not fiddly clicking** (Iron Lung). Low tiers give rough readouts and leave the
+  plotting to the player; click boxes stay big and clean at every tier.
+- **Steps take skill, not just order** (DCS). Regulate = bring a needle into a green band whose width shrinks with
+  jump distance and grows with charge and stabilisers; outside the band the jump still goes, but drifts or crashes.
+- **Automation is the upgrade; manual still pays** (Barotrauma, KSP, Silent Hunter): the highlight of the design.
+  Tier 2/3 controls are automation, arriving with repairs. The manual controls stay usable at every tier and give a
+  data-tuned bonus (e.g. a hand-regulated jump spends less charge or lands closer; a hand-plotted course beats the
+  map table's accuracy). Each automated control is an `auto` mode of its station, so a player can switch back.
+- **Shape coding** (aircraft knobs): every control kind keeps its silhouette in every style; a style changes
+  material and detail only. Style files are checked against each kind's envelope.
+- **One new control per repair** (Papers, Please): a repair that adds a control shows it once on the monitor with a
+  one-line hint. **Trade-offs, not free information** (Barotrauma sonar). **Crew play** (Spaceteam, Artemis): unstable
+  controls in flight can light on any station. **Failure is a story** (KSP): a bad jump drifts or crash-lands.
 
 ## 4. Data and code shape
 - **Sockets** (`tardis/console/layout.json`, fixed): id, panel, zone, u, v, kind, size. Hit boxes come from the socket
@@ -86,7 +102,7 @@ All numbers (slot counts, error band, ritual length, which conditions) are data.
 1. Sockets, stations and kinds with generated placeholder models in one style; rewire today's actions onto them.
    Done when: every socket resolves to a control or empty, and the existing `ConsoleTests` pass on the new layout.
 2. Tiers per station. Done when: raising navigation switches WHERE from tier 1 to tier 2 with no stored tier.
-3. Take-off ritual, launch lamps, unstable controls in flight. Done when: take-off needs the steps in order.
+3. Take-off ritual, the regulator needle, unstable controls in flight. Done when: take-off needs the steps in order.
 4. `api/interior` + single-style resolver; the first real style. Done when: a datapack style changes the models and
    the clicks still land.
 5. Tier 3 map landing, timeline picking. 6. Patchwork resolver (repairs record their style).
