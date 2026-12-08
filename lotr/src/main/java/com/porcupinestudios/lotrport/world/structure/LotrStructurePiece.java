@@ -223,6 +223,11 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 int slack = allowed(d) + wobble(x, z, d);
                 int lo = y - slack;
                 int hi = y + slack;
+                // a mountain stays a mountain and a ravine a ravine: only land within the skirt's own reach of the
+                // slope is moved
+                if (top < lo - skirt || top > hi + skirt) {
+                    continue;
+                }
                 if (top < lo) {
                     for (int yy = top + 1; yy <= lo; yy++) {
                         level.setBlock(at.set(x, yy, z), (lo - yy < SOIL_DEPTH ? Blocks.DIRT : Blocks.STONE)
@@ -230,7 +235,7 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                     }
                     level.setBlock(at.set(x, lo, z), surface.is(BlockTags.DIRT) ? surface
                             : Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-                } else if (top > hi) {
+                } else if (top > hi && solid(level, at, x, z, hi, top)) {
                     int sky = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z),
                             level.getMaxBuildHeight() - 1);
                     for (int yy = hi + 1; yy <= sky; yy++) {
@@ -240,6 +245,20 @@ public final class LotrStructurePiece extends TemplateStructurePiece {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the column is solid ground from {@code from} up to {@code to}: land cut down must hold no cave, tunnel
+     * or room (Moria's West-gate passage was cut open and floored, 2026-12-08).
+     */
+    private static boolean solid(WorldGenLevel level, BlockPos.MutableBlockPos at, int x, int z, int from, int to) {
+        for (int yy = from; yy <= to; yy++) {
+            BlockState s = level.getBlockState(at.set(x, yy, z));
+            if (!s.getFluidState().isEmpty() || isCover(s) && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Trees, plants and the like stand on the land but aren't it. */
