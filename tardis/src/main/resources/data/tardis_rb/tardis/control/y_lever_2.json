@@ -1,12 +1,9 @@
 {
-  "model": "y_lever",
-  "panel": 4,
-  "u": -0.1696,
-  "v": 0.1426,
-  "scale": 0.68,
+  "kind": "notched_lever",
   "actions": {
-    "lever": "y1"
+    "handle": "y1"
   },
+  "notch": 20,
   "requirements": {
     "type": "tardis_rb:research",
     "research": "tardis_rb:dematerialised_flight"

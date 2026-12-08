@@ -30,9 +30,16 @@ import org.joml.Vector4f;
  * +z), each part's pivot, and what clicking a part does to which parts ({@link Action}). {@link #pose} works out where
  * every part is at a moment from the console's state, for the renderer and the click test alike. Loaded on first use
  * and again after a resource reload.
+ * <p>
+ * A control placed by a station names a kind and an interior style ({@link ConsoleBlockEntity.Shown#style}): the
+ * style file {@code assets/<ns>/console/style/<style>.json} maps each kind to a model ({@code kinds}), and kinds it
+ * leaves out fall back to the tuning's default style. See {@code tools/console_kinds.py}.
  */
 public final class ControlModels {
     private static final Map<String, Optional<Model>> LOADED = new HashMap<>();
+    private static final Map<String, Map<String, String>> STYLES = new HashMap<>();
+    /** The style kinds fall back to when a style lacks one (as the tuning's default). */
+    public static final String FALLBACK_STYLE = "tardis_rb:create";
 
     public static final ResourceLocation TEXTURE = TardisRB.id("textures/entity/controls/controls.png");
     public static final ResourceLocation GLOW = TardisRB.id("textures/entity/controls/controls_glow.png");
@@ -49,7 +56,8 @@ public final class ControlModels {
     public record Action(String click, String type, int ticks, Map<String, Move> moves, Map<String, String> lit,
             int count) {}
 
-    public record Model(String name, Map<String, Part> parts, List<Action> actions) {
+    public record Model(String name, Map<String, Part> parts, List<Action> actions, ResourceLocation texture,
+            ResourceLocation glow) {
         /** The parts some action lights; glowing parts not listed here are always lit. */
         Set<String> lamps() {
             Set<String> out = new HashSet<>();
@@ -72,12 +80,46 @@ public final class ControlModels {
         return LOADED.computeIfAbsent(model, ControlModels::load);
     }
 
+    /** The model a shown control draws with: its style's model for its kind, or its own model. */
+    public static Optional<Model> get(ConsoleBlockEntity.Shown c) {
+        if (c.style().isEmpty()) {
+            return get(c.model());
+        }
+        String model = styleKinds(c.style()).get(c.model());
+        if (model == null) {
+            model = styleKinds(FALLBACK_STYLE).get(c.model());
+        }
+        return model == null ? Optional.empty() : get(model);
+    }
+
+    private static Map<String, String> styleKinds(String style) {
+        return STYLES.computeIfAbsent(style, s -> {
+            ResourceLocation id = ResourceLocation.parse(s);
+            ResourceLocation file = ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
+                    "console/style/" + id.getPath() + ".json");
+            Map<String, String> kinds = new HashMap<>();
+            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
+                JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
+                root.getAsJsonObject("kinds").entrySet().forEach(e -> {
+                    String m = e.getValue().getAsString();
+                    kinds.put(e.getKey(), m.contains(":") ? m : id.getNamespace() + ":" + m);
+                });
+            } catch (Exception e) {
+                TardisRB.LOG.error("Could not read the interior style {}", file, e);
+            }
+            return kinds;
+        });
+    }
+
     public static void reset() {
         LOADED.clear();
+        STYLES.clear();
     }
 
     private static Optional<Model> load(String id) {
-        ResourceLocation file = TardisRB.id("console/controls/" + id + ".json");
+        ResourceLocation rl = id.contains(":") ? ResourceLocation.parse(id) : TardisRB.id(id);
+        ResourceLocation file = ResourceLocation.fromNamespaceAndPath(rl.getNamespace(),
+                "console/controls/" + rl.getPath() + ".json");
         try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
             JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
             Map<String, Part> parts = new LinkedHashMap<>();
@@ -104,7 +146,11 @@ public final class ControlModels {
                         a.get("type").getAsString(), a.has("ticks") ? a.get("ticks").getAsInt() : 4, moves, lit,
                         a.has("count") ? a.get("count").getAsInt() : 1));
             }
-            return Optional.of(new Model(root.get("name").getAsString(), parts, actions));
+            ResourceLocation texture = root.has("texture") ? ResourceLocation.parse(root.get("texture").getAsString())
+                    : TEXTURE;
+            ResourceLocation glow = root.has("glow_texture")
+                    ? ResourceLocation.parse(root.get("glow_texture").getAsString()) : GLOW;
+            return Optional.of(new Model(root.get("name").getAsString(), parts, actions, texture, glow));
         } catch (Exception e) {
             TardisRB.LOG.error("Could not read the console control model {}", file, e);
             return Optional.empty();
@@ -191,7 +237,9 @@ public final class ControlModels {
                         int before = held ? be.stateBefore(role) : uses == 0 ? 0 : Math.floorMod(uses - 1, count);
                         float k = before + (now - before) * e;
                         if (m.axis() != null) {
-                            t = rot(m.axis(), m.step() * k, pivot);
+                            // a control's own notch (degrees per step) replaces the model's, keeping its direction
+                            float step = c.notch() != 0 && m.step() != 0 ? Math.copySign(c.notch(), m.step()) : m.step();
+                            t = rot(m.axis(), step * k, pivot);
                         }
                         if (m.moveStep() != null) {
                             t = new Matrix4f().translation(new Vector3f(m.moveStep()).mul(k)).mul(t);

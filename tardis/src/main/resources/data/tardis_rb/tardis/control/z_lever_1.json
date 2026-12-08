@@ -1,11 +1,7 @@
 {
-  "model": "coordinate_lever",
-  "panel": 1,
-  "u": -0.4625,
-  "v": 0.1144,
-  "scale": 0.72,
+  "kind": "notched_lever",
   "actions": {
-    "lever": "z0"
+    "handle": "z0"
   },
   "requirements": {
     "type": "tardis_rb:research",

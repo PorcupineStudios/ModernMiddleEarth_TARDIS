@@ -63,7 +63,7 @@ public final class ConsoleAim {
                     }
                     continue;
                 }
-                Optional<ControlModels.Model> m = ControlModels.get(c.model());
+                Optional<ControlModels.Model> m = ControlModels.get(c);
                 Matrix4f place = model.placement(c);
                 if (m.isEmpty() || place == null) {
                     continue;

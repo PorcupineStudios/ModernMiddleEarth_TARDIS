@@ -1,11 +1,16 @@
 package com.porcupinestudios.tardisrb.gametest;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.ConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
 import com.porcupinestudios.tardisrb.console.ConsoleLayout;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.progression.Station;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
+import com.porcupinestudios.tardisrb.progression.Unlocks;
 import com.porcupinestudios.tardisrb.repair.Repairs;
 import java.util.List;
 import java.util.Optional;
@@ -54,34 +59,43 @@ public final class ConsoleTests {
             helper.assertTrue(find(shown, id).isPresent(), id + " did not appear after the flight upgrades");
         }
         // only flight controls unlock for now (Aaron 2026-11-19): time and rooms come later
-        for (String id : List.of("time_drums", "time_lever", "time_unit_dial", "room_deleter", "schema_chooser")) {
+        for (String id : List.of("time_drums", "time_lever", "time_unit_dial", "room_deleter", "room_prev")) {
             helper.assertTrue(find(shown, id).isEmpty(), id + " is on the console");
         }
         for (ConsoleBlockEntity.Shown c : shown) {
             helper.assertTrue(!c.model().isEmpty(), c.id() + " names no control model");
         }
+        // stations place the controls (docs/plans/console-redesign.md): a kind in a socket, in the Create style
+        ConsoleBlockEntity.Shown lever = find(shown, "x_lever_1").get();
+        helper.assertTrue(lever.model().equals("notched_lever") && lever.style().equals("tardis_rb:create")
+                && lever.panel() == 1, "x_lever_1 isn't a Create notched lever on the X station: " + lever);
+        helper.assertTrue(find(shown, "demat_lever").get().model().equals("hero_lever"),
+                "the dematerialisation lever isn't the GO station's great lever");
 
-        // no screen: the monitor's readout (over the Z side until turned) says where the TARDIS is
+        // no screen: the monitor's readout (over the X station until turned) says where the TARDIS is
         BlockPos from = t.location().get().pos();
-        helper.assertTrue(ConsoleControls.readout(server, t, console).contains("Now Z\t" + from.getZ()),
+        helper.assertTrue(ConsoleControls.readout(server, t, console).contains("Now X\t" + from.getX()),
                 "the monitor doesn't show where the TARDIS is: " + ConsoleControls.readout(server, t, console));
 
         // X: the x6 lever once and the x1 lever four times = +10, relative to where the TARDIS stands
         ConsoleBlockEntity.Shown six = find(shown, "x_lever_3").get();
         ConsoleBlockEntity.Shown one = find(shown, "x_lever_4").get();
-        ConsoleControls.use(server, t, console, six, "lever", Optional.empty());
+        ConsoleControls.use(server, t, console, six, "handle", Optional.empty());
         for (int i = 0; i < 4; i++) {
-            ConsoleControls.use(server, t, console, one, "lever", Optional.empty());
+            ConsoleControls.use(server, t, console, one, "handle", Optional.empty());
         }
         helper.assertTrue(ConsoleControls.axisValue(console, 'x') == 10,
                 "the X levers give " + ConsoleControls.axisValue(console, 'x'));
-        helper.assertTrue(console.state("x3") == 4 && console.uses(ConsoleLayout.key(one.id(), "lever")) == 4,
+        helper.assertTrue(console.state("x3") == 4 && console.uses(ConsoleLayout.key(one.id(), "handle")) == 4,
                 "the lever's setting or clicks weren't counted");
 
-        // each side has its own readout: turned to the door side (+z), the monitor shows the X coordinates
-        console.setMonitorAngle(90);
+        // each station has its own readout: over X the target X; turned to the Z and Y station, Z and Y
         List<String> xSide = ConsoleControls.readout(server, t, console);
-        helper.assertTrue(xSide.contains("Target X\t" + (from.getX() + 10)), "the monitor over side 0 shows " + xSide);
+        helper.assertTrue(xSide.contains("Target X\t" + (from.getX() + 10)), "the monitor over X shows " + xSide);
+        console.setMonitorAngle((float) ConsoleLayout.facing(2));
+        List<String> zSide = ConsoleControls.readout(server, t, console);
+        helper.assertTrue(zSide.contains("Target Z\t" + from.getZ()) && zSide.get(0).equals("WHERE: Z & Y"),
+                "the monitor over the Z and Y station shows " + zSide);
 
         // (the time controls aren't on the console for now: Aaron 2026-11-19, time comes later)
         console.setMonitorAngle(Float.NaN);
@@ -89,10 +103,10 @@ public final class ConsoleTests {
         // memory: save, change, load
         ConsoleBlockEntity.Shown save = find(shown, "save_switch").get();
         ConsoleBlockEntity.Shown bank = find(shown, "memory_bank").get();
-        ConsoleControls.use(server, t, console, save, "rod", Optional.empty());
+        ConsoleControls.use(server, t, console, save, "switch", Optional.empty());
         ConsoleControls.use(server, t, console, bank, "slot_3", Optional.empty());
-        ConsoleControls.use(server, t, console, save, "rod", Optional.empty());
-        ConsoleControls.use(server, t, console, one, "lever", Optional.empty());
+        ConsoleControls.use(server, t, console, save, "switch", Optional.empty());
+        ConsoleControls.use(server, t, console, one, "handle", Optional.empty());
         ConsoleControls.use(server, t, console, bank, "slot_3", Optional.empty());
         helper.assertTrue(ConsoleControls.axisValue(console, 'x') == 10, "memory slot 4 didn't load X +10");
 
@@ -100,11 +114,11 @@ public final class ConsoleTests {
         BlockPos target = new BlockPos(from.getX() + 10, helper.getLevel().getHeight(
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.getX() + 10, from.getZ()), from.getZ());
         ConsoleBlockEntity.Shown demat = find(shown, "demat_lever").get();
-        ConsoleControls.use(server, t, console, find(shown, "handbrake").get(), "arm", Optional.empty());
-        ConsoleControls.use(server, t, console, demat, "arm", Optional.empty());
+        ConsoleControls.use(server, t, console, find(shown, "handbrake").get(), "handle", Optional.empty());
+        ConsoleControls.use(server, t, console, demat, "handle", Optional.empty());
         helper.assertTrue(t.location().get().pos().equals(from), "the TARDIS took off with the handbrake on");
-        ConsoleControls.use(server, t, console, find(shown, "handbrake").get(), "arm", Optional.empty());
-        String said = ConsoleControls.use(server, t, console, demat, "arm", Optional.empty()).getString();
+        ConsoleControls.use(server, t, console, find(shown, "handbrake").get(), "handle", Optional.empty());
+        String said = ConsoleControls.use(server, t, console, demat, "handle", Optional.empty()).getString();
         helper.assertTrue(t.location().get().pos().equals(target),
                 "the dematerialisation lever didn't fly to " + target + ": " + said);
 
@@ -112,10 +126,34 @@ public final class ConsoleTests {
         t.addCharge(100);
         ConsoleControls.use(server, t, console, find(shown, "fast_return").get(), "button", Optional.empty());
         helper.assertTrue(console.state("fast_return") == 1, "the fast return button didn't arm");
-        said = ConsoleControls.use(server, t, console, demat, "arm", Optional.empty()).getString();
+        said = ConsoleControls.use(server, t, console, demat, "handle", Optional.empty()).getString();
         helper.assertTrue(t.location().get().pos().equals(from), "fast return didn't go back to " + from + ": " + said);
         helper.assertTrue(console.state("fast_return") == 0, "fast return stayed armed after going back");
         // (the schema chooser isn't on the console for now, asserted above: rooms come later, Aaron 2026-11-19)
+        helper.succeed();
+    }
+
+    /**
+     * Stations (docs/plans/console-redesign.md): the six ship as data with no problems, and a station's tier is worked
+     * out from the TARDIS each time, so repairing navigation moves a station up a tier with nothing stored.
+     */
+    @GameTest(template = "platform")
+    public static void stationsLoadAndTiersFollowRepairs(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        helper.assertTrue(TardisContent.get().stations().size() == 6,
+                "expected 6 stations, got " + TardisContent.get().stations().keySet());
+        helper.assertTrue(TardisContent.get().problems().stream().noneMatch(p -> p.startsWith("station")),
+                "station problems: " + TardisContent.get().problems());
+        Station s = Station.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("""
+                {"panel": 1, "sockets": {"a": {"kind": "lever"}}, "tiers": [
+                  {"controls": {"a": "tardis_rb:handbrake"}},
+                  {"requirements": {"type": "tardis_rb:subsystem_level", "subsystem": "tardis_rb:navigation",
+                    "min": 1}, "controls": {}}]}""")).getOrThrow();
+        TardisRecord t = WreckTests.onPlatform(helper, Optional.empty());
+        helper.assertTrue(s.tier(Unlocks.context(server, t, Optional.empty())) == 0, "the wreck isn't on tier 1");
+        FlightReady.navigation(server, t);
+        helper.assertTrue(s.tier(Unlocks.context(server, t, Optional.empty())) == 1,
+                "repairing navigation didn't raise the station's tier");
         helper.succeed();
     }
 }

@@ -35,10 +35,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ConsoleBlockEntity extends BlockEntity {
     /**
      * A control as the client sees it: its model, where it stands on which panel, what each clickable part does and
-     * the values its gauges show (see {@code progression/Control}).
+     * the values its gauges show (see {@code progression/Control}). With a {@code style} (an interior style id),
+     * {@code model} is a control kind and the style gives its model; {@code notch} overrides a step kind's degrees per
+     * step (0 = the model's).
      */
     public record Shown(String id, String model, int panel, float u, float v, float turn, float scale,
-            Map<String, String> actions, List<String> shows) {
+            Map<String, String> actions, List<String> shows, String style, float notch) {
+        public Shown(String id, String model, int panel, float u, float v, float turn, float scale,
+                Map<String, String> actions, List<String> shows) {
+            this(id, model, panel, u, v, turn, scale, actions, shows, "", 0F);
+        }
+
         /** What clicking this part does ({@code none} if nothing). */
         public String action(String click) {
             return actions.getOrDefault(click, "none");
@@ -59,6 +66,12 @@ public final class ConsoleBlockEntity extends BlockEntity {
             ListTag l = new ListTag();
             shows.forEach(x -> l.add(StringTag.valueOf(x)));
             c.put("shows", l);
+            if (!style.isEmpty()) {
+                c.putString("style", style);
+            }
+            if (notch != 0) {
+                c.putFloat("notch", notch);
+            }
             return c;
         }
 
@@ -70,7 +83,7 @@ public final class ConsoleBlockEntity extends BlockEntity {
             c.getList("shows", Tag.TAG_STRING).forEach(t -> sh.add(t.getAsString()));
             return new Shown(c.getString("id"), c.getString("model"), c.getInt("panel"), c.getFloat("u"),
                     c.getFloat("v"), c.getFloat("turn"), c.contains("scale") ? c.getFloat("scale") : 1F, Map.copyOf(a),
-                    List.copyOf(sh));
+                    List.copyOf(sh), c.getString("style"), c.getFloat("notch"));
         }
     }
 

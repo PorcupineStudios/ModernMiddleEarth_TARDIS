@@ -1,0 +1,40 @@
+{
+  "_comment": "Go. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 3,
+  "sockets": {
+    "rim": {
+      "kind": "hero_lever",
+      "u": 0.0,
+      "v": 0.2251,
+      "scale": 0.938
+    },
+    "handbrake": {
+      "kind": "lever",
+      "u": -0.1994,
+      "v": 0.5973,
+      "scale": 0.75
+    },
+    "randomiser": {
+      "kind": "button",
+      "u": 0.0141,
+      "v": 0.5973,
+      "scale": 0.75
+    },
+    "fast_return": {
+      "kind": "button",
+      "u": 0.2134,
+      "v": 0.5973,
+      "scale": 0.75
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "rim": "tardis_rb:demat_lever",
+        "handbrake": "tardis_rb:handbrake",
+        "randomiser": "tardis_rb:randomiser",
+        "fast_return": "tardis_rb:fast_return"
+      }
+    }
+  ]
+}

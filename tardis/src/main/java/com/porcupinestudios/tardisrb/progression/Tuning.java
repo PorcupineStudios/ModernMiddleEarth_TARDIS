@@ -320,16 +320,20 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 .apply(i, ResearchSpeed::new));
     }
 
-    /** The console: {@code steps} are the sizes the step dial picks from for the coordinate buttons. */
-    public record ConsoleTuning(List<Integer> steps, Coordinates coordinates, TimeTuning time) {
+    /**
+     * The console: {@code steps} are the sizes the step dial picks from for the coordinate buttons; {@code style} the
+     * interior style every part takes when no style resolver answers ({@code console/ConsoleStyles}).
+     */
+    public record ConsoleTuning(List<Integer> steps, Coordinates coordinates, TimeTuning time, String style) {
         static final ConsoleTuning DEFAULT = new ConsoleTuning(List.of(1, 10, 100), Coordinates.DEFAULT,
-                TimeTuning.DEFAULT);
+                TimeTuning.DEFAULT, "tardis_rb:create");
         static final Codec<ConsoleTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 1 << 20).listOf().optionalFieldOf("steps", DEFAULT.steps)
                         .forGetter(ConsoleTuning::steps),
                 Coordinates.CODEC.optionalFieldOf("coordinates", Coordinates.DEFAULT)
                         .forGetter(ConsoleTuning::coordinates),
-                TimeTuning.CODEC.optionalFieldOf("time", TimeTuning.DEFAULT).forGetter(ConsoleTuning::time))
+                TimeTuning.CODEC.optionalFieldOf("time", TimeTuning.DEFAULT).forGetter(ConsoleTuning::time),
+                Codec.STRING.optionalFieldOf("style", DEFAULT.style).forGetter(ConsoleTuning::style))
                 .apply(i, ConsoleTuning::new));
     }
 

@@ -1,0 +1,54 @@
+{
+  "_comment": "Outside. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 0,
+  "sockets": {
+    "rim": {
+      "kind": "hero_wheel",
+      "u": 0.0,
+      "v": 0.1334,
+      "scale": 0.844
+    },
+    "facing_compass": {
+      "kind": "dial",
+      "u": -0.2709,
+      "v": 0.4191,
+      "scale": 0.675
+    },
+    "phase_key": {
+      "kind": "switch",
+      "u": -0.0453,
+      "v": 0.4191,
+      "scale": 0.675
+    },
+    "phase_lever": {
+      "kind": "lever",
+      "u": 0.1423,
+      "v": 0.4191,
+      "scale": 0.675
+    },
+    "thrusters": {
+      "kind": "switch",
+      "u": 0.33,
+      "v": 0.4191,
+      "scale": 0.675
+    },
+    "flight_yoke": {
+      "kind": "lever",
+      "u": 0.0,
+      "v": 0.6969,
+      "scale": 0.675
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "rim": "tardis_rb:door_control",
+        "facing_compass": "tardis_rb:facing_compass",
+        "phase_key": "tardis_rb:phase_key",
+        "phase_lever": "tardis_rb:phase_lever",
+        "thrusters": "tardis_rb:thrusters",
+        "flight_yoke": "tardis_rb:flight_yoke"
+      }
+    }
+  ]
+}

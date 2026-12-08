@@ -13,6 +13,7 @@ import com.porcupinestudios.tardisrb.interior.Rooms;
 import com.porcupinestudios.tardisrb.progression.Control;
 import com.porcupinestudios.tardisrb.progression.Destination;
 import com.porcupinestudios.tardisrb.progression.Health;
+import com.porcupinestudios.tardisrb.progression.Station;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
 import com.porcupinestudios.tardisrb.progression.Unlocks;
@@ -20,9 +21,12 @@ import com.porcupinestudios.tardisrb.repair.Repairs;
 import com.porcupinestudios.tardisrb.vortex.Vortex;
 import com.porcupinestudios.tardisrb.vortex.Wormholes;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -215,7 +219,11 @@ public final class ConsoleControls {
 
     private ConsoleControls() {}
 
-    /** The controls on a console at this position: those of its TARDIS whose requirements hold, in id order. */
+    /**
+     * The controls on a console at this position: those of its TARDIS whose requirements hold, in id order. A control
+     * a station places (any tier) stands only where its station's current tier puts it, as that socket's kind in the
+     * panel's interior style; other controls stand where their own file says (the monitor, a pack's extras).
+     */
     public static List<ConsoleBlockEntity.Shown> shown(ServerLevel level, BlockPos console) {
         Optional<TardisRecord> tardis = Interiors.at(level, console);
         return tardis.isEmpty() ? List.of() : shown(level.getServer(), tardis.get());
@@ -224,13 +232,38 @@ public final class ConsoleControls {
     public static List<ConsoleBlockEntity.Shown> shown(MinecraftServer server, TardisRecord tardis) {
         ConditionContext ctx = Unlocks.context(server, tardis, Optional.empty());
         List<ConsoleBlockEntity.Shown> out = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, Control> e : new TreeMap<>(TardisContent.get().controls()).entrySet()) {
+        Map<ResourceLocation, Control> controls = TardisContent.get().controls();
+        Set<ResourceLocation> stationed = new HashSet<>();
+        for (Station s : TardisContent.get().stations().values()) {
+            s.tiers().forEach(t -> stationed.addAll(t.controls().values()));
+        }
+        for (Station s : new TreeMap<>(TardisContent.get().stations()).values()) {
+            int tier = s.tier(ctx);
+            if (tier < 0) {
+                continue;
+            }
+            String style = ConsoleStyles.style(tardis, ConsoleStyles.panel(s.panel()));
+            for (Map.Entry<String, ResourceLocation> e : s.tiers().get(tier).controls().entrySet()) {
+                Control c = controls.get(e.getValue());
+                Station.Socket socket = s.sockets().get(e.getKey());
+                if (c != null && socket != null && c.requirements().map(r -> r.test(ctx)).orElse(true)) {
+                    out.add(new ConsoleBlockEntity.Shown(e.getValue().toString(), socket.kind(), s.panel(),
+                            socket.u(), socket.v(), socket.turn(), socket.scale(), Map.copyOf(c.actions()),
+                            List.copyOf(c.shows()), style, c.notch()));
+                }
+            }
+        }
+        for (Map.Entry<ResourceLocation, Control> e : new TreeMap<>(controls).entrySet()) {
             Control c = e.getValue();
+            if (stationed.contains(e.getKey()) || c.model().isEmpty()) {
+                continue;
+            }
             if (c.requirements().map(r -> r.test(ctx)).orElse(true)) {
                 out.add(new ConsoleBlockEntity.Shown(e.getKey().toString(), c.model(), c.panel(), c.u(), c.v(),
                         c.turn(), c.scale(), Map.copyOf(c.actions()), List.copyOf(c.shows())));
             }
         }
+        out.sort(Comparator.comparing(ConsoleBlockEntity.Shown::id));
         return out;
     }
 
@@ -676,8 +709,8 @@ public final class ConsoleControls {
 
     /**
      * What the monitor shows, refreshed every second on the server. It depends on the side it stands over (Aaron,
-     * 2026-11-08: each side has a theme and the monitor says different things on each): X coordinates, Z coordinates,
-     * dimension and time, exterior, Y and memory, rooms. The first line names the side. Plain text, worked out on the
+     * 2026-11-08: each side has a theme and the monitor says different things on each): since the 2026-12-08 redesign
+     * each side is a station: outside, X, Z and Y, go, when, ship. The first line names the side. Plain text, worked out on the
      * server.
      */
     public static List<String> readout(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console) {
@@ -690,29 +723,31 @@ public final class ConsoleControls {
         BlockPos aim = target(console, at.orElse(BlockPos.ZERO));
         boolean relative = console.state("relative") != 0;
         // each line after the title is "label<TAB>value": the monitor draws them as two aligned columns
+        // the stations (docs/plans/console-redesign.md): 0 outside, 1 X, 2 Z and Y, 3 go, 4 when, 5 ship
         switch (side) {
-            case 0, 1 -> {
-                char axis = side == 0 ? 'x' : 'z';
-                String a = side == 0 ? "X" : "Z";
-                out.add(a + " COORDINATES");
-                out.add("Target " + a + "\t" + (side == 0 ? aim.getX() : aim.getZ()));
+            case 1, 2 -> {
+                char axis = side == 1 ? 'x' : 'z';
+                String a = side == 1 ? "X" : "Z";
+                out.add(side == 1 ? "WHERE: X" : "WHERE: Z & Y");
+                out.add("Target " + a + "\t" + (side == 1 ? aim.getX() : aim.getZ()));
                 out.add("Mode\t" + (relative ? "here " + signed(axisValue(console, axis)) : "absolute"));
-                out.add("Now " + a + "\t" + at.map(p -> String.valueOf(side == 0 ? p.getX() : p.getZ()))
+                out.add("Now " + a + "\t" + at.map(p -> String.valueOf(side == 1 ? p.getX() : p.getZ()))
                         .orElse("in flight"));
+                if (side == 2) {
+                    out.add("Target Y\t" + (console.state("land") != 0 ? "the ground"
+                            : String.valueOf(yValue(console))));
+                }
             }
-            case 2 -> {
-                out.add("DIMENSION & TIME");
+            case 4 -> {
+                out.add("WHEN");
                 out.add("Target\t" + pick.map(d -> name(d).getString()).orElse("no other dimensions"));
                 pick.ifPresent(d -> out.add("\t" + TardisContent.destination(d).map(x -> x.dimension().location())
                         .orElse(d)));
                 out.add("Time\t" + timeText(console));
-                if (console.state("fast_return") != 0) {
-                    out.add("Fast return\t" + lastSpot(tardis).map(g -> spotText(g)).orElse("nowhere"));
-                }
                 out.add("Now in\t" + tardis.location().map(g -> g.dimension().location().toString()).orElse("-"));
             }
-            case 3 -> {
-                out.add("EXTERIOR - " + tardis.name());
+            case 0 -> {
+                out.add("OUTSIDE - " + tardis.name());
                 out.add("State\t" + (at.isEmpty() ? "in flight" : Vortex.inVortex(tardis)
                         ? Vortex.crashing(tardis) ? "CRASHING!" : "vortex " + Math.round(Vortex.progress(tardis) * 100)
                                 + "%, off course " + (int) Math.round(Vortex.inaccuracy(tardis))
@@ -725,7 +760,14 @@ public final class ConsoleControls {
                 out.add("Thrusters\t" + (FreeFlight.thrusters(tardis) ? "ON" : "off"));
                 out.add("Facing\t" + (console.hasState("facing")
                         ? Direction.from2DDataValue(console.state("facing")).getName() : "as before"));
+                out.add("Doors\t" + (Doors.isOpen(tardis) ? "open" : "shut"));
+            }
+            case 3 -> {
+                out.add("GO");
                 out.add("Handbrake\t" + (console.handbrake() ? "ON" : "off"));
+                if (console.state("fast_return") != 0) {
+                    out.add("Fast return\t" + lastSpot(tardis).map(g -> spotText(g)).orElse("nowhere"));
+                }
                 if (Vortex.inVortex(tardis)
                         && Unlocks.stat(tardis, "wormhole_sight") >= TardisContent.tuning().vortex().wormholes().nameLevel()) {
                     // the scanner picks out the next wormhole and where it goes (Aaron 2026-11-09)
@@ -734,22 +776,15 @@ public final class ConsoleControls {
                 }
                 out.add("Health\t" + (int) Math.ceil(Health.get(tardis)) + " / " + (int) Math.ceil(Health.max(tardis)));
                 out.add("Charge\t" + tardis.charge() + " / " + Unlocks.chargeCap(tardis));
-                out.add("Doors\t" + (Doors.isOpen(tardis) ? "open" : "shut"));
             }
-            case 4 -> {
-                out.add("Y & MEMORY");
-                out.add("Target Y\t" + (console.state("land") != 0 ? "the ground" : String.valueOf(yValue(console))));
-                out.add("Land on ground\t" + (console.state("land") != 0 ? "ON" : "off"));
+            default -> {
+                out.add("SHIP");
+                out.add("Rooms\t" + tardis.roomCount() + " / " + Rooms.cap(tardis));
+                out.add("Plan\t" + schemaText(server, tardis, console).replaceFirst("^Plan: ", ""));
                 out.add("Save mode\t" + (console.state("save") != 0 ? "ON" : "off"));
                 out.add("Saved\t" + console.memoryUsed() + " / "
                         + TardisContent.tuning().console().coordinates().memorySlots());
-            }
-            default -> {
-                out.add("ROOMS");
-                out.add("Rooms\t" + tardis.roomCount() + " / " + Rooms.cap(tardis));
-                out.add("Plan\t" + schemaText(server, tardis, console).replaceFirst("^Plan: ", ""));
                 out.add("Crew\t" + (tardis.crew().size() + (tardis.owner().isPresent() ? 1 : 0)));
-                out.add("Doors\t" + (Doors.isOpen(tardis) ? "open" : "shut"));
                 out.add("Stage\t" + tardis.stage().map(ResourceLocation::getPath).orElse("-"));
             }
         }

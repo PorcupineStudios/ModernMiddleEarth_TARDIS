@@ -1,0 +1,88 @@
+{
+  "_comment": "Ship. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 5,
+  "sockets": {
+    "rim": {
+      "kind": "hero_lever",
+      "u": 0.0,
+      "v": 0.1499,
+      "scale": 0.594
+    },
+    "memory_bank": {
+      "kind": "memory",
+      "u": -0.2281,
+      "v": 0.4218,
+      "scale": 0.475
+    },
+    "save_switch": {
+      "kind": "switch",
+      "u": 0.0089,
+      "v": 0.4218,
+      "scale": 0.475
+    },
+    "scanner_screen": {
+      "kind": "screen",
+      "u": 0.237,
+      "v": 0.4218,
+      "scale": 0.475
+    },
+    "room_prev": {
+      "kind": "button",
+      "u": -0.2819,
+      "v": 0.6143,
+      "scale": 0.475
+    },
+    "room_next": {
+      "kind": "button",
+      "u": -0.1409,
+      "v": 0.6143,
+      "scale": 0.475
+    },
+    "room_build": {
+      "kind": "button",
+      "u": -0.0,
+      "v": 0.6143,
+      "scale": 0.475
+    },
+    "room_info": {
+      "kind": "button",
+      "u": 0.1409,
+      "v": 0.6143,
+      "scale": 0.475
+    },
+    "room_deleter": {
+      "kind": "button",
+      "u": 0.2819,
+      "v": 0.6143,
+      "scale": 0.475
+    },
+    "charge_gauge": {
+      "kind": "gauge",
+      "u": -0.1162,
+      "v": 0.7504,
+      "scale": 0.475
+    },
+    "rooms_gauge": {
+      "kind": "gauge",
+      "u": 0.1162,
+      "v": 0.7504,
+      "scale": 0.475
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "memory_bank": "tardis_rb:memory_bank",
+        "save_switch": "tardis_rb:save_switch",
+        "scanner_screen": "tardis_rb:scanner_screen",
+        "room_prev": "tardis_rb:room_prev",
+        "room_next": "tardis_rb:room_next",
+        "room_build": "tardis_rb:room_build",
+        "room_info": "tardis_rb:room_info",
+        "room_deleter": "tardis_rb:room_deleter",
+        "charge_gauge": "tardis_rb:charge_gauge",
+        "rooms_gauge": "tardis_rb:rooms_gauge"
+      }
+    }
+  ]
+}

@@ -1,6 +1,25 @@
 # TARDIS: the console model and its controls
 Read when: the console block/renderer, console controls (data `tardis/control/`), clicking controls, the course.
 
+- **2026-12-08: redesign, phase 1** (plan `docs/plans/console-redesign.md`): stations, sockets, kinds, styles.
+  - **Stations** (data `tardis/station/<id>.json`, `progression/Station`, written by `tools/console_stations.py`): one
+    per panel: 0 outside, 1 where X, 2 where Z+Y, 3 go, 4 when, 5 ship. `sockets` (kind, u, v, turn, scale) are the
+    fixed layout; `tiers` (lowest first, `requirements`, socket -> control) are worked out each time
+    (`Station.tier`: highest whose requirements hold), nothing stored. Phase 1 ships one tier per station; empty rim
+    sockets on X and ship wait for Regulate / Prime. Validator: unknown socket/control, kind mismatch.
+  - **Controls** name a `kind` (no model/panel/u/v) and optional `notch` (degrees per step). A control any station
+    names only appears through its station; controls with their own `model` (monitor, packs) stand as before.
+    Parts clicked are the kind's (`handle`, `wheel`, `knob`, `button`, `switch`, `drum_1..3`, `slot_0..19`, `screen`).
+    The schema chooser became four buttons (`room_prev/next/build/info`), the twin gauge two gauges.
+  - **Styles**: `console/ConsoleStyles.style(tardis, part)` (part `console/panel/<k>`; resolvers can register, else
+    tuning `console.style`, default `tardis_rb:create`): patchwork-ready. `Shown.style` + `model` = kind; the client
+    maps kind -> model with `assets/<ns>/console/style/<style>.json` (`ControlModels.get(Shown)`), falling back to
+    the Create style; each model names its own texture. Kinds: `tools/console_kinds.py` (13 Create kinds, preview
+    `tools/console_kinds/create_preview.png`). Moves to the shared API in plan phase 4.
+  - Monitor readout follows the stations (home side 1 = X). `tools/console_layout.py` is retired (it would delete
+    the station controls). Still on the Capaldi body (controls at 0.45-0.75 scale): the bigger Create body is next
+    (chosen 2026-12-08: about 3.6 blocks across; `APOTHEM`/`DEPTH` in `console_stations.py`).
+
 - **2026-11-08: blank slate + themed sides** (Aaron: "a plain texture ... a blank slate for us to add the controls on
   top ... hit boxes that are WAILA compatible"; "each side of the console should have a theme and the monitor should
   say different things depending on what console side its at"; then the sides: "1. X coords (see tardis mod 1.7.10

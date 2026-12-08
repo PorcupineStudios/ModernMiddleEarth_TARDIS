@@ -49,9 +49,10 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
     public static final String SKY = "sky";
     public static final String SYSTEM = "system";
     public static final String WORMHOLE = "wormhole";
+    public static final String STATION = "station";
     public static final List<String> FOLDERS =
             List.of(SUBSYSTEM, STAGE, MILESTONE, REPAIR, RESEARCH, FEATURE, COST, TUNING, LOOK, ROOM,
-            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE);
+            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE, STATION);
     /** The look file for the police box. */
     public static final ResourceLocation EXTERIOR_LOOK = ResourceLocation.fromNamespaceAndPath("tardis_rb", "exterior");
     /** The tuning file that counts; others in the folder are ignored. */
@@ -68,10 +69,11 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             Map<ResourceLocation, Cost> costs, Tuning tuning, Map<ResourceLocation, Look> looks,
             Map<ResourceLocation, Room> rooms, Map<ResourceLocation, Destination> destinations,
             Map<ResourceLocation, Control> controls, Map<ResourceLocation, SkyLink> skies,
-            Map<ResourceLocation, SystemFile> systems, Map<ResourceLocation, WormholeExit> wormholes, List<String> problems,
-            int generation) {
+            Map<ResourceLocation, SystemFile> systems, Map<ResourceLocation, WormholeExit> wormholes,
+            Map<ResourceLocation, Station> stations, List<String> problems, int generation) {
         static final Snapshot EMPTY = new Snapshot(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-                Map.of(), Tuning.DEFAULT, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of(), 0);
+                Map.of(), Tuning.DEFAULT, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
+                List.of(), 0);
 
         public Look exteriorLook() {
             return looks.getOrDefault(EXTERIOR_LOOK, Look.NONE);
@@ -254,6 +256,14 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             return bad != null;
         });
         removeBrokenResearch(research, problems);
+        Map<ResourceLocation, Station> stations = parse(files, STATION, Station.CODEC, problems);
+        stations.entrySet().removeIf(e -> {
+            String bad = stationProblem(e.getValue(), controls);
+            if (bad != null) {
+                problems.add("station " + e.getKey() + ": " + bad);
+            }
+            return bad != null;
+        });
         rooms.entrySet().removeIf(e -> {
             String bad = missingCost(e.getValue().cost(), costs);
             if (bad != null) {
@@ -265,8 +275,29 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
         return new Snapshot(Map.copyOf(subsystems), Map.copyOf(stages), Map.copyOf(milestones), Map.copyOf(repairs),
                 Map.copyOf(research), Map.copyOf(features), Map.copyOf(costs), tuning, Map.copyOf(looks), Map.copyOf(rooms),
                 Map.copyOf(destinations), Map.copyOf(controls), Map.copyOf(skies), Map.copyOf(systems), Map.copyOf(wormholes),
-                List.copyOf(problems),
+                Map.copyOf(stations), List.copyOf(problems),
                 generation);
+    }
+
+    /** What is wrong with a station: a tier naming an unknown socket or control, or a control of another kind. */
+    private static String stationProblem(Station s, Map<ResourceLocation, Control> controls) {
+        for (Station.Tier t : s.tiers()) {
+            for (Map.Entry<String, ResourceLocation> e : t.controls().entrySet()) {
+                Station.Socket socket = s.sockets().get(e.getKey());
+                Control c = controls.get(e.getValue());
+                if (socket == null) {
+                    return "unknown socket " + e.getKey();
+                }
+                if (c == null) {
+                    return "unknown control " + e.getValue();
+                }
+                if (c.kind().isPresent() && !c.kind().get().equals(socket.kind())) {
+                    return "control " + e.getValue() + " is a " + c.kind().get() + ", socket " + e.getKey() + " takes a "
+                            + socket.kind();
+                }
+            }
+        }
+        return null;
     }
 
     private static String missingCost(Either<ResourceLocation, Cost> ref, Map<ResourceLocation, Cost> costs) {

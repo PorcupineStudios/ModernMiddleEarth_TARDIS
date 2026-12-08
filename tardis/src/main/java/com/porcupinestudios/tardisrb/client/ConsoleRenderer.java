@@ -82,7 +82,7 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
         }
         // the small controls on the panels
         for (ConsoleBlockEntity.Shown c : be.shown()) {
-            Optional<ControlModels.Model> m = ControlModels.get(c.model());
+            Optional<ControlModels.Model> m = ControlModels.get(c);
             Matrix4f place = c.model().equals(Control.MONITOR) ? null : model.placement(c);
             if (m.isEmpty() || place == null) {
                 continue;
@@ -90,14 +90,14 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             ControlModels.Pose posed = ControlModels.pose(m.get(), be, c, time);
             pose.pushPose();
             mul(pose, place);
-            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(ControlModels.TEXTURE));
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(m.get().texture()));
             for (Map.Entry<String, ControlModels.Part> p : m.get().parts().entrySet()) {
                 pose.pushPose();
                 mul(pose, posed.of(p.getKey()));
                 draw(p.getValue().quads(), pose, vc, light);
                 pose.popPose();
             }
-            VertexConsumer lamps = buffers.getBuffer(RenderType.entityCutoutNoCull(ControlModels.GLOW));
+            VertexConsumer lamps = buffers.getBuffer(RenderType.entityCutoutNoCull(m.get().glow()));
             for (Map.Entry<String, ControlModels.Part> p : m.get().parts().entrySet()) {
                 if (!posed.lit().contains(p.getKey())) {
                     continue;

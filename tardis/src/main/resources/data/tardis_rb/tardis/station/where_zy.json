@@ -1,0 +1,96 @@
+{
+  "_comment": "Where: Z and Y. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 2,
+  "sockets": {
+    "z_wheel_1": {
+      "kind": "wheel",
+      "u": -0.3908,
+      "v": 0.1073,
+      "scale": 0.65
+    },
+    "z_lever_1": {
+      "kind": "notched_lever",
+      "u": -0.1208,
+      "v": 0.1073,
+      "scale": 0.65
+    },
+    "z_lever_2": {
+      "kind": "notched_lever",
+      "u": 0.1208,
+      "v": 0.1073,
+      "scale": 0.65
+    },
+    "z_wheel_2": {
+      "kind": "wheel",
+      "u": 0.3908,
+      "v": 0.1073,
+      "scale": 0.65
+    },
+    "z_lever_3": {
+      "kind": "notched_lever",
+      "u": -0.3174,
+      "v": 0.3503,
+      "scale": 0.65
+    },
+    "z_lever_4": {
+      "kind": "notched_lever",
+      "u": -0.1142,
+      "v": 0.3503,
+      "scale": 0.65
+    },
+    "z_lever_5": {
+      "kind": "notched_lever",
+      "u": 0.1097,
+      "v": 0.3503,
+      "scale": 0.845
+    },
+    "land_switch": {
+      "kind": "switch",
+      "u": 0.3255,
+      "v": 0.3503,
+      "scale": 0.65
+    },
+    "y_lever_1": {
+      "kind": "notched_lever",
+      "u": -0.2672,
+      "v": 0.5872,
+      "scale": 0.65
+    },
+    "y_lever_2": {
+      "kind": "notched_lever",
+      "u": -0.0891,
+      "v": 0.5872,
+      "scale": 0.65
+    },
+    "y_lever_3": {
+      "kind": "notched_lever",
+      "u": 0.0891,
+      "v": 0.5872,
+      "scale": 0.65
+    },
+    "y_lever_4": {
+      "kind": "notched_lever",
+      "u": 0.2672,
+      "v": 0.5872,
+      "scale": 0.65
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "z_wheel_1": "tardis_rb:z_wheel_1",
+        "z_lever_1": "tardis_rb:z_lever_1",
+        "z_lever_2": "tardis_rb:z_lever_2",
+        "z_wheel_2": "tardis_rb:z_wheel_2",
+        "z_lever_3": "tardis_rb:z_lever_3",
+        "z_lever_4": "tardis_rb:z_lever_4",
+        "z_lever_5": "tardis_rb:z_lever_5",
+        "land_switch": "tardis_rb:land_switch",
+        "y_lever_1": "tardis_rb:y_lever_1",
+        "y_lever_2": "tardis_rb:y_lever_2",
+        "y_lever_3": "tardis_rb:y_lever_3",
+        "y_lever_4": "tardis_rb:y_lever_4"
+      }
+    }
+  ]
+}

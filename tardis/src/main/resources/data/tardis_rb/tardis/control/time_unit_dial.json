@@ -1,12 +1,9 @@
 {
-  "model": "time_unit_dial",
-  "panel": 2,
-  "u": 0.1368,
-  "v": 0.1788,
-  "scale": 0.8,
+  "kind": "dial",
   "actions": {
-    "pointer": "time_unit"
+    "knob": "time_unit"
   },
+  "notch": 90,
   "requirements": {
     "type": "ringbearer_api:not",
     "condition": {

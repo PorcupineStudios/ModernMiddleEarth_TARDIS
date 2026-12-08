@@ -1,4 +1,7 @@
 """
+RETIRED 2026-12-08: replaced by tools/console_stations.py (stations) and tools/console_kinds.py (styles); running
+this would delete the station controls. Kept for its rendering helpers and history.
+
 The console's six themed sides and the small controls on them (Aaron, 2026-11-08: "Change the tardis console ... to
 have a plain texture. It should just be a blank slate for us to add the controls on top. Then add the controls on
 top, complete with hit boxes" and "each side of the console should have a theme and the monitor should say
