@@ -1,0 +1,10 @@
+{
+  "name": "Magistrate",
+  "description": "An officer convicts whoever the evidence names.",
+  "category": "justice",
+  "complexity": 1,
+  "points": 1,
+  "min_level": 1,
+  "group": "judgement",
+  "justice": "magistrate"
+}

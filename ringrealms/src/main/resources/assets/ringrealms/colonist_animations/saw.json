@@ -1,0 +1,29 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.saw": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [45, 10, 0],
+            "0.4": [75, 10, 0],
+            "0.8": [45, 10, 0]
+          },
+          "position": {
+            "0.0": [0, 0, -1],
+            "0.4": [0, 0, 2],
+            "0.8": [0, 0, -1]
+          }
+        },
+        "leftArm": {
+          "rotation": [45, -30, 0]
+        },
+        "head": {
+          "rotation": [-30, 0, 0]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Angmar",
+  "biomes": [
+    "lotr_port:angmar",
+    "lotr_port:angmar_ashen_woods",
+    "lotr_port:angmar_mountains"
+  ],
+  "goods": [
+    "lotr_port:orc_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 1,
+          "minecraft:coal": 2
+        },
+        "produces": {
+          "lotr_port:orc_steel_ingot": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

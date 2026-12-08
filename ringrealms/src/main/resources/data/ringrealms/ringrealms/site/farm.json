@@ -16,5 +16,8 @@
       "item": "minecraft:wheat",
       "per_cell": 1
     }
-  ]
+  ],
+  "category": "ringrealms:land",
+  "icon": "minecraft:wheat",
+  "description": "Farmers sow and reap the crop growing on its farmland."
 }

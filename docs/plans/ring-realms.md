@@ -128,11 +128,20 @@ large paradox cost, never duplicating them).
 - **Founding:** cheap, but gated by **prestige**, around mid-game. Best on unclaimed land; founding inside a realm's
   land makes it your major enemy, and it attacks in waves.
 - **Levels:** every level runs the same systems; levels unlock things and give **complexity** for policies.
-- **Rooms you mark:** homes and buildings are found by a room fill (like the plaque today). Home quality comes from
-  quality blocks and size (to a cap), and from race beauty blocks.
+- **Rooms you mark:** a Building Plaque's room fill measures the building, and the player chooses its type on the
+  plaque's screen (Aaron, 2026-12-03: "an actual room selection screen, not an automatic detection"): tabs by
+  category, each type's requirements ticked against the building, a lock on types research, a policy or the colony's
+  level keeps out. Houses (one household, up to 4 beds) and dormitories (many beds, disliked) are different types;
+  colonists move to a house when one has room. Home quality comes from quality blocks and size (to a cap), and from
+  race beauty blocks.
 - **Utilities:** blocks whose bonus counts only when a condition holds (a sink needs water piped by Create).
 - **Work sites are fenced areas:** a room fill over fences, floor only, no height. A fenced field becomes a farm,
-  orchard, ranch and so on. A new marker block (not the plaque) names it.
+  orchard, ranch and so on, as the player chooses. The same Building Plaque, hung on its fence, names it (Aaron, 2026-12-03:
+  "we use Plaques").
+- **Professions have buildings** (Aaron, 2026-12-04: "flesh out the professions and add their buildings"): smithy,
+  carpentry, masonry, weavery, tannery and infirmary rooms; quarry, fishery, pasture and apiary sites; each job holds
+  its tool and plays a work animation at its station. Animations are Blockbench files in a resource pack, so new ones
+  need no code (`ringrealms/docs/data.md`).
 - **Districts are painted** on a map, like Cities: Skylines.
 - **Players build.** Colonists help build from **Create schematics**, and after a siege they **repair the city from
   the time record** (the block recorder in `api` already keeps every change).
@@ -293,7 +302,51 @@ Done when (GameTests): a colony of 20 colonists of two races feeds itself throug
 looks caught up when a player arrives; starving colonists go through the four steps; a rule set changes production
 when stock falls; the colony stays inside its tick budget at 100 colonists.
 
-**Later phases** (order proposed): research and machines; prejudice, morality, crime and justice; caravans, roads
+**Phase 2: research and machines** (Aaron, 2026-12-03: "work on phase 2"). Built 2026-12-03 in `ringrealms/`; its
+GameTests pass with and without Create. Contents:
+1. Research projects as data (`ringrealms/research/*.json`): a lane, a tier, a cost in points, prerequisites,
+   forks (taking one closes its rivals), a race (only researchers of that race work it), a prestige gate, a colony
+   level gate and an optional milestone condition (the shared `ringbearer_api` conditions, with new colony
+   condition types).
+2. Points from labour, time and consumed items: scholars work in a library room; each tier's points cost items
+   (`ringrealms/research_tier/*.json`: paper for tier 1, books for tier 2...). A hook adds points from elsewhere
+   (looted libraries and traded points arrive with war and diplomacy).
+3. Unlocks, Graveyard Keeper style: whatever a project names in its unlocks (jobs, rooms, sites, policies, rule
+   blocks) stays locked until it is done; perks add colony modifiers like policies do.
+4. A Research tab in the colony screen (queue projects), `/ringrealms research ...` commands, rule-block readings.
+5. The Create patch, only when Create is installed: precision mechanisms are made by hand by colonists (the
+   sequenced assembly recipe is removed; a tinker job makes them in a workshop), and machines need colonists: a
+   machine post block, wired to a Create clutch, lets a machine run only while an operator is posted and its wear is
+   below the limit; mechanics fix wear with oil from the stores.
+
+Done when (GameTests): scholars in a library research a tier 1 project unseen, consuming paper, and it unlocks a job
+the colony then fills; race research gets no points from other races; a fork closes its rival; a prestige-gated
+project waits for prestige; a machine post stops its machine with no operator and when worn out, and runs again once
+manned and oiled.
+
+**Phase 3: prejudice, morality, crime and justice** (Aaron, 2026-12-03: "do phase 3"). Contents:
+1. Morality moves: each day it is pulled back toward the race's natural morality, and policies (and traits) push it,
+   resisted by the race's corruption resistance.
+2. Prejudice from data (`ringrealms/relation/*.json`, race or subrace to race or subrace): a home bias that fades as
+   a colonist **acclimates** to the colony, and a **lasting** part that never fades (Elves and Orcs). **Traits**
+   (`ringrealms/trait/*.json`, rolled at arrival) raise or lower bigotry, acclimation, crime and corruptibility.
+3. Friction: colonists hold thoughts about hated housemates and workmates and quarrel; quarrels turn into assaults
+   and, rarely, murder. Guards keep the peace; cohesion policies help. Segregation is the plaque's race filter.
+4. Crimes: theft, assault, murder, desertion and escape. They are caught by guards, by witnesses (some lie and
+   accuse the innocent) or not at all. Guards, witnesses and judges can be corrupt.
+5. Judgement by policy: the owner judges by hand (the Justice tab), a magistrate convicts on evidence, a court with a
+   judge in a courthouse weighs it (a corrupt judge acquits), or a mob lynches. Punishments by policy per crime:
+   fines, prison (cells), forced labour, exile, enslavement, execution.
+6. Prisoners and slaves: prisoners sit in cells and don't work; slaves can't do every job (`free_only` jobs), try to
+   escape, and slave handlers stop them. Executions please the evil and grieve the good.
+7. A Justice tab, `/ringrealms justice ...` commands, rule readings and history events.
+
+Done when (GameTests): an Elf and an Orc sharing a house hate it and quarrel while the lasting hatred outlives
+acclimation; morality drifts back to the race's and a policy pushes it; guards catch a thief whom a magistrate
+imprisons off work for the sentence; an honest judge convicts and a corrupt one acquits; slaves keep off free-only
+jobs and escape without handlers but not with them; an execution grieves the good and pleases the evil.
+
+**Later phases** (order proposed): caravans, roads
 and markets; territory, influence and prestige; diplomacy and bot realms; war and sieges; multiplayer permissions
 and offline rules; dimensions and the TARDIS colony; remove the old colony code from `lotr_port`.
 

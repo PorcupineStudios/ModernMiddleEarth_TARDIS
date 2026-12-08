@@ -1,0 +1,30 @@
+{
+  "name": "Forodwaith",
+  "biomes": [
+    "lotr_port:forodwaith",
+    "lotr_port:forodwaith_coast",
+    "lotr_port:forodwaith_glacier",
+    "lotr_port:forodwaith_mountains",
+    "lotr_port:forochel_muskeg",
+    "lotr_port:tundra",
+    "lotr_port:taiga",
+    "lotr_port:northern_golden_larchwoods"
+  ],
+  "goods": [
+    "lotr_port:fur"
+  ],
+  "recipes": {
+    "ringrealms:tanner": [
+      {
+        "consumes": {
+          "minecraft:rabbit_hide": 2,
+          "minecraft:leather": 1
+        },
+        "produces": {
+          "lotr_port:fur": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

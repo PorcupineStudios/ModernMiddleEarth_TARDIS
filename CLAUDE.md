@@ -41,10 +41,17 @@ session couldn't open them; the index says how to bring them in):
   its path between position updates (`api/docs/large-navigation.md`). LOTR's spiders, mûmak, dragon, stone giant and
   Great Goblin and Stormlight's big chulls use them.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
+- **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
+  `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
+  "where is this player" is `level.dimension()`. The start world (config `worlds.startWorld`, else the first
+  `StartWorld` a mod registers) is saved per world; new players start there and bedless respawns go there. Use
+  `Worlds.spawn(level)`, never `getSharedSpawnPos` (other dimensions share the Overworld's). Plan:
+  `docs/plans/world-structure.md`.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
-  sails and windmills: `Providers.wind`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the
-  map of where the player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the
-  mod bus.
+  sails and windmills: `Providers.wind`), roads near a place and their wear (`Providers.road`/`travelled`, for Ring
+  Realms' caravans; LOTR answers with `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M,
+  `client/MapKey`, opens the map of where the player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that
+  registers one); registered on the mod bus.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
 (`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).

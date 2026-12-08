@@ -26,11 +26,11 @@ public final class MiddleEarthTime {
      * length from the config, the Shire Reckoning's year (the calendar's, as the seasons use), and the sun's day long
      * in summer and short in winter as seen from Hobbiton (season settings {@code seasonal_daylight},
      * {@code daylight_latitude}: Tolkien put it at Oxford's, about 52 degrees north), plus {@code day_swing} if a pack
-     * wants whole days longer in summer. Only when Middle-earth is the world type (as a dimension it keeps the
-     * overworld's days).
+     * wants whole days longer in summer. Only when Middle-earth is the start world: every dimension shares one
+     * clock, and it runs on the start world's days.
      */
     public static java.util.Optional<DayModel> model(net.minecraft.server.MinecraftServer server) {
-        return LotrDimensions.isMiddleEarth(server.overworld()) ? java.util.Optional.of(middleEarth())
+        return LotrDimensions.startsInMiddleEarth(server) ? java.util.Optional.of(middleEarth())
                 : java.util.Optional.empty();
     }
 

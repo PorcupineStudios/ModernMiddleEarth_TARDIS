@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.craft": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [45, 10, 0],
+            "0.4": [55, 25, 0],
+            "0.8": [45, 10, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [55, -25, 0],
+            "0.4": [45, -10, 0],
+            "0.8": [55, -25, 0]
+          }
+        },
+        "head": {
+          "rotation": [-30, 0, 0]
+        }
+      }
+    }
+  }
+}

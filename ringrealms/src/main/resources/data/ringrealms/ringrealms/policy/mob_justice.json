@@ -1,0 +1,14 @@
+{
+  "name": "Mob justice",
+  "description": "The crowd decides, at once and for good.",
+  "category": "justice",
+  "complexity": 1,
+  "points": 2,
+  "min_level": 1,
+  "group": "judgement",
+  "justice": "mob",
+  "modifiers": {
+    "crime": 0.7
+  },
+  "morality_per_day": -0.004
+}

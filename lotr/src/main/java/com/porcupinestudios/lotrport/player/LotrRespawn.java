@@ -53,9 +53,10 @@ public final class LotrRespawn {
         // vanilla clears a bed that is gone or blocked, so a bed still set here is where vanilla put the player
         BlockPos bed = me.dimension().equals(player.getRespawnDimension()) && player.level() == me
                 ? player.getRespawnPosition() : null;
-        BlockPos to = switch (choose(death, bed, me.getSharedSpawnPos())) {
+        BlockPos spawn = com.porcupinestudios.ringbearer.api.world.Worlds.spawn(me);
+        BlockPos to = switch (choose(death, bed, spawn)) {
             case BED -> null; // vanilla already did
-            case SPAWN -> LotrDimensions.surface(me, me.getSharedSpawnPos().getX(), me.getSharedSpawnPos().getZ());
+            case SPAWN -> LotrDimensions.surface(me, spawn.getX(), spawn.getZ());
             case RANDOM -> randomNear(me, death, player.getRandom());
         };
         if (to != null) {

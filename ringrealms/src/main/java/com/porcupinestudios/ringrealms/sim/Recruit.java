@@ -60,6 +60,22 @@ public final class Recruit {
                 p.getValue().map(Map.Entry::getKey), p.getValue().map(Map.Entry::getValue), colony, now, random));
     }
 
+    /** Each trait by its chance, in id order, one per group. */
+    static void rollTraits(Colonist c, RandomSource random) {
+        java.util.Set<String> groups = new java.util.HashSet<>();
+        List<Map.Entry<ResourceLocation, com.porcupinestudios.ringrealms.def.TraitDef>> traits =
+                new ArrayList<>(Defs.TRAITS.entries().entrySet());
+        traits.sort(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)));
+        for (var e : traits) {
+            var t = e.getValue();
+            if (t.group().map(groups::contains).orElse(false) || random.nextDouble() >= t.chance()) {
+                continue;
+            }
+            c.traits.add(e.getKey());
+            t.group().ifPresent(groups::add);
+        }
+    }
+
     public static Colonist make(ResourceLocation raceId, RaceDef race, Optional<ResourceLocation> subraceId,
             Optional<SubraceDef> subrace, Colony colony, long now, RandomSource random) {
         Map<String, Integer> stats = new HashMap<>();
@@ -97,6 +113,7 @@ public final class Recruit {
                 skins == 0 ? 0 : random.nextInt(skins));
         double morality = Math.max(-1, Math.min(1, race.extra().morality() + (random.nextDouble() - 0.5) * 0.2));
         Colonist c = new Colonist(who, skillLevels, morality);
+        rollTraits(c, random);
         for (Map.Entry<ResourceLocation, NeedDef> e : Defs.NEEDS.entries().entrySet()) {
             if (e.getValue().appliesTo(raceId)) {
                 c.needs.put(e.getKey().getPath(), new NeedState(e.getValue().start(), now, 0));

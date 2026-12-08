@@ -66,12 +66,12 @@ public final class Views {
         }
         List<String> places = new ArrayList<>();
         for (Room r : colony.rooms) {
-            places.add(Places.name(r.type(), true) + " (" + r.floor() + " floor, " + r.beds().size() + " beds, quality "
-                    + Math.round(r.quality()) + ")");
+            places.add(Places.title(colony, r.id(), r.type(), true) + " (" + r.floor() + " floor, " + r.beds().size()
+                    + " beds, quality " + Math.round(r.quality()) + ")" + state(colony, r.id()));
         }
         for (Site s : colony.sites) {
-            places.add(Places.name(s.type, false) + " (" + s.cells.size() + " blocks"
-                    + (s.crop == null ? "" : ", " + s.crop.getPath()) + ")");
+            places.add(Places.title(colony, s.id, s.type, false) + " (" + s.cells.size() + " blocks"
+                    + (s.crop == null ? "" : ", " + s.crop.getPath()) + ")" + state(colony, s.id));
         }
         List<ColonyView.Job> jobs = new ArrayList<>();
         Defs.JOBS.entries().entrySet().stream()
@@ -85,8 +85,99 @@ public final class Views {
             builds.add(b.source + " at " + b.anchor.toShortString() + ": " + total + " blocks, " + b.missing
                     + " waiting for materials");
         }
+        long running = colony.machines.stream().filter(m -> m.running).count();
+        if (!colony.machines.isEmpty()) {
+            places.add("Machines: " + running + " running of " + colony.machines.size());
+        }
+        List<ColonyView.Project> research = new ArrayList<>();
+        Defs.RESEARCH.entries().entrySet().stream().sorted(Comparator.comparing(
+                (Map.Entry<ResourceLocation, com.porcupinestudios.ringrealms.def.ResearchDef> e) -> e.getValue().lane())
+                .thenComparingInt(e -> e.getValue().tier()).thenComparing(e -> e.getValue().name())).forEach(e -> {
+                    var r = e.getValue();
+                    var st = com.porcupinestudios.ringrealms.sim.Research.status(level, colony, e.getKey());
+                    research.add(new ColonyView.Project(e.getKey().toString(), r.name(), r.description(), r.lane(),
+                            r.tier(), r.cost(), colony.research.progress.getOrDefault(e.getKey(), 0.0),
+                            st.state().name(), st.reason()));
+                });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
-                blocks, places, jobs, builds));
+                blocks, places, jobs, builds, research, justice(colony, now), caravans(level, colony, now)));
+    }
+
+    static ColonyView.Caravans caravans(ServerLevel level, Colony colony, long now) {
+        List<ColonyView.CaravanRow> rows = new ArrayList<>();
+        for (var c : colony.caravans) {
+            List<String> members = new ArrayList<>();
+            c.members.forEach((id, role) -> colony.colonist(id).ifPresent(p -> members.add(p.name() + " (" + role
+                    + ")")));
+            String status;
+            if (c.trip == null) {
+                status = "home";
+            } else if (!c.trip.back) {
+                status = String.format(java.util.Locale.ROOT, "to %s, %.1f days left", c.trip.toName,
+                        Math.max(0, c.trip.arrive - now) / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY);
+            } else {
+                status = String.format(java.util.Locale.ROOT, "coming home from %s, %.1f days", c.trip.toName,
+                        Math.max(0, c.trip.home - now) / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY);
+            }
+            rows.add(new ColonyView.CaravanRow(c.name, members, c.trip == null ? c.animals.size()
+                    : c.trip.animals.size(), status, c.lastProfit, c.trips, c.trip != null && !c.trip.report.isEmpty()
+                    ? c.trip.report : c.lastReport));
+        }
+        List<ColonyView.Candidate> candidates = new ArrayList<>();
+        for (var p : colony.living()) {
+            if (!p.is(com.porcupinestudios.ringrealms.state.Colonist.FREE)) {
+                continue;
+            }
+            String job = p.job == null ? "idle" : com.porcupinestudios.ringrealms.def.Defs.JOBS.entries()
+                    .getOrDefault(p.job, null) == null ? p.job.getPath()
+                    : com.porcupinestudios.ringrealms.def.Defs.JOBS.entries().get(p.job).name();
+            candidates.add(new ColonyView.Candidate(p.id().toString(), p.name(), job,
+                    com.porcupinestudios.ringrealms.sim.Caravans.of(colony, p.id()).map(c -> c.name).orElse("")));
+        }
+        List<String> dest = new ArrayList<>();
+        for (Colony o : com.porcupinestudios.ringrealms.sim.Caravans.destinations(level, colony)) {
+            var route = com.porcupinestudios.ringrealms.sim.TradeRoutes.route(level, colony, o);
+            long leg = com.porcupinestudios.ringrealms.sim.Caravans.legTicks(level, colony, o, 0);
+            String way = route.found() ? String.format(java.util.Locale.ROOT, " (%.1f days%s)",
+                    leg / (double) com.porcupinestudios.ringrealms.sim.ColonySim.DAY,
+                    route.roadShare() > 0 ? String.format(java.util.Locale.ROOT, ", %d%% road",
+                            Math.round(route.roadShare() * 100)) : "")
+                    : " (no way: " + route.why() + ")";
+            dest.add(o.name + (com.porcupinestudios.ringrealms.sim.Market.closed(o) == null ? "" : " (no market)")
+                    + way);
+        }
+        return new ColonyView.Caravans(rows, candidates, dest,
+                com.porcupinestudios.ringrealms.sim.Caravans.packAnimals(level, colony).size());
+    }
+
+    private static ColonyView.Justice justice(Colony colony, long now) {
+        List<ColonyView.CaseRow> rows = new ArrayList<>();
+        List<com.porcupinestudios.ringrealms.state.Case> cases = new ArrayList<>(colony.justice.cases);
+        cases.sort(Comparator.comparing((com.porcupinestudios.ringrealms.state.Case k) -> !k.open())
+                .thenComparing(k -> -k.at));
+        for (var k : cases) {
+            String accused = colony.colonist(k.accused).map(Colonist::name).orElse("someone");
+            String by = k.by == null ? "" : colony.colonist(k.by).map(Colonist::name).orElse("someone");
+            String text = "#" + k.id + " " + k.crime + ": " + accused + " (" + k.evidence + " " + by + ", day "
+                    + (k.at - colony.charter.founded()) / ColonySim.DAY + ")"
+                    + (k.open() ? "" : " - " + k.status + (k.punishment.isEmpty() ? "" : ", " + k.punishment));
+            rows.add(new ColonyView.CaseRow(k.id, text, k.open()));
+        }
+        List<ColonyView.Held> held = new ArrayList<>();
+        for (Colonist c : colony.living()) {
+            if (!c.is(Colonist.FREE)) {
+                String until = c.statusUntil > 0 ? ", " + String.format("%.1f", (c.statusUntil - now)
+                        / (double) ColonySim.DAY) + " days left" : "";
+                held.add(new ColonyView.Held(c.id().toString(), c.name() + " - " + c.status + until));
+            }
+        }
+        return new ColonyView.Justice(com.porcupinestudios.ringrealms.sim.Society.mode(colony), rows, held);
+    }
+
+    /** A place's state as the colony screen lists it: closed on its plaque, or needing mending. */
+    private static String state(Colony colony, int id) {
+        var pc = colony.control(id);
+        return !pc.problem.isEmpty() ? " - not in use: " + pc.problem : !pc.open ? " - closed" : "";
     }
 
     private static ColonyView.Person person(Colony colony, Colonist c, long now) {
@@ -106,8 +197,19 @@ public final class Views {
         c.skills.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed()).limit(4)
                 .forEach(e -> skills.append(skills.isEmpty() ? "" : ", ").append(e.getKey()).append(' ')
                         .append(Math.round(e.getValue())).append("*".repeat(c.passion(e.getKey()))));
+        StringBuilder social = new StringBuilder();
+        for (ResourceLocation t : c.traits) {
+            var def = Defs.TRAITS.entries().get(t);
+            social.append(def == null ? t.getPath() : def.name()).append(", ");
+        }
+        if (!c.is(Colonist.FREE)) {
+            social.append(c.status).append(", ");
+        }
+        social.append("morality ").append(String.format("%+.1f", c.morality)).append(", acclimated ")
+                .append(Math.round(c.acclimation * 100)).append('%');
         return new ColonyView.Person(c.name(), sub == null ? race : sub + " (" + race + ")", job, c.mood, c.state,
-                c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString());
+                c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString(),
+                social.toString());
     }
 
 }

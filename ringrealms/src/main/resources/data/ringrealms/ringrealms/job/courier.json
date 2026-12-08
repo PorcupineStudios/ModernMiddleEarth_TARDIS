@@ -1,0 +1,12 @@
+{
+  "name": "Courier",
+  "skill": "hauling",
+  "stat": "strength",
+  "place": "colony",
+  "work": "haul",
+  "per_worker": 1,
+  "priority": 60,
+  "default_quota": 1,
+  "animation": "ringrealms:carry",
+  "tool": "minecraft:chest"
+}

@@ -163,6 +163,9 @@ public final class GoblinBlocks {
                 if (!(o.getBlock() instanceof RopeRailBlock)) {
                     continue;
                 }
+                // the rail as its neighbours make it, not as stored: worldgen post-processing may reach the post
+                // before the rail (arms and ramp not worked out yet), and the post must not miss it
+                o = RopeRailBlock.connected(o, level, at);
                 int h;
                 if (o.getValue(RopeRailBlock.SLOPE) == RopeSlope.FLAT) {
                     if (!at.equals(n) || !o.getValue(RopeRailBlock.arm(d.getOpposite()))) {

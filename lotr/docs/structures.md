@@ -57,6 +57,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
     the footprint can be deep; 24 left a floating building in Eriador (2026-11-19). The fill (and the grass levelling
     of open ground-layer spots) never enters the template's own air: before 2026-11-27 it filled the Hobbit inn's
     cellar through its stairwell (#91; test `foundationsLeaveCellarsEmpty`).
+  - Skirt (#178, 2026-12-04): the land within `skirt` (12, structure data) blocks of the footprint is raised or cut
+    to a 1-in-2 slope off the ground layer (`LotrStructurePiece.skirt`), since the Beardifier left a flat plateau
+    with straight dirt walls on hills. Water columns stay.
   - Doors: the lower half takes the upper half's hinge (1.7.10 kept it only on top; split doors). Gates
     (`content/GateBlock`, LOTR's multi-block gates) rotate and mirror with the structure and open as one gate: the
     touching blocks of the same kind in the same plane.

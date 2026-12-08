@@ -68,7 +68,8 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 ## Decisions (Aaron, 2026-11-03)
 - ~~Reuse LOTR's textures, sounds and map image~~ (permission given 2026-11-11, revoked 2026-11-27: they are read
   from the player's jar instead, see the top).
-- Middle-earth is a world type, as in the original; in a normal world it is a dimension players travel to.
+- Middle-earth is always its own dimension, `lotr_port:middle_earth`, and the Overworld stays vanilla (Aaron 2026-12-08,
+  as LOTR 1.7.10 did; no world type). Middle-earth is the start world by default (API `world/Worlds`).
 - Many LOTR systems get redesigned around RingRealms, Create and the TARDIS rather than copied.
 - Prefer writing scripts that do the repetitive work (export, generate, rename) over porting class by class by hand.
 

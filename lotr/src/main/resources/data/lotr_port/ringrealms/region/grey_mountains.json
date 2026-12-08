@@ -1,0 +1,11 @@
+{
+  "name": "The Grey Mountains",
+  "biomes": [
+    "lotr_port:grey_mountains",
+    "lotr_port:grey_mountains_foothills",
+    "lotr_port:grey_mountain_boreal_woods"
+  ],
+  "goods": [
+    "lotr_port:opal"
+  ]
+}

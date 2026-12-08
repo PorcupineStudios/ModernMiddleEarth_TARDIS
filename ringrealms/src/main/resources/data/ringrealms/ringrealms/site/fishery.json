@@ -1,0 +1,21 @@
+{
+  "name": "Fishery",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "minecraft:water",
+      "count": 9
+    }
+  ],
+  "rank": 1,
+  "category": "ringrealms:food",
+  "icon": "minecraft:fishing_rod",
+  "description": "Fishers cast from the bank of fenced water.",
+  "yield_perk": "fish_yield",
+  "fish": {
+    "catches_per_day": 12,
+    "bite_chance": 0.25,
+    "min_water": 9
+  }
+}

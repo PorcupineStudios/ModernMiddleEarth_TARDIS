@@ -6,7 +6,7 @@ import com.porcupinestudios.ringrealms.net.RRNet;
 import com.porcupinestudios.ringrealms.sim.ColonyTicker;
 import com.porcupinestudios.ringrealms.sim.Founding;
 import com.porcupinestudios.ringrealms.state.Colonies;
-import com.porcupinestudios.ringrealms.world.MarkerBlock;
+import com.porcupinestudios.ringrealms.world.PlaqueBlock;
 import com.porcupinestudios.ringrealms.world.TownHallBlock;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -38,16 +39,22 @@ public final class RRContent {
 
     public static final DeferredBlock<TownHallBlock> TOWN_HALL = BLOCKS.register("town_hall",
             () -> new TownHallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3f, 1200f)
+                    .pushReaction(PushReaction.BLOCK)
                     .sound(SoundType.WOOD)));
-    public static final DeferredBlock<MarkerBlock> ROOM_MARKER = BLOCKS.register("room_marker",
-            () -> new MarkerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5f)
-                    .sound(SoundType.WOOD).noOcclusion(), true));
-    public static final DeferredBlock<MarkerBlock> SITE_MARKER = BLOCKS.register("site_marker",
-            () -> new MarkerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5f)
-                    .sound(SoundType.WOOD).noOcclusion(), false));
+    public static final DeferredBlock<PlaqueBlock> PLAQUE = BLOCKS.register("building_plaque",
+            () -> new PlaqueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1f)
+                    .sound(SoundType.HANGING_SIGN).noOcclusion()));
+    public static final DeferredBlock<com.porcupinestudios.ringrealms.world.MachinePostBlock> MACHINE_POST =
+            BLOCKS.register("machine_post", () -> new com.porcupinestudios.ringrealms.world.MachinePostBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.COPPER)
+                            .pushReaction(PushReaction.BLOCK)));
+    public static final Supplier<BlockItem> MACHINE_POST_ITEM = ITEMS.registerSimpleBlockItem(MACHINE_POST);
+    public static final Supplier<net.minecraft.world.item.Item> MACHINE_OIL = ITEMS.registerSimpleItem("machine_oil");
     public static final Supplier<BlockItem> TOWN_HALL_ITEM = ITEMS.registerSimpleBlockItem(TOWN_HALL);
-    public static final Supplier<BlockItem> ROOM_MARKER_ITEM = ITEMS.registerSimpleBlockItem(ROOM_MARKER);
-    public static final Supplier<BlockItem> SITE_MARKER_ITEM = ITEMS.registerSimpleBlockItem(SITE_MARKER);
+    public static final Supplier<BlockItem> PLAQUE_ITEM = ITEMS.registerSimpleBlockItem(PLAQUE);
+    public static final Supplier<com.porcupinestudios.ringrealms.world.LedgerItem> LEDGER = ITEMS.register(
+            "steward_ledger", () -> new com.porcupinestudios.ringrealms.world.LedgerItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     public static final Supplier<EntityType<ColonistEntity>> COLONIST = ENTITIES.register("colonist",
             () -> EntityType.Builder.<ColonistEntity>of(ColonistEntity::new, MobCategory.MISC).sized(0.6f, 1.8f)
@@ -58,8 +65,10 @@ public final class RRContent {
             .icon(() -> new ItemStack(TOWN_HALL_ITEM.get()))
             .displayItems((params, out) -> {
                 out.accept(TOWN_HALL_ITEM.get());
-                out.accept(ROOM_MARKER_ITEM.get());
-                out.accept(SITE_MARKER_ITEM.get());
+                out.accept(PLAQUE_ITEM.get());
+                out.accept(LEDGER.get());
+                out.accept(MACHINE_POST_ITEM.get());
+                out.accept(MACHINE_OIL.get());
             }).build());
 
     private RRContent() {}
@@ -69,9 +78,14 @@ public final class RRContent {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
+        com.porcupinestudios.ringrealms.menu.ColonistMenu.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(COLONIST.get(), ColonistEntity.attributes().build()));
         RRNet.register(modBus);
+        com.porcupinestudios.ringrealms.sim.ColonyConditions.register(modBus);
+        com.porcupinestudios.ringrealms.sim.CreateCompat.register(modBus);
         ColonyTicker.register();
+        com.porcupinestudios.ringrealms.sim.Remeasure.register();
+        com.porcupinestudios.ringrealms.net.PlaqueLabels.register();
         RRCommand.register();
         NeoForge.EVENT_BUS.addListener(RRContent::onBreak);
     }

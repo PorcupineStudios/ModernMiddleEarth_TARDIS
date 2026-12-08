@@ -1,0 +1,61 @@
+{
+  "name": "Tanner",
+  "skill": "tanning",
+  "stat": "endurance",
+  "place": "room:ringrealms:tannery",
+  "work": "tend",
+  "per_worker": 8,
+  "priority": 40,
+  "animation": "ringrealms:scrape",
+  "tool": "minecraft:leather",
+  "station": "#minecraft:cauldrons",
+  "recipes": [
+    {
+      "consumes": {
+        "minecraft:rabbit_hide": 4
+      },
+      "produces": {
+        "minecraft:leather": 1
+      },
+      "keep": 32
+    },
+    {
+      "consumes": {
+        "minecraft:leather": 5
+      },
+      "produces": {
+        "minecraft:leather_chestplate": 1
+      },
+      "keep": 2
+    },
+    {
+      "consumes": {
+        "minecraft:leather": 4
+      },
+      "produces": {
+        "minecraft:leather_boots": 1
+      },
+      "keep": 2
+    },
+    {
+      "consumes": {
+        "minecraft:leather": 1,
+        "minecraft:paper": 3
+      },
+      "produces": {
+        "minecraft:book": 1
+      },
+      "keep": 8
+    },
+    {
+      "consumes": {
+        "minecraft:leather": 1,
+        "minecraft:string": 2
+      },
+      "produces": {
+        "minecraft:lead": 2
+      },
+      "keep": 4
+    }
+  ]
+}

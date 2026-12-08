@@ -61,7 +61,7 @@ public final class WreckTests {
         helper.assertTrue(at != null && at.dimension().equals(Providers.startDimension(server)),
                 "wreck not in the start dimension: " + at);
         ServerLevel level = server.getLevel(at.dimension());
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = com.porcupinestudios.ringbearer.api.world.Worlds.spawn(level);
         helper.assertTrue(Math.abs(at.pos().getX() - spawn.getX()) <= 32 && Math.abs(at.pos().getZ() - spawn.getZ()) <= 32,
                 "wreck at " + at.pos() + ", spawn " + spawn);
         helper.assertTrue(ExteriorBlock.tardisAt(level, at.pos()).map(r -> r == wreck).orElse(false),

@@ -269,6 +269,36 @@ public final class GoblinTests {
         helper.succeed();
     }
 
+    /**
+     * Issue #177: worldgen writes rails and posts without neighbour updates and post-processing may reach the post
+     * before its rails; the post must still reach a rope out to a rail on each side.
+     */
+    @GameTest(template = EMPTY, batch = "delves")
+    public static void generatedPostRopesToRailsOnBothSides(GameTestHelper helper) {
+        var rail = GoblinBlocks.ROPE_RAIL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS,
+                Direction.Axis.X);
+        BlockPos post = new BlockPos(2, 1, 2);
+        var level = helper.getLevel();
+        level.setBlock(helper.absolutePos(post), GoblinBlocks.LASHED_POST.get().defaultBlockState(), 2 | 16);
+        level.setBlock(helper.absolutePos(post.east()), rail, 2 | 16);
+        level.setBlock(helper.absolutePos(post.west()), rail, 2 | 16);
+        // post-processing order: the post first, while the rails still have no arms
+        for (BlockPos p : new BlockPos[] {post, post.east(), post.west()}) {
+            BlockPos abs = helper.absolutePos(p);
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(abs);
+            for (Direction d : Direction.values()) {
+                s = s.updateShape(d, level.getBlockState(abs.relative(d)), level, abs, abs.relative(d));
+            }
+            level.setBlock(abs, s, 2 | 16);
+        }
+        var ps = helper.getBlockState(post);
+        if (ps.getValue(GoblinBlocks.LashedPostBlock.EAST) != GoblinBlocks.LashedPostBlock.Rope.LOW
+                || ps.getValue(GoblinBlocks.LashedPostBlock.WEST) != GoblinBlocks.LashedPostBlock.Rope.LOW) {
+            helper.fail("the generated post misses a rope to a rail on one side");
+        }
+        helper.succeed();
+    }
+
     /** Issue #143: a rope rail grows an arm toward a standing lashed post or a rail across it, and drops it again. */
     @GameTest(template = EMPTY, batch = "delves")
     public static void ropeRailsMeetPostsAndTurnCorners(GameTestHelper helper) {

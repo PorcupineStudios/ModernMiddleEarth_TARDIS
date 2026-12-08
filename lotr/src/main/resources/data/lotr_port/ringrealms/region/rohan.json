@@ -1,0 +1,28 @@
+{
+  "name": "Rohan",
+  "biomes": [
+    "lotr_port:rohan",
+    "lotr_port:rohan_woodlands",
+    "lotr_port:eastemnet_tall_grass",
+    "lotr_port:wold",
+    "lotr_port:entwash_mouth",
+    "lotr_port:wetwang_reedbeds"
+  ],
+  "goods": [
+    "lotr_port:mead"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:honey_bottle": 1,
+          "minecraft:wheat": 1
+        },
+        "produces": {
+          "lotr_port:mead": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

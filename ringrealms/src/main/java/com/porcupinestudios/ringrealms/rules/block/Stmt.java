@@ -42,6 +42,7 @@ public sealed interface Stmt {
             case "set_target" -> RecordCodecBuilder.<SetTarget>mapCodec(i -> i.group(
                     ResourceLocation.CODEC.fieldOf("item").forGetter(SetTarget::item),
                     Expr.CODEC.fieldOf("value").forGetter(SetTarget::value)).apply(i, SetTarget::new));
+            case "send_caravan" -> SendCaravan.CODEC;
             default -> throw new IllegalArgumentException("Unknown rule block: " + type);
         };
     }
@@ -101,6 +102,32 @@ public sealed interface Stmt {
         public void collect(List<String> out) {
             out.add(type());
             value.collect(out);
+        }
+    }
+
+    /**
+     * Sends a caravan prefab by name to the colony named {@code to}, selling everything over each {@code sell} order's
+     * count and buying each {@code buy} order's count. Nothing happens if it is already out.
+     */
+    record SendCaravan(String name, String to, List<com.porcupinestudios.ringrealms.state.Caravan.Order> sell,
+            List<com.porcupinestudios.ringrealms.state.Caravan.Order> buy) implements Stmt {
+        static final MapCodec<SendCaravan> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(SendCaravan::name),
+                Codec.STRING.fieldOf("to").forGetter(SendCaravan::to),
+                com.porcupinestudios.ringrealms.state.Caravan.Order.CODEC.listOf().optionalFieldOf("sell", List.of())
+                        .forGetter(SendCaravan::sell),
+                com.porcupinestudios.ringrealms.state.Caravan.Order.CODEC.listOf().optionalFieldOf("buy", List.of())
+                        .forGetter(SendCaravan::buy))
+                .apply(i, SendCaravan::new));
+
+        public String type() {
+            return "send_caravan";
+        }
+
+        public void run(RuleContext ctx, int depth) {
+            if (ctx.caravan(name, "home") != 0) {
+                ctx.sendCaravan(name, to, sell, buy);
+            }
         }
     }
 

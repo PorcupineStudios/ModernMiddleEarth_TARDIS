@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.chop": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [150, 0, 15],
+            "0.3": [60, 20, -10],
+            "0.45": [65, 20, -10],
+            "1.0": [150, 0, 15]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [60, -20, 0],
+            "0.3": [45, -25, 0],
+            "1.0": [60, -20, 0]
+          }
+        },
+        "rightLeg": {
+          "rotation": [0, 0, 6]
+        },
+        "leftLeg": {
+          "rotation": [0, 0, -6]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [5, 0, 0],
+            "0.3": [-15, 0, 0],
+            "1.0": [5, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

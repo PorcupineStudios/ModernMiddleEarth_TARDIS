@@ -11,7 +11,7 @@ shared API's `PlanetProvider`.
 - **Orbit layer**: each planet's space is a layer of the space dimension: surface x/z shrunk `orbit.scale` (64, Aaron 2026-11-04) times round
   `orbit.x/z`; height is altitude, `altitude(y) = (ceiling - ground) * e^(k (y - floor))`, reaching `max_altitude`
   planet radii at `top`. Several planets share `tardis_rb:space` at different `orbit.x` (overworld 0; LOTR's
-  `middle_earth` / `vanilla_overworld` links at 2,000,000).
+  `middle_earth` at 2,000,000).
 - **Up/down** (`SpaceTravel`, every `space.check_ticks`): above the ceiling -> 3 above the layer floor over the same
   spot; below the floor -> 3 under the ceiling (+ slow fall). Players use `PortalAPI.teleportEntity` (no loading
   screen). Both swaps happen inside the cloud bank (`cloud_band` blocks under the ceiling / over the floor), where the

@@ -1,0 +1,27 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.fish": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [55, 0, 0],
+            "2.6": [57, 0, 0],
+            "2.8": [125, 0, 0],
+            "3.0": [40, 0, 0],
+            "3.3": [55, 0, 0],
+            "4.0": [55, 0, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": [15, -10, 0]
+        },
+        "head": {
+          "rotation": [-10, 0, 0]
+        }
+      }
+    }
+  }
+}

@@ -112,10 +112,11 @@ public final class Emitters {
         }
         // a storm stays outside: under a roof or underground (Goblin Town, issue #167) its white-out, sheets and driven
         // particles fade away, as they come back when you step out
-        if (stormKind != null && sheltered(level, mc.player.getEyePosition())) {
+        boolean shelteredNow = stormKind != null && sheltered(level, mc.player.getEyePosition());
+        if (shelteredNow) {
             target = 0;
         }
-        storm += Mth.clamp(target - storm, -0.01f, 0.01f);
+        storm += Mth.clamp(target - storm, shelteredNow ? -0.1f : -0.01f, 0.01f);
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;
         WIND[1] = (float) Math.sin(a) * strength;
@@ -170,6 +171,9 @@ public final class Emitters {
         if (level.canSeeSky(at)) {
             return false;
         }
+        if (covered(level, at)) {
+            return true; // rock higher than the scan reaches (a great hall like Goblin Town, issue #175)
+        }
         int scan = (int) StormStyle.num("shelter", "scan", 32);
         BlockPos.MutableBlockPos p = at.mutable();
         for (int i = 0; i < scan && p.getY() < level.getMaxBuildHeight(); i++) {
@@ -180,6 +184,11 @@ public final class Emitters {
             }
         }
         return false;
+    }
+
+    /** Whether something solid (leaves aside) lies over {@code at}, however high: the column's heightmap. */
+    static boolean covered(ClientLevel level, BlockPos at) {
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) > at.getY() + 1;
     }
 
     /** 0 at night, 1 by day, between at dawn and dusk. */
@@ -325,8 +334,9 @@ public final class Emitters {
             double x = px + (r.nextDouble() - 0.5) * 24 - wx * 8;
             double z = pz + (r.nextDouble() - 0.5) * 24 - wz * 8;
             double y = py + (r.nextDouble() - 0.3) * 8;
-            if (!level.hasChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4)) {
-                continue;
+            if (!level.hasChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4)
+                    || covered(level, BlockPos.containing(x, y, z))) {
+                continue; // no flakes under rock or a roof
             }
             Particle p = mc.particleEngine.createParticle(type, x, y, z, wx + (r.nextFloat() - 0.5f) * 0.1f,
                     (r.nextFloat() - 0.6f) * 0.05f, wz + (r.nextFloat() - 0.5f) * 0.1f);

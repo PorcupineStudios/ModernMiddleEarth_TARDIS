@@ -1,0 +1,11 @@
+{
+  "name": "Letters",
+  "description": "Scholars keep records: the set var and get blocks.",
+  "lane": "society",
+  "tier": 1,
+  "cost": 40,
+  "unlocks": [
+    "rule_block:set_var",
+    "rule_block:get"
+  ]
+}

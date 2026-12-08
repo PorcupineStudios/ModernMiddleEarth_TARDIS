@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.stir": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [55, 0, 0],
+            "0.4": [45, -15, 0],
+            "0.8": [35, 0, 0],
+            "1.2": [45, 15, 0],
+            "1.6": [55, 0, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": [35, -20, 0]
+        },
+        "head": {
+          "rotation": [-30, 0, 0]
+        }
+      }
+    }
+  }
+}

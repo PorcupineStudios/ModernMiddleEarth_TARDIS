@@ -1,0 +1,25 @@
+{
+  "name": "Tinker",
+  "skill": "machining",
+  "stat": "dexterity",
+  "place": "room:ringrealms:workshop",
+  "work": "craft",
+  "per_worker": 2,
+  "priority": 40,
+  "recipes": [
+    {
+      "consumes": {
+        "create:golden_sheet": 1,
+        "create:cogwheel": 1,
+        "create:andesite_alloy": 1,
+        "minecraft:gold_nugget": 2
+      },
+      "produces": {
+        "create:precision_mechanism": 1
+      },
+      "keep": 16
+    }
+  ],
+  "animation": "ringrealms:craft",
+  "station": "minecraft:crafting_table"
+}

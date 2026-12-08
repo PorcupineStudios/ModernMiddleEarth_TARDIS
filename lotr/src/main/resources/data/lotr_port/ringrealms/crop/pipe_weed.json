@@ -1,0 +1,5 @@
+{
+  "block": "lotr_port:pipeweed",
+  "seed": "lotr_port:pipe_weed_seeds",
+  "regions": ["lotr_port:shire"]
+}

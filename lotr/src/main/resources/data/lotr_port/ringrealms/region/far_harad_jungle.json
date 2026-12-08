@@ -1,0 +1,32 @@
+{
+  "name": "Far Harad: the jungle",
+  "biomes": [
+    "lotr_port:far_harad_jungle",
+    "lotr_port:far_harad_jungle_edge",
+    "lotr_port:far_harad_jungle_lake",
+    "lotr_port:far_harad_jungle_mountains",
+    "lotr_port:far_harad_cloud_forest",
+    "lotr_port:far_harad_forest",
+    "lotr_port:far_harad_mangrove",
+    "lotr_port:far_harad_swamp",
+    "lotr_port:taurethrim_rainforest",
+    "lotr_port:tauredain_clearing"
+  ],
+  "goods": [
+    "lotr_port:taurethrim_cocoa"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:cocoa_beans": 2,
+          "minecraft:sugar": 1
+        },
+        "produces": {
+          "lotr_port:taurethrim_cocoa": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

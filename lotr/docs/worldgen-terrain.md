@@ -98,9 +98,11 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   options.txt, it blocks the script's commands).
   Roads are 6-7 wide (`ROAD_HALF_WIDTH` 3.1, Aaron 2026-11-25; was 2.1, LOTR's were narrower); bridges
   `RoadFeature.BRIDGE_EXTRA` 1 wider each side so 6-7 blocks of deck lie between the fences.
-- World type "Middle-earth" (`lotr_port:middle_earth` preset): the overworld is generated from the map, so spawn and
-  respawn are vanilla. Any other world gets the `lotr_port:middle_earth` dimension; `/lotr travel` goes there and
-  back. `LotrDimensions.middleEarth(server)` returns whichever level is Middle-earth.
+- No world type (since 2026-12-08, `docs/plans/world-structure.md`): every world has the `lotr_port:middle_earth`
+  dimension and a vanilla Overworld. Middle-earth is the default start world (API `world/Worlds`, registered in
+  `shared/SharedApiHooks`): new players are placed at its spawn (`LotrWorldgen.findSpawn`, dry land near the map's
+  centre, found once and saved) and bedless respawns go there. `/lotr travel` goes there and back.
+  `LotrDimensions.isMiddleEarth` is a dimension check.
 - Rivers and peaks (2026-11-16, Aaron: rivers too wide, green banks in Mordor, Erebor a round cone): small rivers
   narrowed (width 0.013, river biome only 0.7 widths out); `keep_biome` biomes (Mordor, deserts, wastes) keep their own
   ground instead of the river biome. Peaks use `map.json mountain_shape` (`MiddleEarthMap.MountainShape`: warped

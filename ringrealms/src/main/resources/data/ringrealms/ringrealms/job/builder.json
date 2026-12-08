@@ -6,5 +6,7 @@
   "work": "build",
   "per_worker": 1,
   "priority": 50,
-  "default_quota": 2
+  "default_quota": 2,
+  "animation": "ringrealms:place",
+  "tool": "minecraft:bricks"
 }

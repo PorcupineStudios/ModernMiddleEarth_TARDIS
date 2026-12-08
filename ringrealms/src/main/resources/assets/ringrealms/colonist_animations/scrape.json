@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.scrape": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [35, 15, 0],
+            "0.5": [62, 15, 0],
+            "1.0": [35, 15, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [35, -15, 0],
+            "0.5": [62, -15, 0],
+            "1.0": [35, -15, 0]
+          }
+        },
+        "head": {
+          "rotation": [-35, 0, 0]
+        }
+      }
+    }
+  }
+}

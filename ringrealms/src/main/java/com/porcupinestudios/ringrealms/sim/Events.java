@@ -24,8 +24,20 @@ public final class Events {
     public static final ResourceLocation LEVEL = RingRealms.id("colony_level");
     public static final ResourceLocation POLICY = RingRealms.id("policy_changed");
     public static final ResourceLocation BUILT = RingRealms.id("blueprint_built");
+    public static final ResourceLocation RESEARCH = RingRealms.id("research_done");
+    public static final ResourceLocation CRIME = RingRealms.id("crime");
+    public static final ResourceLocation VERDICT = RingRealms.id("verdict");
+    public static final ResourceLocation LEFT = RingRealms.id("colonist_left");
+    public static final ResourceLocation CARAVAN = RingRealms.id("caravan");
+
+    /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
+    private static long at = -1;
 
     private Events() {}
+
+    static void at(long tick) {
+        at = tick;
+    }
 
     public static void log(MinecraftServer server, Colony colony, ResourceLocation type, Colonist who, String detail) {
         if (server == null) {
@@ -41,7 +53,8 @@ public final class Events {
         if (detail != null && !detail.isEmpty()) {
             data.putString("detail", detail);
         }
-        HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type,
+        long tick = at >= 0 ? at : server.overworld().getGameTime();
+        HistoryLog.get(server).append(new HistoryEntry(tick, type,
                 colony.charter.dimension(), Optional.of(colony.hall()), data));
     }
 }

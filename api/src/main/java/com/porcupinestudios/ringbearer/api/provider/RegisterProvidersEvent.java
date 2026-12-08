@@ -15,6 +15,14 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.crashSites.add(provider);
     }
 
+    /**
+     * A world players can start in (its dimension and how to find its spawn): the first registered is the default
+     * start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds}).
+     */
+    public void startWorld(com.porcupinestudios.ringbearer.api.world.StartWorld world) {
+        builder.startWorlds.add(world);
+    }
+
     public void researchers(ResearcherProvider provider) {
         builder.researchers.add(provider);
     }
@@ -26,6 +34,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     /** The season at a place: colours, snow, crops ({@link Providers#season}). */
     public void season(SeasonProvider provider) {
         builder.seasons.add(provider);
+    }
+
+    /** Roads for caravans and other unseen travellers ({@link Providers#road}). */
+    public void road(RoadProvider provider) {
+        builder.roads.add(provider);
     }
 
     /** The wind at a place, for sails, windmills and the like ({@link Providers#wind}). */

@@ -1,0 +1,20 @@
+{
+  "name": "Common custom",
+  "description": "Everyone has a say, and the crowd judges. Closes Codified law.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 120,
+  "requires": [
+    "ringrealms:letters"
+  ],
+  "excludes": [
+    "ringrealms:codified_law"
+  ],
+  "unlocks": [
+    "policy:ringrealms:commune",
+    "policy:ringrealms:mob_justice"
+  ],
+  "perks": {
+    "social": 1.1
+  }
+}

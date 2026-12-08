@@ -1,0 +1,5 @@
+{
+  "block": "lotr_port:flax_block",
+  "seed": "lotr_port:flax_seeds",
+  "regions": ["lotr_port:dunland"]
+}
