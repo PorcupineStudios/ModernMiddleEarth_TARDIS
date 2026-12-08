@@ -1,0 +1,6 @@
+{
+  "order": 30,
+  "text": "Grow food",
+  "hint": "Fence a field with a gate, hang a plaque on the fence and make it a Farm (or a Pasture with animals, or a Fishery by water). Settlers take the job by themselves.",
+  "done": {"type": "ringrealms:has_building", "types": ["site:ringrealms:farm", "site:ringrealms:pasture", "site:ringrealms:fishery"]}
+}
