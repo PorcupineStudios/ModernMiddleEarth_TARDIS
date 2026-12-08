@@ -53,7 +53,7 @@ GROUND = {
     "horneater_peaks": ("basalt", 0, 0.05, "snow"), "horneater_foothills": ("tuff", 0.2, 0.1, None),
     "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0, 0.15, None),
     "herdaz_crags": ("granite", 0.1, 0.15, None), "alethkar": ("stone", 0.3, 0.2, None),
-    "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": ("tuff", 0.02, 0.18, None),
+    "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": ("light_gray_terracotta", 0.08, 0.2, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": ("stone", 0.4, 0.3, None),
@@ -62,13 +62,24 @@ GROUND = {
     "pack_ice": ("stone", 0, 0, "sea"), "polar_ice_sheet": ("packed_ice", 0, 0, "ice"),
     # the Shattered Plains (placed by world/ShatteredPlains.java, not painted on the map)
     "shattered_plains_chasm": ("tuff", 0, 0, "chasm"),
-    "shattered_plains_rockbud_fields": ("tuff", 0.15, 0.15, None),
-    "shattered_plains_crem_crust": ("tuff", 0, 0.6, None),
-    "shattered_plains_shalebark": ("tuff", 0.05, 0.2, None),
+    "shattered_plains_rockbud_fields": ("light_gray_terracotta", 0.15, 0.15, None),
+    "shattered_plains_crem_crust": ("light_gray_terracotta", 0, 0.55, None),
+    "shattered_plains_shalebark": ("light_gray_terracotta", 0.05, 0.2, None),
     "shattered_plains_stormseat": ("stone", 0.02, 0.25, None),
 }
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
           "shattered_plains_crem_crust", "shattered_plains_shalebark", "shattered_plains_stormseat"]
+# the plains' palette ("crem and slate", muted to match Nick van Kleef's painting, 2026-12-08): dusty mauve-grey rock
+# with pale patches and some crem, a grey-lavender sky and haze, murky storm pools, quiet strata in the chasm walls
+PLAINS_PATCH = {"shattered_plains": ("white_terracotta", 0.1), "shattered_plains_rockbud_fields": ("white_terracotta", 0.08),
+                "shattered_plains_crem_crust": ("white_terracotta", 0.05), "shattered_plains_shalebark": ("white_terracotta", 0.1)}
+PLAINS_SKY, PLAINS_FOG = (164, 172, 188), (180, 174, 176)
+PLAINS_WATER, PLAINS_WATER_FOG = (94, 132, 134), (20, 40, 42)
+PLAINS_GRASS, PLAINS_CHASM_GRASS = (140, 128, 112), (94, 127, 82)
+# chasm wall strata, bottom to top, repeating: (block, thickness in blocks)
+PLAINS_STRATA = [("light_gray_terracotta", 3), ("white_terracotta", 1), ("light_gray_terracotta", 4), ("dripstone_block", 2),
+                 ("tuff", 1), ("light_gray_terracotta", 3), (f"{NS}:crem", 1), ("white_terracotta", 2),
+                 ("light_gray_terracotta", 2), ("brown_terracotta", 1), ("tuff", 2), ("terracotta", 1)]
 PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_rockbud_fields": (128, 110, 86),
                   "shattered_plains_crem_crust": (150, 124, 92), "shattered_plains_shalebark": (116, 100, 96),
                   "shattered_plains_stormseat": (132, 126, 120)}
@@ -115,6 +126,8 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                           "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:moss_block"}}},
                          {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary", "min_threshold": round(norm.inv_cdf(0.5), 3), "max_threshold": 1e9},
                           "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch", "min_threshold": round(norm.inv_cdf(0.8), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:packed_mud"}}},
                          {"type": "minecraft:block", "result_state": {"Name": "minecraft:mud"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": crem_block}}
         elif special == "sea":
@@ -133,6 +146,12 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                                   "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary",
                                               "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
                                   "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}})
+            if biome in PLAINS_PATCH:
+                patch_rock, share = PLAINS_PATCH[biome]
+                floor_seq.append({"type": "minecraft:condition",
+                                  "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch",
+                                              "min_threshold": round(norm.inv_cdf(1 - share), 3), "max_threshold": 1e9},
+                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": f"minecraft:{patch_rock}"}}})
             floor_seq.append({"type": "minecraft:block", "result_state": rock_state})
         rules.append({"type": "minecraft:condition",
                       "if_true": {"type": "minecraft:biome", "biome_is": [f"{stone_ns}{biome}"]},
@@ -146,6 +165,23 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                                        "secondary_depth_range": 0, "surface_type": "floor"},
                            "then_run": under}]}})
     return rules
+
+def plains_strata(bottom, top):
+    """The plains' rock below the surface: flat strata (PLAINS_STRATA, repeating) from bottom to top, as y conditions."""
+    bands, y, i = [], bottom, 0
+    while y < top:
+        block, thick = PLAINS_STRATA[i % len(PLAINS_STRATA)]
+        bands.append((y, block if ":" in block else f"minecraft:{block}"))
+        y += thick; i += 1
+    def tree(lo, hi):          # a binary search on y, so each block checks ~8 conditions, not ~200
+        if hi - lo == 1:
+            return {"type": "minecraft:block", "result_state": {"Name": bands[lo][1]}}
+        mid = (lo + hi) // 2
+        return {"type": "minecraft:sequence", "sequence": [
+            {"type": "minecraft:condition",
+             "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": bands[mid][0]}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+             "then_run": tree(mid, hi)}, tree(lo, mid)]}
+    return tree(0, len(bands))
 
 def bedrock(min_y):
     return {"type": "minecraft:condition",
@@ -331,7 +367,8 @@ F = {
         "can_place_on_wall": True, "chance_of_spreading": 0.5,
         "can_be_placed_on": ["minecraft:tuff", "minecraft:stone", "minecraft:terracotta", "minecraft:orange_terracotta",
                              "minecraft:yellow_terracotta", "minecraft:brown_terracotta", "minecraft:red_terracotta",
-                             "minecraft:white_terracotta", "minecraft:light_gray_terracotta", f"{NS}:crem"]}}, in_depth(40)),
+                             "minecraft:white_terracotta", "minecraft:light_gray_terracotta", "minecraft:dripstone_block",
+                             "minecraft:packed_mud", f"{NS}:crem"]}}, in_depth(40)),
     # small clay-bottomed pools, vanilla's lush-cave pool feature: it stays near its chunk (minecraft:lake reaches two
     # chunks out and crashed feature generation, "Requested chunk unavailable")
     "chasm_pools": feature("chasm_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
@@ -370,16 +407,19 @@ PLAINS_FEATURES = {
 }
 for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
-    grass = (80, 128, 64) if b.endswith("chasm") else (130, 120, 80)
+    grass = PLAINS_CHASM_GRASS if b.endswith("chasm") else PLAINS_GRASS
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, c, SKY_R, FOG_R, grass=grass, features=PLAINS_FEATURES[b], creatures=CREATURES.get(b)))
+          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=PLAINS_FEATURES[b], creatures=CREATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
 for c, b in meta["biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     t, dwn = CLIMATE.get(b, (0.6, 0.4))
     grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
+    plains = b in PLAINS        # the painted plains biome takes the plains' palette, like the kinds placed on it
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, rgb, SKY_R, FOG_R, precip=t < 1.1, grass=grass, features=PLAINS_FEATURES.get(b),
+          biome_json(t, dwn, rgb, PLAINS_SKY if plains else SKY_R, PLAINS_FOG if plains else FOG_R,
+                     water=PLAINS_WATER if plains else (63, 118, 228), water_fog=PLAINS_WATER_FOG if plains else (5, 5, 51),
+                     precip=t < 1.1, grass=PLAINS_GRASS if plains else grass, features=PLAINS_FEATURES.get(b),
                      creatures=CREATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
@@ -404,7 +444,7 @@ write(os.path.join(DATA, "worldgen", "noise_settings", "roshar.json"), {
         {"type": "minecraft:condition", "if_true": {"type": "minecraft:biome", "biome_is": [f"{NS}:{b}" for b in PLAINS]},
          "then_run": {"type": "minecraft:condition",
                       "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": 0}, "surface_depth_multiplier": 0, "add_stone_depth": False},
-                      "then_run": {"type": "minecraft:bandlands"}}}]}})
+                      "then_run": plains_strata(0, 448)}}]}})
 sm_rules = []
 for c, b in meta["shadesmar_biomes"].items():
     is_beads = b.startswith(BEAD_PREFIXES)

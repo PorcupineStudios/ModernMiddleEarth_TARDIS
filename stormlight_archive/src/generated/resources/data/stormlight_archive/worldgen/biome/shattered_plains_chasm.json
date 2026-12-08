@@ -3,18 +3,18 @@
   "temperature": 0.7,
   "downfall": 0.8,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "fog_color": 11841200,
+    "sky_color": 10792124,
+    "water_color": 6194310,
+    "water_fog_color": 1321002,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 5275712,
-    "foliage_color": 5275712
+    "grass_color": 6192978,
+    "foliage_color": 6192978
   },
   "spawners": {},
   "spawn_costs": {},

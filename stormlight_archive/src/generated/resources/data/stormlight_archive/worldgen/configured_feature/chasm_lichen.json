@@ -17,6 +17,8 @@
       "minecraft:red_terracotta",
       "minecraft:white_terracotta",
       "minecraft:light_gray_terracotta",
+      "minecraft:dripstone_block",
+      "minecraft:packed_mud",
       "stormlight_archive:crem"
     ]
   }
