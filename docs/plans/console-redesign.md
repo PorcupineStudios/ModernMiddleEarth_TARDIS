@@ -98,6 +98,12 @@ All numbers (slot counts, error band, ritual length, which conditions) are data.
   style (the TARDIS mod never depends on LOTR; it only reads style ids). All art is our own: nothing copied from
   Doctor Who, Stormlight or the TARDIS Mod.
 
+## 5a. The first style: Create (chosen 2026-12-08)
+- The first style is a **Create-style TARDIS**: brass and andesite casing, cogs and shafts, gauges and belts, built
+  in the spirit of the Create mod (our hard dependency). Our own models and textures only: Create's code is MIT but
+  its assets are all rights reserved, so nothing is copied from its jar.
+- It ships in the TARDIS mod as style `tardis_rb:create`. Middle-earth, standard and Rosharan styles come later.
+
 ## 6. Phases (each ends with a GameTest)
 1. Sockets, stations and kinds with generated placeholder models in one style; rewire today's actions onto them.
    Done when: every socket resolves to a control or empty, and the existing `ConsoleTests` pass on the new layout.
@@ -108,5 +114,4 @@ All numbers (slot counts, error band, ritual length, which conditions) are data.
 5. Tier 3 map landing, timeline picking. 6. Patchwork resolver (repairs record their style).
 
 ## Open
-- Which style ships first (proposed: Middle-earth, where the TARDIS crashes and is first repaired).
 - Who makes the final art; until then models come from a generator script, like `tools/flight_controls.py`.
