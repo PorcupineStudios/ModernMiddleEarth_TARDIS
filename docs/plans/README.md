@@ -31,7 +31,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms player's-eye audit (2026-12-04): the experience so far, what holds it back, proposals from a first-hour fix to threats, visitors and earned prestige | `docs/plans/ring-realms-player-audit.md` |
 | Ring Realms screens and buildings without a wiki (2026-12-06; Ledger, key, auto-measure and plaque labels built 12-07): a Ledger item and key for the colony screen, plan-first plaques with live requirements and room outlines, auto-measure, in-world labels, plain clicks on colonists and merchants, a self-ticking first-steps list | `docs/plans/ring-realms-ux.md` |
 | Ring Realms founding with countries (2026-12-06, Aaron chose 12-07: found a country, join one you are pledged to as its governor, or stay a free town; founding in another country costs alignment): every colony in a country (players' or from data, Middle-earth's through LOTR data), a Charter with a founding screen, later colonies settled by expeditions, territory through the API | `docs/plans/ring-realms-founding.md` |
-| TARDIS console redesign: one fixed layout of six stations, control tiers that upgrade with repairs (hard to overpowered), interior styles in the shared API built for a patchwork later (2026-12-08) | `docs/plans/console-redesign.md` |
+| TARDIS console redesign: one fixed layout of six stations, control tiers that upgrade with repairs (hard to overpowered), interior styles in the shared API built for a patchwork later (2026-12-08) | `docs/plans/console-redesign.md` (research: `console-redesign-research.md`) |
 
 ## Tickets
 
