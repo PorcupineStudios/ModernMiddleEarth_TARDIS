@@ -1,0 +1,23 @@
+{
+  "name": "The Iron Hills",
+  "biomes": [
+    "lotr_port:iron_hills"
+  ],
+  "goods": [
+    "lotr_port:dwarven_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 2,
+          "minecraft:coal": 2
+        },
+        "produces": {
+          "lotr_port:dwarven_steel_ingot": 1
+        },
+        "keep": 16
+      }
+    ]
+  }
+}

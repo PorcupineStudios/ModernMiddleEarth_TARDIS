@@ -1,0 +1,11 @@
+{
+  "name": "Crop rotation",
+  "description": "Fields rest in turn and yield more; rested fields feed the flocks too.",
+  "lane": "agriculture",
+  "tier": 1,
+  "cost": 50,
+  "perks": {
+    "farm_yield": 1.15,
+    "herd_yield": 1.1
+  }
+}

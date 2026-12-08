@@ -23,14 +23,21 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Past worlds (a portal in the past leads to the past of the other dimension, Immersive Portals included) and paradox (open rules, consequences that build, a harder escape through the vortex) (2026-12-02); built with the full block recorder | `docs/plans/past-worlds-and-paradox.md` |
 | The Goblin King fight: start/stop hooks, sweeping attacks, climbing hordes, phases, multiplayer (2026-12-02) | `docs/plans/goblin-king-fight.md` |
 | The Goblin Town chase: the town hunts you to the way out, waves ahead and behind, leaps and climbs, bridges cut (2026-12-02) | `docs/plans/goblin-town-chase.md` |
-| Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phase 1 (one colony's survival) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
+| Ring Realms, the colony and kingdoms mod (a fifth mod): races, needs and mood, policies, rule blocks, research, economy, caravans, influence, war and sieges, diplomacy, dimensions; phases 1 (one colony's survival) and 2 (research and machines) built 2026-12-03 in `ringrealms/` | `docs/plans/ring-realms.md` (Aaron's answers: `ring-realms-interview.md`) |
+| Ring Realms shared routes (trunk paths, path budget) and real work (quarries dig, land yields what is really there, owed work done on arrival) | `docs/plans/ring-realms-real-work.md` |
+| Ring Realms workplace chests, storehouses and couriers (depots, requests and offers, round trips, chests mirrored) | `docs/plans/ring-realms-logistics.md` |
+| Ring Realms phase 4: markets the owner trades at (policies), regional goods per land, caravan prefabs in rules, roads and bridges | `docs/plans/ring-realms-trade.md` |
+| Ring Realms watch parity (core rule: watching changes nothing): one work ledger for bodies and the step, fields on one clock, caravans gathering and seen on their route | `docs/plans/ring-realms-watch-parity.md` |
+| Ring Realms player's-eye audit (2026-12-04): the experience so far, what holds it back, proposals from a first-hour fix to threats, visitors and earned prestige | `docs/plans/ring-realms-player-audit.md` |
+| Ring Realms screens and buildings without a wiki (2026-12-06; Ledger, key, auto-measure and plaque labels built 12-07): a Ledger item and key for the colony screen, plan-first plaques with live requirements and room outlines, auto-measure, in-world labels, plain clicks on colonists and merchants, a self-ticking first-steps list | `docs/plans/ring-realms-ux.md` |
+| Ring Realms founding with countries (2026-12-06, Aaron chose 12-07: found a country, join one you are pledged to as its governor, or stay a free town; founding in another country costs alignment): every colony in a country (players' or from data, Middle-earth's through LOTR data), a Charter with a founding screen, later colonies settled by expeditions, territory through the API | `docs/plans/ring-realms-founding.md` |
 
 ## Tickets
 
 Work items are GitHub issues in the project "Ring Bearer sprints" (https://github.com/users/PorcupineStudios/projects/1).
 An issue body has the headings `### Story`, `### Mod`, `### Done when`, `### Size` and `### Plan it comes from`, and the
-labels `story`, `mod:<api|tardis|lotr|harness>` and `size:S/M/L`. New ones go in with Status Todo and no milestone; a
-sprint gives them its milestone. LOTR's missing features (from the audit above) are issues #14 to #72. Filing by
+labels `story`, `mod:<api|tardis|lotr|harness|ringrealms>` and `size:S/M/L`. New ones go in with Status Todo and no milestone; a
+sprint gives them its milestone. Ring Realms' stories are #191 to #232 (`docs/plans/user-stories.md`, RR-). LOTR's missing features (from the audit above) are issues #14 to #72. Filing by
 script: `gh issue create --repo PorcupineStudios/ModernMiddleEarth_TARDIS ...`, then `gh project item-add 1 --owner
 PorcupineStudios --url <issue>`.
 

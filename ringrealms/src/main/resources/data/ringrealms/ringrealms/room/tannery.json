@@ -1,0 +1,35 @@
+{
+  "name": "Tannery",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "#minecraft:cauldrons"
+    },
+    {
+      "block": "minecraft:barrel"
+    }
+  ],
+  "rank": 2,
+  "category": "ringrealms:work",
+  "icon": "minecraft:leather",
+  "description": "Tanners cure hides into leather and sew leather goods.",
+  "optional": [
+    {
+      "name": "Drying rack (scaffolding)",
+      "block": "minecraft:scaffolding",
+      "quality": 6
+    },
+    {
+      "name": "Composter",
+      "block": "minecraft:composter",
+      "quality": 5
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "quality": 6,
+      "count": 2
+    }
+  ]
+}

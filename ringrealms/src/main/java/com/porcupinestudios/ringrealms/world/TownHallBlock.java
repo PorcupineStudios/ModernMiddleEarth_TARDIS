@@ -48,10 +48,23 @@ public class TownHallBlock extends Block {
         if (r.ok()) {
             player.displayClientMessage(Component.translatable("ringrealms.found.ok", name,
                     r.colony().colonists.size()), true);
+            giveLedger(player);
         } else {
             player.displayClientMessage(r.problem(), true);
             sl.destroyBlock(pos, !player.isCreative());
         }
+    }
+
+    /** A founder without a Steward's Ledger gets one, to open the colony screen from anywhere. */
+    public static void giveLedger(ServerPlayer player) {
+        if (player.getInventory().contains(new ItemStack(com.porcupinestudios.ringrealms.RRContent.LEDGER.get()))) {
+            return;
+        }
+        ItemStack book = new ItemStack(com.porcupinestudios.ringrealms.RRContent.LEDGER.get());
+        if (!player.getInventory().add(book)) {
+            player.drop(book, false);
+        }
+        player.displayClientMessage(Component.translatable("ringrealms.ledger.given"), false);
     }
 
     @Override

@@ -47,6 +47,10 @@ public record RuleProgram(String name, boolean enabled, int everyPeriods, List<S
 
     /** Reads programs exported by {@link #toJson} (or one program on its own). */
     public static DataResult<List<RuleProgram>> fromJson(String text) {
+        // reading nests as deep as the text does: a hostile paste must not overflow the server's stack
+        if (nesting(text) > MAX_NESTING) {
+            return DataResult.error(() -> "Blocks nest deeper than " + MAX_NESTING + " levels.");
+        }
         JsonElement json;
         try {
             json = JsonParser.parseString(text);
@@ -57,5 +61,32 @@ public record RuleProgram(String name, boolean enabled, int everyPeriods, List<S
             return CODEC.parse(JsonOps.INSTANCE, json).map(List::of);
         }
         return LIST_CODEC.parse(JsonOps.INSTANCE, json);
+    }
+
+    /** Deepest brackets a rule text may nest (programs need far fewer). */
+    public static final int MAX_NESTING = 96;
+
+    /** How deep {@code [} and <code>{</code> nest in a JSON text, outside strings. */
+    static int nesting(String text) {
+        int depth = 0;
+        int max = 0;
+        boolean inString = false;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (inString) {
+                if (ch == '\\') {
+                    i++;
+                } else if (ch == '"') {
+                    inString = false;
+                }
+            } else if (ch == '"') {
+                inString = true;
+            } else if (ch == '[' || ch == '{') {
+                max = Math.max(max, ++depth);
+            } else if (ch == ']' || ch == '}') {
+                depth--;
+            }
+        }
+        return max;
     }
 }

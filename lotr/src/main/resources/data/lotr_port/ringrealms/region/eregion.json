@@ -1,0 +1,10 @@
+{
+  "name": "Eregion and Swanfleet",
+  "biomes": [
+    "lotr_port:eregion",
+    "lotr_port:swanfleet"
+  ],
+  "goods": [
+    "lotr_port:swan_feather"
+  ]
+}

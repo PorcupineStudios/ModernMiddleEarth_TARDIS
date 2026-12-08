@@ -1,0 +1,14 @@
+{
+  "name": "Slave quarters",
+  "kind": "home",
+  "category": "ringrealms:housing",
+  "icon": "minecraft:chain",
+  "description": "Where slaves sleep. Free colonists never live here; slaves are put here before anywhere else.",
+  "min_floor": 4,
+  "min_beds": 1,
+  "rank": 1,
+  "residents": "slave",
+  "policies": [
+    "ringrealms:slavery"
+  ]
+}

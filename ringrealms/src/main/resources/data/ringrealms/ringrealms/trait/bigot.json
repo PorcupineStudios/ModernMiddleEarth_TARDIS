@@ -1,0 +1,9 @@
+{
+  "name": "Bigot",
+  "chance": 0.08,
+  "group": "bigotry",
+  "modifiers": {
+    "bigotry": 2.0,
+    "acclimation": 0.5
+  }
+}

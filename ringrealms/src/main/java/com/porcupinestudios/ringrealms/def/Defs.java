@@ -39,7 +39,24 @@ public final class Defs {
             new CodecJsonLoader<>("ringrealms/schedule", ScheduleDef.CODEC);
     public static final CodecJsonLoader<Settings> SETTINGS =
             new CodecJsonLoader<>("ringrealms/settings", Settings.CODEC);
+    public static final CodecJsonLoader<ResearchDef> RESEARCH =
+            new CodecJsonLoader<>("ringrealms/research", ResearchDef.CODEC);
+    public static final CodecJsonLoader<ResearchTierDef> RESEARCH_TIERS =
+            new CodecJsonLoader<>("ringrealms/research_tier", ResearchTierDef.CODEC);
+    public static final CodecJsonLoader<RelationDef> RELATIONS =
+            new CodecJsonLoader<>("ringrealms/relation", RelationDef.CODEC);
+    public static final CodecJsonLoader<TraitDef> TRAITS = new CodecJsonLoader<>("ringrealms/trait", TraitDef.CODEC);
+    public static final CodecJsonLoader<CategoryDef> CATEGORIES =
+            new CodecJsonLoader<>("ringrealms/building_category", CategoryDef.CODEC);
+    public static final CodecJsonLoader<QualityDef> QUALITY =
+            new CodecJsonLoader<>("ringrealms/room_quality", QualityDef.CODEC);
     public static final CodecJsonLoader<CropDef> CROPS = new CodecJsonLoader<>("ringrealms/crop", CropDef.CODEC);
+    /** Item values for prices ({@code ringrealms/value/*.json}: item id or {@code #tag} -> value). */
+    public static final CodecJsonLoader<Map<String, Double>> VALUES =
+            new CodecJsonLoader<>("ringrealms/value", Codec.unboundedMap(Codec.STRING, Codec.DOUBLE));
+    public static final CodecJsonLoader<RegionDef> REGIONS = new CodecJsonLoader<>("ringrealms/region", RegionDef.CODEC);
+    public static final CodecJsonLoader<CurrencyDef> CURRENCIES =
+            new CodecJsonLoader<>("ringrealms/currency", CurrencyDef.CODEC);
     /** Rule blocks and the colony level each needs ({@code ringrealms/rule_blocks/*.json}: block id -> level). */
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
             new CodecJsonLoader<>("ringrealms/rule_blocks", Codec.unboundedMap(Codec.STRING, Codec.INT));
@@ -58,13 +75,28 @@ public final class Defs {
             e.addListener(JOBS);
             e.addListener(ROOMS);
             e.addListener(SITES);
+            e.addListener(CATEGORIES);
+            e.addListener(QUALITY);
             e.addListener(LEVELS);
             e.addListener(POLICIES);
             e.addListener(SCHEDULES);
             e.addListener(SETTINGS);
             e.addListener(RULE_BLOCKS);
             e.addListener(CROPS);
+            e.addListener(RESEARCH);
+            e.addListener(RESEARCH_TIERS);
+            e.addListener(RELATIONS);
+            e.addListener(TRAITS);
+            e.addListener(VALUES);
+            e.addListener(CURRENCIES);
+            e.addListener(REGIONS);
         });
+    }
+
+    /** How room quality is scored ({@code ringrealms:default}). */
+    public static QualityDef quality() {
+        QualityDef q = QUALITY.entries().get(RingRealms.id("default"));
+        return q == null ? QualityDef.DEFAULT : q;
     }
 
     public static Settings settings() {
@@ -105,6 +137,16 @@ public final class Defs {
     /** The crop grown from this block, if any. */
     public static Optional<CropDef> crop(ResourceLocation block) {
         return CROPS.entries().values().stream().filter(c -> c.block().equals(block)).findFirst();
+    }
+
+    /** What a point costs at a tier (nothing when the tier has no file). */
+    public static Map<ResourceLocation, Double> researchCost(int tier) {
+        for (ResearchTierDef t : RESEARCH_TIERS.entries().values()) {
+            if (t.tier() == tier) {
+                return t.perPoint();
+            }
+        }
+        return Map.of();
     }
 
     /** Levels from lowest. */

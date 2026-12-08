@@ -1,0 +1,10 @@
+{
+  "name": "Greedy",
+  "chance": 0.08,
+  "group": "honesty",
+  "modifiers": {
+    "corruptibility": 2.0,
+    "crime": 1.5
+  },
+  "morality_per_day": -0.003
+}

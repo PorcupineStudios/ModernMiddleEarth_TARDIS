@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "lotr_port:river",
+    "lotr_port:enchanted_river",
+    "lotr_port:lake",
+    "lotr_port:nurnen",
+    "lotr_port:far_harad_jungle_lake",
+    "lotr_port:ocean",
+    "lotr_port:cold_ocean",
+    "lotr_port:frozen_ocean",
+    "lotr_port:lukewarm_ocean",
+    "lotr_port:warm_ocean"
+  ]
+}

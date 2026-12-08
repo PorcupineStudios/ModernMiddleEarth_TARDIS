@@ -1,0 +1,15 @@
+{
+  "name": "Tithe",
+  "description": "The lord takes a share of the stores each week for nothing; more must be bought.",
+  "category": "economy",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "market": {
+    "take": "tithe",
+    "tithe_share": 0.1,
+    "donate": true,
+    "barter": false,
+    "debase_per_day": 0.0
+  }
+}

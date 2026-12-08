@@ -1,0 +1,10 @@
+{
+  "name": "The Misty Mountains",
+  "biomes": [
+    "lotr_port:misty_mountains",
+    "lotr_port:misty_mountains_foothills"
+  ],
+  "goods": [
+    "lotr_port:mithril_ingot"
+  ]
+}

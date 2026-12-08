@@ -1,0 +1,31 @@
+{
+  "name": "Mordor",
+  "biomes": [
+    "lotr_port:mordor",
+    "lotr_port:mordor_mountains",
+    "lotr_port:gorgoroth",
+    "lotr_port:udun",
+    "lotr_port:morgul_vale",
+    "lotr_port:nan_ungol",
+    "lotr_port:eastern_desolation",
+    "lotr_port:eastern_desolation_wastes"
+  ],
+  "goods": [
+    "lotr_port:morgul_steel_ingot"
+  ],
+  "recipes": {
+    "ringrealms:blacksmith": [
+      {
+        "consumes": {
+          "minecraft:iron_ingot": 1,
+          "minecraft:coal": 2,
+          "minecraft:flint": 1
+        },
+        "produces": {
+          "lotr_port:morgul_steel_ingot": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

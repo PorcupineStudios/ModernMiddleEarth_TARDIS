@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "name": "Paper",
+  "per_point": {
+    "minecraft:paper": 0.25
+  }
+}

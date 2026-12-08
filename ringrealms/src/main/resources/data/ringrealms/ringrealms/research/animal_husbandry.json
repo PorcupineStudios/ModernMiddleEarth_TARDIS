@@ -1,0 +1,11 @@
+{
+  "name": "Animal husbandry",
+  "description": "Flocks and their hides: pastures and tanneries.",
+  "lane": "agriculture",
+  "tier": 1,
+  "cost": 50,
+  "unlocks": [
+    "site:ringrealms:pasture",
+    "room:ringrealms:tannery"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "No gifts",
+  "description": "The colony will not take gifts from its lord.",
+  "category": "economy",
+  "complexity": 1,
+  "points": 0,
+  "min_level": 1,
+  "market": {
+    "take": "pay",
+    "tithe_share": 0.0,
+    "donate": false,
+    "barter": false,
+    "debase_per_day": 0.0
+  }
+}

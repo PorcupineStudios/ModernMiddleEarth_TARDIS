@@ -1,0 +1,16 @@
+{
+  "name": "Debased coin",
+  "description": "Clip the coin. The treasury spends further today, but the coin is worth less every day it is in force.",
+  "category": "economy",
+  "complexity": 1,
+  "points": 2,
+  "min_level": 1,
+  "group": "currency",
+  "market": {
+    "take": "pay",
+    "tithe_share": 0.0,
+    "donate": true,
+    "barter": false,
+    "debase_per_day": 0.02
+  }
+}

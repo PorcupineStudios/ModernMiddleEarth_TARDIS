@@ -1,0 +1,17 @@
+{
+  "name": "The Vales of Anduin",
+  "biomes": [
+    "lotr_port:anduin_vale",
+    "lotr_port:anduin_hills",
+    "lotr_port:anduin_floodmeadows",
+    "lotr_port:gladden_fields",
+    "lotr_port:gladden_iris_fens",
+    "lotr_port:wilderland",
+    "lotr_port:wilderland_long_grass",
+    "lotr_port:brown_lands",
+    "lotr_port:brown_lands_deadwood"
+  ],
+  "goods": [
+    "minecraft:honey_bottle"
+  ]
+}

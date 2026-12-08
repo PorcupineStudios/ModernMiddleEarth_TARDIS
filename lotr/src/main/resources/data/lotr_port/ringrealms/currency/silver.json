@@ -1,0 +1,10 @@
+{
+  "name": "Silver coins",
+  "priority": 10,
+  "unit_value": 1,
+  "coins": {
+    "lotr_port:silver_coin": 1,
+    "lotr_port:silver_coin_10": 10,
+    "lotr_port:silver_coin_100": 100
+  }
+}

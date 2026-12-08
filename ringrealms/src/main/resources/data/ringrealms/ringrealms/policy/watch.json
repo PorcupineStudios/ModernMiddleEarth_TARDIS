@@ -1,0 +1,12 @@
+{
+  "name": "Night watch",
+  "description": "Guards walk the streets: fewer quarrels and thefts.",
+  "category": "justice",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "modifiers": {
+    "crime": 0.8,
+    "cohesion": 1.2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Quarry",
+  "min_area": 9,
+  "max_area": 1024,
+  "requires": [
+    {
+      "block": "#ringrealms:quarry_stone",
+      "count": 9
+    }
+  ],
+  "rank": 1,
+  "category": "ringrealms:land",
+  "icon": "minecraft:iron_pickaxe",
+  "description": "Quarrymen dig the fenced ground layer by layer, leaving a stair along the fence; it gives whatever stone and ore is really there.",
+  "yield_perk": "quarry_yield",
+  "dig": {
+    "max_depth": 24,
+    "blocks_per_day": 48,
+    "max_per_step": 256
+  }
+}

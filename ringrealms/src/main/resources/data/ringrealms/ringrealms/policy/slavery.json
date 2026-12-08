@@ -1,0 +1,19 @@
+{
+  "name": "Slavery",
+  "description": "Criminals become slaves.",
+  "category": "justice",
+  "complexity": 2,
+  "points": 3,
+  "min_level": 2,
+  "group": "sentences",
+  "punishments": {
+    "theft": "enslave",
+    "assault": "enslave",
+    "murder": "execute",
+    "desertion": "enslave",
+    "escape": "enslave"
+  },
+  "thought": "ringrealms:policy_slavery",
+  "moral": 1.0,
+  "morality_per_day": -0.006
+}

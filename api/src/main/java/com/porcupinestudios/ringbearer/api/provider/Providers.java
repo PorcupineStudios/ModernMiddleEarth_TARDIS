@@ -21,6 +21,7 @@ public final class Providers {
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
+    private static List<RoadProvider> roads = List.of();
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
     private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
@@ -41,6 +42,7 @@ public final class Providers {
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
+            roads = List.copyOf(builder.roads);
             seasons = List.copyOf(builder.seasons);
             dayModels = List.copyOf(builder.dayModels);
             List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
@@ -179,6 +181,29 @@ public final class Providers {
     }
 
     /**
+     * The best road within {@code radius} blocks of a block column (0: none): the best answer of the
+     * {@link RoadProvider}s. Server side.
+     */
+    public static int road(net.minecraft.server.level.ServerLevel level, int x, int z, int radius) {
+        int best = 0;
+        for (RoadProvider p : roads) {
+            java.util.OptionalInt r = p.road(level, x, z, radius);
+            if (r.isPresent()) {
+                best = Math.max(best, r.getAsInt());
+            }
+        }
+        return best;
+    }
+
+    /** Tells every {@link RoadProvider} something travelled this route (each point standing for {@code radius}). */
+    public static void travelled(net.minecraft.server.level.ServerLevel level,
+            List<net.minecraft.core.BlockPos> route, int radius) {
+        for (RoadProvider p : roads) {
+            p.travelled(level, route, radius);
+        }
+    }
+
+    /**
      * The wind at a place (m/s at 10 m over the ground; {@link Wind#atHeight} for a mast, {@link Wind#gust} for
      * gusts): the first provider with an answer, else a default for any world: a light breeze turning slowly with
      * the hours, stronger in rain and in thunder. Works on both sides.
@@ -203,6 +228,7 @@ public final class Providers {
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
+        final List<RoadProvider> roads = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();

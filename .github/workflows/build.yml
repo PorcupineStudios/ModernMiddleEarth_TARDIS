@@ -90,8 +90,10 @@ jobs:
           # LOTR animals
           - mod: harness
             args: -PwithLotr
-          # Ring Realms phase 1: a season unseen, starvation steps, rules, the 100-colonist step budget
+          # Ring Realms: phase 1 (a season unseen, starvation, rules, the 100-colonist budget) and phase 2 (research,
+          # machine posts); with Create so its patch is tested too
           - mod: ringrealms
+            args: -PwithCreate
     name: GameTests (${{ matrix.mod }})
     steps:
       - uses: actions/checkout@v4

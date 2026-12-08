@@ -29,7 +29,14 @@ public final class SiteScan {
     public static final int MAX_CELLS = 4096;
     private static final int REACH = 3;
 
-    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {}
+    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {
+        public boolean unloaded() {
+            return problem.equals(UNLOADED);
+        }
+    }
+
+    /** The problem of a scan that reached an unloaded chunk: it says nothing about the site. */
+    public static final String UNLOADED = "part of the site isn't loaded";
 
     private SiteScan() {}
 
@@ -48,13 +55,14 @@ public final class SiteScan {
         return false;
     }
 
-    /** The floor of a column: the highest solid block from a little above {@code y} down. */
+    /** The floor of a column: the highest solid block from a little above {@code y} down; trees stand on it. */
     public static Optional<BlockPos> floor(ServerLevel level, int x, int y, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int dy = 2; dy >= -6; dy--) {
             p.set(x, y + dy, z);
             BlockState s = level.getBlockState(p);
-            if (!s.isAir() && !s.getCollisionShape(level, p).isEmpty() && !fence(s)) {
+            if (!s.isAir() && !s.getCollisionShape(level, p).isEmpty() && !fence(s)
+                    && !s.is(net.minecraft.tags.BlockTags.LOGS) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) {
                 return Optional.of(p.immutable());
             }
         }
@@ -72,7 +80,7 @@ public final class SiteScan {
         while (!queue.isEmpty()) {
             int[] c = queue.poll();
             if (!level.isLoaded(new BlockPos(c[0], y, c[1]))) {
-                return new Result(false, "part of the site isn't loaded", List.of(), Map.of());
+                return new Result(false, UNLOADED, List.of(), Map.of());
             }
             if (floor.size() >= MAX_CELLS) {
                 return new Result(false, "not fenced in: more than " + MAX_CELLS + " blocks", List.of(), Map.of());
@@ -95,34 +103,15 @@ public final class SiteScan {
                     continue;
                 }
                 seen.add(key);
+                if (!level.isLoaded(new BlockPos(nx, y, nz))) {
+                    return new Result(false, UNLOADED, List.of(), Map.of());
+                }
                 if (!fenced(level, nx, y, nz)) {
                     queue.add(new int[] {nx, nz});
                 }
             }
         }
         return new Result(true, "", floor, contents);
-    }
-
-    public static Optional<ResourceLocation> type(Result site) {
-        ResourceLocation best = null;
-        int bestRank = Integer.MIN_VALUE;
-        for (Map.Entry<ResourceLocation, SiteTypeDef> e : Defs.SITES.entries().entrySet()) {
-            SiteTypeDef t = e.getValue();
-            int area = site.floor().size();
-            if (area < t.minArea() || area > t.maxArea()) {
-                continue;
-            }
-            boolean ok = true;
-            for (RoomTypeDef.Requirement r : t.requires()) {
-                ok &= RoomScan.count(site.contents(), r) >= r.count();
-            }
-            int rank = t.rank() * 100 + t.requires().size();
-            if (ok && (rank > bestRank || rank == bestRank && e.getKey().toString().compareTo(best.toString()) < 0)) {
-                best = e.getKey();
-                bestRank = rank;
-            }
-        }
-        return Optional.ofNullable(best);
     }
 
     /** The crop growing most in the site (a block with a crop file), if any. */

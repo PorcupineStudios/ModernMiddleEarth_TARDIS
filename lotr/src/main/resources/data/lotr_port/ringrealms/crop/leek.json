@@ -1,0 +1,5 @@
+{
+  "block": "lotr_port:leek_block",
+  "seed": "lotr_port:leek",
+  "regions": ["lotr_port:eriador"]
+}

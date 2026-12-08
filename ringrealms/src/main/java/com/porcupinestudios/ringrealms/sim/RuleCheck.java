@@ -24,6 +24,9 @@ public final class RuleCheck {
             if (need > colony.level) {
                 return "the " + b + " block needs colony level " + need;
             }
+            if (!Research.unlocked(colony, "rule_block:" + b)) {
+                return "the " + b + " block needs research first";
+            }
         }
         return null;
     }

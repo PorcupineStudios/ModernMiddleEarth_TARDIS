@@ -1,0 +1,13 @@
+{
+  "name": "Healer",
+  "skill": "medicine",
+  "stat": "intelligence",
+  "place": "room:ringrealms:infirmary",
+  "work": "heal",
+  "per_worker": 30,
+  "priority": 15,
+  "free_only": true,
+  "animation": "ringrealms:heal",
+  "tool": "minecraft:potion",
+  "station": "#minecraft:beds"
+}
