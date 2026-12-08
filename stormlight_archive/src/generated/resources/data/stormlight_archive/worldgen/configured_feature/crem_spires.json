@@ -14,19 +14,19 @@
             {
               "weight": 3,
               "data": {
+                "Name": "stormlight_archive:hardened_crem"
+              }
+            },
+            {
+              "weight": 2,
+              "data": {
+                "Name": "stormlight_archive:dried_crem"
+              }
+            },
+            {
+              "weight": 1,
+              "data": {
                 "Name": "stormlight_archive:crem"
-              }
-            },
-            {
-              "weight": 1,
-              "data": {
-                "Name": "minecraft:terracotta"
-              }
-            },
-            {
-              "weight": 1,
-              "data": {
-                "Name": "minecraft:brown_terracotta"
               }
             }
           ]

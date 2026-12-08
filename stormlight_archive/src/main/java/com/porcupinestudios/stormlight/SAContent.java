@@ -33,9 +33,16 @@ public final class SAContent {
     /** Bare rock with grass growing out of pinholes; the grass pulls in near movement (renderer: later phase). */
     public static final DeferredBlock<Block> STONEGRASS = BLOCKS.registerSimpleBlock("stonegrass",
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.GRASS));
-    /** A full block of dried crem. */
+    /** A full block of fresh crem: the darkest stage, as highstorms lay it down. */
     public static final DeferredBlock<Block> CREM = BLOCKS.registerSimpleBlock("crem",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD_BRICKS));
+    /** Crem that has dried out: lighter and firmer, like mud turned to dirt. */
+    public static final DeferredBlock<Block> DRIED_CREM = BLOCKS.registerSimpleBlock("dried_crem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.PACKED_MUD));
+    /** Old crem, dried hard and pale: nearly rock, and most of the Shattered Plains' ground. */
+    public static final DeferredBlock<Block> HARDENED_CREM = BLOCKS.registerSimpleBlock("hardened_crem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 4.2f)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
     /** One to eight layers of crem, like snow. */
     public static final DeferredBlock<CremLayerBlock> CREM_LAYER = BLOCKS.registerBlock("crem_layer", CremLayerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.3f).sound(SoundType.MUD)
@@ -112,6 +119,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);
+        ITEMS.registerSimpleBlockItem(DRIED_CREM);
+        ITEMS.registerSimpleBlockItem(HARDENED_CREM);
         ITEMS.registerSimpleBlockItem(CREM_LAYER);
         ITEMS.registerSimpleBlockItem(ROCKBUD);
         ITEMS.registerSimpleBlockItem(BEADS);

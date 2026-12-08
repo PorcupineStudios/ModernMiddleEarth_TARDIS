@@ -53,7 +53,7 @@ GROUND = {
     "horneater_peaks": ("basalt", 0, 0.05, "snow"), "horneater_foothills": ("tuff", 0.2, 0.1, None),
     "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0, 0.15, None),
     "herdaz_crags": ("granite", 0.1, 0.15, None), "alethkar": ("stone", 0.3, 0.2, None),
-    "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": ("light_gray_terracotta", 0.08, 0.2, None),
+    "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.05, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": ("stone", 0.4, 0.3, None),
@@ -62,24 +62,26 @@ GROUND = {
     "pack_ice": ("stone", 0, 0, "sea"), "polar_ice_sheet": ("packed_ice", 0, 0, "ice"),
     # the Shattered Plains (placed by world/ShatteredPlains.java, not painted on the map)
     "shattered_plains_chasm": ("tuff", 0, 0, "chasm"),
-    "shattered_plains_rockbud_fields": ("light_gray_terracotta", 0.15, 0.15, None),
-    "shattered_plains_crem_crust": ("light_gray_terracotta", 0, 0.55, None),
-    "shattered_plains_shalebark": ("light_gray_terracotta", 0.05, 0.2, None),
-    "shattered_plains_stormseat": ("stone", 0.02, 0.25, None),
+    "shattered_plains_rockbud_fields": (f"{NS}:hardened_crem", 0.15, 0.3, None),
+    "shattered_plains_crem_crust": (f"{NS}:hardened_crem", 0, 0.5, None),
+    "shattered_plains_shalebark": (f"{NS}:hardened_crem", 0.05, 0.3, None),
+    "shattered_plains_stormseat": ("stone", 0.02, 0.3, None),
 }
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
           "shattered_plains_crem_crust", "shattered_plains_shalebark", "shattered_plains_stormseat"]
-# the plains' palette ("crem and slate", muted to match Nick van Kleef's painting, 2026-12-08): dusty mauve-grey rock
-# with pale patches and some crem, a grey-lavender sky and haze, murky storm pools, quiet strata in the chasm walls
-PLAINS_PATCH = {"shattered_plains": ("white_terracotta", 0.1), "shattered_plains_rockbud_fields": ("white_terracotta", 0.08),
-                "shattered_plains_crem_crust": ("white_terracotta", 0.05), "shattered_plains_shalebark": ("white_terracotta", 0.1)}
+# the plains' palette (muted to match Nick van Kleef's painting, 2026-12-08). The plains are crem through and through, and
+# crem lightens as it dries, like mud to dirt: fresh crem (darkest) in hollows, dried crem in patches, hardened crem
+# (pale and nearly rock) everywhere else. Grey-lavender sky and haze, murky storm pools, crem strata in the chasm walls.
+PLAINS_DRY_CREM = f"{NS}:dried_crem"       # the plains' "crem share" (the chasms keep fresh crem: storms rewet them)
+PLAINS_PATCH = {"shattered_plains": (f"{NS}:crem", 0.12), "shattered_plains_rockbud_fields": (f"{NS}:crem", 0.1),
+                "shattered_plains_crem_crust": (f"{NS}:crem", 0.2), "shattered_plains_shalebark": (f"{NS}:crem", 0.1)}
 PLAINS_SKY, PLAINS_FOG = (164, 172, 188), (180, 174, 176)
 PLAINS_WATER, PLAINS_WATER_FOG = (94, 132, 134), (20, 40, 42)
 PLAINS_GRASS, PLAINS_CHASM_GRASS = (140, 128, 112), (94, 127, 82)
 # chasm wall strata, bottom to top, repeating: (block, thickness in blocks)
-PLAINS_STRATA = [("light_gray_terracotta", 3), ("white_terracotta", 1), ("light_gray_terracotta", 4), ("dripstone_block", 2),
-                 ("tuff", 1), ("light_gray_terracotta", 3), (f"{NS}:crem", 1), ("white_terracotta", 2),
-                 ("light_gray_terracotta", 2), ("brown_terracotta", 1), ("tuff", 2), ("terracotta", 1)]
+PLAINS_STRATA = [(f"{NS}:hardened_crem", 4), (f"{NS}:dried_crem", 2), (f"{NS}:hardened_crem", 3), ("light_gray_terracotta", 1),
+                 (f"{NS}:hardened_crem", 3), (f"{NS}:dried_crem", 1), (f"{NS}:crem", 1), (f"{NS}:hardened_crem", 4),
+                 ("tuff", 1), (f"{NS}:dried_crem", 2), (f"{NS}:hardened_crem", 2), ("light_gray_terracotta", 2)]
 PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_rockbud_fields": (128, 110, 86),
                   "shattered_plains_crem_crust": (150, 124, 92), "shattered_plains_shalebark": (116, 100, 96),
                   "shattered_plains_stormseat": (132, 126, 120)}
@@ -106,6 +108,7 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
     rules = []
     norm = NormalDist(0, 0.33)            # the surface noises are roughly normal round 0
     for biome, (rock, g, c, special) in ground.items():
+        crem_here = PLAINS_DRY_CREM if biome in PLAINS and special != "chasm" else crem_block
         rock_state = {"Name": f"minecraft:{rock}"} if ":" not in rock else {"Name": rock}
         floor_seq = []
         under = {"type": "minecraft:block", "result_state": rock_state}
@@ -141,17 +144,17 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                                   "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface",
                                               "min_threshold": round(norm.inv_cdf(1 - g), 3), "max_threshold": 1e9},
                                   "then_run": {"type": "minecraft:block", "result_state": {"Name": stonegrass}}})
-            if c > 0:
-                floor_seq.append({"type": "minecraft:condition",
-                                  "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary",
-                                              "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
-                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}})
             if biome in PLAINS_PATCH:
                 patch_rock, share = PLAINS_PATCH[biome]
                 floor_seq.append({"type": "minecraft:condition",
                                   "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch",
                                               "min_threshold": round(norm.inv_cdf(1 - share), 3), "max_threshold": 1e9},
-                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": f"minecraft:{patch_rock}"}}})
+                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": patch_rock if ":" in patch_rock else f"minecraft:{patch_rock}"}}})
+            if c > 0:
+                floor_seq.append({"type": "minecraft:condition",
+                                  "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary",
+                                              "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
+                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_here}}})
             floor_seq.append({"type": "minecraft:block", "result_state": rock_state})
         rules.append({"type": "minecraft:condition",
                       "if_true": {"type": "minecraft:biome", "biome_is": [f"{stone_ns}{biome}"]},
@@ -284,7 +287,8 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
         "commands.stormlight_archive.realm.failed": "Could not cross: the other realm isn't loaded in this world",
         "block.stormlight_archive.stonegrass": "Stonegrass", "block.stormlight_archive.crem": "Crem",
-        "block.stormlight_archive.crem_layer": "Crem Layer", "block.stormlight_archive.rockbud": "Rockbud",
+        "block.stormlight_archive.crem_layer": "Crem Layer",
+        "block.stormlight_archive.dried_crem": "Dried Crem", "block.stormlight_archive.hardened_crem": "Hardened Crem", "block.stormlight_archive.rockbud": "Rockbud",
         "block.stormlight_archive.beads": "Shadesmar Beads"}
 SKY_R, FOG_R = (122, 168, 214), (196, 206, 214)
 
@@ -338,7 +342,7 @@ F = {
     "crem_drifts_thick": feature("crem_drifts_thick", patch(CREM_LAYERS, 64, 7, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(8)),
     "crem_spires": feature("crem_spires", {"type": "minecraft:block_column", "config": {
         "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 7},
-                    "provider": weighted([(state(f"{NS}:crem"), 3), (state("minecraft:terracotta"), 1), (state("minecraft:brown_terracotta"), 1)])}],
+                    "provider": weighted([(state(f"{NS}:hardened_crem"), 3), (state(f"{NS}:dried_crem"), 2), (state(f"{NS}:crem"), 1)])}],
         "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
         "prioritize_tip": False}}, on_surface(2)),
     "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
@@ -368,7 +372,7 @@ F = {
         "can_be_placed_on": ["minecraft:tuff", "minecraft:stone", "minecraft:terracotta", "minecraft:orange_terracotta",
                              "minecraft:yellow_terracotta", "minecraft:brown_terracotta", "minecraft:red_terracotta",
                              "minecraft:white_terracotta", "minecraft:light_gray_terracotta", "minecraft:dripstone_block",
-                             "minecraft:packed_mud", f"{NS}:crem"]}}, in_depth(40)),
+                             "minecraft:packed_mud", f"{NS}:crem", f"{NS}:dried_crem", f"{NS}:hardened_crem"]}}, in_depth(40)),
     # small clay-bottomed pools, vanilla's lush-cave pool feature: it stays near its chunk (minecraft:lake reaches two
     # chunks out and crashed feature generation, "Requested chunk unavailable")
     "chasm_pools": feature("chasm_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
@@ -500,7 +504,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
       {"replace": False, "values": [f"{NS}:stonegrass", f"{NS}:rockbud"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "shovel.json"),
-      {"replace": False, "values": [f"{NS}:crem", f"{NS}:crem_layer", f"{NS}:beads"]})
+      {"replace": False, "values": [f"{NS}:crem", f"{NS}:crem_layer", f"{NS}:dried_crem", f"{NS}:beads"]})
 
 # ------------------------------------------------------------------ textures (16x16, made here, not copied)
 rng = np.random.default_rng(1173)
@@ -529,12 +533,19 @@ for x in range(16):                                                   # a fringe
     for y in range(h):
         side[y, x] = greens[y, x]
 save("stonegrass_side", side)
-crem = np.zeros((16, 16, 3))
-for y in range(16):
-    band = [(176, 146, 108), (164, 132, 96), (186, 160, 122)][(y // 3) % 3]
-    crem[y] = band
-crem += rng.normal(0, 6, (16, 16, 1))
-save("crem", crem)
+# crem in three stages, lighter as it dries (the Shattered Plains' dusty mauve-tan): fresh, dried, hardened
+def crem_tex(bands, grain, pits=0.0, r=None):
+    r = r or rng                     # the later stages draw from their own stream, so the textures after them don't shift
+    t = np.zeros((16, 16, 3))
+    for y in range(16):
+        t[y] = bands[(y // 3) % 3]
+    t += r.normal(0, grain, (16, 16, 1))
+    if pits:
+        t[r.random((16, 16)) < pits] -= 22                            # the pocked, stony face of old crem
+    return t
+save("crem", crem_tex([(126, 101, 94), (116, 92, 86), (135, 109, 101)], 6))
+save("dried_crem", crem_tex([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, r=np.random.default_rng(1174)))
+save("hardened_crem", crem_tex([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, r=np.random.default_rng(1175)))
 rb = stone_base(3, (122, 116, 102), 14)
 for y in range(16):
     for x in range(16):
@@ -711,6 +722,10 @@ model("stonegrass", {"parent": "minecraft:block/cube_bottom_top", "textures": {
     "top": f"{NS}:block/stonegrass_top", "side": f"{NS}:block/stonegrass_side", "bottom": "minecraft:block/stone"}})
 state("stonegrass", {"": {"model": f"{NS}:block/stonegrass"}})
 item("stonegrass")
+for n in ("dried_crem", "hardened_crem"):
+    model(n, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{n}"}})
+    state(n, {"": {"model": f"{NS}:block/{n}"}})
+    item(n)
 model("crem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/crem"}})
 state("crem", {"": {"model": f"{NS}:block/crem"}})
 item("crem")
@@ -749,14 +764,14 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
 STONE_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cube" and n != "sphere_lamp"]
 PLANT_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cross"]
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
-      {"replace": False, "values": [f"{NS}:stonegrass", f"{NS}:rockbud"] + [f"{NS}:{n}" for n in STONE_LIKE]})
+      {"replace": False, "values": [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
       {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale"]})
 # the original blocks drop themselves too
-for name in ("stonegrass", "crem", "rockbud"):
+for name in ("stonegrass", "crem", "dried_crem", "hardened_crem", "rockbud"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]}]})

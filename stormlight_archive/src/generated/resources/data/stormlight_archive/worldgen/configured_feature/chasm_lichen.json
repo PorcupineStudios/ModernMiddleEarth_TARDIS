@@ -19,7 +19,9 @@
       "minecraft:light_gray_terracotta",
       "minecraft:dripstone_block",
       "minecraft:packed_mud",
-      "stormlight_archive:crem"
+      "stormlight_archive:crem",
+      "stormlight_archive:dried_crem",
+      "stormlight_archive:hardened_crem"
     ]
   }
 }
