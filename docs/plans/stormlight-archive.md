@@ -140,13 +140,34 @@ which reaches two chunks out ("Requested chunk unavailable during world generati
 `roshar_map.json` under `shattered_plains` (written by `tools/export_mod_data.py`).
 - Cracks: spokes out from Narak, major chasms on a log-polar Voronoi (rings of cells that grow outward), minor chasms on
   a Cartesian Voronoi; a share of major cells stay whole as great plateaus. The cracks fade out at the rim.
-- Each plateau has its own height (9 tiers of 5 blocks above the plain) and kind (biome): rockbud fields, crem crust,
+- Each plateau has its own height (5 tiers of 3 blocks above the plain; was 9 of 5 before the 2026-12-08 rework) and kind (biome): rockbud fields, crem crust,
   shalebark, plain; the chasm floors are their own biome; Narak's core plateau is Stormseat.
 - 3D shape (`world/RosharDensity`, the Roshar router's final density): walls with an overhanging lip, an undercut and
   a foot; strata bands that step the walls in and out; narrow chasms sway as slot canyons, with rock bridges; a share
-  of plateaus are tilted slabs rising in steps; a few carry spires.
+  of plateaus are tilted slabs rising in steps; a few carry spires. Rock bridges span the slot canyons (see the
+  2026-12-08 rework below).
 - Features per biome (datapack JSON): rockbuds, crem drifts and spires, boulders, shalebark, moss, vines and lichen and
   pools in the chasms.
 - Tests: `ShatteredPlainsTest` (JUnit, `:stormlight_archive:test`) checks shares, tiers, kinds, seed variety and
   overhangs, and writes top-down previews and a block patch to `build/plains-preview/`; the GameTest
   `shatteredPlainsAreChasmsBetweenPlateaus` checks a real generator's chasm depth and biomes.
+- **Rework, 2026-12-08 (Aaron):** "slight overhangs are fine, but minimize if not eliminate any and all floating
+  islands", and "chasms 30-45 blocks deep in most places, except the paths into them on the borders (like Kaladin
+  climbing in from the war camps)".
+  - Depth: every crack's floor is 32 below the plain and plateaus stand 0 to 12 above it (5 tiers of 3; tilted slabs
+    rise at most 9 more), so a chasm is 32 to 44 deep from the plateau beside it (93% of floors 30 to 45 in the test;
+    tilted prows and the noise make the rest).
+  - Paths in: the rim fade is now the outer 0.97 to 1.05 of the radius, about 240 blocks, so the chasms keep their
+    full depth almost to the edge and then their floors climb to the land round the plains, never more than a block up
+    at a step; the chasms keep most of their width there (half-width x (0.4 + 0.6 x fade)) instead of pinching shut.
+  - No floating rock. Three causes were found by flood-filling sampled windows (4,396 loose pieces in 180 windows
+    before): rock bridges were 3D noise blobs, most never touching a wall; swaying slot canyons carried the far wall's
+    rock across the middle, where it hung over a lower plateau; and strata, undercuts and crack junctions now and then
+    cut a lump free. Bridges are now spans across slot canyons at a place along the crack (the same from both walls),
+    their tops 4 to 14 below the plain so both ends sit in rock (`shape.bridges`); each wall keeps only its own rock as
+    it sways; spire tips are less rough. What still comes loose (about 70 small pieces in 150 windows) is taken away
+    by the density function `stormlight_archive:plains_support` (`world/PlainsSupport`, `LooseRock`): per 32-block
+    tile it rebuilds the rock as the game interpolates it, floods from the ground through block faces over the tile
+    and 16 blocks round, and clears what the flood never reached. Roshar's final density is
+    `min(interpolated(roshar_density), plains_support)`. Tests: `FloatingRockTest` (JUnit, 0 loose blocks) and the
+    GameTest `noRockFloatsOnTheShatteredPlains` (a real generator's rock round slot canyons).

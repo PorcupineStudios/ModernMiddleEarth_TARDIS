@@ -14,7 +14,7 @@ there). Never add a texture without its licence and author.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
@@ -40,9 +40,13 @@ there). Never add a texture without its licence and author.
   rockbuds and shalebark fans; on the Shattered Plains, shalebark plateaus carry fans and mounds and the chasms hang
   with chasmvine. Keep each feature step in one order across biomes (Minecraft refuses a cycle).
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
-  every column crosses zero once: no floating rock, no caves yet. Build height -64 to 448.
+  every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
+  `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.
 - **Shattered Plains** (`ShatteredPlains`): seeded chasms between plateaus of many heights and kinds, with overhangs,
-  strata, slot canyons, bridges, tilted slabs and spires. Design and numbers: the roadmap's Shattered Plains section.
+  strata, slot canyons, bridges, tilted slabs and spires. Chasms are 32 to 44 deep, and climb to the land round the
+  plains at the rim as walkable paths in. No rock floats: `LooseRock` (density function `plains_support`, in Roshar's
+  final density) clears any rock the walls leave hanging loose, checked by `FloatingRockTest` and a GameTest. Keep
+  new shapes held up by the walls rather than leaning on it. Design and numbers: the roadmap's Shattered Plains section.
 - **Shadesmar** is a separate, smaller map: a cartogram of attention (`tools/shadesmar_warp.py`): settled lands near
   1:1, wilds and open sea shrunk, about 23% as far round. `shadesmar_warp.bin` maps positions both ways; heights cross
   with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,

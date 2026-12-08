@@ -162,7 +162,10 @@ def router(realm, min_y, top, density=None):
                       "from_value": -min_y, "to_value": -top}}}}
     zero = 0.0
     # the 2D estimate stays for the preliminary surface; the final rock can be a full 3D function
-    full = final if density is None else {"type": "minecraft:interpolated", "argument": {"type": density}}
+    # (on Roshar, plains_support then takes away any rock the Shattered Plains' chasms leave hanging loose)
+    full = final if density is None else {"type": "minecraft:min",
+                                          "argument1": {"type": "minecraft:interpolated", "argument": {"type": density}},
+                                          "argument2": {"type": f"{NS}:plains_support"}}
     return {"barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero,
             "temperature": zero, "vegetation": zero, "continents": zero, "erosion": zero, "depth": zero,
             "ridges": zero, "initial_density_without_jaggedness": final, "final_density": full,
@@ -217,15 +220,15 @@ write(os.path.join(mapdir, "roshar_map.json"), {
     "shattered_plains": {
         "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",
         "center": [round(narak["x"], 2), round(narak["z"], 2)], "radius_blocks": round(plains_radius),
-        "core_radius": 0.05, "rim_fade": [0.8, 1.05], "core_lift": 12, "wall_noise": 2.5,
-        "spokes": {"sectors": [5, 8], "half_width": [10, 15], "depth": 52},
-        "major": {"cell": 0.42, "jitter": [0.55, 1.0], "half_width": [9, 16], "depth": 56},
-        "minor": {"cell_blocks": 115, "half_width": [4, 9], "depth": 40, "great_plateau_share": 0.18},
-        "tiers": {"step": 5, "count": 9},
-        "shape": {"_comment": "Chasm walls: half-width x lip at the top, x undercut at the waist, x foot at the floor; each strata band (blocks) moves the wall up to strata_amp in or out; slot canyons sway by sway x half-width every sway_length blocks; rock bridges where 3D noise passes bridge_threshold.",
+        "core_radius": 0.05, "rim_fade": [0.97, 1.05], "core_lift": 12, "wall_noise": 2.5,
+        "spokes": {"sectors": [5, 8], "half_width": [10, 15], "depth": 32},
+        "major": {"cell": 0.42, "jitter": [0.55, 1.0], "half_width": [9, 16], "depth": 32},
+        "minor": {"cell_blocks": 115, "half_width": [4, 9], "depth": 32, "great_plateau_share": 0.18},
+        "tiers": {"step": 3, "count": 5},
+        "shape": {"_comment": "Chasm walls: half-width x lip at the top, x undercut at the waist, x foot at the floor; each strata band (blocks) moves the wall up to strata_amp in or out; slot canyons sway by sway x half-width every sway_length blocks; rock bridges span slot canyons every bridges.spacing blocks along a crack (a share of them), width and thickness in blocks, their tops depth below the plain.",
                   "lip": 0.8, "undercut": 1.3, "foot": 0.95, "strata_band": 6, "strata_amp": 2.0,
-                  "sway": 0.35, "sway_length": 9, "bridge_threshold": 0.62,
-                  "tilt_share": 0.14, "tilt_slope": [0.18, 0.4], "tilt_max": 30, "tilt_step": 3,
+                  "sway": 0.35, "sway_length": 9, "bridges": {"spacing": 70, "share": 0.45, "width": [3, 7], "depth": [4, 14], "thickness": [3, 5]},
+                  "tilt_share": 0.14, "tilt_slope": [0.18, 0.4], "tilt_max": 9, "tilt_step": 3,
                   "spire_share": 0.05, "spire_height": [35, 85], "spire_radius": [6, 12]},
         "map_overlay_cell": 8, "map_overlay_margin": 1.12, "chasm_biome": f"{NS}:shattered_plains_chasm", "core_biome": f"{NS}:shattered_plains_stormseat",
         "kinds": [{"biome": f"{NS}:shattered_plains", "weight": 40},

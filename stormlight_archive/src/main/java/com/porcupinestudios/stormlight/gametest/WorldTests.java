@@ -277,6 +277,57 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /**
+     * Aaron, 2026-12-08: no floating islands on the Shattered Plains. In a real generator's rock round slot canyons
+     * (with their bridges, sway and strata), every solid block joins the ground through block faces; rock that reaches
+     * the side of the window counts as held, since it may be held outside it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void noRockFloatsOnTheShatteredPlains(GameTestHelper helper) {
+        Gen roshar = gen(helper, "roshar");
+        RosharMap map = RosharMap.get();
+        ShatteredPlains plains = ShatteredPlains.current();
+        int size = 40, windows = 0, solid = 0;
+        for (int ray = 0; ray < 64 && windows < 4; ray++) {
+            double a = ray * 2.399963;
+            double r = plains.radius() * (0.3 + 0.4 * ((ray * 0.618) % 1));
+            double x = plains.centerX() + Math.cos(a) * r, z = plains.centerZ() + Math.sin(a) * r;
+            ShatteredPlains.Sample s = plains.sample(x, z);
+            if (!s.slot() || s.t() > 0.3) {
+                continue;
+            }
+            windows++;
+            int ox = (int) Math.floor(x) - size / 2, oz = (int) Math.floor(z) - size / 2;
+            double base = map.baseSurfaceAt(x, z);
+            int y0 = (int) (base - plains.maxDepth()) - 10, y1 = (int) (base + plains.maxRise()) + 10;
+            int height = y1 - y0;
+            boolean[] rock = new boolean[size * size * height];
+            for (int k = 0; k < size; k++) {
+                for (int i = 0; i < size; i++) {
+                    net.minecraft.world.level.NoiseColumn col = roshar.generator().getBaseColumn(ox + i, oz + k,
+                            roshar.height(), roshar.random());
+                    for (int j = 0; j < height; j++) {
+                        BlockState b = col.getBlock(y0 + j);
+                        boolean r0 = !b.isAir() && b.getFluidState().isEmpty();
+                        rock[(j * size + k) * size + i] = r0;
+                        solid += r0 ? 1 : 0;
+                    }
+                }
+            }
+            boolean[] held = com.porcupinestudios.stormlight.world.LooseRock.holdUp(rock, size, height);
+            for (int idx = 0; idx < rock.length; idx++) {
+                if (rock[idx] && !held[idx]) {
+                    int i = idx % size, k = (idx / size) % size, j = idx / (size * size);
+                    helper.fail("rock floats at " + (ox + i) + " " + (y0 + j) + " " + (oz + k));
+                    return;
+                }
+            }
+        }
+        helper.assertTrue(windows >= 4, "slot canyons found: " + windows);
+        helper.assertTrue(solid > 0, "no rock read");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void cremStacksAndRockbudsNeedRock(GameTestHelper helper) {
         BlockPos floor = new BlockPos(1, 1, 1);

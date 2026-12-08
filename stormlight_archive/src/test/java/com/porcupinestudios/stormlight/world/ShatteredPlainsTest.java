@@ -82,7 +82,7 @@ final class ShatteredPlainsTest {
         Stats a = render(1173L);
         assertTrue(a.chasmShare() > 0.08 && a.chasmShare() < 0.45, "chasms cover " + a.chasmShare());
         assertTrue(a.deepest() > 30, "deepest chasm " + a.deepest());
-        assertTrue(a.tiers() >= 8, "plateau heights: " + a.tiers());
+        assertTrue(a.tiers() >= 5, "plateau heights: " + a.tiers());
         assertTrue(a.kinds() >= 5, "biomes on the plains: " + a.kinds());
     }
 
@@ -157,6 +157,68 @@ final class ShatteredPlainsTest {
             }
             out.write(f.array());
         }
+    }
+
+    /**
+     * Aaron, 2026-12-08: chasms 30 to 45 blocks deep in most places, from the plateau top beside them to the floor;
+     * at the edge of the plains they rise to the land round them as walkable paths in, never more than a block up at a
+     * step.
+     */
+    @Test
+    void chasmsAre30To45DeepWithPathsInAtTheRim() {
+        RosharMap map = RosharMap.get();
+        ShatteredPlains plains = new ShatteredPlains(1173L, map);
+        java.util.Random random = new java.util.Random(7);
+        int measured = 0, inRange = 0;
+        double shallowest = Double.MAX_VALUE, deepest = 0;
+        while (measured < 4000) {
+            double a = random.nextDouble() * 2 * Math.PI, r = plains.radius() * Math.sqrt(random.nextDouble());
+            double x = plains.centerX() + Math.cos(a) * r, z = plains.centerZ() + Math.sin(a) * r;
+            ShatteredPlains.Sample s = plains.sample(x, z);
+            if (s.core() || s.t() > 0.5 || s.fade() < 0.999) {
+                continue;
+            }
+            double base = map.baseSurfaceAt(x, z);
+            double depth = plains.top(s, x, z, base) - plains.surface(x, z, base);
+            measured++;
+            shallowest = Math.min(shallowest, depth);
+            deepest = Math.max(deepest, depth);
+            if (depth >= 30 && depth <= 45) {
+                inRange++;
+            }
+        }
+        double share = (double) inRange / measured;
+        System.out.printf("chasm depth: %.0f%% of %d floors 30 to 45 deep (%.1f to %.1f)%n", share * 100, measured,
+                shallowest, deepest);
+        assertTrue(share > 0.85, "chasms 30 to 45 deep: " + share);
+        // walk out along chasm floors through the rim: each block outward climbs at most one block
+        int paths = 0;
+        for (double a = 0; a < 2 * Math.PI && paths < 40; a += 0.004) {
+            double r0 = plains.extent() - 260; // the rim's slope starts about here
+            double x0 = plains.centerX() + Math.cos(a) * r0, z0 = plains.centerZ() + Math.sin(a) * r0;
+            if (plains.sample(x0, z0).t() > 0.3) {
+                continue;
+            }
+            double prev = Double.NaN;
+            boolean inside = true;
+            for (double r = r0; r < plains.extent() + 20 && inside; r += 1) {
+                double x = plains.centerX() + Math.cos(a) * r, z = plains.centerZ() + Math.sin(a) * r;
+                ShatteredPlains.Sample s = plains.sample(x, z);
+                if (s.fade() > 0.02 && s.t() > 0.6) {
+                    inside = false; // the crack turned away from this line
+                    break;
+                }
+                double floor = Math.floor(plains.surface(x, z, map.baseSurfaceAt(x, z))); // the top block
+                if (!Double.isNaN(prev)) {
+                    assertTrue(floor - prev <= 1, "a step of " + (floor - prev) + " out of a chasm at r " + r);
+                }
+                prev = floor;
+            }
+            if (inside) {
+                paths++;
+            }
+        }
+        assertTrue(paths >= 5, "chasms followed out to the rim: " + paths);
     }
 
     @Test

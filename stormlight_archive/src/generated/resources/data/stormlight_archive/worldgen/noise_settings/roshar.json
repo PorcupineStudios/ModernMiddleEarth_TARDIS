@@ -55,9 +55,15 @@
       }
     },
     "final_density": {
-      "type": "minecraft:interpolated",
-      "argument": {
-        "type": "stormlight_archive:roshar_density"
+      "type": "minecraft:min",
+      "argument1": {
+        "type": "minecraft:interpolated",
+        "argument": {
+          "type": "stormlight_archive:roshar_density"
+        }
+      },
+      "argument2": {
+        "type": "stormlight_archive:plains_support"
       }
     },
     "vein_toggle": 0.0,

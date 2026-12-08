@@ -29,7 +29,7 @@ public final class ShatteredPlains {
     /** What a column is: the crack it is nearest, how far into it (t below 1 is in the chasm), and its plateau. */
     public record Sample(double t, double depth, long plateau, boolean core, double fade, double r,
                          double edge, double halfWidth, double side, long edgeId, boolean slot,
-                         double cellX, double cellZ, boolean great) {
+                         double cellX, double cellZ, boolean great, double along) {
         public boolean inChasm() {
             return t < 1 && fade > 0.05;
         }
@@ -63,7 +63,9 @@ public final class ShatteredPlains {
     private final int tierCount;
     private final double coreLift;
     private final double wallNoise;
-    private final double lip, undercut, foot, strataBand, strataAmp, swayAmp, swayLen, archThreshold;
+    private final double lip, undercut, foot, strataBand, strataAmp, swayAmp, swayLen;
+    private final double bridgeSpacing, bridgeShare;
+    private final double[] bridgeWidth, bridgeDepth, bridgeThickness;
     private final double tiltShare, tiltMax, tiltStep, spireShare;
     private final double[] tiltSlope, spireHeight, spireRadius;
     private final SimplexNoise noise;
@@ -140,7 +142,12 @@ public final class ShatteredPlains {
         this.strataAmp = shape.get("strata_amp").getAsDouble();
         this.swayAmp = shape.get("sway").getAsDouble();
         this.swayLen = shape.get("sway_length").getAsDouble();
-        this.archThreshold = shape.get("bridge_threshold").getAsDouble();
+        JsonObject bridges = shape.getAsJsonObject("bridges");
+        this.bridgeSpacing = bridges.get("spacing").getAsDouble();
+        this.bridgeShare = bridges.get("share").getAsDouble();
+        this.bridgeWidth = range(bridges.getAsJsonArray("width"));
+        this.bridgeDepth = range(bridges.getAsJsonArray("depth"));
+        this.bridgeThickness = range(bridges.getAsJsonArray("thickness"));
         this.tiltShare = shape.get("tilt_share").getAsDouble();
         this.tiltSlope = range(shape.getAsJsonArray("tilt_slope"));
         this.tiltMax = shape.get("tilt_max").getAsDouble();
@@ -209,7 +216,7 @@ public final class ShatteredPlains {
         double fade = 1 - Mth.clamp((r - fadeFrom) / (fadeTo - fadeFrom), 0, 1);
         fade = fade * fade * (3 - 2 * fade);
         if (r < core) {
-            return new Sample(99, 0, 1, true, fade, r, 1e9, 1, 1, 0, false, cx, cz, true);
+            return new Sample(99, 0, 1, true, fade, r, 1e9, 1, 1, 0, false, cx, cz, true, 0);
         }
         double wobble = wallNoise * noise.getValue(x / 23.0, z / 23.0);
         double theta = Mth.positiveModulo(Math.atan2(dz, dx) + rotation, 2 * Math.PI);
@@ -266,7 +273,7 @@ public final class ShatteredPlains {
         boolean great = minorId == 0;
         long plateau = mix(mix(seed, majorId), minorId) | 2; // never 1, the core
         return new Sample(t, depth, plateau, false, fade, r, edge, hw, side, edgeId, slot,
-                min[3] * minorCell, min[4] * minorCell, great);
+                min[3] * minorCell, min[4] * minorCell, great, min[6] * minorCell);
     }
 
     /**
@@ -340,9 +347,11 @@ public final class ShatteredPlains {
         double rock = top - y;
         double[] spire = spire(s);
         if (spire != null) {
-            double d = Math.hypot(x - s.cellX(), z - s.cellZ()) + 1.5 * noise.getValue(x / 5.0, y / 7.0, z / 5.0);
             double k = Mth.clamp((y - top) / spire[0], 0, 1);
             double radius = spire[1] * Math.pow(1 - k, 1.3) + (y < top + 4 ? 3 : 0);
+            // rough sides, but never so rough near the thin top that a lump breaks off
+            double rough = Math.min(1.5, 0.25 * radius);
+            double d = Math.hypot(x - s.cellX(), z - s.cellZ()) + rough * noise.getValue(x / 5.0, y / 7.0, z / 5.0);
             rock = Math.max(rock, Math.min(radius - d, top + spire[0] - y));
         }
         if (s.t() > 2.2) {
@@ -357,20 +366,60 @@ public final class ShatteredPlains {
         double profile = frac < 0.55 ? Mth.lerp(frac / 0.55, lip, undercut) : Mth.lerp((frac - 0.55) / 0.45, undercut, foot);
         int band = Mth.floor(y / strataBand);
         double strata = (unit(mix(s.edgeId() * 31 + band, seed)) - 0.5) * 2 * strataAmp;
-        double hw = s.halfWidth() * profile * s.fade() + strata;
+        // towards the rim the floor rises and the walls sink, but the chasm keeps most of its width: a sloping path
+        // down into the plains from the land round them, never a crack that pinches shut
+        double hw = s.halfWidth() * profile * (0.4 + 0.6 * s.fade()) + strata;
         double sway = 0;
         if (s.slot()) {
             double phase = unit(mix(s.edgeId(), 0x5EA1L)) * 2 * Math.PI;
             sway = swayAmp * s.halfWidth() * Math.sin(y / swayLen + phase);
         }
-        double wall = Math.abs(s.side() * s.edge() + sway) - hw;
+        // across the chasm from this side's wall (negative past the middle); each side keeps only its own rock, so a
+        // swaying canyon never carries rock over from the far side where it would hang over nothing
+        double across = s.edge() + s.side() * sway;
+        double wall = across - hw;
         double solid = Math.min(rock, wall);
-        // rock bridges: lumps of the upper wall that reach across a narrow chasm
-        if (s.slot() && frac < 0.35 && frac > 0.03) {
-            double n = noise.getValue(x / 13.0, y / 5.0, z / 13.0);
-            solid = Math.max(solid, Math.min(rock, (n - archThreshold) * 24));
+        // rock bridges across the narrow chasms: a span the whole way across at one place along the crack, a little
+        // below the plain, so both ends sit in the walls
+        if (s.slot()) {
+            double bridge = bridge(s, y, base);
+            if (bridge > 0) {
+                solid = Math.max(solid, Math.min(rock, bridge));
+            }
         }
         return solid;
+    }
+
+    /**
+     * A rock bridge's density at a column of a slot canyon (positive inside it): bridges stand every
+     * {@code bridge_spacing} blocks along a crack where the crack's seed says so, each a few blocks wide and thick, its
+     * top {@code bridge_depth} below the plain. The column's place along the crack is the same from both walls.
+     */
+    private double bridge(Sample s, double y, double base) {
+        int slotIndex = Mth.floor(s.along() / bridgeSpacing);
+        long h = mix(s.edgeId() * 977 + slotIndex, seed ^ 0xB121D6EL);
+        if (unit(h) >= bridgeShare || s.fade() < 0.6) {
+            return -1;
+        }
+        double centre = (slotIndex + 0.2 + 0.6 * unit(h * 31 + 1)) * bridgeSpacing;
+        double half = Mth.lerp(unit(h * 31 + 2), bridgeWidth[0], bridgeWidth[1]) / 2;
+        double topY = base - Mth.lerp(unit(h * 31 + 3), bridgeDepth[0], bridgeDepth[1]);
+        double thick = Mth.lerp(unit(h * 31 + 4), bridgeThickness[0], bridgeThickness[1]);
+        double inLength = half - Math.abs(s.along() - centre);
+        // arched underneath: thicker at the walls than in the middle
+        double sag = Math.min(1, s.edge() / Math.max(1, s.halfWidth()));
+        double inHeight = Math.min(topY - y, y - (topY - thick - 2 * sag));
+        return Math.min(inLength, inHeight + 0.5);
+    }
+
+    /** The most a column of the plains rises above its map height (blocks): top tier, tilt, spire, core. */
+    public double maxRise() {
+        return tierStep * (tierCount - 1) + tiltMax + spireHeight[1] + coreLift + 4;
+    }
+
+    /** The deepest a chasm floor sinks below its map height (blocks). */
+    public double maxDepth() {
+        return Math.max(spokeDepth, Math.max(majorDepth, minorDepth)) + 4;
     }
 
     /** A plateau's height above the plains, in steps. */
@@ -472,7 +521,14 @@ public final class ShatteredPlains {
         double sep = Math.sqrt((p2x - p1x) * (p2x - p1x) + (p2y - p1y) * (p2y - p1y));
         double edge = (best2 - best1) / (2 * Math.max(sep, 1e-9));
         long edgeId = Math.min(id1, id2) * 31 + Math.max(id1, id2);
-        return new double[] {edge, id1, edgeId, p1x, p1y, id1 < id2 ? 1 : -1};
+        // how far along the edge, from the midpoint of the two points, the same from both sides of it
+        double nx = (p2x - p1x) / Math.max(sep, 1e-9), ny = (p2y - p1y) / Math.max(sep, 1e-9);
+        if (id1 > id2) {
+            nx = -nx;
+            ny = -ny;
+        }
+        double along = (x - (p1x + p2x) / 2) * -ny + (y - (p1y + p2y) / 2) * nx;
+        return new double[] {edge, id1, edgeId, p1x, p1y, id1 < id2 ? 1 : -1, along};
     }
 
     static long mix(long a, long b) {
