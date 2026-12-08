@@ -106,15 +106,19 @@ public final class Aurora {
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         RenderSystem.depthMask(false);
-        int segments = 192;
+        int segments = 128;
         for (int c = 0; c < 3; c++) {
             float span = 1.25f - c * 0.2f; // radians either side of north
             float base = 22 + c * 12;
             float height = 42 + c * 10;
             float dist = 100 - c * 6;
             float a0 = k * (0.85f - c * 0.15f);
-            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP,
+            // quads, not a triangle strip (#183): shader packs (Iris) handle quads, and each column is cut into
+            // ROWS rows so colour and fade change a little per cell; one tall cell per column showed its two
+            // triangles as hard diagonal seams
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                     DefaultVertexFormat.POSITION_TEX_COLOR);
+            float[][] col = new float[segments + 1][];
             for (int i = 0; i <= segments; i++) {
                 float s = i / (float) segments;
                 float ang = (s * 2 - 1) * span + 0.08f * Mth.sin(s * 9 + t * 0.21f + c * 2.1f)
@@ -127,12 +131,35 @@ public final class Aurora {
                 float pulse = 0.75f + 0.25f * Mth.sin(t * 0.5f + s * 13 + c * 3);
                 float a = a0 * edge * pulse;
                 float u = s * 1.5f + t * 0.01f * (c + 1);
-                b.addVertex(sky, x, y1, z).setUv(u, 0).setColor(0.55f, 0.35f, 1f, a * 0.5f);
-                b.addVertex(sky, x * 1.02f, y0, z * 1.02f).setUv(u, 1).setColor(0.25f, 1f, 0.55f, a);
+                col[i] = new float[] {x, z, y0, y1, a, u};
+            }
+            for (int i = 0; i < segments; i++) {
+                for (int r = 0; r < ROWS; r++) {
+                    vertex(b, sky, col[i], r / (float) ROWS);
+                    vertex(b, sky, col[i], (r + 1) / (float) ROWS);
+                    vertex(b, sky, col[i + 1], (r + 1) / (float) ROWS);
+                    vertex(b, sky, col[i + 1], r / (float) ROWS);
+                }
             }
             BufferUploader.drawWithShader(b.buildOrThrow());
         }
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
+    }
+
+    /** Rows each curtain column is cut into, top to bottom. */
+    private static final int ROWS = 8;
+
+    /**
+     * One corner of a curtain cell, {@code v} of the way down a column {x, z, y0, y1, alpha, u}: violet and faint at
+     * the top, green and bright at the foot, the colour blended smoothly between.
+     */
+    private static void vertex(BufferBuilder b, Matrix4f sky, float[] col, float v) {
+        float y = Mth.lerp(v, col[3], col[2]);
+        float spread = Mth.lerp(v, 1f, 1.02f);
+        float k = v * v * (3 - 2 * v); // smoothstep
+        b.addVertex(sky, col[0] * spread, y, col[1] * spread).setUv(col[5], v)
+                .setColor(Mth.lerp(k, 0.55f, 0.25f), Mth.lerp(k, 0.35f, 1f), Mth.lerp(k, 1f, 0.55f),
+                        col[4] * Mth.lerp(k, 0.5f, 1f));
     }
 }
