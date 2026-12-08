@@ -3,6 +3,7 @@ package com.porcupinestudios.stormlight;
 import com.porcupinestudios.stormlight.block.BeadsBlock;
 import com.porcupinestudios.stormlight.block.CremLayerBlock;
 import com.porcupinestudios.stormlight.block.HangingVineBlock;
+import com.porcupinestudios.stormlight.block.RockDoublePlantBlock;
 import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
 import java.util.ArrayList;
@@ -30,9 +31,26 @@ public final class SAContent {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, StormlightArchive.MOD_ID);
 
-    /** Bare rock with grass growing out of pinholes; the grass pulls in near movement (renderer: later phase). */
-    public static final DeferredBlock<Block> STONEGRASS = BLOCKS.registerSimpleBlock("stonegrass",
-            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.GRASS));
+    /**
+     * Stonegrass: tufts that grow from rock or crem and pull in near movement (renderer: later phase). Tinted by the
+     * biome's grass colour, like vanilla grass, so it suits every region; walk-through and replaceable.
+     */
+    public static final DeferredBlock<RockPlantBlock> STONEGRASS = BLOCKS.registerBlock("stonegrass", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ)
+                    .pushReaction(PushReaction.DESTROY));
+    /** Vinebud: a ringed stalk, a cup of leaves, and long pale tendrils; two blocks tall, on rock or crem. */
+    public static final DeferredBlock<RockDoublePlantBlock> VINEBUD = BLOCKS.registerBlock("vinebud",
+            RockDoublePlantBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak()
+                    .noCollission().noOcclusion().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(PushReaction.DESTROY));
+    /** Prickletac ("twisted spine"): a colony whose stem is the old shells each generation of buds builds upon. */
+    public static final DeferredBlock<Block> PRICKLETAC_STEM = BLOCKS.registerSimpleBlock("prickletac_stem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5f).sound(SoundType.BONE_BLOCK));
+    /** The prickletac's living tips: spiny tufts at the ends of its branches. */
+    public static final DeferredBlock<Block> PRICKLETAC_SPINES = BLOCKS.registerSimpleBlock("prickletac_spines",
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.3f).sound(SoundType.AZALEA_LEAVES)
+                    .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
     /** A full block of fresh crem: the darkest stage, as highstorms lay it down. */
     public static final DeferredBlock<Block> CREM = BLOCKS.registerSimpleBlock("crem",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD_BRICKS));
@@ -123,6 +141,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(HARDENED_CREM);
         ITEMS.registerSimpleBlockItem(CREM_LAYER);
         ITEMS.registerSimpleBlockItem(ROCKBUD);
+        ITEMS.registerSimpleBlockItem(VINEBUD);
+        ITEMS.registerSimpleBlockItem(PRICKLETAC_STEM);
+        ITEMS.registerSimpleBlockItem(PRICKLETAC_SPINES);
         ITEMS.registerSimpleBlockItem(BEADS);
     }
 

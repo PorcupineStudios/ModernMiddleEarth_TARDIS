@@ -13,8 +13,8 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 9207920,
-    "foliage_color": 9207920
+    "grass_color": 9871980,
+    "foliage_color": 9871980
   },
   "spawners": {
     "creature": [
@@ -41,9 +41,12 @@
     [],
     [],
     [
-      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:stonegrass_trace",
+      "stormlight_archive:rockbuds_plains",
       "stormlight_archive:crem_drifts",
-      "stormlight_archive:shalebark_fans_sparse"
+      "stormlight_archive:shalebark_fans_sparse",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:prickletac_crem"
     ],
     []
   ]

@@ -41,8 +41,10 @@
     [],
     [],
     [
+      "stormlight_archive:stonegrass_common",
       "stormlight_archive:rockbuds_sparse",
-      "stormlight_archive:shalebark_fans_sparse"
+      "stormlight_archive:shalebark_fans_sparse",
+      "stormlight_archive:prickletac_tuff"
     ],
     []
   ]

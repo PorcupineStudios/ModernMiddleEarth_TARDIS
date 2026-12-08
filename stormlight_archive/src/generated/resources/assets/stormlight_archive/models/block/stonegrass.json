@@ -1,8 +1,7 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/tinted_cross",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "top": "stormlight_archive:block/stonegrass_top",
-    "side": "stormlight_archive:block/stonegrass_side",
-    "bottom": "minecraft:block/stone"
+    "cross": "stormlight_archive:block/stonegrass"
   }
 }

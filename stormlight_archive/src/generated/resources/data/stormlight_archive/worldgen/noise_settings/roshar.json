@@ -265,21 +265,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.173,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -342,21 +327,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.342,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -427,21 +397,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.041,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -504,21 +459,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.173,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -589,21 +529,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.173,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.041,
                             "max_threshold": 1000000000.0
@@ -666,21 +591,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.278,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -751,21 +661,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.423,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
@@ -828,21 +723,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -913,21 +793,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.0,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -990,21 +855,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.278,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1095,21 +945,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.084,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
@@ -1176,21 +1011,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.127,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -1253,21 +1073,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.342,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1406,21 +1211,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.543,
                             "max_threshold": 1000000000.0
@@ -1483,21 +1273,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.084,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1651,21 +1426,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.278,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -1728,21 +1488,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.278,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1879,21 +1624,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.423,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -1956,21 +1686,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.173,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -2041,21 +1756,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.278,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -2118,21 +1818,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -2284,21 +1969,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.423,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -2365,21 +2035,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.423,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -2442,21 +2097,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.342,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -2595,21 +2235,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.084,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
@@ -2676,21 +2301,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -2753,21 +2363,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.173,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -3249,21 +2844,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.342,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -3426,21 +3006,6 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -3518,21 +3083,6 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.678,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:stonegrass"
-                            }
-                          }
-                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {

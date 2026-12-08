@@ -344,6 +344,24 @@ public final class WorldTests {
         });
     }
 
+    /** Stonegrass and vinebuds root on crem as on rock, and a vinebud stands two blocks tall. */
+    @GameTest(template = "empty")
+    public static void stonegrassAndVinebudsGrowOnCrem(GameTestHelper helper) {
+        BlockPos crem = new BlockPos(1, 1, 1), rock = new BlockPos(3, 1, 1);
+        helper.setBlock(crem, SAContent.HARDENED_CREM.get());
+        helper.setBlock(rock, Blocks.STONE);
+        helper.assertTrue(SAContent.STONEGRASS.get().defaultBlockState().canSurvive(helper.getLevel(),
+                helper.absolutePos(crem.above())), "stonegrass should grow on hardened crem");
+        net.minecraft.world.level.block.state.BlockState vine = SAContent.VINEBUD.get().defaultBlockState();
+        helper.assertTrue(vine.canSurvive(helper.getLevel(), helper.absolutePos(rock.above())), "vinebuds should grow on rock");
+        net.minecraft.world.level.block.DoublePlantBlock.placeAt(helper.getLevel(), vine, helper.absolutePos(crem.above()), 3);
+        helper.assertBlockPresent(SAContent.VINEBUD.get(), crem.above());
+        helper.assertBlockPresent(SAContent.VINEBUD.get(), crem.above(2));
+        helper.assertFalse(SAContent.STONEGRASS.get().defaultBlockState().canSurvive(helper.getLevel(),
+                helper.absolutePos(new BlockPos(5, 2, 1))), "stonegrass needs ground below it");
+        helper.succeed();
+    }
+
     /**
      * The map: what the server sends goes over the wire and back unchanged (the Shattered Plains overlay too, and only
      * once per world), and the map's teleport refuses a player who isn't on Roshar or in Shadesmar.

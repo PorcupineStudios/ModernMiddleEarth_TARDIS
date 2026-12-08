@@ -28,6 +28,9 @@ public final class SAClient {
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.stormlight_archive.map_teleport",
             KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORY);
 
+    /** Stonegrass in the hand and in menus: the Shattered Plains' grass colour (opaque ARGB). */
+    private static final int STONEGRASS_ITEM_TINT = 0xFF96A26C;
+
     public SAClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
@@ -37,6 +40,14 @@ public final class SAClient {
         MapNet.clientHandler = MapScreen::open;
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(ChullModel.LAYER, ChullModel::createLayer));
+        // stonegrass takes the biome's grass colour, as vanilla grass does (in the hand: the Shattered Plains' sage)
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) ->
+                e.register((state, level, pos, tint) -> level != null && pos != null
+                        ? net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos) : STONEGRASS_ITEM_TINT,
+                        com.porcupinestudios.stormlight.SAContent.STONEGRASS.get()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item e) ->
+                e.register((stack, tint) -> tint == 0 ? STONEGRASS_ITEM_TINT : -1,
+                        com.porcupinestudios.stormlight.SAContent.STONEGRASS.get()));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), ChullRenderer::new));
     }
