@@ -4,75 +4,75 @@
   "sockets": {
     "z_wheel_1": {
       "kind": "wheel",
-      "u": -0.3908,
-      "v": 0.1073,
-      "scale": 0.65
+      "u": -0.5391,
+      "v": 0.1477,
+      "scale": 0.95
     },
     "z_lever_1": {
       "kind": "notched_lever",
-      "u": -0.1208,
-      "v": 0.1073,
-      "scale": 0.65
+      "u": -0.1659,
+      "v": 0.1477,
+      "scale": 0.95
     },
     "z_lever_2": {
       "kind": "notched_lever",
-      "u": 0.1208,
-      "v": 0.1073,
-      "scale": 0.65
+      "u": 0.1659,
+      "v": 0.1477,
+      "scale": 0.95
     },
     "z_wheel_2": {
       "kind": "wheel",
-      "u": 0.3908,
-      "v": 0.1073,
-      "scale": 0.65
+      "u": 0.5391,
+      "v": 0.1477,
+      "scale": 0.95
     },
     "z_lever_3": {
       "kind": "notched_lever",
-      "u": -0.3174,
-      "v": 0.3503,
-      "scale": 0.65
+      "u": -0.4392,
+      "v": 0.4797,
+      "scale": 0.95
     },
     "z_lever_4": {
       "kind": "notched_lever",
-      "u": -0.1142,
-      "v": 0.3503,
-      "scale": 0.65
+      "u": -0.1587,
+      "v": 0.4797,
+      "scale": 0.95
     },
     "z_lever_5": {
       "kind": "notched_lever",
-      "u": 0.1097,
-      "v": 0.3503,
-      "scale": 0.845
+      "u": 0.1522,
+      "v": 0.4797,
+      "scale": 1.235
     },
     "land_switch": {
       "kind": "switch",
-      "u": 0.3255,
-      "v": 0.3503,
-      "scale": 0.65
+      "u": 0.4511,
+      "v": 0.4797,
+      "scale": 0.95
     },
     "y_lever_1": {
       "kind": "notched_lever",
-      "u": -0.2672,
-      "v": 0.5872,
-      "scale": 0.65
+      "u": -0.3628,
+      "v": 0.8028,
+      "scale": 0.95
     },
     "y_lever_2": {
       "kind": "notched_lever",
-      "u": -0.0891,
-      "v": 0.5872,
-      "scale": 0.65
+      "u": -0.1209,
+      "v": 0.8028,
+      "scale": 0.95
     },
     "y_lever_3": {
       "kind": "notched_lever",
-      "u": 0.0891,
-      "v": 0.5872,
-      "scale": 0.65
+      "u": 0.1209,
+      "v": 0.8028,
+      "scale": 0.95
     },
     "y_lever_4": {
       "kind": "notched_lever",
-      "u": 0.2672,
-      "v": 0.5872,
-      "scale": 0.65
+      "u": 0.3628,
+      "v": 0.8028,
+      "scale": 0.95
     }
   },
   "tiers": [

@@ -32,6 +32,9 @@ public final class ConsoleStyles {
         RESOLVERS.add(resolver);
     }
 
+    /** The part name of the console's body (with its rotor). */
+    public static final String BODY = "console/body";
+
     /** The part name of console panel {@code k} (0-5). */
     public static String panel(int k) {
         return "console/panel/" + k;

@@ -45,7 +45,7 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
     @Override
     public void render(ConsoleBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             int overlay) {
-        ConsoleModel model = ConsoleModel.get();
+        ConsoleModel model = ConsoleModel.get(be.style());
         float time = (be.getLevel() == null ? 0 : be.getLevel().getGameTime()) + partialTick;
         // the monitor glides round the rotor toward the angle it was last turned to
         float target = model.monitorTurn(be.monitorAngle());
@@ -57,7 +57,11 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
         boolean hasMonitor = be.shown().stream().anyMatch(c -> c.model().equals(Control.MONITOR));
 
         // the plain body, then the arches and rotor with the room's texture and their glowing bits
-        draw(model.part("body"), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PLAIN)), light);
+        ResourceLocation bodyTex = model.bodyTexture.orElse(PLAIN);
+        draw(model.part("body"), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(bodyTex)), light);
+        // a style's own rotor (glass and column) is drawn with its body texture; the glass glows through its glow map
+        ResourceLocation bodyGlow = ResourceLocation.fromNamespaceAndPath(bodyTex.getNamespace(),
+                bodyTex.getPath().replace(".png", "_glow.png"));
         for (int pass = 0; pass < 2; pass++) {
             boolean glow = pass == 1;
             int l = glow ? LightTexture.FULL_BRIGHT : light;
@@ -72,12 +76,14 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             // the rotor: the ceiling rings turn opposite ways, the column rises and falls inside the glass
             spin(model, "rotor_spinners", time * 0.6F, pose, solid, l);
             spin(model, "rotor_spinner_mid", -time * 0.9F, pose, solid, l);
+            ResourceLocation rotorTex = model.ownRotor ? glow ? bodyGlow : bodyTex : glow ? GLOW : TEXTURE;
             pose.pushPose();
             pose.translate(0, Math.sin(time * 0.08) * 0.12, 0);
-            draw(model.part("rotor_column"), pose, solid, l);
+            draw(model.part("rotor_column"), pose, model.ownRotor
+                    ? buffers.getBuffer(RenderType.entityCutoutNoCull(rotorTex)) : solid, l);
             pose.popPose();
-            VertexConsumer glass = buffers.getBuffer(glow ? RenderType.entityCutoutNoCull(GLOW)
-                    : RenderType.entityTranslucent(TEXTURE));
+            VertexConsumer glass = buffers.getBuffer(glow ? RenderType.entityTranslucent(rotorTex)
+                    : RenderType.entityTranslucent(rotorTex));
             draw(model.part("rotor_glass"), pose, glass, l);
         }
         // the small controls on the panels

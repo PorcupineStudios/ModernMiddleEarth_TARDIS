@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.block;
 
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
+import com.porcupinestudios.tardisrb.console.ConsoleStyles;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import java.util.ArrayList;
@@ -90,6 +91,8 @@ public final class ConsoleBlockEntity extends BlockEntity {
     private static final Set<ConsoleBlockEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
 
     private List<Shown> shown = new ArrayList<>();
+    /** The interior style the console's body is drawn in ({@code console/ConsoleStyles}, part {@code console/body}). */
+    private String style = "";
     private int dx;
     private int dy;
     private int dz;
@@ -139,8 +142,11 @@ public final class ConsoleBlockEntity extends BlockEntity {
             List<String> lines = tardis.isEmpty() ? List.of()
                     : ConsoleControls.readout(sl.getServer(), tardis.get(), be);
             Map<String, Float> vals = tardis.isEmpty() ? Map.of() : ConsoleControls.values(tardis.get());
-            if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)) {
+            String style = tardis.map(t -> ConsoleStyles.style(t, ConsoleStyles.BODY)).orElse("");
+            if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)
+                    || !style.equals(be.style)) {
                 be.shown = now;
+                be.style = style;
                 be.readout = new ArrayList<>(lines);
                 be.values = new HashMap<>(vals);
                 be.changed();
@@ -164,6 +170,11 @@ public final class ConsoleBlockEntity extends BlockEntity {
         synchronized (CLIENT) {
             CLIENT.remove(this);
         }
+    }
+
+    /** The interior style of the console's body ("" until the server says). */
+    public String style() {
+        return style;
     }
 
     public List<Shown> shown() {
@@ -312,6 +323,7 @@ public final class ConsoleBlockEntity extends BlockEntity {
             list.add(s.save());
         }
         tag.put("shown", list);
+        tag.putString("style", style);
         CompoundTag vals = new CompoundTag();
         values.forEach(vals::putFloat);
         tag.put("values", vals);
@@ -348,6 +360,7 @@ public final class ConsoleBlockEntity extends BlockEntity {
                 shown.add(Shown.load((CompoundTag) t));
             }
         }
+        style = tag.getString("style");
         values = new HashMap<>();
         CompoundTag vals = tag.getCompound("values");
         vals.getAllKeys().forEach(k -> values.put(k, vals.getFloat(k)));

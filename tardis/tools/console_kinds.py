@@ -253,7 +253,7 @@ def main():
             json.dump(bb, f, indent=1)
         kinds[c.id] = f"{STYLE}/{c.id}"
     style = {"_comment": "Made by tardis/tools/console_kinds.py. An interior style: one model per control kind.",
-             "name": "Create", "texture": TEXTURE, "glow_texture": GLOW, "kinds": kinds}
+             "name": "Create", "body": "create", "texture": TEXTURE, "glow_texture": GLOW, "kinds": kinds}
     with open(os.path.join(STYLES, STYLE + ".json"), "w") as f:
         json.dump(style, f, indent=2)
     fc.preview(KINDS).save(os.path.join(HERE, "console_kinds", f"{STYLE}_preview.png"))

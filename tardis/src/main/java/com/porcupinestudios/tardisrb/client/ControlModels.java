@@ -38,6 +38,8 @@ import org.joml.Vector4f;
 public final class ControlModels {
     private static final Map<String, Optional<Model>> LOADED = new HashMap<>();
     private static final Map<String, Map<String, String>> STYLES = new HashMap<>();
+    /** The key in a style's map under which its console body model is kept. */
+    private static final String BODY = "#body";
     /** The style kinds fall back to when a style lacks one (as the tuning's default). */
     public static final String FALLBACK_STYLE = "tardis_rb:create";
 
@@ -92,6 +94,18 @@ public final class ControlModels {
         return model == null ? Optional.empty() : get(model);
     }
 
+    /**
+     * The console body model ({@code assets/<ns>/console/<body>.json}) of an interior style: its {@code body}, else
+     * the fallback style's, else the Capaldi console.
+     */
+    public static String body(String style) {
+        String b = styleKinds(style.isEmpty() ? FALLBACK_STYLE : style).get(BODY);
+        if (b == null) {
+            b = styleKinds(FALLBACK_STYLE).get(BODY);
+        }
+        return b == null ? "tardis_rb:capaldi" : b;
+    }
+
     private static Map<String, String> styleKinds(String style) {
         return STYLES.computeIfAbsent(style, s -> {
             ResourceLocation id = ResourceLocation.parse(s);
@@ -104,6 +118,10 @@ public final class ControlModels {
                     String m = e.getValue().getAsString();
                     kinds.put(e.getKey(), m.contains(":") ? m : id.getNamespace() + ":" + m);
                 });
+                if (root.has("body")) {
+                    String b = root.get("body").getAsString();
+                    kinds.put(BODY, b.contains(":") ? b : id.getNamespace() + ":" + b);
+                }
             } catch (Exception e) {
                 TardisRB.LOG.error("Could not read the interior style {}", file, e);
             }

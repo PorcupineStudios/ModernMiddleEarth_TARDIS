@@ -53,7 +53,8 @@ STAIRS = {"frame_stairs": "frame", "floor_plate_stairs": "floor_plate"}
 SLABS = {"frame_slab": "frame"}
 INVISIBLE = ["collision_post", "collision_pillar", "console_hull", "core_casing", "repair_core"]
 # console_hull[part=i] stands at these cells round the console (0,0,0); its shape is in block/ConsoleHullBlock
-HULL_CELLS = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
+# 2026-12-08: the Create body is 3.6 blocks across, so the hull is the 5 x 5 ring round the console (z rows, then x)
+HULL_CELLS = [(x, z) for z in range(-2, 3) for x in range(-2, 3) if (x, z) != (0, 0)]
 DOOR = (0, 0, 8)
 DOOR_FILL = [(1, 0, 8), (1, 1, 8), (1, 2, 8), (0, 2, 8)]
 

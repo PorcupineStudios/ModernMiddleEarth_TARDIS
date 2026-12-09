@@ -5,56 +5,56 @@
     "rim": {
       "kind": "hero_lever",
       "u": 0.0,
-      "v": 0.1636,
-      "scale": 0.656
+      "v": 0.2319,
+      "scale": 0.969
     },
     "x_wheel_1": {
       "kind": "wheel",
-      "u": -0.2862,
-      "v": 0.4277,
-      "scale": 0.525
+      "u": -0.392,
+      "v": 0.598,
+      "scale": 0.775
     },
     "x_lever_1": {
       "kind": "notched_lever",
-      "u": -0.0877,
-      "v": 0.4277,
-      "scale": 0.525
+      "u": -0.1194,
+      "v": 0.598,
+      "scale": 0.775
     },
     "x_lever_2": {
       "kind": "notched_lever",
-      "u": 0.0877,
-      "v": 0.4277,
-      "scale": 0.525
+      "u": 0.1194,
+      "v": 0.598,
+      "scale": 0.775
     },
     "x_wheel_2": {
       "kind": "wheel",
-      "u": 0.2862,
-      "v": 0.4277,
-      "scale": 0.525
+      "u": 0.392,
+      "v": 0.598,
+      "scale": 0.775
     },
     "x_lever_3": {
       "kind": "notched_lever",
-      "u": -0.2375,
-      "v": 0.6335,
-      "scale": 0.525
+      "u": -0.322,
+      "v": 0.878,
+      "scale": 0.775
     },
     "x_lever_4": {
       "kind": "notched_lever",
-      "u": -0.086,
-      "v": 0.6335,
-      "scale": 0.525
+      "u": -0.1174,
+      "v": 0.878,
+      "scale": 0.775
     },
     "x_lever_5": {
       "kind": "notched_lever",
-      "u": 0.0823,
-      "v": 0.6335,
-      "scale": 0.683
+      "u": 0.112,
+      "v": 0.878,
+      "scale": 1.008
     },
     "relative_switch": {
       "kind": "switch",
-      "u": 0.2441,
-      "v": 0.6335,
-      "scale": 0.525
+      "u": 0.3317,
+      "v": 0.878,
+      "scale": 0.775
     }
   },
   "tiers": [

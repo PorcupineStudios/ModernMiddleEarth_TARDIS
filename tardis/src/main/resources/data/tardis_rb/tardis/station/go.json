@@ -5,26 +5,26 @@
     "rim": {
       "kind": "hero_lever",
       "u": 0.0,
-      "v": 0.2251,
-      "scale": 0.938
+      "v": 0.2934,
+      "scale": 1.25
     },
     "handbrake": {
       "kind": "lever",
-      "u": -0.1994,
-      "v": 0.5973,
-      "scale": 0.75
+      "u": -0.2739,
+      "v": 0.7731,
+      "scale": 1.0
     },
     "randomiser": {
       "kind": "button",
-      "u": 0.0141,
-      "v": 0.5973,
-      "scale": 0.75
+      "u": 0.0187,
+      "v": 0.7731,
+      "scale": 1.0
     },
     "fast_return": {
       "kind": "button",
-      "u": 0.2134,
-      "v": 0.5973,
-      "scale": 0.75
+      "u": 0.2927,
+      "v": 0.7731,
+      "scale": 1.0
     }
   },
   "tiers": [

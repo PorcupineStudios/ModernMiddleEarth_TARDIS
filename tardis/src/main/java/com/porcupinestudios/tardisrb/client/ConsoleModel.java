@@ -30,7 +30,7 @@ import org.joml.Vector3f;
  */
 public final class ConsoleModel {
     private static final ResourceLocation FILE = TardisRB.id("console/capaldi.json");
-    private static ConsoleModel loaded;
+    private static final Map<String, ConsoleModel> LOADED = new HashMap<>();
 
     /** One quad: four vertices of x y z u v, and its normal. */
     public record Quad(float[][] v, float[] n) {}
@@ -48,6 +48,9 @@ public final class ConsoleModel {
     public static final String MONITOR = "screen_1";
 
     public final Map<String, List<Quad>> parts = new HashMap<>();
+    /** The body's texture (a style's own; empty = the plain Capaldi one) and whether the rotor uses it too. */
+    public final Optional<ResourceLocation> bodyTexture;
+    public final boolean ownRotor;
     public final Map<String, ControlPart> controls = new HashMap<>();
     /** The time rotor's axis (x, z) from the block's corner. */
     public final float pivotX;
@@ -90,6 +93,9 @@ public final class ConsoleModel {
                 panels.add(new Panel(vec(p, "origin"), vec(p, "right"), vec(p, "normal"), vec(p, "down")));
             }
         }
+        bodyTexture = root.has("body_texture")
+                ? Optional.of(ResourceLocation.parse(root.get("body_texture").getAsString())) : Optional.empty();
+        ownRotor = root.has("own_rotor") && root.get("own_rotor").getAsBoolean();
         JsonObject mon = root.has("monitor") ? root.getAsJsonObject("monitor") : new JsonObject();
         monitorTilt = mon.has("tilt") ? mon.get("tilt").getAsFloat() : 0;
         monitorLift = mon.has("lift") ? mon.get("lift").getAsFloat() : 0;
@@ -227,21 +233,33 @@ public final class ConsoleModel {
         return out;
     }
 
-    /** The models, loading them if needed; empty if the file is missing or broken (logged once). */
+    /** The Capaldi console's models (the console room's ceiling rings, arches and monitor live there too). */
     public static ConsoleModel get() {
-        if (loaded == null) {
-            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(FILE)) {
-                loaded = new ConsoleModel(JsonParser.parseReader(r).getAsJsonObject());
+        return load(FILE.toString());
+    }
+
+    /** The body model of an interior style ({@code body} in its style file; see {@link ControlModels#body}). */
+    public static ConsoleModel get(String style) {
+        return load(ControlModels.body(style));
+    }
+
+    /** The models, loading them if needed; empty if the file is missing or broken (logged once). */
+    private static ConsoleModel load(String id) {
+        return LOADED.computeIfAbsent(id, k -> {
+            ResourceLocation rl = ResourceLocation.parse(k);
+            ResourceLocation file = rl.getPath().endsWith(".json") ? rl
+                    : ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), "console/" + rl.getPath() + ".json");
+            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
+                return new ConsoleModel(JsonParser.parseReader(r).getAsJsonObject());
             } catch (Exception e) {
-                TardisRB.LOG.error("Could not read the console model {}", FILE, e);
-                loaded = new ConsoleModel(new JsonObject());
+                TardisRB.LOG.error("Could not read the console model {}", file, e);
+                return new ConsoleModel(new JsonObject());
             }
-        }
-        return loaded;
+        });
     }
 
     /** Forgets the models so the next frame reads them again (after a resource reload). */
     public static void reset() {
-        loaded = null;
+        LOADED.clear();
     }
 }

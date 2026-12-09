@@ -5,32 +5,32 @@
     "rim": {
       "kind": "hero_dial",
       "u": 0.0,
-      "v": 0.2046,
-      "scale": 0.656
+      "v": 0.2925,
+      "scale": 0.969
     },
     "time_drums": {
       "kind": "drums",
-      "u": -0.2008,
-      "v": 0.5343,
-      "scale": 0.525
+      "u": -0.2773,
+      "v": 0.7554,
+      "scale": 0.775
     },
     "time_unit_dial": {
       "kind": "dial",
-      "u": 0.0656,
-      "v": 0.5343,
-      "scale": 0.525
+      "u": 0.0969,
+      "v": 0.7554,
+      "scale": 0.775
     },
     "time_lever": {
       "kind": "lever",
-      "u": 0.2664,
-      "v": 0.5343,
-      "scale": 0.525
+      "u": 0.3742,
+      "v": 0.7554,
+      "scale": 0.775
     },
     "telepathic_circuits": {
       "kind": "button",
       "u": 0.0,
-      "v": 0.7352,
-      "scale": 0.525
+      "v": 1.0282,
+      "scale": 0.775
     }
   },
   "tiers": [

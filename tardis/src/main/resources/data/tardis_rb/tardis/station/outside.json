@@ -5,38 +5,38 @@
     "rim": {
       "kind": "hero_wheel",
       "u": 0.0,
-      "v": 0.1334,
-      "scale": 0.844
+      "v": 0.1838,
+      "scale": 1.219
     },
     "facing_compass": {
       "kind": "dial",
-      "u": -0.2709,
-      "v": 0.4191,
-      "scale": 0.675
+      "u": -0.3647,
+      "v": 0.5743,
+      "scale": 0.975
     },
     "phase_key": {
       "kind": "switch",
-      "u": -0.0453,
-      "v": 0.4191,
-      "scale": 0.675
+      "u": -0.0566,
+      "v": 0.5743,
+      "scale": 0.975
     },
     "phase_lever": {
       "kind": "lever",
-      "u": 0.1423,
-      "v": 0.4191,
-      "scale": 0.675
+      "u": 0.1967,
+      "v": 0.5743,
+      "scale": 0.975
     },
     "thrusters": {
       "kind": "switch",
-      "u": 0.33,
-      "v": 0.4191,
-      "scale": 0.675
+      "u": 0.45,
+      "v": 0.5743,
+      "scale": 0.975
     },
     "flight_yoke": {
       "kind": "lever",
       "u": 0.0,
-      "v": 0.6969,
-      "scale": 0.675
+      "v": 0.9533,
+      "scale": 0.975
     }
   },
   "tiers": [

@@ -28,8 +28,9 @@ KINDS = os.path.join(RES, "assets", "tardis_rb", "console", "controls", "create"
 LANG = os.path.join(RES, "assets", "tardis_rb", "lang", "en_us.json")
 OUT = os.path.join(HERE, "console_stations")
 
-# the panel (the Capaldi body for now): outer edge 1.31 blocks from the rotor axis, top 21.6 degrees, 0.84 deep
-APOTHEM, SLOPE, DEPTH, MARGIN = 1.31, 21.6, 0.84, 0.06
+# the panel (the Create body, tools/create_console.py): outer edge 1.8 blocks from the rotor axis, 21.6 degrees,
+# 1.34 deep (2026-12-08: "Bigger console, about 3.6 blocks"; the Capaldi body was 1.31 and 0.84)
+APOTHEM, SLOPE, DEPTH, MARGIN = 1.8, 21.6, 1.3444, 0.08
 GAP, ROW_GAP = 0.04, 0.05
 MIN_SCALE = 0.3
 

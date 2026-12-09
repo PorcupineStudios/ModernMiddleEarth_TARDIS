@@ -17,8 +17,14 @@ Read when: the console block/renderer, console controls (data `tardis/control/`)
     the Create style; each model names its own texture. Kinds: `tools/console_kinds.py` (13 Create kinds, preview
     `tools/console_kinds/create_preview.png`). Moves to the shared API in plan phase 4.
   - Monitor readout follows the stations (home side 1 = X). `tools/console_layout.py` is retired (it would delete
-    the station controls). Still on the Capaldi body (controls at 0.45-0.75 scale): the bigger Create body is next
-    (chosen 2026-12-08: about 3.6 blocks across; `APOTHEM`/`DEPTH` in `console_stations.py`).
+    the station controls).
+  - **Bigger Create body** (chosen 2026-12-08: "Bigger console, about 3.6 blocks"): `tools/create_console.py` writes
+    `console/create.json` (body, own rotor glass/column with `body_texture` `textures/entity/console/create.png`,
+    panels 1.8 out, 1.34 deep, rim lip at y 0.98; ceiling rings, arches and monitor copied from capaldi.json). The
+    style file's `body` picks it; `ConsoleBlockEntity.style` (synced, `ConsoleStyles.BODY`) tells the client which.
+    Hull: 24 `console_hull` cells (5 x 5 ring, apothem 1.74, 16 px) in `capaldi.py` and `ConsoleHullBlock`;
+    `ConsoleLayout.RADIUS` 2.2. Controls now stand at 0.7-1.0 scale. Pictures without the game:
+    `tools/console_preview.py` -> `tools/console_stations/preview_*.png`. Untried in a real client.
 
 - **2026-11-08: blank slate + themed sides** (Aaron: "a plain texture ... a blank slate for us to add the controls on
   top ... hit boxes that are WAILA compatible"; "each side of the console should have a theme and the monitor should

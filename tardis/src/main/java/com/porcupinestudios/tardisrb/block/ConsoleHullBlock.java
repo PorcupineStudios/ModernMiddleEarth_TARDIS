@@ -8,26 +8,41 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The console's body is wider than its block (about 2.6 blocks across, Aaron 2026-11-04), so these invisible blocks
- * stand in the eight cells round it, each holding its share of the console's hexagon, 1.2 blocks tall. {@code part}
+ * The console's body is wider than its block (the Create body is 3.6 blocks across, 2026-12-08; the Capaldi one was
+ * 2.6), so these invisible blocks stand in the 24 cells of the 5 x 5 square round it, each holding its share of the
+ * console's hexagon up to the rim. {@code part}
  * picks the cell ({@link #CELLS}, the same order as {@code tools/capaldi.py}'s HULL_CELLS). The console block itself
  * uses {@link #shape(int, int)} for the middle cell.
  */
 public final class ConsoleHullBlock extends CollisionOnlyBlock {
     /** The cells round the console block (x, z offsets), in {@code part} order. */
-    public static final int[][] CELLS = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+    public static final int[][] CELLS = cells();
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, CELLS.length - 1);
     /** The hexagon's centre (the time rotor's axis) from the console block's corner, its apothem and height. */
     private static final double CX = 0.5;
     private static final double CZ = 0.25;
-    private static final double APOTHEM = 1.12;
-    private static final int HEIGHT_PX = 19;
+    private static final double APOTHEM = 1.74;
+    private static final int HEIGHT_PX = 16;
     private static final VoxelShape[] SHAPES = new VoxelShape[CELLS.length];
 
     static {
         for (int i = 0; i < CELLS.length; i++) {
             SHAPES[i] = shape(CELLS[i][0], CELLS[i][1]);
         }
+    }
+
+    /** The 5 x 5 square round the console block without its middle, z rows then x (as tools/capaldi.py). */
+    private static int[][] cells() {
+        int[][] out = new int[24][];
+        int i = 0;
+        for (int z = -2; z <= 2; z++) {
+            for (int x = -2; x <= 2; x++) {
+                if (x != 0 || z != 0) {
+                    out[i++] = new int[] {x, z};
+                }
+            }
+        }
+        return out;
     }
 
     public ConsoleHullBlock(Properties properties) {
