@@ -254,8 +254,6 @@
   "tardis_rb.control.room_info": "Room Plan Check",
   "tardis_rb.control.charge_gauge": "Charge Gauge",
   "tardis_rb.control.rooms_gauge": "Rooms Gauge",
-  "block.tardis_rb.porthole": "Porthole",
-  "block.tardis_rb.cog_medallion": "Cog Medallion",
-  "block.tardis_rb.firebox": "Firebox Door",
-  "block.tardis_rb.exterior_window": "Exterior Window"
+  "block.tardis_rb.exterior_window": "Exterior Window",
+  "block.tardis_rb.exterior_window_small": "Small Exterior Window"
 }

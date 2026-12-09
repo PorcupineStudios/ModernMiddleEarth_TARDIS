@@ -96,8 +96,12 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             int l = glow ? LightTexture.FULL_BRIGHT : light;
             VertexConsumer solid = buffers.getBuffer(glow ? RenderType.eyes(GLOW) : RenderType.entityCutoutNoCull(TEXTURE));
             boolean shell = be.value("no_shell") == 0;
+            // a console with its own texture (Create) draws its own shell on it (2026-12-09: the dome framework)
+            VertexConsumer shellVc = model.ownRotor
+                    ? buffers.getBuffer(glow ? RenderType.eyes(bodyGlow) : RenderType.entityCutoutNoCull(bodyTex))
+                    : solid;
             if (shell) {
-                draw(model.part("arches"), pose, solid, l);
+                draw(model.part("arches"), pose, shellVc, l);
             }
             if (hasMonitor) {
                 pose.pushPose();
@@ -107,8 +111,8 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             }
             // the rotor: the ceiling rings turn opposite ways, the column rises and falls inside the glass
             if (shell) {
-                spin(model, "rotor_spinners", time * 0.6F, pose, solid, l);
-                spin(model, "rotor_spinner_mid", -time * 0.9F, pose, solid, l);
+                spin(model, "rotor_spinners", time * 0.6F, pose, shellVc, l);
+                spin(model, "rotor_spinner_mid", -time * 0.9F, pose, shellVc, l);
             }
             ResourceLocation rotorTex = model.ownRotor ? glow ? bodyGlow : bodyTex : glow ? GLOW : TEXTURE;
             pose.pushPose();

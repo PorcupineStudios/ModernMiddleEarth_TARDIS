@@ -19,7 +19,8 @@ middle console a vacuum tube. make everything shader compatible"; and docs/plans
   - Shaders: plain cuboid quads with real normals, cutout for solids, one translucent pass for the glass, and every
     glowing bit its own emissive part drawn as RenderType.eyes (client/ConsoleRenderer).
 
-The ceiling rings, arches and monitor are the console room's, copied from console/capaldi.json (tools/capaldi.py).
+The monitor is copied from console/capaldi.json (tools/capaldi.py); the shell (arches, rotor_spinners,
+rotor_spinner_mid) is the steampunk dome framework of framework().
 
 Writes:
   assets/tardis_rb/console/create.json                 the body (ConsoleModel format)
@@ -537,6 +538,86 @@ def tube(machines, parts, emissive):
     return glass, solid
 
 
+def framework(machines, parts):
+    """The Create console's own shell in place of the Capaldi arches (Kayla, 2026-12-09: "remove capaldi arcs but a
+    steampunk dome-framework could be cool"): four riveted iron ribs, brass-edged, standing on the lower deck round
+    the platform's corners and curving in over the console to a copper crown ring round the tube's lead; a brass ring
+    girdles them overhead (above the tallest player on the platform), with a cog at each joint. Turning slowly
+    inside: a tilted armillary ring (rotor_spinners) and the crown cog (rotor_spinner_mid)."""
+    out = []
+    r0, y0, yk, top, rc = 5.4, -3.0, 1.0, 6.0, 1.3
+    profile = [(r0, y0), (r0, yk - 1.5), (r0, yk)]
+    for i in range(1, 11):
+        th = math.radians(9 * i)
+        profile.append((rc + (r0 - rc) * math.cos(th), yk + (top - yk) * math.sin(th)))
+    ring_y, ring_r = None, None
+    for k in range(4):
+        ang = math.radians(45 + 90 * k)
+        radial = [math.cos(ang), 0, math.sin(ang)]
+        tang = [-math.sin(ang), 0, math.cos(ang)]
+
+        def at(r, y):
+            return [PIVOT[0] + radial[0] * r, y, PIVOT[2] + radial[2] * r]
+        for j in range(len(profile) - 1):
+            a, b = at(*profile[j]), at(*profile[j + 1])
+            d = sub(b, a)
+            ln = math.sqrt(dot(d, d))
+            n = norm(d)
+            inward = norm(cross(tang, n))        # across the rib, in the plane of the rib
+            c = [(a[i] + b[i]) / 2 for i in range(3)]
+            out += cuboid(c, tang, inward, n, 0.085, 0.065, ln / 2 + 0.012, "iron")
+            for s in (-1, 1):                    # brass flanges on both sides
+                out += cuboid(add(c, tang, s * 0.095), tang, inward, n, 0.012, 0.08, ln / 2 + 0.012, "brass_dark")
+            if j % 2 == 1:                       # rivets on the face toward the room's middle
+                out += cuboid(add(c, inward, -0.075), tang, inward, n, 0.025, 0.012, 0.025, "brass_light")
+        foot = at(r0, y0 + 0.08)
+        out += cuboid(foot, tang, radial, Y, 0.2, 0.2, 0.08, "brass")
+        out += cuboid(add(foot, Y, 0.2), tang, radial, Y, 0.13, 0.13, 0.14, "brass_dark")
+        # where the brass ring meets the rib: a cog in the rib's plane
+        th = math.radians(36)
+        ring_r, ring_y = rc + (r0 - rc) * math.cos(th), yk + (top - yk) * math.sin(th)
+        out += cog(at(ring_r - 0.02, ring_y), radial, Y, tang, 0.34, 0.06, 10, "brass")
+    # the brass ring
+    n = 32
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        p0 = [PIVOT[0] + ring_r * math.cos(a0), ring_y, PIVOT[2] + ring_r * math.sin(a0)]
+        p1 = [PIVOT[0] + ring_r * math.cos(a1), ring_y, PIVOT[2] + ring_r * math.sin(a1)]
+        d = sub(p1, p0)
+        c = [(p0[k] + p1[k]) / 2 for k in range(3)]
+        t = norm(d)
+        out += cuboid(c, t, Y, norm(cross(t, Y)), math.sqrt(dot(d, d)) / 2 + 0.01, 0.05, 0.03, "brass")
+    # the crown: a copper ring round the lead where the ribs meet
+    for i in range(16):
+        a0, a1 = 2 * math.pi * i / 16, 2 * math.pi * (i + 1) / 16
+        p0 = [PIVOT[0] + rc * math.cos(a0), top, PIVOT[2] + rc * math.sin(a0)]
+        p1 = [PIVOT[0] + rc * math.cos(a1), top, PIVOT[2] + rc * math.sin(a1)]
+        d = sub(p1, p0)
+        c = [(p0[k] + p1[k]) / 2 for k in range(3)]
+        t = norm(d)
+        out += cuboid(c, t, Y, norm(cross(t, Y)), math.sqrt(dot(d, d)) / 2 + 0.01, 0.09, 0.07, "copper")
+    parts["arches"] = out
+    # a tilted armillary ring turning inside the dome, and the crown cog turning the other way
+    arm = []
+    tilt = math.radians(22)
+    rr, cy = 3.0, 4.9
+    for i in range(36):
+        a0, a1 = 2 * math.pi * i / 36, 2 * math.pi * (i + 1) / 36
+
+        def pt(a):
+            x, z = rr * math.cos(a), rr * math.sin(a)
+            return [PIVOT[0] + x, cy + z * math.sin(tilt), PIVOT[2] + z * math.cos(tilt)]
+        p0, p1 = pt(a0), pt(a1)
+        d = sub(p1, p0)
+        c = [(p0[k] + p1[k]) / 2 for k in range(3)]
+        t = norm(d)
+        up = [0, math.cos(tilt), -math.sin(tilt)]
+        arm += cuboid(c, t, up, norm(cross(t, up)), math.sqrt(dot(d, d)) / 2 + 0.01, 0.025, 0.06, "brass_dark")
+    parts["rotor_spinners"] = arm
+    parts["rotor_spinner_mid"] = cog([PIVOT[0], top + 0.1, PIVOT[2]], X, Z, Y, 0.75, 0.08, 16, "brass",
+                                     spokes=True)
+
+
 def main():
     capaldi = json.load(open(os.path.join(ASSETS, "console", "capaldi.json")))
     fr = frames()
@@ -545,8 +626,8 @@ def main():
     glass, solid = tube(machines, parts, emissive)
     parts["body"] += solid
     parts["rotor_glass"] = glass
-    for keep in ("rotor_spinners", "rotor_spinner_mid", "arches", "ctl_screen_1"):
-        parts[keep] = capaldi["parts"][keep]
+    parts["ctl_screen_1"] = capaldi["parts"]["ctl_screen_1"]
+    framework(machines, parts)
     panels = [{k: [round(x, 5) for x in f[k]] for k in ("origin", "right", "normal", "down")} for f in fr]
     for m in machines:
         for k in ("pivot", "axis", "move"):

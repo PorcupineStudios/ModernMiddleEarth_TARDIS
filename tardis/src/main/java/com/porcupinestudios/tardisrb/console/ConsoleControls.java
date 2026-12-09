@@ -791,6 +791,11 @@ public final class ConsoleControls {
         return out;
     }
 
+    /** The values that come from the room, not a TARDIS: {@code no_shell}. */
+    public static Map<String, Float> roomValues() {
+        return Map.of("no_shell", TardisContent.tuning().interior().consoleShell() ? 0F : 1F);
+    }
+
     /** What gauges show, 0..1 of full: {@code charge} (of the cap) and {@code rooms} (used of the room cap). */
     public static Map<String, Float> values(TardisRecord tardis) {
         long cap = Unlocks.chargeCap(tardis);

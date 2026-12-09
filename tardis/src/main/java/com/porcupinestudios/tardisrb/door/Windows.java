@@ -167,9 +167,8 @@ public final class Windows {
                 break;
             }
             BlockState state = interior.getBlockState(p);
-            if (state.getBlock() instanceof ExteriorWindowBlock && state.getValue(ExteriorWindowBlock.PART)
-                    == ExteriorWindowBlock.MIDDLE && state.getValue(ExteriorWindowBlock.FACING).getAxis()
-                    .isHorizontal()) {
+            if (state.getBlock() instanceof ExteriorWindowBlock w && state.getValue(ExteriorWindowBlock.PART)
+                    == w.middle() && state.getValue(ExteriorWindowBlock.FACING).getAxis().isHorizontal()) {
                 out.add(p.immutable());
             }
         }
@@ -204,7 +203,10 @@ public final class Windows {
         Vec3 dest = Vec3.atBottomCenterOf(box).add(0, t.height(), 0)
                 .add(Vec3.atLowerCornerOf(look.getNormal()).scale(t.out()));
         portal.setOriginPos(origin);
-        portal.setOrientationAndSize(Doors.axisW(d), new Vec3(0, 1, 0), t.size(), t.size());
+        // as wide as the picture's glass: size is the share of the picture (its corners hide behind the ring)
+        double across = t.size() * (interior.getBlockState(p).getBlock() instanceof ExteriorWindowBlock w ? w.size()
+                : 1);
+        portal.setOrientationAndSize(Doors.axisW(d), new Vec3(0, 1, 0), across, across);
         PortalAPI.setPortalTransformation(portal, world.dimension(), dest, Doors.rotation(d, look), 1.0);
         portal.portalTag = TAG;
         portal.setTeleportable(false);

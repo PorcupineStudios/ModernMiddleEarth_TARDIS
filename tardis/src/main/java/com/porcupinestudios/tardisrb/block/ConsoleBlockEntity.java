@@ -145,7 +145,9 @@ public final class ConsoleBlockEntity extends BlockEntity {
             Optional<TardisRecord> tardis = Interiors.at(sl, pos);
             List<String> lines = tardis.isEmpty() ? List.of()
                     : ConsoleControls.readout(sl.getServer(), tardis.get(), be);
-            Map<String, Float> vals = tardis.isEmpty() ? Map.of() : ConsoleControls.values(tardis.get());
+            // a console outside a TARDIS (a test or a placed room) still follows the room tuning (no_shell)
+            Map<String, Float> vals = tardis.isEmpty() ? ConsoleControls.roomValues()
+                    : ConsoleControls.values(tardis.get());
             String style = tardis.map(t -> ConsoleStyles.style(t, ConsoleStyles.BODY)).orElse("");
             if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)
                     || !style.equals(be.style)) {
