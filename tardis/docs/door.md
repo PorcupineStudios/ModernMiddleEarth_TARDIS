@@ -60,13 +60,14 @@ Read when: the doors, Immersive Portals, portals for space.
   `client/TardisBodyRenderer.keepDoorway` also puts the box's door portal (tag `tardis_rb:door`, within 3 blocks) on
   the box as drawn, each frame.
 - **Exterior windows** (Kayla 2026-12-09: "windows that link to the exterior's windows"): `door/Windows`. Every
-  `exterior_window` (a 3 x 3 porthole picture round a recess, `block/ExteriorWindowBlock`, a PanelBlock, FACING =
-  into the room; its middle piece, part 4) in the console room's structure box gets a one-way portal (not teleportable, not interactable, no cross-portal
+  `exterior_window` (5 x 5, and `exterior_window_small` 3 x 3: a porthole picture in Create's casing style round a recess,
+  `block/ExteriorWindowBlock`, a PanelBlock, FACING = into the room; its middle piece) in the console room's structure box gets a one-way portal (not teleportable, not interactable, no cross-portal
   collision, tag `tardis_rb:window`) set `depth` into the block, while the box stands landed (location, not in the
   vortex, not loose, police box block present). It looks out of the box from `height` above its floor and `out` from
   its middle, on the side that matches the window's wall: the room is turned by the steps that take "looking into
   the interior door" to the box's front (`Windows.outward`). Synced every `check_ticks`; the module data
   `tardis_rb:windows` keeps where the box was (`at`, with the plot, so a rebuild moves them) and the portal ids;
   unlisted ones loaded from disk are dropped. Tuning `door.windows` (off in code, on in `main.json`; `max` 16).
-  The Create room has 11; the view is `size` 2.0 across, its corners hidden behind the ring. In flight the lit glass behind the recess shows. Test: `DoorTests.exteriorWindowsLook...`.
+  The Create room has 3 (the down-facing oculus gets none yet); the view is `size` (0.8) of the picture across, its
+  corners hidden behind the ring. In flight the lit glass behind the recess shows. Test: `DoorTests.exteriorWindowsLook...`.
   Untried in a client: each visible window is a world render for Immersive Portals, so watch the frame rate.

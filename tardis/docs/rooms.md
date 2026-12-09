@@ -20,19 +20,16 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
 - Built from the Repairs & research screen (kind ROOM, "Build") or `/tardis room <id>`.
 - Tests: `gametest/RoomTests` (builds 20 blocks above a test platform), and the CI "TARDIS world" check adds a library
   in the real interior dimension.
-- **Create console room** (Kayla 2026-12-09, `tools/create_room.py` -> `structure/interior/console_room_create.nbt`;
-  rebuilt the same day to the targets in `docs/plans/console-room-research.md` and her "very loose inspiration"
-  (portholes, a ribbed dome, a stoked boiler, gratings), then with flat walls after "i dont like the blocks. maybe
-  they should be multi-block textures"). A hall 19 x 18 (|x| <= 9, z -10..7) under a dome (apex y 17; structure
-  31 x 22 x 26, same corner and anchors as the Capaldi room). 11 bays between brass pilasters (brackets under the
-  gallery), each with 3 x 3 pictures: a cog medallion on the deck (not in front of a hallway), an `exterior_window`
-  at eye height on the platform, portholes on the gallery and above the catwalk. Levels: deck (-4), platform (-1),
-  gallery (4, 2 deep, flying stair off the platform's north-west corner), catwalk (8, brass ladder on the east wall).
-  Copper boiler towers in three corners; the north-east corner opens into the engineer's nook (boiler, 3 x 2
-  firebox, pipes). Eight dome ribs, a 3 x 3 porthole oculus facing down, the tube's lead on a hub hung by a chain;
-  four lit cogs in the deck floor. Pictures: `block/PanelBlock` (FACING, PART row by row from the top left as you
-  look at it), art and models from `tools/create_room_blocks.py`. `check()` keeps the frame (console, hull, grating,
-  core, door, spawn, hallway ends) and fails on a working Create block. Kinetic Port bay at 0,-3,-3. Not the default
-  yet: tuning `interior.room` = `tardis_rb:interior/console_room_create` with `interior.console_shell` false.
-  Pictures of the room: `tools/create_room_preview.py` (flat-shaded, panel textures sampled; not the game).
-  Measured with `tools/room_feel.py` (gratings and stairs count as floor).
+- **Create console room** (Kayla 2026-12-09, `tools/create_room.py` -> `structure/interior/console_room_create.nbt`).
+  Third version after "nothing blends well. it is VERY repetitive" and "the cartoon art sucks": Create's own
+  decorative blocks in one palette (weathered iron walls on an industrial iron base, copper casing trim, railway
+  casing, a copper-tile dome weathering from copper at the rim to verdigris at the crown) and one centrepiece per
+  wall: a 5 x 5 exterior window north, a boiler bay set into the east wall (two copper boilers, fireboxes of iron
+  bars over magma, lanterns), the gallery stair west, the door between two 3 x 3 exterior windows south. Gallery of
+  grille plate round west, south and east (y 4); its bars join round corners (a bar wherever an 8-neighbour is open
+  floor). Chandelier of lanterns on chains; oculus = a small exterior window facing down. Hall 19 x 18, dome apex
+  y 17 (31 x 22 x 26). `check()` keeps the frame and fails on a working Create block. Kinetic Port bay at 0,-3,-3.
+  Not the default yet: tuning `interior.room` = `tardis_rb:interior/console_room_create`. Judge it from real game
+  screenshots: `python3 tardis/tools/room_shots.py` (headless client, places the structure in a test world, shots
+  in `tools/create_room/in_game/`); the flat renders of `create_room_preview.py` hid how textures sit together.
+  Lessons: Create's brass casing is mostly dark planks (reads as wood stripes); stepped domes can't carry ribs.

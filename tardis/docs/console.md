@@ -169,3 +169,9 @@ shader compatible"; measured targets in `docs/plans/console-feel.md`.
 - Style-special controls (2026-12-08) were briefly a `style` socket on the Go panel; Kayla moved them off the console
   the same day ("a Tardis to have all of these ... store them somewhere else"): they are TARDIS systems installed
   around the repair core (`docs/plans/console-redesign.md` 5b). Empty sockets take their name from `socket=`.
+- **Shell** (2026-12-09): `arches`, `rotor_spinners`, `rotor_spinner_mid` are the console style's own shell, drawn
+  while tuning `interior.console_shell` is true (value `no_shell`, synced even for a console outside a TARDIS). A
+  style with its own texture (`own_rotor`) draws its shell on it. The Create shell is a steampunk dome framework
+  (Kayla: "remove capaldi arcs but a steampunk dome-framework could be cool"): four riveted iron ribs from the deck
+  round the platform's corners to a copper crown, a brass ring with cogs at the joints above the tallest player, a
+  tilted armillary ring and a crown cog turning (`create_console.py framework()`).
