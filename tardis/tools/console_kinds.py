@@ -297,6 +297,29 @@ for r in range(4):
  .part("screen", (0, 0, 0), box((-5.4, B, -3.4), (5.4, B + 0.4, 3.4), "glow_blue"))
  .action("screen", "toggle", 4, {}, lit={"screen": "on"}))
 
+# ---------------------------------------------------------------- the style's own special control
+# Every interior style fills the "style" socket (Go panel) with its own special control (Kayla 2026-12-08: "each
+# style of Tardis has a special feature"; docs/plans/console-redesign.md, section 5b). The Create one is the
+# Kinetic Governor: a flyball governor lying along the slope, its spindle turned by a Create shaft fed into the
+# console's foot; the balls fly out as the speed rises. Not wired to anything yet.
+gov = kind("style", "Kinetic Governor", "The Create style's special control: a flyball governor lying along the "
+           "slope that couples the TARDIS to Create rotation (planned; the socket is reserved).")
+gov.part("base", (0, 0, 0),
+         box((-1.4, B, -9.0), (1.4, B + 2.6, -7.2), "brass_dark"), box((-1.4, B, 7.2), (1.4, B + 2.6, 9.0),
+                                                                       "brass_dark"),
+         box((-5.6, B, -6.4), (5.6, B + 0.4, 6.4), "brass"),
+         *[pip(x, z, "brass_light", 0.6) for x in (-5.0, 5.0) for z in (-5.8, 5.8)],
+         box((-6.2, B, 7.8), (-4.4, B + 0.9, 9.0), "copper"))
+gov.part("spindle", (0, B + 1.8, 0), box((-0.5, B + 1.3, -8.4), (0.5, B + 2.3, 8.4), "iron"),
+         *cog(0, B + 1.8, 6.4, 2.6, "z", colour="brass", hub="iron", teeth=10, thick=0.8),
+         box((-0.9, B + 0.9, -2.0), (0.9, B + 2.7, -0.4), "brass_light"),
+         box((-3.6, B + 1.5, -1.6), (3.6, B + 2.1, -1.0), "brass"),
+         box((-4.8, B + 0.7, -2.4), (-2.6, B + 2.9, -0.2), "copper"), box((2.6, B + 0.7, -2.4), (4.8, B + 2.9, -0.2),
+                                                                          "copper"),
+         box((-0.9, B + 0.9, 1.6), (0.9, B + 2.7, 3.2), "brass_light"))
+gov.part("lamp", (0, 0, 0), *lamp(-5.3, 3.6, "glow_amber", 1.0))
+gov.action("spindle", "spin", 12, {"spindle": {"axis": "z", "turn": 360}})
+
 
 def main():
     os.makedirs(MODELS, exist_ok=True)

@@ -104,6 +104,39 @@ All numbers (slot counts, error band, ritual length, which conditions) are data.
   its assets are all rights reserved, so nothing is copied from its jar.
 - It ships in the TARDIS mod as style `tardis_rb:create`. Middle-earth, standard and Rosharan styles come later.
 
+## 5b. The style's special control (Kayla, 2026-12-08: "reserve a spot for a 'TARDIS style' special control. so each style of Tardis has a special feature")
+One socket, `style` on the Go panel (behind the two levers), belongs to the interior style: each style supplies the
+control's model (kind `style` in its style file) and its feature. Reserved now: a blanking plate until a feature is
+built. Plan for wiring it: a server data file per style names its special control (`tardis/style/<style>.json`:
+`{"special": "tardis_rb:kinetic_governor"}`), the Go station's tiers put that control in the socket once the panel
+is repaired in that style, and the feature's numbers live in data. Each feature has the same three tiers as every
+control (hard, easy, overpowered) and a cost or risk, so it is a reason to choose a style, not a free bonus.
+
+**Create: the Kinetic Governor.** A flyball governor lying along the slope, its spindle driven by a Create shaft fed
+into the console's foot (the pedestal machinery already turns). The balls fly out as the speed rises.
+- Tier 1: rotation charges the TARDIS (stress units to time energy, rate in data), so a water wheel or windmill
+  farm can fuel it.
+- Tier 2, Overdrive: engaged in the vortex, the network's stress replaces fuel and steadies the flight. Too little
+  stress stalls it; too much overspeeds the governor and jams it (instability spike, cooldown).
+- Tier 3: reverse it, so the parked TARDIS becomes a power source for the room's machines (through the API's power
+  providers).
+
+**Middle-earth: the Palantir.** A seeing-stone in a carved cradle set into the panel.
+- Tier 1: look through it before a jump to see the landing spot from above (a still view), so blind landings stop.
+- Tier 2: the view shows who holds the area: faction banners, hostile or friendly, from the LOTR port's data.
+- Tier 3: scry any player or waypoint you have seen.
+- Risk: every look feeds "the Eye". Past a threshold the next landing gets a hostile welcome (an ambush from the
+  enemy faction of your alignment) and the stone needs time to clear.
+
+**Roshar: the Fabrial Lattice.** Ten gem sockets in a lattice of brass, one per Essence; gems are infused by leaving
+the TARDIS out in a highstorm and go dun as they are spent.
+- Tier 1, Oathgate marks: mark up to ten landing places; spend an infused gem to jump between marks instantly,
+  with no vortex and no fuel.
+- Tier 2, Lashing: spend Stormlight to lash the TARDIS (the gravity tilt system already exists): hover, fall
+  sideways, or land on walls and ceilings.
+- Tier 3, Stormwall riding: launch into a highstorm and ride the stormwall across the continent for free, if you
+  survive the storm.
+
 ## 6. Phases (each ends with a GameTest)
 1. Sockets, stations and kinds with generated placeholder models in one style; rewire today's actions onto them.
    Done when: every socket resolves to a control or empty, and the existing `ConsoleTests` pass on the new layout.

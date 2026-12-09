@@ -18,7 +18,7 @@
  "elements": [
   {
    "name": "base_0",
-   "uuid": "65eb7255-5c2d-488b-86f6-5fad553347de",
+   "uuid": "9fffe89f-b34c-489f-b005-52f8f50c1cd9",
    "type": "cube",
    "from": [
     -2.2,
@@ -95,7 +95,7 @@
   },
   {
    "name": "base_1",
-   "uuid": "ed2d6f00-b0eb-4d04-ae33-6c0a9f03cafc",
+   "uuid": "8dc1157a-331a-4e44-9c2b-2b7706d5ce18",
    "type": "cube",
    "from": [
     -1.7,
@@ -172,7 +172,7 @@
   },
   {
    "name": "button_0",
-   "uuid": "9d44d0e6-b3a0-410a-a305-ec4ea9ed95f2",
+   "uuid": "691172ec-5e8a-4420-ae38-5d668f2ea5c9",
    "type": "cube",
    "from": [
     -1.5,
@@ -249,7 +249,7 @@
   },
   {
    "name": "button_1",
-   "uuid": "3ce08060-396f-4fab-b5fb-174ffd6e0bcc",
+   "uuid": "31d2e272-fd33-459f-ada0-7688e8fe6069",
    "type": "cube",
    "from": [
     -1.0,
@@ -328,7 +328,7 @@
  "outliner": [
   {
    "name": "base",
-   "uuid": "93adce5b-3463-4224-9dae-0d9c764e1284",
+   "uuid": "5db51b94-84d4-48fd-bf61-32f02fc0feec",
    "origin": [
     0,
     0,
@@ -340,15 +340,15 @@
     0
    ],
    "children": [
-    "65eb7255-5c2d-488b-86f6-5fad553347de",
-    "ed2d6f00-b0eb-4d04-ae33-6c0a9f03cafc"
+    "9fffe89f-b34c-489f-b005-52f8f50c1cd9",
+    "8dc1157a-331a-4e44-9c2b-2b7706d5ce18"
    ],
    "export": true,
    "visibility": true
   },
   {
    "name": "button",
-   "uuid": "2bcd453f-1cc0-453a-a49c-82f22d632c7e",
+   "uuid": "b135c7b7-06da-494a-857f-2c13683abe3e",
    "origin": [
     0,
     0,
@@ -360,8 +360,8 @@
     0
    ],
    "children": [
-    "9d44d0e6-b3a0-410a-a305-ec4ea9ed95f2",
-    "3ce08060-396f-4fab-b5fb-174ffd6e0bcc"
+    "691172ec-5e8a-4420-ae38-5d668f2ea5c9",
+    "31d2e272-fd33-459f-ada0-7688e8fe6069"
    ],
    "export": true,
    "visibility": true
@@ -379,20 +379,20 @@
    "visible": true,
    "mode": "bitmap",
    "saved": true,
-   "uuid": "ad1d4a00-51e6-4dc2-bb9c-e7d660d59955",
+   "uuid": "15f34973-d956-42bf-ac8f-0ec79317facb",
    "relative_path": "../../src/main/resources/assets/tardis_rb/textures/entity/controls/controls.png",
    "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABW0lEQVR4nO3QsUpcURSF4TXDPIQPkCKNIUggD2IVGx9BSJk+TQqxFlKkC1jlIQSRAUuNEAhYSNoBm7P2XivFzb1zd4hE+/PDYbgw8C324vjkkzMTkYGMxM33WygFaXiHhweICEQEyMCb5RkYAsNgCJfrO0QaKSPSeP/hHRoTZKIx8fPLFZgCJTCN89tfSA//TxurOZ6ZBZdU8IgAl1u8hQqecsFby4JHquApYzXHM7Lg44ARHwZscYYKHumCN2bBqYoPF5jhkXVApgo+XmDE+cgFRrwxC85/XWCz/gaNy2Q83G8gG7YhA69ffQTJ6e2+2ENjoLXhe/H5CDQQBmjg7f5X2AZsGMCP05eYd7FzjQWA1fjmeMoFl11wMtCICW8tQBthT79z3Db+16rgUsElF3xAPeGNLHio4s8aIOnPBba4pwvEbIgnvDUWnH/hTxnQ6/V6vV6v1+v1er8Bubl1F9GaXoQAAAAASUVORK5CYII="
   }
  ],
  "animations": [
   {
-   "uuid": "d8b00f2b-810f-4f57-a283-a87cd4496edd",
+   "uuid": "f67c2280-c6a8-44b6-8eb2-fad2107c4f08",
    "name": "press",
    "loop": "once",
    "length": 0.25,
    "snapping": 20,
    "animators": {
-    "2bcd453f-1cc0-453a-a49c-82f22d632c7e": {
+    "b135c7b7-06da-494a-857f-2c13683abe3e": {
      "name": "button",
      "type": "bone",
      "keyframes": [
@@ -405,7 +405,7 @@
          "z": 0
         }
        ],
-       "uuid": "00721d49-98fc-4305-bd35-7156e7e8d483",
+       "uuid": "7c727388-555e-48b4-a79f-4585ce9bec66",
        "time": 0,
        "interpolation": "linear"
       },
@@ -418,7 +418,7 @@
          "z": 0
         }
        ],
-       "uuid": "4a94aaf2-e359-4fb6-83d3-3cf2d7664536",
+       "uuid": "8256e633-4718-4d0b-9fd4-470cbc687188",
        "time": 0.125,
        "interpolation": "linear"
       },
@@ -431,7 +431,7 @@
          "z": 0
         }
        ],
-       "uuid": "f60a868c-74d5-487d-8339-483ddfb805ae",
+       "uuid": "4cca1288-ad11-4c0f-b1a8-6c5bfc9d49eb",
        "time": 0.25,
        "interpolation": "linear"
       }

@@ -18,7 +18,7 @@
  "elements": [
   {
    "name": "base_0",
-   "uuid": "acac158e-4c87-4449-9451-72f633e006c0",
+   "uuid": "53178df7-ba37-47cd-a624-3046997f9be5",
    "type": "cube",
    "from": [
     -1.6,
@@ -95,7 +95,7 @@
   },
   {
    "name": "base_1",
-   "uuid": "5ca02799-96e5-4a66-81b6-3949c98aaf99",
+   "uuid": "d0b03c50-257c-4c06-8a12-3ac1333cc718",
    "type": "cube",
    "from": [
     -0.3,
@@ -172,7 +172,7 @@
   },
   {
    "name": "base_2",
-   "uuid": "3b0e68ea-6f7b-427f-9174-9655cadc827f",
+   "uuid": "c65ba7d9-3870-4760-ae55-87aac8deb544",
    "type": "cube",
    "from": [
     3.023401871576773,
@@ -249,7 +249,7 @@
   },
   {
    "name": "base_3",
-   "uuid": "4648e381-602d-4ea2-9581-3fa6b10b5e28",
+   "uuid": "25ea5b10-5119-4765-9fb3-f43d91123acc",
    "type": "cube",
    "from": [
     4.4,
@@ -326,7 +326,7 @@
   },
   {
    "name": "base_4",
-   "uuid": "487df23b-b6a7-4a10-88f9-9c22d62ab170",
+   "uuid": "5ebfeb26-282e-4b45-8747-cd96161da5a4",
    "type": "cube",
    "from": [
     3.023401871576774,
@@ -403,7 +403,7 @@
   },
   {
    "name": "base_5",
-   "uuid": "794e24ce-f18e-4193-956c-26e87993b384",
+   "uuid": "e1cf0a65-a08c-44ba-924d-b57df21272fe",
    "type": "cube",
    "from": [
     -0.29999999999999943,
@@ -480,7 +480,7 @@
   },
   {
    "name": "base_6",
-   "uuid": "88bd5b4e-1be7-46fd-b4bd-069436ed53e2",
+   "uuid": "df5e3c86-b964-462b-8e61-d036931f0046",
    "type": "cube",
    "from": [
     -3.623401871576773,
@@ -557,7 +557,7 @@
   },
   {
    "name": "base_7",
-   "uuid": "907d2c02-f121-4464-bec0-ee656ea0a01e",
+   "uuid": "dd2b9659-6d55-4511-ac74-cc2dce7d2287",
    "type": "cube",
    "from": [
     -5.0,
@@ -634,7 +634,7 @@
   },
   {
    "name": "base_8",
-   "uuid": "a10ef736-ddba-4fe0-a65b-5929031b9f0c",
+   "uuid": "95736163-9316-44c4-b35b-c2eaf78dfc9d",
    "type": "cube",
    "from": [
     -3.623401871576774,
@@ -711,7 +711,7 @@
   },
   {
    "name": "wheel_0",
-   "uuid": "a6e9bc14-718d-4f16-bd2b-c5768e1d90e3",
+   "uuid": "98c3cf61-c15c-432c-a680-5f7c01366652",
    "type": "cube",
    "from": [
     -2.7359999999999998,
@@ -793,7 +793,7 @@
   },
   {
    "name": "wheel_1",
-   "uuid": "7a48ee1c-0651-45b7-9034-1907250676fb",
+   "uuid": "37a32353-51c5-4d24-b03b-be89bd6e3c29",
    "type": "cube",
    "from": [
     -2.7359999999999998,
@@ -875,7 +875,7 @@
   },
   {
    "name": "wheel_2",
-   "uuid": "9947d188-0e37-468d-851c-064de436d86b",
+   "uuid": "d4ceae17-b4b0-4c5b-b9cb-b717c9578e08",
    "type": "cube",
    "from": [
     -0.608,
@@ -957,7 +957,7 @@
   },
   {
    "name": "wheel_3",
-   "uuid": "af33b00e-3619-454e-a88c-55ee2add4ebb",
+   "uuid": "f770bafa-666c-44f8-87dd-6e49a2354325",
    "type": "cube",
    "from": [
     -0.608,
@@ -1039,7 +1039,7 @@
   },
   {
    "name": "wheel_4",
-   "uuid": "0d298d30-00a1-4748-b974-9c5035c5dcc0",
+   "uuid": "9472b0c2-e0da-4780-aec6-78140ea56df0",
    "type": "cube",
    "from": [
     -0.608,
@@ -1121,7 +1121,7 @@
   },
   {
    "name": "wheel_5",
-   "uuid": "866f6d28-3531-4f15-b52f-0f5733c60502",
+   "uuid": "102db522-ffe9-441e-81c2-5aa97dc0fe45",
    "type": "cube",
    "from": [
     -0.608,
@@ -1203,7 +1203,7 @@
   },
   {
    "name": "wheel_6",
-   "uuid": "46f3f08f-788e-4765-adf7-b6e0bdb39fe3",
+   "uuid": "10ec26fb-273c-44d8-abe3-1dd4d6331dd1",
    "type": "cube",
    "from": [
     -0.608,
@@ -1285,7 +1285,7 @@
   },
   {
    "name": "wheel_7",
-   "uuid": "a00edd9d-b5d8-496b-9854-cbe1db5ca21b",
+   "uuid": "e5125dee-332e-47e6-8cd3-ebeeb747c9a0",
    "type": "cube",
    "from": [
     -0.608,
@@ -1367,7 +1367,7 @@
   },
   {
    "name": "wheel_8",
-   "uuid": "565dafe1-20d6-404a-aa08-4784edd000f5",
+   "uuid": "fb6569cc-5723-412f-bdf5-c370b1a52036",
    "type": "cube",
    "from": [
     -0.608,
@@ -1449,7 +1449,7 @@
   },
   {
    "name": "wheel_9",
-   "uuid": "49f7161d-a0bb-41bf-8d01-9d6b9000e65c",
+   "uuid": "6576cdb2-ddcf-4db4-839d-204722ae4e08",
    "type": "cube",
    "from": [
     -0.608,
@@ -1531,7 +1531,7 @@
   },
   {
    "name": "wheel_10",
-   "uuid": "33b68979-ec82-4dfe-9d3e-49e34e23fed4",
+   "uuid": "f808bdd2-8b9e-43f5-bc92-acd6fcd9e456",
    "type": "cube",
    "from": [
     -0.608,
@@ -1613,7 +1613,7 @@
   },
   {
    "name": "wheel_11",
-   "uuid": "38ae24e8-38e4-4574-a966-2371f57f2c9d",
+   "uuid": "034bde75-123f-48c3-a000-d80c4611ae7c",
    "type": "cube",
    "from": [
     -0.608,
@@ -1695,7 +1695,7 @@
   },
   {
    "name": "wheel_12",
-   "uuid": "56ea805c-41ea-4029-b560-862429ee65c7",
+   "uuid": "fb6f9571-a037-40f2-b6c1-8e562a8b7cb9",
    "type": "cube",
    "from": [
     -1.216,
@@ -1772,7 +1772,7 @@
   },
   {
    "name": "wheel_13",
-   "uuid": "b7bb6ad7-ca3e-43c8-a5ac-12ec32baeca6",
+   "uuid": "d809a248-4add-4a0d-b0ac-2ec3c6e52ba1",
    "type": "cube",
    "from": [
     -0.4,
@@ -1849,7 +1849,7 @@
   },
   {
    "name": "wheel_14",
-   "uuid": "ba95a269-d63b-4168-87b9-3fa088958e52",
+   "uuid": "f44ea2d2-e14d-46c2-a4a4-fbc030786f10",
    "type": "cube",
    "from": [
     1.6,
@@ -1928,7 +1928,7 @@
  "outliner": [
   {
    "name": "base",
-   "uuid": "27f42462-508a-4a09-8fe3-d2dabdcc2ba6",
+   "uuid": "0ea524f3-0dc3-41dd-aa03-d63a1b9ba949",
    "origin": [
     0,
     0,
@@ -1940,22 +1940,22 @@
     0
    ],
    "children": [
-    "acac158e-4c87-4449-9451-72f633e006c0",
-    "5ca02799-96e5-4a66-81b6-3949c98aaf99",
-    "3b0e68ea-6f7b-427f-9174-9655cadc827f",
-    "4648e381-602d-4ea2-9581-3fa6b10b5e28",
-    "487df23b-b6a7-4a10-88f9-9c22d62ab170",
-    "794e24ce-f18e-4193-956c-26e87993b384",
-    "88bd5b4e-1be7-46fd-b4bd-069436ed53e2",
-    "907d2c02-f121-4464-bec0-ee656ea0a01e",
-    "a10ef736-ddba-4fe0-a65b-5929031b9f0c"
+    "53178df7-ba37-47cd-a624-3046997f9be5",
+    "d0b03c50-257c-4c06-8a12-3ac1333cc718",
+    "c65ba7d9-3870-4760-ae55-87aac8deb544",
+    "25ea5b10-5119-4765-9fb3-f43d91123acc",
+    "5ebfeb26-282e-4b45-8747-cd96161da5a4",
+    "e1cf0a65-a08c-44ba-924d-b57df21272fe",
+    "df5e3c86-b964-462b-8e61-d036931f0046",
+    "dd2b9659-6d55-4511-ac74-cc2dce7d2287",
+    "95736163-9316-44c4-b35b-c2eaf78dfc9d"
    ],
    "export": true,
    "visibility": true
   },
   {
    "name": "wheel",
-   "uuid": "f1bb4165-ed9b-421e-b1d6-7e656fb492f9",
+   "uuid": "81c5e797-1aed-445d-8352-0e8830f41f9d",
    "origin": [
     0,
     0,
@@ -1967,21 +1967,21 @@
     0
    ],
    "children": [
-    "a6e9bc14-718d-4f16-bd2b-c5768e1d90e3",
-    "7a48ee1c-0651-45b7-9034-1907250676fb",
-    "9947d188-0e37-468d-851c-064de436d86b",
-    "af33b00e-3619-454e-a88c-55ee2add4ebb",
-    "0d298d30-00a1-4748-b974-9c5035c5dcc0",
-    "866f6d28-3531-4f15-b52f-0f5733c60502",
-    "46f3f08f-788e-4765-adf7-b6e0bdb39fe3",
-    "a00edd9d-b5d8-496b-9854-cbe1db5ca21b",
-    "565dafe1-20d6-404a-aa08-4784edd000f5",
-    "49f7161d-a0bb-41bf-8d01-9d6b9000e65c",
-    "33b68979-ec82-4dfe-9d3e-49e34e23fed4",
-    "38ae24e8-38e4-4574-a966-2371f57f2c9d",
-    "56ea805c-41ea-4029-b560-862429ee65c7",
-    "b7bb6ad7-ca3e-43c8-a5ac-12ec32baeca6",
-    "ba95a269-d63b-4168-87b9-3fa088958e52"
+    "98c3cf61-c15c-432c-a680-5f7c01366652",
+    "37a32353-51c5-4d24-b03b-be89bd6e3c29",
+    "d4ceae17-b4b0-4c5b-b9cb-b717c9578e08",
+    "f770bafa-666c-44f8-87dd-6e49a2354325",
+    "9472b0c2-e0da-4780-aec6-78140ea56df0",
+    "102db522-ffe9-441e-81c2-5aa97dc0fe45",
+    "10ec26fb-273c-44d8-abe3-1dd4d6331dd1",
+    "e5125dee-332e-47e6-8cd3-ebeeb747c9a0",
+    "fb6569cc-5723-412f-bdf5-c370b1a52036",
+    "6576cdb2-ddcf-4db4-839d-204722ae4e08",
+    "f808bdd2-8b9e-43f5-bc92-acd6fcd9e456",
+    "034bde75-123f-48c3-a000-d80c4611ae7c",
+    "fb6f9571-a037-40f2-b6c1-8e562a8b7cb9",
+    "d809a248-4add-4a0d-b0ac-2ec3c6e52ba1",
+    "f44ea2d2-e14d-46c2-a4a4-fbc030786f10"
    ],
    "export": true,
    "visibility": true
@@ -1999,20 +1999,20 @@
    "visible": true,
    "mode": "bitmap",
    "saved": true,
-   "uuid": "177cd0a2-0d47-4de4-9e4b-254524ee8a49",
+   "uuid": "0e265457-9402-4e2b-ad68-14bc1e6f687a",
    "relative_path": "../../src/main/resources/assets/tardis_rb/textures/entity/controls/controls.png",
    "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABW0lEQVR4nO3QsUpcURSF4TXDPIQPkCKNIUggD2IVGx9BSJk+TQqxFlKkC1jlIQSRAUuNEAhYSNoBm7P2XivFzb1zd4hE+/PDYbgw8C324vjkkzMTkYGMxM33WygFaXiHhweICEQEyMCb5RkYAsNgCJfrO0QaKSPSeP/hHRoTZKIx8fPLFZgCJTCN89tfSA//TxurOZ6ZBZdU8IgAl1u8hQqecsFby4JHquApYzXHM7Lg44ARHwZscYYKHumCN2bBqYoPF5jhkXVApgo+XmDE+cgFRrwxC85/XWCz/gaNy2Q83G8gG7YhA69ffQTJ6e2+2ENjoLXhe/H5CDQQBmjg7f5X2AZsGMCP05eYd7FzjQWA1fjmeMoFl11wMtCICW8tQBthT79z3Db+16rgUsElF3xAPeGNLHio4s8aIOnPBba4pwvEbIgnvDUWnH/hTxnQ6/V6vV6v1+v1er8Bubl1F9GaXoQAAAAASUVORK5CYII="
   }
  ],
  "animations": [
   {
-   "uuid": "35e7424c-0168-4872-a406-fa8ee892bbef",
+   "uuid": "706429f0-2b17-46e9-b6d1-e7ff80249e51",
    "name": "steps",
    "loop": "once",
    "length": 0.3,
    "snapping": 20,
    "animators": {
-    "f1bb4165-ed9b-421e-b1d6-7e656fb492f9": {
+    "81c5e797-1aed-445d-8352-0e8830f41f9d": {
      "name": "wheel",
      "type": "bone",
      "keyframes": [
@@ -2025,7 +2025,7 @@
          "z": 0
         }
        ],
-       "uuid": "503e3db7-9040-4a9e-983c-2f8dd2500918",
+       "uuid": "3dc64ba7-f009-431a-bebc-da84e9f2a428",
        "time": 0,
        "interpolation": "linear"
       },
@@ -2038,7 +2038,7 @@
          "z": 0
         }
        ],
-       "uuid": "e2c22e7d-029e-48a9-aa2d-934ab7d38e6a",
+       "uuid": "4c1cf150-2f7c-4a5d-a6c7-f0e8eb3efce2",
        "time": 0.3,
        "interpolation": "linear"
       }
