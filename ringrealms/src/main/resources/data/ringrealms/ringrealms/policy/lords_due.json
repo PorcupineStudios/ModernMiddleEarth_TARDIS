@@ -1,0 +1,16 @@
+{
+  "name": "Lord's due",
+  "description": "The lord takes from the stores whatever they want, for nothing. Colonists resent it.",
+  "category": "economy",
+  "complexity": 1,
+  "points": -2,
+  "min_level": 1,
+  "market": {
+    "take": "free",
+    "tithe_share": 0.0,
+    "donate": true,
+    "barter": false,
+    "debase_per_day": 0.0
+  },
+  "thought": "ringrealms:policy_lords_due"
+}

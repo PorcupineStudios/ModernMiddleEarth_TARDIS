@@ -1,0 +1,17 @@
+{
+  "name": "Festival calendar",
+  "description": "Feast days through the year.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 100,
+  "requires": [
+    "ringrealms:brewing"
+  ],
+  "min_level": 2,
+  "unlocks": [
+    "policy:ringrealms:festivals"
+  ],
+  "perks": {
+    "recreation": 1.1
+  }
+}

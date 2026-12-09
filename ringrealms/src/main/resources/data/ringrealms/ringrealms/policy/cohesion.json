@@ -1,0 +1,12 @@
+{
+  "name": "Common hearth",
+  "description": "Shared feasts across peoples: they hate a little less and settle faster.",
+  "category": "society",
+  "complexity": 2,
+  "points": -2,
+  "min_level": 2,
+  "modifiers": {
+    "cohesion": 1.4,
+    "acclimation": 1.5
+  }
+}

@@ -18,6 +18,7 @@ may be missing.
 - **Player**: anyone playing.
 - **Crew**: a TARDIS's owner or crew.
 - **Founder / steward**: runs a colony.
+- **Governor**: runs a colony pledged to someone else's country (Ring Realms).
 - **Ruler**: runs a kingdom.
 - **Admin**: server operator.
 - **Pack maker**: tunes the modpack through data, config and KubeJS.
@@ -224,6 +225,87 @@ LOTR's missing 1.7.10 features are already tickets: issues #14 to #72 in "Ring B
 | HN-5 | As a **player**, I want sleigh runners that slide forward but not sideways, so that sleds work on snow. | Runners with anisotropic friction. | M | Open | `harness.md` |
 | HN-6 | As a **player**, I want a howdah on a mûmak, so that a big creature can carry a platform. | A carry mode for the howdah. | L | Open | `harness.md` |
 | HN-7 | As a **player riding a pulling horse**, I want no rubber-banding when I push past the hold-back, so that riding a team feels smooth. | Checked in a client with a rider. | S | Open | `harness.md` |
+
+---
+
+## Ring Realms (`ringrealms`)
+
+Added 2026-12-07 (Aaron: "Make user stories for ring realm, make sure to properly label them"), from
+`ring-realms.md`, `ring-realms-player-audit.md`, `ring-realms-ux.md`, `ring-realms-founding.md` and `ringrealms/CLAUDE.md`.
+Each is also an issue (#191 to #232, number after the id) labelled `story`, `mod:ringrealms` and `size:S/M/L`. The LT colony stories above are for the old
+colony code in `lotr`, which Ring Realms replaces (RR-53).
+
+### Screens and buildings
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-1 (#191) | As a **founder**, I want the colony screen to have a sidebar whose rows open what they name (a colonist row opens their card, a building row opens its plaque screen and can outline it in the world), so that I can manage the whole colony from one place without walking to each block. | The colony screen uses a sidebar (Overview, People, Buildings, Work, Goods, Laws, Research, Justice, Caravans); a Buildings page lists every building with its state and a Show button that outlines it for a few seconds; rows link through. | M | Open (the Ledger and key that open it are built) | `docs/plans/ring-realms-ux.md` |
+| RR-2 (#192) | As a **founder**, I want every missing requirement and lock to say how to fix it, so that I never need a wiki to make a building count. | Requirement lines read like "Beds 1/2: place another bed inside", "Not closed: a gap at x, y, z" (shown in red in the world) and "Locked: research Stonecraft". | M | Open | `docs/plans/ring-realms-ux.md` |
+| RR-3 (#193) | As a **founder**, I want to choose a building's type before I build it, and see its requirements tick off live while I hold the plaque, so that I build it right the first time instead of guessing. | Right-clicking the air with a plaque picks a type (the item remembers it); while it is held a side panel ticks the type's requirements and the room fill is outlined, the leak in red; a planned plaque hangs as "Planned: House" and registers itself once it fits; an unplanned plaque still works as now. | L | Open | `docs/plans/ring-realms-ux.md` |
+| RR-4 (#194) | As a **player**, I want a plain right-click on a colonist to open their card, and a right-click on a merchant at work to open the market, so that the obvious click does the obvious thing. | Right-click (no shift) opens the colonist screen; a merchant body at a Market opens its trade screen; the plaque's Trade button stays. | S | Open | `docs/plans/ring-realms-ux.md` |
+| RR-5 (#195) | As a **founder**, I want the machine post to show its state on a label like plaques do, so that I can see at a glance whether a machine is stopped and why. | Looking at a machine post shows its operator, wear and why it is stopped; no chat message. | S | Open | `docs/plans/ring-realms-ux.md` |
+| RR-6 (#196) | As a **new founder**, I want a first-steps list on the Overview that ticks itself off from the colony's state, so that I always know what to do next. | The list names the next need ("Your settlers have nowhere to sleep: plan a House") and ticks each step off when the colony meets it; a GameTest walks a colony through the first steps. | M | Open | `docs/plans/ring-realms-ux.md`, `docs/plans/ring-realms-player-audit.md` (A3) |
+| RR-7 (#197) | As a **player**, I want one-line tooltips on the plaque, Town Hall, Ledger and machine post, so that I know what each block and item does before I place it. | Each has a tooltip saying what it does (the Ledger has one already). | S | Partial (Ledger only) | `docs/plans/ring-realms-ux.md` |
+| RR-8 (#198) | As a **dev**, I want every Ring Realms screen and in-world label opened in a client once, so that layout and drawing bugs are caught before players see them. | Headless screenshots of the colony, plaque, rule editor and market screens, plaque labels and problem marks, and the colony key; problems found are fixed. | M | Open (only the colonist screen has been looked at) | `ringrealms/CLAUDE.md` |
+
+### Founding and countries
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-10 (#199) | As a **founder**, I want every colony to belong to a country: one I found, one I'm pledged to, or none (a free town), so that colonies fit into realms like Gondor and Rohan and into my own kingdom. | A country is saved state (name, banner, ruler, members and ranks, capital, colonies); countries also load from data (LOTR ships Middle-earth's under data/lotr_port/ringrealms/realm/); founding offers new country, a pledged country, or free town. | L | Open (Aaron chose this on 2026-12-07) | `docs/plans/ring-realms-founding.md` |
+| RR-11 (#200) | As a **survival player**, I want to found a colony with a craftable Charter that shows me the place before I commit, so that I can start without commands and choose a good spot. | A Charter recipe (cost in data, later colonies dearer); using it opens a founding screen with whose land it is, what the land gives (region goods, water, rock, trees, nearest road and colony), the tiles I'd claim, and which country; confirming places the Hall. | L | Open (today there is no Town Hall recipe) | `docs/plans/ring-realms-founding.md`, `docs/plans/ring-realms-player-audit.md` (A1) |
+| RR-12 (#201) | As a **governor**, I want to join a country only by pledging to it, and then run my colony's policies but not the kingdom's, so that the king rules the kingdom and governors run their towns. | Joining needs a pledge (terms in data and the country's settings); kingdom policies (laws, war, diplomacy, tax, realm-wide race laws) are set only by the king; colony policies by the colony's owner; a kingdom policy can forbid or require colony policies; a pledged colony pays tribute and follows the country's wars. | L | Open (Aaron's rules, 2026-12-07) | `docs/plans/ring-realms-founding.md` |
+| RR-13 (#202) | As a **founder**, I want founding inside another country's borders to cost me a massive alignment hit with that country, shown before I confirm, so that settling in someone's land is a real choice with a real price. | The founding screen states the hit and my current alignment; confirming applies it; a big enough drop makes that country hostile; alignment comes from LOTR's factions through the API and from Ring Realms' own standing for player countries. | M | Open (Aaron's rule, 2026-12-07) | `docs/plans/ring-realms-founding.md` |
+| RR-14 (#203) | As a **founder**, I want to settle a new colony with an expedition of my own colonists, goods and animals, so that my second town grows from my first. | An expedition gathers at the home Hall and walks the route on the caravan schedule; the colony is founded on arrival with those people; watched or not it arrives at the same tick (GameTest). | L | Open | `docs/plans/ring-realms-founding.md` |
+| RR-15 (#204) | As a **ruler**, I want my colonies' land to show as my country's on the map, through the shared API, so that borders mean the same thing in both mods. | An api territory provider gives the tile grid and original holders (LOTR answers from its map); Ring Realms keeps claims and conquest and posts them back; LOTR's map layer and spawning read them; LOTR's own kingdom, claim and charter code is retired. | L | Open | `docs/plans/ring-realms-founding.md`, `docs/plans/ring-realms.md` |
+| RR-16 (#205) | As a **ruler**, I want several players in one country with ranks and permissions, so that friends can rule together. | Permissions per country and colony over treasury, war, diplomacy, policies, rules, stores, building and justice. | L | Open | `docs/plans/ring-realms.md`, `docs/plans/ring-realms-founding.md` |
+
+### A living colony
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-20 (#206) | As a **founder**, I want a founding moment: settlers walking in with packs, a bell, the colony's name as a title, so that founding feels like an event. | Placing the Hall plays it; settlers' bodies walk in from the edge of view. | S | Open | `docs/plans/ring-realms-player-audit.md` (A2) |
+| RR-21 (#207) | As a **founder**, I want a sign over the Hall or a colonist when something is badly needed, so that the colony asks and I answer. | A banner or bubble shows for no beds, food under 2 days, a broken bridge; it clears when mended. | S | Open | `docs/plans/ring-realms-player-audit.md` (A4) |
+| RR-22 (#208) | As a **founder**, I want a colony journal of arrivals, deaths, crimes, verdicts, caravans, levels and research, so that I read stories instead of stats. | A feed on the Overview and in chat for the owner (a CLIENT config quiets it), from the events already in the history log. | M | Open | `docs/plans/ring-realms-player-audit.md` (B1) |
+| RR-23 (#209) | As a **player**, I want colonists to say short lines near me from their thoughts and traits, so that they feel like people. | Barks over the head with a sound, lines in lang files per race. | M | Open | `docs/plans/ring-realms-player-audit.md` (B2) |
+| RR-24 (#210) | As a **player**, I want colonists to eat at the kitchen's tables, sit in the tavern and gather at the Hall off work, so that the town looks alive. | Off-work bodies use seats and tables in rooms tagged for it instead of wandering. | L | Open | `docs/plans/ring-realms-player-audit.md` (B3) |
+| RR-25 (#211) | As a **founder**, I want moodlets on hover on the People tab and a colony-wide biggest worries list, so that I know what to fix. | Hovering a colonist shows their thoughts; the Overview lists the top worries. | S | Open | `docs/plans/ring-realms-player-audit.md` (B5) |
+
+### Stakes and goals
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-30 (#212) | As a **founder**, I want threats in waves scaled to my wealth, which guards and militia fight, so that walls, gates and guards matter. | Wolves and bandits anywhere, LOTR's orcs and wargs through data; guards fight as bodies; unwatched raids resolve by a battle roll with the same odds (GameTest); colonists can be hurt and mourned. | L | Open | `docs/plans/ring-realms-player-audit.md` (C1) |
+| RR-31 (#213) | As a **founder**, I want winter to stop crops, so that granaries and firewood matter. | Crops don't grow in winter through Providers.season; a GameTest shows it. | M | Open | `docs/plans/ring-realms-player-audit.md` (C2) |
+| RR-32 (#214) | As a **founder**, I want colonists to ask for goods, rooms or policies, with a reward and a time limit, so that I have small goals every day. | Requests appear, can name other lands' goods, and give mood when met. | M | Open | `docs/plans/ring-realms-player-audit.md` (C3) |
+| RR-33 (#215) | As a **founder**, I want travelling merchants, pilgrims and refugees to arrive, so that the world comes to me. | Visitors arrive at the market and Hall; refugees bring rare races; in LOTR faction traders come by. | L | Open | `docs/plans/ring-realms-player-audit.md` (C4) |
+| RR-34 (#216) | As a **founder**, I want rare disasters with counters (fire, blight, flood), so that what I built to prepare pays off. | Each disaster has a counter (a well, crop rotation research, a raised bank) that stops it in a GameTest. | M | Open | `docs/plans/ring-realms-player-audit.md` (C5) |
+| RR-35 (#217) | As a **founder**, I want each level reached to be a feast with a new title, and each level to ask for something distinct, so that levelling is a milestone, not a headcount. | Levels in data ask for distinct buildings (a market at Village, walls at Town, a court at City); reaching one holds a festival. | M | Open | `docs/plans/ring-realms-player-audit.md` (D1) |
+| RR-36 (#218) | As a **player**, I want to earn prestige from levels, trade, defence, famous colonists and research, so that founding more colonies is earned. | Prestige is awarded by those, lost with land and defeats, and gates founding and research. | M | Open (prestige is always 0 today) | `docs/plans/ring-realms-player-audit.md` (D2), `docs/plans/ring-realms.md` |
+| RR-37 (#219) | As a **founder**, I want colonists who did something great to be remembered with a plaque or statue, so that my colony has a history. | Named legacies are kept in the history log for the TARDIS to visit. | M | Open | `docs/plans/ring-realms-player-audit.md` (D3) |
+| RR-38 (#220) | As a **founder**, I want rules that fire on events (raid seen, caravan home, season start, a want), so that my automations meet real problems. | Rule triggers for those events, unlocked by level or research. | M | Open | `docs/plans/ring-realms-player-audit.md` (D4), `docs/plans/ring-realms.md` |
+
+### Kingdoms, war and diplomacy
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-40 (#221) | As a **ruler**, I want influence per tile that colonies, patrols and roads spread and distance wears down, with border rolls and overexpansion, so that borders move by how well I hold my land. | Influence per map pixel (stand-in grid outside Middle-earth); border tiles roll against neighbours; overexpansion loses influence fast. | L | Open | `docs/plans/ring-realms.md` |
+| RR-41 (#222) | As a **ruler**, I want alliances, war pacts, treaties, trade pacts, vassals, tribute, open borders and tolls with players and bot realms, so that I can win without fighting. | The same tools work between players (accept or refuse) and bot realms; betrayal has limits and warnings. | L | Open | `docs/plans/ring-realms.md` |
+| RR-42 (#223) | As a **player**, I want bot realms with generated rulers who age, grow, trade and fight, so that the world has rivals and allies. | Bot realms act by rules with difficulty levels; servers can turn them down or off. | L | Open | `docs/plans/ring-realms.md` |
+| RR-43 (#224) | As a **ruler**, I want soldiers with loadouts and armies that move on the map, fighting battles of at least 25 a side, so that war is a strategy game. | Armies march on the map; far battles auto-resolve with the same odds as fought ones; a player arriving turns a battle into bodies in its current state. | L | Open | `docs/plans/ring-realms.md` |
+| RR-44 (#225) | As a **ruler**, I want sieges that really break walls, won by surrender or holding the Town Hall, so that defences matter and so does rebuilding. | Rams, ladders, siege engines, fire and starving out; construction colonists rebuild afterwards. | L | Open | `docs/plans/ring-realms.md` |
+| RR-45 (#226) | As a **player pledged to a realm**, I want to take its crown through a pledge-only questline, so that I can rule Gondor. | A questline per realm (Gondor: the sword that was broken) makes the player its ruler. | L | Open | `docs/plans/ring-realms.md` |
+| RR-46 (#227) | As a **founder**, I want to paint districts on a map and segregate places by them, so that I can plan a city's quarters. | A district painter; rooms and sites can be limited by district. | M | Open | `docs/plans/ring-realms.md` |
+| RR-47 (#228) | As an **admin**, I want offline colonies to be protected from raids by default (a config), so that players aren't ruined while away. | A COMMON config; raids skip offline owners' colonies unless it is off. | S | Open | `docs/plans/ring-realms.md` |
+
+### Upkeep
+
+| Id | Story | Done when | Size | Status | From |
+|---|---|---|---|---|---|
+| RR-50 (#229) | As a **pack maker**, I want the last tuning constants (need supply, newcomer rolls, the 96-day year) moved to data, so that I can tune them without code. | They load from colony settings with /reload. | S | Open | `ringrealms/CLAUDE.md` |
+| RR-51 (#230) | As a **dev**, I want the courier and trunk body tests to stop failing now and then on CI, so that red builds mean real bugs. | courierBodyCarries and cutTrunkIsDropped pass 10 CI runs in a row. | S | Open | `ringrealms/CLAUDE.md` |
+| RR-52 (#231) | As a **dev**, I want caravan bodies walking a whole route, a Create schematic order and a Create clutch on a machine post seen in a real game, so that the docs can say they work. | Each is played once and ringrealms/CLAUDE.md records it. | M | Open | `ringrealms/CLAUDE.md` |
+| RR-53 (#232) | As a **dev**, I want the old colony code removed from lotr_port once Ring Realms covers it, so that there is one colony system. | LOTR's colonies, wars, caravans and research go; its data reaches Ring Realms as data; the LT colony stories are closed or moved. | L | Open | `docs/plans/ring-realms.md` |
 
 ---
 

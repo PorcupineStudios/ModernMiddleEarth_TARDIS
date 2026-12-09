@@ -1,0 +1,42 @@
+{
+  "name": "Carpentry",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "minecraft:crafting_table"
+    },
+    {
+      "block": "#ringrealms:storage"
+    }
+  ],
+  "rank": 2,
+  "category": "ringrealms:work",
+  "icon": "minecraft:crafting_table",
+  "description": "Carpenters saw logs into planks, sticks, chests and barrels.",
+  "optional": [
+    {
+      "name": "A second bench",
+      "block": "minecraft:crafting_table",
+      "quality": 8,
+      "count": 2
+    },
+    {
+      "name": "Grindstone",
+      "block": "minecraft:grindstone",
+      "quality": 6
+    },
+    {
+      "name": "Log pile",
+      "block": "#minecraft:logs",
+      "quality": 4,
+      "count": 4
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "quality": 6,
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Lenient sentences",
+  "description": "Fines for small crimes, prison for the rest.",
+  "category": "justice",
+  "complexity": 1,
+  "points": -1,
+  "min_level": 1,
+  "group": "sentences",
+  "punishments": {
+    "theft": "fine",
+    "assault": "labour",
+    "murder": "prison",
+    "desertion": "fine",
+    "escape": "labour"
+  },
+  "modifiers": {
+    "crime": 1.2
+  },
+  "morality_per_day": 0.002
+}

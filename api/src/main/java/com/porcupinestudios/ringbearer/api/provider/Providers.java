@@ -17,10 +17,12 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 /** Everything mods registered through {@link RegisterProvidersEvent}, and the questions answered from it. */
 public final class Providers {
     private static List<CrashSiteProvider> crashSites = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds = List.of();
     private static List<ResearcherProvider> researchers = List.of();
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
+    private static List<RoadProvider> roads = List.of();
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
     private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
@@ -38,10 +40,12 @@ public final class Providers {
             Builder builder = new Builder();
             ModLoader.postEvent(new RegisterProvidersEvent(builder));
             crashSites = List.copyOf(builder.crashSites);
+            startWorlds = List.copyOf(builder.startWorlds);
             researchers = List.copyOf(builder.researchers);
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
+            roads = List.copyOf(builder.roads);
             seasons = List.copyOf(builder.seasons);
             dayModels = List.copyOf(builder.dayModels);
             List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
@@ -62,7 +66,10 @@ public final class Providers {
         }));
     }
 
-    /** The dimension this world starts in: the first provider with an answer, else the Overworld. */
+    /**
+     * The dimension this world starts in (where the TARDIS wreck lands): the first crash-site provider with an answer,
+     * else the start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds#start}).
+     */
     public static ResourceKey<Level> startDimension(MinecraftServer server) {
         for (CrashSiteProvider provider : crashSites) {
             Optional<ResourceKey<Level>> dim = provider.startDimension(server);
@@ -70,7 +77,12 @@ public final class Providers {
                 return dim.get();
             }
         }
-        return Level.OVERWORLD;
+        return com.porcupinestudios.ringbearer.api.world.Worlds.start(server);
+    }
+
+    /** The worlds players can start in, in registration order ({@link RegisterProvidersEvent#startWorld}). */
+    public static List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds() {
+        return startWorlds;
     }
 
     /** Researchers working for any of these players, added up over every provider (each player counted once). */
@@ -181,6 +193,29 @@ public final class Providers {
     }
 
     /**
+     * The best road within {@code radius} blocks of a block column (0: none): the best answer of the
+     * {@link RoadProvider}s. Server side.
+     */
+    public static int road(net.minecraft.server.level.ServerLevel level, int x, int z, int radius) {
+        int best = 0;
+        for (RoadProvider p : roads) {
+            java.util.OptionalInt r = p.road(level, x, z, radius);
+            if (r.isPresent()) {
+                best = Math.max(best, r.getAsInt());
+            }
+        }
+        return best;
+    }
+
+    /** Tells every {@link RoadProvider} something travelled this route (each point standing for {@code radius}). */
+    public static void travelled(net.minecraft.server.level.ServerLevel level,
+            List<net.minecraft.core.BlockPos> route, int radius) {
+        for (RoadProvider p : roads) {
+            p.travelled(level, route, radius);
+        }
+    }
+
+    /**
      * The wind at a place (m/s at 10 m over the ground; {@link Wind#atHeight} for a mast, {@link Wind#gust} for
      * gusts): the first provider with an answer, else a default for any world: a light breeze turning slowly with
      * the hours, stronger in rain and in thunder. Works on both sides.
@@ -230,10 +265,12 @@ public final class Providers {
     static final class Builder {
         final List<MapProvider> maps = new ArrayList<>();
         final List<CrashSiteProvider> crashSites = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds = new ArrayList<>();
         final List<ResearcherProvider> researchers = new ArrayList<>();
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
+        final List<RoadProvider> roads = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();

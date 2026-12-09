@@ -3,13 +3,12 @@ package com.porcupinestudios.lotrport.shared;
 import com.porcupinestudios.lotrport.colony.Colonies;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
-import com.porcupinestudios.lotrport.world.LotrWorldData;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import com.porcupinestudios.ringbearer.api.provider.PlanetSurface;
 import com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent;
+import com.porcupinestudios.ringbearer.api.world.StartWorld;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -20,11 +19,10 @@ public final class SharedApiHooks {
     private SharedApiHooks() {}
 
     public static void register(IEventBus modBus) {
-        // In a Middle-earth world the overworld is Middle-earth, so the wreck lands at its spawn (the Shire).
-        modBus.addListener((RegisterProvidersEvent event) -> event.crashSite(server ->
-                LotrWorldData.get(server).startsInMiddleEarth()
-                        ? Optional.of(Level.OVERWORLD)
-                        : Optional.empty()));
+        // Middle-earth is a start world (the default one when this mod is installed): new players, the TARDIS wreck
+        // and bedless respawns go to its spawn, found on dry land near the map's centre (the Shire).
+        modBus.addListener((RegisterProvidersEvent event) -> event.startWorld(new StartWorld(
+                LotrDimensions.MIDDLE_EARTH, 10, com.porcupinestudios.lotrport.world.LotrWorldgen::findSpawn)));
         // Middle-earth is a planet at full size (Aaron, 2026-11-04): exactly LOTR's map, looping at its edges, and the
         // globe seen from space is painted from the map.
         modBus.addListener((RegisterProvidersEvent event) -> event.planet(level ->
@@ -32,6 +30,9 @@ public final class SharedApiHooks {
         // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
         modBus.addListener((RegisterProvidersEvent event) -> event.wind(
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // Middle-earth's roads for Ring Realms' caravans: map roads and road works; caravans wear road works.
+        modBus.addListener((RegisterProvidersEvent event) -> event.road(
+                new com.porcupinestudios.lotrport.road.CaravanRoads()));
         // The shared map key (M) opens Middle-earth's map in Middle-earth, and anywhere no other world's map fits (as
         // LOTR's map always opened).
         modBus.addListener((RegisterProvidersEvent event) -> event.map(new com.porcupinestudios.ringbearer.api.provider.MapProvider() {

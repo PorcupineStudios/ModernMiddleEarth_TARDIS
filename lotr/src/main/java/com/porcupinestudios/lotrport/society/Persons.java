@@ -238,7 +238,7 @@ public final class Persons extends SavedData {
         tag.remove("components");
         tag.merge(extra);
         HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), type,
-                where.map(GlobalPos::dimension).orElse(server.overworld().dimension()), where.map(GlobalPos::pos),
+                where.map(GlobalPos::dimension).orElse(com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH), where.map(GlobalPos::pos),
                 tag));
     }
 

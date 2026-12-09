@@ -60,6 +60,7 @@ public final class LotrStructure extends Structure {
             Codec.INT.optionalFieldOf("max_slope", 6).forGetter(s -> s.maxSlope),
             Codec.INT.optionalFieldOf("road_distance", 16).forGetter(s -> s.roadDistance),
             Codec.INT.optionalFieldOf("max_foundation", 96).forGetter(s -> s.maxFoundation),
+            Codec.INT.optionalFieldOf("skirt", 12).forGetter(s -> s.skirt),
             Codec.INT.optionalFieldOf("axis_margin", 32).forGetter(s -> s.axisMargin),
             Codec.INT.optionalFieldOf("chunk_road_distance", 16).forGetter(s -> s.chunkRoadDistance),
             Codec.INT.optionalFieldOf("gap", 2).forGetter(s -> s.gap),
@@ -86,6 +87,8 @@ public final class LotrStructure extends Structure {
     private final int maxSlope;
     private final int roadDistance;
     private final int maxFoundation;
+    /** Blocks round the footprint over which the land slopes to the building's ground (0: no slope). */
+    private final int skirt;
     private final int axisMargin;
     private final int chunkRoadDistance;
     private final int gap;
@@ -93,7 +96,7 @@ public final class LotrStructure extends Structure {
 
     public LotrStructure(StructureSettings settings, List<ResourceLocation> templates,
             Map<ResourceLocation, List<Integer>> rolls, int salt, int ground, int maxSlope, int roadDistance,
-            int maxFoundation, int axisMargin, int chunkRoadDistance, int gap, Map<ResourceLocation, Float> success) {
+            int maxFoundation, int skirt, int axisMargin, int chunkRoadDistance, int gap, Map<ResourceLocation, Float> success) {
         super(settings);
         this.templates = templates;
         this.rolls = Map.copyOf(rolls);
@@ -102,6 +105,7 @@ public final class LotrStructure extends Structure {
         this.maxSlope = maxSlope;
         this.roadDistance = roadDistance;
         this.maxFoundation = maxFoundation;
+        this.skirt = skirt;
         this.axisMargin = axisMargin;
         this.chunkRoadDistance = chunkRoadDistance;
         this.gap = Math.max(0, gap);
@@ -177,7 +181,7 @@ public final class LotrStructure extends Structure {
         BlockPos origin = new BlockPos(p.x(), placed.y(), p.z());
         BlockPos corner = new BlockPos(p.x(), placed.y() - ground, p.z());
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new LotrStructurePiece(
-                ctx.structureTemplateManager(), p.template(), corner, p.rotation(), ground, maxFoundation))));
+                ctx.structureTemplateManager(), p.template(), corner, p.rotation(), ground, maxFoundation, skirt))));
     }
 
     /** A plan that passed every check, with the surface height it stands on. */
@@ -419,6 +423,28 @@ public final class LotrStructure extends Structure {
             }
         }
         return false;
+    }
+
+    /** Reach the chunks the skirt slopes into, not only the default 12 blocks round the pieces. */
+    @Override
+    public net.minecraft.world.level.levelgen.structure.BoundingBox adjustBoundingBox(
+            net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        return super.adjustBoundingBox(box).inflatedBy(Math.max(0, skirt - 12), 0, Math.max(0, skirt - 12));
+    }
+
+    /** Slopes the land in chunks round a building that its own box doesn't reach (#178). */
+    @Override
+    public void afterPlace(net.minecraft.world.level.WorldGenLevel level,
+            net.minecraft.world.level.StructureManager structures,
+            net.minecraft.world.level.chunk.ChunkGenerator generator, net.minecraft.util.RandomSource random,
+            net.minecraft.world.level.levelgen.structure.BoundingBox box, ChunkPos chunk,
+            net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer pieces) {
+        for (var piece : pieces.pieces()) {
+            if (piece instanceof LotrStructurePiece p && p.skirt() > 0 && !p.getBoundingBox().intersects(box)
+                    && p.getBoundingBox().inflatedBy(p.skirt()).intersects(box)) {
+                p.skirtOnly(level, box);
+            }
+        }
     }
 
     @Override

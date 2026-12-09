@@ -10,5 +10,7 @@
   "logic": 2,
   "not": 2,
   "set_var": 3,
-  "get": 3
+  "get": 3,
+  "caravan": 2,
+  "send_caravan": 2
 }

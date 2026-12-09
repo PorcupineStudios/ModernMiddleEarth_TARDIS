@@ -80,7 +80,7 @@ public final class PortPlantCensus {
             return;
         }
         int patches = Integer.parseInt(arg.trim());
-        Job j = new Job(server.overworld(), server.getServerDirectory().resolve("plant_census_port.json"));
+        Job j = new Job(LotrDimensions.middleEarth(server), server.getServerDirectory().resolve("plant_census_port.json"));
         MiddleEarthMap map = MiddleEarthMap.get();
         Random random = new Random(1L);
         String only = System.getProperty("lotr_port.plantcensus.biomes");

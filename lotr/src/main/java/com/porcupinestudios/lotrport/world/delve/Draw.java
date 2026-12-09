@@ -44,6 +44,9 @@ final class Draw {
 
     void set(int x, int y, int z, Mat m) {
         if (m != Mat.KEEP && in(x, z) && y >= c.minY() && y <= c.maxY()) {
+            if ((m.id.endsWith("_skull") || m.id.endsWith("_head")) && !m.id.contains("wall_") && !m.props.containsKey("rotation")) {
+                m = m.with("rotation", Integer.toString((int) Math.floorMod(h(x, y, z, 977), 16L))); // skulls face every which way, not all north
+            }
             c.set(x, y, z, m);
             if ("lower".equals(m.props.get("half")) && y < c.maxY()) {
                 c.set(x, y + 1, z, m.with("half", "upper")); // two-block things (LOTR's orc torch) written as the lower half

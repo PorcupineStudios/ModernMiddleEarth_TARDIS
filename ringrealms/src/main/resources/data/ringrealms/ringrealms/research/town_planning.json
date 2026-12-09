@@ -1,0 +1,14 @@
+{
+  "name": "Town planning",
+  "description": "Needs 15 people to see the need. Prettier streets.",
+  "lane": "society",
+  "tier": 2,
+  "cost": 150,
+  "milestone": {
+    "type": "ringrealms:population",
+    "min": 15
+  },
+  "perks": {
+    "beauty": 1.15
+  }
+}

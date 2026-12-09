@@ -1,0 +1,12 @@
+{
+  "name": "Fisher",
+  "skill": "fishing",
+  "stat": "dexterity",
+  "place": "site:ringrealms:fishery",
+  "work": "fish",
+  "per_worker": 24,
+  "priority": 25,
+  "animation": "ringrealms:fish",
+  "tool": "minecraft:fishing_rod",
+  "station": "minecraft:water"
+}

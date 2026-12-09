@@ -1,0 +1,27 @@
+{
+  "name": "Fangorn",
+  "biomes": [
+    "lotr_port:fangorn",
+    "lotr_port:fangorn_clearing",
+    "lotr_port:fangorn_felled_eaves",
+    "lotr_port:fangorn_wasteland"
+  ],
+  "goods": [
+    "lotr_port:green_ent_draught"
+  ],
+  "recipes": {
+    "ringrealms:cook": [
+      {
+        "consumes": {
+          "minecraft:apple": 2,
+          "minecraft:sugar": 1,
+          "minecraft:glass_bottle": 1
+        },
+        "produces": {
+          "lotr_port:green_ent_draught": 1
+        },
+        "keep": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Machinery",
+  "description": "Machine operators and mechanics.",
+  "lane": "industry",
+  "tier": 2,
+  "cost": 120,
+  "requires": [
+    "ringrealms:woodworking"
+  ],
+  "unlocks": [
+    "job:ringrealms:machinist",
+    "job:ringrealms:mechanic"
+  ]
+}

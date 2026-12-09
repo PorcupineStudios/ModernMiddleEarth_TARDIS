@@ -23,6 +23,8 @@ public final class ColonyTicker {
     public static void register() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Bodies.clear());
+        FieldClock.register();
+        CaravanBodies.register();
     }
 
     private static void tick(MinecraftServer server) {
@@ -53,6 +55,11 @@ public final class ColonyTicker {
                 ColonySim.advance(level, colony, now);
                 all.setDirty();
             }
+            // a watched colony's chests show its goods, and what players put in or take out is counted
+            if (colony.seen && now % Math.max(20, Defs.settings().logistics().syncTicks()) == 0) {
+                Chests.sync(level, colony);
+            }
+            CaravanBodies.tick(level, colony, now);
             if (colony.seen && RRConfig.BODIES.get()) {
                 Bodies.sync(level, colony);
             } else if (colony.seen) {

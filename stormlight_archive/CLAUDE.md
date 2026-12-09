@@ -71,14 +71,16 @@ there). Never add a texture without its licence and author.
   three times longer than the last, a hidden potential caps how far each can grow, food speeds it and crowding slows it
   within a cap, and adults and bigger drop gemhearts (tiny and small only: chulls never carry bigger). Numbers and why: the roadmap's Chull growth section. Film:
   `devscripts/growth_shots.txt`.
-- **World type** "Roshar" (`stormlight_archive:roshar` preset): the overworld is Roshar. In other worlds Roshar and
-  Shadesmar are dimensions; `/stormlight realm` crosses (permission level in the COMMON config).
+- **No world type** (2026-12-08, `docs/plans/world-structure.md`): Roshar and Shadesmar are always the dimensions
+  `stormlight_archive:roshar` and `:shadesmar`, the Overworld stays vanilla. Roshar is a start world of priority 0
+  (`world/Realms.register`): it is the start in a pack without the LOTR port, or with the API config
+  `worlds.startWorld = "stormlight_archive:roshar"`. `/stormlight realm` crosses (permission level in the COMMON config).
 
 ## Tests
 `./gradlew :stormlight_archive:runGameTestServer` (CI matrix entry `stormlight_archive`) and
 `./gradlew :stormlight_archive:test` (JUnit; Shattered Plains previews in `build/plains-preview/`).
-Screens, headless: make a creative Roshar save (`run/server.properties` `level-type=stormlight_archive\:roshar`, run
-the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `confirmedExperimentalSettings` in its
+Screens, headless: make a creative Roshar save (a normal world; Roshar is the start world when the LOTR port isn't in
+the run, else set the API config `worlds.startWorld`), run the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `confirmedExperimentalSettings` in its
 `level.dat`; `run/options.txt` `onboardAccessibility:false`), then
 `JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/map_shots.txt xvfb-run -a ./gradlew
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).

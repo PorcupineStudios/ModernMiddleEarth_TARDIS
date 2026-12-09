@@ -526,15 +526,8 @@ write(os.path.join(DATA, "dimension", "roshar.json"), roshar_dim)
 write(os.path.join(DATA, "dimension", "shadesmar.json"), {
     "type": f"{NS}:shadesmar", "generator": {"type": "minecraft:noise", "settings": f"{NS}:shadesmar",
                                             "biome_source": {"type": f"{NS}:shadesmar"}}})
-vanilla_other = {
-    "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {"type": "minecraft:noise", "settings": "minecraft:nether",
-                             "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:nether"}}},
-    "minecraft:the_end": {"type": "minecraft:the_end", "generator": {"type": "minecraft:noise", "settings": "minecraft:end",
-                          "biome_source": {"type": "minecraft:the_end"}}}}
-write(os.path.join(DATA, "worldgen", "world_preset", "roshar.json"),
-      {"dimensions": {"minecraft:overworld": roshar_dim, **vanilla_other}})
-write(os.path.join(RES, "data", "minecraft", "tags", "worldgen", "world_preset", "normal.json"),
-      {"replace": False, "values": [f"{NS}:roshar"]})
+# No world preset: Roshar is always its own dimension and the Overworld stays vanilla (2026-12-08,
+# docs/plans/world-structure.md).
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"), {"replace": False, "values": [f"{NS}:beads"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
       {"replace": False, "values": [f"{NS}:rockbud"]})

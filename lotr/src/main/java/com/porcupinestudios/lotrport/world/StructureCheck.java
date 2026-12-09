@@ -41,7 +41,7 @@ final class StructureCheck {
 
     /** Finds and loads the structures; returns a problem, or null when the check continues on later ticks. */
     static String start(MinecraftServer server) {
-        ServerLevel level = server.overworld();
+        ServerLevel level = LotrDimensions.middleEarth(server);
         MiddleEarthMap map = ((MapBiomeSource) level.getChunkSource().getGenerator().getBiomeSource()).map();
         List<String> missing = new ArrayList<>();
         for (String name : FACTIONS) {
@@ -81,7 +81,7 @@ final class StructureCheck {
         if (++ticks < WAIT_TICKS) {
             return;
         }
-        ServerLevel level = event.getServer().overworld();
+        ServerLevel level = LotrDimensions.middleEarth(event.getServer());
         List<String> empty = new ArrayList<>();
         FOUND.forEach((faction, at) -> {
             AABB box = new AABB(at).inflate(LOAD_RADIUS * 16, 128, LOAD_RADIUS * 16);

@@ -1,0 +1,12 @@
+{
+  "name": "Dale",
+  "biomes": [
+    "lotr_port:dale",
+    "lotr_port:dale_orchards",
+    "lotr_port:wilderland_north",
+    "lotr_port:east_bight"
+  ],
+  "goods": [
+    "lotr_port:pear"
+  ]
+}

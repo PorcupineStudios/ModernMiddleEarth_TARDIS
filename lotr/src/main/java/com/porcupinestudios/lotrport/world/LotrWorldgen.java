@@ -18,7 +18,6 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -119,22 +118,18 @@ public final class LotrWorldgen {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
                 com.porcupinestudios.lotrport.world.map.MiddleEarthMap.setSeed(
                         event.getServer().getWorldData().worldGenOptions().seed()));
-        NeoForge.EVENT_BUS.addListener(LotrWorldgen::onCreateSpawn);
         // delve plans are per world seed and datapack set: a new world plans afresh
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) ->
                 com.porcupinestudios.lotrport.world.delve.DelveFeature.clear());
     }
 
     /**
-     * A new Middle-earth world spawns on dry land: vanilla's pick near the map's centre could land in a hollow below
-     * sea level or by a lake, depending on the seed (CI world check, 2026-11-04). Searches outwards from (0, 0) using
-     * the generator's height (no chunks made) for ground at or above sea level outside oceans, rivers and lakes.
+     * Middle-earth's spawn, on dry land: the ground near the map's centre could be a hollow below sea level or by a
+     * lake, depending on the seed (CI world check, 2026-11-04). Searches outwards from (0, 0) using the generator's
+     * height (no chunks made) for ground at or above sea level outside oceans, rivers and lakes. Asked once per world
+     * by the API ({@code Worlds.spawn}).
      */
-    private static void onCreateSpawn(LevelEvent.CreateSpawnPosition event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
-                || !LotrDimensions.isMiddleEarth(level)) {
-            return;
-        }
+    public static java.util.Optional<BlockPos> findSpawn(ServerLevel level) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         RandomState random = level.getChunkSource().randomState();
         int sea = level.getSeaLevel();
@@ -147,15 +142,14 @@ public final class LotrWorldgen {
                     if (y <= sea || wet(generator, random, xz[0], y, xz[1])) {
                         continue;
                     }
-                    event.getSettings().setSpawn(new BlockPos(xz[0], y, xz[1]), 0);
-                    event.setCanceled(true);
-                    return;
+                    return java.util.Optional.of(new BlockPos(xz[0], y, xz[1]));
                 }
                 if (r == 0) {
                     break;
                 }
             }
         }
+        return java.util.Optional.empty();
     }
 
     private static boolean wet(ChunkGenerator generator, RandomState random, int x, int y, int z) {
@@ -164,13 +158,7 @@ public final class LotrWorldgen {
         return id.contains("ocean") || id.contains("river") || id.contains("lake");
     }
 
-    /** A Middle-earth world type is one whose overworld is generated from the map. */
     private static void onServerStarted(ServerStartedEvent event) {
-        boolean middleEarthWorld = LotrDimensions.overworldIsMiddleEarth(event.getServer());
-        LotrWorldData data = LotrWorldData.get(event.getServer());
-        if (data.startsInMiddleEarth() != middleEarthWorld) {
-            data.setStartsInMiddleEarth(middleEarthWorld);
-        }
         WorldCheck.runIfAsked(event.getServer());
         TerrainPreview.runIfAsked(event.getServer());
         PortPlantCensus.runIfAsked(event.getServer());

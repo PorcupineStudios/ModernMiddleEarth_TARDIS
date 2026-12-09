@@ -90,8 +90,10 @@ jobs:
           # LOTR animals
           - mod: harness
             args: -PwithLotr
-          # Ring Realms phase 1: a season unseen, starvation steps, rules, the 100-colonist step budget
+          # Ring Realms: phase 1 (a season unseen, starvation, rules, the 100-colonist budget) and phase 2 (research,
+          # machine posts); with Create so its patch is tested too
           - mod: ringrealms
+            args: -PwithCreate
           # Stormlight Archive phase 1: the map, the loop, crossing between the realms, real chunks of both
           - mod: stormlight_archive
     name: GameTests (${{ matrix.mod }})
@@ -125,7 +127,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Middle-earth world
-        # A new world of the Middle-earth world type on a dedicated server: WorldCheck logs the spawn and stops it.
+        # A new normal world on a dedicated server (Middle-earth is its own dimension and the start world): WorldCheck
+        # logs the spawn and stops it.
         # It generates ~200 far-apart chunks (side by side since 2026-11-28) plus structures in one tick: watchdog off
         # (max-tick-time=-1), 10 GB heap (6 GB ran out saving them once the world went up to y 640, 2026-11-15;
         # runners have 16 GB).
@@ -133,7 +136,7 @@ jobs:
         run: |
           mkdir -p lotr/run
           echo "eula=true" > lotr/run/eula.txt
-          printf 'level-type=lotr_port\\:middle_earth\nonline-mode=false\nlevel-name=middle-earth-check\nmax-tick-time=-1\n' > lotr/run/server.properties
+          printf 'online-mode=false\nlevel-name=middle-earth-check\nmax-tick-time=-1\n' > lotr/run/server.properties
           cat lotr/run/server.properties
           JAVA_TOOL_OPTIONS="-Dlotr_port.worldcheck=true -Xmx10g" ./gradlew :lotr:runServer --stacktrace 2>&1 | tee worldcheck.log
           grep -E "\\[worldcheck\\]|WORLDCHECK" worldcheck.log
@@ -158,7 +161,7 @@ jobs:
         run: |
           mkdir -p lotr/run
           echo "eula=true" > lotr/run/eula.txt
-          printf 'level-type=lotr_port\\:middle_earth\nonline-mode=false\nlevel-name=plant-census\nmax-tick-time=-1\n' > lotr/run/server.properties
+          printf 'online-mode=false\nlevel-name=plant-census\nmax-tick-time=-1\n' > lotr/run/server.properties
           JAVA_TOOL_OPTIONS="-Dlotr_port.plantcensus=2 -Xmx10g" ./gradlew :lotr:runServer --stacktrace 2>&1 | tee plantcensus.log | grep -E "plantcensus|ERROR" || true
           pip install --quiet pillow
           python3 converter/plant_compare.py lotr/run/plant_census_port.json --json plant_compare.json | tee plant_compare.txt

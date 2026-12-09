@@ -1,0 +1,9 @@
+{
+  "name": "Erebor",
+  "biomes": [
+    "lotr_port:erebor"
+  ],
+  "goods": [
+    "lotr_port:sapphire"
+  ]
+}

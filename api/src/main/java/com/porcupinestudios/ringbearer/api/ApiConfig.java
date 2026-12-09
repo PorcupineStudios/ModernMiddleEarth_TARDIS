@@ -124,6 +124,13 @@ public final class ApiConfig {
                     "(data/ringbearer_entities/). Every world save seals them too.")
             .defineInRange("recorder.entitySealRecords", 8192, 64, 1_000_000);
 
+    public static final ModConfigSpec.ConfigValue<String> START_WORLD = BUILDER
+            .comment("The world new players start in and respawn in without a bed: a dimension id such as",
+                    "lotr_port:middle_earth, stormlight_archive:roshar or minecraft:overworld. Empty = the world installed",
+                    "mods rank first (Middle-earth with the LOTR port, else Roshar), else the Overworld.",
+                    "Read once, when a world is created: changing it later never moves an existing world.")
+            .define("worlds.startWorld", "");
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ApiConfig() {}

@@ -6,8 +6,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 
 /**
- * Says which dimension a world starts in, so the TARDIS wreck lands at that dimension's spawn. The LOTR port answers
- * Middle-earth for a Middle-earth world; with no answer the start is the Overworld.
+ * Overrides which dimension the TARDIS wreck lands in (normally the start world, {@code world.Worlds#start}). No mod
+ * shipped here answers; with no answer the wreck lands in the start world.
  */
 @FunctionalInterface
 public interface CrashSiteProvider {

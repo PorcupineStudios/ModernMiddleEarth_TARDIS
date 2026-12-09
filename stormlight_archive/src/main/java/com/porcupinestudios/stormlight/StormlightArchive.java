@@ -39,6 +39,7 @@ public final class StormlightArchive {
             PlainsOverlay.warm(); // the map's chasms, worked out off the server thread
         });
         MapNet.register(modBus);
+        com.porcupinestudios.stormlight.world.Realms.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

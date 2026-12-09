@@ -15,7 +15,7 @@ public final class Policies {
 
     /** The product of a named modifier over the colony's policies (1 when none set it). */
     public static double modifier(Colony colony, String key) {
-        double m = 1;
+        double m = Research.perk(colony, key);
         for (ResourceLocation id : colony.policies) {
             PolicyDef p = Defs.POLICIES.entries().get(id);
             if (p != null) {
@@ -58,6 +58,9 @@ public final class Policies {
         PolicyDef def = Defs.POLICIES.entries().get(id);
         if (def == null) {
             return "no such policy";
+        }
+        if (!colony.policies.contains(id) && !Research.unlocked(colony, "policy", id)) {
+            return "needs research first";
         }
         List<ResourceLocation> next = new ArrayList<>(colony.policies);
         if (!next.remove(id)) {

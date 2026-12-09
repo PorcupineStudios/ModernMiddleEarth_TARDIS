@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.colonist.carry": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [60, 20, 0],
+            "0.5": [56, 20, 0],
+            "1.0": [60, 20, 0]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [60, -20, 0],
+            "0.5": [56, -20, 0],
+            "1.0": [60, -20, 0]
+          }
+        }
+      }
+    }
+  }
+}

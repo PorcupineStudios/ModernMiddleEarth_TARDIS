@@ -1,0 +1,11 @@
+{
+  "name": "Butcher",
+  "skill": "husbandry",
+  "stat": "strength",
+  "place": "site:ringrealms:pasture",
+  "work": "butcher",
+  "per_worker": 256,
+  "priority": 32,
+  "tool": "minecraft:iron_axe",
+  "animation": "ringrealms:chop"
+}

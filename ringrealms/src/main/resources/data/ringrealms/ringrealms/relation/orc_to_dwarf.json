@@ -1,0 +1,6 @@
+{
+  "from": "ringrealms:orc",
+  "to": "ringrealms:dwarf",
+  "opinion": -70,
+  "lasting": -35
+}

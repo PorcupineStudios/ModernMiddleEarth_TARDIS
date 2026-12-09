@@ -1,0 +1,45 @@
+{
+  "name": "Smithy",
+  "kind": "work",
+  "min_floor": 8,
+  "requires": [
+    {
+      "block": "#minecraft:anvil"
+    },
+    {
+      "block": "#ringrealms:forges"
+    }
+  ],
+  "rank": 3,
+  "category": "ringrealms:work",
+  "icon": "minecraft:anvil",
+  "description": "Blacksmiths smelt ore and forge tools.",
+  "optional": [
+    {
+      "name": "Grindstone",
+      "block": "minecraft:grindstone",
+      "quality": 8
+    },
+    {
+      "name": "Smithing table",
+      "block": "minecraft:smithing_table",
+      "quality": 8
+    },
+    {
+      "name": "Quenching cauldron",
+      "block": "#minecraft:cauldrons",
+      "quality": 6
+    },
+    {
+      "name": "Chest or barrel",
+      "block": "#ringrealms:storage",
+      "quality": 5
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "quality": 6,
+      "count": 2
+    }
+  ]
+}

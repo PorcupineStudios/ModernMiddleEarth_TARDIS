@@ -176,8 +176,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   only): armour and both hands, edited on the unit itself; what you give it always drops if it dies. No bomb slot:
   the port has no orc bombs yet.
 - Respawning (`player/LotrRespawn`, config `respawn.*`): after a death in Middle-earth, your bed if within 5000 blocks
-  of where you died, else the world spawn if within 2000, else 500 to 1500 blocks from where you died.
+  of where you died, else Middle-earth's spawn (API `Worlds.spawn`) if within 2000, else 500 to 1500 blocks from where you died.
 - Day length (#21): `progress/MiddleEarthTime`, config `time.dayLength` (48000, LOTR's) via NeoForge's
-  `setDayTimePerTick`, only when Middle-earth is the world type (as a dimension it shares the overworld's clock).
+  `setDayTimePerTick`, only when Middle-earth is the start world (every dimension shares one clock, which runs on the
+  start world's days).
   `/lotr time [set <ticks>]`. The calendar counts clock days, so it follows.
 - GameTests: `StoryTests`.

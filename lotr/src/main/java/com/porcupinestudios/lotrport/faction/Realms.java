@@ -70,7 +70,7 @@ public final class Realms extends SavedData {
         owner.ifPresent(o -> tag.putUUID("owner", o));
         culture.ifPresent(c -> tag.putString("culture", c.toString()));
         HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), FOUNDED_HISTORY,
-                Level.OVERWORLD, Optional.empty(), tag));
+                com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH, Optional.empty(), tag));
         return realm;
     }
 

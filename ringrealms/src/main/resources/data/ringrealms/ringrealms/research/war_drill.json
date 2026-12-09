@@ -1,0 +1,12 @@
+{
+  "name": "War drill",
+  "description": "Only orcs can work it.",
+  "lane": "orc",
+  "tier": 1,
+  "cost": 60,
+  "race": "ringrealms:orc",
+  "perks": {
+    "safety": 1.2,
+    "work_speed": 1.05
+  }
+}

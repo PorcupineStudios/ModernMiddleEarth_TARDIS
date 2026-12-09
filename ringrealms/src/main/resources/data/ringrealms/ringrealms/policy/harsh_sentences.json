@@ -1,0 +1,19 @@
+{
+  "name": "Harsh sentences",
+  "description": "Labour for theft, death for murder.",
+  "category": "justice",
+  "complexity": 1,
+  "points": 1,
+  "min_level": 1,
+  "group": "sentences",
+  "punishments": {
+    "theft": "labour",
+    "assault": "prison",
+    "murder": "execute",
+    "desertion": "labour",
+    "escape": "labour"
+  },
+  "modifiers": {
+    "crime": 0.8
+  }
+}

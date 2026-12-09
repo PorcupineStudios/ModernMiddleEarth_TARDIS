@@ -1,0 +1,31 @@
+{
+  "name": "Far Harad: the savanna",
+  "biomes": [
+    "lotr_port:far_harad",
+    "lotr_port:far_harad_arid",
+    "lotr_port:far_harad_arid_hills",
+    "lotr_port:far_harad_baobab_savanna",
+    "lotr_port:far_harad_bushland",
+    "lotr_port:far_harad_bushland_hills",
+    "lotr_port:far_harad_coast",
+    "lotr_port:far_harad_kanuka",
+    "lotr_port:far_harad_volcanic_fields",
+    "lotr_port:far_harad_volcano"
+  ],
+  "goods": [
+    "lotr_port:lion_fur"
+  ],
+  "recipes": {
+    "ringrealms:tanner": [
+      {
+        "consumes": {
+          "minecraft:leather": 2
+        },
+        "produces": {
+          "lotr_port:lion_fur": 1
+        },
+        "keep": 32
+      }
+    ]
+  }
+}

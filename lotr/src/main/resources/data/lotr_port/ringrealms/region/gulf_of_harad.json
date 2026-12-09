@@ -1,0 +1,11 @@
+{
+  "name": "The Gulf of Harad",
+  "biomes": [
+    "lotr_port:gulf_harad",
+    "lotr_port:gulf_harad_forest"
+  ],
+  "goods": [
+    "lotr_port:coral"
+  ],
+  "fishing_loot": "lotr_port:ringrealms/fishing/gulf_of_harad"
+}

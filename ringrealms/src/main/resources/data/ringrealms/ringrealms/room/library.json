@@ -1,0 +1,38 @@
+{
+  "name": "Library",
+  "kind": "work",
+  "min_floor": 6,
+  "requires": [
+    {
+      "block": "minecraft:lectern"
+    },
+    {
+      "block": "minecraft:bookshelf",
+      "count": 2
+    }
+  ],
+  "rank": 2,
+  "category": "ringrealms:learning",
+  "icon": "minecraft:lectern",
+  "description": "Scholars research here, using paper and books from the stores.",
+  "optional": [
+    {
+      "name": "More bookshelves",
+      "block": "minecraft:bookshelf",
+      "count": 6,
+      "quality": 10
+    },
+    {
+      "name": "Seats",
+      "block": "#ringrealms:seats",
+      "count": 2,
+      "quality": 4
+    },
+    {
+      "name": "Lights",
+      "block": "#ringrealms:lights",
+      "count": 2,
+      "quality": 6
+    }
+  ]
+}

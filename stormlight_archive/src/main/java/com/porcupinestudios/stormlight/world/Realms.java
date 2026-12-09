@@ -13,9 +13,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Which levels are Roshar and Shadesmar, and how a position crosses between them. In a Roshar world (the
- * {@code stormlight_archive:roshar} world type) the overworld is Roshar; in any other world Roshar is the dimension
- * {@code stormlight_archive:roshar}. Shadesmar is always the dimension {@code stormlight_archive:shadesmar}.
+ * Which levels are Roshar and Shadesmar, and how a position crosses between them. Both are always their own dimensions,
+ * {@code stormlight_archive:roshar} and {@code stormlight_archive:shadesmar}, and the Overworld stays vanilla (API
+ * {@code world/Worlds}, plan {@code docs/plans/world-structure.md}). Roshar is a start world (priority 0: with the
+ * LOTR port installed Middle-earth is the default start, and the API config {@code worlds.startWorld} picks Roshar).
  */
 public final class Realms {
     public static final ResourceKey<Level> ROSHAR = ResourceKey.create(Registries.DIMENSION, StormlightArchive.id("roshar"));
@@ -26,19 +27,53 @@ public final class Realms {
     }
 
     public static boolean isRoshar(Level level) {
-        return level instanceof ServerLevel s
-                && s.getChunkSource().getGenerator().getBiomeSource() instanceof MapBiomes.Roshar;
+        return level.dimension() == ROSHAR;
     }
 
     public static boolean isShadesmar(Level level) {
-        return level instanceof ServerLevel s
-                && s.getChunkSource().getGenerator().getBiomeSource() instanceof MapBiomes.Shadesmar;
+        return level.dimension() == SHADESMAR;
     }
 
     @Nullable
     public static ServerLevel roshar(MinecraftServer server) {
-        ServerLevel overworld = server.overworld();
-        return isRoshar(overworld) ? overworld : server.getLevel(ROSHAR);
+        return server.getLevel(ROSHAR);
+    }
+
+    /** Registers Roshar as a start world with the shared API. */
+    public static void register(net.neoforged.bus.api.IEventBus modBus) {
+        modBus.addListener((com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent e) -> e.startWorld(
+                new com.porcupinestudios.ringbearer.api.world.StartWorld(ROSHAR, 0, Realms::findSpawn)));
+    }
+
+    /**
+     * Roshar's spawn: dry land, searched outwards from (0, 0) with the generator's height (no chunks made) for ground
+     * above sea level outside the seas. Asked once per world by the API ({@code Worlds.spawn}).
+     */
+    public static java.util.Optional<BlockPos> findSpawn(ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        int sea = level.getSeaLevel();
+        for (int r = 0; r <= 2048; r += 16) {
+            for (int i = -r; i <= r; i += 16) {
+                int[][] spots = r == 0 ? new int[][] {{0, 0}} : new int[][] {{i, -r}, {i, r}, {-r, i}, {r, i}};
+                for (int[] xz : spots) {
+                    int y = generator.getBaseHeight(xz[0], xz[1], Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                    if (y <= sea) {
+                        continue;
+                    }
+                    String biome = generator.getBiomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(xz[0]),
+                            net.minecraft.core.QuartPos.fromBlock(y), net.minecraft.core.QuartPos.fromBlock(xz[1]),
+                            random.sampler()).unwrapKey().map(k -> k.location().getPath()).orElse("");
+                    if (!biome.contains("ocean") && !biome.contains("sea")) {
+                        return java.util.Optional.of(new BlockPos(xz[0], y, xz[1]));
+                    }
+                }
+                if (r == 0) {
+                    break;
+                }
+            }
+        }
+        return java.util.Optional.empty();
     }
 
     @Nullable

@@ -1,3 +1,4 @@
 {
-  "columns_per_tick": 512
+  "columns_per_tick": 512,
+  "caravan_wear": 4
 }

@@ -1,0 +1,8 @@
+{
+  "tier": 3,
+  "name": "Books and quills",
+  "per_point": {
+    "minecraft:book": 0.1,
+    "minecraft:writable_book": 0.02
+  }
+}
