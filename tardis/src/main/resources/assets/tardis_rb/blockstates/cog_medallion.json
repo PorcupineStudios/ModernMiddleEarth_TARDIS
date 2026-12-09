@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tardis_rb:block/create_room/cog_medallion"
+    }
+  }
+}

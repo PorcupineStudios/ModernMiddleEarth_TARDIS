@@ -1,0 +1,226 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "tardis_rb:block/create_room/exterior_window",
+    "ring": "tardis_rb:block/create_room/exterior_window",
+    "glass": "tardis_rb:block/create_room/exterior_window_glass",
+    "liner": "tardis_rb:block/create_room/exterior_window_liner"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "east": {
+          "texture": "#ring",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#ring",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#ring",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#ring",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#ring",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#ring"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liner"
+        },
+        "east": {
+          "texture": "#liner"
+        },
+        "west": {
+          "texture": "#liner"
+        },
+        "up": {
+          "texture": "#liner"
+        },
+        "down": {
+          "texture": "#liner"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liner"
+        },
+        "east": {
+          "texture": "#liner"
+        },
+        "west": {
+          "texture": "#liner"
+        },
+        "up": {
+          "texture": "#liner"
+        },
+        "down": {
+          "texture": "#liner"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        2
+      ],
+      "to": [
+        3,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liner"
+        },
+        "east": {
+          "texture": "#liner"
+        },
+        "west": {
+          "texture": "#liner"
+        },
+        "up": {
+          "texture": "#liner"
+        },
+        "down": {
+          "texture": "#liner"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liner"
+        },
+        "east": {
+          "texture": "#liner"
+        },
+        "west": {
+          "texture": "#liner"
+        },
+        "up": {
+          "texture": "#liner"
+        },
+        "down": {
+          "texture": "#liner"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        6
+      ],
+      "to": [
+        13,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#liner",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#liner",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#liner",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#liner",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#liner",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

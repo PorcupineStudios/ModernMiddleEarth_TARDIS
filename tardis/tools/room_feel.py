@@ -22,11 +22,14 @@ def load_create():
     c = json.load(open('/home/user/ModernMiddleEarth_TARDIS/tardis/tools/create_room/cells.json'))
     return {tuple(map(int, k.split(','))): v.split('[')[0] for k, v in c.items() if v != 'minecraft:air'}, (0, 0, 0)
 def solid(n):
-    return n is not None and not any(s in n for s in ('console', 'core_casing', 'repair_core', 'lantern', 'chain', 'bars', 'Slab', 'slab', 'grille', 'stairs', 'ForceField', 'collision', 'Schema:', 'SchemaComponent'))
+    return n is not None and not any(s in n for s in ('console', 'core_casing', 'repair_core', 'lantern', 'chain', 'bars', 'Slab', 'slab', 'grille', 'stairs', 'ladder', 'ForceField', 'collision', 'Schema:', 'SchemaComponent'))
+def walk(n):
+    # what a player stands on: solid blocks, gratings and stairs (2026-12-09: gratings had been left out)
+    return solid(n) or (n is not None and any(s in n.lower() for s in ('grille', 'stairs', 'slab')))
 def is_light(n):
-    return any(s in n.lower() for s in ('roundel', 'light', 'lantern', 'glow', 'lamp'))
+    return any(s in n.lower() for s in ('roundel', 'light', 'lantern', 'glow', 'lamp', 'porthole', 'medallion', 'firebox', 'exterior_window'))
 def is_feature(n):
-    return any(s in n.lower() for s in ('roundel', 'light', 'lantern', 'glass', 'window', 'deco', 'bookshelf', 'pillar', 'copper_casing', 'brass'))
+    return any(s in n.lower() for s in ('roundel', 'light', 'lantern', 'glass', 'window', 'deco', 'bookshelf', 'pillar', 'copper_casing', 'brass', 'porthole', 'medallion', 'firebox'))
 def measure(cells, core, console_d, floor_y):
     xs = [p[0] for p in cells]; ys = [p[1] for p in cells]; zs = [p[2] for p in cells]
     bb = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
@@ -40,7 +43,7 @@ def measure(cells, core, console_d, floor_y):
             if solid(cells.get(p)): continue
             seen.add(p); q.append(p)
     air = seen
-    floors = [p for p in air if solid(cells.get((p[0], p[1]-1, p[2]))) and (p[0], p[1]+1, p[2]) in air]
+    floors = [p for p in air if walk(cells.get((p[0], p[1]-1, p[2]))) and (p[0], p[1]+1, p[2]) in air]
     fy = collections.Counter(p[1] - 1 for p in floors)
     levels = [y for y, c in fy.items() if c >= 0.05 * len(floors)]
     walls = set()

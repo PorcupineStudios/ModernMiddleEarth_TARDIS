@@ -97,6 +97,16 @@ public final class TardisBlocks {
     public static final DeferredBlock<ConsoleHullBlock> CONSOLE_HULL = BLOCKS.register("console_hull",
             () -> new ConsoleHullBlock(fixed().noOcclusion().noLootTable()));
 
+    // ---- the Create console room's own lit motif (2026-12-09, docs/plans/console-room-research.md): decorative
+    // only, made by tools/create_room_blocks.py
+    public static final DeferredBlock<Block> PORTHOLE = BLOCKS.register("porthole", () -> new Block(room(12)));
+    public static final DeferredBlock<Block> COG_MEDALLION = BLOCKS.register("cog_medallion",
+            () -> new Block(room(10)));
+    public static final DeferredBlock<Block> FIREBOX = BLOCKS.register("firebox", () -> new Block(room(13)));
+    /** A porthole that shows the world outside the police box (door/Windows). */
+    public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
+            () -> new ExteriorWindowBlock(room(10).noOcclusion()));
+
     /** The repair core under the console (Aaron 2026-11-10; {@link RepairCoreBlock}), 3 x 3 x 2 on the lower deck. */
     public static final DeferredBlock<RepairCoreBlock> REPAIR_CORE = BLOCKS.register("repair_core",
             () -> new RepairCoreBlock(room(10).noOcclusion()));
@@ -105,7 +115,8 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB)) {
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, PORTHOLE, COG_MEDALLION, FIREBOX,
+                EXTERIOR_WINDOW)) {
             ITEMS.registerSimpleBlockItem(b);
         }
     }

@@ -23,6 +23,9 @@ import console_preview as cp  # noqa: E402
 
 OUT = os.path.join(HERE, "create_room")
 MANUAL = {"minecraft:chain": (60, 64, 72), "minecraft:lantern": (255, 200, 110),
+          "tardis_rb:porthole": (176, 206, 214), "tardis_rb:cog_medallion": (226, 160, 70),
+          "tardis_rb:firebox": (240, 120, 40), "tardis_rb:exterior_window": (150, 200, 235),
+          "create:brass_ladder": (190, 150, 80),
           "tardis_rb:grille_plate": (90, 92, 90), "create:metal_girder": (70, 74, 82)}
 TEXTURE = {"create:andesite_casing": "andesite_casing.png", "create:polished_cut_andesite": "polished_cut_andesite.png",
            "create:cut_andesite_bricks": "cut_andesite_bricks.png", "create:cut_andesite_brick_stairs":
@@ -90,7 +93,8 @@ def room_tris(cells, col, keep):
             lo, hi = (0, 0.3, 0.25), (1, 1, 0.75)
         if name == "create:metal_girder" and "z=true" in s:
             lo, hi = (0.25, 0.3, 0), (0.75, 1, 1)
-        glow = name == "minecraft:lantern"
+        glow = name in ("minecraft:lantern", "tardis_rb:porthole", "tardis_rb:cog_medallion", "tardis_rb:firebox",
+                        "tardis_rb:exterior_window")
         for n, quad in cube_quads(*p, lo, hi).items():
             nb = (p[0] + n[0], p[1] + n[1], p[2] + n[2])
             if name not in SMALL and nb in full and keep(nb):
@@ -113,20 +117,23 @@ def main():
     except OSError:
         bold = ImageFont.load_default()
     con = cp.scene(console, stations, 0)
-    # the cutaway: no ceiling, girders or near walls
-    cut = room_tris(cells, col, lambda p: p[1] < 6 and not (p[0] + p[2] > 4 and p[1] > -4 and (p[0] > 3 or p[2] > 3)
-                                                           and not (abs(p[0]) <= 3 and abs(p[2]) <= 3)))
-    pic, _ = cl.render(cut + con, [14.5, 14.0, 14.5], [0.0, -1.5, -0.5], 1200, 900, fov=50)
-    ImageDraw.Draw(pic).text((12, 10), "Create console room, ceiling and near walls cut away", fill=(235, 225, 195),
-                             font=bold)
-    pic.save(os.path.join(OUT, "preview_cutaway.png"))
-    every = room_tris(cells, col, lambda p: True)
-    pic, _ = cl.render(every + con, [0.5, 1.62, 7.3], [0.5, 1.6, -3], 1200, 800, fov=78)
-    ImageDraw.Draw(pic).text((12, 10), "From the door, at eye height", fill=(235, 225, 195), font=bold)
-    pic.save(os.path.join(OUT, "preview_door.png"))
-    pic, _ = cl.render(every + con, [-2.0, -1.4, -6.6], [0.5, -2.2, 0.5], 1200, 800, fov=80)
-    ImageDraw.Draw(pic).text((12, 10), "The lower deck, by the north hallway", fill=(235, 225, 195), font=bold)
-    pic.save(os.path.join(OUT, "preview_deck.png"))
+    shots = [
+        ("preview_cutaway.png", "Create console room, dome and near walls cut away",
+         lambda p: p[1] < 9 and not (p[0] + p[2] > 4 and p[1] > -4 and (p[0] > 3 or p[2] > 3)
+                                     and not (abs(p[0]) <= 3 and abs(p[2]) <= 3)),
+         [17.5, 17.0, 17.5], [0.0, -1.0, -0.5], 50),
+        ("preview_door.png", "From the door, at eye height", None, [0.5, 1.62, 6.8], [0.5, 1.8, -3], 80),
+        ("preview_dome.png", "Looking up at the dome from the platform", None, [2.6, 1.0, 3.4], [-0.5, 12.0, -3.0],
+         88),
+        ("preview_nook.png", "The engineer's nook and its boiler, from the lower deck", None, [-1.5, -1.4, -6.0],
+         [9.0, 0.0, -9.0], 80),
+        ("preview_deck.png", "The lower deck, by the west hallway", None, [-8.0, -1.4, -1.5], [0.5, -1.5, 0.5], 80),
+    ]
+    for name, title, keep, eye, target, fov in shots:
+        tris = room_tris(cells, col, keep or (lambda p: True))
+        pic, _ = cl.render(tris + con, eye, target, 1200, 800 if keep is None else 900, fov=fov)
+        ImageDraw.Draw(pic).text((12, 10), title, fill=(235, 225, 195), font=bold)
+        pic.save(os.path.join(OUT, name))
     print("room previews written")
 
 

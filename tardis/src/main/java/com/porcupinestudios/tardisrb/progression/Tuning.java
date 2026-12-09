@@ -423,9 +423,9 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * the portals go (match the model's {@code door_swing.ticks}, Aaron 2026-11-04).
      */
     public record DoorTuning(BlockPos interiorDoor, Direction interiorFacing, double width, double height,
-            double offset, double bottom, int closeTicks) {
+            double offset, double bottom, int closeTicks, Windows windows) {
         static final DoorTuning DEFAULT = new DoorTuning(new BlockPos(0, 0, 8), Direction.NORTH, 0.75, 1.625, -0.0625,
-                0.125, 8);
+                0.125, 8, Windows.DEFAULT);
         static final Codec<DoorTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.optionalFieldOf("interior_door", DEFAULT.interiorDoor).forGetter(DoorTuning::interiorDoor),
                 Direction.CODEC.optionalFieldOf("interior_facing", DEFAULT.interiorFacing)
@@ -435,8 +435,30 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.doubleRange(-0.5, 0.5).optionalFieldOf("offset", DEFAULT.offset).forGetter(DoorTuning::offset),
                 Codec.doubleRange(0, 1).optionalFieldOf("bottom", DEFAULT.bottom).forGetter(DoorTuning::bottom),
                 Codec.intRange(0, 200).optionalFieldOf("close_ticks", DEFAULT.closeTicks)
-                        .forGetter(DoorTuning::closeTicks))
+                        .forGetter(DoorTuning::closeTicks),
+                Windows.CODEC.optionalFieldOf("windows", DEFAULT.windows).forGetter(DoorTuning::windows))
                 .apply(i, DoorTuning::new));
+
+        /**
+         * Exterior windows (Kayla 2026-12-09, door/Windows): while the box stands landed, every {@code exterior_window}
+         * block in the console room (at most {@code max}) shows the world outside the box on the matching side, from
+         * {@code height} above the box's floor and {@code out} from its middle. The view is {@code size} across, set
+         * {@code depth} into the block. Checked every {@code check_ticks}. Off unless {@code enabled}.
+         */
+        public record Windows(boolean enabled, double height, double out, double size, double depth, int max,
+                int checkTicks) {
+            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 0.625, 0.1875, 16, 20);
+            static final Codec<Windows> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Windows::enabled),
+                    Codec.doubleRange(0, 4).optionalFieldOf("height", DEFAULT.height).forGetter(Windows::height),
+                    Codec.doubleRange(0, 4).optionalFieldOf("out", DEFAULT.out).forGetter(Windows::out),
+                    Codec.doubleRange(0.05, 1).optionalFieldOf("size", DEFAULT.size).forGetter(Windows::size),
+                    Codec.doubleRange(0, 1).optionalFieldOf("depth", DEFAULT.depth).forGetter(Windows::depth),
+                    Codec.intRange(0, 256).optionalFieldOf("max", DEFAULT.max).forGetter(Windows::max),
+                    Codec.intRange(1, 1200).optionalFieldOf("check_ticks", DEFAULT.checkTicks)
+                            .forGetter(Windows::checkTicks))
+                    .apply(i, Windows::new));
+        }
     }
 
     /**

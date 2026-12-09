@@ -59,3 +59,14 @@ Read when: the doors, Immersive Portals, portals for space.
   The server's update still reaches a client a tick or more after the box (flown from that client, or lerped), so
   `client/TardisBodyRenderer.keepDoorway` also puts the box's door portal (tag `tardis_rb:door`, within 3 blocks) on
   the box as drawn, each frame.
+- **Exterior windows** (Kayla 2026-12-09: "windows that link to the exterior's windows"): `door/Windows`. Every
+  `exterior_window` block (a porthole ring round a recess, `block/ExteriorWindowBlock`, FACING = into the room) in
+  the console room's structure box gets a one-way portal (not teleportable, not interactable, no cross-portal
+  collision, tag `tardis_rb:window`) set `depth` into the block, while the box stands landed (location, not in the
+  vortex, not loose, police box block present). It looks out of the box from `height` above its floor and `out` from
+  its middle, on the side that matches the window's wall: the room is turned by the steps that take "looking into
+  the interior door" to the box's front (`Windows.outward`). Synced every `check_ticks`; the module data
+  `tardis_rb:windows` keeps where the box was (`at`, with the plot, so a rebuild moves them) and the portal ids;
+  unlisted ones loaded from disk are dropped. Tuning `door.windows` (off in code, on in `main.json`; `max` 16).
+  The Create room has 12. In flight the lit glass behind the recess shows. Test: `DoorTests.exteriorWindowsLook...`.
+  Untried in a client: each visible window is a world render for Immersive Portals, so watch the frame rate.

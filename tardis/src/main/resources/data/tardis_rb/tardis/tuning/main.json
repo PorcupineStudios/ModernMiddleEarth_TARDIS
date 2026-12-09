@@ -198,7 +198,16 @@
     "height": 1.625,
     "offset": -0.0625,
     "bottom": 0.125,
-    "close_ticks": 8
+    "close_ticks": 8,
+    "windows": {
+      "enabled": true,
+      "height": 1.9,
+      "out": 0.55,
+      "size": 0.625,
+      "depth": 0.1875,
+      "max": 16,
+      "check_ticks": 20
+    }
   },
   "space": {
     "gravity": 0.15,

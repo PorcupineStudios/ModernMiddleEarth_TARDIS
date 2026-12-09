@@ -53,3 +53,19 @@ show and Minecraft-builder lessons are from general knowledge, not fetched sourc
 
 The Create answer to the roundel: a repeated round cog medallion in each bay, lit amber from behind (our own
 decorative block, no function), with a catwalk ring of girders and brass bars at gallery height.
+
+## After the rebuild (2026-12-09, same day)
+Kayla's "very loose inspiration" (round riveted portholes, a ribbed dome with a lit oculus, a stoked boiler, gratings
+and hanging chains) plus these targets. Measured with `room_feel.py` (now counting gratings and stairs as floor):
+| Measure | Before | After | Target |
+|---|---|---|---|
+| Lights per 100 floor cells | 3.4 | 19.9 | 20-40 |
+| Wall feature share | 37% | 53% | 45-55% |
+| Levels / height span | 2 / 3 | 4 / 11 | 4-5 |
+| Visible block types / top-3 share | 19 / 47% | 14 / 75% | 8-10 / 65%+ |
+| Console / diameter | 0.24 | 0.19 | 0.18-0.20 |
+| Wall CV | 0.06 | 0.10 | 0.12-0.2 |
+| Mirror symmetry | 0.96 | 0.73 | about 0.85 |
+Still short: wall depth (bays could be recessed a block), and 14 types where 10 was the aim (ladder, firebox, stairs
+and chain are each a handful of blocks). More lopsided than aimed (the nook and the flying stair); fine unless it
+looks it in game.
