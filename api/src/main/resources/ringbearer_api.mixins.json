@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LevelSunMixin",
-    "LevelChunkRecordMixin"
+    "LevelChunkRecordMixin",
+    "PlayerRespawnMixin",
+    "NetherReturnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

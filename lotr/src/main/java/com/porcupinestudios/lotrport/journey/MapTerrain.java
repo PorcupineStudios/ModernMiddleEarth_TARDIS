@@ -24,7 +24,7 @@ public final class MapTerrain implements TerrainView {
     private final ResourceKey<Level> dimension;
 
     public MapTerrain(MiddleEarthMap map, Roads roads, TerrainData data, List<Bridges.Bridge> bridges) {
-        this(map, roads, data, bridges, RoadWorks.Snapshot.EMPTY, Level.OVERWORLD);
+        this(map, roads, data, bridges, RoadWorks.Snapshot.EMPTY, com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH);
     }
 
     /** With the road works (roads built or worn in after world generation) of {@code dimension}. */

@@ -169,7 +169,7 @@ public final class Pregen extends SavedData {
         boolean all = target.equals("all");
         int added = 0;
         if (all || target.equals("spawn")) {
-            ChunkPos spawn = new ChunkPos(level.getSharedSpawnPos());
+            ChunkPos spawn = new ChunkPos(com.porcupinestudios.ringbearer.api.world.Worlds.spawn(level));
             added += addCircle(spawn.x, spawn.z, radius > 0 ? radius : DEFAULT_SPAWN);
         }
         if (all || target.equals("players")) {
