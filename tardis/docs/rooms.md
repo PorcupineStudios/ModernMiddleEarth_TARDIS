@@ -20,3 +20,10 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
 - Built from the Repairs & research screen (kind ROOM, "Build") or `/tardis room <id>`.
 - Tests: `gametest/RoomTests` (builds 20 blocks above a test platform), and the CI "TARDIS world" check adds a library
   in the real interior dimension.
+- **Create console room** (Kayla 2026-12-09, `tools/create_room.py` -> `structure/interior/console_room_create.nbt`):
+  an octagonal engine hall of decorative blocks only (Create casings, cut andesite, copper tiles, industrial iron,
+  girders, bars, framed glass; lanterns on chains), same frame as the Capaldi room (size, corner, console, hull,
+  grating, repair core, door, spawn, hallway ends; `check()` fails the build if one moves or a working Create block
+  creeps in). Kinetic Port bay reserved on the lower deck at 0,-3,-3. Not the default yet: tuning `interior.room`
+  = `tardis_rb:interior/console_room_create` with `interior.console_shell` false (the console then leaves out the
+  Capaldi arches and ceiling rings; synced as console value `no_shell`). Pictures: `tools/create_room_preview.py`.

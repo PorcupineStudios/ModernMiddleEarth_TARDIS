@@ -486,7 +486,7 @@ def tube(machines, parts, emissive):
     glass += frustum(0.22, yg + 0.38, 0.07, yg + 0.46, "getter", n=12)
     # the brass top cap and its lead up to the ceiling rings
     solid += frustum(0.09, yg + 0.42, 0.09, yg + 0.54, "brass", caps=True, n=8)
-    solid += frustum(0.04, yg + 0.54, 0.04, 4.2, "copper", n=6)
+    solid += frustum(0.04, yg + 0.54, 0.04, 6.0, "copper", n=6)  # up to the ceiling hub (create_room.py)
     # inside: mica spacers, support rods, the anode box (punched mesh) with its flanges
     ya0, ya1 = yb + 0.25, yg - 0.15
     for y in (ya0 - 0.06, ya1 + 0.04):

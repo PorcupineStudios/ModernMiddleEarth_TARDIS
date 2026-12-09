@@ -440,6 +440,9 @@ def render(tris, eye, target, w, h, fov=34, ss=2):
             n = [-x for x in n]
         k = 1.0 if glow else 0.45 + 0.55 * max(0, sum(n[i] * light[i] for i in range(3)))
         col = np.array([ch * k for ch in rgb], dtype=np.float32)
+        # no near-plane clipping: leave out faces that reach behind the eye
+        if min(sum((p[i] - eye[i]) * f[i] for i in range(3)) for p in pts) < 0.05:
+            continue
         proj = [project(p) for p in pts]
         for tri in ((proj[0], proj[1], proj[2]), (proj[0], proj[2], proj[3])) if len(proj) == 4 else (proj,):
             (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = tri

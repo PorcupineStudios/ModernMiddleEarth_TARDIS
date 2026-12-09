@@ -95,7 +95,10 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             boolean glow = pass == 1;
             int l = glow ? LightTexture.FULL_BRIGHT : light;
             VertexConsumer solid = buffers.getBuffer(glow ? RenderType.eyes(GLOW) : RenderType.entityCutoutNoCull(TEXTURE));
-            draw(model.part("arches"), pose, solid, l);
+            boolean shell = be.value("no_shell") == 0;
+            if (shell) {
+                draw(model.part("arches"), pose, solid, l);
+            }
             if (hasMonitor) {
                 pose.pushPose();
                 mul(pose, monitor);
@@ -103,8 +106,10 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
                 pose.popPose();
             }
             // the rotor: the ceiling rings turn opposite ways, the column rises and falls inside the glass
-            spin(model, "rotor_spinners", time * 0.6F, pose, solid, l);
-            spin(model, "rotor_spinner_mid", -time * 0.9F, pose, solid, l);
+            if (shell) {
+                spin(model, "rotor_spinners", time * 0.6F, pose, solid, l);
+                spin(model, "rotor_spinner_mid", -time * 0.9F, pose, solid, l);
+            }
             ResourceLocation rotorTex = model.ownRotor ? glow ? bodyGlow : bodyTex : glow ? GLOW : TEXTURE;
             pose.pushPose();
             pose.translate(0, Math.sin(time * 0.08) * model.rotorBob, 0);
