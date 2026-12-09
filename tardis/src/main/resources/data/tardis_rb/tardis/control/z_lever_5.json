@@ -1,5 +1,5 @@
 {
-  "kind": "notched_lever",
+  "kind": "fader",
   "actions": {
     "handle": "z6"
   },

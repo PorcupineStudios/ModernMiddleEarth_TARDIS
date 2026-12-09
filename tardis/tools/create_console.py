@@ -26,10 +26,12 @@ TEX_DIR = os.path.join(ASSETS, "textures", "entity", "console")
 PIVOT = (0.5, 0.0, 0.25)   # the rotor axis from the console block's corner (as the Capaldi model)
 OUTER = 1.8                # the panels' outer edge from the axis (apothem): 3.6 blocks across the flats
 INNER = 0.55               # where the panels meet the rotor collar
-SLOPE = 21.6
-EDGE_Y = 0.98              # the top of the rim lip
+# 2026-12-08: low and shallow so a 1.5-block hobbit still sees the far edge of every panel (eye about 1.3) and a
+# 3-block player looks down on it: rim lip 0.72 up, panels 15 degrees, their inner edge at about 1.05
+SLOPE = 15.0
+EDGE_Y = 0.72              # the top of the rim lip
 TOP_Y = EDGE_Y + (OUTER - INNER) * math.tan(math.radians(SLOPE))
-MONITOR = {"tilt": 68.4, "lift": 1.0, "inward": 0.1}
+MONITOR = {"tilt": 68.4, "lift": 0.62, "inward": 0.1}
 
 # texture: 4 x 4 tiles of 16 px on 64 x 64
 T = 16
@@ -130,10 +132,10 @@ def box(lo, hi, name):
 
 def body():
     q = []
-    q += frustum(1.0, 0.0, 1.0, 0.12, "brass_dark", caps=True)           # foot ring
-    q += frustum(0.78, 0.12, 0.78, 0.55, "andesite_dark")                # pedestal
-    q += frustum(0.78, 0.55, OUTER - 0.05, EDGE_Y - 0.16, "andesite")    # underside, flaring to the rim
-    q += frustum(OUTER, EDGE_Y - 0.16, OUTER, EDGE_Y, "brass")           # the rim lip
+    q += frustum(1.0, 0.0, 1.0, 0.1, "brass_dark", caps=True)            # foot ring
+    q += frustum(0.78, 0.1, 0.78, 0.38, "andesite_dark")                 # pedestal
+    q += frustum(0.78, 0.38, OUTER - 0.05, EDGE_Y - 0.14, "andesite")    # underside, flaring to the rim
+    q += frustum(OUTER, EDGE_Y - 0.14, OUTER, EDGE_Y, "brass")           # the rim lip
     # the six sloped panels, each its own quad (andesite plates with rivets)
     for k in range(6):
         p = [corner(OUTER, k + 1, EDGE_Y), corner(OUTER, k, EDGE_Y), corner(INNER, k, TOP_Y),
@@ -151,12 +153,12 @@ def body():
     # brass shafts up the pedestal's corners and a cog on every other face
     for k in range(6):
         x, _, z = corner(0.8, k, 0)
-        q += box((x - 0.05, 0.12, z - 0.05), (x + 0.05, 0.62, z + 0.05), "brass")
+        q += box((x - 0.05, 0.1, z - 0.05), (x + 0.05, 0.44, z + 0.05), "brass")
         if k % 2 == 0:
             a = math.radians(90 - 60 * k)
             cx, cz = PIVOT[0] + math.cos(a) * 0.8, PIVOT[2] + math.sin(a) * 0.8
-            q += box((cx - 0.17, 0.2, cz - 0.17), (cx + 0.17, 0.5, cz + 0.17), "andesite")
-            q += box((cx - 0.07, 0.29, cz - 0.07), (cx + 0.07, 0.41, cz + 0.07), "brass")
+            q += box((cx - 0.15, 0.13, cz - 0.15), (cx + 0.15, 0.37, cz + 0.15), "andesite")
+            q += box((cx - 0.06, 0.2, cz - 0.06), (cx + 0.06, 0.3, cz + 0.06), "brass")
     return q
 
 

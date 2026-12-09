@@ -5,68 +5,68 @@
     "rim": {
       "kind": "hero_lever",
       "u": 0.0,
-      "v": 0.2114,
-      "scale": 0.875
+      "v": 0.2883,
+      "scale": 0.719
     },
     "memory_bank": {
       "kind": "memory",
-      "u": -0.3115,
-      "v": 0.5884,
-      "scale": 0.7
+      "u": -0.2156,
+      "v": 0.7179,
+      "scale": 0.575
     },
     "save_switch": {
       "kind": "switch",
-      "u": 0.0131,
-      "v": 0.5884,
-      "scale": 0.7
+      "u": 0.083,
+      "v": 0.7179,
+      "scale": 0.575
     },
     "scanner_screen": {
       "kind": "screen",
-      "u": 0.3246,
-      "v": 0.5884,
-      "scale": 0.7
+      "u": 0.3709,
+      "v": 0.7179,
+      "scale": 0.575
     },
     "room_prev": {
       "kind": "button",
-      "u": -0.3775,
-      "v": 0.8484,
-      "scale": 0.7
+      "u": -0.3244,
+      "v": 0.9404,
+      "scale": 0.575
     },
     "room_next": {
       "kind": "button",
-      "u": -0.1887,
-      "v": 0.8484,
-      "scale": 0.7
+      "u": -0.1622,
+      "v": 0.9404,
+      "scale": 0.575
     },
     "room_build": {
       "kind": "button",
-      "u": 0.0,
-      "v": 0.8484,
-      "scale": 0.7
+      "u": -0.0,
+      "v": 0.9404,
+      "scale": 0.575
     },
     "room_info": {
       "kind": "button",
-      "u": 0.1888,
-      "v": 0.8484,
-      "scale": 0.7
+      "u": 0.1622,
+      "v": 0.9404,
+      "scale": 0.575
     },
     "room_deleter": {
       "kind": "button",
-      "u": 0.3775,
-      "v": 0.8484,
-      "scale": 0.7
+      "u": 0.3244,
+      "v": 0.9404,
+      "scale": 0.575
     },
     "charge_gauge": {
       "kind": "gauge",
-      "u": -0.1633,
-      "v": 1.0253,
-      "scale": 0.7
+      "u": -0.0589,
+      "v": 1.1414,
+      "scale": 0.575
     },
     "rooms_gauge": {
       "kind": "gauge",
-      "u": 0.1633,
-      "v": 1.0253,
-      "scale": 0.7
+      "u": 0.1828,
+      "v": 1.1414,
+      "scale": 0.575
     }
   },
   "tiers": [

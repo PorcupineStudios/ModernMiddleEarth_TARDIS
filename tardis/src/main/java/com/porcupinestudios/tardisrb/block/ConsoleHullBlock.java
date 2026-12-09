@@ -22,7 +22,7 @@ public final class ConsoleHullBlock extends CollisionOnlyBlock {
     private static final double CX = 0.5;
     private static final double CZ = 0.25;
     private static final double APOTHEM = 1.74;
-    private static final int HEIGHT_PX = 16;
+    private static final int HEIGHT_PX = 12;
     private static final VoxelShape[] SHAPES = new VoxelShape[CELLS.length];
 
     static {

@@ -79,14 +79,21 @@ def main():
     d.text((10, 10), "Create-style console from above (door side at the bottom), 3.6 blocks across", fill=(210, 210, 220),
            font=body)
     pic.save(os.path.join(OUT, "preview_overview.png"))
+    # each station through the eyes of a hobbit, a player and a tall player standing at the rim (2026-12-08:
+    # "imagine all the heights and how close players will be to the controls")
+    heights = [("hobbit, eyes 1.3", 1.3, 2.25), ("player, eyes 1.62", 1.62, 2.25), ("tall, eyes 2.6", 2.6, 2.5)]
     for sid, st in stations.items():
         a = math.radians(90 - 60 * st["panel"])
-        eye = [px + math.cos(a) * 3.4, 2.55, pz + math.sin(a) * 3.4]
-        target = [px + math.cos(a) * 1.0, 1.0, pz + math.sin(a) * 1.0]
-        pic, _ = cl.render(scene(console, stations, st["panel"]), eye, target, 760, 520, fov=44)
-        ImageDraw.Draw(pic).text((10, 10), st["_comment"].split(".")[0] + " station, as its operator sees it",
-                                 fill=(230, 220, 190), font=bold)
-        pic.save(os.path.join(OUT, f"preview_{sid}.png"))
+        sheet = Image.new("RGB", (3 * 560, 460))
+        for i, (who, eye_y, dist) in enumerate(heights):
+            eye = [px + math.cos(a) * dist, eye_y, pz + math.sin(a) * dist]
+            target = [px + math.cos(a) * 0.9, 0.85, pz + math.sin(a) * 0.9]
+            pic, _ = cl.render(scene(console, stations, st["panel"]), eye, target, 560, 460, fov=70)
+            ImageDraw.Draw(pic).text((10, 10), who, fill=(230, 220, 190), font=bold)
+            sheet.paste(pic, (i * 560, 0))
+        ImageDraw.Draw(sheet).text((10, 436), st["_comment"].split(".")[0] + " station, standing at the rim",
+                                   fill=(230, 220, 190), font=body)
+        sheet.save(os.path.join(OUT, f"preview_{sid}.png"))
     print("previews written")
 
 

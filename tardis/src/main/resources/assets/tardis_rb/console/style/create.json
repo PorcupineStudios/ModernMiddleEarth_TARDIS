@@ -7,7 +7,7 @@
   "kinds": {
     "lever": "create/lever",
     "hero_lever": "create/hero_lever",
-    "notched_lever": "create/notched_lever",
+    "fader": "create/fader",
     "wheel": "create/wheel",
     "hero_wheel": "create/hero_wheel",
     "dial": "create/dial",

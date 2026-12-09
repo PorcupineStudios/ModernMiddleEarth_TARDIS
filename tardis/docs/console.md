@@ -34,7 +34,7 @@ Read when: the console block/renderer, console controls (data `tardis/control/`)
   controls in each side that are the exception to the rules"; "Feel free to make new models").
   - `tools/capaldi.py` leaves the hand-built model's controls out (all but the monitor `ctl_screen_1`) and gives the
     body `textures/entity/capaldi/console_plain.png` (one colour). It also writes each panel's frame (`panels`:
-    origin = middle of the outer edge on the top, right, normal, down-slope; the top rises 21.6 degrees from the
+    origin = middle of the outer edge on the top, right, normal, down-slope; the top rises 15 degrees (Create body; 21.6 on Capaldi) from the
     outer edge at 1.31 blocks from the rotor axis) and the monitor's stand (`monitor`: tilt, lift, inward).
   - `tools/console_layout.py` places the small models (`docs/flight-controls.md`, 39 now) on the sides and writes
     the control data files (old ones deleted), lang (`tardis_rb.control.<id>`, `action/click/side.*`) and the review
@@ -142,3 +142,11 @@ Read when: the console block/renderer, console controls (data `tardis/control/`)
   cream socket, a thin light-grey rod, a green 2 x 2 knob pulled out 0.3 block when on), at half size. Relative
   coordinates (X side) and land on ground (Y side, where 1.7.10 had switch 34). Coordinated / uncoordinated flight
   is left out for now (Aaron 2026-11-19).
+
+## Low-profile controls (2026-12-09)
+Every Create kind lies against its panel and moves within it (y = panel normal, about 0.4 px proud for most): levers
+swing sideways, faders slide up the slope (`fader` replaced `notched_lever`), wheels and dials turn flat, switches
+slide. Nothing stands up or out, so controls don't hide each other. The body is low (rim lip 0.72, panels 15 degrees,
+top about 1.05) so a 1.5-block player sees the far edge. `console_stations.py` staggers every other row by half a
+step and fails if any socket is seen at less than 14 degrees by a hobbit (eyes 1.3), player (1.62) or tall player
+(2.6) standing at the rim; `console_preview.py` renders each station from those three heights.

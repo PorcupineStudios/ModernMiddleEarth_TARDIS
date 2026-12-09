@@ -1,9 +1,9 @@
 {
-  "kind": "notched_lever",
+  "kind": "dial",
   "actions": {
-    "handle": "y0"
+    "knob": "y0"
   },
-  "notch": 20,
+  "notch": 90,
   "requirements": {
     "type": "tardis_rb:research",
     "research": "tardis_rb:dematerialised_flight"

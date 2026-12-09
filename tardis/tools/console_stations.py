@@ -28,9 +28,13 @@ KINDS = os.path.join(RES, "assets", "tardis_rb", "console", "controls", "create"
 LANG = os.path.join(RES, "assets", "tardis_rb", "lang", "en_us.json")
 OUT = os.path.join(HERE, "console_stations")
 
-# the panel (the Create body, tools/create_console.py): outer edge 1.8 blocks from the rotor axis, 21.6 degrees,
-# 1.34 deep (2026-12-08: "Bigger console, about 3.6 blocks"; the Capaldi body was 1.31 and 0.84)
-APOTHEM, SLOPE, DEPTH, MARGIN = 1.8, 21.6, 1.3444, 0.08
+# the panel (the Create body, tools/create_console.py): outer edge 1.8 blocks from the rotor axis, 15 degrees,
+# 1.29 deep, rim lip 0.72 up (2026-12-08: "Bigger console, about 3.6 blocks"; low for hobbits)
+APOTHEM, SLOPE, DEPTH, MARGIN, EDGE_Y = 1.8, 15.0, 1.2941, 0.08, 0.72
+# who looks at it (2026-12-08: "the player ... might be hobbit height at 1.5 blocks, or tall like 3 blocks"): eye
+# height and how far from the rim they stand (half their width + a little), in blocks
+VIEWERS = {"hobbit (1.5 tall)": (1.3, 0.35), "player (1.8 tall)": (1.62, 0.35), "tall (3 tall)": (2.6, 0.6)}
+MIN_GRAZE = 14.0    # the view ray must meet every socket at least this steeply, degrees
 GAP, ROW_GAP = 0.04, 0.05
 MIN_SCALE = 0.3
 
@@ -47,7 +51,7 @@ def footprint(kind):
 
 # actions per kind part, for building control files
 def act(kind, action):
-    part = {"lever": "handle", "hero_lever": "handle", "notched_lever": "handle", "wheel": "wheel",
+    part = {"lever": "handle", "hero_lever": "handle", "fader": "handle", "wheel": "wheel",
             "hero_wheel": "wheel", "dial": "knob", "hero_dial": "knob", "button": "button", "switch": "switch",
             "screen": "screen"}[kind]
     return {part: action}
@@ -59,10 +63,10 @@ def c(cid, kind, actions=None, **extra):
 
 
 X = [c("x_wheel_1", "wheel", act("wheel", "x4"))] + \
-    [c(f"x_lever_{n + 1}", "notched_lever", act("notched_lever", f"x{n}")) for n in range(4)] + \
+    [c(f"x_lever_{n + 1}", "fader", act("fader", f"x{n}")) for n in range(4)] + \
     [c("x_wheel_2", "wheel", act("wheel", "x5"))]
 Z = [c("z_wheel_1", "wheel", act("wheel", "z4"))] + \
-    [c(f"z_lever_{n + 1}", "notched_lever", act("notched_lever", f"z{n}")) for n in range(4)] + \
+    [c(f"z_lever_{n + 1}", "fader", act("fader", f"z{n}")) for n in range(4)] + \
     [c("z_wheel_2", "wheel", act("wheel", "z5"))]
 
 # station -> (panel, name, rim, rows); rim may be None (an empty socket kept for later tiers: Prime, Regulate)
@@ -72,12 +76,12 @@ STATIONS = {
          c("phase_lever", "lever", act("lever", "phase")), c("thrusters", "switch", act("switch", "thrusters"))],
         [c("flight_yoke", "lever", act("lever", "pilot"))]]),
     "where_x": (1, "Where: X", ("hero_lever", "regulate"), [
-        X[:3] + X[5:], X[3:5] + [c("x_lever_5", "notched_lever", act("notched_lever", "x6"), scale=1.3),
-                                 c("relative_switch", "switch", act("switch", "relative"))]]),
+        X, [c("x_lever_5", "fader", act("fader", "x6"), scale=1.2),
+            c("relative_switch", "switch", act("switch", "relative"))]]),
     "where_zy": (2, "Where: Z and Y", None, [
-        Z[:3] + Z[5:], Z[3:5] + [c("z_lever_5", "notched_lever", act("notched_lever", "z6"), scale=1.3),
-                                 c("land_switch", "switch", act("switch", "land"))],
-        [c(f"y_lever_{n + 1}", "notched_lever", act("notched_lever", f"y{n}"), notch=20) for n in range(4)]]),
+        Z, [c("z_lever_5", "fader", act("fader", "z6"), scale=1.2),
+            c("land_switch", "switch", act("switch", "land"))],
+        [c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)]]),
     "go": (3, "Go", c("demat_lever", "hero_lever", act("hero_lever", "jump")), [
         [c("handbrake", "lever", act("lever", "handbrake")), c("randomiser", "button", act("button", "random")),
          c("fast_return", "button", act("button", "fast_return"))]]),
@@ -120,10 +124,47 @@ def fit(rim, rows, f):
         u = -total / 2
         if total > 2 * half_width(v + depth / 2) + 1e-6 or v + depth / 2 > DEPTH:
             ok = False
+        # staggered (2026-12-08): every other row moves half a step sideways, as far as the panel allows, so no
+        # control stands straight behind the one in front of it
+        if gi % 2 == 1 and len(row) > 1:
+            pitch = total / len(row)
+            u += min(pitch / 2, max(0.0, half_width(v + depth / 2) - total / 2))
         for x, (w, d, sc) in zip(row, sizes):
             out.append((x, round(u + w / 2, 4), round(v, 4), round(sc, 3)))
             u += w + gap
     return out, ok
+
+
+def sight(v, height_px, scale):
+    """For each viewer: the angle (degrees) at which their view meets the panel at v blocks up the slope."""
+    s = math.radians(SLOPE)
+    out = {}
+    for who, (eye, stand) in VIEWERS.items():
+        horiz = stand + v * math.cos(s)
+        drop = eye - (EDGE_Y + v * math.sin(s) + height_px / 16 * scale)
+        out[who] = math.degrees(math.atan2(drop, horiz)) + SLOPE
+    return out
+
+
+def check_sight():
+    """Every socket must be seen fairly steeply by every viewer; prints the worst case per station."""
+    bad = []
+    for sid in STATIONS:
+        data = json.load(open(os.path.join(SDIR, sid + ".json")))
+        worst = (90.0, "", "")
+        for name, sk in data["sockets"].items():
+            m = json.load(open(os.path.join(KINDS, sk["kind"] + ".json")))
+            h = max(p[1] for part in m["parts"].values() for q in part["quads"] for p in q["v"]) * 16
+            fw, fd = footprint(sk["kind"])
+            far = sk["v"] + fd * sk["scale"] / 2
+            for who, g in sight(far, h, sk["scale"]).items():
+                if g < worst[0]:
+                    worst = (g, who, name)
+                if g < MIN_GRAZE:
+                    bad.append(f"{sid}/{name}: {who} sees it at {g:.0f} degrees")
+        print(f"  {sid}: shallowest view {worst[0]:.0f} degrees ({worst[1]}, {worst[2]})")
+    if bad:
+        raise SystemExit("hard to see:\n  " + "\n  ".join(bad))
 
 
 def write(path, data):
@@ -187,6 +228,7 @@ def main():
     with open(LANG, "w") as fh:
         json.dump(lang, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
+    check_sight()
     picture()
 
 

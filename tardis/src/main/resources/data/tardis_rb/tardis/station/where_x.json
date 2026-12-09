@@ -5,56 +5,56 @@
     "rim": {
       "kind": "hero_lever",
       "u": 0.0,
-      "v": 0.2319,
-      "scale": 0.969
+      "v": 0.2066,
+      "scale": 0.5
     },
     "x_wheel_1": {
       "kind": "wheel",
-      "u": -0.392,
-      "v": 0.598,
-      "scale": 0.775
+      "u": -0.3187,
+      "v": 0.6182,
+      "scale": 0.4
     },
     "x_lever_1": {
-      "kind": "notched_lever",
-      "u": -0.1194,
-      "v": 0.598,
-      "scale": 0.775
+      "kind": "fader",
+      "u": -0.1421,
+      "v": 0.6182,
+      "scale": 0.4
     },
     "x_lever_2": {
-      "kind": "notched_lever",
-      "u": 0.1194,
-      "v": 0.598,
-      "scale": 0.775
+      "kind": "fader",
+      "u": -0.0079,
+      "v": 0.6182,
+      "scale": 0.4
+    },
+    "x_lever_3": {
+      "kind": "fader",
+      "u": 0.1262,
+      "v": 0.6182,
+      "scale": 0.4
+    },
+    "x_lever_4": {
+      "kind": "fader",
+      "u": 0.2603,
+      "v": 0.6182,
+      "scale": 0.4
     },
     "x_wheel_2": {
       "kind": "wheel",
-      "u": 0.392,
-      "v": 0.598,
-      "scale": 0.775
-    },
-    "x_lever_3": {
-      "kind": "notched_lever",
-      "u": -0.322,
-      "v": 0.878,
-      "scale": 0.775
-    },
-    "x_lever_4": {
-      "kind": "notched_lever",
-      "u": -0.1174,
-      "v": 0.878,
-      "scale": 0.775
+      "u": 0.4369,
+      "v": 0.6182,
+      "scale": 0.4
     },
     "x_lever_5": {
-      "kind": "notched_lever",
-      "u": 0.112,
-      "v": 0.878,
-      "scale": 1.008
+      "kind": "fader",
+      "u": -0.1116,
+      "v": 1.0532,
+      "scale": 0.48
     },
     "relative_switch": {
       "kind": "switch",
-      "u": 0.3317,
-      "v": 0.878,
-      "scale": 0.775
+      "u": 0.0941,
+      "v": 1.0532,
+      "scale": 0.4
     }
   },
   "tiers": [
@@ -63,9 +63,9 @@
         "x_wheel_1": "tardis_rb:x_wheel_1",
         "x_lever_1": "tardis_rb:x_lever_1",
         "x_lever_2": "tardis_rb:x_lever_2",
-        "x_wheel_2": "tardis_rb:x_wheel_2",
         "x_lever_3": "tardis_rb:x_lever_3",
         "x_lever_4": "tardis_rb:x_lever_4",
+        "x_wheel_2": "tardis_rb:x_wheel_2",
         "x_lever_5": "tardis_rb:x_lever_5",
         "relative_switch": "tardis_rb:relative_switch"
       }
