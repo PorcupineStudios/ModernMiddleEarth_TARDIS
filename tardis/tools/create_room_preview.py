@@ -124,7 +124,7 @@ def main():
     pic, _ = cl.render(every + con, [0.5, 1.62, 7.3], [0.5, 1.6, -3], 1200, 800, fov=78)
     ImageDraw.Draw(pic).text((12, 10), "From the door, at eye height", fill=(235, 225, 195), font=bold)
     pic.save(os.path.join(OUT, "preview_door.png"))
-    pic, _ = cl.render(every + con, [-5.5, -1.4, -5.5], [1, -0.5, 1.5], 1200, 800, fov=78)
+    pic, _ = cl.render(every + con, [-2.0, -1.4, -6.6], [0.5, -2.2, 0.5], 1200, 800, fov=80)
     ImageDraw.Draw(pic).text((12, 10), "The lower deck, by the north hallway", fill=(235, 225, 195), font=bold)
     pic.save(os.path.join(OUT, "preview_deck.png"))
     print("room previews written")
