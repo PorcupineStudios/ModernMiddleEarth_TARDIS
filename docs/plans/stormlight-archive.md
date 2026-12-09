@@ -18,12 +18,13 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
   targets (field guide, not canon): bare stone never under 20% of a biome; stonegrass 0% (Kharbranth, Storm Barrens)
   to 50% (Marat), average 20%.
 - **Stonegrass** is a tuft that grows from rock or crem, tinted by the biome's grass colour like vanilla grass (Aaron
-  2026-12-08: one block for every biome, not a pinhole stone block per ground). It pulls in near movement with no
-  block-state change: `client/StonegrassRenderer` indexes the tufts by section and draws each section's resting tufts
-  from its own small vertex buffer after vanilla's cutout pass; living things near the camera (nearest 256) stamp the
-  tufts round their feet each tick; a tuft snaps down in 0.15 s, stays down 2-4 s after the last stamp, eases back over
-  1 s. Client config `stonegrass_motion` off draws plain baked tufts (for shader packs). Built 2026-12-09; checked
-  headless with `devscripts/stonegrass_shots.txt`. Not yet: a vertex-shader version, an Iris alias.
+  2026-12-08: one block for every biome, not a pinhole stone block per ground). It pulls in near movement through a
+  client-only block state: `client/StonegrassMotion` stamps the tufts round the feet of living things near the camera
+  (nearest 256) and sets `pull` 1 (down) on the client's own copy of the block, never sent to the server; after 2-4 s
+  the tuft steps through `pull` 2 and 3 back to 0, 0.3 s a step. Each state is an ordinary baked model, so Sodium, Iris
+  and shader packs draw it like any plant (chosen 2026-12-09 over a custom renderer for shader safety; cost: a section
+  rebuild per change). Client config `stonegrass_motion` off keeps every tuft up. Checked headless with
+  `devscripts/stonegrass_shots.txt`; not yet checked under a real shader pack.
 - **Crem works like snow**: 1-8 layers and a full block. Highstorms lay it through the random tick vanilla uses for
   snow, more on east faces and in hollows, capped per column. Wet after a storm, dry a day later, banded terracotta
   after many storms. Walls and roofs collect it on their east side.

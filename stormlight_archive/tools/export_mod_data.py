@@ -600,6 +600,14 @@ save("dried_crem_top", crem_top((159, 131, 122), 6, 1177))
 save("hardened_crem_top", crem_top((177, 151, 141), 7, 1178, 0.08))
 save("dried_crem", crem_tex([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, r=np.random.default_rng(1174)))
 save("hardened_crem", crem_tex([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, r=np.random.default_rng(1175)))
+# two more of each, top and side, so neighbouring blocks differ (with random turns in the blockstates the grid goes)
+CREM_STAGES = {"crem": ([(126, 101, 94), (116, 92, 86), (135, 109, 101)], 6, 0.0, (125, 100, 93), 5),
+               "dried_crem": ([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, 0.0, (159, 131, 122), 6),
+               "hardened_crem": ([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, (177, 151, 141), 7)}
+for _i, (_n, (_bands, _grain, _pits, _top, _tgrain)) in enumerate(CREM_STAGES.items()):
+    for _v in (1, 2):
+        save(f"{_n}_{_v}", crem_tex(_bands, _grain, _pits, r=np.random.default_rng(2200 + 10 * _i + _v)))
+        save(f"{_n}_top_{_v}", crem_top(_top, _tgrain, 2300 + 10 * _i + _v, _pits))
 # ------------------------------------------------------------------ Rosharan plants, drawn as pixel sprites
 # Each sprite is 16 rows of 16 characters; a palette maps characters to colours ("." is clear). The colours stay
 # muted to sit with the crem: living greens lean sage and olive, shells and stems are greige like the rock.
@@ -904,10 +912,22 @@ def item(name, parent=None):
 def state(name, variants):
     write(os.path.join(ASSETS, "blockstates", f"{name}.json"), {"variants": variants})
 
-# stonegrass: a tinted cross (tint 0 = the biome's grass colour, client/SAClient)
-model("stonegrass", {"parent": "minecraft:block/tinted_cross", "render_type": "minecraft:cutout",
-                     "textures": {"cross": f"{NS}:block/stonegrass"}})
-state("stonegrass", {"": {"model": f"{NS}:block/stonegrass"}})
+# stonegrass: a tinted cross (tint 0 = the biome's grass colour, client/SAClient), and shorter ones for pulling in
+# (pull 1 right down, 2 and 3 rising: client/StonegrassMotion). The tips sink into the ground: the texture's base stays.
+STONEGRASS_PULL = {0: 1.0, 1: 0.2, 2: 0.5, 3: 0.8}
+for pull, h in STONEGRASS_PULL.items():
+    top = round(16 * h, 2)
+    face = {"uv": [0, round(16 - top, 2), 16, 16], "texture": "#cross", "tintindex": 0}
+    rot = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}
+    model("stonegrass" if pull == 0 else f"stonegrass_pull{pull}", {
+        "ambientocclusion": False, "render_type": "minecraft:cutout",
+        "textures": {"cross": f"{NS}:block/stonegrass", "particle": f"{NS}:block/stonegrass"},
+        "elements": [{"from": [0.8, 0, 8], "to": [15.2, top, 8], "rotation": rot, "shade": False,
+                      "faces": {"north": face, "south": face}},
+                     {"from": [8, 0, 0.8], "to": [8, top, 15.2], "rotation": rot, "shade": False,
+                      "faces": {"west": face, "east": face}}]})
+state("stonegrass", {f"pull={pull}": {"model": f"{NS}:block/" + ("stonegrass" if pull == 0 else f"stonegrass_pull{pull}")}
+                     for pull in STONEGRASS_PULL})
 write(os.path.join(ASSETS, "models", "item", "stonegrass.json"),
       {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/stonegrass"}})
 for half in ("bottom", "top"):
@@ -932,25 +952,28 @@ model("prickletac_spines", {"parent": "minecraft:block/cube_all", "render_type":
                             "textures": {"all": f"{NS}:block/prickletac_spines"}})
 state("prickletac_spines", {"": {"model": f"{NS}:block/prickletac_spines"}})
 item("prickletac_spines")
-for n in ("dried_crem", "hardened_crem"):
-    model(n, {"parent": "minecraft:block/cube_column", "textures": {"end": f"{NS}:block/{n}_top", "side": f"{NS}:block/{n}"}})
-    state(n, {"": {"model": f"{NS}:block/{n}"}})
+# crem in its three stages: three texture variants each, every one turned four ways at random, so no grid shows
+CREM_VARIANTS = ("", "_1", "_2")
+for n in ("crem", "dried_crem", "hardened_crem"):
+    for v in CREM_VARIANTS:
+        model(f"{n}{v.replace('_', '_v')}", {"parent": "minecraft:block/cube_column", "textures": {
+            "end": f"{NS}:block/{n}_top{v}", "side": f"{NS}:block/{n}{v}"}})
+    state(n, {"": [{"model": f"{NS}:block/{n}{v.replace('_', '_v')}", "y": y} for v in CREM_VARIANTS for y in (0, 90, 180, 270)]})
     item(n)
-model("crem", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{NS}:block/crem_top", "side": f"{NS}:block/crem"}})
-state("crem", {"": {"model": f"{NS}:block/crem"}})
-item("crem")
 layers = {}
 for n in range(1, 9):
     name = f"crem_height{2 * n}" if n < 8 else "crem"
     if n < 8:           # like snow's layer models, with the flat top on the top and bottom and the bands on the sides
         h = 2 * n
-        model(name, {"parent": "minecraft:block/block",
-                     "textures": {"top": f"{NS}:block/crem_top", "side": f"{NS}:block/crem", "particle": f"{NS}:block/crem"},
-                     "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "faces": {
-                         **{d: {"uv": [0, 16 - h, 16, 16], "texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")},
-                         "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
-                         "down": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "down"}}}]})
-    layers[f"layers={n}"] = {"model": f"{NS}:block/{name}"}
+        for v in CREM_VARIANTS:
+            model(f"{name}{v.replace('_', '_v')}", {"parent": "minecraft:block/block",
+                         "textures": {"top": f"{NS}:block/crem_top{v}", "side": f"{NS}:block/crem{v}", "particle": f"{NS}:block/crem"},
+                         "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "faces": {
+                             **{d: {"uv": [0, 16 - h, 16, 16], "texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")},
+                             "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+                             "down": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "down"}}}]})
+    layers[f"layers={n}"] = [{"model": f"{NS}:block/{name}{v.replace('_', '_v')}", "y": y}
+                             for v in CREM_VARIANTS for y in (0, 90, 180, 270)]
 state("crem_layer", layers)
 item("crem_layer", f"{NS}:block/crem_height2")
 model("rockbud", {"parent": "minecraft:block/block", "textures": {"all": f"{NS}:block/rockbud", "particle": f"{NS}:block/rockbud"},

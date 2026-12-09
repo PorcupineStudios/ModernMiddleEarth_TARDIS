@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "pull=0": {
       "model": "stormlight_archive:block/stonegrass"
+    },
+    "pull=1": {
+      "model": "stormlight_archive:block/stonegrass_pull1"
+    },
+    "pull=2": {
+      "model": "stormlight_archive:block/stonegrass_pull2"
+    },
+    "pull=3": {
+      "model": "stormlight_archive:block/stonegrass_pull3"
     }
   }
 }
