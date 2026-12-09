@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stormlight_archive:block/shalebark_crust_ember",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_ember",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_ember",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_ember",
+        "y": 270
+      }
+    ]
+  }
+}

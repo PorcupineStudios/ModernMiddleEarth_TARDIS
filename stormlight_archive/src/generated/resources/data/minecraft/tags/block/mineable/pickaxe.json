@@ -16,6 +16,11 @@
     "stormlight_archive:shalebark_ember",
     "stormlight_archive:shalebark_rose",
     "stormlight_archive:shalebark_teal",
-    "stormlight_archive:shalebark_bleached"
+    "stormlight_archive:shalebark_bleached",
+    "stormlight_archive:shalebark_crust_bleached",
+    "stormlight_archive:shalebark_crust_ochre",
+    "stormlight_archive:shalebark_crust_rose",
+    "stormlight_archive:shalebark_crust_ember",
+    "stormlight_archive:shalebark_crust_teal"
   ]
 }

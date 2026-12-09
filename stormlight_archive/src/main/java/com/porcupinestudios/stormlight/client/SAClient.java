@@ -31,11 +31,40 @@ public final class SAClient {
     /** Stonegrass in the hand and in menus: the Shattered Plains' grass colour (opaque ARGB). */
     private static final int STONEGRASS_ITEM_TINT = 0xFF96A26C;
 
+    private static final net.neoforged.neoforge.common.ModConfigSpec CLIENT_SPEC;
+    /** Stonegrass pulls in near movement (its own renderer); off, it draws as plain static tufts. */
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue STONEGRASS_MOTION;
+
+    static {
+        var b = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
+        b.comment("Rendering").push("rendering");
+        STONEGRASS_MOTION = b.comment("Stonegrass pulls in as things move near it. Turn off for plain static tufts "
+                        + "(for shader packs that don't show it); reload chunks (F3 + A) after changing it.")
+                .translation("stormlight_archive.configuration.stonegrass_motion")
+                .define("stonegrass_motion", true);
+        b.pop();
+        CLIENT_SPEC = b.build();
+    }
+
+    private static void applyConfig(net.neoforged.fml.config.ModConfig config) {
+        if (config.getSpec() == CLIENT_SPEC) {
+            com.porcupinestudios.stormlight.block.StonegrassBlock.drawnByRenderer = STONEGRASS_MOTION.get();
+        }
+    }
+
     public SAClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(MAP_TELEPORT_KEY);
         });
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CLIENT_SPEC);
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading e) -> applyConfig(e.getConfig()));
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading e) -> applyConfig(e.getConfig()));
+        NeoForge.EVENT_BUS.addListener(StonegrassRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(StonegrassRenderer::render);
+        NeoForge.EVENT_BUS.addListener(StonegrassRenderer::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(StonegrassRenderer::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(StonegrassRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DevScript::tick); // dev only: off unless -Dstormlight_archive.devscript is set
         MapNet.clientHandler = MapScreen::open;
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->

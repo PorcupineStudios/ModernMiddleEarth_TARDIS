@@ -6,6 +6,8 @@ import com.porcupinestudios.stormlight.block.HangingVineBlock;
 import com.porcupinestudios.stormlight.block.RockDoublePlantBlock;
 import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
+import com.porcupinestudios.stormlight.block.ShalebarkCrustBlock;
+import com.porcupinestudios.stormlight.block.StonegrassBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +37,7 @@ public final class SAContent {
      * Stonegrass: tufts that grow from rock or crem and pull in near movement (renderer: later phase). Tinted by the
      * biome's grass colour, like vanilla grass, so it suits every region; walk-through and replaceable.
      */
-    public static final DeferredBlock<RockPlantBlock> STONEGRASS = BLOCKS.registerBlock("stonegrass", RockPlantBlock::new,
+    public static final DeferredBlock<StonegrassBlock> STONEGRASS = BLOCKS.registerBlock("stonegrass", StonegrassBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().instabreak().noCollission()
                     .noOcclusion().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ)
                     .pushReaction(PushReaction.DESTROY));
@@ -81,6 +83,8 @@ public final class SAContent {
     public static final List<DeferredBlock<Block>> STONES = new ArrayList<>();
     /** Shalebark: the stony, coral-like plant that crusts eastern rock, as blocks. */
     public static final List<DeferredBlock<Block>> SHALEBARK = new ArrayList<>();
+    /** Shalebark as it grows: low crusts of stacked plates, one per colour. */
+    public static final List<DeferredBlock<ShalebarkCrustBlock>> SHALEBARK_CRUSTS = new ArrayList<>();
     /** Small plants on bare rock: shalebark fans, Azish scrub. */
     public static final List<DeferredBlock<RockPlantBlock>> PLANTS = new ArrayList<>();
 
@@ -105,6 +109,11 @@ public final class SAContent {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
                     .requiresCorrectToolForDrops()));
+        }
+        for (String c : new String[] {"bleached", "ochre", "rose", "ember", "teal"}) {
+            SHALEBARK_CRUSTS.add(BLOCKS.registerBlock("shalebark_crust_" + c, ShalebarkCrustBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(0.8f)
+                            .sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)));
         }
         for (String p : new String[] {"shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold",
                 "shalebark_fan_blue", "azish_scrub", "dead_prickletac"}) {
@@ -132,6 +141,7 @@ public final class SAContent {
         STONES.forEach(ITEMS::registerSimpleBlockItem);
         SHALEBARK.forEach(ITEMS::registerSimpleBlockItem);
         PLANTS.forEach(ITEMS::registerSimpleBlockItem);
+        SHALEBARK_CRUSTS.forEach(ITEMS::registerSimpleBlockItem);
         ITEMS.registerSimpleBlockItem(CHASMVINE);
         ITEMS.registerSimpleBlockItem(SPHERE_LAMP);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);

@@ -33,8 +33,7 @@
     [],
     [],
     [
-      "stormlight_archive:boulders",
-      "stormlight_archive:shalebark_mounds"
+      "stormlight_archive:boulders"
     ],
     [],
     [],
@@ -43,7 +42,7 @@
     [],
     [
       "stormlight_archive:stonegrass_trace",
-      "stormlight_archive:shalebark",
+      "stormlight_archive:shalebark_clusters",
       "stormlight_archive:rockbuds_sparse"
     ],
     []

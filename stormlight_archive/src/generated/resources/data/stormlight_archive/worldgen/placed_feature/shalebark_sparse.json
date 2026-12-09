@@ -1,9 +1,9 @@
 {
-  "feature": "stormlight_archive:shalebark",
+  "feature": "stormlight_archive:shalebark_sparse",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 5
+      "type": "minecraft:rarity_filter",
+      "chance": 2
     },
     {
       "type": "minecraft:in_square"

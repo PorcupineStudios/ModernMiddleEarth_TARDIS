@@ -17,11 +17,13 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 - **Ground is stone, not soil.** Only Shinovar has soil. Elsewhere: bare biome rock, crem, and stonegrass. Design
   targets (field guide, not canon): bare stone never under 20% of a biome; stonegrass 0% (Kharbranth, Storm Barrens)
   to 50% (Marat), average 20%.
-- **Stonegrass** is stone with grass growing from pinholes. The grass pulls in near movement. Never a block-state
-  change (remeshing, packets): a client-side disturbance map (128x128, last-touched times, entities stamped 10-20 Hz)
-  read by an instanced tuft renderer's vertex shader. Snap down ~0.15 s, wait 2-4 s, ease back. Cost scales with the
-  entities near the camera, capped (nearest 256). Its own renderer so Iris packs don't drop it; a config falls back to
-  static tufts; shader alias to `minecraft:short_grass`.
+- **Stonegrass** is a tuft that grows from rock or crem, tinted by the biome's grass colour like vanilla grass (Aaron
+  2026-12-08: one block for every biome, not a pinhole stone block per ground). It pulls in near movement with no
+  block-state change: `client/StonegrassRenderer` indexes the tufts by section and draws each section's resting tufts
+  from its own small vertex buffer after vanilla's cutout pass; living things near the camera (nearest 256) stamp the
+  tufts round their feet each tick; a tuft snaps down in 0.15 s, stays down 2-4 s after the last stamp, eases back over
+  1 s. Client config `stonegrass_motion` off draws plain baked tufts (for shader packs). Built 2026-12-09; checked
+  headless with `devscripts/stonegrass_shots.txt`. Not yet: a vertex-shader version, an Iris alias.
 - **Crem works like snow**: 1-8 layers and a full block. Highstorms lay it through the random tick vanilla uses for
   snow, more on east faces and in hollows, capped per column. Wet after a storm, dry a day later, banded terracotta
   after many storms. Walls and roofs collect it on their east side.

@@ -1,9 +1,9 @@
 {
-  "feature": "stormlight_archive:shalebark_mounds",
+  "feature": "stormlight_archive:shalebark_clusters",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 3
+      "count": 4
     },
     {
       "type": "minecraft:in_square"
