@@ -98,11 +98,13 @@ public final class TardisBlocks {
             () -> new ConsoleHullBlock(fixed().noOcclusion().noLootTable()));
 
     // ---- the Create console room's own lit motif (2026-12-09, docs/plans/console-room-research.md): decorative
-    // only, made by tools/create_room_blocks.py
-    public static final DeferredBlock<Block> PORTHOLE = BLOCKS.register("porthole", () -> new Block(room(12)));
-    public static final DeferredBlock<Block> COG_MEDALLION = BLOCKS.register("cog_medallion",
-            () -> new Block(room(10)));
-    public static final DeferredBlock<Block> FIREBOX = BLOCKS.register("firebox", () -> new Block(room(13)));
+    // only, pictures over several blocks (PanelBlock), made by tools/create_room_blocks.py
+    public static final DeferredBlock<PanelBlock> PORTHOLE = BLOCKS.register("porthole",
+            () -> new PanelBlock(room(12), 3, 9));
+    public static final DeferredBlock<PanelBlock> COG_MEDALLION = BLOCKS.register("cog_medallion",
+            () -> new PanelBlock(room(10), 3, 9));
+    public static final DeferredBlock<PanelBlock> FIREBOX = BLOCKS.register("firebox",
+            () -> new PanelBlock(room(13), 3, 6));
     /** A porthole that shows the world outside the police box (door/Windows). */
     public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
             () -> new ExteriorWindowBlock(room(10).noOcclusion()));

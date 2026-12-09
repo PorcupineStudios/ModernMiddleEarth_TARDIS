@@ -1,12 +1,17 @@
 """
 The Create console room's own decorative blocks (2026-12-09, from docs/plans/console-room-research.md: the room needs
-a lit motif of its own, as the show's rooms have the roundel). None of them does anything but give light:
-  - porthole: a riveted brass porthole in a dark iron plate, its glass lit pale storm-blue (the room's roundel).
-  - cog_medallion: a brass cog set in iron, lit amber from behind through its spokes and hub.
-  - firebox: a boiler's firebox door, its grate glowing orange (the mock boiler in the engineer's nook).
-Textures are drawn here (our own art, nothing from Create). Each block is a full cube with a full-bright overlay
-element for the lit pixels (neoforge_data block_light 15, as the Capaldi roundels), so shader packs treat it as an
-ordinary cutout block. Writes blockstates, block and item models, textures and lang names.
+a lit motif of its own, as the show's rooms have the roundel). Kayla (2026-12-09): "i dont like the blocks. maybe they
+should be multi-block textures", so each is one big picture laid over several blocks (16 px a block):
+  - porthole (3 x 3): a riveted brass porthole with spoked mullions, its glass lit pale storm-blue (the roundel).
+  - exterior_window (3 x 3): the same porthole with its glass open; the view out of the police box stands in the
+    recess behind it (door/Windows), lit glass further back shows in flight.
+  - cog_medallion (3 x 3): a brass cog set in iron, lit amber from behind between its spokes.
+  - firebox (3 x 2): a boiler's firebox door, its grate glowing.
+One block per picture, `block/PanelBlock`: FACING (the side the picture is on, all six) and PART (row by row from the
+top left as you look at it). Each part is a full cube (the window: a hollow front plate) with a full-bright overlay
+element for its lit pixels (neoforge_data block_light 15), so shader packs treat it as an ordinary cutout block.
+Textures are drawn here (our own art, nothing from Create). Writes blockstates, block and item models, textures,
+lang names and tools/create_room/blocks.png.
 
 Run from the repo root: python3 tardis/tools/create_room_blocks.py
 """
@@ -19,192 +24,232 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb")
 TEX = os.path.join(ASSETS, "textures", "block", "create_room")
-NAMES = {"porthole": "Porthole", "cog_medallion": "Cog Medallion", "firebox": "Firebox Door",
-         "exterior_window": "Exterior Window"}
+NAMES = {"porthole": "Porthole", "exterior_window": "Exterior Window", "cog_medallion": "Cog Medallion",
+         "firebox": "Firebox Door"}
+SIZE = {"porthole": (3, 3), "exterior_window": (3, 3), "cog_medallion": (3, 3), "firebox": (3, 2)}
 
 IRON = (58, 56, 55)
-IRON_D = (40, 39, 39)
-IRON_L = (78, 75, 72)
+IRON_D = (36, 35, 35)
+IRON_L = (84, 80, 76)
 BRASS = (196, 150, 74)
-BRASS_D = (138, 98, 44)
-BRASS_L = (236, 196, 116)
+BRASS_D = (124, 86, 38)
+BRASS_L = (240, 204, 128)
+CLEAR = (0, 0, 0, 0)
 
 
-def plate(img, rivets=True):
-    """Dark iron plate with a bevel and corner rivets."""
-    for y in range(16):
-        for x in range(16):
-            c = IRON
-            if x == 0 or y == 0:
-                c = IRON_L
-            elif x == 15 or y == 15:
-                c = IRON_D
-            elif (x * 7 + y * 13) % 11 == 0:
-                c = tuple(v - 5 for v in IRON)
-            img.putpixel((x, y), c + (255,))
-    if rivets:
-        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-            img.putpixel((x, y), BRASS_L + (255,))
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * max(0.0, min(1.0, t))) for i in range(3))
 
 
-def porthole():
-    img = Image.new("RGBA", (16, 16))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    plate(img, rivets=False)
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r < 5.0:
-                # storm glass: pale at the top, deeper teal below, a bright highlight
-                t = (y - 2.5) / 10
-                c = (int(200 - 80 * t), int(222 - 70 * t), int(228 - 50 * t))
-                if 2 <= x <= 4 and 3 <= y <= 5 and x + y in (6, 7):
-                    c = (245, 250, 250)
-                if abs(x - y) == 0 and 4 < x < 11:
-                    c = tuple(min(255, v + 12) for v in c)  # the window's cross bar catches light
-                img.putpixel((x, y), c + (255,))
-                glow.putpixel((x, y), c + (255,))
-            elif r < 7.3:
-                c = BRASS if r < 6.6 else BRASS_D
-                if r < 5.6:
-                    c = BRASS_D
-                a = math.degrees(math.atan2(y - 7.5, x - 7.5))
-                if 5.8 < r < 6.9 and round(a / 30) * 30 - 5 < a < round(a / 30) * 30 + 5:
-                    c = BRASS_L  # rivets round the ring
-                if y < 7.5 and 6.6 <= r < 7.3:
-                    c = BRASS
-                img.putpixel((x, y), c + (255,))
-    return img, glow
+def metal(base, lit, dark, nx, ny):
+    """Shade a surface whose normal leans (nx, ny) in the picture: light from the top left."""
+    d = -(nx + ny) * 0.7
+    return mix(base, lit, d) if d > 0 else mix(base, dark, -d)
+
+
+class Pic:
+    def __init__(self, w, h):
+        self.w, self.h = w * 16, h * 16
+        self.img = Image.new("RGBA", (self.w, self.h))
+        self.glow = Image.new("RGBA", (self.w, self.h), CLEAR)
+
+    def put(self, x, y, c, glow=False):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.img.putpixel((x, y), c if len(c) == 4 else c + (255,))
+            if glow:
+                self.glow.putpixel((x, y), c + (255,))
+
+    def plate(self):
+        """Iron plating: a bevelled edge round the whole picture, corner rivets."""
+        for y in range(self.h):
+            for x in range(self.w):
+                c = IRON
+                if (x * 7 + y * 13) % 11 == 0 or (x * 3 + y * 5) % 17 == 0:
+                    c = tuple(v - 4 for v in IRON)
+                if x == 0 or y == 0:
+                    c = IRON_L
+                elif x == self.w - 1 or y == self.h - 1:
+                    c = IRON_D
+                self.put(x, y, c)
+        for x, y in ((2, 2), (self.w - 4, 2), (2, self.h - 4), (self.w - 4, self.h - 4)):
+            self.rivet(x, y)
+
+    def rivet(self, x, y):
+        self.put(x, y, BRASS_L)
+        self.put(x + 1, y, BRASS)
+        self.put(x, y + 1, BRASS)
+        self.put(x + 1, y + 1, BRASS_D)
+
+    def tiles(self, layer):
+        im = self.img if layer == "img" else self.glow
+        return [im.crop((tx * 16, ty * 16, tx * 16 + 16, ty * 16 + 16))
+                for ty in range(self.h // 16) for tx in range(self.w // 16)]
+
+
+def porthole(open_glass=False):
+    p = Pic(3, 3)
+    p.plate()
+    cx = cy = 23.5
+    for y in range(48):
+        for x in range(48):
+            dx, dy = x - cx, y - cy
+            r = math.hypot(dx, dy)
+            nx, ny = (dx / r, dy / r) if r else (0, 0)
+            a = math.degrees(math.atan2(dy, dx)) % 360
+            if r < 15.5:
+                spoke = abs(((a + 22.5) % 45) - 22.5) * math.pi / 180 * r < 0.75 and r > 4.5
+                if r < 2.2:
+                    p.put(x, y, BRASS_L if dx + dy < 0 else BRASS)
+                elif r < 4.6:
+                    p.put(x, y, metal(BRASS, BRASS_L, BRASS_D, nx, ny))
+                elif spoke or 9.6 < r < 10.6:
+                    p.put(x, y, BRASS)                                         # the mullions
+                elif open_glass:
+                    p.put(x, y, CLEAR)
+                else:
+                    t = y / 47
+                    c = (int(206 - 90 * t), int(226 - 70 * t), int(232 - 50 * t))
+                    if -14 < dx < -4 and -14 < dy < -4 and abs(dx - dy) < 1.6:
+                        c = (246, 250, 250)                                    # a glint on the glass
+                    p.put(x, y, c, glow=True)
+            elif r < 17.0:
+                p.put(x, y, metal(BRASS_D, BRASS, IRON_D, -nx, -ny))          # the bezel, sunk
+            elif r < 22.8:
+                p.put(x, y, BRASS_D if r > 22.0 else metal(BRASS, BRASS_L, BRASS_D, nx, ny))   # the ring, domed
+    for k in range(16):
+        a = math.radians(k * 22.5 + 11.25)
+        p.rivet(round(cx + 19.9 * math.cos(a) - 0.5), round(cy + 19.9 * math.sin(a) - 0.5))
+    return p
 
 
 def cog_medallion():
-    img = Image.new("RGBA", (16, 16))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    plate(img)
-    amber = (255, 176, 70)
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
+    p = Pic(3, 3)
+    p.plate()
+    cx = cy = 23.5
+    for y in range(48):
+        for x in range(48):
+            dx, dy = x - cx, y - cy
             r = math.hypot(dx, dy)
+            nx, ny = (dx / r, dy / r) if r else (0, 0)
             a = math.atan2(dy, dx)
-            tooth = math.cos(a * 8) > 0.0
-            c = None
-            if r < 1.2:
-                c = amber
-            elif r < 2.3:
-                c = BRASS_L
-            elif r < 4.3:
-                spoke = min(abs(dx), abs(dy)) < 0.9  # four spokes, the gaps lit from behind
-                c = BRASS if spoke else amber
-            elif r < 5.7:
-                c = BRASS_L if dy < -1 else BRASS
-            elif r < 7.4 and tooth:
-                c = BRASS if dy < 0 else BRASS_D
-            if c is None:
-                continue
-            img.putpixel((x, y), c + (255,))
-            if c == amber:
-                glow.putpixel((x, y), c + (255,))
-    return img, glow
+            phase = (math.degrees(a) % 30) / 30
+            tooth = abs(phase - 0.5) < (0.27 - 0.08 * max(0, (r - 18) / 4))   # 12 teeth, narrower at the tip
+            if r < 2.6:
+                p.put(x, y, IRON_D if r < 1.4 else IRON_L)                     # the bolt
+            elif r < 5.6:
+                p.put(x, y, metal(BRASS, BRASS_L, BRASS_D, nx, ny))           # the hub
+            elif r < 13.0:
+                spoke = abs(((math.degrees(a) + 30) % 60) - 30) * math.pi / 180 * r < 1.7
+                if spoke:
+                    p.put(x, y, metal(BRASS, BRASS_L, BRASS_D, -ny, nx))
+                else:
+                    heat = 1 - (r - 5.6) / 7.4
+                    p.put(x, y, mix((214, 108, 30), (255, 206, 110), heat), glow=True)   # lit from behind
+            elif r < 17.5:
+                p.put(x, y, metal(BRASS, BRASS_L, BRASS_D, nx, ny) if r > 13.8 else BRASS_D)   # the rim
+            elif r < 22.0 and tooth:
+                p.put(x, y, metal(BRASS, BRASS_L, BRASS_D, nx, ny) if r < 21.3 else BRASS_D)
+            elif r < 23.0 and tooth:
+                p.put(x, y, IRON_D)                                            # the tooth's shadow
+    return p
 
 
 def firebox():
-    img = Image.new("RGBA", (16, 16))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    plate(img)
-    for y in range(3, 14):
-        for x in range(2, 14):
-            c = BRASS_D if x in (2, 13) or y in (3, 13) else IRON_D
-            if 4 <= y <= 11 and 3 <= x <= 12 and x % 2 == 0:
-                heat = (255, 120 + (11 - y) * 12, 30 + (11 - y) * 6)
-                c = heat
-                glow.putpixel((x, y), c + (255,))
-            img.putpixel((x, y), c + (255,))
-    for x in range(4, 12):
-        img.putpixel((x, 14), BRASS + (255,))  # the door's handle bar
-    return img, glow
+    p = Pic(3, 2)
+    p.plate()
+    x0, x1, y0, y1 = 7, 40, 5, 29
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            e = math.hypot((x - 23.5) / 16.5, (y - (y0 + 6)) / 6)
+            if y < y0 + 6 and e > 1:
+                continue                                                       # the arched top
+            if x in (x0, x0 + 1, x1 - 1, x1) or y in (y1 - 1, y1) or (y < y0 + 8 and e > 0.86):
+                p.put(x, y, BRASS if x < 24 and y < 16 else BRASS_D)
+            elif (x - x0) % 4 == 2 and y0 + 6 <= y <= y1 - 4:
+                heat = (y - y0) / (y1 - y0)
+                p.put(x, y, mix((255, 210, 90), (230, 70, 20), 1 - heat), glow=True)   # the grate
+            else:
+                p.put(x, y, metal(IRON, IRON_L, IRON_D, 0, -0.4 if y < 16 else 0.4))
+    for x in range(x0 + 2, x1 - 1, 5):
+        p.rivet(x, y1 - 1)
+    for y in range(14, 19):
+        for x in range(x1 + 2, x1 + 5):
+            p.put(x, y, BRASS_L if y == 14 else BRASS)                         # the latch
+    return p
 
 
-def exterior_window():
-    """The ring of the porthole with its glass cut out (the view out stands in the recess behind), and the glass alone,
-    set back, lit, which shows while there is no view (in flight)."""
-    ring, glass = porthole()
-    for y in range(16):
-        for x in range(16):
-            if math.hypot(x - 7.5, y - 7.5) < 5.0:
-                ring.putpixel((x, y), (0, 0, 0, 0))
-    back = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            t = y / 15
-            back.putpixel((x, y), (int(150 - 70 * t), int(180 - 60 * t), int(196 - 40 * t), 255))
-    return ring, back
+FACES = ("north", "south", "east", "west", "up", "down")
 
 
-def window_model():
-    """Facing north (the front, toward the room): a 2 px ring plate, a 1 px liner round the recess, the glass 6 px
-    back (lit). The view out is put 3 px back by door/Windows."""
-    t = "tardis_rb:block/create_room/exterior_window"
-    sides = {f: {"texture": "#ring", "cullface": f} for f in ("east", "west", "up", "down")}
+def solid_model(name, part):
+    t = f"tardis_rb:block/create_room/{name}_{part}"
+    body = {"from": [0, 0, 0], "to": [16, 16, 16],
+            "faces": {f: {"texture": "#front" if f == "north" else "#side", "cullface": f} for f in FACES}}
+    glow = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"north": {"texture": "#glow", "cullface": "north"}},
+            "neoforge_data": {"block_light": 15, "sky_light": 15}}
+    return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"particle": t, "front": t, "glow": t + "_glow", "side": "tardis_rb:block/create_room/iron"},
+            "elements": [body, glow]}
+
+
+def window_model(part):
+    """The front plate (2 px, the ring with its glass cut out) and the lit glass 6 px back; the view out stands
+    3 px back (door/Windows), in front of the glass."""
+    t = f"tardis_rb:block/create_room/exterior_window_{part}"
     plate = {"from": [0, 0, 0], "to": [16, 16, 2],
-             "faces": dict(sides, north={"texture": "#ring", "cullface": "north"}, south={"texture": "#ring"})}
-    liner = []
-    for a, b in (([2, 2, 2], [14, 3, 6]), ([2, 13, 2], [14, 14, 6]), ([2, 3, 2], [3, 13, 6]), ([13, 3, 2], [14, 13, 6])):
-        liner.append({"from": a, "to": b, "faces": {f: {"texture": "#liner"} for f in ("north", "east", "west", "up",
-                                                                                         "down")}})
-    glass = {"from": [3, 3, 6], "to": [13, 13, 6],
-             "faces": {"north": {"texture": "#glass", "uv": [3, 3, 13, 13]}},
+             "faces": dict({f: {"texture": "#side", "cullface": f} for f in ("east", "west", "up", "down")},
+                           north={"texture": "#front", "cullface": "north"}, south={"texture": "#front"})}
+    glass = {"from": [0, 0, 6], "to": [16, 16, 6], "faces": {"north": {"texture": "#glass"}},
              "neoforge_data": {"block_light": 15, "sky_light": 15}}
     back = {"from": [0, 0, 6], "to": [16, 16, 16],
-            "faces": {f: {"texture": "#liner", "cullface": f} for f in ("south", "east", "west", "up", "down")}}
+            "faces": {f: {"texture": "#side", "cullface": f} for f in ("south", "east", "west", "up", "down")}}
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-            "textures": {"particle": t, "ring": t, "glass": t + "_glass",
-                         "liner": "tardis_rb:block/create_room/exterior_window_liner"},
-            "elements": [plate] + liner + [glass, back]}
+            "textures": {"particle": "tardis_rb:block/create_room/iron", "front": t,
+                         "glass": f"tardis_rb:block/create_room/exterior_window_glass_{part}",
+                         "side": "tardis_rb:block/create_room/iron"},
+            "elements": [plate, glass, back]}
 
 
-def model(name):
-    faces = ("north", "south", "east", "west", "up", "down")
-
-    def el(tex, glow):
-        e = {"from": [0, 0, 0], "to": [16, 16, 16],
-             "faces": {f: {"texture": tex, "cullface": f} for f in faces}}
-        if glow:
-            e["neoforge_data"] = {"block_light": 15, "sky_light": 15}
-        return e
-    t = f"tardis_rb:block/create_room/{name}"
-    return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-            "textures": {"particle": t, "all": t, "glow": t + "_glow"},
-            "elements": [el("#all", False), el("#glow", True)]}
+# blockstate turns for a model whose picture is on its north face
+ROT = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "down": {"x": 90}, "up": {"x": 270}}
 
 
 def main():
     os.makedirs(TEX, exist_ok=True)
-    for d in ("blockstates", "models/block/create_room", "models/item"):
-        os.makedirs(os.path.join(ASSETS, d), exist_ok=True)
-    for name, fn in (("porthole", porthole), ("cog_medallion", cog_medallion), ("firebox", firebox)):
-        img, glow = fn()
-        img.save(os.path.join(TEX, name + ".png"))
-        glow.save(os.path.join(TEX, name + "_glow.png"))
-        with open(os.path.join(ASSETS, "models", "block", "create_room", name + ".json"), "w") as f:
-            json.dump(model(name), f, indent=2)
+    mdir = os.path.join(ASSETS, "models", "block", "create_room")
+    os.makedirs(mdir, exist_ok=True)
+    for d in (TEX, mdir):
+        for f in os.listdir(d):
+            os.remove(os.path.join(d, f))
+    iron = Image.new("RGBA", (16, 16), IRON + (255,))
+    for i in range(16):
+        iron.putpixel((i, 0), IRON_L + (255,))
+        iron.putpixel((i, 15), IRON_D + (255,))
+    iron.save(os.path.join(TEX, "iron.png"))
+    pics = {"porthole": porthole(), "exterior_window": porthole(open_glass=True), "cog_medallion": cog_medallion(),
+            "firebox": firebox()}
+    glass = porthole().tiles("glow")
+    for name, pic in pics.items():
+        imgs, glows = pic.tiles("img"), pic.tiles("glow")
+        for i, (im, gl) in enumerate(zip(imgs, glows)):
+            im.save(os.path.join(TEX, f"{name}_{i}.png"))
+            if name == "exterior_window":
+                glass[i].save(os.path.join(TEX, f"exterior_window_glass_{i}.png"))
+                model = window_model(i)
+            else:
+                gl.save(os.path.join(TEX, f"{name}_{i}_glow.png"))
+                model = solid_model(name, i)
+            with open(os.path.join(mdir, f"{name}_{i}.json"), "w") as f:
+                json.dump(model, f, indent=2)
+        # PART runs 0..8 for every picture; a smaller one's spare parts show its last piece
+        variants = {f"facing={facing},part={i}": dict(
+            {"model": f"tardis_rb:block/create_room/{name}_{min(i, len(imgs) - 1)}"}, **rot)
+            for facing, rot in ROT.items() for i in range(9)}
         with open(os.path.join(ASSETS, "blockstates", name + ".json"), "w") as f:
-            json.dump({"variants": {"": {"model": f"tardis_rb:block/create_room/{name}"}}}, f, indent=2)
+            json.dump({"variants": variants}, f, indent=2)
+        w, h = SIZE[name]
         with open(os.path.join(ASSETS, "models", "item", name + ".json"), "w") as f:
-            json.dump({"parent": f"tardis_rb:block/create_room/{name}"}, f, indent=2)
-    ring, glass = exterior_window()
-    ring.save(os.path.join(TEX, "exterior_window.png"))
-    glass.save(os.path.join(TEX, "exterior_window_glass.png"))
-    liner = Image.new("RGBA", (16, 16), IRON_D + (255,))
-    liner.save(os.path.join(TEX, "exterior_window_liner.png"))
-    with open(os.path.join(ASSETS, "models", "block", "create_room", "exterior_window.json"), "w") as f:
-        json.dump(window_model(), f, indent=2)
-    with open(os.path.join(ASSETS, "blockstates", "exterior_window.json"), "w") as f:
-        json.dump({"variants": {f"facing={d}": dict({"model": "tardis_rb:block/create_room/exterior_window"},
-                                                    **({"y": r} if r else {}))
-                                for d, r in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}, f, indent=2)
-    with open(os.path.join(ASSETS, "models", "item", "exterior_window.json"), "w") as f:
-        json.dump({"parent": "tardis_rb:block/create_room/exterior_window"}, f, indent=2)
+            json.dump({"parent": f"tardis_rb:block/create_room/{name}_{(h // 2) * w + w // 2}"}, f, indent=2)
     path = os.path.join(ASSETS, "lang", "en_us.json")
     lang = json.load(open(path))
     for k, v in NAMES.items():
@@ -212,11 +257,12 @@ def main():
     with open(path, "w") as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    # a contact sheet for review
-    sheet = Image.new("RGBA", (3 * 16 * 8 + 4 * 8, 16 * 8 + 16), (30, 30, 30, 255))
-    for i, name in enumerate(list(NAMES)[:3]):
-        im = Image.open(os.path.join(TEX, name + ".png")).resize((128, 128), Image.NEAREST)
-        sheet.paste(im, (8 + i * 136, 8))
+    sheet = Image.new("RGBA", (4 * 296 + 16, 288 + 16), (30, 30, 30, 255))
+    for i, name in enumerate(pics):
+        im = pics[name].img
+        bg = Image.new("RGBA", im.size, (120, 170, 210, 255))   # what the open window shows, for the sheet
+        bg.alpha_composite(im)
+        sheet.paste(bg.resize((im.width * 6, im.height * 6), Image.NEAREST), (8 + i * 296, 8))
     sheet.save(os.path.join(HERE, "create_room", "blocks.png"))
     print("create room blocks written")
 

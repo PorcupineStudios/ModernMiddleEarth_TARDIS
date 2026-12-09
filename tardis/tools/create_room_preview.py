@@ -77,6 +77,56 @@ SMALL = {"minecraft:chain": ((0.44, 0, 0.44), (0.56, 1, 0.56)), "minecraft:lante
          "create:metal_girder": ((0.25, 0.3, 0.25), (0.75, 1, 0.75))}
 
 
+PANELS = ("tardis_rb:porthole", "tardis_rb:cog_medallion", "tardis_rb:firebox", "tardis_rb:exterior_window")
+TEXDIR = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb", "textures", "block", "create_room")
+FACE = {"north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0),
+        "down": (0, -1, 0)}
+_tiles = {}
+
+
+def panel_face(p, s, n=8):
+    """The picture on a PanelBlock's front, as n x n coloured squares from its texture (lit pixels glow; an exterior
+    window's open glass shows a sky colour, as if looking out)."""
+    name = s.split("[")[0].split(":")[1]
+    props = dict(kv.split("=") for kv in s[s.index("[") + 1:-1].split(","))
+    key = (name, props["part"])
+    if key not in _tiles:
+        im = Image.open(os.path.join(TEXDIR, f"{name}_{props['part']}.png")).convert("RGBA")
+        gpath = os.path.join(TEXDIR, f"{name}_{props['part']}_glow.png")
+        gl = Image.open(gpath).convert("RGBA") if os.path.exists(gpath) else None
+        out = []
+        for j in range(n):
+            row = []
+            for i in range(n):
+                box = (i * 16 // n, j * 16 // n, (i + 1) * 16 // n, (j + 1) * 16 // n)
+                px = list(im.crop(box).getdata())
+                op = [q for q in px if q[3] > 100]
+                if not op:
+                    row.append(((140, 190, 225), True))
+                    continue
+                rgb = tuple(sum(q[k] for q in op) // len(op) for k in range(3))
+                lit = gl is not None and any(q[3] > 100 for q in gl.crop(box).getdata())
+                row.append((rgb, lit))
+            out.append(row)
+        _tiles[key] = out
+    f = props["facing"]
+    nx, ny, nz = FACE[f]
+    if f in ("up", "down"):
+        right, down = (1, 0, 0), (0, 0, 1)
+    else:
+        right, down = (nz, 0, -nx), (0, -1, 0)
+    c = (p[0] + 0.5 + nx * 0.5, p[1] + 0.5 + ny * 0.5, p[2] + 0.5 + nz * 0.5)
+    tl = tuple(c[k] - right[k] * 0.5 - down[k] * 0.5 + (nx, ny, nz)[k] * 0.002 for k in range(3))
+    tris = []
+    for j in range(n):
+        for i in range(n):
+            def at(a, b):
+                return tuple(tl[k] + right[k] * a / n + down[k] * b / n for k in range(3))
+            rgb, lit = _tiles[key][j][i]
+            tris.append(([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], rgb, lit))
+    return tris, (nx, ny, nz)
+
+
 def room_tris(cells, col, keep):
     full = {p for p, s in cells.items() if s.split("[")[0] not in SMALL and s.split("[")[0] not in SKIP
             and s != "minecraft:air"}
@@ -93,11 +143,15 @@ def room_tris(cells, col, keep):
             lo, hi = (0, 0.3, 0.25), (1, 1, 0.75)
         if name == "create:metal_girder" and "z=true" in s:
             lo, hi = (0.25, 0.3, 0), (0.75, 1, 1)
-        glow = name in ("minecraft:lantern", "tardis_rb:porthole", "tardis_rb:cog_medallion", "tardis_rb:firebox",
-                        "tardis_rb:exterior_window")
+        glow = name == "minecraft:lantern"
+        front = None
+        if name in PANELS:
+            face, front = panel_face(p, s)
+            tris.extend(face)
+            rgb = (58, 56, 55)
         for n, quad in cube_quads(*p, lo, hi).items():
             nb = (p[0] + n[0], p[1] + n[1], p[2] + n[2])
-            if name not in SMALL and nb in full and keep(nb):
+            if n == front or (name not in SMALL and nb in full and keep(nb)):
                 continue
             shade = 1.0 if glow else (0.9 if n[1] == 0 else 1.0)
             entry = (quad, tuple(min(255, c * shade) for c in rgb), glow)

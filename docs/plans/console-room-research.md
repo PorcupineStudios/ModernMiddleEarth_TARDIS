@@ -69,3 +69,19 @@ and hanging chains) plus these targets. Measured with `room_feel.py` (now counti
 Still short: wall depth (bays could be recessed a block), and 14 types where 10 was the aim (ladder, firebox, stairs
 and chain are each a handful of blocks). More lopsided than aimed (the nook and the flying stair); fine unless it
 looks it in game.
+
+## With the multi-block pictures and flat walls (2026-12-09, later)
+Kayla: "i dont like the blocks. maybe they should be multi-block textures". The motif is now 3 x 3 pictures
+(porthole, exterior window, cog medallion; a 3 x 2 firebox), which need flat walls, so the octagon became a 19 x 18
+hall with boiler towers in three corners and the nook in the fourth.
+| Measure | Octagon | Flat walls | Target |
+|---|---|---|---|
+| Lights per 100 floor cells | 19.9 | 59.7 | 20-40 |
+| Wall feature share | 53% | 65% | 45-55% |
+| Levels / height span | 4 / 11 | 4 / 12 | 4-5 |
+| Visible block types / top-3 share | 14 / 75% | 14 / 64% | 8-10 / 65%+ |
+| Console / diameter | 0.19 | 0.18 | 0.18-0.20 |
+| Wall CV | 0.10 | 0.13 | 0.12-0.2 |
+| Mirror symmetry | 0.73 | 0.77 | about 0.85 |
+Now over on light and features (each picture counts 9 lit blocks; they are lit only in their glass and gaps, so the
+room should read less bright than the number says). Block types are still 14.

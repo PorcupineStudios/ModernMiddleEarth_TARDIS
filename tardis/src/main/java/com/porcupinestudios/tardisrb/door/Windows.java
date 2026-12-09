@@ -166,7 +166,10 @@ public final class Windows {
             if (out.size() >= max) {
                 break;
             }
-            if (interior.getBlockState(p).getBlock() instanceof ExteriorWindowBlock) {
+            BlockState state = interior.getBlockState(p);
+            if (state.getBlock() instanceof ExteriorWindowBlock && state.getValue(ExteriorWindowBlock.PART)
+                    == ExteriorWindowBlock.MIDDLE && state.getValue(ExteriorWindowBlock.FACING).getAxis()
+                    .isHorizontal()) {
                 out.add(p.immutable());
             }
         }

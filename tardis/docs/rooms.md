@@ -21,18 +21,18 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
 - Tests: `gametest/RoomTests` (builds 20 blocks above a test platform), and the CI "TARDIS world" check adds a library
   in the real interior dimension.
 - **Create console room** (Kayla 2026-12-09, `tools/create_room.py` -> `structure/interior/console_room_create.nbt`;
-  rebuilt the same day to the targets in `docs/plans/console-room-research.md`, from her "very loose inspiration":
-  portholes, a ribbed dome, a furnace boiler, gratings): a hall 19 across (chamfered square, flat door wall at z 8)
-  under a dome (apex y 15, so the structure is 31 x 20 x 26; same corner and anchors as the Capaldi room). 16 bays
-  with brass pilasters (brackets under the gallery); 8 of them run up as the dome's ribs to a porthole oculus; the
-  tube's copper lead meets a brass hub hung on a chain. Levels: lower deck (-4), platform (-1), a 2-deep gallery
-  ring of grille plate (3, reached by a flying stair off the platform's north-west corner), a catwalk ring under
-  the dome (7, brass ladder on the east wall). An engineer's nook (north-east, x 6..11, z -11..-6) holds a mock
-  boiler with firebox doors and pipes. Lit motif: our own decorative blocks (`tools/create_room_blocks.py`):
-  `porthole` (light 12), `cog_medallion` (10, in the deck walls, the pilaster brackets and the floor ring),
-  `firebox` (13), all with a full-bright overlay element. Eye-height bay centres are `exterior_window`s (see
-  `docs/door.md`). Decorative blocks only otherwise; `check()` keeps the frame (console, hull, grating, core, door,
-  spawn, hallway ends) and fails on a working Create block. Kinetic Port bay reserved at 0,-3,-3. Not the default
+  rebuilt the same day to the targets in `docs/plans/console-room-research.md` and her "very loose inspiration"
+  (portholes, a ribbed dome, a stoked boiler, gratings), then with flat walls after "i dont like the blocks. maybe
+  they should be multi-block textures"). A hall 19 x 18 (|x| <= 9, z -10..7) under a dome (apex y 17; structure
+  31 x 22 x 26, same corner and anchors as the Capaldi room). 11 bays between brass pilasters (brackets under the
+  gallery), each with 3 x 3 pictures: a cog medallion on the deck (not in front of a hallway), an `exterior_window`
+  at eye height on the platform, portholes on the gallery and above the catwalk. Levels: deck (-4), platform (-1),
+  gallery (4, 2 deep, flying stair off the platform's north-west corner), catwalk (8, brass ladder on the east wall).
+  Copper boiler towers in three corners; the north-east corner opens into the engineer's nook (boiler, 3 x 2
+  firebox, pipes). Eight dome ribs, a 3 x 3 porthole oculus facing down, the tube's lead on a hub hung by a chain;
+  four lit cogs in the deck floor. Pictures: `block/PanelBlock` (FACING, PART row by row from the top left as you
+  look at it), art and models from `tools/create_room_blocks.py`. `check()` keeps the frame (console, hull, grating,
+  core, door, spawn, hallway ends) and fails on a working Create block. Kinetic Port bay at 0,-3,-3. Not the default
   yet: tuning `interior.room` = `tardis_rb:interior/console_room_create` with `interior.console_shell` false.
-  Pictures: `tools/create_room_preview.py` (flat-shaded layout renders, not the game). Measured with
-  `tools/room_feel.py` (gratings and stairs now count as floor).
+  Pictures of the room: `tools/create_room_preview.py` (flat-shaded, panel textures sampled; not the game).
+  Measured with `tools/room_feel.py` (gratings and stairs count as floor).

@@ -441,18 +441,18 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
         /**
          * Exterior windows (Kayla 2026-12-09, door/Windows): while the box stands landed, every {@code exterior_window}
-         * block in the console room (at most {@code max}) shows the world outside the box on the matching side, from
+         * (a 3 x 3 picture; its middle piece) in the console room (at most {@code max}) shows the world outside the box on the matching side, from
          * {@code height} above the box's floor and {@code out} from its middle. The view is {@code size} across, set
          * {@code depth} into the block. Checked every {@code check_ticks}. Off unless {@code enabled}.
          */
         public record Windows(boolean enabled, double height, double out, double size, double depth, int max,
                 int checkTicks) {
-            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 0.625, 0.1875, 16, 20);
+            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 2.0, 0.1875, 16, 20);
             static final Codec<Windows> CODEC = RecordCodecBuilder.create(i -> i.group(
                     Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Windows::enabled),
                     Codec.doubleRange(0, 4).optionalFieldOf("height", DEFAULT.height).forGetter(Windows::height),
                     Codec.doubleRange(0, 4).optionalFieldOf("out", DEFAULT.out).forGetter(Windows::out),
-                    Codec.doubleRange(0.05, 1).optionalFieldOf("size", DEFAULT.size).forGetter(Windows::size),
+                    Codec.doubleRange(0.05, 4).optionalFieldOf("size", DEFAULT.size).forGetter(Windows::size),
                     Codec.doubleRange(0, 1).optionalFieldOf("depth", DEFAULT.depth).forGetter(Windows::depth),
                     Codec.intRange(0, 256).optionalFieldOf("max", DEFAULT.max).forGetter(Windows::max),
                     Codec.intRange(1, 1200).optionalFieldOf("check_ticks", DEFAULT.checkTicks)
