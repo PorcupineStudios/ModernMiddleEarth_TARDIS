@@ -150,3 +150,19 @@ slide. Nothing stands up or out, so controls don't hide each other. The body is 
 top about 1.05) so a 1.5-block player sees the far edge. `console_stations.py` staggers every other row by half a
 step and fails if any socket is seen at less than 14 degrees by a hobbit (eyes 1.3), player (1.62) or tall player
 (2.6) standing at the rim; `console_preview.py` renders each station from those three heights.
+
+## Machinery, vacuum tube, groups, shaders (2026-12-09)
+Kayla: "plan it around some exposed steam-punk machinery ... make the middle console a vacuum tube. make everything
+shader compatible"; measured targets in `docs/plans/console-feel.md`.
+- `tools/console_stations.py` lays each station out as GROUPS (close inside, far apart, rows pushed left/right/centre)
+  at ONE scale for every panel (the largest that fits all six, now 0.425) and writes `console_stations/groups.json`;
+  `tools/create_console.py` reads it and sets each group in a slate inlay with a brass bezel (empty sockets get a
+  riveted blanking plate), and fills free panel space with gear windows. Run kinds, stations, console, preview.
+- Body JSON keys (ConsoleModel): `machines` (part, pivot, axis, ratio; or `move` for a piston), `drive` (degrees per
+  tick idle/flight; `ConsoleControls.values` gives the console `flight` 1 in the vortex or free flight), `emissive`
+  (parts drawn only lit), `glow` (their brightness idle/flight), `rotor_bob`. The drive eases between speeds per
+  frame on the client (`ConsoleBlockEntity.drive`).
+- Shaders (Iris/Oculus): vanilla entity render types only. Solids `entityCutoutNoCull`, the rotor glass one
+  `entityTranslucent` pass, every glow (`_glow` textures, control lamps, the filament and halo) `RenderType.eyes`,
+  so packs treat it as emissive and nothing is drawn twice at the same depth. Glow textures must be transparent
+  BLACK where nothing glows (eyes adds colour).

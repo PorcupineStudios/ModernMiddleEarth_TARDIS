@@ -95,164 +95,206 @@ def cog(cx, cy, cz, r, axis, colour="andesite", hub="brass", teeth=8, thick=1.0)
 
 # Every kind lies against its panel (2026-12-08: "large but thin ... most controls shouldn't go OUT, out is
 # obstructive ... the console is slanted ... I want things to lay down against the console"). y is the panel's
-# normal, so nothing here stands up off the slope: plates are 0.3-0.5 px proud of it, grips at most ~2 px, and every
-# moving part moves IN the panel's plane (turns about y, slides along x or z), never out of it. Players from 1.5 to
-# 3 blocks tall look at them from the rim; tools/console_stations.py checks they can all see every socket.
-FLAT = 0.4   # how proud of the panel an inset plate stands, px
+# normal and every moving part moves IN the panel's plane (turns about y, slides along x or z).
+#
+# Second pass (2026-12-09, docs/plans/console-feel.md, "why it doesn't feel right", measured): no plate per control
+# (the body sets each GROUP of controls in one dark inlay with a brass bezel, tools/create_console.py); every kind
+# drawn at one scale (0.5: 32 texels a block); moving parts 2-3 px proud so they cast a silhouette; handles in
+# brass, iron and ivory so they stand out at least 3:1 against the dark inlay; and each kind its own outline (long
+# bar, T-bar, slot, spoked ring, knurled knob with a pointer, square cap, half-moon gauge...), so a glance tells
+# them apart.
+B = 0.3      # the inlay the controls sit on stands this proud of the panel (px)
+FLAT = B     # kept for older callers
 
 
-def plate(w, d, colour="andesite", trim="brass"):
-    """The inset plate a control sits on: a brass edge and an andesite face, FLAT px proud."""
-    return [box((-w / 2, 0, -d / 2), (w / 2, FLAT * 0.6, d / 2), trim),
-            box((-w / 2 + 0.3, FLAT * 0.6, -d / 2 + 0.3), (w / 2 - 0.3, FLAT, d / 2 - 0.3), colour)]
+def lamp(x, z, colour="glow_amber", s=1.2):
+    """A pilot lamp: a brass cup with a glowing lens."""
+    return [box((x - s / 2 - 0.3, B, z - s / 2 - 0.3), (x + s / 2 + 0.3, B + 0.6, z + s / 2 + 0.3), "brass_dark"),
+            box((x - s / 2, B + 0.6, z - s / 2), (x + s / 2, B + 1.1, z + s / 2), colour)]
 
 
-def lamp(x, z, colour="glow_amber", s=0.8):
-    return box((x - s / 2, FLAT, z - s / 2), (x + s / 2, FLAT + 0.3, z + s / 2), colour)
+def pip(x, z, colour="brass_light", s=0.6):
+    return box((x - s / 2, B, z - s / 2), (x + s / 2, B + 0.25, z + s / 2), colour)
 
 
-def pip(x, z, colour="brass_light", s=0.5):
-    return box((x - s / 2, FLAT, z - s / 2), (x + s / 2, FLAT + 0.15, z + s / 2), colour)
+def ring(r, w, y0, y1, colour, n=8):
+    """A flat ring of n bars (a polygon outline) of radius r and width w, lying on the panel."""
+    side = 2 * r * math.tan(math.pi / n) + 0.1
+    return [box((-side / 2, y0, -r - w / 2), (side / 2, y1, -r + w / 2), colour, ("y", 360 / n * i, (0, 0, 0)))
+            for i in range(n)]
 
 
 # ---------------------------------------------------------------- levers: lie along the slope, swing within it
 
-def lying_lever(kid, name, does, length, grip, swing, hub_cog=False):
+def lying_lever(kid, name, does, length, swing, hero=False):
     """A lever lying flat along the slope, its hub up-slope (-z) and its grip toward the operator (+z); it swings
-    sideways about the panel's normal, between the off pip (left) and the on pip (right)."""
+    sideways about the panel's normal, between the off pip (left, red) and the on pip (right)."""
     c = kind(kid, name, does)
     hz = -length / 2
-    w = 2 * math.sin(math.radians(swing)) * length + 3
-    c.part("base", (0, 0, 0), *plate(w, length + 3),
-           pip(-math.sin(math.radians(swing)) * length * 0.8, hz + math.cos(math.radians(swing)) * length * 0.8,
-               "red"),
-           pip(math.sin(math.radians(swing)) * length * 0.8, hz + math.cos(math.radians(swing)) * length * 0.8,
-               "brass_light"))
-    if hub_cog:
-        c.part("cog", (0, FLAT, hz), *cog(0, FLAT + 0.3, hz, 2.4, "y", colour="andesite_dark", thick=0.6))
-    c.part("handle", (0, FLAT, hz),
-           box((-0.9, FLAT, hz - 0.9), (0.9, FLAT + 0.9, hz + 0.9), "brass"),
-           box((-0.4, FLAT + 0.2, hz), (0.4, FLAT + 0.8, hz + length - grip[1]), "brass_dark"),
-           box((-grip[0] / 2, FLAT + 0.1, hz + length - grip[1]), (grip[0] / 2, FLAT + grip[2], hz + length),
-               "spruce"))
-    c.part("lamp", (0, 0, 0), lamp(0, hz - 1.4))
+    sx, sz = math.sin(math.radians(swing)) * length, hz + math.cos(math.radians(swing)) * length
+    base = [box((-2.0, B, hz - 2.0), (2.0, B + 1.0, hz + 2.0), "brass_dark"),
+            pip(-sx, sz + 1.6, "red", 0.9), pip(sx, sz + 1.6, "brass_light", 0.9)]
+    # the arc the grip travels, marked in the inlay
+    for i in range(-3, 4):
+        a = math.radians(swing * i / 3)
+        base.append(pip(math.sin(a) * (length + 0.4), hz + math.cos(a) * (length + 0.4), "brass_dark", 0.5))
+    c.part("base", (0, 0, 0), *base)
+    if hero:
+        c.part("cog", (0, B, hz), *cog(0, B + 1.2, hz, 4.2, "y", colour="iron", hub="brass_dark", thick=1.0, teeth=10))
+        handle = [box((-1.6, B + 1.6, hz - 1.6), (1.6, B + 3.0, hz + 1.6), "brass_light"),
+                  box((-1.0, B + 1.4, hz), (1.0, B + 2.6, hz + length - 1.5), "brass"),
+                  box((-3.5, B + 1.0, hz + length - 2.2), (3.5, B + 3.0, hz + length), "cream"),
+                  box((-3.9, B + 1.2, hz + length - 2.0), (-3.3, B + 2.8, hz + length - 0.2), "brass_dark"),
+                  box((3.3, B + 1.2, hz + length - 2.0), (3.9, B + 2.8, hz + length - 0.2), "brass_dark")]
+    else:
+        handle = [box((-1.3, B + 1.0, hz - 1.3), (1.3, B + 2.2, hz + 1.3), "brass_light"),
+                  box((-0.7, B + 0.8, hz), (0.7, B + 2.0, hz + length - 2.2), "brass"),
+                  box((-1.4, B + 0.4, hz + length - 2.8), (1.4, B + 2.8, hz + length), "cream"),
+                  box((-1.0, B + 2.8, hz + length - 2.4), (1.0, B + 3.0, hz + length - 0.4), "iron")]
+    c.part("handle", (0, B, hz), *handle)
+    c.part("lamp", (0, 0, 0), *lamp(0, hz - 3.4))
     moves = {"handle": {"axis": "y", "off": swing, "on": -swing}}
-    if hub_cog:
-        moves["cog"] = {"axis": "y", "off": -swing * 2, "on": swing * 2}
-    c.action("handle", "toggle", 8, moves, lit={"lamp": "on"})
+    if hero:
+        moves["cog"] = {"axis": "y", "off": -swing * 2.5, "on": swing * 2.5}
+    c.action("handle", "toggle", 10 if hero else 8, moves, lit={"lamp": "on"})
     return c
 
 
-lying_lever("lever", "Lever", "A lever lying along the slope, swung left (off) or right (on): handbrake, phase, "
-            "yoke, ago/from.", 6.0, (1.6, 1.6, 1.5), 25)
-lying_lever("hero_lever", "Great Lever", "The rim's long lever (Dematerialise), with a cog at its hub that turns "
-            "as it swings.", 8.0, (3.6, 1.6, 1.8), 22, hub_cog=True)
+lying_lever("lever", "Lever", "A lever lying along the slope with an ivory grip, swung left (off) or right (on): "
+            "handbrake, phase, yoke, ago/from.", 10.0, 25)
+lying_lever("hero_lever", "Great Lever", "The rim's long T-handled lever (Dematerialise); the toothed wheel at its "
+            "hub turns as it swings.", 13.0, 22, hero=True)
 
-(kind("fader", "Fader", "A grip sliding up and down a slot in the slope: one notch per click (coordinates).")
- .part("base", (0, 0, 0), *plate(3.0, 14.0),
-       box((-0.35, FLAT, -6.0), (0.35, FLAT + 0.05, 6.0), "black"),
-       *[pip(-1.0 if n % 2 else -0.9, -6.0 + n, "brass_light" if n != 6 else "red", 0.4) for n in range(13)])
- .part("handle", (0, FLAT, 0),
-       box((-1.1, FLAT, -0.8), (1.1, FLAT + 1.3, 0.8), "copper"),
-       box((-1.15, FLAT + 1.3, -0.3), (1.15, FLAT + 1.5, 0.3), "brass_light"))
+(kind("fader", "Fader", "An ivory-topped grip sliding along a brass-railed slot: one notch per click "
+      "(coordinates; the red tick is zero).")
+ .part("base", (0, 0, 0),
+       box((-2.1, B, -6.6), (-1.3, B + 0.8, 6.6), "brass"), box((1.3, B, -6.6), (2.1, B + 0.8, 6.6), "brass"),
+       box((-1.3, B, -6.6), (1.3, B + 0.1, 6.6), "black"),
+       box((-2.1, B, -7.3), (2.1, B + 1.0, -6.6), "brass_dark"), box((-2.1, B, 6.6), (2.1, B + 1.0, 7.3), "brass_dark"),
+       *[pip(-3.0 if (n - 6) % 3 else -3.3, -5.4 + n * 0.9, "red" if n == 6 else "brass_light",
+             0.45 if (n - 6) % 3 else 0.8) for n in range(13)])
+ .part("handle", (0, B, 0),
+       box((-2.8, B + 0.6, -1.3), (2.8, B + 2.4, 1.3), "copper"),
+       box((-2.6, B + 2.4, -0.9), (2.6, B + 3.0, 0.9), "cream"),
+       box((-0.5, B + 0.2, -1.6), (0.5, B + 0.8, 1.6), "copper_dark"))
  .action("handle", "steps", 4, {"handle": {"move_step": [0, 0, -0.9]}}, count=13))
 
 # ---------------------------------------------------------------- wheels and dials: flat, turning about the normal
 
+(kind("wheel", "Crank Wheel", "A toothed iron wheel turned by its ivory crank knob: one eighth of a turn per click "
+      "(power wheels).")
+ .part("base", (0, 0, 0), box((-1.6, B, -1.6), (1.6, B + 0.6, 1.6), "brass_dark"),
+       *[pip(math.sin(math.radians(a)) * 4.7, -math.cos(math.radians(a)) * 4.7,
+             "red" if a == 0 else "brass_light", 0.6) for a in range(0, 360, 45)])
+ .part("wheel", (0, 0, 0), *cog(0, B + 1.0, 0, 3.8, "y", colour="iron", hub="brass", thick=1.2, teeth=10),
+       box((-0.4, B + 1.6, -3.4), (0.4, B + 1.9, -1.2), "red"),
+       box((1.6, B + 1.6, -0.9), (3.5, B + 3.0, 0.9), "cream"))
+ .action("wheel", "steps", 6, {"wheel": {"axis": "y", "step": -45}}, count=8))
 
-def flat_cog_kind(kid, name, does, r, kind_type, move, **extra):
+hw = kind("hero_wheel", "Great Handwheel", "The rim's big spoked valve wheel (Door): half a turn opens, half closes.")
+hw.part("base", (0, 0, 0), box((-2.2, B, -2.2), (2.2, B + 0.8, 2.2), "brass_dark"),
+        pip(-8.6, 0, "red", 1.0), pip(8.6, 0, "brass_light", 1.0))
+hw.part("wheel", (0, 0, 0), *ring(7.0, 1.6, B + 1.0, B + 2.8, "brass", n=12),
+        *[box((-0.6, B + 1.2, -6.4), (0.6, B + 2.2, 0), "brass_dark", ("y", a, (0, 0, 0))) for a in (0, 120, 240)],
+        box((-1.6, B + 1.0, -1.6), (1.6, B + 2.8, 1.6), "brass_light"),
+        box((-0.9, B + 2.8, -7.6), (0.9, B + 3.4, -6.4), "red"))
+hw.part("lamp", (0, 0, 0), *lamp(6.6, 6.6))
+hw.action("wheel", "toggle", 8, {"wheel": {"axis": "y", "off": 0, "on": -180}}, lit={"lamp": "on"})
+
+
+def knob(kid, name, does, r, hero):
+    """A knurled knob (an octagon with ridges) and a long pointer over a scale of ticks."""
     c = kind(kid, name, does)
-    c.part("base", (0, 0, 0), *plate(r * 2 + 1.2, r * 2 + 1.2, "andesite_dark"),
-           *[pip(math.sin(math.radians(a)) * (r + 0.2), -math.cos(math.radians(a)) * (r + 0.2),
-                 "red" if a == 0 else "brass_light", 0.4) for a in range(0, 360, 45)])
-    c.part("wheel", (0, 0, 0), *cog(0, FLAT + 0.35, 0, r, "y", colour="brass", hub="brass_dark", thick=0.7),
-           box((-0.3, FLAT + 0.7, -r * 0.95), (0.3, FLAT + 1.0, -r * 0.3), "red"),
-           box((r * 0.55 - 0.6, FLAT + 0.7, -0.6), (r * 0.55 + 0.6, FLAT + 1.7, 0.6), "spruce"))
-    c.part("lamp", (0, 0, 0), lamp(r + 0.1, r + 0.1))
-    c.action("wheel", kind_type, 6, {"wheel": move}, **extra)
-    return c
-
-
-flat_cog_kind("wheel", "Crank Wheel", "A flat cog turned by its handle: one eighth of a turn per click (power "
-              "wheels).", 2.6, "steps", {"axis": "y", "step": -45}, count=8)
-flat_cog_kind("hero_wheel", "Great Crank", "The rim's big flat cog (Door): half a turn opens, half closes.",
-              4.6, "toggle", {"axis": "y", "off": 0, "on": -180}, lit={"lamp": "on"})
-
-
-def flat_dial_kind(kid, name, does, r, rim_cog):
-    c = kind(kid, name, does)
-    marks = [pip(math.sin(math.radians(a)) * (r + 0.1), -math.cos(math.radians(a)) * (r + 0.1),
-                 "red" if a == 0 else "brass_light", 0.45) for a in range(0, 360, 45)]
-    c.part("base", (0, 0, 0), *plate(r * 2 + 1.4, r * 2 + 1.4), *marks)
-    disc = cog(0, FLAT + 0.3, 0, r * 0.85, "y", colour="brass", hub="brass_dark", thick=0.6) if rim_cog else \
-        [box((-r * 0.65, FLAT, -r * 0.65), (r * 0.65, FLAT + 0.6, r * 0.65), "brass"),
-         box((-r * 0.65, FLAT, -r * 0.65), (r * 0.65, FLAT + 0.6, r * 0.65), "brass", ("y", 45, (0, 0, 0)))]
-    c.part("knob", (0, 0, 0), *disc,
-           box((-0.35, FLAT + 0.6, -r * 0.8), (0.35, FLAT + 0.9, 0.0), "red"),
-           box((-r * 0.25, FLAT + 0.6, -0.5), (r * 0.25, FLAT + 1.4, 0.5), "spruce"))
+    marks = [pip(math.sin(math.radians(a)) * (r + 0.9), -math.cos(math.radians(a)) * (r + 0.9),
+                 "red" if a == 0 else "brass_light", 0.7 if a % 90 == 0 else 0.45) for a in range(0, 360, 45)]
+    base = [box((-r * 0.5, B, -r * 0.5), (r * 0.5, B + 0.4, r * 0.5), "brass_dark")] + marks
+    if hero:
+        base += ring(r + 2.6, 0.8, B, B + 0.5, "brass_dark", n=16)
+    c.part("base", (0, 0, 0), *base)
+    body = [box((-r * 0.7, B + 0.4, -r * 0.7), (r * 0.7, B + 2.4, r * 0.7), "brass"),
+            box((-r * 0.7, B + 0.4, -r * 0.7), (r * 0.7, B + 2.4, r * 0.7), "brass", ("y", 45, (0, 0, 0))),
+            box((-r * 0.45, B + 2.4, -r * 0.45), (r * 0.45, B + 2.8, r * 0.45), "cream"),
+            box((-0.45, B + 1.0, -r - 0.5), (0.45, B + 1.8, -r * 0.6), "red")]
+    if hero:
+        body += [box((-r * 0.85, B + 0.6, -0.6), (r * 0.85, B + 3.0, 0.6), "brass_light"),
+                 box((-0.6, B + 0.6, -r * 0.85), (0.6, B + 3.0, r * 0.85), "brass_light")]
+    c.part("knob", (0, 0, 0), *body)
     c.action("knob", "steps", 5, {"knob": {"axis": "y", "step": -45}}, count=8)
     return c
 
 
-flat_dial_kind("dial", "Dial", "A flat turning dial: one notch per click (facing, time unit, Y digits).", 2.2, False)
-flat_dial_kind("hero_dial", "Great Dial", "The rim's big flat cog dial (Dimension), with a pointer.", 4.2, True)
+knob("dial", "Dial", "A knurled brass knob with an ivory cap and a red pointer over its scale: one notch per click "
+     "(facing, time unit, Y digits).", 2.6, False)
+knob("hero_dial", "Great Dial", "The rim's big cross-handled dial in its scale ring (Dimension).", 4.6, True)
 
-# ---------------------------------------------------------------- buttons, switches: flush
+# ---------------------------------------------------------------- buttons, switches
 
-(kind("button", "Button", "A flush copper push button: does one thing per press (randomiser, fast return, rooms).")
- .part("base", (0, 0, 0), *plate(3.4, 3.4),
-       box((-1.4, FLAT, -1.4), (1.4, FLAT + 0.3, 1.4), "brass_dark"))
- .part("button", (0, 0, 0), box((-1.0, FLAT + 0.3, -1.0), (1.0, FLAT + 1.0, 1.0), "copper"),
-       box((-0.6, FLAT + 1.0, -0.6), (0.6, FLAT + 1.1, 0.6), "copper_dark"))
- .action("button", "press", 5, {"button": {"move": [0, -0.6, 0]}}))
+(kind("button", "Button", "A square copper push cap in a brass collar: does one thing per press (randomiser, fast "
+      "return, rooms).")
+ .part("base", (0, 0, 0), box((-2.2, B, -2.2), (2.2, B + 0.9, 2.2), "brass"),
+       box((-1.7, B + 0.9, -1.7), (1.7, B + 1.0, 1.7), "black"))
+ .part("button", (0, 0, 0), box((-1.5, B + 0.9, -1.5), (1.5, B + 2.4, 1.5), "copper"),
+       box((-1.0, B + 2.4, -1.0), (1.0, B + 2.6, 1.0), "brass_light"))
+ .action("button", "press", 5, {"button": {"move": [0, -1.0, 0]}}))
 
-(kind("switch", "Switch", "A slide switch: the grip slides across its slot, its lamp lit while on (relative, land, "
-      "save, thrusters).")
- .part("base", (0, 0, 0), *plate(5.0, 3.0),
-       box((-1.6, FLAT, -0.25), (1.6, FLAT + 0.05, 0.25), "black"),
-       pip(-2.0, 0.9, "red", 0.45), pip(2.0, 0.9, "brass_light", 0.45))
- .part("switch", (0, 0, 0), box((-1.9, FLAT, -0.8), (-0.5, FLAT + 1.0, 0.8), "iron"),
-       box((-1.6, FLAT + 1.0, -0.5), (-0.8, FLAT + 1.2, 0.5), "black"))
- .part("lamp", (0, 0, 0), lamp(0, -1.2, "glow_blue", 0.7))
- .action("switch", "toggle", 4, {"switch": {"move_on": [2.4, 0, 0]}}, lit={"lamp": "on"}))
+(kind("switch", "Switch", "A slide switch with an iron grip in a brass-lipped slot, its blue lamp lit while on "
+      "(relative, land, save, thrusters).")
+ .part("base", (0, 0, 0),
+       box((-3.6, B, -1.6), (3.6, B + 0.7, -1.0), "brass"), box((-3.6, B, 1.0), (3.6, B + 0.7, 1.6), "brass"),
+       box((-3.6, B, -1.0), (3.6, B + 0.1, 1.0), "black"),
+       pip(-4.4, 0, "red", 0.7), pip(4.4, 0, "brass_light", 0.7))
+ .part("switch", (0, 0, 0), box((-3.2, B + 0.2, -1.0), (-1.0, B + 2.2, 1.0), "iron"),
+       box((-2.8, B + 2.2, -0.5), (-1.4, B + 2.6, 0.5), "black"))
+ .part("lamp", (0, 0, 0), *lamp(0, -3.0, "glow_blue", 1.0))
+ .action("switch", "toggle", 4, {"switch": {"move_on": [4.0, 0, 0]}}, lit={"lamp": "on"}))
 
 # ---------------------------------------------------------------- composite kinds
 
-drums = kind("drums", "Time Drums", "Three number drums half sunk in the slope: one digit per click each "
+drums = kind("drums", "Time Drums", "Three ivory number drums half sunk in a brass cradle: one digit per click each "
              "(target time).")
-drums.part("base", (0, 0, 0), *plate(8.4, 4.0),
-           box((-4.2, FLAT, -1.8), (-3.6, FLAT + 0.9, 1.8), "brass"), box((3.6, FLAT, -1.8), (4.2, FLAT + 0.9, 1.8),
-                                                                          "brass"))
+drums.part("base", (0, 0, 0), box((-6.6, B, -2.6), (-5.6, B + 2.0, 2.6), "brass"),
+           box((5.6, B, -2.6), (6.6, B + 2.0, 2.6), "brass"),
+           box((-5.6, B, -2.6), (5.6, B + 0.4, -2.0), "brass_dark"), box((-5.6, B, 2.0), (5.6, B + 0.4, 2.6),
+                                                                         "brass_dark"),
+           box((-5.6, B + 1.0, -0.3), (5.6, B + 1.4, 0.3), "iron"))
 for i in range(3):
-    x = -2.3 + i * 2.3
-    drums.part(f"drum_{i + 1}", (x, FLAT, 0),
-               box((x - 1.0, FLAT - 0.6, -1.2), (x + 1.0, FLAT + 0.6, 1.2), "cream"),
-               box((x - 1.0, FLAT - 0.6, -1.2), (x + 1.0, FLAT + 0.6, 1.2), "cream", ("x", 45, (x, FLAT, 0))),
-               box((x - 1.05, FLAT + 0.45, -0.25), (x + 1.05, FLAT + 0.85, 0.25), "black"))
+    x = -3.6 + i * 3.6
+    drums.part(f"drum_{i + 1}", (x, B + 0.6, 0),
+               box((x - 1.6, B - 0.6, -1.8), (x + 1.6, B + 1.8, 1.8), "cream"),
+               box((x - 1.6, B - 0.6, -1.8), (x + 1.6, B + 1.8, 1.8), "cream", ("x", 45, (x, B + 0.6, 0))),
+               box((x - 1.65, B + 1.2, -0.4), (x + 1.65, B + 2.0, 0.4), "black"))
     drums.action(f"drum_{i + 1}", "steps", 5, {f"drum_{i + 1}": {"axis": "x", "step": -36}}, count=10)
 
-memory = kind("memory", "Memory Bank", "Twenty flush brass keys on a spruce board (save / load coordinates).")
-memory.part("base", (0, 0, 0), *plate(7.6, 6.2, "spruce", "spruce_dark"))
+memory = kind("memory", "Memory Bank", "Twenty ivory typewriter keys in brass rings on a spruce board (save / load "
+              "coordinates).")
+memory.part("base", (0, 0, 0), box((-7.6, B, -6.2), (7.6, B + 0.6, 6.2), "spruce_dark"),
+            box((-7.0, B + 0.6, -5.6), (7.0, B + 0.8, 5.6), "spruce"))
 for r in range(4):
     for col in range(5):
         i = r * 5 + col
-        x, z = -2.8 + col * 1.4, -2.1 + r * 1.4
-        memory.part(f"slot_{i}", (x, FLAT, z), box((x - 0.5, FLAT, z - 0.5), (x + 0.5, FLAT + 0.7, z + 0.5), "brass"))
-        memory.action(f"slot_{i}", "press", 4, {f"slot_{i}": {"move": [0, -0.5, 0]}})
+        x, z = -5.6 + col * 2.8 + (0.7 if r % 2 else 0), -4.2 + r * 2.8
+        memory.part(f"slot_{i}", (x, B, z), box((x - 1.1, B + 0.8, z - 1.1), (x + 1.1, B + 1.4, z + 1.1), "brass"),
+                    box((x - 0.8, B + 1.4, z - 0.8), (x + 0.8, B + 2.2, z + 0.8), "cream"))
+        memory.action(f"slot_{i}", "press", 4, {f"slot_{i}": {"move": [0, -0.7, 0]}})
 
-(kind("gauge", "Gauge", "A dial face set into the slope, its needle turning within it to show one value (charge, "
-      "rooms).")
- .part("base", (0, 0, 0), *plate(5.0, 5.0, "brass", "brass_dark"),
-       box((-2.0, FLAT, -2.0), (2.0, FLAT + 0.1, 2.0), "cream"),
-       *[box((-0.12, FLAT + 0.1, -1.9), (0.12, FLAT + 0.15, -1.4), "black", ("y", a, (0, 0, 0)))
+(kind("gauge", "Gauge", "A half-moon pressure gauge set into the slope, its needle sweeping across it to show one "
+      "value (charge, rooms).")
+ .part("base", (0, 0, 0),
+       *[box((-0.9, B, -5.8), (0.9, B + 1.2, 0.6), "brass", ("y", a, (0, 0, 0.6))) for a in range(-90, 91, 15)],
+       *[box((-0.7, B, -4.9), (0.7, B + 1.3, 0.4), "cream", ("y", a, (0, 0, 0.4))) for a in range(-75, 76, 15)],
+       box((-5.6, B, 0.0), (5.6, B + 1.2, 1.4), "brass_dark"),
+       *[box((-0.15, B + 1.3, -4.7), (0.15, B + 1.4, -3.9), "red" if a > 50 else "black", ("y", a, (0, 0, 0.4)))
          for a in range(-90, 91, 30)])
- .part("needle", (0, 0, 0), box((-0.15, FLAT + 0.15, -1.7), (0.15, FLAT + 0.35, 0.1), "red"),
-       box((-0.35, FLAT + 0.15, -0.35), (0.35, FLAT + 0.45, 0.35), "black"))
+ .part("needle", (0, 0, 0.4), box((-0.2, B + 1.4, -4.4), (0.2, B + 1.7, 0.4), "red"),
+       box((-0.6, B + 1.4, -0.2), (0.6, B + 2.0, 1.0), "black"))
  .action(None, "gauge", 10, {"needle": {"axis": "y", "from": 90, "to": -90}}))
 
-(kind("screen", "Screen", "A glass screen set flush into the slope, lit while in use (scanner).")
- .part("base", (0, 0, 0), *plate(7.0, 5.0, "brass_dark", "brass"))
- .part("screen", (0, 0, 0), box((-3.0, FLAT, -2.0), (3.0, FLAT + 0.1, 2.0), "glow_blue"))
+(kind("screen", "Screen", "A glass scope screen in a riveted brass frame, lit while in use (scanner).")
+ .part("base", (0, 0, 0), box((-6.4, B, -4.4), (6.4, B + 1.2, -3.4), "brass"),
+       box((-6.4, B, 3.4), (6.4, B + 1.2, 4.4), "brass"), box((-6.4, B, -3.4), (-5.4, B + 1.2, 3.4), "brass"),
+       box((5.4, B, -3.4), (6.4, B + 1.2, 3.4), "brass"),
+       *[pip(x, z, "brass_light", 0.5) for x in (-5.9, 5.9) for z in (-3.9, 3.9)])
+ .part("screen", (0, 0, 0), box((-5.4, B, -3.4), (5.4, B + 0.4, 3.4), "glow_blue"))
  .action("screen", "toggle", 4, {}, lit={"screen": "on"}))
 
 

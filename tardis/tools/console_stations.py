@@ -35,7 +35,6 @@ APOTHEM, SLOPE, DEPTH, MARGIN, EDGE_Y = 1.8, 15.0, 1.2941, 0.08, 0.72
 # height and how far from the rim they stand (half their width + a little), in blocks
 VIEWERS = {"hobbit (1.5 tall)": (1.3, 0.35), "player (1.8 tall)": (1.62, 0.35), "tall (3 tall)": (2.6, 0.6)}
 MIN_GRAZE = 14.0    # the view ray must meet every socket at least this steeply, degrees
-GAP, ROW_GAP = 0.04, 0.05
 MIN_SCALE = 0.3
 
 
@@ -69,70 +68,114 @@ Z = [c("z_wheel_1", "wheel", act("wheel", "z4"))] + \
     [c(f"z_lever_{n + 1}", "fader", act("fader", f"z{n}")) for n in range(4)] + \
     [c("z_wheel_2", "wheel", act("wheel", "z5"))]
 
-# station -> (panel, name, rim, rows); rim may be None (an empty socket kept for later tiers: Prime, Regulate)
+# station -> (panel, name, rows). Rows run from the rim up the slope; each row holds GROUPS, and each group is a few
+# controls that belong together, set in one dark inlay with a brass bezel (made by tools/create_console.py from
+# console_stations/groups.json). 2026-12-09 (docs/plans/console-feel.md): controls inside a group sit close
+# (IN_GAP), groups stand well apart (OUT_GAP), rows are pushed left, right or centre in turn so the panel isn't
+# mirrored, and every kind is drawn at ONE scale on every panel (the largest that fits all six).
+# A group: (arrangement, [controls]); arrangement "row" (side by side), "col" (up the slope) or "grid2" (two
+# columns). A control with no id is an empty socket for a later tier (Prime, Regulate), named "rim".
+def g(arr, *items):
+    return (arr, list(items))
+
+
 STATIONS = {
-    "outside": (0, "Outside", c("door_control", "hero_wheel", act("hero_wheel", "door")), [
-        [c("facing_compass", "dial", act("dial", "facing"), notch=90), c("phase_key", "switch", act("switch", "phase_key")),
-         c("phase_lever", "lever", act("lever", "phase")), c("thrusters", "switch", act("switch", "thrusters"))],
-        [c("flight_yoke", "lever", act("lever", "pilot"))]]),
-    "where_x": (1, "Where: X", ("hero_lever", "regulate"), [
-        X, [c("x_lever_5", "fader", act("fader", "x6"), scale=1.2),
-            c("relative_switch", "switch", act("switch", "relative"))]]),
-    "where_zy": (2, "Where: Z and Y", None, [
-        Z, [c("z_lever_5", "fader", act("fader", "z6"), scale=1.2),
-            c("land_switch", "switch", act("switch", "land"))],
-        [c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)]]),
-    "go": (3, "Go", c("demat_lever", "hero_lever", act("hero_lever", "jump")), [
-        [c("handbrake", "lever", act("lever", "handbrake")), c("randomiser", "button", act("button", "random")),
-         c("fast_return", "button", act("button", "fast_return"))]]),
-    "when": (4, "When", c("dimension_dial", "hero_dial", act("hero_dial", "destination")), [
-        [c("time_drums", "drums", {f"drum_{n + 1}": f"time{n}" for n in range(3)}),
-         c("time_unit_dial", "dial", act("dial", "time_unit"), notch=90), c("time_lever", "lever", act("lever", "time_from"))],
-        [c("telepathic_circuits", "button", act("button", "none"))]]),
-    "ship": (5, "Ship", ("hero_lever", "prime"), [
-        [c("memory_bank", "memory", {f"slot_{n}": "memory" for n in range(20)}), c("save_switch", "switch", act("switch", "save")),
-         c("scanner_screen", "screen", act("screen", "screen"))],
-        [c("room_prev", "button", act("button", "schema_prev"), name="Previous Room Plan"),
-         c("room_next", "button", act("button", "schema_next"), name="Next Room Plan"),
-         c("room_build", "button", act("button", "add_room"), name="Build Room"),
-         c("room_info", "button", act("button", "schema_info"), name="Room Plan Check"),
-         c("room_deleter", "button", act("button", "none"))],
-        [c("charge_gauge", "gauge", shows=["charge"], name="Charge Gauge"),
-         c("rooms_gauge", "gauge", shows=["rooms"], name="Rooms Gauge")]]),
+    "outside": (0, "Outside", [
+        ("l", [g("row", c("door_control", "hero_wheel", act("hero_wheel", "door"))),
+               g("col", c("thrusters", "switch", act("switch", "thrusters")),
+                 c("phase_key", "switch", act("switch", "phase_key")))]),
+        ("r", [g("row", c("phase_lever", "lever", act("lever", "phase")),
+                 c("flight_yoke", "lever", act("lever", "pilot")))]),
+        ("l", [g("row", c("facing_compass", "dial", act("dial", "facing"), notch=90))])]),
+    "where_x": (1, "Where: X", [
+        ("r", [g("row", c("", "hero_lever")),
+               g("row", *X[1:5], c("x_lever_5", "fader", act("fader", "x6")))]),
+        ("l", [g("row", X[0], X[5]),
+               g("col", c("relative_switch", "switch", act("switch", "relative")))])]),
+    "where_zy": (2, "Where: Z and Y", [
+        ("l", [g("row", *Z[1:5], c("z_lever_5", "fader", act("fader", "z6"))),
+               g("col", c("land_switch", "switch", act("switch", "land")))]),
+        ("r", [g("row", Z[0], Z[5])]),
+        ("l", [g("grid2", *[c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)])])]),
+    "go": (3, "Go", [
+        ("c", [g("row", c("handbrake", "lever", act("lever", "handbrake"))),
+               g("row", c("demat_lever", "hero_lever", act("hero_lever", "jump")))]),
+        ("l", [g("row", c("randomiser", "button", act("button", "random")),
+                 c("fast_return", "button", act("button", "fast_return")))])]),
+    "when": (4, "When", [
+        ("r", [g("row", c("time_lever", "lever", act("lever", "time_from"))),
+               g("row", c("dimension_dial", "hero_dial", act("hero_dial", "destination")))]),
+        ("l", [g("row", c("time_drums", "drums", {f"drum_{n + 1}": f"time{n}" for n in range(3)})),
+               g("row", c("time_unit_dial", "dial", act("dial", "time_unit"), notch=90))]),
+        ("r", [g("row", c("telepathic_circuits", "button", act("button", "none")))])]),
+    "ship": (5, "Ship", [
+        ("l", [g("row", c("", "hero_lever")),
+               g("row", c("memory_bank", "memory", {f"slot_{n}": "memory" for n in range(20)})),
+               g("col", c("charge_gauge", "gauge", shows=["charge"], name="Charge Gauge"),
+                 c("rooms_gauge", "gauge", shows=["rooms"], name="Rooms Gauge"))]),
+        ("r", [g("row", c("scanner_screen", "screen", act("screen", "screen"))),
+               g("col", c("save_switch", "switch", act("switch", "save")))]),
+        ("c", [g("row", c("room_prev", "button", act("button", "schema_prev"), name="Previous Room Plan"),
+                 c("room_next", "button", act("button", "schema_next"), name="Next Room Plan"),
+                 c("room_build", "button", act("button", "add_room"), name="Build Room"),
+                 c("room_info", "button", act("button", "schema_info"), name="Room Plan Check"),
+                 c("room_deleter", "button", act("button", "none")))])]),
 }
 # controls the new layout replaces (split in two or more)
 REPLACED = {"schema_chooser": "room_prev", "twin_gauge": None}
+IN_GAP, OUT_GAP, ROW_GAP_OUT, PAD = 0.02, 0.09, 0.06, 0.03
 
 
-def fit(rim, rows, f):
-    """Sockets for a station at scale f: [(socket, kind, u, v, scale)] and whether it fits."""
-    out, ok, v0 = [], True, 0.02
-    groups = ([[rim]] if rim else []) + rows
-    for gi, row in enumerate(groups):
-        sizes = []
-        for x in row:
-            sc = f * x.get("scale", 1.0) * (1.25 if gi == 0 and rim else 1.0)
-            w, d = footprint(x["kind"])
-            sizes.append((w * sc, d * sc, sc))
-        depth = max(d for _, d, _ in sizes)
-        v = v0 + depth / 2
-        v0 += depth + ROW_GAP
-        width = sum(w for w, _, _ in sizes)
-        room = 2 * half_width(v + depth / 2) - width
-        gap = max(GAP, room / (len(row) + 1)) if len(row) > 1 else 0
-        total = width + gap * (len(row) - 1)
-        u = -total / 2
-        if total > 2 * half_width(v + depth / 2) + 1e-6 or v + depth / 2 > DEPTH:
+def arrange(arr, items, f):
+    """Places a group's controls about its own corner: [(control, du, dv, w, d)], width, depth."""
+    sizes = [(x, *[s * f for s in footprint(x["kind"])]) for x in items]
+    out = []
+    if arr == "row":
+        u = 0
+        for x, w, d in sizes:
+            out.append((x, u + w / 2, 0, w, d))
+            u += w + IN_GAP
+        depth = max(d for _, _, d in sizes)
+        out = [(x, du, depth / 2, w, d) for x, du, _, w, d in out]
+        return out, u - IN_GAP, depth
+    if arr == "col":
+        v = 0
+        width = max(w for _, w, _ in sizes)
+        for x, w, d in sizes:
+            out.append((x, width / 2, v + d / 2, w, d))
+            v += d + IN_GAP
+        return out, width, v - IN_GAP
+    # grid2: two columns, filled row by row
+    cw = max(w for _, w, _ in sizes)
+    rd = max(d for _, _, d in sizes)
+    for i, (x, w, d) in enumerate(sizes):
+        out.append((x, (i % 2) * (cw + IN_GAP) + cw / 2, (i // 2) * (rd + IN_GAP) + rd / 2, w, d))
+    rows = (len(sizes) + 1) // 2
+    return out, 2 * cw + IN_GAP, rows * rd + (rows - 1) * IN_GAP
+
+
+def fit(rows, f):
+    """Sockets for a station at scale f: [(control, u, v, scale)], its groups' rectangles, and whether it fits."""
+    out, rects, ok, v0 = [], [], True, 0.03
+    for align, groups in rows:
+        placed = [arrange(arr, items, f) for arr, items in groups]
+        depth = max(d for _, _, d in placed)
+        width = sum(w for _, w, _ in placed) + OUT_GAP * (len(placed) - 1)
+        hw = half_width(v0 + depth)
+        if width > 2 * hw + 1e-6 or v0 + depth > DEPTH - 0.02:
             ok = False
-        # staggered (2026-12-08): every other row moves half a step sideways, as far as the panel allows, so no
-        # control stands straight behind the one in front of it
-        if gi % 2 == 1 and len(row) > 1:
-            pitch = total / len(row)
-            u += min(pitch / 2, max(0.0, half_width(v + depth / 2) - total / 2))
-        for x, (w, d, sc) in zip(row, sizes):
-            out.append((x, round(u + w / 2, 4), round(v, 4), round(sc, 3)))
-            u += w + gap
-    return out, ok
+        slack = max(0.0, 2 * hw - width)
+        u = -hw + {"l": 0.15, "c": 0.5, "r": 0.85}[align] * slack
+        for got, w, d in placed:
+            gv = v0 + (depth - d) * (0.0 if align == "c" else 0.5)
+            for x, du, dv, cw, cd in got:
+                out.append((x, round(u + du, 4), round(gv + dv, 4), f))
+            # a group whose sockets are all empty (kept for a later tier) gets a blanking plate instead of an inlay
+            empty = 1 if all(not x["id"] for x, *_ in got) else 0
+            rects.append([round(u - PAD, 4), round(gv - PAD, 4), round(u + w + PAD, 4), round(gv + d + PAD, 4), empty])
+            u += w + OUT_GAP
+        v0 += depth + ROW_GAP_OUT
+    return out, rects, ok
 
 
 def sight(v, height_px, scale):
@@ -178,21 +221,20 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     lang = json.load(open(LANG))
     placed_all = {}
-    for sid, (panel, name, rim, rows) in STATIONS.items():
-        rim_ctl = rim if isinstance(rim, dict) else (c("", rim[0]) if rim else None)
-        f = 1.0
-        while True:
-            got, ok = fit(rim_ctl, rows, f)
-            if ok:
-                break
-            if f <= MIN_SCALE:
-                raise SystemExit(f"station {sid} doesn't fit")
-            f = round(f - 0.025, 3)
+    # one scale for every station: the largest at which all of them fit
+    f = 0.5
+    while not all(fit(rows, f)[2] for _, _, rows in STATIONS.values()):
+        if f <= MIN_SCALE:
+            bad = [sid for sid, (_, _, rows) in STATIONS.items() if not fit(rows, f)[2]]
+            raise SystemExit(f"stations {bad} don't fit")
+        f = round(f - 0.0125, 4)
+    groups_out = {}
+    for sid, (panel, name, rows) in STATIONS.items():
+        got, rects, _ = fit(rows, f)
+        groups_out[sid] = {"panel": panel, "groups": rects}
         sockets, controls = {}, {}
         for i, (x, u, v, sc) in enumerate(got):
-            sock = "rim" if (rim_ctl and i == 0) else (x["id"] or f"socket_{i}")
-            if rim and not isinstance(rim, dict) and i == 0:
-                sock = "rim"  # kept empty for a later tier (Prime / Regulate)
+            sock = x["id"] or "rim"
             sockets[sock] = {"kind": x["kind"], "u": u, "v": v, "scale": sc}
             if x["id"]:
                 controls[sock] = "tardis_rb:" + x["id"]
@@ -201,7 +243,8 @@ def main():
             "_comment": f"{name}. Made by tardis/tools/console_stations.py; edit the script, not this file.",
             "panel": panel, "sockets": sockets, "tiers": [{"controls": controls}]})
         lang[f"tardis_rb.station.{sid}"] = name
-        print(f"{sid}: scale {f}, {len(sockets)} sockets")
+        print(f"{sid}: scale {f}, {len(sockets)} sockets, {len(rects)} groups")
+    write(os.path.join(OUT, "groups.json"), {"scale": f, "stations": groups_out})
     for cid, (x, panel) in placed_all.items():
         path = os.path.join(CDIR, cid + ".json")
         old = json.load(open(path)) if os.path.exists(path) else {}

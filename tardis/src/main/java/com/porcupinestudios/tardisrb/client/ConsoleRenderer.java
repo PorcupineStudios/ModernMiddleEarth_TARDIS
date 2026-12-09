@@ -21,6 +21,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Draws the Capaldi console room's models (Aaron, 2026-11-04): the console with its pedestal down to the lower deck,
@@ -56,16 +58,43 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
         Matrix4f monitor = model.monitorMatrix(be.drawnAngle);
         boolean hasMonitor = be.shown().stream().anyMatch(c -> c.model().equals(Control.MONITOR));
 
-        // the plain body, then the arches and rotor with the room's texture and their glowing bits
+        // Shader packs (Iris/Oculus) (2026-12-08: "make everything shader compatible"): only vanilla entity render
+        // types, solid parts as cutout, glass as one translucent pass, and everything that glows drawn a second time
+        // as RenderType.eyes (emissive, additive, no depth write), so packs light it as emissive and nothing z-fights.
         ResourceLocation bodyTex = model.bodyTexture.orElse(PLAIN);
-        draw(model.part("body"), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(bodyTex)), light);
-        // a style's own rotor (glass and column) is drawn with its body texture; the glass glows through its glow map
         ResourceLocation bodyGlow = ResourceLocation.fromNamespaceAndPath(bodyTex.getNamespace(),
                 bodyTex.getPath().replace(".png", "_glow.png"));
+        // the machinery's drive speeds up in flight and slows when standing, without jumps
+        float flight = be.value("flight");
+        float now = time;
+        float dt = Float.isNaN(be.drawnAt) ? 0 : Math.max(0, Math.min(5, now - be.drawnAt));
+        be.drawnAt = now;
+        float wanted = model.driveIdle + (model.driveFlight - model.driveIdle) * flight;
+        be.driveSpeed += (wanted - be.driveSpeed) * Math.min(1, dt * 0.04F);
+        be.drive = (be.drive + be.driveSpeed * dt) % 360000F;
+        float glowLevel = model.glowIdle + (model.glowFlight - model.glowIdle) * flight;
+        glowLevel *= 0.92F + 0.08F * (float) Math.sin(time * (0.21 + flight * 0.5)); // the valve's filament breathes
+
+        VertexConsumer bodyVc = buffers.getBuffer(RenderType.entityCutoutNoCull(bodyTex));
+        draw(model.part("body"), pose, bodyVc, light);
+        for (ConsoleModel.Machine m : model.machines) {
+            machine(model, m, be.drive, pose, bodyVc, light, 255);
+        }
+        VertexConsumer bodyLit = buffers.getBuffer(RenderType.eyes(bodyGlow));
+        int g = Math.round(255 * Math.max(0, Math.min(1, glowLevel)));
+        for (String e : model.emissive) {
+            ConsoleModel.Machine moving = model.machines.stream().filter(m -> m.part().equals(e)).findFirst()
+                    .orElse(null);
+            if (moving != null) {
+                machine(model, moving, be.drive, pose, bodyLit, LightTexture.FULL_BRIGHT, g);
+            } else {
+                draw(model.part(e), pose, bodyLit, LightTexture.FULL_BRIGHT, g);
+            }
+        }
         for (int pass = 0; pass < 2; pass++) {
             boolean glow = pass == 1;
             int l = glow ? LightTexture.FULL_BRIGHT : light;
-            VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(glow ? GLOW : TEXTURE));
+            VertexConsumer solid = buffers.getBuffer(glow ? RenderType.eyes(GLOW) : RenderType.entityCutoutNoCull(TEXTURE));
             draw(model.part("arches"), pose, solid, l);
             if (hasMonitor) {
                 pose.pushPose();
@@ -78,14 +107,15 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
             spin(model, "rotor_spinner_mid", -time * 0.9F, pose, solid, l);
             ResourceLocation rotorTex = model.ownRotor ? glow ? bodyGlow : bodyTex : glow ? GLOW : TEXTURE;
             pose.pushPose();
-            pose.translate(0, Math.sin(time * 0.08) * 0.12, 0);
+            pose.translate(0, Math.sin(time * 0.08) * model.rotorBob, 0);
             draw(model.part("rotor_column"), pose, model.ownRotor
-                    ? buffers.getBuffer(RenderType.entityCutoutNoCull(rotorTex)) : solid, l);
+                    ? buffers.getBuffer(glow ? RenderType.eyes(rotorTex) : RenderType.entityCutoutNoCull(rotorTex))
+                    : solid, l);
             pose.popPose();
-            VertexConsumer glass = buffers.getBuffer(glow ? RenderType.entityTranslucent(rotorTex)
-                    : RenderType.entityTranslucent(rotorTex));
-            draw(model.part("rotor_glass"), pose, glass, l);
         }
+        // the rotor's glass: one translucent pass, after the solid parts
+        draw(model.part("rotor_glass"), pose, buffers.getBuffer(RenderType.entityTranslucent(
+                model.ownRotor ? bodyTex : TEXTURE)), light);
         // the small controls on the panels
         for (ConsoleBlockEntity.Shown c : be.shown()) {
             Optional<ControlModels.Model> m = ControlModels.get(c);
@@ -103,7 +133,7 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
                 draw(p.getValue().quads(), pose, vc, light);
                 pose.popPose();
             }
-            VertexConsumer lamps = buffers.getBuffer(RenderType.entityCutoutNoCull(m.get().glow()));
+            VertexConsumer lamps = buffers.getBuffer(RenderType.eyes(m.get().glow()));
             for (Map.Entry<String, ControlModels.Part> p : m.get().parts().entrySet()) {
                 if (!posed.lit().contains(p.getKey())) {
                     continue;
@@ -208,12 +238,37 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
         return 0xFFF2F6FA;
     }
 
+    /** Draws a machine part turned (or pushed) by the drive angle. */
+    private static void machine(ConsoleModel model, ConsoleModel.Machine m, float drive, PoseStack pose,
+            VertexConsumer vc, int light, int colour) {
+        pose.pushPose();
+        float a = drive * m.ratio();
+        if (m.move().isPresent()) {
+            float k = 0.5F - 0.5F * (float) Math.cos(Math.toRadians(a));
+            Vector3f d = m.move().get();
+            pose.translate(d.x * k, d.y * k, d.z * k);
+        } else {
+            Vector3f p = m.pivot();
+            pose.translate(p.x, p.y, p.z);
+            pose.mulPose(new Quaternionf().rotateAxis((float) Math.toRadians(a), m.axis()));
+            pose.translate(-p.x, -p.y, -p.z);
+        }
+        draw(model.part(m.part()), pose, vc, light, colour);
+        pose.popPose();
+    }
+
     private static void draw(List<ConsoleModel.Quad> quads, PoseStack pose, VertexConsumer vc, int light) {
+        draw(quads, pose, vc, light, 255);
+    }
+
+    /** Draws quads; {@code colour} dims them evenly (for RenderType.eyes, where it sets how bright they glow). */
+    private static void draw(List<ConsoleModel.Quad> quads, PoseStack pose, VertexConsumer vc, int light,
+            int colour) {
         PoseStack.Pose p = pose.last();
         for (ConsoleModel.Quad q : quads) {
             for (int i = 0; i < 4; i++) {
                 float[] v = q.v()[i];
-                vc.addVertex(p, v[0], v[1], v[2]).setColor(255, 255, 255, 255).setUv(v[3], v[4])
+                vc.addVertex(p, v[0], v[1], v[2]).setColor(colour, colour, colour, 255).setUv(v[3], v[4])
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                         .setNormal(p, q.n()[0], q.n()[1], q.n()[2]);
             }

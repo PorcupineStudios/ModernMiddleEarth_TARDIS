@@ -2,44 +2,44 @@
   "_comment": "When. Made by tardis/tools/console_stations.py; edit the script, not this file.",
   "panel": 4,
   "sockets": {
-    "rim": {
+    "time_lever": {
+      "kind": "lever",
+      "u": -0.0067,
+      "v": 0.2347,
+      "scale": 0.425
+    },
+    "dimension_dial": {
       "kind": "hero_dial",
-      "u": 0.0,
-      "v": 0.2497,
-      "scale": 0.75
+      "u": 0.4094,
+      "v": 0.2347,
+      "scale": 0.425
     },
     "time_drums": {
       "kind": "drums",
-      "u": -0.2882,
-      "v": 0.7038,
-      "scale": 0.6
+      "u": -0.3181,
+      "v": 0.6017,
+      "scale": 0.425
     },
     "time_unit_dial": {
       "kind": "dial",
-      "u": 0.0181,
-      "v": 0.7038,
-      "scale": 0.6
-    },
-    "time_lever": {
-      "kind": "lever",
-      "u": 0.3182,
-      "v": 0.7038,
-      "scale": 0.6
+      "u": 0.0495,
+      "v": 0.6017,
+      "scale": 0.425
     },
     "telepathic_circuits": {
       "kind": "button",
-      "u": 0.0,
-      "v": 0.9919,
-      "scale": 0.6
+      "u": 0.2867,
+      "v": 0.8224,
+      "scale": 0.425
     }
   },
   "tiers": [
     {
       "controls": {
-        "rim": "tardis_rb:dimension_dial",
+        "time_lever": "tardis_rb:time_lever",
+        "dimension_dial": "tardis_rb:dimension_dial",
         "time_drums": "tardis_rb:time_drums",
         "time_unit_dial": "tardis_rb:time_unit_dial",
-        "time_lever": "tardis_rb:time_lever",
         "telepathic_circuits": "tardis_rb:telepathic_circuits"
       }
     }

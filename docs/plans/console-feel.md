@@ -47,3 +47,21 @@ blocked in this sandbox, so the design rules quoted are from known standards and
 - 12-16 things per panel counting non-clickable dressing; 25-35% of the panel covered.
 - At most one mirrored pair per panel; the hero control off centre.
 `console_feel.py` should report these so the generator can fail a layout that misses them, like the sight check.
+
+## After the rebuild (2026-12-09, same script)
+Kayla asked for the rebuild plus exposed steampunk machinery, a vacuum tube centre and shader compatibility.
+
+| Measure | Before | After | Target |
+|---|---|---|---|
+| Plates | one per control, 4.1x the moving parts | one inlay per group (2-6 a panel) | per group |
+| Model scale | 0.375 to 0.625 | 0.425 everywhere (38 texels a block) | one scale |
+| Handle contrast against their inlay | 1.1 to 1.5:1 | brass 5.1, copper 3.1, iron 7.4, ivory 9.1:1 | 3:1 |
+| Kind pairs with outlines overlapping >60% | 38 of 66 | 5 of 78 | none over 50% |
+| Spacing irregularity (gap CV) | 0.30 | 0.62 | about 1 |
+| Mirrored controls | 45% | 21% | one pair a panel |
+| Footprint cover | 20% | 27% | 25-35% |
+| Moving parts above panel (world px) | median 0.6 | median 1.1, max 1.6 | 2-3 |
+| Things per panel | 7.5 | 7.5 controls + 2.2 gear windows + the seam shafts | 12-16 |
+
+Missed: parts are still lower than the 2-3 px target (kept low for the "lay down" rule; easy to raise), and panels
+hold about 10 things, not 12-16. Spacing is grouped but not yet as clumped as the 1.7.10 console.

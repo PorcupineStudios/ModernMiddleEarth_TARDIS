@@ -2,90 +2,90 @@
   "_comment": "Where: Z and Y. Made by tardis/tools/console_stations.py; edit the script, not this file.",
   "panel": 2,
   "sockets": {
-    "z_wheel_1": {
-      "kind": "wheel",
-      "u": -0.5463,
-      "v": 0.195,
-      "scale": 0.4
-    },
     "z_lever_1": {
       "kind": "fader",
-      "u": -0.3023,
-      "v": 0.195,
-      "scale": 0.4
+      "u": -0.6149,
+      "v": 0.2239,
+      "scale": 0.425
     },
     "z_lever_2": {
       "kind": "fader",
-      "u": -0.1008,
-      "v": 0.195,
-      "scale": 0.4
+      "u": -0.4222,
+      "v": 0.2239,
+      "scale": 0.425
     },
     "z_lever_3": {
       "kind": "fader",
-      "u": 0.1008,
-      "v": 0.195,
-      "scale": 0.4
+      "u": -0.2296,
+      "v": 0.2239,
+      "scale": 0.425
     },
     "z_lever_4": {
       "kind": "fader",
-      "u": 0.3023,
-      "v": 0.195,
-      "scale": 0.4
-    },
-    "z_wheel_2": {
-      "kind": "wheel",
-      "u": 0.5463,
-      "v": 0.195,
-      "scale": 0.4
+      "u": -0.0369,
+      "v": 0.2239,
+      "scale": 0.425
     },
     "z_lever_5": {
       "kind": "fader",
-      "u": -0.0726,
-      "v": 0.63,
-      "scale": 0.48
+      "u": 0.1558,
+      "v": 0.2239,
+      "scale": 0.425
     },
     "land_switch": {
       "kind": "switch",
-      "u": 0.2904,
-      "v": 0.63,
-      "scale": 0.4
+      "u": 0.4583,
+      "v": 0.2239,
+      "scale": 0.425
+    },
+    "z_wheel_1": {
+      "kind": "wheel",
+      "u": 0.0455,
+      "v": 0.6106,
+      "scale": 0.425
+    },
+    "z_wheel_2": {
+      "kind": "wheel",
+      "u": 0.3311,
+      "v": 0.6106,
+      "scale": 0.425
     },
     "y_lever_1": {
       "kind": "dial",
-      "u": -0.2775,
-      "v": 0.9625,
-      "scale": 0.4
+      "u": -0.1524,
+      "v": 0.9057,
+      "scale": 0.425
     },
     "y_lever_2": {
       "kind": "dial",
-      "u": -0.0925,
-      "v": 0.9625,
-      "scale": 0.4
+      "u": 0.0721,
+      "v": 0.9057,
+      "scale": 0.425
     },
     "y_lever_3": {
       "kind": "dial",
-      "u": 0.0925,
-      "v": 0.9625,
-      "scale": 0.4
+      "u": -0.1524,
+      "v": 1.1302,
+      "scale": 0.425
     },
     "y_lever_4": {
       "kind": "dial",
-      "u": 0.2775,
-      "v": 0.9625,
-      "scale": 0.4
+      "u": 0.0721,
+      "v": 1.1302,
+      "scale": 0.425
     }
   },
   "tiers": [
     {
       "controls": {
-        "z_wheel_1": "tardis_rb:z_wheel_1",
         "z_lever_1": "tardis_rb:z_lever_1",
         "z_lever_2": "tardis_rb:z_lever_2",
         "z_lever_3": "tardis_rb:z_lever_3",
         "z_lever_4": "tardis_rb:z_lever_4",
-        "z_wheel_2": "tardis_rb:z_wheel_2",
         "z_lever_5": "tardis_rb:z_lever_5",
         "land_switch": "tardis_rb:land_switch",
+        "z_wheel_1": "tardis_rb:z_wheel_1",
+        "z_wheel_2": "tardis_rb:z_wheel_2",
         "y_lever_1": "tardis_rb:y_lever_1",
         "y_lever_2": "tardis_rb:y_lever_2",
         "y_lever_3": "tardis_rb:y_lever_3",

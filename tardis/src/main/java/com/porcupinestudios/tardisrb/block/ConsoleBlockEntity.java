@@ -116,6 +116,10 @@ public final class ConsoleBlockEntity extends BlockEntity {
     private float monitorAngle = Float.NaN;
     /** Client only: the angle the monitor is drawn at, easing toward {@link #monitorAngle}. */
     public float drawnAngle = Float.NaN;
+    /** Client only: the console's machinery drive angle (degrees), its speed now and when it was last drawn. */
+    public float drive;
+    public float driveSpeed;
+    public float drawnAt = Float.NaN;
 
     public ConsoleBlockEntity(BlockPos pos, BlockState state) {
         super(TardisBlocks.CONSOLE_BE.get(), pos, state);

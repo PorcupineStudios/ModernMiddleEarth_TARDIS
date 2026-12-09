@@ -796,7 +796,10 @@ public final class ConsoleControls {
         long cap = Unlocks.chargeCap(tardis);
         int rooms = Rooms.cap(tardis);
         return Map.of("charge", cap <= 0 ? 0F : Math.min(1F, (float) tardis.charge() / cap),
-                "rooms", rooms <= 0 ? 0F : Math.min(1F, (float) tardis.roomCount() / rooms));
+                "rooms", rooms <= 0 ? 0F : Math.min(1F, (float) tardis.roomCount() / rooms),
+                // the console's machinery spins up and its valve glows brighter while the TARDIS flies
+                "flight", Vortex.inVortex(tardis)
+                        || FreeFlight.isLoose(tardis) ? 1F : 0F);
     }
 
     private static Component result(Flight.Outcome out) {

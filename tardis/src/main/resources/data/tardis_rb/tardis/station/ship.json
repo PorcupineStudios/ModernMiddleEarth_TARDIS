@@ -4,84 +4,84 @@
   "sockets": {
     "rim": {
       "kind": "hero_lever",
-      "u": 0.0,
-      "v": 0.2883,
-      "scale": 0.719
+      "u": -0.5087,
+      "v": 0.2744,
+      "scale": 0.425
     },
     "memory_bank": {
       "kind": "memory",
-      "u": -0.2156,
-      "v": 0.7179,
-      "scale": 0.575
-    },
-    "save_switch": {
-      "kind": "switch",
-      "u": 0.083,
-      "v": 0.7179,
-      "scale": 0.575
-    },
-    "scanner_screen": {
-      "kind": "screen",
-      "u": 0.3709,
-      "v": 0.7179,
-      "scale": 0.575
-    },
-    "room_prev": {
-      "kind": "button",
-      "u": -0.3244,
-      "v": 0.9404,
-      "scale": 0.575
-    },
-    "room_next": {
-      "kind": "button",
-      "u": -0.1622,
-      "v": 0.9404,
-      "scale": 0.575
-    },
-    "room_build": {
-      "kind": "button",
-      "u": -0.0,
-      "v": 0.9404,
-      "scale": 0.575
-    },
-    "room_info": {
-      "kind": "button",
-      "u": 0.1622,
-      "v": 0.9404,
-      "scale": 0.575
-    },
-    "room_deleter": {
-      "kind": "button",
-      "u": 0.3244,
-      "v": 0.9404,
-      "scale": 0.575
+      "u": -0.0755,
+      "v": 0.2744,
+      "scale": 0.425
     },
     "charge_gauge": {
       "kind": "gauge",
-      "u": -0.0589,
-      "v": 1.1414,
-      "scale": 0.575
+      "u": 0.3868,
+      "v": 0.1673,
+      "scale": 0.425
     },
     "rooms_gauge": {
       "kind": "gauge",
-      "u": 0.1828,
-      "v": 1.1414,
-      "scale": 0.575
+      "u": 0.3868,
+      "v": 0.3816,
+      "scale": 0.425
+    },
+    "scanner_screen": {
+      "kind": "screen",
+      "u": -0.0557,
+      "v": 0.6957,
+      "scale": 0.425
+    },
+    "save_switch": {
+      "kind": "switch",
+      "u": 0.3304,
+      "v": 0.6957,
+      "scale": 0.425
+    },
+    "room_prev": {
+      "kind": "button",
+      "u": -0.2737,
+      "v": 0.931,
+      "scale": 0.425
+    },
+    "room_next": {
+      "kind": "button",
+      "u": -0.1369,
+      "v": 0.931,
+      "scale": 0.425
+    },
+    "room_build": {
+      "kind": "button",
+      "u": 0.0,
+      "v": 0.931,
+      "scale": 0.425
+    },
+    "room_info": {
+      "kind": "button",
+      "u": 0.1369,
+      "v": 0.931,
+      "scale": 0.425
+    },
+    "room_deleter": {
+      "kind": "button",
+      "u": 0.2738,
+      "v": 0.931,
+      "scale": 0.425
     }
   },
   "tiers": [
     {
       "controls": {
         "memory_bank": "tardis_rb:memory_bank",
-        "save_switch": "tardis_rb:save_switch",
+        "charge_gauge": "tardis_rb:charge_gauge",
+        "rooms_gauge": "tardis_rb:rooms_gauge",
         "scanner_screen": "tardis_rb:scanner_screen",
+        "save_switch": "tardis_rb:save_switch",
         "room_prev": "tardis_rb:room_prev",
         "room_next": "tardis_rb:room_next",
         "room_build": "tardis_rb:room_build",
         "room_info": "tardis_rb:room_info",
-        "room_deleter": "tardis_rb:room_deleter",
-        "charge_gauge": "tardis_rb:charge_gauge",
-        "rooms_gauge": "tardis_rb:rooms_gauge"
+        "room_deleter": "tardis_rb:room_deleter"
       }
     }
   ]

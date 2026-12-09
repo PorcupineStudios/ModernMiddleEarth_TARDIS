@@ -35,9 +35,20 @@ def tile_colour(tex, q):
 def scene(console, stations, side):
     tex = Image.open(os.path.join(ASSETS, "textures", "entity", "console", "create.png")).convert("RGBA")
     tris = []
-    for name in ("body", "rotor_column", "rotor_glass"):
-        for q in console["parts"][name]:
-            tris.append(([v[:3] for v in q["v"]], tile_colour(tex, q), name == "rotor_column"))
+    glow = Image.open(os.path.join(ASSETS, "textures", "entity", "console", "create_glow.png")).convert("RGBA")
+    for name, qs in console["parts"].items():
+        if name in ("arches", "rotor_spinners", "rotor_spinner_mid") or name.startswith("ctl_"):
+            continue
+        for q in qs:
+            pts = [v[:3] for v in q["v"]]
+            if name.startswith("glow_"):
+                k = 0.8 if name == "glow_halo" else 1.0
+                tris.append((pts, tuple(ch * k for ch in tile_colour(glow, q)), True, "add"))
+            elif name == "rotor_glass":
+                c = tile_colour(tex, q)
+                tris.append((pts, c, False, 0.75 if c[0] < 200 else 0.18))
+            else:
+                tris.append((pts, tile_colour(tex, q), False))
     for vs, is_glass in cl.monitor_quads(console, side):
         tris.append((vs, (70, 150, 180) if is_glass else (60, 48, 30), is_glass))
     kinds = {k.id: k for k in ck.KINDS}
@@ -94,6 +105,13 @@ def main():
         ImageDraw.Draw(sheet).text((10, 436), st["_comment"].split(".")[0] + " station, standing at the rim",
                                    fill=(230, 220, 190), font=body)
         sheet.save(os.path.join(OUT, f"preview_{sid}.png"))
+    # the whole machine from the side, a few steps back: the vacuum tube and the machinery under the overhang
+    a = math.radians(90 - 60 * 4.5)
+    pic, _ = cl.render(scene(console, stations, 4), [px + math.cos(a) * 4.6, 1.5, pz + math.sin(a) * 4.6],
+                       [px, 1.55, pz], 900, 1000, fov=56)
+    ImageDraw.Draw(pic).text((10, 10), "From the side: the valve, the drive shafts and the machinery under the rim",
+                             fill=(230, 220, 190), font=bold)
+    pic.save(os.path.join(OUT, "preview_side.png"))
     print("previews written")
 
 
