@@ -351,12 +351,24 @@ def stonegrass_tier(share):
 # shalebark colours: (crust colour, its fan or None, share of clusters)
 SHALEBARK_KINDS = [("bleached", None, 0.3), ("ochre", "gold", 0.25), ("rose", "rose", 0.2), ("ember", "ember", 0.15),
                    ("teal", "blue", 0.1)]
+NOT_ON_SHALEBARK = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:not", "predicate": {
+    "type": "minecraft:matching_blocks", "offset": [0, -1, 0],
+    "blocks": [f"{NS}:shalebark_{c}" for c in ("bleached", "ochre", "rose", "ember", "teal")]}}}
 def shalebark_clusters(tries=20):
     """One cluster of shalebark crusts (and a few fans) in one colour, the colour picked by share."""
     def one(c, fan):
         crust = state(f"{NS}:shalebark_crust_{c}")
-        provider = weighted([(crust, 3)] + ([(state(f"{NS}:shalebark_fan_{fan}"), 1)] if fan else []))
-        return {"feature": patch(provider, tries, 3, crust), "placement": []}
+        provider = weighted([(crust, 6)] + ([(state(f"{NS}:shalebark_fan_{fan}"), 1)] if fan else []))
+        # a column: 0-2 mound blocks (mostly none near the edge of a patch), always capped with a crust
+        column = {"type": "minecraft:block_column", "config": {"layers": [
+            {"height": {"type": "minecraft:weighted_list", "distribution": [{"weight": 8, "data": 0}, {"weight": 2, "data": 1},
+                                                                             {"weight": 1, "data": 2}]},
+             "provider": simple(state(f"{NS}:shalebark_{c}"))},
+            {"height": 1, "provider": provider}],
+            "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            "prioritize_tip": True}}
+        return {"feature": {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": 3, "y_spread": 2,
+            "feature": {"feature": column, "placement": [SOLID_BELOW, NOT_ON_SHALEBARK]}}}, "placement": []}
     left, entries = 1.0, []
     for c, fan, share in SHALEBARK_KINDS[:-1]:
         entries.append({"feature": one(c, fan), "chance": round(share / left, 3)})
@@ -914,7 +926,8 @@ def state(name, variants):
 
 # stonegrass: a tinted cross (tint 0 = the biome's grass colour, client/SAClient), and shorter ones for pulling in
 # (pull 1 right down, 2 and 3 rising: client/StonegrassMotion). The tips sink into the ground: the texture's base stays.
-STONEGRASS_PULL = {0: 1.0, 1: 0.2, 2: 0.5, 3: 0.8}
+# pull 1 is snapped down; 2-8 rise back, easing out (fast, then settling), one step every ~0.12 s; 0 is at rest
+STONEGRASS_PULL = {0: 1.0, 1: 0.2, **{k: round(0.2 + 0.8 * (1 - (1 - (k - 1) / 8) ** 2), 3) for k in range(2, 9)}}
 for pull, h in STONEGRASS_PULL.items():
     top = round(16 * h, 2)
     face = {"uv": [0, round(16 - top, 2), 16, 16], "texture": "#cross", "tintindex": 0}
@@ -936,13 +949,20 @@ for half in ("bottom", "top"):
 state("vinebud", {"half=lower": {"model": f"{NS}:block/vinebud_bottom"}, "half=upper": {"model": f"{NS}:block/vinebud_top"}})
 write(os.path.join(ASSETS, "models", "item", "vinebud.json"),
       {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/vinebud_top"}})
-# shalebark crusts: three stacked, offset plates, turned at random
+# shalebark crusts (redrawn 2026-12-09 from the book art Aaron shared): thin rounded shelves with fringed rims,
+# overlapping like shingles; the round shape and the fringe are in the textures (cutout), so the boxes don't show
+SHELVES = [([0.5, 0, 1.5], [12.5, 1.5, 13.5]), ([4, 2, 3], [15.5, 3.5, 14.5]), ([1.5, 4, 6], [10.5, 5.5, 15]),
+           ([7, 6, 1], [14, 7.5, 8])]
 for c, _, _ in SHALEBARK_KINDS:
-    t = f"{NS}:block/shalebark_{c}"
-    plates = [([1, 0, 2], [13, 2, 14]), ([3, 2, 1], [15, 4, 12]), ([4, 4, 5], [11, 6, 13])]
-    model(f"shalebark_crust_{c}", {"parent": "minecraft:block/block", "textures": {"plate": t, "particle": t},
-        "elements": [{"from": a, "to": b, "faces": {d: {"texture": "#plate", **({"cullface": "down"} if d == "down" and a[1] == 0 else {})}
-                      for d in ("north", "south", "east", "west", "up", "down")}} for a, b in plates]})
+    top, edge = f"{NS}:block/shalebark_shelf_{c}", f"{NS}:block/shalebark_shelf_edge_{c}"
+    def shelf(a, b):
+        faces = {d: {"texture": "#edge", "uv": [0, 0, 16, 2]} for d in ("north", "south", "east", "west")}
+        faces["up"] = {"texture": "#top"}
+        faces["down"] = {"texture": "#top", **({"cullface": "down"} if a[1] == 0 else {})}
+        return {"from": a, "to": b, "faces": faces}
+    model(f"shalebark_crust_{c}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                                   "textures": {"top": top, "edge": edge, "particle": top},
+                                   "elements": [shelf(a, b) for a, b in SHELVES]})
     state(f"shalebark_crust_{c}", {"": [{"model": f"{NS}:block/shalebark_crust_{c}", "y": y} for y in (0, 90, 180, 270)]})
     item(f"shalebark_crust_{c}")
 model("prickletac_stem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/prickletac_stem"}})
@@ -1041,6 +1061,85 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n in THIRD_PARTY})
+# ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)
+# Dark rounded plates with pale fringed rims, overlapping like shingles; walls of them build mounds and terraces.
+# Wild colours stay muted (the bright reds and blues are garden kinds); each kind keeps its hue in the rim and ribs.
+def _sb_cols(c):
+    lo, mid, hi = (np.array(v, float) for v in RAMPS[f"sb_{c}"])
+    plate = lo * 0.55 + np.array([10, 12, 16])            # the plates read dark, a little cool, like the art
+    return plate, mid, hi
+def shelf_top(c, seed):
+    """One shelf seen from above: a dark disc with faint ribs out from the centre, a pale bristly rim, clear outside."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    y, x = np.mgrid[0:16, 0:16] + 0.5
+    dx, dy = (x - 8) / 7.6, (y - 8) / 7.6
+    rad, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
+    edge = 1 + r.normal(0, 0.035, (16, 16))                # a ragged outline
+    out = np.zeros((16, 16, 4))
+    body = rad < edge - 0.2
+    rim = (rad >= edge - 0.2) & (rad < edge) & (r.random((16, 16)) < 0.85)
+    shade = 1 + 0.10 * np.cos(ang * 7 + r.normal(0, 0.3)) * np.clip(rad, 0, 1) + r.normal(0, 0.05, (16, 16))
+    col = plate[None, None] * shade[..., None] + (mid - plate)[None, None] * np.clip(rad - 0.5, 0, 1)[..., None] * 0.35
+    out[body, :3], out[body, 3] = col[body], 255
+    out[rim, :3] = (hi * 0.65 + mid * 0.35)[None] + r.normal(0, 8, (rim.sum(), 1))
+    out[rim, 3] = 255
+    specks = body & (r.random((16, 16)) < 0.025)            # the pale flecks in the drawing
+    out[specks, :3] = hi
+    return out
+def shelf_edge(c, seed):
+    """A shelf's rim from the side: a dark lip over a row of pale bristles, thinning out at the ends."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 4))
+    for x in range(16):
+        keep = 1 - abs(x - 7.5) / 9
+        if r.random() < keep:
+            out[0, x] = [*(plate * 1.15 + r.normal(0, 6)), 255]
+        if r.random() < keep * 0.9:
+            out[1, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
+    return out
+def mound_side(c, seed):
+    """A wall of shelves: rows of dark scallops, each with a pale bristly underside, each row offset, gaps in shadow."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 3)) + plate * 0.75               # the shadow between rows
+    for row in range(4):
+        y0, off = row * 4, (row % 2) * 4 + int(r.integers(0, 2))
+        for x in range(16):
+            u = ((x + off) % 8 + 0.5) / 8                       # position across one scallop
+            low = y0 + int(round(1.6 + 1.4 * np.sin(u * np.pi)))  # each plate's rim hangs lowest in its middle
+            top = y0 + (0 if 0.15 < u < 0.85 else 1)
+            for yy in range(top, low):
+                out[yy % 16, x] = plate * (1.12 - 0.06 * (yy - y0)) + r.normal(0, 5)
+            if r.random() < 0.9:
+                out[low % 16, x] = hi * 0.45 + mid * 0.25 + plate * 0.3 + r.normal(0, 8)
+    return out
+def mound_top(c, seed):
+    """A mound from above: overlapping discs, each dark with a pale rim, the later ones over the earlier (tiles)."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 3)) + plate * 0.75
+    y, x = np.mgrid[0:16, 0:16] + 0.5
+    for _ in range(6):
+        cx, cy, rr = r.uniform(0, 16), r.uniform(0, 16), r.uniform(3.5, 6)
+        ddx, ddy = (x - cx + 8) % 16 - 8, (y - cy + 8) % 16 - 8
+        d = np.hypot(ddx, ddy) / rr
+        out[d < 1] = hi * 0.45 + mid * 0.25 + plate * 0.3
+        inner = d < 0.8
+        out[inner] = plate * (1 + 0.08 * np.cos(np.arctan2(ddy, ddx) * 7))[inner][:, None]
+    out += r.normal(0, 4, (16, 16, 1))
+    return out
+for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
+    save_rgba(f"shalebark_shelf_{c}", shelf_top(c, 3100 + i))
+    save_rgba(f"shalebark_shelf_edge_{c}", shelf_edge(c, 3200 + i))
+    save(f"shalebark_mound_{c}", mound_side(c, 3300 + i))
+    save(f"shalebark_mound_top_{c}", mound_top(c, 3400 + i))
+    # the old full blocks become the mound: shingled sides, overlapping plates on top
+    model(f"shalebark_{c}", {"parent": "minecraft:block/cube_column",
+                             "textures": {"side": f"{NS}:block/shalebark_mound_{c}", "end": f"{NS}:block/shalebark_mound_top_{c}"}})
+    state(f"shalebark_{c}", {"": [{"model": f"{NS}:block/shalebark_{c}", "y": y} for y in (0, 90, 180, 270)]})
+    lang[f"block.{NS}.shalebark_{c}"] = f"{c.title()} Shalebark Mound"
 # ------------------------------------------------------------------ the map screen (client/MapScreen)
 # the painted maps (our own renders, no labels baked in) and the labels drawn over them, in each map's own pixels
 MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")

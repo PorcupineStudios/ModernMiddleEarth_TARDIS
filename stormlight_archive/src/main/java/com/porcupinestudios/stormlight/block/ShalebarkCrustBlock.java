@@ -12,10 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A shalebark crust: low stacked stony plates grown on rock or crem. It needs a solid top below it. */
+/** A shalebark crust: thin rounded shelves with fringed rims, overlapping like shingles, on rock or crem. It needs a solid top below it. */
 public class ShalebarkCrustBlock extends Block {
     public static final MapCodec<ShalebarkCrustBlock> CODEC = simpleCodec(ShalebarkCrustBlock::new);
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     public ShalebarkCrustBlock(Properties properties) {
         super(properties);

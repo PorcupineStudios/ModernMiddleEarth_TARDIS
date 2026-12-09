@@ -21,7 +21,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
   2026-12-08: one block for every biome, not a pinhole stone block per ground). It pulls in near movement through a
   client-only block state: `client/StonegrassMotion` stamps the tufts round the feet of living things near the camera
   (nearest 256) and sets `pull` 1 (down) on the client's own copy of the block, never sent to the server; after 2-4 s
-  the tuft steps through `pull` 2 and 3 back to 0, 0.3 s a step. Each state is an ordinary baked model, so Sodium, Iris
+  the tuft eases up through `pull` 2-8 back to 0, 0.12 s a step (Aaron: 4 states looked choppy). Each state is an ordinary baked model, so Sodium, Iris
   and shader packs draw it like any plant (chosen 2026-12-09 over a custom renderer for shader safety; cost: a section
   rebuild per change). Client config `stonegrass_motion` off keeps every tuft up. Checked headless with
   `devscripts/stonegrass_shots.txt`; not yet checked under a real shader pack.

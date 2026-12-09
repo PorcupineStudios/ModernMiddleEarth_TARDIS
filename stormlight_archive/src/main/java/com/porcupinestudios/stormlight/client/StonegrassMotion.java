@@ -24,7 +24,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /**
  * Stonegrass pulling in near movement, on the client only. Living things near the camera (the nearest
  * {@value #MAX_ENTITIES}) stamp the tufts round their feet each tick; a stamped tuft drops to its pulled-in model at
- * once, stays down 2-4 s after the last stamp, then rises through two steps of {@value #STEP_MS} ms each. The change
+ * once, stays down 2-4 s after the last stamp, then rises through seven easing steps of {@value #STEP_MS} ms each
+ * (pull 2-8, then 0 at rest), so the uncurl reads as smooth without a custom renderer. The change
  * is made in the client's own copy of the world (never sent), so the tufts stay ordinary chunk models that shader
  * packs and other renderers draw like any plant; the cost is the vanilla rebuild of the sections that change.
  */
@@ -33,7 +34,9 @@ final class StonegrassMotion {
     static final double RANGE = 48;
     /** How far round an entity's box the tufts pull in (blocks). */
     static final double REACH = 0.6;
-    static final long STEP_MS = 300;
+    static final long STEP_MS = 120;
+    /** The last rising step before the tuft is back at rest (0). */
+    static final int LAST_STEP = 8;
     /** Client-only updates: redraw, but no neighbour updates, no shape updates, nothing sent. */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -88,7 +91,8 @@ final class StonegrassMotion {
         for (var e : TOUCHED.long2LongEntrySet()) {
             long pos = e.getLongKey();
             long t = now - e.getLongValue() - holdMs(pos);
-            int pull = t < 0 ? 1 : t < STEP_MS ? 2 : t < 2 * STEP_MS ? 3 : 0;
+            int step = t < 0 ? 1 : 2 + (int) (t / STEP_MS);
+            int pull = step > LAST_STEP ? 0 : step;
             p.set(pos);
             BlockState s = level.getBlockState(p);
             if (!s.is(SAContent.STONEGRASS.get())) {

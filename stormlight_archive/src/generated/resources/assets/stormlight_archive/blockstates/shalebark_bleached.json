@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "stormlight_archive:block/shalebark_bleached"
-    }
+    "": [
+      {
+        "model": "stormlight_archive:block/shalebark_bleached",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_bleached",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_bleached",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_bleached",
+        "y": 270
+      }
+    ]
   }
 }

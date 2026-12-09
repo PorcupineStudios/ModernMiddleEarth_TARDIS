@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "stormlight_archive:block/shalebark_ember"
+    "side": "stormlight_archive:block/shalebark_mound_ember",
+    "end": "stormlight_archive:block/shalebark_mound_top_ember"
   }
 }
