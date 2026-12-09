@@ -17,7 +17,6 @@
     "drums": "create/drums",
     "memory": "create/memory",
     "gauge": "create/gauge",
-    "screen": "create/screen",
-    "style": "create/style"
+    "screen": "create/screen"
   }
 }

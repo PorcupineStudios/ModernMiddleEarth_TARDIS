@@ -97,14 +97,11 @@ STATIONS = {
                g("col", c("land_switch", "switch", act("switch", "land")))]),
         ("r", [g("row", Z[0], Z[5])]),
         ("l", [g("grid2", *[c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)])])]),
-    # the "style" socket: every interior style puts its own special control here (2026-12-08: "reserve a spot for
-    # a 'TARDIS style' special control"; docs/plans/console-redesign.md 5b). Empty until the features are built.
     "go": (3, "Go", [
         ("c", [g("row", c("handbrake", "lever", act("lever", "handbrake"))),
                g("row", c("demat_lever", "hero_lever", act("hero_lever", "jump")))]),
         ("l", [g("row", c("randomiser", "button", act("button", "random")),
-                 c("fast_return", "button", act("button", "fast_return"))),
-               g("row", c("", "style", socket="style"))])]),
+                 c("fast_return", "button", act("button", "fast_return")))])]),
     "when": (4, "When", [
         ("r", [g("row", c("time_lever", "lever", act("lever", "time_from"))),
                g("row", c("dimension_dial", "hero_dial", act("hero_dial", "destination")))]),

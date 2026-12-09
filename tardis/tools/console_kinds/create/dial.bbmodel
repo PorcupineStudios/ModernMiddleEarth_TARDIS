@@ -18,7 +18,7 @@
  "elements": [
   {
    "name": "base_0",
-   "uuid": "287362ee-c13e-4fc6-acea-104280c2f2cb",
+   "uuid": "9225582b-7538-4187-a501-3bcb3b4c0063",
    "type": "cube",
    "from": [
     -1.3,
@@ -95,7 +95,7 @@
   },
   {
    "name": "base_1",
-   "uuid": "fa78e9e0-295b-4910-bf8d-f17e7c6c6b19",
+   "uuid": "14668320-0878-4c1d-b369-da0a6339bba3",
    "type": "cube",
    "from": [
     -0.35,
@@ -172,7 +172,7 @@
   },
   {
    "name": "base_2",
-   "uuid": "28f45a42-2942-4ea0-9516-0240a0526205",
+   "uuid": "2d32b3eb-5c8c-4bc8-a75f-4aed9a89bf78",
    "type": "cube",
    "from": [
     2.249873734152916,
@@ -249,7 +249,7 @@
   },
   {
    "name": "base_3",
-   "uuid": "0a0e412c-ffbd-4f22-9500-765d3b6a8219",
+   "uuid": "ebbaf311-b80e-4c4b-9009-b76b70e925b1",
    "type": "cube",
    "from": [
     3.15,
@@ -326,7 +326,7 @@
   },
   {
    "name": "base_4",
-   "uuid": "7f88ecd3-7aef-4001-a0f1-a924484cf088",
+   "uuid": "1dcf53d9-1ca7-412b-bdf3-54fe5feca82b",
    "type": "cube",
    "from": [
     2.2498737341529162,
@@ -403,7 +403,7 @@
   },
   {
    "name": "base_5",
-   "uuid": "2a911f9e-c16e-4384-8e23-bd14a81186ea",
+   "uuid": "7cb1a05f-7075-467c-a263-4ce069649146",
    "type": "cube",
    "from": [
     -0.34999999999999953,
@@ -480,7 +480,7 @@
   },
   {
    "name": "base_6",
-   "uuid": "e909a7c7-3517-4c82-82d3-8cc7459b6dd8",
+   "uuid": "9618d196-d2ef-4a82-8cc9-204608338d3f",
    "type": "cube",
    "from": [
     -2.699873734152916,
@@ -557,7 +557,7 @@
   },
   {
    "name": "base_7",
-   "uuid": "24707d35-f343-45de-ac39-d9b52f54d7f4",
+   "uuid": "09c28982-b6f3-4240-ab58-bafcf5e952a9",
    "type": "cube",
    "from": [
     -3.85,
@@ -634,7 +634,7 @@
   },
   {
    "name": "base_8",
-   "uuid": "f6fd6658-c50f-456d-8a90-afbc6b26ce8e",
+   "uuid": "1b29fdb7-57ba-45e6-8850-ac66907c5c43",
    "type": "cube",
    "from": [
     -2.699873734152917,
@@ -711,7 +711,7 @@
   },
   {
    "name": "knob_0",
-   "uuid": "a7a31b18-4809-4f73-ae74-814452e5456d",
+   "uuid": "01448d2e-34da-4323-af1b-c64080bc6660",
    "type": "cube",
    "from": [
     -1.8199999999999998,
@@ -788,7 +788,7 @@
   },
   {
    "name": "knob_1",
-   "uuid": "6410a845-7987-471c-8ff9-f918389b45f5",
+   "uuid": "34f31cbc-78a6-402c-9d31-556c1ee6794f",
    "type": "cube",
    "from": [
     -1.8199999999999998,
@@ -870,7 +870,7 @@
   },
   {
    "name": "knob_2",
-   "uuid": "354225ac-3abe-4329-ac2f-2151e4f1439b",
+   "uuid": "ac21a970-8892-4b6d-a404-4e1094f20743",
    "type": "cube",
    "from": [
     -1.1700000000000002,
@@ -947,7 +947,7 @@
   },
   {
    "name": "knob_3",
-   "uuid": "98626a92-8ce1-483f-ba3e-1e9491536400",
+   "uuid": "e828b611-3843-4919-a239-640a811762f3",
    "type": "cube",
    "from": [
     -0.45,
@@ -1026,7 +1026,7 @@
  "outliner": [
   {
    "name": "base",
-   "uuid": "9650f50b-0d39-4995-b02e-0cb2bf97bb91",
+   "uuid": "60a00091-8971-4c62-b3fc-75b32a29808d",
    "origin": [
     0,
     0,
@@ -1038,22 +1038,22 @@
     0
    ],
    "children": [
-    "287362ee-c13e-4fc6-acea-104280c2f2cb",
-    "fa78e9e0-295b-4910-bf8d-f17e7c6c6b19",
-    "28f45a42-2942-4ea0-9516-0240a0526205",
-    "0a0e412c-ffbd-4f22-9500-765d3b6a8219",
-    "7f88ecd3-7aef-4001-a0f1-a924484cf088",
-    "2a911f9e-c16e-4384-8e23-bd14a81186ea",
-    "e909a7c7-3517-4c82-82d3-8cc7459b6dd8",
-    "24707d35-f343-45de-ac39-d9b52f54d7f4",
-    "f6fd6658-c50f-456d-8a90-afbc6b26ce8e"
+    "9225582b-7538-4187-a501-3bcb3b4c0063",
+    "14668320-0878-4c1d-b369-da0a6339bba3",
+    "2d32b3eb-5c8c-4bc8-a75f-4aed9a89bf78",
+    "ebbaf311-b80e-4c4b-9009-b76b70e925b1",
+    "1dcf53d9-1ca7-412b-bdf3-54fe5feca82b",
+    "7cb1a05f-7075-467c-a263-4ce069649146",
+    "9618d196-d2ef-4a82-8cc9-204608338d3f",
+    "09c28982-b6f3-4240-ab58-bafcf5e952a9",
+    "1b29fdb7-57ba-45e6-8850-ac66907c5c43"
    ],
    "export": true,
    "visibility": true
   },
   {
    "name": "knob",
-   "uuid": "39bbff55-353d-4e41-84b6-8e481646a52d",
+   "uuid": "37b46848-db5c-4ac6-b95d-7f8665d50151",
    "origin": [
     0,
     0,
@@ -1065,10 +1065,10 @@
     0
    ],
    "children": [
-    "a7a31b18-4809-4f73-ae74-814452e5456d",
-    "6410a845-7987-471c-8ff9-f918389b45f5",
-    "354225ac-3abe-4329-ac2f-2151e4f1439b",
-    "98626a92-8ce1-483f-ba3e-1e9491536400"
+    "01448d2e-34da-4323-af1b-c64080bc6660",
+    "34f31cbc-78a6-402c-9d31-556c1ee6794f",
+    "ac21a970-8892-4b6d-a404-4e1094f20743",
+    "e828b611-3843-4919-a239-640a811762f3"
    ],
    "export": true,
    "visibility": true
@@ -1086,20 +1086,20 @@
    "visible": true,
    "mode": "bitmap",
    "saved": true,
-   "uuid": "435fb1f7-3dd4-4b13-8093-163a9cfa909d",
+   "uuid": "4c33cc95-6d83-450e-98a8-960b7dbbb4bb",
    "relative_path": "../../src/main/resources/assets/tardis_rb/textures/entity/controls/controls.png",
    "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABW0lEQVR4nO3QsUpcURSF4TXDPIQPkCKNIUggD2IVGx9BSJk+TQqxFlKkC1jlIQSRAUuNEAhYSNoBm7P2XivFzb1zd4hE+/PDYbgw8C324vjkkzMTkYGMxM33WygFaXiHhweICEQEyMCb5RkYAsNgCJfrO0QaKSPSeP/hHRoTZKIx8fPLFZgCJTCN89tfSA//TxurOZ6ZBZdU8IgAl1u8hQqecsFby4JHquApYzXHM7Lg44ARHwZscYYKHumCN2bBqYoPF5jhkXVApgo+XmDE+cgFRrwxC85/XWCz/gaNy2Q83G8gG7YhA69ffQTJ6e2+2ENjoLXhe/H5CDQQBmjg7f5X2AZsGMCP05eYd7FzjQWA1fjmeMoFl11wMtCICW8tQBthT79z3Db+16rgUsElF3xAPeGNLHio4s8aIOnPBba4pwvEbIgnvDUWnH/hTxnQ6/V6vV6v1+v1er8Bubl1F9GaXoQAAAAASUVORK5CYII="
   }
  ],
  "animations": [
   {
-   "uuid": "6973f96b-d597-43a1-bfcc-38f1ea7e3f4d",
+   "uuid": "15d3f636-7be0-4108-ae19-19352ecad401",
    "name": "steps",
    "loop": "once",
    "length": 0.25,
    "snapping": 20,
    "animators": {
-    "39bbff55-353d-4e41-84b6-8e481646a52d": {
+    "37b46848-db5c-4ac6-b95d-7f8665d50151": {
      "name": "knob",
      "type": "bone",
      "keyframes": [
@@ -1112,7 +1112,7 @@
          "z": 0
         }
        ],
-       "uuid": "a87dc603-0d3f-4c4e-a728-b55785232028",
+       "uuid": "c73a9264-f3e5-4749-a123-192e351b0924",
        "time": 0,
        "interpolation": "linear"
       },
@@ -1125,7 +1125,7 @@
          "z": 0
         }
        ],
-       "uuid": "4bf40385-f9dc-4490-955b-39f1291071fd",
+       "uuid": "78702302-dba1-448a-bd5e-9bbde12dc2e5",
        "time": 0.25,
        "interpolation": "linear"
       }

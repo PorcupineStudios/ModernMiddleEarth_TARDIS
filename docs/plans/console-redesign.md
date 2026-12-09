@@ -104,38 +104,55 @@ All numbers (slot counts, error band, ritual length, which conditions) are data.
   its assets are all rights reserved, so nothing is copied from its jar.
 - It ships in the TARDIS mod as style `tardis_rb:create`. Middle-earth, standard and Rosharan styles come later.
 
-## 5b. The style's special control (Kayla, 2026-12-08: "reserve a spot for a 'TARDIS style' special control. so each style of Tardis has a special feature")
-One socket, `style` on the Go panel (behind the two levers), belongs to the interior style: each style supplies the
-control's model (kind `style` in its style file) and its feature. Reserved now: a blanking plate until a feature is
-built. Plan for wiring it: a server data file per style names its special control (`tardis/style/<style>.json`:
-`{"special": "tardis_rb:kinetic_governor"}`), the Go station's tiers put that control in the socket once the panel
-is repaired in that style, and the feature's numbers live in data. Each feature has the same three tiers as every
-control (hard, easy, overpowered) and a cost or risk, so it is a reason to choose a style, not a free bonus.
+## 5b. Dimension systems: one special feature per dimension, all on one TARDIS
+Kayla 2026-12-08: first "reserve a spot for a 'TARDIS style' special control. so each style of Tardis has a special
+feature", then the same evening "i think i would like for a Tardis to have all of these so maybe we need to store
+them somewhere else rather than on the console itself". So these are not console controls and not tied to the
+interior style: each is a SYSTEM, a machine of its own installed inside the TARDIS, built from that dimension's
+materials, and a TARDIS can have every one. The console socket was taken back out.
 
-**Create: the Kinetic Governor.** A flyball governor lying along the slope, its spindle driven by a Create shaft fed
-into the console's foot (the pedestal machinery already turns). The balls fly out as the speed rises.
-- Tier 1: rotation charges the TARDIS (stress units to time energy, rate in data), so a water wheel or windmill
-  farm can fuel it.
-- Tier 2, Overdrive: engaged in the vortex, the network's stress replaces fuel and steadies the flight. Too little
-  stress stalls it; too much overspeeds the governor and jams it (instability spike, cooldown).
-- Tier 3: reverse it, so the parked TARDIS becomes a power source for the room's machines (through the API's power
-  providers).
+Shape (future-proof, data first):
+- A system is a data file (`tardis/system/<id>.json`: name, the block or multiblock it is, requirements (repairs,
+  dimension visited), tiers with their numbers). Other mods add their own.
+- Each lives in the basement round the repair core (the core's "subsystems" face already has nine lamps: a system
+  lights one when installed and working). Its block links to the TARDIS it stands in, as the winder already does.
+- Tiers come from repairs and upgrades in the tree, computed each time (never stored), like control tiers.
 
-**Middle-earth: the Palantir.** A seeing-stone in a carved cradle set into the panel.
-- Tier 1: look through it before a jump to see the landing spot from above (a still view), so blind landings stop.
-- Tier 2: the view shows who holds the area: faction banners, hostile or friendly, from the LOTR port's data.
+**Create: the Kinetic Port** (Kayla: "make a powerful engine (or use the slave-wheels) to get enough SU to power the
+Tardis. that you can upgrade to release SU ... some sort of Port that would connect to the basement console").
+A brass and andesite port block on the basement floor or wall beside the repair core; Create shafts or cogs connect
+to it. Unlike the winder and the Artron Alternator, which pay per RPM, the port asks for STRESS: the TARDIS needs a
+set stress capacity (SU, in data) to run.
+- Tier 1, Intake: feed it enough SU (steam engines, big water wheel farms, or treadwheels worked by people, such as
+  Ring Realms' machine posts) and the TARDIS charges and runs its systems from rotation. Below the threshold it
+  charges slowly; above it, quickly. Tells you on the core's power face how much SU it gets against what it needs.
+- Tier 2, Release: the port turns round and becomes a source: the TARDIS gives SU into a network inside it, paid
+  from its charge, so the TARDIS powers your workshop.
+- Tier 3, Overdrive: lets more SU out than the TARDIS could hold (big contraptions, a ship's drive) at the cost of
+  wear on the port (a repair to keep it running).
+- Its look: a flyball governor in a glass case on top of the port (the balls fly out with the speed), a stress
+  gauge, and the shafts going into the floor toward the core.
+
+**Middle-earth: the Palantir** (Kayla: "I like the palantir"). A seeing-stone on a carved stand, its own block.
+- Tier 1: look into it to see the console's chosen landing spot from above before a jump.
+- Tier 2: the view shows who holds the area (faction banners, hostile or friendly) from the LOTR port's data.
 - Tier 3: scry any player or waypoint you have seen.
-- Risk: every look feeds "the Eye". Past a threshold the next landing gets a hostile welcome (an ambush from the
-  enemy faction of your alignment) and the stone needs time to clear.
+- Risk: every look feeds "the Eye"; past a threshold the next landing gets a hostile welcome and the stone needs
+  time to clear.
 
-**Roshar: the Fabrial Lattice.** Ten gem sockets in a lattice of brass, one per Essence; gems are infused by leaving
-the TARDIS out in a highstorm and go dun as they are spent.
-- Tier 1, Oathgate marks: mark up to ten landing places; spend an infused gem to jump between marks instantly,
-  with no vortex and no fuel.
-- Tier 2, Lashing: spend Stormlight to lash the TARDIS (the gravity tilt system already exists): hover, fall
-  sideways, or land on walls and ceilings.
-- Tier 3, Stormwall riding: launch into a highstorm and ride the stormwall across the continent for free, if you
-  survive the storm.
+**Roshar: the Fabrial Lattice** (Kayla: theme liked, the first version's Oathgate jumps, Lashing and stormwall
+riding "strongly disliked"). New version: the lattice is the TARDIS's own FABRIAL BENCH, a brass lattice of
+sockets on the basement wall where you set fabrials you make from gems and cages, each changing how the TARDIS
+works while it has Stormlight. Kinds, from the books' fabrial science, numbers and effects in data:
+- Augmenter (a gem that boosts one system: faster research, longer jumps, stronger shields)
+- Diminisher (dampens a bad thing: flight instability, paradox growth, wear)
+- Alerter (warns before landing that the spot is dangerous: mobs, lava, a hostile faction, a storm coming)
+- Conjoiner (a gem split in two: keep one half and the TARDIS follows it, as a spanreed follows its twin: call the
+  TARDIS to you, or steer it from outside)
+- Soulcaster's cage (late, rare: turns stone fed into the TARDIS into the material a repair asks for)
+Stormlight drains while fabrials run and gems go dun; you refill them by leaving the TARDIS (or the gems) out in a
+highstorm, which also damages a TARDIS left in the open. A gem's type decides what it can be made into, so the
+lattice is a puzzle of what to slot, not a set of free buffs.
 
 ## 6. Phases (each ends with a GameTest)
 1. Sockets, stations and kinds with generated placeholder models in one style; rewire today's actions onto them.

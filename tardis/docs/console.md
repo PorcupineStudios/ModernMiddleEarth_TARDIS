@@ -166,6 +166,6 @@ shader compatible"; measured targets in `docs/plans/console-feel.md`.
   `entityTranslucent` pass, every glow (`_glow` textures, control lamps, the filament and halo) `RenderType.eyes`,
   so packs treat it as emissive and nothing is drawn twice at the same depth. Glow textures must be transparent
   BLACK where nothing glows (eyes adds colour).
-- The `style` socket (Go panel, 2026-12-08) is each interior style's special control, kind `style` (Create:
-  Kinetic Governor model, `tools/console_kinds.py`). Reserved and empty (a blanking plate) until the features in
-  `docs/plans/console-redesign.md` 5b are built. Empty sockets take their name from `socket=` in console_stations.
+- Style-special controls (2026-12-08) were briefly a `style` socket on the Go panel; Kayla moved them off the console
+  the same day ("a Tardis to have all of these ... store them somewhere else"): they are TARDIS systems installed
+  around the repair core (`docs/plans/console-redesign.md` 5b). Empty sockets take their name from `socket=`.
