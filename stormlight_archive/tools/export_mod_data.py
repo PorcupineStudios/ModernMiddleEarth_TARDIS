@@ -305,10 +305,12 @@ def state(name, props=None):
         d["Properties"] = props
     return d
 
-def patch(block_provider, tries, spread, survive_state=None):
+def patch(block_provider, tries, spread, survive_state=None, sturdy_below=False):
     preds = [{"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}]
     if survive_state:
         preds.append({"type": "minecraft:would_survive", "state": survive_state})
+    if sturdy_below:     # carpets survive on anything that isn't air (water, vines): ask for real ground
+        preds.append({"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"})
     return {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": spread, "y_spread": 2, "feature": {
         "feature": {"type": "minecraft:simple_block", "config": {"to_place": block_provider}},
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": preds}}]}}}
@@ -367,11 +369,6 @@ F = {
     "rockbuds_field": feature("rockbuds_field", patch(simple(ROCKBUD), 40, 7, ROCKBUD), on_surface(4)),
     "crem_drifts": feature("crem_drifts", patch(CREM_LAYERS, 40, 6, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(3)),
     "crem_drifts_thick": feature("crem_drifts_thick", patch(CREM_LAYERS, 64, 7, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(8)),
-    "crem_spires": feature("crem_spires", {"type": "minecraft:block_column", "config": {
-        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 7},
-                    "provider": weighted([(state(f"{NS}:hardened_crem"), 3), (state(f"{NS}:dried_crem"), 2), (state(f"{NS}:crem"), 1)])}],
-        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
-        "prioritize_tip": False}}, on_surface(2)),
     "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
     # shalebark: the stony coral-like plant, as fans on the rock and low crusted mounds
     "shalebark": feature("shalebark", patch(SHALEBARK_FANS, 48, 6, state(f"{NS}:shalebark_fan_rose")), on_surface(5)),
@@ -391,7 +388,7 @@ F = {
         "direction": "down", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
         "prioritize_tip": False}}, under_ceiling(48)),
     "chasm_moss": feature("chasm_moss", patch(weighted([(state("minecraft:moss_carpet"), 6), (state("minecraft:fern"), 1),
-                                                        (state("minecraft:short_grass"), 1)]), 64, 7, state("minecraft:moss_carpet")), on_surface(6)),
+                                                        (state("minecraft:short_grass"), 1)]), 64, 7, state("minecraft:moss_carpet"), sturdy_below=True), on_surface(6)),
     "chasm_vines": feature("chasm_vines", {"type": "minecraft:vines", "config": {}}, in_depth(140)),
     "chasm_lichen": feature("chasm_lichen", {"type": "minecraft:multiface_growth", "config": {
         "block": "minecraft:glow_lichen", "search_range": 20, "can_place_on_floor": False, "can_place_on_ceiling": True,
@@ -424,7 +421,7 @@ PLAINS_FEATURES = {
     "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["crem_drifts"], F["shalebark_fans_sparse"],
                                                           F["vinebuds_sparse"], F["prickletac_crem"]]),
     "shattered_plains_rockbud_fields": steps(veg=[F["rockbuds_field"], F["crem_drifts"], F["vinebuds"]]),
-    "shattered_plains_crem_crust": steps(local=[F["crem_spires"]], veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
+    "shattered_plains_crem_crust": steps(veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
     "shattered_plains_shalebark": steps(local=[F["boulders"], F["shalebark_mounds"]], veg=[F["shalebark"], F["rockbuds_sparse"]]),
     "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
@@ -572,6 +569,17 @@ def crem_tex(bands, grain, pits=0.0, r=None):
         t[r.random((16, 16)) < pits] -= 22                            # the pocked, stony face of old crem
     return t
 save("crem", crem_tex([(126, 101, 94), (116, 92, 86), (135, 109, 101)], 6))
+# tops and bottoms: no strata (crem settles in layers, so the bands show only on the sides)
+def crem_top(colour, grain, seed, pits=0.0):
+    r = np.random.default_rng(seed)
+    t = np.full((16, 16, 3), colour, float) + r.normal(0, grain, (16, 16, 1)) \
+        + np.kron(r.normal(0, grain * 0.6, (4, 4, 1)), np.ones((4, 4, 1)))
+    if pits:
+        t[r.random((16, 16)) < pits] -= 22
+    return t
+save("crem_top", crem_top((125, 100, 93), 5, 1176))
+save("dried_crem_top", crem_top((159, 131, 122), 6, 1177))
+save("hardened_crem_top", crem_top((177, 151, 141), 7, 1178, 0.08))
 save("dried_crem", crem_tex([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, r=np.random.default_rng(1174)))
 save("hardened_crem", crem_tex([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, r=np.random.default_rng(1175)))
 # ------------------------------------------------------------------ Rosharan plants, drawn as pixel sprites
@@ -898,18 +906,23 @@ model("prickletac_spines", {"parent": "minecraft:block/cube_all", "render_type":
 state("prickletac_spines", {"": {"model": f"{NS}:block/prickletac_spines"}})
 item("prickletac_spines")
 for n in ("dried_crem", "hardened_crem"):
-    model(n, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{n}"}})
+    model(n, {"parent": "minecraft:block/cube_column", "textures": {"end": f"{NS}:block/{n}_top", "side": f"{NS}:block/{n}"}})
     state(n, {"": {"model": f"{NS}:block/{n}"}})
     item(n)
-model("crem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/crem"}})
+model("crem", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{NS}:block/crem_top", "side": f"{NS}:block/crem"}})
 state("crem", {"": {"model": f"{NS}:block/crem"}})
 item("crem")
 layers = {}
 for n in range(1, 9):
     name = f"crem_height{2 * n}" if n < 8 else "crem"
-    if n < 8:
-        model(name, {"parent": f"minecraft:block/snow_height{2 * n}",
-                     "textures": {"texture": f"{NS}:block/crem", "particle": f"{NS}:block/crem"}})
+    if n < 8:           # like snow's layer models, with the flat top on the top and bottom and the bands on the sides
+        h = 2 * n
+        model(name, {"parent": "minecraft:block/block",
+                     "textures": {"top": f"{NS}:block/crem_top", "side": f"{NS}:block/crem", "particle": f"{NS}:block/crem"},
+                     "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "faces": {
+                         **{d: {"uv": [0, 16 - h, 16, 16], "texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")},
+                         "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+                         "down": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "down"}}}]})
     layers[f"layers={n}"] = {"model": f"{NS}:block/{name}"}
 state("crem_layer", layers)
 item("crem_layer", f"{NS}:block/crem_height2")

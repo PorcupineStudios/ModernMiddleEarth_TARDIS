@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "stormlight_archive:block/hardened_crem"
+    "end": "stormlight_archive:block/hardened_crem_top",
+    "side": "stormlight_archive:block/hardened_crem"
   }
 }
