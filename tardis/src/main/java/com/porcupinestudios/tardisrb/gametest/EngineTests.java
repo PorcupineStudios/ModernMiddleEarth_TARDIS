@@ -3,7 +3,21 @@ package com.porcupinestudios.tardisrb.gametest;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.engine.Engine;
+import com.porcupinestudios.tardisrb.engine.EngineBlockEntity;
+import com.porcupinestudios.tardisrb.engine.EngineFluids;
 import com.porcupinestudios.tardisrb.engine.EnginePortBlock;
+import com.porcupinestudios.tardisrb.core.TardisManager;
+import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,5 +67,62 @@ public final class EngineTests {
             helper.assertTrue(kinds.stream().filter(k::equals).count() == 1, "ports: " + kinds);
         }
         helper.succeed();
+    }
+
+    /** Builds a firebox with a fuel hatch, water inlet and steam outlet beside it, fuelled and watered. */
+    private static EngineBlockEntity fired(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos fire = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(fire, TardisBlocks.ENGINE.get().defaultBlockState());
+        BlockPos hatch = helper.absolutePos(new BlockPos(3, 2, 1));
+        BlockPos inlet = helper.absolutePos(new BlockPos(1, 2, 3));
+        level.setBlockAndUpdate(hatch, TardisBlocks.FUEL_HATCH.get().defaultBlockState());
+        level.setBlockAndUpdate(inlet, TardisBlocks.WATER_INLET.get().defaultBlockState());
+        IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, hatch, null);
+        helper.assertTrue(items != null, "the fuel hatch takes nothing");
+        helper.assertTrue(!items.insertItem(0, new ItemStack(Items.DIRT), true).isEmpty(), "dirt went in as fuel");
+        helper.assertTrue(items.insertItem(0, new ItemStack(Items.COAL, 16), false).isEmpty(), "coal didn't go in");
+        IFluidHandler water = level.getCapability(Capabilities.FluidHandler.BLOCK, inlet, null);
+        helper.assertTrue(water != null && water.fill(new FluidStack(Fluids.WATER, 8000),
+                IFluidHandler.FluidAction.EXECUTE) == 8000, "the water inlet didn't take a drum of water");
+        helper.assertTrue(water.fill(new FluidStack(Fluids.LAVA, 100), IFluidHandler.FluidAction.EXECUTE) == 0,
+                "lava went in as water");
+        return (EngineBlockEntity) level.getBlockEntity(fire);
+    }
+
+    /** Phase 2 done-when, part 1: fuel and water make steam, and the steam charges the TARDIS. */
+    @GameTest(template = "platform", timeoutTicks = 800)
+    public static void fuelAndWaterMakeSteamThatChargesTheTardis(GameTestHelper helper) {
+        EngineBlockEntity engine = fired(helper);
+        var server = helper.getLevel().getServer();
+        TardisRecord t = TardisManager.get(server).create(server, "Engine test", Optional.empty());
+        engine.link(t);
+        long before = t.charge();
+        helper.runAfterDelay(600, () -> {
+            helper.assertTrue(engine.heat() > TardisContent.tuning().engine().boilHeat(), "heat " + engine.heat());
+            helper.assertTrue(engine.water() < 8000, "no water boiled");
+            helper.assertTrue(t.charge() > before, "charge " + before + " -> " + t.charge());
+            helper.succeed();
+        });
+    }
+
+    /** Phase 2 done-when, part 2: steam the TARDIS doesn't take can be drawn from the steam outlet. */
+    @GameTest(template = "platform", timeoutTicks = 800)
+    public static void steamCanBeDrawnFromTheSteamOutlet(GameTestHelper helper) {
+        EngineBlockEntity engine = fired(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos outlet = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(outlet, TardisBlocks.STEAM_OUTLET.get().defaultBlockState());
+        helper.runAfterDelay(600, () -> {
+            IFluidHandler steam = level.getCapability(Capabilities.FluidHandler.BLOCK, outlet, null);
+            helper.assertTrue(steam != null, "the steam outlet gives nothing");
+            helper.assertTrue(steam.fill(new FluidStack(Fluids.WATER, 100), IFluidHandler.FluidAction.EXECUTE) == 0,
+                    "the steam outlet took water");
+            FluidStack out = steam.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(!out.isEmpty() && out.getFluid().isSame(EngineFluids.STEAM.get())
+                    && out.getFluid().is(FluidTags.create(ResourceLocation.fromNamespaceAndPath("c", "steam"))),
+                    "drew " + out.getAmount() + " of " + out.getFluid() + ", engine has " + engine.steam());
+            helper.succeed();
+        });
     }
 }

@@ -40,6 +40,8 @@ public final class TardisRB {
         TardisContent.register();
         TardisCommand.register();
         TardisBlocks.register(modBus);
+        com.porcupinestudios.tardisrb.engine.EngineFluids.register(modBus);
+        com.porcupinestudios.tardisrb.engine.EnginePorts.register(modBus);
         TardisEntities.register(modBus);
         Piloting.register();
         Vortex.register();

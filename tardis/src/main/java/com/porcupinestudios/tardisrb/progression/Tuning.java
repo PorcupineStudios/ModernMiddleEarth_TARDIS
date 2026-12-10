@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior interior, Damage damage,
         ResearchSpeed research, ConsoleTuning console, DoorTuning door, SpaceTuning space, FreeFlight flight,
-        VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel) {
+        VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel, EngineTuning engine) {
     /**
      * Flying through the time vortex (Aaron 2026-11-09: dematerialising flies the box through the vortex dimension,
      * dodging obstacles, instead of the 1.7.10 button minigame). {@code enabled}: off = trips land at once.
@@ -584,7 +584,7 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
     public static final Tuning DEFAULT = new Tuning(CrashSite.DEFAULT, Hop.DEFAULT, Winder.DEFAULT, Interior.DEFAULT,
             Damage.DEFAULT, ResearchSpeed.DEFAULT, ConsoleTuning.DEFAULT, DoorTuning.DEFAULT, SpaceTuning.DEFAULT,
-            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT);
+            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT, EngineTuning.DEFAULT);
 
     public static final Codec<Tuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrashSite.CODEC.optionalFieldOf("crash_site", CrashSite.DEFAULT).forGetter(Tuning::crashSite),
@@ -600,7 +600,8 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
             VortexTuning.CODEC.optionalFieldOf("vortex", VortexTuning.DEFAULT).forGetter(Tuning::vortex),
             Alternator.CODEC.optionalFieldOf("alternator", Alternator.DEFAULT).forGetter(Tuning::alternator),
             TimeTravelTuning.CODEC.optionalFieldOf("time_travel", TimeTravelTuning.DEFAULT)
-                    .forGetter(Tuning::timeTravel))
+                    .forGetter(Tuning::timeTravel),
+            EngineTuning.CODEC.optionalFieldOf("engine", EngineTuning.DEFAULT).forGetter(Tuning::engine))
             .apply(i, Tuning::new));
 
     /**
@@ -664,5 +665,41 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.DOUBLE.optionalFieldOf("stress", DEFAULT.stress).forGetter(Alternator::stress),
                 Codec.intRange(1, 8).optionalFieldOf("reach", DEFAULT.reach).forGetter(Alternator::reach))
                 .apply(i, Alternator::new));
+    }
+
+    /**
+     * The TARDIS engine, the furnace-boiler under the Create room's console (engine/EngineBlockEntity; plan
+     * docs/plans/engine-room-and-rooms.md). Fuel burns for its furnace burn time x {@code burn_time}; while it burns
+     * the firebox heats by {@code heat_per_tick} up to {@code max_heat}, and cools by {@code cool_per_tick} when it
+     * doesn't. Above {@code boil_heat} water boils: {@code steam_per_heat} mB of steam a tick for each degree over it,
+     * a mB of water for each mB of steam. The drum holds {@code water_capacity} and {@code steam_capacity} mB. Steam
+     * goes first to the TARDIS's charge: up to {@code charge_steam_per_tick} mB a tick, {@code charge_per_bucket}
+     * charge for each 1000 mB; what is left stays for the steam outlet. Off unless {@code enabled}.
+     */
+    public record EngineTuning(boolean enabled, double burnTime, double heatPerTick, double maxHeat, double coolPerTick,
+            double boilHeat, double steamPerHeat, int waterCapacity, int steamCapacity, int chargeSteamPerTick,
+            double chargePerBucket) {
+        public static final EngineTuning DEFAULT = new EngineTuning(false, 1.0, 1.0, 1000, 0.5, 100, 0.02, 8000, 8000,
+                10, 20);
+        static final Codec<EngineTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(EngineTuning::enabled),
+                Codec.doubleRange(0, 100).optionalFieldOf("burn_time", DEFAULT.burnTime).forGetter(EngineTuning::burnTime),
+                Codec.doubleRange(0, 1000).optionalFieldOf("heat_per_tick", DEFAULT.heatPerTick)
+                        .forGetter(EngineTuning::heatPerTick),
+                Codec.doubleRange(1, 1e6).optionalFieldOf("max_heat", DEFAULT.maxHeat).forGetter(EngineTuning::maxHeat),
+                Codec.doubleRange(0, 1000).optionalFieldOf("cool_per_tick", DEFAULT.coolPerTick)
+                        .forGetter(EngineTuning::coolPerTick),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("boil_heat", DEFAULT.boilHeat).forGetter(EngineTuning::boilHeat),
+                Codec.doubleRange(0, 100).optionalFieldOf("steam_per_heat", DEFAULT.steamPerHeat)
+                        .forGetter(EngineTuning::steamPerHeat),
+                Codec.intRange(1, 1 << 24).optionalFieldOf("water_capacity", DEFAULT.waterCapacity)
+                        .forGetter(EngineTuning::waterCapacity),
+                Codec.intRange(1, 1 << 24).optionalFieldOf("steam_capacity", DEFAULT.steamCapacity)
+                        .forGetter(EngineTuning::steamCapacity),
+                Codec.intRange(0, 1 << 20).optionalFieldOf("charge_steam_per_tick", DEFAULT.chargeSteamPerTick)
+                        .forGetter(EngineTuning::chargeSteamPerTick),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("charge_per_bucket", DEFAULT.chargePerBucket)
+                        .forGetter(EngineTuning::chargePerBucket))
+                .apply(i, EngineTuning::new));
     }
 }

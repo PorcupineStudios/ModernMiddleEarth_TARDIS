@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb")
 TEX = os.path.join(ASSETS, "textures", "block", "engine")
 MODELS = os.path.join(ASSETS, "models", "block", "engine")
-NAMES = {"engine": "TARDIS Engine", "engine_top": "TARDIS Engine Drum", "fuel_hatch": "Fuel Hatch",
+NAMES = {"engine": "TARDIS Engine", "engine_top": "TARDIS Engine Drum", "engine_neck": "TARDIS Steam Column", "fuel_hatch": "Fuel Hatch",
          "water_inlet": "Water Inlet", "steam_outlet": "Steam Outlet", "drive_input": "Drive Input",
          "drive_output": "Drive Output"}
 PORTS = ("fuel_hatch", "water_inlet", "steam_outlet", "drive_input", "drive_output")
@@ -118,6 +118,15 @@ def fire(w, h):
     return im
 
 
+def embers(w, h):
+    im = Image.new("RGBA", (w, h), rgba(EMBER))
+    for y in range(h):
+        for x in range(w):
+            if (x * 5 + y * 3) % 7 < 2:
+                im.putpixel((x, y), rgba(FIRE_D))
+    return im
+
+
 def door(w, h):
     """The firebox door, iron with a brass rim and air slots."""
     if w < 4 or h < 4:
@@ -197,7 +206,8 @@ KINDS = {
     "copper": lambda w, h: plate(w, h, COPPER, COPPER_L, COPPER_D, COPPER_DD),
     "iron": lambda w, h: plate(w, h, IRON, IRON_L, IRON_D, IRON_DD),
     "andesite": lambda w, h: plate(w, h, ANDESITE, ANDESITE_L, ANDESITE_D, ANDESITE_D, rivets=False),
-    "band": band, "fire": fire, "door": door, "gauge": gauge, "grille": grille,
+    "band": band, "fire": fire, "soot": lambda w, h: plate(w, h, IRON_DD, IRON_D, IRON_DD, IRON_DD, rivets=False),
+    "embers": lambda w, h: embers(w, h), "door": door, "gauge": gauge, "grille": grille,
     "shaft_in": lambda w, h: shaft_face(w, h, False), "shaft_out": lambda w, h: shaft_face(w, h, True),
     "water_tag": lambda w, h: tag(w, h, WATER), "steam_tag": lambda w, h: tag(w, h, STEAM), "wheel": wheel,
     "hatch_mouth": lambda w, h: grille(w, h),
@@ -256,7 +266,7 @@ def model(elements):
             "elements": [e for e in elements if e]}
 
 
-def octagon(y0, y1, a, kinds, cx=8, cz=8):
+def octagon(y0, y1, a, kinds, cx=8, cz=8, open_front=False):
     """A drum section, an octagon `a` from its axis to each flat side: eight slabs, one per side (a slab facing a
     main direction turned 0 or 45 degrees reaches every side), and a cap of two squares inside it, top and bottom.
     Turning whole squares would make an eight-pointed star."""
@@ -272,7 +282,8 @@ def octagon(y0, y1, a, kinds, cx=8, cz=8):
              "west": ((cx - a, y0, cz - s / 2), (cx - a + d, y1, cz + s / 2))}
     for face, (frm, to) in slabs.items():
         k = {face: side, "up": kinds.get("up", side), "down": kinds.get("down", side)}
-        e.append(box(frm, to, k))
+        if not (open_front and face == "south"):
+            e.append(box(frm, to, k))
         if face in ("south", "north"):
             for angle in (45, -45):
                 e.append(box(frm, to, k, rot={"origin": [cx, y0, cz], "axis": "y", "angle": angle}))
@@ -285,16 +296,44 @@ def octagon(y0, y1, a, kinds, cx=8, cz=8):
 
 
 def engine():
-    """The firebox on the pit floor (y 0 = the pit floor, 32 = the lower deck's floor, a block up from it)."""
+    """The firebox on the pit floor (y 0 = the pit floor, 32 = a block over the deck's floor): the boiler's own
+    copper octagon carried down to the floor (Kayla: "a 3d model that actually blends seamlessly to the copper"), its
+    front cut open for a recessed firebox mouth with a brass lip and a door swung open on its hinge, and an ash pit
+    under it behind grate bars."""
+    a = 20
+    s = 2 * a * math.tan(math.pi / 8)
+    x0, x1 = 8 - s / 2, 8 + s / 2
+    z1 = 8 + a                       # the front face
+    z0 = z1 - 6                      # the slab's back
     e = []
-    e.append(box((-14, 0, -14), (30, 2, 30), "iron"))                      # the plinth
-    e.append(box((-12, 2, -12), (28, 22, 28), {"side": "iron", "up": None}))  # the firebox
-    e.append(box((-1, 3, 28), (17, 18, 28.5), "fire", light=True))      # the mouth, glowing
-    e.append(box((-1, 1, 28), (17, 2.5, 28.5), "grille", light=True))   # the ash grate
-    e.append(box((17, 3, 28.5), (31, 18, 29.5), {"side": "iron", "south": "door", "north": "door"},
-                 rot={"origin": [17, 3, 28.5], "axis": "y", "angle": -45}))        # the door, swung open
-    e.extend(octagon(22, 26, 21, "band"))                               # the collar
-    e.extend(octagon(26, 32, 20, {"side": "copper", "down": None, "up": None}))   # the drum's foot
+    e.extend(octagon(0, 2, a + 1, "band"))                              # the foot ring
+    e.extend(octagon(2, 22, a, {"side": "copper", "up": None, "down": None}, open_front=True))
+    e.extend(octagon(22, 25, a + 1, "band"))                            # the collar
+    e.extend(octagon(25, 32, a, {"side": "copper", "down": None, "up": None}))
+    copper = {"south": "copper", "up": "copper", "down": "copper", "east": "soot", "west": "soot"}
+    mx0, mx1, my0, my1 = 3, 13, 7, 19                               # the firebox mouth
+    ax0, ax1, ay0, ay1 = 4, 12, 3, 5                                # the ash pit
+    e.append(box((x0, 2, z0), (x1, ay0, z1), copper))
+    e.append(box((x0, ay0, z0), (ax0, ay1, z1), copper))
+    e.append(box((ax1, ay0, z0), (x1, ay1, z1), copper))
+    e.append(box((x0, ay1, z0), (x1, my0, z1), copper))
+    e.append(box((x0, my0, z0), (mx0, my1, z1), copper))
+    e.append(box((mx1, my0, z0), (x1, my1, z1), copper))
+    e.append(box((x0, my1, z0), (x1, 22, z1), copper))
+    e.append(box((mx0, my0, z1 - 4), (mx1, my1, z1 - 4), {"south": "fire", "side": None}, light=True))
+    e.append(box((mx0, my0, z1 - 4), (mx1, my0, z1), {"up": "soot", "side": None}))      # the mouth's sill
+    e.append(box((mx0, my1, z1 - 4), (mx1, my1, z1), {"down": "soot", "side": None}))    # and lintel
+    e.append(box((ax0, ay0, z1 - 3), (ax1, ay1, z1 - 3), {"south": "embers", "side": None}, light=True))
+    for x in range(ax0 + 1, ax1, 2):                                # the ash pit's grate bars
+        e.append(box((x, ay0, z1 - 1), (x + 1, ay1, z1), "iron"))
+    for frm, to in (((mx0 - 1, my0 - 1, z1), (mx1 + 1, my0, z1 + 1)), ((mx0 - 1, my1, z1), (mx1 + 1, my1 + 1, z1 + 1)),
+                    ((mx0 - 1, my0, z1), (mx0, my1, z1 + 1)), ((mx1, my0, z1), (mx1 + 1, my1, z1 + 1))):
+        e.append(box(frm, to, "band"))                              # the mouth's brass lip
+    for y in (my0 + 2, my1 - 3):                                    # the hinges
+        e.append(box((mx1 + 1, y, z1), (mx1 + 2, y + 1.5, z1 + 1.5), "iron"))
+    e.append(box((mx1 + 1, my0, z1 + 1), (mx1 + 1 + (mx1 - mx0), my1, z1 + 2.5),
+                 {"side": "iron", "south": "door", "north": "door"},
+                 rot={"origin": [mx1 + 1, my0, z1 + 1], "axis": "y", "angle": -45}))   # the door, swung open
     return model(e)
 
 
@@ -306,9 +345,30 @@ def engine_top():
     e.extend(octagon(11, 20, 20, {"side": "copper", "down": None}))
     e.extend(octagon(20, 24, 15, {"side": "copper", "down": None}))     # the dome, stepped in
     e.extend(octagon(24, 26, 9, {"side": "band", "down": None}))
-    e.append(box((5, 26, 1), (11, 32, 7), {"side": "copper", "down": None, "up": None}))   # the flue, to the column
-    e.append(box((4, 30, 0), (12, 31, 8), "band"))
+    e.extend(column(26, 32))                                            # the steam column, on up in engine_neck
     e.append(box((2, 2, 28.5), (14, 14, 29), {"south": "gauge", "side": None}))   # the pressure gauge
+    return model(e)
+
+
+def column(y0, y1, cx=8, cz=4):
+    """The steam column from the boiler's dome to the console (Kayla: "add something that connects the boiler to the
+    console that fits"), on the console's axis: a riveted copper main with brass flanges, and two brass side pipes."""
+    e = [box((cx - 4, y0, cz - 4), (cx + 4, y1, cz + 4), {"side": "copper", "up": None, "down": None})]
+    for sx in (-9, 9):
+        e.append(box((cx + sx - 1.5, y0, cz - 1.5), (cx + sx + 1.5, y1, cz + 1.5), {"side": "band", "up": None,
+                                                                                     "down": None}))
+    return e
+
+
+def engine_neck():
+    """The column's top half (y 0 = the drum's top minus a block; it fills 16..32, through the grating to the
+    console's underside), ending in a wide flange under the console."""
+    e = column(16, 26)
+    e.append(box((3, 16, -1), (13, 18, 9), "band"))                     # the flange on the dome's column
+    e.append(box((3, 21, -1), (13, 22.5, 9), "band"))                   # a band half way
+    e.append(box((-4, 26, -8), (20, 29, 16), {"side": "band", "down": "copper", "up": "copper"}))   # under the grating
+    for sx in (-9, 9):
+        e.append(box((8 + sx - 2.5, 23, 1.5), (8 + sx + 2.5, 26, 6.5), "band"))   # the side pipes' collars
     return model(e)
 
 
@@ -352,7 +412,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         for f in os.listdir(d):
             os.remove(os.path.join(d, f))
-    for name, fn in (("engine", engine), ("engine_top", engine_top)):
+    for name, fn in (("engine", engine), ("engine_top", engine_top), ("engine_neck", engine_neck)):
         TEXREFS.clear()
         write(name, fn())
         with open(os.path.join(ASSETS, "blockstates", name + ".json"), "w") as f:
@@ -373,6 +433,12 @@ def main():
     with open(path, "w") as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write("\n")
+    steam = Image.new("RGBA", (16, 16))
+    for y in range(16):                                            # steam: pale, soft, a little movement
+        for x in range(16):
+            v = 222 + int(14 * math.sin((x + y * 0.6) * 0.7) * math.cos(y * 0.5))
+            steam.putpixel((x, y), (v, v, min(255, v + 6), 200))
+    steam.save(os.path.join(TEX, "steam.png"))
     print(f"engine room: {len(WRITTEN)} textures")
 
 

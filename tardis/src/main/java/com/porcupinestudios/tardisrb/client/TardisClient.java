@@ -36,6 +36,23 @@ public final class TardisClient {
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
+    /** Steam's look in tanks and pipes that draw it (engine/EngineFluids). */
+    @SubscribeEvent
+    public static void fluids(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        net.minecraft.resources.ResourceLocation still = TardisRB.id("block/engine/steam");
+        event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            @Override
+            public net.minecraft.resources.ResourceLocation getStillTexture() {
+                return still;
+            }
+
+            @Override
+            public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+                return still;
+            }
+        }, com.porcupinestudios.tardisrb.engine.EngineFluids.STEAM_TYPE.get());
+    }
+
     /** The time vortex's sky settings (its tunnel is drawn by {@link VortexRenderer}); space's (no clouds). */
     @SubscribeEvent
     public static void skies(RegisterDimensionSpecialEffectsEvent event) {

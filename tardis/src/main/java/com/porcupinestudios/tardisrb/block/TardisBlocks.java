@@ -1,6 +1,8 @@
 package com.porcupinestudios.tardisrb.block;
 
 import com.porcupinestudios.tardisrb.engine.EngineBlock;
+import com.porcupinestudios.tardisrb.engine.EngineBlockEntity;
+import com.porcupinestudios.tardisrb.engine.FireboxBlock;
 import com.porcupinestudios.tardisrb.engine.EnginePortBlock;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlock;
@@ -110,9 +112,11 @@ public final class TardisBlocks {
             () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
 
     // ---- the TARDIS engine (2026-12-09, docs/plans/engine-room-and-rooms.md; art tools/engine_room.py)
-    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.register("engine",
-            () -> new EngineBlock(room(13).noOcclusion()));
+    public static final DeferredBlock<FireboxBlock> ENGINE = BLOCKS.register("engine",
+            () -> new FireboxBlock(room(13).noOcclusion()));
     public static final DeferredBlock<EngineBlock> ENGINE_TOP = BLOCKS.register("engine_top",
+            () -> new EngineBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<EngineBlock> ENGINE_NECK = BLOCKS.register("engine_neck",
             () -> new EngineBlock(room(0).noOcclusion()));
     public static final DeferredBlock<EnginePortBlock> FUEL_HATCH = port("fuel_hatch", EnginePortBlock.Kind.FUEL);
     public static final DeferredBlock<EnginePortBlock> WATER_INLET = port("water_inlet", EnginePortBlock.Kind.WATER);
@@ -152,6 +156,10 @@ public final class TardisBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBlockEntity>> CONSOLE_BE =
             BLOCK_ENTITIES.register("console",
                     () -> BlockEntityType.Builder.of(ConsoleBlockEntity::new, CONSOLE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineBlockEntity>> ENGINE_BE =
+            BLOCK_ENTITIES.register("engine",
+                    () -> BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RepairCoreBlockEntity>> REPAIR_CORE_BE =
             BLOCK_ENTITIES.register("repair_core",

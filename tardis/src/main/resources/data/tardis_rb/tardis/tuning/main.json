@@ -319,5 +319,18 @@
       "fuel_per_day": 200,
       "fuel_max": 40000
     }
+  },
+  "engine": {
+    "enabled": true,
+    "burn_time": 1.0,
+    "heat_per_tick": 1.0,
+    "max_heat": 1000,
+    "cool_per_tick": 0.5,
+    "boil_heat": 100,
+    "steam_per_heat": 0.02,
+    "water_capacity": 8000,
+    "steam_capacity": 8000,
+    "charge_steam_per_tick": 10,
+    "charge_per_bucket": 20
   }
 }

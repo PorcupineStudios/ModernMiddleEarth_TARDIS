@@ -262,5 +262,7 @@
   "block.tardis_rb.water_inlet": "Water Inlet",
   "block.tardis_rb.steam_outlet": "Steam Outlet",
   "block.tardis_rb.drive_input": "Drive Input",
-  "block.tardis_rb.drive_output": "Drive Output"
+  "block.tardis_rb.drive_output": "Drive Output",
+  "fluid_type.tardis_rb.steam": "Steam",
+  "block.tardis_rb.engine_neck": "TARDIS Steam Column"
 }

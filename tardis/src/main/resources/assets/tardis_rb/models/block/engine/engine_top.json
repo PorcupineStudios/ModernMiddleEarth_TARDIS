@@ -18,10 +18,9 @@
     "t13": "tardis_rb:block/engine/band_7x3",
     "t14": "tardis_rb:block/engine/band_3x7",
     "t15": "tardis_rb:block/engine/band_14x14",
-    "t16": "tardis_rb:block/engine/copper_6x6",
-    "t17": "tardis_rb:block/engine/band_8x1",
-    "t18": "tardis_rb:block/engine/band_8x8",
-    "t19": "tardis_rb:block/engine/gauge_12x12",
+    "t16": "tardis_rb:block/engine/copper_8x6",
+    "t17": "tardis_rb:block/engine/band_3x6",
+    "t18": "tardis_rb:block/engine/gauge_12x12",
     "particle": "tardis_rb:block/engine/copper_17x8"
   },
   "elements": [
@@ -1725,14 +1724,14 @@
     },
     {
       "from": [
-        5,
+        4,
         26,
-        1
+        0
       ],
       "to": [
-        11,
+        12,
         32,
-        7
+        8
       ],
       "faces": {
         "north": {
@@ -1775,14 +1774,14 @@
     },
     {
       "from": [
-        4,
-        30,
-        0
+        -2.5,
+        26,
+        2.5
       ],
       "to": [
-        12,
-        31,
-        8
+        0.5,
+        32,
+        5.5
       ],
       "faces": {
         "north": {
@@ -1820,9 +1819,23 @@
             16,
             16
           ]
-        },
-        "up": {
-          "texture": "#t18",
+        }
+      }
+    },
+    {
+      "from": [
+        15.5,
+        26,
+        2.5
+      ],
+      "to": [
+        18.5,
+        32,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t17",
           "uv": [
             0,
             0,
@@ -1830,8 +1843,26 @@
             16
           ]
         },
-        "down": {
-          "texture": "#t18",
+        "south": {
+          "texture": "#t17",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#t17",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#t17",
           "uv": [
             0,
             0,
@@ -1854,7 +1885,7 @@
       ],
       "faces": {
         "south": {
-          "texture": "#t19",
+          "texture": "#t18",
           "uv": [
             0,
             0,

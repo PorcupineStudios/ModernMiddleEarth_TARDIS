@@ -342,13 +342,15 @@ def build():
                 for z in range(min(z0, z1), max(z0, z1) + 1):
                     if (x, z) not in run:
                         run.append((x, z))
-        for x, z in run:                          # across the pit floor, then under a grating to the port
-            setb((x, -6, z), BASE)
-            setb((x, -5, z), RUN[name])
-            if max(abs(x), abs(z)) > PIT + 1:
-                setb((x, -4, z), GRILLE)
-            elif max(abs(x), abs(z)) == PIT + 1:
-                setb((x, -4, z), RUN[name])           # through the pit's wall
+        for x, z in run:                          # flush in the pit floor (Kayla: casings on it "crowd for no
+            ring = max(abs(x), abs(z))            # purpose"), then under a grating to the port
+            if ring <= PIT:
+                setb((x, -6, z), RUN[name])
+            else:
+                setb((x, -6, z), RUN[name] if ring == PIT + 1 else BASE)
+                setb((x, -5, z), RUN[name])
+                if ring > PIT + 1:
+                    setb((x, -4, z), GRILLE)
         px, py, pz = at
         setb((px, -4, pz), RUN[name])             # the run comes up into the port
         setb(at, f"tardis_rb:{name}[facing={facing}]")
@@ -381,6 +383,7 @@ def build():
                 setb((x, y, z), "tardis_rb:core_casing")
     setb(ENGINE, "tardis_rb:engine")
     setb(ENGINE_TOP, "tardis_rb:engine_top")
+    setb((0, -2, 0), "tardis_rb:engine_neck")    # the steam column up to the console
     dx, dy, dz = cap.DOOR
     setb(cap.DOOR, "tardis_rb:interior_door[half=lower,open=false]")
     setb((dx, dy + 1, dz), "tardis_rb:interior_door[half=upper,open=false]")
