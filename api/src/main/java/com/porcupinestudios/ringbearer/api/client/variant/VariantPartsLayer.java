@@ -36,7 +36,7 @@ final class VariantPartsLayer<T extends LivingEntity, M extends EntityModel<T>> 
             return;
         }
         Optional<ModelHeads.Head> head = ModelHeads.find(model);
-        if (head.isEmpty() || !head.get().part().visible) {
+        if (head.isEmpty() || head.get().chain().isEmpty() || !head.get().part().visible) {
             return;
         }
         Optional<float[]> box = ModelHeads.box(head.get().part());

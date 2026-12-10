@@ -41,7 +41,11 @@ final class ModelHeads {
     private static final Field CHILDREN = fieldOfType(Map.class);
     private static final Field CUBES = fieldOfType(List.class);
 
-    /** The head and the parts above it, root first; the head is last. */
+    /**
+     * The head and the parts above it, root first; the head is last. {@code chain} is empty when the head was found
+     * but the model places it in its own way (a model built from a file): its faces still get the face pass, but no
+     * 3D parts are hung on it.
+     */
     record Head(ModelPart part, List<ModelPart> chain) {}
 
     private ModelHeads() {}
@@ -78,7 +82,48 @@ final class ModelHeads {
             }
             return Optional.empty();
         }
-        return Optional.ofNullable(head).map(p -> new Head(p, List.of(p)));
+        if (head != null && model instanceof net.minecraft.client.model.AgeableListModel<?>) {
+            return Optional.of(new Head(head, List.of(head)));
+        }
+        if (head == null) {
+            head = searchFields(model, 0);
+        }
+        return Optional.ofNullable(head).map(p -> new Head(p, List.of()));
+    }
+
+    /**
+     * Models built from data (LOTR's creature and mount models) keep their parts in a name map, or wrap another
+     * model: look for a {@code "head"} entry in any {@code Map} field, and inside model fields, two levels deep.
+     */
+    private static ModelPart searchFields(Object model, int depth) {
+        for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) {
+                    continue;
+                }
+                boolean map = Map.class.isAssignableFrom(f.getType());
+                boolean nested = EntityModel.class.isAssignableFrom(f.getType());
+                if (!map && !(nested && depth < 2)) {
+                    continue;
+                }
+                try {
+                    f.setAccessible(true);
+                    Object value = f.get(model);
+                    if (value instanceof Map<?, ?> m && m.get("head") instanceof ModelPart part) {
+                        return part;
+                    }
+                    if (value instanceof EntityModel<?> inner) {
+                        ModelPart part = searchFields(inner, depth + 1);
+                        if (part != null) {
+                            return part;
+                        }
+                    }
+                } catch (RuntimeException | IllegalAccessException ignored) {
+                    // a field we may not open: skip it
+                }
+            }
+        }
+        return null;
     }
 
     @SuppressWarnings("unchecked")

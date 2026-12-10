@@ -94,7 +94,16 @@ public final class RigRenderer {
             stack.mulPose(Axis.ZP.rotationDegrees(Math.min(f, 1f) * 90f));
         }
         stack.scale(body.scale, body.scale, body.scale);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+        // a marked NPC (a Cyber troll) wears its variant skin, painted over the rig's own meshes
+        ResourceLocation skin = com.porcupinestudios.ringbearer.api.client.variant.VariantSkins.skinFor(npc, texture,
+                sk, capture -> {
+                    for (ModelPart part : parts) {
+                        if (part != null) {
+                            part.render(new PoseStack(), capture, light, OverlayTexture.NO_OVERLAY);
+                        }
+                    }
+                }, java.util.Optional.empty());
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
         VertexConsumer blockVc = null;
         int overlay = LivingEntityRenderer.getOverlayCoords(npc, 0f);
         float tile = 16f / body.scale; // model pixels a block's texture covers, so it tiles at real block size

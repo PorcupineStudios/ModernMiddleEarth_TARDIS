@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.model.EntityModel;
+import java.util.function.Consumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,7 +35,7 @@ final class ModelCapture implements VertexConsumer {
     private ModelCapture() {}
 
     /** The faces of {@code model} (already posed for an entity) on a {@code width x height} texture. */
-    static List<UvFace> faces(EntityModel<?> model, Optional<ModelPart> head, int width, int height) {
+    static List<UvFace> faces(Consumer<VertexConsumer> draw, Optional<ModelPart> head, int width, int height) {
         Map<String, UvFace> out = new LinkedHashMap<>();
         head.filter(h -> h.visible).ifPresent(h -> {
             ModelCapture capture = new ModelCapture();
@@ -55,7 +55,7 @@ final class ModelCapture implements VertexConsumer {
             capture.collect(width, height, true, out);
         });
         ModelCapture capture = new ModelCapture();
-        model.renderToBuffer(new PoseStack(), capture, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
+        draw.accept(capture);
         capture.collect(width, height, false, out);
         return List.copyOf(out.values());
     }

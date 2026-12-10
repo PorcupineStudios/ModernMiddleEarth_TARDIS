@@ -23,8 +23,8 @@ Preview without a game: `SkinPreviewTest` with `VARIANT_PREVIEW_OUT`, `VARIANT_P
 assets, e.g. `api/build/moddev/artifacts/*client-extra*.jar`) and `VARIANT_PREVIEW_RECIPE` set.
 
 ## How the client paints a skin
-`LivingEntityRendererVariantMixin` (body) and `RenderLayerVariantMixin` (layers drawn with
-`renderColoredCutoutModel`: villager clothes, sheep wool) swap the texture for `VariantSkins.skinFor(model, entity,
+`LivingEntityRendererVariantMixin` (body), `RenderLayerVariantMixin` (layers drawn with
+`renderColoredCutoutModel`: villager clothes, sheep wool) and `HumanoidArmorLayerVariantMixin` (armour) swap the texture for `VariantSkins.skinFor(model, entity,
 texture)`. The first time a (variant, texture, model class) is drawn, `ModelCapture` renders the posed model into a
 fake `VertexConsumer` to get each quad's UV rectangle and normal; the head (`ModelHeads`: `HeadedModel`, a `head`
 field, or a `head` part under a `HierarchicalModel` root) is captured again unrotated to mark its faces and front.
@@ -34,9 +34,17 @@ reload.
 ## Pitfalls
 - Textures that aren't resource files (downloaded skins, textures built at runtime) can't be painted: the mob keeps
   its own texture (logged once).
-- Renderers that don't go through `LivingEntityRenderer.getRenderType` keep their texture: LOTR's `RigRenderer`
-  (rigged NPCs) and `CreatureRenderer` need a call to `VariantSkins.skinFor` with their own faces (not done yet).
-- Armour layers aren't converted (they don't use `renderColoredCutoutModel`); deliberate for now.
+- Renderers that don't draw through a `Model` call `VariantSkins.skinFor(entity, texture, key, draw, head)` with a
+  callback that draws their body into the capture (LOTR's `RigRenderer` does). LOTR's creature and mount models
+  (lion, giraffe) go through the normal path; `ModelHeads` finds their head in the model's name map.
+- Armour is plated too (`HumanoidArmorLayerVariantMixin`: the layer's render keeps the wearer for the draw call).
+- Names hook `Entity.getName` (not `getTypeName`): LOTR's NPCs override the type name without calling up.
+- Open (2026-12-10): LOTR bears and trolls are marked and named but their skin isn't swapped: their draw never reaches
+  `getRenderType` or `RigRenderer`; not traced yet.
 - Goals aren't saved, so `MobVariants` puts them back on `EntityJoinLevelEvent`; "fearless" goal removal comes back
   only when the mob reloads after `clear`.
 - Players, armour stands and bosses: `#ringbearer_api:variant_immune`.
+- Seeing it on LOTR mobs in a dev client (2026-12-10): `lotr:runClient` doesn't load `tardis`, so put the Cyber data
+  in the save as a datapack and the skin recipe and lang in `lotr/run/resourcepacks` (listed in `options.txt`), with
+  the LOTR jar in `lotr/run/mods` and `showLoadWarnings = false` in `config/neoforge-client.toml`. Trolls turn to stone
+  in daylight: shoot at night with night vision.

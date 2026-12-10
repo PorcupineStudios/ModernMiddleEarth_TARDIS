@@ -2,6 +2,8 @@ package com.porcupinestudios.ringbearer.api.client.variant;
 
 import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import com.porcupinestudios.ringbearer.api.variant.MobVariants;
@@ -13,8 +15,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -32,7 +39,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class VariantSkins extends SimpleJsonResourceReloadListener {
     static final VariantSkins INSTANCE = new VariantSkins();
 
-    private record Key(ResourceLocation variant, ResourceLocation texture, Class<?> model) {}
+    private record Key(ResourceLocation variant, ResourceLocation texture, Object model) {}
 
     private final Map<ResourceLocation, SkinRecipe> recipes = new HashMap<>();
     private final Map<Key, ResourceLocation> skins = new HashMap<>();
@@ -65,10 +72,25 @@ public final class VariantSkins extends SimpleJsonResourceReloadListener {
     }
 
     /**
-     * The texture to draw {@code entity} with through {@code model} (its body, or a layer such as a villager's
-     * clothes or a sheep's wool): the variant skin, or {@code original} if it has none.
+     * The texture to draw {@code entity} with through {@code model} (its body, a layer such as a villager's
+     * clothes or a sheep's wool, or its armour): the variant skin, or {@code original} if it has none.
      */
-    public static ResourceLocation skinFor(EntityModel<?> model, LivingEntity entity, ResourceLocation original) {
+    public static ResourceLocation skinFor(Model model, LivingEntity entity, ResourceLocation original) {
+        Optional<ModelPart> head = model instanceof EntityModel<?> em
+                ? ModelHeads.find(em).map(ModelHeads.Head::part) : Optional.empty();
+        return skinFor(entity, original, model.getClass(),
+                vc -> model.renderToBuffer(new PoseStack(), vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1),
+                head);
+    }
+
+    /**
+     * For renderers that don't draw through a {@link Model} (procedural rigs, other model systems): the variant skin
+     * of {@code original}, with the faces read by calling {@code draw}, which must draw the whole body into the given
+     * consumer as it would to the screen. {@code modelKey} names the body's shape (the same key, the same faces);
+     * {@code head}, if known, gets the face.
+     */
+    public static ResourceLocation skinFor(LivingEntity entity, ResourceLocation original, Object modelKey,
+                                           Consumer<VertexConsumer> draw, Optional<ModelPart> head) {
         VariantMark mark = MobVariants.get(entity);
         if (mark.isNone()) {
             return original;
@@ -77,16 +99,17 @@ public final class VariantSkins extends SimpleJsonResourceReloadListener {
         if (recipe == null) {
             return original;
         }
-        Key key = new Key(mark.variant(), original, model.getClass());
+        Key key = new Key(mark.variant(), original, modelKey);
         ResourceLocation skin = INSTANCE.skins.get(key);
         if (skin == null) {
-            skin = INSTANCE.paint(key, model, recipe);
+            skin = INSTANCE.paint(key, draw, head, recipe);
             INSTANCE.skins.put(key, skin);
         }
         return skin;
     }
 
-    private ResourceLocation paint(Key key, EntityModel<?> model, SkinRecipe recipe) {
+    private ResourceLocation paint(Key key, Consumer<VertexConsumer> draw, Optional<ModelPart> head,
+                                   SkinRecipe recipe) {
         Minecraft mc = Minecraft.getInstance();
         Optional<Resource> resource = mc.getResourceManager().getResource(key.texture());
         if (resource.isEmpty()) {
@@ -103,7 +126,7 @@ public final class VariantSkins extends SimpleJsonResourceReloadListener {
                     argb[y * w + x] = abgrToArgb(src.getPixelRGBA(x, y));
                 }
             }
-            List<UvFace> faces = ModelCapture.faces(model, ModelHeads.find(model).map(ModelHeads.Head::part), w, h);
+            List<UvFace> faces = ModelCapture.faces(draw, head, w, h);
             int[] painted = recipe.paint(w, h, argb, faces, key.texture().hashCode() * 31L + key.variant().hashCode());
             NativeImage out = new NativeImage(w, h, false);
             for (int y = 0; y < h; y++) {
@@ -114,7 +137,7 @@ public final class VariantSkins extends SimpleJsonResourceReloadListener {
             ResourceLocation id = RingBearerApi.id("variant_skin/" + key.variant().getNamespace() + "/"
                     + key.variant().getPath() + "/" + key.texture().getNamespace() + "/"
                     + key.texture().getPath().replace(".png", "") + "/"
-                    + Integer.toHexString(key.model().getName().hashCode()));
+                    + skins.size());
             mc.getTextureManager().register(id, new DynamicTexture(out));
             return id;
         } catch (Exception e) {

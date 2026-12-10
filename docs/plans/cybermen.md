@@ -81,9 +81,9 @@ painter pass; in-game screenshots of 16 vanilla mobs are in the project files (`
 `api/docs/mob-variants.md`.
 
 ## Not done / open
-- LOTR NPCs drawn on a procedural rig (`RigRenderer`) or as creatures (`CreatureRenderer`) skip
-  `LivingEntityRenderer.getRenderType`, so they keep their texture; LOTR's plain humanoid NPCs (`NpcRenderer`'s
-  `super.render`) are converted. Needs a call to `VariantSkins.skinFor` from those renderers.
+- LOTR (2026-12-10, screenshots in `cybermen/v1-lotr/`): hobbits, orcs and their armour, elves, dwarves, men, lions,
+  crocodiles, giraffes, zebras and rhinos convert. Bears and trolls are marked and named but keep their skin (draw
+  path not traced yet). The rig renderer (spiders, mûmakil, dragons) is hooked but not seen on screen yet.
 - GeckoLib models and renderers that replace `getRenderType` likewise.
 - Cyber mobs that burn in daylight (zombies, skeletons) still burn.
 - Player skins are not converted (players can't be Cyber).
