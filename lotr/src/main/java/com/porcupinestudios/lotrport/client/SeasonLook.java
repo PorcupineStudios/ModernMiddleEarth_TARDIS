@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.client;
 
+import com.porcupinestudios.ringbearer.api.client.ClientWeather;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -8,7 +10,7 @@ import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
 import com.porcupinestudios.lotrport.season.Seasons;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
 import com.porcupinestudios.ringbearer.api.provider.Season;
 import java.io.Reader;
 import java.util.Collections;
@@ -51,7 +53,7 @@ public final class SeasonLook {
 
     /** The season's weights at block z: the south's half a year round. */
     private static float[] weightsAt(double z) {
-        return !Double.isNaN(z) && com.porcupinestudios.lotrport.weather.WeatherSettings.get().seasonScale(z) < 0
+        return !Double.isNaN(z) && com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().seasonScale(z) < 0
                 ? weightsSouth : weights;
     }
     private static int step = Integer.MIN_VALUE;
@@ -72,7 +74,7 @@ public final class SeasonLook {
         Seasons.clientThread = () -> Minecraft.getInstance().isSameThread();
         Seasons.clientTemperature = SeasonLook::temperature;
         Seasons.clientRate = p -> ClientWeather.rainRate();
-        com.porcupinestudios.lotrport.net.WeatherNet.climateHandler = SeasonLook::climate;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.climateHandler = SeasonLook::climate;
     }
 
     /** The model's temperature at a block from the player's (the lapse rate for the height between). */
@@ -82,7 +84,7 @@ public final class SeasonLook {
         if (Float.isNaN(t) || player == null) {
             return Double.NaN;
         }
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         return t - s.lapse * (pos.getY() - player.getY()) * s.verticalScale / 1000;
     }
 
@@ -222,13 +224,13 @@ public final class SeasonLook {
     }
 
     /** The climate map from the server (winter and summer means, humidity), or null before it comes. */
-    private static volatile com.porcupinestudios.lotrport.net.WeatherNet.Climate climate;
+    private static volatile com.porcupinestudios.ringbearer.api.weather.WeatherNet.Climate climate;
     /** {green_above, dead_below, humid_keeps, dry_heat_from, dry_heat_full, dry_humidity, dry_humidity_full}. */
     private static volatile float[] climateK = {8, -4, 0.55f, 16, 26, 0.5f, 0.15f};
     private static volatile Tints summerDry;
 
     /** The climate map arrived: colours are worked out again and the chunks re-meshed. */
-    static void climate(com.porcupinestudios.lotrport.net.WeatherNet.Climate c) {
+    static void climate(com.porcupinestudios.ringbearer.api.weather.WeatherNet.Climate c) {
         climate = c;
         step = Integer.MIN_VALUE;
     }

@@ -47,7 +47,7 @@ public final class Storms {
             }
         }
         // the weather model's fog where you stand (radiation and sea fog), for every land
-        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        float model = com.porcupinestudios.ringbearer.api.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
             float fogFar = Math.max(20, far * 0.12f);
             float m = (float) Math.pow(model, 1.2);
@@ -94,7 +94,7 @@ public final class Storms {
         if (storm != null && k > 0.001f && LotrClientConfig.VFX_STORMS.get()) {
             add(out, storm.color(), net.minecraft.util.GsonHelper.getAsFloat(d, "storm_haze", 0.7f) * k, storm.fogEnd());
         }
-        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        float model = com.porcupinestudios.ringbearer.api.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
             int c = 0xB8BCC0;
             try {

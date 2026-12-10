@@ -1,0 +1,29 @@
+# A highstorm (weather/Highstorms, client/HighstormSky): sent 700 blocks east, the wall comes over a Shattered Plains
+# plateau, then the storm. Facing east (yaw -90).
+# xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/highstorm_shots.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/gamemode creative
+/gamerule doDaylightCycle false
+/time set 4000
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 -90 -5
+/give @s stormlight_archive:diamond_mark
+/give @s stormlight_archive:diamond_mark[stormlight_archive:stormlight=900000000]
+wait 200
+shot h0_calm
+/roshar_weather highstorm send 700
+wait 300
+/roshar_weather highstorm
+wait 300
+shot h1_wall_far
+wait 400
+shot h2_wall_near
+wait 300
+shot h3_wall_close
+wait 300
+shot h4_in_the_storm
+wait 400
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 90 -5
+wait 40
+shot h5_storm_westward
+quit

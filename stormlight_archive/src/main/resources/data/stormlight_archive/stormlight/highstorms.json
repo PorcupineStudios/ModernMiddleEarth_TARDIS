@@ -1,0 +1,13 @@
+{
+  "_comment": "What highstorms do on Roshar (weather/Highstorms). When and how they come: weather/roshar.json storm_walls.",
+  "sphere_hold_days": 10,
+  "charge_intensity": 0.3,
+  "exposed_intensity": 0.35,
+  "push": 0.04,
+  "wall_push": 0.12,
+  "lee_blocks": 4,
+  "wall_damage": 2.0,
+  "wall_damage_ticks": 30,
+  "storm_damage": 1.0,
+  "storm_damage_ticks": 80
+}

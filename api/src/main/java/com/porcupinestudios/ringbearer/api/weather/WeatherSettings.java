@@ -1,8 +1,7 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.porcupinestudios.lotrport.LotrPort;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -160,6 +159,8 @@ public final class WeatherSettings {
     // weather runs for time travel (WeatherRuns): a fresh run every run_days, spun up spinup_days beside the old one
     public final double runDays;
     public final double spinupDays;
+    /** Storm walls crossing the world on a schedule (Roshar's highstorms), or null: {@link StormWalls}. */
+    public final StormWalls.Settings stormWalls;
 
     WeatherSettings(JsonObject o) {
         cell = GsonHelper.getAsInt(o, "cell", 2048);
@@ -249,7 +250,7 @@ public final class WeatherSettings {
         detailStrength = GsonHelper.getAsDouble(o, "detail_strength", 0.8);
         lightningPerMinute = GsonHelper.getAsDouble(o, "lightning_per_minute", 3);
         sightKm = GsonHelper.getAsDouble(o, "sight_km", 150);
-        calendarSeasons = GsonHelper.getAsBoolean(o, "seasons_from_calendar", true);
+        calendarSeasons = GsonHelper.getAsBoolean(o, "seasons_from_calendar", false);
         ashRate = GsonHelper.getAsDouble(o, "ash_per_hour", 6);
         ashHours = GsonHelper.getAsDouble(o, "ash_hours", 30);
         ashWashout = GsonHelper.getAsDouble(o, "ash_washout", 0.25);
@@ -306,13 +307,18 @@ public final class WeatherSettings {
         }
         runDays = Math.max(0.25, GsonHelper.getAsDouble(o, "run_days", 2));
         spinupDays = Math.max(0.25, GsonHelper.getAsDouble(o, "spinup_days", 2));
+        stormWalls = o.has("storm_walls") ? StormWalls.Settings.parse(o.getAsJsonObject("storm_walls")) : null;
     }
 
     public static final WeatherSettings DEFAULT = new WeatherSettings(new JsonObject());
-    private static volatile WeatherSettings current = DEFAULT;
+    private static volatile Map<ResourceLocation, WeatherSettings> current = Map.of();
 
-    public static WeatherSettings get() {
-        return current;
+    /**
+     * The settings file {@code data/<ns>/weather/<path>.json} named {@code id} (each world on the model names its own
+     * in its {@link WeatherWorld}; Middle-earth's is {@code lotr_port:settings}), or the defaults if none is loaded.
+     */
+    public static WeatherSettings get(ResourceLocation id) {
+        return current.getOrDefault(id, DEFAULT);
     }
 
     /** The latitude (degrees north; negative south) of a block z: the Shire's, less the distance south. */
@@ -342,7 +348,7 @@ public final class WeatherSettings {
         return metresPerSecond * secondsPerTick / metresPerBlock;
     }
 
-    /** The reload listener for {@code data/<ns>/weather/settings.json}. */
+    /** The reload listener for {@code data/<ns>/weather/*.json} (registered by the API). */
     public static final class Loader extends SimpleJsonResourceReloadListener {
         public Loader() {
             super(new com.google.gson.Gson(), "weather");
@@ -350,8 +356,13 @@ public final class WeatherSettings {
 
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
-            JsonElement e = files.get(LotrPort.id("settings"));
-            current = e == null ? DEFAULT : new WeatherSettings(e.getAsJsonObject());
+            Map<ResourceLocation, WeatherSettings> all = new java.util.HashMap<>();
+            files.forEach((id, e) -> {
+                if (e.isJsonObject()) {
+                    all.put(id, new WeatherSettings(e.getAsJsonObject()));
+                }
+            });
+            current = Map.copyOf(all);
         }
     }
 

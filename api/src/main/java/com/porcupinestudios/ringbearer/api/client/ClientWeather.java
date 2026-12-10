@@ -1,7 +1,7 @@
-package com.porcupinestudios.lotrport.client;
+package com.porcupinestudios.ringbearer.api.client;
 
-import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.net.WeatherNet;
+import com.porcupinestudios.ringbearer.api.RingBearerApi;
+import com.porcupinestudios.ringbearer.api.weather.WeatherNet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -11,12 +11,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * The weather where the player stands in Middle-earth, from the server's model (weather/Weathers, every second):
+ * The weather where the player stands in a simulated world (Middle-earth, Roshar), from the server's model (weather/Weathers, every second):
  * the level's rain and thunder ease toward it (so vanilla draws the rain and the effects read it), in a land with no
  * rain the lifted dust stands in for the rain level (the effects' sandstorms), and the model's wind blows the
  * particles ({@link #wind}). With no word from the server for three seconds, vanilla's weather is left alone.
  */
-@EventBusSubscriber(modid = LotrPort.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = RingBearerApi.MOD_ID, value = Dist.CLIENT)
 public final class ClientWeather {
     private static WeatherNet.Local target;
     private static long heard = Long.MIN_VALUE;
@@ -28,6 +28,7 @@ public final class ClientWeather {
     private static float ash;
     private static float fog;
     private static float blizzard;
+    private static float wall;
 
     private ClientWeather() {}
 
@@ -83,6 +84,16 @@ public final class ClientWeather {
         return active() ? blizzard : 0;
     }
 
+    /** How much of a storm wall (a highstorm) is on here (0-1), eased; 0 when none. */
+    public static float wall() {
+        return active() ? wall : 0;
+    }
+
+    /** Blocks to the next storm wall coming (east of here), or -1 when none is in sight. */
+    public static float wallAhead() {
+        return active() ? target.wallAhead() : -1;
+    }
+
     /** The model's temperature here (C), or NaN. */
     public static float temperature() {
         return active() ? target.temperature() : Float.NaN;
@@ -104,6 +115,7 @@ public final class ClientWeather {
         ash += Math.clamp(target.ash() - ash, -0.004f, 0.004f);
         fog += Math.clamp(target.fog() - fog, -0.003f, 0.003f);
         blizzard += Math.clamp(target.blizzard() - blizzard, -0.006f, 0.006f);
+        wall += Math.clamp(target.wall() - wall, -0.02f, 0.05f); // a wall strikes fast and leaves slowly
         windU += (target.windU() - windU) * 0.02f;
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);

@@ -1,13 +1,13 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
-import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
+import net.minecraft.resources.ResourceLocation;
 import java.util.stream.IntStream;
 
 /**
- * The ground the weather model sees: Middle-earth in cells of {@link WeatherSettings#cell} blocks, each with its mean
+ * The ground the weather model sees: a world's map ({@link WeatherMap}) in cells of {@link WeatherSettings#cell} blocks, each with its mean
  * and highest ground (metres over the sea, heights counted {@code vertical_scale} times), how much of it is water,
  * its biomes' temperature and dryness, how far inland it lies, and the slope of the (smoothed) ground. Sampled once
- * from the map ({@link MiddleEarthMap#mapHeightAt}, 3 x 3 points a cell, rows in parallel).
+ * from the map ({@link WeatherMap#heightAt}, 4 x 4 points a cell, rows in parallel).
  */
 public final class Terrain {
     public final int nx;
@@ -29,7 +29,7 @@ public final class Terrain {
     public final float[] relief;
     /** How far a cell lies below the ground round it (0-1, a valley or hollow), where night fog gathers. */
     public final float[] hollow;
-    /** Volcanoes that pour ash (Mount Doom): block x, z. */
+    /** Volcanoes that pour ash (Mount Doom: {@link WeatherMap#volcanoes()}): block x, z. */
     public final java.util.List<double[]> volcanoes = new java.util.ArrayList<>();
 
     /**
@@ -41,15 +41,27 @@ public final class Terrain {
     /** Each row's share of the seasons (signed: negative south of the equator; WeatherSettings.seasonScale). */
     public final float[] seasonScale;
 
-    public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry) {
-        this(map, s, biomeTemp, biomeDry, null);
+    /** The map it was sampled from (the wind near the ground reads it again). */
+    public final WeatherMap map;
+    /** Its world's settings file ({@link WeatherSettings#get(ResourceLocation)}): read live, so /reload applies. */
+    public final ResourceLocation settingsId;
+    /** The wind near the ground, per 32-block patch ({@link TerrainWind}). */
+    final java.util.concurrent.ConcurrentHashMap<Long, TerrainWind.Ground> groundCache =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    public Terrain(WeatherMap map, ResourceLocation settingsId, float[] biomeTemp, boolean[] biomeDry) {
+        this(map, settingsId, biomeTemp, biomeDry, null);
     }
 
-    public Terrain(MiddleEarthMap map, WeatherSettings s, float[] biomeTemp, boolean[] biomeDry, float[] biomeWet) {
+    public Terrain(WeatherMap map, ResourceLocation settingsId, float[] biomeTemp, boolean[] biomeDry,
+            float[] biomeWet) {
+        this.map = map;
+        this.settingsId = settingsId;
+        WeatherSettings s = WeatherSettings.get(settingsId);
         cell = s.cell;
         int bpp = map.blocksPerPixel();
-        x0 = map.blockOfPixel(0, 0).getX();
-        z0 = map.blockOfPixel(0, 0).getZ();
+        x0 = map.originX();
+        z0 = map.originZ();
         nx = (int) Math.ceil((double) map.width() * bpp / cell);
         nz = (int) Math.ceil((double) map.height() * bpp / cell);
         int n = nx * nz;
@@ -83,14 +95,14 @@ public final class Terrain {
                     for (int b = 0; b < 4; b++) {
                         int bx = (int) (x0 + (i + (a + 0.5) / 4) * cell);
                         int bz = (int) (z0 + (j + (b + 0.5) / 4) * cell);
-                        double h = map.mapHeightAt(bx, bz) - sea;
+                        double h = map.heightAt(bx, bz) - sea;
                         if (h <= 0) {
                             wet++;
                         }
                         double m = Math.max(0, h) * s.verticalScale;
                         sum += m;
                         max = Math.max(max, m);
-                        int biome = map.pixelBiomeAt(bx, bz);
+                        int biome = map.biomeAt(bx, bz);
                         double bt = 0.5;
                         if (biome >= 0 && biome < biomeTemp.length) {
                             bt = biomeTemp[biome];
@@ -190,11 +202,12 @@ public final class Terrain {
         for (int k = 0; k < n; k++) {
             hollow[k] = (float) Math.clamp((round[k] - height[k]) / s.fogHollow, 0, 1);
         }
-        for (MiddleEarthMap.Mountain m : map.mountains()) {
-            if (m.lava() > 0) {
-                volcanoes.add(new double[] { m.x(), m.z() });
-            }
-        }
+        volcanoes.addAll(map.volcanoes());
+    }
+
+    /** The settings now (a /reload changes them). */
+    public WeatherSettings settings() {
+        return WeatherSettings.get(settingsId);
     }
 
     private WindField[] winds;

@@ -1,14 +1,14 @@
 package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.net.WeatherNet;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.Terrain;
-import com.porcupinestudios.lotrport.weather.TerrainWind;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.WeatherNet;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.Terrain;
+import com.porcupinestudios.ringbearer.api.weather.TerrainWind;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -29,7 +29,7 @@ public final class BlizzardTests {
     /** Crests speed the wind up, hollows shelter it, a gap funnels wind along it and blocks wind across it. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void groundShapesTheWind(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double crest = speed(TerrainWind.apply(new TerrainWind.Ground(400, 1, 0, 0), 10, 0, s));
         double hollow = speed(TerrainWind.apply(new TerrainWind.Ground(-400, 1, 0, 0), 10, 0, s));
         TerrainWind.Ground gap = new TerrainWind.Ground(0, 1, 0, 800); // a gap running east-west, walls 800 m
@@ -47,7 +47,7 @@ public final class BlizzardTests {
     /** Snow in a gale is a blizzard; deep cold blows snow off the ground; calm or warm air has none. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void blizzardsNeedSnowAndWind(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         helper.assertTrue(LocalWeather.blizzard(-5, 1.5, 22, 1, s) > 0.8, "no blizzard in snow and a gale");
         helper.assertTrue(LocalWeather.blizzard(-5, 1.5, 4, 1, s) == 0, "a blizzard in still air");
         helper.assertTrue(LocalWeather.blizzard(6, 1.5, 22, 1, s) == 0, "a blizzard in warm rain");
@@ -63,7 +63,7 @@ public final class BlizzardTests {
      */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 6000)
     public static void lowsBringBlizzardsToTheMistyMountains(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double sea = MiddleEarthMap.get().seaLevel();
         WeatherSim sim = WeatherTests.sim(helper);
         Terrain t = sim.t;

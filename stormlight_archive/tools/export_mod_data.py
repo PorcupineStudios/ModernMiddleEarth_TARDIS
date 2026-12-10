@@ -285,6 +285,8 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "stormlight_archive.configuration.stonegrass_motion": "Stonegrass pulls in near movement",
         "stormlight_archive.configuration.wrap_world": "Roshar and Shadesmar loop",
         "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
+        "stormlight_archive.configuration.weather": "Weather",
+        "stormlight_archive.configuration.weather_simulated": "Simulated weather and highstorms",
         "commands.stormlight_archive.realm.failed": "Could not cross: the other realm isn't loaded in this world",
         "block.stormlight_archive.stonegrass": "Stonegrass", "block.stormlight_archive.crem": "Crem",
         "block.stormlight_archive.crem_layer": "Crem Layer",
@@ -1326,6 +1328,40 @@ def paint_items():
     img[inside & (np.abs((xx % 4) - 2) < 0.5)] = (70, 55, 45, 255)
     img[inside, 3] = 255
     Image.fromarray(img, "RGBA").save(os.path.join(out, "chull_molt.png"))
+    # a sphere (weather/Highstorms): a glass bead with a cut diamond in it; dun, and infused with Stormlight after a
+    # highstorm (glowing white-blue, a halo in the glass); the item model swaps by the "infused" property
+    def sphere(name, lit):
+        img = np.zeros((16, 16, 4), np.uint8)
+        d = np.hypot(xx - 8, yy - 8.5)
+        glass = d < 5.6
+        rim = glass & (d > 4.6)
+        gem = (np.abs(xx - 8) + np.abs(yy - 8.5)) < 2.6
+        if lit:
+            halo = np.clip(1 - d / 5.6, 0, 1)
+            img[glass, 0] = (150 + 90 * halo)[glass]
+            img[glass, 1] = (190 + 60 * halo)[glass]
+            img[glass, 2] = (225 + 30 * halo)[glass]
+            img[glass, 3] = (150 + 105 * halo)[glass]
+            img[gem] = (255, 255, 255, 255)
+            img[rim] = (120, 170, 215, 255)
+        else:
+            img[glass] = (150, 160, 168, 120)
+            img[rim] = (98, 106, 114, 230)
+            shade = np.clip(1.1 - (xx + yy) / 24, 0, 1)
+            g = np.stack([150 + 50 * shade, 155 + 50 * shade, 165 + 50 * shade], -1).astype(np.uint8)
+            img[gem, :3] = g[gem]
+            img[gem, 3] = 255
+        hl = glass & (np.abs(xx - 6) < 0.8) & (np.abs(yy - 6) < 0.8)
+        img[hl] = (255, 255, 255, 255)
+        Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    sphere("diamond_mark", False)
+    sphere("diamond_mark_infused", True)
+    write(os.path.join(ASSETS, "models", "item", "diamond_mark_infused.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/diamond_mark_infused"}})
+    write(os.path.join(ASSETS, "models", "item", "diamond_mark.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/diamond_mark"},
+           "overrides": [{"predicate": {f"{NS}:infused": 1}, "model": f"{NS}:item/diamond_mark_infused"}]})
+    lang[f"item.{NS}.diamond_mark"] = "Diamond Mark"
     for n, title in (("chull_molt", "Chull Molt"), ("tiny_gemheart", "Tiny Gemheart"),
                      ("small_gemheart", "Small Gemheart")):
         write(os.path.join(ASSETS, "models", "item", f"{n}.json"),

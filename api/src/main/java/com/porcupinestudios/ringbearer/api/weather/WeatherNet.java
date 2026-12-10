@@ -1,6 +1,6 @@
-package com.porcupinestudios.lotrport.net;
+package com.porcupinestudios.ringbearer.api.weather;
 
-import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -9,7 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The weather where a player stands in Middle-earth (weather/LocalWeather), sent every second by weather/Weathers;
+ * The weather where a player stands in a simulated world (weather/LocalWeather), sent every second by weather/Weathers;
  * the client (client/ClientWeather) eases toward it. Vanilla's world-wide rain packets are not sent there. Also the
  * storms within sight (every five seconds, for the sky: client/SkyStorms) and, on request from the map screen, the
  * whole map's wind, rain and storms (client/WeatherMapLayer).
@@ -43,19 +43,19 @@ public final class WeatherNet {
                 buf -> new StormView(buf.readByte(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readVarInt()));
 
-        public static StormView of(com.porcupinestudios.lotrport.weather.Storm s) {
+        public static StormView of(com.porcupinestudios.ringbearer.api.weather.Storm s) {
             return new StormView(s.kind, (float) s.x, (float) s.z, (float) s.radius, (float) s.depth, (float) s.age,
                     (float) s.life, (float) s.mx, (float) s.mz, s.id);
         }
 
-        public com.porcupinestudios.lotrport.weather.Storm storm() {
-            return new com.porcupinestudios.lotrport.weather.Storm(kind, x, z, radius, depth, age, life, mx, mz, id);
+        public com.porcupinestudios.ringbearer.api.weather.Storm storm() {
+            return new com.porcupinestudios.ringbearer.api.weather.Storm(kind, x, z, radius, depth, age, life, mx, mz, id);
         }
     }
 
     /** The storms within sight of a player (every five seconds). */
     public record Storms(java.util.List<StormView> storms) implements CustomPacketPayload {
-        public static final Type<Storms> TYPE = new Type<>(LotrPort.id("near_storms"));
+        public static final Type<Storms> TYPE = new Type<>(RingBearerApi.id("near_storms"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Storms> CODEC = StormView.CODEC
                 .apply(net.minecraft.network.codec.ByteBufCodecs.list()).map(Storms::new, Storms::storms);
 
@@ -67,7 +67,7 @@ public final class WeatherNet {
 
     /** The map screen asks for the wind map (while its weather overlay is on). */
     public record MapRequest() implements CustomPacketPayload {
-        public static final Type<MapRequest> TYPE = new Type<>(LotrPort.id("wind_map_request"));
+        public static final Type<MapRequest> TYPE = new Type<>(RingBearerApi.id("wind_map_request"));
         public static final StreamCodec<RegistryFriendlyByteBuf, MapRequest> CODEC = StreamCodec.unit(new MapRequest());
 
         @Override
@@ -83,7 +83,7 @@ public final class WeatherNet {
      */
     public record WindMap(int nx, int nz, float x0, float z0, int cell, short[] u, short[] v, byte[] rain,
             byte[] ash, byte[] fog, java.util.List<StormView> storms) implements CustomPacketPayload {
-        public static final Type<WindMap> TYPE = new Type<>(LotrPort.id("wind_map"));
+        public static final Type<WindMap> TYPE = new Type<>(RingBearerApi.id("wind_map"));
         public static final StreamCodec<RegistryFriendlyByteBuf, WindMap> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.nx);
@@ -127,11 +127,12 @@ public final class WeatherNet {
 
     /**
      * rain mm/h, rain level 0-1, thunder 0-1, wind m/s (east, south), cloud 0-1, temperature C, dust, ash, fog 0-1,
-     * blizzard 0-1.
+     * blizzard 0-1; a storm wall's intensity here (0-1, {@link StormWalls}) and the blocks to the next one coming
+     * (-1: none in sight).
      */
     public record Local(float rain, float level, float thunder, float windU, float windV, float cloud, float temperature,
-            float dust, float ash, float fog, float blizzard) implements CustomPacketPayload {
-        public static final Type<Local> TYPE = new Type<>(LotrPort.id("local_weather"));
+            float dust, float ash, float fog, float blizzard, float wall, float wallAhead) implements CustomPacketPayload {
+        public static final Type<Local> TYPE = new Type<>(RingBearerApi.id("local_weather"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Local> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeFloat(p.rain);
@@ -145,10 +146,12 @@ public final class WeatherNet {
                     buf.writeFloat(p.ash);
                     buf.writeFloat(p.fog);
                     buf.writeFloat(p.blizzard);
+                    buf.writeFloat(p.wall);
+                    buf.writeFloat(p.wallAhead);
                 },
                 buf -> new Local(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                        buf.readFloat()));
+                        buf.readFloat(), buf.readFloat(), buf.readFloat()));
 
         @Override
         public Type<Local> type() {
@@ -163,7 +166,7 @@ public final class WeatherNet {
      */
     public record Climate(int nx, int nz, float x0, float z0, int cell, byte[] winter, byte[] summer, byte[] humidity)
             implements CustomPacketPayload {
-        public static final Type<Climate> TYPE = new Type<>(LotrPort.id("climate"));
+        public static final Type<Climate> TYPE = new Type<>(RingBearerApi.id("climate"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Climate> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.nx);

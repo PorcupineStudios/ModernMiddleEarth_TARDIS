@@ -1,7 +1,10 @@
 # Weather (simulated, 2026-11-30)
 
-Plan and reasoning: `docs/plans/weather.md`. Code: `weather/`; settings `data/lotr_port/weather/settings.json`
-(`WeatherSettings`, a reload listener; real units). Config `weather.simulated` (COMMON) turns it off.
+Plan and reasoning: `docs/plans/weather.md`. Since 2026-12-10 the model is in the shared API (`ringbearer_api`
+`weather/`, `api/docs/weather.md`) so Roshar can use it; Middle-earth registers itself on it in
+`weather/MiddleEarthWeather` (its map, the Shire Reckoning, the seasons' snow rule and snow cover, `/lotr_weather`).
+Class names below are the API's. Settings `data/lotr_port/weather/settings.json` (`WeatherSettings`, a reload
+listener; real units). Config `weather.simulated` (COMMON) turns it off.
 
 - **Model** (`WeatherSim`, on `Terrain`, 2 km cells, 200 x 250): water vapour and cloud water moved by the wind,
   rain where air rises (up slopes, by the free wind; in lows and on their fronts; in thunderstorms), drying where it

@@ -13,6 +13,9 @@ public final class ApiConfigScreen {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
         MapKey.register(modBus);
+        // the simulated weather where the player stands (weather/Weathers, client/ClientWeather)
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.handler = ClientWeather::receive;
+        com.porcupinestudios.ringbearer.api.weather.Weathers.clientWind = ClientWeather::wind;
         com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.init();
     }
 }

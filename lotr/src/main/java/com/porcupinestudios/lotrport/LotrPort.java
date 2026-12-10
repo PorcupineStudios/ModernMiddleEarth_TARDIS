@@ -125,7 +125,7 @@ public final class LotrPort {
         NpcData.register();
         NpcSpawns.register();
         NpcSpawner.register();
-        com.porcupinestudios.lotrport.weather.Weathers.register(); // the simulated weather (docs/plans/weather.md)
+        com.porcupinestudios.lotrport.weather.MiddleEarthWeather.register(); // Middle-earth on the shared weather model (api/docs/weather.md)
         com.porcupinestudios.lotrport.player.LotrRespawn.register();
         com.porcupinestudios.lotrport.world.delve.DelveSpawns.register();
         com.porcupinestudios.lotrport.world.delve.ThroneKings.register();
@@ -144,7 +144,6 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.npc.Traders.register(modBus);
         HudNet.register(modBus);
         com.porcupinestudios.lotrport.net.FactionNet.register(modBus);
-        com.porcupinestudios.lotrport.net.WeatherNet.register(modBus);
         com.porcupinestudios.lotrport.survival.BodyTemperature.register(modBus); // body temperature (temperature.md)
         // rigs (data/<ns>/rig) are loaded and synced by the API (ringbearer_api rig/Rigs)
         com.porcupinestudios.lotrport.unit.UnitNet.register(modBus);

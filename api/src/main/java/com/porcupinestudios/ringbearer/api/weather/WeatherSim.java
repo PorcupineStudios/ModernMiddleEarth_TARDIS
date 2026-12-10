@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +64,7 @@ public final class WeatherSim {
     public WeatherSim(Terrain t, long seed) {
         this.t = t;
         int n = t.nx * t.nz;
-        WindField[] winds = t.winds(WeatherSettings.get());
+        WindField[] winds = t.winds(t.settings());
         surface = winds[0];
         mid = winds[1];
         baseU = new float[n];
@@ -92,7 +92,7 @@ public final class WeatherSim {
         random = new Random(seed);
         for (int c = 0; c < n; c++) {
             temp[c] = t.baseTemp[c];
-            vapour[c] = (float) (0.6 * saturation(temp[c], t.height[c], WeatherSettings.get()));
+            vapour[c] = (float) (0.6 * saturation(temp[c], t.height[c], t.settings()));
         }
         publish();
     }
@@ -282,7 +282,7 @@ public final class WeatherSim {
     /** The climate's mean temperature (C) at every cell on a day (no weather: the biome, season, hard winters). */
     public float[] dailyMean(long day) {
         return dailyMeans.computeIfAbsent(day, d -> {
-            WeatherSettings s = WeatherSettings.get();
+            WeatherSettings s = t.settings();
             long dayTime = d * 24000L + 12000L;
             double sum = summer(dayTime, s);
             double hard = hardWinter(seed, dayTime, s);
@@ -361,18 +361,33 @@ public final class WeatherSim {
         return -shape * (kind == 3 ? s.extremeWinterCold : kind == 2 ? s.fellWinterCold : s.hardWinterCold);
     }
 
+    /**
+     * A world's own calendar, used where its settings say {@code seasons_from_calendar} (the LOTR port sets the Shire
+     * Reckoning's: years since the start with midwinter at whole numbers, and the fraction of the year).
+     */
+    public interface Calendar {
+        double years(long dayTime);
+
+        double yearFraction(long dayTime);
+    }
+
+    /** Set by a mod whose weather settings ask for its calendar; null otherwise. */
+    public static volatile Calendar calendar;
+
     /** Years since the calendar's start, midwinter at whole numbers. */
     public static double years(long dayTime, WeatherSettings s) {
-        if (s.calendarSeasons) {
-            return com.porcupinestudios.lotrport.progress.Calendar.years(dayTime);
+        Calendar c = calendar;
+        if (s.calendarSeasons && c != null) {
+            return c.years(dayTime);
         }
         return dayTime / 24000.0 / s.yearDays;
     }
 
     /** The day of the year (0 = midwinter) and the hour of the day for a level's day time. */
     public static double yearFraction(long dayTime, WeatherSettings s) {
-        if (s.calendarSeasons) { // the Shire Reckoning's year, from Yule (midwinter)
-            return com.porcupinestudios.lotrport.progress.Calendar.yearFraction(dayTime);
+        Calendar c = calendar;
+        if (s.calendarSeasons && c != null) { // the Shire Reckoning's year, from Yule (midwinter)
+            return c.yearFraction(dayTime);
         }
         return ((dayTime / 24000.0) % s.yearDays) / s.yearDays;
     }
@@ -447,7 +462,7 @@ public final class WeatherSim {
 
     /** Advances the model one step; {@code dayTime} is the level's day time (seasons, hours). */
     public synchronized void step(long dayTime) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = t.settings();
         applyPending(ticks + s.stepTicks);
         // this step's random numbers depend only on the seed and the step's game time
         random = new Random(seed ^ (Math.floorDiv(ticks, Math.max(1, s.stepTicks)) * 0x9E3779B97F4A7C15L));

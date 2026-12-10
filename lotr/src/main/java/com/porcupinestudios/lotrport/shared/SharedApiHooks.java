@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.shared;
 
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
+
 import com.porcupinestudios.lotrport.colony.Colonies;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
@@ -27,9 +29,7 @@ public final class SharedApiHooks {
         // globe seen from space is painted from the map.
         modBus.addListener((RegisterProvidersEvent event) -> event.planet(level ->
                 LotrDimensions.isMiddleEarth(level) ? Optional.of(middleEarthPlanet()) : Optional.empty()));
-        // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
-        modBus.addListener((RegisterProvidersEvent event) -> event.wind(
-                com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // The wind in Middle-earth is the weather model's: the API answers for every simulated world (Weathers.wind).
         // Middle-earth's roads for Ring Realms' caravans: map roads and road works; caravans wear road works.
         modBus.addListener((RegisterProvidersEvent event) -> event.road(
                 new com.porcupinestudios.lotrport.road.CaravanRoads()));

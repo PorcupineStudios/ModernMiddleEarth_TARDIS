@@ -6,10 +6,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.progress.Calendar;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent;
 import com.porcupinestudios.ringbearer.api.provider.Season;
@@ -68,7 +68,7 @@ public final class Seasons {
         if (sim == null) {
             return Double.NaN;
         }
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         var t = sim.t;
         double ground = t.sample(t.height, pos.getX() + 0.5, pos.getZ() + 0.5);
         double here = Math.max(0, pos.getY() - MiddleEarthMap.get().seaLevel()) * s.verticalScale;
@@ -137,13 +137,13 @@ public final class Seasons {
 
     /** The season in Middle-earth on this day (the north's: the Shire's). */
     public static Season of(long dayTime) {
-        return new Season(WeatherSim.yearFraction(dayTime, WeatherSettings.get()) + num("lag", 0));
+        return new Season(WeatherSim.yearFraction(dayTime, com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings()) + num("lag", 0));
     }
 
     /** The season on this day at block z: half a year round south of the equator (weather settings' latitude). */
     public static Season of(long dayTime, double z) {
         Season north = of(dayTime);
-        return WeatherSettings.get().seasonScale(z) < 0 ? new Season(north.year() + 0.5) : north;
+        return com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().seasonScale(z) < 0 ? new Season(north.year() + 0.5) : north;
     }
 
     public static void providers(RegisterProvidersEvent event) {
@@ -222,13 +222,13 @@ public final class Seasons {
     /** {@code /lotr_season}: the season here; {@code /lotr_season <season>} (ops) moves the date to its middle. */
     /** "; a Fell Winter" etc. for the winter nearest now, if it is a hard one. */
     static String winterNote(ServerLevel level) {
-        var sim = com.porcupinestudios.lotrport.weather.Weathers.sim(level);
+        var sim = com.porcupinestudios.ringbearer.api.weather.Weathers.sim(level);
         if (sim == null) {
             return "";
         }
-        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
-        int k = com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), level.getDayTime(), ws);
-        double now = com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), level.getDayTime(), ws);
+        var ws = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
+        int k = com.porcupinestudios.ringbearer.api.weather.WeatherSim.winterKind(sim.seed(), level.getDayTime(), ws);
+        double now = com.porcupinestudios.ringbearer.api.weather.WeatherSim.hardWinter(sim.seed(), level.getDayTime(), ws);
         return k == 0 ? "" : String.format("; %s (%.1f C colder now)", k == 3 ? "an extreme winter, deadly in the cold" : k == 2 ? "a Fell Winter" : "a hard winter", -now);
     }
 

@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
 import java.util.stream.IntStream;
 

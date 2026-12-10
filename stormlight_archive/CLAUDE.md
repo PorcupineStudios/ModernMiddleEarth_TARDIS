@@ -20,7 +20,8 @@ there). Never add a texture without its licence and author.
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots) |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
-| `gametest/` | `WorldTests`: phase 1's done-when |
+| `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
@@ -71,6 +72,18 @@ there). Never add a texture without its licence and author.
   three times longer than the last, a hidden potential caps how far each can grow, food speeds it and crowding slows it
   within a cap, and adults and bigger drop gemhearts (tiny and small only: chulls never carry bigger). Numbers and why: the roadmap's Chull growth section. Film:
   `devscripts/growth_shots.txt`.
+- **Weather and highstorms** (2026-12-10): Roshar runs on the shared weather model (`api/docs/weather.md`) with its
+  own settings (`weather/roshar.json`: 133.6 m a block, as the map is a whole globe; Kholinar at 21.45 S; trade winds
+  from the east; a 500-day year with little season). Highstorms are the API's storm walls: from `origin_x` 36000 (the
+  Origin, east of the Storm Barrens) about every 4 days (give or take 1.5), west at 8 blocks/s (faster than a
+  sprint) over 126,000 blocks, fading past Shinovar, which is sheltered (`shelter`). At a place: 6 minutes of wall,
+  3 hours of storm, 2 of riddens. `Highstorms`: a dropped sphere (`diamond_mark`, component
+  `stormlight_archive:stormlight` = the tick its light runs out) under open sky in the storm is infused for
+  `sphere_hold_days`; players out in it (open sky, no solid block within `lee_blocks` east at head height) are pushed
+  west and hurt by debris (creative and spectators not). `client/HighstormSky`: the wall coming as a dark curtain with
+  a billowing crest, the storm's close slate fog. `/roshar_weather highstorm` says when the next comes; ops
+  `highstorm send [blocks_east]`. Film: `devscripts/highstorm_shots.txt`. Not built yet: crem laid by storms, the
+  Weeping, stonegrass and rockbuds closing before a storm, lightning bolts in the wall.
 - **No world type** (2026-12-08, `docs/plans/world-structure.md`): Roshar and Shadesmar are always the dimensions
   `stormlight_archive:roshar` and `:shadesmar`, the Overworld stays vanilla. Roshar is a start world of priority 0
   (`world/Realms.register`): it is the start in a pack without the LOTR port, or with the API config
@@ -86,5 +99,5 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)
-Stonegrass tufts and their retraction renderer, crem deposition, highstorms, rivers carved from `roshar_rivers.png`,
+Crem deposition (highstorms are built; they don't lay crem yet), the Weeping, rivers carved from `roshar_rivers.png`,
 more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.

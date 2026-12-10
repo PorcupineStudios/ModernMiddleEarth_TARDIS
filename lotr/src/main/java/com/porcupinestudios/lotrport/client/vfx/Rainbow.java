@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.porcupinestudios.lotrport.LotrClientConfig;
-import com.porcupinestudios.lotrport.client.ClientWeather;
+import com.porcupinestudios.ringbearer.api.client.ClientWeather;
 import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

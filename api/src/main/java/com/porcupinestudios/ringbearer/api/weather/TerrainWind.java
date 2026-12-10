@@ -1,10 +1,9 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
-import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The wind close to the ground, from the heights the mountains are generated with ({@code MiddleEarthMap}): the
+ * The wind close to the ground, from the heights the mountains are generated with (the world's {@link WeatherMap}): the
  * model's 2 km cells see the ranges but not their ridges, passes and valleys. For each 32-block patch the ground round
  * it (two rings of eight points, {@code local_wind_near} and {@code local_wind_far} blocks out) gives
  * <ul>
@@ -25,34 +24,34 @@ public final class TerrainWind {
     }
 
     private static final int MAX = 60000;
-    private static final ConcurrentHashMap<Long, Ground> CACHE = new ConcurrentHashMap<>();
 
     private TerrainWind() {}
 
     /** The ground round a block position (cached per 32-block patch). */
-    public static Ground ground(double x, double z) {
+    public static Ground ground(Terrain t, double x, double z) {
+        ConcurrentHashMap<Long, Ground> cache = t.groundCache;
         int px = (int) Math.floor(x) >> 5;
         int pz = (int) Math.floor(z) >> 5;
         long key = (long) px << 32 | (pz & 0xFFFFFFFFL);
-        Ground g = CACHE.get(key);
+        Ground g = cache.get(key);
         if (g == null) {
-            if (CACHE.size() > MAX) {
-                CACHE.clear();
+            if (cache.size() > MAX) {
+                cache.clear();
             }
-            g = measure((px << 5) + 16, (pz << 5) + 16);
-            CACHE.put(key, g);
+            g = measure(t, (px << 5) + 16, (pz << 5) + 16);
+            cache.put(key, g);
         }
         return g;
     }
 
-    private static Ground measure(int x, int z) {
-        MiddleEarthMap map = MiddleEarthMap.get();
+    private static Ground measure(Terrain t, int x, int z) {
+        WeatherMap map = t.map;
         if (map == null) {
             return Ground.FLAT;
         }
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = t.settings();
         double vs = s.verticalScale;
-        double h0 = map.mapHeightAt(x, z);
+        double h0 = map.heightAt(x, z);
         int near = (int) s.localWindNear;
         int far = (int) s.localWindFar;
         double[] hn = new double[8];
@@ -60,8 +59,8 @@ public final class TerrainWind {
         double sum = 0;
         for (int d = 0; d < 8; d++) {
             double a = d * Math.PI / 4;
-            hn[d] = map.mapHeightAt(x + (int) Math.round(Math.cos(a) * near), z + (int) Math.round(Math.sin(a) * near));
-            hf[d] = map.mapHeightAt(x + (int) Math.round(Math.cos(a) * far), z + (int) Math.round(Math.sin(a) * far));
+            hn[d] = map.heightAt(x + (int) Math.round(Math.cos(a) * near), z + (int) Math.round(Math.sin(a) * near));
+            hf[d] = map.heightAt(x + (int) Math.round(Math.cos(a) * far), z + (int) Math.round(Math.sin(a) * far));
             sum += hn[d] + hf[d];
         }
         double exposure = (h0 - sum / 16) * vs;

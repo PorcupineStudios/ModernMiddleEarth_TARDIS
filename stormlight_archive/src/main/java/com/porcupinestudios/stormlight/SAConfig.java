@@ -14,6 +14,8 @@ public final class SAConfig {
     public static final ModConfigSpec.IntValue REALM_COMMAND_LEVEL;
     /** Permission level for the map's teleport key (creative players may always use it). */
     public static final ModConfigSpec.IntValue MAP_TELEPORT_LEVEL;
+    /** Roshar's weather is the shared simulated model's, with its highstorms (weather/RosharWeather). */
+    public static final ModConfigSpec.BooleanValue WEATHER_SIMULATED;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -27,6 +29,12 @@ public final class SAConfig {
         MAP_TELEPORT_LEVEL = b.comment("Permission level needed to teleport from the map (creative players always may).")
                 .translation("stormlight_archive.configuration.map_teleport_level")
                 .defineInRange("map_teleport_level", 2, 0, 4);
+        b.pop();
+        b.comment("Weather").push("weather");
+        WEATHER_SIMULATED = b.comment("Roshar's weather comes from the shared simulated atmosphere, local to where each player",
+                        "stands, with highstorms crossing from the east on a schedule. Tuning: data/stormlight_archive/weather.")
+                .translation("stormlight_archive.configuration.weather_simulated")
+                .define("weather_simulated", true);
         b.pop();
         SPEC = b.build();
     }

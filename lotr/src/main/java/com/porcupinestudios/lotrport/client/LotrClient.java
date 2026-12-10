@@ -126,10 +126,8 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.palantir.PalantirNet.battleHandler = PalantirScreen::battle;
         com.porcupinestudios.lotrport.palantir.PalantirNet.closedHandler = PalantirScreen::closed;
         com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
-        com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
-        com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
-        com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
-        com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
         HudNet.drainHandler = LotrHud::drain;
         com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;

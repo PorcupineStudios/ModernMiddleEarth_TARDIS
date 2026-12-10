@@ -40,6 +40,8 @@ public final class StormlightArchive {
         });
         MapNet.register(modBus);
         com.porcupinestudios.stormlight.world.Realms.register(modBus);
+        com.porcupinestudios.stormlight.weather.RosharWeather.register(); // the shared weather model, highstorms
+        com.porcupinestudios.stormlight.weather.Highstorms.register(modBus); // spheres charging, shelter
     }
 
     public static ResourceLocation id(String path) {

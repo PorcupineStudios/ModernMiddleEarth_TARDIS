@@ -1,21 +1,14 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.porcupinestudios.lotrport.LotrConfig;
-import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.net.WeatherNet;
-import com.porcupinestudios.lotrport.world.LotrDimensions;
-import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
+import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import java.util.List;
 import com.porcupinestudios.ringbearer.api.time.WorldClock;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.Util;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -27,20 +20,29 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Runs the weather model for Middle-earth (docs/plans/weather.md): builds it when the level loads (the terrain grid
- * and first wind solve on a background thread), steps it every {@code step_ticks} off the server thread, keeps it in
- * the save ({@link WeatherData}), sends each player the weather where they stand every second, and throws lightning
- * under thunderstorms. The gameplay hooks (rain at a block, snow and cauldrons, no world-wide weather cycle) are in
- * {@code mixin/WeatherMixin} and read {@link #at}. {@code /lotr_weather}: the weather here; ops: {@code storm},
- * {@code thunderstorm}, {@code clear}.
+ * Runs the weather model for every world registered on it ({@link #register(WeatherWorld)}: Middle-earth, Roshar;
+ * {@code api/docs/weather.md}): builds it when the level loads (the terrain grid and first wind solve on a background
+ * thread), steps it every {@code step_ticks} off the server thread, keeps it in the save ({@link WeatherData}),
+ * sends each player the weather where they stand every second, and throws lightning under thunderstorms. The
+ * gameplay hooks (rain at a block, snow and cauldrons, no world-wide weather cycle) are in {@code mixin/WeatherMixin}
+ * and read {@link #at}. Commands are each mod's (the LOTR port's {@code /lotr_weather}), through {@link #command}.
  */
 public final class Weathers {
+    /**
+     * Run after vanilla's precipitation tick at a column of any level (snow and cauldrons): the LOTR port's snow cover
+     * ({@code season/SnowCover}). Add at mod construction.
+     */
+    public static final List<java.util.function.BiConsumer<ServerLevel, BlockPos>> AFTER_PRECIPITATION =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Storm walls sent by commands, per level (from the history log: replays and time travel see them too). */
+    private static final Map<ResourceKey<Level>, List<StormWalls.Forced>> FORCED = new ConcurrentHashMap<>();
+    /** The worlds on the model, by level. */
+    private static final Map<ResourceKey<Level>, WeatherWorld> WORLDS = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, WeatherSim> SIMS = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Boolean> BUSY = new ConcurrentHashMap<>();
     /** Where each level's weather runs start (time travel rebuilds any tick from them). */
@@ -60,24 +62,39 @@ public final class Weathers {
     private static final java.util.Set<java.util.UUID> CLIMATE_SENT = ConcurrentHashMap.newKeySet();
 
     /** History entries for weather commands (storms put in, cleared, the Darkness), replayed at the same tick. */
-    public static final ResourceLocation COMMAND = LotrPort.id("weather_command");
+    public static final ResourceLocation COMMAND = RingBearerApi.id("weather_command");
+    /** The same, logged before the model moved into the API (worlds from before 2026-12-10). */
+    static final ResourceLocation LEGACY_COMMAND = ResourceLocation.fromNamespaceAndPath("lotr_port", "weather_command");
 
     private Weathers() {}
 
-    public static void register() {
+    /**
+     * Puts a world on the model (a mod's constructor). Its settings file is read from {@code data/<ns>/weather/};
+     * the model is built when the level loads.
+     */
+    public static void register(WeatherWorld world) {
+        WORLDS.put(world.dimension(), world);
+    }
+
+    /** The registered world of a level, or null. */
+    public static WeatherWorld world(Level level) {
+        return WORLDS.get(level.dimension());
+    }
+
+    /** A level's weather settings (the defaults where the model doesn't run). */
+    public static WeatherSettings settings(Level level) {
+        WeatherWorld w = WORLDS.get(level.dimension());
+        return w == null ? WeatherSettings.DEFAULT : w.settingsNow();
+    }
+
+    /** Called by the API's constructor. */
+    public static void init(net.neoforged.bus.api.IEventBus modBus) {
+        WeatherNet.register(modBus);
+        modBus.addListener((com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent e) -> e.wind(Weathers::wind));
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new WeatherSettings.Loader()));
-        // the seasons ride on the weather model (season/Seasons)
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(
-                new com.porcupinestudios.lotrport.season.Seasons.Loader()));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) ->
-                com.porcupinestudios.lotrport.season.Seasons.learnBiomes(e.getServer().registryAccess()));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
-                com.porcupinestudios.lotrport.season.Seasons.registerCommands(e.getDispatcher()));
-        com.porcupinestudios.lotrport.season.Crops.register();
         NeoForge.EVENT_BUS.addListener(Weathers::load);
         NeoForge.EVENT_BUS.addListener(Weathers::unload);
         NeoForge.EVENT_BUS.addListener(Weathers::tick);
-        NeoForge.EVENT_BUS.addListener(Weathers::commands);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
                 CLIMATE_SENT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) ->
@@ -93,7 +110,7 @@ public final class Weathers {
 
     /** The storms whose clouds could be in sight from a place (their fronts reach within {@code sight_km}). */
     public static List<WeatherNet.StormView> stormsInSight(WeatherSim.Snapshot snap, double x, double z) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = snap.t().settings();
         double sight = s.sightKm * 1000 / s.metresPerBlock;
         List<WeatherNet.StormView> out = new java.util.ArrayList<>();
         for (Storm st : snap.storms()) {
@@ -133,10 +150,13 @@ public final class Weathers {
                 t.cell * step, u, v, rain, ash, fog, storms);
     }
 
-    /** Whether this level's weather is the model's (Middle-earth, the option on). */
+    /** Whether this level's weather is the model's (a registered world, its mod's option on). */
     public static boolean simulated(Level level) {
-        return level instanceof ServerLevel sl && LotrConfig.WEATHER_SIMULATED.get() && LotrDimensions.isMiddleEarth(sl)
-                && LotrDimensions.middleEarth(sl.getServer()) == sl; // the one Middle-earth of this world
+        if (!(level instanceof ServerLevel sl)) {
+            return false;
+        }
+        WeatherWorld w = WORLDS.get(sl.dimension());
+        return w != null && w.enabled().getAsBoolean() && sl.getServer().getLevel(w.dimension()) == sl;
     }
 
     /** The model for a level, or null (not Middle-earth, or still being built). */
@@ -150,13 +170,15 @@ public final class Weathers {
         if (sim == null) {
             return LocalWeather.CLEAR;
         }
-        return traits(level, x, y, z,
-                LocalWeather.at(sim.snapshot(), x, y, z, MiddleEarthMap.get().seaLevel(), level.getGameTime()));
+        return withWalls(level, sim, traits(level, x, y, z,
+                LocalWeather.at(sim.snapshot(), x, y, z, sim.t.map.seaLevel(), level.getGameTime())), x, z,
+                level.getGameTime());
     }
 
     /** The land's own weather near the ground ({@code biome_weather}): forests' still air, marsh fog, plains' wind. */
     public static LocalWeather traits(Level level, double x, double y, double z, LocalWeather w) {
-        var map = WeatherSettings.get().biomeWeather;
+        WeatherSim live = sim(level);
+        var map = (live != null ? live.t.settings() : settings(level)).biomeWeather;
         if (map.isEmpty() || w == LocalWeather.CLEAR) {
             return w;
         }
@@ -190,13 +212,67 @@ public final class Weathers {
 
     /** {@link #sunHidden(Level, double, double)} on a snapshot of the model. */
     public static boolean sunHidden(WeatherSim.Snapshot snap, double x, double z) {
-        return snap.t().sample(snap.ash(), x, z) >= WeatherSettings.get().ashShade;
+        return snap.t().sample(snap.ash(), x, z) >= snap.t().settings().ashShade;
     }
 
     /** Whether it rains at a column of a simulated level (cheap: for checks every tick). */
     public static boolean rainingAt(Level level, double x, double z) {
         WeatherSim sim = sim(level);
-        return sim != null && LocalWeather.raining(sim.snapshot(), x, z, level.getGameTime());
+        if (sim == null) {
+            return false;
+        }
+        if (LocalWeather.raining(sim.snapshot(), x, z, level.getGameTime())) {
+            return true;
+        }
+        StormWalls.Settings w = sim.t.settings().stormWalls;
+        if (w == null) {
+            return false;
+        }
+        StormWalls.Passage p = stormWall(level, x, z);
+        return p != null && StormWalls.apply(w, p, LocalWeather.CLEAR).raining(sim.t.settings());
+    }
+
+    /**
+     * The storm wall (a highstorm) over a place now, with the land's shelter: the one whose storm is on here, else
+     * the next coming within sight (intensity 0), else null. Null too where the world has no storm walls.
+     */
+    public static StormWalls.Passage stormWall(Level level, double x, double z) {
+        return stormWall(level, x, z, level.getGameTime());
+    }
+
+    /** {@link #stormWall(Level, double, double)} at game tick {@code t} (a time traveller's moment). */
+    public static StormWalls.Passage stormWall(Level level, double x, double z, double t) {
+        List<StormWalls.Passage> all = stormWalls(level, x, z, t);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /**
+     * The storm walls at a place at game tick {@code t}, with the land's shelter: the one whose storm is on here (if
+     * any) first, then the next coming within sight. Empty where there are none.
+     */
+    public static List<StormWalls.Passage> stormWalls(Level level, double x, double z, double t) {
+        WeatherSim sim = sim(level);
+        if (sim == null || sim.t.settings().stormWalls == null) {
+            return List.of();
+        }
+        List<StormWalls.Passage> all = StormWalls.at(sim.t.settings(), sim.t.map, sim.seed(), x, z, t,
+                FORCED.getOrDefault(level.dimension(), List.of()));
+        if (all.isEmpty()) {
+            return all;
+        }
+        var key = level.getBiome(BlockPos.containing(x, sim.t.map.seaLevel(), z)).unwrapKey();
+        double shelter = key.isEmpty() ? 1 : sim.t.settings().stormWalls.shelterOf(key.get().location().getPath());
+        return shelter == 1 ? all : all.stream().map(p -> p.scaled(shelter)).toList();
+    }
+
+    /** The weather with any storm wall over the place laid on it (cheap when the world has none). */
+    static LocalWeather withWalls(Level level, WeatherSim sim, LocalWeather w, double x, double z, double t) {
+        StormWalls.Settings ws = sim.t.settings().stormWalls;
+        if (ws == null) {
+            return w;
+        }
+        StormWalls.Passage p = stormWall(level, x, z, t);
+        return p == null ? w : StormWalls.apply(ws, p, w);
     }
 
     /**
@@ -228,17 +304,22 @@ public final class Weathers {
                 : java.util.Optional.of(new com.porcupinestudios.ringbearer.api.provider.Wind(c[0], c[1], c[2], 0.05));
     }
 
-    /** Builds a model for the map with this level's biomes (their temperature and dryness). */
+    /** Builds the model of a level's registered world, with the level's biomes (their temperature and dryness). */
     public static WeatherSim build(Level level, long seed) {
-        MiddleEarthMap map = MiddleEarthMap.get();
+        WeatherWorld world = WORLDS.get(level.dimension());
+        return build(level, world.map().get(), world.settings(), seed);
+    }
+
+    /** Builds a model for a map with these settings and the level's biomes (their temperature and dryness). */
+    public static WeatherSim build(Level level, WeatherMap map, ResourceLocation settings, long seed) {
         var registry = level.registryAccess().registryOrThrow(Registries.BIOME);
-        List<MiddleEarthMap.Entry> entries = map.biomes();
+        List<ResourceLocation> entries = map.biomes();
         float[] temp = new float[Math.max(256, entries.size())];
         boolean[] dry = new boolean[temp.length];
         float[] wet = new float[temp.length];
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = WeatherSettings.get(settings);
         for (int i = 0; i < entries.size(); i++) {
-            ResourceLocation id = ResourceLocation.parse(entries.get(i).id());
+            ResourceLocation id = entries.get(i);
             Biome b = registry.get(id);
             temp[i] = b == null ? 0.8f : b.getBaseTemperature();
             double c = WeatherSettings.byBiome(s.biomeTemperature, id.getPath(), Double.NaN);
@@ -248,7 +329,7 @@ public final class Weathers {
             dry[i] = b != null && !b.hasPrecipitation();
             wet[i] = b == null ? 0.5f : b.hasPrecipitation() ? b.getModifiedClimateSettings().downfall() : 0;
         }
-        Terrain t = new Terrain(map, s, temp, dry, wet);
+        Terrain t = new Terrain(map, settings, temp, dry, wet);
         return new WeatherSim(t, seed);
     }
 
@@ -256,12 +337,19 @@ public final class Weathers {
         if (!(event.getLevel() instanceof ServerLevel level) || !simulated(level)) {
             return;
         }
-        WeatherData data = level.getDataStorage().computeIfAbsent(WeatherData.FACTORY, WeatherData.FILE);
-        WeatherRuns runs = level.getDataStorage().computeIfAbsent(WeatherRuns.FACTORY, WeatherRuns.FILE);
+        WeatherWorld world = WORLDS.get(level.dimension());
+        if (world.map().get() == null) {
+            RingBearerApi.LOG.error("[weather] {} has no map: no simulated weather there", world.name());
+            return;
+        }
+        WeatherSettings ws = world.settingsNow();
+        loadForced(level, Long.MAX_VALUE);
+        WeatherData data = level.getDataStorage().computeIfAbsent(WeatherData.FACTORY, world.file());
+        WeatherRuns runs = level.getDataStorage().computeIfAbsent(WeatherRuns.FACTORY, world.file() + "_runs");
         RUNS.put(level.dimension(), runs);
         DATA.put(level.dimension(), data);
         long seed = level.getSeed();
-        long st = WeatherSettings.get().stepTicks;
+        long st = ws.stepTicks;
         long now = Math.floorDiv(level.getGameTime(), st) * st;
         BUSY.put(level.dimension(), true);
         CompletableFuture.runAsync(() -> {
@@ -273,14 +361,13 @@ public final class Weathers {
                     sim.setTicks(now);
                 }
                 // commands given in the last step before the save were waiting: the log has them
-                for (var e : com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer())
-                        .between(sim.ticks() + 1, Long.MAX_VALUE, COMMAND)) {
+                for (var e : logged(level, sim.ticks() + 1, Long.MAX_VALUE)) {
                     if (e.dimension().equals(level.dimension())) {
                         sim.queue(commandOf(e));
                     }
                 }
             } else { // a new world: the first run lets the air settle over the land, ending now
-                long first = now - spinup(WeatherSettings.get());
+                long first = now - spinup(ws);
                 sim.setTicks(first);
                 runs.add(WeatherRuns.Start.first(first));
                 advance(sim, level, now);
@@ -288,12 +375,12 @@ public final class Weathers {
             data.sim = sim;
             SIMS.put(level.dimension(), sim);
             resumeSpinup(level, sim, runs);
-            LotrPort.LOG.info("[weather] Middle-earth's weather: {} x {} cells, {} storms, ready in {} ms", sim.t.nx,
+            RingBearerApi.LOG.info("[weather] {}'s weather: {} x {} cells, {} storms, ready in {} ms", world.name(), sim.t.nx,
                     sim.t.nz, sim.storms().size(), (System.nanoTime() - start) / 1_000_000);
         }, Util.backgroundExecutor()).whenComplete((v, e) -> {
             BUSY.remove(level.dimension());
             if (e != null) {
-                LotrPort.LOG.error("[weather] couldn't build the weather model", e);
+                RingBearerApi.LOG.error("[weather] couldn't build the weather model", e);
             }
         });
     }
@@ -320,7 +407,7 @@ public final class Weathers {
      * time. The live model and a replay both come here, so they agree exactly.
      */
     public static void advance(WeatherSim sim, Level level, long target) {
-        long st = WeatherSettings.get().stepTicks;
+        long st = sim.t.settings().stepTicks;
         while (sim.ticks() < target) {
             long next = sim.ticks() + st;
             sim.step(WorldClock.dayTimeAt(level.getServer(), next));
@@ -333,10 +420,13 @@ public final class Weathers {
      * the boundary it takes over.
      */
     static void advanceLive(ServerLevel level, long target) {
-        WeatherSettings s = WeatherSettings.get();
-        long st = s.stepTicks;
         WeatherRuns runs = RUNS.get(level.dimension());
         WeatherSim live = SIMS.get(level.dimension());
+        if (live == null) {
+            return;
+        }
+        WeatherSettings s = live.t.settings();
+        long st = s.stepTicks;
         java.util.Queue<WeatherSim.Command> inbox = INBOX.computeIfAbsent(level.dimension(),
                 k -> new java.util.concurrent.ConcurrentLinkedQueue<>());
         while (live != null && live.ticks() < target) {
@@ -383,7 +473,7 @@ public final class Weathers {
      */
     private static void resumeSpinup(Level level, WeatherSim live, WeatherRuns runs) {
         NEXT.remove(level.dimension());
-        WeatherRuns.Start next = runs.takingOverAt(nextBoundary(live.ticks(), WeatherSettings.get()));
+        WeatherRuns.Start next = runs.takingOverAt(nextBoundary(live.ticks(), live.t.settings()));
         if (next != null && next.start() <= live.ticks()) {
             NEXT.put(level.dimension(), replay(level, live.t, live.seed(), next, live.ticks()));
         }
@@ -399,13 +489,12 @@ public final class Weathers {
         for (WeatherSim.Command c : run.carried()) {
             sim.queue(c);
         }
-        for (var e : com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer())
-                .between(run.start(), t, COMMAND)) {
+        for (var e : logged(level, run.start(), t)) {
             if (e.dimension().equals(level.dimension())) {
                 sim.queue(commandOf(e));
             }
         }
-        long st = WeatherSettings.get().stepTicks;
+        long st = terrain.settings().stepTicks;
         advance(sim, level, Math.floorDiv(t, st) * st);
         return sim;
     }
@@ -420,7 +509,7 @@ public final class Weathers {
         WeatherSim live = SIMS.get(level.dimension());
         WeatherRuns runs = RUNS.get(level.dimension());
         WeatherRuns.Start run = runs == null ? null : runs.covering(t);
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = live == null ? settings(level) : live.t.settings();
         if (live == null || run == null || t - run.start() > runTicks(s) + spinup(s)) {
             return null; // the far future isn't written yet: no run covers it
         }
@@ -468,7 +557,7 @@ public final class Weathers {
      * Gives a command to the live model (applied before its next step, handed over by the stepping thread) and logs it
      * for replays. Server thread; {@code c.gameTime()} is the level's game time now.
      */
-    static void command(ServerLevel level, WeatherSim.Command c) {
+    public static void command(ServerLevel level, WeatherSim.Command c) {
         if (SIMS.get(level.dimension()) == null) {
             return;
         }
@@ -487,6 +576,16 @@ public final class Weathers {
                         java.util.Optional.empty(), data));
     }
 
+    /** The weather commands logged between two game ticks (and those logged under the LOTR port's old id). */
+    private static List<com.porcupinestudios.ringbearer.api.history.HistoryEntry> logged(Level level, long from, long to) {
+        var log = com.porcupinestudios.ringbearer.api.history.HistoryLog.get(level.getServer());
+        List<com.porcupinestudios.ringbearer.api.history.HistoryEntry> out = new java.util.ArrayList<>(
+                log.between(from, to, LEGACY_COMMAND));
+        out.addAll(log.between(from, to, COMMAND));
+        out.sort(java.util.Comparator.comparingLong(com.porcupinestudios.ringbearer.api.history.HistoryEntry::gameTime));
+        return out;
+    }
+
     private static WeatherSim.Command commandOf(com.porcupinestudios.ringbearer.api.history.HistoryEntry e) {
         var d = e.data();
         Storm storm = d.contains("storm") ? Storm.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, d.get("storm"))
@@ -495,9 +594,36 @@ public final class Weathers {
                 d.getDouble("value"));
     }
 
+    /** Reads the storm walls sent by commands up to game tick {@code upTo} from the history log. */
+    private static void loadForced(ServerLevel level, long upTo) {
+        List<StormWalls.Forced> out = new java.util.ArrayList<>();
+        for (var e : logged(level, Long.MIN_VALUE, upTo)) {
+            if (e.dimension().equals(level.dimension()) && "storm_wall".equals(e.data().getString("kind"))) {
+                out.add(new StormWalls.Forced(e.gameTime(), e.data().getDouble("x")));
+            }
+        }
+        FORCED.put(level.dimension(), List.copyOf(out));
+    }
+
+    /**
+     * Sends a storm wall (a highstorm) from {@code originX} now, besides the schedule's: logged in the world history,
+     * so replays and time travellers see it. Server thread.
+     */
+    public static void sendStormWall(ServerLevel level, double originX) {
+        command(level, new WeatherSim.Command(level.getGameTime(), "storm_wall", null, originX, 0, 0));
+        List<StormWalls.Forced> now = new java.util.ArrayList<>(FORCED.getOrDefault(level.dimension(), List.of()));
+        now.add(new StormWalls.Forced(level.getGameTime(), originX));
+        FORCED.put(level.dimension(), List.copyOf(now));
+    }
+
     /** The world was rolled back to {@code toTime}: the weather goes back with it. */
     private static void rewind(com.porcupinestudios.ringbearer.api.history.HistoryRewindEvent event) {
         PAST.clear();
+        for (ServerLevel level : event.server().getAllLevels()) {
+            if (FORCED.containsKey(level.dimension())) {
+                loadForced(level, event.toTime());
+            }
+        }
         INBOX.clear(); // commands given after the tick rewound to are gone with it
         for (ServerLevel level : event.server().getAllLevels()) {
             WeatherSim live = SIMS.get(level.dimension());
@@ -543,7 +669,7 @@ public final class Weathers {
             return live.snapshot();
         }
         long t = when.getAsLong();
-        long st = WeatherSettings.get().stepTicks;
+        long st = live.t.settings().stepTicks;
         long target = Math.floorDiv(t, st) * st;
         WeatherSim past = PAST.get(id);
         if (PAST_BUSY.putIfAbsent(id, true) == null) {
@@ -583,7 +709,7 @@ public final class Weathers {
         if (sim == null) {
             return;
         }
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = sim.t.settings();
         long time = level.getGameTime();
         long target = Math.floorDiv(time, s.stepTicks) * s.stepTicks;
         if (sim.ticks() < target && BUSY.putIfAbsent(level.dimension(), true) == null) {
@@ -592,7 +718,7 @@ public final class Weathers {
                     .whenComplete((v, e) -> {
                         BUSY.remove(level.dimension());
                         if (e != null) {
-                            LotrPort.LOG.error("[weather] a weather step failed", e);
+                            RingBearerApi.LOG.error("[weather] a weather step failed", e);
                         }
                     });
         }
@@ -611,10 +737,24 @@ public final class Weathers {
             if (sky) {
                 PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, p.getX(), p.getZ())));
             }
+            long when = com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p).orElse(level.getGameTime());
             LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), LocalWeather.at(snap, p.getX(), p.getY(),
-                    p.getZ(), MiddleEarthMap.get().seaLevel(), level.getGameTime(), blizzardBoost(level, p.blockPosition(), s)));
+                    p.getZ(), sim.t.map.seaLevel(), level.getGameTime(), blizzardBoost(level, p.blockPosition(), s)));
+            List<StormWalls.Passage> walls = s.stormWalls == null ? List.of()
+                    : stormWalls(level, p.getX(), p.getZ(), when);
+            StormWalls.Passage wall = walls.isEmpty() ? null : walls.get(0);
+            float ahead = -1;
+            for (StormWalls.Passage wp : walls) {
+                if (wp.distance() > 0 && (ahead < 0 || wp.distance() < ahead)) {
+                    ahead = (float) wp.distance();
+                }
+            }
+            if (wall != null) {
+                w = StormWalls.apply(s.stormWalls, wall, w);
+            }
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
-                    w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard()));
+                    w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard(),
+                    wall == null ? 0 : (float) wall.intensity(), ahead));
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
                 strike(level, p);
             }
@@ -626,7 +766,7 @@ public final class Weathers {
      * temperature, less or plus the seasonal swing, larger inland) and its humidity, every {@code step}-th cell.
      */
     public static WeatherNet.Climate climate(Terrain t, int step) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = t.settings();
         int nx = (t.nx + step - 1) / step;
         int nz = (t.nz + step - 1) / step;
         byte[] w = new byte[nx * nz];
@@ -670,112 +810,5 @@ public final class Weathers {
             bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             level.addFreshEntity(bolt);
         }
-    }
-
-    private static void commands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("lotr_weather")
-                .executes(ctx -> {
-                    ServerLevel level = ctx.getSource().getLevel();
-                    var pos = ctx.getSource().getPosition();
-                    if (SIMS.get(level.dimension()) == null) {
-                        ctx.getSource().sendFailure(Component.literal(simulated(level)
-                                ? "The weather model is still being built." : "No simulated weather here."));
-                        return 0;
-                    }
-                    LocalWeather w = at(level, pos.x, pos.y, pos.z);
-                    double speed = Math.hypot(w.windU(), w.windV());
-                    double from = (Math.toDegrees(Math.atan2(-w.windU(), w.windV())) + 360) % 360;
-                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(
-                            "%.1f C, wind %.0f m/s from %s, cloud %d%%, rain %.1f mm/h%s%s; %d storms",
-                            w.temperature(), speed, compass(from), Math.round(w.cloud() * 100), w.rain(),
-                            w.thunder() > 0 ? ", thunder" : "", (w.dust() > 0.2 ? ", dust" : "") + (w.ash() > 0.1
-                                    ? ", ash" : "") + (w.fog() > 0.2 ? ", fog" : ""),
-                            SIMS.get(level.dimension()).snapshot().storms().size())), false);
-                    return 1;
-                })
-                .then(Commands.literal("storm").requires(src -> src.hasPermission(2))
-                        .then(Commands.argument("depth", DoubleArgumentType.doubleArg(2, 40))
-                                .executes(ctx -> storm(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "depth"), 0, 0))
-                                .then(Commands.argument("east", DoubleArgumentType.doubleArg())
-                                        .then(Commands.argument("south", DoubleArgumentType.doubleArg())
-                                                .executes(ctx -> storm(ctx.getSource(),
-                                                        DoubleArgumentType.getDouble(ctx, "depth"),
-                                                        DoubleArgumentType.getDouble(ctx, "east"),
-                                                        DoubleArgumentType.getDouble(ctx, "south")))))))
-                .then(Commands.literal("thunderstorm").requires(src -> src.hasPermission(2))
-                        .executes(ctx -> thunderstorm(ctx.getSource(), 0, 0))
-                        .then(Commands.argument("east", DoubleArgumentType.doubleArg())
-                                .then(Commands.argument("south", DoubleArgumentType.doubleArg())
-                                        .executes(ctx -> thunderstorm(ctx.getSource(),
-                                                DoubleArgumentType.getDouble(ctx, "east"),
-                                                DoubleArgumentType.getDouble(ctx, "south"))))))
-                .then(Commands.literal("darkness").requires(src -> src.hasPermission(2))
-                        .executes(ctx -> darkness(ctx.getSource(), WeatherSettings.get().darknessDays))
-                        .then(Commands.argument("days", DoubleArgumentType.doubleArg(0, 100))
-                                .executes(ctx -> darkness(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "days")))))
-                .then(Commands.literal("clear").requires(src -> src.hasPermission(2)).executes(ctx -> {
-                    WeatherSim sim = SIMS.get(ctx.getSource().getLevel().dimension());
-                    if (sim == null) {
-                        return 0;
-                    }
-                    var pos = ctx.getSource().getPosition();
-                    ServerLevel lv = ctx.getSource().getLevel();
-                    int n = (int) sim.snapshot().storms().stream()
-                            .filter(st -> Math.hypot(st.x - pos.x, st.z - pos.z) < 30000).count();
-                    command(lv, new WeatherSim.Command(lv.getGameTime(), "clear", null, pos.x, pos.z, 30000));
-                    ctx.getSource().sendSuccess(() -> Component.literal(n + " storms taken away."), true);
-                    return Math.max(1, n);
-                })));
-    }
-
-    /**
-     * The Darkness out of Mordor for {@code days} game days (0 ends it): Orodruin pours out ash and a wind from the
-     * east carries it west over Gondor and Rohan, as before the siege of Minas Tirith.
-     */
-    private static int darkness(net.minecraft.commands.CommandSourceStack src, double days) {
-        WeatherSim sim = SIMS.get(src.getLevel().dimension());
-        if (sim == null) {
-            src.sendFailure(Component.literal("No simulated weather here."));
-            return 0;
-        }
-        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "darkness", null, 0, 0, days));
-        src.sendSuccess(() -> Component.literal(days <= 0 ? "The Darkness out of Mordor is lifting."
-                : "A Darkness comes out of Mordor for " + days + " days."), true);
-        return 1;
-    }
-
-    /** A low of {@code depth} hPa, {@code east, south} blocks from the command's position. */
-    private static int storm(net.minecraft.commands.CommandSourceStack src, double depth, double east, double south) {
-        WeatherSim sim = SIMS.get(src.getLevel().dimension());
-        if (sim == null) {
-            return 0;
-        }
-        var pos = src.getPosition();
-        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "storm",
-                new Storm(Storm.CYCLONE, pos.x + east, pos.z + south, 9000, depth, 0, 0, 1, 0, 0), 0, 0, 0));
-        src.sendSuccess(() -> Component.literal("A low of " + depth + " hPa is centred "
-                + (east == 0 && south == 0 ? "here." : (int) east + " east, " + (int) south + " south.")), true);
-        return 1;
-    }
-
-    /** A thunderstorm {@code east, south} blocks from the command's position. */
-    private static int thunderstorm(net.minecraft.commands.CommandSourceStack src, double east, double south) {
-        WeatherSim sim = SIMS.get(src.getLevel().dimension());
-        if (sim == null) {
-            return 0;
-        }
-        var pos = src.getPosition();
-        command(src.getLevel(), new WeatherSim.Command(src.getLevel().getGameTime(), "storm",
-                new Storm(Storm.THUNDERSTORM, pos.x + east, pos.z + south, WeatherSettings.get().convectionRadius, 1,
-                        0.5, 4, 1, 0, 0), 0, 0, 0));
-        src.sendSuccess(() -> Component.literal("A thunderstorm builds "
-                + (east == 0 && south == 0 ? "overhead." : (int) east + " east, " + (int) south + " south.")), true);
-        return 1;
-    }
-
-    private static String compass(double from) {
-        String[] names = { "the north", "the north-east", "the east", "the south-east", "the south", "the south-west",
-                "the west", "the north-west" };
-        return names[(int) Math.round(from / 45) % 8];
     }
 }

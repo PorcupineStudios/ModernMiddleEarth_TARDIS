@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.weather;
+package com.porcupinestudios.ringbearer.api.weather;
 
 /**
  * The weather at one place, read from the model's {@link WeatherSim.Snapshot} (docs/plans/weather.md, "What players
@@ -21,14 +21,21 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
     public static final LocalWeather CLEAR = new LocalWeather(0, 0, 0, 0, 0, 15, 0, 0, 0, 0);
 
     /**
-     * How much of a blizzard: falling snow (season/Seasons.snows) or, below {@code blowing_snow_below}, snow lifted
+     * Whether precipitation at a temperature (C) and rate (mm/h) falls as snow. By default below 0.5 C, or up to 2.5 C
+     * while light (under 1 mm/h); the LOTR port sets its seasons' rule ({@code season/Seasons.snows}).
+     */
+    public static volatile java.util.function.BiPredicate<Double, Double> snows =
+            (t, rate) -> t < 0.5 || t < 2.5 && rate < 1.0;
+
+    /**
+     * How much of a blizzard: falling snow ({@link #snows}) or, below {@code blowing_snow_below}, snow lifted
      * off the ground, driven by wind from {@code blizzard_wind} to full at {@code blizzard_full} m/s; times
      * {@code boost} (the Misty Mountains', Forodwaith's: {@code blizzard_boost}). Pure, for tests.
      */
     public static float blizzard(double temp, double rain, double speed, double boost, WeatherSettings s) {
         double windK = Math.clamp((speed * Math.sqrt(boost) - s.blizzardWind) / (s.blizzardFull - s.blizzardWind), 0, 1);
         windK = windK * windK * (3 - 2 * windK);
-        double falling = rain > 0.05 && com.porcupinestudios.lotrport.season.Seasons.snows(temp, rain)
+        double falling = rain > 0.05 && snows.test(temp, rain)
                 ? Math.min(1, 0.45 + rain / 2) : 0;
         double blowing = temp < s.blowingBelow ? Math.min(0.7, (s.blowingBelow - temp) / 10 + 0.3) : 0;
         return (float) Math.clamp(windK * Math.max(falling, blowing) * boost, 0, 1);
@@ -45,8 +52,8 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
 
     /** The model's temperature (C) at a block: the cell's, carried to this height by the lapse rate. */
     public static double temperature(WeatherSim.Snapshot snap, double x, double y, double z, double seaLevel) {
-        WeatherSettings s = WeatherSettings.get();
         Terrain t = snap.t();
+        WeatherSettings s = t.settings();
         double ground = t.sample(t.height, x, z);
         double here = Math.max(0, y - seaLevel) * s.verticalScale;
         return t.sample(snap.temp(), x, z) - s.lapse * (here - ground) / 1000;
@@ -62,8 +69,8 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         if (snap == null) {
             return CLEAR;
         }
-        WeatherSettings s = WeatherSettings.get();
         Terrain t = snap.t();
+        WeatherSettings s = t.settings();
         // the wind near the ground: the model's, turned and scaled by the ridges, passes and hollows here
         // high up, the air is the free flow over the ranges, not the blocked air of the valleys: a summit stands in it
         double above = Math.max(0, y - seaLevel) * s.verticalScale;
@@ -73,7 +80,7 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         double fv = snap.freeV() == null ? 0 : t.sample(snap.freeV(), x, z) * s.freeWindGain;
         double bu = t.sample(snap.u(), x, z) + (fu - t.sample(snap.u(), x, z)) * free;
         double bv = t.sample(snap.v(), x, z) + (fv - t.sample(snap.v(), x, z)) * free;
-        double[] near = TerrainWind.apply(TerrainWind.ground(x, z), bu, bv, s);
+        double[] near = TerrainWind.apply(TerrainWind.ground(t, x, z), bu, bv, s);
         float u = (float) near[0];
         float v = (float) near[1];
         float r = t.sample(snap.rain(), x, z);
@@ -105,8 +112,8 @@ public record LocalWeather(float rain, float thunder, float windU, float windV, 
         if (snap == null) {
             return false;
         }
-        WeatherSettings s = WeatherSettings.get();
         Terrain t = snap.t();
+        WeatherSettings s = t.settings();
         float r = t.sample(snap.rain(), x, z);
         if (r <= s.rainThreshold / (1 + s.detailStrength * 1.4)) {
             return false;
