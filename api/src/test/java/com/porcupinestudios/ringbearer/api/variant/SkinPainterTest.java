@@ -77,6 +77,56 @@ class SkinPainterTest {
         assertTrue(lum(a[20 * w + 23]) > lum(a[31 * w + 23]), "top edge lit, bottom shaded");
     }
 
+    /** The six faces of a box laid out like vanilla's, each with where it sits in the model. */
+    private static List<UvFace> box(int u, int v, float x, float y, float z, int w, int h, int d) {
+        List<UvFace> laid = BoxUv.faces(u, v, w, h, d, true);
+        List<UvFace> out = new ArrayList<>();
+        for (int i = 0; i < laid.size(); i++) {
+            UvFace f = laid.get(i);
+            UvFace.Placement at = switch (i) {
+                case 0, 1 -> new UvFace.Placement(x, i == 0 ? y : y + h, z, x + w, i == 0 ? y : y + h, z + d, false);
+                case 2 -> new UvFace.Placement(x + w, y, z, x + w, y + h, z + d, false);
+                case 3 -> new UvFace.Placement(x, y, z, x + w, y + h, z, false);
+                case 4 -> new UvFace.Placement(x, y, z, x, y + h, z + d, true);
+                default -> new UvFace.Placement(x, y, z + d, x + w, y + h, z + d, false);
+            };
+            out.add(new UvFace(f.x0(), f.y0(), f.x1(), f.y1(), f.facing(), true, at));
+        }
+        return out;
+    }
+
+    private static boolean darkIn(int[] px, int w, int x0, int y0, int x1, int y1) {
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                if ((px[y * w + x] & 0xFF) < 40) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Test
+    void snoutsGetAVentAndTheEyesGoOnTheSkull() {
+        int w = 64;
+        int h = 32;
+        int[] src = flat(w, h, 0xFFE0A0A0);
+        FacePass face = new FacePass("#000000", Optional.empty(), 0.42f, 0.28f, 0.76f, 0.2f, 6);
+        // a pig: 8x8 head, a 4x3 snout in front of its lower half
+        List<UvFace> pig = new ArrayList<>(box(0, 0, -4, -4, -8, 8, 8, 8));
+        pig.addAll(box(16, 16, -2, 0, -9, 4, 3, 1));
+        int[] a = new SkinRecipe(List.of(face), List.of()).paint(w, h, src, pig, 1);
+        assertTrue(darkIn(a, w, 8, 8, 16, 12), "eyes on the skull above the snout");
+        assertTrue(!darkIn(a, w, 8, 12, 16, 16), "nothing painted behind the snout");
+        assertTrue(darkIn(a, w, 17, 17, 21, 20), "the snout is a vent");
+        // a horse: the mouth covers the head's whole front, so the eyes go on the head's sides, near the front
+        List<UvFace> horse = new ArrayList<>(box(0, 0, -3, -5, -2, 6, 6, 8));
+        horse.addAll(box(32, 0, -2, -5, -8, 4, 5, 6));
+        int[] b = new SkinRecipe(List.of(face), List.of()).paint(w, h, src, horse, 1);
+        assertTrue(!darkIn(b, w, 8, 8, 14, 14), "no eyes on the hidden front");
+        assertTrue(darkIn(b, w, 0, 8, 8, 14) && darkIn(b, w, 14, 8, 22, 14), "an eye on each side");
+    }
+
     private static int lum(int c) {
         return (c >> 16 & 0xFF) + (c >> 8 & 0xFF) + (c & 0xFF);
     }

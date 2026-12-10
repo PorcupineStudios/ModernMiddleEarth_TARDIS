@@ -15,12 +15,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -114,12 +116,29 @@ public final class MobVariants {
         MobVariant variant = definition(id).orElseThrow();
         applyStats(entity, id, variant);
         entity.setHealth(entity.getMaxHealth());
+        if (variant.behaviour().shedsArmour()) {
+            shedArmour(entity);
+        }
         if (entity instanceof Mob mob) {
             VariantGoals.install(mob, variant);
             mob.setTarget(null);
         }
         NeoForge.EVENT_BUS.post(new MobVariantChangedEvent(entity, before, mark));
         return true;
+    }
+
+    /** Drops everything worn in an armour slot (humanoid armour, horse and wolf armour) at the mob's feet. */
+    private static void shedArmour(LivingEntity entity) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (!slot.isArmor()) {
+                continue;
+            }
+            ItemStack worn = entity.getItemBySlot(slot);
+            if (!worn.isEmpty()) {
+                entity.setItemSlot(slot, ItemStack.EMPTY);
+                entity.spawnAtLocation(worn);
+            }
+        }
     }
 
     /** Takes the mark off (server side). Goals removed by "fearless" come back when the mob is next loaded. */

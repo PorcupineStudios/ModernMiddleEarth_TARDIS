@@ -10,7 +10,8 @@
     "hostile": true,
     "attack_damage": 3,
     "attack_per_health": 0.15,
-    "converts_on_kill": true
+    "converts_on_kill": true,
+    "sheds_armour": true
   },
   "immune_to": "#tardis_rb:cyber_immune",
   "weakness": {"items": "#tardis_rb:cyber_weakness", "multiplier": 3},

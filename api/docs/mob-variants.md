@@ -17,7 +17,7 @@ entity type, so vanilla, LOTR and other mods' mobs all get one with no art and n
 `tint` (brightness onto a 3-colour ramp, `head_contrast` flattens the head into a helmet), `wear` (brushed streaks,
 grime low on side faces), `plates` (seams on big non-head faces), `tubes` (cables down long thin side faces),
 `bevel` (9-slice frame that grows with the face), `rivets` (corners, rows on wide faces; never on the head),
-`face` (eyes, teardrops, mouth on the head's biggest front face, anchored by fractions). New kinds:
+`face` (eyes, teardrops, mouth on the head's biggest front face that isn't a snout, anchored by fractions). New kinds:
 `SkinPasses.register("modid:name", codec)`. New 3D part kinds: `VariantParts.register(kind, builder)` (client).
 Preview without a game: `SkinPreviewTest` with `VARIANT_PREVIEW_OUT`, `VARIANT_PREVIEW_JAR` (a jar with vanilla
 assets, e.g. `api/build/moddev/artifacts/*client-extra*.jar`) and `VARIANT_PREVIEW_RECIPE` set.
@@ -37,6 +37,12 @@ reload.
 - Renderers that don't draw through a `Model` call `VariantSkins.skinFor(entity, texture, key, draw, head)` with a
   callback that draws their body into the capture (LOTR's `RigRenderer` does). LOTR's creature and mount models
   (lion, giraffe) go through the normal path; `ModelHeads` finds their head in the model's name map.
+- Snouts: `ModelCapture` keeps each head face's 3D bounds (`UvFace.Placement`). A smaller head front face standing out
+  in front of another is a snout (pig, wolf, horse mouth, villager nose): it gets a vent grille, and the eyes go on
+  the skull above it, or on the skull's sides when the snout hides the whole front (horses). Before this the eyes
+  could land on noses (Kayla, 2026-12-10).
+- `sheds_armour` (behaviour): worn armour, horse and wolf armour drop off when marked (Cyber: on; Kayla 2026-12-10).
+  Armour a Cyber mob picks up later is still plated by the mixin below.
 - Armour is plated too (`HumanoidArmorLayerVariantMixin`: the layer's render keeps the wearer for the draw call).
 - Names hook `Entity.getName` (not `getTypeName`): LOTR's NPCs override the type name without calling up.
 - Open (2026-12-10): LOTR bears and trolls are marked and named but their skin isn't swapped: their draw never reaches

@@ -9,10 +9,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -55,6 +59,17 @@ public final class CyberTests {
         helper.assertTrue(MobVariants.get(cow).isNone(), "mark cleared");
         helper.assertTrue(cow.getAttributeValue(Attributes.ARMOR) == armour, "armour back");
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void armourFallsOffOnConversion(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        helper.assertTrue(MobVariants.apply(zombie, CYBER, 1), "zombie accepted the mark");
+        helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "chestplate came off");
+        helper.assertFalse(zombie.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty(), "weapon kept");
+        helper.succeedWhen(() -> helper.assertItemEntityPresent(Items.IRON_CHESTPLATE, new BlockPos(2, 2, 2), 3));
     }
 
     @GameTest(template = EMPTY)

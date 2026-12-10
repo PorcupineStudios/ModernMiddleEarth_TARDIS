@@ -62,6 +62,8 @@ A new kind of detail is a new pass type registered in code, then used by any rec
 - **Conversion**: a mob or NPC killed by a Cyber mob gets back up as its Cyber version (players never).
 - Stats from data: armour, knockback resistance, speed; immune to drowning and poison (damage type tag).
 - Weakness: gold (item tag `tardis_rb:cyber_weakness`), as in the show.
+- Armour: worn armour falls off on conversion; only the built-in plating (+6) protects them (Kayla, 2026-12-10).
+- Faces: snouts get a vent grille, the eyes sit on the skull above the snout or on the head's sides (horses).
 - Spawning: only from Cyber sources (the `/variant` command now; outposts or events later); a natural spawn chance
   exists in data and is 0. Kayla's choice decides this (decision asked 2026-12-10).
 - Bosses and players can't be marked (entity tag `ringbearer_api:variant_immune`).

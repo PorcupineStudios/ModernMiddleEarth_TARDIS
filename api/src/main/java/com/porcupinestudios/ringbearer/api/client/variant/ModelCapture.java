@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  * rendered again on its own with its rotation zeroed, so its faces are marked and its front is known.
  */
 final class ModelCapture implements VertexConsumer {
-    private record Quad(float u0, float v0, float u1, float v1, float nx, float ny, float nz) {}
+    private record Quad(float u0, float v0, float u1, float v1, float nx, float ny, float nz, UvFace.Placement at) {}
 
     private final List<Quad> quads = new ArrayList<>();
     private int count;
@@ -31,6 +31,10 @@ final class ModelCapture implements VertexConsumer {
     private float nx;
     private float ny;
     private float nz;
+    private final float[] px = new float[4];
+    private final float[] py = new float[4];
+    private final float[] pz = new float[4];
+    private final float[] pu = new float[4];
 
     private ModelCapture() {}
 
@@ -73,7 +77,8 @@ final class ModelCapture implements VertexConsumer {
             // model space has y pointing down: a face whose normal points to -y is a top face
             Facing facing = q.ny < -0.7f ? Facing.TOP : q.ny > 0.7f ? Facing.BOTTOM
                     : head && q.nz < -0.7f ? Facing.FRONT : Facing.SIDE;
-            out.putIfAbsent(x0 + "," + y0 + "," + x1 + "," + y1, new UvFace(x0, y0, x1, y1, facing, head));
+            out.putIfAbsent(x0 + "," + y0 + "," + x1 + "," + y1,
+                    new UvFace(x0, y0, x1, y1, facing, head, head ? q.at : null));
         }
     }
 
@@ -81,7 +86,7 @@ final class ModelCapture implements VertexConsumer {
         if (count == 4) {
             float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (len > 0) {
-                quads.add(new Quad(minU, minV, maxU, maxV, nx / len, ny / len, nz / len));
+                quads.add(new Quad(minU, minV, maxU, maxV, nx / len, ny / len, nz / len, placement()));
             }
         }
         count = 0;
@@ -94,11 +99,39 @@ final class ModelCapture implements VertexConsumer {
         nz = 0;
     }
 
+    /** The quad's bounds, and whether its front-most corner (least z) is on its low-u edge. */
+    private UvFace.Placement placement() {
+        float x0 = Float.MAX_VALUE;
+        float y0 = Float.MAX_VALUE;
+        float z0 = Float.MAX_VALUE;
+        float x1 = -Float.MAX_VALUE;
+        float y1 = -Float.MAX_VALUE;
+        float z1 = -Float.MAX_VALUE;
+        int front = 0;
+        for (int i = 0; i < 4; i++) {
+            x0 = Math.min(x0, px[i]);
+            y0 = Math.min(y0, py[i]);
+            x1 = Math.max(x1, px[i]);
+            y1 = Math.max(y1, py[i]);
+            z1 = Math.max(z1, pz[i]);
+            if (pz[i] < z0) {
+                z0 = pz[i];
+                front = i;
+            }
+        }
+        boolean low = Math.abs(pu[front] - minU) <= Math.abs(pu[front] - maxU);
+        return new UvFace.Placement(x0, y0, z0, x1, y1, z1, low);
+    }
+
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
         if (count == 4 || count == 0) {
             flush();
         }
+        px[count] = x;
+        py[count] = y;
+        pz[count] = z;
+        pu[count] = 0;
         count++;
         return this;
     }
@@ -110,6 +143,9 @@ final class ModelCapture implements VertexConsumer {
 
     @Override
     public VertexConsumer setUv(float u, float v) {
+        if (count > 0) {
+            pu[count - 1] = u;
+        }
         minU = Math.min(minU, u);
         minV = Math.min(minV, v);
         maxU = Math.max(maxU, u);
