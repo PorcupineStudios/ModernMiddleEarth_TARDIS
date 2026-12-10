@@ -347,5 +347,26 @@
     "move_charge": 2,
     "corridor_charge": 1,
     "reach": 60
+  },
+  "energy": {
+    "_comment": "Kayla 2026-12-09: costs are energy. Flight burns kinetic (from SU) and makes per_kinetic artron for each kinetic burned plus per_second while flying. Rifts open near players; a landed TARDIS with tardis_rb:rift_scoop within reach draws absorb_per_second from one.",
+    "artron": {
+      "per_kinetic": 0.5,
+      "per_second": 1
+    },
+    "rift": {
+      "enabled": true,
+      "dimensions": [],
+      "spawn_interval": 1200,
+      "spawn_chance": 0.05,
+      "spawn_min": 48,
+      "spawn_max": 160,
+      "max_near": 1,
+      "energy_min": 200,
+      "energy_max": 800,
+      "lifetime": 72000,
+      "reach": 12,
+      "absorb_per_second": 5
+    }
   }
 }

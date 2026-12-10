@@ -125,7 +125,7 @@ public final class ArchitectScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatableWithFallback("tardis_rb.architect.reset", "Reset"),
                 b -> take(view)).bounds(x + w / 2 + 2, 62, w / 2 - 2, 18).build());
         Button apply = addRenderableWidget(Button.builder(Component.translatableWithFallback(
-                "tardis_rb.architect.apply", "Apply (%s charge)", cost()), b -> apply())
+                "tardis_rb.architect.apply", "Apply (%s %s)", cost(), view.energy()), b -> apply())
                 .bounds(x, 84, w, 20).build());
         apply.active = changed() && bad.isEmpty() && loose.isEmpty() && cost() <= view.charge();
         int y = buyTop();
@@ -521,8 +521,8 @@ public final class ArchitectScreen extends Screen {
         g.fill(x, 0, x + 1, height, 0xFF3A5A7A);
         g.drawString(font, title, 6, 8, INK, false);
         g.drawString(font, view.name(), x + 8, 8, BRASS, false);
-        g.drawString(font, Component.translatableWithFallback("tardis_rb.architect.charge", "Charge: %s",
-                view.charge()), x + 8, 22, INK, false);
+        g.drawString(font, Component.translatableWithFallback("tardis_rb.architect.charge", "%s: %s",
+                view.energy(), view.charge()), x + 8, 22, INK, false);
         g.drawString(font, Component.translatableWithFallback("tardis_rb.architect.buy_title", "Buy a room"),
                 x + 8, buyTop() - 12, BRASS, false);
         int y = buyTop();

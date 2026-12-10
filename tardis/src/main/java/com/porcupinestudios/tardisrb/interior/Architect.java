@@ -307,7 +307,8 @@ public final class Architect {
         if (!problems.isEmpty()) {
             return new Repairs.Outcome(Optional.of(problems.get(0)));
         }
-        Optional<Component> unpaid = Repairs.pay(t, new Cost(List.of(), charge(s, p), List.of()), player);
+        Optional<Component> unpaid = Repairs.pay(t, Cost.of(TardisContent.tuning().architect().energy(), charge(s, p)),
+                player);
         if (unpaid.isPresent()) {
             return new Repairs.Outcome(unpaid);
         }

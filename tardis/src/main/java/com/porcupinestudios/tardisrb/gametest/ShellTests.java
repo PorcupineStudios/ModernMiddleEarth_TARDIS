@@ -61,6 +61,7 @@ public final class ShellTests {
         Interiors.build(level, origin, create);
         t.applyRepair(TardisRB.id("rooms_1"), TardisContent.repair(TardisRB.id("rooms_1")).orElseThrow());
         t.addCharge(100);
+        FlightReady.energy(t);
         RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
         var added = Rooms.add(level, origin, t, LIBRARY, Optional.of(player));
         helper.assertTrue(added.done(), "library: " + added.problem().map(c -> c.getString()).orElse(""));
@@ -110,6 +111,7 @@ public final class ShellTests {
         helper.assertTrue(Rooms.cap(t) == 5, "room cap " + Rooms.cap(t));
         for (ResourceLocation id : new ResourceLocation[] {HANGAR, HANGAR, LIBRARY, CLOSET}) {
             t.addCharge(1000);
+            FlightReady.energy(t);
             RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(id).orElseThrow().cost()));
             var added = Rooms.add(level, origin, t, id, Optional.of(player));
             helper.assertTrue(added.done(), id + ": " + added.problem().map(c -> c.getString()).orElse(""));

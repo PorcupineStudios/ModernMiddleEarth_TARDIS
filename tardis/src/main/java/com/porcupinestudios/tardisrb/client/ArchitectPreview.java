@@ -78,11 +78,13 @@ public final class ArchitectPreview {
                 Interiors.ensure(server, t);
                 for (String room : new String[] {"library", "shell_closet", "shell_hangar"}) {
                     t.addCharge(1000);
+                    t.setEnergy(com.porcupinestudios.tardisrb.progression.Energy.ARTRON, 100_000);
                     var out = Rooms.add(server, t, TardisRB.id(room), Optional.empty());
                     TardisRB.LOG.info("Architect preview: {} {}", room, out.problem().map(c -> c.getString())
                             .orElse("added"));
                 }
                 t.addCharge(1000);
+                t.setEnergy(com.porcupinestudios.tardisrb.progression.Energy.ARTRON, 100_000);
                 Interiors.enter(p, t);
             });
             case 140 -> server(ArchitectNet::open);

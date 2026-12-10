@@ -11,6 +11,7 @@ import com.porcupinestudios.tardisrb.interior.Rooms;
 import com.porcupinestudios.tardisrb.progression.ArchitectTuning;
 import com.porcupinestudios.tardisrb.progression.Cost;
 import com.porcupinestudios.tardisrb.progression.Room;
+import com.porcupinestudios.tardisrb.progression.Energy;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Unlocks;
 import com.porcupinestudios.tardisrb.repair.Repairs;
@@ -174,7 +175,8 @@ public final class ArchitectNet {
             buy.add(new BuyView(e.getKey(), roomName(e.getKey()), costText(cost), why, f[0], f[1]));
         }
         ArchitectTuning a = TardisContent.tuning().architect();
-        return new View(t.name(), g.reach(), a.moveCharge(), a.corridorCharge(), t.charge(), reserved, ports, rooms,
+        return new View(t.name(), g.reach(), a.moveCharge(), a.corridorCharge(), t.energy(a.energy()),
+                Energy.nameOf(a.energy()), reserved, ports, rooms,
                 tiles, buy, message);
     }
 
@@ -195,15 +197,7 @@ public final class ArchitectNet {
     }
 
     private static String costText(Cost cost) {
-        List<String> parts = new ArrayList<>();
-        for (Cost.ItemCost c : cost.items()) {
-            var items = c.ingredient().getItems();
-            parts.add(c.count() + " " + (items.length > 0 ? items[0].getHoverName().getString() : "?"));
-        }
-        if (cost.charge() > 0) {
-            parts.add(cost.charge() + " charge");
-        }
-        return String.join(", ", parts);
+        return Repairs.describe(cost);
     }
 
     // ------------------------------------------------------------------ payloads
@@ -258,7 +252,7 @@ public final class ArchitectNet {
      * console room's cells and the ports (x, z, facing as 2D data value) as flat int lists, the rooms, the corridor
      * tiles (x, z pairs), the rooms to buy and a message.
      */
-    public record View(String name, int reach, int moveCharge, int corridorCharge, long charge, List<Integer> reserved,
+    public record View(String name, int reach, int moveCharge, int corridorCharge, long charge, String energy, List<Integer> reserved,
             List<Integer> ports, List<RoomView> rooms, List<Integer> tiles, List<BuyView> buy, String message)
             implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(TardisRB.id("architect_view"));
@@ -268,6 +262,7 @@ public final class ArchitectNet {
             b.writeVarInt(v.moveCharge);
             b.writeVarInt(v.corridorCharge);
             b.writeVarLong(v.charge);
+            b.writeUtf(v.energy);
             writeInts(b, v.reserved);
             writeInts(b, v.ports);
             b.writeVarInt(v.rooms.size());
@@ -282,6 +277,7 @@ public final class ArchitectNet {
             int move = b.readVarInt();
             int corridor = b.readVarInt();
             long charge = b.readVarLong();
+            String energy = b.readUtf();
             List<Integer> reserved = readInts(b);
             List<Integer> ports = readInts(b);
             int n = b.readVarInt();
@@ -295,7 +291,7 @@ public final class ArchitectNet {
             for (int i = 0; i < m; i++) {
                 buy.add(BuyView.read(b));
             }
-            return new View(name, reach, move, corridor, charge, reserved, ports, rooms, tiles, buy, b.readUtf());
+            return new View(name, reach, move, corridor, charge, energy, reserved, ports, rooms, tiles, buy, b.readUtf());
         });
 
         @Override

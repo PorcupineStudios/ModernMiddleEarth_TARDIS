@@ -2,13 +2,8 @@
   "subsystem": "tardis_rb:scanner",
   "level": 2,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:chronon_lens"
-        },
-        "count": 2
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 400
+    }
   }
 }

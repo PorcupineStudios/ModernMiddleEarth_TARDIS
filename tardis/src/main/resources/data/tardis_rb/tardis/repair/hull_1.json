@@ -2,13 +2,8 @@
   "subsystem": "tardis_rb:hull",
   "level": 1,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:hull_plate"
-        },
-        "count": 1
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 80
+    }
   }
 }

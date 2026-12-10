@@ -3,14 +3,8 @@
     "tardis_rb:artron_theory"
   ],
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:chronon_lens"
-        },
-        "count": 2
-      }
-    ],
-    "charge": 50
+    "power": {
+      "tardis_rb:artron": 200
+    }
   }
 }

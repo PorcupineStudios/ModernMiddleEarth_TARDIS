@@ -5,15 +5,9 @@
     "depth": 33
   },
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "tag": "c:storage_blocks/iron"
-        },
-        "count": 8
-      }
-    ],
-    "charge": 150
+    "power": {
+      "tardis_rb:artron": 400
+    }
   },
   "requirements": {
     "type": "tardis_rb:subsystem_level",

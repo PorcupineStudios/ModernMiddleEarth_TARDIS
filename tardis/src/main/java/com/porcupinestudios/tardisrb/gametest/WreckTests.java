@@ -123,6 +123,7 @@ public final class WreckTests {
                 "navigation repair");
         helper.assertFalse(Flight.hop(server, t, target, Optional.empty()).done(), "hopped with no charge");
         t.addCharge(100);
+        FlightReady.energy(t);
         long before = t.charge();
         Flight.Outcome far = Flight.hop(server, t, target.offset(5000, 0, 0), Optional.empty());
         helper.assertFalse(far.done(), "hopped beyond its range");

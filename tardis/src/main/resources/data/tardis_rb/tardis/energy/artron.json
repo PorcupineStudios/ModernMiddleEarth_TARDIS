@@ -1,0 +1,7 @@
+{
+  "name": "Artron",
+  "colour": 15769648,
+  "cap_stat": "artron_cap",
+  "order": 1,
+  "_comment": "The TARDIS makes it while flying (tuning energy.artron). Pays repairs, research, rooms and the Architect."
+}

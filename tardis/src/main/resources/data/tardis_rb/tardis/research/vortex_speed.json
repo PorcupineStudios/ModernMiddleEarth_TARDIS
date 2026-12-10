@@ -5,20 +5,9 @@
   "levels": [
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:temporal_circuit"
-            },
-            "count": 2
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 250
+        }
       },
       "stats": {
         "vortex_speed": 0.25
@@ -26,20 +15,9 @@
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:temporal_circuit"
-            },
-            "count": 3
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 600
+        }
       },
       "stats": {
         "vortex_speed": 0.25
@@ -47,20 +25,9 @@
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:temporal_circuit"
-            },
-            "count": 5
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 1200
+        }
       },
       "stats": {
         "vortex_speed": 0.25

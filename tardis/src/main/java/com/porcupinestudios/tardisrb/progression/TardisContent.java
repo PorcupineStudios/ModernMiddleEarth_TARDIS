@@ -50,9 +50,10 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
     public static final String SYSTEM = "system";
     public static final String WORMHOLE = "wormhole";
     public static final String STATION = "station";
+    public static final String ENERGY = "energy";
     public static final List<String> FOLDERS =
             List.of(SUBSYSTEM, STAGE, MILESTONE, REPAIR, RESEARCH, FEATURE, COST, TUNING, LOOK, ROOM,
-            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE, STATION);
+            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE, STATION, ENERGY);
     /** The look file for the police box. */
     public static final ResourceLocation EXTERIOR_LOOK = ResourceLocation.fromNamespaceAndPath("tardis_rb", "exterior");
     /** The tuning file that counts; others in the folder are ignored. */
@@ -70,10 +71,11 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             Map<ResourceLocation, Room> rooms, Map<ResourceLocation, Destination> destinations,
             Map<ResourceLocation, Control> controls, Map<ResourceLocation, SkyLink> skies,
             Map<ResourceLocation, SystemFile> systems, Map<ResourceLocation, WormholeExit> wormholes,
-            Map<ResourceLocation, Station> stations, List<String> problems, int generation) {
+            Map<ResourceLocation, Station> stations, Map<ResourceLocation, Energy> energies,
+            List<String> problems, int generation) {
         static final Snapshot EMPTY = new Snapshot(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
                 Map.of(), Tuning.DEFAULT, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-                List.of(), 0);
+                Map.of(), List.of(), 0);
 
         public Look exteriorLook() {
             return looks.getOrDefault(EXTERIOR_LOOK, Look.NONE);
@@ -178,7 +180,15 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
         Map<ResourceLocation, Repair> repairs = parse(files, REPAIR, Repair.CODEC, problems);
         Map<ResourceLocation, Research> research = parse(files, RESEARCH, Research.CODEC, problems);
         Map<ResourceLocation, Feature> features = parse(files, FEATURE, Feature.CODEC, problems);
+        Map<ResourceLocation, Energy> energies = parse(files, ENERGY, Energy.CODEC, problems);
         Map<ResourceLocation, Cost> costs = parse(files, COST, Cost.CODEC, problems);
+        costs.entrySet().removeIf(e -> {
+            String bad = unknownEnergy(e.getValue(), energies);
+            if (bad != null) {
+                problems.add("cost " + e.getKey() + ": " + bad);
+            }
+            return bad != null;
+        });
         Tuning tuning = parse(files, TUNING, Tuning.CODEC, problems).getOrDefault(MAIN_TUNING, Tuning.DEFAULT);
         Map<ResourceLocation, Look> looks = parse(files, LOOK, Look.CODEC, problems);
         Map<ResourceLocation, Room> rooms = parse(files, ROOM, Room.CODEC, problems);
@@ -227,7 +237,7 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             String bad = s == null ? "unknown subsystem " + r.subsystem()
                     : r.level() > s.maxLevel() ? "level " + r.level() + " is above " + r.subsystem() + "'s max "
                             + s.maxLevel()
-                    : missingCost(r.cost(), costs);
+                    : missingCost(r.cost(), costs, energies);
             if (bad != null) {
                 problems.add("repair " + e.getKey() + ": " + bad);
             }
@@ -246,9 +256,9 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             return bad != null;
         });
         research.entrySet().removeIf(e -> {
-            String bad = missingCost(e.getValue().cost(), costs);
+            String bad = missingCost(e.getValue().cost(), costs, energies);
             for (Research.Level l : e.getValue().levels()) {
-                bad = bad != null ? bad : missingCost(l.cost(), costs);
+                bad = bad != null ? bad : missingCost(l.cost(), costs, energies);
             }
             if (bad != null) {
                 problems.add("research " + e.getKey() + ": " + bad);
@@ -265,7 +275,7 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             return bad != null;
         });
         rooms.entrySet().removeIf(e -> {
-            String bad = missingCost(e.getValue().cost(), costs);
+            String bad = missingCost(e.getValue().cost(), costs, energies);
             if (bad != null) {
                 problems.add("room " + e.getKey() + ": " + bad);
             }
@@ -275,7 +285,7 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
         return new Snapshot(Map.copyOf(subsystems), Map.copyOf(stages), Map.copyOf(milestones), Map.copyOf(repairs),
                 Map.copyOf(research), Map.copyOf(features), Map.copyOf(costs), tuning, Map.copyOf(looks), Map.copyOf(rooms),
                 Map.copyOf(destinations), Map.copyOf(controls), Map.copyOf(skies), Map.copyOf(systems), Map.copyOf(wormholes),
-                Map.copyOf(stations), List.copyOf(problems),
+                Map.copyOf(stations), Map.copyOf(energies), List.copyOf(problems),
                 generation);
     }
 
@@ -300,8 +310,19 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
         return null;
     }
 
-    private static String missingCost(Either<ResourceLocation, Cost> ref, Map<ResourceLocation, Cost> costs) {
-        return ref.left().filter(id -> !costs.containsKey(id)).map(id -> "unknown cost " + id).orElse(null);
+    private static String missingCost(Either<ResourceLocation, Cost> ref, Map<ResourceLocation, Cost> costs,
+            Map<ResourceLocation, Energy> energies) {
+        return ref.left().filter(id -> !costs.containsKey(id)).map(id -> "unknown cost " + id)
+                .orElse(ref.right().map(c -> unknownEnergy(c, energies)).orElse(null));
+    }
+
+    /** A cost naming an energy no file defines (none defined at all: anything goes, for tests with partial data). */
+    private static String unknownEnergy(Cost c, Map<ResourceLocation, Energy> energies) {
+        if (energies.isEmpty()) {
+            return null;
+        }
+        return c.needs().keySet().stream().filter(k -> !energies.containsKey(k)).findFirst()
+                .map(k -> "unknown energy " + k).orElse(null);
     }
 
     /** Drops nodes with unknown parents, nodes in a loop, and nodes that need a dropped node, until none are left. */

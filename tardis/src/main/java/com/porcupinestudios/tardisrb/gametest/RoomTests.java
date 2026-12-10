@@ -57,6 +57,7 @@ public final class RoomTests {
         t.applyRepair(repairId, repair);
         helper.assertTrue(Rooms.cap(t) == 2, "room cap after rooms_1 is " + Rooms.cap(t) + ", expected 2");
         t.addCharge(100);
+        FlightReady.energy(t);
         RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
         var added = Rooms.add(level, origin, t, LIBRARY, Optional.of(player));
         helper.assertTrue(added.done(), "library: " + added.problem().map(c -> c.getString()).orElse(""));
@@ -161,6 +162,7 @@ public final class RoomTests {
 
         t.applyRepair(TardisRB.id("rooms_1"), TardisContent.repair(TardisRB.id("rooms_1")).orElseThrow());
         t.addCharge(100);
+        FlightReady.energy(t);
         RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
         helper.assertTrue(Rooms.add(level, origin, t, LIBRARY, Optional.of(player)).done(), "no library");
         BlockPos shelf = Rooms.placement(server, origin, t.rooms().get(0)).orElseThrow().at(1, 1, 2);

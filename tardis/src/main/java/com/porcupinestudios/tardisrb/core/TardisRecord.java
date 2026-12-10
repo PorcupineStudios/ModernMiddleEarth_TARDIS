@@ -35,7 +35,9 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class TardisRecord {
     /** Save format version; {@link TardisManager} migrates older records on load. */
-    public static final int DATA_VERSION = 1;
+    private static final ResourceLocation KINETIC = ResourceLocation.fromNamespaceAndPath("tardis_rb", "kinetic");
+    /** 2 (2026-12-10): the old single {@code charge} store moved into the kinetic energy store. */
+    public static final int DATA_VERSION = 2;
 
     private static final Codec<Set<ResourceLocation>> ID_SET =
             ResourceLocation.CODEC.listOf().xmap(l -> new LinkedHashSet<>(l), s -> List.copyOf(s));
@@ -140,12 +142,14 @@ public final class TardisRecord {
 
     /** Fields beyond the first 16: rooms, and the level of each multi-level research node (absent = 1 if done). */
     private record Extra(List<PlacedRoom> rooms, Map<ResourceLocation, Integer> researchLevels,
-            List<Cell> corridors) {
+            List<Cell> corridors, Map<ResourceLocation, Long> energy) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 PlacedRoom.CODEC.listOf().optionalFieldOf("rooms", List.of()).forGetter(Extra::rooms),
                 Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("research_levels", Map.of())
                         .forGetter(Extra::researchLevels),
-                Cell.CODEC.listOf().optionalFieldOf("corridors", List.of()).forGetter(Extra::corridors))
+                Cell.CODEC.listOf().optionalFieldOf("corridors", List.of()).forGetter(Extra::corridors),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG).optionalFieldOf("energy", Map.of())
+                        .forGetter(Extra::energy))
                 .apply(i, Extra::new));
     }
 
@@ -154,9 +158,15 @@ public final class TardisRecord {
                 p.getFirst().rooms.addAll(p.getSecond().rooms());
                 p.getFirst().researchLevels.putAll(p.getSecond().researchLevels());
                 p.getFirst().corridors.addAll(p.getSecond().corridors());
+                p.getFirst().energy.putAll(p.getSecond().energy());
+                // data version 1: the single charge store becomes kinetic energy
+                if (p.getFirst().charge > 0) {
+                    p.getFirst().energy.merge(KINETIC, p.getFirst().charge, Long::sum);
+                    p.getFirst().charge = 0;
+                }
                 return p.getFirst();
             }, r -> Pair.of(r, new Extra(List.copyOf(r.rooms), Map.copyOf(r.researchLevels),
-                    List.copyOf(r.corridors))))
+                    List.copyOf(r.corridors), Map.copyOf(r.energy))))
             .codec();
 
     private final UUID id;
@@ -182,6 +192,8 @@ public final class TardisRecord {
     private final Map<ResourceLocation, Integer> researchLevels = new LinkedHashMap<>();
     /** The Architect's corridor tiles. */
     private final Set<Cell> corridors = new LinkedHashSet<>();
+    /** Energy by kind ({@code progression/Energy}); kinetic is what the old {@code charge} was. */
+    private final Map<ResourceLocation, Long> energy = new LinkedHashMap<>();
 
     /** Goes up on every change; caches compare it. Not saved. */
     private int revision;
@@ -296,8 +308,19 @@ public final class TardisRecord {
         return researching;
     }
 
+    /** Kinetic energy (what flight drains); the name is from before there were several energies. */
     public long charge() {
-        return charge;
+        return energy(KINETIC);
+    }
+
+    /** How much of an energy it holds. */
+    public long energy(ResourceLocation kind) {
+        return energy.getOrDefault(kind, 0L);
+    }
+
+    /** Every energy store, by kind. */
+    public Map<ResourceLocation, Long> energies() {
+        return Collections.unmodifiableMap(energy);
     }
 
     public Optional<GlobalPos> location() {
@@ -502,28 +525,46 @@ public final class TardisRecord {
         }
     }
 
-    /** Adds charge up to the current cap; returns how much was stored. */
+    /** Adds kinetic energy up to its cap; returns how much was stored. */
     public long addCharge(long amount) {
-        long room = Math.max(0, Unlocks.chargeCap(this) - charge);
+        return addEnergy(KINETIC, amount);
+    }
+
+    /** Takes kinetic energy if there is enough. */
+    public boolean useCharge(long amount) {
+        return useEnergy(KINETIC, amount);
+    }
+
+    /** Adds energy up to that kind's cap ({@code Unlocks.energyCap}); returns how much was stored. */
+    public long addEnergy(ResourceLocation kind, long amount) {
+        long have = energy(kind);
+        long room = Math.max(0, Unlocks.energyCap(this, kind) - have);
         long added = Math.max(0, Math.min(amount, room));
         if (added > 0) {
-            charge += added;
+            energy.put(kind, have + added);
             changed();
         }
         return added;
     }
 
-    /** Takes charge if there is enough. */
-    public boolean useCharge(long amount) {
+    /** Takes energy if there is enough. */
+    public boolean useEnergy(ResourceLocation kind, long amount) {
         if (amount <= 0) {
             return true;
         }
-        if (charge < amount) {
+        long have = energy(kind);
+        if (have < amount) {
             return false;
         }
-        charge -= amount;
+        energy.put(kind, have - amount);
         changed();
         return true;
+    }
+
+    /** Sets an energy store outright (commands, tests), kept between 0 and its cap. */
+    public void setEnergy(ResourceLocation kind, long amount) {
+        energy.put(kind, Math.max(0, Math.min(amount, Unlocks.energyCap(this, kind))));
+        changed();
     }
 
     private static void setOrClear(Map<ResourceLocation, Integer> map, ResourceLocation key, int value) {

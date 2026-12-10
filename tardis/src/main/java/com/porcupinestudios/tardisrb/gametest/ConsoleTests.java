@@ -111,6 +111,8 @@ public final class ConsoleTests {
         helper.assertTrue(ConsoleControls.axisValue(console, 'x') == 10, "memory slot 4 didn't load X +10");
 
         t.addCharge(100);
+
+        FlightReady.energy(t);
         BlockPos target = new BlockPos(from.getX() + 10, helper.getLevel().getHeight(
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.getX() + 10, from.getZ()), from.getZ());
         ConsoleBlockEntity.Shown demat = find(shown, "demat_lever").get();
@@ -124,6 +126,7 @@ public final class ConsoleTests {
 
         // fast return: armed, the next pull of the lever goes back to where it took off from
         t.addCharge(100);
+        FlightReady.energy(t);
         ConsoleControls.use(server, t, console, find(shown, "fast_return").get(), "button", Optional.empty());
         helper.assertTrue(console.state("fast_return") == 1, "the fast return button didn't arm");
         said = ConsoleControls.use(server, t, console, demat, "handle", Optional.empty()).getString();

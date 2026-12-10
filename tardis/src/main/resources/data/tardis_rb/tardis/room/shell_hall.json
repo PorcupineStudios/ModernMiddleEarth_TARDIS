@@ -5,14 +5,8 @@
     "depth": 17
   },
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "tag": "c:ingots/iron"
-        },
-        "count": 24
-      }
-    ],
-    "charge": 60
+    "power": {
+      "tardis_rb:artron": 120
+    }
   }
 }

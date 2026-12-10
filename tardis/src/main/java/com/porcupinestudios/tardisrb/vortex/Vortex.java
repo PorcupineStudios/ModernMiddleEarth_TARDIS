@@ -12,6 +12,7 @@ import com.porcupinestudios.tardisrb.entity.VortexArc;
 import com.porcupinestudios.tardisrb.entity.Wormhole;
 import com.porcupinestudios.tardisrb.flight.Destinations;
 import com.porcupinestudios.tardisrb.flight.Flight;
+import com.porcupinestudios.tardisrb.flight.FlightEnergy;
 import com.porcupinestudios.tardisrb.flight.FreeFlight;
 import com.porcupinestudios.tardisrb.flight.Piloting;
 import com.porcupinestudios.tardisrb.look.Looks;
@@ -355,6 +356,9 @@ public final class Vortex {
         Optional<TardisBody> body = FreeFlight.body(server, tardis);
         keepLoaded(vortex, body.map(TardisBody::position)
                 .orElse(new Vec3(trip.getDouble("lane_x"), LANE_Y, trip.getDouble("progress"))));
+        if (server.getTickCount() % 20 == 0) {
+            FlightEnergy.second(tardis); // the TARDIS makes artron in flight
+        }
         if (body.isPresent() && trip.hasUUID("pilot")) {
             ServerPlayer pilot = server.getPlayerList().getPlayer(trip.getUUID("pilot"));
             trip.remove("pilot");
@@ -502,7 +506,7 @@ public final class Vortex {
             Health.set(tardis, Math.max(Math.min(1, Health.get(tardis)),
                     Health.get(tardis) - TardisContent.tuning().vortex().wormholes().exitDamage()));
         } else {
-            tardis.useCharge(Math.min(tardis.charge(), tripCharge(server, tardis, trip)));
+            FlightEnergy.burn(tardis, tripCharge(server, tardis, trip), true);
         }
         old.ejectPassengers();
         clearTrip(server, tardis, trip, false);

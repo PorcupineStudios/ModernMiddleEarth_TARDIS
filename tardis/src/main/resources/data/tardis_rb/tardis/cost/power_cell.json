@@ -1,16 +1,5 @@
 {
-  "items": [
-    {
-      "ingredient": {
-        "item": "minecraft:copper_block"
-      },
-      "count": 2
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone_block"
-      },
-      "count": 1
-    }
-  ]
+  "power": {
+    "tardis_rb:artron": 150
+  }
 }

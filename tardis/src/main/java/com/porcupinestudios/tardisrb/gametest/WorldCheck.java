@@ -54,6 +54,7 @@ public final class WorldCheck {
         ResourceLocation repairId = TardisRB.id("rooms_1");
         TardisContent.repair(repairId).ifPresent(r -> wreck.applyRepair(repairId, r));
         wreck.addCharge(1000);
+        FlightReady.energy(wreck);
         var out = Rooms.add(server, wreck, TardisRB.id("library"), Optional.empty());
         if (!out.done()) {
             problems.add("library not added: " + out.problem().get().getString());

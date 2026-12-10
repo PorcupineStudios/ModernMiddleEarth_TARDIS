@@ -5,21 +5,10 @@
     "depth": 65
   },
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "tag": "c:storage_blocks/iron"
-        },
-        "count": 24
-      },
-      {
-        "ingredient": {
-          "tag": "c:gems/diamond"
-        },
-        "count": 4
-      }
-    ],
-    "charge": 400
+    "power": {
+      "tardis_rb:artron": 1200,
+      "tardis_rb:rift": 300
+    }
   },
   "requirements": {
     "type": "tardis_rb:subsystem_level",

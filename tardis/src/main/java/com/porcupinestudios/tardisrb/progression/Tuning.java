@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior interior, Damage damage,
         ResearchSpeed research, ConsoleTuning console, DoorTuning door, SpaceTuning space, FreeFlight flight,
         VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel, EngineTuning engine,
-        ArchitectTuning architect) {
+        ArchitectTuning architect, EnergyTuning energy) {
     /**
      * Flying through the time vortex (Aaron 2026-11-09: dematerialising flies the box through the vortex dimension,
      * dodging obstacles, instead of the 1.7.10 button minigame). {@code enabled}: off = trips land at once.
@@ -590,7 +590,7 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
     public static final Tuning DEFAULT = new Tuning(CrashSite.DEFAULT, Hop.DEFAULT, Winder.DEFAULT, Interior.DEFAULT,
             Damage.DEFAULT, ResearchSpeed.DEFAULT, ConsoleTuning.DEFAULT, DoorTuning.DEFAULT, SpaceTuning.DEFAULT,
             FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT, EngineTuning.DEFAULT,
-            ArchitectTuning.DEFAULT);
+            ArchitectTuning.DEFAULT, EnergyTuning.DEFAULT);
 
     public static final Codec<Tuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrashSite.CODEC.optionalFieldOf("crash_site", CrashSite.DEFAULT).forGetter(Tuning::crashSite),
@@ -608,7 +608,8 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
             TimeTravelTuning.CODEC.optionalFieldOf("time_travel", TimeTravelTuning.DEFAULT)
                     .forGetter(Tuning::timeTravel),
             EngineTuning.CODEC.optionalFieldOf("engine", EngineTuning.DEFAULT).forGetter(Tuning::engine),
-            ArchitectTuning.CODEC.optionalFieldOf("architect", ArchitectTuning.DEFAULT).forGetter(Tuning::architect))
+            ArchitectTuning.CODEC.optionalFieldOf("architect", ArchitectTuning.DEFAULT).forGetter(Tuning::architect),
+            EnergyTuning.CODEC.optionalFieldOf("energy", EnergyTuning.DEFAULT).forGetter(Tuning::energy))
             .apply(i, Tuning::new));
 
     /**

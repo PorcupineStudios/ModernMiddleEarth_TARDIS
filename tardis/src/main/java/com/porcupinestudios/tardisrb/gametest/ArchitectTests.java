@@ -58,6 +58,7 @@ public final class ArchitectTests {
             t.applyRepair(TardisRB.id(repair), TardisContent.repair(TardisRB.id(repair)).orElseThrow());
         }
         t.addCharge(1000);
+        FlightReady.energy(t);
         RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
         var added = Rooms.add(level, origin, t, LIBRARY, Optional.of(player));
         helper.assertTrue(added.done(), "library: " + added.problem().map(c -> c.getString()).orElse(""));
