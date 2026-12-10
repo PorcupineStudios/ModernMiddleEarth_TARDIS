@@ -60,11 +60,20 @@ Today a room is a preset template, bought and built at the end of a lower-deck h
 interior is one void dimension with a plot per TARDIS 1024 blocks apart, so there is room to build.
 
 - **Preset rooms** stay as they are: bought from the tree, built along the hallways, counted against the room cap.
-- **Rooms built by hand** (survival, over the void): players build out from a hallway's open end or any wall into
-  the plot's void. See the open question below for how the TARDIS knows about such a room (proposal: a **Room
-  Marker** block placed inside it claims the space it encloses, up to a size from the room cap and upgrades; a
-  claimed room gets the TARDIS's light, air and time layer, a name in the room list, and counts against the cap).
-  Building is limited to the plot (blocks can't be placed past the plot's edge).
+- **Rooms built by hand: empty shells** (Kayla chose 2026-12-09, "Buy an empty shell", then "the shells need to come
+  in varieties with some being quite large to allow real bases and megastructures"): no free building in the void.
+  A shell is a preset room that is a bare box (floor, walls, ceiling, a door to the hallway, the service duct), bought
+  from the tree like any room, then filled and reshaped by hand. Inside a shell everything is the player's own
+  (breakable, not protected); only its outer hull is protected, so the void stays closed.
+  - **Sizes** in data (`tardis/room/shell_*.json`, each a size and a cost, no template needed: the shell is built from
+    its size): e.g. closet 9 x 5 x 9, hall 17 x 9 x 17, hangar 33 x 17 x 33, cavern 65 x 33 x 65, megastructure
+    129 x 65 x 129. The biggest ones sit behind upgrades and cost a lot.
+  - **Placing big rooms**: today slots are a fixed 9 deep along three hallways, which can't hold a 129-block shell.
+    Rooms get placed by their real size instead: each hallway's next room starts where the last one ended, centred on
+    the hallway, and a room too wide for its neighbours is pushed out along a corridor of its own (a spur the shell
+    builds, with the duct in it), so big shells never overlap. The plot (1024 apart) has room for several of the
+    biggest.
+  - A shell's hull can be resized up later (an upgrade that moves its walls out, keeping what is built inside).
 - **Lines between rooms, never teleported**: every room is in the same dimension and joined by real space, so items,
   fluids and energy go by real pipes, belts, chutes and cables. To keep them uninterrupted:
   - Every hallway and preset room gets a **service duct**: a 2-wide, 2-deep channel under the floor along its length,
@@ -87,9 +96,9 @@ interior is one void dimension with a plot per TARDIS 1024 blocks apart, so ther
    stress, and the drive output turns a shaft paid from steam.
 4. **Service ducts**: ducts in the Create room's hallways and the preset room templates, lined up. Done when: a
    duct runs unbroken from the basement to a built preset room.
-5. **Hand-built rooms**: as decided below. Done when: a hand-built room is recognised and a line through the duct
-   reaches it.
+5. **Shells**: shell sizes in data, rooms placed by their real size, shell insides the player's own. Done when: a
+   hangar shell and a small room are bought on one hallway without overlapping, and a block inside the shell can be
+   broken while its hull can't.
 
-## 5. Open question for Kayla
-- How should the TARDIS know about a hand-built room? Proposal: a Room Marker claims it (recommended), or the void
-  is simply free to build with no claim, or a bare preset "shell" room is bought and filled by hand.
+## 5. Decided
+- Hand-built rooms are empty shells bought from the tree, in sizes up to megastructures (Kayla, 2026-12-09).
