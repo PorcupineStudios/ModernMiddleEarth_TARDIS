@@ -1,25 +1,26 @@
 package com.porcupinestudios.tardisrb.interior;
 
-import com.porcupinestudios.tardisrb.progression.TardisContent;
+import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.progression.Room;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -32,9 +33,13 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * Create room's Create blocks. A block is protected while it is the block the console room's or an added room's
  * template put there; what players place themselves stays theirs to break. Players in creative mode can still break
  * them (to build and fix rooms). Explosions leave them standing. On while tuning {@code interior.protect_built}.
+ * Empty shells (2026-12-10): only their hull, the spur corridors and the service ducts' walls are protected, inside is
+ * the players' own. Blocks in the tag {@code tardis_rb:unprotected} (the duct grating, which players lift to lay lines)
+ * never are.
  */
 public final class Protection {
     /** Each template's blocks by local position (air and structure voids left out), read once. */
+    public static final TagKey<Block> UNPROTECTED = TagKey.create(Registries.BLOCK, TardisRB.id("unprotected"));
     private static final Map<ResourceLocation, Map<BlockPos, Block>> TEMPLATES = new HashMap<>();
 
     private Protection() {}
@@ -74,7 +79,7 @@ public final class Protection {
     /** Whether {@code block} at {@code pos} is one a room of the TARDIS there was built with. */
     public static boolean built(ServerLevel level, BlockPos pos, Block block) {
         Tuning.Interior t = TardisContent.tuning().interior();
-        if (!t.protectBuilt() || block == Blocks.AIR) {
+        if (!t.protectBuilt() || block == Blocks.AIR || block.builtInRegistryHolder().is(UNPROTECTED)) {
             return false;
         }
         Optional<TardisRecord> tardis = Interiors.at(level, pos);
@@ -87,32 +92,28 @@ public final class Protection {
     /** {@link #built(ServerLevel, BlockPos, Block)} for the interior of {@code tardis} at {@code origin}. */
     public static boolean built(ServerLevel level, BlockPos origin, TardisRecord tardis, BlockPos pos, Block block) {
         Tuning.Interior t = TardisContent.tuning().interior();
+        if (block.builtInRegistryHolder().is(UNPROTECTED)) {
+            return false;
+        }
         if (block == blocks(level, t.room()).get(pos.subtract(origin.offset(Interiors.roomOffset(level.getServer()))))) {
             return true;
         }
         for (TardisRecord.PlacedRoom placed : tardis.rooms()) {
-            Optional<ResourceLocation> id = TardisContent.room(placed.room()).map(r -> r.template());
-            if (id.isEmpty()) {
+            Optional<Room> room = TardisContent.room(placed.room());
+            Optional<Rooms.Placement> at = Rooms.placement(level.getServer(), origin, placed);
+            if (room.isEmpty() || at.isEmpty()) {
                 continue;
             }
-            Map<BlockPos, Block> room = blocks(level, id.get());
-            int width = level.getServer().getStructureManager().get(id.get()).map(s -> s.getSize().getX()).orElse(0);
-            Rooms.Placement at = Rooms.placement(origin, placed.slot(), width);
-            BlockPos local = StructureTemplate.transform(pos.subtract(at.corner()), Mirror.NONE,
-                    inverse(at.rotation()), BlockPos.ZERO);
-            if (block == room.get(local)) {
+            BlockPos local = at.get().local(pos);
+            if (Rooms.hull(room.get()).blocks().contains(block)
+                    && at.get().hullCell(room.get().shell().isPresent(), local.getX(), local.getY(), local.getZ())) {
+                return true;
+            }
+            if (room.get().template().isPresent() && block == blocks(level, room.get().template().get()).get(local)) {
                 return true;
             }
         }
         return false;
-    }
-
-    private static Rotation inverse(Rotation r) {
-        return switch (r) {
-            case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
-            case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
-            default -> r;
-        };
     }
 
     static Map<BlockPos, Block> blocks(ServerLevel level, ResourceLocation id) {

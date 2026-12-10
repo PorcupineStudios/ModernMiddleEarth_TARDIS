@@ -258,13 +258,15 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * the size of the hallway. (The repair basement is gone, Aaron 2026-11-04: the lower deck will take its place.)
      */
     public record Interior(int plotSpacing, int floorY, ResourceLocation room, BlockPos roomOffset, BlockPos console,
-            BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt) {
+            BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt,
+            Hull hull) {
         static final Interior DEFAULT = new Interior(1024, 64,
                 ResourceLocation.fromNamespaceAndPath("tardis_rb", "interior/console_room_capaldi"),
                 new BlockPos(-15, -4, -15), BlockPos.ZERO, new BlockPos(0, 0, 6), 9,
                 List.of(new Anchor(new BlockPos(-1, -3, -15), new BlockPos(2, -1, -15), Direction.NORTH),
                         new Anchor(new BlockPos(15, -3, -3), new BlockPos(15, -1, 0), Direction.EAST),
-                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false);
+                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false,
+                Hull.DEFAULT);
         static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(64, 1 << 16).optionalFieldOf("plot_spacing", DEFAULT.plotSpacing)
                         .forGetter(Interior::plotSpacing),
@@ -281,7 +283,9 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.BOOL.optionalFieldOf("console_shell", DEFAULT.consoleShell).forGetter(Interior::consoleShell),
                 // whether the blocks the rooms were built with can't be broken (Kayla 2026-12-09, against looting;
                 // interior/Protection)
-                Codec.BOOL.optionalFieldOf("protect_built", DEFAULT.protectBuilt).forGetter(Interior::protectBuilt))
+                Codec.BOOL.optionalFieldOf("protect_built", DEFAULT.protectBuilt).forGetter(Interior::protectBuilt),
+                // what shells, spur corridors and service ducts are built from (docs/plans/engine-room-and-rooms.md)
+                Hull.CODEC.optionalFieldOf("hull", DEFAULT.hull).forGetter(Interior::hull))
                 .apply(i, Interior::new));
 
         /**

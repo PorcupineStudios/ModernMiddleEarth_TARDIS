@@ -100,5 +100,10 @@ interior is one void dimension with a plot per TARDIS 1024 blocks apart, so ther
    hangar shell and a small room are bought on one hallway without overlapping, and a block inside the shell can be
    broken while its hull can't.
 
+## Built (2026-12-10)
+Phases 1-5 are built and each has its GameTest (`EngineTests`, `ShellTests`); notes in `tardis/docs/engine.md` and
+`tardis/docs/shells-and-ducts.md`. Ducts run under every added room (preset ones too) rather than being drawn into
+each template. Not built yet: resizing a shell's hull later.
+
 ## 5. Decided
 - Hand-built rooms are empty shells bought from the tree, in sizes up to megastructures (Kayla, 2026-12-09).

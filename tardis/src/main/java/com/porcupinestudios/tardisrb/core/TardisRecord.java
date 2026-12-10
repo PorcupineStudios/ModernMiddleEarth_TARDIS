@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.NeoForge;
@@ -55,12 +56,35 @@ public final class TardisRecord {
                 .apply(i, ResearchJob::new));
     }
 
-    /** A room added behind the console room; {@code slot} 1 is the first behind it. */
-    public record PlacedRoom(ResourceLocation room, int slot) {
+    /**
+     * A room added along the console room's hallways. {@code slot} counts them (1 is the first). {@code layout} is
+     * where it was built; rooms saved before rooms had real sizes (2026-12-10) have none and stand in their old slot.
+     */
+    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout) {
         static final Codec<PlacedRoom> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("room").forGetter(PlacedRoom::room),
-                Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot))
+                Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot),
+                Layout.CODEC.optionalFieldOf("layout").forGetter(PlacedRoom::layout))
                 .apply(i, PlacedRoom::new));
+
+        public PlacedRoom(ResourceLocation room, int slot) {
+            this(room, slot, Optional.empty());
+        }
+    }
+
+    /**
+     * Where a room stands: on hallway {@code anchor} (an index into the tuning's room anchors), its front wall
+     * {@code along} blocks past the hallway's open end, reached by a corridor {@code spur} blocks long (0 when it
+     * starts where the room before it ended), and its outer {@code size} (width across the hallway, height, depth
+     * along it).
+     */
+    public record Layout(int anchor, int along, int spur, Vec3i size) {
+        static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("anchor").forGetter(Layout::anchor),
+                Codec.INT.fieldOf("along").forGetter(Layout::along),
+                Codec.INT.optionalFieldOf("spur", 0).forGetter(Layout::spur),
+                Vec3i.CODEC.fieldOf("size").forGetter(Layout::size))
+                .apply(i, Layout::new));
     }
 
     /** The first 16 fields (a codec group holds at most 16); {@link #CODEC} adds the rest beside them, flat. */

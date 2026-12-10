@@ -1,0 +1,18 @@
+{
+  "shell": {
+    "width": 9,
+    "height": 5,
+    "depth": 9
+  },
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "tag": "c:ingots/iron"
+        },
+        "count": 8
+      }
+    ],
+    "charge": 20
+  }
+}

@@ -4,8 +4,10 @@ Places the structure in a flat test world at 0,100,0 (its corner) and moves a
 spectator through the views below, taking a screenshot of each. Needs Xvfb, ImageMagick `import`, nbtlib, and the
 GameTest server's world in tardis/run/world (run `:tardis:runGameTestServer` once).
 
-Run from the repo root: python3 tardis/tools/room_shots.py [structure id] [out dir]
+Run from the repo root: python3 tardis/tools/room_shots.py [structure id] [out dir] [rooms]
   default tardis_rb:interior/console_room_create, tardis/tools/create_room/in_game
+  With "rooms", rooms are built along the hallways too (/tardis room_preview: two hangar shells, a library, a closet
+  shell) and a few gratings lifted, and the views are ROOM_VIEWS: the service ducts and the shells.
 """
 import os
 import re
@@ -20,7 +22,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUN = os.path.join(ROOT, "tardis", "run")
 SAVE = os.path.join(RUN, "saves", "room_shots")
 CORNER = (0, 100, 0)
-ROOM_MIN = (-15, -6, -15)   # the Create room's corner from the console block (create_room.ROOM_MIN)
+ROOM_MIN = (-15, -7, -15)   # the Create room's corner from the console block (create_room.ROOM_MIN)
 # name: (x, y, z from the console block's floor, yaw, pitch); yaw 180 looks north, -90 east, 90 west, 0 south
 VIEWS = {
     "door": (0.5, 0.0, 6.8, 180, 2),
@@ -33,9 +35,20 @@ VIEWS = {
     "engine": (0.5, -4.0, 4.6, 180, 8),
     "ports": (-5.5, -3.0, -3.5, 120, 12),
 }
+# with "rooms": the rooms built in turn, gratings lifted (x0, z0, x1, z1 at the deck, y -4) and the views
+ROOMS = ["tardis_rb:shell_hangar", "tardis_rb:shell_hangar", "tardis_rb:library", "tardis_rb:shell_closet"]
+LIFTED = [(-6, -9, -4, -8), (0, -24, 1, -22)]
+ROOM_VIEWS = {
+    "duct": (-5.0, -2.5, -5.5, 180, 48),
+    "hallway": (0.5, -3.0, -6.0, 180, 8),
+    "hangar": (0.5, -3.0, -18.5, 180, 12),
+    "hangar_up": (0.5, 4.0, -18.0, 180, -12),
+    "spur": (13.5, -3.0, -1.0, -90, 6),
+    "closet": (0.5, -3.0, -44.0, 180, 10),
+}
 
 
-def datapack(structure):
+def datapack(structure, rooms=False):
     ox, oy, oz = (CORNER[i] - ROOM_MIN[i] for i in range(3))   # the console block
     fn = os.path.join(SAVE, "datapacks", "shots", "data", "shots", "function")
     os.makedirs(fn, exist_ok=True)
@@ -49,9 +62,16 @@ def datapack(structure):
                       "time set 18000", "forceload add -16 -16 48 48", "schedule function shots:place 60t"],
              "place": ["fill -2 98 -2 34 127 30 air", f"place template {structure} {CORNER[0]} {CORNER[1]} {CORNER[2]}",
                        "gamemode spectator @a", "say SHOTS placed", "schedule function shots:v0 240t"]}
-    names = list(VIEWS)
+    views = ROOM_VIEWS if rooms else VIEWS
+    if rooms:
+        lines["load"][4] = "forceload add -40 -64 96 48"
+        lines["place"][0:2] += [f"tardis room_preview {ox} {oy} {oz} {r}" for r in ROOMS]
+        place = lines["place"]
+        i = place.index("gamemode spectator @a")
+        place[i:i] = [f"fill {ox + a} {oy - 4} {oz + b} {ox + c} {oy - 4} {oz + d} air" for a, b, c, d in LIFTED]
+    names = list(views)
     for i, n in enumerate(names):
-        x, y, z, yaw, pitch = VIEWS[n]
+        x, y, z, yaw, pitch = views[n]
         nxt = [f"schedule function shots:v{i + 1} 140t"] if i + 1 < len(names) else ["say SHOTS done"]
         lines[f"v{i}"] = [f"tp @a {ox + x} {oy + y} {oz + z} {yaw} {pitch}", f"say SHOT {n}"] + nxt
     for name, body in lines.items():
@@ -84,7 +104,7 @@ def main():
     out = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "create_room", "in_game"))
     os.makedirs(out, exist_ok=True)
     save()
-    datapack(structure)
+    datapack(structure, len(sys.argv) > 3 and sys.argv[3] == "rooms")
     xvfb = subprocess.Popen(["Xvfb", ":98", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=":98", LIBGL_ALWAYS_SOFTWARE="1")

@@ -1,0 +1,20 @@
+{
+  "subsystem": "tardis_rb:rooms",
+  "level": 2,
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "item": "tardis_rb:hull_plate"
+        },
+        "count": 3
+      }
+    ],
+    "charge": 200
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:power",
+    "min": 2
+  }
+}

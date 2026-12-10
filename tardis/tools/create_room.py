@@ -35,8 +35,8 @@ sys.path.insert(0, HERE)
 import capaldi as cap  # noqa: E402  (the shared frame: sizes, hull, core, door, nbt)
 
 OUT = os.path.join(HERE, "create_room")
-ROOM_MIN = (-15, -6, -15)   # the Capaldi frame's corner and plan, 2 deeper for the engine's pit
-SIZE = (31, 24, 26)         # 10 blocks taller than the Capaldi room for the dome, 2 deeper for the pit
+ROOM_MIN = (-15, -7, -15)   # the Capaldi frame's corner and plan, 3 deeper for the engine's pit and the ducts
+SIZE = (31, 25, 26)         # 10 blocks taller than the Capaldi room for the dome, 3 deeper for the pit and ducts
 TOP = ROOM_MIN[1] + SIZE[1] - 1   # y 17, the dome's apex
 HX, Z0, Z1 = 9, -10, 7      # the hall: |x| <= 9, -10 <= z <= 7 (walls at x +-10, z -11 and the door wall at z 8)
 PLATFORM = 3                # the console platform: |x|, |z| <= 3 at floor y -1
@@ -56,6 +56,16 @@ PORTS = {                   # block: (where, facing, the run: lane points from t
 RUN = {"fuel_hatch": "create:railway_casing", "water_inlet": "create:copper_casing",
        "steam_outlet": "create:copper_casing", "drive_input": "create:andesite_casing",
        "drive_output": "create:andesite_casing"}
+# the service ducts (docs/plans/engine-room-and-rooms.md): 2 wide and 2 deep under a grating players lift, past
+# every port and out along the middle of each hallway, where every added room carries them on (interior/Rooms)
+DUCTS = [(-8, 8, -9, -8),       # x0, x1, z0, z1: across the north wall, in front of the fuel hatch and water inlet
+         (-8, -7, -9, 6),       # down the west wall, in front of the drive input and steam outlet
+         (7, 8, -9, 6),         # down the east side
+         (5, 6, 5, 6),          # to the drive output
+         (0, 1, -15, -10),      # out along the north hallway
+         (-15, -9, -2, -1),     # the west hallway
+         (9, 15, -2, -1)]       # the east hallway, through the boiler bay
+DUCT = "tardis_rb:duct_grating"
 BAY = (10, 12, -7, 4)       # the boiler bay set into the east wall: x0, x1, z0, z1, up to y 7
 BAY_TOP = 8
 BOILERS = [(11, -5), (11, 2)]
@@ -335,6 +345,7 @@ def build():
             ring = max(abs(x), abs(z)) == PIT + 1
             setb((x, -5, z), BASE if ring else "minecraft:air")
             setb((x, -4, z), FRAME if ring else "minecraft:air")
+    runs = {}
     for name, (at, facing, lane) in PORTS.items():
         run = []
         for (x0, z0), (x1, z1) in zip(lane, lane[1:]):
@@ -342,6 +353,8 @@ def build():
                 for z in range(min(z0, z1), max(z0, z1) + 1):
                     if (x, z) not in run:
                         run.append((x, z))
+        for x, z in run:
+            runs[(x, z)] = RUN[name]
         for x, z in run:                          # flush in the pit floor (Kayla: casings on it "crowd for no
             ring = max(abs(x), abs(z))            # purpose"), then under a grating to the port
             if ring <= PIT:
@@ -354,6 +367,19 @@ def build():
         px, py, pz = at
         setb((px, -4, pz), RUN[name])             # the run comes up into the port
         setb(at, f"tardis_rb:{name}[facing={facing}]")
+    duct = {(x, z) for x0, x1, z0, z1 in DUCTS for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    for x, z in duct:                             # the grating at deck level, 2 deep, a floor under it
+        sides = {d: str((x + dx, z + dz) not in duct and not (x + dx < -15 or x + dx > 15 or z + dz < -15)).lower()
+                 for d, (dx, dz) in DIRS.items()}
+        setb((x, -4, z), "{}[part={},{}]".format(DUCT, (x & 1) + 2 * (z & 1),
+                                                 ",".join(f"{d}={v}" for d, v in sides.items())))
+        setb((x, -5, z), "minecraft:air")
+        setb((x, -6, z), "minecraft:air")
+        setb((x, -7, z), runs.get((x, z), BASE))  # a run from the engine crosses in the duct's floor
+    for x, z in {(x + dx, z + dz) for x, z in duct for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - duct:
+        if -15 <= x <= 15 and z >= -15:
+            for y in (-7, -6, -5):                # the duct's walls; a run there drops into the duct's floor
+                setb((x, y, z), runs.get((x, z), BASE))
     for x in (-1, 0, 1):                          # steps down to the firebox door, south
         setb((x, -4, PIT + 1), STEP.format("south"))
         setb((x, -5, PIT), STEP.format("south"))
@@ -441,8 +467,16 @@ def check(cells):
     for x, z in cap.GRATING:
         assert cells[(x, -1, z)] == "tardis_rb:grille_plate"
     assert cells[ENGINE] == "tardis_rb:engine" and cells[ENGINE_TOP] == "tardis_rb:engine_top"
-    for name, (at, _, _) in PORTS.items():
+    for name, (at, facing, _) in PORTS.items():
         assert cells[at].startswith(f"tardis_rb:{name}"), name
+        dx, dz = DIRS[facing]                     # the duct passes right in front of every port
+        assert cells[(at[0] + dx, -4, at[2] + dz)].startswith(DUCT), f"no duct in front of {name}"
+    for end in json.load(open(os.path.join(cap.SRC, "room_design.json")))["hallway_ends"]:
+        (x0, _, z0), (x1, _, z1) = end["open_end_min"], end["open_end_max"]
+        ducted = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+                  if cells.get((x, -4, z), "").startswith(DUCT)]
+        if len(ducted) != 2:
+            raise SystemExit(f"the {end['facing']} hallway's end has {len(ducted)} duct cells, not 2")
     assert cells[(0, 0, 6)] if (0, 0, 6) in cells else True
     if cells.get((0, -1, 6), "").startswith("minecraft:air") or (0, -1, 6) not in cells:
         raise SystemExit("nothing to stand on at the spawn")

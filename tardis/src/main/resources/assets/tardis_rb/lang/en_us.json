@@ -264,5 +264,14 @@
   "block.tardis_rb.drive_input": "Drive Input",
   "block.tardis_rb.drive_output": "Drive Output",
   "fluid_type.tardis_rb.steam": "Steam",
-  "block.tardis_rb.engine_neck": "TARDIS Steam Column"
+  "block.tardis_rb.engine_neck": "TARDIS Steam Column",
+  "block.tardis_rb.duct_grating": "Duct Grating",
+  "tardis_rb.room.no_space": "There is no space along the hallways for a room this big",
+  "tardis_rb.room_name.tardis_rb.library": "Library",
+  "tardis_rb.room_name.tardis_rb.workshop": "Workshop",
+  "tardis_rb.room_name.tardis_rb.shell_closet": "Empty closet (9 x 5 x 9)",
+  "tardis_rb.room_name.tardis_rb.shell_hall": "Empty hall (17 x 9 x 17)",
+  "tardis_rb.room_name.tardis_rb.shell_hangar": "Empty hangar (33 x 17 x 33)",
+  "tardis_rb.room_name.tardis_rb.shell_cavern": "Empty cavern (65 x 33 x 65)",
+  "tardis_rb.room_name.tardis_rb.shell_megastructure": "Empty megastructure (129 x 65 x 129)"
 }

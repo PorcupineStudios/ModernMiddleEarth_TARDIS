@@ -210,6 +210,20 @@ public final class TardisCommand {
                             ctx.getSource().sendSuccess(() -> Component.literal("Room added."), true);
                             return 1;
                         })))
+                // builds rooms round a console room at pos without a TARDIS or a cost, to see how they lay out
+                .then(Commands.literal("room_preview").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("room", ResourceLocationArgument.id())
+                                .suggests(ids(d -> d.rooms().keySet())).executes(ctx -> {
+                                    var problem = Rooms.preview(ctx.getSource().getLevel(),
+                                            BlockPosArgument.getBlockPos(ctx, "pos"),
+                                            ResourceLocationArgument.getId(ctx, "room"));
+                                    if (problem.isPresent()) {
+                                        ctx.getSource().sendFailure(problem.get());
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Room built."), true);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("research").then(Commands.argument("node", ResourceLocationArgument.id())
                         .suggests(ids(d -> d.research().keySet())).executes(ctx -> {
                             Researching.finish(ctx.getSource().getServer(), mine(ctx),

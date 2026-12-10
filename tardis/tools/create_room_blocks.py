@@ -22,7 +22,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb")
 TEX = os.path.join(ASSETS, "textures", "block", "create_room")
-NAMES = {"exterior_window": "Exterior Window", "catwalk": "Catwalk"}
+NAMES = {"exterior_window": "Exterior Window", "catwalk": "Catwalk", "duct_grating": "Duct Grating"}
 SIZE = {"exterior_window": (3, 2)}
 GONE = ("porthole", "cog_medallion", "firebox", "exterior_window_small")    # blocks Kayla turned down
 
@@ -155,10 +155,11 @@ def catwalk_models(mdir):
     for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         parts.append({"when": {d: "true"}, "apply": dict({"model": "tardis_rb:block/create_room/catwalk_edge"},
                                                          **({"y": y} if y else {}))})
-    with open(os.path.join(ASSETS, "blockstates", "catwalk.json"), "w") as f:
-        json.dump({"multipart": parts}, f, indent=2)
-    with open(os.path.join(ASSETS, "models", "item", "catwalk.json"), "w") as f:
-        json.dump({"parent": "tardis_rb:block/create_room/catwalk_0"}, f, indent=2)
+    for name in ("catwalk", "duct_grating"):   # the service ducts' grating looks the same, but players lift it
+        with open(os.path.join(ASSETS, "blockstates", f"{name}.json"), "w") as f:
+            json.dump({"multipart": parts}, f, indent=2)
+        with open(os.path.join(ASSETS, "models", "item", f"{name}.json"), "w") as f:
+            json.dump({"parent": "tardis_rb:block/create_room/catwalk_0"}, f, indent=2)
 
 
 FACES = ("north", "south", "east", "west", "up", "down")

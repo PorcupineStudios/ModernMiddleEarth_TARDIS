@@ -1,0 +1,35 @@
+{
+  "shell": {
+    "width": 129,
+    "height": 65,
+    "depth": 129
+  },
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "tag": "c:storage_blocks/iron"
+        },
+        "count": 64
+      },
+      {
+        "ingredient": {
+          "tag": "c:gems/diamond"
+        },
+        "count": 16
+      },
+      {
+        "ingredient": {
+          "tag": "c:nether_stars"
+        },
+        "count": 1
+      }
+    ],
+    "charge": 900
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:rooms",
+    "min": 3
+  }
+}

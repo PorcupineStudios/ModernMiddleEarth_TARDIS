@@ -1,0 +1,29 @@
+{
+  "shell": {
+    "width": 65,
+    "height": 33,
+    "depth": 65
+  },
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "tag": "c:storage_blocks/iron"
+        },
+        "count": 24
+      },
+      {
+        "ingredient": {
+          "tag": "c:gems/diamond"
+        },
+        "count": 4
+      }
+    ],
+    "charge": 400
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:rooms",
+    "min": 3
+  }
+}

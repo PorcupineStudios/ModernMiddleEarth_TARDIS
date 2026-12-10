@@ -110,6 +110,15 @@ public final class TardisBlocks {
     public static final DeferredBlock<CatwalkBlock> CATWALK = BLOCKS.register("catwalk",
             () -> new CatwalkBlock(room(0).noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
+    /**
+     * The service ducts' cover (docs/plans/engine-room-and-rooms.md): the catwalk's grate, but players lift it (an
+     * ordinary iron block to break, drops itself) to lay lines in the duct under it; never protected.
+     */
+    public static final DeferredBlock<CatwalkBlock> DUCT_GRATING = BLOCKS.register("duct_grating",
+            () -> new CatwalkBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL)
+                    .strength(2.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion()
+                    .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)
+                    .isRedstoneConductor((s, l, p) -> false)));
     /** The police box's window seen from inside, 3 x 2 panes, showing the world outside it (door/Windows). */
     public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
             () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
@@ -141,7 +150,8 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK, ENGINE,
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK, DUCT_GRATING,
+                ENGINE,
                 FUEL_HATCH, WATER_INLET, STEAM_OUTLET, DRIVE_INPUT, DRIVE_OUTPUT)) {
             ITEMS.registerSimpleBlockItem(b);
         }

@@ -63,7 +63,7 @@ public final class RoomTests {
         helper.assertTrue(t.roomCount() == 2, "room count " + t.roomCount());
         helper.assertTrue(player.getInventory().countItem(Items.BOOK) == 0, "the books weren't taken");
 
-        Rooms.Placement at = Rooms.placement(origin, 1, 9);
+        Rooms.Placement at = Rooms.placement(server, origin, t.rooms().get(0)).orElseThrow();
         helper.assertTrue(level.getBlockState(at.at(1, 1, 2)).is(Blocks.BOOKSHELF), "no shelves in the library");
         for (int x = at.openX(); x < at.openX() + at.width(); x++) {
             for (int y = 1; y <= at.height(); y++) {
@@ -163,7 +163,7 @@ public final class RoomTests {
         t.addCharge(100);
         RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
         helper.assertTrue(Rooms.add(level, origin, t, LIBRARY, Optional.of(player)).done(), "no library");
-        BlockPos shelf = Rooms.placement(origin, 1, 9).at(1, 1, 2);
+        BlockPos shelf = Rooms.placement(server, origin, t.rooms().get(0)).orElseThrow().at(1, 1, 2);
         helper.assertTrue(Protection.built(level, origin, t, shelf, Blocks.BOOKSHELF), "the library's shelves can go");
         helper.succeed();
     }

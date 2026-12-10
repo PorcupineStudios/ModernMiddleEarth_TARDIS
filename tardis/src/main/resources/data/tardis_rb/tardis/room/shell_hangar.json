@@ -1,0 +1,23 @@
+{
+  "shell": {
+    "width": 33,
+    "height": 17,
+    "depth": 33
+  },
+  "cost": {
+    "items": [
+      {
+        "ingredient": {
+          "tag": "c:storage_blocks/iron"
+        },
+        "count": 8
+      }
+    ],
+    "charge": 150
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:rooms",
+    "min": 2
+  }
+}

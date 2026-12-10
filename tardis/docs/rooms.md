@@ -1,14 +1,15 @@
 # TARDIS: rooms
 Read when: adding rooms to the interior, the room cap, room templates (`interior/Rooms`, data `tardis/room/`).
 
-- A room file (`progression/Room`): `template` (structure id), `cost` (inline or a cost id), optional `requirements`.
+- A room file (`progression/Room`): `template` (structure id) or `shell` (an empty box of a size), `cost` (inline or a
+  cost id), optional `requirements`. Shells, real-size placement, spur corridors and ducts: `docs/shells-and-ducts.md`.
   Templates are 9 x 5 x 9 placeholders written by `tools/rooms.py` (library, workshop) until Aaron's builds replace them.
 - `Rooms.add` checks, in order: the room exists, the `tardis_rb:add_room` feature (rooms level 1), the cap, the room's
   requirements; then fires `RoomEvent.Pre` (cancel or change cost), pays (`Repairs.pay`), builds, and records
   `TardisRecord.addRoom` (fires `RoomEvent.Post`) plus a `tardis_rb:room_added` history entry.
 - Cap: the `room_cap` stat (subsystem `rooms` levels: 1, 2, 3, 5), counting the console room. Research `stats` can
   raise it too.
-- Layout (Aaron 2026-11-04, Capaldi room): rooms grow from the open ends of the console room's three lower-deck
+- Layout (Aaron 2026-11-04, Capaldi room; rooms saved before 2026-12-10, which have no `layout`): rooms grow from the open ends of the console room's three lower-deck
   hallways (`interior.room_anchors`: min/max cells + facing; north, east, west). Slot n uses anchor (n-1) % 3 at depth
   (n-1) / 3, `room_step` (9) deeper each time. `Rooms.placement` turns the template so local +z runs along the
   hallway (NORTH = 180, WEST = CW 90, EAST = CCW 90) and lines its local x `openX`..+width (centred) up with the

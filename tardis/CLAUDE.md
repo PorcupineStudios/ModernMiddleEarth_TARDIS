@@ -16,6 +16,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | Police box, interior dimension and plots, crash site, salvage, short hops, Create winder | `docs/wreck-flight.md` |
 | Repair Station, the repair core under the console (`block/RepairCoreBlock`, `client/RepairCoreRenderer`, `core/layout.json`), the basement floor grating, the repair/upgrade tree screen, timed research and stat bonuses, exterior looks, explosion damage | `docs/repair-loop.md` |
 | Adding rooms, the room cap, room templates and layout | `docs/rooms.md` |
+| Empty shells, real-size room placement, spur corridors, service ducts, duct grating | `docs/shells-and-ducts.md` |
 | Dimension travel: destination files, jumps, the console's destination picker | `docs/destinations.md` |
 | The see-through door (Immersive Portals, required), portals for space | `docs/door.md` |
 | Create: Aeronautics / Sable ships beside Immersive Portals and turned gravity (`compat/sable`) | `docs/sable.md` |
