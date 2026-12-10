@@ -562,6 +562,40 @@ public final class RosharRivers {
         return Integer.MIN_VALUE;
     }
 
+    /**
+     * A column at a weir or just below it: how far past the weir's start it lies along the river (the crest runs from 0
+     * to {@link #weirLength()}), its distance from the line and the river's half-width there (with the overhang the
+     * crest is cut to), and the water above and below the weir.
+     */
+    public record Weir(double along, double distance, double half, int upper, int lower) {
+    }
+
+    /** The weir a column is at or just below (within {@code below} blocks past its crest), or null. */
+    public Weir weirNear(double blockX, double blockZ, double below) {
+        for (Near n : near(blockX, blockZ)) {
+            if (n.distance() >= n.width() / 2 + levee) {
+                continue;
+            }
+            River river = rivers.get(n.river());
+            int k = 0;
+            while (k < river.stepS.length && river.stepS[k] <= n.s()) {
+                k++;
+            }
+            if (k == 0) {
+                return null;
+            }
+            double along = n.s() - river.stepS[k - 1];
+            return along <= weirLength + below
+                    ? new Weir(along, n.distance(), n.width() / 2 + spill, river.reach[k - 1], river.reach[k])
+                    : null;
+        }
+        return null;
+    }
+
+    public double weirLength() {
+        return weirLength;
+    }
+
     /** Whether a column's river water is a weir's (where it may fall to the reach below). */
     public boolean weirAt(double blockX, double blockZ) {
         for (Near n : near(blockX, blockZ)) {
