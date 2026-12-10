@@ -73,15 +73,19 @@ public record FacePass(String socket, Optional<String> glow, float eyeRow, float
         if (open >= Math.max(3, s.height() / 3)) {
             face(c, new UvFace(s.x0(), s.y0(), s.x1(), s.y0() + open, Facing.FRONT, true, s.at()), false);
         } else {
-            sideEyes(c, s);
+            sideEyes(c, s, top);
         }
         for (UvFace n : covering) {
             grille(c, n);
         }
     }
 
-    /** One eye on each side of the skull's box, near its front, for heads whose front is all snout (horses). */
-    private void sideEyes(SkinCanvas c, UvFace skull) {
+    /**
+     * One eye on each side of the skull's box, near its front and just above the snout's top, for heads whose front is
+     * mostly snout (horses, llamas). Sized from the side's shorter edge, so a llama's long head-and-neck box doesn't
+     * get a huge eye.
+     */
+    private void sideEyes(SkinCanvas c, UvFace skull, float snoutTop) {
         UvFace.Placement a = skull.at();
         float eps = 1e-3f;
         int dark = SkinMath.parse(socket);
@@ -90,10 +94,11 @@ public record FacePass(String socket, Optional<String> glow, float eyeRow, float
                         && Math.abs(f.at().z0() - a.z0()) < eps && Math.abs(f.at().y0() - a.y0()) < eps
                         && Math.abs(f.at().y1() - a.y1()) < eps)
                 .forEach(f -> {
-                    int sw = Math.max(1, Math.round(f.height() / (float) eyeScale));
-                    int inset = Math.max(1, Math.round(f.width() * 0.25f));
+                    int sw = Math.max(1, Math.round(f.minSide() / (float) eyeScale));
+                    int inset = Math.max(1, Math.round(f.width() * 0.2f));
                     int x = f.at().frontAtLowU() ? f.x0() + inset : f.x1() - inset - sw;
-                    int y = f.y0() + Math.round(f.height() * eyeRow) - sw / 2;
+                    int above = Math.round((snoutTop - a.y0()) / (a.y1() - a.y0()) * f.height());
+                    int y = f.y0() + Math.max(1, above - sw);
                     for (int dy = 0; dy < sw; dy++) {
                         for (int dx = 0; dx < sw; dx++) {
                             c.set(x + dx, y + dy, dark);
