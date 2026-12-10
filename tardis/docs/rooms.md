@@ -23,7 +23,7 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
 - **Create console room** (Kayla 2026-12-09, `tools/create_room.py` -> `structure/interior/console_room_create.nbt`).
   Third version after "nothing blends well. it is VERY repetitive" and "the cartoon art sucks": Create's own
   decorative blocks in one palette (weathered iron walls on an industrial iron base, copper casing trim, railway
-  casing, a copper-tile dome weathering from copper at the rim to verdigris at the crown) and one centrepiece per
+  casing, a dome of waxed copper tiles (waxed so the patina stays as built) grading from copper at the rim to verdigris at the crown) and one centrepiece per
   wall: a 5 x 5 exterior window north, a boiler bay set into the east wall (two copper boilers, fireboxes of iron
   bars over magma, lanterns), the gallery stair west, the door between two 3 x 3 exterior windows south. Gallery of
   grille plate round west, south and east (y 4); its bars join round corners (a bar wherever an 8-neighbour is open
@@ -32,4 +32,4 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
   Not the default yet: tuning `interior.room` = `tardis_rb:interior/console_room_create`. Judge it from real game
   screenshots: `python3 tardis/tools/room_shots.py` (headless client, places the structure in a test world, shots
   in `tools/create_room/in_game/`); the flat renders of `create_room_preview.py` hid how textures sit together.
-  Lessons: Create's brass casing is mostly dark planks (reads as wood stripes); stepped domes can't carry ribs.
+  Lessons: Create's brass casing is mostly dark planks (reads as wood stripes); stepped domes can't carry ribs. Brass bars that would join nothing are left out (a lone post looks like a mistake).

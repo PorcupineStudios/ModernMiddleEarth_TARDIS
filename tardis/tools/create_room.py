@@ -96,12 +96,12 @@ def ceiling(x, z):
 def dome_block(r):
     """Copper that weathers from the rim to the crown."""
     if r >= 9.5:
-        return "create:copper_tiles"
+        return "create:waxed_copper_tiles"
     if r >= 7.0:
-        return "create:exposed_copper_tiles"
+        return "create:waxed_exposed_copper_tiles"
     if r >= 4.5:
-        return "create:weathered_copper_tiles"
-    return "create:oxidized_copper_tiles"
+        return "create:waxed_weathered_copper_tiles"
+    return "create:waxed_oxidized_copper_tiles"
 
 
 def rib(x, z):
@@ -248,10 +248,10 @@ def build():
                     if y in (0, 4) and not corner:
                         s = BRASS
                     else:
-                        s = TRIM if corner else "create:copper_tiles"
+                        s = TRIM if corner else "create:waxed_copper_tiles"
                     setb((x, y, z), s)
                 if not corner:
-                    setb((x, 6, z), "create:copper_tiles")
+                    setb((x, 6, z), "create:waxed_copper_tiles")
         setb((cx, 7, cz), TRIM)                                        # the stack, into the bay's ceiling
         # the firebox: bars over embers, facing the hall
         for y in (-3, -2):
@@ -358,7 +358,19 @@ def build():
 
 
 def connect_bars(cells):
-    """Bars join their neighbours (bars or full blocks), as the game would when placed by hand."""
+    """Bars join their neighbours (bars or full blocks), as the game would when placed by hand. A bar that would join
+    nothing stands alone as a thin post, which looks like a mistake (Kayla, 2026-12-09), so it is left out."""
+    def joins(n):
+        return n.startswith("create:brass_bars") or (n.startswith("create:") and "stairs" not in n) \
+            or n.startswith("tardis_rb:grille")
+    sides = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+    lone = True
+    while lone:
+        lone = [p for p, s in cells.items() if s.startswith("create:brass_bars")
+                and not any(joins(cells.get((p[0] + dx, p[1], p[2] + dz), "minecraft:air")) for dx, dz in sides.values())]
+        for p in lone:
+            print("lone post left out at", p)
+            del cells[p]
     for p, s in list(cells.items()):
         if not s.startswith("create:brass_bars"):
             continue
