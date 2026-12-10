@@ -12,7 +12,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.client.Atmosphere;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;

@@ -61,6 +61,13 @@ public final class SAClient {
         NeoForge.EVENT_BUS.addListener(HighstormSky::fog);
         NeoForge.EVENT_BUS.addListener(HighstormSky::fogColor);
         NeoForge.EVENT_BUS.addListener(HighstormSky::render);
+        NeoForge.EVENT_BUS.addListener(HighstormSky::tick);
+        com.porcupinestudios.ringbearer.api.client.SkyLayers.add(HighstormSky::drawSky);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
+                e.registerBelowAll(HighstormSky.OVERLAY, HighstormSky::overlay));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener(com.porcupinestudios.stormlight.client.highstorm.HighstormLook.RELOAD));
+        com.porcupinestudios.stormlight.compat.dh.DhHighstorm.init();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 net.minecraft.client.renderer.item.ItemProperties.register(
                         com.porcupinestudios.stormlight.weather.Highstorms.SPHERE.get(),

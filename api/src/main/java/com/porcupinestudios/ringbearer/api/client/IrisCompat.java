@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.compat.iris;
+package com.porcupinestudios.ringbearer.api.client;
 
 import java.lang.reflect.Method;
 import net.neoforged.fml.ModList;

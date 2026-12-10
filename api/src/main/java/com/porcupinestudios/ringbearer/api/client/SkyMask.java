@@ -1,4 +1,4 @@
-package com.porcupinestudios.lotrport.client.vfx;
+package com.porcupinestudios.ringbearer.api.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -33,12 +32,13 @@ public final class SkyMask {
     private static TextureTarget target;
     private static boolean have;
     private static Matrix4f savedProj;
+    private static boolean over;
     private static VertexSorting savedSorting;
 
     private SkyMask() {}
 
     /** At the end of the level, under a pack: copies the world's depth. */
-    static void afterLevel(RenderLevelStageEvent event) {
+    public static void afterLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             return;
         }
@@ -67,6 +67,26 @@ public final class SkyMask {
      * {@link #FAR}), additive. False when there is no depth copy this frame (then draw as before).
      */
     public static boolean begin() {
+        return begin(false);
+    }
+
+    /**
+     * Starts drawing masked to the sky with ordinary blending ({@code over}: dark things too, such as a storm's wall,
+     * not only light added): colour is kept premultiplied by its coverage and laid over the frame at {@link #end()}.
+     * To add light within it, use {@link #additive()}.
+     */
+    public static boolean beginOver() {
+        return begin(true);
+    }
+
+    /** Within {@link #beginOver()}: what is drawn next adds light (lightning) without covering what is behind. */
+    public static void additive() {
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
+                GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+    }
+
+    private static boolean begin(boolean over) {
+        SkyMask.over = over;
         if (!have || target == null) {
             return false;
         }
@@ -84,7 +104,13 @@ public final class SkyMask {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        if (over) {
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        } else {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        }
         return true;
     }
 
@@ -97,7 +123,8 @@ public final class SkyMask {
         main.bindWrite(true);
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
+                over ? GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA : GlStateManager.DestFactor.ONE);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
         RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorting.ORTHOGRAPHIC_Z);

@@ -72,7 +72,7 @@ listener; real units). Config `weather.simulated` (COMMON) turns it off.
   opposite the sun, or a light shower here), a bow at 42 degrees round that point, red outside, and a faint second bow
   at 51 with its colours reversed; it eases in and out over seconds. Drawn in the sky pass; under a shader pack
   projected with the sky pass's camera over the finished frame (as the bolts are), only where the sky shows
-  (`client/vfx/SkyMask`: the world's depth copied at the end of the level, before the GUI pass clears it; things drawn
+  (ringbearer_api `client/SkyMask`, moved there 2026-12-10: the world's depth copied at the end of the level, before the GUI pass clears it; things drawn
   at the far plane pass the depth test only on sky pixels), so trees and hills stay in front; the bolts use it too. Data `storm_style.json` `rainbow`; client config `vfx.skyStorms`.
 - **Seas as warm as the land round them** (2026-12-01): the biome map gives every sea vanilla's temperate ocean
   temperature, so the Ice Bay of Forochel was as warm as Belfalas, and the far north got 75 mm of snow in four calm

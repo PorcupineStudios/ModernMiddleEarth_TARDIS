@@ -1,5 +1,6 @@
 package com.porcupinestudios.lotrport.client.vfx;
 
+import com.porcupinestudios.ringbearer.api.client.SkyMask;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
 
 import com.mojang.blaze3d.platform.NativeImage;
@@ -240,7 +241,7 @@ public final class SkyStorms {
             LotrPort.LOG.info("[weather] sky: {} storms in sight, {} towers, {} decks, {} curtains", SEEN.size(),
                     towers.size(), decks.size(), curtains.size());
         }
-        boolean pack = com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse();
+        boolean pack = com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse();
         if (pack) { // packs square a mod's sky colour (Complementary's "custom sky"): give the root
             for (List<float[]> l : List.of(curtains, decks, towers)) {
                 for (float[] q : l) {
@@ -441,7 +442,7 @@ public final class SkyStorms {
             }
         }
         // under a shader pack the pack's fog would hide them: drawn over its frame instead (overlay)
-        if (!com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+        if (!com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse()) {
             RenderSystem.setShaderTexture(0, whiteTex);
             RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                     com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);

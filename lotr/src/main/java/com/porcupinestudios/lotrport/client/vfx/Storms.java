@@ -2,7 +2,7 @@ package com.porcupinestudios.lotrport.client.vfx;
 
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.client.Atmosphere;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.world.level.material.FogType;

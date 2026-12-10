@@ -11,6 +11,9 @@
     "PlayerRespawnMixin",
     "NetherReturnMixin"
   ],
+  "client": [
+    "SkyLayersMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

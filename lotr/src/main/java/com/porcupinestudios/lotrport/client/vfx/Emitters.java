@@ -285,7 +285,7 @@ public final class Emitters {
             RandomSource r, double amount) {
         VfxSpec.Mist mist = spec.mist();
         if (mist == null || mist.packWisps() <= 0 || !LotrClientConfig.VFX_MIST.get()
-                || !com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+                || !com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse()) {
             return;
         }
         float now = VfxPost.mistNow(mist, level);

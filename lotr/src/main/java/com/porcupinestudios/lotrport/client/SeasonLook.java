@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import com.porcupinestudios.lotrport.season.Seasons;
 import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
 import com.porcupinestudios.ringbearer.api.provider.Season;

@@ -38,3 +38,14 @@ in `shelter` (path or prefix*) weaken it. Because it follows from the seed and t
 reloads and replays see the same storms with nothing saved, and `StormWalls.next` / `arrival` give a stormwarden's
 table. Ops can send one (`Weathers.sendStormWall`, logged in the history so replays see it too). Players get
 `wall` (intensity here) and `wallAhead` (blocks to the next coming, within `sight_blocks`) with their local weather.
+
+## Drawing weather in the sky (client)
+- `client/SkyLayers`: draw in vanilla's sky pass, after the sun, moon and stars (a mixin on `LevelRenderer.renderSky`),
+  for worlds that keep vanilla's sky. Things drawn there are covered by the terrain, Distant Horizons' too.
+- `client/IrisCompat.shaderPackInUse()`: whether a shader pack is on (Iris by reflection; moved from the LOTR port).
+- `client/SkyMask` (moved from the LOTR port): under a pack, draw over the finished frame only where the sky shows.
+  `begin()` adds light (lightning, rainbows); `beginOver()` covers too (a dark storm wall), with `additive()` for
+  light on top. Vertices end at `SkyMask.FAR`: in device coordinates, or through the sky pass's projection with its
+  depth row set to `FAR` times its w row (as Roshar's highstorm does).
+- Why not draw in the sky pass under a pack: Complementary lights textured sky as the sun (Roshar's wall came out
+  orange) and fogs bolts away; over the frame it looks as without a pack.

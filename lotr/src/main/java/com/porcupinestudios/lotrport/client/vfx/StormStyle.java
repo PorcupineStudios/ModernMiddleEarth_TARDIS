@@ -7,7 +7,7 @@ import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.client.Atmosphere;
 import com.porcupinestudios.ringbearer.api.client.ClientWeather;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import java.io.Reader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;

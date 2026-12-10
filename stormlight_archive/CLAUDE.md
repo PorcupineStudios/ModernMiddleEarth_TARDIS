@@ -18,7 +18,8 @@ there). Never add a texture without its licence and author.
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
-| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots) |
+| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
+| `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
 | `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
@@ -80,10 +81,17 @@ there). Never add a texture without its licence and author.
   3 hours of storm, 2 of riddens. `Highstorms`: a dropped sphere (`diamond_mark`, component
   `stormlight_archive:stormlight` = the tick its light runs out) under open sky in the storm is infused for
   `sphere_hold_days`; players out in it (open sky, no solid block within `lee_blocks` east at head height) are pushed
-  west and hurt by debris (creative and spectators not). `client/HighstormSky`: the wall coming as a dark curtain with
-  a billowing crest, the storm's close slate fog. `/roshar_weather highstorm` says when the next comes; ops
+  west and hurt by debris (creative and spectators not). `client/HighstormSky`: the wall coming, towering sheets of
+  hard-edged billowing cloud over a dark foot of rain (`client/highstorm/HighstormTextures`, painted at start;
+  previews from `HighstormTexturesTest` in `build/highstorm-preview/`), real heights at real distances; blue lightning
+  lights the masses from within and bolts strike under it, thunder after its real delay; in the storm a close slate
+  fog flaring with lightning. Its look (heights, colours, lightning) is the client resource
+  `assets/stormlight_archive/highstorm/sky.json` (`HighstormLook`). Drawn in the sky pass (the API's `SkyLayers`);
+  within view distance the foot again in the world; under a shader pack over the finished frame where the sky shows
+  (the API's `SkyMask`); with Distant Horizons the foot as boxes among its far terrain (`compat/dh/DhHighstorm`).
+  Dev runs: `-Piris` (pack in `run/shaderpacks`, `run/config/iris.properties`) and `-Pdh`. `/roshar_weather highstorm` says when the next comes; ops
   `highstorm send [blocks_east]`. Film: `devscripts/highstorm_shots.txt`. Not built yet: crem laid by storms, the
-  Weeping, stonegrass and rockbuds closing before a storm, lightning bolts in the wall.
+  Weeping, stonegrass and rockbuds closing before a storm.
 - **No world type** (2026-12-08, `docs/plans/world-structure.md`): Roshar and Shadesmar are always the dimensions
   `stormlight_archive:roshar` and `:shadesmar`, the Overworld stays vanilla. Roshar is a start world of priority 0
   (`world/Realms.register`): it is the start in a pack without the LOTR port, or with the API config

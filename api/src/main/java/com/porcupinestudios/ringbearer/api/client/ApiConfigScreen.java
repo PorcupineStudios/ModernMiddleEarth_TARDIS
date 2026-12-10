@@ -17,5 +17,8 @@ public final class ApiConfigScreen {
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.ringbearer.api.weather.Weathers.clientWind = ClientWeather::wind;
         com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.init();
+        // the world's depth, kept for drawing over a shader pack's frame only where the sky shows (client/SkyMask)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+                net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, SkyMask::afterLevel);
     }
 }

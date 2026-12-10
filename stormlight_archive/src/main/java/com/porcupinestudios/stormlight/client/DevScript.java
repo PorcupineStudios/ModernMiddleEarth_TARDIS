@@ -74,6 +74,7 @@ final class DevScript {
                         });
                     }
                 }
+                case "bolt" -> HighstormSky.devStrike(); // a flash and bolt in the highstorm's wall now
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
                 case "click" -> {
