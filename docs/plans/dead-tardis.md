@@ -61,6 +61,11 @@ styles, dimension systems).
 - The interior dimension gets its own sky (today it borrows the End's): deep blue-black with a slow time-vortex
   swirl and faint stars, so a hole shows the space between moments. Its own `DimensionSpecialEffects`, shader-safe.
 
+## Built
+- 2026-12-10 (PR #242): phase 1 and the model of phase 2: the wreck room, torn hull, breach barriers, the
+  interior sky, the wreck console and its stub controls. Notes: `tardis/docs/dead-tardis.md`. Shots in the project
+  files, `console-redesign/dead-tardis/v2/`. Next: the consciousness (phase 3) picks the wreck style while empty.
+
 ## Phases
 1. The wreck room (structure, from a script like `tools/create_room.py`), torn-edge hole panels and the invisible
    walls behind them, the interior sky. Real game screenshots before anything else.

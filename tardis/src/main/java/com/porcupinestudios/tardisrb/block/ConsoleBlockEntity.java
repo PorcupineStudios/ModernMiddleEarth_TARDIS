@@ -148,7 +148,8 @@ public final class ConsoleBlockEntity extends BlockEntity {
             // a console outside a TARDIS (a test or a placed room) still follows the room tuning (no_shell)
             Map<String, Float> vals = tardis.isEmpty() ? ConsoleControls.roomValues()
                     : ConsoleControls.values(tardis.get());
-            String style = tardis.map(t -> ConsoleStyles.style(t, ConsoleStyles.BODY)).orElse("");
+            String style = tardis.map(t -> ConsoleStyles.style(t, ConsoleStyles.BODY))
+                    .orElse(com.porcupinestudios.tardisrb.progression.TardisContent.tuning().console().style());
             if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)
                     || !style.equals(be.style)) {
                 be.shown = now;

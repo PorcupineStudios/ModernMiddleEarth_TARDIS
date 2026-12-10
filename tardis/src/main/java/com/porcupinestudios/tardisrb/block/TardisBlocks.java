@@ -101,6 +101,14 @@ public final class TardisBlocks {
             () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(6, 0, 6, 10, 16, 10)));
     public static final DeferredBlock<CollisionOnlyBlock> COLLISION_PILLAR = BLOCKS.register("collision_pillar",
             () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(3, 0, 3, 13, 16, 13)));
+    /** Behind a hole in the dead TARDIS's hull: invisible, but nobody walks or falls out through it. */
+    public static final DeferredBlock<CollisionOnlyBlock> BREACH_BARRIER = BLOCKS.register("breach_barrier",
+            () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(0, 0, 0, 16, 16, 16)));
+    /** The dead TARDIS's walls and dome torn open round a hole, and its floor plates torn round a gap. */
+    public static final DeferredBlock<TornHullBlock> TORN_HULL = BLOCKS.register("torn_hull",
+            () -> new TornHullBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<TornHullBlock> TORN_FLOOR = BLOCKS.register("torn_floor",
+            () -> new TornHullBlock(room(0).noOcclusion()));
     public static final DeferredBlock<ConsoleHullBlock> CONSOLE_HULL = BLOCKS.register("console_hull",
             () -> new ConsoleHullBlock(fixed().noOcclusion().noLootTable()));
 

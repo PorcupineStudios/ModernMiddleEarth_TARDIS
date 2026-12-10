@@ -56,11 +56,12 @@ public final class TardisClient {
         }, com.porcupinestudios.tardisrb.engine.EngineFluids.STEAM_TYPE.get());
     }
 
-    /** The time vortex's sky settings (its tunnel is drawn by {@link VortexRenderer}); space's (no clouds). */
+    /** The time vortex's sky settings (its tunnel is drawn by {@link VortexRenderer}); space's (no clouds); the interior's. */
     @SubscribeEvent
     public static void skies(RegisterDimensionSpecialEffectsEvent event) {
         event.register(TardisRB.id("time_vortex"), new VortexRenderer.Effects());
         event.register(TardisRB.id("space"), new SpaceSky());
+        event.register(TardisRB.id("interior"), new InteriorSky());
     }
 
     @SubscribeEvent
