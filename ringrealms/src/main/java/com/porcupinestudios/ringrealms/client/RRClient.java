@@ -29,6 +29,8 @@ public final class RRClient {
         RRNet.clientMarket = RRClient::market;
         RRNet.clientLabels = PlaqueLabelRenderer::accept;
         RRNet.clientBark = BarkBubbles::accept;
+        RRNet.clientPlanHud = PlanHud::accept;
+        PlanHud.register(modBus);
         PlaqueLabelRenderer.register();
         ColonyKey.register(modBus);
     }
@@ -44,7 +46,8 @@ public final class RRClient {
 
     private static void plaque(com.porcupinestudios.ringrealms.net.PlaqueView view) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof PlaqueScreen s && s.plaque().equals(view.plaque())) {
+        if (mc.screen instanceof PlaqueScreen s && (s.plaque().equals(view.plaque())
+                || s.planning() && view.planning())) {
             s.update(view);
         } else {
             mc.setScreen(new PlaqueScreen(view));

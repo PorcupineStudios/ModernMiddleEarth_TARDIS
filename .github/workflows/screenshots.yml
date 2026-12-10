@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p lotr/run
           echo "eula=true" > lotr/run/eula.txt
-          printf 'level-type=lotr_port\\:middle_earth\nonline-mode=false\nlevel-name=middle-earth-check\nmax-tick-time=-1\n' > lotr/run/server.properties
+          printf 'online-mode=false\nlevel-name=middle-earth-check\nmax-tick-time=-1\n' > lotr/run/server.properties
           JAVA_TOOL_OPTIONS="-Dlotr_port.worldcheck=true -Xmx10g" timeout 40m ./gradlew :lotr:runServer --stacktrace \
             > worldcheck.log 2>&1 || echo "world server ended with $?"
           grep -E "\\[worldcheck\\]|WORLDCHECK" worldcheck.log || true
@@ -73,15 +73,8 @@ jobs:
           d['allowCommands'] = nbtlib.Byte(1)
           d['confirmedExperimentalSettings'] = nbtlib.Byte(1)
           d['GameType'] = nbtlib.Int(1)
-          # the server applies Middle-earth to the overworld from server.properties' level-type at start, but level.dat
-          # keeps a flat overworld (Middle-earth as its own dimension): a client opening the copy would make every new
-          # chunk flat. Its overworld becomes the Middle-earth dimension's generator (2026-11-30).
-          import copy
-          dims = d['WorldGenSettings']['dimensions']
-          if 'lotr_port:middle_earth' in dims:
-              dims['minecraft:overworld'] = copy.deepcopy(dims['lotr_port:middle_earth'])
           f.save()
-          print('level.dat: cheats on, creative, experimental settings confirmed, overworld is Middle-earth')
+          print('level.dat: cheats on, creative, experimental settings confirmed (the player is placed in Middle-earth on joining)')
           PY
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\njoinedFirstServer:true\n' > lotr/run/options.txt
           echo '{"initialScreenShown": true}' > lotr/run/config/immersive_portals.json

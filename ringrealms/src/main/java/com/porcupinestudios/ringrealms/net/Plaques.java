@@ -46,8 +46,8 @@ public final class Plaques {
                     .map(f -> new PlaqueView.Points(f.text(), f.has(), f.points())).toList()).orElse(List.of());
             out.add(new PlaqueView.Type(c.key(), c.name(), c.category().toString(), c.description(),
                     c.icon().map(ResourceLocation::toString).orElse(""), c.lock(),
-                    c.reqs().stream().map(r -> new PlaqueView.Req(r.text(), r.ok())).toList(), quality, parts,
-                    optional));
+                    c.reqs().stream().map(r -> new PlaqueView.Req(r.text(), r.ok(), r.fix(), r.at())).toList(),
+                    quality, parts, optional));
         }
         return out;
     }
@@ -77,7 +77,8 @@ public final class Plaques {
         List<PlaqueView.Tab> tabs = tabs(types);
         if (room.isEmpty() && site.isEmpty()) {
             return new PlaqueView(colony.id(), plaque, colony.name, owner, p, "none", "", "", true, List.of(), false,
-                    0, -1, List.of(), List.of(), List.of(), "", tabs, types, levels(), false);
+                    0, -1, List.of(), List.of(), List.of(), "", tabs, types, levels(), false,
+                    colony.planned.getOrDefault(plaque, ""), false);
         }
         int id = room.map(Room::id).orElseGet(() -> site.get().id);
         PlaceControl pc = colony.control(id);
@@ -135,7 +136,17 @@ public final class Plaques {
         return new PlaqueView(colony.id(), plaque, colony.name, owner, p, room.isPresent() ? "room" : "site",
                 Places.name(type, room.isPresent()), pc.name, pc.open, facts, home, fits, pc.maxWorkers, workers,
                 residents, races, Places.typeKey(colony, plaque).orElse(""), tabs, types, levels(),
-                room.isPresent() && com.porcupinestudios.ringrealms.sim.Market.isMarket(room.get().type()));
+                room.isPresent() && com.porcupinestudios.ringrealms.sim.Market.isMarket(room.get().type()), "", false);
+    }
+
+    /**
+     * The screen for planning the plaque in a player's hand: every type measured where they stand
+     * ({@code plaque} is their position, not a plaque).
+     */
+    public static PlaqueView plan(ServerLevel level, Colony colony, BlockPos at) {
+        List<PlaqueView.Type> types = types(level, colony, at);
+        return new PlaqueView(colony.id(), at, colony.name, true, "", "none", "", "", true, List.of(), false, 0, -1,
+                List.of(), List.of(), List.of(), "", tabs(types), types, levels(), false, "", true);
     }
 
     private static String race(ResourceLocation id) {
@@ -157,6 +168,9 @@ public final class Plaques {
             Assign.homes(colony);
             Assign.jobs(colony);
             return null;
+        }
+        if (action.equals("plan_here")) {
+            return com.porcupinestudios.ringrealms.sim.Planning.plan(level, colony, plaque, arg);
         }
         if (action.equals("measure")) {
             if (Places.placeId(colony, plaque).isEmpty()) {

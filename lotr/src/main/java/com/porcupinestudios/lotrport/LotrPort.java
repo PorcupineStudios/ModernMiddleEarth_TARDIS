@@ -40,7 +40,6 @@ import com.porcupinestudios.lotrport.registry.LotrRegistries;
 import com.porcupinestudios.lotrport.sound.LotrSounds;
 import com.porcupinestudios.lotrport.shared.SharedApiHooks;
 import com.porcupinestudios.lotrport.world.LotrWorldgen;
-import com.porcupinestudios.lotrport.world.WorldConditions;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -114,7 +113,6 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.diplomacy.DiplomacyTable.register(modBus);
         com.porcupinestudios.lotrport.border.BorderNet.register(modBus);
         com.porcupinestudios.lotrport.journey.CaravanConditions.register(modBus);
-        WorldConditions.register(modBus);
         com.porcupinestudios.lotrport.road.RoadData.register(); // road works: tiers that wear in or are built
         com.porcupinestudios.lotrport.road.RoadPaving.register();
         Factions.register();

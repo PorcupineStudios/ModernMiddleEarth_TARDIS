@@ -1,0 +1,6 @@
+{
+  "order": 70,
+  "text": "Set your first law",
+  "hint": "Open the Laws page and click a policy. Each costs complexity and gives or takes policy points.",
+  "done": {"type": "ringrealms:has_policy"}
+}

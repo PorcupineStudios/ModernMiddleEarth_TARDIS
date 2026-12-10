@@ -20,11 +20,14 @@ import net.minecraft.network.chat.ComponentSerialization;
  * @param tabs the building categories, in order; {@code types} every type, measured against this building
  * @param levels the quality bar's bands, lowest first
  * @param market the building is a market: the screen offers to trade
+ * @param planned the type this plaque was planned as and waits to meet ("" none): it registers itself once it does
+ * @param planning the screen plans a plaque in the hand (right-click the air): types are measured where the player
+ *                 stands and choosing one plans the held plaque
  */
 public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolean owner, String problem, String kind,
         String typeName, String name, boolean open, List<String> facts, boolean home, int fits, int maxWorkers,
         List<String> workers, List<String> residents, List<Race> races, String current, List<Tab> tabs,
-        List<Type> types, List<Level> levels, boolean market) {
+        List<Type> types, List<Level> levels, boolean market, String planned, boolean planning) {
     public static final Codec<PlaqueView> CODEC = RecordCodecBuilder.create(i -> i.group(
             RecordCodecBuilder.<PlaqueView>mapCodec(j -> j.group(
                     UUIDUtil.CODEC.fieldOf("colony").forGetter(PlaqueView::colony),
@@ -36,7 +39,7 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
                     Codec.STRING.fieldOf("type_name").forGetter(PlaqueView::typeName),
                     Codec.STRING.fieldOf("name").forGetter(PlaqueView::name))
                     .apply(j, (a, b, c, d, e, f, g, h) -> new PlaqueView(a, b, c, d, e, f, g, h, true, List.of(),
-                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of(), List.of(), false)))
+                            false, 0, -1, List.of(), List.of(), List.of(), "", List.of(), List.of(), List.of(), false, "", false)))
                     .forGetter(v -> v),
             Codec.BOOL.fieldOf("open").forGetter(PlaqueView::open),
             Codec.STRING.listOf().fieldOf("facts").forGetter(PlaqueView::facts),
@@ -50,12 +53,14 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
             Tab.CODEC.listOf().fieldOf("tabs").forGetter(PlaqueView::tabs),
             Type.CODEC.listOf().fieldOf("types").forGetter(PlaqueView::types),
             Level.CODEC.listOf().fieldOf("levels").forGetter(PlaqueView::levels),
-            Codec.BOOL.optionalFieldOf("market", false).forGetter(PlaqueView::market))
+            Codec.BOOL.optionalFieldOf("market", false).forGetter(PlaqueView::market),
+            Codec.STRING.optionalFieldOf("planned", "").forGetter(PlaqueView::planned),
+            Codec.BOOL.optionalFieldOf("planning", false).forGetter(PlaqueView::planning))
             .apply(i, (h, open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels,
-                    market) ->
+                    market, planned, planning) ->
                     new PlaqueView(h.colony, h.plaque, h.colonyName, h.owner, h.problem, h.kind, h.typeName, h.name,
                             open, facts, home, fits, max, workers, residents, races, current, tabs, types, levels,
-                            market)));
+                            market, planned, planning)));
 
     /** A named band of the quality bar, from {@code from} to the next. */
     public record Level(String name, double from) {
@@ -83,11 +88,16 @@ public record PlaqueView(UUID colony, BlockPos plaque, String colonyName, boolea
                 .apply(i, Tab::new));
     }
 
-    /** One requirement line and whether this building meets it. */
-    public record Req(Component text, boolean ok) {
+    /**
+     * One requirement line, whether this building meets it, and how to meet it ({@code fix}, empty when met);
+     * {@code at} is where the trouble is (a gap in a wall or fence), if known.
+     */
+    public record Req(Component text, boolean ok, Component fix, java.util.Optional<BlockPos> at) {
         static final Codec<Req> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ComponentSerialization.CODEC.fieldOf("text").forGetter(Req::text),
-                Codec.BOOL.fieldOf("ok").forGetter(Req::ok))
+                Codec.BOOL.fieldOf("ok").forGetter(Req::ok),
+                ComponentSerialization.CODEC.optionalFieldOf("fix", Component.empty()).forGetter(Req::fix),
+                BlockPos.CODEC.optionalFieldOf("at").forGetter(Req::at))
                 .apply(i, Req::new));
     }
 

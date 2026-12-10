@@ -197,7 +197,7 @@ public final class Units {
         tag.putUUID("unit", p.id());
         tag.putString("from", was.encode());
         tag.putString("reason", reason);
-        GlobalPos at = p.lastSeen().orElse(GlobalPos.of(server.overworld().dimension(), BlockPos.ZERO));
+        GlobalPos at = p.lastSeen().orElse(GlobalPos.of(com.porcupinestudios.lotrport.world.LotrDimensions.MIDDLE_EARTH, BlockPos.ZERO));
         HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), DISMISSED_HISTORY,
                 at.dimension(), Optional.of(at.pos()), tag));
     }

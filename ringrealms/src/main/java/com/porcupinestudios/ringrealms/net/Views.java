@@ -101,7 +101,84 @@ public final class Views {
                 });
         return new ColonyView(head, new ColonyView.Lists(stock, people, policies, RuleProgram.toJson(colony.programs),
                 blocks, places, jobs, builds, research, justice(colony, now), caravans(level, colony, now)),
+                new ColonyView.Hub(buildings(level, colony), steps(level, colony)),
                 com.porcupinestudios.ringrealms.sim.ColonyJournal.latest(colony, JOURNAL_LINES));
+    }
+
+    /** The first-steps list, in order, each ticked when its condition holds for the colony. */
+    public static List<ColonyView.Step> steps(ServerLevel level, Colony colony) {
+        var ctx = com.porcupinestudios.ringrealms.sim.Research.context(level, colony);
+        List<ColonyView.Step> out = new ArrayList<>();
+        Defs.FIRST_STEPS.entries().entrySet().stream()
+                .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation,
+                        com.porcupinestudios.ringrealms.def.FirstStepDef> e) -> e.getValue().order())
+                        .thenComparing(e -> e.getKey().toString()))
+                .forEach(e -> {
+                    boolean done;
+                    try {
+                        done = e.getValue().done().test(ctx);
+                    } catch (RuntimeException ex) {
+                        done = false; // a pack's condition that can't judge a colony: shown, never ticked
+                    }
+                    out.add(new ColonyView.Step(e.getValue().text(), e.getValue().hint(), done));
+                });
+        return out;
+    }
+
+    /** Every building, broken ones first, then planned, then the rest by name. */
+    public static List<ColonyView.BuildingRow> buildings(ServerLevel level, Colony colony) {
+        List<ColonyView.BuildingRow> out = new ArrayList<>();
+        for (Room r : colony.rooms) {
+            List<String> people = new ArrayList<>();
+            for (Colonist c : colony.living()) {
+                if (c.home == r.id()) {
+                    people.add(c.name() + ", lives here");
+                }
+            }
+            workers(colony, r.type(), true, people);
+            String summary = r.floor() + " floor, " + r.beds().size() + " beds, quality " + Math.round(r.quality())
+                    + " (" + Defs.quality().level(r.quality()) + ")";
+            out.add(row(colony, r.id(), r.type(), true, r.marker(), summary, people));
+        }
+        for (Site s : colony.sites) {
+            List<String> people = new ArrayList<>();
+            workers(colony, s.type, false, people);
+            String summary = s.cells.size() + " blocks" + (s.crop == null ? "" : ", "
+                    + s.crop.getPath().replace('_', ' '));
+            out.add(row(colony, s.id, s.type, false, s.marker, summary, people));
+        }
+        colony.planned.forEach((plaque, key) -> {
+            var c = com.porcupinestudios.ringrealms.sim.Planning.choice(level, colony, plaque, key);
+            String name = c.map(com.porcupinestudios.ringrealms.sim.BuildingTypes.Choice::name).orElse(key);
+            String next = c.map(ch -> ch.missing() + ". "
+                    + com.porcupinestudios.ringrealms.sim.BuildingTypes.firstFix(ch).getString()).orElse("");
+            out.add(new ColonyView.BuildingRow(name, name, "planned", next, List.of(), plaque.asLong()));
+        });
+        List<String> order = List.of("broken", "planned", "closed", "ok");
+        out.sort(Comparator.comparingInt((ColonyView.BuildingRow b) -> order.indexOf(b.state()))
+                .thenComparing(ColonyView.BuildingRow::name));
+        return out;
+    }
+
+    private static void workers(Colony colony, ResourceLocation type, boolean room, List<String> people) {
+        for (var e : Defs.JOBS.entries().entrySet()) {
+            if (e.getValue().placeType().map(type::equals).orElse(false) && e.getValue().atRoom() == room) {
+                for (Colonist c : colony.living()) {
+                    if (e.getKey().equals(c.job)) {
+                        people.add(c.name() + ", " + e.getValue().name());
+                    }
+                }
+            }
+        }
+    }
+
+    private static ColonyView.BuildingRow row(Colony colony, int id, ResourceLocation type, boolean room,
+            net.minecraft.core.BlockPos plaque, String summary, List<String> people) {
+        var pc = colony.control(id);
+        String state = !pc.problem.isEmpty() ? "broken" : !pc.open ? "closed" : "ok";
+        String detail = !pc.problem.isEmpty() ? pc.problem : summary;
+        return new ColonyView.BuildingRow(Places.title(colony, id, type, room), Places.name(type, room), state,
+                detail, people, plaque.asLong());
     }
 
     /** Journal entries the colony screen is sent. */
@@ -213,7 +290,7 @@ public final class Views {
                 .append(Math.round(c.acclimation * 100)).append('%');
         return new ColonyView.Person(c.name(), sub == null ? race : sub + " (" + race + ")", job, c.mood, c.state,
                 c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString(),
-                social.toString());
+                social.toString(), c.id().toString());
     }
 
 }

@@ -86,6 +86,42 @@ public final class MarketTests {
         return false;
     }
 
+    /**
+     * Talk to people (plan ring-realms-ux.md, slice 4): a plain right-click on the merchant at work opens the market,
+     * shift-right-click their card; anyone else, or a merchant away from the market, opens the card.
+     */
+    @GameTest(template = "field")
+    public static void clickMerchantToTrade(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Colony c = market(h, p);
+        ServerLevel level = h.getLevel();
+        try {
+            com.porcupinestudios.ringrealms.sim.Bodies.sync(level, c);
+            var plaque = Market.room(c).orElseThrow().marker();
+            var merchant = (com.porcupinestudios.ringrealms.body.ColonistEntity)
+                    com.porcupinestudios.ringrealms.sim.Bodies.body(level, c, c.living().get(0).id());
+            var other = (com.porcupinestudios.ringrealms.body.ColonistEntity)
+                    com.porcupinestudios.ringrealms.sim.Bodies.body(level, c, c.living().get(1).id());
+            check(merchant != null && other != null, "no bodies");
+            merchant.moveTo(plaque.getX() + 0.5, plaque.getY(), plaque.getZ() + 0.5);
+            other.moveTo(plaque.getX() + 0.5, plaque.getY(), plaque.getZ() + 0.5);
+            p.moveTo(plaque.getX() + 1.5, plaque.getY(), plaque.getZ() + 1.5);
+            var market = com.porcupinestudios.ringrealms.body.ColonistEntity.Click.MARKET;
+            var card = com.porcupinestudios.ringrealms.body.ColonistEntity.Click.CARD;
+            p.setShiftKeyDown(false);
+            check(merchant.clickTarget(p) == market, "a plain click on the merchant at work should trade");
+            check(other.clickTarget(p) == card, "a plain click on a non-merchant should open their card");
+            p.setShiftKeyDown(true);
+            check(merchant.clickTarget(p) == card, "shift-click on the merchant should open their card");
+            p.setShiftKeyDown(false);
+            merchant.moveTo(plaque.getX() + 20.5, plaque.getY(), plaque.getZ() + 0.5);
+            check(merchant.clickTarget(p) == card, "a merchant away from the market should open their card");
+        } finally {
+            end(h, c);
+        }
+        h.succeed();
+    }
+
     /** Done-when 1: the owner buys with coin and sells for coin; a scarce good costs more than a glut. */
     @GameTest(template = "field")
     public static void buyAndSell(GameTestHelper h) {

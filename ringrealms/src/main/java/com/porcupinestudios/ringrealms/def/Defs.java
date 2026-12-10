@@ -63,6 +63,9 @@ public final class Defs {
 
     /** Things colonists say ({@code sim/Barks}). */
     public static final CodecJsonLoader<BarkDef> BARKS = new CodecJsonLoader<>("ringrealms/bark", BarkDef.CODEC);
+    /** The colony's first-steps list ({@code ringrealms/first_step/*.json}). */
+    public static final CodecJsonLoader<FirstStepDef> FIRST_STEPS =
+            new CodecJsonLoader<>("ringrealms/first_step", FirstStepDef.CODEC);
 
     /** Settings used when no file is loaded (tests may set their own). */
     private static Settings override;
@@ -94,6 +97,7 @@ public final class Defs {
             e.addListener(CURRENCIES);
             e.addListener(REGIONS);
             e.addListener(BARKS);
+            e.addListener(FIRST_STEPS);
         });
     }
 
