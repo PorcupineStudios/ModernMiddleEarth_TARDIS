@@ -99,6 +99,10 @@ public final class TardisBlocks {
 
     // ---- the Create console room (2026-12-09): its look is Create's own blocks; the exterior windows are ours, made
     // by tools/create_room_blocks.py
+    /** The Create room's gallery: a grate whose pattern runs across blocks, framed where it ends. */
+    public static final DeferredBlock<CatwalkBlock> CATWALK = BLOCKS.register("catwalk",
+            () -> new CatwalkBlock(room(0).noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
     /** The police box's window seen from inside, 3 x 2 panes, showing the world outside it (door/Windows). */
     public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
             () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
@@ -111,7 +115,7 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW)) {
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK)) {
             ITEMS.registerSimpleBlockItem(b);
         }
     }

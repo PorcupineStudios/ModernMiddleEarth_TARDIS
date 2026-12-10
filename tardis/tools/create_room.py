@@ -260,8 +260,10 @@ def build():
     # ---------------------------------------------------------------- the gallery (west, south, east)
     rails = []
     gallery = {(x, z) for (x, z) in ceil if inside(x, z) and edge(x, z) <= 2 and z > Z0 + 1}
-    for x, z in gallery:
-        setb((x, GALLERY, z), GRILLE)
+    for x, z in gallery:                         # the catwalk: one pattern across blocks, framed where it ends
+        sides = {d: str((x + dx, z + dz) not in gallery).lower() for d, (dx, dz) in DIRS.items()}
+        setb((x, GALLERY, z), "tardis_rb:catwalk[part={},{}]".format(
+            (x & 1) + 2 * (z & 1), ",".join(f"{d}={v}" for d, v in sides.items())))
     for x, z in gallery:
         # a bar where the gallery meets open air, corners included, so the railing joins round them
         if any(inside(x + dx, z + dz) and (x + dx, z + dz) not in gallery and z + dz > Z0 + 1
@@ -291,6 +293,9 @@ def build():
     stair = [(-PLATFORM - 1 - i, i, -PLATFORM) for i in range(GALLERY + 1)]   # flying up to the west gallery
     for p in stair:
         setb(p, STEP.format("west"))
+    for x, y, z in stair:                         # upside-down stairs under each step close the underside (Kayla)
+        if (x, y - 1, z) not in cells:
+            setb((x, y - 1, z), STEP.format("west").replace("half=bottom", "half=top"))
     for x in range(-PLATFORM, PLATFORM + 1):
         for z in (-PLATFORM, PLATFORM):
             if not (z == PLATFORM and x in (-1, 0, 1)) and (x, z) != (-PLATFORM, -PLATFORM):

@@ -22,7 +22,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb")
 TEX = os.path.join(ASSETS, "textures", "block", "create_room")
-NAMES = {"exterior_window": "Exterior Window"}
+NAMES = {"exterior_window": "Exterior Window", "catwalk": "Catwalk"}
 SIZE = {"exterior_window": (3, 2)}
 GONE = ("porthole", "cog_medallion", "firebox", "exterior_window_small")    # blocks Kayla turned down
 
@@ -92,6 +92,75 @@ def glass(w, h):
     return p
 
 
+def catwalk():
+    """The catwalk's grate (Kayla: "make this catwalk be a multi-block texture and have the outermost edges
+    (horizontally) have a encasing border"): staggered slots cut through weathered iron, with a riveted beam every
+    2 blocks, so the pattern runs on across blocks (32 x 32, a quarter per block by x and z); and its frame, raised
+    along the sides that end, its top shaded by the distance to the edge so the strips meet in the corners."""
+    p = Pic(2, 2)
+    for y in range(32):
+        for x in range(32):
+            row, ry = divmod(y, 8)
+            sx = (x + (8 if row % 2 else 0)) % 16
+            if x < 2 or y < 2:                                     # the beam under the grate, every 2 blocks
+                c = IRON_L if x == 0 or y == 0 else IRON_D
+                if (x < 2 and y % 8 == 4) or (y < 2 and x % 8 == 4):
+                    c = IRON_L                                     # rivets along the beam
+            elif 3 <= ry <= 5 and 3 <= sx <= 14:
+                c = CLEAR                                          # a slot
+            elif ry == 2 and 3 <= sx <= 14:
+                c = IRON_DD                                        # the slot's far lip, in shadow
+            elif ry == 6 and 3 <= sx <= 14:
+                c = IRON_L                                         # its near lip, lit
+            else:
+                c = IRON
+            p.put(x, y, c)
+    top = Image.new("RGBA", (16, 16))
+    side = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            top.putpixel((x, y), (COPPER_D if d == 0 else COPPER_L if d == 1 else COPPER if d == 2 else IRON) + (255,))
+            c = COPPER_L if y == 0 else COPPER if y == 1 else IRON_DD if y >= 5 else IRON
+            if y == 3 and x % 8 == 3:
+                c = COPPER_L                                       # rivets along the frame's face
+            side.putpixel((x, y), c + (255,))
+    return p, top, side
+
+
+def catwalk_models(mdir):
+    """A grate model per pattern piece, and one frame strip (north) the blockstate turns to each side."""
+    for i in range(4):
+        t = f"tardis_rb:block/create_room/catwalk_{i}"
+        faces = {f: {"texture": "#all", "uv": [0, 0, 16, 3]} for f in ("north", "south", "east", "west")}
+        faces.update(up={"texture": "#all", "cullface": "up"}, down={"texture": "#all"})
+        with open(os.path.join(mdir, f"catwalk_{i}.json"), "w") as f:
+            json.dump({"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                       "textures": {"particle": t, "all": t},
+                       "elements": [{"from": [0, 13, 0], "to": [16, 16, 16], "faces": faces}]}, f, indent=2)
+    edge = {"from": [0, 11, 0], "to": [16, 17, 3],
+            "faces": {"up": {"texture": "#top"}, "down": {"texture": "#top"},
+                      "north": {"texture": "#side", "uv": [0, 0, 16, 6]},
+                      "south": {"texture": "#side", "uv": [0, 0, 16, 6]},
+                      "east": {"texture": "#side", "uv": [0, 0, 3, 6]},
+                      "west": {"texture": "#side", "uv": [0, 0, 3, 6]}}}
+    with open(os.path.join(mdir, "catwalk_edge.json"), "w") as f:
+        json.dump({"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                   "textures": {"particle": "tardis_rb:block/create_room/catwalk_edge",
+                                "top": "tardis_rb:block/create_room/catwalk_edge",
+                                "side": "tardis_rb:block/create_room/catwalk_edge_side"},
+                   "elements": [edge]}, f, indent=2)
+    parts = [{"when": {"part": str(i)}, "apply": {"model": f"tardis_rb:block/create_room/catwalk_{i}"}}
+             for i in range(4)]
+    for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        parts.append({"when": {d: "true"}, "apply": dict({"model": "tardis_rb:block/create_room/catwalk_edge"},
+                                                         **({"y": y} if y else {}))})
+    with open(os.path.join(ASSETS, "blockstates", "catwalk.json"), "w") as f:
+        json.dump({"multipart": parts}, f, indent=2)
+    with open(os.path.join(ASSETS, "models", "item", "catwalk.json"), "w") as f:
+        json.dump({"parent": "tardis_rb:block/create_room/catwalk_0"}, f, indent=2)
+
+
 FACES = ("north", "south", "east", "west", "up", "down")
 
 
@@ -152,6 +221,12 @@ def main():
         bg.alpha_composite(front.img)
         sheet.paste(bg.resize((front.w * 5, front.h * 5), Image.NEAREST), (sx, 8))
         sx += front.w * 5 + 8
+    grate, top, side = catwalk()
+    for i, im in enumerate(grate.tiles()):
+        im.save(os.path.join(TEX, f"catwalk_{i}.png"))
+    top.save(os.path.join(TEX, "catwalk_edge.png"))
+    side.save(os.path.join(TEX, "catwalk_edge_side.png"))
+    catwalk_models(mdir)
     path = os.path.join(ASSETS, "lang", "en_us.json")
     lang = json.load(open(path))
     for old in GONE:

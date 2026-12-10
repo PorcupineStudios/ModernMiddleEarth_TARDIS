@@ -41,3 +41,9 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
   breaking (and the mining progress) for players not in creative, and takes protected blocks out of explosions.
   Tuning `interior.protect_built` (off in code, on in `main.json`). Not covered: Create machines (drills, contraptions)
   that move or break blocks without a player's break event. Test: `RoomTests.theBlocksARoomWasBuiltWithCantBeBroken`.
+- **Catwalk** (Kayla 2026-12-09: "make this catwalk be a multi-block texture and have the outermost edges
+  (horizontally) have a encasing border"): `block/CatwalkBlock`, the Create room's gallery floor. A grate of staggered
+  slots with a riveted beam every 2 blocks (PART 0-3 from x and z parity), and a raised copper-edged frame on each
+  side that doesn't meet more catwalk (north/east/south/west, kept by `updateShape`; multipart blockstate, one strip
+  model turned). Art: `create_room_blocks.py catwalk()`. The gallery's flying stair has upside-down stairs under each
+  step ("floating stairs").
