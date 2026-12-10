@@ -1,12 +1,9 @@
 {
-  "model": "y_lever",
-  "panel": 4,
-  "u": 0.2695,
-  "v": 0.1426,
-  "scale": 0.68,
+  "kind": "dial",
   "actions": {
-    "lever": "y3"
+    "knob": "y3"
   },
+  "notch": 90,
   "requirements": {
     "type": "tardis_rb:research",
     "research": "tardis_rb:dematerialised_flight"

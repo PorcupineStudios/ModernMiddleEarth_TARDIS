@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tardis_rb:block/engine/steam_outlet"
+    },
+    "facing=east": {
+      "model": "tardis_rb:block/engine/steam_outlet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tardis_rb:block/engine/steam_outlet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tardis_rb:block/engine/steam_outlet",
+      "y": 270
+    }
+  }
+}

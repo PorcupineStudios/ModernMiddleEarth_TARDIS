@@ -26,8 +26,19 @@ import net.minecraft.resources.ResourceLocation;
 public final class BuildingTypes {
     private BuildingTypes() {}
 
-    /** One requirement and whether it is met. */
-    public record Req(Component text, boolean ok) {}
+    /**
+     * One requirement, whether it is met, and how to meet it when not (Aaron, 2026-12-06: "intuitive without needing a
+     * wiki"); {@code fix} is empty when met. {@code at} is where the trouble is in the world (a gap), if known.
+     */
+    public record Req(Component text, boolean ok, Component fix, Optional<net.minecraft.core.BlockPos> at) {
+        public Req(Component text, boolean ok) {
+            this(text, ok, Component.empty(), Optional.empty());
+        }
+
+        Req(Component text, boolean ok, Component fix) {
+            this(text, ok, ok ? Component.empty() : fix, Optional.empty());
+        }
+    }
 
     /**
      * A type as the screen lists it. {@code key} is {@code room:<id>} or {@code site:<id>}; {@code lock} is empty when
@@ -79,18 +90,24 @@ public final class BuildingTypes {
         List<Req> reqs = new ArrayList<>();
         boolean closed = scan != null && scan.closed();
         reqs.add(new Req(closed ? Component.translatable("ringrealms.req.closed")
-                : Component.translatable("ringrealms.req.closed_not", scan == null ? "" : scan.problem()), closed));
+                : Component.translatable("ringrealms.req.closed_not", scan == null ? "" : scan.problem()), closed,
+                closed ? Component.empty() : roomFix(scan),
+                closed || scan == null ? Optional.empty() : scan.leakAt()));
         int floor = closed ? scan.floor() : 0;
-        reqs.add(new Req(Component.translatable("ringrealms.req.floor", t.minFloor(), floor), floor >= t.minFloor()));
+        reqs.add(new Req(Component.translatable("ringrealms.req.floor", t.minFloor(), floor), floor >= t.minFloor(),
+                closed ? Component.translatable("ringrealms.fix.floor", t.minFloor() - floor)
+                        : Component.translatable("ringrealms.fix.close_first")));
         int beds = closed ? scan.beds().size() : 0;
         if (t.minBeds() > 0) {
-            reqs.add(new Req(Component.translatable("ringrealms.req.min_beds", t.minBeds(), beds), beds >= t.minBeds()));
+            reqs.add(new Req(Component.translatable("ringrealms.req.min_beds", t.minBeds(), beds), beds >= t.minBeds(),
+                    Component.translatable("ringrealms.fix.min_beds", t.minBeds() - beds)));
         }
         if (t.maxBeds() >= 0) {
             reqs.add(new Req(Component.translatable("ringrealms.req.max_beds", t.maxBeds(), beds),
-                    closed && beds <= t.maxBeds()));
+                    closed && beds <= t.maxBeds(), closed ? Component.translatable("ringrealms.fix.max_beds",
+                            beds - t.maxBeds()) : Component.translatable("ringrealms.fix.close_first")));
         }
-        blocks(reqs, t.requires(), closed ? scan.contents() : Map.of());
+        blocks(reqs, t.requires(), closed ? scan.contents() : Map.of(), "ringrealms.fix.block_room");
         Component lock = lock(colony, "room", id, t.policies(), t.minLevel());
         return new Choice(key(true, id), id, true, t.name(), t.category(), t.description(), t.icon(), t.rank(), lock,
                 reqs, Optional.of(RoomQuality.of(scan, t)));
@@ -101,23 +118,68 @@ public final class BuildingTypes {
         boolean closed = scan != null && scan.closed();
         String shape = t.bridge().isPresent() ? "ringrealms.req.bridge" : "ringrealms.req.fenced";
         reqs.add(new Req(closed ? Component.translatable(shape)
-                : Component.translatable(shape + "_not", scan == null ? "" : scan.problem()), closed));
+                : Component.translatable(shape + "_not", scan == null ? "" : scan.problem()), closed,
+                closed ? Component.empty() : siteFix(t, scan),
+                closed || scan == null ? Optional.empty() : scan.leakAt()));
         int area = closed ? scan.floor().size() : 0;
+        Component areaFix = !closed ? Component.translatable("ringrealms.fix.fence_first")
+                : area < t.minArea() ? Component.translatable("ringrealms.fix.area_small", t.minArea() - area)
+                : Component.translatable("ringrealms.fix.area_big", area - t.maxArea());
         reqs.add(new Req(Component.translatable("ringrealms.req.area", t.minArea(), t.maxArea(), area),
-                closed && area >= t.minArea() && area <= t.maxArea()));
-        blocks(reqs, t.requires(), closed ? scan.contents() : Map.of());
+                closed && area >= t.minArea() && area <= t.maxArea(), areaFix));
+        blocks(reqs, t.requires(), closed ? scan.contents() : Map.of(), "ringrealms.fix.block_site");
         Component lock = lock(colony, "site", id, t.policies(), t.minLevel());
         return new Choice(key(false, id), id, false, t.name(), t.category(), t.description(), t.icon(), t.rank(), lock,
                 reqs, Optional.empty());
     }
 
     private static void blocks(List<Req> reqs, List<RoomTypeDef.Requirement> requires,
-            Map<net.minecraft.world.level.block.Block, Integer> contents) {
+            Map<net.minecraft.world.level.block.Block, Integer> contents, String fixKey) {
         for (RoomTypeDef.Requirement r : requires) {
             int have = RoomScan.count(contents, r);
             reqs.add(new Req(Component.translatable("ringrealms.req.block", r.count(), blockName(r), have),
-                    have >= r.count()));
+                    have >= r.count(), Component.translatable(fixKey, r.count() - have, blockName(r))));
         }
+    }
+
+    /** How to close a room, from why the room fill failed. */
+    static Component roomFix(RoomScan.Result scan) {
+        if (scan == null) {
+            return Component.translatable("ringrealms.fix.closed");
+        }
+        String p = scan.problem();
+        String at = scan.leakAt().map(b -> b.getX() + " " + b.getY() + " " + b.getZ()).orElse("");
+        if (scan.unloaded()) {
+            return Component.translatable("ringrealms.fix.unloaded");
+        }
+        if (p.startsWith("no door")) {
+            return Component.translatable("ringrealms.fix.door");
+        }
+        if (p.contains("sky")) {
+            return Component.translatable("ringrealms.fix.roof", at);
+        }
+        if (!at.isEmpty()) {
+            return Component.translatable("ringrealms.fix.gap", at);
+        }
+        return Component.translatable("ringrealms.fix.closed");
+    }
+
+    /** How to close a fenced site or mend a bridge, from why the scan failed. */
+    static Component siteFix(SiteTypeDef t, SiteScan.Result scan) {
+        if (t.bridge().isPresent()) {
+            return Component.translatable("ringrealms.fix.bridge");
+        }
+        if (scan != null && scan.unloaded()) {
+            return Component.translatable("ringrealms.fix.unloaded");
+        }
+        return scan == null || scan.leakAt().isEmpty() ? Component.translatable("ringrealms.fix.fence")
+                : Component.translatable("ringrealms.fix.fence_gap", scan.leakAt().map(b -> b.getX() + " " + b.getY()
+                        + " " + b.getZ()).orElse(""));
+    }
+
+    /** The first unmet requirement's fix, for labels and hints ("" when all are met). */
+    public static Component firstFix(Choice c) {
+        return c.reqs().stream().filter(r -> !r.ok()).findFirst().map(Req::fix).orElse(Component.empty());
     }
 
     private static Component blockName(RoomTypeDef.Requirement r) {

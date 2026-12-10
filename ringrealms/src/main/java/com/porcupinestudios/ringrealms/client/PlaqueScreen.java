@@ -60,7 +60,7 @@ public class PlaqueScreen extends Screen {
 
     /** Opens on the building's own type (or the first type that fits) and its tab. */
     private void pickDefaults() {
-        PlaqueView.Type t = find(view.current());
+        PlaqueView.Type t = find(view.current().isEmpty() ? view.planned() : view.current());
         if (t == null) {
             t = view.types().stream().filter(x -> !x.locked() && x.fits()).findFirst()
                     .orElse(view.types().isEmpty() ? null : view.types().get(0));
@@ -81,7 +81,12 @@ public class PlaqueScreen extends Screen {
     }
 
     private boolean showTypes() {
-        return view.owner() && (choosing || !view.registered()) && !view.types().isEmpty();
+        return view.owner() && (choosing || !view.registered() || view.planning()) && !view.types().isEmpty();
+    }
+
+    /** Planning the plaque in the hand (right-click the air), not a hung one. */
+    public boolean planning() {
+        return view.planning();
     }
 
     private List<PlaqueView.Type> inTab() {
@@ -117,7 +122,7 @@ public class PlaqueScreen extends Screen {
     public void tick() {
         super.tick();
         if (++ticks % 40 == 0) {
-            send("refresh", "");
+            send(view.planning() ? "plan_refresh" : "refresh", "");
         }
     }
 
@@ -239,9 +244,29 @@ public class PlaqueScreen extends Screen {
         boolean current = t != null && t.key().equals(view.current());
         Component label = t == null ? Component.empty() : Component.translatable(current
                 ? "ringrealms.plaque.is_current" : "ringrealms.plaque.make", t.name());
-        Button make = Button.builder(label, b -> send("choose", selected))
-                .bounds(left + w - 158, top + h - 24, 150, 18).build();
-        make.active = t != null && !current && !t.locked() && t.fits();
+        Button make;
+        if (view.planning()) {
+            // the plaque in the hand remembers the type; hang it where the lines tick
+            make = Button.builder(t == null ? Component.empty() : Component.translatable("ringrealms.plan.button",
+                    t.name()), b -> {
+                        send("plan", selected);
+                        onClose();
+                    }).bounds(left + w - 158, top + h - 24, 150, 18)
+                    .tooltip(Tooltip.create(Component.translatable("ringrealms.plan.button_tip"))).build();
+            make.active = t != null && !t.locked();
+        } else if (t != null && !view.registered() && !t.locked() && !t.fits()) {
+            // not met yet: plan it here, and it registers itself the moment it is
+            boolean waiting = t.key().equals(view.planned());
+            make = Button.builder(Component.translatable(waiting ? "ringrealms.plan.waiting"
+                    : "ringrealms.plan.here", t.name()), b -> send("plan_here", selected))
+                    .bounds(left + w - 158, top + h - 24, 150, 18)
+                    .tooltip(Tooltip.create(Component.translatable("ringrealms.plan.here_tip"))).build();
+            make.active = !waiting;
+        } else {
+            make = Button.builder(label, b -> send("choose", selected))
+                    .bounds(left + w - 158, top + h - 24, 150, 18).build();
+            make.active = t != null && !current && !t.locked() && t.fits();
+        }
         addRenderableWidget(make);
         if (view.registered()) {
             addRenderableWidget(Button.builder(Component.translatable("ringrealms.plaque.back"), b -> {
@@ -383,8 +408,14 @@ public class PlaqueScreen extends Screen {
     }
 
     private void renderTypes(GuiGraphics g, int mx, int my) {
-        g.drawString(font, Component.translatable("ringrealms.plaque.choose_title"), left + 8, top + 8, GOLD);
-        g.drawString(font, view.colonyName(), left + 8, top + 18, DIM);
+        g.drawString(font, Component.translatable(view.planning() ? "ringrealms.plan.title"
+                : "ringrealms.plaque.choose_title"), left + 8, top + 8, GOLD);
+        PlaqueView.Type waiting = find(view.planned());
+        Component sub = view.planning() ? Component.translatable("ringrealms.plan.subtitle", view.colonyName())
+                : waiting != null ? Component.translatable("ringrealms.plan.banner", waiting.name())
+                : Component.literal(view.colonyName());
+        g.drawString(font, font.plainSubstrByWidth(sub.getString(), w - 16), left + 8, top + 18,
+                waiting != null ? GOLD : DIM);
         // tabs
         int tx = left + 8;
         for (PlaqueView.Tab t : view.tabs()) {
@@ -409,7 +440,8 @@ public class PlaqueScreen extends Screen {
             }
             g.renderItem(icon(t.icon()), listX() + 2, y + 1);
             int nameColor = t.locked() ? DIM : TEXT;
-            String name = t.name() + (t.key().equals(view.current()) ? " *" : "");
+            String name = t.name() + (t.key().equals(view.current()) ? " *" : "")
+                    + (t.key().equals(view.planned()) ? " ◆" : "");
             g.drawString(font, name, listX() + 22, y + 6, nameColor);
             if (t.locked()) {
                 padlock(g, listX() + listW() - 12, y + 5, DIM);
@@ -460,6 +492,10 @@ public class PlaqueScreen extends Screen {
         for (PlaqueView.Req r : t.reqs()) {
             dy = line(g, r.ok() ? "✔" : "✖", r.ok() ? GOOD : BAD, r.text(), r.ok() ? TEXT : BAD, null, dx, dy, dw,
                     far);
+            if (!r.ok() && !r.fix().getString().isEmpty() && !t.locked()) {
+                // how to meet it, under the line it answers
+                dy = line(g, "→", GOLD, r.fix(), GOLD, null, dx + 8, dy - 1, dw - 8, far);
+            }
         }
         if (!t.optional().isEmpty()) {
             dy += 4;
@@ -563,6 +599,19 @@ public class PlaqueScreen extends Screen {
         if (view.registered() && !view.open()) {
             g.drawString(font, Component.translatable("ringrealms.plaque.closed_note"), rx, ry, BAD);
             ry += 11;
+        }
+        if (own != null && !own.fits()) {
+            // out of use: exactly what to mend, each with how
+            g.drawString(font, Component.translatable("ringrealms.plaque.to_mend"), rx, ry + 4, BAD);
+            ry += 16;
+            for (PlaqueView.Req r : own.reqs()) {
+                if (!r.ok()) {
+                    ry = line(g, "✖", BAD, r.text(), BAD, null, rx, ry, w / 2 - 16, maxY);
+                    if (!r.fix().getString().isEmpty()) {
+                        ry = line(g, "→", GOLD, r.fix(), GOLD, null, rx + 8, ry - 1, w / 2 - 24, maxY);
+                    }
+                }
+            }
         }
         ry = section(g, "ringrealms.plaque.residents", view.home() ? view.residents() : null, rx, ry + 6, maxY);
         section(g, "ringrealms.plaque.workers", view.workers().isEmpty() ? null : view.workers(), rx, ry + 6, maxY);

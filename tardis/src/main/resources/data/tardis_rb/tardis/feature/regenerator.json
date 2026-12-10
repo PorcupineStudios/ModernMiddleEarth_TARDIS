@@ -1,0 +1,8 @@
+{
+  "_comment": "The Regenerator (interior/Regenerator, docs/regenerator.md): rebuilding the rooms in place. Open once the rooms subsystem is repaired, like the Architect.",
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:rooms",
+    "min": 1
+  }
+}

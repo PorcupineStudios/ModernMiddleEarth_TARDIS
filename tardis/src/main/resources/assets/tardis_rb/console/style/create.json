@@ -1,0 +1,22 @@
+{
+  "_comment": "Made by tardis/tools/console_kinds.py. An interior style: one model per control kind.",
+  "name": "Create",
+  "body": "create",
+  "texture": "tardis_rb:textures/entity/controls/create.png",
+  "glow_texture": "tardis_rb:textures/entity/controls/create_glow.png",
+  "kinds": {
+    "lever": "create/lever",
+    "hero_lever": "create/hero_lever",
+    "fader": "create/fader",
+    "wheel": "create/wheel",
+    "hero_wheel": "create/hero_wheel",
+    "dial": "create/dial",
+    "hero_dial": "create/hero_dial",
+    "button": "create/button",
+    "switch": "create/switch",
+    "drums": "create/drums",
+    "memory": "create/memory",
+    "gauge": "create/gauge",
+    "screen": "create/screen"
+  }
+}

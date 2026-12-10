@@ -14,7 +14,8 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior interior, Damage damage,
         ResearchSpeed research, ConsoleTuning console, DoorTuning door, SpaceTuning space, FreeFlight flight,
-        VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel) {
+        VortexTuning vortex, Alternator alternator, TimeTravelTuning timeTravel, EngineTuning engine,
+        ArchitectTuning architect, EnergyTuning energy) {
     /**
      * Flying through the time vortex (Aaron 2026-11-09: dematerialising flies the box through the vortex dimension,
      * dodging obstacles, instead of the 1.7.10 button minigame). {@code enabled}: off = trips land at once.
@@ -258,13 +259,15 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * the size of the hallway. (The repair basement is gone, Aaron 2026-11-04: the lower deck will take its place.)
      */
     public record Interior(int plotSpacing, int floorY, ResourceLocation room, BlockPos roomOffset, BlockPos console,
-            BlockPos spawn, int roomStep, List<Anchor> roomAnchors) {
+            BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt,
+            Hull hull, RegenTuning regenerator) {
         static final Interior DEFAULT = new Interior(1024, 64,
                 ResourceLocation.fromNamespaceAndPath("tardis_rb", "interior/console_room_capaldi"),
                 new BlockPos(-15, -4, -15), BlockPos.ZERO, new BlockPos(0, 0, 6), 9,
                 List.of(new Anchor(new BlockPos(-1, -3, -15), new BlockPos(2, -1, -15), Direction.NORTH),
                         new Anchor(new BlockPos(15, -3, -3), new BlockPos(15, -1, 0), Direction.EAST),
-                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)));
+                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false,
+                Hull.DEFAULT, RegenTuning.DEFAULT);
         static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(64, 1 << 16).optionalFieldOf("plot_spacing", DEFAULT.plotSpacing)
                         .forGetter(Interior::plotSpacing),
@@ -275,7 +278,18 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 BlockPos.CODEC.optionalFieldOf("spawn", DEFAULT.spawn).forGetter(Interior::spawn),
                 Codec.intRange(1, 256).optionalFieldOf("room_step", DEFAULT.roomStep).forGetter(Interior::roomStep),
                 Anchor.CODEC.listOf().optionalFieldOf("room_anchors", DEFAULT.roomAnchors)
-                        .forGetter(Interior::roomAnchors))
+                        .forGetter(Interior::roomAnchors),
+                // whether the console draws the Capaldi room's arches and ceiling rings round it (2026-12-09: the
+                // Create room has its own girders and ceiling, console_room_create, so it turns them off)
+                Codec.BOOL.optionalFieldOf("console_shell", DEFAULT.consoleShell).forGetter(Interior::consoleShell),
+                // whether the blocks the rooms were built with can't be broken (Kayla 2026-12-09, against looting;
+                // interior/Protection)
+                Codec.BOOL.optionalFieldOf("protect_built", DEFAULT.protectBuilt).forGetter(Interior::protectBuilt),
+                // what shells, spur corridors and service ducts are built from (docs/plans/engine-room-and-rooms.md)
+                Hull.CODEC.optionalFieldOf("hull", DEFAULT.hull).forGetter(Interior::hull),
+                // rebuilding an interior in place round the players' own blocks (Kayla 2026-12-10, interior/Regenerator)
+                RegenTuning.CODEC.optionalFieldOf("regenerator", DEFAULT.regenerator)
+                        .forGetter(Interior::regenerator))
                 .apply(i, Interior::new));
 
         /**
@@ -320,16 +334,20 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 .apply(i, ResearchSpeed::new));
     }
 
-    /** The console: {@code steps} are the sizes the step dial picks from for the coordinate buttons. */
-    public record ConsoleTuning(List<Integer> steps, Coordinates coordinates, TimeTuning time) {
+    /**
+     * The console: {@code steps} are the sizes the step dial picks from for the coordinate buttons; {@code style} the
+     * interior style every part takes when no style resolver answers ({@code console/ConsoleStyles}).
+     */
+    public record ConsoleTuning(List<Integer> steps, Coordinates coordinates, TimeTuning time, String style) {
         static final ConsoleTuning DEFAULT = new ConsoleTuning(List.of(1, 10, 100), Coordinates.DEFAULT,
-                TimeTuning.DEFAULT);
+                TimeTuning.DEFAULT, "tardis_rb:create");
         static final Codec<ConsoleTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 1 << 20).listOf().optionalFieldOf("steps", DEFAULT.steps)
                         .forGetter(ConsoleTuning::steps),
                 Coordinates.CODEC.optionalFieldOf("coordinates", Coordinates.DEFAULT)
                         .forGetter(ConsoleTuning::coordinates),
-                TimeTuning.CODEC.optionalFieldOf("time", TimeTuning.DEFAULT).forGetter(ConsoleTuning::time))
+                TimeTuning.CODEC.optionalFieldOf("time", TimeTuning.DEFAULT).forGetter(ConsoleTuning::time),
+                Codec.STRING.optionalFieldOf("style", DEFAULT.style).forGetter(ConsoleTuning::style))
                 .apply(i, ConsoleTuning::new));
     }
 
@@ -416,9 +434,9 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * the portals go (match the model's {@code door_swing.ticks}, Aaron 2026-11-04).
      */
     public record DoorTuning(BlockPos interiorDoor, Direction interiorFacing, double width, double height,
-            double offset, double bottom, int closeTicks) {
+            double offset, double bottom, int closeTicks, Windows windows) {
         static final DoorTuning DEFAULT = new DoorTuning(new BlockPos(0, 0, 8), Direction.NORTH, 0.75, 1.625, -0.0625,
-                0.125, 8);
+                0.125, 8, Windows.DEFAULT);
         static final Codec<DoorTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.optionalFieldOf("interior_door", DEFAULT.interiorDoor).forGetter(DoorTuning::interiorDoor),
                 Direction.CODEC.optionalFieldOf("interior_facing", DEFAULT.interiorFacing)
@@ -428,8 +446,33 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.doubleRange(-0.5, 0.5).optionalFieldOf("offset", DEFAULT.offset).forGetter(DoorTuning::offset),
                 Codec.doubleRange(0, 1).optionalFieldOf("bottom", DEFAULT.bottom).forGetter(DoorTuning::bottom),
                 Codec.intRange(0, 200).optionalFieldOf("close_ticks", DEFAULT.closeTicks)
-                        .forGetter(DoorTuning::closeTicks))
+                        .forGetter(DoorTuning::closeTicks),
+                Windows.CODEC.optionalFieldOf("windows", DEFAULT.windows).forGetter(DoorTuning::windows))
                 .apply(i, DoorTuning::new));
+
+        /**
+         * Exterior windows (Kayla 2026-12-09, door/Windows): while the box stands landed, every {@code exterior_window}
+         * in the console room (at most {@code max}) shows the world outside the box on the matching side, from
+         * {@code height} above the box's floor and {@code out} from its middle; the box has two windows a side, so a
+         * window left or right of its wall's middle looks out from {@code spread} to that side. The view fills the
+         * picture but for a {@code frame} (blocks) round it, set {@code depth} into the block. Checked every
+         * {@code check_ticks}. Off unless {@code enabled}.
+         */
+        public record Windows(boolean enabled, double height, double out, double spread, double frame, double depth,
+                int max, int checkTicks) {
+            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 0.25, 0.125, 0.1875, 16, 20);
+            static final Codec<Windows> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Windows::enabled),
+                    Codec.doubleRange(0, 4).optionalFieldOf("height", DEFAULT.height).forGetter(Windows::height),
+                    Codec.doubleRange(0, 4).optionalFieldOf("out", DEFAULT.out).forGetter(Windows::out),
+                    Codec.doubleRange(0, 2).optionalFieldOf("spread", DEFAULT.spread).forGetter(Windows::spread),
+                    Codec.doubleRange(0, 1).optionalFieldOf("frame", DEFAULT.frame).forGetter(Windows::frame),
+                    Codec.doubleRange(0, 1).optionalFieldOf("depth", DEFAULT.depth).forGetter(Windows::depth),
+                    Codec.intRange(0, 256).optionalFieldOf("max", DEFAULT.max).forGetter(Windows::max),
+                    Codec.intRange(1, 1200).optionalFieldOf("check_ticks", DEFAULT.checkTicks)
+                            .forGetter(Windows::checkTicks))
+                    .apply(i, Windows::new));
+        }
     }
 
     /**
@@ -549,7 +592,8 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
     public static final Tuning DEFAULT = new Tuning(CrashSite.DEFAULT, Hop.DEFAULT, Winder.DEFAULT, Interior.DEFAULT,
             Damage.DEFAULT, ResearchSpeed.DEFAULT, ConsoleTuning.DEFAULT, DoorTuning.DEFAULT, SpaceTuning.DEFAULT,
-            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT);
+            FreeFlight.DEFAULT, VortexTuning.DEFAULT, Alternator.DEFAULT, TimeTravelTuning.DEFAULT, EngineTuning.DEFAULT,
+            ArchitectTuning.DEFAULT, EnergyTuning.DEFAULT);
 
     public static final Codec<Tuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrashSite.CODEC.optionalFieldOf("crash_site", CrashSite.DEFAULT).forGetter(Tuning::crashSite),
@@ -565,7 +609,10 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
             VortexTuning.CODEC.optionalFieldOf("vortex", VortexTuning.DEFAULT).forGetter(Tuning::vortex),
             Alternator.CODEC.optionalFieldOf("alternator", Alternator.DEFAULT).forGetter(Tuning::alternator),
             TimeTravelTuning.CODEC.optionalFieldOf("time_travel", TimeTravelTuning.DEFAULT)
-                    .forGetter(Tuning::timeTravel))
+                    .forGetter(Tuning::timeTravel),
+            EngineTuning.CODEC.optionalFieldOf("engine", EngineTuning.DEFAULT).forGetter(Tuning::engine),
+            ArchitectTuning.CODEC.optionalFieldOf("architect", ArchitectTuning.DEFAULT).forGetter(Tuning::architect),
+            EnergyTuning.CODEC.optionalFieldOf("energy", EnergyTuning.DEFAULT).forGetter(Tuning::energy))
             .apply(i, Tuning::new));
 
     /**
@@ -629,5 +676,55 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.DOUBLE.optionalFieldOf("stress", DEFAULT.stress).forGetter(Alternator::stress),
                 Codec.intRange(1, 8).optionalFieldOf("reach", DEFAULT.reach).forGetter(Alternator::reach))
                 .apply(i, Alternator::new));
+    }
+
+    /**
+     * The TARDIS engine, the furnace-boiler under the Create room's console (engine/EngineBlockEntity; plan
+     * docs/plans/engine-room-and-rooms.md). Fuel burns for its furnace burn time x {@code burn_time}; while it burns
+     * the firebox heats by {@code heat_per_tick} up to {@code max_heat}, and cools by {@code cool_per_tick} when it
+     * doesn't. Above {@code boil_heat} water boils: {@code steam_per_heat} mB of steam a tick for each degree over it,
+     * a mB of water for each mB of steam. The drum holds {@code water_capacity} and {@code steam_capacity} mB. Steam
+     * goes first to the TARDIS's charge: up to {@code charge_steam_per_tick} mB a tick, {@code charge_per_bucket}
+     * charge for each 1000 mB; what is left stays for the steam outlet. The drive input takes
+     * {@code drive_in_stress} SU per RPM and charges the TARDIS {@code drive_in_charge_per_rpm_second} per RPM a
+     * second; the drive output turns at {@code drive_out_rpm} with {@code drive_out_capacity} SU per RPM while it can
+     * take {@code drive_out_steam_per_tick} mB of steam a tick. Off unless {@code enabled}.
+     */
+    public record EngineTuning(boolean enabled, double burnTime, double heatPerTick, double maxHeat, double coolPerTick,
+            double boilHeat, double steamPerHeat, int waterCapacity, int steamCapacity, int chargeSteamPerTick,
+            double chargePerBucket, double driveInStress, double driveInChargePerRpmSecond, int driveOutRpm,
+            double driveOutCapacity, int driveOutSteamPerTick) {
+        public static final EngineTuning DEFAULT = new EngineTuning(false, 1.0, 1.0, 1000, 0.5, 100, 0.02, 8000, 8000,
+                10, 20, 16, 0.1, 64, 64, 5);
+        static final Codec<EngineTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(EngineTuning::enabled),
+                Codec.doubleRange(0, 100).optionalFieldOf("burn_time", DEFAULT.burnTime).forGetter(EngineTuning::burnTime),
+                Codec.doubleRange(0, 1000).optionalFieldOf("heat_per_tick", DEFAULT.heatPerTick)
+                        .forGetter(EngineTuning::heatPerTick),
+                Codec.doubleRange(1, 1e6).optionalFieldOf("max_heat", DEFAULT.maxHeat).forGetter(EngineTuning::maxHeat),
+                Codec.doubleRange(0, 1000).optionalFieldOf("cool_per_tick", DEFAULT.coolPerTick)
+                        .forGetter(EngineTuning::coolPerTick),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("boil_heat", DEFAULT.boilHeat).forGetter(EngineTuning::boilHeat),
+                Codec.doubleRange(0, 100).optionalFieldOf("steam_per_heat", DEFAULT.steamPerHeat)
+                        .forGetter(EngineTuning::steamPerHeat),
+                Codec.intRange(1, 1 << 24).optionalFieldOf("water_capacity", DEFAULT.waterCapacity)
+                        .forGetter(EngineTuning::waterCapacity),
+                Codec.intRange(1, 1 << 24).optionalFieldOf("steam_capacity", DEFAULT.steamCapacity)
+                        .forGetter(EngineTuning::steamCapacity),
+                Codec.intRange(0, 1 << 20).optionalFieldOf("charge_steam_per_tick", DEFAULT.chargeSteamPerTick)
+                        .forGetter(EngineTuning::chargeSteamPerTick),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("charge_per_bucket", DEFAULT.chargePerBucket)
+                        .forGetter(EngineTuning::chargePerBucket),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_in_stress", DEFAULT.driveInStress)
+                        .forGetter(EngineTuning::driveInStress),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_in_charge_per_rpm_second",
+                        DEFAULT.driveInChargePerRpmSecond).forGetter(EngineTuning::driveInChargePerRpmSecond),
+                Codec.intRange(0, 256).optionalFieldOf("drive_out_rpm", DEFAULT.driveOutRpm)
+                        .forGetter(EngineTuning::driveOutRpm),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_out_capacity", DEFAULT.driveOutCapacity)
+                        .forGetter(EngineTuning::driveOutCapacity),
+                Codec.intRange(0, 1 << 20).optionalFieldOf("drive_out_steam_per_tick", DEFAULT.driveOutSteamPerTick)
+                        .forGetter(EngineTuning::driveOutSteamPerTick))
+                .apply(i, EngineTuning::new));
     }
 }

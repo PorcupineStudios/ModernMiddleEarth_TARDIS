@@ -16,6 +16,7 @@ public class ColonistModel extends PlayerModel<ColonistEntity> {
     @Override
     public void setupAnim(ColonistEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw, float headPitch) {
+        this.riding = entity.sitting(); // legs forward on a seat (body/OffWork)
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         String id = entity.animation();
         WorkAnimation anim = id.isEmpty() ? null : ColonistAnimations.get(id);

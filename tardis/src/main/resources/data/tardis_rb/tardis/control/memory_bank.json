@@ -1,9 +1,5 @@
 {
-  "model": "memory_bank",
-  "panel": 4,
-  "u": -0.2613,
-  "v": 0.4536,
-  "scale": 0.578,
+  "kind": "memory",
   "actions": {
     "slot_0": "memory",
     "slot_1": "memory",

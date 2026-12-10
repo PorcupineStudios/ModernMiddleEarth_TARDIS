@@ -1,9 +1,5 @@
 {
-  "model": "time_drums",
-  "panel": 2,
-  "u": -0.1475,
-  "v": 0.545,
-  "scale": 0.68,
+  "kind": "drums",
   "actions": {
     "drum_1": "time0",
     "drum_2": "time1",

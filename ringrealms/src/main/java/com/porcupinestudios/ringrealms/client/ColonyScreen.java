@@ -14,12 +14,17 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The colony screen, opened at the Town Hall: Overview, People, Work, Policies and Rules tabs. Everything shown comes
- * from the server's {@link ColonyView}; every change goes back as an action and the server answers with a new view.
+ * The colony screen, the colony's hub (plan {@code ring-realms-ux.md}): a sidebar of pages (Overview with the
+ * first-steps list, People, Buildings, Work, Goods, Laws, Research, Justice, Caravans) whose rows link through: a
+ * building opens its plaque's screen or is marked in the world, a colonist is found or their card opened. Opened by
+ * the Steward's Ledger, the colony key or the Town Hall. Everything shown comes from the server's {@link ColonyView};
+ * every change goes back as an action and the server answers with a new view.
  */
 public class ColonyScreen extends Screen {
-    private static final String[] TABS = {"overview", "people", "work", "policies", "research", "justice", "caravans",
-        "rules"};
+    private static final String[] TABS = {"overview", "journal", "people", "buildings", "work", "goods", "laws",
+        "research", "justice", "caravans"};
+    /** The sidebar's width. */
+    private static final int SIDE = 84;
     private static final int BG = 0xE0101418;
     private static final int PANEL = 0xC0202830;
     private static final int TEXT = 0xFFE8E2D0;
@@ -33,10 +38,17 @@ public class ColonyScreen extends Screen {
     private int scroll;
     private int selected;
     private EditBox nameBox;
+    /** The page's area, right of the sidebar ({@link #frameLeft} and {@link #frameW} are the whole screen's). */
     private int left;
     private int top;
     private int w;
     private int h;
+    private int frameLeft;
+    private int frameW;
+    /** Buildings page: the selected row. */
+    private int building;
+    /** Clickable links drawn this frame: {y, x0, x1, action}. */
+    private final List<Object[]> links = new ArrayList<>();
     /** Caravans tab: the roles picked for the caravan being formed (colonist id -> role), its animals, its boxes. */
     private final Map<String, String> picks = new java.util.LinkedHashMap<>();
     private int animals;
@@ -66,18 +78,25 @@ public class ColonyScreen extends Screen {
 
     @Override
     protected void init() {
-        w = Math.min(width - 20, 420);
-        h = Math.min(height - 20, 260);
-        left = (width - w) / 2;
+        frameW = Math.min(width - 20, 420 + SIDE);
+        h = Math.min(height - 20, 270);
+        frameLeft = (width - frameW) / 2;
         top = (height - h) / 2;
-        int tw = (w - 8) / TABS.length;
+        left = frameLeft + SIDE;
+        w = frameW - SIDE;
+        int bh = Math.min(20, (h - 30) / TABS.length);
         for (int i = 0; i < TABS.length; i++) {
             int idx = i;
-            Button b = Button.builder(Component.translatable("ringrealms.screen.tab." + TABS[i]), x -> {
+            Component label = Component.translatable("ringrealms.screen.tab." + TABS[i]);
+            if (TABS[i].equals("buildings") && view.hub().buildings().stream().anyMatch(b -> b.state()
+                    .equals("broken"))) {
+                label = label.copy().append(Component.literal(" !").withColor(BAD));
+            }
+            Button b = Button.builder(label, x -> {
                 tab = idx;
                 scroll = 0;
                 rebuildWidgets();
-            }).bounds(left + 4 + i * tw, top + 4, tw - 2, 18).build();
+            }).bounds(frameLeft + 4, top + 24 + i * bh, SIDE - 8, bh - 2).build();
             b.active = tab != i;
             addRenderableWidget(b);
         }
@@ -95,26 +114,34 @@ public class ColonyScreen extends Screen {
         if (TABS[tab].equals("caravans") && view.head().owner()) {
             initCaravans();
         }
-        if (TABS[tab].equals("rules")) {
+        if (TABS[tab].equals("laws")) {
             addRenderableWidget(Button.builder(Component.translatable("ringrealms.screen.open_editor"),
                     b -> minecraft.setScreen(new RuleEditorScreen(view, this)))
-                    .bounds(left + 8, top + 30, 160, 20).build());
+                    .bounds(left + 8, top + h - 22, 140, 18).build());
         }
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
+        links.clear();
+        g.drawString(font, font.plainSubstrByWidth(view.head().name(), SIDE - 8), frameLeft + 6, top + 8, GOLD);
+        g.drawString(font, Component.translatable("ringrealms.screen.tab." + TABS[tab]), left + 8, top + 8, GOLD);
         int y = top + 28;
         switch (TABS[tab]) {
-            case "overview" -> overview(g, y);
+            case "overview" -> overview(g, y, mx, my);
+            case "journal" -> journal(g, y);
             case "people" -> people(g, y, mx, my);
+            case "buildings" -> buildings(g, y, mx, my);
             case "work" -> work(g, y);
-            case "policies" -> policies(g, y, mx, my);
+            case "goods" -> goods(g, y);
+            case "laws" -> {
+                policies(g, y, mx, my);
+                rules(g, top + h - 17);
+            }
             case "research" -> research(g, y, mx, my);
             case "justice" -> justice(g, y, mx, my);
             case "caravans" -> caravans(g, y, mx, my);
-            case "rules" -> rules(g, y + 28);
             default -> { }
         }
         if (!view.head().problem().isEmpty()) {
@@ -125,11 +152,12 @@ public class ColonyScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         super.renderBackground(g, mx, my, pt);
-        g.fill(left, top, left + w, top + h, BG);
-        g.renderOutline(left, top, w, h, 0xFF5A5040);
+        g.fill(frameLeft, top, frameLeft + frameW, top + h, BG);
+        g.renderOutline(frameLeft, top, frameW, h, 0xFF5A5040);
+        g.fill(left - 1, top + 4, left, top + h - 4, 0xFF5A5040);
     }
 
-    private void overview(GuiGraphics g, int y) {
+    private void overview(GuiGraphics g, int y, int mx, int my) {
         ColonyView.Head hd = view.head();
         g.drawString(font, hd.name(), left + 8, y, GOLD);
         g.drawString(font, Component.translatable("ringrealms.screen.level", hd.level(), hd.levelName()),
@@ -142,18 +170,28 @@ public class ColonyScreen extends Screen {
                 left + 8, y + 48, hd.foodDays() < 2 ? BAD : TEXT);
         g.drawString(font, Component.translatable("ringrealms.screen.policy_budget", hd.complexity(),
                 hd.complexityCap(), hd.points()), left + 8, y + 60, TEXT);
-        int x2 = left + w / 2;
+        firstSteps(g, left + w / 2, y, mx, my);
+        int by = y + 80;
+        for (String b : view.lists().builds()) {
+            g.drawString(font, font.plainSubstrByWidth(b, w / 2 - 12), left + 8, by, DIM);
+            by += 10;
+        }
+    }
+
+    /** The Goods page: everything in the stores, most first. */
+    private void goods(GuiGraphics g, int y) {
+        int x2 = left + 8;
         g.drawString(font, Component.translatable("ringrealms.screen.stores"), x2, y, GOLD);
         int i = 0;
-        int colW = (left + w - 8 - x2) / 2;
+        int colW = (left + w - 8 - x2) / 3;
         List<Map.Entry<String, Integer>> stock = new ArrayList<>(view.lists().stock().entrySet());
         stock.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
         if (stock.isEmpty()) {
             g.drawString(font, Component.translatable("ringrealms.screen.stores_empty"), x2, y + 14, DIM);
         }
         for (Map.Entry<String, Integer> e : stock) {
-            int row = i / 2;
-            int col = i % 2;
+            int row = i / 3;
+            int col = i % 3;
             int ry = y + 12 + row * 18;
             if (ry + 16 > top + h - 30) {
                 String more = "+" + (stock.size() - i);
@@ -171,11 +209,142 @@ public class ColonyScreen extends Screen {
                     ix + 22 + font.width(count), ry + 4, TEXT);
             i++;
         }
-        int by = y + 80;
-        for (String b : view.lists().builds()) {
-            g.drawString(font, font.plainSubstrByWidth(b, w / 2 - 12), left + 8, by, DIM);
-            by += 10;
+    }
+
+    /**
+     * The first-steps list (plan slice 5): each line ticks itself off; the first not done shows how to do it. Hover a
+     * line for its hint.
+     */
+    private void firstSteps(GuiGraphics g, int x, int y, int mx, int my) {
+        List<ColonyView.Step> steps = view.hub().steps();
+        if (steps.isEmpty()) {
+            return;
         }
+        int width = left + w - 8 - x;
+        long done = steps.stream().filter(ColonyView.Step::done).count();
+        g.drawString(font, Component.translatable("ringrealms.screen.first_steps", done, steps.size()), x, y, GOLD);
+        int ry = y + 13;
+        boolean shownHint = false;
+        ColonyView.Step hover = null;
+        for (ColonyView.Step st : steps) {
+            if (ry > top + h - 36) {
+                break;
+            }
+            if (mx >= x && mx < x + width && my >= ry - 1 && my < ry + 10) {
+                hover = st;
+            }
+            g.drawString(font, st.done() ? "✔" : "○", x, ry, st.done() ? GOOD : GOLD);
+            g.drawString(font, font.plainSubstrByWidth(st.text(), width - 12), x + 11, ry, st.done() ? DIM : TEXT);
+            ry += 11;
+            if (!st.done() && !shownHint && !st.hint().isEmpty()) {
+                shownHint = true;
+                for (var l : font.split(Component.literal(st.hint()), width - 12)) {
+                    if (ry > top + h - 36) {
+                        break;
+                    }
+                    g.drawString(font, l, x + 11, ry, DIM);
+                    ry += 10;
+                }
+                ry += 2;
+            }
+        }
+        if (hover != null && !hover.hint().isEmpty()) {
+            g.renderTooltip(font, font.split(Component.literal(hover.hint()), 220), mx, my);
+        }
+    }
+
+    /**
+     * The Buildings page: every building with its state (broken first), the selected one's details, what to mend and
+     * who is there, and links: open its plaque's screen from here, or mark it in the world.
+     */
+    private void buildings(GuiGraphics g, int y, int mx, int my) {
+        List<ColonyView.BuildingRow> bs = view.hub().buildings();
+        if (bs.isEmpty()) {
+            g.drawWordWrap(font, Component.translatable("ringrealms.screen.no_buildings"), left + 8, y, w - 16, DIM);
+            return;
+        }
+        int listW = w / 2 - 8;
+        int rowsFit = (top + h - 30 - y) / 12;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, bs.size() - rowsFit)));
+        building = Math.max(0, Math.min(building, bs.size() - 1));
+        for (int i = 0; i < rowsFit && i + scroll < bs.size(); i++) {
+            int idx = i + scroll;
+            ColonyView.BuildingRow b = bs.get(idx);
+            int ry = y + i * 12;
+            boolean over = mx >= left + 6 && mx < left + 6 + listW && my >= ry - 1 && my < ry + 11;
+            if (idx == building || over) {
+                g.fill(left + 6, ry - 1, left + 6 + listW, ry + 10, idx == building ? PANEL : 0x30FFFFFF);
+            }
+            String mark = switch (b.state()) {
+                case "broken" -> "!";
+                case "planned" -> "◆";
+                case "closed" -> "■";
+                default -> "✔";
+            };
+            g.drawString(font, mark, left + 8, ry, stateColor(b.state()));
+            g.drawString(font, font.plainSubstrByWidth(b.name(), listW - 16), left + 18, ry,
+                    b.state().equals("closed") ? DIM : TEXT);
+            links.add(new Object[] {ry, left + 6, left + 6 + listW, (Runnable) () -> building = idx});
+        }
+        if (scroll + rowsFit < bs.size()) {
+            more(g);
+        }
+        ColonyView.BuildingRow b = bs.get(building);
+        int x = left + w / 2 + 4;
+        int pw = left + w - 10 - x;
+        g.fill(x - 2, y - 2, left + w - 6, top + h - 28, PANEL);
+        g.drawString(font, font.plainSubstrByWidth(b.name(), pw), x, y, GOLD);
+        int ty = y + 10;
+        if (!b.type().equals(b.name())) {
+            g.drawString(font, b.type(), x, ty, DIM);
+            ty += 10;
+        }
+        g.drawString(font, Component.translatable("ringrealms.screen.building_state." + b.state()), x, ty,
+                stateColor(b.state()));
+        ty += 12;
+        for (var l : font.split(Component.literal(b.detail()), pw)) {
+            if (ty > top + h - 60) {
+                break;
+            }
+            g.drawString(font, l, x, ty, b.state().equals("ok") || b.state().equals("closed") ? TEXT : BAD);
+            ty += 10;
+        }
+        ty += 4;
+        for (String person : b.people()) {
+            if (ty > top + h - 50) {
+                g.drawString(font, Component.translatable("ringrealms.plaque.more", b.people().size()), x, ty, DIM);
+                break;
+            }
+            g.drawString(font, font.plainSubstrByWidth(person, pw), x, ty, DIM);
+            ty += 10;
+        }
+        int by = top + h - 44;
+        String plaque = Long.toString(b.plaque());
+        int bx = x;
+        bx += link(g, bx, by, Component.translatable("ringrealms.screen.open_plaque").getString(), GOLD, mx, my,
+                () -> send("open_plaque", plaque)) + 4;
+        link(g, bx, by, Component.translatable("ringrealms.screen.show").getString(), TEXT, mx, my,
+                () -> send("show_place", plaque));
+    }
+
+    private static int stateColor(String state) {
+        return switch (state) {
+            case "broken" -> BAD;
+            case "planned" -> GOLD;
+            case "closed" -> DIM;
+            default -> GOOD;
+        };
+    }
+
+    /** A drawn button that runs {@code action} when clicked; returns its width. */
+    private int link(GuiGraphics g, int x, int y, String label, int color, int mx, int my, Runnable action) {
+        int bw = Math.max(24, font.width(label) + 8);
+        boolean over = mx >= x && mx < x + bw && my >= y - 2 && my < y + 11;
+        g.fill(x, y - 2, x + bw, y + 11, over ? 0xFF4A4A3A : 0xFF2A2C30);
+        g.renderOutline(x, y - 2, bw, 13, 0xFF5A5040);
+        g.drawString(font, label, x + (bw - font.width(label)) / 2, y + 1, color);
+        links.add(new Object[] {y - 1, x, x + bw, action});
+        return bw;
     }
 
     /** A list goes on below: scroll for the rest. */
@@ -236,11 +405,18 @@ public class ColonyScreen extends Screen {
         }
         ny += 2;
         for (String t : p.thoughts()) {
-            if (ny > top + h - 38) {
+            if (ny > top + h - 50) {
                 break;
             }
             g.drawString(font, font.plainSubstrByWidth(t, w / 2 - 14), x, ny, t.contains(" -") ? BAD : GOOD);
             ny += 10;
+        }
+        if (!p.id().isEmpty()) {
+            int by = top + h - 42;
+            int bx = x + link(g, x, by, Component.translatable("ringrealms.screen.card").getString(), GOLD, mx, my,
+                    () -> send("card", p.id())) + 4;
+            link(g, bx, by, Component.translatable("ringrealms.screen.find").getString(), TEXT, mx, my,
+                    () -> send("find", p.id()));
         }
     }
 
@@ -437,16 +613,29 @@ public class ColonyScreen extends Screen {
         g.drawString(font, label, x + (bw - font.width(label)) / 2, y + 1, color);
     }
 
+    /** What happened lately in the colony ({@link JournalPanel}); the mouse wheel scrolls it. */
+    private void journal(GuiGraphics g, int y) {
+        int total = JournalPanel.render(g, font, left + 8, y, w - 16, top + h - 8 - y, view.journal(), scroll);
+        scroll = Math.min(scroll, Math.max(0, total - 1));
+    }
+
+    /** Beside the Laws page's rule editor button: how many rule programs there are. */
     private void rules(GuiGraphics g, int y) {
-        g.drawString(font, Component.translatable("ringrealms.screen.rules_intro"), left + 8, y, TEXT);
         int n = view.lists().rules().split("\"name\"", -1).length - 1;
-        g.drawString(font, Component.translatable("ringrealms.screen.rules_count", n), left + 8, y + 12, DIM);
+        g.drawString(font, Component.translatable("ringrealms.screen.rules_count", n), left + 154, y, DIM);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) {
             return true;
+        }
+        for (Object[] l : new ArrayList<>(links)) {
+            int ly = (int) l[0];
+            if (my >= ly - 1 && my < ly + 11 && mx >= (int) l[1] && mx < (int) l[2]) {
+                ((Runnable) l[3]).run();
+                return true;
+            }
         }
         int y = top + 28;
         if (TABS[tab].equals("people") && mx < left + w / 2) {
@@ -483,7 +672,7 @@ public class ColonyScreen extends Screen {
                 }
             }
         }
-        if (TABS[tab].equals("policies") && view.head().owner()) {
+        if (TABS[tab].equals("laws") && view.head().owner()) {
             for (Object[] r : rows) {
                 int ry = (int) r[0];
                 if (my >= ry - 1 && my < ry + 10 && mx >= left + 6 && mx < left + w - 6) {

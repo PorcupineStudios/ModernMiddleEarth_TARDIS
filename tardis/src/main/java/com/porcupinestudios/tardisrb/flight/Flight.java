@@ -199,7 +199,7 @@ public final class Flight {
             landLevel = toLevel;
             landed = GlobalPos.of(toLevel.dimension(), spot.get());
         }
-        tardis.useCharge(charge);
+        FlightEnergy.burn(tardis, charge, false);
         Exteriors.place(landLevel, landed.pos(), turn.orElse(facing), tardis.id());
         tardis.setLocation(Optional.of(landed));
         TardisSounds.play(server, tardis, landed, TardisSounds.MATERIALISE);

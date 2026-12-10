@@ -1,0 +1,6 @@
+{
+  "order": 50,
+  "text": "Store three days of food",
+  "hint": "Keep farming, or put food in the stores' chests. The Overview shows how many days the food lasts.",
+  "done": {"type": "ringrealms:food_days", "min": 3}
+}

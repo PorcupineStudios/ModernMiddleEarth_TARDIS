@@ -57,6 +57,7 @@ public final class VortexTests {
         helper.assertTrue(FlightReady.navigation(server, t),
                 "navigation repair");
         t.addCharge(1000);
+        FlightReady.energy(t);
         BlockPos target = new BlockPos(base.getX() + 10, helper.getLevel().getHeight(
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX() + 10, base.getZ()), base.getZ());
 
@@ -146,6 +147,7 @@ public final class VortexTests {
         helper.assertTrue(FlightReady.navigation(server, t),
                 "navigation repair");
         t.addCharge(1000);
+        FlightReady.energy(t);
         BlockPos target = new BlockPos(base.getX() + 4, base.getY(), base.getZ());
         helper.assertTrue(Vortex.depart(server, t, Optional.empty(), target, Optional.empty(), Optional.empty()).done(),
                 "it didn't set off");
@@ -198,8 +200,10 @@ public final class VortexTests {
                 new GameProfile(UUID.randomUUID(), "tardis_health_test")); // new each run: the test world keeps old TARDISes
         TardisRecord t = WreckTests.onPlatform(helper, Optional.of(player));
         t.addCharge(1000);
+        FlightReady.energy(t);
         double was = Health.max(t);
         Health.set(t, 5);
+        FlightReady.energy(t);
         var fixed = Repairs.attempt(server, t, TardisRB.id("hull_1"), Optional.empty());
         helper.assertTrue(fixed.done(), "hull repair: " + fixed.problem().map(c -> c.getString()).orElse(""));
         helper.assertTrue(Health.max(t) > was && Health.get(t) == Health.max(t),
@@ -407,6 +411,7 @@ public final class VortexTests {
         helper.assertTrue(FlightReady.navigation(server, t),
                 "navigation repair");
         t.addCharge(1000);
+        FlightReady.energy(t);
         helper.assertTrue(Vortex.depart(server, t, Optional.empty(), base.east(20), Optional.empty(), Optional.empty())
                 .done(), "it didn't set off");
         longTrip(t);
@@ -482,6 +487,7 @@ public final class VortexTests {
         helper.assertTrue(FlightReady.navigation(server, t),
                 "navigation repair");
         t.addCharge(1000);
+        FlightReady.energy(t);
         upgrade(t, "scanner", 2);
         helper.assertTrue(Vortex.depart(server, t, Optional.empty(), base.east(20), Optional.empty(), Optional.empty())
                 .done(), "it didn't set off");
@@ -531,6 +537,7 @@ public final class VortexTests {
         BlockPos base = t.location().get().pos();
         helper.assertTrue(FlightReady.navigation(server, t), "navigation repair");
         t.addCharge(1000);
+        FlightReady.energy(t);
         helper.assertTrue(Vortex.depart(server, t, Optional.empty(), base.east(20), Optional.empty(), Optional.empty())
                 .done(), "it didn't set off");
         var trip = t.moduleData(Vortex.MODULE);

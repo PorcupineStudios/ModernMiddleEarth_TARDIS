@@ -54,6 +54,7 @@ public final class DestinationTests {
             t.applyRepair(TardisRB.id(id), TardisContent.repair(TardisRB.id(id)).orElseThrow());
         }
         t.addCharge(1000);
+        FlightReady.energy(t);
         long before = t.charge();
         long cost = TardisContent.destination(OVERWORLD).orElseThrow().charge();
         BlockPos target = helper.absolutePos(new BlockPos(11, 2, 2));

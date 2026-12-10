@@ -1,11 +1,7 @@
 {
-  "model": "randomiser",
-  "panel": 1,
-  "u": -0.0,
-  "v": 0.4035,
-  "scale": 0.72,
+  "kind": "button",
   "actions": {
-    "die": "random"
+    "button": "random"
   },
   "requirements": {
     "type": "tardis_rb:research",

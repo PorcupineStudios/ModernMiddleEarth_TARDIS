@@ -1,0 +1,7 @@
+{
+  "name": "Rift",
+  "colour": 11559152,
+  "cap_stat": "rift_cap",
+  "order": 2,
+  "_comment": "Absorbed from rifts by a landed TARDIS with the rift_scoop feature (tuning energy.rift). Pays the top tiers."
+}

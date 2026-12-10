@@ -11,7 +11,7 @@ import java.util.Map;
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
 public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
-        JusticeSettings justice, Logistics logistics, TradeSettings trade, Buildings buildings) {
+        JusticeSettings justice, Logistics logistics, TradeSettings trade, Buildings buildings, Life life) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
@@ -22,12 +22,58 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
             JusticeSettings.CODEC.optionalFieldOf("justice", JusticeSettings.DEFAULT).forGetter(Settings::justice),
             Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics),
             TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade),
-            Buildings.CODEC.optionalFieldOf("buildings", Buildings.DEFAULT).forGetter(Settings::buildings))
+            Buildings.CODEC.optionalFieldOf("buildings", Buildings.DEFAULT).forGetter(Settings::buildings),
+            Life.CODEC.optionalFieldOf("life", Life.DEFAULT).forGetter(Settings::life))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
             Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT,
-            Buildings.DEFAULT);
+            Buildings.DEFAULT, Life.DEFAULT);
+
+    /**
+     * A colony's life shown to the player ({@code sim/Journal}, {@code sim/Barks}, {@code body/OffWork}). Nothing here
+     * changes what the colony makes or when: it only shows it.
+     *
+     * @param journalKeep entries a colony's journal keeps (the history log keeps them all)
+     * @param journalRepeatTicks the same event for the same colonist is written once in this many ticks
+     * @param barkTicks how often bodies near a player may speak
+     * @param barkRadius how near a player a body must be to speak
+     * @param barkChance chance a body near a player speaks at each check
+     * @param barkCooldown ticks a colonist keeps quiet after speaking
+     * @param barkShowTicks how long a line shows over the head
+     * @param greetRadius the owner this near is greeted (once a {@code greetCooldown})
+     * @param greetCooldown ticks before the same colonist greets the owner again
+     * @param reactRadius bodies this near the Hall or the colonist an event is about react to it
+     * @param sadSpeed walking speed off work of a colonist whose mood is under the minor break line ({@code 1} = normal)
+     * @param happySpeed walking speed off work of a colonist whose mood is over the inspiration line
+     * @param seatSearch how far from its room's middle a body looks for a free seat
+     * @param chatRadius off work, a body without a seat finds someone off work this near to talk to
+     * @param feastEveryDays with the Festivals policy, every this many days the free hours are a feast at the Hall
+     */
+    public record Life(int journalKeep, int journalRepeatTicks, int barkTicks,
+            int barkRadius, double barkChance, int barkCooldown, int barkShowTicks, int greetRadius, int greetCooldown,
+            int reactRadius, double sadSpeed, double happySpeed, int seatSearch, int chatRadius, int feastEveryDays) {
+        public static final Life DEFAULT = new Life(100, 24000, 100, 12, 0.08, 1200,
+                80, 6, 6000, 24, 0.6, 1.15, 12, 16, 7);
+        public static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("journal_keep", DEFAULT.journalKeep).forGetter(Life::journalKeep),
+                Codec.INT.optionalFieldOf("journal_repeat_ticks", DEFAULT.journalRepeatTicks)
+                        .forGetter(Life::journalRepeatTicks),
+                Codec.INT.optionalFieldOf("bark_ticks", DEFAULT.barkTicks).forGetter(Life::barkTicks),
+                Codec.INT.optionalFieldOf("bark_radius", DEFAULT.barkRadius).forGetter(Life::barkRadius),
+                Codec.DOUBLE.optionalFieldOf("bark_chance", DEFAULT.barkChance).forGetter(Life::barkChance),
+                Codec.INT.optionalFieldOf("bark_cooldown", DEFAULT.barkCooldown).forGetter(Life::barkCooldown),
+                Codec.INT.optionalFieldOf("bark_show_ticks", DEFAULT.barkShowTicks).forGetter(Life::barkShowTicks),
+                Codec.INT.optionalFieldOf("greet_radius", DEFAULT.greetRadius).forGetter(Life::greetRadius),
+                Codec.INT.optionalFieldOf("greet_cooldown", DEFAULT.greetCooldown).forGetter(Life::greetCooldown),
+                Codec.INT.optionalFieldOf("react_radius", DEFAULT.reactRadius).forGetter(Life::reactRadius),
+                Codec.DOUBLE.optionalFieldOf("sad_speed", DEFAULT.sadSpeed).forGetter(Life::sadSpeed),
+                Codec.DOUBLE.optionalFieldOf("happy_speed", DEFAULT.happySpeed).forGetter(Life::happySpeed),
+                Codec.INT.optionalFieldOf("seat_search", DEFAULT.seatSearch).forGetter(Life::seatSearch),
+                Codec.INT.optionalFieldOf("chat_radius", DEFAULT.chatRadius).forGetter(Life::chatRadius),
+                Codec.INT.optionalFieldOf("feast_every_days", DEFAULT.feastEveryDays).forGetter(Life::feastEveryDays))
+                .apply(i, Life::new));
+    }
 
     /**
      * Buildings looking after themselves ({@code sim/Remeasure}, {@code net/PlaqueLabels}).

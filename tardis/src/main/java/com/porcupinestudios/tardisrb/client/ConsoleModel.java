@@ -30,7 +30,7 @@ import org.joml.Vector3f;
  */
 public final class ConsoleModel {
     private static final ResourceLocation FILE = TardisRB.id("console/capaldi.json");
-    private static ConsoleModel loaded;
+    private static final Map<String, ConsoleModel> LOADED = new HashMap<>();
 
     /** One quad: four vertices of x y z u v, and its normal. */
     public record Quad(float[][] v, float[] n) {}
@@ -48,6 +48,9 @@ public final class ConsoleModel {
     public static final String MONITOR = "screen_1";
 
     public final Map<String, List<Quad>> parts = new HashMap<>();
+    /** The body's texture (a style's own; empty = the plain Capaldi one) and whether the rotor uses it too. */
+    public final Optional<ResourceLocation> bodyTexture;
+    public final boolean ownRotor;
     public final Map<String, ControlPart> controls = new HashMap<>();
     /** The time rotor's axis (x, z) from the block's corner. */
     public final float pivotX;
@@ -56,6 +59,24 @@ public final class ConsoleModel {
     public record Panel(Vec3 origin, Vec3 right, Vec3 normal, Vec3 down) {}
 
     public final List<Panel> panels = new ArrayList<>();
+
+    /**
+     * A moving piece of exposed machinery (2026-12-08, the Create style: "exposed steam-punk machinery"): a part that
+     * turns about {@code axis} through {@code pivot} by {@code ratio} times the console's drive angle, or, with a
+     * {@code move}, pumps back and forth along it once per {@code 360 / ratio} degrees of drive (pistons).
+     */
+    public record Machine(String part, Vector3f pivot, Vector3f axis, float ratio, Optional<Vector3f> move) {}
+
+    public final List<Machine> machines = new ArrayList<>();
+    /** The drive's speed in degrees per tick when standing and in flight. */
+    public final float driveIdle;
+    public final float driveFlight;
+    /** Parts drawn again lit by their glow texture (emissive, shader-friendly), and how bright standing / flying. */
+    public final List<String> emissive = new ArrayList<>();
+    public final float glowIdle;
+    public final float glowFlight;
+    /** How far the rotor column rises and falls, blocks (0: it stays put). */
+    public final float rotorBob;
     /** How the monitor stands once raised: tilted toward upright (degrees), lifted and moved in toward the rotor. */
     private final float monitorTilt;
     private final float monitorLift;
@@ -90,6 +111,30 @@ public final class ConsoleModel {
                 panels.add(new Panel(vec(p, "origin"), vec(p, "right"), vec(p, "normal"), vec(p, "down")));
             }
         }
+        bodyTexture = root.has("body_texture")
+                ? Optional.of(ResourceLocation.parse(root.get("body_texture").getAsString())) : Optional.empty();
+        ownRotor = root.has("own_rotor") && root.get("own_rotor").getAsBoolean();
+        if (root.has("machines")) {
+            for (JsonElement el : root.getAsJsonArray("machines")) {
+                JsonObject m = el.getAsJsonObject();
+                float[] p = m.has("pivot") ? floats(m.getAsJsonArray("pivot")) : new float[3];
+                float[] a = m.has("axis") ? floats(m.getAsJsonArray("axis")) : new float[] {0, 1, 0};
+                Optional<Vector3f> move = m.has("move") ? Optional.of(vec3(floats(m.getAsJsonArray("move"))))
+                        : Optional.empty();
+                machines.add(new Machine(m.get("part").getAsString(), vec3(p), vec3(a).normalize(),
+                        m.has("ratio") ? m.get("ratio").getAsFloat() : 1, move));
+            }
+        }
+        JsonObject drive = root.has("drive") ? root.getAsJsonObject("drive") : new JsonObject();
+        driveIdle = drive.has("idle") ? drive.get("idle").getAsFloat() : 0;
+        driveFlight = drive.has("flight") ? drive.get("flight").getAsFloat() : 0;
+        if (root.has("emissive")) {
+            root.getAsJsonArray("emissive").forEach(e -> emissive.add(e.getAsString()));
+        }
+        JsonObject glow = root.has("glow") ? root.getAsJsonObject("glow") : new JsonObject();
+        glowIdle = glow.has("idle") ? glow.get("idle").getAsFloat() : 1;
+        glowFlight = glow.has("flight") ? glow.get("flight").getAsFloat() : 1;
+        rotorBob = root.has("rotor_bob") ? root.get("rotor_bob").getAsFloat() : 0.12F;
         JsonObject mon = root.has("monitor") ? root.getAsJsonObject("monitor") : new JsonObject();
         monitorTilt = mon.has("tilt") ? mon.get("tilt").getAsFloat() : 0;
         monitorLift = mon.has("lift") ? mon.get("lift").getAsFloat() : 0;
@@ -210,6 +255,10 @@ public final class ConsoleModel {
         return new Quad(v, floats(q.getAsJsonArray("n")));
     }
 
+    private static Vector3f vec3(float[] f) {
+        return new Vector3f(f[0], f[1], f[2]);
+    }
+
     private static Vec3 vec(JsonObject o, String key) {
         float[] f = floats(o.getAsJsonArray(key));
         return new Vec3(f[0], f[1], f[2]);
@@ -227,21 +276,33 @@ public final class ConsoleModel {
         return out;
     }
 
-    /** The models, loading them if needed; empty if the file is missing or broken (logged once). */
+    /** The Capaldi console's models (the console room's ceiling rings, arches and monitor live there too). */
     public static ConsoleModel get() {
-        if (loaded == null) {
-            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(FILE)) {
-                loaded = new ConsoleModel(JsonParser.parseReader(r).getAsJsonObject());
+        return load(FILE.toString());
+    }
+
+    /** The body model of an interior style ({@code body} in its style file; see {@link ControlModels#body}). */
+    public static ConsoleModel get(String style) {
+        return load(ControlModels.body(style));
+    }
+
+    /** The models, loading them if needed; empty if the file is missing or broken (logged once). */
+    private static ConsoleModel load(String id) {
+        return LOADED.computeIfAbsent(id, k -> {
+            ResourceLocation rl = ResourceLocation.parse(k);
+            ResourceLocation file = rl.getPath().endsWith(".json") ? rl
+                    : ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), "console/" + rl.getPath() + ".json");
+            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
+                return new ConsoleModel(JsonParser.parseReader(r).getAsJsonObject());
             } catch (Exception e) {
-                TardisRB.LOG.error("Could not read the console model {}", FILE, e);
-                loaded = new ConsoleModel(new JsonObject());
+                TardisRB.LOG.error("Could not read the console model {}", file, e);
+                return new ConsoleModel(new JsonObject());
             }
-        }
-        return loaded;
+        });
     }
 
     /** Forgets the models so the next frame reads them again (after a resource reload). */
     public static void reset() {
-        loaded = null;
+        LOADED.clear();
     }
 }

@@ -2,20 +2,9 @@
   "subsystem": "tardis_rb:navigation",
   "level": 4,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:temporal_circuit"
-        },
-        "count": 4
-      }
-    ],
-    "charge": 800,
-    "energy": [
-      {
-        "tier": 2,
-        "amount": 4000
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 1200,
+      "tardis_rb:rift": 150
+    }
   }
 }

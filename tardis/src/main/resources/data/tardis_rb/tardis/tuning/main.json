@@ -36,6 +36,7 @@
       6
     ],
     "room_step": 9,
+    "protect_built": true,
     "room_anchors": [
       {
         "min": [
@@ -76,7 +77,14 @@
         ],
         "facing": "west"
       }
-    ]
+    ],
+    "regenerator": {
+      "energy": "tardis_rb:artron",
+      "per_block": 0.05,
+      "blocks_per_tick": 32768,
+      "scratch_plot": -4096,
+      "highlight_seconds": 60
+    }
   },
   "damage": {
     "explosion_subsystem": "tardis_rb:hull",
@@ -198,7 +206,17 @@
     "height": 1.625,
     "offset": -0.0625,
     "bottom": 0.125,
-    "close_ticks": 8
+    "close_ticks": 8,
+    "windows": {
+      "enabled": true,
+      "height": 1.9,
+      "out": 0.55,
+      "spread": 0.25,
+      "frame": 0.125,
+      "depth": 0.1875,
+      "max": 16,
+      "check_ticks": 20
+    }
   },
   "space": {
     "gravity": 0.15,
@@ -307,6 +325,55 @@
       "fuel_base": 2000,
       "fuel_per_day": 200,
       "fuel_max": 40000
+    }
+  },
+  "engine": {
+    "enabled": true,
+    "burn_time": 1.0,
+    "heat_per_tick": 1.0,
+    "max_heat": 1000,
+    "cool_per_tick": 0.5,
+    "boil_heat": 100,
+    "steam_per_heat": 0.02,
+    "water_capacity": 8000,
+    "steam_capacity": 8000,
+    "charge_steam_per_tick": 10,
+    "charge_per_bucket": 20,
+    "drive_in_stress": 16,
+    "drive_in_charge_per_rpm_second": 0.1,
+    "drive_out_rpm": 64,
+    "drive_out_capacity": 64,
+    "drive_out_steam_per_tick": 5
+  },
+  "architect": {
+    "enabled": true,
+    "cell": 8,
+    "grid_x": -3,
+    "grid_z": -5,
+    "lane": 2,
+    "move_charge": 2,
+    "corridor_charge": 1,
+    "reach": 60
+  },
+  "energy": {
+    "_comment": "Kayla 2026-12-09: costs are energy. Flight burns kinetic (from SU) and makes per_kinetic artron for each kinetic burned plus per_second while flying. Rifts open near players; a landed TARDIS with tardis_rb:rift_scoop within reach draws absorb_per_second from one.",
+    "artron": {
+      "per_kinetic": 0.5,
+      "per_second": 1
+    },
+    "rift": {
+      "enabled": true,
+      "dimensions": [],
+      "spawn_interval": 1200,
+      "spawn_chance": 0.05,
+      "spawn_min": 48,
+      "spawn_max": 160,
+      "max_near": 1,
+      "energy_min": 200,
+      "energy_max": 800,
+      "lifetime": 72000,
+      "reach": 12,
+      "absorb_per_second": 5
     }
   }
 }

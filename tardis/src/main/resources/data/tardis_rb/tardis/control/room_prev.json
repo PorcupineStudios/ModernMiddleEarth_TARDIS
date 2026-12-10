@@ -1,0 +1,12 @@
+{
+  "kind": "button",
+  "actions": {
+    "button": "schema_prev"
+  },
+  "requirements": {
+    "type": "ringbearer_api:not",
+    "condition": {
+      "type": "ringbearer_api:always"
+    }
+  }
+}

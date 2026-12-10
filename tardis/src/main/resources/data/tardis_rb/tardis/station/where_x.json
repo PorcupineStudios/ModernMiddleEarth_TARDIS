@@ -1,0 +1,74 @@
+{
+  "_comment": "Where: X. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 1,
+  "sockets": {
+    "rim": {
+      "kind": "hero_lever",
+      "u": -0.5083,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_lever_1": {
+      "kind": "fader",
+      "u": -0.1906,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_lever_2": {
+      "kind": "fader",
+      "u": 0.002,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_lever_3": {
+      "kind": "fader",
+      "u": 0.1947,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_lever_4": {
+      "kind": "fader",
+      "u": 0.3873,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_lever_5": {
+      "kind": "fader",
+      "u": 0.58,
+      "v": 0.2744,
+      "scale": 0.425
+    },
+    "x_wheel_1": {
+      "kind": "wheel",
+      "u": -0.343,
+      "v": 0.7117,
+      "scale": 0.425
+    },
+    "x_wheel_2": {
+      "kind": "wheel",
+      "u": -0.0574,
+      "v": 0.7117,
+      "scale": 0.425
+    },
+    "relative_switch": {
+      "kind": "switch",
+      "u": 0.2916,
+      "v": 0.7117,
+      "scale": 0.425
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "x_lever_1": "tardis_rb:x_lever_1",
+        "x_lever_2": "tardis_rb:x_lever_2",
+        "x_lever_3": "tardis_rb:x_lever_3",
+        "x_lever_4": "tardis_rb:x_lever_4",
+        "x_lever_5": "tardis_rb:x_lever_5",
+        "x_wheel_1": "tardis_rb:x_wheel_1",
+        "x_wheel_2": "tardis_rb:x_wheel_2",
+        "relative_switch": "tardis_rb:relative_switch"
+      }
+    }
+  ]
+}
