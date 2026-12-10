@@ -383,7 +383,7 @@ public final class WorldTests {
     /**
      * Shalebark places like a sea pickle (Aaron 2026-12-09): clicking a rock side hangs a shelf pointing out of it,
      * clicking the top sets a low clump, clicking the same shalebark again adds shelves up to four, never under a
-     * ceiling; it drops when its rock goes, and drops one item per shelf.
+     * ceiling; shelves side by side on one wall join; it drops when its rock goes, and drops one item per shelf.
      */
     @GameTest(template = "empty")
     public static void shalebarkStacksLikeSeaPickles(GameTestHelper helper) {
@@ -414,6 +414,16 @@ public final class WorldTests {
         }
         helper.assertBlockProperty(wall, N, 4);
         helper.assertBlockProperty(wall, F, net.minecraft.core.Direction.NORTH);
+        // a second shelf beside it on the same wall joins it: left is east of a north-facing shelf
+        BlockPos rock2 = rock.east();
+        helper.setBlock(rock2, Blocks.STONE);
+        click.apply(rock2, net.minecraft.core.Direction.NORTH);
+        // ... counting shelves, as with sea pickles: the four-shelf block sees one to join, the new one sees four
+        helper.assertBlockProperty(wall, com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.LEFT, 1);
+        helper.assertBlockProperty(rock2.north(), com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.RIGHT, 4);
+        helper.assertBlockProperty(rock2.north(), com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.LEFT, 0);
+        click.apply(rock2.north(), net.minecraft.core.Direction.NORTH);
+        helper.assertBlockProperty(wall, com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.LEFT, 2);
         // on top: a low clump
         click.apply(rock, net.minecraft.core.Direction.UP);
         helper.assertBlockProperty(rock.above(), F, net.minecraft.core.Direction.UP);
@@ -427,6 +437,7 @@ public final class WorldTests {
         // the rock goes, and so does all the shalebark on it
         helper.setBlock(rock, Blocks.AIR);
         helper.assertBlockNotPresent(block, wall);
+        helper.assertBlockProperty(rock2.north(), com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.RIGHT, 0);
         helper.assertBlockNotPresent(block, rock.above());
         helper.succeed();
     }

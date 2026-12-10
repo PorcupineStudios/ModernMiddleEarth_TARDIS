@@ -16,7 +16,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfi
 /**
  * A patch of shalebark ({@code stormlight_archive:shalebark}, config {@code {"state": ...}} picks the kind): tries air
  * round the origin and hangs shelves on any rock side next to it (1-4 to a block, more often few), and now and then
- * sets a low clump on top of rock. Walls win: a spot with a rock side beside it always gets a wall shelf.
+ * sets a low clump on top of rock. Walls win: a spot with a rock side beside it always gets a wall shelf, and a
+ * wall shelf runs on along the wall for a few blocks, so the shelves join into long bands.
  */
 public class ShalebarkFeature extends Feature<BlockStateConfiguration> {
     static final int TRIES = 64, XZ = 4, Y = 4;
@@ -35,7 +36,7 @@ public class ShalebarkFeature extends Feature<BlockStateConfiguration> {
         if (!(kind.getBlock() instanceof ShalebarkCrustBlock)) {
             return false;
         }
-        int placed = 0;
+        List<BlockPos> done = new ArrayList<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         List<Direction> walls = new ArrayList<>(4);
         for (int i = 0; i < TRIES; i++) {
@@ -57,11 +58,30 @@ public class ShalebarkFeature extends Feature<BlockStateConfiguration> {
             } else {
                 continue;
             }
-            int shelves = facing == Direction.UP ? 1 + r.nextInt(2) : 1 + Math.min(r.nextInt(4), r.nextInt(4));
-            level.setBlock(p, kind.setValue(ShalebarkCrustBlock.FACING, facing)
-                    .setValue(ShalebarkCrustBlock.SHELVES, shelves), Block.UPDATE_CLIENTS);
-            placed++;
+            if (facing == Direction.UP) {
+                set(level, p, kind, facing, 1 + r.nextInt(2), done);
+                continue;
+            }
+            // a run along the wall, the shelf count drifting by one from block to block
+            int shelves = 1 + Math.min(r.nextInt(4), r.nextInt(4)), run = 1 + r.nextInt(5);
+            Direction along = r.nextBoolean() ? ShalebarkCrustBlock.left(facing) : ShalebarkCrustBlock.right(facing);
+            BlockPos.MutableBlockPos q = p.mutable();
+            for (int k = 0; k < run && level.isEmptyBlock(q) && ShalebarkCrustBlock.canHang(level, q, facing); k++) {
+                set(level, q, kind, facing, shelves, done);
+                shelves = Math.clamp(shelves + r.nextInt(3) - 1, 1, ShalebarkCrustBlock.MAX);
+                q.move(along);
+            }
         }
-        return placed > 0;
+        for (BlockPos d : done) {          // now every piece is down, join each to its neighbours
+            level.setBlock(d, ShalebarkCrustBlock.connected(level, d, level.getBlockState(d)), Block.UPDATE_CLIENTS);
+        }
+        return !done.isEmpty();
+    }
+
+    private static void set(WorldGenLevel level, BlockPos pos, BlockState kind, Direction facing, int shelves,
+                            List<BlockPos> done) {
+        level.setBlock(pos, kind.setValue(ShalebarkCrustBlock.FACING, facing).setValue(ShalebarkCrustBlock.SHELVES, shelves),
+                Block.UPDATE_CLIENTS);
+        done.add(pos.immutable());
     }
 }

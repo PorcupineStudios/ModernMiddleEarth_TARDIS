@@ -4,7 +4,9 @@
   "textures": {
     "top": "stormlight_archive:block/shalebark_shelf_ember",
     "edge": "stormlight_archive:block/shalebark_shelf_edge_ember",
-    "particle": "stormlight_archive:block/shalebark_shelf_ember"
+    "particle": "stormlight_archive:block/shalebark_shelf_ember",
+    "band": "stormlight_archive:block/shalebark_band_ember",
+    "end": "stormlight_archive:block/shalebark_end_ember"
   },
   "elements": [
     {

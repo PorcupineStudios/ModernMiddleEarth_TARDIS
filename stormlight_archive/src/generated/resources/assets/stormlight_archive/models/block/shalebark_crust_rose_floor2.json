@@ -4,7 +4,9 @@
   "textures": {
     "top": "stormlight_archive:block/shalebark_shelf_rose",
     "edge": "stormlight_archive:block/shalebark_shelf_edge_rose",
-    "particle": "stormlight_archive:block/shalebark_shelf_rose"
+    "particle": "stormlight_archive:block/shalebark_shelf_rose",
+    "band": "stormlight_archive:block/shalebark_band_rose",
+    "end": "stormlight_archive:block/shalebark_end_rose"
   },
   "elements": [
     {

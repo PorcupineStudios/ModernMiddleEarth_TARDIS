@@ -1,140 +1,868 @@
 {
-  "variants": {
-    "facing=up,shelves=1": [
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "shelves": "1"
+      },
+      "apply": [
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+          "y": 0
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+          "y": 90
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+          "y": 180
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "up",
+        "shelves": "2"
+      },
+      "apply": [
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
+          "y": 0
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
+          "y": 90
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
+          "y": 180
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "up",
+        "shelves": "3"
+      },
+      "apply": [
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
+          "y": 0
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
+          "y": 90
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
+          "y": 180
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "up",
+        "shelves": "4"
+      },
+      "apply": [
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
+          "y": 0
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
+          "y": 90
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
+          "y": 180
+        },
+        {
+          "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1",
         "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "1|2|3|4"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "4",
+        "left": "4",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shelves": "4",
+        "left": "4",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l_r",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1",
         "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "1|2|3|4"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "4",
+        "left": "4",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shelves": "4",
+        "left": "4",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l_r",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1",
         "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "1|2|3|4"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor1",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "4",
+        "left": "4",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shelves": "4",
+        "left": "4",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l_r",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "0"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1",
         "y": 270
       }
-    ],
-    "facing=north,shelves=1": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall1",
-      "y": 0
     },
-    "facing=east,shelves=1": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall1",
-      "y": 90
-    },
-    "facing=south,shelves=1": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall1",
-      "y": 180
-    },
-    "facing=west,shelves=1": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall1",
-      "y": 270
-    },
-    "facing=up,shelves=2": [
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
-        "y": 0
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "1|2|3|4",
+        "left": "0",
+        "right": "1|2|3|4"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
-        "y": 90
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor2",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_r",
         "y": 270
       }
-    ],
-    "facing=north,shelves=2": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall2",
-      "y": 0
     },
-    "facing=east,shelves=2": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall2",
-      "y": 90
-    },
-    "facing=south,shelves=2": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall2",
-      "y": 180
-    },
-    "facing=west,shelves=2": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall2",
-      "y": 270
-    },
-    "facing=up,shelves=3": [
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
-        "y": 0
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "0"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
-        "y": 90
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor3",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l",
         "y": 270
       }
-    ],
-    "facing=north,shelves=3": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall3",
-      "y": 0
     },
-    "facing=east,shelves=3": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall3",
-      "y": 90
-    },
-    "facing=south,shelves=3": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall3",
-      "y": 180
-    },
-    "facing=west,shelves=3": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall3",
-      "y": 270
-    },
-    "facing=up,shelves=4": [
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
-        "y": 0
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "1|2|3|4",
+        "left": "1|2|3|4",
+        "right": "1|2|3|4"
       },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
-        "y": 90
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/shalebark_crust_ember_floor4",
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf1_l_r",
         "y": 270
       }
-    ],
-    "facing=north,shelves=4": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall4",
-      "y": 0
     },
-    "facing=east,shelves=4": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall4",
-      "y": 90
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2",
+        "y": 270
+      }
     },
-    "facing=south,shelves=4": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall4",
-      "y": 180
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "2|3|4",
+        "left": "0|1",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_r",
+        "y": 270
+      }
     },
-    "facing=west,shelves=4": {
-      "model": "stormlight_archive:block/shalebark_crust_ember_wall4",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "0|1"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "2|3|4",
+        "left": "2|3|4",
+        "right": "2|3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf2_l_r",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "3|4",
+        "left": "0|1|2",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_r",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "0|1|2"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "3|4",
+        "left": "3|4",
+        "right": "3|4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf3_l_r",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "4",
+        "left": "0|1|2|3",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_r",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "4",
+        "left": "4",
+        "right": "0|1|2|3"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shelves": "4",
+        "left": "4",
+        "right": "4"
+      },
+      "apply": {
+        "model": "stormlight_archive:block/shalebark_crust_ember_shelf4_l_r",
+        "y": 270
+      }
     }
-  }
+  ]
 }

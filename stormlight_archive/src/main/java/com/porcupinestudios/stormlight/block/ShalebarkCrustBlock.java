@@ -25,12 +25,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Shalebark, after the book art: thin rounded shelves with fringed rims, like bracket fungus. Like a sea pickle, one
  * block holds 1-4 of them ({@link #SHELVES}): using the item on shalebark of the same kind adds a shelf. It grows
  * mostly on the sides of rock ({@link #FACING} north/south/east/west: the way the shelves point, out of the block they
- * hang on) and, low, on top of it (FACING up). It needs a sturdy face to hang on and drops when that goes.
+ * hang on) and, low, on top of it (FACING up). It needs a sturdy face to hang on and drops when that goes. Wall shelves
+ * join the same shalebark hung the same way beside them into long shelves, counting the sea-pickle shelves: each
+ * shelf has a fixed height (the first at mid-height, then above, below, top), and a shelf runs on into the next block
+ * only if that block has a shelf at its height. {@link #LEFT} and {@link #RIGHT} hold how many shelves the neighbour
+ * clockwise and anticlockwise of the facing has (0: none to join), so the models turn with the facing.
  */
 public class ShalebarkCrustBlock extends Block {
     public static final MapCodec<ShalebarkCrustBlock> CODEC = simpleCodec(ShalebarkCrustBlock::new);
     public static final DirectionProperty FACING = DirectionProperty.create("facing", d -> d != Direction.DOWN);
     public static final IntegerProperty SHELVES = IntegerProperty.create("shelves", 1, 4);
+    public static final IntegerProperty LEFT = IntegerProperty.create("left", 0, 4);
+    public static final IntegerProperty RIGHT = IntegerProperty.create("right", 0, 4);
     public static final int MAX = 4;
 
     private static final Map<Direction, VoxelShape[]> SHAPES = new EnumMap<>(Direction.class);
@@ -55,7 +61,8 @@ public class ShalebarkCrustBlock extends Block {
 
     public ShalebarkCrustBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(SHELVES, 1));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(SHELVES, 1)
+                .setValue(LEFT, 0).setValue(RIGHT, 0));
     }
 
     @Override
@@ -65,7 +72,7 @@ public class ShalebarkCrustBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SHELVES);
+        builder.add(FACING, SHELVES, LEFT, RIGHT);
     }
 
     @Override
@@ -101,6 +108,12 @@ public class ShalebarkCrustBlock extends Block {
         if (here.is(this)) {
             return here.setValue(SHELVES, Math.min(MAX, here.getValue(SHELVES) + 1));
         }
+        BlockState placed = hangFor(context);
+        return placed == null ? null : connected(context.getLevel(), context.getClickedPos(), placed);
+    }
+
+    @Nullable
+    private BlockState hangFor(BlockPlaceContext context) {
         // the face clicked first, then the way the player looks (like a torch); never under a ceiling
         Direction clicked = context.getClickedFace();
         if (clicked != Direction.DOWN && canHang(context.getLevel(), context.getClickedPos(), clicked)) {
@@ -115,11 +128,38 @@ public class ShalebarkCrustBlock extends Block {
         return null;
     }
 
+    /** The sides a wall shelf joins along: left is clockwise of its facing, right anticlockwise. */
+    public static Direction left(Direction facing) {
+        return facing.getClockWise();
+    }
+
+    public static Direction right(Direction facing) {
+        return facing.getCounterClockWise();
+    }
+
+    /** {@code state} with its joins set from the blocks beside it: the same shalebark, hung the same way. */
+    public static BlockState connected(BlockGetter level, BlockPos pos, BlockState state) {
+        Direction f = state.getValue(FACING);
+        if (f == Direction.UP) {
+            return state.setValue(LEFT, 0).setValue(RIGHT, 0);
+        }
+        return state.setValue(LEFT, joins(state, level.getBlockState(pos.relative(left(f)))))
+                .setValue(RIGHT, joins(state, level.getBlockState(pos.relative(right(f)))));
+    }
+
+    /** How many shelves {@code other} offers to join: its shelf count if it's the same shalebark hung the same way. */
+    private static int joins(BlockState state, BlockState other) {
+        return other.is(state.getBlock()) && other.getValue(FACING) == state.getValue(FACING) ? other.getValue(SHELVES) : 0;
+    }
+
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
-        return direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos)
-                ? Blocks.AIR.defaultBlockState() : super.updateShape(state, direction, neighbor, level, pos, neighborPos);
+        if (direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return direction.getAxis().isHorizontal() ? connected(level, pos, state)
+                : super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
 
     @Override
@@ -129,6 +169,8 @@ public class ShalebarkCrustBlock extends Block {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        BlockState turned = state.rotate(mirror.getRotation(state.getValue(FACING)));
+        return mirror == Mirror.NONE ? turned
+                : turned.setValue(LEFT, state.getValue(RIGHT)).setValue(RIGHT, state.getValue(LEFT));
     }
 }

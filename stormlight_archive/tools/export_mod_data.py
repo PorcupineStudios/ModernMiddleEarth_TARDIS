@@ -363,7 +363,7 @@ def shalebark_clusters():
     now and then a low clump on top (the stormlight_archive:shalebark feature, world/ShalebarkFeature)."""
     def one(c, fan):
         return {"feature": {"type": f"{NS}:shalebark", "config": {"state": state(f"{NS}:shalebark_crust_{c}",
-                                                                                 {"facing": "up", "shelves": "1"})}},
+                                                                                 {"facing": "up", "shelves": "1", "left": "0", "right": "0"})}},
                 "placement": []}
     left, entries = 1.0, []
     for c, fan, share in SHALEBARK_KINDS[:-1]:
@@ -948,31 +948,66 @@ write(os.path.join(ASSETS, "models", "item", "vinebud.json"),
 # shalebark (Aaron 2026-12-09: like sea pickles, 1-4 to a block, mainly on the sides, a low version on top): thin
 # rounded shelves with fringed rims; the round outline and the fringe are in the textures (cutout). A wall shelf uses
 # the outer half of the disc, so it's round at the front and flat against the rock.
-WALL_SHELVES = {1: [(1, 15, 6, 10)], 2: [(0, 12, 9, 9), (4, 16, 3, 11)], 3: [(0, 11, 11, 8), (5, 16, 7, 10), (1, 13, 2, 11)],
-                4: [(0, 10, 12, 8), (7, 16, 10, 8), (2, 14, 6, 11), (0, 12, 1, 9)]}    # (x from, x to, y, depth)
+# each wall shelf at a fixed height, so shelves line up from block to block; n shelves are the first n of these
+# (mid-height first, then above, below, top). A shelf joins the next block's only where that block has its height.
+WALL_LEVELS = [(1, 15, 6, 10), (0, 12, 10, 8), (3, 16, 2, 11), (2, 11, 13, 7)]    # (x from, x to, y, depth)
 FLOOR_SHELVES = [([3, 0, 3], [13, 1.5, 13]), ([7, 1, 1], [15, 2.5, 9]), ([1, 2, 7], [9, 3.5, 15]), ([5, 3, 5], [12, 4.5, 12])]
 for c, _, _ in SHALEBARK_KINDS:
     sbtex = {"top": f"{NS}:block/shalebark_shelf_{c}", "edge": f"{NS}:block/shalebark_shelf_edge_{c}",
            "particle": f"{NS}:block/shalebark_shelf_{c}"}
     edge = {"texture": "#edge", "uv": [0, 0, 16, 2]}
+    sbtex.update({"band": f"{NS}:block/shalebark_band_{c}", "end": f"{NS}:block/shalebark_end_{c}"})
+    def wall_shelf(x0, x1, y, d, left, right):
+        """One shelf of a wall model (facing north, on the block to the south). Joined on the left (east, x 16) or
+        right (west, x 0) it runs to that edge, straight, with no end there."""
+        if left:
+            x1 = 16
+        if right:
+            x0 = 0
+        if left and right:
+            up = {"texture": "#band", "uv": [0, 0, 16, 8]}
+        elif left:                     # round at the west end (x 0), running on east: the end piece as drawn
+            up = {"texture": "#end", "uv": [0, 0, 16, 8]}
+        elif right:                    # round at the east end: the end piece mirrored
+            up = {"texture": "#end", "uv": [16, 0, 0, 8]}
+        else:
+            up = {"texture": "#top", "uv": [0, 0, 16, 8]}
+        down = dict(up, uv=[up["uv"][0], 8, up["uv"][2], 0])
+        faces = {"up": up, "down": down, "north": edge}
+        if not left:
+            faces["east"] = {"texture": "#edge", "uv": [4, 0, 12, 2]}
+        if not right:
+            faces["west"] = {"texture": "#edge", "uv": [4, 0, 12, 2]}
+        return {"from": [x0, y, 16 - d], "to": [x1, y + 2, 16], "faces": faces}
+    for i, sh in enumerate(WALL_LEVELS):
+        for left in (False, True):
+            for right in (False, True):
+                suffix = ("_l" if left else "") + ("_r" if right else "")
+                model(f"shalebark_crust_{c}_shelf{i + 1}{suffix}", {"parent": "minecraft:block/block",
+                      "render_type": "minecraft:cutout", "ambientocclusion": False, "textures": sbtex,
+                      "elements": [wall_shelf(*sh, left, right)]})
     for n in range(1, 5):
-        wall = [{"from": [x0, y, 16 - d], "to": [x1, y + 2, 16], "faces": {
-                    "up": {"texture": "#top", "uv": [0, 0, 16, 8]}, "down": {"texture": "#top", "uv": [0, 8, 16, 0]},
-                    "north": edge, "east": {"texture": "#edge", "uv": [4, 0, 12, 2]},
-                    "west": {"texture": "#edge", "uv": [4, 0, 12, 2]}}} for x0, x1, y, d in WALL_SHELVES[n]]
-        model(f"shalebark_crust_{c}_wall{n}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-                                               "ambientocclusion": False, "textures": sbtex, "elements": wall})
         floor = [{"from": a, "to": b, "faces": {"up": {"texture": "#top"},
                     "down": {"texture": "#top", **({"cullface": "down"} if a[1] == 0 else {})},
                     **{d: edge for d in ("north", "south", "east", "west")}}} for a, b in FLOOR_SHELVES[:n]]
         model(f"shalebark_crust_{c}_floor{n}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                                                 "textures": sbtex, "elements": floor})
-    variants = {}
-    for n in range(1, 5):
-        variants[f"facing=up,shelves={n}"] = [{"model": f"{NS}:block/shalebark_crust_{c}_floor{n}", "y": y} for y in (0, 90, 180, 270)]
-        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-            variants[f"facing={f},shelves={n}"] = {"model": f"{NS}:block/shalebark_crust_{c}_wall{n}", "y": y}
-    state(f"shalebark_crust_{c}", variants)
+    # multipart: on the ground, the clump for the count; on a wall, each shelf the count has, joined on each side
+    # where the neighbour there has a shelf at that height (its count reaches that shelf)
+    parts = [{"when": {"facing": "up", "shelves": str(n)},
+              "apply": [{"model": f"{NS}:block/shalebark_crust_{c}_floor{n}", "y": y} for y in (0, 90, 180, 270)]}
+             for n in range(1, 5)]
+    for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for i in range(4):
+            have = "|".join(str(k) for k in range(i + 1, 5))          # neighbour counts that reach shelf i
+            lack = "|".join(str(k) for k in range(0, i + 1))
+            for left in (False, True):
+                for right in (False, True):
+                    suffix = ("_l" if left else "") + ("_r" if right else "")
+                    parts.append({"when": {"facing": f, "shelves": have, "left": have if left else lack,
+                                           "right": have if right else lack},
+                                  "apply": {"model": f"{NS}:block/shalebark_crust_{c}_shelf{i + 1}{suffix}", "y": y}})
+    write(os.path.join(ASSETS, "blockstates", f"shalebark_crust_{c}.json"), {"multipart": parts})
     write(os.path.join(ASSETS, "models", "item", f"shalebark_crust_{c}.json"),
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shalebark_shelf_{c}"}})
 model("prickletac_stem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/prickletac_stem"}})
@@ -1116,7 +1151,34 @@ def shelf_edge(c, seed):
         if r.random() < keep * 0.9:
             out[1, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
     return out
+def shelf_band(c, seed):
+    """A joined wall shelf from above, its outer edge at the top (v 0): a straight pale fringe, dark plate behind."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 4))
+    for y in range(8):
+        for x in range(16):
+            if y == 0 and r.random() > 0.8:
+                continue                                       # a ragged fringe
+            if y == 0 or (y == 1 and r.random() < 0.35):
+                out[y, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
+            else:
+                rib = 1 + 0.08 * np.cos(x * 1.4 + y * 0.3) + r.normal(0, 0.05)
+                out[y, x] = [*(plate * rib + (mid - plate) * max(0, 2 - y) * 0.12), 255]
+                if r.random() < 0.02:
+                    out[y, x, :3] = hi
+    out[8:] = out[:8]                                          # the lower half repeats, for the underside
+    return out
+def shelf_end(c, seed):
+    """The end of a joined shelf: the left half of the round shelf, the right half running on as a band."""
+    disc, band = shelf_top(c, seed), shelf_band(c, seed + 50)
+    out = band.copy()
+    out[:8, :8] = disc[:8, :8]
+    out[8:] = out[:8]
+    return out
 for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
+    save_rgba(f"shalebark_band_{c}", shelf_band(c, 3500 + i))
+    save_rgba(f"shalebark_end_{c}", shelf_end(c, 3100 + i))
     save_rgba(f"shalebark_shelf_{c}", shelf_top(c, 3100 + i))
     save_rgba(f"shalebark_shelf_edge_{c}", shelf_edge(c, 3200 + i))
 # ------------------------------------------------------------------ the map screen (client/MapScreen)

@@ -11,7 +11,9 @@
                 "Name": "stormlight_archive:shalebark_crust_bleached",
                 "Properties": {
                   "facing": "up",
-                  "shelves": "1"
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0"
                 }
               }
             }
@@ -29,7 +31,9 @@
                 "Name": "stormlight_archive:shalebark_crust_ochre",
                 "Properties": {
                   "facing": "up",
-                  "shelves": "1"
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0"
                 }
               }
             }
@@ -47,7 +51,9 @@
                 "Name": "stormlight_archive:shalebark_crust_rose",
                 "Properties": {
                   "facing": "up",
-                  "shelves": "1"
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0"
                 }
               }
             }
@@ -65,7 +71,9 @@
                 "Name": "stormlight_archive:shalebark_crust_ember",
                 "Properties": {
                   "facing": "up",
-                  "shelves": "1"
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0"
                 }
               }
             }
@@ -83,7 +91,9 @@
             "Name": "stormlight_archive:shalebark_crust_teal",
             "Properties": {
               "facing": "up",
-              "shelves": "1"
+              "shelves": "1",
+              "left": "0",
+              "right": "0"
             }
           }
         }

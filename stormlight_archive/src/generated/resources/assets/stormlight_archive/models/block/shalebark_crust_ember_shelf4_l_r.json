@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "top": "stormlight_archive:block/shalebark_shelf_ember",
+    "edge": "stormlight_archive:block/shalebark_shelf_edge_ember",
+    "particle": "stormlight_archive:block/shalebark_shelf_ember",
+    "band": "stormlight_archive:block/shalebark_band_ember",
+    "end": "stormlight_archive:block/shalebark_end_ember"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        9
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            0,
+            8,
+            16,
+            0
+          ]
+        },
+        "north": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

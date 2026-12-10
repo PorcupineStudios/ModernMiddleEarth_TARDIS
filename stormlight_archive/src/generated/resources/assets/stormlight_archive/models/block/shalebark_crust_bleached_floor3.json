@@ -4,7 +4,9 @@
   "textures": {
     "top": "stormlight_archive:block/shalebark_shelf_bleached",
     "edge": "stormlight_archive:block/shalebark_shelf_edge_bleached",
-    "particle": "stormlight_archive:block/shalebark_shelf_bleached"
+    "particle": "stormlight_archive:block/shalebark_shelf_bleached",
+    "band": "stormlight_archive:block/shalebark_band_bleached",
+    "end": "stormlight_archive:block/shalebark_end_bleached"
   },
   "elements": [
     {
