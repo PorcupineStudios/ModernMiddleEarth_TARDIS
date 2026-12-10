@@ -34,13 +34,13 @@ RIVERS = {"_comment": "Channel: width from roshar_rivers.json x width_scale, dep
                       "Reaches: the water stays level upstream until the banks stand max_cut above it, then a weir "
                       "weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. "
                       "levee: how far from the channel banks are raised to the water where the land is lower. "
-                      "A weir's crest lies a block under the upper water across the river but spill_margin at each bank, "
-                      "so the whole river falls over it to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor "
+                      "A weir's crest lies a block under the upper water across the river and weir_overhang past each "
+                      "bank (the gorge below it is as much wider), so the whole river falls over it to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor "
                       "eases down to the lower reach over this many blocks per block of fall (a gorge below the fall, "
                       "not one wall across the valley).",
           "file": "roshar_rivers.json", "width_scale": 1.0, "depth_per_width": 0.2, "depth": [4, 10],
           "side_ramp": 4, "shore": 2, "valley_slope": 2.0, "max_valley": 64, "max_cut": 24, "step_cut": 4,
-          "weir_length": 16, "min_reach": 48, "levee": 10, "spill_margin": 1, "weir_fade": 4,
+          "weir_length": 16, "min_reach": 48, "levee": 10, "weir_overhang": 4, "weir_fade": 4,
           "sides": {"_comment": "Valley sides vary so no two slopes match (Aaron 2026-12-09: too uniform looked unnatural). "
                                 "Along each river and separately on each bank, over about length blocks: steepness "
                                 "scales valley_slope (low = steeper), shape is the profile's power (under 1 bows out, "

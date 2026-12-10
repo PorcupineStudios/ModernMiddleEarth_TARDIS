@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
  *
  * <p>Arc length {@code s} runs from a river's source (0) to its mouth. A weir at {@code s0} holds the reach above it
  * (level {@code L1}) over the one below ({@code L2}): from {@code s0} for {@code weir_length} blocks downstream the
- * channel is rock to a block under {@code L1}, the river's whole width but a lip of {@code spill_margin} at each bank. The
+ * channel is rock to a block under {@code L1}, the river's whole width and {@code weir_overhang} past each bank. The
  * fluid level switches from {@code L1} to {@code L2} in the weir's middle, where every cell corner the game
  * interpolates between is rock, so no water stands against air except in the spillway, where
  * {@link RiverSpillFeature} sets it flowing: a small fall from each weir into the reach below.
@@ -126,7 +126,7 @@ public final class RosharRivers {
         this.weirLength = params.get("weir_length").getAsDouble();
         this.minReach = Math.max(params.get("min_reach").getAsDouble(), weirLength * 2);
         this.levee = params.get("levee").getAsDouble();
-        this.spill = params.get("spill_margin").getAsDouble();
+        this.spill = params.get("weir_overhang").getAsDouble();
         this.weirFade = params.get("weir_fade").getAsDouble();
         JsonObject sides = params.getAsJsonObject("sides");
         this.sideLo = sides.getAsJsonArray("steepness").get(0).getAsDouble();
@@ -490,11 +490,16 @@ public final class RosharRivers {
         double half = near.width() / 2;
         double d = near.distance();
         int bank = level.bank();
+        // at a weir and in the gorge below it the cut reaches a little past the banks, so the game's smoothing
+        // between cell corners doesn't round the crest's ends off: the whole river pours over, bank to bank
+        if (level.weir() || level.floor() > level.fluid()) {
+            half += spill;
+        }
         if (d < half) {
             if (level.weir()) {
-                // rock a block under the upper reach's water, but for a lip at each bank: the whole river runs over
-                // it and falls to the reach below ({@link RiverSpillFeature} sets it running)
-                return d < half - spill ? bank - 1 : bank;
+                // rock a block under the upper reach's water: the whole river runs over it and falls to the reach
+                // below ({@link RiverSpillFeature} sets it running)
+                return bank - 1;
             }
             double depth = depth(near.width());
             double ramp = Math.min(sideRamp, half * 0.5);
