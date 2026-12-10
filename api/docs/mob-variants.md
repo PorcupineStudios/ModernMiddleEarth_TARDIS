@@ -41,7 +41,8 @@ reload.
   in front of another is a snout (pig, wolf, horse mouth, villager nose): it gets a vent grille, and the eyes go on
   the skull above it, or on the skull's sides when the snout hides the whole front (horses). Before this the eyes
   could land on noses (Kayla, 2026-12-10).
-- `sheds_armour` (behaviour): worn armour, horse and wolf armour drop off when marked (Cyber: on; Kayla 2026-12-10).
+- `sheds_armour` and `sheds_held` (behaviour): worn armour (horse and wolf armour too) and held items drop when
+  marked, and the mob stops picking up loot (Cyber: both on; Kayla 2026-12-10).
   Armour a Cyber mob picks up later is still plated by the mixin below. The cleared slots are broadcast at once:
   a mob marked in its spawn tick was already paired with its armour, and its own change check sees no change.
 - Armour is plated too (`HumanoidArmorLayerVariantMixin`: the layer's render keeps the wearer for the draw call).

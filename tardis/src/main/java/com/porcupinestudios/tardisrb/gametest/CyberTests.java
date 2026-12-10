@@ -62,14 +62,18 @@ public final class CyberTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void armourFallsOffOnConversion(GameTestHelper helper) {
+    public static void gearFallsOffOnConversion(GameTestHelper helper) {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         helper.assertTrue(MobVariants.apply(zombie, CYBER, 1), "zombie accepted the mark");
         helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "chestplate came off");
-        helper.assertFalse(zombie.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty(), "weapon kept");
-        helper.succeedWhen(() -> helper.assertItemEntityPresent(Items.IRON_CHESTPLATE, new BlockPos(2, 2, 2), 3));
+        helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty(), "sword dropped");
+        helper.assertFalse(zombie.canPickUpLoot(), "won't pick its gear back up");
+        helper.succeedWhen(() -> {
+            helper.assertItemEntityPresent(Items.IRON_CHESTPLATE, new BlockPos(2, 2, 2), 3);
+            helper.assertItemEntityPresent(Items.IRON_SWORD, new BlockPos(2, 2, 2), 3);
+        });
     }
 
     @GameTest(template = EMPTY)

@@ -120,8 +120,8 @@ public final class MobVariants {
         MobVariant variant = definition(id).orElseThrow();
         applyStats(entity, id, variant);
         entity.setHealth(entity.getMaxHealth());
-        if (variant.behaviour().shedsArmour()) {
-            shedArmour(entity);
+        if (variant.behaviour().shedsArmour() || variant.behaviour().shedsHeld()) {
+            shed(entity, variant.behaviour().shedsArmour(), variant.behaviour().shedsHeld());
         }
         if (entity instanceof Mob mob) {
             VariantGoals.install(mob, variant);
@@ -132,14 +132,18 @@ public final class MobVariants {
     }
 
     /**
-     * Drops everything worn in an armour slot (humanoid armour, horse and wolf armour) at the mob's feet, and tells
-     * watching players at once: a mob marked in the tick it spawned has its old armour on their screens, and the
-     * mob's own change check would see no change and never send the empty slots.
+     * Drops what the mob wears (humanoid armour, horse and wolf armour) and/or holds at its feet, stops it picking
+     * gear back up, and tells watching players at once: a mob marked in the tick it spawned has its old gear on
+     * their screens, and the mob's own change check would see no change and never send the empty slots.
      */
-    private static void shedArmour(LivingEntity entity) {
+    private static void shed(LivingEntity entity, boolean armour, boolean held) {
+        if (entity instanceof Mob mob) {
+            mob.setCanPickUpLoot(false);
+        }
         List<Pair<EquipmentSlot, ItemStack>> cleared = new ArrayList<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (!slot.isArmor()) {
+            boolean hand = slot.getType() == EquipmentSlot.Type.HAND;
+            if (hand ? !held : !(armour && slot.isArmor())) {
                 continue;
             }
             ItemStack worn = entity.getItemBySlot(slot);

@@ -54,10 +54,11 @@ public record MobVariant(Optional<TagKey<EntityType<?>>> appliesTo, List<StatCha
      *                       the mob's max health, so big mobs hit harder
      * @param convertsOnKill a mob it kills gets back up marked with the same variant (never players)
      * @param shedsArmour    worn armour (and horse or wolf armour) falls off when the mob is marked
+     * @param shedsHeld      whatever is in its hands (weapons, tools, shields) falls when the mob is marked
      */
     public record Behaviour(boolean fearless, boolean hostile, float attackDamage, float attackPerHealth,
-                            boolean convertsOnKill, boolean shedsArmour) {
-        public static final Behaviour NONE = new Behaviour(false, false, 0, 0, false, false);
+                            boolean convertsOnKill, boolean shedsArmour, boolean shedsHeld) {
+        public static final Behaviour NONE = new Behaviour(false, false, 0, 0, false, false, false);
         public static final Codec<Behaviour> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("fearless", false).forGetter(Behaviour::fearless),
                 Codec.BOOL.optionalFieldOf("hostile", false).forGetter(Behaviour::hostile),
@@ -65,7 +66,8 @@ public record MobVariant(Optional<TagKey<EntityType<?>>> appliesTo, List<StatCha
                 Codec.floatRange(0, 10).optionalFieldOf("attack_per_health", 0.1f)
                         .forGetter(Behaviour::attackPerHealth),
                 Codec.BOOL.optionalFieldOf("converts_on_kill", false).forGetter(Behaviour::convertsOnKill),
-                Codec.BOOL.optionalFieldOf("sheds_armour", false).forGetter(Behaviour::shedsArmour))
+                Codec.BOOL.optionalFieldOf("sheds_armour", false).forGetter(Behaviour::shedsArmour),
+                Codec.BOOL.optionalFieldOf("sheds_held", false).forGetter(Behaviour::shedsHeld))
                 .apply(i, Behaviour::new));
     }
 
