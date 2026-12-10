@@ -1,0 +1,101 @@
+package com.porcupinestudios.tardisrb.gametest;
+
+import com.porcupinestudios.ringbearer.api.variant.MobVariants;
+import com.porcupinestudios.ringbearer.api.variant.VariantGoals;
+import com.porcupinestudios.tardisrb.TardisRB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Cybermen, phase 1 done-when (docs/plans/cybermen.md): any mob can be made Cyber from data, is named "Cyber-%s",
+ * gets the variant's stats and goals, hunts non-Cyber mobs but never its own kind, and what it kills gets back up as
+ * Cyber. Players and bosses can't be marked.
+ */
+@GameTestHolder(TardisRB.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class CyberTests {
+    private static final String EMPTY = "empty";
+    private static final ResourceLocation CYBER = TardisRB.id("cyber");
+
+    private CyberTests() {}
+
+    @GameTest(template = EMPTY)
+    public static void cyberLoadsFromData(GameTestHelper helper) {
+        var cyber = MobVariants.definition(CYBER);
+        helper.assertTrue(cyber.isPresent(), "cyber variant loaded: " + MobVariants.all().keySet());
+        helper.assertTrue(cyber.get().behaviour().convertsOnKill(), "cyber converts what it kills");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void anyMobBecomesCyber(GameTestHelper helper) {
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        double armour = cow.getAttributeValue(Attributes.ARMOR);
+        helper.assertTrue(MobVariants.apply(cow, CYBER, 1), "cow accepted the mark");
+        helper.assertTrue(MobVariants.get(cow).is(CYBER), "cow is marked");
+        helper.assertTrue(cow.getAttributeValue(Attributes.ARMOR) > armour, "armour went up");
+        helper.assertTrue(cow.getHealth() == cow.getMaxHealth() && cow.getMaxHealth() > 10, "healed to new max");
+        helper.assertTrue(VariantGoals.installed(cow), "hunting goals in");
+        var contents = cow.getName().getContents();
+        helper.assertTrue(contents instanceof TranslatableContents t && t.getKey().equals("variant.tardis_rb.cyber"),
+                "named by the variant: " + cow.getName());
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 2, 2));
+        helper.assertFalse(MobVariants.apply(stand, CYBER, 1), "armour stands are immune");
+        MobVariants.clear(cow);
+        helper.assertTrue(MobVariants.get(cow).isNone(), "mark cleared");
+        helper.assertTrue(cow.getAttributeValue(Attributes.ARMOR) == armour, "armour back");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void killsConvert(GameTestHelper helper) {
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        Pig pig = helper.spawn(EntityType.PIG, new BlockPos(3, 2, 3));
+        MobVariants.apply(cow, CYBER, 1);
+        pig.hurt(cow.damageSources().mobAttack(cow), 1000);
+        helper.assertTrue(pig.isAlive(), "pig got back up");
+        helper.assertTrue(MobVariants.sameVariant(cow, pig), "pig is Cyber now");
+        helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), "pig at full health");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void huntsOthersNeverOwnKind(GameTestHelper helper) {
+        Cow a = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        Cow b = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
+        MobVariants.apply(a, CYBER, 1);
+        MobVariants.apply(b, CYBER, 2);
+        a.setTarget(b);
+        helper.assertTrue(a.getTarget() == null, "Cyber never targets Cyber");
+        Pig pig = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 3));
+        helper.succeedWhen(() -> helper.assertTrue(a.getTarget() == pig || b.getTarget() == pig,
+                "a Cyber cow hunts the pig"));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void immunityAndGold(GameTestHelper helper) {
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        MobVariants.apply(cow, CYBER, 1);
+        float health = cow.getHealth();
+        cow.hurt(cow.damageSources().drown(), 5);
+        helper.assertTrue(cow.getHealth() == health, "Cyber doesn't drown");
+        Cow plain = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
+        plain.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_SWORD));
+        cow.invulnerableTime = 0;
+        cow.hurt(cow.damageSources().mobAttack(plain), 2);
+        // armour 6 cuts 2 damage to ~1.5; tripled by gold it is well over 2
+        helper.assertTrue(health - cow.getHealth() > 2.5f, "gold hurts Cyber: lost " + (health - cow.getHealth()));
+        helper.succeed();
+    }
+}

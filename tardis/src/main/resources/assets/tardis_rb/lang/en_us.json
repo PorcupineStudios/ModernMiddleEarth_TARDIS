@@ -241,5 +241,6 @@
   "key.tardis_rb.timeline": "Open the timeline (Chrono-Glasses)",
   "key.tardis_rb.rewind": "Rewind, faster (Chrono-Glasses)",
   "key.tardis_rb.forward": "Fast-forward, faster (Chrono-Glasses)",
-  "key.tardis_rb.pause": "Pause / play (Chrono-Glasses)"
+  "key.tardis_rb.pause": "Pause / play (Chrono-Glasses)",
+  "variant.tardis_rb.cyber": "Cyber-%s"
 }

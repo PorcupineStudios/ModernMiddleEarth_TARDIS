@@ -24,6 +24,7 @@ public final class RingBearerApi {
     public RingBearerApi(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, ApiConfig.SPEC);
         ApiComponents.register(modBus);
+        com.porcupinestudios.ringbearer.api.variant.MobVariants.register(modBus, NeoForge.EVENT_BUS);
         Conditions.register(modBus);
         Providers.register(modBus);
         HistoryRecorder.register(NeoForge.EVENT_BUS);

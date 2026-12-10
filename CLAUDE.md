@@ -33,6 +33,8 @@ session couldn't open them; the index says how to bring them in):
   `api/docs/recorder-and-paradox.md`.
 - **age**: ages, named spans of a timeline's history begun by time or story (data `ringbearer/timelines`,
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
+- **variant**: mob variants, a version of every mob (Cyber first): a mark on any living entity that changes its
+  look (skin painted at runtime from its own model and texture), name and behaviour. How: `api/docs/mob-variants.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
   `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
