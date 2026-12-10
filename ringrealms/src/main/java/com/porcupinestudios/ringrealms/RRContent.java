@@ -100,6 +100,7 @@ public final class RRContent {
         com.porcupinestudios.ringrealms.sim.Remeasure.register();
         com.porcupinestudios.ringrealms.sim.Planning.register();
         com.porcupinestudios.ringrealms.net.PlaqueLabels.register();
+        com.porcupinestudios.ringrealms.sim.Barks.register();
         RRCommand.register();
         NeoForge.EVENT_BUS.addListener(RRContent::onBreak);
     }

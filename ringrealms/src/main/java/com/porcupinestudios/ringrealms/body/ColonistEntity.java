@@ -38,6 +38,9 @@ public class ColonistEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> ANIM =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
+    /** Sitting on a seat off work ({@link OffWork}): drawn with legs forward, a little lower. */
+    private static final EntityDataAccessor<Boolean> SITTING =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
     private UUID colonyId;
     private ActivityGoal activity;
     private UUID colonistId;
@@ -77,6 +80,17 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(SKIN, "");
         builder.define(SLIM, false);
         builder.define(ANIM, "");
+        builder.define(SITTING, false);
+    }
+
+    public boolean sitting() {
+        return entityData.get(SITTING);
+    }
+
+    public void setSitting(boolean sit) {
+        if (sitting() != sit) {
+            entityData.set(SITTING, sit);
+        }
     }
 
     @Override

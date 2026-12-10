@@ -34,6 +34,8 @@ public final class RRNet {
     /** Set by the client entry: opens or refreshes a market's screen. */
     public static Consumer<MarketView> clientMarket = v -> { };
     public static Consumer<PlaqueLabels.Payload> clientLabels = v -> { };
+    /** A line over a colonist's head (set by the client). */
+    public static Consumer<com.porcupinestudios.ringrealms.sim.Barks.Payload> clientBark = v -> { };
 
     public record MarketViewPayload(MarketView view) implements CustomPacketPayload {
         public static final Type<MarketViewPayload> TYPE = new Type<>(RingRealms.id("market_view"));
@@ -214,6 +216,9 @@ public final class RRNet {
                     (p, ctx) -> ctx.enqueueWork(() -> clientPlanHud.accept(p)));
             r.playToServer(PlaqueActionPayload.TYPE, PlaqueActionPayload.CODEC,
                     (p, ctx) -> ctx.enqueueWork(() -> plaque((ServerPlayer) ctx.player(), p)));
+            r.playToClient(com.porcupinestudios.ringrealms.sim.Barks.Payload.TYPE,
+                    com.porcupinestudios.ringrealms.sim.Barks.Payload.CODEC,
+                    (p, ctx) -> ctx.enqueueWork(() -> clientBark.accept(p)));
         });
     }
 

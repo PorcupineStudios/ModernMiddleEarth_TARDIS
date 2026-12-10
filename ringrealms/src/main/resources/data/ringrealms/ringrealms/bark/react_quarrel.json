@@ -1,0 +1,8 @@
+{
+  "lines": [
+    "ringrealms.bark.react_quarrel.1",
+    "ringrealms.bark.react_quarrel.2"
+  ],
+  "event": "ringrealms:quarrel",
+  "self": false
+}

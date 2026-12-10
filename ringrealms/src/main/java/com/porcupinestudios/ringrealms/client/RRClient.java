@@ -28,6 +28,7 @@ public final class RRClient {
         RRNet.clientPlaque = RRClient::plaque;
         RRNet.clientMarket = RRClient::market;
         RRNet.clientLabels = PlaqueLabelRenderer::accept;
+        RRNet.clientBark = BarkBubbles::accept;
         RRNet.clientPlanHud = PlanHud::accept;
         PlanHud.register(modBus);
         PlaqueLabelRenderer.register();

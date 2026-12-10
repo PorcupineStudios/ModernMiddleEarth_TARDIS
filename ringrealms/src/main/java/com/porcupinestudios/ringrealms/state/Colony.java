@@ -63,12 +63,12 @@ public final class Colony {
             Progress.CODEC.forGetter(c -> new Progress(c.research, c.machines,
                     c.controls.values().stream().filter(pc -> !pc.isDefault()).toList(), c.justice, c.depots,
                     c.caravans, c.planned.entrySet().stream().map(e -> new Planned(e.getKey(), e.getValue()))
-                            .toList())))
+                            .toList(), c.journal)))
             .apply(i, Colony::new));
 
     /** Research and machines (phase 2), a group of its own (codecs hold at most 16 fields). */
     public record Progress(ResearchState research, List<MachinePost> machines, List<PlaceControl> controls,
-            JusticeState justice, Depots depots, List<Caravan> caravans, List<Planned> planned) {
+            JusticeState justice, Depots depots, List<Caravan> caravans, List<Planned> planned, Journal journal) {
         static final MapCodec<Progress> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ResearchState.CODEC.optionalFieldOf("research").forGetter(p -> java.util.Optional.of(p.research)),
                 MachinePost.CODEC.listOf().optionalFieldOf("machines", List.of()).forGetter(Progress::machines),
@@ -76,9 +76,11 @@ public final class Colony {
                 JusticeState.CODEC.optionalFieldOf("justice").forGetter(p -> java.util.Optional.of(p.justice)),
                 Depots.CODEC.optionalFieldOf("depots").forGetter(p -> java.util.Optional.of(p.depots)),
                 Caravan.CODEC.listOf().optionalFieldOf("caravans", List.of()).forGetter(Progress::caravans),
-                Planned.CODEC.listOf().optionalFieldOf("planned", List.of()).forGetter(Progress::planned))
-                .apply(i, (r, m, pc, j, d, cv, pl) -> new Progress(r.orElseGet(ResearchState::new), m, pc,
-                        j.orElseGet(JusticeState::new), d.orElseGet(Depots::new), cv, pl)));
+                Planned.CODEC.listOf().optionalFieldOf("planned", List.of()).forGetter(Progress::planned),
+                Journal.CODEC.optionalFieldOf("journal").forGetter(p -> java.util.Optional.of(p.journal)))
+                .apply(i, (r, m, pc, j, d, cv, pl, jn) -> new Progress(r.orElseGet(ResearchState::new), m, pc,
+                        j.orElseGet(JusticeState::new), d.orElseGet(Depots::new), cv, pl,
+                        jn.orElseGet(Journal::new))));
     }
 
     /** A plaque hung with a planned type that isn't met yet: it registers itself once it is ({@code sim/Planning}). */
@@ -117,6 +119,8 @@ public final class Colony {
     public final Depots depots;
     /** Caravan prefabs ({@code sim/Caravans}). */
     public final List<Caravan> caravans;
+    /** What happened lately, for the player ({@code sim/Journal}). */
+    public final Journal journal;
     /** Plaques hung with a planned type not yet met, by plaque: each registers itself once it fits. */
     public final Map<BlockPos, String> planned = new java.util.LinkedHashMap<>();
     /** What the player set on each building's plaque, by place id. */
@@ -153,6 +157,7 @@ public final class Colony {
         this.justice = progress.justice();
         this.depots = progress.depots();
         this.caravans = new ArrayList<>(progress.caravans());
+        this.journal = progress.journal();
         progress.planned().forEach(p -> planned.put(p.plaque(), p.type()));
     }
 
@@ -160,7 +165,7 @@ public final class Colony {
         this(charter, name, 1, List.of(), List.of(), List.of(), new Stock(), List.of(),
                 new Rules(List.of(), Map.of(), Map.of(), Map.of()), List.of(), charter.founded(), -1,
                 charter.founded(), 0, 1, new Progress(new ResearchState(), List.of(), List.of(), new JusticeState(), new Depots(),
-                List.of(), List.of()));
+                List.of(), List.of(), new Journal()));
     }
 
     public UUID id() {

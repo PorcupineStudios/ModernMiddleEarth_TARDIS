@@ -1,0 +1,8 @@
+{
+  "lines": [
+    "ringrealms.bark.react_verdict.1",
+    "ringrealms.bark.react_verdict.2"
+  ],
+  "event": "ringrealms:verdict",
+  "self": false
+}

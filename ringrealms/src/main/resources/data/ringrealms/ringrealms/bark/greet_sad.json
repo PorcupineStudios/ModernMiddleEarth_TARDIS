@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "ringrealms.bark.greet_sad.1",
+    "ringrealms.bark.greet_sad.2"
+  ],
+  "greet": true,
+  "weight": 3,
+  "mood_below": 30
+}
