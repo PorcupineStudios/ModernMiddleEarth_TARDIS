@@ -24,7 +24,7 @@ ROOM_MIN = (-15, -4, -15)
 # name: (x, y, z from the console block's floor, yaw, pitch); yaw 180 looks north, -90 east, 90 west, 0 south
 VIEWS = {
     "door": (0.5, 0.0, 6.8, 180, 2),
-    "north": (0.5, 0.0, -4.5, 180, -8),
+    "north": (0.5, 0.0, 3.5, 180, -22),
     "east": (-4.5, 0.0, -1.0, -90, -5),
     "west": (5.5, 0.0, -1.0, 90, -5),
     "gallery": (-8.5, 5.0, 5.5, -140, 18),

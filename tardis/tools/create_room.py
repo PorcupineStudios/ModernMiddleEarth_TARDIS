@@ -3,16 +3,17 @@ The Create console room (Kayla, 2026-12-09: "design a Tardis Interior that's cre
 except for the previous mentioned port)"). Third version, the same day: after "it doesn't look right. nothing blends
 well. it is VERY repetitive" and "the cartoon art sucks", it is built from Create's own decorative blocks in one
 palette (weathered iron walls on an industrial iron base, copper casing trim, railway casing and brass block for
-brass, a copper-tile dome that patinas from copper to verdigris toward the top), with one centrepiece per wall
+brass, a dome of waxed copper tiles graded from copper to verdigris toward the top), with one centrepiece per wall
 instead of identical bays:
-  - north (across the console from the door): a 5 x 5 exterior window, the view out of the police box (door/Windows),
-    between brass pilasters, lanterns either side;
+  - north (across the console from the door): pilasters framing the bays;
   - east: a boiler bay set back into the wall, two copper boilers with glowing fireboxes, pipes between them over the
     east hallway;
-  - west: the gallery's stair flying up from the platform, Create iron windows in the bays;
-  - south: the interior door in a brass frame between two 3 x 3 exterior windows.
-A gallery of grille plate runs round the west, south and east walls (y 4); its brass bars join round the corners. A
-chandelier of lanterns hangs from the dome; the dome's oculus is a small exterior window looking up.
+  - west: the gallery's stair flying up from the platform;
+  - south: the interior door between pilasters.
+The only glass is the windows out (door/Windows), drawn as the police box's own windows (3 x 2 panes): the box has
+two high on each side, so each wall has a pair high up, each looking out of the box window on its side (Kayla:
+"it needs to make logical sense"). A gallery of grille plate runs round the west, south and east walls (y 4); its
+brass bars join round the corners. A chandelier of lanterns hangs from the dome's brass boss.
 The working parts are the TARDIS's own (console, hull, interior door, repair core); the Kinetic Port
 (docs/plans/console-redesign.md 5b) has a marked bay on the lower deck until it is built.
 
@@ -51,7 +52,7 @@ FRAME = "create:railway_casing"
 BRASS = "create:brass_block"
 FLOOR = "create:polished_cut_andesite"
 GRILLE = "tardis_rb:grille_plate"
-WINDOW = "create:industrial_iron_window"
+WINDOWS_Y = 10              # the top row of the windows out: high on the walls, like the box's windows
 BARS = "create:brass_bars"
 STEP = "create:polished_cut_andesite_stairs[facing={},half=bottom,shape=straight]"
 LANTERN = "minecraft:lantern[hanging=true,waterlogged=false]"
@@ -153,7 +154,6 @@ def build():
             else:
                 s = dome_block(r)
             setb((x, y, z), s)
-    panel(cells, "exterior_window_small", "down", (-1, TOP, -1), 3, 3)   # the oculus
     # ---------------------------------------------------------------- walls: base, weathered iron, trim bands
     for x in xs:
         for z in zs:
@@ -182,38 +182,29 @@ def build():
             if (x, y, z) in cells:
                 setb((x, y, z), s)
 
-    def window(x, z, y0, y1):
-        for y in range(y0, y1 + 1):
-            setb((x, y, z), WINDOW)
-
-    # north: the big view out, Create windows either side
-    panel(cells, "exterior_window", "south", (-2, 5, -11), 5, 5)
+    # the windows out (Kayla: "The window should correspond to an exterior window. it needs to make logical sense"):
+    # the police box has two windows high on each side, so each wall has a pair, high up in the bays either side of
+    # its middle, each looking out of the box window on its own side (door/Windows); no other glass
+    for facing, tops in (("south", ((-6, -11), (4, -11))), ("north", ((-4, 8), (6, 8))),
+                         ("east", ((-10, 4), (-10, -4))), ("west", ((10, -6), (10, 2)))):
+        for x, z in tops:
+            panel(cells, "exterior_window", facing, (x, WINDOWS_Y, z), 3, 2)
+    # north: pilasters framing the bays
     for x in (-3, 3):
         pilaster(x, -11)
     for x in (-7, 7):
         pilaster(x, -11)
-    for x in (-5, 5):
-        window(x, -11, 2, 4)
-    # west: pilasters and Create windows in three bays, at the main level and above the gallery
+    # west: pilasters in three bays
     for z in (-7, -3, 1, 5):
         pilaster(-10, z)
-    for z in (-5, -1, 3):
-        window(-10, z, 1, 2)
-        window(-10, z, 5, 6)
-    # south: the door in brass between two small exterior windows
+    # south: the door between pilasters
     for x in (-3, 3, -7, 7):
         pilaster(x, 8)
-    panel(cells, "exterior_window_small", "north", (-4, 2, 8), 3, 3)
-    panel(cells, "exterior_window_small", "north", (6, 2, 8), 3, 3)
     # east: the wall either side of the boiler bay, and the bay's mouth framed in brass
     for z in (-9, 6):
         pilaster(10, z)
     for z in (BAY[2] - 1, BAY[3] + 1):
         pilaster(10, z, -4, BAY_TOP, FRAME)
-    # the clerestory: Create windows round the top of the walls, over the pilasters' bays
-    for x, z in [(-5, -11), (0, -11), (5, -11), (-5, 8), (0, 8), (5, 8)] + [(-10, t) for t in (-5, -1, 3)] + \
-            [(10, t) for t in (-5, -1, 3)]:
-        window(x, z, 9, 10)
     # pipes up the four corners
     for x, z in ((-9, -10), (9, -10), (-9, 7), (9, 7)):
         for y in range(-3, ceil[(x, z)]):

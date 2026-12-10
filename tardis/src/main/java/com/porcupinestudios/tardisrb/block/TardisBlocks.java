@@ -99,11 +99,9 @@ public final class TardisBlocks {
 
     // ---- the Create console room (2026-12-09): its look is Create's own blocks; the exterior windows are ours, made
     // by tools/create_room_blocks.py
-    /** Portholes that show the world outside the police box (door/Windows): 5 x 5 and 3 x 3 blocks. */
+    /** The police box's window seen from inside, 3 x 2 panes, showing the world outside it (door/Windows). */
     public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
-            () -> new ExteriorWindowBlock(room(6).noOcclusion(), 5));
-    public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW_SMALL = BLOCKS.register(
-            "exterior_window_small", () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3));
+            () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
 
     /** The repair core under the console (Aaron 2026-11-10; {@link RepairCoreBlock}), 3 x 3 x 2 on the lower deck. */
     public static final DeferredBlock<RepairCoreBlock> REPAIR_CORE = BLOCKS.register("repair_core",
@@ -113,8 +111,7 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW,
-                EXTERIOR_WINDOW_SMALL)) {
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW)) {
             ITEMS.registerSimpleBlockItem(b);
         }
     }

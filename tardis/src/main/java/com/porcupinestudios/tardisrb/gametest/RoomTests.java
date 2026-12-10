@@ -6,6 +6,7 @@ import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.interior.Interiors;
+import com.porcupinestudios.tardisrb.interior.Protection;
 import com.porcupinestudios.tardisrb.interior.Rooms;
 import com.porcupinestudios.tardisrb.progression.Repair;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
@@ -123,6 +124,47 @@ public final class RoomTests {
                 }
             }
         }
+        helper.succeed();
+    }
+
+    /**
+     * Against looting (Kayla 2026-12-09): the blocks the console room and an added room were built with can't be
+     * broken, explosions included; a block a player places is theirs. Built 80 blocks above the test, as above.
+     */
+    @GameTest(template = "platform")
+    public static void theBlocksARoomWasBuiltWithCantBeBroken(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = RepairLoopTests.crew(helper, "loot");
+        TardisRecord t = TardisManager.get(server).create(server, "Loot test", Optional.of(player.getUUID()));
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 80, 0));
+        var interior = TardisContent.tuning().interior();
+        helper.assertTrue(interior.protectBuilt(), "protect_built is off in the tuning");
+        StructureTemplate console = server.getStructureManager().get(interior.room()).orElseThrow();
+        Interiors.build(level, origin, console);
+        BlockPos corner = origin.offset(interior.roomOffset());
+        BlockPos wall = null;
+        BlockPos open = null;
+        for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(console.getSize()).offset(-1, -1, -1))) {
+            if (wall == null && !level.getBlockState(p).isAir()) {
+                wall = p.immutable();
+            }
+            if (open == null && level.getBlockState(p).isAir() && p.getY() > origin.getY()) {
+                open = p.immutable();
+            }
+        }
+        helper.assertTrue(wall != null && open != null, "the console room wasn't built");
+        helper.assertTrue(Protection.built(level, origin, t, wall, level.getBlockState(wall).getBlock()),
+                "the console room's block at " + wall.subtract(origin) + " can be broken");
+        level.setBlockAndUpdate(open, Blocks.STONE.defaultBlockState());
+        helper.assertFalse(Protection.built(level, origin, t, open, Blocks.STONE), "a player's block is protected");
+
+        t.applyRepair(TardisRB.id("rooms_1"), TardisContent.repair(TardisRB.id("rooms_1")).orElseThrow());
+        t.addCharge(100);
+        RepairLoopTests.give(player, TardisContent.get().cost(TardisContent.room(LIBRARY).orElseThrow().cost()));
+        helper.assertTrue(Rooms.add(level, origin, t, LIBRARY, Optional.of(player)).done(), "no library");
+        BlockPos shelf = Rooms.placement(origin, 1, 9).at(1, 1, 2);
+        helper.assertTrue(Protection.built(level, origin, t, shelf, Blocks.BOOKSHELF), "the library's shelves can go");
         helper.succeed();
     }
 }

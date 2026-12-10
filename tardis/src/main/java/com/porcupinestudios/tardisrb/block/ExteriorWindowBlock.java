@@ -1,22 +1,32 @@
 package com.porcupinestudios.tardisrb.block;
 
 /**
- * A porthole that looks out of the police box (Kayla, 2026-12-09: "windows that link to the exterior's windows"),
- * {@code size} x {@code size} blocks: a riveted brass ring round a recess, its glass set back. While the TARDIS stands
- * landed, {@link com.porcupinestudios.tardisrb.door.Windows} puts a one-way Immersive Portals view in the recess of
- * the middle piece, as wide as the picture, showing the world outside the box on the matching side. In flight the
- * glass behind shows. {@code FACING} points into the room (the side you look in from).
+ * A window that looks out of the police box (Kayla, 2026-12-09: "windows that link to the exterior's windows" and
+ * "the window should correspond to an exterior window. it needs to make logical sense"), drawn like one of the box's
+ * own windows: {@code width} x {@code height} blocks, a pane per block. The box has two windows on each side, so a
+ * room has a pair on each wall, each looking out of the box window on its own side. While the TARDIS stands landed,
+ * {@link com.porcupinestudios.tardisrb.door.Windows} puts a one-way Immersive Portals view in the recess, as big as
+ * the glass, showing the world outside the box on the matching side. In flight the glass behind shows. {@code FACING}
+ * points into the room (the side you look in from).
  */
 public class ExteriorWindowBlock extends PanelBlock {
-    private final int size;
+    private final int width;
+    private final int height;
 
-    public ExteriorWindowBlock(Properties properties, int size) {
-        super(properties, size, size * size);
-        this.size = size;
+    /** {@code width} must be odd (the view is centred on the middle column). */
+    public ExteriorWindowBlock(Properties properties, int width, int height) {
+        super(properties, width, width * height);
+        this.width = width;
+        this.height = height;
     }
 
     /** How many blocks across the picture is. */
-    public int size() {
-        return size;
+    public int width() {
+        return width;
+    }
+
+    /** How many blocks high the picture is. */
+    public int height() {
+        return height;
     }
 }

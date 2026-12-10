@@ -116,10 +116,11 @@ public final class Windows {
         ServerLevel interior = Interiors.level(server).orElseThrow();
         Direction front = world.getBlockState(at.pos()).getValue(ExteriorBlock.FACING);
         List<BlockPos> windows = find(interior, tardis);
+        Vec3 middle = roomMiddle(interior, tardis);
         ListTag ids = new ListTag();
         for (BlockPos p : windows) {
             Direction d = interior.getBlockState(p).getValue(ExteriorWindowBlock.FACING);
-            Portal portal = view(interior, p, d, world, at.pos(), front);
+            Portal portal = view(interior, p, d, world, at.pos(), front, side(p, d, middle));
             if (portal != null) {
                 ids.add(NbtUtils.createUUID(portal.getUUID()));
             }
@@ -153,6 +154,23 @@ public final class Windows {
             out.add(NbtUtils.loadUUID(t));
         }
         return out;
+    }
+
+    /** The middle of the console room (its structure's box). */
+    static Vec3 roomMiddle(ServerLevel interior, TardisRecord tardis) {
+        Tuning.Interior t = TardisContent.tuning().interior();
+        BlockPos corner = Interiors.origin(tardis.plot()).offset(t.roomOffset());
+        Vec3i size = interior.getStructureManager().get(t.room()).map(s -> s.getSize()).orElse(Vec3i.ZERO);
+        return Vec3.atLowerCornerOf(corner).add(size.getX() / 2.0, size.getY() / 2.0, size.getZ() / 2.0);
+    }
+
+    /**
+     * Which of the box's two windows on a face a room window stands for: the one on the same side of its wall's
+     * middle, as you look at it (-1 left, 1 right, 0 on the middle line).
+     */
+    public static int side(BlockPos p, Direction d, Vec3 middle) {
+        double along = Vec3.atCenterOf(p).subtract(middle).dot(Doors.axisW(d));
+        return Math.abs(along) < 0.75 ? 0 : (int) Math.signum(along);
     }
 
     /** The exterior windows in the console room (its structure's box), up to {@code max}. */
@@ -190,23 +208,34 @@ public final class Windows {
         return look;
     }
 
-    /** Puts up one window's view: the window block at {@code p} (facing {@code d}) looks out of the box at {@code box}. */
+    /**
+     * Puts up one window's view: the window block at {@code p} (facing {@code d}) looks out of the box at {@code box},
+     * from the box window on {@code side} of that face (as seen from inside: -1 left, 1 right, 0 the middle).
+     */
     public static Portal view(ServerLevel interior, BlockPos p, Direction d, ServerLevel world, BlockPos box,
-            Direction front) {
+            Direction front, int side) {
         Tuning.DoorTuning.Windows t = TardisContent.tuning().door().windows();
         Portal portal = Portal.ENTITY_TYPE.create(interior);
         if (portal == null) {
             return null;
         }
+        int w = 1;
+        int h = 1;
+        if (interior.getBlockState(p).getBlock() instanceof ExteriorWindowBlock b) {
+            w = b.width();
+            h = b.height();
+        }
         Direction look = outward(d, TardisContent.tuning().door().interiorFacing(), front);
-        Vec3 origin = Vec3.atCenterOf(p).add(Vec3.atLowerCornerOf(d.getNormal()).scale(0.5 - t.depth()));
+        // the middle piece is the bottom one of the middle pair when the picture is an even number of blocks high
+        Vec3 origin = Vec3.atCenterOf(p).add(Vec3.atLowerCornerOf(d.getNormal()).scale(0.5 - t.depth()))
+                .add(0, h % 2 == 0 ? 0.5 : 0, 0);
         Vec3 dest = Vec3.atBottomCenterOf(box).add(0, t.height(), 0)
-                .add(Vec3.atLowerCornerOf(look.getNormal()).scale(t.out()));
+                .add(Vec3.atLowerCornerOf(look.getNormal()).scale(t.out()))
+                .add(Doors.axisW(look.getOpposite()).scale(side * t.spread()));
         portal.setOriginPos(origin);
-        // as wide as the picture's glass: size is the share of the picture (its corners hide behind the ring)
-        double across = t.size() * (interior.getBlockState(p).getBlock() instanceof ExteriorWindowBlock w ? w.size()
-                : 1);
-        portal.setOrientationAndSize(Doors.axisW(d), new Vec3(0, 1, 0), across, across);
+        // the glass: the picture but for its frame
+        portal.setOrientationAndSize(Doors.axisW(d), new Vec3(0, 1, 0), Math.max(0.1, w - 2 * t.frame()),
+                Math.max(0.1, h - 2 * t.frame()));
         PortalAPI.setPortalTransformation(portal, world.dimension(), dest, Doors.rotation(d, look), 1.0);
         portal.portalTag = TAG;
         portal.setTeleportable(false);

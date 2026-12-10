@@ -6,6 +6,7 @@ import com.porcupinestudios.tardisrb.command.TardisCommand;
 import com.porcupinestudios.tardisrb.compat.create.CreateCompat;
 import com.porcupinestudios.tardisrb.door.Doors;
 import com.porcupinestudios.tardisrb.door.Windows;
+import com.porcupinestudios.tardisrb.interior.Protection;
 import com.porcupinestudios.tardisrb.entity.TardisEntities;
 import com.porcupinestudios.tardisrb.flight.CrashSite;
 import com.porcupinestudios.tardisrb.flight.Piloting;
@@ -57,6 +58,7 @@ public final class TardisRB {
         Health.register();
         Doors.register();
         Windows.register();
+        Protection.register();
         WorkshopNet.register(modBus);
         com.porcupinestudios.tardisrb.net.PilotNet.register(modBus);
         SkyNet.register(modBus);

@@ -1,15 +1,15 @@
 """
 The Create console room's own blocks (2026-12-09). Kayla turned down drawn single-block motifs ("i dont like the
 blocks"), then big drawn pictures ("the cartoon art sucks"), so the room's look comes from Create's own decorative
-blocks, and the only picture of ours left is the one Create has no block for: the exterior window, a porthole you
-look out of the police box through (door/Windows). It is drawn the way Create draws its casings (railway casing's
-dark slate inside a brass frame, flat colour bands with a 1 px light and dark edge, no gradients), in colours picked
-from Create's brass, railway casing and framed glass:
-  - exterior_window (5 x 5) and exterior_window_small (3 x 3): a riveted brass porthole ring with a cross mullion,
-    its glass open (the view out stands in the recess behind); further back, plain glass lit faintly (in flight).
-One block per size, `block/ExteriorWindowBlock` (a `PanelBlock`: FACING, the side the picture is on, and PART, row
-by row from the top left as you look at it). Each part is a hollow front plate. Writes blockstates, block and item
-models, textures, lang names and tools/create_room/blocks.png.
+blocks, and the only picture of ours left is the one Create has no block for: the exterior window you look out of
+the police box through (door/Windows). Kayla: "this doesn't match the brown everywhere else. The window should
+correspond to an exterior window. it needs to make logical sense". So it is the police box's own window seen from
+inside, 3 panes across and 2 high (a pane per block), in the room's colours (picked from Create's weathered iron
+block and copper casing, the colours only): a weathered-iron frame and glazing bars with a copper edge, its glass
+open (the view out stands in the recess behind); further back, plain glass lit faintly (in flight).
+One block, `block/ExteriorWindowBlock` (a `PanelBlock`: FACING, the side the picture is on, and PART, row by row
+from the top left as you look at it). Each part is a hollow front plate. Writes blockstates, block and item models,
+textures, lang names and tools/create_room/blocks.png.
 
 Run from the repo root: python3 tardis/tools/create_room_blocks.py
 """
@@ -22,17 +22,18 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "tardis_rb")
 TEX = os.path.join(ASSETS, "textures", "block", "create_room")
-NAMES = {"exterior_window": "Exterior Window", "exterior_window_small": "Small Exterior Window"}
-SIZE = {"exterior_window": (5, 5), "exterior_window_small": (3, 3)}
+NAMES = {"exterior_window": "Exterior Window"}
+SIZE = {"exterior_window": (3, 2)}
+GONE = ("porthole", "cog_medallion", "firebox", "exterior_window_small")    # blocks Kayla turned down
 
 # colours picked from Create's textures (railway casing, brass block, framed glass): the colours only, no pixels
-SLATE = (48, 54, 57)
-SLATE_L = (62, 70, 74)
-SLATE_D = (36, 40, 43)
-BRASS = (206, 160, 90)
-BRASS_L = (247, 203, 108)
-BRASS_M = (158, 105, 71)
-BRASS_D = (114, 71, 49)
+IRON = (99, 82, 70)          # weathered iron block
+IRON_L = (115, 92, 77)
+IRON_D = (79, 65, 54)
+IRON_DD = (60, 50, 42)
+COPPER = (178, 98, 71)       # copper casing
+COPPER_L = (214, 123, 91)
+COPPER_D = (154, 80, 56)
 GLASS = (196, 222, 232)
 CLEAR = (0, 0, 0, 0)
 
@@ -56,60 +57,34 @@ class Pic:
                 for ty in range(self.h // 16) for tx in range(self.w // 16)]
 
 
-def porthole(blocks):
-    """A porthole over blocks x blocks, in Create's casing style. Returns the front picture (glass cut out)."""
-    p = Pic(blocks, blocks)
-    n = p.w
-    c = (n - 1) / 2
-    ring_out, ring_in = n / 2 - 2.5, n / 2 - 2.5 - (4 if blocks == 3 else 6)
-    for y in range(n):
-        for x in range(n):
-            # the casing: a 2 px brass frame round slate, like railway casing
-            if x < 2 or y < 2 or x >= n - 2 or y >= n - 2:
-                outer = x == 0 or y == 0 or x == n - 1 or y == n - 1
-                col = BRASS_D if outer else (BRASS_L if x < 2 or y < 2 else BRASS_M)
-                if outer and (x == 0 or y == 0):
-                    col = BRASS_M
-                p.put(x, y, col)
-                continue
-            dx, dy = x - c, y - c
-            r = math.hypot(dx, dy)
-            if r > ring_out + 0.5:
-                p.put(x, y, SLATE_L if (x + y) % 7 == 0 and False else SLATE)
-            elif r > ring_out - 0.5:
-                p.put(x, y, BRASS_D)                                  # the ring's outline
-            elif r > ring_in + 0.5:
-                # flat brass, lit edge on the upper left, shadow on the lower right
-                if r > ring_out - 1.5:
-                    p.put(x, y, BRASS_L if dx + dy < 0 else BRASS_M)
-                elif r < ring_in + 1.5:
-                    p.put(x, y, BRASS_M if dx + dy < 0 else BRASS_L)
-                else:
-                    p.put(x, y, BRASS)
-            elif r > ring_in - 0.5:
-                p.put(x, y, BRASS_D)                                  # the inner outline
-            elif abs(dx) < 1 or abs(dy) < 1:
-                p.put(x, y, BRASS if not (abs(dx) < 1 and abs(dy) < 1) else BRASS_L)   # the cross mullion
+def box_window(w, h):
+    """The police box's window from inside, w x h panes (a pane per block). Returns the front picture (glass cut
+    out): a 3 px frame (copper edge, weathered iron) and 2 px glazing bars on the blocks' seams."""
+    p = Pic(w, h)
+    for y in range(p.h):
+        for x in range(p.w):
+            e = min(x, y, p.w - 1 - x, p.h - 1 - y)               # how far in from the picture's edge
+            if e == 0:
+                p.put(x, y, COPPER_L if x == 0 or y == 0 else COPPER_D)
+            elif e == 1:
+                p.put(x, y, COPPER)
+            elif e == 2:
+                p.put(x, y, IRON_L if x == 2 or y == 2 else IRON_D)
+            elif e == 3:
+                p.put(x, y, IRON_DD)                               # the frame's shadow on the glass edge
+            elif x % 16 in (15, 0) or y % 16 in (15, 0):
+                lit = x % 16 == 15 or y % 16 == 15                 # glazing bars: lit top/left, shadow bottom/right
+                p.put(x, y, IRON_L if lit else IRON)
             else:
                 p.put(x, y, CLEAR)
-    # rivets on the ring: a light pixel over a dark one
-    k = 8 if blocks == 3 else 12
-    rr = (ring_out + ring_in) / 2
-    for i in range(k):
-        a = 2 * math.pi * i / k + math.pi / k
-        x, y = round(c + rr * math.cos(a)), round(c + rr * math.sin(a))
-        p.put(x, y, BRASS_L)
-        p.put(x + 1, y + 1, BRASS_D)
-    # slate corners: one rivet in each
-    for x, y in ((3, 3), (n - 5, 3), (3, n - 5), (n - 5, n - 5)):
-        p.put(x, y, SLATE_L)
-        p.put(x + 1, y + 1, SLATE_D)
+    for x, y in ((1, 1), (p.w - 2, 1), (1, p.h - 2), (p.w - 2, p.h - 2)):
+        p.put(x, y, COPPER_L)                                      # rivets in the corners
     return p
 
 
-def glass(blocks):
+def glass(w, h):
     """The glass far back in the recess: flat, with a few streaks, as Create's framed glass."""
-    p = Pic(blocks, blocks)
+    p = Pic(w, h)
     for y in range(p.h):
         for x in range(p.w):
             streak = (x - y) % 23 in (0, 1) and (x + y) % 5 != 0
@@ -149,17 +124,17 @@ def main():
     for d in (TEX, mdir):
         for f in os.listdir(d):
             os.remove(os.path.join(d, f))
-    for old in ("porthole", "cog_medallion", "firebox"):                 # the drawn blocks Kayla turned down
+    for old in GONE:
         for path in (os.path.join(ASSETS, "blockstates", old + ".json"),
                      os.path.join(ASSETS, "models", "item", old + ".json")):
             if os.path.exists(path):
                 os.remove(path)
-    iron = Image.new("RGBA", (16, 16), SLATE + (255,))
+    iron = Image.new("RGBA", (16, 16), IRON_D + (255,))
     iron.save(os.path.join(TEX, "iron.png"))
-    sheet = Image.new("RGBA", (80 * 5 + 48 * 5 + 24, 80 * 5 + 16), (30, 30, 30, 255))
+    sheet = Image.new("RGBA", (48 * 5 + 16, 32 * 5 + 16), (30, 30, 30, 255))
     sx = 8
     for name, (w, h) in SIZE.items():
-        front, back = porthole(w), glass(w)
+        front, back = box_window(w, h), glass(w, h)
         for i, (im, gl) in enumerate(zip(front.tiles(), back.tiles())):
             im.save(os.path.join(TEX, f"{name}_{i}.png"))
             gl.save(os.path.join(TEX, f"{name}_glass_{i}.png"))
@@ -179,7 +154,7 @@ def main():
         sx += front.w * 5 + 8
     path = os.path.join(ASSETS, "lang", "en_us.json")
     lang = json.load(open(path))
-    for old in ("porthole", "cog_medallion", "firebox"):
+    for old in GONE:
         lang.pop(f"block.tardis_rb.{old}", None)
     for k, v in NAMES.items():
         lang[f"block.tardis_rb.{k}"] = v

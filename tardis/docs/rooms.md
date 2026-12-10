@@ -24,12 +24,20 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
   Third version after "nothing blends well. it is VERY repetitive" and "the cartoon art sucks": Create's own
   decorative blocks in one palette (weathered iron walls on an industrial iron base, copper casing trim, railway
   casing, a dome of waxed copper tiles (waxed so the patina stays as built) grading from copper at the rim to verdigris at the crown) and one centrepiece per
-  wall: a 5 x 5 exterior window north, a boiler bay set into the east wall (two copper boilers, fireboxes of iron
-  bars over magma, lanterns), the gallery stair west, the door between two 3 x 3 exterior windows south. Gallery of
+  wall: pilasters north, a boiler bay set into the east wall (two copper boilers, fireboxes of iron bars over magma,
+  lanterns), the gallery stair west, the door south. The only glass is the windows out: a pair high on each wall
+  (y 9-10), drawn as the police box's windows, as the box has two a side ("it needs to make logical sense"). Gallery of
   grille plate round west, south and east (y 4); its bars join round corners (a bar wherever an 8-neighbour is open
-  floor). Chandelier of lanterns on chains; oculus = a small exterior window facing down. Hall 19 x 18, dome apex
+  floor). Chandelier of lanterns on chains; a brass boss at the dome's top. Hall 19 x 18, dome apex
   y 17 (31 x 22 x 26). `check()` keeps the frame and fails on a working Create block. Kinetic Port bay at 0,-3,-3.
   Not the default yet: tuning `interior.room` = `tardis_rb:interior/console_room_create`. Judge it from real game
   screenshots: `python3 tardis/tools/room_shots.py` (headless client, places the structure in a test world, shots
   in `tools/create_room/in_game/`); the flat renders of `create_room_preview.py` hid how textures sit together.
   Lessons: Create's brass casing is mostly dark planks (reads as wood stripes); stepped domes can't carry ribs. Brass bars that would join nothing are left out (a lone post looks like a mistake).
+- **Unbreakable rooms** (Kayla 2026-12-09: "the Tardis blocks should be unbreakable, to avoid looting"):
+  `interior/Protection`. A block in the interior is protected while it is the block the console room's or an added
+  room's template put there (templates read once into a position map; added rooms through `Rooms.placement`, turned
+  back), so the Create room's Create blocks can't be mined for loot; blocks players place stay theirs. Cancels
+  breaking (and the mining progress) for players not in creative, and takes protected blocks out of explosions.
+  Tuning `interior.protect_built` (off in code, on in `main.json`). Not covered: Create machines (drills, contraptions)
+  that move or break blocks without a player's break event. Test: `RoomTests.theBlocksARoomWasBuiltWithCantBeBroken`.

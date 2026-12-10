@@ -258,13 +258,13 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * the size of the hallway. (The repair basement is gone, Aaron 2026-11-04: the lower deck will take its place.)
      */
     public record Interior(int plotSpacing, int floorY, ResourceLocation room, BlockPos roomOffset, BlockPos console,
-            BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell) {
+            BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt) {
         static final Interior DEFAULT = new Interior(1024, 64,
                 ResourceLocation.fromNamespaceAndPath("tardis_rb", "interior/console_room_capaldi"),
                 new BlockPos(-15, -4, -15), BlockPos.ZERO, new BlockPos(0, 0, 6), 9,
                 List.of(new Anchor(new BlockPos(-1, -3, -15), new BlockPos(2, -1, -15), Direction.NORTH),
                         new Anchor(new BlockPos(15, -3, -3), new BlockPos(15, -1, 0), Direction.EAST),
-                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true);
+                        new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false);
         static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(64, 1 << 16).optionalFieldOf("plot_spacing", DEFAULT.plotSpacing)
                         .forGetter(Interior::plotSpacing),
@@ -278,7 +278,10 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                         .forGetter(Interior::roomAnchors),
                 // whether the console draws the Capaldi room's arches and ceiling rings round it (2026-12-09: the
                 // Create room has its own girders and ceiling, console_room_create, so it turns them off)
-                Codec.BOOL.optionalFieldOf("console_shell", DEFAULT.consoleShell).forGetter(Interior::consoleShell))
+                Codec.BOOL.optionalFieldOf("console_shell", DEFAULT.consoleShell).forGetter(Interior::consoleShell),
+                // whether the blocks the rooms were built with can't be broken (Kayla 2026-12-09, against looting;
+                // interior/Protection)
+                Codec.BOOL.optionalFieldOf("protect_built", DEFAULT.protectBuilt).forGetter(Interior::protectBuilt))
                 .apply(i, Interior::new));
 
         /**
@@ -441,18 +444,21 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
 
         /**
          * Exterior windows (Kayla 2026-12-09, door/Windows): while the box stands landed, every {@code exterior_window}
-         * (a 3 x 3 picture; its middle piece) in the console room (at most {@code max}) shows the world outside the box on the matching side, from
-         * {@code height} above the box's floor and {@code out} from its middle. The view is {@code size} of the picture across, set
-         * {@code depth} into the block. Checked every {@code check_ticks}. Off unless {@code enabled}.
+         * in the console room (at most {@code max}) shows the world outside the box on the matching side, from
+         * {@code height} above the box's floor and {@code out} from its middle; the box has two windows a side, so a
+         * window left or right of its wall's middle looks out from {@code spread} to that side. The view fills the
+         * picture but for a {@code frame} (blocks) round it, set {@code depth} into the block. Checked every
+         * {@code check_ticks}. Off unless {@code enabled}.
          */
-        public record Windows(boolean enabled, double height, double out, double size, double depth, int max,
-                int checkTicks) {
-            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 0.8, 0.1875, 16, 20);
+        public record Windows(boolean enabled, double height, double out, double spread, double frame, double depth,
+                int max, int checkTicks) {
+            static final Windows DEFAULT = new Windows(false, 1.9, 0.55, 0.25, 0.125, 0.1875, 16, 20);
             static final Codec<Windows> CODEC = RecordCodecBuilder.create(i -> i.group(
                     Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Windows::enabled),
                     Codec.doubleRange(0, 4).optionalFieldOf("height", DEFAULT.height).forGetter(Windows::height),
                     Codec.doubleRange(0, 4).optionalFieldOf("out", DEFAULT.out).forGetter(Windows::out),
-                    Codec.doubleRange(0.05, 4).optionalFieldOf("size", DEFAULT.size).forGetter(Windows::size),
+                    Codec.doubleRange(0, 2).optionalFieldOf("spread", DEFAULT.spread).forGetter(Windows::spread),
+                    Codec.doubleRange(0, 1).optionalFieldOf("frame", DEFAULT.frame).forGetter(Windows::frame),
                     Codec.doubleRange(0, 1).optionalFieldOf("depth", DEFAULT.depth).forGetter(Windows::depth),
                     Codec.intRange(0, 256).optionalFieldOf("max", DEFAULT.max).forGetter(Windows::max),
                     Codec.intRange(1, 1200).optionalFieldOf("check_ticks", DEFAULT.checkTicks)
