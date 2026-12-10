@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.client;
 
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.net.WorkshopNet;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,6 +62,10 @@ public final class WorkshopScreen extends Screen {
         int cx = width / 2;
         tabButton(WorkshopNet.REPAIR, "tardis_rb.workshop.tab.repairs", "Repairs", cx - 100);
         tabButton(WorkshopNet.RESEARCH, "tardis_rb.workshop.tab.upgrades", "Upgrades", cx + 4);
+        // the TARDIS Architect: rooms on a grid (docs/plans/tardis-architect.md)
+        addRenderableWidget(Button.builder(Component.translatableWithFallback("tardis_rb.architect.open",
+                "Architect"), btn -> PacketDistributor.sendToServer(new ArchitectNet.Open()))
+                .bounds(width - 104, 34, 96, 18).build());
         layout();
     }
 

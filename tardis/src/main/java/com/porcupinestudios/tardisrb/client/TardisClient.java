@@ -4,6 +4,7 @@ import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.entity.TardisEntities;
 import com.porcupinestudios.tardisrb.net.SkyNet;
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.net.WorkshopNet;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -92,6 +93,7 @@ public final class TardisClient {
     public static void setup(FMLClientSetupEvent event) {
         com.porcupinestudios.tardisrb.client.time.TimeClient.init();
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
+        ArchitectNet.clientHandler = (view, ctx) -> ArchitectScreen.show(view);
         SkyNet.clientHandler = GlobeRenderer::set;
         SkyNet.clientMapHandler = GlobeRenderer::setMap;
         // the Artron Alternator's gear turns as a Flywheel visual (Create's cogwheel); its renderer adds the arms

@@ -91,35 +91,37 @@ public final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEn
                 draw(model.part(e), pose, bodyLit, LightTexture.FULL_BRIGHT, g);
             }
         }
+        // each buffer is fetched just before it is drawn into: asking the source for another render type ends the
+        // buffer before it, so a held VertexConsumer throws "Not building!" (crashed the Create console, 2026-12-10)
         for (int pass = 0; pass < 2; pass++) {
             boolean glow = pass == 1;
             int l = glow ? LightTexture.FULL_BRIGHT : light;
-            VertexConsumer solid = buffers.getBuffer(glow ? RenderType.eyes(GLOW) : RenderType.entityCutoutNoCull(TEXTURE));
+            RenderType solid = glow ? RenderType.eyes(GLOW) : RenderType.entityCutoutNoCull(TEXTURE);
             boolean shell = be.value("no_shell") == 0;
             // a console with its own texture (Create) draws its own shell on it (2026-12-09: the dome framework)
-            VertexConsumer shellVc = model.ownRotor
-                    ? buffers.getBuffer(glow ? RenderType.eyes(bodyGlow) : RenderType.entityCutoutNoCull(bodyTex))
+            RenderType shellType = model.ownRotor
+                    ? glow ? RenderType.eyes(bodyGlow) : RenderType.entityCutoutNoCull(bodyTex)
                     : solid;
             if (shell) {
-                draw(model.part("arches"), pose, shellVc, l);
+                draw(model.part("arches"), pose, buffers.getBuffer(shellType), l);
             }
             if (hasMonitor) {
                 pose.pushPose();
                 mul(pose, monitor);
-                draw(model.part("ctl_" + ConsoleModel.MONITOR), pose, solid, l);
+                draw(model.part("ctl_" + ConsoleModel.MONITOR), pose, buffers.getBuffer(solid), l);
                 pose.popPose();
             }
             // the rotor: the ceiling rings turn opposite ways, the column rises and falls inside the glass
             if (shell) {
-                spin(model, "rotor_spinners", time * 0.6F, pose, shellVc, l);
-                spin(model, "rotor_spinner_mid", -time * 0.9F, pose, shellVc, l);
+                spin(model, "rotor_spinners", time * 0.6F, pose, buffers.getBuffer(shellType), l);
+                spin(model, "rotor_spinner_mid", -time * 0.9F, pose, buffers.getBuffer(shellType), l);
             }
             ResourceLocation rotorTex = model.ownRotor ? glow ? bodyGlow : bodyTex : glow ? GLOW : TEXTURE;
             pose.pushPose();
             pose.translate(0, Math.sin(time * 0.08) * model.rotorBob, 0);
-            draw(model.part("rotor_column"), pose, model.ownRotor
-                    ? buffers.getBuffer(glow ? RenderType.eyes(rotorTex) : RenderType.entityCutoutNoCull(rotorTex))
-                    : solid, l);
+            draw(model.part("rotor_column"), pose, buffers.getBuffer(model.ownRotor
+                    ? glow ? RenderType.eyes(rotorTex) : RenderType.entityCutoutNoCull(rotorTex)
+                    : solid), l);
             pose.popPose();
         }
         // the rotor's glass: one translucent pass, after the solid parts

@@ -112,8 +112,14 @@ public final class Rooms {
                     "This room's building plan is missing")));
         }
         int slot = tardis.rooms().stream().mapToInt(TardisRecord.PlacedRoom::slot).max().orElse(0) + 1;
-        Optional<TardisRecord.Layout> layout = layout(level, origin, tardis.rooms(), slot, size.get());
-        if (layout.isEmpty()) {
+        // on the Architect's grid when it is on (the free spot nearest the console, with a corridor to it), else
+        // along the hallways
+        Optional<Architect.Scene> scene = Architect.enabled() ? Optional.of(Architect.scene(level, origin, tardis))
+                : Optional.empty();
+        Optional<Architect.Spot> spot = scene.flatMap(sc -> Architect.autoPlace(sc, size.get()));
+        Optional<TardisRecord.Layout> layout = scene.isPresent() ? Optional.empty()
+                : layout(level, origin, tardis.rooms(), slot, size.get());
+        if (spot.isEmpty() && layout.isEmpty()) {
             return new Repairs.Outcome(Optional.of(Component.translatableWithFallback("tardis_rb.room.no_space",
                     "There is no space along the hallways for a room this big")));
         }
@@ -127,10 +133,19 @@ public final class Rooms {
         if (unpaid.isPresent()) {
             return new Repairs.Outcome(unpaid);
         }
-        TardisRecord.PlacedRoom placed = new TardisRecord.PlacedRoom(id, slot, layout);
+        TardisRecord.PlacedRoom placed = spot.isPresent()
+                ? new TardisRecord.PlacedRoom(id, slot).on(spot.get().spot())
+                : new TardisRecord.PlacedRoom(id, slot, layout);
         Placement at = placement(server, origin, placed).orElseThrow();
-        build(level, room, at);
-        tardis.addRoom(placed);
+        if (spot.isPresent()) {
+            Grid.buildRoom(level, room, at);
+            tardis.addRoom(placed);
+            tardis.addCorridors(spot.get().tiles());
+            Architect.join(level, scene.get(), tardis);
+        } else {
+            build(level, room, at);
+            tardis.addRoom(placed);
+        }
         CompoundTag tag = new CompoundTag();
         tag.putUUID("tardis", tardis.id());
         tag.putString("room", id.toString());
@@ -150,8 +165,13 @@ public final class Rooms {
                 TardisRB.LOG.error("[rooms] can't rebuild room {}: it or its template is gone", placed.room());
                 continue;
             }
-            build(level, room.get(), at.get());
+            if (placed.grid().isPresent()) {
+                Grid.buildRoom(level, room.get(), at.get());
+            } else {
+                build(level, room.get(), at.get());
+            }
         }
+        Architect.rebuildCorridors(level, origin, tardis);
     }
 
     /** Rooms built by {@link #preview}, by console origin; not saved (a builder's tool, lost on restart). */
@@ -241,7 +261,7 @@ public final class Rooms {
          */
         public boolean hullCell(boolean shell, int x, int y, int z) {
             int d = ductX();
-            if (y < 0 && y >= -DUCT_DEPTH && z >= -spur && z < size.getZ() && x >= d - 1 && x <= d + 2) {
+            if (width > 0 && y < 0 && y >= -DUCT_DEPTH && z >= -spur && z < size.getZ() && x >= d - 1 && x <= d + 2) {
                 return y == -DUCT_DEPTH || x == d - 1 || x == d + 2;
             }
             if (z < 0 && z >= -spur && x >= openX - 1 && x <= openX + width && y >= 0 && y <= height + 1) {
@@ -277,6 +297,10 @@ public final class Rooms {
     /** Where a placed room stands (empty if its room or template is gone). */
     public static Optional<Placement> placement(MinecraftServer server, BlockPos origin,
             TardisRecord.PlacedRoom placed) {
+        if (placed.grid().isPresent()) {
+            return TardisContent.room(placed.room()).flatMap(r -> size(server, r))
+                    .map(size -> Grid.placement(Grid.geo(origin), placed.grid().get(), size));
+        }
         if (placed.layout().isPresent()) {
             TardisRecord.Layout l = placed.layout().get();
             return Optional.of(placement(origin, l.anchor(), l.along(), l.spur(), l.size()));
@@ -413,7 +437,7 @@ public final class Rooms {
     }
 
     /** An empty shell: floor, walls and ceiling one block thick, lit every {@code light_spacing} blocks. */
-    private static void shell(ServerLevel level, Placement at, Hull hull) {
+    static void shell(ServerLevel level, Placement at, Hull hull) {
         Vec3i s = at.size();
         int sp = hull.lightSpacing();
         BlockState wall = Hull.state(hull.wall());

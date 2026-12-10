@@ -14,6 +14,7 @@ import com.porcupinestudios.tardisrb.gametest.WorldCheck;
 import com.porcupinestudios.tardisrb.net.ConsoleNet;
 import com.porcupinestudios.tardisrb.net.DoorNet;
 import com.porcupinestudios.tardisrb.net.SkyNet;
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.net.WorkshopNet;
 import com.porcupinestudios.tardisrb.repair.WorldDamage;
 import com.porcupinestudios.tardisrb.research.Researching;
@@ -62,6 +63,7 @@ public final class TardisRB {
         Windows.register();
         Protection.register();
         WorkshopNet.register(modBus);
+        ArchitectNet.register(modBus);
         com.porcupinestudios.tardisrb.net.PilotNet.register(modBus);
         SkyNet.register(modBus);
         SpaceTravel.register();

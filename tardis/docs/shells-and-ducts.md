@@ -12,7 +12,7 @@ the service ducts or the duct grating, room protection of shells. Plan: `docs/pl
 - What bare structure is made of: `progression/Hull` (tuning `interior.hull`, a shell may override): wall, floor,
   ceiling, light every `light_spacing` (ceiling grid and walls from y 3), duct wall, grating. Block ids, resolved
   when used (tuning loads before blocks register).
-- Placement (`Rooms.layout`): slot n tries hallway (n-1) % anchors first, then the others. On a hallway the next room
+- Placement: with the Architect on, rooms go on its grid instead (`docs/architect.md`). Without it, `Rooms.layout`: slot n tries hallway (n-1) % anchors first, then the others. On a hallway the next room
   starts where the last ended (`along` = its front wall's distance past the hallway's open end), centred on it. If it
   would overlap the console room or another room/corridor, it is pushed out 1 block at a time with a spur corridor
   (opening-sized, walls/floor/ceiling, duct under it); a corridor that hits something rules out that hallway. Stays

@@ -34,6 +34,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | TARDIS console redesign: one fixed layout of six stations, control tiers that upgrade with repairs (hard to overpowered), interior styles in the shared API built for a patchwork later (2026-12-08) | `docs/plans/console-redesign.md` (research: `console-redesign-research.md`; why it felt wrong, measured: `console-feel.md`; console rooms measured: `console-room-research.md`) |
 | Which world is which (2026-12-08, proposal): Middle-earth, Roshar and the vanilla Overworld as fixed dimensions with a start-world setting, instead of world types that replace the Overworld | `docs/plans/world-structure.md` |
 | TARDIS engine and rooms (2026-12-09): the repair core as a 3D furnace-boiler under the console, five ports (fuel, water, steam, SU in, SU out) apart from it, preset and hand-built rooms joined by service ducts, no teleporting | `docs/plans/engine-room-and-rooms.md` |
+| TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
 
 ## Tickets
 

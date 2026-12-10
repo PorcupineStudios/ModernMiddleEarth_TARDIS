@@ -337,5 +337,15 @@
     "drive_out_rpm": 64,
     "drive_out_capacity": 64,
     "drive_out_steam_per_tick": 5
+  },
+  "architect": {
+    "enabled": true,
+    "cell": 8,
+    "grid_x": -3,
+    "grid_z": -5,
+    "lane": 2,
+    "move_charge": 2,
+    "corridor_charge": 1,
+    "reach": 60
   }
 }

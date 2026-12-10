@@ -16,6 +16,7 @@ import com.porcupinestudios.tardisrb.flight.Flight;
 import com.porcupinestudios.tardisrb.flight.Landing;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.interior.Rooms;
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.progression.Health;
 import com.porcupinestudios.tardisrb.progression.Progression;
 import com.porcupinestudios.tardisrb.progression.Subsystem;
@@ -210,6 +211,11 @@ public final class TardisCommand {
                             ctx.getSource().sendSuccess(() -> Component.literal("Room added."), true);
                             return 1;
                         })))
+                .then(Commands.literal("architect").executes(ctx -> {
+                    var problem = ArchitectNet.open(ctx.getSource().getPlayerOrException());
+                    problem.ifPresent(ctx.getSource()::sendFailure);
+                    return problem.isPresent() ? 0 : 1;
+                }))
                 // builds rooms round a console room at pos without a TARDIS or a cost, to see how they lay out
                 .then(Commands.literal("room_preview").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("room", ResourceLocationArgument.id())

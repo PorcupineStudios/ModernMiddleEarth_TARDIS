@@ -5,6 +5,9 @@ import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.interior.Interiors;
+import com.porcupinestudios.tardisrb.core.TardisRecord.Cell;
+import com.porcupinestudios.tardisrb.interior.Grid;
+import com.porcupinestudios.tardisrb.interior.Architect;
 import com.porcupinestudios.tardisrb.interior.Protection;
 import com.porcupinestudios.tardisrb.interior.Rooms;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
@@ -68,26 +71,27 @@ public final class ShellTests {
             helper.assertTrue(duct.contains(origin.offset(port)), "the duct doesn't pass the port at " + port);
         }
         Rooms.Placement at = Rooms.placement(server, origin, t.rooms().get(0)).orElseThrow();
-        int back = at.size().getZ() - 1;
-        helper.assertTrue(duct.contains(at.at(at.ductX(), 0, back)) && duct.contains(at.at(at.ductX() + 1, 0, back)),
-                "the duct doesn't reach the library's back wall");
+        BoundingBox libraryBox = Grid.box(at);
+        long across = duct.stream().filter(p -> p.getX() >= libraryBox.minX() && p.getX() <= libraryBox.maxX()
+                && p.getZ() >= libraryBox.minZ() && p.getZ() <= libraryBox.maxZ()).count();
+        helper.assertTrue(across >= 2L * at.size().getZ(), "the duct doesn't run across the library: " + across);
         for (BlockPos p : duct) {
             helper.assertTrue(level.getBlockState(p.below()).isAir() && level.getBlockState(p.below(2)).isAir()
                     && !level.getBlockState(p.below(3)).isAir(), "the duct is blocked or open under "
                     + p.subtract(origin));
         }
-        helper.assertFalse(Protection.built(level, origin, t, at.at(at.ductX(), 0, 2),
-                TardisBlocks.DUCT_GRATING.get()), "the duct's grating can't be lifted");
-        clear(level, List.of(new BoundingBox(origin.getX() - 16, origin.getY() - 8, origin.getZ() - 16,
-                origin.getX() + 16, origin.getY() + 18, origin.getZ() + 11), at.room()));
+        BlockPos aGrating = duct.iterator().next();
+        helper.assertFalse(Protection.built(level, origin, t, aGrating, TardisBlocks.DUCT_GRATING.get()),
+                "the duct's grating can't be lifted");
+        clear(level, List.of(new BoundingBox(origin.getX() - 24, origin.getY() - 8, origin.getZ() - 32,
+                origin.getX() + 24, origin.getY() + 18, origin.getZ() + 16)));
         helper.succeed();
     }
 
     /**
-     * Phase 5 done-when: shells are placed by their real size. A hangar on the north hallway and one on the east would
-     * overlap at their corners, so the east one is pushed out along a spur corridor; a closet bought later on the north
-     * hallway starts where the hangar ends, and the duct runs on through both. Inside a shell is the players' own; its
-     * hull, the corridor's walls and the duct's walls can't be broken, the grating can.
+     * Phase 5 done-when, on the Architect's grid: two hangar shells, a library and a closet are bought and each goes
+     * on the grid where it fits, joined to the console room, none overlapping. Inside a shell is the players' own; its
+     * hull and the corridors' walls can't be broken.
      */
     @GameTest(template = "platform")
     public static void bigShellsArePlacedWithoutOverlapping(GameTestHelper helper) {
@@ -113,58 +117,48 @@ public final class ShellTests {
         List<Rooms.Placement> at = new ArrayList<>();
         List<BoundingBox> boxes = new ArrayList<>();
         for (TardisRecord.PlacedRoom placed : t.rooms()) {
+            helper.assertTrue(placed.grid().isPresent(), placed.room() + " isn't on the Architect's grid");
             Rooms.Placement p = Rooms.placement(server, origin, placed).orElseThrow();
             at.add(p);
-            boxes.add(p.room());
-            p.corridor().ifPresent(boxes::add);
+            boxes.add(Grid.box(p));
         }
         for (int i = 0; i < boxes.size(); i++) {
             for (int j = i + 1; j < boxes.size(); j++) {
-                helper.assertFalse(boxes.get(i).intersects(boxes.get(j)), "rooms overlap: " + i + " and " + j);
+                BoundingBox a = boxes.get(i);
+                BoundingBox b = boxes.get(j);
+                // rooms side by side share a wall line; they must not overlap past it
+                boolean overlap = a.minX() < b.maxX() && b.minX() < a.maxX() && a.minZ() < b.maxZ()
+                        && b.minZ() < a.maxZ();
+                helper.assertFalse(overlap, "rooms overlap: " + i + " and " + j);
             }
         }
-        Rooms.Placement north = at.get(0);
-        Rooms.Placement east = at.get(1);
-        Rooms.Placement closet = at.get(3);
-        helper.assertTrue(north.facing() == Direction.NORTH && north.spur() == 0, "the first hangar isn't at the north "
-                + "hallway's end");
-        helper.assertTrue(east.facing() == Direction.EAST && east.spur() > 0, "the east hangar wasn't pushed out");
-        helper.assertTrue(closet.facing() == Direction.NORTH && closet.spur() == 0
-                && closet.at(closet.openX(), 1, 0).equals(north.at(north.openX(), 1, north.size().getZ())),
-                "the closet doesn't start where the hangar ends");
-        for (int z = -east.spur() - 1; z <= 0; z++) {             // the corridor is open from the hallway to the hangar
-            for (int x = east.openX(); x < east.openX() + east.width(); x++) {
-                for (int y = 1; y <= east.height(); y++) {
-                    helper.assertTrue(level.getBlockState(east.at(x, y, z)).isAir(),
-                            "the corridor is blocked at z " + z);
-                }
-            }
-        }
-        Set<BlockPos> duct = connected(level, north.at(north.ductX(), 0, 0));
-        int back = closet.size().getZ() - 1;
-        helper.assertTrue(duct.contains(closet.at(closet.ductX(), 0, back)), "the duct doesn't run on into the closet");
-        Set<BlockPos> spurDuct = connected(level, east.at(east.ductX(), 0, -east.spur()));
-        helper.assertTrue(spurDuct.contains(east.at(east.ductX(), 0, east.size().getZ() - 1)),
-                "the duct doesn't run through the corridor and the east hangar");
-
-        BlockPos inside = north.at(10, 1, 10);
+        Architect.Scene scene = Architect.scene(level, origin, t);
+        var problems = Architect.problems(level, scene, Architect.Proposal.of(scene));
+        helper.assertTrue(problems.isEmpty(), "the rooms as bought: " + (problems.isEmpty() ? ""
+                : problems.get(0).getString()));
+        Rooms.Placement hangar = at.get(0);
+        BlockPos inside = hangar.at(10, 1, 10);
         level.setBlockAndUpdate(inside, TardisBlocks.WALL_PANEL.get().defaultBlockState());
         helper.assertFalse(Protection.built(level, origin, t, inside, TardisBlocks.WALL_PANEL.get()),
                 "a block inside the shell is protected");
-        BlockPos hull = north.at(0, 4, 10);
-        Block wall = level.getBlockState(hull).getBlock();
-        helper.assertTrue(Protection.built(level, origin, t, hull, wall), "the shell's wall can be broken");
-        BlockPos corridor = east.at(east.openX() - 1, 2, -1);
-        helper.assertTrue(Protection.built(level, origin, t, corridor, level.getBlockState(corridor).getBlock()),
-                "the corridor's wall can be broken");
-        BlockPos ductWall = north.at(north.ductX() - 1, -2, 5);
-        helper.assertTrue(Protection.built(level, origin, t, ductWall, level.getBlockState(ductWall).getBlock()),
-                "the duct's wall can be broken");
-        helper.assertFalse(Protection.built(level, origin, t, north.at(north.ductX(), 0, 5),
-                TardisBlocks.DUCT_GRATING.get()), "the grating can't be lifted");
-
-        boxes.add(new BoundingBox(origin.getX() - 16, origin.getY() - 8, origin.getZ() - 16, origin.getX() + 16,
-                origin.getY() + 18, origin.getZ() + 11));
+        BlockPos hull = hangar.at(0, 4, 10);
+        helper.assertTrue(Protection.built(level, origin, t, hull, level.getBlockState(hull).getBlock()),
+                "the shell's wall can be broken");
+        Grid.Plan plan = Architect.plan(server, scene, Architect.Proposal.of(scene));
+        if (!t.corridors().isEmpty()) {
+            Grid.Geo g = Grid.geo(origin);
+            long k = plan.walls().stream().filter(w -> t.corridors().contains(g.cellAt(Grid.kx(w), Grid.kz(w))))
+                    .findFirst().orElseThrow();
+            BlockPos wall = new BlockPos(Grid.kx(k), g.floorY() + 2, Grid.kz(k));
+            helper.assertTrue(Protection.built(level, origin, t, wall, level.getBlockState(wall).getBlock()),
+                    "a corridor's wall can be broken: " + level.getBlockState(wall));
+        }
+        boxes.add(new BoundingBox(origin.getX() - 24, origin.getY() - 8, origin.getZ() - 32, origin.getX() + 24,
+                origin.getY() + 18, origin.getZ() + 16));
+        for (Cell c : t.corridors()) {
+            BlockPos m = Grid.geo(origin).cellMin(c);
+            boxes.add(new BoundingBox(m.getX(), m.getY() - 4, m.getZ(), m.getX() + 8, m.getY() + 6, m.getZ() + 8));
+        }
         clear(level, boxes);
         helper.succeed();
     }

@@ -9,6 +9,7 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
   `TardisRecord.addRoom` (fires `RoomEvent.Post`) plus a `tardis_rb:room_added` history entry.
 - Cap: the `room_cap` stat (subsystem `rooms` levels: 1, 2, 3, 5), counting the console room. Research `stats` can
   raise it too.
+- Where rooms go: while the Architect is on (tuning `architect`), on its grid (`docs/architect.md`); otherwise:
 - Layout (Aaron 2026-11-04, Capaldi room; rooms saved before 2026-12-10, which have no `layout`): rooms grow from the open ends of the console room's three lower-deck
   hallways (`interior.room_anchors`: min/max cells + facing; north, east, west). Slot n uses anchor (n-1) % 3 at depth
   (n-1) / 3, `room_step` (9) deeper each time. `Rooms.placement` turns the template so local +z runs along the

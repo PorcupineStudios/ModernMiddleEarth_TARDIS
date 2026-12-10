@@ -60,16 +60,45 @@ public final class TardisRecord {
      * A room added along the console room's hallways. {@code slot} counts them (1 is the first). {@code layout} is
      * where it was built; rooms saved before rooms had real sizes (2026-12-10) have none and stand in their old slot.
      */
-    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout) {
+    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout, Optional<GridSpot> grid) {
         static final Codec<PlacedRoom> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("room").forGetter(PlacedRoom::room),
                 Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot),
-                Layout.CODEC.optionalFieldOf("layout").forGetter(PlacedRoom::layout))
+                Layout.CODEC.optionalFieldOf("layout").forGetter(PlacedRoom::layout),
+                GridSpot.CODEC.optionalFieldOf("grid").forGetter(PlacedRoom::grid))
                 .apply(i, PlacedRoom::new));
 
         public PlacedRoom(ResourceLocation room, int slot) {
-            this(room, slot, Optional.empty());
+            this(room, slot, Optional.empty(), Optional.empty());
         }
+
+        public PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout) {
+            this(room, slot, layout, Optional.empty());
+        }
+
+        public PlacedRoom on(GridSpot spot) {
+            return new PlacedRoom(room, slot, Optional.empty(), Optional.of(spot));
+        }
+    }
+
+    /**
+     * A room on the Architect's grid (docs/plans/tardis-architect.md): the cell of its corner with the lowest x and z,
+     * and how many quarter turns clockwise it is turned.
+     */
+    public record GridSpot(int x, int z, int turns) {
+        static final Codec<GridSpot> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("x").forGetter(GridSpot::x),
+                Codec.INT.fieldOf("z").forGetter(GridSpot::z),
+                Codec.INT.optionalFieldOf("turns", 0).forGetter(GridSpot::turns))
+                .apply(i, GridSpot::new));
+    }
+
+    /** A cell of the Architect's grid (a corridor tile). */
+    public record Cell(int x, int z) {
+        public static final Codec<Cell> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("x").forGetter(Cell::x),
+                Codec.INT.fieldOf("z").forGetter(Cell::z))
+                .apply(i, Cell::new));
     }
 
     /**
@@ -110,11 +139,13 @@ public final class TardisRecord {
             .apply(i, TardisRecord::new));
 
     /** Fields beyond the first 16: rooms, and the level of each multi-level research node (absent = 1 if done). */
-    private record Extra(List<PlacedRoom> rooms, Map<ResourceLocation, Integer> researchLevels) {
+    private record Extra(List<PlacedRoom> rooms, Map<ResourceLocation, Integer> researchLevels,
+            List<Cell> corridors) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 PlacedRoom.CODEC.listOf().optionalFieldOf("rooms", List.of()).forGetter(Extra::rooms),
                 Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("research_levels", Map.of())
-                        .forGetter(Extra::researchLevels))
+                        .forGetter(Extra::researchLevels),
+                Cell.CODEC.listOf().optionalFieldOf("corridors", List.of()).forGetter(Extra::corridors))
                 .apply(i, Extra::new));
     }
 
@@ -122,8 +153,10 @@ public final class TardisRecord {
             .xmap(p -> {
                 p.getFirst().rooms.addAll(p.getSecond().rooms());
                 p.getFirst().researchLevels.putAll(p.getSecond().researchLevels());
+                p.getFirst().corridors.addAll(p.getSecond().corridors());
                 return p.getFirst();
-            }, r -> Pair.of(r, new Extra(List.copyOf(r.rooms), Map.copyOf(r.researchLevels))))
+            }, r -> Pair.of(r, new Extra(List.copyOf(r.rooms), Map.copyOf(r.researchLevels),
+                    List.copyOf(r.corridors))))
             .codec();
 
     private final UUID id;
@@ -147,6 +180,8 @@ public final class TardisRecord {
     private final List<PlacedRoom> rooms = new ArrayList<>();
     /** Levels above 1 of multi-level research nodes (a node in {@link #research} without an entry is level 1). */
     private final Map<ResourceLocation, Integer> researchLevels = new LinkedHashMap<>();
+    /** The Architect's corridor tiles. */
+    private final Set<Cell> corridors = new LinkedHashSet<>();
 
     /** Goes up on every change; caches compare it. Not saved. */
     private int revision;
@@ -336,6 +371,32 @@ public final class TardisRecord {
         rooms.add(room);
         changed();
         NeoForge.EVENT_BUS.post(new RoomEvent.Post(this, room.room(), room.slot()));
+    }
+
+    /** The Architect's corridor tiles (docs/plans/tardis-architect.md). */
+    public Set<Cell> corridors() {
+        return Collections.unmodifiableSet(corridors);
+    }
+
+    public void addCorridors(java.util.Collection<Cell> tiles) {
+        if (corridors.addAll(tiles)) {
+            changed();
+        }
+    }
+
+    /**
+     * A new arrangement from the Architect: where each room stands now ({@code rooms}, the same rooms in the same
+     * order) and the corridor tiles. The caller has moved the blocks already.
+     */
+    public void rearrange(List<PlacedRoom> rooms, Set<Cell> corridors) {
+        if (rooms.size() != this.rooms.size()) {
+            throw new IllegalArgumentException("rearranging needs every room");
+        }
+        this.rooms.clear();
+        this.rooms.addAll(rooms);
+        this.corridors.clear();
+        this.corridors.addAll(corridors);
+        changed();
     }
 
     public void setModuleData(String module, CompoundTag tag) {

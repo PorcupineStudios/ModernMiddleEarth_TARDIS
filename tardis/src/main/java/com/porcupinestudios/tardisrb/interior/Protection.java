@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -112,8 +113,31 @@ public final class Protection {
             if (room.get().template().isPresent() && block == blocks(level, room.get().template().get()).get(local)) {
                 return true;
             }
+            // the duct under a room on the Architect's grid
+            if (placed.grid().isPresent() && local.getY() < 0 && local.getY() >= -Rooms.DUCT_DEPTH
+                    && Rooms.hull(room.get()).blocks().contains(block)) {
+                return true;
+            }
         }
-        return false;
+        return corridor(origin, tardis, pos, block);
+    }
+
+    /** Whether a block is part of an Architect corridor's hull (walls, floor, ceiling, lights, duct walls). */
+    private static boolean corridor(BlockPos origin, TardisRecord tardis, BlockPos pos, Block block) {
+        if (tardis.corridors().isEmpty() || !TardisContent.tuning().interior().hull().blocks().contains(block)) {
+            return false;
+        }
+        Grid.Geo g = Grid.geo(origin);
+        if (pos.getY() < g.floorY() - Rooms.DUCT_DEPTH || pos.getY() > g.floorY() + g.height() + 1) {
+            return false;
+        }
+        if (tardis.corridors().contains(g.cellAt(pos.getX(), pos.getZ()))) {
+            return true;
+        }
+        // a hallway's stub out to its port
+        return Grid.ports(g, Grid.reserved(g, Grid.consoleBox(ServerLifecycleHooks.getCurrentServer(), origin)))
+                .stream().anyMatch(p -> p.stub().stream().anyMatch(c -> Math.abs(c[0] - pos.getX()) <= 1
+                        && Math.abs(c[1] - pos.getZ()) <= 1));
     }
 
     static Map<BlockPos, Block> blocks(ServerLevel level, ResourceLocation id) {
