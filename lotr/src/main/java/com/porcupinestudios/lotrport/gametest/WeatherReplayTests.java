@@ -1,12 +1,12 @@
 package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.WeatherRuns;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
-import com.porcupinestudios.lotrport.weather.WeatherState;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.WeatherRuns;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.WeatherState;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.ringbearer.api.time.WorldClock;
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +37,7 @@ public final class WeatherReplayTests {
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 20000)
     public static void weatherReplaysExactlyFromItsRuns(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         long st = s.stepTicks;
         long run = Weathers.runTicks(s);
         // past every weather command already logged (a dev world keeps its log between runs), so the replays see only
@@ -91,7 +91,7 @@ public final class WeatherReplayTests {
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
     public static void savedWeatherGoesOnExactly(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        long st = WeatherSettings.get().stepTicks;
+        long st = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         long t0 = Math.floorDiv(level.getGameTime(), st) * st;
         WeatherSim a = WeatherTests.sim(helper);
         a.setTicks(t0);

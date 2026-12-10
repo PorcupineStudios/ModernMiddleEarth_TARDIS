@@ -16,8 +16,8 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     }
 
     /**
-     * A world players can start in (its dimension and how to find its spawn): the first registered is the default
-     * start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds}).
+     * A world players can start in (its dimension, priority and how to find its spawn): the highest priority is the
+     * default start world ({@link com.porcupinestudios.ringbearer.api.world.Worlds}).
      */
     public void startWorld(com.porcupinestudios.ringbearer.api.world.StartWorld world) {
         builder.startWorlds.add(world);
@@ -90,6 +90,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
     public void timelineClock(net.minecraft.resources.ResourceLocation timeline,
             com.porcupinestudios.ringbearer.api.age.TimelineClock clock) {
         builder.timelineClocks.put(timeline, clock);
+    }
+
+    /** A world map the shared map key opens where it fits ({@link MapProvider}, {@link Providers#mapFor}). */
+    public void map(MapProvider provider) {
+        builder.maps.add(provider);
     }
 
     /** Asks the entity recorder to also keep entities that aren't living (vehicles, displays...): {@code record/EntityLog}. */

@@ -1,0 +1,20 @@
+# The regional palettes: a shalebark plateau and a chasm of the Shattered Plains, the Frostlands, Azir.
+wait 100
+/gamerule doDaylightCycle false
+/time set 1000
+/tp @s 10259 200 11763
+wait 60
+goto_biome stormlight_archive:shattered_plains_shalebark
+wait 500
+shot palette_shalebark
+/tp @s ~ ~ ~ ~ 60
+wait 60
+shot palette_shalebark_down
+goto_biome stormlight_archive:shattered_plains_chasm
+wait 400
+/tp @s ~ ~ ~ ~ -35
+wait 60
+shot palette_chasm
+/execute if block ~ ~-30 ~ air run say AIR BELOW
+/execute unless block ~ ~-30 ~ air run say ROCK BELOW
+quit

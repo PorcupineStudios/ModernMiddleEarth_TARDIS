@@ -1,0 +1,30 @@
+{
+  "_comment": "How a highstorm looks (client/HighstormLook; a resource pack can replace it, F3+T reloads it). Heights are blocks over sea level; behind is blocks east of the front; tile is the blocks one repeat of the texture covers along the wall; scroll is repeats a second along the wall; colour multiplies the texture.",
+  "sight_blocks": 3000,
+  "layers": [
+    { "kind": "mass", "behind": 300, "height": 620, "tile": 1400, "scroll": 0.004, "colour": [0.60, 0.64, 0.74] },
+    { "kind": "mass", "behind": 140, "height": 430, "tile": 950, "scroll": -0.007, "colour": [0.50, 0.54, 0.63] },
+    { "kind": "mass", "behind": 45, "height": 260, "tile": 560, "scroll": 0.012, "colour": [0.42, 0.45, 0.53] },
+    { "kind": "foot", "behind": 0, "height": 95, "tile": 240, "scroll": 0.03, "colour": [0.38, 0.41, 0.48] }
+  ],
+  "night": 0.2,
+  "haze": 0.5,
+  "dim_from_blocks": 3000,
+  "dim": 0.55,
+  "lightning": {
+    "flashes_per_second": 1.4,
+    "bolt_chance": 0.5,
+    "crawler_chance": 0.3,
+    "glow": [0.55, 0.68, 1.0],
+    "bolt": [0.72, 0.84, 1.0],
+    "glow_radius": 0.55,
+    "thunder_within": 2500
+  },
+  "storm_fog": {
+    "distance": 28,
+    "colour": [0.17, 0.19, 0.23],
+    "flash": [0.52, 0.58, 0.74],
+    "flashes_per_second": 0.5
+  },
+  "dh_foot": { "colour": [0.11, 0.12, 0.15], "depth": 40, "length": 5120 }
+}

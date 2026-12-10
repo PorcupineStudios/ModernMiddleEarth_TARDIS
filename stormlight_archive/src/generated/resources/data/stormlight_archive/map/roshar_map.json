@@ -1,0 +1,470 @@
+{
+  "_comment": "Written by stormlight_archive/tools/export_mod_data.py. origin = Roshar map pixel at world 0, 0 (Kholinar).",
+  "blocks_per_pixel": 64,
+  "origin": [
+    2519.2,
+    1447.0
+  ],
+  "sea_level": 63,
+  "noise": {
+    "seed": 1173,
+    "scale_blocks": 160,
+    "octaves": 3,
+    "blend_pixels": 3
+  },
+  "height_compression": {
+    "hv": 24
+  },
+  "roshar": {
+    "biomes": "roshar_biomes.png",
+    "height": "roshar_height.png",
+    "height_units_per_block": 64,
+    "height_offset": -64,
+    "legend": [
+      {
+        "color": "#203a70",
+        "biome": "stormlight_archive:ocean",
+        "variation": 0
+      },
+      {
+        "color": "#4068a0",
+        "biome": "stormlight_archive:shallow_sea",
+        "variation": 0
+      },
+      {
+        "color": "#68acc6",
+        "biome": "stormlight_archive:purelake",
+        "variation": 0
+      },
+      {
+        "color": "#c4d6e8",
+        "biome": "stormlight_archive:pack_ice",
+        "variation": 0
+      },
+      {
+        "color": "#ecf2fa",
+        "biome": "stormlight_archive:polar_ice_sheet",
+        "variation": 1
+      },
+      {
+        "color": "#54a23e",
+        "biome": "stormlight_archive:shinovar",
+        "variation": 4
+      },
+      {
+        "color": "#d6d6e0",
+        "biome": "stormlight_archive:misted_mountains",
+        "variation": 14
+      },
+      {
+        "color": "#949676",
+        "biome": "stormlight_archive:misted_foothills",
+        "variation": 8
+      },
+      {
+        "color": "#8a8e62",
+        "biome": "stormlight_archive:steen_coast",
+        "variation": 4
+      },
+      {
+        "color": "#ccb658",
+        "biome": "stormlight_archive:iri_plains",
+        "variation": 3
+      },
+      {
+        "color": "#426c4e",
+        "biome": "stormlight_archive:rira_woods",
+        "variation": 5
+      },
+      {
+        "color": "#267a3a",
+        "biome": "stormlight_archive:babatharnam_jungle",
+        "variation": 3
+      },
+      {
+        "color": "#baaa6c",
+        "biome": "stormlight_archive:makabak_plains",
+        "variation": 3
+      },
+      {
+        "color": "#cc9e56",
+        "biome": "stormlight_archive:azir_scrubland",
+        "variation": 5
+      },
+      {
+        "color": "#ac764e",
+        "biome": "stormlight_archive:emul_rocklands",
+        "variation": 8
+      },
+      {
+        "color": "#b0b662",
+        "biome": "stormlight_archive:marat_steppe",
+        "variation": 2
+      },
+      {
+        "color": "#8cc08c",
+        "biome": "stormlight_archive:purelake_shores",
+        "variation": 1
+      },
+      {
+        "color": "#4eaa6c",
+        "biome": "stormlight_archive:reshi_coast",
+        "variation": 2
+      },
+      {
+        "color": "#96a258",
+        "biome": "stormlight_archive:central_highlands",
+        "variation": 6
+      },
+      {
+        "color": "#a28c62",
+        "biome": "stormlight_archive:hexi_highlands",
+        "variation": 7
+      },
+      {
+        "color": "#eef0f8",
+        "biome": "stormlight_archive:urithiru_peaks",
+        "variation": 12
+      },
+      {
+        "color": "#acaca8",
+        "biome": "stormlight_archive:urithiru_foothills",
+        "variation": 8
+      },
+      {
+        "color": "#6c9644",
+        "biome": "stormlight_archive:jah_keved",
+        "variation": 5
+      },
+      {
+        "color": "#b6a8c0",
+        "biome": "stormlight_archive:horneater_peaks",
+        "variation": 12
+      },
+      {
+        "color": "#8c8078",
+        "biome": "stormlight_archive:horneater_foothills",
+        "variation": 8
+      },
+      {
+        "color": "#96a696",
+        "biome": "stormlight_archive:northern_highlands",
+        "variation": 7
+      },
+      {
+        "color": "#a2968c",
+        "biome": "stormlight_archive:kharbranth_cliffs",
+        "variation": 8
+      },
+      {
+        "color": "#988062",
+        "biome": "stormlight_archive:herdaz_crags",
+        "variation": 9
+      },
+      {
+        "color": "#a29658",
+        "biome": "stormlight_archive:alethkar",
+        "variation": 4
+      },
+      {
+        "color": "#8a764e",
+        "biome": "stormlight_archive:unclaimed_hills",
+        "variation": 7
+      },
+      {
+        "color": "#766252",
+        "biome": "stormlight_archive:shattered_plains",
+        "variation": 1
+      },
+      {
+        "color": "#6c6460",
+        "biome": "stormlight_archive:storm_barrens",
+        "variation": 7
+      },
+      {
+        "color": "#78846e",
+        "biome": "stormlight_archive:natanatan",
+        "variation": 5
+      },
+      {
+        "color": "#acbeca",
+        "biome": "stormlight_archive:frostlands",
+        "variation": 4
+      },
+      {
+        "color": "#6c8c6c",
+        "biome": "stormlight_archive:thaylen_highlands",
+        "variation": 7
+      },
+      {
+        "color": "#c0c0cc",
+        "biome": "stormlight_archive:thaylen_peaks",
+        "variation": 10
+      },
+      {
+        "color": "#3a9658",
+        "biome": "stormlight_archive:reshi_isles",
+        "variation": 3
+      },
+      {
+        "color": "#7a6c8e",
+        "biome": "stormlight_archive:aimia",
+        "variation": 6
+      },
+      {
+        "color": "#608060",
+        "biome": "stormlight_archive:uncharted_isles",
+        "variation": 6
+      }
+    ]
+  },
+  "shattered_plains": {
+    "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",
+    "center": [
+      2679.5,
+      1630.8
+    ],
+    "radius_blocks": 2953,
+    "core_radius": 0.05,
+    "rim_fade": [
+      0.97,
+      1.05
+    ],
+    "core_lift": 12,
+    "wall_noise": 2.5,
+    "spokes": {
+      "sectors": [
+        5,
+        8
+      ],
+      "half_width": [
+        10,
+        15
+      ],
+      "depth": 32
+    },
+    "major": {
+      "cell": 0.42,
+      "jitter": [
+        0.55,
+        1.0
+      ],
+      "half_width": [
+        9,
+        16
+      ],
+      "depth": 32
+    },
+    "minor": {
+      "cell_blocks": 115,
+      "half_width": [
+        4,
+        9
+      ],
+      "depth": 32,
+      "great_plateau_share": 0.18
+    },
+    "tiers": {
+      "step": 3,
+      "count": 5
+    },
+    "shape": {
+      "_comment": "Chasm walls: half-width x lip at the top, x undercut at the waist, x foot at the floor; each strata band (blocks) moves the wall up to strata_amp in or out; slot canyons sway by sway x half-width every sway_length blocks; rock bridges span slot canyons every bridges.spacing blocks along a crack (a share of them), width and thickness in blocks, their tops depth below the plain.",
+      "lip": 0.8,
+      "undercut": 1.3,
+      "foot": 0.95,
+      "strata_band": 6,
+      "strata_amp": 2.0,
+      "sway": 0.35,
+      "sway_length": 9,
+      "bridges": {
+        "spacing": 70,
+        "share": 0.45,
+        "width": [
+          3,
+          7
+        ],
+        "depth": [
+          4,
+          14
+        ],
+        "thickness": [
+          3,
+          5
+        ]
+      },
+      "tilt_share": 0.14,
+      "tilt_slope": [
+        0.18,
+        0.4
+      ],
+      "tilt_max": 9,
+      "tilt_step": 3,
+      "spire_share": 0.05,
+      "spire_height": [
+        35,
+        85
+      ],
+      "spire_radius": [
+        6,
+        12
+      ]
+    },
+    "map_overlay_cell": 8,
+    "map_overlay_margin": 1.12,
+    "chasm_biome": "stormlight_archive:shattered_plains_chasm",
+    "core_biome": "stormlight_archive:shattered_plains_stormseat",
+    "kinds": [
+      {
+        "biome": "stormlight_archive:shattered_plains",
+        "weight": 40
+      },
+      {
+        "biome": "stormlight_archive:shattered_plains_rockbud_fields",
+        "weight": 25
+      },
+      {
+        "biome": "stormlight_archive:shattered_plains_crem_crust",
+        "weight": 20
+      },
+      {
+        "biome": "stormlight_archive:shattered_plains_shalebark",
+        "weight": 15
+      }
+    ]
+  },
+  "shadesmar": {
+    "biomes": "shadesmar_biomes.png",
+    "warp": "shadesmar_warp.bin",
+    "obsidian_height": 3,
+    "obsidian_variation": 2,
+    "bead_min_depth": 3,
+    "legend": [
+      {
+        "color": "#5c68a8",
+        "biome": "stormlight_archive:shadesmar/bead_shallows",
+        "beads": true
+      },
+      {
+        "color": "#463c8a",
+        "biome": "stormlight_archive:shadesmar/sea_of_regret",
+        "beads": true
+      },
+      {
+        "color": "#306096",
+        "biome": "stormlight_archive:shadesmar/sea_of_souls",
+        "beads": true
+      },
+      {
+        "color": "#6e387c",
+        "biome": "stormlight_archive:shadesmar/sea_of_lost_lights",
+        "beads": true
+      },
+      {
+        "color": "#3c4678",
+        "biome": "stormlight_archive:shadesmar/sea_of_oracles",
+        "beads": true
+      },
+      {
+        "color": "#282860",
+        "biome": "stormlight_archive:shadesmar/salavashi_trench",
+        "beads": true
+      },
+      {
+        "color": "#245474",
+        "biome": "stormlight_archive:shadesmar/glasswater_deep",
+        "beads": true
+      },
+      {
+        "color": "#7896c4",
+        "biome": "stormlight_archive:shadesmar/luminous_shallows",
+        "beads": true
+      },
+      {
+        "color": "#363470",
+        "biome": "stormlight_archive:shadesmar/radiant_depths",
+        "beads": true
+      },
+      {
+        "color": "#525096",
+        "biome": "stormlight_archive:shadesmar/empyrean_gulf",
+        "beads": true
+      },
+      {
+        "color": "#645caa",
+        "biome": "stormlight_archive:shadesmar/astral_banks",
+        "beads": true
+      },
+      {
+        "color": "#7e6096",
+        "biome": "stormlight_archive:shadesmar/basin_of_the_veiled_sun",
+        "beads": true
+      },
+      {
+        "color": "#50788c",
+        "biome": "stormlight_archive:shadesmar/lost_bead_pools",
+        "beads": true
+      },
+      {
+        "color": "#403e46",
+        "biome": "stormlight_archive:shadesmar/obsidian_shore",
+        "beads": false
+      },
+      {
+        "color": "#585260",
+        "biome": "stormlight_archive:shadesmar/obsidian_causeway",
+        "beads": false
+      },
+      {
+        "color": "#4e4a56",
+        "biome": "stormlight_archive:shadesmar/obsidian_isle",
+        "beads": false
+      },
+      {
+        "color": "#2e2c38",
+        "biome": "stormlight_archive:shadesmar/expanse_of_the_broken_sky",
+        "beads": false
+      },
+      {
+        "color": "#343034",
+        "biome": "stormlight_archive:shadesmar/expanse_of_the_vapors",
+        "beads": false
+      },
+      {
+        "color": "#283232",
+        "biome": "stormlight_archive:shadesmar/expanse_of_vibrance",
+        "beads": false
+      },
+      {
+        "color": "#2c2a30",
+        "biome": "stormlight_archive:shadesmar/expanse_of_the_densities",
+        "beads": false
+      },
+      {
+        "color": "#463850",
+        "biome": "stormlight_archive:shadesmar/nexus_of_imagination",
+        "beads": false
+      },
+      {
+        "color": "#384652",
+        "biome": "stormlight_archive:shadesmar/nexus_of_truth",
+        "beads": false
+      },
+      {
+        "color": "#4a463a",
+        "biome": "stormlight_archive:shadesmar/nexus_of_transition",
+        "beads": false
+      },
+      {
+        "color": "#969aaa",
+        "biome": "stormlight_archive:shadesmar/frosted_obsidian",
+        "beads": false
+      },
+      {
+        "color": "#222128",
+        "biome": "stormlight_archive:shadesmar/obsidian_wastes",
+        "beads": false
+      }
+    ]
+  }
+}

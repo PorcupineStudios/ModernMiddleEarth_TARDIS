@@ -5,10 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LevelSunMixin",
+    "WeatherMixin",
+    "LevelRainMixin",
     "LevelChunkRecordMixin",
     "PlayerRespawnMixin",
     "NetherReturnMixin",
     "EntityVariantNameMixin"
+  ],
+  "client": [
+    "SkyLayersMixin"
   ],
   "injectors": {
     "defaultRequire": 1

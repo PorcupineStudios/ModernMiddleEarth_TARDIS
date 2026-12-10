@@ -27,6 +27,11 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.variant.MobVariants.register(modBus, NeoForge.EVENT_BUS);
         Conditions.register(modBus);
         Providers.register(modBus);
+        com.porcupinestudios.ringbearer.api.weather.Weathers.init(modBus); // the simulated weather (api/docs/weather.md)
+        com.porcupinestudios.ringbearer.api.map.MapKeyNet.register(modBus);
+        com.porcupinestudios.ringbearer.api.rig.Rigs.register(modBus);
+        com.porcupinestudios.ringbearer.api.navigation.SizeProfile.register();
+        com.porcupinestudios.ringbearer.api.navigation.PathSync.register(modBus);
         HistoryRecorder.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.WorldClock.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.world.Worlds.register(NeoForge.EVENT_BUS);

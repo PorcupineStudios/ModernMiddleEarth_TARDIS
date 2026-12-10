@@ -2,10 +2,10 @@ package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.Seasons;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Terrain;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Terrain;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import com.porcupinestudios.ringbearer.api.provider.Season;
 import net.minecraft.gametest.framework.GameTest;
@@ -57,7 +57,7 @@ public final class SeasonTests {
      */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 20000)
     public static void theShireHasSnowyWinters(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double sea = MiddleEarthMap.get().seaLevel();
         WeatherSim sim = WeatherTests.sim(helper);
         int perDay = (int) (DAY / s.stepTicks);
@@ -104,7 +104,7 @@ public final class SeasonTests {
      */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 8000)
     public static void snowAndIceFollowTheSeasons(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double sea = MiddleEarthMap.get().seaLevel();
         WeatherSim winter = WeatherTests.sim(helper);
         WeatherSim summer = WeatherTests.sim(helper);

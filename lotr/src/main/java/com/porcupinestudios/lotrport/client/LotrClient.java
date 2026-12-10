@@ -55,9 +55,8 @@ public final class LotrClient {
     public static final ModelLayerLocation NPC_LAYER = new ModelLayerLocation(LotrPort.id("npc"), "main");
     public static final ModelLayerLocation NPC_TALL_LAYER = new ModelLayerLocation(LotrPort.id("npc"), "tall");
 
-    /** Opens the Middle-earth map (M, as LOTR's map is reached from the Red Book). */
-    public static final KeyMapping MAP_KEY = new KeyMapping("key.lotr_port.map", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_M, "key.categories.lotr_port");
+    // The map key (M) is the shared API's (ringbearer_api client/MapKey): it opens the map of where the player is,
+    // Middle-earth's here (shared/SharedApiHooks registers it), Roshar's on Roshar.
 
     /** On the map screen: teleport to the block under the cursor (operators and creative players), as LOTR's. */
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.lotr_port.map_teleport",
@@ -127,14 +126,12 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.palantir.PalantirNet.battleHandler = PalantirScreen::battle;
         com.porcupinestudios.lotrport.palantir.PalantirNet.closedHandler = PalantirScreen::closed;
         com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
-        com.porcupinestudios.lotrport.net.WeatherNet.handler = ClientWeather::receive;
-        com.porcupinestudios.lotrport.weather.Weathers.clientWind = ClientWeather::wind;
-        com.porcupinestudios.lotrport.net.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
-        com.porcupinestudios.lotrport.net.WeatherNet.mapHandler = WeatherMapLayer::receive;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.mapHandler = WeatherMapLayer::receive;
         HudNet.bonusHandler = AlignmentPopups::receive;
         HudNet.drainHandler = LotrHud::drain;
         com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;
-        RigRenderer.init();
+        // rig drawing and footfalls: the API (ringbearer_api client/rig/RigRenderer)
         com.porcupinestudios.lotrport.unit.UnitNet.listHandler = UnitScreen::show;
         com.porcupinestudios.lotrport.colony.members.HallNet.hallHandler = HallScreen::show;
         com.porcupinestudios.lotrport.colony.work.LedgerNet.citizenHandler = CitizenScreen::show;
@@ -310,7 +307,6 @@ public final class LotrClient {
 
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
-        event.register(MAP_KEY);
         event.register(MENU_KEY);
         event.register(FACTIONS_KEY);
         event.register(JUKEBOX_KEY);

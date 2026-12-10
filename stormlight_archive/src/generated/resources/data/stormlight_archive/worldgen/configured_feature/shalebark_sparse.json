@@ -1,0 +1,109 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "feature": {
+          "feature": {
+            "type": "stormlight_archive:shalebark",
+            "config": {
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_bleached",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0",
+                  "reach": "1"
+                }
+              }
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.3
+      },
+      {
+        "feature": {
+          "feature": {
+            "type": "stormlight_archive:shalebark",
+            "config": {
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_ochre",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0",
+                  "reach": "1"
+                }
+              }
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.357
+      },
+      {
+        "feature": {
+          "feature": {
+            "type": "stormlight_archive:shalebark",
+            "config": {
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_rose",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0",
+                  "reach": "1"
+                }
+              }
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.444
+      },
+      {
+        "feature": {
+          "feature": {
+            "type": "stormlight_archive:shalebark",
+            "config": {
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_ember",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1",
+                  "left": "0",
+                  "right": "0",
+                  "reach": "1"
+                }
+              }
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.6
+      }
+    ],
+    "default": {
+      "feature": {
+        "type": "stormlight_archive:shalebark",
+        "config": {
+          "state": {
+            "Name": "stormlight_archive:shalebark_crust_teal",
+            "Properties": {
+              "facing": "up",
+              "shelves": "1",
+              "left": "0",
+              "right": "0",
+              "reach": "1"
+            }
+          }
+        }
+      },
+      "placement": []
+    }
+  }
+}

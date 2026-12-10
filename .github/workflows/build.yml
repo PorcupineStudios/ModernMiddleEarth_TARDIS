@@ -94,6 +94,8 @@ jobs:
           # machine posts); with Create so its patch is tested too
           - mod: ringrealms
             args: -PwithCreate
+          # Stormlight Archive phase 1: the map, the loop, crossing between the realms, real chunks of both
+          - mod: stormlight_archive
     name: GameTests (${{ matrix.mod }})
     steps:
       - uses: actions/checkout@v4

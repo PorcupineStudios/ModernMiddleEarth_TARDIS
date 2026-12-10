@@ -32,6 +32,9 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms screens and buildings without a wiki (2026-12-06; Ledger, key, auto-measure and plaque labels built 12-07): a Ledger item and key for the colony screen, plan-first plaques with live requirements and room outlines, auto-measure, in-world labels, plain clicks on colonists and merchants, a self-ticking first-steps list | `docs/plans/ring-realms-ux.md` |
 | Ring Realms founding with countries (2026-12-06, Aaron chose 12-07: found a country, join one you are pledged to as its governor, or stay a free town; founding in another country costs alignment): every colony in a country (players' or from data, Middle-earth's through LOTR data), a Charter with a founding screen, later colonies settled by expeditions, territory through the API | `docs/plans/ring-realms-founding.md` |
 | TARDIS console redesign: one fixed layout of six stations, control tiers that upgrade with repairs (hard to overpowered), interior styles in the shared API built for a patchwork later (2026-12-08) | `docs/plans/console-redesign.md` (research: `console-redesign-research.md`; why it felt wrong, measured: `console-feel.md`; console rooms measured: `console-room-research.md`) |
+| Large creature navigation (shared, in `api`): size profiles, clearance grid and height field, steering, crushing, climbing, flight, for chasmfiends, dragons, stone giants and ents (2026-12-05) | `docs/plans/large-creature-navigation.md` |
+| Stormlight Archive (a sixth mod): Roshar as a looping globe, stone ground with stonegrass and crem, Shadesmar as a cartogram of attention, highstorms, flora and fauna, perpendicularities; phase 1 (the world) built 2026-12-04 in `stormlight_archive/` | `docs/plans/stormlight-archive.md` |
+| Highstorms in play (2026-12-10, proposal): what the inside of a highstorm is like from the books, and how shelter, push, damage, crem laying, Stormlight refilling and plants and animals should work in Minecraft, with questions for Aaron | `docs/plans/highstorm-gameplay.md` |
 | Which world is which (2026-12-08, proposal): Middle-earth, Roshar and the vanilla Overworld as fixed dimensions with a start-world setting, instead of world types that replace the Overworld | `docs/plans/world-structure.md` |
 | TARDIS engine and rooms (2026-12-09): the repair core as a 3D furnace-boiler under the console, five ports (fuel, water, steam, SU in, SU out) apart from it, preset and hand-built rooms joined by service ducts, no teleporting | `docs/plans/engine-room-and-rooms.md` |
 | TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
@@ -62,6 +65,6 @@ session and ask for it to be saved).
 | TARDIS code architecture and hooks | https://claude.ai/artifact/ELT5R1mp3XythfpsNpyKJE | `docs/plans/tardis-architecture.md` |
 | LOTR class map | https://claude.ai/artifact/KqhSSTCuKXGuwKHBoYJdcu | `docs/plans/lotr-class-map.md` |
 | RingRealms colonies (referenced by `lotr/docs/colonies.md`) | https://claude.ai/artifact/VLwZ5N7pkVMJW4PCYXh41G | `docs/plans/colonies-design.md` |
-| Creature rigs proposal (referenced by `lotr/docs/rig.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
+| Creature rigs proposal (referenced by `api/docs/rigs.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
 
 When one is copied in, move its row to the table above and point the CLAUDE.md or doc that links it at the file.

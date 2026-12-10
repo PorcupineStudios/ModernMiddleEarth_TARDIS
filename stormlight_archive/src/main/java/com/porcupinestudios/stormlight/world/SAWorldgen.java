@@ -1,0 +1,37 @@
+package com.porcupinestudios.stormlight.world;
+
+import com.mojang.serialization.MapCodec;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** World generation types: the two map biome sources and the map terrain density function. */
+public final class SAWorldgen {
+    private static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES =
+            DeferredRegister.create(Registries.BIOME_SOURCE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, StormlightArchive.MOD_ID);
+
+    static {
+        BIOME_SOURCES.register("roshar", () -> MapBiomes.Roshar.CODEC);
+        BIOME_SOURCES.register("shadesmar", () -> MapBiomes.Shadesmar.CODEC);
+        DENSITY_FUNCTIONS.register("map_terrain", () -> MapTerrain.MAP_CODEC);
+        DENSITY_FUNCTIONS.register("roshar_density", () -> RosharDensity.MAP_CODEC);
+        DENSITY_FUNCTIONS.register("plains_support", () -> PlainsSupport.MAP_CODEC);
+        FEATURES.register("shalebark", ShalebarkFeature::new);
+    }
+
+    private SAWorldgen() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BIOME_SOURCES.register(modBus);
+        DENSITY_FUNCTIONS.register(modBus);
+        FEATURES.register(modBus);
+    }
+}

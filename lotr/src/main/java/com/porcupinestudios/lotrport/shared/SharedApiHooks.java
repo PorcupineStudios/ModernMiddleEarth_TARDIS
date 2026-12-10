@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.shared;
 
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
+
 import com.porcupinestudios.lotrport.colony.Colonies;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
@@ -22,17 +24,34 @@ public final class SharedApiHooks {
         // Middle-earth is a start world (the default one when this mod is installed): new players, the TARDIS wreck
         // and bedless respawns go to its spawn, found on dry land near the map's centre (the Shire).
         modBus.addListener((RegisterProvidersEvent event) -> event.startWorld(new StartWorld(
-                LotrDimensions.MIDDLE_EARTH, com.porcupinestudios.lotrport.world.LotrWorldgen::findSpawn)));
+                LotrDimensions.MIDDLE_EARTH, 10, com.porcupinestudios.lotrport.world.LotrWorldgen::findSpawn)));
         // Middle-earth is a planet at full size (Aaron, 2026-11-04): exactly LOTR's map, looping at its edges, and the
         // globe seen from space is painted from the map.
         modBus.addListener((RegisterProvidersEvent event) -> event.planet(level ->
                 LotrDimensions.isMiddleEarth(level) ? Optional.of(middleEarthPlanet()) : Optional.empty()));
-        // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
-        modBus.addListener((RegisterProvidersEvent event) -> event.wind(
-                com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // The wind in Middle-earth is the weather model's: the API answers for every simulated world (Weathers.wind).
         // Middle-earth's roads for Ring Realms' caravans: map roads and road works; caravans wear road works.
         modBus.addListener((RegisterProvidersEvent event) -> event.road(
                 new com.porcupinestudios.lotrport.road.CaravanRoads()));
+        // The shared map key (M) opens Middle-earth's map in Middle-earth, and anywhere no other world's map fits (as
+        // LOTR's map always opened).
+        modBus.addListener((RegisterProvidersEvent event) -> event.map(new com.porcupinestudios.ringbearer.api.provider.MapProvider() {
+            @Override
+            public net.minecraft.resources.ResourceLocation id() {
+                return LotrPort.id("middle_earth");
+            }
+
+            @Override
+            public Fit fit(net.minecraft.server.level.ServerPlayer player) {
+                return LotrDimensions.isMiddleEarth(player.serverLevel()) ? Fit.HERE : Fit.ANYWHERE;
+            }
+
+            @Override
+            public void open(net.minecraft.server.level.ServerPlayer player) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        com.porcupinestudios.lotrport.net.MapNet.data(player));
+            }
+        }));
         // Middle-earth's seasons are the Shire Reckoning's (season/Seasons).
         modBus.addListener(com.porcupinestudios.lotrport.season.Seasons::providers);
         // Middle-earth's days and years for the shared clock: 48000-tick days, the Shire Reckoning's year, the sun's

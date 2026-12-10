@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.progress;
 
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

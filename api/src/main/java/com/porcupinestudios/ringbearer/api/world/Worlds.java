@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  *
  * <p>The <b>start world</b> is where new players are placed when they first join and where they respawn without a bed
  * (or with a broken one): chosen once, when the world is created, from the config {@code worlds.startWorld} or else
- * the first {@link StartWorld} a mod registered, and saved ({@code data/ringbearer_worlds.dat}) so a later config
+ * the {@link StartWorld} with the highest priority a mod registered, and saved ({@code data/ringbearer_worlds.dat}) so a later config
  * change never moves an existing world. Each world's spawn is found once and saved too (only the Overworld has a
  * vanilla spawn of its own: other dimensions share the Overworld's).
  *
@@ -148,12 +148,13 @@ public final class Worlds extends SavedData {
             }
             RingBearerApi.LOG.warn("worlds.startWorld {} is not a dimension of this world; ignoring it", configured);
         }
+        StartWorld best = null;
         for (StartWorld s : Providers.startWorlds()) {
-            if (server.getLevel(s.dimension()) != null) {
-                return s.dimension();
+            if (server.getLevel(s.dimension()) != null && (best == null || s.priority() > best.priority())) {
+                best = s;
             }
         }
-        return Level.OVERWORLD;
+        return best == null ? Level.OVERWORLD : best.dimension();
     }
 
     /** New players start in the start world. */

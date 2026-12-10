@@ -96,7 +96,7 @@ public final class Emitters {
         stormKind = fits(spec.storm(), level, mc.player.blockPosition());
         float target = stormKind == null ? 0 : rain;
         // Orodruin's ash on the wind (the weather model): an ash storm wherever the plume drifts, Mordor or not
-        float ashLevel = StormStyle.ashLevel(com.porcupinestudios.lotrport.client.ClientWeather.ash());
+        float ashLevel = StormStyle.ashLevel(com.porcupinestudios.ringbearer.api.client.ClientWeather.ash());
         if (ashLevel > 0.02f && (stormKind == null || stormKind.kind().equals("ash"))) {
             if (stormKind == null) {
                 stormKind = StormStyle.ashStorm();
@@ -104,7 +104,7 @@ public final class Emitters {
             target = Math.max(target, ashLevel);
         }
         // a blizzard (the weather model: snow driven by strong wind, on the high passes and in the far north)
-        float blizzard = com.porcupinestudios.lotrport.client.ClientWeather.blizzard();
+        float blizzard = com.porcupinestudios.ringbearer.api.client.ClientWeather.blizzard();
         if (blizzard > 0.02f && LotrClientConfig.VFX_STORMS.get()
                 && (stormKind == null || stormKind.kind().equals("snow") && blizzard > target)) {
             stormKind = StormStyle.blizzardStorm();
@@ -120,7 +120,7 @@ public final class Emitters {
         float strength = 0.03f * spec.wind() * gust * (1 + rain) + (stormKind == null ? 0 : storm * 0.04f * stormKind.wind());
         WIND[0] = (float) Math.cos(a) * strength;
         WIND[1] = (float) Math.sin(a) * strength;
-        float[] sim = com.porcupinestudios.lotrport.client.ClientWeather.wind();
+        float[] sim = com.porcupinestudios.ringbearer.api.client.ClientWeather.wind();
         if (sim != null) { // Middle-earth's simulated wind (m/s): its direction and strength, gusting
             WIND[0] = sim[0] * 0.006f * (0.7f + 0.6f * gust);
             WIND[1] = sim[1] * 0.006f * (0.7f + 0.6f * gust);
@@ -285,7 +285,7 @@ public final class Emitters {
             RandomSource r, double amount) {
         VfxSpec.Mist mist = spec.mist();
         if (mist == null || mist.packWisps() <= 0 || !LotrClientConfig.VFX_MIST.get()
-                || !com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+                || !com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse()) {
             return;
         }
         float now = VfxPost.mistNow(mist, level);

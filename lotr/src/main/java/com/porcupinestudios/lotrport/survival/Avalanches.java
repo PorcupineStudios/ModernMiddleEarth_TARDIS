@@ -3,7 +3,7 @@ package com.porcupinestudios.lotrport.survival;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.porcupinestudios.lotrport.season.Seasons;
 import com.porcupinestudios.lotrport.season.SnowCover;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.Commands;
