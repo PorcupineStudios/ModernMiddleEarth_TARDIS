@@ -94,6 +94,7 @@ public final class TimeClient {
         TransitFx.init();
         UiPreview.init();
         com.porcupinestudios.tardisrb.client.ArchitectPreview.init();
+        com.porcupinestudios.tardisrb.client.RegenPreview.init();
     }
 
     static void reset() {

@@ -66,6 +66,10 @@ public final class WorkshopScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatableWithFallback("tardis_rb.architect.open",
                 "Architect"), btn -> PacketDistributor.sendToServer(new ArchitectNet.Open()))
                 .bounds(width - 104, 34, 96, 18).build());
+        // the Regenerator: rebuild the rooms in place round the players' own blocks (docs/regenerator.md)
+        addRenderableWidget(Button.builder(Component.translatableWithFallback("tardis_rb.regenerator.open",
+                "Regenerator"), btn -> PacketDistributor.sendToServer(new com.porcupinestudios.tardisrb.net.RegenNet
+                        .Open())).bounds(width - 104, 10, 96, 18).build());
         layout();
     }
 

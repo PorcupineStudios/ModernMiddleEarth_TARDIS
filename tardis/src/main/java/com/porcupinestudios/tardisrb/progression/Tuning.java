@@ -260,14 +260,14 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      */
     public record Interior(int plotSpacing, int floorY, ResourceLocation room, BlockPos roomOffset, BlockPos console,
             BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt,
-            Hull hull) {
+            Hull hull, RegenTuning regenerator) {
         static final Interior DEFAULT = new Interior(1024, 64,
                 ResourceLocation.fromNamespaceAndPath("tardis_rb", "interior/console_room_capaldi"),
                 new BlockPos(-15, -4, -15), BlockPos.ZERO, new BlockPos(0, 0, 6), 9,
                 List.of(new Anchor(new BlockPos(-1, -3, -15), new BlockPos(2, -1, -15), Direction.NORTH),
                         new Anchor(new BlockPos(15, -3, -3), new BlockPos(15, -1, 0), Direction.EAST),
                         new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false,
-                Hull.DEFAULT);
+                Hull.DEFAULT, RegenTuning.DEFAULT);
         static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(64, 1 << 16).optionalFieldOf("plot_spacing", DEFAULT.plotSpacing)
                         .forGetter(Interior::plotSpacing),
@@ -286,7 +286,10 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 // interior/Protection)
                 Codec.BOOL.optionalFieldOf("protect_built", DEFAULT.protectBuilt).forGetter(Interior::protectBuilt),
                 // what shells, spur corridors and service ducts are built from (docs/plans/engine-room-and-rooms.md)
-                Hull.CODEC.optionalFieldOf("hull", DEFAULT.hull).forGetter(Interior::hull))
+                Hull.CODEC.optionalFieldOf("hull", DEFAULT.hull).forGetter(Interior::hull),
+                // rebuilding an interior in place round the players' own blocks (Kayla 2026-12-10, interior/Regenerator)
+                RegenTuning.CODEC.optionalFieldOf("regenerator", DEFAULT.regenerator)
+                        .forGetter(Interior::regenerator))
                 .apply(i, Interior::new));
 
         /**

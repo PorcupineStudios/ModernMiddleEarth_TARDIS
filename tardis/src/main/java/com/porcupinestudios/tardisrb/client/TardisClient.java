@@ -95,6 +95,8 @@ public final class TardisClient {
         com.porcupinestudios.tardisrb.client.time.TimeClient.init();
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
         ArchitectNet.clientHandler = (view, ctx) -> ArchitectScreen.show(view);
+        com.porcupinestudios.tardisrb.net.RegenNet.clientHandler = (state, ctx) -> RegenScreen.show(state);
+        RegenHighlights.init();
         SkyNet.clientHandler = GlobeRenderer::set;
         SkyNet.clientMapHandler = GlobeRenderer::setMap;
         // the Artron Alternator's gear turns as a Flywheel visual (Create's cogwheel); its renderer adds the arms

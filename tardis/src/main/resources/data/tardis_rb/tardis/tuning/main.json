@@ -77,7 +77,14 @@
         ],
         "facing": "west"
       }
-    ]
+    ],
+    "regenerator": {
+      "energy": "tardis_rb:artron",
+      "per_block": 0.05,
+      "blocks_per_tick": 32768,
+      "scratch_plot": -4096,
+      "highlight_seconds": 60
+    }
   },
   "damage": {
     "explosion_subsystem": "tardis_rb:hull",

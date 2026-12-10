@@ -62,8 +62,10 @@ public final class TardisRB {
         Doors.register();
         Windows.register();
         Protection.register();
+        com.porcupinestudios.tardisrb.interior.Regenerator.register();
         WorkshopNet.register(modBus);
         ArchitectNet.register(modBus);
+        com.porcupinestudios.tardisrb.net.RegenNet.register(modBus);
         com.porcupinestudios.tardisrb.net.PilotNet.register(modBus);
         SkyNet.register(modBus);
         SpaceTravel.register();

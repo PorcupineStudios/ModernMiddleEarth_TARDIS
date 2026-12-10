@@ -211,6 +211,13 @@ public final class TardisCommand {
                             ctx.getSource().sendSuccess(() -> Component.literal("Room added."), true);
                             return 1;
                         })))
+                // the Regenerator (docs/regenerator.md): rebuild the rooms in place; check, or force over blocks in the way
+                .then(Commands.literal("regenerate")
+                        .executes(ctx -> regenerate(ctx, com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE))
+                        .then(Commands.literal("check").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN)))
+                        .then(Commands.literal("force").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE))))
                 .then(Commands.literal("architect").executes(ctx -> {
                     var problem = ArchitectNet.open(ctx.getSource().getPlayerOrException());
                     problem.ifPresent(ctx.getSource()::sendFailure);
@@ -341,5 +348,13 @@ public final class TardisCommand {
             src.sendSuccess(() -> Component.literal("  milestones: " + t.milestones()), false);
         }
         return 1;
+    }
+
+    private static int regenerate(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+            com.porcupinestudios.tardisrb.interior.Regenerator.Mode mode)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var problem = com.porcupinestudios.tardisrb.net.RegenNet.run(ctx.getSource().getPlayerOrException(), mode);
+        problem.ifPresent(ctx.getSource()::sendFailure);
+        return problem.isPresent() ? 0 : 1;
     }
 }
