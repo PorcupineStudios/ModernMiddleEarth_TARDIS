@@ -4,9 +4,16 @@ Aaron, 2026-12-06: "Okay lets see how we can change or rework things to be bette
 UIs and i kind of want to streamline how buildings work and make things intuitive without needing a wiki".
 
 Status (2026-12-07): Aaron chose to build "Ledger, key and auto-measure" first. Built: the Steward's Ledger and the
-colony key (H), auto-measure (the Measure button is gone), plaque labels and problem marks (`AccessTests`). Not yet
-built: the colony screen's sidebar with rows that link through, requirement lines that say how to fix, and slices 3
-to 5. The labels and marks have not been seen in a client.
+colony key (H), auto-measure (the Measure button is gone), plaque labels and problem marks (`AccessTests`).
+
+Status (2026-12-08), slices 1 to 5 built (`UxTests`, `MarketTests.clickMerchantToTrade`): the colony screen's
+sidebar (Overview, People, Buildings, Work, Goods, Laws, Research, Justice, Caravans) with rows that link through
+(Open plaque from anywhere, Show me, a colonist's Card and Find); every requirement and lock says how to fix it, with
+red sparks at a gap; planned plaques (right-click the air, a live checklist while held, register themselves when
+ready; an unregistered plaque's screen can plan too); plain right-click colonists, merchants open the market; the
+first-steps list on the Overview, from data. Left out: the room-fill outline drawn as blocks (sparks mark the gap
+instead), machine post labels, item tooltips for the Town Hall and machine post. None of it has been seen in a
+client yet.
 
 This was a proposal. It keeps Aaron's earlier decisions: buildings are registered with the Building
 Plaque, never separate markers, and the player chooses a building's type, never auto-detected (2026-12-03). Where an

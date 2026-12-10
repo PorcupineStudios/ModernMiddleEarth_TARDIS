@@ -8,11 +8,53 @@ import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 
 /** What the colony screen shows, built on the server and sent while the screen is open. */
-public record ColonyView(Head head, Lists lists) {
+public record ColonyView(Head head, Lists lists, Hub hub) {
     public static final Codec<ColonyView> CODEC = RecordCodecBuilder.create(i -> i.group(
             Head.CODEC.fieldOf("head").forGetter(ColonyView::head),
-            Lists.CODEC.fieldOf("lists").forGetter(ColonyView::lists))
+            Lists.CODEC.fieldOf("lists").forGetter(ColonyView::lists),
+            Hub.CODEC.optionalFieldOf("hub", Hub.EMPTY).forGetter(ColonyView::hub))
             .apply(i, ColonyView::new));
+
+    /**
+     * The colony screen as a hub (plan {@code ring-realms-ux.md}): every building, with rows that link to its plaque,
+     * and the first-steps list that ticks itself off.
+     */
+    public record Hub(List<BuildingRow> buildings, List<Step> steps) {
+        static final Hub EMPTY = new Hub(List.of(), List.of());
+        static final Codec<Hub> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuildingRow.CODEC.listOf().fieldOf("buildings").forGetter(Hub::buildings),
+                Step.CODEC.listOf().fieldOf("steps").forGetter(Hub::steps))
+                .apply(i, Hub::new));
+    }
+
+    /**
+     * A building on the Buildings page.
+     *
+     * @param state "ok", "closed", "broken" (out of use until mended) or "planned" (waiting to meet its type)
+     * @param detail what is wrong and how to mend it, or a summary when all is well
+     * @param people who lives or works there, as "name, job" lines
+     * @param plaque the plaque's position ({@code BlockPos.asLong}), for "Open" and "Show"
+     */
+    public record BuildingRow(String name, String type, String state, String detail, List<String> people,
+            long plaque) {
+        static final Codec<BuildingRow> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(BuildingRow::name),
+                Codec.STRING.fieldOf("type").forGetter(BuildingRow::type),
+                Codec.STRING.fieldOf("state").forGetter(BuildingRow::state),
+                Codec.STRING.fieldOf("detail").forGetter(BuildingRow::detail),
+                Codec.STRING.listOf().fieldOf("people").forGetter(BuildingRow::people),
+                Codec.LONG.fieldOf("plaque").forGetter(BuildingRow::plaque))
+                .apply(i, BuildingRow::new));
+    }
+
+    /** A line of the first-steps list: what to do, how, and whether it is done. */
+    public record Step(String text, String hint, boolean done) {
+        static final Codec<Step> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("text").forGetter(Step::text),
+                Codec.STRING.fieldOf("hint").forGetter(Step::hint),
+                Codec.BOOL.fieldOf("done").forGetter(Step::done))
+                .apply(i, Step::new));
+    }
 
     public record Head(UUID id, String name, int level, String levelName, int population, int beds, double mood,
             double foodDays, int complexity, int complexityCap, int points, String problem, boolean owner) {
@@ -92,7 +134,8 @@ public record ColonyView(Head head, Lists lists) {
     }
 
     public record Person(String name, String race, String job, double mood, String state, int starvation,
-            double health, int age, Map<String, Double> needs, List<String> thoughts, String skills, String social) {
+            double health, int age, Map<String, Double> needs, List<String> thoughts, String skills, String social,
+            String id) {
         static final Codec<Person> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Person::name),
                 Codec.STRING.fieldOf("race").forGetter(Person::race),
@@ -105,7 +148,8 @@ public record ColonyView(Head head, Lists lists) {
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("needs").forGetter(Person::needs),
                 Codec.STRING.listOf().fieldOf("thoughts").forGetter(Person::thoughts),
                 Codec.STRING.fieldOf("skills").forGetter(Person::skills),
-                Codec.STRING.fieldOf("social").forGetter(Person::social))
+                Codec.STRING.fieldOf("social").forGetter(Person::social),
+                Codec.STRING.optionalFieldOf("id", "").forGetter(Person::id))
                 .apply(i, Person::new));
     }
 

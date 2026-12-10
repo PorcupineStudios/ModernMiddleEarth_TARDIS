@@ -85,19 +85,21 @@ public final class ColonistScreenTests {
         return m;
     }
 
-    /** Shift-right-click opens the screen with the colonist's data; a plain right-click does not. */
+    /** A plain right-click opens the screen with the colonist's data (no shift needed); shift-right-click too. */
     @GameTest(template = "field")
-    public static void shiftClickOpensScreen(GameTestHelper h) {
+    public static void plainClickOpensScreen(GameTestHelper h) {
         ServerPlayer player = player(h);
         Setup s = setup(h, player);
         try {
             player.setShiftKeyDown(false);
-            s.body().interact(player, InteractionHand.MAIN_HAND);
-            check(!(player.containerMenu instanceof ColonistMenu), "opened without shift");
-            // with shift the click is taken to open the screen (a fake player has no screen to show it on)
-            player.setShiftKeyDown(true);
+            check(s.body().clickTarget(player) == com.porcupinestudios.ringrealms.body.ColonistEntity.Click.CARD,
+                    "a plain click on a colonist who isn't a merchant should open their card");
+            // the click is taken to open the screen (a fake player has no screen to show it on)
             var result = s.body().interact(player, InteractionHand.MAIN_HAND);
-            check(result.consumesAction(), "shift-right-click was not taken: " + result);
+            check(result.consumesAction(), "right-click was not taken: " + result);
+            player.setShiftKeyDown(true);
+            check(s.body().interact(player, InteractionHand.MAIN_HAND).consumesAction(), "shift-right-click not taken");
+            player.setShiftKeyDown(false);
             player.containerMenu = player.inventoryMenu;
             ColonistMenu m = open(player, s.body());
             check(m.view.head().name().equals(s.colonist().name()), "name " + m.view.head().name());

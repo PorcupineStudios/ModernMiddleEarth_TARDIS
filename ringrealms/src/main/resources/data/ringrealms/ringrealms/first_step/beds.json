@@ -1,0 +1,6 @@
+{
+  "order": 20,
+  "text": "A bed for everyone",
+  "hint": "Put more beds in your homes, or build another House or Dormitory. The Overview shows people and beds.",
+  "done": {"type": "ringrealms:beds_for_all"}
+}

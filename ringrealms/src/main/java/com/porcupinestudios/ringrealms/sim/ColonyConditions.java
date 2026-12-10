@@ -32,6 +32,19 @@ public final class ColonyConditions {
     public static final DeferredHolder<ConditionType<?>, ConditionType<ResearchDone>> RESEARCH_DONE =
             TYPES.register("research_done", () -> new ConditionType<>(ResearchDone.CODEC));
 
+    public static final DeferredHolder<ConditionType<?>, ConditionType<HasBuilding>> HAS_BUILDING =
+            TYPES.register("has_building", () -> new ConditionType<>(HasBuilding.CODEC));
+    public static final DeferredHolder<ConditionType<?>, ConditionType<BedsForAll>> BEDS_FOR_ALL =
+            TYPES.register("beds_for_all", () -> new ConditionType<>(BedsForAll.CODEC));
+    public static final DeferredHolder<ConditionType<?>, ConditionType<JobHeld>> JOB_HELD =
+            TYPES.register("job_held", () -> new ConditionType<>(JobHeld.CODEC));
+    public static final DeferredHolder<ConditionType<?>, ConditionType<FoodDays>> FOOD_DAYS =
+            TYPES.register("food_days", () -> new ConditionType<>(FoodDays.CODEC));
+    public static final DeferredHolder<ConditionType<?>, ConditionType<Researching>> RESEARCHING =
+            TYPES.register("researching", () -> new ConditionType<>(Researching.CODEC));
+    public static final DeferredHolder<ConditionType<?>, ConditionType<HasPolicy>> HAS_POLICY =
+            TYPES.register("has_policy", () -> new ConditionType<>(HasPolicy.CODEC));
+
     private ColonyConditions() {}
 
     public static void register(IEventBus modBus) {
@@ -92,6 +105,110 @@ public final class ColonyConditions {
         @Override
         public boolean test(ConditionContext ctx) {
             return colony(ctx).map(c -> c.research.done.contains(research)).orElse(false);
+        }
+    }
+
+    /**
+     * {@code {"type": "ringrealms:has_building", "types": ["room:ringrealms:house", "site:ringrealms:farm"],
+     * "count": 1}}: buildings of any of these types, registered, in use and not needing mending.
+     */
+    public record HasBuilding(java.util.List<String> types, int count) implements Condition {
+        static final MapCodec<HasBuilding> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.listOf().fieldOf("types").forGetter(HasBuilding::types),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(HasBuilding::count)).apply(i, HasBuilding::new));
+
+        @Override
+        public ConditionType<?> type() {
+            return HAS_BUILDING.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> c.openRooms().stream()
+                    .filter(r -> types.contains(BuildingTypes.key(true, r.type()))).count()
+                    + c.openSites().stream().filter(s -> types.contains(BuildingTypes.key(false, s.type))).count()
+                    >= count).orElse(false);
+        }
+    }
+
+    /** {@code {"type": "ringrealms:beds_for_all"}}: a bed in a home for every living colonist. */
+    public record BedsForAll() implements Condition {
+        static final MapCodec<BedsForAll> CODEC = MapCodec.unit(BedsForAll::new);
+
+        @Override
+        public ConditionType<?> type() {
+            return BEDS_FOR_ALL.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> !c.living().isEmpty() && Assign.beds(c) >= c.living().size()).orElse(false);
+        }
+    }
+
+    /** {@code {"type": "ringrealms:job_held", "job": "ringrealms:farmer", "count": 1}}: colonists doing that job. */
+    public record JobHeld(ResourceLocation job, int count) implements Condition {
+        static final MapCodec<JobHeld> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("job").forGetter(JobHeld::job),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(JobHeld::count)).apply(i, JobHeld::new));
+
+        @Override
+        public ConditionType<?> type() {
+            return JOB_HELD.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> c.living().stream().filter(p -> job.equals(p.job)).count() >= count)
+                    .orElse(false);
+        }
+    }
+
+    /** {@code {"type": "ringrealms:food_days", "min": 3}}: days the stores' food feeds everyone. */
+    public record FoodDays(double min) implements Condition {
+        static final MapCodec<FoodDays> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.DOUBLE.fieldOf("min").forGetter(FoodDays::min)).apply(i, FoodDays::new));
+
+        @Override
+        public ConditionType<?> type() {
+            return FOOD_DAYS.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> ColonySim.foodPoints(c) / Math.max(1, ColonySim.foodPerDay(c)) >= min)
+                    .orElse(false);
+        }
+    }
+
+    /** {@code {"type": "ringrealms:researching"}}: a research project queued or finished. */
+    public record Researching() implements Condition {
+        static final MapCodec<Researching> CODEC = MapCodec.unit(Researching::new);
+
+        @Override
+        public ConditionType<?> type() {
+            return RESEARCHING.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> !c.research.queue.isEmpty() || !c.research.done.isEmpty()).orElse(false);
+        }
+    }
+
+    /** {@code {"type": "ringrealms:has_policy", "count": 1}}: policies in force. */
+    public record HasPolicy(int count) implements Condition {
+        static final MapCodec<HasPolicy> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.INT.optionalFieldOf("count", 1).forGetter(HasPolicy::count)).apply(i, HasPolicy::new));
+
+        @Override
+        public ConditionType<?> type() {
+            return HAS_POLICY.get();
+        }
+
+        @Override
+        public boolean test(ConditionContext ctx) {
+            return colony(ctx).map(c -> c.policies.size() >= count).orElse(false);
         }
     }
 }

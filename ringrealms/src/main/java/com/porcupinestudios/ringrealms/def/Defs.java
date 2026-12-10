@@ -61,6 +61,10 @@ public final class Defs {
     public static final CodecJsonLoader<Map<String, Integer>> RULE_BLOCKS =
             new CodecJsonLoader<>("ringrealms/rule_blocks", Codec.unboundedMap(Codec.STRING, Codec.INT));
 
+    /** The colony's first-steps list ({@code ringrealms/first_step/*.json}). */
+    public static final CodecJsonLoader<FirstStepDef> FIRST_STEPS =
+            new CodecJsonLoader<>("ringrealms/first_step", FirstStepDef.CODEC);
+
     /** Settings used when no file is loaded (tests may set their own). */
     private static Settings override;
 
@@ -90,6 +94,7 @@ public final class Defs {
             e.addListener(VALUES);
             e.addListener(CURRENCIES);
             e.addListener(REGIONS);
+            e.addListener(FIRST_STEPS);
         });
     }
 

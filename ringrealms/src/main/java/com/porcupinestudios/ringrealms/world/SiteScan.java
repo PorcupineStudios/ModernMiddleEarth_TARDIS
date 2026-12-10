@@ -29,7 +29,17 @@ public final class SiteScan {
     public static final int MAX_CELLS = 4096;
     private static final int REACH = 3;
 
-    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {
+    public record Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents,
+            BlockPos leak) {
+        public Result(boolean closed, String problem, List<BlockPos> floor, Map<Block, Integer> contents) {
+            this(closed, problem, floor, contents, null);
+        }
+
+        /** Where the fence is open, when the scan could tell; else null. */
+        public Optional<BlockPos> leakAt() {
+            return Optional.ofNullable(leak);
+        }
+
         public boolean unloaded() {
             return problem.equals(UNLOADED);
         }
@@ -72,6 +82,7 @@ public final class SiteScan {
     public static Result scan(ServerLevel level, BlockPos marker) {
         int y = marker.getY();
         Set<Long> seen = new HashSet<>();
+        Map<Long, Long> parent = new HashMap<>();
         ArrayDeque<int[]> queue = new ArrayDeque<>();
         queue.add(new int[] {marker.getX(), marker.getZ()});
         seen.add(BlockPos.asLong(marker.getX(), 0, marker.getZ()));
@@ -83,7 +94,9 @@ public final class SiteScan {
                 return new Result(false, UNLOADED, List.of(), Map.of());
             }
             if (floor.size() >= MAX_CELLS) {
-                return new Result(false, "not fenced in: more than " + MAX_CELLS + " blocks", List.of(), Map.of());
+                BlockPos at = gap(level, c[0], c[1], y, parent);
+                return new Result(false, "not fenced in: more than " + MAX_CELLS + " blocks, a gap near "
+                        + at.toShortString(), List.of(), Map.of(), at);
             }
             Optional<BlockPos> f = floor(level, c[0], y, c[1]);
             if (f.isPresent()) {
@@ -107,11 +120,38 @@ public final class SiteScan {
                     return new Result(false, UNLOADED, List.of(), Map.of());
                 }
                 if (!fenced(level, nx, y, nz)) {
+                    parent.put(key, BlockPos.asLong(c[0], 0, c[1]));
                     queue.add(new int[] {nx, nz});
                 }
             }
         }
         return new Result(true, "", floor, contents);
+    }
+
+    /**
+     * Where the fill got out of the fence: walking back to the plaque, the column nearest it with fence on two opposite
+     * sides (the missing post, the gap by a gate), else where it gave up. The y is the column's floor, or the plaque's.
+     */
+    private static BlockPos gap(ServerLevel level, int x, int z, int y, Map<Long, Long> parent) {
+        List<long[]> path = new ArrayList<>();
+        Long k = BlockPos.asLong(x, 0, z);
+        while (k != null && path.size() < MAX_CELLS) {
+            path.add(new long[] {BlockPos.getX(k), BlockPos.getZ(k)});
+            k = parent.get(k);
+        }
+        long[] found = path.get(0);
+        for (int i = path.size() - 1; i >= 0; i--) {
+            int px = (int) path.get(i)[0];
+            int pz = (int) path.get(i)[1];
+            if ((fenced(level, px + 1, y, pz) && fenced(level, px - 1, y, pz))
+                    || (fenced(level, px, y, pz + 1) && fenced(level, px, y, pz - 1))) {
+                found = path.get(i);
+                break;
+            }
+        }
+        int fx = (int) found[0];
+        int fz = (int) found[1];
+        return floor(level, fx, y, fz).map(BlockPos::above).orElse(new BlockPos(fx, y, fz));
     }
 
     /** The crop growing most in the site (a block with a crop file), if any. */
