@@ -142,7 +142,8 @@ then carved. So rivers are for boats first:
   the river it joins) the water stays level until the land beside it stands `max_cut` (24) above it; then a weir lifts
   it to `step_cut` (4) below the land, never above land further upstream (where a river crosses a ridge it cuts a gorge
   instead). Most cities are 2-3 weirs from the sea (Kholinar 3, Urithiru 6, Eila 7); 101 weirs in all. A weir is rock
-  up to the upper water with a spillway down its middle, and the water falls over it into the reach below
+  a block under the upper water across the river (Aaron: the fall is the river's full width), and the water falls
+  over it into the reach below
   (`RiverSpillFeature` wakes it): a lock site for players, a portage otherwise.
 - **The channel**: full depth (width x 0.2, 4 to 10 blocks) over all but the side ramps, a shore shelf a block above
   the water, valley sides rising about 2 out per 1 up to the land (at most 64 wide), levees where the land beside is

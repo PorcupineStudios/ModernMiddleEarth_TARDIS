@@ -232,7 +232,7 @@ public final class WorldTests {
 
     /**
      * Phase 2, rivers: in the real generator a river's reaches above sea level are still water at their level, at
-     * least 3 deep, with air above, and a weir is rock up to the water above it (beside its spillway).
+     * least 3 deep, with air above, and a weir is rock to a block under the water above it (which pours over).
      */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void riversAreStillDeepWater(GameTestHelper helper) {
@@ -256,14 +256,12 @@ public final class WorldTests {
                     helper.assertTrue(roshar.at(x, level, z).isAir(), "no air over the reach at " + x + ", " + level + ", " + z);
                     reaches++;
                 }
-                // beside the spillway down the weir's middle
+                // the crest, under the water that pours over it
                 double[] weir = rivers.at(r, steps[k] + 8);
-                double[] a = rivers.at(r, steps[k] + 4), b = rivers.at(r, steps[k] + 12);
-                double len = Math.max(1e-6, Math.hypot(b[0] - a[0], b[1] - a[1])), off = weir[2] / 2 - 2;
-                int wx = (int) Math.floor(weir[0] - (b[1] - a[1]) / len * off);
-                int wz = (int) Math.floor(weir[1] + (b[0] - a[0]) / len * off);
-                helper.assertTrue(!roshar.at(wx, levels[k] - 1, wz).isAir() && !roshar.at(wx, levels[k] - 1, wz).is(Blocks.WATER),
-                        "weir at " + wx + ", " + wz + " is not rock up to " + levels[k]);
+                int wx = (int) Math.floor(weir[0]), wz = (int) Math.floor(weir[1]);
+                BlockState crest = roshar.at(wx, levels[k] - 2, wz);
+                helper.assertTrue(!crest.isAir() && !crest.is(Blocks.WATER),
+                        "weir at " + wx + ", " + wz + " is not rock up to " + (levels[k] - 1) + ": " + crest);
                 weirs++;
             }
         }

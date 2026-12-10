@@ -141,7 +141,7 @@ final class RiversTest {
         List<double[]> at = new ArrayList<>();
         Random random = new Random(1173);
         for (int r = 0; r < rivers.count(); r++) {
-            for (double s : rivers.weirs(r)) { // across each weir, and where the water steps down in it
+            for (double s : rivers.weirs(r)) { // across each weir, and where the water pours over it
                 at.add(rivers.at(r, s));
                 at.add(rivers.at(r, s + 8));
                 at.add(rivers.at(r, s + 16));

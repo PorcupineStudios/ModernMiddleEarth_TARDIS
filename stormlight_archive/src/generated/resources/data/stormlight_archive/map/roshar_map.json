@@ -334,7 +334,7 @@
     ]
   },
   "rivers": {
-    "_comment": "Channel: width from roshar_rivers.json x width_scale, depth = width x depth_per_width within depth; under-water side ramps of up to side_ramp; a shore shelf one block above the water; then valley sides rising valley_slope blocks out per block up (at most max_valley wide) to the land. Reaches: the water stays level upstream until the banks stand max_cut above it, then a weir weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. levee: how far from the channel banks are raised to the water where the land is lower. spill_width: the spillway down a weir's middle, a block below the upper water, from which it falls to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor eases down to the lower reach over this many blocks per block of fall (a gorge below the fall, not one wall across the valley).",
+    "_comment": "Channel: width from roshar_rivers.json x width_scale, depth = width x depth_per_width within depth; under-water side ramps of up to side_ramp; a shore shelf one block above the water; then valley sides rising valley_slope blocks out per block up (at most max_valley wide) to the land. Reaches: the water stays level upstream until the banks stand max_cut above it, then a weir weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. levee: how far from the channel banks are raised to the water where the land is lower. A weir's crest lies a block under the upper water across the river but spill_margin at each bank, so the whole river falls over it to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor eases down to the lower reach over this many blocks per block of fall (a gorge below the fall, not one wall across the valley).",
     "file": "roshar_rivers.json",
     "width_scale": 1.0,
     "depth_per_width": 0.2,
@@ -351,7 +351,7 @@
     "weir_length": 16,
     "min_reach": 48,
     "levee": 10,
-    "spill_width": 6,
+    "spill_margin": 1,
     "weir_fade": 4,
     "sides": {
       "_comment": "Valley sides vary so no two slopes match (Aaron 2026-12-09: too uniform looked unnatural). Along each river and separately on each bank, over about length blocks: steepness scales valley_slope (low = steeper), shape is the profile's power (under 1 bows out, over 1 bows in), a bench_share of the banks get a ledge part way up. The slope's foot wanders up to wiggle blocks (noise wiggle_scale blocks across) and the slope is lumpy by up to bump blocks.",
