@@ -64,7 +64,9 @@ styles, dimension systems).
 ## Built
 - 2026-12-10 (PR #242): phase 1 and the model of phase 2: the wreck room, torn hull, breach barriers, the
   interior sky, the wreck console and its stub controls. Notes: `tardis/docs/dead-tardis.md`. Shots in the project
-  files, `console-redesign/dead-tardis/v2/`. Next: the consciousness (phase 3) picks the wreck style while empty.
+  files, `console-redesign/dead-tardis/v2/`. v4 (same day): the boiler under the console is replaced by the empty
+  heart cradle (Kayla: "more neutral than a steam-engine. that's create's basement"), the engine ports are gone
+  from the base, the duct grating is plain steel, and the gallery stair's underside faces the right way. Next: the consciousness (phase 3) picks the wreck style while empty.
 
 ## Phases
 1. The wreck room (structure, from a script like `tools/create_room.py`), torn-edge hole panels and the invisible

@@ -150,6 +150,12 @@ public final class TardisBlocks {
         return BLOCKS.register(name, () -> new EnginePortBlock(room(0).noOcclusion(), kind));
     }
 
+    /** The dead TARDIS's empty heart cradle under the console ({@link HeartCradleBlock}; art tools/heart_cradle.py). */
+    public static final DeferredBlock<HeartCradleBlock> HEART_CRADLE = BLOCKS.register("heart_cradle",
+            () -> new HeartCradleBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<HeartCradleBlock> HEART_CRADLE_TOP = BLOCKS.register("heart_cradle_top",
+            () -> new HeartCradleBlock(room(0).noOcclusion()));
+
     /** The repair core under the console (Aaron 2026-11-10; {@link RepairCoreBlock}), 3 x 3 x 2 on the lower deck. */
     public static final DeferredBlock<RepairCoreBlock> REPAIR_CORE = BLOCKS.register("repair_core",
             () -> new RepairCoreBlock(room(10).noOcclusion()));

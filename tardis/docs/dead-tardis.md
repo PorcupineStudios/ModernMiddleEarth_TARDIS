@@ -14,6 +14,12 @@ sky. Plan and Kayla's words: `docs/plans/dead-tardis.md` (phases 1-2 built 2026-
   or falls out. Deck gaps only where a floor is within 4 blocks below (`wreck_room.below`, checked).
 - Interior sky: `client/InteriorSky` (dimension type effects `tardis_rb:interior`; was the End's): navy dome with a
   teal horizon band, three slow blue/amber spiral arms round the zenith, 700 faint stars; position-colour shader.
+- Base basement: no engine. `heart_cradle` (pit floor) + `heart_cradle_top` (`block/HeartCradleBlock`, art
+  `tools/heart_cradle.py`, plain hull steel + dark frame): plinth, pedestal, an empty cup with four open claws, a
+  crown ring and a dead conduit up to the grating; clicking opens the repair tree. Kayla 2026-12-10: the boiler is
+  "create's basement", base parts must stay neutral (chose "Empty heart cradle"). The wreck drops the 5 engine
+  ports; the duct grating is plain steel in every room (`create_room_blocks.STEEL`). Phase 3 puts the
+  consciousness in this cradle; the Create style's consciousness brings the boiler.
 - Wreck console: `tools/wreck_console.py` writes `console/wreck.json` (struts, a snapped rim beam, ribs with one
   broken, two panel scraps, socket with glass stumps, slack cables; reuses `create_console`'s frames so sockets match)
   and the style `console/style/wreck.json` (every kind -> `controls/wreck/stub`).

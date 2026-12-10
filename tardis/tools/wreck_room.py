@@ -54,8 +54,14 @@ PLAIN = {
     "create:waxed_weathered_copper_tiles": WALL, "create:waxed_oxidized_copper_tiles": WALL,
     f"{NS}:exterior_window": WALL, f"{NS}:catwalk": GRILLE, "minecraft:magma_block": FRAME,
 }
-KEEP = ("tardis_rb:console", "tardis_rb:interior_door", "tardis_rb:engine", "tardis_rb:fuel_hatch",
-        "tardis_rb:water_inlet", "tardis_rb:drive_", "tardis_rb:steam_outlet", "tardis_rb:core_casing",
+# the Create room's boiler is Create's basement, not the base's (Kayla 2026-12-10: "It needs to be something more
+# neutral than a steam-engine"): the empty heart cradle stands in its place (tools/heart_cradle.py), and its five
+# ports, which only feed a boiler, are gone; their runs under the deck are plain wall like the rest
+SWAP = {"tardis_rb:engine": f"{NS}:heart_cradle", "tardis_rb:engine_top": f"{NS}:heart_cradle_top",
+        "tardis_rb:engine_neck": f"{NS}:core_casing"}
+PORTS = ("tardis_rb:fuel_hatch", "tardis_rb:water_inlet", "tardis_rb:steam_outlet", "tardis_rb:drive_input",
+         "tardis_rb:drive_output")
+KEEP = ("tardis_rb:console", "tardis_rb:interior_door", "tardis_rb:core_casing",
         "tardis_rb:duct_grating", "tardis_rb:grille_plate", "minecraft:iron_bars", "minecraft:air")
 GONE = ("minecraft:lantern",)
 
@@ -183,7 +189,10 @@ def plain(cells):
     out = {}
     for p, state in cells.items():
         name = state.split("[")[0]
-        if name in GONE:
+        if name in GONE or name in PORTS:
+            continue
+        if name in SWAP:
+            out[p] = SWAP[name]
             continue
         if name.startswith(KEEP):
             out[p] = state
