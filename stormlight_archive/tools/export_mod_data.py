@@ -971,6 +971,8 @@ for c, _, _ in SHALEBARK_KINDS:
         return {"from": [fx, fy, fz], "to": [tx, ty, tz], "faces": faces}
     solid_tex = {k: sbtex[k] for k in ("plate", "lip", "under", "particle")}
     REACH = lambda r: (r - 1.5) * 1.8             # reach 0-3: how far the middle of the block dips in or bulges out
+    # each shelf height takes the block's reach its own way (some swell where others dip), so a stack of shelves varies
+    LEVEL_SWELL = {6: 1.0, 10: -0.7, 2: 0.6, 13: -1.0}
     def wall_shelf(x0, x1, y, d, left, right, reach):
         """One shelf of a wall model (facing north, on the block to the south), solid: a half-round built of three
         steps out from the wall. Joined on the left (east, x 16) or right (west, x 0) it runs to that edge, straight,
@@ -980,7 +982,7 @@ for c, _, _ in SHALEBARK_KINDS:
             x1 = 16
         if right:
             x0 = 0
-        depth = lambda x: d + REACH(reach) * np.sin(np.pi * x / 16)
+        depth = lambda x: d + REACH(reach) * LEVEL_SWELL[y] * np.sin(np.pi * x / 16)
         out = []
         for inset, z0, z1 in ((0, 0.0, 0.55), (2, 0.55, 0.85), (4.5, 0.85, 1.0)):
             a, b = x0 + (0 if right else inset), x1 - (0 if left else inset)

@@ -47,6 +47,8 @@ public class ShalebarkCrustBlock extends Block {
     public static final int MAX = 4;
     /** Blocks between the reach noise's lattice points along a wall. */
     static final double REACH_SCALE = 3.0;
+    /** Blocks between the reach noise's lattice points up a wall. */
+    static final double REACH_SCALE_Y = 2.0;
 
     private static final Map<Direction, VoxelShape[]> SHAPES = new EnumMap<>(Direction.class);
 
@@ -159,17 +161,27 @@ public class ShalebarkCrustBlock extends Block {
     }
 
     /**
-     * The reach (0-3) of shelves at {@code pos} pointing {@code facing}: smooth value noise along the wall, seeded by
-     * the wall's own line (its depth coordinate and facing), so it drifts gently from block to block.
+     * The reach (0-3) of shelves at {@code pos} pointing {@code facing}: smooth 2D value noise over the wall (along it
+     * and up it), seeded by the wall's own plane (its depth coordinate and facing), so it drifts gently from block to
+     * block both ways. Within a block each shelf takes it differently (the models), so stacked shelves differ too.
      */
     public static int reach(BlockPos pos, Direction facing) {
         Direction.Axis along = facing.getClockWise().getAxis();
-        double t = (pos.get(along) + 0.5) / REACH_SCALE;
+        double t = (pos.get(along) + 0.5) / REACH_SCALE, u = (pos.getY() + 0.5) / REACH_SCALE_Y;
         long seed = it.unimi.dsi.fastutil.HashCommon.mix(pos.get(facing.getAxis()) * 31L + facing.ordinal() * 1_000_003L);
-        long cell = (long) Math.floor(t);
-        double f = t - cell, s = f * f * (3 - 2 * f);
-        double v = lattice(seed, cell) * (1 - s) + lattice(seed, cell + 1) * s;
-        return Math.min(3, (int) (v * 4));
+        long ct = (long) Math.floor(t), cu = (long) Math.floor(u);
+        double st = smooth(t - ct), su = smooth(u - cu);
+        double lo = lattice(seed, ct, cu) * (1 - st) + lattice(seed, ct + 1, cu) * st;
+        double hi = lattice(seed, ct, cu + 1) * (1 - st) + lattice(seed, ct + 1, cu + 1) * st;
+        return Math.min(3, (int) ((lo * (1 - su) + hi * su) * 4));
+    }
+
+    private static double smooth(double f) {
+        return f * f * (3 - 2 * f);
+    }
+
+    private static double lattice(long seed, long cell, long row) {
+        return lattice(seed ^ (row * 0xC2B2AE3D27D4EB4FL), cell);
     }
 
     private static double lattice(long seed, long cell) {
