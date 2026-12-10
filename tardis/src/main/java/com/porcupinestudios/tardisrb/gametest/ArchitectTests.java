@@ -126,7 +126,8 @@ public final class ArchitectTests {
         Cell a = north.cell();
         Cell b = new Cell(a.x(), a.z() - 1);
         Cell c = new Cell(a.x() + 1, a.z() - 1);
-        var proposal = new Architect.Proposal(List.of(Optional.of(new GridSpot(c.x() + 1, c.z(), 0))),
+        // turned once, so its south wall (a door; its west and east walls are shelves) faces the corridor
+        var proposal = new Architect.Proposal(List.of(Optional.of(new GridSpot(c.x() + 1, c.z(), 1))),
                 Set.of(a, b, c));
         var problems = Architect.problems(level, scene, proposal);
         helper.assertTrue(problems.isEmpty(), "corridor: " + (problems.isEmpty() ? "" : problems.get(0).getString()));
@@ -182,5 +183,31 @@ public final class ArchitectTests {
         boxes.add(new BoundingBox(origin.getX() - 48, origin.getY() - 9, origin.getZ() - 48, origin.getX() + 48,
                 origin.getY() + 18, origin.getZ() + 24));
         ShellTests.clear(level, boxes);
+    }
+
+    /**
+     * Kayla 2026-12-10: "hallways try to connect to rooms even dead-ending into walls". The library has shelves along
+     * its west and east walls: a corridor against one of them doesn't join it, and the corridor beside it is loose.
+     */
+    @GameTest(template = "platform")
+    public static void aCorridorDoesNotJoinARoomThroughAWallWithoutADoor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Setup s = setup(helper, "architect_door", 300);
+        Architect.Scene scene = Architect.scene(level, s.origin(), s.tardis());
+        Cell a = port(scene, Direction.NORTH).cell();
+        Cell b = new Cell(a.x(), a.z() - 1);
+        Cell c = new Cell(a.x() + 1, a.z() - 1);
+        var shelves = new Architect.Proposal(List.of(Optional.of(new GridSpot(c.x() + 1, c.z(), 0))),
+                Set.of(a, b, c));
+        var problems = Architect.problems(level, scene, shelves);
+        helper.assertTrue(problems.stream().anyMatch(p -> p.getString().contains("isn't joined")),
+                "joined through the library's shelves: " + problems.stream().map(p -> p.getString()).toList());
+        var plan = Architect.plan(level.getServer(), scene, shelves);
+        Grid.Geo g = Grid.geo(s.origin());
+        BlockPos m = g.cellMin(c);
+        helper.assertFalse(plan.passage().contains(Grid.key(m.getX() + g.cell(), m.getZ() + g.lane() + 1)),
+                "the corridor still cuts into the library's shelf wall");
+        clear(level, s.origin());
+        helper.succeed();
     }
 }
