@@ -1,16 +1,5 @@
 {
-  "items": [
-    {
-      "ingredient": {
-        "tag": "c:ingots/iron"
-      },
-      "count": 12
-    },
-    {
-      "ingredient": {
-        "tag": "minecraft:planks"
-      },
-      "count": 16
-    }
-  ]
+  "power": {
+    "tardis_rb:artron": 100
+  }
 }

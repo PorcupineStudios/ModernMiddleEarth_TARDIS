@@ -129,7 +129,7 @@ public final class JadeConsole implements IBlockComponentProvider {
             return Optional.of(Component.literal(be.hasState("facing")
                     ? Direction.from2DDataValue(be.state("facing")).getName() : "as before"));
         }
-        Optional<ControlModels.Model> model = ControlModels.get(c.model());
+        Optional<ControlModels.Model> model = ControlModels.get(c);
         if (model.isEmpty()) {
             return Optional.empty();
         }

@@ -15,6 +15,10 @@ public final class CreateCompat {
             BlockStressValues.IMPACTS.register(TardisBlocks.WINDER.get(), () -> TardisContent.tuning().winder().stress());
             BlockStressValues.IMPACTS.register(TardisBlocks.ALTERNATOR.get(),
                     () -> TardisContent.tuning().alternator().stress());
+            BlockStressValues.IMPACTS.register(TardisBlocks.DRIVE_INPUT.get(),
+                    () -> TardisContent.tuning().engine().driveInStress());
+            BlockStressValues.CAPACITIES.register(TardisBlocks.DRIVE_OUTPUT.get(),
+                    () -> TardisContent.tuning().engine().driveOutCapacity());
         }));
     }
 }

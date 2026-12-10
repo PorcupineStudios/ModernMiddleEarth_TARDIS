@@ -9,7 +9,7 @@ public final class ConsoleLayout {
     /** How far a player can reach a control from, in blocks. */
     public static final double REACH = 5.0;
     /** How far from the console block's centre its controls reach, in blocks. */
-    public static final double RADIUS = 1.6;
+    public static final double RADIUS = 2.2;
 
     /** The time rotor's axis from the console block's corner (the model's {@code pivot}); the monitor turns round it. */
     public static final double PIVOT_X = 0.5;

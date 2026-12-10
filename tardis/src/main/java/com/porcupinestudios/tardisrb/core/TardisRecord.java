@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.NeoForge;
@@ -34,7 +35,9 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class TardisRecord {
     /** Save format version; {@link TardisManager} migrates older records on load. */
-    public static final int DATA_VERSION = 1;
+    private static final ResourceLocation KINETIC = ResourceLocation.fromNamespaceAndPath("tardis_rb", "kinetic");
+    /** 2 (2026-12-10): the old single {@code charge} store moved into the kinetic energy store. */
+    public static final int DATA_VERSION = 2;
 
     private static final Codec<Set<ResourceLocation>> ID_SET =
             ResourceLocation.CODEC.listOf().xmap(l -> new LinkedHashSet<>(l), s -> List.copyOf(s));
@@ -55,12 +58,64 @@ public final class TardisRecord {
                 .apply(i, ResearchJob::new));
     }
 
-    /** A room added behind the console room; {@code slot} 1 is the first behind it. */
-    public record PlacedRoom(ResourceLocation room, int slot) {
+    /**
+     * A room added along the console room's hallways. {@code slot} counts them (1 is the first). {@code layout} is
+     * where it was built; rooms saved before rooms had real sizes (2026-12-10) have none and stand in their old slot.
+     */
+    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout, Optional<GridSpot> grid) {
         static final Codec<PlacedRoom> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("room").forGetter(PlacedRoom::room),
-                Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot))
+                Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot),
+                Layout.CODEC.optionalFieldOf("layout").forGetter(PlacedRoom::layout),
+                GridSpot.CODEC.optionalFieldOf("grid").forGetter(PlacedRoom::grid))
                 .apply(i, PlacedRoom::new));
+
+        public PlacedRoom(ResourceLocation room, int slot) {
+            this(room, slot, Optional.empty(), Optional.empty());
+        }
+
+        public PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout) {
+            this(room, slot, layout, Optional.empty());
+        }
+
+        public PlacedRoom on(GridSpot spot) {
+            return new PlacedRoom(room, slot, Optional.empty(), Optional.of(spot));
+        }
+    }
+
+    /**
+     * A room on the Architect's grid (docs/plans/tardis-architect.md): the cell of its corner with the lowest x and z,
+     * and how many quarter turns clockwise it is turned.
+     */
+    public record GridSpot(int x, int z, int turns) {
+        static final Codec<GridSpot> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("x").forGetter(GridSpot::x),
+                Codec.INT.fieldOf("z").forGetter(GridSpot::z),
+                Codec.INT.optionalFieldOf("turns", 0).forGetter(GridSpot::turns))
+                .apply(i, GridSpot::new));
+    }
+
+    /** A cell of the Architect's grid (a corridor tile). */
+    public record Cell(int x, int z) {
+        public static final Codec<Cell> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("x").forGetter(Cell::x),
+                Codec.INT.fieldOf("z").forGetter(Cell::z))
+                .apply(i, Cell::new));
+    }
+
+    /**
+     * Where a room stands: on hallway {@code anchor} (an index into the tuning's room anchors), its front wall
+     * {@code along} blocks past the hallway's open end, reached by a corridor {@code spur} blocks long (0 when it
+     * starts where the room before it ended), and its outer {@code size} (width across the hallway, height, depth
+     * along it).
+     */
+    public record Layout(int anchor, int along, int spur, Vec3i size) {
+        static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("anchor").forGetter(Layout::anchor),
+                Codec.INT.fieldOf("along").forGetter(Layout::along),
+                Codec.INT.optionalFieldOf("spur", 0).forGetter(Layout::spur),
+                Vec3i.CODEC.fieldOf("size").forGetter(Layout::size))
+                .apply(i, Layout::new));
     }
 
     /** The first 16 fields (a codec group holds at most 16); {@link #CODEC} adds the rest beside them, flat. */
@@ -86,11 +141,15 @@ public final class TardisRecord {
             .apply(i, TardisRecord::new));
 
     /** Fields beyond the first 16: rooms, and the level of each multi-level research node (absent = 1 if done). */
-    private record Extra(List<PlacedRoom> rooms, Map<ResourceLocation, Integer> researchLevels) {
+    private record Extra(List<PlacedRoom> rooms, Map<ResourceLocation, Integer> researchLevels,
+            List<Cell> corridors, Map<ResourceLocation, Long> energy) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 PlacedRoom.CODEC.listOf().optionalFieldOf("rooms", List.of()).forGetter(Extra::rooms),
                 Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("research_levels", Map.of())
-                        .forGetter(Extra::researchLevels))
+                        .forGetter(Extra::researchLevels),
+                Cell.CODEC.listOf().optionalFieldOf("corridors", List.of()).forGetter(Extra::corridors),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG).optionalFieldOf("energy", Map.of())
+                        .forGetter(Extra::energy))
                 .apply(i, Extra::new));
     }
 
@@ -98,8 +157,16 @@ public final class TardisRecord {
             .xmap(p -> {
                 p.getFirst().rooms.addAll(p.getSecond().rooms());
                 p.getFirst().researchLevels.putAll(p.getSecond().researchLevels());
+                p.getFirst().corridors.addAll(p.getSecond().corridors());
+                p.getFirst().energy.putAll(p.getSecond().energy());
+                // data version 1: the single charge store becomes kinetic energy
+                if (p.getFirst().charge > 0) {
+                    p.getFirst().energy.merge(KINETIC, p.getFirst().charge, Long::sum);
+                    p.getFirst().charge = 0;
+                }
                 return p.getFirst();
-            }, r -> Pair.of(r, new Extra(List.copyOf(r.rooms), Map.copyOf(r.researchLevels))))
+            }, r -> Pair.of(r, new Extra(List.copyOf(r.rooms), Map.copyOf(r.researchLevels),
+                    List.copyOf(r.corridors), Map.copyOf(r.energy))))
             .codec();
 
     private final UUID id;
@@ -123,6 +190,10 @@ public final class TardisRecord {
     private final List<PlacedRoom> rooms = new ArrayList<>();
     /** Levels above 1 of multi-level research nodes (a node in {@link #research} without an entry is level 1). */
     private final Map<ResourceLocation, Integer> researchLevels = new LinkedHashMap<>();
+    /** The Architect's corridor tiles. */
+    private final Set<Cell> corridors = new LinkedHashSet<>();
+    /** Energy by kind ({@code progression/Energy}); kinetic is what the old {@code charge} was. */
+    private final Map<ResourceLocation, Long> energy = new LinkedHashMap<>();
 
     /** Goes up on every change; caches compare it. Not saved. */
     private int revision;
@@ -237,8 +308,19 @@ public final class TardisRecord {
         return researching;
     }
 
+    /** Kinetic energy (what flight drains); the name is from before there were several energies. */
     public long charge() {
-        return charge;
+        return energy(KINETIC);
+    }
+
+    /** How much of an energy it holds. */
+    public long energy(ResourceLocation kind) {
+        return energy.getOrDefault(kind, 0L);
+    }
+
+    /** Every energy store, by kind. */
+    public Map<ResourceLocation, Long> energies() {
+        return Collections.unmodifiableMap(energy);
     }
 
     public Optional<GlobalPos> location() {
@@ -312,6 +394,32 @@ public final class TardisRecord {
         rooms.add(room);
         changed();
         NeoForge.EVENT_BUS.post(new RoomEvent.Post(this, room.room(), room.slot()));
+    }
+
+    /** The Architect's corridor tiles (docs/plans/tardis-architect.md). */
+    public Set<Cell> corridors() {
+        return Collections.unmodifiableSet(corridors);
+    }
+
+    public void addCorridors(java.util.Collection<Cell> tiles) {
+        if (corridors.addAll(tiles)) {
+            changed();
+        }
+    }
+
+    /**
+     * A new arrangement from the Architect: where each room stands now ({@code rooms}, the same rooms in the same
+     * order) and the corridor tiles. The caller has moved the blocks already.
+     */
+    public void rearrange(List<PlacedRoom> rooms, Set<Cell> corridors) {
+        if (rooms.size() != this.rooms.size()) {
+            throw new IllegalArgumentException("rearranging needs every room");
+        }
+        this.rooms.clear();
+        this.rooms.addAll(rooms);
+        this.corridors.clear();
+        this.corridors.addAll(corridors);
+        changed();
     }
 
     public void setModuleData(String module, CompoundTag tag) {
@@ -417,28 +525,46 @@ public final class TardisRecord {
         }
     }
 
-    /** Adds charge up to the current cap; returns how much was stored. */
+    /** Adds kinetic energy up to its cap; returns how much was stored. */
     public long addCharge(long amount) {
-        long room = Math.max(0, Unlocks.chargeCap(this) - charge);
+        return addEnergy(KINETIC, amount);
+    }
+
+    /** Takes kinetic energy if there is enough. */
+    public boolean useCharge(long amount) {
+        return useEnergy(KINETIC, amount);
+    }
+
+    /** Adds energy up to that kind's cap ({@code Unlocks.energyCap}); returns how much was stored. */
+    public long addEnergy(ResourceLocation kind, long amount) {
+        long have = energy(kind);
+        long room = Math.max(0, Unlocks.energyCap(this, kind) - have);
         long added = Math.max(0, Math.min(amount, room));
         if (added > 0) {
-            charge += added;
+            energy.put(kind, have + added);
             changed();
         }
         return added;
     }
 
-    /** Takes charge if there is enough. */
-    public boolean useCharge(long amount) {
+    /** Takes energy if there is enough. */
+    public boolean useEnergy(ResourceLocation kind, long amount) {
         if (amount <= 0) {
             return true;
         }
-        if (charge < amount) {
+        long have = energy(kind);
+        if (have < amount) {
             return false;
         }
-        charge -= amount;
+        energy.put(kind, have - amount);
         changed();
         return true;
+    }
+
+    /** Sets an energy store outright (commands, tests), kept between 0 and its cap. */
+    public void setEnergy(ResourceLocation kind, long amount) {
+        energy.put(kind, Math.max(0, Math.min(amount, Unlocks.energyCap(this, kind))));
+        changed();
     }
 
     private static void setOrClear(Map<ResourceLocation, Integer> map, ResourceLocation key, int value) {

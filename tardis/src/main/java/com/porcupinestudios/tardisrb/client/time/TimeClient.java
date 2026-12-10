@@ -93,6 +93,8 @@ public final class TimeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> reset());
         TransitFx.init();
         UiPreview.init();
+        com.porcupinestudios.tardisrb.client.ArchitectPreview.init();
+        com.porcupinestudios.tardisrb.client.RegenPreview.init();
     }
 
     static void reset() {

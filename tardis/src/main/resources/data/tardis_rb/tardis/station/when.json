@@ -1,0 +1,47 @@
+{
+  "_comment": "When. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 4,
+  "sockets": {
+    "time_lever": {
+      "kind": "lever",
+      "u": -0.0067,
+      "v": 0.2347,
+      "scale": 0.425
+    },
+    "dimension_dial": {
+      "kind": "hero_dial",
+      "u": 0.4094,
+      "v": 0.2347,
+      "scale": 0.425
+    },
+    "time_drums": {
+      "kind": "drums",
+      "u": -0.3181,
+      "v": 0.6017,
+      "scale": 0.425
+    },
+    "time_unit_dial": {
+      "kind": "dial",
+      "u": 0.0495,
+      "v": 0.6017,
+      "scale": 0.425
+    },
+    "telepathic_circuits": {
+      "kind": "button",
+      "u": 0.2867,
+      "v": 0.8224,
+      "scale": 0.425
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "time_lever": "tardis_rb:time_lever",
+        "dimension_dial": "tardis_rb:dimension_dial",
+        "time_drums": "tardis_rb:time_drums",
+        "time_unit_dial": "tardis_rb:time_unit_dial",
+        "telepathic_circuits": "tardis_rb:telepathic_circuits"
+      }
+    }
+  ]
+}

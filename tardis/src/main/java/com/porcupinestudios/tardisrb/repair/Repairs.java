@@ -93,13 +93,13 @@ public final class Repairs {
     }
 
     /**
-     * Pays a cost: charge from the TARDIS, items from the player (none for a creative player or no player). Takes
-     * nothing and says why when anything is short.
+     * Pays a cost: energy from the TARDIS's stores, items from the player (none for a creative player or no player).
+     * Takes nothing and says why when anything is short.
      */
     public static Optional<Component> pay(TardisRecord tardis, Cost cost, Optional<ServerPlayer> player) {
-        if (tardis.charge() < cost.charge()) {
-            return Optional.of(Component.translatableWithFallback("tardis_rb.repair.charge",
-                    "Needs %s charge (the TARDIS has %s)", cost.charge(), tardis.charge()));
+        Optional<Component> short_ = shortOf(tardis, cost);
+        if (short_.isPresent()) {
+            return short_;
         }
         boolean payItems = player.isPresent() && !player.get().getAbilities().instabuild;
         if (payItems) {
@@ -124,7 +124,33 @@ public final class Repairs {
                         e.amount());
             }
         }
-        tardis.useCharge(cost.charge());
+        cost.needs().forEach(tardis::useEnergy);
+        return Optional.empty();
+    }
+
+    /** A cost in words, for screens: "40 Artron, 2 Iron Ingot"; "free" when nothing. */
+    public static String describe(Cost cost) {
+        List<String> parts = new ArrayList<>();
+        cost.needs().forEach((k, v) -> parts.add(v + " " + com.porcupinestudios.tardisrb.progression.Energy.nameOf(k)));
+        for (Cost.ItemCost c : cost.items()) {
+            ItemStack[] shown = c.ingredient().getItems();
+            parts.add(c.count() + " " + (shown.length > 0 ? shown[0].getHoverName().getString() : "?"));
+        }
+        for (Cost.EnergyCost e : cost.energy()) {
+            parts.add(e.amount() + " time energy (tier " + e.tier() + ")");
+        }
+        return parts.isEmpty() ? "free" : String.join(", ", parts);
+    }
+
+    /** The first energy the TARDIS has too little of for a cost, said as a message. */
+    public static Optional<Component> shortOf(TardisRecord tardis, Cost cost) {
+        for (java.util.Map.Entry<net.minecraft.resources.ResourceLocation, Long> e : cost.needs().entrySet()) {
+            if (tardis.energy(e.getKey()) < e.getValue()) {
+                return Optional.of(Component.translatableWithFallback("tardis_rb.repair.energy_short",
+                        "Needs %s %s (the TARDIS has %s)", e.getValue(),
+                        com.porcupinestudios.tardisrb.progression.Energy.nameOf(e.getKey()), tardis.energy(e.getKey())));
+            }
+        }
         return Optional.empty();
     }
 

@@ -113,6 +113,7 @@ public final class FoundationTests {
         helper.assertFalse(broke.done(), "repaired without the parts");
         Cost cost = TardisContent.get().cost(TardisContent.repair(repair).orElseThrow().cost());
         give(player, cost);
+        FlightReady.afford(t, cost);
         Repairs.Outcome fixed = Repairs.attempt(server, t, repair, Optional.of(player));
         if (!fixed.done()) {
             helper.fail("repair failed: " + fixed.problem().get().getString());
@@ -131,6 +132,7 @@ public final class FoundationTests {
         helper.assertTrue(t.repairedLevel(NAVIGATION) == 1, "damage forgot the repair");
 
         give(player, cost);
+        FlightReady.afford(t, cost);
         helper.assertTrue(Repairs.attempt(server, t, repair, Optional.of(player)).done(), "repairing again failed");
         helper.assertTrue(Unlocks.level(t, NAVIGATION) == 1 && t.damage(NAVIGATION) == 0, "second repair");
 
@@ -150,12 +152,14 @@ public final class FoundationTests {
         }
         helper.assertTrue(t.stage().equals(Optional.of(TardisRB.id("patched"))), "after the wreck: " + t.stage());
         t.addCharge(100_000);
+        FlightReady.energy(t);
         mustRepair(helper, server, t, "navigation_2");
         helper.assertFalse(Repairs.attempt(server, t, TardisRB.id("power_2"), Optional.empty()).done(),
                 "power_2 done without its research");
         t.completeResearch(TardisRB.id("artron_theory"));
         mustRepair(helper, server, t, "power_2");
         t.addCharge(100_000);
+        FlightReady.energy(t);
         helper.assertTrue(Unlocks.cap(t, NAVIGATION) == 3, "navigation cap before the milestone");
         mustRepair(helper, server, t, "hull_1");
         mustRepair(helper, server, t, "rooms_1");
@@ -199,6 +203,7 @@ public final class FoundationTests {
     }
 
     private static void mustRepair(GameTestHelper helper, MinecraftServer server, TardisRecord t, String repair) {
+        FlightReady.afford(t, TardisContent.get().cost(TardisContent.repair(TardisRB.id(repair)).orElseThrow().cost()));
         Repairs.Outcome out = Repairs.attempt(server, t, TardisRB.id(repair), Optional.empty());
         if (!out.done()) {
             helper.fail(repair + ": " + out.problem().get().getString());

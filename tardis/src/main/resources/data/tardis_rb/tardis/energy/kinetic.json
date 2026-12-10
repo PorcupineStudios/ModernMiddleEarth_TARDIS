@@ -1,0 +1,7 @@
+{
+  "name": "Kinetic",
+  "colour": 6273256,
+  "cap_stat": "charge_cap",
+  "order": 0,
+  "_comment": "From Create SU (Alternator, Winder, the engine's steam and SU-in port). Flight drains it. The old 'charge'."
+}

@@ -20,13 +20,18 @@ import java.util.Optional;
  * {@code none} only moves it).</li>
  * <li>{@code shows}: for gauges, the value each needle shows ({@code charge}, {@code rooms}).</li>
  * <li>{@code requirements}: the control is only on the console once they hold (controls appear as repaired).</li>
+ * <li>{@code kind} (console redesign, 2026-12-08): a control kind ({@code lever}, {@code wheel}, ...) instead of a
+ * model: the TARDIS's interior style gives the model, and a station ({@code tardis/station}) puts the control in a
+ * socket, which gives {@code panel}, {@code u}, {@code v}, {@code turn} and {@code scale}. {@code notch}: degrees
+ * per step for step kinds (0 = the model's own).</li>
  * </ul>
  */
 public record Control(String model, int panel, float u, float v, float turn, float scale,
-        Map<String, String> actions, List<String> shows, Optional<Condition> requirements) {
+        Map<String, String> actions, List<String> shows, Optional<Condition> requirements, Optional<String> kind,
+        float notch) {
     public static final String MONITOR = "monitor";
     public static final Codec<Control> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.fieldOf("model").forGetter(Control::model),
+            Codec.STRING.optionalFieldOf("model", "").forGetter(Control::model),
             Codec.intRange(0, 5).optionalFieldOf("panel", 0).forGetter(Control::panel),
             Codec.FLOAT.optionalFieldOf("u", 0F).forGetter(Control::u),
             Codec.FLOAT.optionalFieldOf("v", 0.3F).forGetter(Control::v),
@@ -35,6 +40,8 @@ public record Control(String model, int panel, float u, float v, float turn, flo
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("actions", Map.of())
                     .forGetter(Control::actions),
             Codec.STRING.listOf().optionalFieldOf("shows", List.of()).forGetter(Control::shows),
-            Conditions.CODEC.optionalFieldOf("requirements").forGetter(Control::requirements))
+            Conditions.CODEC.optionalFieldOf("requirements").forGetter(Control::requirements),
+            Codec.STRING.optionalFieldOf("kind").forGetter(Control::kind),
+            Codec.FLOAT.optionalFieldOf("notch", 0F).forGetter(Control::notch))
             .apply(i, Control::new));
 }

@@ -13,7 +13,7 @@ Read when: touching `core/`, `progression/`, `repair/`, `event/`, `/tardis`, or 
   research feature cost` under `data/<ns>/tardis/`) so the validator can check across them. Drops (and logs) repairs
   with unknown subsystem/cost or a level above max, stages with unknown repairs/milestone, research in loops or with
   unknown parents. `build()` is pure for tests. `generation` bumps per reload.
-- **Costs**: `{"items": [{"ingredient": {...}, "count": n}], "charge": n}`; repairs/research take a cost id or inline.
+- **Costs**: `{"power": {"tardis_rb:artron": n}, "items": [...], "energy": [time energy tiers]}`; repairs/research take a cost id or inline.
   Creative players and no-player calls pay no items; charge is always paid.
 - **Features** (`tardis/feature`): exist only in data. `Unlocks.check`: unknown → no; config `forcedOffFeatures` /
   `forcedOnFeatures`; `enabled`; requirements; then `UnlockCheckEvent`. Player-free results cached by revision+generation.
@@ -25,3 +25,10 @@ Read when: touching `core/`, `progression/`, `repair/`, `event/`, `/tardis`, or 
 - Create parts in costs come with the Create dependency in phase 2; the default data uses vanilla items until then.
 - Tests: `gametest/FoundationTests` (5). The reload test writes a world datapack and calls `reloadResources`; it
   changes only items of `hull_plating`, so other tests (which pay no items) aren't affected.
+- **Energy** (Kayla 2026-12-09, `docs/plans/tardis-energy.md`): every cost is energy. `progression/Energy` kinds from
+  data `tardis/energy/` (kinetic, artron, rift; name, colour, `cap_stat`, order). The record keeps one store per kind
+  (`energy`; `charge()`/`addCharge`/`useCharge` are kinetic); data version 2 moved the old `charge` into kinetic.
+  Costs: `"power": {"tardis_rb:artron": 40}` (old `charge` reads as kinetic); `Repairs.describe` words them.
+  `flight/FlightEnergy.burn` for every flight cost (kinetic out, `energy.artron.per_kinetic` artron in) and
+  `second` while flying. The first wreck repairs and Materialised Flight cost kinetic (nothing flies yet to make
+  artron). Tests: `gametest/EnergyTests`.

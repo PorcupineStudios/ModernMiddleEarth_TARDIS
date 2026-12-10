@@ -1,0 +1,15 @@
+{
+  "subsystem": "tardis_rb:rooms",
+  "level": 3,
+  "cost": {
+    "power": {
+      "tardis_rb:artron": 1500,
+      "tardis_rb:rift": 200
+    }
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:power",
+    "min": 3
+  }
+}

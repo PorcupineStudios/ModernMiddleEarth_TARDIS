@@ -298,9 +298,9 @@ public final class Piloting {
             double perTick = was == null ? 0 : Math.hypot(now.x - was.x, now.z - was.z) / 20;
             boolean boosting = perTick > ft.piloting().maxSpeed() * flightSpeed * ft.energy().boostOver();
             long cost = ft.energy().perSecond() + (boosting ? ft.energy().boostPerSecond() : 0);
-            if (!t.useCharge(cost)) {
-                t.useCharge(t.charge()); // runs dry: it flies on, slowly (PilotStatus.empty on the pilot's client)
-            }
+            // runs dry: it burns what is left and flies on, slowly (PilotStatus.empty on the pilot's client)
+            FlightEnergy.burn(t, cost, true);
+            FlightEnergy.second(t);
         }
         PacketDistributor.sendToPlayer(player, new PilotNet.Status(Health.get(t), Health.max(t), t.charge(),
                 Unlocks.chargeCap(t), flightSpeed, 1 + Unlocks.stat(t, "vortex_speed"),

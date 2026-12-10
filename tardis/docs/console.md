@@ -1,6 +1,31 @@
 # TARDIS: the console model and its controls
 Read when: the console block/renderer, console controls (data `tardis/control/`), clicking controls, the course.
 
+- **2026-12-08: redesign, phase 1** (plan `docs/plans/console-redesign.md`): stations, sockets, kinds, styles.
+  - **Stations** (data `tardis/station/<id>.json`, `progression/Station`, written by `tools/console_stations.py`): one
+    per panel: 0 outside, 1 where X, 2 where Z+Y, 3 go, 4 when, 5 ship. `sockets` (kind, u, v, turn, scale) are the
+    fixed layout; `tiers` (lowest first, `requirements`, socket -> control) are worked out each time
+    (`Station.tier`: highest whose requirements hold), nothing stored. Phase 1 ships one tier per station; empty rim
+    sockets on X and ship wait for Regulate / Prime. Validator: unknown socket/control, kind mismatch.
+  - **Controls** name a `kind` (no model/panel/u/v) and optional `notch` (degrees per step). A control any station
+    names only appears through its station; controls with their own `model` (monitor, packs) stand as before.
+    Parts clicked are the kind's (`handle`, `wheel`, `knob`, `button`, `switch`, `drum_1..3`, `slot_0..19`, `screen`).
+    The schema chooser became four buttons (`room_prev/next/build/info`), the twin gauge two gauges.
+  - **Styles**: `console/ConsoleStyles.style(tardis, part)` (part `console/panel/<k>`; resolvers can register, else
+    tuning `console.style`, default `tardis_rb:create`): patchwork-ready. `Shown.style` + `model` = kind; the client
+    maps kind -> model with `assets/<ns>/console/style/<style>.json` (`ControlModels.get(Shown)`), falling back to
+    the Create style; each model names its own texture. Kinds: `tools/console_kinds.py` (13 Create kinds, preview
+    `tools/console_kinds/create_preview.png`). Moves to the shared API in plan phase 4.
+  - Monitor readout follows the stations (home side 1 = X). `tools/console_layout.py` is retired (it would delete
+    the station controls).
+  - **Bigger Create body** (chosen 2026-12-08: "Bigger console, about 3.6 blocks"): `tools/create_console.py` writes
+    `console/create.json` (body, own rotor glass/column with `body_texture` `textures/entity/console/create.png`,
+    panels 1.8 out, 1.34 deep, rim lip at y 0.98; ceiling rings, arches and monitor copied from capaldi.json). The
+    style file's `body` picks it; `ConsoleBlockEntity.style` (synced, `ConsoleStyles.BODY`) tells the client which.
+    Hull: 24 `console_hull` cells (5 x 5 ring, apothem 1.74, 16 px) in `capaldi.py` and `ConsoleHullBlock`;
+    `ConsoleLayout.RADIUS` 2.2. Controls now stand at 0.7-1.0 scale. Pictures without the game:
+    `tools/console_preview.py` -> `tools/console_stations/preview_*.png`. Untried in a real client.
+
 - **2026-11-08: blank slate + themed sides** (Aaron: "a plain texture ... a blank slate for us to add the controls on
   top ... hit boxes that are WAILA compatible"; "each side of the console should have a theme and the monitor should
   say different things depending on what console side its at"; then the sides: "1. X coords (see tardis mod 1.7.10
@@ -9,7 +34,7 @@ Read when: the console block/renderer, console controls (data `tardis/control/`)
   controls in each side that are the exception to the rules"; "Feel free to make new models").
   - `tools/capaldi.py` leaves the hand-built model's controls out (all but the monitor `ctl_screen_1`) and gives the
     body `textures/entity/capaldi/console_plain.png` (one colour). It also writes each panel's frame (`panels`:
-    origin = middle of the outer edge on the top, right, normal, down-slope; the top rises 21.6 degrees from the
+    origin = middle of the outer edge on the top, right, normal, down-slope; the top rises 15 degrees (Create body; 21.6 on Capaldi) from the
     outer edge at 1.31 blocks from the rotor axis) and the monitor's stand (`monitor`: tilt, lift, inward).
   - `tools/console_layout.py` places the small models (`docs/flight-controls.md`, 39 now) on the sides and writes
     the control data files (old ones deleted), lang (`tardis_rb.control.<id>`, `action/click/side.*`) and the review
@@ -117,3 +142,36 @@ Read when: the console block/renderer, console controls (data `tardis/control/`)
   cream socket, a thin light-grey rod, a green 2 x 2 knob pulled out 0.3 block when on), at half size. Relative
   coordinates (X side) and land on ground (Y side, where 1.7.10 had switch 34). Coordinated / uncoordinated flight
   is left out for now (Aaron 2026-11-19).
+
+## Low-profile controls (2026-12-09)
+Every Create kind lies against its panel and moves within it (y = panel normal, about 0.4 px proud for most): levers
+swing sideways, faders slide up the slope (`fader` replaced `notched_lever`), wheels and dials turn flat, switches
+slide. Nothing stands up or out, so controls don't hide each other. The body is low (rim lip 0.72, panels 15 degrees,
+top about 1.05) so a 1.5-block player sees the far edge. `console_stations.py` staggers every other row by half a
+step and fails if any socket is seen at less than 14 degrees by a hobbit (eyes 1.3), player (1.62) or tall player
+(2.6) standing at the rim; `console_preview.py` renders each station from those three heights.
+
+## Machinery, vacuum tube, groups, shaders (2026-12-09)
+Kayla: "plan it around some exposed steam-punk machinery ... make the middle console a vacuum tube. make everything
+shader compatible"; measured targets in `docs/plans/console-feel.md`.
+- `tools/console_stations.py` lays each station out as GROUPS (close inside, far apart, rows pushed left/right/centre)
+  at ONE scale for every panel (the largest that fits all six, now 0.425) and writes `console_stations/groups.json`;
+  `tools/create_console.py` reads it and sets each group in a slate inlay with a brass bezel (empty sockets get a
+  riveted blanking plate), and fills free panel space with gear windows. Run kinds, stations, console, preview.
+- Body JSON keys (ConsoleModel): `machines` (part, pivot, axis, ratio; or `move` for a piston), `drive` (degrees per
+  tick idle/flight; `ConsoleControls.values` gives the console `flight` 1 in the vortex or free flight), `emissive`
+  (parts drawn only lit), `glow` (their brightness idle/flight), `rotor_bob`. The drive eases between speeds per
+  frame on the client (`ConsoleBlockEntity.drive`).
+- Shaders (Iris/Oculus): vanilla entity render types only. Solids `entityCutoutNoCull`, the rotor glass one
+  `entityTranslucent` pass, every glow (`_glow` textures, control lamps, the filament and halo) `RenderType.eyes`,
+  so packs treat it as emissive and nothing is drawn twice at the same depth. Glow textures must be transparent
+  BLACK where nothing glows (eyes adds colour).
+- Style-special controls (2026-12-08) were briefly a `style` socket on the Go panel; Kayla moved them off the console
+  the same day ("a Tardis to have all of these ... store them somewhere else"): they are TARDIS systems installed
+  around the repair core (`docs/plans/console-redesign.md` 5b). Empty sockets take their name from `socket=`.
+- **Shell** (2026-12-09): `arches`, `rotor_spinners`, `rotor_spinner_mid` are the console style's own shell, drawn
+  while tuning `interior.console_shell` is true (value `no_shell`, synced even for a console outside a TARDIS). A
+  style with its own texture (`own_rotor`) draws its shell on it. The Create shell is a steampunk dome framework
+  (Kayla: "remove capaldi arcs but a steampunk dome-framework could be cool"): four riveted iron ribs from the deck
+  round the platform's corners to a copper crown, a brass ring with cogs at the joints above the tallest player, a
+  tilted armillary ring and a crown cog turning (`create_console.py framework()`).

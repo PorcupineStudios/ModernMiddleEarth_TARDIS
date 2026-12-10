@@ -1,0 +1,12 @@
+{
+  "shell": {
+    "width": 9,
+    "height": 5,
+    "depth": 9
+  },
+  "cost": {
+    "power": {
+      "tardis_rb:artron": 40
+    }
+  }
+}

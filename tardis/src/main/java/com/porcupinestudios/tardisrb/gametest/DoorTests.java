@@ -2,6 +2,9 @@ package com.porcupinestudios.tardisrb.gametest;
 
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.door.Doors;
+import com.porcupinestudios.tardisrb.door.Windows;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
+import net.minecraft.core.BlockPos;
 import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -51,6 +54,44 @@ public final class DoorTests {
         helper.assertTrue(Doors.TAG.equals(there.portalTag) && Doors.TAG.equals(back.portalTag), "portals not tagged");
         there.discard();
         back.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform")
+    public static void exteriorWindowsLookOutOfTheMatchingSide(GameTestHelper helper) {
+        // the room's door wall (windows facing north, like the door) looks out of the box's front; the far wall out of
+        // its back; a window on the west wall (facing east) looks out of the box's left side
+        Direction in = Direction.NORTH;
+        helper.assertTrue(Windows.outward(Direction.NORTH, in, Direction.EAST) == Direction.EAST, "door wall");
+        helper.assertTrue(Windows.outward(Direction.SOUTH, in, Direction.EAST) == Direction.WEST, "far wall");
+        helper.assertTrue(Windows.outward(Direction.EAST, in, Direction.EAST) == Direction.SOUTH, "west wall");
+        helper.assertTrue(Windows.outward(Direction.WEST, in, Direction.SOUTH) == Direction.EAST, "east wall, box south");
+
+        BlockPos window = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos box = helper.absolutePos(new BlockPos(8, 1, 2));
+        Portal view = Windows.view(helper.getLevel(), window, Direction.EAST, helper.getLevel(), box, Direction.NORTH, 0);
+        helper.assertTrue(view != null && view.isAlive(), "no view was made");
+        var t = TardisContent.tuning().door().windows();
+        Direction look = Windows.outward(Direction.EAST, TardisContent.tuning().door().interiorFacing(),
+                Direction.NORTH);
+        Vec3 dest = Vec3.atBottomCenterOf(box).add(0, t.height(), 0)
+                .add(Vec3.atLowerCornerOf(look.getNormal()).scale(t.out()));
+        helper.assertTrue(close(view.getDestPos(), dest), "the window looks out from " + view.getDestPos());
+        helper.assertTrue(close(view.getNormal(), new Vec3(1, 0, 0)), "the view faces " + view.getNormal());
+        helper.assertTrue(close(view.transformLocalVec(new Vec3(-1, 0, 0)), Vec3.atLowerCornerOf(look.getNormal())),
+                "looking in comes out looking " + view.transformLocalVec(new Vec3(-1, 0, 0)));
+        helper.assertTrue(!view.isTeleportable() && Windows.TAG.equals(view.portalTag), "the view can be walked through");
+        view.discard();
+        // the box has two windows a side: a room window right of its wall's middle looks out of the right-hand one
+        Vec3 middle = Vec3.atCenterOf(window).add(0, 0, 3);   // facing east, you look west: right is north
+        helper.assertTrue(Windows.side(window, Direction.EAST, middle) == 1, "a window right of the middle");
+        helper.assertTrue(Windows.side(window, Direction.EAST, Vec3.atCenterOf(window)) == 0, "a middle window");
+        Portal right = Windows.view(helper.getLevel(), window, Direction.EAST, helper.getLevel(), box,
+                Direction.NORTH, 1);
+        Vec3 shift = right.getDestPos().subtract(dest);
+        helper.assertTrue(close(shift, Doors.axisW(look.getOpposite()).scale(t.spread())),
+                "the right-hand window looks out from " + shift + " off the middle");
+        right.discard();
         helper.succeed();
     }
 }

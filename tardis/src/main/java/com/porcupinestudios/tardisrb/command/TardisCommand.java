@@ -16,6 +16,7 @@ import com.porcupinestudios.tardisrb.flight.Flight;
 import com.porcupinestudios.tardisrb.flight.Landing;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.interior.Rooms;
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.progression.Health;
 import com.porcupinestudios.tardisrb.progression.Progression;
 import com.porcupinestudios.tardisrb.progression.Subsystem;
@@ -210,6 +211,32 @@ public final class TardisCommand {
                             ctx.getSource().sendSuccess(() -> Component.literal("Room added."), true);
                             return 1;
                         })))
+                // the Regenerator (docs/regenerator.md): rebuild the rooms in place; check, or force over blocks in the way
+                .then(Commands.literal("regenerate")
+                        .executes(ctx -> regenerate(ctx, com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE))
+                        .then(Commands.literal("check").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN)))
+                        .then(Commands.literal("force").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE))))
+                .then(Commands.literal("architect").executes(ctx -> {
+                    var problem = ArchitectNet.open(ctx.getSource().getPlayerOrException());
+                    problem.ifPresent(ctx.getSource()::sendFailure);
+                    return problem.isPresent() ? 0 : 1;
+                }))
+                // builds rooms round a console room at pos without a TARDIS or a cost, to see how they lay out
+                .then(Commands.literal("room_preview").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("room", ResourceLocationArgument.id())
+                                .suggests(ids(d -> d.rooms().keySet())).executes(ctx -> {
+                                    var problem = Rooms.preview(ctx.getSource().getLevel(),
+                                            BlockPosArgument.getBlockPos(ctx, "pos"),
+                                            ResourceLocationArgument.getId(ctx, "room"));
+                                    if (problem.isPresent()) {
+                                        ctx.getSource().sendFailure(problem.get());
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Room built."), true);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("research").then(Commands.argument("node", ResourceLocationArgument.id())
                         .suggests(ids(d -> d.research().keySet())).executes(ctx -> {
                             Researching.finish(ctx.getSource().getServer(), mine(ctx),
@@ -321,5 +348,13 @@ public final class TardisCommand {
             src.sendSuccess(() -> Component.literal("  milestones: " + t.milestones()), false);
         }
         return 1;
+    }
+
+    private static int regenerate(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+            com.porcupinestudios.tardisrb.interior.Regenerator.Mode mode)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var problem = com.porcupinestudios.tardisrb.net.RegenNet.run(ctx.getSource().getPlayerOrException(), mode);
+        problem.ifPresent(ctx.getSource()::sendFailure);
+        return problem.isPresent() ? 0 : 1;
     }
 }
