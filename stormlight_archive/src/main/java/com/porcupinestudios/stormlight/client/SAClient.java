@@ -68,6 +68,7 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener(com.porcupinestudios.stormlight.client.highstorm.HighstormLook.RELOAD));
         com.porcupinestudios.stormlight.compat.dh.DhHighstorm.init();
+        modBus.addListener(RosharSkyEffects::register); // the Overworld's sky without vanilla clouds
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 net.minecraft.client.renderer.item.ItemProperties.register(
                         com.porcupinestudios.stormlight.weather.Highstorms.SPHERE.get(),

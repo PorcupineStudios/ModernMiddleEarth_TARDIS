@@ -10,9 +10,10 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The highstorm's textures, painted once from a fixed seed when first needed. Hard edges on purpose: every puff is a
- * ball of cloud with a one-pixel edge, so the wall reads as solid, sculpted cloud at any distance (soft gradients looked
- * blurry, and shader packs dither soft alpha into stripes). Each repeats along u, so the wall tiles without a seam.
+ * The highstorm's textures, painted once from a fixed seed when first needed. Hard edges on purpose: the cloud is built
+ * of round lobes but cubed, each square of {@link #CELL} pixels a flat-shaded block (Aaron, 2026-12-10: the round
+ * storm looked too round; keep the shape, make it blocky), so the wall reads as solid cloud at any distance (soft
+ * gradients looked blurry, and shader packs dither soft alpha into stripes). Each repeats along u, so the wall tiles without a seam.
  *
  * <ul>
  * <li>{@code mass}: towering storm cloud. A ragged skyline of heads; balls of cloud boiling out of each other, drawn
@@ -108,6 +109,8 @@ public final class HighstormTextures {
     private static final double LZ = 0.45;
     /** Lobes are wider than tall: a storm's billows spread into shelves. */
     private static final double STRETCH = 1.4;
+    /** The clouds are cubed: one block of cloud is this many pixels square. */
+    private static final int CELL = 8;
 
     /**
      * Balls of cloud in depth, drawn as one surface: each pixel shows the nearest ball's face, so lobes run into each
@@ -122,8 +125,10 @@ public final class HighstormTextures {
         float[] nz = new float[n];
         float[] light = new float[n];
         float[] cover = new float[n];
+        int[] ball = new int[n];
         java.util.Arrays.fill(z, Float.NEGATIVE_INFINITY);
-        for (double[] b : balls) {
+        for (int bi = 0; bi < balls.size(); bi++) {
+            double[] b = balls.get(bi);
             double r = b[3];
             int ry = (int) Math.ceil(r) + 1;
             int rx = (int) Math.ceil(r * STRETCH) + 1;
@@ -149,30 +154,69 @@ public final class HighstormTextures {
                         ny[i] = (float) dy;
                         nz[i] = (float) (h * 1.1);
                         light[i] = (float) b[4];
+                        ball[i] = bi;
                     }
                 }
             }
         }
+        // cubed: each CELL-pixel square takes the surface at its centre, flat-shaded as the face of a block
         double ln = Math.sqrt(LX * LX + LY * LY + LZ * LZ);
-        for (int y = 0; y < c.h; y++) {
-            double v = 1 - (y + 0.5) / c.h;
-            for (int x = 0; x < c.w; x++) {
+        int cw = c.w / CELL;
+        int ch = c.h / CELL;
+        boolean[] on = new boolean[cw * ch];
+        float[] cz = new float[cw * ch];
+        float[] cl = new float[cw * ch];
+        int[] cb = new int[cw * ch];
+        for (int gy = 0; gy < ch; gy++) {
+            for (int gx = 0; gx < cw; gx++) {
+                int x = gx * CELL + CELL / 2;
+                int y = gy * CELL + CELL / 2;
                 int i = y * c.w + x;
-                if (cover[i] <= 0) {
+                int g = gy * cw + gx;
+                if (cover[i] < 0.5f || z[i] == Float.NEGATIVE_INFINITY) {
                     continue;
                 }
+                on[g] = true;
+                cz[g] = z[i];
+                cb[g] = ball[i];
+                double v = 1 - (y + 0.5) / c.h;
                 double nl = Math.sqrt(nx[i] * nx[i] + ny[i] * ny[i] + nz[i] * nz[i]) + 1e-9;
                 double lam = Math.max(0, (nx[i] * LX + ny[i] * LY + nz[i] * LZ) / (ln * nl));
-                double top = skyline[x];
-                double height = 0.22 + 0.78 * Math.pow(Math.clamp(v / top, 0, 1), 1.7); // lower is in shadow
-                double grain = 0.86 + 0.2 * noise(x / 16.0 + seed, y / 16.0, c.w / 16.0)
-                        + 0.08 * noise(x / 4.0, y / 4.0 + seed, c.w / 4.0);
-                double l = (0.07 + 0.8 * Math.pow(lam, 1.3)) * height * grain * light[i];
-                // creases: where the face in front steps far forward of its neighbour above, a dark line
-                if (y > 0 && z[i - c.w] != Float.NEGATIVE_INFINITY && z[i] - z[i - c.w] > 6) {
-                    l *= 0.62;
+                lam = Math.round(lam * 6) / 6.0; // a few flat steps of light, as block faces
+                double height = 0.22 + 0.78 * Math.pow(Math.clamp(v / skyline[x], 0, 1), 1.7); // lower in shadow
+                double grain = 0.9 + 0.16 * noise(gx / 3.0 + seed, gy / 3.0, cw / 3.0);
+                cl[g] = (float) ((0.07 + 0.8 * Math.pow(lam, 1.3)) * height * grain * light[i]);
+            }
+        }
+        double step = CELL * 0.75; // a block standing this far forward of its neighbour shows an edge
+        for (int gy = 0; gy < ch; gy++) {
+            for (int gx = 0; gx < cw; gx++) {
+                int g = gy * cw + gx;
+                if (!on[g]) {
+                    continue;
                 }
-                c.over(x, y, l, cover[i]);
+                int up = gy > 0 ? g - cw : -1;
+                int down = gy + 1 < ch ? g + cw : -1;
+                int left = gy * cw + Math.floorMod(gx - 1, cw);
+                int right = gy * cw + Math.floorMod(gx + 1, cw);
+                // edges only where one lobe meets another or the sky, not across a lobe's own face
+                boolean lit = up < 0 || !on[up] || cb[up] != cb[g] && cz[up] < cz[g] - step; // top face in the light
+                boolean under = down >= 0 && on[down] && cb[down] != cb[g] && cz[down] > cz[g] + step; // in shadow
+                boolean edgeL = !on[left] || cb[left] != cb[g] && Math.abs(cz[left] - cz[g]) > step;
+                boolean edgeR = !on[right] || cb[right] != cb[g] && Math.abs(cz[right] - cz[g]) > step;
+                for (int py = 0; py < CELL; py++) {
+                    for (int px = 0; px < CELL; px++) {
+                        double l = cl[g];
+                        if (lit && py < 2) {
+                            l = Math.min(1, l * 1.45 + 0.03);
+                        } else if (under && py >= CELL - 2) {
+                            l *= 0.6;
+                        } else if ((edgeL && px == 0) || (edgeR && px == CELL - 1)) {
+                            l *= 0.75;
+                        }
+                        c.over(gx * CELL + px, gy * CELL + py, l, 1);
+                    }
+                }
             }
         }
     }
@@ -208,9 +252,11 @@ public final class HighstormTextures {
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 double v = 1 - (y + 0.5) / h;
-                if (v < sky[x] - 0.2) {
-                    double l = 0.04 + 0.09 * Math.pow(v / (sky[x] - 0.2), 1.4)
-                            * (0.8 + 0.4 * noise(x / 8.0, y / 8.0, w / 8.0));
+                int gx = x / CELL * CELL + CELL / 2; // in blocks, as the lobes
+                double gv = 1 - (y / CELL * CELL + CELL / 2 + 0.5) / h;
+                if (gv < sky[gx] - 0.2) {
+                    double l = 0.04 + 0.09 * Math.pow(gv / (sky[gx] - 0.2), 1.4)
+                            * (0.8 + 0.4 * noise(gx / 8.0, (double) (y / CELL * CELL) / 8.0, w / 8.0));
                     c.over(x, y, l, 1);
                 }
             }

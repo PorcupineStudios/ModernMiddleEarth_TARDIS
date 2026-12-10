@@ -531,7 +531,7 @@ write(os.path.join(DATA, "dimension_type", "roshar.json"), {
     "ambient_light": 0.0, "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
     "monster_spawn_block_light_limit": 0, "piglin_safe": False, "bed_works": True, "respawn_anchor_works": False,
     "has_raids": True, "logical_height": 512, "min_y": -64, "height": 512,
-    "infiniburn": "#minecraft:infiniburn_overworld", "effects": "minecraft:overworld"})
+    "infiniburn": "#minecraft:infiniburn_overworld", "effects": "stormlight_archive:roshar"})
 write(os.path.join(DATA, "dimension_type", "shadesmar.json"), {
     "ultrawarm": False, "natural": False, "coordinate_scale": 1.0, "has_skylight": False, "has_ceiling": False,
     "ambient_light": 0.2, "fixed_time": 18000,

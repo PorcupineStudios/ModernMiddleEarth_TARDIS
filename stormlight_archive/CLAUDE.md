@@ -82,7 +82,7 @@ there). Never add a texture without its licence and author.
   `stormlight_archive:stormlight` = the tick its light runs out) under open sky in the storm is infused for
   `sphere_hold_days`; players out in it (open sky, no solid block within `lee_blocks` east at head height) are pushed
   west and hurt by debris (creative and spectators not). `client/HighstormSky`: the wall coming, towering sheets of
-  hard-edged billowing cloud over a dark foot of rain (`client/highstorm/HighstormTextures`, painted at start;
+  hard-edged billowing cloud, cubed into flat-shaded blocks (Aaron 2026-12-10) over a dark foot of rain (`client/highstorm/HighstormTextures`, painted at start;
   previews from `HighstormTexturesTest` in `build/highstorm-preview/`), real heights at real distances; blue lightning
   lights the masses from within and bolts strike under it, thunder after its real delay; in the storm a close slate
   fog flaring with lightning. Its look (heights, colours, lightning) is the client resource
@@ -92,6 +92,9 @@ there). Never add a texture without its licence and author.
   Dev runs: `-Piris` (pack in `run/shaderpacks`, `run/config/iris.properties`) and `-Pdh`. `/roshar_weather highstorm` says when the next comes; ops
   `highstorm send [blocks_east]`. Film: `devscripts/highstorm_shots.txt`. Not built yet: crem laid by storms, the
   Weeping, stonegrass and rockbuds closing before a storm.
+- **No vanilla clouds** (Aaron 2026-12-10; Roshar's own clouds come later): the dimension type's effects are
+  `stormlight_archive:roshar` (`client/RosharSkyEffects`: the Overworld's, cloud height NaN). Shader packs that draw
+  their own clouds (Complementary) still do.
 - **No world type** (2026-12-08, `docs/plans/world-structure.md`): Roshar and Shadesmar are always the dimensions
   `stormlight_archive:roshar` and `:shadesmar`, the Overworld stays vanilla. Roshar is a start world of priority 0
   (`world/Realms.register`): it is the start in a pack without the LOTR port, or with the API config
