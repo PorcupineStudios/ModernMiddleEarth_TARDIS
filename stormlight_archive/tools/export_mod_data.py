@@ -954,44 +954,50 @@ WALL_LEVELS = [(1, 15, 6, 10), (0, 12, 10, 8), (3, 16, 2, 11), (2, 11, 13, 7)]  
 FLOOR_SHELVES = [([3, 0, 3], [13, 1.5, 13]), ([7, 1, 1], [15, 2.5, 9]), ([1, 2, 7], [9, 3.5, 15]), ([5, 3, 5], [12, 4.5, 12])]
 for c, _, _ in SHALEBARK_KINDS:
     sbtex = {"top": f"{NS}:block/shalebark_shelf_{c}", "edge": f"{NS}:block/shalebark_shelf_edge_{c}",
-           "particle": f"{NS}:block/shalebark_shelf_{c}"}
+           "particle": f"{NS}:block/shalebark_plate_{c}"}
     edge = {"texture": "#edge", "uv": [0, 0, 16, 2]}
     sbtex.update({"band": f"{NS}:block/shalebark_band_{c}", "end": f"{NS}:block/shalebark_end_{c}"})
+    sbtex.update({"plate": f"{NS}:block/shalebark_plate_{c}", "lip": f"{NS}:block/shalebark_lip_{c}",
+                  "under": f"{NS}:block/shalebark_under_{c}"})
+    def solid(fx, fy, fz, tx, ty, tz, skip=()):
+        """A solid piece of shelf: plate on top, pale underside, the rim's lip-over-fringe round its sides."""
+        h = (ty - fy) * 2                                      # rim rows: 2 px of shelf shows 4 rows of lip
+        faces = {"up": {"texture": "#plate"}, "down": {"texture": "#under"}}
+        for d, (u0, u1) in (("north", (16 - tx, 16 - fx)), ("south", (fx, tx)), ("east", (16 - tz, 16 - fz)),
+                            ("west", (fz, tz))):
+            if d not in skip:
+                faces[d] = {"texture": "#lip", "uv": [u0, 0, u1, h]}
+        return {"from": [fx, fy, fz], "to": [tx, ty, tz], "faces": faces}
     def wall_shelf(x0, x1, y, d, left, right):
-        """One shelf of a wall model (facing north, on the block to the south). Joined on the left (east, x 16) or
-        right (west, x 0) it runs to that edge, straight, with no end there."""
+        """One shelf of a wall model (facing north, on the block to the south), solid: a half-round built of three
+        steps out from the wall. Joined on the left (east, x 16) or right (west, x 0) it runs to that edge, straight,
+        with no step and no face there."""
         if left:
             x1 = 16
         if right:
             x0 = 0
-        if left and right:
-            up = {"texture": "#band", "uv": [0, 0, 16, 8]}
-        elif left:                     # round at the west end (x 0), running on east: the end piece as drawn
-            up = {"texture": "#end", "uv": [0, 0, 16, 8]}
-        elif right:                    # round at the east end: the end piece mirrored
-            up = {"texture": "#end", "uv": [16, 0, 0, 8]}
-        else:
-            up = {"texture": "#top", "uv": [0, 0, 16, 8]}
-        down = dict(up, uv=[up["uv"][0], 8, up["uv"][2], 0])
-        faces = {"up": up, "down": down, "north": edge}
-        if not left:
-            faces["east"] = {"texture": "#edge", "uv": [4, 0, 12, 2]}
-        if not right:
-            faces["west"] = {"texture": "#edge", "uv": [4, 0, 12, 2]}
-        return {"from": [x0, y, 16 - d], "to": [x1, y + 2, 16], "faces": faces}
+        out = []
+        for inset, z0, z1 in ((0, 0.0, 0.55), (2, 0.55, 0.85), (4.5, 0.85, 1.0)):
+            a, b = x0 + (0 if right else inset), x1 - (0 if left else inset)
+            if b - a < 1:
+                continue
+            skip = {"south"} | ({"east"} if left else set()) | ({"west"} if right else set())
+            out.append(solid(a, y, 16 - d * z1, b, y + 2, 16 - d * z0, skip))
+        return out
     for i, sh in enumerate(WALL_LEVELS):
         for left in (False, True):
             for right in (False, True):
                 suffix = ("_l" if left else "") + ("_r" if right else "")
                 model(f"shalebark_crust_{c}_shelf{i + 1}{suffix}", {"parent": "minecraft:block/block",
-                      "render_type": "minecraft:cutout", "ambientocclusion": False, "textures": sbtex,
-                      "elements": [wall_shelf(*sh, left, right)]})
+                      "ambientocclusion": False, "textures": sbtex,
+                      "elements": wall_shelf(*sh, left, right)})
     for n in range(1, 5):
-        floor = [{"from": a, "to": b, "faces": {"up": {"texture": "#top"},
-                    "down": {"texture": "#top", **({"cullface": "down"} if a[1] == 0 else {})},
-                    **{d: edge for d in ("north", "south", "east", "west")}}} for a, b in FLOOR_SHELVES[:n]]
-        model(f"shalebark_crust_{c}_floor{n}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-                                                "textures": sbtex, "elements": floor})
+        floor = []
+        for fa, fb in FLOOR_SHELVES[:n]:         # each a solid rounded disc: two crossing boxes, an octagon
+            (ax, ay, az), (bx, by, bz) = fa, fb
+            for ix, iz in ((1.5, 0), (0, 1.5)):
+                floor.append(solid(ax + ix, ay, az + iz, bx - ix, by, bz - iz))
+        model(f"shalebark_crust_{c}_floor{n}", {"parent": "minecraft:block/block", "textures": sbtex, "elements": floor})
     # multipart: on the ground, the clump for the count; on a wall, each shelf the count has, joined on each side
     # where the neighbour there has a shelf at that height (its count reaches that shelf)
     parts = [{"when": {"facing": "up", "shelves": str(n)},
@@ -1176,7 +1182,30 @@ def shelf_end(c, seed):
     out[:8, :8] = disc[:8, :8]
     out[8:] = out[:8]
     return out
+def shelf_solid(c, seed):
+    """Opaque faces for the solid (3D) shelves: the top (dark plate, faint ribs, pale flecks), the rim (a dark lip over a
+    pale bristly band, rows 0-3, repeated) and the underside (pale, streaked like gills)."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    fringe = hi * 0.65 + mid * 0.35
+    y, x = np.mgrid[0:16, 0:16]
+    top = plate[None, None] * (1 + 0.07 * np.cos(x * 1.2 + y * 0.4)[..., None] + r.normal(0, 0.05, (16, 16, 1)))
+    top[r.random((16, 16)) < 0.02] = hi
+    lip = np.zeros((16, 16, 3))
+    for yy in range(16):
+        k = yy % 4
+        base = plate * 1.15 if k < 2 else fringe
+        lip[yy] = base[None] + r.normal(0, 6 if k < 2 else 9, (16, 1))
+    for xx in range(16):                                       # bristles: the fringe ragged into the lip here and there
+        if r.random() < 0.3:
+            lip[1::4, xx] = fringe + r.normal(0, 8)
+    under = (fringe * 0.7 + mid * 0.3)[None, None] * (1 + 0.08 * np.cos(x * 2.1)[..., None] + r.normal(0, 0.04, (16, 16, 1)))
+    return top, lip, under
 for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
+    _t, _l, _u = shelf_solid(c, 3600 + i)
+    save(f"shalebark_plate_{c}", _t)
+    save(f"shalebark_lip_{c}", _l)
+    save(f"shalebark_under_{c}", _u)
     save_rgba(f"shalebark_band_{c}", shelf_band(c, 3500 + i))
     save_rgba(f"shalebark_end_{c}", shelf_end(c, 3100 + i))
     save_rgba(f"shalebark_shelf_{c}", shelf_top(c, 3100 + i))

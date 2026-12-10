@@ -1,52 +1,100 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
     "top": "stormlight_archive:block/shalebark_shelf_ember",
     "edge": "stormlight_archive:block/shalebark_shelf_edge_ember",
-    "particle": "stormlight_archive:block/shalebark_shelf_ember",
+    "particle": "stormlight_archive:block/shalebark_plate_ember",
     "band": "stormlight_archive:block/shalebark_band_ember",
-    "end": "stormlight_archive:block/shalebark_end_ember"
+    "end": "stormlight_archive:block/shalebark_end_ember",
+    "plate": "stormlight_archive:block/shalebark_plate_ember",
+    "lip": "stormlight_archive:block/shalebark_lip_ember",
+    "under": "stormlight_archive:block/shalebark_under_ember"
   },
   "elements": [
     {
       "from": [
         0,
         6,
-        6
+        10.5
       ],
       "to": [
         16,
         8,
-        16
+        16.0
       ],
       "faces": {
         "up": {
-          "texture": "#band",
-          "uv": [
-            0,
-            0,
-            16,
-            8
-          ]
+          "texture": "#plate"
         },
         "down": {
-          "texture": "#band",
-          "uv": [
-            0,
-            8,
-            16,
-            0
-          ]
+          "texture": "#under"
         },
         "north": {
-          "texture": "#edge",
+          "texture": "#lip",
           "uv": [
             0,
             0,
             16,
-            2
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        7.5
+      ],
+      "to": [
+        16,
+        8,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        6.0
+      ],
+      "to": [
+        16,
+        8,
+        7.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            0,
+            16,
+            4
           ]
         }
       }
