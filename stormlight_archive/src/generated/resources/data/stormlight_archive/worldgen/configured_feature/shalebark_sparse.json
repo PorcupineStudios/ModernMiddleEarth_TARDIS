@@ -5,108 +5,14 @@
       {
         "feature": {
           "feature": {
-            "type": "minecraft:random_patch",
+            "type": "stormlight_archive:shalebark",
             "config": {
-              "tries": 10,
-              "xz_spread": 3,
-              "y_spread": 2,
-              "feature": {
-                "feature": {
-                  "type": "minecraft:block_column",
-                  "config": {
-                    "layers": [
-                      {
-                        "height": {
-                          "type": "minecraft:weighted_list",
-                          "distribution": [
-                            {
-                              "weight": 8,
-                              "data": 0
-                            },
-                            {
-                              "weight": 2,
-                              "data": 1
-                            },
-                            {
-                              "weight": 1,
-                              "data": 2
-                            }
-                          ]
-                        },
-                        "provider": {
-                          "type": "minecraft:simple_state_provider",
-                          "state": {
-                            "Name": "stormlight_archive:shalebark_bleached"
-                          }
-                        }
-                      },
-                      {
-                        "height": 1,
-                        "provider": {
-                          "type": "minecraft:weighted_state_provider",
-                          "entries": [
-                            {
-                              "weight": 6,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_crust_bleached"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "direction": "up",
-                    "allowed_placement": {
-                      "type": "minecraft:matching_blocks",
-                      "blocks": "minecraft:air"
-                    },
-                    "prioritize_tip": true
-                  }
-                },
-                "placement": [
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:all_of",
-                      "predicates": [
-                        {
-                          "type": "minecraft:matching_blocks",
-                          "blocks": "minecraft:air"
-                        },
-                        {
-                          "type": "minecraft:has_sturdy_face",
-                          "offset": [
-                            0,
-                            -1,
-                            0
-                          ],
-                          "direction": "up"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:not",
-                      "predicate": {
-                        "type": "minecraft:matching_blocks",
-                        "offset": [
-                          0,
-                          -1,
-                          0
-                        ],
-                        "blocks": [
-                          "stormlight_archive:shalebark_bleached",
-                          "stormlight_archive:shalebark_ochre",
-                          "stormlight_archive:shalebark_rose",
-                          "stormlight_archive:shalebark_ember",
-                          "stormlight_archive:shalebark_teal"
-                        ]
-                      }
-                    }
-                  }
-                ]
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_bleached",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1"
+                }
               }
             }
           },
@@ -117,114 +23,14 @@
       {
         "feature": {
           "feature": {
-            "type": "minecraft:random_patch",
+            "type": "stormlight_archive:shalebark",
             "config": {
-              "tries": 10,
-              "xz_spread": 3,
-              "y_spread": 2,
-              "feature": {
-                "feature": {
-                  "type": "minecraft:block_column",
-                  "config": {
-                    "layers": [
-                      {
-                        "height": {
-                          "type": "minecraft:weighted_list",
-                          "distribution": [
-                            {
-                              "weight": 8,
-                              "data": 0
-                            },
-                            {
-                              "weight": 2,
-                              "data": 1
-                            },
-                            {
-                              "weight": 1,
-                              "data": 2
-                            }
-                          ]
-                        },
-                        "provider": {
-                          "type": "minecraft:simple_state_provider",
-                          "state": {
-                            "Name": "stormlight_archive:shalebark_ochre"
-                          }
-                        }
-                      },
-                      {
-                        "height": 1,
-                        "provider": {
-                          "type": "minecraft:weighted_state_provider",
-                          "entries": [
-                            {
-                              "weight": 6,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_crust_ochre"
-                              }
-                            },
-                            {
-                              "weight": 1,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_fan_gold"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "direction": "up",
-                    "allowed_placement": {
-                      "type": "minecraft:matching_blocks",
-                      "blocks": "minecraft:air"
-                    },
-                    "prioritize_tip": true
-                  }
-                },
-                "placement": [
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:all_of",
-                      "predicates": [
-                        {
-                          "type": "minecraft:matching_blocks",
-                          "blocks": "minecraft:air"
-                        },
-                        {
-                          "type": "minecraft:has_sturdy_face",
-                          "offset": [
-                            0,
-                            -1,
-                            0
-                          ],
-                          "direction": "up"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:not",
-                      "predicate": {
-                        "type": "minecraft:matching_blocks",
-                        "offset": [
-                          0,
-                          -1,
-                          0
-                        ],
-                        "blocks": [
-                          "stormlight_archive:shalebark_bleached",
-                          "stormlight_archive:shalebark_ochre",
-                          "stormlight_archive:shalebark_rose",
-                          "stormlight_archive:shalebark_ember",
-                          "stormlight_archive:shalebark_teal"
-                        ]
-                      }
-                    }
-                  }
-                ]
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_ochre",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1"
+                }
               }
             }
           },
@@ -235,114 +41,14 @@
       {
         "feature": {
           "feature": {
-            "type": "minecraft:random_patch",
+            "type": "stormlight_archive:shalebark",
             "config": {
-              "tries": 10,
-              "xz_spread": 3,
-              "y_spread": 2,
-              "feature": {
-                "feature": {
-                  "type": "minecraft:block_column",
-                  "config": {
-                    "layers": [
-                      {
-                        "height": {
-                          "type": "minecraft:weighted_list",
-                          "distribution": [
-                            {
-                              "weight": 8,
-                              "data": 0
-                            },
-                            {
-                              "weight": 2,
-                              "data": 1
-                            },
-                            {
-                              "weight": 1,
-                              "data": 2
-                            }
-                          ]
-                        },
-                        "provider": {
-                          "type": "minecraft:simple_state_provider",
-                          "state": {
-                            "Name": "stormlight_archive:shalebark_rose"
-                          }
-                        }
-                      },
-                      {
-                        "height": 1,
-                        "provider": {
-                          "type": "minecraft:weighted_state_provider",
-                          "entries": [
-                            {
-                              "weight": 6,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_crust_rose"
-                              }
-                            },
-                            {
-                              "weight": 1,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_fan_rose"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "direction": "up",
-                    "allowed_placement": {
-                      "type": "minecraft:matching_blocks",
-                      "blocks": "minecraft:air"
-                    },
-                    "prioritize_tip": true
-                  }
-                },
-                "placement": [
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:all_of",
-                      "predicates": [
-                        {
-                          "type": "minecraft:matching_blocks",
-                          "blocks": "minecraft:air"
-                        },
-                        {
-                          "type": "minecraft:has_sturdy_face",
-                          "offset": [
-                            0,
-                            -1,
-                            0
-                          ],
-                          "direction": "up"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:not",
-                      "predicate": {
-                        "type": "minecraft:matching_blocks",
-                        "offset": [
-                          0,
-                          -1,
-                          0
-                        ],
-                        "blocks": [
-                          "stormlight_archive:shalebark_bleached",
-                          "stormlight_archive:shalebark_ochre",
-                          "stormlight_archive:shalebark_rose",
-                          "stormlight_archive:shalebark_ember",
-                          "stormlight_archive:shalebark_teal"
-                        ]
-                      }
-                    }
-                  }
-                ]
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_rose",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1"
+                }
               }
             }
           },
@@ -353,114 +59,14 @@
       {
         "feature": {
           "feature": {
-            "type": "minecraft:random_patch",
+            "type": "stormlight_archive:shalebark",
             "config": {
-              "tries": 10,
-              "xz_spread": 3,
-              "y_spread": 2,
-              "feature": {
-                "feature": {
-                  "type": "minecraft:block_column",
-                  "config": {
-                    "layers": [
-                      {
-                        "height": {
-                          "type": "minecraft:weighted_list",
-                          "distribution": [
-                            {
-                              "weight": 8,
-                              "data": 0
-                            },
-                            {
-                              "weight": 2,
-                              "data": 1
-                            },
-                            {
-                              "weight": 1,
-                              "data": 2
-                            }
-                          ]
-                        },
-                        "provider": {
-                          "type": "minecraft:simple_state_provider",
-                          "state": {
-                            "Name": "stormlight_archive:shalebark_ember"
-                          }
-                        }
-                      },
-                      {
-                        "height": 1,
-                        "provider": {
-                          "type": "minecraft:weighted_state_provider",
-                          "entries": [
-                            {
-                              "weight": 6,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_crust_ember"
-                              }
-                            },
-                            {
-                              "weight": 1,
-                              "data": {
-                                "Name": "stormlight_archive:shalebark_fan_ember"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "direction": "up",
-                    "allowed_placement": {
-                      "type": "minecraft:matching_blocks",
-                      "blocks": "minecraft:air"
-                    },
-                    "prioritize_tip": true
-                  }
-                },
-                "placement": [
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:all_of",
-                      "predicates": [
-                        {
-                          "type": "minecraft:matching_blocks",
-                          "blocks": "minecraft:air"
-                        },
-                        {
-                          "type": "minecraft:has_sturdy_face",
-                          "offset": [
-                            0,
-                            -1,
-                            0
-                          ],
-                          "direction": "up"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "minecraft:block_predicate_filter",
-                    "predicate": {
-                      "type": "minecraft:not",
-                      "predicate": {
-                        "type": "minecraft:matching_blocks",
-                        "offset": [
-                          0,
-                          -1,
-                          0
-                        ],
-                        "blocks": [
-                          "stormlight_archive:shalebark_bleached",
-                          "stormlight_archive:shalebark_ochre",
-                          "stormlight_archive:shalebark_rose",
-                          "stormlight_archive:shalebark_ember",
-                          "stormlight_archive:shalebark_teal"
-                        ]
-                      }
-                    }
-                  }
-                ]
+              "state": {
+                "Name": "stormlight_archive:shalebark_crust_ember",
+                "Properties": {
+                  "facing": "up",
+                  "shelves": "1"
+                }
               }
             }
           },
@@ -471,114 +77,14 @@
     ],
     "default": {
       "feature": {
-        "type": "minecraft:random_patch",
+        "type": "stormlight_archive:shalebark",
         "config": {
-          "tries": 10,
-          "xz_spread": 3,
-          "y_spread": 2,
-          "feature": {
-            "feature": {
-              "type": "minecraft:block_column",
-              "config": {
-                "layers": [
-                  {
-                    "height": {
-                      "type": "minecraft:weighted_list",
-                      "distribution": [
-                        {
-                          "weight": 8,
-                          "data": 0
-                        },
-                        {
-                          "weight": 2,
-                          "data": 1
-                        },
-                        {
-                          "weight": 1,
-                          "data": 2
-                        }
-                      ]
-                    },
-                    "provider": {
-                      "type": "minecraft:simple_state_provider",
-                      "state": {
-                        "Name": "stormlight_archive:shalebark_teal"
-                      }
-                    }
-                  },
-                  {
-                    "height": 1,
-                    "provider": {
-                      "type": "minecraft:weighted_state_provider",
-                      "entries": [
-                        {
-                          "weight": 6,
-                          "data": {
-                            "Name": "stormlight_archive:shalebark_crust_teal"
-                          }
-                        },
-                        {
-                          "weight": 1,
-                          "data": {
-                            "Name": "stormlight_archive:shalebark_fan_blue"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ],
-                "direction": "up",
-                "allowed_placement": {
-                  "type": "minecraft:matching_blocks",
-                  "blocks": "minecraft:air"
-                },
-                "prioritize_tip": true
-              }
-            },
-            "placement": [
-              {
-                "type": "minecraft:block_predicate_filter",
-                "predicate": {
-                  "type": "minecraft:all_of",
-                  "predicates": [
-                    {
-                      "type": "minecraft:matching_blocks",
-                      "blocks": "minecraft:air"
-                    },
-                    {
-                      "type": "minecraft:has_sturdy_face",
-                      "offset": [
-                        0,
-                        -1,
-                        0
-                      ],
-                      "direction": "up"
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "minecraft:block_predicate_filter",
-                "predicate": {
-                  "type": "minecraft:not",
-                  "predicate": {
-                    "type": "minecraft:matching_blocks",
-                    "offset": [
-                      0,
-                      -1,
-                      0
-                    ],
-                    "blocks": [
-                      "stormlight_archive:shalebark_bleached",
-                      "stormlight_archive:shalebark_ochre",
-                      "stormlight_archive:shalebark_rose",
-                      "stormlight_archive:shalebark_ember",
-                      "stormlight_archive:shalebark_teal"
-                    ]
-                  }
-                }
-              }
-            ]
+          "state": {
+            "Name": "stormlight_archive:shalebark_crust_teal",
+            "Properties": {
+              "facing": "up",
+              "shelves": "1"
+            }
           }
         }
       },

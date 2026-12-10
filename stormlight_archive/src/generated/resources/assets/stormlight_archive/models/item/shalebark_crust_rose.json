@@ -1,3 +1,6 @@
 {
-  "parent": "stormlight_archive:block/shalebark_crust_rose"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stormlight_archive:block/shalebark_shelf_rose"
+  }
 }

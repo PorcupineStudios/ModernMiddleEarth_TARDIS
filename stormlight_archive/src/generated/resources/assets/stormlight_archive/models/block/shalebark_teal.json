@@ -1,7 +1,6 @@
 {
-  "parent": "minecraft:block/cube_column",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "side": "stormlight_archive:block/shalebark_mound_teal",
-    "end": "stormlight_archive:block/shalebark_mound_top_teal"
+    "all": "stormlight_archive:block/shalebark_teal"
   }
 }

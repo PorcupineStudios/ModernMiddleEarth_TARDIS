@@ -1,22 +1,140 @@
 {
   "variants": {
-    "": [
+    "facing=up,shelves=1": [
       {
-        "model": "stormlight_archive:block/shalebark_crust_bleached",
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor1",
         "y": 0
       },
       {
-        "model": "stormlight_archive:block/shalebark_crust_bleached",
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor1",
         "y": 90
       },
       {
-        "model": "stormlight_archive:block/shalebark_crust_bleached",
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor1",
         "y": 180
       },
       {
-        "model": "stormlight_archive:block/shalebark_crust_bleached",
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor1",
         "y": 270
       }
-    ]
+    ],
+    "facing=north,shelves=1": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall1",
+      "y": 0
+    },
+    "facing=east,shelves=1": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall1",
+      "y": 90
+    },
+    "facing=south,shelves=1": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall1",
+      "y": 180
+    },
+    "facing=west,shelves=1": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall1",
+      "y": 270
+    },
+    "facing=up,shelves=2": [
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor2",
+        "y": 270
+      }
+    ],
+    "facing=north,shelves=2": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall2",
+      "y": 0
+    },
+    "facing=east,shelves=2": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall2",
+      "y": 90
+    },
+    "facing=south,shelves=2": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall2",
+      "y": 180
+    },
+    "facing=west,shelves=2": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall2",
+      "y": 270
+    },
+    "facing=up,shelves=3": [
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor3",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor3",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor3",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor3",
+        "y": 270
+      }
+    ],
+    "facing=north,shelves=3": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall3",
+      "y": 0
+    },
+    "facing=east,shelves=3": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall3",
+      "y": 90
+    },
+    "facing=south,shelves=3": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall3",
+      "y": 180
+    },
+    "facing=west,shelves=3": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall3",
+      "y": 270
+    },
+    "facing=up,shelves=4": [
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor4",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor4",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor4",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/shalebark_crust_bleached_floor4",
+        "y": 270
+      }
+    ],
+    "facing=north,shelves=4": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall4",
+      "y": 0
+    },
+    "facing=east,shelves=4": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall4",
+      "y": 90
+    },
+    "facing=south,shelves=4": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall4",
+      "y": 180
+    },
+    "facing=west,shelves=4": {
+      "model": "stormlight_archive:block/shalebark_crust_bleached_wall4",
+      "y": 270
+    }
   }
 }

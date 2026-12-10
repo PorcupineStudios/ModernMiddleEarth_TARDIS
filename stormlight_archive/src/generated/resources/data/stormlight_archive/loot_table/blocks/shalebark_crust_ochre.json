@@ -6,7 +6,51 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stormlight_archive:shalebark_crust_ochre"
+          "name": "stormlight_archive:shalebark_crust_ochre",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stormlight_archive:shalebark_crust_ochre",
+                  "properties": {
+                    "shelves": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 3,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stormlight_archive:shalebark_crust_ochre",
+                  "properties": {
+                    "shelves": "3"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 4,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stormlight_archive:shalebark_crust_ochre",
+                  "properties": {
+                    "shelves": "4"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

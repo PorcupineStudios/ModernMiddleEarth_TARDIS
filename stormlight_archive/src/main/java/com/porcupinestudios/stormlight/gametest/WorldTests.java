@@ -381,6 +381,57 @@ public final class WorldTests {
     }
 
     /**
+     * Shalebark places like a sea pickle (Aaron 2026-12-09): clicking a rock side hangs a shelf pointing out of it,
+     * clicking the top sets a low clump, clicking the same shalebark again adds shelves up to four, never under a
+     * ceiling; it drops when its rock goes, and drops one item per shelf.
+     */
+    @GameTest(template = "empty")
+    public static void shalebarkStacksLikeSeaPickles(GameTestHelper helper) {
+        var block = SAContent.SHALEBARK_CRUSTS.get(0).get();
+        var item = new net.minecraft.world.item.ItemStack(block.asItem(), 8);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        BlockPos rock = new BlockPos(2, 2, 2);
+        helper.setBlock(rock, Blocks.STONE);
+        java.util.function.BiFunction<BlockPos, net.minecraft.core.Direction, net.minecraft.world.InteractionResult> click =
+                (on, face) -> {
+                    BlockPos abs = helper.absolutePos(on);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs)
+                            .relative(face, 0.5), face, abs, false);
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item);
+                    return item.useOn(new net.minecraft.world.item.context.UseOnContext(player,
+                            net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+                };
+        var F = com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.FACING;
+        var N = com.porcupinestudios.stormlight.block.ShalebarkCrustBlock.SHELVES;
+        // on the north side of the rock: a shelf pointing north
+        click.apply(rock, net.minecraft.core.Direction.NORTH);
+        BlockPos wall = rock.north();
+        helper.assertBlockProperty(wall, F, net.minecraft.core.Direction.NORTH);
+        helper.assertBlockProperty(wall, N, 1);
+        // clicking it again adds shelves, up to four
+        for (int i = 0; i < 4; i++) {
+            click.apply(wall, net.minecraft.core.Direction.NORTH);
+        }
+        helper.assertBlockProperty(wall, N, 4);
+        helper.assertBlockProperty(wall, F, net.minecraft.core.Direction.NORTH);
+        // on top: a low clump
+        click.apply(rock, net.minecraft.core.Direction.UP);
+        helper.assertBlockProperty(rock.above(), F, net.minecraft.core.Direction.UP);
+        // under the rock: nothing
+        click.apply(rock, net.minecraft.core.Direction.DOWN);
+        helper.assertBlockNotPresent(block, rock.below());
+        // four shelves drop four
+        var drops = net.minecraft.world.level.block.Block.getDrops(helper.getBlockState(wall), helper.getLevel(),
+                helper.absolutePos(wall), null);
+        helper.assertTrue(drops.size() == 1 && drops.get(0).getCount() == 4, "four shelves dropped " + drops);
+        // the rock goes, and so does all the shalebark on it
+        helper.setBlock(rock, Blocks.AIR);
+        helper.assertBlockNotPresent(block, wall);
+        helper.assertBlockNotPresent(block, rock.above());
+        helper.succeed();
+    }
+
+    /**
      * The map: what the server sends goes over the wire and back unchanged (the Shattered Plains overlay too, and only
      * once per world), and the map's teleport refuses a player who isn't on Roshar or in Shadesmar.
      */

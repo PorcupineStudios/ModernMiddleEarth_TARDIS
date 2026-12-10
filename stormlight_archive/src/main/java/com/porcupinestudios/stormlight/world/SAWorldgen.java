@@ -14,6 +14,8 @@ public final class SAWorldgen {
             DeferredRegister.create(Registries.BIOME_SOURCE, StormlightArchive.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS =
             DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, StormlightArchive.MOD_ID);
 
     static {
         BIOME_SOURCES.register("roshar", () -> MapBiomes.Roshar.CODEC);
@@ -21,6 +23,7 @@ public final class SAWorldgen {
         DENSITY_FUNCTIONS.register("map_terrain", () -> MapTerrain.MAP_CODEC);
         DENSITY_FUNCTIONS.register("roshar_density", () -> RosharDensity.MAP_CODEC);
         DENSITY_FUNCTIONS.register("plains_support", () -> PlainsSupport.MAP_CODEC);
+        FEATURES.register("shalebark", ShalebarkFeature::new);
     }
 
     private SAWorldgen() {
@@ -29,5 +32,6 @@ public final class SAWorldgen {
     public static void register(IEventBus modBus) {
         BIOME_SOURCES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
+        FEATURES.register(modBus);
     }
 }

@@ -291,7 +291,7 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "block.stormlight_archive.dried_crem": "Dried Crem",
         "block.stormlight_archive.vinebud": "Vinebud", "block.stormlight_archive.prickletac_stem": "Prickletac Stem",
         "block.stormlight_archive.prickletac_spines": "Prickletac Spines",
-        **{f"block.{NS}.shalebark_crust_{c}": f"{c.title()} Shalebark Crust" for c in ("bleached", "ochre", "rose", "ember", "teal")}, "block.stormlight_archive.hardened_crem": "Hardened Crem", "block.stormlight_archive.rockbud": "Rockbud",
+        **{f"block.{NS}.shalebark_crust_{c}": f"{c.title()} Shalebark" for c in ("bleached", "ochre", "rose", "ember", "teal")}, "block.stormlight_archive.hardened_crem": "Hardened Crem", "block.stormlight_archive.rockbud": "Rockbud",
         "block.stormlight_archive.beads": "Shadesmar Beads"}
 SKY_R, FOG_R = (122, 168, 214), (196, 206, 214)
 
@@ -327,6 +327,13 @@ rare_surface = lambda chance: [{"type": "minecraft:rarity_filter", "chance": cha
 in_depth = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
                       {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
                        "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}}, {"type": "minecraft:biome"}]
+# down from the surface, into the walls under it (plateau sides, chasm walls), for features that look for walls
+on_walls = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                      {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform",
+                       "min_inclusive": -16, "max_inclusive": 2}},     # an offset can't pass 16, so two of them: to -32
+                      {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform",
+                       "min_inclusive": -16, "max_inclusive": 0}}, {"type": "minecraft:biome"}]
 ROCKBUD = state(f"{NS}:rockbud")
 STONEGRASS = state(f"{NS}:stonegrass")
 VINEBUD = state(f"{NS}:vinebud", {"half": "lower"})
@@ -351,24 +358,13 @@ def stonegrass_tier(share):
 # shalebark colours: (crust colour, its fan or None, share of clusters)
 SHALEBARK_KINDS = [("bleached", None, 0.3), ("ochre", "gold", 0.25), ("rose", "rose", 0.2), ("ember", "ember", 0.15),
                    ("teal", "blue", 0.1)]
-NOT_ON_SHALEBARK = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:not", "predicate": {
-    "type": "minecraft:matching_blocks", "offset": [0, -1, 0],
-    "blocks": [f"{NS}:shalebark_{c}" for c in ("bleached", "ochre", "rose", "ember", "teal")]}}}
-def shalebark_clusters(tries=20):
-    """One cluster of shalebark crusts (and a few fans) in one colour, the colour picked by share."""
+def shalebark_clusters():
+    """One patch of shalebark in one colour, the colour picked by share: shelves hung on any rock side in reach,
+    now and then a low clump on top (the stormlight_archive:shalebark feature, world/ShalebarkFeature)."""
     def one(c, fan):
-        crust = state(f"{NS}:shalebark_crust_{c}")
-        provider = weighted([(crust, 6)] + ([(state(f"{NS}:shalebark_fan_{fan}"), 1)] if fan else []))
-        # a column: 0-2 mound blocks (mostly none near the edge of a patch), always capped with a crust
-        column = {"type": "minecraft:block_column", "config": {"layers": [
-            {"height": {"type": "minecraft:weighted_list", "distribution": [{"weight": 8, "data": 0}, {"weight": 2, "data": 1},
-                                                                             {"weight": 1, "data": 2}]},
-             "provider": simple(state(f"{NS}:shalebark_{c}"))},
-            {"height": 1, "provider": provider}],
-            "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
-            "prioritize_tip": True}}
-        return {"feature": {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": 3, "y_spread": 2,
-            "feature": {"feature": column, "placement": [SOLID_BELOW, NOT_ON_SHALEBARK]}}}, "placement": []}
+        return {"feature": {"type": f"{NS}:shalebark", "config": {"state": state(f"{NS}:shalebark_crust_{c}",
+                                                                                 {"facing": "up", "shelves": "1"})}},
+                "placement": []}
     left, entries = 1.0, []
     for c, fan, share in SHALEBARK_KINDS[:-1]:
         entries.append({"feature": one(c, fan), "chance": round(share / left, 3)})
@@ -396,10 +392,10 @@ F = {
     "crem_drifts": feature("crem_drifts", patch(CREM_LAYERS, 40, 6, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(3)),
     "crem_drifts_thick": feature("crem_drifts_thick", patch(CREM_LAYERS, 64, 7, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(8)),
     "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
-    # shalebark (reworked 2026-12-09): the stony plant grows in low crusts of stacked plates, a fan or two among them;
+    # shalebark (reworked 2026-12-09, Aaron: like sea pickles, mostly on the sides): shelves on chasm and plateau walls;
     # each cluster one muted colour, so a plateau reads as patches of growth, not confetti
-    "shalebark_clusters": feature("shalebark_clusters", shalebark_clusters(), on_surface(4)),
-    "shalebark_sparse": feature("shalebark_sparse", shalebark_clusters(10), rare_surface(2)),
+    "shalebark_clusters": feature("shalebark_clusters", shalebark_clusters(), on_walls(10)),
+    "shalebark_sparse": feature("shalebark_sparse", shalebark_clusters(), on_walls(2)),
     "azish_scrub": feature("azish_scrub", patch(weighted([(state(f"{NS}:azish_scrub"), 5), (state(f"{NS}:dead_prickletac"), 1)]),
                                                 24, 6, state(f"{NS}:azish_scrub")), on_surface(2)),
     "azish_boulders": feature("azish_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:azish_stone")}}, rare_surface(8)),
@@ -949,22 +945,36 @@ for half in ("bottom", "top"):
 state("vinebud", {"half=lower": {"model": f"{NS}:block/vinebud_bottom"}, "half=upper": {"model": f"{NS}:block/vinebud_top"}})
 write(os.path.join(ASSETS, "models", "item", "vinebud.json"),
       {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/vinebud_top"}})
-# shalebark crusts (redrawn 2026-12-09 from the book art Aaron shared): thin rounded shelves with fringed rims,
-# overlapping like shingles; the round shape and the fringe are in the textures (cutout), so the boxes don't show
-SHELVES = [([0.5, 0, 1.5], [12.5, 1.5, 13.5]), ([4, 2, 3], [15.5, 3.5, 14.5]), ([1.5, 4, 6], [10.5, 5.5, 15]),
-           ([7, 6, 1], [14, 7.5, 8])]
+# shalebark (Aaron 2026-12-09: like sea pickles, 1-4 to a block, mainly on the sides, a low version on top): thin
+# rounded shelves with fringed rims; the round outline and the fringe are in the textures (cutout). A wall shelf uses
+# the outer half of the disc, so it's round at the front and flat against the rock.
+WALL_SHELVES = {1: [(1, 15, 6, 10)], 2: [(0, 12, 9, 9), (4, 16, 3, 11)], 3: [(0, 11, 11, 8), (5, 16, 7, 10), (1, 13, 2, 11)],
+                4: [(0, 10, 12, 8), (7, 16, 10, 8), (2, 14, 6, 11), (0, 12, 1, 9)]}    # (x from, x to, y, depth)
+FLOOR_SHELVES = [([3, 0, 3], [13, 1.5, 13]), ([7, 1, 1], [15, 2.5, 9]), ([1, 2, 7], [9, 3.5, 15]), ([5, 3, 5], [12, 4.5, 12])]
 for c, _, _ in SHALEBARK_KINDS:
-    top, edge = f"{NS}:block/shalebark_shelf_{c}", f"{NS}:block/shalebark_shelf_edge_{c}"
-    def shelf(a, b):
-        faces = {d: {"texture": "#edge", "uv": [0, 0, 16, 2]} for d in ("north", "south", "east", "west")}
-        faces["up"] = {"texture": "#top"}
-        faces["down"] = {"texture": "#top", **({"cullface": "down"} if a[1] == 0 else {})}
-        return {"from": a, "to": b, "faces": faces}
-    model(f"shalebark_crust_{c}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-                                   "textures": {"top": top, "edge": edge, "particle": top},
-                                   "elements": [shelf(a, b) for a, b in SHELVES]})
-    state(f"shalebark_crust_{c}", {"": [{"model": f"{NS}:block/shalebark_crust_{c}", "y": y} for y in (0, 90, 180, 270)]})
-    item(f"shalebark_crust_{c}")
+    sbtex = {"top": f"{NS}:block/shalebark_shelf_{c}", "edge": f"{NS}:block/shalebark_shelf_edge_{c}",
+           "particle": f"{NS}:block/shalebark_shelf_{c}"}
+    edge = {"texture": "#edge", "uv": [0, 0, 16, 2]}
+    for n in range(1, 5):
+        wall = [{"from": [x0, y, 16 - d], "to": [x1, y + 2, 16], "faces": {
+                    "up": {"texture": "#top", "uv": [0, 0, 16, 8]}, "down": {"texture": "#top", "uv": [0, 8, 16, 0]},
+                    "north": edge, "east": {"texture": "#edge", "uv": [4, 0, 12, 2]},
+                    "west": {"texture": "#edge", "uv": [4, 0, 12, 2]}}} for x0, x1, y, d in WALL_SHELVES[n]]
+        model(f"shalebark_crust_{c}_wall{n}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                                               "ambientocclusion": False, "textures": sbtex, "elements": wall})
+        floor = [{"from": a, "to": b, "faces": {"up": {"texture": "#top"},
+                    "down": {"texture": "#top", **({"cullface": "down"} if a[1] == 0 else {})},
+                    **{d: edge for d in ("north", "south", "east", "west")}}} for a, b in FLOOR_SHELVES[:n]]
+        model(f"shalebark_crust_{c}_floor{n}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                                                "textures": sbtex, "elements": floor})
+    variants = {}
+    for n in range(1, 5):
+        variants[f"facing=up,shelves={n}"] = [{"model": f"{NS}:block/shalebark_crust_{c}_floor{n}", "y": y} for y in (0, 90, 180, 270)]
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            variants[f"facing={f},shelves={n}"] = {"model": f"{NS}:block/shalebark_crust_{c}_wall{n}", "y": y}
+    state(f"shalebark_crust_{c}", variants)
+    write(os.path.join(ASSETS, "models", "item", f"shalebark_crust_{c}.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shalebark_shelf_{c}"}})
 model("prickletac_stem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/prickletac_stem"}})
 state("prickletac_stem", {"": {"model": f"{NS}:block/prickletac_stem"}})
 item("prickletac_stem")
@@ -1034,11 +1044,18 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale"]})
 # the original blocks drop themselves too
-for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines") \
-        + tuple(f"shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS):
+for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# shalebark drops one item per shelf, like sea pickles
+for c, _, _ in SHALEBARK_KINDS:
+    sb = f"{NS}:shalebark_crust_{c}"
+    write(os.path.join(DATA, "loot_table", "blocks", f"shalebark_crust_{c}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": sb, "functions": [
+            {"function": "minecraft:set_count", "count": n, "add": False, "conditions": [
+                {"condition": "minecraft:block_state_property", "block": sb, "properties": {"shelves": str(n)}}]}
+            for n in range(2, 5)]}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 # stonegrass, like grass, only with shears or silk touch; a vinebud drops one item, from its lower half
 SHEARS_OR_SILK = {"condition": "minecraft:any_of", "terms": [
     {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
@@ -1062,7 +1079,7 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n in THIRD_PARTY})
 # ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)
-# Dark rounded plates with pale fringed rims, overlapping like shingles; walls of them build mounds and terraces.
+# Dark rounded plates with pale fringed rims, like bracket fungus on the rock.
 # Wild colours stay muted (the bright reds and blues are garden kinds); each kind keeps its hue in the rim and ribs.
 def _sb_cols(c):
     lo, mid, hi = (np.array(v, float) for v in RAMPS[f"sb_{c}"])
@@ -1099,47 +1116,9 @@ def shelf_edge(c, seed):
         if r.random() < keep * 0.9:
             out[1, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
     return out
-def mound_side(c, seed):
-    """A wall of shelves: rows of dark scallops, each with a pale bristly underside, each row offset, gaps in shadow."""
-    r = np.random.default_rng(seed)
-    plate, mid, hi = _sb_cols(c)
-    out = np.zeros((16, 16, 3)) + plate * 0.75               # the shadow between rows
-    for row in range(4):
-        y0, off = row * 4, (row % 2) * 4 + int(r.integers(0, 2))
-        for x in range(16):
-            u = ((x + off) % 8 + 0.5) / 8                       # position across one scallop
-            low = y0 + int(round(1.6 + 1.4 * np.sin(u * np.pi)))  # each plate's rim hangs lowest in its middle
-            top = y0 + (0 if 0.15 < u < 0.85 else 1)
-            for yy in range(top, low):
-                out[yy % 16, x] = plate * (1.12 - 0.06 * (yy - y0)) + r.normal(0, 5)
-            if r.random() < 0.9:
-                out[low % 16, x] = hi * 0.45 + mid * 0.25 + plate * 0.3 + r.normal(0, 8)
-    return out
-def mound_top(c, seed):
-    """A mound from above: overlapping discs, each dark with a pale rim, the later ones over the earlier (tiles)."""
-    r = np.random.default_rng(seed)
-    plate, mid, hi = _sb_cols(c)
-    out = np.zeros((16, 16, 3)) + plate * 0.75
-    y, x = np.mgrid[0:16, 0:16] + 0.5
-    for _ in range(6):
-        cx, cy, rr = r.uniform(0, 16), r.uniform(0, 16), r.uniform(3.5, 6)
-        ddx, ddy = (x - cx + 8) % 16 - 8, (y - cy + 8) % 16 - 8
-        d = np.hypot(ddx, ddy) / rr
-        out[d < 1] = hi * 0.45 + mid * 0.25 + plate * 0.3
-        inner = d < 0.8
-        out[inner] = plate * (1 + 0.08 * np.cos(np.arctan2(ddy, ddx) * 7))[inner][:, None]
-    out += r.normal(0, 4, (16, 16, 1))
-    return out
 for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
     save_rgba(f"shalebark_shelf_{c}", shelf_top(c, 3100 + i))
     save_rgba(f"shalebark_shelf_edge_{c}", shelf_edge(c, 3200 + i))
-    save(f"shalebark_mound_{c}", mound_side(c, 3300 + i))
-    save(f"shalebark_mound_top_{c}", mound_top(c, 3400 + i))
-    # the old full blocks become the mound: shingled sides, overlapping plates on top
-    model(f"shalebark_{c}", {"parent": "minecraft:block/cube_column",
-                             "textures": {"side": f"{NS}:block/shalebark_mound_{c}", "end": f"{NS}:block/shalebark_mound_top_{c}"}})
-    state(f"shalebark_{c}", {"": [{"model": f"{NS}:block/shalebark_{c}", "y": y} for y in (0, 90, 180, 270)]})
-    lang[f"block.{NS}.shalebark_{c}"] = f"{c.title()} Shalebark Mound"
 # ------------------------------------------------------------------ the map screen (client/MapScreen)
 # the painted maps (our own renders, no labels baked in) and the labels drawn over them, in each map's own pixels
 MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")
