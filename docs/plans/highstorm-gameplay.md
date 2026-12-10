@@ -82,8 +82,11 @@ open sky above. Then:
   players.
 
 ### Damage
-**Built:** `wall_damage` 2 every 30 ticks at the wall; `storm_damage` 1 every 80 ticks after; creative and
-spectators are not hurt.
+**Built:** `wall_damage` 1 every 22 ticks at the wall; `storm_damage` 1 every 40 ticks after (scaled by
+exposure and intensity), plus debris; creative and spectators are not hurt. Timed 2026-12-10 on a flat stone strip
+(`devscripts/highstorm_strip.txt`, logs health every 2 s): unarmoured, standing in the open, no regeneration, death
+about 28 s after the wall arrives (about 18 s riding the wall, the rest in the storm's body). Runs vary a few seconds
+with how long the wind keeps the player in the wall.
 
 **Proposals:**
 - **Real debris.** Make the debris things you can see coming: occasional thrown rocks, branches and crem clods (a

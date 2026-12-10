@@ -74,6 +74,9 @@ final class DevScript {
                         });
                     }
                 }
+                case "health" -> StormlightArchive.LOG.info("[devscript] health {} at {} {} {}, wall {}", // a sample
+                        mc.player.getHealth(), Math.round(mc.player.getX()), Math.round(mc.player.getY()),
+                        Math.round(mc.player.getZ()), com.porcupinestudios.ringbearer.api.client.ClientWeather.wall());
                 case "bolt" -> HighstormSky.devStrike(); // a flash and bolt in the highstorm's wall now
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
