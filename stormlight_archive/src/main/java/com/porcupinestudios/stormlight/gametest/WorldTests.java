@@ -218,7 +218,8 @@ public final class WorldTests {
         for (int i = 0; i < 40; i++) {
             int x = (int) (map.seamX() + (long) i * 6551 % map.circumference());
             int z = (i * 97 % 400 - 200) * map.blocksPerPixel();
-            double expected = Math.max(map.surfaceAt(x, z), map.seaLevel());
+            double expected = Math.max(Math.max(map.surfaceAt(x, z), map.seaLevel()),
+                    com.porcupinestudios.stormlight.world.RosharRivers.get().fluidLevel(x, z));
             int top = roshar.surface(x, z);
             helper.assertTrue(Math.abs(top - expected) < 3, "ground at " + x + ", " + z + " is y " + top
                     + ", the map says " + expected);
@@ -229,16 +230,68 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /**
+     * Phase 2, rivers: in the real generator a river's reaches above sea level are still water at their level, at
+     * least 3 deep, with air above, and a weir is rock up to the water above it (beside its spillway).
+     */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void riversAreStillDeepWater(GameTestHelper helper) {
+        Gen roshar = gen(helper, "roshar");
+        com.porcupinestudios.stormlight.world.RosharRivers rivers =
+                com.porcupinestudios.stormlight.world.RosharRivers.get();
+        int reaches = 0, weirs = 0;
+        for (int r = 0; r < rivers.count() && (reaches < 12 || weirs < 6); r += 3) {
+            double[] steps = rivers.weirs(r);
+            int[] levels = rivers.reaches(r);
+            for (int k = 0; k < steps.length; k++) {
+                // the middle of the reach below weir k, and the middle of the weir
+                double end = k + 1 < steps.length ? steps[k + 1] : rivers.length(r);
+                double[] mid = rivers.at(r, (steps[k] + 16 + end) / 2);
+                int level = levels[k + 1];
+                int x = (int) Math.floor(mid[0]), z = (int) Math.floor(mid[1]);
+                if (level > 63 && rivers.fluidLevel(x, z) == level) {
+                    helper.assertTrue(roshar.at(x, level - 1, z).is(Blocks.WATER), "no water at the top of the reach at "
+                            + x + ", " + (level - 1) + ", " + z);
+                    helper.assertTrue(roshar.at(x, level - 3, z).is(Blocks.WATER), "reach under 3 deep at " + x + ", " + z);
+                    helper.assertTrue(roshar.at(x, level, z).isAir(), "no air over the reach at " + x + ", " + level + ", " + z);
+                    reaches++;
+                }
+                // beside the spillway down the weir's middle
+                double[] weir = rivers.at(r, steps[k] + 8);
+                double[] a = rivers.at(r, steps[k] + 4), b = rivers.at(r, steps[k] + 12);
+                double len = Math.max(1e-6, Math.hypot(b[0] - a[0], b[1] - a[1])), off = weir[2] / 2 - 2;
+                int wx = (int) Math.floor(weir[0] - (b[1] - a[1]) / len * off);
+                int wz = (int) Math.floor(weir[1] + (b[0] - a[0]) / len * off);
+                helper.assertTrue(!roshar.at(wx, levels[k] - 1, wz).isAir() && !roshar.at(wx, levels[k] - 1, wz).is(Blocks.WATER),
+                        "weir at " + wx + ", " + wz + " is not rock up to " + levels[k]);
+                weirs++;
+            }
+        }
+        helper.assertTrue(reaches >= 12 && weirs >= 6, "checked " + reaches + " reaches, " + weirs + " weirs");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void shadesmarHasBeadSeasOverRoshar(GameTestHelper helper) {
         Gen shadesmar = gen(helper, "shadesmar");
         ShadesmarMap sm = ShadesmarMap.get();
-        double[] s = sm.toShadesmarMap(RosharMap.get().mapX(0), RosharMap.get().mapZ(0)); // over Kholinar
-        int x = (int) sm.blockX(s[0]);
-        int z = (int) sm.blockZ(s[1]);
+        // over the land round Kholinar (Kholinar itself is on a river, and rivers are obsidian causeways there)
+        int x = 0, z = 0;
+        search:
+        for (int d = 1024; d <= 4096; d += 512) {
+            for (int k = 0; k < 8; k++) {
+                double[] s = sm.toShadesmarMap(RosharMap.get().mapX(Math.cos(k * Math.PI / 4) * d),
+                        RosharMap.get().mapZ(Math.sin(k * Math.PI / 4) * d));
+                x = (int) sm.blockX(s[0]);
+                z = (int) sm.blockZ(s[1]);
+                if (sm.entries().get(sm.biomeIndexAt(x, z)).beads()) {
+                    break search;
+                }
+            }
+        }
         helper.assertTrue(shadesmar.at(x, 62, z).is(SAContent.BEADS.get()),
-                "no beads over Kholinar: " + shadesmar.at(x, 62, z));
-        helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar are not at the bead line");
+                "no beads over the land round Kholinar: " + shadesmar.at(x, 62, z));
+        helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar's land are not at the bead line");
         // over the far ocean: obsidian ground above the bead line
         double[] o = sm.toShadesmarMap((RosharMap.get().mapX(0) + RosharMap.get().width() / 2.0)
                 % RosharMap.get().width(), RosharMap.get().mapZ(0));

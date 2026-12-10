@@ -30,7 +30,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:stonegrass_sparse",
       "stormlight_archive:azish_scrub"

@@ -14,7 +14,7 @@ there). Never add a texture without its licence and author.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
@@ -42,6 +42,12 @@ there). Never add a texture without its licence and author.
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
   every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
   `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.
+- **Rivers** (`RosharRivers`, from `roshar_rivers.json`): navigable for boats (Create's too): flat reaches of still
+  water from the sea up, a rock weir with a waterfall between reaches where the land climbs (a lock site), 16 to 96
+  wide, 4 to 10 deep, round the Shattered Plains, one through every inland city. The land surface is cut by them
+  (`RosharMap.landSurfaceAt`); their water above sea level comes from `RiverFluidPicker`. Numbers: `rivers` in
+  `roshar_map.json`; design: the roadmap's Rivers section. Checked by `RiversTest` (no water against air) and the
+  GameTest `riversAreStillDeepWater`. Film: `devscripts/river_shots.txt`.
 - **Shattered Plains** (`ShatteredPlains`): seeded chasms between plateaus of many heights and kinds, with overhangs,
   strata, slot canyons, bridges, tilted slabs and spires. Chasms are 32 to 44 deep, and climb to the land round the
   plains at the rim as walkable paths in. No rock floats: `LooseRock` (density function `plains_support`, in Roshar's
@@ -86,5 +92,5 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)
-Stonegrass tufts and their retraction renderer, crem deposition, highstorms, rivers carved from `roshar_rivers.png`,
+Stonegrass tufts and their retraction renderer, crem deposition, highstorms,
 more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.

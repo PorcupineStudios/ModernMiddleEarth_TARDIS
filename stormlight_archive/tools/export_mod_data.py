@@ -26,6 +26,19 @@ meta = json.load(open(os.path.join(GD, "roshar_globe.json")))
 BLOCKS_PER_PIXEL = 64
 SEA = 63
 HV = 24
+# Rivers (world/RosharRivers.java), carved for boats: each river is flat reaches of still water, a rock weir between
+# two reaches (a lock site) where the land climbs more than max_cut above the water. Blocks unless noted.
+RIVERS = {"_comment": "Channel: width from roshar_rivers.json x width_scale, depth = width x depth_per_width within "
+                      "depth; under-water side ramps of up to side_ramp; a shore shelf one block above the water; then "
+                      "valley sides rising valley_slope blocks out per block up (at most max_valley wide) to the land. "
+                      "Reaches: the water stays level upstream until the banks stand max_cut above it, then a weir "
+                      "weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. "
+                      "levee: how far from the channel banks are raised to the water where the land is lower. "
+                      "spill_width: the spillway down a weir's middle, a block below the upper water, from which it "
+                      "falls to the reach below (feature stormlight_archive:river_spill).",
+          "file": "roshar_rivers.json", "width_scale": 1.0, "depth_per_width": 0.2, "depth": [4, 10],
+          "side_ramp": 4, "shore": 2, "valley_slope": 2.0, "max_valley": 64, "max_cut": 24, "step_cut": 4,
+          "weir_length": 16, "min_reach": 48, "levee": 10, "spill_width": 6}
 
 def write(path, obj, compact=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -233,6 +246,9 @@ shutil.copy(os.path.join(GD, "roshar_biomes.png"), os.path.join(mapdir, "roshar_
 shutil.copy(os.path.join(GD, "roshar_height.png"), os.path.join(mapdir, "roshar_height.png"))
 shutil.copy(os.path.join(SD, "shadesmar_biomes_warped.png"), os.path.join(mapdir, "shadesmar_biomes.png"))
 shutil.copy(os.path.join(SD, "shadesmar_warp.bin"), os.path.join(mapdir, "shadesmar_warp.bin"))
+write(os.path.join(mapdir, "roshar_rivers.json"), {"_comment": "Written by stormlight_archive/tools/export_mod_data.py "
+      "from roshar_globe_gen.py's river network. " + meta["river_network"]["_comment"],
+      "rivers": meta["river_network"]["rivers"]})
 kholinar = next(w for w in meta["waypoints"] if w["id"] == "kholinar")
 narak = next(w for w in meta["waypoints"] if w["id"] == "narak")
 # the plains' radius: how far the painted biome reaches from Narak (95th percentile), in blocks
@@ -272,6 +288,7 @@ write(os.path.join(mapdir, "roshar_map.json"), {
                   {"biome": f"{NS}:shattered_plains_rockbud_fields", "weight": 25},
                   {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
                   {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
+    "rivers": RIVERS,
     "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
                   "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend},
 })
@@ -454,12 +471,14 @@ PLAINS_FEATURES = {
     "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
     "frostlands": steps(local=[F["shale_boulders"]], veg=[F["rockbuds_sparse"]]),
 }
+RIVER_SPILL = feature("river_spill", {"type": f"{NS}:river_spill", "config": {}}, [])
 def with_stonegrass(b):
     """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
     out = [list(x) for x in (PLAINS_FEATURES.get(b) or steps())]
     tier = stonegrass_tier(GROUND.get(b, (None, 0))[1])
     if tier:
         out[9].insert(0, F[tier])
+    out[8].append(RIVER_SPILL)       # every Roshar biome: the weirs' falls (rivers never cross the plains, harmless)
     return out if any(out) else None
 for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)

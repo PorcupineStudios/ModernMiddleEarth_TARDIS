@@ -333,10 +333,22 @@ hgt[water] = 0
 hgt = hgt.astype(f32)
 
 # ------------------------------------------------------------------ rivers
+CITIES = {"kholinar", "urithiru", "narak", "thaylen-city", "kharbranth", "vedenar", "azimir",
+          "rall-elorim", "kurth", "panatham", "revolar", "hearthstone", "sesemalex-dar", "yeddaw",
+          "rathalas", "karanak", "dumadari", "kasitor", "icewater"}
+
+# Rivers are for travel: Create's boats and ships should get from the sea to the inland cities. So the network
+#  - routes round the Shattered Plains (the chasms take the plains' water; rivers through them would be cut),
+#  - gives every inland city a river of its own down to the sea (a city's people, wells and drains add to the flow,
+#    so a river starts at the city at the latest),
+#  - keeps tributaries joined: a tributary ends exactly on its parent's line, so boats can turn into it,
+#  - carries a width in blocks for the mod (16 for the smallest, up to 96 at the big mouths); the mod carves each
+#    river as flat reaches with rock weirs between them (lock sites), so water stays still and navigable.
 F = 4
 Hc, Wc = H // F, W // F
 hc = nd.gaussian_filter(hgt, 2, mode="wrap")[:Hc * F:F, :Wc * F:F].astype(np.float64)
 wc = water[:Hc * F:F, :Wc * F:F] | ice_sheet[:Hc * F:F, :Wc * F:F]
+plc = nd.binary_dilation(plains[:Hc * F:F, :Wc * F:F], iterations=2)   # with a margin: the plains' rim stays dry
 hc += np.random.default_rng(SEED + 50).random(hc.shape) * 1e-3
 # rain: highstorms dump more water the further east (nearer the Origin); Shinovar keeps gentle rain
 wx0, _ = P(256, 262); wx1, _ = P(866, 300)
@@ -344,10 +356,21 @@ colx = np.arange(Wc) * F
 rain = np.clip(0.6 + 0.8 * (colx - wx0) / (wx1 - wx0), 0.6, 1.4)[None, :].repeat(Hc, 0)
 shin = (biome[:Hc * F:F, :Wc * F:F] == BID["shinovar"])
 rain[shin] = 1.0
+rain[plc] = 0
+T = 190.0
+CITY_BOOST = 1.05 * T          # enough that a river always starts at an inland city
+river_cities = []
+for l in locs:
+    if l.get("shadesmar") or not (l.get("cityDot") or l["id"] in CITIES):
+        continue
+    cx, cy = P(l["coordinates"]["x"], l["coordinates"]["y"])
+    iy, ix = int(cy) // F, int(cx) // F % Wc
+    if 0 <= iy < Hc and not wc[iy, ix] and not plc[iy, ix] and dist_in[int(cy), int(cx) % W] > 10 * UNIT:
+        river_cities.append((l["id"], iy, ix, cx, cy))
 
 rec = np.full(Hc * Wc, -1, np.int64)
 filled = np.where(wc, 0.0, np.inf)
-seen = wc.copy()
+seen = wc | plc
 heap = []
 NB = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 border = wc & ~nd.binary_erosion(wc, structure=np.ones((3, 3)), border_value=1)
@@ -367,19 +390,21 @@ while heap:
             rec[ny * Wc + nx] = yv * Wc + xv
             heapq.heappush(heap, (hf, ny, nx))
 acc = rain.ravel().astype(np.float64).copy()
+for _, iy, ix, _, _ in river_cities:
+    acc[iy * Wc + ix] += CITY_BOOST
 acc[wc.ravel()] = 0
 for c in reversed(order):
     r = rec[c]
     if r >= 0:
         acc[r] += acc[c]
-T = 190.0
-isriv = (acc > T) & ~wc.ravel() & ~(plains[:Hc * F:F, :Wc * F:F].ravel())
+isriv = (acc > T) & ~wc.ravel() & ~plc.ravel()
 up_count = np.zeros(Hc * Wc, np.int32)
 riv_idx = np.nonzero(isriv)[0]
 np.add.at(up_count, rec[riv_idx][rec[riv_idx] >= 0], 1)
 sources = [c for c in riv_idx if up_count[c] == 0]
-visited = np.zeros(Hc * Wc, bool)
-rivers = []
+owner = np.full(Hc * Wc, -1, np.int64)       # which river first drew each cell (tributaries end on it)
+rivers = []          # smoothed polylines of (x, y, flow), x unwrapped along each river
+river_into = []      # index of the river each one joins, -1 for the sea, a lake or the polar ice
 
 def chaikin(pts, it=3):
     for _ in range(it):
@@ -392,28 +417,65 @@ def chaikin(pts, it=3):
         q.append(pts[-1]); pts = q
     return pts
 
+# the stair-stepped D8 line is wiggled a little before smoothing, the same for every river through a cell
+jit = np.random.default_rng(SEED + 70).normal(0, 0.9, (Hc * Wc, 2))
+
+city_at = {iy * Wc + ix: (cx, cy) for _, iy, ix, cx, cy in river_cities}
+
+def cell_xy(c):
+    if c in city_at:     # a river through a city's cell runs through the city itself
+        return city_at[c]
+    yv, xv = divmod(c, Wc)
+    return xv * F + F / 2 + jit[c, 0], yv * F + F / 2 + jit[c, 1]
+
+def snap(pt, line):
+    """The point on a polyline nearest pt (x compared across the seam)."""
+    best, bq = 1e18, None
+    for a, b in zip(line, line[1:]):
+        for shift in (0, -W, W):
+            ax, ay, bx, by = a[0] + shift, a[1], b[0] + shift, b[1]
+            dx, dy = bx - ax, by - ay
+            t = min(1, max(0, ((pt[0] - ax) * dx + (pt[1] - ay) * dy) / (dx * dx + dy * dy + 1e-12)))
+            qx, qy = ax + dx * t, ay + dy * t
+            d = (qx - pt[0]) ** 2 + (qy - pt[1]) ** 2
+            if d < best:
+                best, bq = d, (qx, qy, a[2] + (b[2] - a[2]) * t)
+    return bq
+
 for s in sorted(sources, key=lambda c: -acc[c]):
-    c = s; path = []
-    prevx = None
+    c = s; cells = []
     while c >= 0:
-        yv, xv = divmod(c, Wc)
-        x = xv * F + F / 2
+        cells.append(c)
+        if wc.ravel()[c] or owner[c] >= 0:
+            break
+        c = rec[c]
+    if len(cells) < 4:
+        continue
+    joins = int(owner[cells[-1]])
+    idx = len(rivers)
+    for cc in cells[:-1]:
+        owner[cc] = idx
+    path, prevx = [], None
+    for k, cc in enumerate(cells):
+        x, y = cell_xy(cc) if k < len(cells) - 1 or joins >= 0 else (cc % Wc * F + F / 2, cc // Wc * F + F / 2)
         if prevx is not None and abs(x - prevx) > W / 2:      # crossed the seam: unwrap
             x += W if x < prevx else -W
-        path.append((x, yv * F + F / 2, float(acc[c])))
+        path.append((x, y, float(acc[cc])))
         prevx = x
-        if wc.ravel()[c] or visited[c]:
-            break
-        visited[c] = True
-        c = rec[c]
-    if len(path) >= 4:
-        # wiggle the stair-stepped D8 line a little before smoothing
-        r = np.random.default_rng(SEED + 70 + s)
-        path = [path[0]] + [(p[0] + r.normal(0, 0.9), p[1] + r.normal(0, 0.9), p[2]) for p in path[1:-1]] + [path[-1]]
-        rivers.append(chaikin(path))
+    pts = chaikin(path)
+    if joins >= 0:   # end exactly on the parent's smoothed line
+        q = snap(pts[-1], rivers[joins])
+        dx = q[0] - pts[-1][0]
+        dx -= W * round(dx / W)
+        pts[-1] = (pts[-1][0] + dx, q[1], pts[-1][2])
+    rivers.append(pts)
+    river_into.append(joins)
 
 def width_px(a):
     return float(np.clip(1.0 + 1.25 * math.log10(a / T + 1) * 2.2, 1.0, 5.0))
+
+def width_blocks(a):
+    return float(np.clip(16 * (a / T) ** 0.5, 16, 96))
 
 riv_img = Image.new("L", (W, H), 0)
 rd = ImageDraw.Draw(riv_img)
@@ -534,10 +596,6 @@ NAMES = {"jah-keved": "Jah Keved", "longbrows-straits": "Longbrow's Straits",
          "basin-of-the-veiled-sun": "Basin of the Veiled Sun"}
 MAJOR = {"alethkar", "jah-keved", "azir", "shinovar", "frostlands", "thaylenah", "iri", "rira",
          "herdaz", "babatharnam", "unclaimed-hills", "shattered-plains"}
-CITIES = {"kholinar", "urithiru", "narak", "thaylen-city", "kharbranth", "vedenar", "azimir",
-          "rall-elorim", "kurth", "panatham", "revolar", "hearthstone", "sesemalex-dar", "yeddaw",
-          "rathalas", "karanak", "dumadari", "kasitor", "icewater"}
-
 def title(i):
     if i in NAMES:
         return NAMES[i]
@@ -585,8 +643,17 @@ json.dump({
     "shadesmar_biomes": {"#%02x%02x%02x" % b[1]: b[0] for b in SH_BIOMES},
     "waypoints": waypoints,
     "rivers": river_lines,
+    "river_network": {
+        "_comment": "Each river from its source to where it ends: points [x, z, width in blocks], x unwrapped along "
+                    "the river (add or take the map width to compare across the seam); into = the river it joins "
+                    "(its last point lies on that river's line), -1 for the sea, a lake or the polar ice.",
+        "rivers": [{"into": j, "points": [[round(p[0], 2), round(p[1], 2), round(width_blocks(p[2]), 1)] for p in pts]}
+                   for pts, j in zip(rivers, river_into)],
+        "cities": [c[0] for c in river_cities],
+    },
 }, open(f"{OUT}/roshar_globe.json", "w"), separators=(",", ":"))
-print("globe", W, H, "unit", round(UNIT, 3), "rivers", len(rivers), "sources", len(sources))
+print("globe", W, H, "unit", round(UNIT, 3), "rivers", len(rivers), "sources", len(sources),
+      "points", sum(len(r) for r in rivers), "joined", sum(j >= 0 for j in river_into), "city rivers", len(river_cities))
 
 # ================================================================== renders (no labels: the viewer draws them)
 gy_, gx_ = np.gradient(nd.gaussian_filter(hgt, 1.2, mode="wrap"))
@@ -643,6 +710,17 @@ chasm = np.zeros((H, W), bool); chasm[iy[crack], ix[crack]] = True
 chasm = nd.binary_dilation(chasm)
 col[chasm] = np.array([70, 52, 40], f32)
 del th, phi
+# rivers, as wide as they are (at least a thin line), drawn at twice the size and averaged so they stay smooth
+rmask = Image.new("L", (W * 2, H * 2), 0)
+rdm = ImageDraw.Draw(rmask)
+for pts in rivers:
+    for shift in (0, -W, W):
+        for a, b in zip(pts, pts[1:]):
+            rdm.line([((a[0] + shift) * 2, a[1] * 2), ((b[0] + shift) * 2, b[1] * 2)], fill=255,
+                     width=max(3, int(round(width_blocks(b[2]) / 64 * 2 * 1.6))))
+rmask = np.asarray(rmask.resize((W, H), Image.BOX), f32)[..., None] / 255 * land[..., None]
+col = col * (1 - rmask) + np.array([72, 112, 136], f32) * rmask
+del rmask
 col += grain[..., None]
 save_jpeg(col, "roshar_parchment.jpg")
 del col, wimg

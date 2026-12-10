@@ -341,15 +341,20 @@ public final class RosharMap {
         return g + v * fade * noise.sample(blockX - seamX(), blockZ);
     }
 
+    /** The land with the rivers' channels and valleys cut in ({@link RosharRivers}), before the Shattered Plains. */
+    public double landSurfaceAt(double blockX, double blockZ) {
+        return RosharRivers.get().surface(blockX, blockZ, baseSurfaceAt(blockX, blockZ));
+    }
+
     /**
      * The terrain's top surface in 2D (heights, crossing between realms, tests). The plains' rock in 3D, with its
      * overhangs, is {@link RosharDensity}.
      */
     public double surfaceAt(double blockX, double blockZ) {
-        double surface = baseSurfaceAt(blockX, blockZ);
         ShatteredPlains plains = ShatteredPlains.current();
         double ux = unwrapX(blockX);
-        return plains.near(ux, blockZ) ? plains.surface(ux, blockZ, surface) : surface;
+        return plains.near(ux, blockZ) ? plains.surface(ux, blockZ, baseSurfaceAt(blockX, blockZ))
+                : landSurfaceAt(blockX, blockZ);
     }
 
     private float sample(float[] grid, int x, int z) {

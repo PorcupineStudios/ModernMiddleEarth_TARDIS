@@ -24,6 +24,7 @@ public final class SAWorldgen {
         DENSITY_FUNCTIONS.register("roshar_density", () -> RosharDensity.MAP_CODEC);
         DENSITY_FUNCTIONS.register("plains_support", () -> PlainsSupport.MAP_CODEC);
         FEATURES.register("shalebark", ShalebarkFeature::new);
+        FEATURES.register("river_spill", RiverSpillFeature::new);
     }
 
     private SAWorldgen() {

@@ -16,4 +16,6 @@ python3 export_mod_data.py globe shadesmar ..              # the mod's src/gener
   mod uses `roshar_biomes.png`, `roshar_height.png` and `roshar_globe.json`.
 - `export_mod_data.py` holds the tuning tables: ground mixes and rock per biome (`GROUND`), hills (`ROUGH`), climate,
   blocks per pixel, sea level, Shadesmar's `hv`. Change them there and re-run; don't edit the generated files.
+- `roshar_globe_gen.py` also writes the river network (`river_network` in `roshar_globe.json`: lines with widths in
+  blocks, which river each joins); the export copies it to `roshar_rivers.json`, which the mod carves (`RosharRivers`).
 - The seed (1173) fixes the map. A new seed gives a different coastline wobble, islands and rivers.
