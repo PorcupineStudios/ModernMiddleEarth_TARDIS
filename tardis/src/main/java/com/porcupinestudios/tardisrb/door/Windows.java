@@ -159,8 +159,9 @@ public final class Windows {
     /** The middle of the console room (its structure's box). */
     static Vec3 roomMiddle(ServerLevel interior, TardisRecord tardis) {
         Tuning.Interior t = TardisContent.tuning().interior();
-        BlockPos corner = Interiors.origin(tardis.plot()).offset(Interiors.roomOffset(interior.getServer()));
-        Vec3i size = interior.getStructureManager().get(t.room()).map(s -> s.getSize()).orElse(Vec3i.ZERO);
+        BlockPos corner = Interiors.origin(tardis.plot()).offset(Interiors.roomOffset(interior.getServer(),
+                Interiors.room(tardis)));
+        Vec3i size = interior.getStructureManager().get(Interiors.room(tardis)).map(s -> s.getSize()).orElse(Vec3i.ZERO);
         return Vec3.atLowerCornerOf(corner).add(size.getX() / 2.0, size.getY() / 2.0, size.getZ() / 2.0);
     }
 
@@ -176,8 +177,9 @@ public final class Windows {
     /** The exterior windows in the console room (its structure's box), up to {@code max}. */
     static List<BlockPos> find(ServerLevel interior, TardisRecord tardis) {
         Tuning.Interior t = TardisContent.tuning().interior();
-        BlockPos corner = Interiors.origin(tardis.plot()).offset(Interiors.roomOffset(interior.getServer()));
-        Vec3i size = interior.getStructureManager().get(t.room()).map(s -> s.getSize()).orElse(Vec3i.ZERO);
+        BlockPos corner = Interiors.origin(tardis.plot()).offset(Interiors.roomOffset(interior.getServer(),
+                Interiors.room(tardis)));
+        Vec3i size = interior.getStructureManager().get(Interiors.room(tardis)).map(s -> s.getSize()).orElse(Vec3i.ZERO);
         int max = TardisContent.tuning().door().windows().max();
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size).offset(-1, -1, -1))) {

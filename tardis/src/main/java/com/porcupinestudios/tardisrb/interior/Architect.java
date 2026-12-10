@@ -82,7 +82,7 @@ public final class Architect {
     public static Scene scene(ServerLevel level, BlockPos origin, TardisRecord t) {
         MinecraftServer server = level.getServer();
         Grid.Geo g = Grid.geo(origin);
-        Optional<BoundingBox> console = Grid.consoleBox(server, origin);
+        Optional<BoundingBox> console = Grid.consoleBox(server, origin, Interiors.room(t));
         Set<Cell> reserved = Grid.reserved(g, console);
         List<Optional<Vec3i>> sizes = new ArrayList<>();
         Map<Integer, List<BoundingBox>> legacy = new HashMap<>();

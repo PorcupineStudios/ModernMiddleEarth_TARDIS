@@ -147,7 +147,13 @@ public final class Grid {
 
     /** The console room's box in the world (from the console room template in use). */
     public static Optional<BoundingBox> consoleBox(MinecraftServer server, BlockPos origin) {
-        return server.getStructureManager().get(TardisContent.tuning().interior().room()).map(r -> {
+        return consoleBox(server, origin, TardisContent.tuning().interior().room());
+    }
+
+    /** The box of console room {@code room} in the world. */
+    public static Optional<BoundingBox> consoleBox(MinecraftServer server, BlockPos origin,
+            net.minecraft.resources.ResourceLocation room) {
+        return server.getStructureManager().get(room).map(r -> {
             BlockPos c = origin.offset(Interiors.offset(r));
             return BoundingBox.fromCorners(c, c.offset(r.getSize()).offset(-1, -1, -1));
         });

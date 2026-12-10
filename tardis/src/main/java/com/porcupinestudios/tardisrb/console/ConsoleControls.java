@@ -803,7 +803,7 @@ public final class ConsoleControls {
         return Map.of("charge", cap <= 0 ? 0F : Math.min(1F, (float) tardis.charge() / cap),
                 "rooms", rooms <= 0 ? 0F : Math.min(1F, (float) tardis.roomCount() / rooms),
                 // 1 when the console room has its own ceiling and girders, so the console leaves out its arches
-                "no_shell", TardisContent.tuning().interior().consoleShell() ? 0F : 1F,
+                "no_shell", com.porcupinestudios.tardisrb.interior.Interiors.consoleShell(tardis) ? 0F : 1F,
                 // the console's machinery spins up and its valve glows brighter while the TARDIS flies
                 "flight", Vortex.inVortex(tardis)
                         || FreeFlight.isLoose(tardis) ? 1F : 0F);

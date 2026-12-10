@@ -3,6 +3,7 @@ package com.porcupinestudios.tardisrb.interior;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.progression.Energy;
+import com.porcupinestudios.tardisrb.progression.InteriorVersion;
 import com.porcupinestudios.tardisrb.progression.RegenTuning;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -41,11 +42,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * block blocks a regeneration attempt it should be highlighted red so players know which block to move.
  * force-regenerate should be allowed, deleting items replaced"; docs/regenerator.md).
  *
- * <p>A job builds the interior afresh (console room, every recorded room, the Architect's corridors: the very code that
+ * <p>A job rebuilds into a chosen console room version ({@link InteriorVersion}: original, broken, Create...; the rooms
+ * and corridors stay as they are). It builds the interior afresh (that version's console room, every recorded room,
+ * the Architect's corridors: the very code that
  * built it) in a scratch plot no TARDIS uses, then compares it with the real one, cell by cell, over the box all of it
  * fills, a slice a tick. A cell is changed to the fresh block when the real one is air, replaceable (grass, fluids),
- * the same block in another state (not one with a block entity or an open/closed state), or one of the interior's own
- * blocks (tag {@code tardis_rb:regenerates}, and the hull's). Anything else is a player's: left alone where the fresh
+ * the same block in another state (not one with a block entity or an open/closed state), one of the interior's own
+ * blocks (tag {@code tardis_rb:regenerates}, and the hull's), or the block the old console room's template has there
+ * (so a Create room's Create blocks go when it becomes another version). Anything else is a player's: left alone where the fresh
  * interior has air, and in the way where it has a block. A regeneration with blocks in the way changes nothing and
  * names them (the client outlines them red); a forced one replaces them too, deleting what they held. Each changed
  * block costs {@code interior.regenerator.per_block} energy, paid up front.
@@ -62,7 +66,7 @@ public final class Regenerator {
      * How a job ended: {@code changes} blocks to change (or changed), {@code blockers} the players' blocks in the way
      * (absolute positions), {@code cost} the energy it took or would take, and why it stopped if it did.
      */
-    public record Report(Mode mode, boolean applied, int changes, List<BlockPos> blockers, long cost,
+    public record Report(Mode mode, String version, boolean applied, int changes, List<BlockPos> blockers, long cost,
             ResourceLocation energy, Optional<Component> problem) {}
 
     private static final ArrayDeque<Job> QUEUE = new ArrayDeque<>();
@@ -76,19 +80,20 @@ public final class Regenerator {
 
     /** Queues a job for the interior of {@code tardis} at {@code origin}; {@code done} hears how it ended. */
     public static Optional<Component> start(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode,
-            Consumer<Report> done) {
+            InteriorVersion to, Consumer<Report> done) {
         if (QUEUE.stream().anyMatch(j -> j.tardis.equals(tardis.id()))) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.regenerator.busy",
                     "The Regenerator is already working on this TARDIS"));
         }
-        QUEUE.add(new Job(level, origin, tardis, mode, done));
+        QUEUE.add(new Job(level, origin, tardis, mode, to, done));
         return Optional.empty();
     }
 
     /** Runs a job to its end now (game tests and commands that want the answer at once). */
-    public static Report runNow(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode) {
+    public static Report runNow(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode,
+            InteriorVersion to) {
         Report[] out = new Report[1];
-        Job job = new Job(level, origin, tardis, mode, r -> out[0] = r);
+        Job job = new Job(level, origin, tardis, mode, to, r -> out[0] = r);
         while (!job.step(Integer.MAX_VALUE)) {
             // every phase runs whole with an unbounded budget
         }
@@ -103,10 +108,12 @@ public final class Regenerator {
     }
 
     /** The box an interior fills, relative to its origin: the console room, every room and every corridor cell. */
-    static BoundingBox box(MinecraftServer server, BlockPos origin, TardisRecord t) {
+    static BoundingBox box(MinecraftServer server, BlockPos origin, TardisRecord t, ResourceLocation to) {
         List<BoundingBox> parts = new ArrayList<>();
         Grid.Geo g = Grid.geo(origin);
-        Grid.consoleBox(server, origin).ifPresent(b -> parts.add(b.inflatedBy(g.cell())));   // and its hallway stubs
+        for (ResourceLocation room : List.of(Interiors.room(t), to)) {                       // the old and the new
+            Grid.consoleBox(server, origin, room).ifPresent(b -> parts.add(b.inflatedBy(g.cell())));   // + stubs
+        }
         for (TardisRecord.PlacedRoom p : t.rooms()) {
             Rooms.placement(server, origin, p).ifPresent(at -> parts.add(Grid.box(at)));
         }
@@ -134,6 +141,8 @@ public final class Regenerator {
         final UUID tardis;
         final TardisRecord record;
         final Mode mode;
+        final InteriorVersion to;
+        final java.util.Map<BlockPos, Block> was;                // the console room standing now, by cell from origin
         final Consumer<Report> done;
         final BoundingBox box;
         final long volume;
@@ -146,7 +155,8 @@ public final class Regenerator {
         final LongArrayList built = new LongArrayList();        // scratch cells the fresh build filled
         long cost;
 
-        Job(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode, Consumer<Report> done) {
+        Job(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode, InteriorVersion to,
+                Consumer<Report> done) {
             this.level = level;
             this.origin = origin.immutable();
             RegenTuning r = TardisContent.tuning().interior().regenerator();
@@ -156,8 +166,13 @@ public final class Regenerator {
             this.tardis = tardis.id();
             this.record = tardis;
             this.mode = mode;
+            this.to = to;
             this.done = done;
-            this.box = box(level.getServer(), origin, tardis);
+            ResourceLocation from = Interiors.room(tardis);
+            BlockPos fromOffset = Interiors.roomOffset(level.getServer(), from);
+            this.was = new java.util.HashMap<>();
+            Protection.blocks(level, from).forEach((p, b) -> was.put(p.offset(fromOffset), b));
+            this.box = box(level.getServer(), origin, tardis, to.room());
             this.volume = (long) box.getXSpan() * box.getYSpan() * box.getZSpan();
         }
 
@@ -187,8 +202,7 @@ public final class Regenerator {
                     }
                 }
                 case BUILD -> {
-                    Optional<StructureTemplate> room = level.getServer().getStructureManager()
-                            .get(TardisContent.tuning().interior().room());
+                    Optional<StructureTemplate> room = level.getServer().getStructureManager().get(to.room());
                     if (room.isEmpty()) {
                         return finish(false, Optional.of(Component.translatableWithFallback(
                                 "tardis_rb.regenerator.no_room", "The console room's template is missing")));
@@ -237,6 +251,7 @@ public final class Regenerator {
                     }
                     if (cursor >= at.size()) {
                         applied = true;
+                        Interiors.setVersion(record, to.id());
                         unstick();
                         phase = Phase.TIDY;
                         cursor = 0;
@@ -284,7 +299,7 @@ public final class Regenerator {
                 }
                 return;
             }
-            if (ours(have)) {
+            if (ours(have) || was.get(r) == have.getBlock()) {          // or the old console room's own block
                 at.add(r.asLong());
                 want.add(fresh);
                 return;
@@ -330,10 +345,10 @@ public final class Regenerator {
         boolean finish(boolean applied, Optional<Component> problem) {
             phase = Phase.DONE;
             RegenTuning r = TardisContent.tuning().interior().regenerator();
-            done.accept(new Report(mode, applied, at.size(), List.copyOf(blockers), cost, r.energy(), problem));
+            done.accept(new Report(mode, to.id(), applied, at.size(), List.copyOf(blockers), cost, r.energy(), problem));
             if (applied) {
-                TardisRB.LOG.info("[regenerator] {} regenerated ({}): {} blocks, {} forced", record.name(), mode,
-                        at.size(), blocked.cardinality());
+                TardisRB.LOG.info("[regenerator] {} regenerated into {} ({}): {} blocks, {} forced", record.name(),
+                        to.id(), mode, at.size(), blocked.cardinality());
             }
             return true;
         }
