@@ -1,0 +1,38 @@
+# Roshar's rivers: a still reach near Kholinar, the weir above it, a wide river near the sea, a boat on a reach, the map.
+# Headless: see stormlight_archive/CLAUDE.md, Tests (make the save first), then
+# JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/river_shots.txt xvfb-run -a ./gradlew
+#   :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/gamerule doDaylightCycle false
+/time set 1000
+/gamemode spectator
+hud off
+/tp @s -852 150 680 180 35
+wait 400
+shot river_reach_kholinar
+/tp @s -505 140 -135 225 30
+wait 400
+shot river_weir_kholinar
+/tp @s 6568 140 -8150 180 30
+wait 400
+shot river_wide
+/tp @s -852 108 600 180 20
+wait 200
+/summon boat -852 104 590
+wait 60
+shot river_boat
+/execute if block -852 102 610 water run say WATER AT 102
+/execute if block -852 103 610 air run say AIR AT 103
+hud on
+/tp @s 0 160 0
+wait 100
+map
+wait 40
+scroll 1
+wait 10
+scroll 1
+wait 10
+scroll 1
+wait 10
+shot river_map
+quit

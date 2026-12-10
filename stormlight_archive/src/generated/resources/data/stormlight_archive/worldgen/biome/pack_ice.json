@@ -1,0 +1,37 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.2,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 10270887,
+    "foliage_color": 10270887
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [],
+    []
+  ]
+}

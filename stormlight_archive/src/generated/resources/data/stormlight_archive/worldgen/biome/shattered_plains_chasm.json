@@ -1,0 +1,44 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "downfall": 0.8,
+  "effects": {
+    "fog_color": 11841200,
+    "sky_color": 10792124,
+    "water_color": 6194310,
+    "water_fog_color": 1321002,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 6851668,
+    "foliage_color": 6851668
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [
+      "stormlight_archive:chasm_pools"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:chasm_moss",
+      "stormlight_archive:chasm_vines",
+      "stormlight_archive:chasm_lichen",
+      "stormlight_archive:chasmvine"
+    ],
+    []
+  ]
+}

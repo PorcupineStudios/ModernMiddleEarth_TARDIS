@@ -1,0 +1,53 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+// The Stormlight Archive mod depends only on the shared API (stormlight_archive/CLAUDE.md), never on lotr_port or
+// tardis_rb: Roshar reaches the TARDIS through the API's providers.
+evaluationDependsOn(':api')
+
+dependencies {
+    implementation project(':api')
+}
+
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+// Iris + Sodium (optional, dev runs only with -Piris): to see the highstorm under a shader pack. Put a pack in
+// run/shaderpacks and name it in run/config/iris.properties (shaderPack=..., enableShaders=true).
+if (project.hasProperty('iris')) {
+    dependencies {
+        runtimeOnly "maven.modrinth:iris:${iris_version}"
+        runtimeOnly "maven.modrinth:sodium:${sodium_version}"
+    }
+}
+
+// Distant Horizons (optional): compat/dh compiles against its API (the highstorm's foot among the far terrain); dev
+// runs load it only with -Pdh.
+dependencies {
+    compileOnly "maven.modrinth:distanthorizons:${dh_version}"
+    if (project.hasProperty('dh')) {
+        runtimeOnly "maven.modrinth:distanthorizons:${dh_version}"
+    }
+}
+
+neoForge {
+    mods {
+        ringbearer_api {
+            sourceSet(project(':api').sourceSets.main)
+        }
+    }
+}
+
+// Every GameTest run starts from a fresh world.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/world') }
+}

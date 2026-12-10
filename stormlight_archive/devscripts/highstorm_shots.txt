@@ -1,0 +1,47 @@
+# A highstorm (weather/Highstorms, client/HighstormSky) seen from a Shattered Plains plateau, facing east (yaw -90):
+# walls sent nearer and nearer (each send adds a wall; the nearest is drawn), then the storm. "bolt" forces a flash
+# and a bolt for the picture.
+# xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/highstorm_shots.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/gamemode creative
+/gamerule doDaylightCycle false
+/time set 4000
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 -90 -5
+wait 200
+shot h0_calm
+/roshar_weather highstorm send 2800
+wait 60
+bolt
+wait 1
+shot h1_wall_horizon
+/roshar_weather highstorm send 1200
+wait 60
+bolt
+wait 1
+shot h2_wall_far
+/roshar_weather highstorm send 450
+wait 60
+bolt
+wait 1
+shot h3_wall_mid
+/roshar_weather highstorm send 160
+wait 40
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 -90 -20
+wait 20
+bolt
+wait 1
+shot h4_wall_close
+wait 300
+shot h5_wall_over
+wait 300
+shot h6_in_the_storm
+/time set 18000
+/roshar_weather highstorm send 900
+wait 40
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 -90 -10
+wait 60
+bolt
+wait 1
+shot h7_night
+quit

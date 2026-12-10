@@ -1,0 +1,19 @@
+{
+  "entities": [
+    "stormlight_archive:chull"
+  ],
+  "tow_point": [
+    0.0,
+    0.8,
+    1.4
+  ],
+  "min_gap": 0.5,
+  "max_gap": 3.0,
+  "max_pull": 900.0,
+  "max_push": 400.0,
+  "stiffness_hz": 1.0,
+  "damping_ratio": 0.6,
+  "smoothing_hz": 3.0,
+  "slack": 1.0,
+  "break_distance": 10.0
+}

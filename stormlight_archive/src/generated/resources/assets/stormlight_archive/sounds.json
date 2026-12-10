@@ -1,0 +1,38 @@
+{
+  "entity.chull.ambient": {
+    "subtitle": "subtitles.stormlight_archive.entity.chull.ambient",
+    "sounds": [
+      "stormlight_archive:entity/chull/ambient1",
+      "stormlight_archive:entity/chull/ambient2",
+      "stormlight_archive:entity/chull/ambient3"
+    ]
+  },
+  "entity.chull.clack": {
+    "subtitle": "subtitles.stormlight_archive.entity.chull.clack",
+    "sounds": [
+      "stormlight_archive:entity/chull/clack1",
+      "stormlight_archive:entity/chull/clack2"
+    ]
+  },
+  "entity.chull.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.chull.hurt",
+    "sounds": [
+      "stormlight_archive:entity/chull/hurt1",
+      "stormlight_archive:entity/chull/hurt2"
+    ]
+  },
+  "entity.chull.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.chull.death",
+    "sounds": [
+      "stormlight_archive:entity/chull/death1"
+    ]
+  },
+  "entity.chull.step": {
+    "subtitle": "subtitles.stormlight_archive.entity.chull.step",
+    "sounds": [
+      "stormlight_archive:entity/chull/step1",
+      "stormlight_archive:entity/chull/step2",
+      "stormlight_archive:entity/chull/step3"
+    ]
+  }
+}
