@@ -42,7 +42,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 | Phase | What | Done when | Status |
 |---|---|---|---|
 | 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
-| 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; rivers carved from `roshar_rivers.png`. (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates | Planned |
+| 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; navigable rivers (built 2026-12-10: see Rivers below). (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates; rivers are still deep water at their reaches' levels (GameTest `riversAreStillDeepWater`) | Rivers built; rest planned |
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Slice 1 built 2026-12-10 (on the API's weather model, moved there from the LOTR port; GameTests `HighstormTests`; the wall as seen reworked 2026-12-10 after Aaron found it blurry: towering hard-edged cloud, blue lightning, works under shader packs and Distant Horizons); the Weeping and crem from storms to come; how it all should play: `docs/plans/highstorm-gameplay.md` |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
 | 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
@@ -127,6 +127,36 @@ Each gem is tied to one Essence, and Soulcasting turns a block into that Essence
   highstorms, and an overused Soulcaster can fail or crack, so it can't run nonstop. Every number is data.
 - Later: Elsecallers and Lightweavers Soulcast directly with their spren's help, as late-game Surgebinding.
 - Colonies: a Soulcaster ardent makes food for the settlement, using up emeralds over time.
+
+## Rivers (built, 2026-12-10)
+Aaron 2026-12-09: rivers refined for travel and transport, with Create in the pack and its boats and ships usable,
+then carved. So rivers are for boats first:
+- **The network** (`tools/roshar_globe_gen.py`): D8 flow on the globe as before, but it routes round the Shattered
+  Plains (with a margin, so the chasms and rim stay dry), every inland city adds flow so a river runs through it to
+  the sea (24 cities; Varikev is too near the coast to need one), and a tributary ends exactly on its river's line so
+  boats can turn into it. 70 rivers, about 409,000 blocks. Widths in blocks from the flow: 16 at the smallest, up to 96
+  (about 88 at the widest mouths). `roshar_rivers.json` carries them to the mod; the map screen and the parchment draw
+  them; Shadesmar's causeways follow them as before.
+- **Reaches and weirs** (`world/RosharRivers`): water can't flow uphill in Minecraft and flowing water pushes boats, so
+  each river is a chain of reaches of still water, each level end to end. From the mouth (sea level, or the level of
+  the river it joins) the water stays level until the land beside it stands `max_cut` (24) above it; then a weir lifts
+  it to `step_cut` (4) below the land, never above land further upstream (where a river crosses a ridge it cuts a gorge
+  instead). Most cities are 2-3 weirs from the sea (Kholinar 3, Urithiru 6, Eila 7); 101 weirs in all. A weir is rock
+  a block under the upper water across the river and 4 past each bank, the gorge below as much wider
+  (Aaron: the fall is the river's full width; any narrower and the game's corner smoothing rounds its ends off), and the water falls
+  over it into the reach below
+  (`RiverSpillFeature` wakes it): a lock site for players, a portage otherwise.
+- **The channel**: full depth (width x 0.2, 4 to 10 blocks) over all but the side ramps, a shore shelf a block above
+  the water, valley sides rising about 2 out per 1 up to the land (at most 64 wide), levees where the land beside is
+  lower. Aaron 2026-12-09: uniform slopes looked unnatural, so each bank's steepness (0.35-1.9x), profile (bowed out or
+  in) and an occasional ledge wander along the river separately, the slope's foot wanders up to 7 blocks and the sides
+  are lumpy; below a weir the valley floor eases down over 4 blocks per block of fall, a gorge below the fall.
+  Numbers: `rivers` in `roshar_map.json` (`RIVERS` in the export).
+- **Water above sea level**: Roshar's chunk generator gets its fluids from `RiverFluidPicker` (a mixin on
+  `NoiseBasedChunkGenerator`, Roshar's noise settings only), so reaches fill as the land is made, like the sea, and lie
+  still. `RiversTest` builds the rock as the game does round every weir, source, mouth and some banks and checks that
+  no water stands against air except in the spillways.
+- Not yet: rapids or locks built in, river biomes or plants along the banks, crem silting the channels after storms.
 
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`

@@ -30,7 +30,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:chasm_moss",
       "stormlight_archive:chasm_vines",

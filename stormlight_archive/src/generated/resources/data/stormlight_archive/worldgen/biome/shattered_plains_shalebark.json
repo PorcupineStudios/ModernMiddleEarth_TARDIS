@@ -39,7 +39,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:stonegrass_trace",
       "stormlight_archive:shalebark_clusters",
