@@ -5,7 +5,7 @@
         "part": "0"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_0"
+        "model": "tardis_rb:block/create_room/duct_grating_0"
       }
     },
     {
@@ -13,7 +13,7 @@
         "part": "1"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_1"
+        "model": "tardis_rb:block/create_room/duct_grating_1"
       }
     },
     {
@@ -21,7 +21,7 @@
         "part": "2"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_2"
+        "model": "tardis_rb:block/create_room/duct_grating_2"
       }
     },
     {
@@ -29,7 +29,7 @@
         "part": "3"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_3"
+        "model": "tardis_rb:block/create_room/duct_grating_3"
       }
     },
     {
@@ -37,7 +37,7 @@
         "north": "true"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_edge"
+        "model": "tardis_rb:block/create_room/duct_grating_edge"
       }
     },
     {
@@ -45,7 +45,7 @@
         "east": "true"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "model": "tardis_rb:block/create_room/duct_grating_edge",
         "y": 90
       }
     },
@@ -54,7 +54,7 @@
         "south": "true"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "model": "tardis_rb:block/create_room/duct_grating_edge",
         "y": 180
       }
     },
@@ -63,7 +63,7 @@
         "west": "true"
       },
       "apply": {
-        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "model": "tardis_rb:block/create_room/duct_grating_edge",
         "y": 270
       }
     }

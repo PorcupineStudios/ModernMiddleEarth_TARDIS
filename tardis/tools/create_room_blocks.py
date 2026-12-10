@@ -92,7 +92,16 @@ def glass(w, h):
     return p
 
 
-def catwalk():
+# the service ducts' grating is in every room of every style, so it stays plain steel (Kayla 2026-12-10: "it
+# shouldnt assume copper, what about the other styles? it needs to stay generic and non-commital"); greys from the
+# plain hull's grille and floor plates. A style that wants its own grating reskins it.
+STEEL = {"iron": (122, 128, 138), "iron_l": (142, 145, 153), "iron_d": (108, 114, 124), "iron_dd": (96, 102, 112),
+         "rim": (158, 160, 165), "rim_l": (183, 186, 191), "rim_d": (122, 124, 132)}
+CREATE = {"iron": IRON, "iron_l": IRON_L, "iron_d": IRON_D, "iron_dd": IRON_DD,
+          "rim": COPPER, "rim_l": COPPER_L, "rim_d": COPPER_D}
+
+
+def catwalk(pal=CREATE):
     """The catwalk's grate (Kayla: "make this catwalk be a multi-block texture and have the outermost edges
     (horizontally) have a encasing border"): staggered slots cut through weathered iron, with a riveted beam every
     2 blocks, so the pattern runs on across blocks (32 x 32, a quarter per block by x and z); and its frame, raised
@@ -103,38 +112,39 @@ def catwalk():
             row, ry = divmod(y, 8)
             sx = (x + (8 if row % 2 else 0)) % 16
             if x < 2 or y < 2:                                     # the beam under the grate, every 2 blocks
-                c = IRON_L if x == 0 or y == 0 else IRON_D
+                c = pal["iron_l"] if x == 0 or y == 0 else pal["iron_d"]
                 if (x < 2 and y % 8 == 4) or (y < 2 and x % 8 == 4):
-                    c = IRON_L                                     # rivets along the beam
+                    c = pal["iron_l"]                                     # rivets along the beam
             elif 3 <= ry <= 5 and 3 <= sx <= 14:
                 c = CLEAR                                          # a slot
             elif ry == 2 and 3 <= sx <= 14:
-                c = IRON_DD                                        # the slot's far lip, in shadow
+                c = pal["iron_dd"]                                        # the slot's far lip, in shadow
             elif ry == 6 and 3 <= sx <= 14:
-                c = IRON_L                                         # its near lip, lit
+                c = pal["iron_l"]                                         # its near lip, lit
             else:
-                c = IRON
+                c = pal["iron"]
             p.put(x, y, c)
     top = Image.new("RGBA", (16, 16))
     side = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
             d = min(x, y, 15 - x, 15 - y)
-            top.putpixel((x, y), (COPPER_D if d == 0 else COPPER_L if d == 1 else COPPER if d == 2 else IRON) + (255,))
-            c = COPPER_L if y == 0 else COPPER if y == 1 else IRON_DD if y >= 5 else IRON
+            top.putpixel((x, y), (pal["rim_d"] if d == 0 else pal["rim_l"] if d == 1 else pal["rim"] if d == 2 else pal["iron"]) + (255,))
+            c = pal["rim_l"] if y == 0 else pal["rim"] if y == 1 else pal["iron_dd"] if y >= 5 else pal["iron"]
             if y == 3 and x % 8 == 3:
-                c = COPPER_L                                       # rivets along the frame's face
+                c = pal["rim_l"]                                       # rivets along the frame's face
             side.putpixel((x, y), c + (255,))
     return p, top, side
 
 
-def catwalk_models(mdir):
-    """A grate model per pattern piece, and one frame strip (north) the blockstate turns to each side."""
+def catwalk_models(mdir, name="catwalk"):
+    """A grate model per pattern piece, and one frame strip (north) the blockstate turns to each side (`name` is the
+    block, and the prefix of its textures and models)."""
     for i in range(4):
-        t = f"tardis_rb:block/create_room/catwalk_{i}"
+        t = f"tardis_rb:block/create_room/{name}_{i}"
         faces = {f: {"texture": "#all", "uv": [0, 0, 16, 3]} for f in ("north", "south", "east", "west")}
         faces.update(up={"texture": "#all", "cullface": "up"}, down={"texture": "#all"})
-        with open(os.path.join(mdir, f"catwalk_{i}.json"), "w") as f:
+        with open(os.path.join(mdir, f"{name}_{i}.json"), "w") as f:
             json.dump({"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                        "textures": {"particle": t, "all": t},
                        "elements": [{"from": [0, 13, 0], "to": [16, 16, 16], "faces": faces}]}, f, indent=2)
@@ -144,22 +154,21 @@ def catwalk_models(mdir):
                       "south": {"texture": "#side", "uv": [0, 0, 16, 6]},
                       "east": {"texture": "#side", "uv": [0, 0, 3, 6]},
                       "west": {"texture": "#side", "uv": [0, 0, 3, 6]}}}
-    with open(os.path.join(mdir, "catwalk_edge.json"), "w") as f:
+    with open(os.path.join(mdir, f"{name}_edge.json"), "w") as f:
         json.dump({"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-                   "textures": {"particle": "tardis_rb:block/create_room/catwalk_edge",
-                                "top": "tardis_rb:block/create_room/catwalk_edge",
-                                "side": "tardis_rb:block/create_room/catwalk_edge_side"},
+                   "textures": {"particle": f"tardis_rb:block/create_room/{name}_edge",
+                                "top": f"tardis_rb:block/create_room/{name}_edge",
+                                "side": f"tardis_rb:block/create_room/{name}_edge_side"},
                    "elements": [edge]}, f, indent=2)
-    parts = [{"when": {"part": str(i)}, "apply": {"model": f"tardis_rb:block/create_room/catwalk_{i}"}}
+    parts = [{"when": {"part": str(i)}, "apply": {"model": f"tardis_rb:block/create_room/{name}_{i}"}}
              for i in range(4)]
     for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-        parts.append({"when": {d: "true"}, "apply": dict({"model": "tardis_rb:block/create_room/catwalk_edge"},
+        parts.append({"when": {d: "true"}, "apply": dict({"model": f"tardis_rb:block/create_room/{name}_edge"},
                                                          **({"y": y} if y else {}))})
-    for name in ("catwalk", "duct_grating"):   # the service ducts' grating looks the same, but players lift it
-        with open(os.path.join(ASSETS, "blockstates", f"{name}.json"), "w") as f:
-            json.dump({"multipart": parts}, f, indent=2)
-        with open(os.path.join(ASSETS, "models", "item", f"{name}.json"), "w") as f:
-            json.dump({"parent": "tardis_rb:block/create_room/catwalk_0"}, f, indent=2)
+    with open(os.path.join(ASSETS, "blockstates", f"{name}.json"), "w") as f:
+        json.dump({"multipart": parts}, f, indent=2)
+    with open(os.path.join(ASSETS, "models", "item", f"{name}.json"), "w") as f:
+        json.dump({"parent": f"tardis_rb:block/create_room/{name}_0"}, f, indent=2)
 
 
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -222,12 +231,13 @@ def main():
         bg.alpha_composite(front.img)
         sheet.paste(bg.resize((front.w * 5, front.h * 5), Image.NEAREST), (sx, 8))
         sx += front.w * 5 + 8
-    grate, top, side = catwalk()
-    for i, im in enumerate(grate.tiles()):
-        im.save(os.path.join(TEX, f"catwalk_{i}.png"))
-    top.save(os.path.join(TEX, "catwalk_edge.png"))
-    side.save(os.path.join(TEX, "catwalk_edge_side.png"))
-    catwalk_models(mdir)
+    for name, pal in (("catwalk", CREATE), ("duct_grating", STEEL)):   # same shape; the ducts' is plain steel
+        grate, top, side = catwalk(pal)
+        for i, im in enumerate(grate.tiles()):
+            im.save(os.path.join(TEX, f"{name}_{i}.png"))
+        top.save(os.path.join(TEX, f"{name}_edge.png"))
+        side.save(os.path.join(TEX, f"{name}_edge_side.png"))
+        catwalk_models(mdir, name)
     path = os.path.join(ASSETS, "lang", "en_us.json")
     lang = json.load(open(path))
     for old in GONE:

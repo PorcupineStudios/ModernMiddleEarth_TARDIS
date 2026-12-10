@@ -322,7 +322,7 @@ def build():
         setb(p, STEP.format("west"))
     for x, y, z in stair:                         # upside-down stairs under each step close the underside (Kayla)
         if (x, y - 1, z) not in cells:
-            setb((x, y - 1, z), STEP.format("west").replace("half=bottom", "half=top"))
+            setb((x, y - 1, z), STEP.format("east").replace("half=bottom", "half=top"))
     for x in range(-PLATFORM, PLATFORM + 1):
         for z in (-PLATFORM, PLATFORM):
             if not (z == PLATFORM and x in (-1, 0, 1)) and (x, z) != (-PLATFORM, -PLATFORM):
