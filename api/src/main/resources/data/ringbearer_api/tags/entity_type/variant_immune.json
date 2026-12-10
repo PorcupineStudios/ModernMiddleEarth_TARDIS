@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:player",
+    "minecraft:armor_stand",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:warden",
+    "minecraft:elder_guardian"
+  ]
+}

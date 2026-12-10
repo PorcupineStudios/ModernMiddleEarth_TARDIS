@@ -322,5 +322,6 @@
   "tardis_rb.vortex.missing": "The time vortex isn't in this world",
   "tardis_rb.vortex.not_in": "The TARDIS isn't in the vortex",
   "tardis_rb.workshop.build": "Build",
-  "tardis_rb.workshop.tab.upgrades": "Upgrades"
+  "tardis_rb.workshop.tab.upgrades": "Upgrades",
+  "variant.tardis_rb.cyber": "Cyber-%s"
 }

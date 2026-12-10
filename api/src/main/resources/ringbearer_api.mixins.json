@@ -7,9 +7,15 @@
     "LevelSunMixin",
     "LevelChunkRecordMixin",
     "PlayerRespawnMixin",
-    "NetherReturnMixin"
+    "NetherReturnMixin",
+    "EntityVariantNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "client.LivingEntityRendererVariantMixin",
+    "client.RenderLayerVariantMixin",
+    "client.HumanoidArmorLayerVariantMixin"
+  ]
 }
