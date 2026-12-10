@@ -35,10 +35,20 @@ RIVERS = {"_comment": "Channel: width from roshar_rivers.json x width_scale, dep
                       "weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. "
                       "levee: how far from the channel banks are raised to the water where the land is lower. "
                       "spill_width: the spillway down a weir's middle, a block below the upper water, from which it "
-                      "falls to the reach below (feature stormlight_archive:river_spill).",
+                      "falls to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor "
+                      "eases down to the lower reach over this many blocks per block of fall (a gorge below the fall, "
+                      "not one wall across the valley).",
           "file": "roshar_rivers.json", "width_scale": 1.0, "depth_per_width": 0.2, "depth": [4, 10],
           "side_ramp": 4, "shore": 2, "valley_slope": 2.0, "max_valley": 64, "max_cut": 24, "step_cut": 4,
-          "weir_length": 16, "min_reach": 48, "levee": 10, "spill_width": 6}
+          "weir_length": 16, "min_reach": 48, "levee": 10, "spill_width": 6, "weir_fade": 4,
+          "sides": {"_comment": "Valley sides vary so no two slopes match (Aaron 2026-12-09: too uniform looked unnatural). "
+                                "Along each river and separately on each bank, over about length blocks: steepness "
+                                "scales valley_slope (low = steeper), shape is the profile's power (under 1 bows out, "
+                                "over 1 bows in), a bench_share of the banks get a ledge part way up. The slope's foot "
+                                "wanders up to wiggle blocks (noise wiggle_scale blocks across) and the slope is lumpy "
+                                "by up to bump blocks.",
+                    "steepness": [0.35, 1.9], "shape": [0.55, 1.8], "length": 220, "bench_share": 0.3,
+                    "wiggle": 7, "wiggle_scale": 30, "bump": 5}}
 
 def write(path, obj, compact=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)

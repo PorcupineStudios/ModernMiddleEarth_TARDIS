@@ -66,11 +66,15 @@ public final class RosharRivers {
     }
 
     /** Where a column is relative to a river: its distance to the line, the arc length there and the width. */
-    public record Near(int river, double distance, double s, double width) {
+    public record Near(int river, double distance, double s, double width, int side) {
     }
 
-    /** What the water does at one arc length: its level, the level the banks are cut for, and whether it is a weir. */
-    public record Level(int fluid, int bank, boolean weir) {
+    /**
+     * What the water does at one arc length: its level, the level the banks are cut for, whether it is a weir, and the
+     * level the valley's sides start from (below a weir it eases down from the upper reach's over a while, so the
+     * valley floor slopes down past the fall instead of dropping in one wall).
+     */
+    public record Level(int fluid, int bank, boolean weir, double floor) {
     }
 
     private final List<River> rivers;
@@ -91,6 +95,9 @@ public final class RosharRivers {
     private final double minReach;
     private final double levee;
     private final double spill;
+    private final double weirFade;
+    // the valley sides, varied along each river and between its banks so no two slopes match
+    private final double sideLo, sideHi, shapeLo, shapeHi, slopeLength, wiggle, wiggleScale, benchShare, bump;
     private final double reachRadius;
     // segments (sample i to i + 1 of a river) in a grid that wraps east-west like the world
     private final int gridW;
@@ -120,6 +127,17 @@ public final class RosharRivers {
         this.minReach = Math.max(params.get("min_reach").getAsDouble(), weirLength * 2);
         this.levee = params.get("levee").getAsDouble();
         this.spill = params.get("spill_width").getAsDouble();
+        this.weirFade = params.get("weir_fade").getAsDouble();
+        JsonObject sides = params.getAsJsonObject("sides");
+        this.sideLo = sides.getAsJsonArray("steepness").get(0).getAsDouble();
+        this.sideHi = sides.getAsJsonArray("steepness").get(1).getAsDouble();
+        this.shapeLo = sides.getAsJsonArray("shape").get(0).getAsDouble();
+        this.shapeHi = sides.getAsJsonArray("shape").get(1).getAsDouble();
+        this.slopeLength = sides.get("length").getAsDouble();
+        this.wiggle = sides.get("wiggle").getAsDouble();
+        this.wiggleScale = sides.get("wiggle_scale").getAsDouble();
+        this.benchShare = sides.get("bench_share").getAsDouble();
+        this.bump = sides.get("bump").getAsDouble();
 
         int bpp = map.blocksPerPixel();
         double ox = map.mapX(0); // map pixel at world 0
@@ -170,7 +188,7 @@ public final class RosharRivers {
             list.add(new River(x, z, s, w, o.get("into").getAsInt()));
         }
         this.rivers = List.copyOf(list);
-        this.reachRadius = widest / 2 + Math.max(shore + maxValley, levee) + 2;
+        this.reachRadius = widest / 2 + Math.max(shore + maxValley + wiggle, levee) + 2;
 
         // the water's levels, parents first (a tributary always comes after the river it joins)
         int top = seaLevel;
@@ -213,7 +231,7 @@ public final class RosharRivers {
                 int id = sr.size();
                 sr.add(r);
                 si.add(i);
-                double rad = Math.max(river.w[i], river.w[i + 1]) / 2 + Math.max(shore + maxValley, levee) + 2;
+                double rad = Math.max(river.w[i], river.w[i + 1]) / 2 + Math.max(shore + maxValley + wiggle, levee) + 2;
                 int cx0 = (int) Math.floor((Math.min(river.x[i], river.x[i + 1]) - rad - seamX) / GRID);
                 int cx1 = (int) Math.floor((Math.max(river.x[i], river.x[i + 1]) + rad - seamX) / GRID);
                 int cz0 = (int) Math.floor((Math.min(river.z[i], river.z[i + 1]) - rad) / GRID) - gridZ0;
@@ -320,9 +338,18 @@ public final class RosharRivers {
         int fluid = river.reach[k];
         if (k > 0 && s - river.stepS[k - 1] <= weirLength) {
             int above = river.reach[k - 1];
-            return new Level(s - river.stepS[k - 1] < weirLength / 2 ? above : fluid, above, true);
+            return new Level(s - river.stepS[k - 1] < weirLength / 2 ? above : fluid, above, true, above);
         }
-        return new Level(fluid, fluid, false);
+        if (k > 0) {
+            int above = river.reach[k - 1];
+            double fade = (above - fluid) * weirFade;
+            double t = (s - river.stepS[k - 1] - weirLength) / Math.max(1, fade);
+            if (t < 1) {
+                double f = t * t * (3 - 2 * t);
+                return new Level(fluid, fluid, false, Mth.lerp(f, above, fluid));
+            }
+        }
+        return new Level(fluid, fluid, false, fluid);
     }
 
     /** The water of river {@code r} at arc length {@code s}. */
@@ -356,8 +383,9 @@ public final class RosharRivers {
         if (d2 >= bestSq) {
             return null;
         }
+        int side = dx * (z - az) - dz * (x - ax) >= 0 ? 1 : 0;
         return new Near(r, Math.sqrt(d2), Mth.lerp(t, river.s[i], river.s[i + 1]),
-                Mth.lerp(t, river.w[i], river.w[i + 1]));
+                Mth.lerp(t, river.w[i], river.w[i + 1]), side);
     }
 
     /**
@@ -412,8 +440,53 @@ public final class RosharRivers {
         return Mth.clamp(width * depthPerWidth, depthMin, depthMax);
     }
 
+    /** A hash of three numbers to [0, 1). */
+    private static double hash(long a, long b, long c) {
+        long h = a * 0x9E3779B97F4A7C15L ^ b * 0xC2B2AE3D27D4EB4FL ^ c * 0x165667B19E3779F9L;
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** Smooth value noise along a line, in [0, 1). */
+    private static double noise1(double t, long seed) {
+        long i = (long) Math.floor(t);
+        double f = t - i;
+        f = f * f * (3 - 2 * f);
+        return Mth.lerp(f, hash(i, seed, 1), hash(i + 1, seed, 1));
+    }
+
+    /** Smooth value noise over the ground, in [0, 1); x is taken round the world so it repeats with it. */
+    private double noise2(double x, double z, double scale, long seed) {
+        double u = Math.floorMod((long) Math.floor(x - seamX), (long) circumference) / scale, v = z / scale;
+        long i = (long) Math.floor(u), j = (long) Math.floor(v);
+        double fu = u - i, fv = v - j;
+        fu = fu * fu * (3 - 2 * fu);
+        fv = fv * fv * (3 - 2 * fv);
+        return Mth.lerp(fv, Mth.lerp(fu, hash(i, j, seed), hash(i + 1, j, seed)),
+                Mth.lerp(fu, hash(i, j + 1, seed), hash(i + 1, j + 1, seed)));
+    }
+
+    /**
+     * How a valley side climbs from the shore ({@code t} 0) to the land ({@code t} 1) on one bank at one place: its
+     * steepness, whether it bows out or in, and now and then a bench part way up, each wandering along the river and
+     * different on the two banks.
+     */
+    private double sideProfile(double t, Near near) {
+        long seed = near.river() * 2L + near.side();
+        double p = Mth.lerp(noise1(near.s() / slopeLength + 17.3, seed + 101), shapeLo, shapeHi);
+        double f = Math.pow(t, p);
+        f = f * f * (3 - 2 * f);
+        if (noise1(near.s() / (slopeLength * 0.7) + 5.1, seed + 202) > 1 - benchShare) {
+            // a bench: a gentle ledge a third to half way up, steeper above and below
+            f = f < 0.35 ? f / 0.35 * 0.42 : f < 0.65 ? 0.42 + (f - 0.35) / 0.3 * 0.08 : 0.5 + (f - 0.65) / 0.35 * 0.5;
+        }
+        return f;
+    }
+
     /** The ground of one river's channel and valley at a column, over land whose height there is {@code land}. */
-    private double carve(Near near, Level level, double land) {
+    private double carve(Near near, Level level, double land, double x, double z) {
         double half = near.width() / 2;
         double d = near.distance();
         int bank = level.bank();
@@ -432,15 +505,26 @@ public final class RosharRivers {
             return Math.min(bed, land);
         }
         double e = d - half;
-        double top = bank + 1; // the shore: one block above the water
+        double top = Math.max(bank, level.floor()) + 1; // the shore: one block above the water
         double v;
         double rise = land - top;
-        if (rise <= 0) {
-            v = land;
+        if (rise <= 0 || e < shore) {
+            v = rise <= 0 ? land : top;
         } else {
-            double vw = Mth.clamp(rise * valleySlope, 1, maxValley);
-            double t = (e - shore) / vw;
-            v = t <= 0 ? top : t >= 1 ? land : top + rise * t * t * (3 - 2 * t);
+            long seed = near.river() * 2L + near.side();
+            double steep = Mth.lerp(noise1(near.s() / slopeLength, seed), sideLo, sideHi);
+            double vw = Mth.clamp(rise * valleySlope * steep, 1, maxValley);
+            // the foot of the slope wanders in and out, and the slope itself is lumpy
+            double wig = (noise2(x, z, wiggleScale, 7) - 0.5) * 2 * wiggle;
+            double t = (e - shore + wig) / vw;
+            if (t <= 0) {
+                v = top;
+            } else if (t >= 1) {
+                v = land;
+            } else {
+                double f = sideProfile(t, near);
+                v = Math.max(top, top + rise * f + (noise2(x, z, wiggleScale * 0.5, 11) - 0.5) * 2 * bump * 4 * f * (1 - f));
+            }
         }
         if (e < levee && bank > seaLevel) {
             v = Math.max(v, top); // keep the water in where the land beside it is lower
@@ -454,7 +538,7 @@ public final class RosharRivers {
         double out = land;
         for (int i = 0; i < near.size(); i++) {
             Near n = near.get(i);
-            double v = carve(n, level(rivers.get(n.river()), n.s()), land);
+            double v = carve(n, level(rivers.get(n.river()), n.s()), land, blockX, blockZ);
             out = i == 0 ? v : Math.min(out, v);
         }
         return out;

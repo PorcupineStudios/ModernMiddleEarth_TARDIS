@@ -145,7 +145,10 @@ then carved. So rivers are for boats first:
   up to the upper water with a spillway down its middle, and the water falls over it into the reach below
   (`RiverSpillFeature` wakes it): a lock site for players, a portage otherwise.
 - **The channel**: full depth (width x 0.2, 4 to 10 blocks) over all but the side ramps, a shore shelf a block above
-  the water, valley sides rising 2 out per 1 up to the land (at most 64 wide), levees where the land beside is lower.
+  the water, valley sides rising about 2 out per 1 up to the land (at most 64 wide), levees where the land beside is
+  lower. Aaron 2026-12-09: uniform slopes looked unnatural, so each bank's steepness (0.35-1.9x), profile (bowed out or
+  in) and an occasional ledge wander along the river separately, the slope's foot wanders up to 7 blocks and the sides
+  are lumpy; below a weir the valley floor eases down over 4 blocks per block of fall, a gorge below the fall.
   Numbers: `rivers` in `roshar_map.json` (`RIVERS` in the export).
 - **Water above sea level**: Roshar's chunk generator gets its fluids from `RiverFluidPicker` (a mixin on
   `NoiseBasedChunkGenerator`, Roshar's noise settings only), so reaches fill as the land is made, like the sea, and lie
