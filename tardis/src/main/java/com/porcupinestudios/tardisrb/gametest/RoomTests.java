@@ -142,7 +142,7 @@ public final class RoomTests {
         helper.assertTrue(interior.protectBuilt(), "protect_built is off in the tuning");
         StructureTemplate console = server.getStructureManager().get(interior.room()).orElseThrow();
         Interiors.build(level, origin, console);
-        BlockPos corner = origin.offset(interior.roomOffset());
+        BlockPos corner = origin.offset(Interiors.offset(console));
         BlockPos wall = null;
         BlockPos open = null;
         for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(console.getSize()).offset(-1, -1, -1))) {

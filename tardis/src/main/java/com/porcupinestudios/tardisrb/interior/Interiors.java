@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.interior;
 
+import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.Exteriors;
 import com.porcupinestudios.tardisrb.core.TardisManager;
@@ -80,8 +81,7 @@ public final class Interiors {
      * one anywhere.
      */
     public static void build(ServerLevel level, BlockPos origin, StructureTemplate room) {
-        Tuning.Interior t = TardisContent.tuning().interior();
-        BlockPos corner = origin.offset(t.roomOffset());
+        BlockPos corner = origin.offset(offset(room));
         room.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
     }
 
@@ -111,6 +111,23 @@ public final class Interiors {
         }
         TardisRB.LOG.info("[interior] {} rebuilt in plot {} (was {})", tardis.name(), plot, old);
         return true;
+    }
+
+    /**
+     * Where a console room's template corner goes from the plot origin: the template's own console block lands on
+     * {@code interior.console} (so a room may reach as deep or as wide as it likes, 2026-12-09: the Create room's
+     * engine pit); a template without a console uses {@code interior.room_offset}.
+     */
+    public static BlockPos offset(StructureTemplate room) {
+        Tuning.Interior t = TardisContent.tuning().interior();
+        return room.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), TardisBlocks.CONSOLE.get()).stream()
+                .findFirst().map(b -> t.console().subtract(b.pos())).orElse(t.roomOffset());
+    }
+
+    /** {@link #offset(StructureTemplate)} for the console room in use now. */
+    public static BlockPos roomOffset(MinecraftServer server) {
+        Tuning.Interior t = TardisContent.tuning().interior();
+        return server.getStructureManager().get(t.room()).map(Interiors::offset).orElse(t.roomOffset());
     }
 
     /** Where a player appears inside. */

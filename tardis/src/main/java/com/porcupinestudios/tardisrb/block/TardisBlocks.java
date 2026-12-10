@@ -1,5 +1,7 @@
 package com.porcupinestudios.tardisrb.block;
 
+import com.porcupinestudios.tardisrb.engine.EngineBlock;
+import com.porcupinestudios.tardisrb.engine.EnginePortBlock;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlock;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlockEntity;
@@ -107,6 +109,22 @@ public final class TardisBlocks {
     public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
             () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
 
+    // ---- the TARDIS engine (2026-12-09, docs/plans/engine-room-and-rooms.md; art tools/engine_room.py)
+    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.register("engine",
+            () -> new EngineBlock(room(13).noOcclusion()));
+    public static final DeferredBlock<EngineBlock> ENGINE_TOP = BLOCKS.register("engine_top",
+            () -> new EngineBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<EnginePortBlock> FUEL_HATCH = port("fuel_hatch", EnginePortBlock.Kind.FUEL);
+    public static final DeferredBlock<EnginePortBlock> WATER_INLET = port("water_inlet", EnginePortBlock.Kind.WATER);
+    public static final DeferredBlock<EnginePortBlock> STEAM_OUTLET = port("steam_outlet", EnginePortBlock.Kind.STEAM);
+    public static final DeferredBlock<EnginePortBlock> DRIVE_INPUT = port("drive_input", EnginePortBlock.Kind.DRIVE_IN);
+    public static final DeferredBlock<EnginePortBlock> DRIVE_OUTPUT = port("drive_output",
+            EnginePortBlock.Kind.DRIVE_OUT);
+
+    private static DeferredBlock<EnginePortBlock> port(String name, EnginePortBlock.Kind kind) {
+        return BLOCKS.register(name, () -> new EnginePortBlock(room(0).noOcclusion(), kind));
+    }
+
     /** The repair core under the console (Aaron 2026-11-10; {@link RepairCoreBlock}), 3 x 3 x 2 on the lower deck. */
     public static final DeferredBlock<RepairCoreBlock> REPAIR_CORE = BLOCKS.register("repair_core",
             () -> new RepairCoreBlock(room(10).noOcclusion()));
@@ -115,7 +133,8 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK)) {
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK, ENGINE,
+                FUEL_HATCH, WATER_INLET, STEAM_OUTLET, DRIVE_INPUT, DRIVE_OUTPUT)) {
             ITEMS.registerSimpleBlockItem(b);
         }
     }

@@ -28,6 +28,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | Running the game client headless in the cloud sandbox (Xvfb, screenshots, quick play into a save) | `docs/headless-client.md` |
 | Time travel: who is in which moment, the console's time controls, `/tardis time`, the `time_travel` feature (`time/`) | `docs/time-travel.md` |
 | Chrono-Glasses, the Time Watch, the timeline and markers, the time HUD and its look (`time/gear/`, `client/time/`, `net/TimeNet`) | `docs/time-gear.md` |
+| The engine (furnace-boiler under the Create room's console) and its ports (`engine/`, `tools/engine_room.py`) | `docs/engine.md` |
 | The console room, the console, its stations, sockets, tiers and interior styles (data `tardis/station/`, `tardis/control/`, `tools/console_stations.py`, `tools/console_kinds.py`), clicking controls, the monitor per side, Jade | `docs/console.md` |
 
 ## Build

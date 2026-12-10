@@ -255,5 +255,12 @@
   "tardis_rb.control.charge_gauge": "Charge Gauge",
   "tardis_rb.control.rooms_gauge": "Rooms Gauge",
   "block.tardis_rb.exterior_window": "Exterior Window",
-  "block.tardis_rb.catwalk": "Catwalk"
+  "block.tardis_rb.catwalk": "Catwalk",
+  "block.tardis_rb.engine": "TARDIS Engine",
+  "block.tardis_rb.engine_top": "TARDIS Engine Drum",
+  "block.tardis_rb.fuel_hatch": "Fuel Hatch",
+  "block.tardis_rb.water_inlet": "Water Inlet",
+  "block.tardis_rb.steam_outlet": "Steam Outlet",
+  "block.tardis_rb.drive_input": "Drive Input",
+  "block.tardis_rb.drive_output": "Drive Output"
 }

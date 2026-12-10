@@ -35,12 +35,27 @@ sys.path.insert(0, HERE)
 import capaldi as cap  # noqa: E402  (the shared frame: sizes, hull, core, door, nbt)
 
 OUT = os.path.join(HERE, "create_room")
-SIZE = (31, 22, 26)         # the Capaldi frame's corner and plan, 10 blocks taller for the dome
-TOP = cap.ROOM_MIN[1] + SIZE[1] - 1   # y 17, the dome's apex
+ROOM_MIN = (-15, -6, -15)   # the Capaldi frame's corner and plan, 2 deeper for the engine's pit
+SIZE = (31, 24, 26)         # 10 blocks taller than the Capaldi room for the dome, 2 deeper for the pit
+TOP = ROOM_MIN[1] + SIZE[1] - 1   # y 17, the dome's apex
 HX, Z0, Z1 = 9, -10, 7      # the hall: |x| <= 9, -10 <= z <= 7 (walls at x +-10, z -11 and the door wall at z 8)
 PLATFORM = 3                # the console platform: |x|, |z| <= 3 at floor y -1
 GALLERY = 4                 # the gallery's floor (2 deep along the west, south and east walls)
-PORT_BAY = (0, -3, -3)      # where the Kinetic Port will stand (air until it exists), north of the core
+# the engine (docs/plans/engine-room-and-rooms.md): its firebox on the pit floor, its drum up to the grating, and its
+# five ports, each on the lower deck against a wall with its own run back to the engine under a grating
+ENGINE = (0, -5, 0)
+ENGINE_TOP = (0, -3, 0)
+PIT = 3                     # the stoker's pit round the engine: |x|, |z| <= 3, two below the deck, steps down south
+PORTS = {                   # block: (where, facing, the run: lane points from the engine's side to under the port)
+    "fuel_hatch": ((-5, -3, -10), "south", [(-1, -2), (-1, -10), (-5, -10)]),
+    "water_inlet": ((5, -3, -10), "south", [(1, -2), (1, -10), (5, -10)]),
+    "drive_input": ((-9, -3, -6), "east", [(-2, -1), (-9, -1), (-9, -6)]),
+    "steam_outlet": ((-9, -3, 5), "east", [(-2, 1), (-9, 1), (-9, 5)]),
+    "drive_output": ((6, -3, 7), "north", [(2, 1), (6, 1), (6, 7)]),
+}
+RUN = {"fuel_hatch": "create:railway_casing", "water_inlet": "create:copper_casing",
+       "steam_outlet": "create:copper_casing", "drive_input": "create:andesite_casing",
+       "drive_output": "create:andesite_casing"}
 BAY = (10, 12, -7, 4)       # the boiler bay set into the east wall: x0, x1, z0, z1, up to y 7
 BAY_TOP = 8
 BOILERS = [(11, -5), (11, 2)]
@@ -313,11 +328,36 @@ def build():
     for p in rails:
         if p not in cells and (p[0], p[1] - 1, p[2]) not in stair:
             setb(p, BARS)
-    # ---------------------------------------------------------------- the Kinetic Port bay (reserved)
-    px, py, pz = PORT_BAY
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            setb((px + dx, -4, pz + dz), FRAME if (dx, dz) != (0, 0) else TRIM)
+    # ---------------------------------------------------------------- the engine's pit, its runs and ports
+    for x in range(-PIT - 1, PIT + 2):
+        for z in range(-PIT - 1, PIT + 2):
+            setb((x, -6, z), BASE)
+            ring = max(abs(x), abs(z)) == PIT + 1
+            setb((x, -5, z), BASE if ring else "minecraft:air")
+            setb((x, -4, z), FRAME if ring else "minecraft:air")
+    for name, (at, facing, lane) in PORTS.items():
+        run = []
+        for (x0, z0), (x1, z1) in zip(lane, lane[1:]):
+            for x in range(min(x0, x1), max(x0, x1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    if (x, z) not in run:
+                        run.append((x, z))
+        for x, z in run:                          # across the pit floor, then under a grating to the port
+            setb((x, -6, z), BASE)
+            setb((x, -5, z), RUN[name])
+            if max(abs(x), abs(z)) > PIT + 1:
+                setb((x, -4, z), GRILLE)
+            elif max(abs(x), abs(z)) == PIT + 1:
+                setb((x, -4, z), RUN[name])           # through the pit's wall
+        px, py, pz = at
+        setb((px, -4, pz), RUN[name])             # the run comes up into the port
+        setb(at, f"tardis_rb:{name}[facing={facing}]")
+    for x in (-1, 0, 1):                          # steps down to the firebox door, south
+        setb((x, -4, PIT + 1), STEP.format("south"))
+        setb((x, -5, PIT), STEP.format("south"))
+    for x, z in ((-PLATFORM, -PLATFORM), (PLATFORM, -PLATFORM), (-PLATFORM, PLATFORM), (PLATFORM, PLATFORM)):
+        for y in (-5, -4):
+            setb((x, y, z), TRIM)                 # the platform's posts down to the pit floor
     # ---------------------------------------------------------------- the hub and the chandelier
     for y in range(6, TOP):
         setb((0, y, 0), "minecraft:chain[axis=y,waterlogged=false]")
@@ -335,8 +375,12 @@ def build():
     setb((0, 0, 0), "tardis_rb:console")
     for i, (dx, dz) in enumerate(cap.HULL_CELLS):
         setb((dx, 0, dz), f"tardis_rb:console_hull[part={i}]")
-    for p in cap.CORE_CELLS:
-        setb(p, "tardis_rb:repair_core" if p == cap.CORE else "tardis_rb:core_casing")
+    for x in (-1, 0, 1):                         # the engine in place of the repair core, the casing round it
+        for z in (-1, 0, 1):
+            for y in (-5, -4, -3, -2):
+                setb((x, y, z), "tardis_rb:core_casing")
+    setb(ENGINE, "tardis_rb:engine")
+    setb(ENGINE_TOP, "tardis_rb:engine_top")
     dx, dy, dz = cap.DOOR
     setb(cap.DOOR, "tardis_rb:interior_door[half=lower,open=false]")
     setb((dx, dy + 1, dz), "tardis_rb:interior_door[half=upper,open=false]")
@@ -393,7 +437,9 @@ def check(cells):
                         raise SystemExit(f"hallway end {end['facing']} is blocked at {x},{y},{z}: {s}")
     for x, z in cap.GRATING:
         assert cells[(x, -1, z)] == "tardis_rb:grille_plate"
-    assert cells[cap.CORE] == "tardis_rb:repair_core"
+    assert cells[ENGINE] == "tardis_rb:engine" and cells[ENGINE_TOP] == "tardis_rb:engine_top"
+    for name, (at, _, _) in PORTS.items():
+        assert cells[at].startswith(f"tardis_rb:{name}"), name
     assert cells[(0, 0, 6)] if (0, 0, 6) in cells else True
     if cells.get((0, -1, 6), "").startswith("minecraft:air") or (0, -1, 6) not in cells:
         raise SystemExit("nothing to stand on at the spawn")
@@ -410,7 +456,7 @@ def check(cells):
 
 def write(cells):
     palette, index, blocks = [], {}, []
-    mx, my, mz = cap.ROOM_MIN
+    mx, my, mz = ROOM_MIN
     sx, sy, sz = SIZE
     for x in range(mx, mx + sx):
         for y in range(my, my + sy):

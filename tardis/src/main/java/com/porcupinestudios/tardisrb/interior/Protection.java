@@ -87,7 +87,7 @@ public final class Protection {
     /** {@link #built(ServerLevel, BlockPos, Block)} for the interior of {@code tardis} at {@code origin}. */
     public static boolean built(ServerLevel level, BlockPos origin, TardisRecord tardis, BlockPos pos, Block block) {
         Tuning.Interior t = TardisContent.tuning().interior();
-        if (block == blocks(level, t.room()).get(pos.subtract(origin.offset(t.roomOffset())))) {
+        if (block == blocks(level, t.room()).get(pos.subtract(origin.offset(Interiors.roomOffset(level.getServer()))))) {
             return true;
         }
         for (TardisRecord.PlacedRoom placed : tardis.rooms()) {

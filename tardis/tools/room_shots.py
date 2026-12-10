@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUN = os.path.join(ROOT, "tardis", "run")
 SAVE = os.path.join(RUN, "saves", "room_shots")
 CORNER = (0, 100, 0)
-ROOM_MIN = (-15, -4, -15)
+ROOM_MIN = (-15, -6, -15)   # the Create room's corner from the console block (create_room.ROOM_MIN)
 # name: (x, y, z from the console block's floor, yaw, pitch); yaw 180 looks north, -90 east, 90 west, 0 south
 VIEWS = {
     "door": (0.5, 0.0, 6.8, 180, 2),
@@ -30,6 +30,8 @@ VIEWS = {
     "gallery": (-8.5, 5.0, 5.5, -140, 18),
     "deck": (-2.5, -3.0, -6.0, -115, -5),
     "dome": (2.5, 0.0, 3.5, 160, -65),
+    "engine": (0.5, -4.0, 4.6, 180, 8),
+    "ports": (6.5, -3.0, -3.5, 125, 15),
 }
 
 
