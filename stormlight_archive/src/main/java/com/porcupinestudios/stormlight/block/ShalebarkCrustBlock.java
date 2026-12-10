@@ -37,7 +37,16 @@ public class ShalebarkCrustBlock extends Block {
     public static final IntegerProperty SHELVES = IntegerProperty.create("shelves", 1, 4);
     public static final IntegerProperty LEFT = IntegerProperty.create("left", 0, 4);
     public static final IntegerProperty RIGHT = IntegerProperty.create("right", 0, 4);
+    /**
+     * How far the shelves bulge out (3) or dip in (0) across this block, from smooth noise along the wall. Shelves meet
+     * their neighbours at a fixed depth at the block edges, so a joined run stays unbroken while its edge swells and
+     * narrows. (One value per block, not one per edge: per-edge reach multiplied the block states past what model
+     * loading could hold.)
+     */
+    public static final IntegerProperty REACH = IntegerProperty.create("reach", 0, 3);
     public static final int MAX = 4;
+    /** Blocks between the reach noise's lattice points along a wall. */
+    static final double REACH_SCALE = 3.0;
 
     private static final Map<Direction, VoxelShape[]> SHAPES = new EnumMap<>(Direction.class);
 
@@ -62,7 +71,8 @@ public class ShalebarkCrustBlock extends Block {
     public ShalebarkCrustBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(SHELVES, 1)
-                .setValue(LEFT, 0).setValue(RIGHT, 0));
+                .setValue(LEFT, 0).setValue(RIGHT, 0)
+                .setValue(REACH, 1));
     }
 
     @Override
@@ -72,7 +82,7 @@ public class ShalebarkCrustBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SHELVES, LEFT, RIGHT);
+        builder.add(FACING, SHELVES, LEFT, RIGHT, REACH);
     }
 
     @Override
@@ -141,10 +151,29 @@ public class ShalebarkCrustBlock extends Block {
     public static BlockState connected(BlockGetter level, BlockPos pos, BlockState state) {
         Direction f = state.getValue(FACING);
         if (f == Direction.UP) {
-            return state.setValue(LEFT, 0).setValue(RIGHT, 0);
+            return state.setValue(LEFT, 0).setValue(RIGHT, 0).setValue(REACH, 1);
         }
         return state.setValue(LEFT, joins(state, level.getBlockState(pos.relative(left(f)))))
-                .setValue(RIGHT, joins(state, level.getBlockState(pos.relative(right(f)))));
+                .setValue(RIGHT, joins(state, level.getBlockState(pos.relative(right(f)))))
+                .setValue(REACH, reach(pos, f));
+    }
+
+    /**
+     * The reach (0-3) of shelves at {@code pos} pointing {@code facing}: smooth value noise along the wall, seeded by
+     * the wall's own line (its depth coordinate and facing), so it drifts gently from block to block.
+     */
+    public static int reach(BlockPos pos, Direction facing) {
+        Direction.Axis along = facing.getClockWise().getAxis();
+        double t = (pos.get(along) + 0.5) / REACH_SCALE;
+        long seed = it.unimi.dsi.fastutil.HashCommon.mix(pos.get(facing.getAxis()) * 31L + facing.ordinal() * 1_000_003L);
+        long cell = (long) Math.floor(t);
+        double f = t - cell, s = f * f * (3 - 2 * f);
+        double v = lattice(seed, cell) * (1 - s) + lattice(seed, cell + 1) * s;
+        return Math.min(3, (int) (v * 4));
+    }
+
+    private static double lattice(long seed, long cell) {
+        return (it.unimi.dsi.fastutil.HashCommon.murmurHash3(seed ^ (cell * 0x9E3779B97F4A7C15L)) >>> 11) / (double) (1L << 53);
     }
 
     /** How many shelves {@code other} offers to join: its shelf count if it's the same shalebark hung the same way. */

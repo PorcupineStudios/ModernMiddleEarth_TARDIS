@@ -13,7 +13,8 @@
                   "facing": "up",
                   "shelves": "1",
                   "left": "0",
-                  "right": "0"
+                  "right": "0",
+                  "reach": "1"
                 }
               }
             }
@@ -33,7 +34,8 @@
                   "facing": "up",
                   "shelves": "1",
                   "left": "0",
-                  "right": "0"
+                  "right": "0",
+                  "reach": "1"
                 }
               }
             }
@@ -53,7 +55,8 @@
                   "facing": "up",
                   "shelves": "1",
                   "left": "0",
-                  "right": "0"
+                  "right": "0",
+                  "reach": "1"
                 }
               }
             }
@@ -73,7 +76,8 @@
                   "facing": "up",
                   "shelves": "1",
                   "left": "0",
-                  "right": "0"
+                  "right": "0",
+                  "reach": "1"
                 }
               }
             }
@@ -93,7 +97,8 @@
               "facing": "up",
               "shelves": "1",
               "left": "0",
-              "right": "0"
+              "right": "0",
+              "reach": "1"
             }
           }
         }

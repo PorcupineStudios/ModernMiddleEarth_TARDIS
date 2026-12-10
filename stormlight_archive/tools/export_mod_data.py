@@ -27,10 +27,10 @@ BLOCKS_PER_PIXEL = 64
 SEA = 63
 HV = 24
 
-def write(path, obj):
+def write(path, obj, compact=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
-        json.dump(obj, f, indent=2)
+        json.dump(obj, f, **({"separators": (",", ":")} if compact else {"indent": 2}))
         f.write("\n")
 
 def title(s):
@@ -363,7 +363,8 @@ def shalebark_clusters():
     now and then a low clump on top (the stormlight_archive:shalebark feature, world/ShalebarkFeature)."""
     def one(c, fan):
         return {"feature": {"type": f"{NS}:shalebark", "config": {"state": state(f"{NS}:shalebark_crust_{c}",
-                                                                                 {"facing": "up", "shelves": "1", "left": "0", "right": "0"})}},
+                                                                                 {"facing": "up", "shelves": "1", "left": "0", "right": "0",
+                                                                                  "reach": "1"})}},
                 "placement": []}
     left, entries = 1.0, []
     for c, fan, share in SHALEBARK_KINDS[:-1]:
@@ -968,29 +969,39 @@ for c, _, _ in SHALEBARK_KINDS:
             if d not in skip:
                 faces[d] = {"texture": "#lip", "uv": [u0, 0, u1, h]}
         return {"from": [fx, fy, fz], "to": [tx, ty, tz], "faces": faces}
-    def wall_shelf(x0, x1, y, d, left, right):
+    solid_tex = {k: sbtex[k] for k in ("plate", "lip", "under", "particle")}
+    REACH = lambda r: (r - 1.5) * 1.8             # reach 0-3: how far the middle of the block dips in or bulges out
+    def wall_shelf(x0, x1, y, d, left, right, reach):
         """One shelf of a wall model (facing north, on the block to the south), solid: a half-round built of three
         steps out from the wall. Joined on the left (east, x 16) or right (west, x 0) it runs to that edge, straight,
-        with no step and no face there."""
+        with no step and no face there. Its depth is d at the block edges (so joined shelves always meet) and swells
+        or dips smoothly across the block with its reach, in 2 px slices."""
         if left:
             x1 = 16
         if right:
             x0 = 0
+        depth = lambda x: d + REACH(reach) * np.sin(np.pi * x / 16)
         out = []
         for inset, z0, z1 in ((0, 0.0, 0.55), (2, 0.55, 0.85), (4.5, 0.85, 1.0)):
             a, b = x0 + (0 if right else inset), x1 - (0 if left else inset)
             if b - a < 1:
                 continue
-            skip = {"south"} | ({"east"} if left else set()) | ({"west"} if right else set())
-            out.append(solid(a, y, 16 - d * z1, b, y + 2, 16 - d * z0, skip))
+            cuts = sorted({a, b} | {c for c in range(2, 16, 2) if a < c < b})
+            for sa, sb in zip(cuts, cuts[1:]):
+                dd = float(round(depth((sa + sb) / 2) * 2) / 2)
+                skip = {"south"} | ({"east"} if left and sb == 16 else set()) | ({"west"} if right and sa == 0 else set())
+                out.append(solid(sa, y, 16 - dd * z1, sb, y + 2, 16 - dd * z0, skip))
         return out
     for i, sh in enumerate(WALL_LEVELS):
         for left in (False, True):
             for right in (False, True):
-                suffix = ("_l" if left else "") + ("_r" if right else "")
-                model(f"shalebark_crust_{c}_shelf{i + 1}{suffix}", {"parent": "minecraft:block/block",
-                      "ambientocclusion": False, "textures": sbtex,
-                      "elements": wall_shelf(*sh, left, right)})
+                for reach in range(4):
+                    if True:
+                        suffix = ("_l" if left else "") + ("_r" if right else "") + f"_{reach}"
+                        # 320 of these between the five kinds: written compact
+                        write(os.path.join(ASSETS, "models", "block", f"shalebark_crust_{c}_shelf{i + 1}{suffix}.json"),
+                              {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": solid_tex,
+                               "elements": wall_shelf(*sh, left, right, reach)}, compact=True)
     for n in range(1, 5):
         floor = []
         for fa, fb in FLOOR_SHELVES[:n]:         # each a solid rounded disc: two crossing boxes, an octagon
@@ -1009,11 +1020,13 @@ for c, _, _ in SHALEBARK_KINDS:
             lack = "|".join(str(k) for k in range(0, i + 1))
             for left in (False, True):
                 for right in (False, True):
-                    suffix = ("_l" if left else "") + ("_r" if right else "")
-                    parts.append({"when": {"facing": f, "shelves": have, "left": have if left else lack,
-                                           "right": have if right else lack},
-                                  "apply": {"model": f"{NS}:block/shalebark_crust_{c}_shelf{i + 1}{suffix}", "y": y}})
-    write(os.path.join(ASSETS, "blockstates", f"shalebark_crust_{c}.json"), {"multipart": parts})
+                    for reach in range(4):
+                        if True:
+                            suffix = ("_l" if left else "") + ("_r" if right else "") + f"_{reach}"
+                            parts.append({"when": {"facing": f, "shelves": have, "left": have if left else lack,
+                                                   "right": have if right else lack, "reach": str(reach)},
+                                          "apply": {"model": f"{NS}:block/shalebark_crust_{c}_shelf{i + 1}{suffix}", "y": y}})
+    write(os.path.join(ASSETS, "blockstates", f"shalebark_crust_{c}.json"), {"multipart": parts}, compact=True)
     write(os.path.join(ASSETS, "models", "item", f"shalebark_crust_{c}.json"),
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shalebark_shelf_{c}"}})
 model("prickletac_stem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/prickletac_stem"}})
