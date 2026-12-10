@@ -44,6 +44,7 @@ PORT_BAY = (0, -3, -3)      # where the Kinetic Port will stand (air until it ex
 BAY = (10, 12, -7, 4)       # the boiler bay set into the east wall: x0, x1, z0, z1, up to y 7
 BAY_TOP = 8
 BOILERS = [(11, -5), (11, 2)]
+BOILER_TOP = 2              # the tanks' domed top (floor -3): 6 tall, a stack above
 
 WALL = "create:weathered_iron_block"
 BASE = "create:industrial_iron_block"
@@ -235,22 +236,23 @@ def build():
         for x in range(cx - 1, cx + 2):
             for z in range(cz - 1, cz + 2):
                 corner = abs(x - cx) == 1 and abs(z - cz) == 1
-                for y in range(-3, 6):
-                    if y in (0, 4) and not corner:
+                for y in range(-3, BOILER_TOP):   # squat tanks (Kayla: "not tall enough to be a column")
+                    if y == 0 and not corner:
                         s = BRASS
                     else:
                         s = TRIM if corner else "create:waxed_copper_tiles"
                     setb((x, y, z), s)
                 if not corner:
-                    setb((x, 6, z), "create:waxed_copper_tiles")
-        setb((cx, 7, cz), TRIM)                                        # the stack, into the bay's ceiling
+                    setb((x, BOILER_TOP, z), "create:waxed_copper_tiles")
+        for y in range(BOILER_TOP + 1, 8):
+            setb((cx, y, cz), TRIM)                                    # the stack, into the bay's ceiling
         # the firebox: bars over embers, facing the hall
         for y in (-3, -2):
             setb((cx - 1, y, cz), "minecraft:iron_bars[east=false,north=true,south=true,west=false,waterlogged=false]")
             setb((cx, y, cz), "minecraft:magma_block")
         setb((cx - 1, -1, cz), BRASS)
     for z in range(BOILERS[0][1] + 2, BOILERS[1][1] - 1):              # a pipe between them over the hallway
-        setb((12, 5, z), TRIM)
+        setb((12, BOILER_TOP, z), TRIM)
     for x, z in BOILERS:
         setb((x + 1, 7, z), TRIM)
     for z in (-2, 0):                                                  # light in the bay, over the hallway
