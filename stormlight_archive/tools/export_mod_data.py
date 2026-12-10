@@ -1362,6 +1362,11 @@ def paint_items():
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/diamond_mark"},
            "overrides": [{"predicate": {f"{NS}:infused": 1}, "model": f"{NS}:item/diamond_mark_infused"}]})
     lang[f"item.{NS}.diamond_mark"] = "Diamond Mark"
+    lang[f"entity.{NS}.storm_debris"] = "Storm Debris"
+    lang[f"death.attack.{NS}.highstorm"] = "%1$s was battered to death by the highstorm"
+    lang[f"death.attack.{NS}.highstorm.player"] = "%1$s was battered to death by the highstorm while fighting %2$s"
+    lang[f"death.attack.{NS}.storm_debris"] = "%1$s was struck down by debris on the highstorm's wind"
+    lang[f"death.attack.{NS}.storm_debris.player"] = "%1$s was struck down by storm debris while fighting %2$s"
     for n, title in (("chull_molt", "Chull Molt"), ("tiny_gemheart", "Tiny Gemheart"),
                      ("small_gemheart", "Small Gemheart")):
         write(os.path.join(ASSETS, "models", "item", f"{n}.json"),

@@ -150,6 +150,7 @@ light runs down over that time.
 - **No HUD bars.** The world tells you.
 
 ## 3. Suggested order to build
+Slice 1 (exposure, gusts, the wall's hit, elytra, debris) built 2026-12-10.
 1. Exposure from rays, gusts and the wall's hit; elytra and vehicles. Small.
 2. Sphere cage; infusing over time; items blown away; hold time by gem. Medium.
 3. Crem laying with catch-up and the opt-out rule and tag (phase 2's crem, now on the storms). Medium to large.
@@ -158,11 +159,15 @@ light runs down over that time.
 6. The Weeping (a rain season with no walls in the weather settings). Small to medium.
 7. Later, with Surgebinding: drawing from the storm, healing in it, the Stormfather.
 
-## 4. Questions for Aaron
-- How deadly should the wall be? Proposed: about 20-30 s unarmoured in the open kills you, and full lee is safe.
-- Crem on player builds: on by default with a rule to turn it off, or off by default?
-- Chasm floods: damage and push only (cheap and safe), or real rising water (striking, but heavier and riskier)?
-- Debris as visible projectiles, or damage ticks only?
+## 4. Aaron's answers (2026-12-10)
+1. **Deadliness:** yes, about 20-30 s unarmoured in the open at the wall kills; full lee is safe.
+2. **Crem on builds:** yes, it piles on player builds; there will be ways of guarding a base from crem (to design:
+   e.g. a ward block or roof kinds that shed it, alongside the opt-out rule for servers).
+3. **Chasm floods:** they don't have to be real water, but must feel real: a flash flood sweeping through the
+   chasms' twists and turns (a surge front you can see and hear coming down the chasm, carrying you along its
+   bends, then draining).
+4. **Debris:** visible objects that hurt, kept cheap (client-drawn where possible, few server entities, simple
+   collision).
 
 ## Sources
 - Coppermind, [Highstorm](https://coppermind.net/wiki/Highstorm), [Stormwall](https://coppermind.net/wiki/Stormwall),

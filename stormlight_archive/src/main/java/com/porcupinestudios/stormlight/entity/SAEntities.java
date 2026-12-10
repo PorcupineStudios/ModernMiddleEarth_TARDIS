@@ -24,6 +24,10 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Chull>> CHULL = TYPES.register("chull",
             () -> EntityType.Builder.of(Chull::new, MobCategory.CREATURE).sized(1.7f, 1.6f).eyeHeight(1.0f)
                     .clientTrackingRange(10).build("chull"));
+    /** Debris on a highstorm's wind (weather/Highstorms). */
+    public static final DeferredHolder<EntityType<?>, EntityType<StormDebris>> STORM_DEBRIS = TYPES.register(
+            "storm_debris", () -> EntityType.Builder.<StormDebris>of(StormDebris::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(6).updateInterval(5).noSave().build("storm_debris"));
     public static final DeferredItem<Item> CHULL_SPAWN_EGG = SAContent.ITEMS.register("chull_spawn_egg",
             () -> new DeferredSpawnEggItem(CHULL, 0x5C4A42, 0xB8A48C, new Item.Properties()));
 

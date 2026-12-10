@@ -160,18 +160,71 @@ public final class HighstormTests {
         return new ItemEntity(helper.getLevel(), c.x, c.y - 0.4, c.z, new ItemStack(Highstorms.SPHERE.get()));
     }
 
-    /** A player out on open ground is in the storm; a block to the east at head height is a lee to shelter in. */
+    /**
+     * Shelter is about the east (docs/plans/highstorm-gameplay.md): open ground is fully exposed; a wall two blocks
+     * high to the east is a lee; the same wall to the west is no help; a roof with its east side open still lets the
+     * storm in; under rock with no open sky within reach east, nothing comes.
+     */
     @GameTest(template = "empty", skyAccess = true)
-    public static void aWallToTheEastShelters(GameTestHelper helper) {
+    public static void shelterIsAboutTheEast(GameTestHelper helper) {
+        var level = helper.getLevel();
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        BlockPos at = new BlockPos(1, 2, 1);
+        BlockPos at = new BlockPos(3, 2, 3);
         player.moveTo(helper.absoluteVec(at.getCenter()).add(0, -0.5, 0));
-        helper.assertTrue(Highstorms.exposed(helper.getLevel(), player), "a player on open ground isn't exposed");
+        double open = Highstorms.exposure(level, player);
+        helper.assertTrue(open > 0.99, "open ground isn't fully exposed: " + open);
+        helper.setBlock(at.east(2), Blocks.STONE);
         helper.setBlock(at.above().east(2), Blocks.STONE);
-        helper.assertTrue(!Highstorms.exposed(helper.getLevel(), player), "a stone east of the player doesn't shelter");
+        helper.assertTrue(!Highstorms.exposed(level, player), "a wall east of the player doesn't shelter: "
+                + Highstorms.exposure(level, player));
+        helper.setBlock(at.east(2), Blocks.AIR);
         helper.setBlock(at.above().east(2), Blocks.AIR);
+        helper.setBlock(at.west(2), Blocks.STONE);
         helper.setBlock(at.above().west(2), Blocks.STONE);
-        helper.assertTrue(Highstorms.exposed(helper.getLevel(), player), "a stone on the lee side shelters");
+        helper.assertTrue(Highstorms.exposure(level, player) > 0.99, "a wall on the lee side shelters");
+        for (int dx = -2; dx <= 1; dx++) { // a roof, open to the east beyond it
+            for (int dz = -1; dz <= 1; dz++) {
+                helper.setBlock(at.offset(dx, 2, dz), Blocks.STONE);
+            }
+        }
+        double roofed = Highstorms.exposure(level, player);
+        helper.assertTrue(roofed > 0.7, "a roof open to the east keeps the storm off: " + roofed);
+        for (int dx = -2; dx <= 6; dx++) { // a low cave: rock over everything within reach east
+            for (int dz = -1; dz <= 1; dz++) {
+                helper.setBlock(at.offset(dx, 2, dz), Blocks.STONE);
+                helper.setBlock(at.offset(dx, 3, dz), Blocks.STONE);
+                helper.setBlock(at.offset(dx, 4, dz), Blocks.STONE);
+                helper.setBlock(at.offset(dx, 5, dz), Blocks.STONE);
+                helper.setBlock(at.offset(dx, 6, dz), Blocks.STONE);
+                helper.setBlock(at.offset(dx, 7, dz), Blocks.STONE);
+            }
+        }
+        helper.assertTrue(Highstorms.exposure(level, player) == 0, "deep under rock the storm still comes: "
+                + Highstorms.exposure(level, player));
+        for (long t = 0; t < 400; t += 7) {
+            double g = Highstorms.gust(t, 10, 20);
+            helper.assertTrue(g >= Highstorms.settings().gustMin() - 1e-9 && g <= Highstorms.settings().gustMax() + 1e-9,
+                    "a gust out of range: " + g);
+        }
         helper.succeed();
+    }
+
+    /** Debris on the wind hits a creature in its way and hurts it; it is gone after. */
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 60)
+    public static void debrisOnTheWindHurts(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos at = new BlockPos(1, 2, 2);
+        var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, at);
+        float before = pig.getHealth();
+        var debris = com.porcupinestudios.stormlight.entity.SAEntities.STORM_DEBRIS.get().create(level);
+        var from = helper.absoluteVec(at.east(3).getCenter()).add(0, 0.6, 0);
+        debris.moveTo(from.x, from.y, from.z, 0, 0);
+        debris.setDeltaMovement(-1.4, 0, 0);
+        debris.setDamage(2);
+        level.addFreshEntity(debris);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pig.getHealth() < before, "the debris didn't hurt the pig");
+            helper.assertTrue(debris.isRemoved(), "the debris is still flying");
+        });
     }
 }

@@ -80,8 +80,13 @@ there). Never add a texture without its licence and author.
   sprint) over 126,000 blocks, fading past Shinovar, which is sheltered (`shelter`). At a place: 6 minutes of wall,
   3 hours of storm, 2 of riddens. `Highstorms`: a dropped sphere (`diamond_mark`, component
   `stormlight_archive:stormlight` = the tick its light runs out) under open sky in the storm is infused for
-  `sphere_hold_days`; players out in it (open sky, no solid block within `lee_blocks` east at head height) are pushed
-  west and hurt by debris (creative and spectators not). `client/HighstormSky`: the wall coming, towering sheets of
+  `sphere_hold_days`; players out in it are struck by the wall (a shove west and up),
+  pushed west in gusts and battered, as much as they are exposed (`exposure`: rays east at feet, body and head and one
+  slanting up, `lee_blocks` long; a two-high wall east is a lee, a roof open to the east isn't; no open sky within
+  reach east, nothing comes); crouching braces; elytra can't fly in it. Debris (`entity/StormDebris`, drawn as items:
+  sticks, crem, cobblestone, rockbuds; damage type `storm_debris`, a projectile) flies in from the east, at the exposed
+  and past the sheltered, breaking `#storm_breakable` panes and torches. Aim: ~20-30 s unarmoured at the wall kills
+  (Aaron); plan `docs/plans/highstorm-gameplay.md`. `client/HighstormSky`: the wall coming, towering sheets of
   hard-edged billowing cloud, cubed into flat-shaded blocks (Aaron 2026-12-10) over a dark foot of rain (`client/highstorm/HighstormTextures`, painted at start;
   previews from `HighstormTexturesTest` in `build/highstorm-preview/`), real heights at real distances; blue lightning
   lights the masses from within and bolts strike under it, thunder after its real delay; in the storm a close slate
