@@ -18,11 +18,11 @@ import com.mojang.serialization.MapCodec;
  * lower deck, joined to the engine by a run under the floor, where lines connect. {@code FACING} is its front, the
  * side lines come to. What each kind takes or gives: {@link Kind}; plan: docs/plans/engine-room-and-rooms.md.
  */
-public class EnginePortBlock extends HorizontalDirectionalBlock {
+public class EnginePortBlock extends HorizontalDirectionalBlock implements EnginePort {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private final Kind kind;
 
-    /** What a port takes or gives. */
+    /** What a port takes or gives (the drive ports are Create blocks: {@link DrivePortBlock}). */
     public enum Kind {
         /** Furnace fuel in (items). */
         FUEL,
@@ -42,6 +42,7 @@ public class EnginePortBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
+    @Override
     public Kind kind() {
         return kind;
     }

@@ -674,13 +674,17 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      * doesn't. Above {@code boil_heat} water boils: {@code steam_per_heat} mB of steam a tick for each degree over it,
      * a mB of water for each mB of steam. The drum holds {@code water_capacity} and {@code steam_capacity} mB. Steam
      * goes first to the TARDIS's charge: up to {@code charge_steam_per_tick} mB a tick, {@code charge_per_bucket}
-     * charge for each 1000 mB; what is left stays for the steam outlet. Off unless {@code enabled}.
+     * charge for each 1000 mB; what is left stays for the steam outlet. The drive input takes
+     * {@code drive_in_stress} SU per RPM and charges the TARDIS {@code drive_in_charge_per_rpm_second} per RPM a
+     * second; the drive output turns at {@code drive_out_rpm} with {@code drive_out_capacity} SU per RPM while it can
+     * take {@code drive_out_steam_per_tick} mB of steam a tick. Off unless {@code enabled}.
      */
     public record EngineTuning(boolean enabled, double burnTime, double heatPerTick, double maxHeat, double coolPerTick,
             double boilHeat, double steamPerHeat, int waterCapacity, int steamCapacity, int chargeSteamPerTick,
-            double chargePerBucket) {
+            double chargePerBucket, double driveInStress, double driveInChargePerRpmSecond, int driveOutRpm,
+            double driveOutCapacity, int driveOutSteamPerTick) {
         public static final EngineTuning DEFAULT = new EngineTuning(false, 1.0, 1.0, 1000, 0.5, 100, 0.02, 8000, 8000,
-                10, 20);
+                10, 20, 16, 0.1, 64, 64, 5);
         static final Codec<EngineTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(EngineTuning::enabled),
                 Codec.doubleRange(0, 100).optionalFieldOf("burn_time", DEFAULT.burnTime).forGetter(EngineTuning::burnTime),
@@ -699,7 +703,17 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                 Codec.intRange(0, 1 << 20).optionalFieldOf("charge_steam_per_tick", DEFAULT.chargeSteamPerTick)
                         .forGetter(EngineTuning::chargeSteamPerTick),
                 Codec.doubleRange(0, 1e6).optionalFieldOf("charge_per_bucket", DEFAULT.chargePerBucket)
-                        .forGetter(EngineTuning::chargePerBucket))
+                        .forGetter(EngineTuning::chargePerBucket),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_in_stress", DEFAULT.driveInStress)
+                        .forGetter(EngineTuning::driveInStress),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_in_charge_per_rpm_second",
+                        DEFAULT.driveInChargePerRpmSecond).forGetter(EngineTuning::driveInChargePerRpmSecond),
+                Codec.intRange(0, 256).optionalFieldOf("drive_out_rpm", DEFAULT.driveOutRpm)
+                        .forGetter(EngineTuning::driveOutRpm),
+                Codec.doubleRange(0, 1e6).optionalFieldOf("drive_out_capacity", DEFAULT.driveOutCapacity)
+                        .forGetter(EngineTuning::driveOutCapacity),
+                Codec.intRange(0, 1 << 20).optionalFieldOf("drive_out_steam_per_tick", DEFAULT.driveOutSteamPerTick)
+                        .forGetter(EngineTuning::driveOutSteamPerTick))
                 .apply(i, EngineTuning::new));
     }
 }

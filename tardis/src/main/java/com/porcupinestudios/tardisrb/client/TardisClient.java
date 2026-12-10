@@ -28,6 +28,8 @@ public final class TardisClient {
         event.registerBlockEntityRenderer(TardisBlocks.CONSOLE_BE.get(), ConsoleRenderer::new);
         event.registerBlockEntityRenderer(TardisBlocks.EXTERIOR_BE.get(), ExteriorRenderer::new);
         event.registerBlockEntityRenderer(TardisBlocks.REPAIR_CORE_BE.get(), RepairCoreRenderer::new);
+        event.registerBlockEntityRenderer(TardisBlocks.DRIVE_INPUT_BE.get(), DrivePortRenderer::new);
+        event.registerBlockEntityRenderer(TardisBlocks.DRIVE_OUTPUT_BE.get(), DrivePortRenderer::new);
         event.registerEntityRenderer(TardisEntities.BODY.get(), TardisBodyRenderer::new);
         event.registerEntityRenderer(TardisEntities.WORMHOLE.get(), WormholeRenderer::new);
         event.registerEntityRenderer(TardisEntities.ARC.get(), ArcRenderer::new);

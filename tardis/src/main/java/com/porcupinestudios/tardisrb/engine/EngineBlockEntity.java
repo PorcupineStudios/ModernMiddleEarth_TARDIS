@@ -146,7 +146,14 @@ public final class EngineBlockEntity extends BlockEntity {
         }
     }
 
-    private Optional<TardisRecord> tardis(ServerLevel server) {
+    /** Takes up to {@code amount} mB of steam from the drum (the drive output); returns how much it got. */
+    public int takeSteam(int amount, boolean simulate) {
+        return steam.drain(amount, simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE)
+                .getAmount();
+    }
+
+    /** The TARDIS this engine powers: the one it is linked to, else the interior it stands in. */
+    public Optional<TardisRecord> tardis(ServerLevel server) {
         if (linked != null) {
             Optional<TardisRecord> t = TardisManager.get(server.getServer()).get(linked);
             if (t.isPresent()) {

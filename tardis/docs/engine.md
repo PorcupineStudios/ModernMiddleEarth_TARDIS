@@ -1,7 +1,7 @@
 # TARDIS: the engine (furnace-boiler) and its ports
 Read when: the engine under the Create room's console, its ports, `engine/`, `tools/engine_room.py`.
-Plan and phases: `docs/plans/engine-room-and-rooms.md` (Kayla 2026-12-09). Built: phases 1 (look and places) and 2
-(fuel, water, steam, charge).
+Plan and phases: `docs/plans/engine-room-and-rooms.md` (Kayla 2026-12-09). Built: phases 1 (look and places), 2 (fuel,
+water, steam, charge) and 3 (SU in and out).
 
 - **Engine** (`engine/EngineBlock`): two blocks on the console's axis in the Create room, `engine` (the firebox, on
   the pit floor at 0,-5,0) and `engine_top` (the drum, 0,-3,0); invisible `core_casing` fills the rest of 3 x 3 x 4.
@@ -28,4 +28,10 @@ Plan and phases: `docs/plans/engine-room-and-rooms.md` (Kayla 2026-12-09). Built
   handler, fill only, anything tagged water; steam outlet = drain only. Steam = `tardis_rb:steam` (`EngineFluids`, no
   block or bucket, tag `c:steam`, texture `block/engine/steam`). The engine finds its TARDIS by plot (`link` for
   tests). Tests: `EngineTests.fuelAndWaterMakeSteamThatChargesTheTardis`, `steamCanBeDrawnFromTheSteamOutlet`.
-  Drive input/output (SU) not working yet (phase 3).
+- **Drive ports** (`engine/DrivePortBlock`, Create `HorizontalKineticBlock`, shaft only out of the front;
+  `client/DrivePortRenderer` turns Create's half shaft there): the drive input (`DriveInputBlockEntity`, the Kinetic
+  Port's tier 1) costs `drive_in_stress` SU per RPM and charges the engine's TARDIS |RPM| x
+  `drive_in_charge_per_rpm_second` a second; the drive output (`DriveOutputBlockEntity`, a generator) turns at
+  `drive_out_rpm` with `drive_out_capacity` SU per RPM while the drum gives it `drive_out_steam_per_tick`.
+  Stress values registered in `compat/create/CreateCompat`. Both kinds of port share `EnginePort`. Tests:
+  `EngineTests.theDriveInputChargesTheTardisByRotation`, `theDriveOutputTurnsOnSteam` (a creative motor).

@@ -394,8 +394,10 @@ def port(kind):
             e.append(box((5, 15, 5), (11, 16, 11), "band"))
     else:
         out = kind == "drive_output"
-        e.append(box((0, 0, 0), (16, 16, 16), {"side": "andesite", "north": "shaft_out" if out else "shaft_in"}))
-        e.append(box((-0.01, 13, -0.01), (16.01, 14, 16.01), {"side": "band", "up": None, "down": None}))
+        # an andesite gearbox set back from the front, where a Create half shaft turns (client/DrivePortRenderer)
+        e.append(box((0, 0, 3), (16, 16, 16), {"side": "andesite", "north": "shaft_out" if out else "shaft_in"}))
+        e.append(box((3, 3, 2), (13, 13, 3), {"side": "band", "north": None}))
+        e.append(box((-0.01, 13, 2.99), (16.01, 14, 16.01), {"side": "band", "up": None, "down": None}))
     return model(e)
 
 

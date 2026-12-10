@@ -1,5 +1,8 @@
 package com.porcupinestudios.tardisrb.block;
 
+import com.porcupinestudios.tardisrb.engine.DriveInputBlockEntity;
+import com.porcupinestudios.tardisrb.engine.DriveOutputBlockEntity;
+import com.porcupinestudios.tardisrb.engine.DrivePortBlock;
 import com.porcupinestudios.tardisrb.engine.EngineBlock;
 import com.porcupinestudios.tardisrb.engine.EngineBlockEntity;
 import com.porcupinestudios.tardisrb.engine.FireboxBlock;
@@ -121,9 +124,10 @@ public final class TardisBlocks {
     public static final DeferredBlock<EnginePortBlock> FUEL_HATCH = port("fuel_hatch", EnginePortBlock.Kind.FUEL);
     public static final DeferredBlock<EnginePortBlock> WATER_INLET = port("water_inlet", EnginePortBlock.Kind.WATER);
     public static final DeferredBlock<EnginePortBlock> STEAM_OUTLET = port("steam_outlet", EnginePortBlock.Kind.STEAM);
-    public static final DeferredBlock<EnginePortBlock> DRIVE_INPUT = port("drive_input", EnginePortBlock.Kind.DRIVE_IN);
-    public static final DeferredBlock<EnginePortBlock> DRIVE_OUTPUT = port("drive_output",
-            EnginePortBlock.Kind.DRIVE_OUT);
+    public static final DeferredBlock<DrivePortBlock> DRIVE_INPUT = BLOCKS.register("drive_input",
+            () -> new DrivePortBlock(room(0).noOcclusion(), false));
+    public static final DeferredBlock<DrivePortBlock> DRIVE_OUTPUT = BLOCKS.register("drive_output",
+            () -> new DrivePortBlock(room(0).noOcclusion(), true));
 
     private static DeferredBlock<EnginePortBlock> port(String name, EnginePortBlock.Kind kind) {
         return BLOCKS.register(name, () -> new EnginePortBlock(room(0).noOcclusion(), kind));
@@ -157,6 +161,14 @@ public final class TardisBlocks {
             BLOCK_ENTITIES.register("console",
                     () -> BlockEntityType.Builder.of(ConsoleBlockEntity::new, CONSOLE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveInputBlockEntity>> DRIVE_INPUT_BE =
+            BLOCK_ENTITIES.register("drive_input", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new DriveInputBlockEntity(TardisBlocks.DRIVE_INPUT_BE.get(), pos, state),
+                    DRIVE_INPUT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveOutputBlockEntity>> DRIVE_OUTPUT_BE =
+            BLOCK_ENTITIES.register("drive_output", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new DriveOutputBlockEntity(TardisBlocks.DRIVE_OUTPUT_BE.get(), pos, state),
+                    DRIVE_OUTPUT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineBlockEntity>> ENGINE_BE =
             BLOCK_ENTITIES.register("engine",
                     () -> BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get()).build(null));

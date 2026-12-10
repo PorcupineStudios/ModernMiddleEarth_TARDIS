@@ -56,7 +56,7 @@ public final class EngineTests {
         List<EnginePortBlock.Kind> kinds = new ArrayList<>();
         BlockPos corner = origin.offset(Interiors.offset(room));
         for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(room.getSize()).offset(-1, -1, -1))) {
-            if (level.getBlockState(p).getBlock() instanceof EnginePortBlock port) {
+            if (level.getBlockState(p).getBlock() instanceof com.porcupinestudios.tardisrb.engine.EnginePort port) {
                 kinds.add(port.kind());
                 Optional<BlockPos> found = Engine.find(level, p);
                 helper.assertTrue(found.isPresent() && found.get().equals(engine),
@@ -122,6 +122,48 @@ public final class EngineTests {
             helper.assertTrue(!out.isEmpty() && out.getFluid().isSame(EngineFluids.STEAM.get())
                     && out.getFluid().is(FluidTags.create(ResourceLocation.fromNamespaceAndPath("c", "steam"))),
                     "drew " + out.getAmount() + " of " + out.getFluid() + ", engine has " + engine.steam());
+            helper.succeed();
+        });
+    }
+
+    /** Phase 3 done-when, part 1: rotation fed into the drive input charges the TARDIS. */
+    @GameTest(template = "platform", timeoutTicks = 400)
+    public static void theDriveInputChargesTheTardisByRotation(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos fire = helper.absolutePos(new BlockPos(2, 2, 4));
+        level.setBlockAndUpdate(fire, TardisBlocks.ENGINE.get().defaultBlockState());
+        TardisRecord t = TardisManager.get(server).create(server, "Drive test", Optional.empty());
+        ((EngineBlockEntity) level.getBlockEntity(fire)).link(t);
+        BlockPos input = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(input, TardisBlocks.DRIVE_INPUT.get().defaultBlockState()
+                .setValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING,
+                        net.minecraft.core.Direction.WEST));
+        level.setBlockAndUpdate(helper.absolutePos(new BlockPos(1, 2, 2)), net.minecraft.core.registries.BuiltInRegistries
+                .BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "creative_motor")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                        net.minecraft.core.Direction.EAST));
+        long before = t.charge();
+        helper.runAfterDelay(300, () -> {
+            var be = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(input);
+            helper.assertTrue(be.getSpeed() != 0, "the drive input isn't turning");
+            helper.assertTrue(t.charge() > before, "charge " + before + " -> " + t.charge());
+            helper.succeed();
+        });
+    }
+
+    /** Phase 3 done-when, part 2: the drive output turns from the engine's steam. */
+    @GameTest(template = "platform", timeoutTicks = 800)
+    public static void theDriveOutputTurnsOnSteam(GameTestHelper helper) {
+        EngineBlockEntity engine = fired(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos output = helper.absolutePos(new BlockPos(3, 2, 3));
+        helper.runAfterDelay(450, () -> level.setBlockAndUpdate(output, TardisBlocks.DRIVE_OUTPUT.get()
+                .defaultBlockState()));
+        helper.runAfterDelay(520, () -> {
+            var be = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(output);
+            helper.assertTrue(be != null && be.getSpeed() != 0, "the drive output isn't turning; engine steam "
+                    + engine.steam());
             helper.succeed();
         });
     }

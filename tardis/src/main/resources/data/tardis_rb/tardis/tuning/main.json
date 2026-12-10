@@ -331,6 +331,11 @@
     "water_capacity": 8000,
     "steam_capacity": 8000,
     "charge_steam_per_tick": 10,
-    "charge_per_bucket": 20
+    "charge_per_bucket": 20,
+    "drive_in_stress": 16,
+    "drive_in_charge_per_rpm_second": 0.1,
+    "drive_out_rpm": 64,
+    "drive_out_capacity": 64,
+    "drive_out_steam_per_tick": 5
   }
 }
