@@ -1,13 +1,17 @@
 package com.porcupinestudios.ringbearer.api.variant;
 
+import com.mojang.datafixers.util.Pair;
 import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -127,8 +131,13 @@ public final class MobVariants {
         return true;
     }
 
-    /** Drops everything worn in an armour slot (humanoid armour, horse and wolf armour) at the mob's feet. */
+    /**
+     * Drops everything worn in an armour slot (humanoid armour, horse and wolf armour) at the mob's feet, and tells
+     * watching players at once: a mob marked in the tick it spawned has its old armour on their screens, and the
+     * mob's own change check would see no change and never send the empty slots.
+     */
     private static void shedArmour(LivingEntity entity) {
+        List<Pair<EquipmentSlot, ItemStack>> cleared = new ArrayList<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (!slot.isArmor()) {
                 continue;
@@ -137,7 +146,11 @@ public final class MobVariants {
             if (!worn.isEmpty()) {
                 entity.setItemSlot(slot, ItemStack.EMPTY);
                 entity.spawnAtLocation(worn);
+                cleared.add(Pair.of(slot, ItemStack.EMPTY));
             }
+        }
+        if (!cleared.isEmpty() && entity.level() instanceof ServerLevel server) {
+            server.getChunkSource().broadcast(entity, new ClientboundSetEquipmentPacket(entity.getId(), cleared));
         }
     }
 
