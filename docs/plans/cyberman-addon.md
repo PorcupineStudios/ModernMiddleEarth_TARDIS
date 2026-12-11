@@ -116,6 +116,11 @@ one is the main machine later is one switch, not a rewrite.
 4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
 
 ## Risks
+- **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:
+  Aeronautics/Sable support (`cybermanmod.aeronautics.mixins.json`, applied whenever Aeronautics is installed) needs
+  an Immersive Portals class, `PortalChunkTracking`, that no released IP has. It is set aside in her profile until a
+  newer Cyberman Mod or no Aeronautics; until then everything here is tested only in dev (`-Pcyberman`, no
+  Aeronautics).
 - **Day time and weather per dimension**: their mixin gives every natural, bed-working dimension (Middle-earth, Roshar)
   its own clock and rain, separate from the Overworld. Our `WorldClock`, seasons, weather and Stormlight highstorms
   must be checked against that in Kayla's merged build.
