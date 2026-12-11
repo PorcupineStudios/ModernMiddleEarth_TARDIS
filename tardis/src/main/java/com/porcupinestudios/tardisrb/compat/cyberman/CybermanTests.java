@@ -404,6 +404,36 @@ public final class CybermanTests {
         });
     }
 
+    /**
+     * Kayla 2026-12-11: "make sure my controls hook into their mod's flight". Our flight yoke, used by a crew member at
+     * our console, starts their manual flight: the box lifts off as their flying entity and the crew member rides it.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void ourYokeFliesTheirBoxByHand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ServerPlayer pilot = TimeTravelTests.mockPlayer(helper);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(pilot));
+        TardisSavedData.Machine m = CybermanLink.machine(server, t).orElseThrow();
+        Interiors.Home home = Interiors.home(server, t).orElseThrow(() -> new AssertionError("no interior found"));
+        BlockPos consolePos = home.origin().offset(TardisContent.tuning().interior().console());
+        ConsoleBlockEntity console = (ConsoleBlockEntity) home.level().getBlockEntity(consolePos);
+        helper.assertTrue(console != null, "no console of ours in their interior");
+        BlockPos stand = home.spawn();
+        pilot.teleportTo(home.level(), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 0);
+        Component said = CybermanConsole.use(server, t, console, TardisRB.id("flight_yoke"), "pilot",
+                Optional.of(pilot)).orElseThrow(() -> new AssertionError("the yoke isn't routed to their flight"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pilot.getUUID().equals(m.manualPilot) && m.manualFlight,
+                    "their manual flight didn't start: " + said.getString());
+            helper.assertTrue(pilot.getVehicle() instanceof com.sapphic.zetaverse.cybus.mod.tardis.TardisFlightEntity,
+                    "the pilot isn't riding their flying box: " + pilot.getVehicle());
+            helper.assertTrue(pilot.getVehicle().getUUID().equals(m.manualEntity), "riding the wrong box");
+            com.sapphic.zetaverse.cybus.mod.tardis.TardisManualFlight.finishPilot(server, m);
+            server.getPlayerList().remove(pilot);
+        });
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

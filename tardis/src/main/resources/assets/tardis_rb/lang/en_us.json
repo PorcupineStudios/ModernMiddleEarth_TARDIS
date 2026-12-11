@@ -323,5 +323,11 @@
   "tardis_rb.vortex.not_in": "The TARDIS isn't in the vortex",
   "tardis_rb.workshop.build": "Build",
   "tardis_rb.workshop.tab.upgrades": "Upgrades",
-  "variant.tardis_rb.cyber": "Cyber-%s"
+  "variant.tardis_rb.cyber": "Cyber-%s",
+  "tardis_rb.cyberman.crew_only": "Only a crew member at the console can do that",
+  "tardis_rb.cyberman.hull": "The hull needs repairs first",
+  "tardis_rb.cyberman.not_allowed": "You aren't allowed to fly this TARDIS",
+  "tardis_rb.cyberman.piloting": "Flying by hand",
+  "tardis_rb.cyberman.doors_first": "Shutting the doors, then off we go",
+  "tardis_rb.cyberman.no_lift": "The TARDIS can't lift off where it stands"
 }

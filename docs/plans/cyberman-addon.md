@@ -150,8 +150,12 @@ one is the main machine later is one switch, not a rewrite.
    - **Space** (`CybermanSpace`, `SpaceTravel.Carrier`): their flying box, pilot riding, goes up into the orbit layer,
      round the globe and down like any loose entity; it can't climb past build height, so it goes up `below_top`
      blocks under the top (data `tardis/cyberman_space`). Each move updates their machine's dimension.
+   - **Flying by hand** (Kayla 2026-12-11: "make sure my controls hook into their mod's flight"): our flight yoke
+     (`pilot`) and thrusters switch call their `TardisManualFlight.start`, as their manual flight panel does: the box
+     lifts off as their flying entity with the crew member riding it, steered and landed with their flight keys.
+     Their checks apply (doors shut first, hull 20+, companion permission, room to lift off).
    - GameTests: `everyBoxIsTheirsWithOurRoomThatRegenerates`, `theirFlightGoesThroughOurVortex`,
-     `theirFlyingBoxGoesUpIntoSpace`; 102/102 pass (fresh world, and again on it).
+     `theirFlyingBoxGoesUpIntoSpace`, `ourYokeFliesTheirBoxByHand`; 103/103 pass.
    - Not yet / untested: nothing seen in a client (their model on our loose box, door facing, space with a real
      client); our loose box (free flight) doesn't go up into space yet (piloting needs the camera carried too);
      exterior looks from repairs don't change their model; `Protection` still compares against the tuning's room;

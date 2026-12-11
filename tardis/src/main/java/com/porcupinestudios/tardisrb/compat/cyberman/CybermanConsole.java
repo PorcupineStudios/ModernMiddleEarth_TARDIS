@@ -12,6 +12,8 @@ import com.sapphic.zetaverse.cybus.mod.api.flight.TardisFlightEvents;
 import com.sapphic.zetaverse.cybus.mod.tardis.FlightProcedure;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisDimensions;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisFlightProcedure;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisManualFlight;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisNavigation;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisSavedData;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisService;
 import java.util.HashMap;
@@ -42,7 +44,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * {@code {"roles": {"tardis_rb:handbrake": "cybermanmod:flight_regulator_alpha", ...}}}) presses that role instead of
  * doing its own job, so their checklist, hull damage and crashes run unchanged;
  * <li>the door control opens and shuts their door;
- * <li>our own ways of moving the box (phase, thrusters, piloting) are refused: their flight moves it.
+ * <li>the flight yoke and thrusters start their manual flight ({@link #fly});
+ * <li>our own phase control is refused: their flight moves the box.
  * </ul>
  * Everything else (coordinates, destination dial, time controls, rooms) is our console's own and works as always.
  */
@@ -50,7 +53,9 @@ final class CybermanConsole {
 
     private static final ResourceLocation PREPARE = TardisFlightEvents.id("prepare_flight");
     private static final Set<String> TAKE_OFF = Set.of("jump", "hop");
-    private static final Set<String> OUR_FLIGHT = Set.of("phase", "thrusters", "pilot");
+    /** Our controls for flying the box by hand: they seat the crew member in their flying box. */
+    private static final Set<String> MANUAL = Set.of("pilot", "thrusters");
+    private static final Set<String> OUR_FLIGHT = Set.of("phase");
 
     private static volatile Map<ResourceLocation, ResourceLocation> roles = Map.of();
 
@@ -90,6 +95,9 @@ final class CybermanConsole {
             } catch (IllegalStateException e) {
                 return Optional.of(Component.literal(e.getMessage()));
             }
+        }
+        if (MANUAL.contains(action)) {
+            return Optional.of(fly(server, m, player));
         }
         if (OUR_FLIGHT.contains(action)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.cyberman.not_here",
@@ -136,6 +144,40 @@ final class CybermanConsole {
         CybermanLink.holdDestination(server, m);
         CybermanVortex.plan(server, tardis, aim.get(), player);
         return pending(server, m);
+    }
+
+    /**
+     * Kayla 2026-12-11: "make sure my controls hook into their mod's flight". The flight yoke (and the thrusters switch)
+     * start their manual flight, as their manual flight panel does: the box lifts off as their flying entity with the
+     * crew member riding it, steered and landed by their flight keys. Their checks run unchanged (doors shut first,
+     * hull, companion permissions, room to lift off).
+     */
+    static Component fly(MinecraftServer server, TardisSavedData.Machine m, Optional<ServerPlayer> player) {
+        if (player.isEmpty()) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.crew_only",
+                    "Only a crew member at the console can do that");
+        }
+        ServerPlayer p = player.get();
+        if (m.travelling() || m.procedure.active || m.hasPendingManualPilot()) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.busy", "The TARDIS is already flying");
+        }
+        if (m.procedure.hull < 20) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.hull", "The hull needs repairs first");
+        }
+        if (!TardisNavigation.allowed(p, m, p.blockPosition())) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.not_allowed",
+                    "You aren't allowed to fly this TARDIS");
+        }
+        TardisManualFlight.start(p, m);
+        if (p.getUUID().equals(m.manualPilot)) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.piloting", "Flying by hand");
+        }
+        if (m.hasPendingManualPilot()) {
+            return Component.translatableWithFallback("tardis_rb.cyberman.doors_first",
+                    "Shutting the doors, then off we go");
+        }
+        return Component.translatableWithFallback("tardis_rb.cyberman.no_lift",
+                "The TARDIS can't lift off where it stands");
     }
 
     /** "Next: <our control>, <our control>, ..." for the checklist step their flight is waiting on. */
