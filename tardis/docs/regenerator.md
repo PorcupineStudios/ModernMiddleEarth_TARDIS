@@ -26,3 +26,12 @@ allowed, deleting items replaced."
 - Tests: `gametest/RegenTests` (rebuilds a lost wall, keeps planks in open floor, a second check finds 0; a chest in the
   wall blocks, is named, force replaces it and no diamonds drop). Shots: `TARDIS_RB_REGEN_PREVIEW=1` runs
   `client/RegenPreview` (`regen_*.png` in `run/screenshots`).
+
+## Versions (2026-12-10)
+Kayla: "the whole point is to be able to select between each version (original, broken, create)". Tuning
+`interior.versions` lists them (`progression/InteriorVersion`: id, name, room, console_style, console_shell; defaults
+original = Capaldi room, broken = wreck, create = Create). Each TARDIS keeps its version in module `tardis_rb:interior`
+(`Interiors.version/setVersion`); `Interiors.room(t)` and `consoleShell(t)` replace the global tuning room wherever a
+TARDIS is known. The screen has a row of version buttons; `/tardis regenerate <version> [check|force]`. A run builds
+the chosen version's room in the scratch plot; cells the old version's template placed count as ours, so swapping
+rooms never needs force unless players built there. GameTest `regeneratingIntoAnotherVersionSwapsTheConsoleRoom`.
