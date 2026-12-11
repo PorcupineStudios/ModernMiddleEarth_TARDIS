@@ -113,7 +113,13 @@ one is the main machine later is one switch, not a rewrite.
    now takes gone dimensions out first.
    Not yet: fuel (Kayla: later), our exterior windows in their interior (they look out of where the record says the
    box stands, drawn as our police box's windows).
-4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
+4. **The starting TARDIS is theirs** (built 2026-12-11 after Kayla found her crash-site TARDIS still had our exterior;
+   `compat/cyberman/CybermanCrashSite` through the new `CrashSite.addPlacer`): with their mod installed, the crash
+   site places their police box and door with our wrecked console room inside (`tardis_rb:wreck_console_room`),
+   linked to the wreck record, so repairs, energy and our console apply. Their machine's owner is the nobody-id until
+   the first player stands inside, who claims both (untested in play). If their TARDIS can't be made, ours lands.
+   GameTest `CybermanTests.theCrashSiteIsTheirTardis`. Our exterior, door and flight code stay for worlds without
+   their mod; removing them is a later call (one card per system, with Kayla).
 
 ## Risks
 - **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:

@@ -26,6 +26,7 @@ public final class CybermanCompat {
             CybermanInteriors.register();
             CybermanLink.register();
             CybermanConsole.register();
+            CybermanCrashSite.register();
             // registered here, not by @GameTestHolder, so the test class is never loaded without The Cyberman Mod
             modBus.addListener((RegisterGameTestsEvent e) -> e.register(CybermanTests.class));
         }

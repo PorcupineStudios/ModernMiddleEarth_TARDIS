@@ -210,6 +210,32 @@ public final class CybermanTests {
         });
     }
 
+
+    /** Phase 4 done-when: with their mod installed, the crash site's wreck is their box with our wrecked room inside. */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform")
+    public static void theCrashSiteIsTheirTardis(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        // the game test server makes no crash site, so place one the way CrashSite does, through our placer
+        TardisRecord wreck = com.porcupinestudios.tardisrb.core.TardisManager.get(server).create(server, "Test wreck",
+                Optional.empty());
+        BlockPos spot = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(spot, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        helper.assertTrue(CybermanCrashSite.place(level, spot, net.minecraft.core.Direction.WEST, wreck),
+                "their TARDIS wasn't placed for the wreck");
+        TardisSavedData.Machine m = CybermanLink.machine(server, wreck)
+                .orElseThrow(() -> new AssertionError("the wreck is not their TARDIS"));
+        helper.assertTrue(m.ready && m.interiorId.equals(CybermanCrashSite.WRECK_ROOM),
+                "their TARDIS has " + m.interiorId + ", ready=" + m.ready);
+        helper.assertTrue(m.owner.equals(CybermanCrashSite.NOBODY) && !wreck.claimed(), "the wreck is already owned");
+        ServerLevel out = server.getLevel(m.dimension);
+        helper.assertTrue(out != null && out.getBlockState(m.exterior).is(TardisExteriorContent.EXTERIOR_BLOCK.get()),
+                "their police box isn't standing at the crash site");
+        helper.assertTrue(wreck.location().map(g -> g.pos().equals(m.exterior)).orElse(false),
+                "the wreck record doesn't stand where their box does");
+        helper.succeed();
+    }
+
     private record Trip(TardisSavedData.Machine machine, ServerLevel inside, TardisRecord record,
             ConsoleBlockEntity console, ServerPlayer pilot,
             net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> past) {}

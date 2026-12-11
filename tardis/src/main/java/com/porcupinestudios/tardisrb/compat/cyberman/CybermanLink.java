@@ -42,6 +42,7 @@ public final class CybermanLink {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (e.getServer().getTickCount() % 20 == 0) {
                 sync(e.getServer());
+                CybermanCrashSite.claim(e.getServer());
             }
         });
     }
@@ -51,6 +52,14 @@ public final class CybermanLink {
         CompoundTag tag = tardis.moduleData(MODULE);
         return tag.hasUUID(MACHINE) ? Optional.ofNullable(TardisSavedData.get(server).machines.get(tag.getUUID(MACHINE)))
                 : Optional.empty();
+    }
+
+    /** Links one of our records (the crash-site wreck) to their machine. */
+    static void link(TardisRecord tardis, TardisSavedData.Machine machine) {
+        CompoundTag tag = tardis.moduleData(MODULE);
+        tag.putUUID(MACHINE, machine.id);
+        tardis.setModuleData(MODULE, tag);
+        landed(machine).ifPresent(at -> tardis.setLocation(Optional.of(at)));
     }
 
     /** Our record for their machine, made the first time it is asked for. */

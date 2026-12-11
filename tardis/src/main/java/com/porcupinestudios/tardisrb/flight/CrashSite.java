@@ -9,7 +9,9 @@ import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -30,6 +32,21 @@ public final class CrashSite {
     public static final ResourceLocation HISTORY = TardisRB.id("crash_site");
 
     private CrashSite() {}
+
+    /**
+     * Another mod's TARDIS standing in for our wreck's police box (compat/cyberman, Kayla 2026-12-11: their exterior
+     * and door, our interior). True when it placed its own exterior at {@code spot} for {@code wreck}.
+     */
+    @FunctionalInterface
+    public interface Placer {
+        boolean place(ServerLevel level, BlockPos spot, Direction facing, TardisRecord wreck);
+    }
+
+    private static final List<Placer> PLACERS = new CopyOnWriteArrayList<>();
+
+    public static void addPlacer(Placer placer) {
+        PLACERS.add(placer);
+    }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> place(e.getServer()));
@@ -54,7 +71,10 @@ public final class CrashSite {
         if (t.startCharge() > 0) {
             wreck.addCharge(t.startCharge());
         }
-        Exteriors.place(level, spot, Direction.WEST, wreck.id());
+        ServerLevel at = level;
+        if (PLACERS.stream().noneMatch(p -> p.place(at, spot, Direction.WEST, wreck))) {
+            Exteriors.place(level, spot, Direction.WEST, wreck.id());
+        }
         wreck.setLocation(Optional.of(GlobalPos.of(level.dimension(), spot)));
         manager.markCrashSitePlaced();
         CompoundTag tag = new CompoundTag();
