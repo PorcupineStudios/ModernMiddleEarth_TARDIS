@@ -46,6 +46,7 @@ public final class Destinations {
                     "%s is switched off on this server", id.toString()));
         }
         boolean open = Config.FORCED_ON.get().contains(id.toString()) || d.dimension().equals(start)
+                || com.porcupinestudios.tardisrb.progression.Overrides.free(player)
                 || d.requirements().map(c -> c.test(Unlocks.context(server, tardis, player))).orElse(true);
         if (!open) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.jump.locked",

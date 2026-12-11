@@ -48,6 +48,9 @@ public final class ConsoleStyles {
                 return s.get().toString();
             }
         }
-        return TardisContent.tuning().console().style();
+        // the console room version's style (interior/Interiors.version), else the tuning's
+        return com.porcupinestudios.tardisrb.interior.Interiors.version(tardis)
+                .flatMap(com.porcupinestudios.tardisrb.progression.InteriorVersion::consoleStyle)
+                .orElse(TardisContent.tuning().console().style());
     }
 }

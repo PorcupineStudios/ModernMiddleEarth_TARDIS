@@ -175,3 +175,13 @@ shader compatible"; measured targets in `docs/plans/console-feel.md`.
   (Kayla: "remove capaldi arcs but a steampunk dome-framework could be cool"): four riveted iron ribs from the deck
   round the platform's corners to a copper crown, a brass ring with cogs at the joints above the tallest player, a
   tilted armillary ring and a crown cog turning (`create_console.py framework()`).
+
+## No overlaps, no clipping (2026-12-10)
+Kayla: "the Tardis controls overlap eachother" and "texture clipping in almost every model you made".
+- `console_stations.py` sizes each control by everything it sweeps (`reach`: a lever's swing, a fader's -6..6 slide,
+  a thrown switch) and keeps inlays (PAD + BEZEL) CLEAR of each other, the seam shafts (SEAM), rim and crown gear;
+  `check_overlap` fails the script otherwise. That costs scale: 0.36 (0.425 fitted only by overlapping). Gear windows
+  in `create_console.py` keep the same clearances and hold their cogs.
+- `tools/zfight.py` finds same-plane, same-facing overlapping faces in every block and quad model and lifts the
+  smaller face by a hair (0.003 blocks; 3x for control kinds, drawn at a third size). Every model generator calls
+  `zfight.fix_all()` last; run `python3 tardis/tools/zfight.py` to check (exit 1 if anything clips).

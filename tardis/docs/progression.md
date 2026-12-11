@@ -32,3 +32,12 @@ Read when: touching `core/`, `progression/`, `repair/`, `event/`, `/tardis`, or 
   `flight/FlightEnergy.burn` for every flight cost (kinetic out, `energy.artron.per_kinetic` artron in) and
   `second` while flying. The first wreck repairs and Materialised Flight cost kinetic (nothing flies yet to make
   artron). Tests: `gametest/EnergyTests`.
+
+## Operators and commands skip everything (2026-12-10)
+Kayla: "please make commands and OPs override ALL requirements". `progression/Overrides.free(player)`: true for a
+player at permission level `opsOverrideLevel` (config, 2) while `opsOverrideRequirements` is on, and for anything run
+during a command (`time/mixin/CommandsMixin` marks `Commands.performCommand`). Checked by `Unlocks.check`, repair
+caps/requirements, research parents/requirements, room cap/requirements, destinations, `Repairs.pay` (all energy and
+item costs: repairs, research, rooms, Architect), the Regenerator's energy, hop range and charge, vortex trip and
+piloting burn. Order rules stay (repairs one level at a time, one research at once). GameTest
+`aCommandRegeneratesWithNoEnergy`.

@@ -96,7 +96,9 @@ public final class Protection {
         if (block.builtInRegistryHolder().is(UNPROTECTED)) {
             return false;
         }
-        if (block == blocks(level, t.room()).get(pos.subtract(origin.offset(Interiors.roomOffset(level.getServer()))))) {
+        ResourceLocation consoleRoom = Interiors.room(tardis);
+        if (block == blocks(level, consoleRoom).get(pos.subtract(origin.offset(Interiors.roomOffset(level.getServer(),
+                consoleRoom))))) {
             return true;
         }
         for (TardisRecord.PlacedRoom placed : tardis.rooms()) {
@@ -135,7 +137,8 @@ public final class Protection {
             return true;
         }
         // a hallway's stub out to its port
-        return Grid.ports(g, Grid.reserved(g, Grid.consoleBox(ServerLifecycleHooks.getCurrentServer(), origin)))
+        return Grid.ports(g, Grid.reserved(g, Grid.consoleBox(ServerLifecycleHooks.getCurrentServer(), origin,
+                Interiors.room(tardis))))
                 .stream().anyMatch(p -> p.stub().stream().anyMatch(c -> Math.abs(c[0] - pos.getX()) <= 1
                         && Math.abs(c[1] - pos.getZ()) <= 1));
     }
