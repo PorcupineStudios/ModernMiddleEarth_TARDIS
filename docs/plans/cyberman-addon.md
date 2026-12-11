@@ -76,11 +76,11 @@ one is the main machine later is one switch, not a rewrite.
    mixins too) and all 95 GameTests pass. The faction bridge itself was not tested in play yet.
 1. **Our interior in their TARDIS** (built 2026-12-11): `compat/cyberman/CybermanInteriors` registers template type
    `tardis_rb:structure` (one of our structure files, placed at their machine's origin, our interior door taken out);
-   data `data/tardis_rb/cybermanmod/tardis_interior/create_console_room.json` (their door at our doorway 15,7,23 facing
-   north into the room, spawn just inside). It shows up in their interior picker. GameTest
-   `CybermanTests.theirTardisGrowsOurConsoleRoom` (registered only when their mod is loaded, so run with `-Pcyberman`;
-   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. Next: the
-   dead-TARDIS wreck room the same way; our console blocks in it are still unbound (phase 3).
+   data `data/tardis_rb/cybermanmod/tardis_interior/` (Create, wrecked and Capaldi console rooms; their door in our
+   doorway facing north into the room, spawn just inside). It shows up in their interior picker. GameTest
+   `CybermanTests.theirTardisGrowsOurConsoleRooms` (every `tardis_rb:` entry) (registered only when their mod is loaded, so run with `-Pcyberman`;
+   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. Our console
+   blocks in them are still unbound (phase 3).
 2. **`TardisHost`** with a `CybermanHost` over their `Machine` (polling its phase into our take-off/landing events), so
    progression, energy and time travel work on their TARDIS. The Architect and Regenerator target its interior level.
 3. **Our console drives their flight**: control-to-role data, destination picker writes their destination, take-off and
