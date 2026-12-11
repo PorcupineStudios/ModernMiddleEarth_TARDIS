@@ -11,5 +11,22 @@
     "Gildor",
     "Galdor"
   ],
-  "home_faction": "lotr_port:high_elf"
+  "home_faction": "lotr_port:high_elf",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": -16704,
+      "z": -64
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": -35520,
+      "z": -11712
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": -25408,
+      "z": 19008
+    }
+  ]
 }

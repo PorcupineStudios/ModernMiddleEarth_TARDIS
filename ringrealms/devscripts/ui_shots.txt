@@ -1,0 +1,86 @@
+wait 100
+/tp @s 0 -60 0 0 20
+/time set 1000
+/gamerule doDaylightCycle false
+/ringrealms colony found Testholm
+/fill 4 -60 4 12 -56 12 minecraft:oak_planks hollow
+/setblock 8 -59 4 minecraft:oak_door[half=lower,facing=south]
+/setblock 8 -58 4 minecraft:oak_door[half=upper,facing=south]
+/setblock 6 -59 7 minecraft:red_bed[facing=south,part=foot]
+/setblock 6 -59 8 minecraft:red_bed[facing=south,part=head]
+/setblock 10 -59 7 minecraft:red_bed[facing=south,part=foot]
+/setblock 10 -59 8 minecraft:red_bed[facing=south,part=head]
+/setblock 5 -58 5 ringrealms:building_plaque[facing=south]
+/ringrealms colony settle 12
+/ringrealms colony give minecraft:bread 200
+/ringrealms colony advance 1
+wait 60
+shot world
+/ringrealms colony open
+wait 30
+shot c_overview
+click 52 61
+wait 10
+shot c_journal
+click 52 80
+wait 10
+shot c_people_applicant
+click 130 54
+wait 10
+shot c_people_colonist
+click 52 99
+wait 10
+shot c_buildings
+click 52 118
+wait 10
+shot c_work
+click 52 137
+wait 10
+shot c_goods
+click 52 156
+wait 10
+shot c_laws
+click 52 175
+wait 10
+shot c_research
+click 52 194
+wait 10
+shot c_justice
+click 52 213
+wait 10
+shot c_caravans
+close
+wait 10
+/tp @s 7.5 -59 6.5 127 0
+wait 30
+shot plaque_label
+use 5 -58 5 south
+wait 30
+mouse 100 200
+shot plaque
+click 333 217
+wait 40
+shot plaque_registered
+close
+wait 40
+shot plaque_label_house
+/ringrealms colony open
+wait 20
+click 52 99
+wait 10
+shot c_buildings_house
+click 52 42
+wait 10
+shot c_overview2
+close
+/give @s ringrealms:building_plaque
+wait 10
+/tp @s 20 -60 20 0 0
+wait 10
+useitem
+wait 30
+shot plan_screen
+close
+wait 40
+shot plan_hud
+quit

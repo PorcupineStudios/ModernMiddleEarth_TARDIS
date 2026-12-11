@@ -11,7 +11,8 @@ import java.util.Map;
  * Every number here is read on use, so {@code /reload} applies changes live.
  */
 public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, Work work, Machines machines,
-        JusticeSettings justice, Logistics logistics, TradeSettings trade, Buildings buildings, Life life) {
+        JusticeSettings justice, Logistics logistics, TradeSettings trade, Buildings buildings, Life life,
+        Climate climate) {
     public static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sim.CODEC.optionalFieldOf("sim", Sim.DEFAULT).forGetter(Settings::sim),
             Food.CODEC.optionalFieldOf("food", Food.DEFAULT).forGetter(Settings::food),
@@ -23,12 +24,46 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
             Logistics.CODEC.optionalFieldOf("logistics", Logistics.DEFAULT).forGetter(Settings::logistics),
             TradeSettings.CODEC.optionalFieldOf("trade", TradeSettings.DEFAULT).forGetter(Settings::trade),
             Buildings.CODEC.optionalFieldOf("buildings", Buildings.DEFAULT).forGetter(Settings::buildings),
-            Life.CODEC.optionalFieldOf("life", Life.DEFAULT).forGetter(Settings::life))
+            Life.CODEC.optionalFieldOf("life", Life.DEFAULT).forGetter(Settings::life),
+            Climate.CODEC.optionalFieldOf("climate", Climate.DEFAULT).forGetter(Settings::climate))
             .apply(i, Settings::new));
 
     public static final Settings DEFAULT = new Settings(Sim.DEFAULT, Food.DEFAULT, Mood.DEFAULT, Immigration.DEFAULT,
             Work.DEFAULT, Machines.DEFAULT, JusticeSettings.DEFAULT, Logistics.DEFAULT, TradeSettings.DEFAULT,
-            Buildings.DEFAULT, Life.DEFAULT);
+            Buildings.DEFAULT, Life.DEFAULT, Climate.DEFAULT);
+
+    /**
+     * How the weather reaches colonists ({@code ColonySim}'s temperature need). The air temperature is the shared
+     * API's ({@code Providers.temperature}, degrees C; Middle-earth's comes from its weather model); a colonist with
+     * a home feels it pulled toward {@code shelterTemp} by {@code shelterPull} (0 = no shelter, 1 = always
+     * {@code shelterTemp}). The need fills at {@code comfortable} inside a race's range and {@code per_degree}
+     * less for each degree outside it (never below {@code worst}). Each race's comfortable range is {@code comfort_min} to {@code comfort_max} in its file.
+     */
+    public record Climate(double shelterTemp, double shelterPull, double comfortable, double perDegree,
+            double worst) {
+        public static final Climate DEFAULT = new Climate(16, 0.6, 1.1, 0.05, 0.4);
+        public static final Codec<Climate> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("shelter_temp", DEFAULT.shelterTemp).forGetter(Climate::shelterTemp),
+                Codec.DOUBLE.optionalFieldOf("shelter_pull", DEFAULT.shelterPull).forGetter(Climate::shelterPull),
+                Codec.DOUBLE.optionalFieldOf("comfortable", DEFAULT.comfortable).forGetter(Climate::comfortable),
+                Codec.DOUBLE.optionalFieldOf("per_degree", DEFAULT.perDegree).forGetter(Climate::perDegree),
+                Codec.DOUBLE.optionalFieldOf("worst", DEFAULT.worst).forGetter(Climate::worst))
+                .apply(i, Climate::new));
+
+        /** What a colonist feels: the air, pulled toward the shelter temperature when they have a home. */
+        public double felt(double air, boolean housed) {
+            return housed ? air + (shelterTemp - air) * shelterPull : air;
+        }
+
+        /**
+         * The temperature need's supply: {@code comfortable} inside the race's range, then {@code per_degree} less for
+         * each degree outside it, never below {@code worst}.
+         */
+        public double supply(double felt, double min, double max) {
+            double off = felt < min ? min - felt : felt > max ? felt - max : 0;
+            return Math.max(worst, comfortable - off * perDegree);
+        }
+    }
 
     /**
      * A colony's life shown to the player ({@code sim/Journal}, {@code sim/Barks}, {@code body/OffWork}). Nothing here
@@ -49,12 +84,15 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param seatSearch how far from its room's middle a body looks for a free seat
      * @param chatRadius off work, a body without a seat finds someone off work this near to talk to
      * @param feastEveryDays with the Festivals policy, every this many days the free hours are a feast at the Hall
+     * @param maxSpeakers at most this many bodies of a colony speak in one round (a crowd at the Hall doesn't all talk
+     *     at once); one greeting answers for everyone within {@code greetRadius}
      */
     public record Life(int journalKeep, int journalRepeatTicks, int barkTicks,
             int barkRadius, double barkChance, int barkCooldown, int barkShowTicks, int greetRadius, int greetCooldown,
-            int reactRadius, double sadSpeed, double happySpeed, int seatSearch, int chatRadius, int feastEveryDays) {
+            int reactRadius, double sadSpeed, double happySpeed, int seatSearch, int chatRadius, int feastEveryDays,
+            int maxSpeakers) {
         public static final Life DEFAULT = new Life(100, 24000, 100, 12, 0.08, 1200,
-                80, 6, 6000, 24, 0.6, 1.15, 12, 16, 7);
+                80, 6, 6000, 24, 0.6, 1.15, 12, 16, 7, 2);
         public static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("journal_keep", DEFAULT.journalKeep).forGetter(Life::journalKeep),
                 Codec.INT.optionalFieldOf("journal_repeat_ticks", DEFAULT.journalRepeatTicks)
@@ -71,7 +109,8 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.DOUBLE.optionalFieldOf("happy_speed", DEFAULT.happySpeed).forGetter(Life::happySpeed),
                 Codec.INT.optionalFieldOf("seat_search", DEFAULT.seatSearch).forGetter(Life::seatSearch),
                 Codec.INT.optionalFieldOf("chat_radius", DEFAULT.chatRadius).forGetter(Life::chatRadius),
-                Codec.INT.optionalFieldOf("feast_every_days", DEFAULT.feastEveryDays).forGetter(Life::feastEveryDays))
+                Codec.INT.optionalFieldOf("feast_every_days", DEFAULT.feastEveryDays).forGetter(Life::feastEveryDays),
+                Codec.INT.optionalFieldOf("max_speakers", DEFAULT.maxSpeakers).forGetter(Life::maxSpeakers))
                 .apply(i, Life::new));
     }
 
@@ -253,16 +292,32 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param minFoodDays and its stores must feed everyone this many days
      * @param needsBed a newcomer needs a free bed
      * @param maxPopulation newcomers stop at this many (0 = no limit)
+     *
+     * <p>Newcomers: one is rolled every {@code everyDays} while mood, food and beds allow, and waits at the Hall as an
+     * applicant (at most {@code maxWaiting}) for {@code decideDays}, when they join by themselves if there is still a
+     * bed; the owner may welcome them sooner or turn them away (0 = they join at once).
+     *
+     * <p>Where they come from: each subrace's {@code homes} (block positions in a dimension) make it likelier the
+     * nearer the Town Hall is. A home within {@code homeNear} blocks counts fully; past that the chance falls to half
+     * {@code homeHalf} blocks further on and keeps falling (1 / (1 + (d / homeHalf)^2)), never below
+     * {@code homeFloor}. A subrace without homes uses its race's other subraces' homes; with none at all, or in a
+     * world none of them is in, distance changes nothing.
      */
     public record Immigration(double everyDays, double minMood, double minFoodDays, boolean needsBed,
-            int maxPopulation) {
-        public static final Immigration DEFAULT = new Immigration(1.0, 40, 2, true, 0);
+            int maxPopulation, double decideDays, int maxWaiting, double homeNear, double homeHalf,
+            double homeFloor) {
+        public static final Immigration DEFAULT = new Immigration(1.0, 40, 2, true, 0, 0.5, 3, 3000, 15000, 0.03);
         public static final Codec<Immigration> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("every_days", DEFAULT.everyDays).forGetter(Immigration::everyDays),
                 Codec.DOUBLE.optionalFieldOf("min_mood", DEFAULT.minMood).forGetter(Immigration::minMood),
                 Codec.DOUBLE.optionalFieldOf("min_food_days", DEFAULT.minFoodDays).forGetter(Immigration::minFoodDays),
                 Codec.BOOL.optionalFieldOf("needs_bed", DEFAULT.needsBed).forGetter(Immigration::needsBed),
-                Codec.INT.optionalFieldOf("max_population", DEFAULT.maxPopulation).forGetter(Immigration::maxPopulation))
+                Codec.INT.optionalFieldOf("max_population", DEFAULT.maxPopulation).forGetter(Immigration::maxPopulation),
+                Codec.DOUBLE.optionalFieldOf("decide_days", DEFAULT.decideDays).forGetter(Immigration::decideDays),
+                Codec.INT.optionalFieldOf("max_waiting", DEFAULT.maxWaiting).forGetter(Immigration::maxWaiting),
+                Codec.DOUBLE.optionalFieldOf("home_near", DEFAULT.homeNear).forGetter(Immigration::homeNear),
+                Codec.DOUBLE.optionalFieldOf("home_half", DEFAULT.homeHalf).forGetter(Immigration::homeHalf),
+                Codec.DOUBLE.optionalFieldOf("home_floor", DEFAULT.homeFloor).forGetter(Immigration::homeFloor))
                 .apply(i, Immigration::new));
     }
 

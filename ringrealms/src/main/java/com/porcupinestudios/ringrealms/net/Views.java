@@ -46,6 +46,10 @@ public final class Views {
                 .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue()))
                 .limit(48).forEach(e -> stock.put(e.getKey().toString(), e.getValue()));
         List<ColonyView.Person> people = new ArrayList<>();
+        // newcomers waiting at the Hall come first, so the owner sees them (welcome / turn away on the detail panel)
+        for (Colony.Applicant a : colony.applicants) {
+            people.add(applicant(colony, a, now));
+        }
         for (Colonist c : living) {
             people.add(person(colony, c, now));
         }
@@ -261,14 +265,26 @@ public final class Views {
         return !pc.problem.isEmpty() ? " - not in use: " + pc.problem : !pc.open ? " - closed" : "";
     }
 
+    /** A waiting newcomer as a people row: state {@code applicant}, the job column says when they join. */
+    private static ColonyView.Person applicant(Colony colony, Colony.Applicant a, long now) {
+        ColonyView.Person p = person(colony, a.colonist(), now);
+        double days = Math.max(0, a.joinAt() - now) / (double) ColonySim.DAY;
+        String when = days < 1 ? Math.round(days * 24) + "h" : String.format("%.1fd", days);
+        return new ColonyView.Person(p.name(), p.race(), "Newcomer, joins in " + when, p.mood(), "applicant", 0,
+                p.health(), p.age(), Map.of(), List.of(), p.skills(), p.social(), p.id());
+    }
+
     private static ColonyView.Person person(Colony colony, Colonist c, long now) {
         String race = Defs.race(c.who.race()).map(RaceDef::name).orElse(c.who.race().toString());
         String sub = c.who.subrace().map(id -> Defs.SUBRACES.entries().get(id)).map(SubraceDef::name).orElse(null);
         String job = c.job == null ? "Idle" : Defs.JOBS.entries().containsKey(c.job)
                 ? Defs.JOBS.entries().get(c.job).name() : c.job.toString();
         Map<String, Double> needs = new LinkedHashMap<>();
-        c.needs.entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .forEach(e -> needs.put(e.getKey(), e.getValue().at(now, ColonySim.DAY)));
+        // by the need's name, as the colonist card shows it (the client sorts them: a map loses its order)
+        c.needs.forEach((key, st) -> {
+            var d = Defs.NEEDS.entries().get(ResourceLocation.tryParse(key.contains(":") ? key : "ringrealms:" + key));
+            needs.put(d == null ? key : d.name(), st.at(now, ColonySim.DAY));
+        });
         List<String> thoughts = new ArrayList<>();
         for (var t : ColonySim.thoughts(colony, c, now)) {
             long v = Math.round(t.getValue());

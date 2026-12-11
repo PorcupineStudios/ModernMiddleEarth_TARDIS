@@ -509,7 +509,7 @@ public class PlaqueScreen extends Screen {
         // what makes the quality up: under the list when there is room, else at the end of this column
         int under = listY() + Math.min(inTab().size(), listRows()) * ROW + 6;
         boolean roomUnder = bottom - under >= 24 + 11 * t.breakdown().size();
-        if (t.rated() && !roomUnder) {
+        if (t.rated() && !t.breakdown().isEmpty() && !roomUnder) {
             dy += 4;
             g.drawString(font, Component.translatable("ringrealms.plaque.breakdown"), dx, dy, GOLD);
             dy += 12;
@@ -518,7 +518,7 @@ public class PlaqueScreen extends Screen {
             }
         }
         g.disableScissor();
-        if (t.rated() && roomUnder) {
+        if (t.rated() && !t.breakdown().isEmpty() && roomUnder) {
             g.fill(listX(), under - 3, listX() + listW(), under - 2, PANEL);
             g.drawString(font, Component.translatable("ringrealms.plaque.breakdown"), listX(), under + 2, GOLD);
             int qy = under + 14;
@@ -528,7 +528,7 @@ public class PlaqueScreen extends Screen {
             }
         }
         // hovering the bar shows what makes the quality up
-        if (t.rated() && mx >= barX && mx < barX + barW && my >= barY && my < barY + 34 && my >= top + 50
+        if (t.rated() && !t.breakdown().isEmpty() && mx >= barX && mx < barX + barW && my >= barY && my < barY + 34 && my >= top + 50
                 && my < bottom) {
             List<Component> tip = new java.util.ArrayList<>();
             tip.add(Component.translatable("ringrealms.plaque.breakdown").withColor(GOLD));

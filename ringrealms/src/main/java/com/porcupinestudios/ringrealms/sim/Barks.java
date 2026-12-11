@@ -123,7 +123,11 @@ public final class Barks {
         long now = level.getGameTime();
         long dayTime = level.getServer().overworld().getDayTime();
         int spoke = 0;
+        boolean greeted = false;
         for (Colonist c : colony.living()) {
+            if (spoke >= Math.max(1, life.maxSpeakers())) {
+                break;
+            }
             if (!(Bodies.body(level, colony, c.id()) instanceof ColonistEntity body)) {
                 continue;
             }
@@ -139,11 +143,19 @@ public final class Barks {
             }
             RandomSource random = body.getRandom();
             BarkDef pick = null;
-            if (owner != null && owner.distanceToSqr(body.position()) <= (double) life.greetRadius() * life.greetRadius()
+            if (!greeted && owner != null
+                    && owner.distanceToSqr(body.position()) <= (double) life.greetRadius() * life.greetRadius()
                     && now - GREETED.getOrDefault(c.id(), Long.MIN_VALUE / 2) >= life.greetCooldown()) {
                 pick = pick(colony, c, dayTime, now, random, b -> b.greet() && b.event().isEmpty());
                 if (pick != null) {
-                    GREETED.put(c.id(), now);
+                    // one greeting answers for the whole group around the owner, not a chorus
+                    greeted = true;
+                    for (Colonist o : colony.living()) {
+                        if (Bodies.body(level, colony, o.id()) instanceof ColonistEntity ob
+                                && owner.distanceToSqr(ob.position()) <= (double) life.greetRadius() * life.greetRadius()) {
+                            GREETED.put(o.id(), now);
+                        }
+                    }
                 }
             }
             if (pick == null && random.nextDouble() < life.barkChance()) {

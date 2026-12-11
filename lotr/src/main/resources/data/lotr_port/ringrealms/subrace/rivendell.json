@@ -11,5 +11,12 @@
     "Lindir",
     "Glorfindel"
   ],
-  "home_faction": "lotr_port:high_elf"
+  "home_faction": "lotr_port:high_elf",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 46528,
+      "z": -1088
+    }
+  ]
 }

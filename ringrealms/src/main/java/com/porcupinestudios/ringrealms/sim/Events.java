@@ -17,6 +17,10 @@ import net.minecraft.server.MinecraftServer;
 public final class Events {
     public static final ResourceLocation FOUNDED = RingRealms.id("colony_founded");
     public static final ResourceLocation ARRIVED = RingRealms.id("colonist_arrived");
+    /** A newcomer came to the Hall asking to join (an applicant, not yet one of the colony). */
+    public static final ResourceLocation APPLIED = RingRealms.id("colonist_applied");
+    /** The owner turned an applicant away. */
+    public static final ResourceLocation TURNED_AWAY = RingRealms.id("colonist_turned_away");
     public static final ResourceLocation DIED = RingRealms.id("colonist_died");
     public static final ResourceLocation STARVING = RingRealms.id("colonist_starving");
     public static final ResourceLocation BREAK = RingRealms.id("mental_break");
