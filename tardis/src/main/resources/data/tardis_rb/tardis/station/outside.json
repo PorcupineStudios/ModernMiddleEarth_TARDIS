@@ -4,37 +4,43 @@
   "sockets": {
     "door_control": {
       "kind": "hero_wheel",
-      "u": -0.4264,
+      "u": -0.4665,
+      "v": 0.2487,
+      "scale": 0.36
+    },
+    "facing_compass": {
+      "kind": "dial",
+      "u": -0.0691,
       "v": 0.2487,
       "scale": 0.36
     },
     "thrusters": {
       "kind": "switch",
-      "u": -0.0088,
-      "v": 0.1532,
-      "scale": 0.36
-    },
-    "phase_key": {
-      "kind": "switch",
-      "u": -0.0088,
-      "v": 0.2947,
-      "scale": 0.36
-    },
-    "facing_compass": {
-      "kind": "dial",
-      "u": 0.2907,
-      "v": 0.2487,
-      "scale": 0.36
-    },
-    "phase_lever": {
-      "kind": "lever",
-      "u": -0.0106,
-      "v": 0.673,
+      "u": 0.2304,
+      "v": 0.224,
       "scale": 0.36
     },
     "flight_yoke": {
       "kind": "lever",
-      "u": 0.2567,
+      "u": 0.4809,
+      "v": 0.2129,
+      "scale": 0.36
+    },
+    "chameleon_dial": {
+      "kind": "dial",
+      "u": -0.0859,
+      "v": 0.7089,
+      "scale": 0.36
+    },
+    "chameleon_home": {
+      "kind": "button",
+      "u": 0.0703,
+      "v": 0.7089,
+      "scale": 0.36
+    },
+    "chameleon_lever": {
+      "kind": "lever",
+      "u": 0.2634,
       "v": 0.673,
       "scale": 0.36
     }
@@ -43,11 +49,12 @@
     {
       "controls": {
         "door_control": "tardis_rb:door_control",
-        "thrusters": "tardis_rb:thrusters",
-        "phase_key": "tardis_rb:phase_key",
         "facing_compass": "tardis_rb:facing_compass",
-        "phase_lever": "tardis_rb:phase_lever",
-        "flight_yoke": "tardis_rb:flight_yoke"
+        "thrusters": "tardis_rb:thrusters",
+        "flight_yoke": "tardis_rb:flight_yoke",
+        "chameleon_dial": "tardis_rb:chameleon_dial",
+        "chameleon_home": "tardis_rb:chameleon_home",
+        "chameleon_lever": "tardis_rb:chameleon_lever"
       }
     }
   ]

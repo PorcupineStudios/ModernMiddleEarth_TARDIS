@@ -129,13 +129,19 @@ def g(arr, *items):
 
 
 STATIONS = {
+    # 2026-12-11 (Kayla: "add in some additional controls and reorganize our console to fit the chameleon circuit"):
+    # the box flies by The Cyberman Mod's flight, so our phase key and lever left the panel (their files stay, for a
+    # later tier). The rim row holds the doors, the landing facing and the hand flight pair (thrusters, yoke: their
+    # manual flight); the row above is the chameleon circuit (console/Chameleon): a dial that picks the disguise, a
+    # button that turns the dial back to the one worn, and a lever that puts the picked one on.
     "outside": (0, "Outside", [
         ("l", [g("row", c("door_control", "hero_wheel", act("hero_wheel", "door"))),
-               g("col", c("thrusters", "switch", act("switch", "thrusters")),
-                 c("phase_key", "switch", act("switch", "phase_key"))),
-               g("row", c("facing_compass", "dial", act("dial", "facing"), notch=90))]),
-        ("r", [g("row", c("phase_lever", "lever", act("lever", "phase")),
-                 c("flight_yoke", "lever", act("lever", "pilot")))])]),
+               g("row", c("facing_compass", "dial", act("dial", "facing"), notch=90)),
+               g("row", c("thrusters", "switch", act("switch", "thrusters")),
+                 c("flight_yoke", "lever", act("lever", "pilot")))]),
+        ("r", [g("row", c("chameleon_dial", "dial", act("dial", "chameleon"), notch=45, name="Chameleon Dial"),
+                 c("chameleon_home", "button", act("button", "chameleon_home"), name="Chameleon Reset"),
+                 c("chameleon_lever", "lever", act("lever", "chameleon_set"), name="Chameleon Lever"))])]),
     "where_x": (1, "Where: X", [
         ("r", [g("row", c("", "hero_lever")),
                g("row", *X[1:5], c("x_lever_5", "fader", act("fader", "x6")))]),

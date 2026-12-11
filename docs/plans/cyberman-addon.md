@@ -154,8 +154,12 @@ one is the main machine later is one switch, not a rewrite.
      (`pilot`) and thrusters switch call their `TardisManualFlight.start`, as their manual flight panel does: the box
      lifts off as their flying entity with the crew member riding it, steered and landed with their flight keys.
      Their checks apply (doors shut first, hull 20+, companion permission, room to lift off).
+   - **Chameleon circuit** (Kayla 2026-12-11): the Outside station's chameleon dial, reset button and lever pick and
+     put on one of their exteriors (their XP unlock); notes in `tardis/docs/console.md`. PR 246 is merged into this
+     branch for its console spacing.
    - GameTests: `everyBoxIsTheirsWithOurRoomThatRegenerates`, `theirFlightGoesThroughOurVortex`,
-     `theirFlyingBoxGoesUpIntoSpace`, `ourYokeFliesTheirBoxByHand`; 103/103 pass.
+     `theirFlyingBoxGoesUpIntoSpace`, `ourYokeFliesTheirBoxByHand`, `ourChameleonCircuitChangesTheirExterior`;
+     107/107 pass with 246 merged in.
    - Not yet / untested: nothing seen in a client (their model on our loose box, door facing, space with a real
      client); our loose box (free flight) doesn't go up into space yet (piloting needs the camera carried too);
      exterior looks from repairs don't change their model; `Protection` still compares against the tuning's room;

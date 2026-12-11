@@ -80,7 +80,8 @@ public final class ConsoleControls {
     /** Actions with no slot number. */
     public static final List<String> ACTIONS = List.of("screen", "relative", "land", "save", "memory", "facing",
             "destination", "random", "jump", "handbrake", "door", "none", "time_from", "time_unit", "fast_return",
-            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
+            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel",
+            "chameleon", "chameleon_set", "chameleon_home", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
             "z_up", "z_down", "step", "reset", "hop");
     /** What gauges can show ({@link #values}). */
     public static final List<String> VALUES = List.of("charge", "rooms");
@@ -434,6 +435,9 @@ public final class ConsoleControls {
                 Repairs.Outcome added = Rooms.add(server, tardis, room.get(), player);
                 return added.problem().orElse(Component.translatableWithFallback("tardis_rb.console.room_added",
                         "%s added", roomName(room.get())));
+            }
+            case "chameleon", "chameleon_set", "chameleon_home" -> {
+                return Chameleon.use(server, tardis, console, action, dir, player);
             }
             case "phase_key" -> {
                 console.setState("phase_key", console.state("phase_key") == 0 ? 1 : 0);
@@ -812,7 +816,7 @@ public final class ConsoleControls {
                                 ? "flown, " + FreeFlight.height(server, tardis) + " up"
                         : FreeFlight.thrusters(tardis) ? "hovering, " + FreeFlight.height(server, tardis) + " up"
                         : "loose (physics object)"));
-                out.add("Phase key\t" + (console.state("phase_key") != 0 ? "ON" : "off"));
+                out.add("Disguise\t" + Chameleon.readout(server, tardis, console));
                 out.add("Thrusters\t" + (FreeFlight.thrusters(tardis) ? "ON" : "off"));
                 out.add("Facing\t" + (console.hasState("facing")
                         ? Direction.from2DDataValue(console.state("facing")).getName() : "as before"));

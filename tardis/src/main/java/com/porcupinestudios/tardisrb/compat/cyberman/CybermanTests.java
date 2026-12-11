@@ -434,6 +434,59 @@ public final class CybermanTests {
         });
     }
 
+    /**
+     * Kayla 2026-12-11: "reorganize our console to fit the chameleon circuit". The outside station's chameleon dial
+     * picks one of their exteriors, the monitor shows it, and the chameleon lever puts it on their box, paying their
+     * XP unlock the first time.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 400)
+    public static void ourChameleonCircuitChangesTheirExterior(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(owner));
+        TardisSavedData.Machine m = CybermanLink.machine(server, t).orElseThrow();
+        Interiors.Home home = Interiors.home(server, t).orElseThrow(() -> new AssertionError("no interior found"));
+        ConsoleBlockEntity console = (ConsoleBlockEntity) home.level().getBlockEntity(
+                home.origin().offset(TardisContent.tuning().interior().console()));
+        helper.assertTrue(console != null, "no console of ours in their interior");
+        helper.assertTrue(com.porcupinestudios.tardisrb.console.ConsoleControls.shown(server, t).stream()
+                .anyMatch(c -> c.id().equals(TardisRB.id("chameleon_lever").toString()) && c.panel() == 0),
+                "the chameleon lever isn't on the outside station");
+        ResourceLocation before = m.model;
+        helper.startSequence().thenWaitUntil(() -> helper.assertFalse(m.travelling(), "still landing"))
+                .thenExecute(() -> {
+                Component picked = CybermanConsole.use(server, t, console, TardisRB.id("chameleon_dial"), "chameleon",
+                        Optional.of(owner)).orElse(null);
+                helper.assertTrue(picked == null, "the Cyberman route took the chameleon dial");
+                ConsoleBlockEntity.Shown dial = com.porcupinestudios.tardisrb.console.ConsoleControls
+                        .shown(server, t).stream().filter(c -> c.id().endsWith(":chameleon_dial")).findFirst()
+                        .orElseThrow();
+                Component said = com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, t, console, dial,
+                        "knob", Optional.of(owner));
+                var want = com.porcupinestudios.tardisrb.console.Chameleon.dialled(server, t, console,
+                        Optional.of(owner)).orElseThrow();
+                helper.assertFalse(want.id().equals(before), "the dial didn't move off the worn exterior: " + said
+                        .getString());
+                helper.assertTrue(com.porcupinestudios.tardisrb.console.Chameleon.readout(server, t, console)
+                        .contains(want.name().getString()), "the monitor doesn't show the dialled disguise");
+                int cost = com.sapphic.zetaverse.cybus.mod.tardis.TardisCustomization.UNLOCK_LEVELS.get();
+                owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // creative players unlock free
+                owner.giveExperienceLevels(cost);
+                ConsoleBlockEntity.Shown lever = com.porcupinestudios.tardisrb.console.ConsoleControls
+                        .shown(server, t).stream().filter(c -> c.id().endsWith(":chameleon_lever")).findFirst()
+                        .orElseThrow();
+                Component worn = com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, t, console, lever,
+                        "handle", Optional.of(owner));
+                helper.assertTrue(want.id().equals(m.model), "their box doesn't wear " + want.id() + ": " + m.model
+                        + " (" + worn.getString() + ")");
+                // operators skip the cost (Kayla 2026-12-10); the test server makes every player one
+                boolean free = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(owner));
+                helper.assertTrue(owner.experienceLevel == (free ? cost : 0), "the unlock was" + (free ? "" : "n't")
+                        + " paid (op " + free + "): " + owner.experienceLevel);
+                server.getPlayerList().remove(owner);
+                }).thenSucceed();
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

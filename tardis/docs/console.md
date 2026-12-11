@@ -1,6 +1,15 @@
 # TARDIS: the console model and its controls
 Read when: the console block/renderer, console controls (data `tardis/control/`), clicking controls, the course.
 
+- **2026-12-11: chameleon circuit** (Kayla: "add in some additional controls and reorganize our console to fit the
+  chameleon circuit"): the Outside station (panel 0) lost the phase key and lever (the box flies by The Cyberman
+  Mod's flight; files kept for a later tier). Rim row: door wheel, facing compass, thrusters + flight yoke (both start
+  their manual flight). Row above: chameleon dial (`chameleon`, sneak back), reset button (`chameleon_home`: dial back
+  to the worn disguise), chameleon lever (`chameleon_set`). `console/Chameleon` is the socket: a `Circuit`
+  (`addCircuit`) lists disguises, the one worn, and puts one on; `compat/cyberman/CybermanChameleon` offers their
+  exterior registry, each unlocked per player for their XP cost (`TardisCustomization.choose`; ops/commands free).
+  Only the dial's place is stored (console state `chameleon`). Monitor over Outside: "Disguise  worn > dialled".
+  Test `CybermanTests.ourChameleonCircuitChangesTheirExterior`.
 - **2026-12-08: redesign, phase 1** (plan `docs/plans/console-redesign.md`): stations, sockets, kinds, styles.
   - **Stations** (data `tardis/station/<id>.json`, `progression/Station`, written by `tools/console_stations.py`): one
     per panel: 0 outside, 1 where X, 2 where Z+Y, 3 go, 4 when, 5 ship. `sockets` (kind, u, v, turn, scale) are the
