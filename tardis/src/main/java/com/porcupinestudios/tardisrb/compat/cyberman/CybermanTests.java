@@ -34,6 +34,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -351,6 +352,51 @@ public final class CybermanTests {
             CybermanConsole.use(server, record, console, ours, ours.getPath().equals("demat_lever") ? "jump" : "none",
                     Optional.of(pilot));
         }
+    }
+
+    /**
+     * Kayla 2026-12-11: "their Tardis needs to be able to go through space". Their flying box, with its pilot riding,
+     * is carried up into the planet's orbit layer by our sky; the pilot is still aboard there, and their machine knows
+     * the box is in space (their flight lives in the dimension it thinks the box is in).
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void theirFlyingBoxGoesUpIntoSpace(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        var planet = com.porcupinestudios.tardisrb.space.Planets.all(server).stream()
+                .filter(p -> p.link().dimension().equals(level.dimension())).findFirst();
+        ServerLevel space = planet.map(p -> server.getLevel(p.link().space())).orElse(null);
+        helper.assertTrue(space != null, "this world has no space above it");
+        ServerPlayer pilot = TimeTravelTests.mockPlayer(helper);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(pilot));
+        TardisSavedData.Machine m = CybermanLink.machine(server, t).orElseThrow();
+        com.porcupinestudios.tardisrb.block.Exteriors.lift(level, t.location().get().pos()); // off it flies
+        var box = com.sapphic.zetaverse.cybus.mod.tardis.TardisManualFlight.ENTITY.get().create(level);
+        helper.assertTrue(box != null, "their flying box wasn't made");
+        BlockPos at = helper.absolutePos(new BlockPos(3, 4, 3));
+        box.bind(m);
+        box.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(box);
+        m.manualEntity = box.getUUID();
+        m.manualPilot = pilot.getUUID();
+        m.sourceDimension = level.dimension();
+        pilot.teleportTo(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0, 0);
+        pilot.startRiding(box, true);
+        Entity there = com.porcupinestudios.tardisrb.space.SpaceTravel.toSpace(box, planet.get(), space);
+        helper.assertTrue(there.level() == space && there instanceof com.sapphic.zetaverse.cybus.mod.tardis.TardisFlightEntity,
+                "the box isn't in space: " + there.level().dimension().location());
+        helper.assertTrue(pilot.getVehicle() == there, "the pilot didn't come along riding it: " + pilot.getVehicle()
+                + " in " + pilot.level().dimension().location());
+        helper.assertTrue(space.dimension().equals(m.sourceDimension) && there.getUUID().equals(m.manualEntity),
+                "their machine doesn't know the box is in space: " + m.sourceDimension.location());
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(there.isAlive() && pilot.getVehicle() == there,
+                    "their flight was called off in space");
+            pilot.stopRiding();
+            there.discard();
+            server.getPlayerList().remove(pilot);
+            helper.succeed();
+        });
     }
 
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */

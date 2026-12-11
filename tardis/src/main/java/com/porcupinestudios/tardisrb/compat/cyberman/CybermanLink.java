@@ -146,13 +146,22 @@ public final class CybermanLink {
         if (!TardisDimensions.isInterior(level.dimension())) {
             return Optional.empty();
         }
+        // their interiors may share one dimension, a cell each: the machine whose origin is nearest owns the spot
         MinecraftServer server = level.getServer();
+        TardisSavedData.Machine best = null;
+        double bestDist = Double.MAX_VALUE;
         for (TardisSavedData.Machine m : TardisSavedData.get(server).machines.values()) {
-            if (m.ready && level.dimension().equals(m.interiorDimension)) {
-                return Optional.of(record(server, m));
+            if (m.ready && level.dimension().equals(m.interiorDimension) && m.origin != null) {
+                double dx = m.origin.getX() + 24 - pos.getX(); // their cells' middle, as their border uses
+                double dz = m.origin.getZ() + 24 - pos.getZ();
+                double d = dx * dx + dz * dz;
+                if (d < bestDist) {
+                    best = m;
+                    bestDist = d;
+                }
             }
         }
-        return Optional.empty();
+        return best == null ? Optional.empty() : Optional.of(record(server, best));
     }
 
     /**

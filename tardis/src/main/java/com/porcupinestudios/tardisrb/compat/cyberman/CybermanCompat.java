@@ -25,6 +25,7 @@ public final class CybermanCompat {
             CybermanFactions.register();
             CybermanInteriors.register();
             CybermanShell.register();
+            CybermanSpace.register();
             CybermanLink.register();
             CybermanConsole.register();
             CybermanCrashSite.register();

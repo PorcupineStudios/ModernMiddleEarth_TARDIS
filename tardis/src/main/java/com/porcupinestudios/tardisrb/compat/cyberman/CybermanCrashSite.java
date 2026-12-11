@@ -46,11 +46,14 @@ final class CybermanCrashSite {
                 continue;
             }
             Optional<TardisSavedData.Machine> m = CybermanLink.machine(server, r);
-            ServerLevel inside = m.map(x -> server.getLevel(x.interiorDimension)).orElse(null);
-            if (inside == null || inside.players().isEmpty()) {
+            if (m.isEmpty()) {
                 continue;
             }
-            ServerPlayer first = inside.players().getFirst();
+            List<ServerPlayer> aboard = com.porcupinestudios.tardisrb.interior.Interiors.aboard(server, r);
+            if (aboard.isEmpty()) {
+                continue;
+            }
+            ServerPlayer first = aboard.getFirst();
             r.claim(first.getUUID());
             r.addCrew(first.getUUID());
             m.get().owner = first.getUUID();
