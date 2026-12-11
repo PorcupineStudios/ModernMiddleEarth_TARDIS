@@ -105,6 +105,29 @@ public final class PlaqueBook implements BookProvider {
                 .orElse("minecraft:oak_door");
     }
 
+    /**
+     * A building type's requirements for a hover, one per line: the unmet ones first, each with what the room has,
+     * then the met ones, so the one that stops it is never below the fold of the info strip.
+     */
+    public static String needs(BuildingType t, Map<String, Integer> counts, boolean measured) {
+        StringBuilder unmet = new StringBuilder();
+        StringBuilder met = new StringBuilder();
+        for (BuildingType.Requirement r : t.requires()) {
+            if (measured && r.holds(counts)) {
+                met.append("\u2714 ").append(r.why().getString()).append('\n');
+            } else {
+                int need = r.min() + r.per().map(p -> r.each() * counts.getOrDefault(p, 0)).orElse(0);
+                unmet.append("\u2718 ").append(r.why().getString());
+                if (measured) {
+                    unmet.append(" (has ").append(counts.getOrDefault(r.count(), 0)).append(" of ").append(need)
+                            .append(')');
+                }
+                unmet.append('\n');
+            }
+        }
+        return unmet.append(met).toString();
+    }
+
     /** The context of an unmarked plaque (no building yet) at a block. */
     public static String unmarked(BlockPos pos) {
         return UNMARKED + pos.getX() + "," + pos.getY() + "," + pos.getZ();
@@ -181,10 +204,7 @@ public final class PlaqueBook implements BookProvider {
         for (Map.Entry<ResourceLocation, BuildingType> e : types) {
             BuildingType t = e.getValue();
             boolean known = colony.map(t::researched).orElse(false);
-            StringBuilder tip = new StringBuilder();
-            for (BuildingType.Requirement r : t.requires()) {
-                tip.append(measured && r.holds(have) ? "\u2714 " : "\u2718 ").append(r.why().getString()).append('\n');
-            }
+            StringBuilder tip = new StringBuilder(needs(t, have, measured));
             if (!known) {
                 tip.append("Needs research first");
             }
@@ -199,7 +219,7 @@ public final class PlaqueBook implements BookProvider {
                 tip.append("Click to make it a ").append(Pages.building(e.getKey()));
             }
             cells.add(El.cell(typeIcon(e.getKey()), Pages.building(e.getKey()), can ? El.NORMAL : El.MUTED,
-                    tip.toString().trim(), can ? "assign" : "", e.getKey().toString()));
+                    tip.toString().trim(), measured && may ? "assign" : "", e.getKey().toString()));
         }
         right.add(El.grid(cells));
         right.add(El.text("Hover a type for what it needs; click one that fits to make the room it.", El.MUTED));
@@ -536,10 +556,7 @@ public final class PlaqueBook implements BookProvider {
             boolean fits = t.missing(b.counts()).isEmpty();
             boolean taken = !now && com.porcupinestudios.lotrport.colony.building.ColonyBuildings.full(c, e.getKey(),
                     Optional.of(b.id()));
-            StringBuilder tip = new StringBuilder();
-            for (BuildingType.Requirement r : t.requires()) {
-                tip.append(r.holds(b.counts()) ? "\u2714 " : "\u2718 ").append(r.why().getString()).append('\n');
-            }
+            StringBuilder tip = new StringBuilder(needs(t, b.counts(), true));
             if (t.requires().isEmpty()) {
                 tip.append("Any closed room will do.\n");
             }
@@ -559,7 +576,7 @@ public final class PlaqueBook implements BookProvider {
             boolean can = !now && fits && known && may && !taken;
             cells.add(El.cell(typeIcon(e.getKey()), Pages.building(e.getKey()),
                     now ? El.GOOD : can ? El.NORMAL : El.MUTED, tip.toString().trim(),
-                    can ? "retype" : "", e.getKey().toString()));
+                    !now && may ? "retype" : "", e.getKey().toString()));
         }
         out.add(El.grid(cells));
         out.add(El.text("Hover a type to see what it needs. Faded: this room can't be one yet.", El.MUTED));
