@@ -78,25 +78,30 @@ one is the main machine later is one switch, not a rewrite.
    `tardis_rb:structure` (one of our structure files, placed at their machine's origin, our interior door taken out);
    data `data/tardis_rb/cybermanmod/tardis_interior/` (Create, wrecked and Capaldi console rooms; their door in our
    doorway facing north into the room, spawn just inside). It shows up in their interior picker. GameTest
-   `CybermanTests.theirTardisGrowsOurConsoleRooms` (every `tardis_rb:` entry) (registered only when their mod is loaded, so run with `-Pcyberman`;
-   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. Our console
-   blocks in them are still unbound (phase 3).
-2. **`TardisHost`** with a `CybermanHost` over their `Machine` (polling its phase into our take-off/landing events), so
-   progression, energy and time travel work on their TARDIS. The Architect and Regenerator target its interior level.
-3. **Our console drives their flight**: control-to-role data, destination picker writes their destination, take-off and
-   landing through their procedure. Done when: a flight from our console lands their box where our picker chose.
-   Traced 2026-12-11: their throttle lever refuses to start unless their own buttons stand in the room
-   (`TardisFlightProcedure.throttle` checks the console profile's block positions), but everything it does is public:
-   set `machine.selectedDimension/selectedPos/selectedHeading`, then `machine.procedure.reset()`, `active = true`,
-   `preparing = true`, `start(TardisFlightProcedure.definition(level, machine, prepare_flight))`. With none of their
-   buttons in the room, every checklist resolves to their six regulators (`flight_regulator_alpha`..`zeta`) plus the
-   throttle, and `TardisFlightProcedure.press(player, machine, role)` checks no position. So our controls only need to
-   say which of those seven roles they are (data). Their checklist, hull damage and crashes then run as theirs do.
-   Our console's own actions (hop, jump, phase, thrusters, pilot, door, handbrake) must route to their machine for a
-   linked TARDIS, never to our `Flight`, which would move their exterior block as if it were ours.
+   `CybermanTests.theirTardisGrowsOurConsoleRooms` (every `tardis_rb:` entry; registered only when their mod is loaded, so run with `-Pcyberman`;
+   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. 
+2. **One of our records per TARDIS of theirs** (built 2026-12-11, `compat/cyberman/CybermanLink`): made the first time
+   something of ours asks for it, linked in `moduleData("cybermanmod").machine`; `Interiors.at` finds it from any block
+   in their interior (new `Interiors.addLocator`), so our console, engine, repair station and Architect screens work
+   there. Their machine is the truth for where the box stands: copied into the record each second while landed. Our own
+   ways of moving the box never touch it. Not yet: a `TardisHost` interface over both (only needed once a second
+   system must tell the two apart); the record is separate from any TARDIS of ours the same player already owns, and
+   `TardisManager.of(player)` returns whichever came first.
+3. **Our console drives their flight** (built 2026-12-11, `compat/cyberman/CybermanConsole`, through the new
+   `ConsoleControls.addRoute` and `ConsoleControls.aim`). Their throttle lever refuses to start unless their own
+   buttons stand in the room, but what it does is public, so our take-off lever does it: aims as our console always
+   does (course, destination dial, land on ground, facing, fast return), sets that as their destination, starts their
+   `prepare_flight` checklist. With none of their buttons in the room every checklist is their six regulators plus the
+   throttle; while one runs, our controls listed in data `tardis/cyberman_roles/console.json` press those roles
+   instead of doing their own job (handbrake, phase lever, thrusters, land, relative, randomiser; the take-off lever is
+   the throttle), and the console says which of ours come next. The door control works their door; phase, thrusters
+   and piloting are refused. GameTest `CybermanTests.ourConsoleStartsTheirFlight`: our lever starts their checklist,
+   our controls finish it, their TARDIS takes off. Not yet: landing (their landing checklist is pressed the same
+   way, untested), time travel and fuel costs on their flights, our exterior windows in their interior (they look out
+   of where the record says the box stands, drawn as our police box's windows).
 4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
 
-## Risks to check before phase 1
+## Risks
 - **Day time and weather per dimension**: their mixin gives every natural, bed-working dimension (Middle-earth, Roshar)
   its own clock and rain, separate from the Overworld. Our `WorldClock`, seasons, weather and Stormlight highstorms
   must be checked against that in Kayla's merged build.

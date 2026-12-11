@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -220,6 +221,25 @@ public final class ConsoleControls {
     private ConsoleControls() {}
 
     /**
+     * Another TARDIS that our console can drive (compat/cyberman: The Cyberman Mod's flight, Kayla 2026-12-11). A route
+     * that answers takes the click; otherwise the console does what it always does.
+     */
+    @FunctionalInterface
+    public interface Route {
+        Optional<Component> use(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+                ResourceLocation control, String action, Optional<ServerPlayer> player);
+    }
+
+    private static final List<Route> ROUTES = new CopyOnWriteArrayList<>();
+
+    public static void addRoute(Route route) {
+        ROUTES.add(route);
+    }
+
+    /** Where the controls aim a take-off: the dimension, the spot, and the facing if one is set. */
+    public record Aim(ResourceKey<net.minecraft.world.level.Level> dimension, BlockPos pos, Optional<Direction> facing) {}
+
+    /**
      * The controls on a console at this position: those of its TARDIS whose requirements hold, in id order. A control
      * a station places (any tier) stands only where its station's current tier puts it, as that socket's kind in the
      * panel's interior style; other controls stand where their own file says (the monitor, a pack's extras).
@@ -310,6 +330,14 @@ public final class ConsoleControls {
         int step = steps.isEmpty() ? 1 : steps.get(Math.floorMod(console.step(), steps.size()));
         int dir = player.map(p -> p.isShiftKeyDown() ? -1 : 1).orElse(1);
         String action = control.action(click);
+        ResourceLocation controlId = ResourceLocation.tryParse(control.id());
+        for (Route route : ROUTES) {
+            Optional<Component> routed = controlId == null ? Optional.empty()
+                    : route.use(server, tardis, console, controlId, action, player);
+            if (routed.isPresent()) {
+                return routed.get();
+            }
+        }
         int slot = slot(action);
         if (slot >= 0) {
             return turnSlot(console, action.charAt(0), slot, dir);
@@ -602,6 +630,34 @@ public final class ConsoleControls {
             }
         });
         return new Flight.Outcome(Optional.empty(), Optional.empty());
+    }
+
+    /**
+     * Where a take-off from this console would go, by the same rules as {@link #takeOff} (picked destination, course,
+     * land on ground, facing), without flying. Empty when the TARDIS isn't standing anywhere.
+     */
+    public static Optional<Aim> aim(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            Optional<ServerPlayer> player) {
+        if (tardis.location().isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Direction> facing = console.hasState("facing")
+                ? Optional.of(Direction.from2DDataValue(console.state("facing"))) : Optional.empty();
+        if (console.state("fast_return") != 0 && lastSpot(tardis).isPresent()) {
+            return Optional.of(new Aim(lastSpot(tardis).get().dimension(), lastSpot(tardis).get().pos(), facing));
+        }
+        BlockPos target = target(console, tardis.location().get().pos());
+        List<ResourceLocation> open = Destinations.open(server, tardis, player);
+        Optional<Destination> dest = open.isEmpty() ? Optional.empty()
+                : TardisContent.destination(open.get(Math.floorMod(console.destination(), open.size())));
+        ResourceKey<net.minecraft.world.level.Level> dim = dest.map(Destination::dimension)
+                .orElse(tardis.location().get().dimension());
+        ServerLevel level = server.getLevel(dim);
+        if (console.state("land") != 0 && level != null) {
+            target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    target.getX(), target.getZ()), target.getZ());
+        }
+        return Optional.of(new Aim(dim, target, facing));
     }
 
     /** Flies back to {@code spot}: a hop in the same dimension, else a jump through an open destination there. */

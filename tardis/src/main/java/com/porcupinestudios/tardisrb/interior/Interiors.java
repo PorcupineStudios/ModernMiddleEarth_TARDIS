@@ -8,7 +8,10 @@ import com.porcupinestudios.tardisrb.door.Doors;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -47,9 +50,24 @@ public final class Interiors {
         return Math.floorDiv(pos.getX() + spacing / 2, spacing);
     }
 
-    /** The TARDIS whose interior this position is in. */
+    /** Finders for interiors another mod's TARDIS keeps in its own dimensions (compat/cyberman). */
+    private static final List<BiFunction<ServerLevel, BlockPos, Optional<TardisRecord>>> LOCATORS =
+            new CopyOnWriteArrayList<>();
+
+    /** Lets {@link #at} find our TARDIS record for a position in another mod's TARDIS interior. */
+    public static void addLocator(BiFunction<ServerLevel, BlockPos, Optional<TardisRecord>> locator) {
+        LOCATORS.add(locator);
+    }
+
+    /** The TARDIS whose interior this position is in: one of our plots, or another mod's interior linked to a record. */
     public static Optional<TardisRecord> at(ServerLevel level, BlockPos pos) {
         if (!level.dimension().equals(DIMENSION)) {
+            for (BiFunction<ServerLevel, BlockPos, Optional<TardisRecord>> locator : LOCATORS) {
+                Optional<TardisRecord> found = locator.apply(level, pos);
+                if (found.isPresent()) {
+                    return found;
+                }
+            }
             return Optional.empty();
         }
         return TardisManager.get(level.getServer()).byPlot(plotAt(pos));

@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "tardis_rb:handbrake": "cybermanmod:flight_regulator_alpha",
+    "tardis_rb:phase_lever": "cybermanmod:flight_regulator_beta",
+    "tardis_rb:thrusters": "cybermanmod:flight_regulator_gamma",
+    "tardis_rb:land_switch": "cybermanmod:flight_regulator_delta",
+    "tardis_rb:relative_switch": "cybermanmod:flight_regulator_epsilon",
+    "tardis_rb:randomiser": "cybermanmod:flight_regulator_zeta"
+  }
+}
