@@ -52,10 +52,11 @@ versionRange = "[2.0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# The Cyberman Mod: optional; when present, compat/cyberman builds on its systems (docs/plans/cyberman-addon.md).
+# The Cyberman Mod: required; its TARDIS is our exterior, door, interior dimension and flight, and its jar carries the
+# Immersive Portals build we use (docs/plans/cyberman-addon.md).
 [[dependencies.${mod_id}]]
 modId = "cybermanmod"
-type = "optional"
+type = "required"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"

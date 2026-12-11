@@ -26,9 +26,12 @@ How the two meet, all through public parts of their mod (no mixins):
   `TardisHost` interface (below) and can refuse a take-off by not pressing for the player; ops and commands override.
 
 ## What "private dependency" means here
-- `tardis/build.gradle`: `compileOnly` from Modrinth's maven; dev runs load it only with `-Pcyberman`. Never in the repo,
-  never jar-in-jar, never shipped. Players (and the pack) install it themselves.
-- `neoforge.mods.toml`: `optional`, ordering `AFTER`. tardis_rb still runs without it.
+- `tardis/build.gradle`: fetched from Modrinth's maven at build time (`compileOnly` + dev `runtimeOnly`). Never in the
+  repo, never jar-in-jar, never shipped. Players (and the pack) install it themselves.
+- `neoforge.mods.toml`: `required` since 2026-12-11 (Kayla: "everything should use their Tardis"), ordering `AFTER`.
+- Immersive Portals is THEIR patched 6.0.7 from inside their jar (Kayla, 2026-12-11: "we need to use their immersive
+  portals design instead of the standalone immersive portals"): the build unpacks it to compile against
+  (`unpackCybermanIp`) and no standalone IP is a dependency any more. The pack must not carry a standalone IP jar.
 - Only `compat/cyberman/` touches its classes, and only after `CybermanCompat.loaded()`. It is alpha: every package
   name and signature can change, so the rest of tardis_rb talks to our own interfaces, never to theirs.
 - Never copy its textures, models, sounds or code into our repo (same rule as Create's assets).

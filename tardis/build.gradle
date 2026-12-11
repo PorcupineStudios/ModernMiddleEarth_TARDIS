@@ -29,17 +29,30 @@ def unpackCreateLibs = tasks.register('unpackCreateLibs', Copy) {
     includeEmptyDirs = false
 }
 
-// Immersive Portals (required, Aaron 2026-11-03): the see-through TARDIS door and seamless space. Its NeoForge build is
-// one "-all" jar (imm_ptl_core, q_misc_util); it needs Cloth Config at runtime.
+// Immersive Portals (required, Aaron 2026-11-03): the see-through TARDIS door and seamless space. Since 2026-12-11
+// (Kayla: "we need to use their immersive portals design instead of the standalone immersive portals") we use the
+// patched IP 6.0.7 that The Cyberman Mod carries inside its jar (it has PortalChunkTracking, which its Aeronautics
+// support needs and the Modrinth release lacks). We compile against that copy, unpacked from their jar; at runtime
+// their jar brings it. -PipJar=<jar> still runs dev on another IP build instead.
+def cybermanJar = configurations.detachedConfiguration(
+        dependencies.create("maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"))
+cybermanJar.transitive = false
+
+def unpackCybermanIp = tasks.register('unpackCybermanIp', Copy) {
+    from({ zipTree(cybermanJar.singleFile).matching { include 'META-INF/jarjar/immersive_portals-*.jar' } })
+    into layout.buildDirectory.dir('cyberman-ip')
+    eachFile { path = name }
+    includeEmptyDirs = false
+}
+
 dependencies {
-    // -PipJar=<jar> runs dev on another Immersive Portals build (the Sodium 0.8 fork the pack uses with Iris)
-    if (project.hasProperty("ipJar")) {
-        compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
-        runtimeOnly files(project.property("ipJar"))
-    } else {
-        implementation "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    compileOnly fileTree(layout.buildDirectory.dir('cyberman-ip')) {
+        include '*.jar'
+        builtBy unpackCybermanIp
     }
-    runtimeOnly "maven.modrinth:cloth-config:${cloth_config_version}"
+    if (project.hasProperty("ipJar")) {
+        runtimeOnly files(project.property("ipJar"))
+    }
 }
 
 // Jade (optional): our plugin in compat/jade names the console control you look at. Compile only; the test-build
@@ -106,13 +119,11 @@ dependencies {
     compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
 }
 
-// The Cyberman Mod (optional, Kayla 2026-12-11): tardis_rb is becoming an addon of it, alongside our own TARDIS for now
-// (docs/plans/cyberman-addon.md). It is All Rights Reserved, so it is a private dependency: fetched from Modrinth's maven
-// at build time, never committed, never jar-in-jar, never shipped. Only compat/cyberman may touch its classes. Dev runs
-// load it with -Pcyberman (it brings its own GeckoLib, Cloth Config and Immersive Portals jar-in-jar).
+// The Cyberman Mod (required since 2026-12-11, Kayla: "everything should use their Tardis"): its TARDIS is our exterior,
+// door, interior dimension and flight (docs/plans/cyberman-addon.md). It is All Rights Reserved, so it is a private
+// dependency: fetched from Modrinth's maven at build time, never committed, never jar-in-jar, never shipped; players
+// install it. Only compat/cyberman may touch its classes. It brings GeckoLib, Cloth Config and Immersive Portals inside.
 dependencies {
     compileOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
-    if (project.hasProperty("cyberman")) {
-        runtimeOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
-    }
+    runtimeOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
 }

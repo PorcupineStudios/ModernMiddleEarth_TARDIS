@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Runs only with The Cyberman Mod loaded ({@code :tardis:runGameTestServer -Pcyberman}); CI runs without it. */
+/** The addon's own GameTests (The Cyberman Mod is required, so every run and CI has them). */
 @PrefixGameTestTemplate(false)
 public final class CybermanTests {
 
