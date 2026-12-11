@@ -35,6 +35,8 @@ public final class ArchitectScreen extends Screen {
     private static final int CONSOLE = 0xFF8A6A2E;
     private static final int BRASS = 0xFFD8B25A;
     private static final int CORRIDOR = 0xFF4E7FAE;
+    /** A doorway in a room's wall: where corridors may come in (Kayla 2026-12-10). */
+    private static final int DOOR = 0xFFF2B33D;
     private static final int ROOM = 0xFFB56A3E;
     private static final int SHELL = 0xFF6E8EA8;
     private static final int OLD = 0xFF55606B;
@@ -250,11 +252,18 @@ public final class ArchitectScreen extends Screen {
                 }
             }
         }
+        // joined through doors only, as the server checks (interior/Architect.problems)
         Set<Long> reached = new HashSet<>();
         Set<Integer> joined = new HashSet<>();
         ArrayDeque<Long> todo = new ArrayDeque<>();
         for (int i = 0; i + 2 < view.ports().size(); i += 3) {
-            todo.add(key(view.ports().get(i), view.ports().get(i + 1)));
+            long c = key(view.ports().get(i), view.ports().get(i + 1));
+            int back = (portDir(view.ports().get(i + 2)) + 2) % 4;      // the wall facing the console room
+            if (tiles.contains(c)) {
+                todo.add(c);
+            } else if (owner.containsKey(c) && door(owner.get(c), back)) {
+                join(owner.get(c), owner, joined, todo);
+            }
         }
         while (!todo.isEmpty()) {
             long c = todo.poll();
@@ -263,23 +272,12 @@ public final class ArchitectScreen extends Screen {
             }
             int cx = (int) (c >> 32);
             int cz = (int) c;
-            Integer room = owner.get(c);
-            if (room != null) {
-                joined.add(room);
-                owner.forEach((k, v) -> {
-                    if (v.equals(room) && !reached.contains(k)) {
-                        todo.add(k);
-                    }
-                });
-                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    long n = key(cx + d[0], cz + d[1]);
-                    if (tiles.contains(n)) {
-                        todo.add(n);
-                    }
-                }
-            } else if (tiles.contains(c)) {
-                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    todo.add(key(cx + d[0], cz + d[1]));
+            for (int dir = 0; dir < 4; dir++) {
+                long n = key(cx + DX[dir], cz + DZ[dir]);
+                if (tiles.contains(n)) {
+                    todo.add(n);
+                } else if (owner.containsKey(n) && door(owner.get(n), (dir + 2) % 4)) {
+                    join(owner.get(n), owner, joined, todo);
                 }
             }
         }
@@ -417,6 +415,52 @@ public final class ArchitectScreen extends Screen {
         outline(g, sx(-r), sz(-r), sx(r + 1), sz(r + 1), 0x88E3F0FF);
     }
 
+    /** Directions as indexes: 0 north, 1 east, 2 south, 3 west. */
+    private static final int[] DX = {0, 1, 0, -1};
+    private static final int[] DZ = {-1, 0, 1, 0};
+
+    private static int dir(int[] d) {
+        return d[1] == -1 ? 0 : d[0] == 1 ? 1 : d[1] == 1 ? 2 : 3;
+    }
+
+    /** A port's facing (2D data value: 0 south, 1 west, 2 north, 3 east) as a direction index. */
+    private static int portDir(int facing) {
+        return switch (facing) {
+            case 0 -> 2;
+            case 1 -> 3;
+            case 2 -> 0;
+            default -> 1;
+        };
+    }
+
+    /** Whether room {@code i}, as placed now, has a door in its wall facing {@code dir} (rooms off the grid: any). */
+    private boolean door(int i, int dir) {
+        if (spots.get(i)[0] != 1) {
+            return true;
+        }
+        int local = Math.floorMod(dir - spots.get(i)[3], 4);
+        return (view.rooms().get(i).doors() & (1 << local)) != 0;
+    }
+
+    /** A room reached: the tiles beyond its doors are reached too. */
+    private void join(int room, Map<Long, Integer> owner, Set<Integer> joined, ArrayDeque<Long> todo) {
+        if (!joined.add(room)) {
+            return;
+        }
+        owner.forEach((k, v) -> {
+            if (v == room) {
+                int cx = (int) (k >> 32);
+                int cz = (int) (long) k;
+                for (int dir = 0; dir < 4; dir++) {
+                    long n = key(cx + DX[dir], cz + DZ[dir]);
+                    if (tiles.contains(n) && door(room, dir)) {
+                        todo.add(n);
+                    }
+                }
+            }
+        });
+    }
+
     private void cell(GuiGraphics g, int x, int z, int colour, int inset) {
         g.fill(sx(x) + inset, sz(z) + inset, sx(x + 1) - inset, sz(z + 1) - inset, colour);
     }
@@ -428,7 +472,8 @@ public final class ArchitectScreen extends Screen {
         Map<Long, Integer> owner = owners();
         for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             long n = key(x + d[0], z + d[1]);
-            if (!tiles.contains(n) && !owner.containsKey(n) && !port(x, z, d)) {
+            boolean door = owner.containsKey(n) && door(owner.get(n), (dir(d) + 2) % 4);
+            if (!tiles.contains(n) && !door && !port(x, z, d)) {
                 continue;
             }
             if (d[0] == 1) {
@@ -473,15 +518,21 @@ public final class ArchitectScreen extends Screen {
         g.fill(x0, z0, x1, z1, (fill & 0x00FFFFFF) | 0xCC000000);
         int edge = bad.contains(i) ? BAD : loose.contains(i) ? LOOSE : i == picked ? PICKED : INK;
         outline(g, x0, z0, x1, z1, edge);
-        if (spots.get(i)[0] == 1) {                  // a mark on the side the room's front faces
-            int t = spots.get(i)[3];
-            int mx = (x0 + x1) / 2;
-            int mz = (z0 + z1) / 2;
-            switch (t) {
-                case 0 -> g.fill(mx - 3, z0, mx + 3, z0 + 2, edge);
-                case 1 -> g.fill(x1 - 2, mz - 3, x1, mz + 3, edge);
-                case 2 -> g.fill(mx - 3, z1 - 2, mx + 3, z1, edge);
-                default -> g.fill(x0, mz - 3, x0 + 2, mz + 3, edge);
+        if (spots.get(i)[0] == 1) {                  // a doorway on every wall a corridor may come through
+            for (int dir = 0; dir < 4; dir++) {
+                if (!door(i, dir)) {
+                    continue;
+                }
+                int cells = dir % 2 == 0 ? s[0] : s[1];
+                for (int k = 0; k < cells; k++) {
+                    if (dir % 2 == 0) {
+                        int zz = dir == 0 ? z0 - 1 : z1 - 2;
+                        g.fill(sx(a[0] + k + 2 / 8.0), zz, sx(a[0] + k + 6 / 8.0), zz + 3, DOOR);
+                    } else {
+                        int xx = dir == 3 ? x0 - 1 : x1 - 2;
+                        g.fill(xx, sz(a[1] + k + 2 / 8.0), xx + 3, sz(a[1] + k + 6 / 8.0), DOOR);
+                    }
+                }
             }
         }
         String name = r.name();

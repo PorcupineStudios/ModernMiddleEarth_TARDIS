@@ -1,7 +1,6 @@
 package com.porcupinestudios.tardisrb.gametest;
 
 import com.porcupinestudios.tardisrb.TardisRB;
-import com.porcupinestudios.tardisrb.block.ExteriorBlock;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.door.Doors;
 import com.porcupinestudios.tardisrb.entity.TardisBody;
@@ -68,7 +67,7 @@ public final class VortexTests {
         helper.assertTrue(left.done(), "it didn't set off: " + left.problem().map(c -> c.getString()).orElse(""));
         longTrip(t);
         helper.assertTrue(Vortex.inVortex(t), "no trip recorded");
-        helper.assertTrue(!(helper.getLevel().getBlockState(base).getBlock() instanceof ExteriorBlock),
+        helper.assertTrue(!(com.porcupinestudios.tardisrb.block.Exteriors.standsAt(helper.getLevel(), base)),
                 "the exterior block is still there");
         int[] waited = {0};
         helper.startSequence().thenIdle(100).thenWaitUntil(() -> {
@@ -121,7 +120,7 @@ public final class VortexTests {
                 helper.assertTrue(t.location().get().dimension().equals(helper.getLevel().dimension())
                         && Math.abs(at.getX() - target.getX()) <= off && Math.abs(at.getZ() - target.getZ()) <= off,
                         "it landed at " + t.location().get() + ", not within " + off + " of " + target + " (health " + health + ")");
-                helper.assertTrue(helper.getLevel().getBlockState(at).getBlock() instanceof ExteriorBlock,
+                helper.assertTrue(com.porcupinestudios.tardisrb.block.Exteriors.standsAt(helper.getLevel(), at),
                         "no exterior block where it landed");
                 // the damage lasts: still drained after landing and at the start of the next trip
                 helper.assertTrue(Health.get(t) == health, "landing healed it: " + Health.get(t) + ", was " + health);

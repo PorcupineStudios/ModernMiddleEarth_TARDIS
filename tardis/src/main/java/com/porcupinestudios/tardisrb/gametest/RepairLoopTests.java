@@ -2,7 +2,6 @@ package com.porcupinestudios.tardisrb.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.porcupinestudios.tardisrb.TardisRB;
-import com.porcupinestudios.tardisrb.block.ExteriorBlock;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.net.WorkshopNet;
 import com.porcupinestudios.tardisrb.progression.Cost;
@@ -51,7 +50,7 @@ public final class RepairLoopTests {
     }
 
     static int look(GameTestHelper helper, TardisRecord t) {
-        return helper.getLevel().getBlockState(t.location().get().pos()).getValue(ExteriorBlock.LOOK);
+        return com.porcupinestudios.tardisrb.look.Looks.exterior(helper.getLevel().getServer(), t);
     }
 
     static WorkshopNet.Entry node(WorkshopNet.WorkshopView view, ResourceLocation id) {

@@ -22,6 +22,15 @@ public final class ExteriorBlockEntity extends BlockEntity {
         super(TardisBlocks.EXTERIOR_BE.get(), pos, state);
     }
 
+    /** A police box from an older world turns into the TARDIS exterior in use now ({@link Exteriors}). */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            Exteriors.convertLater(sl, worldPosition);
+        }
+    }
+
     public Optional<UUID> tardis() {
         return Optional.ofNullable(tardis);
     }

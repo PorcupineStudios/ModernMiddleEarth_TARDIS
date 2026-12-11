@@ -180,10 +180,18 @@ public final class PastWorlds extends SavedData {
     }
 
     /** Whether a dimension has no past: going there from a past goes to the dimension itself. */
+    /** Other mods' dimensions with no past, e.g. The Cyberman Mod's TARDIS interiors (compat/cyberman). */
+    private static final java.util.List<java.util.function.Predicate<ResourceKey<Level>>> TIMELESS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addTimeless(java.util.function.Predicate<ResourceKey<Level>> test) {
+        TIMELESS.add(test);
+    }
+
     public static boolean timeless(MinecraftServer server, ServerLevel level) {
         ResourceKey<Level> key = level.dimension();
         if (key.equals(Interiors.DIMENSION) || key.equals(Vortex.DIMENSION) || Planets.isSpace(server, key)
-                || Systems.isSystem(server, key)) {
+                || Systems.isSystem(server, key) || TIMELESS.stream().anyMatch(t -> t.test(key))) {
             return true;
         }
         for (String s : PastTuning.get().timeless()) {

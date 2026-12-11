@@ -2,7 +2,6 @@ package com.porcupinestudios.tardisrb.gametest;
 
 import com.porcupinestudios.ringbearer.api.provider.Providers;
 import com.porcupinestudios.tardisrb.TardisRB;
-import com.porcupinestudios.tardisrb.block.ExteriorBlock;
 import com.porcupinestudios.tardisrb.block.Exteriors;
 import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlock;
@@ -39,7 +38,7 @@ public final class WreckTests {
     private WreckTests() {}
 
     /** A TARDIS standing on the test platform at (1,2,2) (the template's floor is at relative y 1), able to hop (navigation repaired, some charge). */
-    static TardisRecord onPlatform(GameTestHelper helper, Optional<ServerPlayer> owner) {
+    public static TardisRecord onPlatform(GameTestHelper helper, Optional<ServerPlayer> owner) {
         MinecraftServer server = helper.getLevel().getServer();
         TardisRecord t = TardisManager.get(server).create(server, "Test box", owner.map(ServerPlayer::getUUID));
         BlockPos base = helper.absolutePos(new BlockPos(1, 2, 2));
@@ -64,7 +63,7 @@ public final class WreckTests {
         BlockPos spawn = com.porcupinestudios.ringbearer.api.world.Worlds.spawn(level);
         helper.assertTrue(Math.abs(at.pos().getX() - spawn.getX()) <= 32 && Math.abs(at.pos().getZ() - spawn.getZ()) <= 32,
                 "wreck at " + at.pos() + ", spawn " + spawn);
-        helper.assertTrue(ExteriorBlock.tardisAt(level, at.pos()).map(r -> r == wreck).orElse(false),
+        helper.assertTrue(Exteriors.tardisAt(level, at.pos()).map(r -> r == wreck).orElse(false),
                 "no police box for the wreck at " + at.pos() + ": " + level.getBlockState(at.pos()));
         helper.succeed();
     }
@@ -133,8 +132,7 @@ public final class WreckTests {
         }
         helper.assertTrue(out.landed().get().pos().equals(target), "landed at " + out.landed().get().pos());
         helper.assertTrue(t.location().get().pos().equals(target), "record not moved");
-        helper.assertBlockPresent(TardisBlocks.EXTERIOR.get(), new BlockPos(11, 2, 2));
-        helper.assertBlockPresent(TardisBlocks.EXTERIOR.get(), new BlockPos(11, 3, 2));
+        helper.assertTrue(Exteriors.standsAt(helper.getLevel(), helper.absolutePos(new BlockPos(11, 2, 2))), "no exterior stands there");
         helper.assertTrue(helper.getLevel().getBlockState(from).isAir(), "old box left behind");
         helper.assertTrue(t.charge() == before - Flight.baseCost(10), "charge " + t.charge());
         Exteriors.lift(helper.getLevel(), target);
@@ -165,7 +163,7 @@ public final class WreckTests {
                     if (!out.done()) {
                         helper.fail("hop failed: " + out.problem().get().getString());
                     }
-                    helper.assertBlockPresent(TardisBlocks.EXTERIOR.get(), new BlockPos(11, 2, 2));
+                    helper.assertTrue(Exteriors.standsAt(helper.getLevel(), helper.absolutePos(new BlockPos(11, 2, 2))), "no exterior stands there");
                     Exteriors.lift(helper.getLevel(), target);
                 })
                 .thenSucceed();

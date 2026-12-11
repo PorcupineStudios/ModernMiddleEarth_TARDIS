@@ -108,7 +108,7 @@ public final class TimeTravelTests {
     }
 
     /** A mock player whose connection takes mod payloads (the clock layer sends the moment's time). */
-    static ServerPlayer mockPlayer(GameTestHelper helper) {
+    public static ServerPlayer mockPlayer(GameTestHelper helper) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(),
                 "time-traveller"), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(),

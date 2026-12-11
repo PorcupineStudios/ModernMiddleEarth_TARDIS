@@ -52,6 +52,15 @@ versionRange = "[2.0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# The Cyberman Mod: required; its TARDIS is our exterior, door, interior dimension and flight, and its jar carries the
+# Immersive Portals build we use (docs/plans/cyberman-addon.md).
+[[dependencies.${mod_id}]]
+modId = "cybermanmod"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Six-direction gravity: Gravity Changer's mixins, ported (gravity/gc, see its NOTICE).
 [[mixins]]
 config = "tardis_rb.mixins.json"

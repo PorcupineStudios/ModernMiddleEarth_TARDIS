@@ -1,6 +1,15 @@
 # TARDIS: the console model and its controls
 Read when: the console block/renderer, console controls (data `tardis/control/`), clicking controls, the course.
 
+- **2026-12-11: chameleon circuit** (Kayla: "add in some additional controls and reorganize our console to fit the
+  chameleon circuit"): the Outside station (panel 0) lost the phase key and lever (the box flies by The Cyberman
+  Mod's flight; files kept for a later tier). Rim row: door wheel, facing compass, thrusters + flight yoke (both start
+  their manual flight). Row above: chameleon dial (`chameleon`, sneak back), reset button (`chameleon_home`: dial back
+  to the worn disguise), chameleon lever (`chameleon_set`). `console/Chameleon` is the socket: a `Circuit`
+  (`addCircuit`) lists disguises, the one worn, and puts one on; `compat/cyberman/CybermanChameleon` offers their
+  exterior registry, each unlocked per player for their XP cost (`TardisCustomization.choose`; ops/commands free).
+  Only the dial's place is stored (console state `chameleon`). Monitor over Outside: "Disguise  worn > dialled".
+  Test `CybermanTests.ourChameleonCircuitChangesTheirExterior`.
 - **2026-12-08: redesign, phase 1** (plan `docs/plans/console-redesign.md`): stations, sockets, kinds, styles.
   - **Stations** (data `tardis/station/<id>.json`, `progression/Station`, written by `tools/console_stations.py`): one
     per panel: 0 outside, 1 where X, 2 where Z+Y, 3 go, 4 when, 5 ship. `sockets` (kind, u, v, turn, scale) are the
@@ -175,3 +184,13 @@ shader compatible"; measured targets in `docs/plans/console-feel.md`.
   (Kayla: "remove capaldi arcs but a steampunk dome-framework could be cool"): four riveted iron ribs from the deck
   round the platform's corners to a copper crown, a brass ring with cogs at the joints above the tallest player, a
   tilted armillary ring and a crown cog turning (`create_console.py framework()`).
+
+## No overlaps, no clipping (2026-12-10)
+Kayla: "the Tardis controls overlap eachother" and "texture clipping in almost every model you made".
+- `console_stations.py` sizes each control by everything it sweeps (`reach`: a lever's swing, a fader's -6..6 slide,
+  a thrown switch) and keeps inlays (PAD + BEZEL) CLEAR of each other, the seam shafts (SEAM), rim and crown gear;
+  `check_overlap` fails the script otherwise. That costs scale: 0.36 (0.425 fitted only by overlapping). Gear windows
+  in `create_console.py` keep the same clearances and hold their cogs.
+- `tools/zfight.py` finds same-plane, same-facing overlapping faces in every block and quad model and lifts the
+  smaller face by a hair (0.003 blocks; 3x for control kinds, drawn at a third size). Every model generator calls
+  `zfight.fix_all()` last; run `python3 tardis/tools/zfight.py` to check (exit 1 if anything clips).

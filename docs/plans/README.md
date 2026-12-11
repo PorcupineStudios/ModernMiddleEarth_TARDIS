@@ -65,3 +65,4 @@ session and ask for it to be saved).
 | Creature rigs proposal (referenced by `lotr/docs/rig.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
 
 When one is copied in, move its row to the table above and point the CLAUDE.md or doc that links it at the file.
+| The Cyberman Mod as our base (2026-12-11, proposal): private dependency, what its TARDIS opens to addons, our systems mapped onto it, the `TardisHost` bridge, phases and risks | `docs/plans/cyberman-addon.md` |

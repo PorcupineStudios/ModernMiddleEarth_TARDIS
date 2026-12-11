@@ -23,6 +23,10 @@ public final class ConsoleHullBlock extends CollisionOnlyBlock {
     private static final double CZ = 0.25;
     private static final double APOTHEM = 1.74;
     private static final int HEIGHT_PX = 12;
+    /** The body's top (tools/create_console.py): the rim lip's height, the panels' slope, the rotor socket's reach. */
+    private static final double RIM = 0.72;
+    private static final double SLOPE = 15.0;
+    private static final double SOCKET = 0.55;
     private static final VoxelShape[] SHAPES = new VoxelShape[CELLS.length];
 
     static {
@@ -62,22 +66,29 @@ public final class ConsoleHullBlock extends CollisionOnlyBlock {
 
     /**
      * The part of the console's hexagon (flat sides facing the panels: north, south and every 60 degrees) in the cell
-     * {@code dx, dz} from the console block, built from 2 px columns.
+     * {@code dx, dz} from the console block, built from 2 px columns that follow the body's top (Kayla 2026-12-10: "the
+     * Tardis console doesn't have collision": it stopped at the rim, 12 px, so a jump put players on top and inside the
+     * panels and the rotor). Each column is as high as the panels over it (the rim lip at {@link #RIM}, rising
+     * {@link #SLOPE} degrees inward) and the socket round the rotor stands 24 px (a jump can't clear it).
      */
     public static VoxelShape shape(int dx, int dz) {
         VoxelShape out = Shapes.empty();
+        double tan = Math.tan(Math.toRadians(SLOPE));
         for (int i = 0; i < 8; i++) {
             for (int k = 0; k < 8; k++) {
                 double x = dx + (i * 2 + 1) / 16.0 - CX;
                 double z = dz + (k * 2 + 1) / 16.0 - CZ;
-                boolean inside = true;
-                for (int side = 0; side < 6 && inside; side++) {
+                double d = 0;                                     // hexagonal distance from the axis
+                for (int side = 0; side < 6; side++) {
                     double a = Math.toRadians(side * 60);
-                    inside = x * Math.sin(a) + z * Math.cos(a) <= APOTHEM;
+                    d = Math.max(d, x * Math.sin(a) + z * Math.cos(a));
                 }
-                if (inside) {
-                    out = Shapes.or(out, Block.box(i * 2, 0, k * 2, i * 2 + 2, HEIGHT_PX, k * 2 + 2));
+                if (d > APOTHEM) {
+                    continue;
                 }
+                double top = d < SOCKET ? 1.5 : Math.min(1.5, RIM + (APOTHEM - d) * tan);
+                int h = Math.max(HEIGHT_PX, (int) Math.ceil(top * 16));
+                out = Shapes.or(out, Block.box(i * 2, 0, k * 2, i * 2 + 2, h, k * 2 + 2));
             }
         }
         return out.optimize();

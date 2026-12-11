@@ -92,6 +92,9 @@ public final class TardisClient {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
+        if (com.porcupinestudios.tardisrb.compat.cyberman.CybermanCompat.loaded()) {
+            com.porcupinestudios.tardisrb.compat.cyberman.client.CybermanClient.register();
+        }
         com.porcupinestudios.tardisrb.client.time.TimeClient.init();
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
         ArchitectNet.clientHandler = (view, ctx) -> ArchitectScreen.show(view);

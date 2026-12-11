@@ -56,6 +56,9 @@ public final class Repairs {
             return Optional.of(Component.translatableWithFallback("tardis_rb.repair.order",
                     "Repair %s to level %s first", r.subsystem().toString(), r.level() - 1));
         }
+        if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
+            return Optional.empty();                                             // operators and commands
+        }
         if (r.level() > Unlocks.cap(tardis, r.subsystem())) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.repair.capped",
                     "The TARDIS needs a major repair milestone before this"));
@@ -97,6 +100,9 @@ public final class Repairs {
      * Takes nothing and says why when anything is short.
      */
     public static Optional<Component> pay(TardisRecord tardis, Cost cost, Optional<ServerPlayer> player) {
+        if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
+            return Optional.empty();                                             // operators and commands pay nothing
+        }
         Optional<Component> short_ = shortOf(tardis, cost);
         if (short_.isPresent()) {
             return short_;

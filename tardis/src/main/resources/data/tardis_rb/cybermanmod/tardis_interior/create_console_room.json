@@ -1,0 +1,14 @@
+{
+  "display_name": "Create Console Room",
+  "template": {
+    "type": "tardis_rb:structure",
+    "location": "tardis_rb:interior/console_room_create"
+  },
+  "door": {
+    "block": "cybermanmod:tardis_interior_door",
+    "position": [15, 7, 23],
+    "facing": "north"
+  },
+  "player_spawn": [15.5, 7.03, 21.5],
+  "player_yaw": 180
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "dial",
+  "actions": {
+    "knob": "chameleon"
+  },
+  "notch": 45
+}

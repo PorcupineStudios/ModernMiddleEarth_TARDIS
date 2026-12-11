@@ -1,0 +1,4 @@
+{
+  "_comment": "Their flying TARDIS (The Cyberman Mod) cannot climb past the world's build height, so it goes up into space this many blocks below the top of the world (or at the planet's own ceiling, if that is lower).",
+  "below_top": 6
+}

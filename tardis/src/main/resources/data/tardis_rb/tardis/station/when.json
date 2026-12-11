@@ -4,33 +4,33 @@
   "sockets": {
     "time_lever": {
       "kind": "lever",
-      "u": -0.0067,
-      "v": 0.2347,
-      "scale": 0.425
+      "u": 0.0183,
+      "v": 0.2055,
+      "scale": 0.36
     },
     "dimension_dial": {
       "kind": "hero_dial",
-      "u": 0.4094,
-      "v": 0.2347,
-      "scale": 0.425
+      "u": 0.4189,
+      "v": 0.2414,
+      "scale": 0.36
     },
     "time_drums": {
       "kind": "drums",
-      "u": -0.3181,
-      "v": 0.6017,
-      "scale": 0.425
+      "u": -0.3145,
+      "v": 0.6074,
+      "scale": 0.36
     },
     "time_unit_dial": {
       "kind": "dial",
-      "u": 0.0495,
-      "v": 0.6017,
-      "scale": 0.425
+      "u": 0.0266,
+      "v": 0.6074,
+      "scale": 0.36
     },
     "telepathic_circuits": {
       "kind": "button",
-      "u": 0.2867,
-      "v": 0.8224,
-      "scale": 0.425
+      "u": 0.2619,
+      "v": 0.8495,
+      "scale": 0.36
     }
   },
   "tiers": [
