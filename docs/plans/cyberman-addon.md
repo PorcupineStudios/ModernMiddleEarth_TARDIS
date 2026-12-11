@@ -1,9 +1,29 @@
-# tardis_rb as an addon of The Cyberman Mod (2026-12-11, proposal)
+# tardis_rb as an addon of The Cyberman Mod (2026-12-11)
 
 Kayla (2026-12-11): "start refactoring most of my Tardis mod as an addon to Cybermen mod (also add Cybermen mod as a
 private dependency)", running "alongside" for now. The Cyberman Mod: Modrinth `the-cyberman-mod`, mod id `cybermanmod`,
 0.0.1B-6-ALPHA, MC 1.21.1 NeoForge, All Rights Reserved, no public source. Everything below comes from reading that
 jar (decompiled locally, never committed).
+
+## Decision: which parts come from which mod (Kayla, 2026-12-11)
+"I want parts of theirs and parts of mine. My interior and probably my console controls, their flight and exterior and
+door logic."
+
+| From The Cyberman Mod | From tardis_rb |
+|---|---|
+| Exterior (police box looks, `tardis_exterior` data, materialising) | Interior: rooms, Create room, dead-TARDIS wreck, engine, Architect, Regenerator, ducts |
+| Door (exterior and interior door, the see-through portal, lock, key) | Console and its controls (stations, tiers, styles) - "probably", confirm once it works |
+| Flight (take-off, flight events, navigation, landing, manual flight) | Progression, repairs, energy, time travel, space (layered over their machine) |
+
+How the two meet, all through public parts of their mod (no mixins):
+- **Interior**: we register our own interior template type (`TardisInteriorTemplateLoaders.register`, type
+  `tardis_rb:room`) and ship `cybermanmod:tardis_interior` data entries that use it. Their TARDIS then builds our room
+  in its own interior dimension, with their interior door block where our room's entry door is.
+- **Console to flight**: our controls call their public flight API: set the destination on their machine, start the
+  take-off procedure, and `TardisFlightProcedure.press(player, machine, role)` with the role each of our controls
+  stands for (throttle, handbrake, regulators...). Which of our controls stands for which role is data.
+- **Our systems on their machine**: progression, repairs and energy read their machine's state through our own
+  `TardisHost` interface (below) and can refuse a take-off by not pressing for the player; ops and commands override.
 
 ## What "private dependency" means here
 - `tardis/build.gradle`: `compileOnly` from Modrinth's maven; dev runs load it only with `-Pcyberman`. Never in the repo,
@@ -33,8 +53,8 @@ each tick (safe, slightly late) or add mixins (exact, but breaks on every alpha 
 | tardis_rb system | Their counterpart | Proposal |
 |---|---|---|
 | Cyber mob variants (api `variant`) | Cybermen faction | **Built (phase 0)**: Cyber-variant mobs join `cybermanmod:cybermen` (data `tardis/cyberman_faction/`), so their Cybermen side with them and Daleks attack them |
-| Police box, door, see-through Immersive Portals door | Exteriors + `TardisPortals` (IP too) | Theirs once the machine decision is made; our exterior looks could become `tardis_exterior` data, but those need GeckoLib geo models |
-| Interior dimension, rooms, Architect, empty shells, ducts, Regenerator | Interior dimension per TARDIS, `tardis_interior` + hallways, Architecture | Our rooms as a `tardis_rb:room` template loader, so their TARDIS can grow our Create room, dead-TARDIS wreck room, etc. Architect/Regenerator stay ours (theirs has no equivalent) |
+| Police box, door, see-through Immersive Portals door | Exteriors + `TardisPortals` (IP too) | **Theirs** (decided). Our exterior looks could become `tardis_exterior` data later, but those need GeckoLib geo models |
+| Interior dimension, rooms, Architect, empty shells, ducts, Regenerator | Interior dimension per TARDIS, `tardis_interior` + hallways, Architecture | **Ours** (decided), grown inside their TARDIS through a `tardis_rb:room` template loader. Architect/Regenerator stay ours |
 | Dead TARDIS, progression, repairs, research, unlocks, energy, engine | None (their seed grows a whole working TARDIS) | Stays ours, laid over their machine: abilities gated by our record of that TARDIS. Ops/commands still override everything |
 | Console (six stations, tiers, styles), flight controls | Eleventh Doctor console, flight events, `console_layout` data | Stays ours. Our controls can raise their flight events where both exist (register our own `TardisFlightEvents` with our control ids) |
 | Vortex flight, wormholes, crash landings, health | Flight events with hull damage | Stays ours; their hull damage could feed our health |
@@ -43,7 +63,7 @@ each tick (safe, slightly late) or add mixins (exact, but breaks on every alpha 
 | Destinations, dimension jumps | Navigation (any dimension, coordinates) | Ours for picking, theirs for the landing when it's their machine |
 | Companions/permissions | `TardisCompanions` | Theirs (register our own permissions, e.g. "repair", "time travel") |
 
-## The bridge (phase 1, next step)
+## The bridge (phase 2)
 One interface of ours, `TardisHost` (in `tardis`, later maybe `api`): where the box is, its interior level, owner and
 crew, whether it is in flight, and actions (travel to, open/close door). Two implementations: our own record, and
 `compat/cyberman/CybermanHost` wrapping their `Machine` (polling its phase into our events). Time travel, energy,
@@ -54,9 +74,13 @@ one is the main machine later is one switch, not a rewrite.
 0. **Done in this PR**: private dependency, `compat/cyberman` entry point, faction bridge for Cyber mobs, this plan.
    Verified 2026-12-11: `:tardis:runGameTestServer -Pcyberman` boots with The Cyberman Mod loaded (its GeckoLib and
    mixins too) and all 95 GameTests pass. The faction bridge itself was not tested in play yet.
-1. `TardisHost` + both implementations; our time travel and energy reachable from their TARDIS's monitor or a block.
-2. Our rooms as their interior template type; our companion permissions in their registry; our flight events.
-3. Decide per system whether ours or theirs stays (Kayla's call, one card per system), then remove the loser.
+1. **Our interior in their TARDIS**: `tardis_rb:room` template loader, one `tardis_interior` entry for the Create room
+   (then the dead-TARDIS wreck), its door spot and monitor spot. Done when: their seed/exterior opens into our room.
+2. **`TardisHost`** with a `CybermanHost` over their `Machine` (polling its phase into our take-off/landing events), so
+   progression, energy and time travel work on their TARDIS. The Architect and Regenerator target its interior level.
+3. **Our console drives their flight**: control-to-role data, destination picker writes their destination, take-off and
+   landing through their procedure. Done when: a flight from our console lands their box where our picker chose.
+4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
 
 ## Risks to check before phase 1
 - **Day time and weather per dimension**: their mixin gives every natural, bed-working dimension (Middle-earth, Roshar)
