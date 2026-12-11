@@ -82,7 +82,7 @@ public final class Architect {
     public static Scene scene(ServerLevel level, BlockPos origin, TardisRecord t) {
         MinecraftServer server = level.getServer();
         Grid.Geo g = Grid.geo(origin);
-        Optional<BoundingBox> console = Grid.consoleBox(server, origin);
+        Optional<BoundingBox> console = Grid.consoleBox(server, origin, Interiors.room(t));
         Set<Cell> reserved = Grid.reserved(g, console);
         List<Optional<Vec3i>> sizes = new ArrayList<>();
         Map<Integer, List<BoundingBox>> legacy = new HashMap<>();
@@ -186,41 +186,30 @@ public final class Architect {
                 break;
             }
         }
-        // every room on the grid must be joined to the console room
+        // every room on the grid must be joined to the console room, through its doors (a room never leads on)
+        Map<Cell, Set<Direction>> doors = doors(level.getServer(), s, p);
         Set<Cell> reached = new HashSet<>();
         ArrayDeque<Cell> todo = new ArrayDeque<>();
         Set<Integer> joined = new HashSet<>();
         for (Grid.Port port : s.ports()) {
-            todo.add(port.cell());
+            if (p.tiles().contains(port.cell())) {
+                todo.add(port.cell());
+            } else if (owner.containsKey(port.cell()) && Grid.door(doors, port.cell(), port.facing().getOpposite())) {
+                join(owner.get(port.cell()), covers, doors, p.tiles(), joined, todo);
+            }
         }
         while (!todo.isEmpty()) {
             Cell c = todo.poll();
             if (!reached.add(c)) {
                 continue;
             }
-            Integer room = owner.get(c);
-            if (room != null) {
-                if (joined.add(room)) {
-                    covers.get(room).forEach(x -> {
-                        if (!reached.contains(x)) {
-                            todo.add(x);
-                        }
-                    });
-                }
-                // rooms don't lead on into the cells round them, only corridors do; but a room's own cells are its
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    Cell n = new Cell(c.x() + d.getStepX(), c.z() + d.getStepZ());
-                    if (p.tiles().contains(n)) {
-                        todo.add(n);
-                    }
-                }
-                continue;
-            }
-            if (!p.tiles().contains(c)) {
-                continue;
-            }
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                todo.add(new Cell(c.x() + d.getStepX(), c.z() + d.getStepZ()));
+                Cell n = new Cell(c.x() + d.getStepX(), c.z() + d.getStepZ());
+                if (p.tiles().contains(n)) {
+                    todo.add(n);
+                } else if (owner.containsKey(n) && Grid.door(doors, n, d.getOpposite())) {
+                    join(owner.get(n), covers, doors, p.tiles(), joined, todo);
+                }
             }
         }
         for (int i = 0; i < s.rooms().size(); i++) {
@@ -256,6 +245,22 @@ public final class Architect {
         return out;
     }
 
+    /** A room reached: the tiles beyond its doors are reached too. */
+    private static void join(int room, Map<Integer, Set<Cell>> covers, Map<Cell, Set<Direction>> doors, Set<Cell> tiles,
+            Set<Integer> joined, ArrayDeque<Cell> todo) {
+        if (!joined.add(room)) {
+            return;
+        }
+        for (Cell c : covers.get(room)) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                Cell n = new Cell(c.x() + d.getStepX(), c.z() + d.getStepZ());
+                if (tiles.contains(n) && Grid.door(doors, c, d)) {
+                    todo.add(n);
+                }
+            }
+        }
+    }
+
     private static String name(ResourceLocation id) {
         return Component.translatableWithFallback("tardis_rb.room_name." + id.getNamespace() + "." + id.getPath(),
                 id.getPath()).getString();
@@ -278,6 +283,7 @@ public final class Architect {
 
     public static Grid.Plan plan(MinecraftServer server, Scene s, Proposal p) {
         Map<Cell, BoundingBox> cells = new HashMap<>();
+        Map<Cell, Set<Direction>> doors = doors(server, s, p);
         for (int i = 0; i < s.rooms().size(); i++) {
             Optional<Vec3i> size = s.sizes().get(i);
             if (p.spots().get(i).isPresent() && size.isPresent()) {
@@ -286,7 +292,22 @@ public final class Architect {
                 Grid.cells(s.geo(), spot, size.get()).forEach(c -> cells.put(c, box));
             }
         }
-        return Grid.plan(s.geo(), p.tiles(), cells, s.ports(), solid(server, s, p));
+        return Grid.plan(s.geo(), p.tiles(), cells, doors, s.ports(), solid(server, s, p));
+    }
+
+    /** The cells of the rooms a proposal puts on the grid, each to the walls of its room with doors. */
+    static Map<Cell, Set<Direction>> doors(MinecraftServer server, Scene s, Proposal p) {
+        Map<Cell, Set<Direction>> out = new HashMap<>();
+        for (int i = 0; i < s.rooms().size(); i++) {
+            Optional<Vec3i> size = s.sizes().get(i);
+            Optional<Room> room = TardisContent.room(s.rooms().get(i).room());
+            if (p.spots().get(i).isPresent() && size.isPresent() && room.isPresent()) {
+                GridSpot spot = p.spots().get(i).get();
+                Set<Direction> d = Rooms.doors(server, room.get(), Grid.rotation(spot.turns()));
+                Grid.cells(s.geo(), spot, size.get()).forEach(c -> out.put(c, d));
+            }
+        }
+        return out;
     }
 
     /**
@@ -474,6 +495,11 @@ public final class Architect {
      * cell (that cell is laid as corridor), so every hallway stays open for more rooms.
      */
     public static Optional<Spot> autoPlace(Scene s, Vec3i size) {
+        return autoPlace(s, size, java.util.EnumSet.copyOf(Direction.Plane.HORIZONTAL.stream().toList()));
+    }
+
+    /** {@link #autoPlace(Scene, Vec3i)} for a room with doors in these walls (as its template stands). */
+    public static Optional<Spot> autoPlace(Scene s, Vec3i size, Set<Direction> doors) {
         Grid.Geo g = s.geo();
         Proposal now = Proposal.of(s);
         Set<Cell> taken = new HashSet<>(s.reserved());
@@ -499,7 +525,11 @@ public final class Architect {
             Set<Cell> path = new LinkedHashSet<>(n.path());
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 Cell next = new Cell(n.cell().x() + d.getStepX(), n.cell().z() + d.getStepZ());
-                for (int turns : new int[] {0, 1}) {
+                for (int turns : new int[] {0, 1, 2, 3}) {
+                    Rotation rot = Grid.rotation(turns);
+                    if (doors.stream().noneMatch(x -> rot.rotate(x) == d.getOpposite())) {
+                        continue;                         // the wall against the corridor needs a door
+                    }
                     int[] f = Grid.footprint(g, size, turns);
                     // the room beyond the node in direction d, its side against the node, nearest centred first
                     int span = d.getAxis() == Direction.Axis.X ? f[1] : f[0];

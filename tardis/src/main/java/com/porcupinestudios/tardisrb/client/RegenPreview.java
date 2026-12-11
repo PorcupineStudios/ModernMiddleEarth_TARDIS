@@ -103,14 +103,14 @@ public final class RegenPreview {
                 p.teleportTo(level, origin.getX() - 4.5, origin.getY(), origin.getZ() + 3.5, 207, -4);
             });
             case 120 -> server(RegenNet::open);
-            case 140 -> server(p -> RegenNet.run(p, Regenerator.Mode.SCAN));
+            case 140 -> server(p -> RegenNet.run(p, Regenerator.Mode.SCAN, "original"));
             case 200 -> shot("check");
             case 210 -> mc.setScreen(null);
             case 240 -> shot("outlined");
             case 250 -> server(RegenNet::open);
-            case 270 -> server(p -> RegenNet.run(p, Regenerator.Mode.REGENERATE));
+            case 270 -> server(p -> RegenNet.run(p, Regenerator.Mode.REGENERATE, "original"));
             case 330 -> shot("blocked");
-            case 340 -> server(p -> RegenNet.run(p, Regenerator.Mode.FORCE));
+            case 340 -> server(p -> RegenNet.run(p, Regenerator.Mode.FORCE, "original"));
             case 400 -> shot("forced_screen");
             case 410 -> mc.setScreen(null);
             case 440 -> shot("forced");

@@ -446,3 +446,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import zfight  # no clipping faces in anything written (2026-12-10)
+    zfight.fix_all()

@@ -6,6 +6,7 @@ import com.porcupinestudios.tardisrb.block.Exteriors;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.door.Doors;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.progression.InteriorVersion;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
 import java.util.List;
@@ -35,6 +36,49 @@ public final class Interiors {
     public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, TardisRB.id("interior"));
 
     private Interiors() {}
+
+    /** Where a TARDIS keeps which console room version it has ({@code version}: an {@link InteriorVersion} id). */
+    public static final String MODULE = "tardis_rb:interior";
+
+    /** The console room versions, in the Regenerator's order (tuning {@code interior.versions}). */
+    public static java.util.List<InteriorVersion> versions() {
+        return TardisContent.tuning().interior().versions();
+    }
+
+    public static Optional<InteriorVersion> version(String id) {
+        return versions().stream().filter(v -> v.id().equals(id)).findFirst();
+    }
+
+    /**
+     * The version a TARDIS's console room is: the one it was last regenerated into, else the one built from the
+     * tuning's {@code interior.room} (a TARDIS from before versions), else none.
+     */
+    public static Optional<InteriorVersion> version(TardisRecord tardis) {
+        String id = tardis.moduleData(MODULE).getString("version");
+        Optional<InteriorVersion> set = version(id);
+        if (set.isPresent()) {
+            return set;
+        }
+        ResourceLocation room = TardisContent.tuning().interior().room();
+        return versions().stream().filter(v -> v.room().equals(room)).findFirst();
+    }
+
+    public static void setVersion(TardisRecord tardis, String id) {
+        net.minecraft.nbt.CompoundTag tag = tardis.moduleData(MODULE);
+        tag.putString("version", id);
+        tardis.setModuleData(MODULE, tag);
+    }
+
+    /** The console room structure of a TARDIS (its version's, else the tuning's). */
+    public static ResourceLocation room(TardisRecord tardis) {
+        return version(tardis).map(InteriorVersion::room).orElse(TardisContent.tuning().interior().room());
+    }
+
+    /** Whether a TARDIS's console draws its own arches (its version's {@code console_shell}). */
+    public static boolean consoleShell(TardisRecord tardis) {
+        return version(tardis).map(InteriorVersion::consoleShell)
+                .orElse(TardisContent.tuning().interior().consoleShell());
+    }
 
     public static Optional<ServerLevel> level(MinecraftServer server) {
         return Optional.ofNullable(server.getLevel(DIMENSION));
@@ -144,9 +188,9 @@ public final class Interiors {
             return false;
         }
         Tuning.Interior t = TardisContent.tuning().interior();
-        Optional<StructureTemplate> room = level.get().getStructureManager().get(t.room());
+        Optional<StructureTemplate> room = level.get().getStructureManager().get(room(tardis));
         if (room.isEmpty()) {
-            TardisRB.LOG.error("[interior] room template {} is missing", t.room());
+            TardisRB.LOG.error("[interior] room template {} is missing", room(tardis));
             return false;
         }
         int plot = TardisManager.get(server).assignPlot(tardis);
@@ -169,8 +213,7 @@ public final class Interiors {
      */
     public static boolean rebuild(MinecraftServer server, TardisRecord tardis) {
         Optional<ServerLevel> level = level(server);
-        Optional<StructureTemplate> room = level.flatMap(l -> l.getStructureManager().get(
-                TardisContent.tuning().interior().room()));
+        Optional<StructureTemplate> room = level.flatMap(l -> l.getStructureManager().get(room(tardis)));
         if (level.isEmpty() || room.isEmpty()) {
             return false;
         }
@@ -204,8 +247,13 @@ public final class Interiors {
 
     /** {@link #offset(StructureTemplate)} for the console room in use now. */
     public static BlockPos roomOffset(MinecraftServer server) {
+        return roomOffset(server, TardisContent.tuning().interior().room());
+    }
+
+    /** {@link #offset(StructureTemplate)} for console room {@code room}. */
+    public static BlockPos roomOffset(MinecraftServer server, ResourceLocation room) {
         Tuning.Interior t = TardisContent.tuning().interior();
-        return server.getStructureManager().get(t.room()).map(Interiors::offset).orElse(t.roomOffset());
+        return server.getStructureManager().get(room).map(Interiors::offset).orElse(t.roomOffset());
     }
 
     /** Where a player appears inside. */

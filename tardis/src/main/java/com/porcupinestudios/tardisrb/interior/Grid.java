@@ -147,7 +147,13 @@ public final class Grid {
 
     /** The console room's box in the world (from the console room template in use). */
     public static Optional<BoundingBox> consoleBox(MinecraftServer server, BlockPos origin) {
-        return server.getStructureManager().get(TardisContent.tuning().interior().room()).map(r -> {
+        return consoleBox(server, origin, TardisContent.tuning().interior().room());
+    }
+
+    /** The box of console room {@code room} in the world. */
+    public static Optional<BoundingBox> consoleBox(MinecraftServer server, BlockPos origin,
+            net.minecraft.resources.ResourceLocation room) {
+        return server.getStructureManager().get(room).map(r -> {
             BlockPos c = origin.offset(Interiors.offset(r));
             return BoundingBox.fromCorners(c, c.offset(r.getSize()).offset(-1, -1, -1));
         });
@@ -269,10 +275,12 @@ public final class Grid {
 
     /**
      * The corridors for these tiles, joining rooms ({@code roomCells}: each covered cell to its room's box) and the
-     * console room's ports. {@code solid} are the boxes no corridor wall may go into (rooms, the console room).
+     * console room's ports. A corridor goes into a room only through a wall with a door ({@code roomDoors}: each
+     * covered cell to the walls of its room that have one, as placed; missing: every wall). {@code solid} are the boxes
+     * no corridor wall may go into (rooms, the console room).
      */
-    public static Plan plan(Geo g, Set<Cell> tiles, Map<Cell, BoundingBox> roomCells, List<Port> ports,
-            List<BoundingBox> solid) {
+    public static Plan plan(Geo g, Set<Cell> tiles, Map<Cell, BoundingBox> roomCells,
+            Map<Cell, Set<Direction>> roomDoors, List<Port> ports, List<BoundingBox> solid) {
         Set<Long> passage = new HashSet<>();
         Set<Long> duct = new HashSet<>();
         Set<Long> lights = new HashSet<>();
@@ -292,7 +300,8 @@ public final class Grid {
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 Cell n = new Cell(t.x() + d.getStepX(), t.z() + d.getStepZ());
                 boolean port = ports.stream().anyMatch(p -> p.cell().equals(t) && p.facing() == d.getOpposite());
-                if (!tiles.contains(n) && !roomCells.containsKey(n) && !port) {
+                boolean door = roomCells.containsKey(n) && door(roomDoors, n, d.getOpposite());
+                if (!tiles.contains(n) && !door && !port) {
                     continue;
                 }
                 switch (d) {
@@ -326,7 +335,8 @@ public final class Grid {
             }
         }
         for (Port p : ports) {
-            boolean used = tiles.contains(p.cell()) || roomCells.containsKey(p.cell());
+            boolean used = tiles.contains(p.cell())
+                    || roomCells.containsKey(p.cell()) && door(roomDoors, p.cell(), p.facing().getOpposite());
             if (!used || p.stub().isEmpty()) {
                 continue;
             }
@@ -366,6 +376,30 @@ public final class Grid {
             }
         }
         return new Plan(passage, duct, walls, lights, roomDuct);
+    }
+
+    /** Whether the room on {@code cell} has a door in its wall facing {@code face}. */
+    public static boolean door(Map<Cell, Set<Direction>> roomDoors, Cell cell, Direction face) {
+        Set<Direction> d = roomDoors.get(cell);
+        return d == null || d.contains(face);
+    }
+
+    /** The cells of every room on the grid, each to the walls of its room that have doors (as placed). */
+    public static Map<Cell, Set<Direction>> roomDoors(Geo g, MinecraftServer server,
+            List<TardisRecord.PlacedRoom> rooms) {
+        Map<Cell, Set<Direction>> out = new HashMap<>();
+        for (TardisRecord.PlacedRoom r : rooms) {
+            Optional<com.porcupinestudios.tardisrb.progression.Room> room = TardisContent.room(r.room());
+            Optional<Vec3i> size = room.flatMap(x -> Rooms.size(server, x));
+            if (r.grid().isEmpty() || size.isEmpty()) {
+                continue;
+            }
+            Set<Direction> doors = Rooms.doors(server, room.get(), rotation(r.grid().get().turns()));
+            for (Cell c : cells(g, r.grid().get(), size.get())) {
+                out.put(c, doors);
+            }
+        }
+        return out;
     }
 
     /** The duct's two columns ({@code lat} and the next) carried from a room's wall at {@code edge} to its far wall. */

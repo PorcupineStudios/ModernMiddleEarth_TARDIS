@@ -69,6 +69,9 @@ public final class Rooms {
         if (!feature.allowed()) {
             return Optional.of(feature.reason());
         }
+        if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
+            return Optional.empty();                                             // operators and commands
+        }
         if (tardis.roomCount() >= cap(tardis)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.room.cap",
                     "No space for another room (%s of %s); repair the room systems further", tardis.roomCount(),
@@ -117,7 +120,8 @@ public final class Rooms {
         // along the hallways
         Optional<Architect.Scene> scene = Architect.enabled() ? Optional.of(Architect.scene(level, origin, tardis))
                 : Optional.empty();
-        Optional<Architect.Spot> spot = scene.flatMap(sc -> Architect.autoPlace(sc, size.get()));
+        Optional<Architect.Spot> spot = scene.flatMap(sc -> Architect.autoPlace(sc, size.get(),
+                doors(level.getServer(), room)));
         Optional<TardisRecord.Layout> layout = scene.isPresent() ? Optional.empty()
                 : layout(level, origin, tardis.rooms(), slot, size.get());
         if (spot.isEmpty() && layout.isEmpty()) {
@@ -210,6 +214,69 @@ public final class Rooms {
             return Optional.of(new Vec3i(s.width(), s.height(), s.depth()));
         }
         return room.template().flatMap(t -> server.getStructureManager().get(t)).map(StructureTemplate::getSize);
+    }
+
+    private static final java.util.Map<ResourceLocation, java.util.Set<Direction>> DOORS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The walls of a room corridors may come through, as its template stands (Kayla 2026-12-10: "rooms don't show which
+     * faces have doors and hallways try to connect to rooms even dead-ending into walls"): the room's {@code doors},
+     * else every wall of a shell, else each wall of a template whose inside is clear (air two high) behind the
+     * corridor's lane, so a corridor never ends at the library's shelves. Read once per template.
+     */
+    public static java.util.Set<Direction> doors(MinecraftServer server, Room room) {
+        if (room.doors().isPresent()) {
+            java.util.Set<Direction> set = java.util.EnumSet.noneOf(Direction.class);
+            set.addAll(room.doors().get());
+            return set;
+        }
+        if (room.shell().isPresent() || room.template().isEmpty()) {
+            return java.util.EnumSet.copyOf(Direction.Plane.HORIZONTAL.stream().toList());
+        }
+        return DOORS.computeIfAbsent(room.template().get(), id -> {
+            java.util.Set<Direction> out = java.util.EnumSet.noneOf(Direction.class);
+            server.getStructureManager().get(id).ifPresent(t -> {
+                Vec3i s = t.getSize();
+                Grid.Geo g = Grid.geo(BlockPos.ZERO);
+                java.util.Set<BlockPos> solid = new java.util.HashSet<>();
+                net.minecraft.nbt.CompoundTag tag = t.save(new net.minecraft.nbt.CompoundTag());
+                net.minecraft.nbt.ListTag palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                for (net.minecraft.nbt.Tag b : tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                    net.minecraft.nbt.CompoundTag c = (net.minecraft.nbt.CompoundTag) b;
+                    String name = palette.getCompound(c.getInt("state")).getString("Name");
+                    if (!name.equals("minecraft:air") && !name.equals("minecraft:structure_void")) {
+                        net.minecraft.nbt.ListTag p = c.getList("pos", net.minecraft.nbt.Tag.TAG_INT);
+                        solid.add(new BlockPos(p.getInt(0), p.getInt(1), p.getInt(2)));
+                    }
+                }
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    boolean clear = true;
+                    for (int l = g.lane(); l < g.lane() + g.width() && clear; l++) {
+                        for (int y = 1; y <= 2 && clear; y++) {
+                            BlockPos in = switch (d) {
+                                case NORTH -> new BlockPos(l, y, 1);
+                                case SOUTH -> new BlockPos(l, y, s.getZ() - 2);
+                                case WEST -> new BlockPos(1, y, l);
+                                default -> new BlockPos(s.getX() - 2, y, l);
+                            };
+                            clear = !solid.contains(in);
+                        }
+                    }
+                    if (clear) {
+                        out.add(d);
+                    }
+                }
+            });
+            return out;
+        });
+    }
+
+    /** {@link #doors(MinecraftServer, Room)} as they face once the room is turned {@code rotation}. */
+    public static java.util.Set<Direction> doors(MinecraftServer server, Room room, Rotation rotation) {
+        java.util.Set<Direction> out = java.util.EnumSet.noneOf(Direction.class);
+        doors(server, room).forEach(d -> out.add(rotation.rotate(d)));
+        return out;
     }
 
     /** What a room's shell, corridor and duct are built from. */

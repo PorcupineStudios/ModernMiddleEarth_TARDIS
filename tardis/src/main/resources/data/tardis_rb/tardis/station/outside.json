@@ -4,39 +4,39 @@
   "sockets": {
     "door_control": {
       "kind": "hero_wheel",
-      "u": -0.3801,
-      "v": 0.2372,
-      "scale": 0.425
+      "u": -0.4264,
+      "v": 0.2487,
+      "scale": 0.36
     },
     "thrusters": {
       "kind": "switch",
-      "u": 0.0778,
-      "v": 0.1555,
-      "scale": 0.425
+      "u": -0.0088,
+      "v": 0.1532,
+      "scale": 0.36
     },
     "phase_key": {
       "kind": "switch",
-      "u": 0.0778,
-      "v": 0.3189,
-      "scale": 0.425
-    },
-    "phase_lever": {
-      "kind": "lever",
-      "u": -0.0004,
-      "v": 0.7091,
-      "scale": 0.425
-    },
-    "flight_yoke": {
-      "kind": "lever",
-      "u": 0.2681,
-      "v": 0.7091,
-      "scale": 0.425
+      "u": -0.0088,
+      "v": 0.2947,
+      "scale": 0.36
     },
     "facing_compass": {
       "kind": "dial",
-      "u": -0.1399,
-      "v": 1.0761,
-      "scale": 0.425
+      "u": 0.2907,
+      "v": 0.2487,
+      "scale": 0.36
+    },
+    "phase_lever": {
+      "kind": "lever",
+      "u": -0.0106,
+      "v": 0.673,
+      "scale": 0.36
+    },
+    "flight_yoke": {
+      "kind": "lever",
+      "u": 0.2567,
+      "v": 0.673,
+      "scale": 0.36
     }
   },
   "tiers": [
@@ -45,9 +45,9 @@
         "door_control": "tardis_rb:door_control",
         "thrusters": "tardis_rb:thrusters",
         "phase_key": "tardis_rb:phase_key",
+        "facing_compass": "tardis_rb:facing_compass",
         "phase_lever": "tardis_rb:phase_lever",
-        "flight_yoke": "tardis_rb:flight_yoke",
-        "facing_compass": "tardis_rb:facing_compass"
+        "flight_yoke": "tardis_rb:flight_yoke"
       }
     }
   ]

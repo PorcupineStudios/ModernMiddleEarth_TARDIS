@@ -367,7 +367,8 @@ def seams(fr, machines, parts):
         # bearings (static): brass blocks holding the shaft to the seam
         for t in (0.12, 0.5, 0.86):
             p = [lo[i] + (hi[i] - lo[i]) * t for i in range(3)]
-            q += cuboid(add(p, up, -0.01), ax, side, up, 0.03, 0.045, 0.03, "brass_dark")
+            # (narrow: tools/console_stations.py keeps inlays SEAM = 0.04 in from the seam)
+            q += cuboid(add(p, up, -0.01), ax, side, up, 0.03, 0.035, 0.03, "brass_dark")
     return q
 
 
@@ -421,15 +422,24 @@ def dressing(fr, machines, parts):
     rnd = random.Random(11)
     for sid, st in data["stations"].items():
         f = fr[st["panel"]]
-        taken = [tuple(r[:4]) for r in st["groups"]]
+
+        # a window's frame reaches FRAME beyond it, a group's bezel BEZEL beyond its inlay; windows keep CLEAR from
+        # groups, seams, the rim and the crown gear like groups do (tools/console_stations.py), 2026-12-10
+        frame, bezel, clear = 0.016, 0.018, 0.03
+        groups = [tuple(r[:4]) for r in st["groups"]]
+        windows = []
 
         def free(u0, v0, u1, v1):
-            if v0 < 0.02 or v1 > DEPTH - 0.05:
+            if v0 - frame < 0.03 + clear or v1 + frame > DEPTH - 0.11:
                 return False
-            if any(abs(u) > half_width(v) - 0.06 for u in (u0, u1) for v in (v0, v1)):
+            if any(abs(u) + frame > half_width(v) - 0.04 - clear for u in (u0, u1) for v in (v0, v1)):
                 return False
-            return not any(u0 < b[2] + 0.04 and u1 > b[0] - 0.04 and v0 < b[3] + 0.04 and v1 > b[1] - 0.04
-                           for b in taken)
+            gap = frame + bezel + clear
+            if any(u0 < b[2] + gap and u1 > b[0] - gap and v0 < b[3] + gap and v1 > b[1] - gap for b in groups):
+                return False
+            gap = 2 * frame + clear
+            return not any(u0 < b[2] + gap and u1 > b[0] - gap and v0 < b[3] + gap and v1 > b[1] - gap
+                           for b in windows)
         placed = 0
         for size in (0.34, 0.28, 0.22, 0.18, 0.15):
             for _ in range(400):
@@ -437,11 +447,12 @@ def dressing(fr, machines, parts):
                     break
                 u = rnd.uniform(-1.0, 1.0)
                 v = rnd.uniform(0.05, DEPTH - 0.1)
-                w, d = size * 1.4, size
+                # the window fits its two cogs (radii 0.42 and 0.3 of its depth, meshing) with a margin
+                w, d = size * (0.84 + 0.276 + 0.3) + 0.04, size
                 r = (u - w / 2, v - d / 2, u + w / 2, v + d / 2)
                 if not free(*r):
                     continue
-                taken.append(r)
+                windows.append(r)
                 placed += 1
                 n = f["normal"]
                 c = on_panel(f, u, v, 0.004)
@@ -455,8 +466,8 @@ def dressing(fr, machines, parts):
                 # two meshing cogs (and a third small one in the bigger windows), turning opposite ways
                 r1 = d * 0.42
                 r2 = d * 0.3
-                c1 = on_panel(f, u - w / 2 + r1 + 0.012, v, 0.016)
-                c2 = on_panel(f, u - w / 2 + 2 * r1 + r2 * 0.92 + 0.012, v + d * 0.08, 0.022)
+                c1 = on_panel(f, u - w / 2 + r1 + 0.02, v, 0.016)
+                c2 = on_panel(f, u - w / 2 + 2 * r1 + r2 * 0.92 + 0.02, v + d * 0.08, 0.022)
                 for i, (cc, rr, ratio, col) in enumerate(((c1, r1, 2.0, "iron"), (c2, r2, -2.0 * r1 / r2, "brass"))):
                     name = f"mach_{sid}_{placed}_{i}"
                     parts[name] = cog(cc, f["right"], f["down"], n, rr, 0.014, 12 if i == 0 else 9, col,
@@ -650,3 +661,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import zfight  # no clipping faces in anything written (2026-12-10)
+    zfight.fix_all()

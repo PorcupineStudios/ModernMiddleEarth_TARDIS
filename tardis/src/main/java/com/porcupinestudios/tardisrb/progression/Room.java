@@ -6,7 +6,9 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.ringbearer.api.condition.Condition;
 import com.porcupinestudios.ringbearer.api.condition.Conditions;
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -18,12 +20,15 @@ import net.minecraft.resources.ResourceLocation;
  * ({@code interior/Rooms}).
  */
 public record Room(Optional<ResourceLocation> template, Optional<Shell> shell, Either<ResourceLocation, Cost> cost,
-        Optional<Condition> requirements) {
+        Optional<Condition> requirements, Optional<List<Direction>> doors) {
     public static final Codec<Room> CODEC = RecordCodecBuilder.<Room>create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("template").forGetter(Room::template),
             Shell.CODEC.optionalFieldOf("shell").forGetter(Room::shell),
             Cost.REF_CODEC.optionalFieldOf("cost", Cost.NONE).forGetter(Room::cost),
-            Conditions.CODEC.optionalFieldOf("requirements").forGetter(Room::requirements))
+            Conditions.CODEC.optionalFieldOf("requirements").forGetter(Room::requirements),
+            // the walls corridors may come through, as the template stands (north = its z 0 wall); unset: every wall of
+            // a shell, and the walls of a template whose inside is clear behind the doorway (interior/Rooms.doors)
+            Direction.CODEC.listOf().optionalFieldOf("doors").forGetter(Room::doors))
             .apply(i, Room::new))
             .validate(r -> r.template.isPresent() == r.shell.isPresent()
                     ? DataResult.error(() -> "a room needs either a template or a shell")

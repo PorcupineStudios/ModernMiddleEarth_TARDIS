@@ -3,6 +3,7 @@ package com.porcupinestudios.tardisrb.compat.cyberman;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.block.Exteriors;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import java.util.Map;
@@ -107,6 +108,11 @@ final class CybermanShell implements Exteriors.Shell {
                 m.heading = ext.headingDegrees();
             }
             CybermanLink.link(tardis, m);
+            // the Regenerator's "current version" is the one whose room this interior was grown from
+            com.sapphic.zetaverse.cybus.mod.tardis.TardisInteriors.find(level.registryAccess(), room)
+                    .map(d -> d.template().resolvedLocation())
+                    .flatMap(at -> Interiors.versions().stream().filter(v -> v.room().equals(at)).findFirst())
+                    .ifPresent(v -> Interiors.setVersion(tardis, v.id()));
             TardisRB.LOG.info("[cyberman] {} stands as their TARDIS {} with our room {}", tardis.name(), m.id, room);
             return Optional.of(m);
         } catch (Exception e) {

@@ -67,8 +67,11 @@ public final class ConsoleTests {
         }
         // stations place the controls (docs/plans/console-redesign.md): a kind in a socket, in the Create style
         ConsoleBlockEntity.Shown lever = find(shown, "x_lever_1").get();
-        helper.assertTrue(lever.model().equals("fader") && lever.style().equals("tardis_rb:create")
-                && lever.panel() == 1, "x_lever_1 isn't a Create fader on the X station: " + lever);
+        // in the style of the console room it has (an unclaimed box grows the wreck room: the wreck style)
+        String style = com.porcupinestudios.tardisrb.console.ConsoleStyles.style(t,
+                com.porcupinestudios.tardisrb.console.ConsoleStyles.panel(1));
+        helper.assertTrue(lever.model().equals("fader") && lever.style().equals(style)
+                && lever.panel() == 1, "x_lever_1 isn't a " + style + " fader on the X station: " + lever);
         helper.assertTrue(find(shown, "demat_lever").get().model().equals("hero_lever"),
                 "the dematerialisation lever isn't the GO station's great lever");
 

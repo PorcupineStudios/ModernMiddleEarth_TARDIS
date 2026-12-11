@@ -30,7 +30,14 @@ OUT = os.path.join(HERE, "console_stations")
 
 # the panel (the Create body, tools/create_console.py): outer edge 1.8 blocks from the rotor axis, 15 degrees,
 # 1.29 deep, rim lip 0.72 up (2026-12-08: "Bigger console, about 3.6 blocks"; low for hobbits)
-APOTHEM, SLOPE, DEPTH, MARGIN, EDGE_Y = 1.8, 15.0, 1.2941, 0.08, 0.72
+APOTHEM, SLOPE, DEPTH, EDGE_Y = 1.8, 15.0, 1.2941, 0.72
+# what else stands on a panel (tools/create_console.py), so nothing overlaps (2026-12-10, Kayla: "the Tardis
+# controls overlap eachother"): an inlay is PAD bigger than its controls, its brass bezel and corner rivets reach
+# BEZEL beyond that, the drive shaft and bearings down every seam reach SEAM in from the panel's side edge, the crown
+# gear round the tube's socket overhangs the top TOP_CLEAR, and the rim lip's rivets the bottom RIM_CLEAR. CLEAR is
+# the bare panel left between any two of them.
+PAD, BEZEL, SEAM, TOP_CLEAR, RIM_CLEAR, CLEAR = 0.02, 0.018, 0.04, 0.11, 0.03, 0.03
+MARGIN = PAD + BEZEL + SEAM + CLEAR / 2
 # who looks at it (2026-12-08: "the player ... might be hobbit height at 1.5 blocks, or tall like 3 blocks"): eye
 # height and how far from the rim they stand (half their width + a little), in blocks
 VIEWERS = {"hobbit (1.5 tall)": (1.3, 0.35), "player (1.8 tall)": (1.62, 0.35), "tall (3 tall)": (2.6, 0.6)}
@@ -43,9 +50,51 @@ def half_width(v):
 
 
 def footprint(kind):
+    """Width and depth (model units) of everything the kind draws through all of its moves."""
+    u0, u1, v0, v1 = reach(kind)
+    return u1 - u0, v1 - v0
+
+
+def reach(kind):
+    """How far the kind reaches from its socket through all of its moves (a lever's whole swing, a fader's whole
+    slide, a switch thrown), in model units along the panel: (left, right, down the slope, up the slope), so a
+    working control never reaches a neighbour (model x is the panel's right, model z its down-slope)."""
     m = json.load(open(os.path.join(KINDS, kind + ".json")))
-    pts = [p for part in m["parts"].values() for q in part["quads"] for p in q["v"]]
-    return (max(p[0] for p in pts) - min(p[0] for p in pts), max(p[2] for p in pts) - min(p[2] for p in pts))
+    moves = {}
+    for a in (m["actions"] if isinstance(m["actions"], list) else []):
+        for part, mv in a.get("moves", {}).items():
+            moves.setdefault(part, []).append((a, mv))
+    pts = []
+    for name, part in m["parts"].items():
+        own = [p for q in part["quads"] for p in q["v"]]
+        pts += swept(own, part.get("pivot", [0, 0, 0]), moves.get(name, []))
+    return (min(p[0] for p in pts), max(p[0] for p in pts), -max(p[2] for p in pts), -min(p[2] for p in pts))
+
+
+def swept(pts, pivot, moves):
+    """The part's points at every pose its moves reach (sampled every 5 degrees for turns)."""
+    out = list(pts)
+    for a, mv in moves:
+        if "axis" in mv and mv["axis"] == "y":
+            if "step" in mv:
+                angles = range(0, 360, 5)
+            else:
+                lo, hi = sorted((mv.get("from", mv.get("off", 0)), mv.get("to", mv.get("on", 0))))
+                angles = [lo + (hi - lo) * i / 12 for i in range(13)]
+            for deg in angles:
+                r = math.radians(deg)
+                c, s = math.cos(r), math.sin(r)
+                for p in pts:
+                    dx, dz = p[0] - pivot[0], p[2] - pivot[2]
+                    out.append((pivot[0] + dx * c + dz * s, p[1], pivot[2] - dx * s + dz * c))
+        # a slide in steps runs both ways from its middle mark (a coordinate fader holds -6..6)
+        half = a.get("count", 2) // 2
+        for key, times in (("move", [1]), ("move_on", [1]), ("move_step", [-half, half])):
+            if key in mv:
+                d = mv[key]
+                for t in times:
+                    out += [(p[0] + d[0] * t, p[1], p[2] + d[2] * t) for p in pts]
+    return out
 
 
 # actions per kind part, for building control files
@@ -83,10 +132,10 @@ STATIONS = {
     "outside": (0, "Outside", [
         ("l", [g("row", c("door_control", "hero_wheel", act("hero_wheel", "door"))),
                g("col", c("thrusters", "switch", act("switch", "thrusters")),
-                 c("phase_key", "switch", act("switch", "phase_key")))]),
+                 c("phase_key", "switch", act("switch", "phase_key"))),
+               g("row", c("facing_compass", "dial", act("dial", "facing"), notch=90))]),
         ("r", [g("row", c("phase_lever", "lever", act("lever", "phase")),
-                 c("flight_yoke", "lever", act("lever", "pilot")))]),
-        ("l", [g("row", c("facing_compass", "dial", act("dial", "facing"), notch=90))])]),
+                 c("flight_yoke", "lever", act("lever", "pilot")))])]),
     "where_x": (1, "Where: X", [
         ("r", [g("row", c("", "hero_lever")),
                g("row", *X[1:5], c("x_lever_5", "fader", act("fader", "x6")))]),
@@ -95,8 +144,8 @@ STATIONS = {
     "where_zy": (2, "Where: Z and Y", [
         ("l", [g("row", *Z[1:5], c("z_lever_5", "fader", act("fader", "z6"))),
                g("col", c("land_switch", "switch", act("switch", "land")))]),
-        ("r", [g("row", Z[0], Z[5])]),
-        ("l", [g("grid2", *[c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)])])]),
+        ("r", [g("row", *[c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)])]),
+        ("l", [g("row", Z[0], Z[5])])]),
     "go": (3, "Go", [
         ("c", [g("row", c("handbrake", "lever", act("lever", "handbrake"))),
                g("row", c("demat_lever", "hero_lever", act("hero_lever", "jump")))]),
@@ -123,46 +172,51 @@ STATIONS = {
 }
 # controls the new layout replaces (split in two or more)
 REPLACED = {"schema_chooser": "room_prev", "twin_gauge": None}
-IN_GAP, OUT_GAP, ROW_GAP_OUT, PAD = 0.02, 0.09, 0.06, 0.03
+IN_GAP = 0.02
+OUT_GAP = ROW_GAP_OUT = 2 * (PAD + BEZEL) + CLEAR
 
 
 def arrange(arr, items, f):
-    """Places a group's controls about its own corner: [(control, du, dv, w, d)], width, depth."""
-    sizes = [(x, *[s * f for s in footprint(x["kind"])]) for x in items]
+    """Places a group's controls about its own corner: [(control, du, dv, w, d)] (du, dv: the socket, which need not
+    be the middle of what the control sweeps), width, depth."""
+    sizes = []
+    for x in items:
+        u0, u1, v0, v1 = [s * f for s in reach(x["kind"])]
+        sizes.append((x, u1 - u0, v1 - v0, -u0, -v0))
     out = []
     if arr == "row":
         u = 0
-        for x, w, d in sizes:
-            out.append((x, u + w / 2, 0, w, d))
+        depth = max(d for _, _, d, _, _ in sizes)
+        for x, w, d, ou, ov in sizes:
+            out.append((x, u + ou, (depth - d) / 2 + ov, w, d))
             u += w + IN_GAP
-        depth = max(d for _, _, d in sizes)
-        out = [(x, du, depth / 2, w, d) for x, du, _, w, d in out]
         return out, u - IN_GAP, depth
     if arr == "col":
         v = 0
-        width = max(w for _, w, _ in sizes)
-        for x, w, d in sizes:
-            out.append((x, width / 2, v + d / 2, w, d))
+        width = max(w for _, w, _, _, _ in sizes)
+        for x, w, d, ou, ov in sizes:
+            out.append((x, (width - w) / 2 + ou, v + ov, w, d))
             v += d + IN_GAP
         return out, width, v - IN_GAP
     # grid2: two columns, filled row by row
-    cw = max(w for _, w, _ in sizes)
-    rd = max(d for _, _, d in sizes)
-    for i, (x, w, d) in enumerate(sizes):
-        out.append((x, (i % 2) * (cw + IN_GAP) + cw / 2, (i // 2) * (rd + IN_GAP) + rd / 2, w, d))
+    cw = max(w for _, w, _, _, _ in sizes)
+    rd = max(d for _, _, d, _, _ in sizes)
+    for i, (x, w, d, ou, ov) in enumerate(sizes):
+        out.append((x, (i % 2) * (cw + IN_GAP) + (cw - w) / 2 + ou, (i // 2) * (rd + IN_GAP) + (rd - d) / 2 + ov,
+                    w, d))
     rows = (len(sizes) + 1) // 2
     return out, 2 * cw + IN_GAP, rows * rd + (rows - 1) * IN_GAP
 
 
 def fit(rows, f):
     """Sockets for a station at scale f: [(control, u, v, scale)], its groups' rectangles, and whether it fits."""
-    out, rects, ok, v0 = [], [], True, 0.03
+    out, rects, ok, v0 = [], [], True, RIM_CLEAR + BEZEL + PAD
     for align, groups in rows:
         placed = [arrange(arr, items, f) for arr, items in groups]
         depth = max(d for _, _, d in placed)
         width = sum(w for _, w, _ in placed) + OUT_GAP * (len(placed) - 1)
-        hw = half_width(v0 + depth)
-        if width > 2 * hw + 1e-6 or v0 + depth > DEPTH - 0.02:
+        hw = half_width(v0 + depth + PAD + BEZEL)
+        if width > 2 * hw + 1e-6 or v0 + depth + PAD + BEZEL > DEPTH - TOP_CLEAR:
             ok = False
         slack = max(0.0, 2 * hw - width)
         u = -hw + {"l": 0.15, "c": 0.5, "r": 0.85}[align] * slack
@@ -198,8 +252,7 @@ def check_sight():
         for name, sk in data["sockets"].items():
             m = json.load(open(os.path.join(KINDS, sk["kind"] + ".json")))
             h = max(p[1] for part in m["parts"].values() for q in part["quads"] for p in q["v"]) * 16
-            fw, fd = footprint(sk["kind"])
-            far = sk["v"] + fd * sk["scale"] / 2
+            far = sk["v"] + reach(sk["kind"])[3] * sk["scale"]
             for who, g in sight(far, h, sk["scale"]).items():
                 if g < worst[0]:
                     worst = (g, who, name)
@@ -208,6 +261,39 @@ def check_sight():
         print(f"  {sid}: shallowest view {worst[0]:.0f} degrees ({worst[1]}, {worst[2]})")
     if bad:
         raise SystemExit("hard to see:\n  " + "\n  ".join(bad))
+
+
+def check_overlap(groups):
+    """Nothing on a panel may overlap: every control (through all its moves) apart from the others and inside its
+    group's inlay, every inlay with its bezel CLEAR from the others, from the seams, the rim and the crown gear."""
+    bad = []
+    for sid in STATIONS:
+        data = json.load(open(os.path.join(SDIR, sid + ".json")))
+        boxes = []
+        for name, sk in data["sockets"].items():
+            u0, u1, v0, v1 = [x * sk["scale"] for x in reach(sk["kind"])]
+            boxes.append((name, sk["u"] + u0, sk["v"] + v0, sk["u"] + u1, sk["v"] + v1))
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]:
+                    bad.append(f"{sid}: {a[0]} overlaps {b[0]}")
+            if not any(r[0] <= a[1] + 1e-4 and a[3] <= r[2] + 1e-4 and r[1] <= a[2] + 1e-4 and a[4] <= r[3] + 1e-4
+                       for r in groups[sid]["groups"]):
+                bad.append(f"{sid}: {a[0]} sticks out of its inlay")
+        rects = [(r[0] - BEZEL, r[1] - BEZEL, r[2] + BEZEL, r[3] + BEZEL) for r in groups[sid]["groups"]]
+        for i, a in enumerate(rects):
+            for b in rects[i + 1:]:
+                if a[0] < b[2] + CLEAR - 1e-4 and b[0] < a[2] + CLEAR - 2e-3 and \
+                        a[1] < b[3] + CLEAR - 2e-3 and b[1] < a[3] + CLEAR - 2e-3:
+                    bad.append(f"{sid}: inlays {a} and {b} closer than {CLEAR}")
+            edge = half_width(a[3]) + MARGIN - SEAM - CLEAR / 2
+            if a[0] < -edge - 1e-4 or a[2] > edge + 1e-4:
+                bad.append(f"{sid}: inlay {a} runs into a seam")
+            if a[1] < RIM_CLEAR - 1e-4 or a[3] > DEPTH - TOP_CLEAR + 1e-4:
+                bad.append(f"{sid}: inlay {a} runs into the rim or the crown gear")
+    if bad:
+        raise SystemExit("overlaps:\n  " + "\n  ".join(bad))
+    print("  no overlaps")
 
 
 def write(path, data):
@@ -227,7 +313,7 @@ def main():
         if f <= MIN_SCALE:
             bad = [sid for sid, (_, _, rows) in STATIONS.items() if not fit(rows, f)[2]]
             raise SystemExit(f"stations {bad} don't fit")
-        f = round(f - 0.0125, 4)
+        f = round(f - 0.005, 4)
     groups_out = {}
     for sid, (panel, name, rows) in STATIONS.items():
         got, rects, _ = fit(rows, f)
@@ -272,6 +358,7 @@ def main():
         json.dump(lang, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     check_sight()
+    check_overlap(groups_out)
     picture()
 
 
@@ -296,14 +383,16 @@ def picture():
                font=font)
         tier = data["tiers"][0]["controls"]
         for name, s in data["sockets"].items():
-            fw, fd = footprint(s["kind"])
-            bw, bd = fw * s["scale"] * sc, fd * s["scale"] * sc
+            u0, u1, v0, v1 = [x * s["scale"] * sc for x in reach(s["kind"])]
             cx, cy = ox + s["u"] * sc, oy - s["v"] * sc
             empty = name not in tier
-            d.rectangle([cx - bw / 2, cy - bd / 2, cx + bw / 2, cy + bd / 2],
+            d.rectangle([cx + u0, cy - v1, cx + u1, cy - v0],
                         outline=(120, 120, 120) if empty else (230, 180, 80), width=2)
             label = (tier.get(name, "(empty: " + name + ")").split(":")[-1]).replace("_", " ")
-            d.text((cx - bw / 2 + 2, cy - 6), label[:14], fill=(220, 220, 220), font=small)
+            d.text((cx + u0 + 2, cy - 6), label[:14], fill=(220, 220, 220), font=small)
+        for r in json.load(open(os.path.join(OUT, "groups.json")))["stations"][sid]["groups"]:
+            d.rectangle([ox + (r[0] - BEZEL) * sc, oy - (r[3] + BEZEL) * sc, ox + (r[2] + BEZEL) * sc,
+                         oy - (r[1] - BEZEL) * sc], outline=(200, 150, 60), width=1)
     img.save(os.path.join(OUT, "layout.png"))
 
 

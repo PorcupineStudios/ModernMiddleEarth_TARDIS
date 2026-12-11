@@ -270,7 +270,7 @@ public final class CybermanTests {
         helper.assertTrue(home.level().getBlockState(console).is(TardisBlocks.CONSOLE.get()),
                 "our console isn't where our room code expects it: " + home.level().getBlockState(console));
         var scan = com.porcupinestudios.tardisrb.interior.Regenerator.runNow(home.level(), home.origin(), t,
-                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN);
+                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN, Interiors.version(t).orElseThrow());
         helper.assertTrue(scan.changes() == 0 && scan.blockers().isEmpty(), "a fresh interior differs from the "
                 + "fresh build: " + scan.changes() + " changes, in the way " + scan.blockers().stream().limit(5)
                 .map(p -> p.subtract(home.origin()) + "=" + home.level().getBlockState(p)).toList());
@@ -280,7 +280,7 @@ public final class CybermanTests {
         t.addEnergy(com.porcupinestudios.tardisrb.progression.TardisContent.tuning().interior().regenerator()
                 .energy(), 1000);
         var report = com.porcupinestudios.tardisrb.interior.Regenerator.runNow(home.level(), home.origin(), t,
-                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE);
+                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE, Interiors.version(t).orElseThrow());
         helper.assertTrue(report.applied() && home.level().getBlockState(floor) == was, "regenerating didn't put the "
                 + "floor back: " + report + ", " + home.level().getBlockState(floor));
         helper.succeed();
