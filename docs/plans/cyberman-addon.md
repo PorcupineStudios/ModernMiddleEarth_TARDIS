@@ -81,8 +81,7 @@ one is the main machine later is one switch, not a rewrite.
    `tardis_rb:structure` (one of our structure files, placed at their machine's origin, our interior door taken out);
    data `data/tardis_rb/cybermanmod/tardis_interior/` (Create, wrecked and Capaldi console rooms; their door in our
    doorway facing north into the room, spawn just inside). It shows up in their interior picker. GameTest
-   `CybermanTests.theirTardisGrowsOurConsoleRooms` (every `tardis_rb:` entry; registered only when their mod is loaded, so run with `-Pcyberman`;
-   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. 
+   `CybermanTests.theirTardisGrowsOurConsoleRooms` (every `tardis_rb:` entry) passes. Not seen in a client yet: whether their door model fits our doorway. 
 2. **One of our records per TARDIS of theirs** (built 2026-12-11, `compat/cyberman/CybermanLink`): made the first time
    something of ours asks for it, linked in `moduleData("cybermanmod").machine`; `Interiors.at` finds it from any block
    in their interior (new `Interiors.addLocator`), so our console, engine, repair station and Architect screens work
@@ -121,8 +120,42 @@ one is the main machine later is one switch, not a rewrite.
    site places their police box and door with our wrecked console room inside (`tardis_rb:wreck_console_room`),
    linked to the wreck record, so repairs, energy and our console apply. Their machine's owner is the nobody-id until
    the first player stands inside, who claims both (untested in play). If their TARDIS can't be made, ours lands.
-   GameTest `CybermanTests.theCrashSiteIsTheirTardis`. Our exterior, door and flight code stay for worlds without
-   their mod; removing them is a later call (one card per system, with Kayla).
+   GameTest `CybermanTests.theCrashSiteIsTheirTardis`.
+5. **Everything is their TARDIS** (built 2026-12-11; Kayla: "get rid of our Tardis as a block. everything should use
+   their Tardis (exterior). we use their dimension as well, but with the option to have our interiors, and allow
+   regenerating. Use their flight, but allow their flight to be compatible in our vortex ... we need to use their
+   immersive portals design ... their Tardis needs to be able to go through space and wormhole portals"):
+   - Their mod is **required**, and Immersive Portals is their patched 6.0.7 from inside their jar (build unpacks
+     their jar-in-jar to compile against; no standalone IP). The pack must not carry a standalone IP jar.
+   - **Exterior**: `block/Exteriors` places through a `Shell`; `compat/cyberman/CybermanShell` stands their exterior,
+     bound to the machine linked to our record (made the first time, with one of our rooms: data
+     `tardis/cyberman_rooms`, Capaldi when claimed, the wreck room when not), lands it with their rematerialisation,
+     turns it so its doors face our way (their heading is the model's; read back from their portal frame), and while
+     our flight carries it (vortex, loose, wormhole) holds the machine in their IN_FLIGHT phase as a manual flight with
+     no landing asked. Our police box block is only the fallback with no shell; one in a saved world turns into theirs
+     when its chunk loads. Their old interiors are not moved: an old world's TARDIS gets a fresh interior of theirs
+     with our room, and what was in our old plot stays there.
+   - **Doors** (`Doors.addHost`): their doors on a standing box; our doorway still follows a loose box, to the room in
+     their interior.
+   - **Interiors** (`Interiors.Home`: level, origin, spawn, room): our rooms, Architect, Regenerator, time travel,
+     sounds and the crew list find a record's interior in their dimension. Their interiors share one dimension
+     (`cybermanmod:tardis_interiors`), a cell each; the record for a spot is the machine whose cell middle is
+     nearest. The Regenerator rebuilds from the room it was built from and leaves their blocks (door, monitor) alone.
+   - **Their flight in our vortex** (`CybermanVortex`): our lever starts their take-off and remembers the course; once
+     their box is in flight, the crew member at the lever flies it down our vortex (arcs, wormholes, crash landings),
+     their checklist held off; the vortex lands it through the shell, ending their flight with their
+     rematerialisation. With nobody at the lever, the vortex off, or the hop/jump not unlocked, their own flight lands
+     it. The loose box draws as their exterior model (`compat/cyberman/client/CybermanClient`, their renderer on a
+     stand-in block entity, as their own flying box does).
+   - **Space** (`CybermanSpace`, `SpaceTravel.Carrier`): their flying box, pilot riding, goes up into the orbit layer,
+     round the globe and down like any loose entity; it can't climb past build height, so it goes up `below_top`
+     blocks under the top (data `tardis/cyberman_space`). Each move updates their machine's dimension.
+   - GameTests: `everyBoxIsTheirsWithOurRoomThatRegenerates`, `theirFlightGoesThroughOurVortex`,
+     `theirFlyingBoxGoesUpIntoSpace`; 102/102 pass (fresh world, and again on it).
+   - Not yet / untested: nothing seen in a client (their model on our loose box, door facing, space with a real
+     client); our loose box (free flight) doesn't go up into space yet (piloting needs the camera carried too);
+     exterior looks from repairs don't change their model; `Protection` still compares against the tuning's room;
+     fuel (Kayla: later).
 
 ## Risks
 - **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:
