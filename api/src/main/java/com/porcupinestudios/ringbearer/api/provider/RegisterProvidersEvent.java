@@ -41,6 +41,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.roads.add(provider);
     }
 
+    /** The air temperature at a place, for colonists, crops and the like ({@link Providers#temperature}). */
+    public void temperature(TemperatureProvider provider) {
+        builder.temperatures.add(provider);
+    }
+
     /** The wind at a place, for sails, windmills and the like ({@link Providers#wind}). */
     public void wind(WindProvider provider) {
         builder.winds.add(provider);

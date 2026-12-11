@@ -4,7 +4,7 @@
   "min_floor": 6,
   "requires": [
     {
-      "block": "minecraft:crafting_table"
+      "block": "#ringrealms:crafting_tables"
     },
     {
       "block": "#ringrealms:storage"
@@ -17,7 +17,7 @@
   "optional": [
     {
       "name": "A second bench",
-      "block": "minecraft:crafting_table",
+      "block": "#ringrealms:crafting_tables",
       "quality": 8,
       "count": 2
     },

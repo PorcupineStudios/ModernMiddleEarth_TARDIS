@@ -12,5 +12,17 @@
     "Gaer",
     "Morwen"
   ],
-  "home_faction": "lotr_port:dunland"
+  "home_faction": "lotr_port:dunland",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 33728,
+      "z": 27712
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 33344,
+      "z": 38080
+    }
+  ]
 }

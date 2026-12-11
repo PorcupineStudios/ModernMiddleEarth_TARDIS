@@ -106,4 +106,68 @@ public final class RingRealmsDataTests {
         }
         h.succeed();
     }
+
+    /**
+     * LOTR's furniture counts in Ring Realms rooms (its block tags reach LOTR's ovens, forges, chests, kegs, bookshelves,
+     * chandeliers, torches and every people's crafting table); every people Ring Realms can recruit here has a home
+     * in Middle-earth and a home faction that exists; the shared API's temperature is LOTR's where its weather runs.
+     */
+    @GameTest(template = "empty")
+    public static void furnitureHomesAndWeather(GameTestHelper h) throws Exception {
+        List<String> bad = new ArrayList<>();
+        String[][] want = {
+            {"cooking", "hobbit_oven"}, {"forges", "dwarven_forge"}, {"forges", "elven_forge"},
+            {"storage", "stone_chest"}, {"barrels", "keg"}, {"bookshelves", "bookshelf_storage"},
+            {"lights", "dwarven_chandelier"}, {"lights", "high_elven_torch"}, {"crafting_tables", "hobbit_crafting_table"},
+            {"crafting_tables", "dwarven_crafting_table"}};
+        for (String[] w : want) {
+            var tag = net.minecraft.tags.TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(
+                    "ringrealms", w[0]));
+            var block = BuiltInRegistries.BLOCK.get(LotrPort.id(w[1]));
+            if (!block.defaultBlockState().is(tag)) {
+                bad.add(w[1] + " not in #ringrealms:" + w[0]);
+            }
+        }
+        var rm = h.getLevel().getServer().getResourceManager();
+        int peoples = 0;
+        for (var e : files(h, "subrace").entrySet()) {
+            if (!e.getKey().getNamespace().equals(LotrPort.MOD_ID)) {
+                continue;
+            }
+            peoples++;
+            JsonObject j = read(e.getValue());
+            if (!j.has("homes") || j.getAsJsonArray("homes").isEmpty()) {
+                bad.add(e.getKey() + ": no homes");
+            } else {
+                for (JsonElement home : j.getAsJsonArray("homes")) {
+                    if (!home.getAsJsonObject().get("dimension").getAsString().equals("lotr_port:middle_earth")) {
+                        bad.add(e.getKey() + ": a home outside Middle-earth");
+                    }
+                }
+            }
+            if (j.has("home_faction")) {
+                ResourceLocation f = ResourceLocation.parse(j.get("home_faction").getAsString());
+                if (rm.getResource(ResourceLocation.fromNamespaceAndPath(f.getNamespace(),
+                        "faction/" + f.getPath() + ".json")).isEmpty()) {
+                    bad.add(e.getKey() + ": no faction " + f);
+                }
+            }
+        }
+        if (peoples < 17) {
+            bad.add("only " + peoples + " peoples");
+        }
+        double t = com.porcupinestudios.ringbearer.api.provider.Providers.temperature(h.getLevel(),
+                h.absolutePos(net.minecraft.core.BlockPos.ZERO));
+        double seasons = com.porcupinestudios.lotrport.season.Seasons.temperature(h.getLevel(),
+                h.absolutePos(net.minecraft.core.BlockPos.ZERO));
+        // the weather model runs only in Middle-earth; elsewhere the API falls back on the biome
+        if (!Double.isFinite(t) || Double.isFinite(seasons) && Math.abs(t - seasons) > 1e-6) {
+            bad.add("API temperature " + t + " is not LOTR's " + seasons);
+        }
+        if (!bad.isEmpty()) {
+            h.fail(String.join("; ", bad.subList(0, Math.min(10, bad.size()))));
+            return;
+        }
+        h.succeed();
+    }
 }

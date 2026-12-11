@@ -375,9 +375,12 @@ public class ColonyScreen extends Screen {
             if (i + scroll == selected) {
                 g.fill(left + 6, ry - 1, left + 6 + listW, ry + 10, PANEL);
             }
-            g.drawString(font, font.plainSubstrByWidth(p.name(), 70), left + 8, ry, TEXT);
-            g.drawString(font, font.plainSubstrByWidth(p.job(), 60), left + 80, ry, DIM);
-            bar(g, left + 144, ry + 2, listW - 140, p.mood());
+            boolean newcomer = p.state().equals("applicant");
+            g.drawString(font, font.plainSubstrByWidth(p.name(), 70), left + 8, ry, newcomer ? GOLD : TEXT);
+            g.drawString(font, font.plainSubstrByWidth(p.job(), newcomer ? listW - 76 : 60), left + 80, ry, DIM);
+            if (!newcomer) {
+                bar(g, left + 144, ry + 2, listW - 140, p.mood());
+            }
         }
         if (selected >= ps.size()) {
             return;
@@ -411,7 +414,15 @@ public class ColonyScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(t, w / 2 - 14), x, ny, t.contains(" -") ? BAD : GOOD);
             ny += 10;
         }
-        if (!p.id().isEmpty()) {
+        if (p.state().equals("applicant") && !p.id().isEmpty()) {
+            // a newcomer waiting at the Hall: let them in now, or turn them away
+            int by = top + h - 42;
+            g.drawString(font, font.plainSubstrByWidth(p.job(), w / 2 - 14), x, by - 12, DIM);
+            int bx = x + link(g, x, by, Component.translatable("ringrealms.screen.welcome").getString(), GOOD, mx, my,
+                    () -> send("welcome", p.id())) + 8;
+            link(g, bx, by, Component.translatable("ringrealms.screen.turn_away").getString(), BAD, mx, my,
+                    () -> send("reject", p.id()));
+        } else if (!p.id().isEmpty()) {
             int by = top + h - 42;
             int bx = x + link(g, x, by, Component.translatable("ringrealms.screen.card").getString(), GOLD, mx, my,
                     () -> send("card", p.id())) + 4;

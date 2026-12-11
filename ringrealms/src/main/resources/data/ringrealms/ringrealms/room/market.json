@@ -4,7 +4,7 @@
   "min_floor": 9,
   "requires": [
     {
-      "block": "minecraft:barrel",
+      "block": "#ringrealms:barrels",
       "count": 1
     },
     {

@@ -64,7 +64,7 @@ public final class ColonyJournal {
         if (type.equals(Events.STARVING)) {
             return "";
         }
-        if (type.equals(Events.ARRIVED)) {
+        if (type.equals(Events.ARRIVED) || type.equals(Events.APPLIED) || type.equals(Events.TURNED_AWAY)) {
             ResourceLocation race = ResourceLocation.tryParse(detail);
             return race == null ? detail : Defs.race(race).map(RaceDef::name).orElse(race.getPath());
         }

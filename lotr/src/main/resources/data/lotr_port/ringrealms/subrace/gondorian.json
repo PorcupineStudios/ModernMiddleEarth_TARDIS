@@ -13,5 +13,17 @@
     "Mablung",
     "Targon"
   ],
-  "home_faction": "lotr_port:gondor"
+  "home_faction": "lotr_port:gondor",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 78016,
+      "z": 66240
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 44608,
+      "z": 77248
+    }
+  ]
 }

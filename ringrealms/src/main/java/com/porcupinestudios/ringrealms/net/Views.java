@@ -46,6 +46,10 @@ public final class Views {
                 .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue()))
                 .limit(48).forEach(e -> stock.put(e.getKey().toString(), e.getValue()));
         List<ColonyView.Person> people = new ArrayList<>();
+        // newcomers waiting at the Hall come first, so the owner sees them (welcome / turn away on the detail panel)
+        for (Colony.Applicant a : colony.applicants) {
+            people.add(applicant(colony, a, now));
+        }
         for (Colonist c : living) {
             people.add(person(colony, c, now));
         }
@@ -259,6 +263,15 @@ public final class Views {
     private static String state(Colony colony, int id) {
         var pc = colony.control(id);
         return !pc.problem.isEmpty() ? " - not in use: " + pc.problem : !pc.open ? " - closed" : "";
+    }
+
+    /** A waiting newcomer as a people row: state {@code applicant}, the job column says when they join. */
+    private static ColonyView.Person applicant(Colony colony, Colony.Applicant a, long now) {
+        ColonyView.Person p = person(colony, a.colonist(), now);
+        double days = Math.max(0, a.joinAt() - now) / (double) ColonySim.DAY;
+        String when = days < 1 ? Math.round(days * 24) + "h" : String.format("%.1fd", days);
+        return new ColonyView.Person(p.name(), p.race(), "Newcomer, joins in " + when, p.mood(), "applicant", 0,
+                p.health(), p.age(), Map.of(), List.of(), p.skills(), p.social(), p.id());
     }
 
     private static ColonyView.Person person(Colony colony, Colonist c, long now) {

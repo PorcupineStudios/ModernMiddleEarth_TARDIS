@@ -13,5 +13,12 @@
     "Mat",
     "Bill"
   ],
-  "home_faction": "lotr_port:bree"
+  "home_faction": "lotr_port:bree",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 13504,
+      "z": 576
+    }
+  ]
 }

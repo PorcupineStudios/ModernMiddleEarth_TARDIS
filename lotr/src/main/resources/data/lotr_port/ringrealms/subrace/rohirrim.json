@@ -14,5 +14,17 @@
     "Léof",
     "Wídfara"
   ],
-  "home_faction": "lotr_port:rohan"
+  "home_faction": "lotr_port:rohan",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 48704,
+      "z": 53568
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 52928,
+      "z": 57408
+    }
+  ]
 }

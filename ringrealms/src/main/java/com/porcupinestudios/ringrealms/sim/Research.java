@@ -235,6 +235,31 @@ public final class Research {
         }
     }
 
+    /**
+     * Creative override: finishes a project at once, with any unfinished projects it requires, ignoring points, items,
+     * level, prestige and milestones. Returns why not (a fork the colony already closed), or null.
+     */
+    public static String finishNow(ServerLevel level, Colony colony, ResourceLocation id) {
+        ResearchDef def = Defs.RESEARCH.entries().get(id);
+        if (def == null) {
+            return "No such research.";
+        }
+        if (colony.research.done.contains(id)) {
+            return null;
+        }
+        if (closed(colony, id, def)) {
+            return "The colony took another path.";
+        }
+        for (ResourceLocation r : def.requires()) {
+            String why = finishNow(level, colony, r);
+            if (why != null) {
+                return why;
+            }
+        }
+        finish(level, colony, id, def);
+        return null;
+    }
+
     /** Marks a project done (also for commands and tests). */
     public static void finish(ServerLevel level, Colony colony, ResourceLocation id, ResearchDef def) {
         if (colony.research.done.contains(id)) {
