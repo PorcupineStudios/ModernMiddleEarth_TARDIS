@@ -1,6 +1,8 @@
 package com.porcupinestudios.tardisrb.compat.cyberman;
 
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
 /**
  * Entry point for The Cyberman Mod (mod id {@code cybermanmod}), which tardis_rb is becoming an addon of
@@ -18,9 +20,12 @@ public final class CybermanCompat {
     }
 
     /** Called from the mod constructor; does nothing when The Cyberman Mod is absent. */
-    public static void register() {
+    public static void register(IEventBus modBus) {
         if (loaded()) {
             CybermanFactions.register();
+            CybermanInteriors.register();
+            // registered here, not by @GameTestHolder, so the test class is never loaded without The Cyberman Mod
+            modBus.addListener((RegisterGameTestsEvent e) -> e.register(CybermanTests.class));
         }
     }
 }

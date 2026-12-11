@@ -17,7 +17,7 @@ door logic."
 
 How the two meet, all through public parts of their mod (no mixins):
 - **Interior**: we register our own interior template type (`TardisInteriorTemplateLoaders.register`, type
-  `tardis_rb:room`) and ship `cybermanmod:tardis_interior` data entries that use it. Their TARDIS then builds our room
+  `tardis_rb:structure`) and ship `cybermanmod:tardis_interior` data entries that use it. Their TARDIS then builds our room
   in its own interior dimension, with their interior door block where our room's entry door is.
 - **Console to flight**: our controls call their public flight API: set the destination on their machine, start the
   take-off procedure, and `TardisFlightProcedure.press(player, machine, role)` with the role each of our controls
@@ -54,7 +54,7 @@ each tick (safe, slightly late) or add mixins (exact, but breaks on every alpha 
 |---|---|---|
 | Cyber mob variants (api `variant`) | Cybermen faction | **Built (phase 0)**: Cyber-variant mobs join `cybermanmod:cybermen` (data `tardis/cyberman_faction/`), so their Cybermen side with them and Daleks attack them |
 | Police box, door, see-through Immersive Portals door | Exteriors + `TardisPortals` (IP too) | **Theirs** (decided). Our exterior looks could become `tardis_exterior` data later, but those need GeckoLib geo models |
-| Interior dimension, rooms, Architect, empty shells, ducts, Regenerator | Interior dimension per TARDIS, `tardis_interior` + hallways, Architecture | **Ours** (decided), grown inside their TARDIS through a `tardis_rb:room` template loader. Architect/Regenerator stay ours |
+| Interior dimension, rooms, Architect, empty shells, ducts, Regenerator | Interior dimension per TARDIS, `tardis_interior` + hallways, Architecture | **Ours** (decided), grown inside their TARDIS through a `tardis_rb:structure` template loader. Architect/Regenerator stay ours |
 | Dead TARDIS, progression, repairs, research, unlocks, energy, engine | None (their seed grows a whole working TARDIS) | Stays ours, laid over their machine: abilities gated by our record of that TARDIS. Ops/commands still override everything |
 | Console (six stations, tiers, styles), flight controls | Eleventh Doctor console, flight events, `console_layout` data | Stays ours. Our controls can raise their flight events where both exist (register our own `TardisFlightEvents` with our control ids) |
 | Vortex flight, wormholes, crash landings, health | Flight events with hull damage | Stays ours; their hull damage could feed our health |
@@ -74,8 +74,13 @@ one is the main machine later is one switch, not a rewrite.
 0. **Done in this PR**: private dependency, `compat/cyberman` entry point, faction bridge for Cyber mobs, this plan.
    Verified 2026-12-11: `:tardis:runGameTestServer -Pcyberman` boots with The Cyberman Mod loaded (its GeckoLib and
    mixins too) and all 95 GameTests pass. The faction bridge itself was not tested in play yet.
-1. **Our interior in their TARDIS**: `tardis_rb:room` template loader, one `tardis_interior` entry for the Create room
-   (then the dead-TARDIS wreck), its door spot and monitor spot. Done when: their seed/exterior opens into our room.
+1. **Our interior in their TARDIS** (built 2026-12-11): `compat/cyberman/CybermanInteriors` registers template type
+   `tardis_rb:structure` (one of our structure files, placed at their machine's origin, our interior door taken out);
+   data `data/tardis_rb/cybermanmod/tardis_interior/create_console_room.json` (their door at our doorway 15,7,23 facing
+   north into the room, spawn just inside). It shows up in their interior picker. GameTest
+   `CybermanTests.theirTardisGrowsOurConsoleRoom` (registered only when their mod is loaded, so run with `-Pcyberman`;
+   CI doesn't load it) passes. Not seen in a client yet: whether their door model fits our doorway. Next: the
+   dead-TARDIS wreck room the same way; our console blocks in it are still unbound (phase 3).
 2. **`TardisHost`** with a `CybermanHost` over their `Machine` (polling its phase into our take-off/landing events), so
    progression, energy and time travel work on their TARDIS. The Architect and Regenerator target its interior level.
 3. **Our console drives their flight**: control-to-role data, destination picker writes their destination, take-off and
