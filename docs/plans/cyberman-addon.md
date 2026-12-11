@@ -119,8 +119,12 @@ one is the main machine later is one switch, not a rewrite.
 - **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:
   Aeronautics/Sable support (`cybermanmod.aeronautics.mixins.json`, applied whenever Aeronautics is installed) needs
   an Immersive Portals class, `PortalChunkTracking`, that no released IP has. It is set aside in her profile until a
-  newer Cyberman Mod or no Aeronautics; until then everything here is tested only in dev (`-Pcyberman`, no
-  Aeronautics).
+  newer Cyberman Mod or no Aeronautics. Cause found the same day: the mod carries its own patched IP inside its jar
+  (`META-INF/jarjar/immersive_portals-6.0.7.jar`, built 2026-10-25, has `PortalChunkTracking`); a standalone IP jar in
+  the mods folder wins over it. With that bundled IP as the only IP (`-PipJar=<extracted jar> -Pcyberman
+  -Paeronautics`) the GameTest server boots, and only `stationOrbitKeepsItsFloorDown` fails, as it does with
+  `-Paeronautics` alone. Workaround: no standalone IP jar in the pack (costs the Sodium-fork IP used with Iris;
+  client untested).
 - **Day time and weather per dimension**: their mixin gives every natural, bed-working dimension (Middle-earth, Roshar)
   its own clock and rain, separate from the Overworld. Our `WorldClock`, seasons, weather and Stormlight highstorms
   must be checked against that in Kayla's merged build.
