@@ -85,6 +85,15 @@ one is the main machine later is one switch, not a rewrite.
    progression, energy and time travel work on their TARDIS. The Architect and Regenerator target its interior level.
 3. **Our console drives their flight**: control-to-role data, destination picker writes their destination, take-off and
    landing through their procedure. Done when: a flight from our console lands their box where our picker chose.
+   Traced 2026-12-11: their throttle lever refuses to start unless their own buttons stand in the room
+   (`TardisFlightProcedure.throttle` checks the console profile's block positions), but everything it does is public:
+   set `machine.selectedDimension/selectedPos/selectedHeading`, then `machine.procedure.reset()`, `active = true`,
+   `preparing = true`, `start(TardisFlightProcedure.definition(level, machine, prepare_flight))`. With none of their
+   buttons in the room, every checklist resolves to their six regulators (`flight_regulator_alpha`..`zeta`) plus the
+   throttle, and `TardisFlightProcedure.press(player, machine, role)` checks no position. So our controls only need to
+   say which of those seven roles they are (data). Their checklist, hull damage and crashes then run as theirs do.
+   Our console's own actions (hop, jump, phase, thrusters, pilot, door, handbrake) must route to their machine for a
+   linked TARDIS, never to our `Flight`, which would move their exterior block as if it were ours.
 4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
 
 ## Risks to check before phase 1
