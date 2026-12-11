@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "tardis_rb:capaldi_console_room",
+    "tardis_rb:create_console_room",
+    "tardis_rb:wreck_console_room"
+  ]
+}

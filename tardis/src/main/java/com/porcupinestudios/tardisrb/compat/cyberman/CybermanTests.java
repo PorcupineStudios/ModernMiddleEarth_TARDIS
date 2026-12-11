@@ -56,6 +56,11 @@ public final class CybermanTests {
         level.registryAccess().registryOrThrow(TardisInteriors.REGISTRY).keySet().stream()
                 .filter(id -> id.getNamespace().equals(TardisRB.MOD_ID)).sorted().forEach(ours::add);
         helper.assertTrue(ours.size() >= 3, "only " + ours + " of our rooms are in their interior registry");
+        // Kayla 2026-12-11: they weren't in the list a new TARDIS offers (their picker shows only cybermanmod:default)
+        List<ResourceLocation> offered = com.sapphic.zetaverse.cybus.mod.tardis.TardisArchitecture
+                .rooms(level.registryAccess(), true).stream().map(c -> c.id()).toList();
+        helper.assertTrue(offered.containsAll(ours), "a new TARDIS's interior list doesn't offer our rooms: "
+                + offered);
         int x = 0;
         for (ResourceLocation id : ours) {
             BlockPos pos = helper.absolutePos(new BlockPos(x, 2, 1));
