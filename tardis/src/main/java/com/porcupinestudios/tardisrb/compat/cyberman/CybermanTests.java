@@ -240,6 +240,46 @@ public final class CybermanTests {
             ConsoleBlockEntity console, ServerPlayer pilot,
             net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> past) {}
 
+    /**
+     * Kayla 2026-12-11: every TARDIS is theirs, "with the option to have our interiors, and allow regenerating". A box
+     * our code stands up is their exterior with our room inside their interior dimension; facing is kept; the
+     * Regenerator finds that interior unchanged, and puts back a block taken out of it.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 400)
+    public static void everyBoxIsTheirsWithOurRoomThatRegenerates(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.empty());
+        BlockPos base = t.location().orElseThrow().pos();
+        helper.assertTrue(helper.getLevel().getBlockEntity(base)
+                instanceof com.sapphic.zetaverse.cybus.mod.tardis.TardisExteriorBlockEntity,
+                "their exterior doesn't stand there: " + helper.getLevel().getBlockState(base));
+        helper.assertTrue(com.porcupinestudios.tardisrb.block.Exteriors.facing(helper.getLevel(), base)
+                == net.minecraft.core.Direction.EAST, "the doors don't face east: "
+                + com.porcupinestudios.tardisrb.block.Exteriors.facing(helper.getLevel(), base));
+        helper.assertTrue(CybermanLink.machine(server, t).isPresent(), "no Cyberman Mod TARDIS behind the record");
+        Interiors.Home home = Interiors.home(server, t).orElseThrow(() -> new AssertionError("no interior found"));
+        helper.assertTrue(TardisDimensions.isInterior(home.level().dimension()), "the interior isn't in their dimension: "
+                + home.level().dimension().location());
+        BlockPos console = home.origin().offset(TardisContent.tuning().interior().console());
+        helper.assertTrue(home.level().getBlockState(console).is(TardisBlocks.CONSOLE.get()),
+                "our console isn't where our room code expects it: " + home.level().getBlockState(console));
+        var scan = com.porcupinestudios.tardisrb.interior.Regenerator.runNow(home.level(), home.origin(), t,
+                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN);
+        helper.assertTrue(scan.changes() == 0 && scan.blockers().isEmpty(), "a fresh interior differs from the "
+                + "fresh build: " + scan.changes() + " changes, in the way " + scan.blockers().stream().limit(5)
+                .map(p -> p.subtract(home.origin()) + "=" + home.level().getBlockState(p)).toList());
+        BlockPos floor = console.below();
+        net.minecraft.world.level.block.state.BlockState was = home.level().getBlockState(floor);
+        home.level().setBlock(floor, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        t.addEnergy(com.porcupinestudios.tardisrb.progression.TardisContent.tuning().interior().regenerator()
+                .energy(), 1000);
+        var report = com.porcupinestudios.tardisrb.interior.Regenerator.runNow(home.level(), home.origin(), t,
+                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE);
+        helper.assertTrue(report.applied() && home.level().getBlockState(floor) == was, "regenerating didn't put the "
+                + "floor back: " + report + ", " + home.level().getBlockState(floor));
+        helper.succeed();
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

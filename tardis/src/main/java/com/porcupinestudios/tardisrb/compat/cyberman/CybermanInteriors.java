@@ -1,5 +1,8 @@
 package com.porcupinestudios.tardisrb.compat.cyberman;
 
+import com.porcupinestudios.tardisrb.interior.Regenerator;
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.TardisBlocks;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisInteriorDefinition;
@@ -30,6 +33,9 @@ final class CybermanInteriors {
 
     static void register() {
         TardisInteriorTemplateLoaders.register(new Loader());
+        // their door and monitor stand in our rooms; our room's own door was taken out for theirs
+        Regenerator.addKeep((have, fresh) -> fresh.is(TardisBlocks.INTERIOR_DOOR.get())
+                || BuiltInRegistries.BLOCK.getKey(have.getBlock()).getNamespace().equals(CybermanCompat.MOD_ID));
     }
 
     private static final class Loader implements TardisInteriorTemplateLoader {

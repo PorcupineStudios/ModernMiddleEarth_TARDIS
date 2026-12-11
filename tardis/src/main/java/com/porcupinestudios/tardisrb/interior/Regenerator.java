@@ -67,6 +67,17 @@ public final class Regenerator {
 
     private static final ArrayDeque<Job> QUEUE = new ArrayDeque<>();
 
+    /**
+     * Cells the Regenerator leaves as they are, asked with (what stands there, what the fresh build has): another
+     * mod's blocks in an interior it hosts (compat/cyberman: their door stands where our room's door was).
+     */
+    private static final List<java.util.function.BiPredicate<BlockState, BlockState>> KEEP =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addKeep(java.util.function.BiPredicate<BlockState, BlockState> keep) {
+        KEEP.add(keep);
+    }
+
     private Regenerator() {}
 
     public static void register() {
@@ -187,8 +198,11 @@ public final class Regenerator {
                     }
                 }
                 case BUILD -> {
-                    Optional<StructureTemplate> room = level.getServer().getStructureManager()
-                            .get(TardisContent.tuning().interior().room());
+                    // the room this interior was built from (another mod's interior may hold another of ours)
+                    ResourceLocation roomId = Interiors.home(level.getServer(), record)
+                            .filter(h -> h.level() == level && h.origin().equals(origin)).map(Interiors.Home::room)
+                            .orElse(TardisContent.tuning().interior().room());
+                    Optional<StructureTemplate> room = level.getServer().getStructureManager().get(roomId);
                     if (room.isEmpty()) {
                         return finish(false, Optional.of(Component.translatableWithFallback(
                                 "tardis_rb.regenerator.no_room", "The console room's template is missing")));
@@ -274,7 +288,7 @@ public final class Regenerator {
             }
             BlockPos p = origin.offset(r);
             BlockState have = level.getBlockState(p);
-            if (have == fresh) {
+            if (have == fresh || KEEP.stream().anyMatch(k -> k.test(have, fresh))) {
                 return;
             }
             if (have.getBlock() == fresh.getBlock()) {

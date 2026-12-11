@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,9 +77,9 @@ public final class Interiors {
     /**
      * Where a TARDIS's interior is: the level, the origin our room code builds from (the floor in front of the
      * console) and where a player arrives. One of our plots, or another mod's interior dimension (compat/cyberman:
-     * The Cyberman Mod's, with our console room built in it).
+     * The Cyberman Mod's, with our console room built in it), and the console room's template.
      */
-    public record Home(ServerLevel level, BlockPos origin, BlockPos spawn) {}
+    public record Home(ServerLevel level, BlockPos origin, BlockPos spawn, ResourceLocation room) {}
 
     private static final List<BiFunction<MinecraftServer, TardisRecord, Optional<Home>>> HOMES =
             new CopyOnWriteArrayList<>();
@@ -104,7 +105,8 @@ public final class Interiors {
         if (other.isPresent() || tardis.plot() < 0) {
             return other;
         }
-        return level(server).map(l -> new Home(l, origin(tardis.plot()), spawn(tardis)));
+        return level(server).map(l -> new Home(l, origin(tardis.plot()), spawn(tardis),
+                TardisContent.tuning().interior().room()));
     }
 
     /** {@link #home}, building our first console room in a plot if the TARDIS has no interior anywhere yet. */

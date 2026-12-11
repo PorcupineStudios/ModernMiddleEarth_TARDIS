@@ -40,7 +40,7 @@ import com.sapphic.zetaverse.cybus.mod.tardis.TardisTravel;
  */
 final class CybermanShell implements Exteriors.Shell {
 
-    private static volatile Rooms rooms = new Rooms(TardisRB.id("create_console_room"),
+    private static volatile Rooms rooms = new Rooms(TardisRB.id("capaldi_console_room"),
             CybermanCrashSite.WRECK_ROOM);
 
     /** Which of our console rooms (their interior registry ids) a new TARDIS gets: a claimed one's, or a wreck's. */

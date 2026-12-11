@@ -38,7 +38,7 @@ public final class WreckTests {
     private WreckTests() {}
 
     /** A TARDIS standing on the test platform at (1,2,2) (the template's floor is at relative y 1), able to hop (navigation repaired, some charge). */
-    static TardisRecord onPlatform(GameTestHelper helper, Optional<ServerPlayer> owner) {
+    public static TardisRecord onPlatform(GameTestHelper helper, Optional<ServerPlayer> owner) {
         MinecraftServer server = helper.getLevel().getServer();
         TardisRecord t = TardisManager.get(server).create(server, "Test box", owner.map(ServerPlayer::getUUID));
         BlockPos base = helper.absolutePos(new BlockPos(1, 2, 2));

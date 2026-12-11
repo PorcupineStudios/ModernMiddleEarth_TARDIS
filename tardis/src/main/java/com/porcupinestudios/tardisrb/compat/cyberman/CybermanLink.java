@@ -112,7 +112,7 @@ public final class CybermanLink {
         }
         BlockPos origin = m.get().origin.subtract(Interiors.offset(room.get()));
         BlockPos spawn = BlockPos.containing(TardisPortals.arrival(level, m.get()));
-        return Optional.of(new Interiors.Home(level, origin, spawn));
+        return Optional.of(new Interiors.Home(level, origin, spawn, def.get().template().resolvedLocation()));
     }
 
     /** Their doors, for our code that opens and shuts a TARDIS's doors. */
