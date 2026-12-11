@@ -280,8 +280,11 @@ public final class Views {
         String job = c.job == null ? "Idle" : Defs.JOBS.entries().containsKey(c.job)
                 ? Defs.JOBS.entries().get(c.job).name() : c.job.toString();
         Map<String, Double> needs = new LinkedHashMap<>();
-        c.needs.entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .forEach(e -> needs.put(e.getKey(), e.getValue().at(now, ColonySim.DAY)));
+        // by the need's name, as the colonist card shows it (the client sorts them: a map loses its order)
+        c.needs.forEach((key, st) -> {
+            var d = Defs.NEEDS.entries().get(ResourceLocation.tryParse(key.contains(":") ? key : "ringrealms:" + key));
+            needs.put(d == null ? key : d.name(), st.at(now, ColonySim.DAY));
+        });
         List<String> thoughts = new ArrayList<>();
         for (var t : ColonySim.thoughts(colony, c, now)) {
             long v = Math.round(t.getValue());

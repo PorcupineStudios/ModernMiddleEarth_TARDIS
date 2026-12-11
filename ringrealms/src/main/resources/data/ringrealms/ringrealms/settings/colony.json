@@ -99,7 +99,8 @@
     "happy_speed": 1.15,
     "seat_search": 12,
     "chat_radius": 16,
-    "feast_every_days": 7
+    "feast_every_days": 7,
+    "max_speakers": 2
   },
   "climate": {
     "shelter_temp": 16,

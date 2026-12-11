@@ -168,10 +168,14 @@ public class ColonyScreen extends Screen {
                 hd.mood() < 30 ? BAD : hd.mood() > 65 ? GOOD : TEXT);
         g.drawString(font, Component.translatable("ringrealms.screen.food", String.format("%.1f", hd.foodDays())),
                 left + 8, y + 48, hd.foodDays() < 2 ? BAD : TEXT);
-        g.drawString(font, Component.translatable("ringrealms.screen.policy_budget", hd.complexity(),
-                hd.complexityCap(), hd.points()), left + 8, y + 60, TEXT);
+        // the left column stops short of the first steps beside it
+        var budget = font.split(Component.translatable("ringrealms.screen.policy_budget", hd.complexity(),
+                hd.complexityCap(), hd.points()), w / 2 - 12);
+        for (int i = 0; i < Math.min(2, budget.size()); i++) {
+            g.drawString(font, budget.get(i), left + 8, y + 60 + i * 10, TEXT);
+        }
         firstSteps(g, left + w / 2, y, mx, my);
-        int by = y + 80;
+        int by = y + 84;
         for (String b : view.lists().builds()) {
             g.drawString(font, font.plainSubstrByWidth(b, w / 2 - 12), left + 8, by, DIM);
             by += 10;
@@ -377,7 +381,8 @@ public class ColonyScreen extends Screen {
             }
             boolean newcomer = p.state().equals("applicant");
             g.drawString(font, font.plainSubstrByWidth(p.name(), 70), left + 8, ry, newcomer ? GOLD : TEXT);
-            g.drawString(font, font.plainSubstrByWidth(p.job(), newcomer ? listW - 76 : 60), left + 80, ry, DIM);
+            g.drawString(font, newcomer ? Component.translatable("ringrealms.screen.newcomer").getString()
+                    : font.plainSubstrByWidth(p.job(), 60), left + 80, ry, newcomer ? GOLD : DIM);
             if (!newcomer) {
                 bar(g, left + 144, ry + 2, listW - 140, p.mood());
             }
@@ -390,8 +395,11 @@ public class ColonyScreen extends Screen {
         g.fill(x - 2, y - 2, left + w - 6, top + h - 28, PANEL);
         g.drawString(font, p.name(), x, y, GOLD);
         g.drawString(font, font.plainSubstrByWidth(p.race(), w / 2 - 14), x, y + 10, TEXT);
-        g.drawString(font, Component.translatable("ringrealms.screen.person", p.age(), Math.round(p.health()),
-                p.state()), x, y + 20, p.starvation() > 0 || !p.state().equals("ok") ? BAD : DIM);
+        boolean waiting = p.state().equals("applicant");
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("ringrealms.screen.person", p.age(),
+                Math.round(p.health()), waiting ? Component.translatable("ringrealms.screen.applicant").getString()
+                        : p.state()).getString(), w / 2 - 14), x, y + 20,
+                waiting ? GOLD : p.starvation() > 0 || !p.state().equals("ok") ? BAD : DIM);
         int ty = y + 30;
         for (String text : new String[] {p.skills(), p.social()}) {
             var lines = font.split(Component.literal(text), w / 2 - 14);
@@ -401,7 +409,7 @@ public class ColonyScreen extends Screen {
             }
         }
         int ny = ty + 2;
-        for (Map.Entry<String, Double> n : p.needs().entrySet()) {
+        for (Map.Entry<String, Double> n : new java.util.TreeMap<>(p.needs()).entrySet()) {
             g.drawString(font, n.getKey(), x, ny, TEXT);
             bar(g, x + 70, ny + 2, w / 2 - 90, n.getValue());
             ny += 10;
@@ -512,8 +520,13 @@ public class ColonyScreen extends Screen {
 
     private void research(GuiGraphics g, int y, int mx, int my) {
         rows.clear();
-        g.drawString(font, Component.translatable("ringrealms.screen.research_intro"), left + 8, y, DIM);
-        y += 12;
+        boolean creative = minecraft != null && minecraft.player != null && minecraft.player.isCreative();
+        for (var line : font.split(Component.translatable(creative ? "ringrealms.screen.research_intro_creative"
+                : "ringrealms.screen.research_intro"), w - 16)) {
+            g.drawString(font, line, left + 8, y, creative ? GOLD : DIM);
+            y += 10;
+        }
+        y += 2;
         List<ColonyView.Project> ps = view.lists().research();
         int rowsFit = (top + h - 40 - y) / 11;
         scroll = Math.max(0, Math.min(scroll, Math.max(0, ps.size() - rowsFit)));
@@ -626,7 +639,8 @@ public class ColonyScreen extends Screen {
 
     /** What happened lately in the colony ({@link JournalPanel}); the mouse wheel scrolls it. */
     private void journal(GuiGraphics g, int y) {
-        int total = JournalPanel.render(g, font, left + 8, y, w - 16, top + h - 8 - y, view.journal(), scroll);
+        // stop above the bottom row (Refresh), so a long line never runs under it
+        int total = JournalPanel.render(g, font, left + 8, y, w - 16, top + h - 26 - y, view.journal(), scroll);
         scroll = Math.min(scroll, Math.max(0, total - 1));
     }
 
@@ -786,9 +800,11 @@ public class ColonyScreen extends Screen {
         }
         int hx = half();
         int rw = left + w - 8 - hx;
-        g.drawString(font, Component.translatable("ringrealms.caravan.form_title"), hx, y, GOLD);
-        g.drawString(font, Component.translatable("ringrealms.caravan.animals", animals, cv.packAnimals()),
-                hx + rw - 42, y, DIM);
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("ringrealms.caravan.form_title").getString(),
+                rw), hx, y, GOLD);
+        // the pack animals picked, between the - and + buttons
+        String count = Component.translatable("ringrealms.caravan.animals", animals, cv.packAnimals()).getString();
+        g.drawString(font, count, hx + rw - 30 - font.width(count) / 2, top + 44, DIM);
         int cy = top + 60;
         for (ColonyView.Candidate c : cv.candidates()) {
             if (cy > top + h - 96) {

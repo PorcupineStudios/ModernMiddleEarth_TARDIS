@@ -161,6 +161,13 @@ under a minute; add `-PwithCreate` to load Create and test its patch). CI runs t
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.
 
+## Looking at the screens
+`client/DevScript` drives a client from a script (`-Dringrealms.devscript=<file in run/>`), like LOTR's: make a flat
+world with `:ringrealms:runServer`, copy it to `run/saves/ui` with cheats on, add a data pack with fast immigration if
+wanted, then `xvfb-run ./gradlew :ringrealms:runClient -PquickPlay=ui -PwindowSize=1280x720` (GUI scale 3, the
+tightest common layout). `devscripts/ui_shots.txt` founds a colony, builds a house and shoots every colony screen
+page, the plaque and plan screens and the colonist card. First run 2026-12-11 (12 layout bugs found and fixed).
+
 ## Not verified yet
 - The Create schematic hookup (`sim/Schematics`): its component ids were checked against Create 6.0.10's jar
   (2026-12-03), but no schematic has been ordered in a game. Blueprints from `structure:<id>` and `file:<path>` are
@@ -168,12 +175,10 @@ matrix entry. Tests set `Defs.overrideSettings` (hall gap
 - A machine post wired to a real Create clutch: the post's signal is tested, the clutch is Create's own behaviour.
 - Barks over heads, sitting (its render offset) and the Journal tab have not been seen in a client: what is said,
   the seat claims and the journal are GameTested, the drawing is not.
-- The colony screen's sidebar, the Buildings page, the plaque screen's fix lines, the plan screen and the plan
-  panel over the game (`PlanHud`), and the red sparks have not been seen in a client (built 2026-12-08); their content
-  is GameTested. A fence gap's position is found by the same walk as a room's but has no GameTest (the test field
+- Seen in a headless client at 1280x720 on 2026-12-11 (`devscripts/ui_shots.txt`): every colony screen page, the
+  People page's applicants with Welcome / Turn away, the plaque screen (types and a registered House), the plan
+  screen and the colonist card's tabs. Not yet seen: the plan panel over the game (`PlanHud`) and the red sparks. A fence gap's position is found by the same walk as a room's but has no GameTest (the test field
   has no bounded ground for the fill to give up on).
-- The People page's applicant rows and Welcome / Turn away links (2026-12-11) have not been seen in a client; the
-  actions and joining are GameTested (`NewcomerTests`).
 - The plaque labels, problem marks and colony key have not been seen in a client: the labels' content and auto-measure are GameTested, the drawing is not.
 - The colonist screen was opened and every tab screenshotted in a headless client (2026-12-04). The other screens (colony, plaque, drag-and-drop rule editor) and the renderer have not been opened in a client; the
   editor's tree edits are unit-tested (`RuleTreeEditTest`), the plaque's controls GameTested (`PlaqueTests`).

@@ -84,12 +84,15 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
      * @param seatSearch how far from its room's middle a body looks for a free seat
      * @param chatRadius off work, a body without a seat finds someone off work this near to talk to
      * @param feastEveryDays with the Festivals policy, every this many days the free hours are a feast at the Hall
+     * @param maxSpeakers at most this many bodies of a colony speak in one round (a crowd at the Hall doesn't all talk
+     *     at once); one greeting answers for everyone within {@code greetRadius}
      */
     public record Life(int journalKeep, int journalRepeatTicks, int barkTicks,
             int barkRadius, double barkChance, int barkCooldown, int barkShowTicks, int greetRadius, int greetCooldown,
-            int reactRadius, double sadSpeed, double happySpeed, int seatSearch, int chatRadius, int feastEveryDays) {
+            int reactRadius, double sadSpeed, double happySpeed, int seatSearch, int chatRadius, int feastEveryDays,
+            int maxSpeakers) {
         public static final Life DEFAULT = new Life(100, 24000, 100, 12, 0.08, 1200,
-                80, 6, 6000, 24, 0.6, 1.15, 12, 16, 7);
+                80, 6, 6000, 24, 0.6, 1.15, 12, 16, 7, 2);
         public static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("journal_keep", DEFAULT.journalKeep).forGetter(Life::journalKeep),
                 Codec.INT.optionalFieldOf("journal_repeat_ticks", DEFAULT.journalRepeatTicks)
@@ -106,7 +109,8 @@ public record Settings(Sim sim, Food food, Mood mood, Immigration immigration, W
                 Codec.DOUBLE.optionalFieldOf("happy_speed", DEFAULT.happySpeed).forGetter(Life::happySpeed),
                 Codec.INT.optionalFieldOf("seat_search", DEFAULT.seatSearch).forGetter(Life::seatSearch),
                 Codec.INT.optionalFieldOf("chat_radius", DEFAULT.chatRadius).forGetter(Life::chatRadius),
-                Codec.INT.optionalFieldOf("feast_every_days", DEFAULT.feastEveryDays).forGetter(Life::feastEveryDays))
+                Codec.INT.optionalFieldOf("feast_every_days", DEFAULT.feastEveryDays).forGetter(Life::feastEveryDays),
+                Codec.INT.optionalFieldOf("max_speakers", DEFAULT.maxSpeakers).forGetter(Life::maxSpeakers))
                 .apply(i, Life::new));
     }
 
