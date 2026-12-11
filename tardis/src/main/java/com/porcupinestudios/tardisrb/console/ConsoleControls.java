@@ -298,7 +298,8 @@ public final class ConsoleControls {
             return Optional.empty();
         }
         Optional<TardisRecord> tardis = Interiors.at(level, pos);
-        if (tardis.isEmpty() || !tardis.get().isCrew(player.getUUID())) {
+        if (tardis.isEmpty() || !com.porcupinestudios.tardisrb.core.Crew.allowed(player.server, tardis.get(), player,
+                com.porcupinestudios.tardisrb.core.Crew.CONTROLS)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.console.dead", "The console stays dark"));
         }
         // the controls are within the console's radius of its block

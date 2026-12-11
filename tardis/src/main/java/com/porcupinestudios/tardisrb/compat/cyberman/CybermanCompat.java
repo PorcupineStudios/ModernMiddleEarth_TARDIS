@@ -27,6 +27,7 @@ public final class CybermanCompat {
             CybermanShell.register();
             CybermanSpace.register();
             CybermanLink.register();
+            CybermanCrew.register();
             CybermanConsole.register();
             com.porcupinestudios.tardisrb.console.Chameleon.addCircuit(new CybermanChameleon());
             CybermanCrashSite.register();

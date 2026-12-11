@@ -172,7 +172,11 @@ public final class CybermanLink {
     static void sync(MinecraftServer server) {
         for (TardisRecord r : List.copyOf(TardisManager.get(server).all())) {
             Optional<TardisSavedData.Machine> m = machine(server, r);
-            m.ifPresent(x -> holdDestination(server, x));
+            m.ifPresent(x -> {
+                holdDestination(server, x);
+                CybermanCrew.sync(r, x);
+                CybermanHull.sync(server, r, x);
+            });
             Optional<GlobalPos> at = m.flatMap(CybermanLink::landed);
             if (at.isEmpty() || r.location().equals(at)) {
                 continue;

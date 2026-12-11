@@ -487,6 +487,60 @@ public final class CybermanTests {
                 }).thenSucceed();
     }
 
+    /**
+     * Kayla 2026-12-11, "continue meshing the mods together": their companions are our crew, with their permissions
+     * deciding what each may do (our repair and rooms rights are permissions on their companion screen).
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void theirCompanionsAreOurCrew(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        ServerPlayer friend = TimeTravelTests.mockPlayer(helper);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(owner));
+        TardisSavedData.Machine m = CybermanLink.machine(server, t).orElseThrow();
+        helper.assertTrue(com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, owner,
+                com.porcupinestudios.tardisrb.core.Crew.ROOMS), "the owner can't rebuild rooms");
+        helper.assertFalse(com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
+                com.porcupinestudios.tardisrb.core.Crew.CONTROLS) && !com.porcupinestudios.tardisrb.progression
+                .Overrides.op(Optional.of(friend)), "a stranger may use the console");
+        m.companions.put(friend.getUUID(), new java.util.HashSet<>(java.util.Set.of(
+                com.sapphic.zetaverse.cybus.mod.tardis.TardisCompanionPermissions.CONTROLS.toString())));
+        CybermanLink.sync(server);
+        helper.assertTrue(t.isCrew(friend.getUUID()), "their companion isn't our crew");
+        boolean op = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(friend));
+        helper.assertTrue(com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
+                com.porcupinestudios.tardisrb.core.Crew.CONTROLS), "their controls permission doesn't open our console");
+        helper.assertTrue(op || !com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
+                com.porcupinestudios.tardisrb.core.Crew.REPAIR), "a companion without our repair permission may repair");
+        helper.assertTrue(com.sapphic.zetaverse.cybus.mod.tardis.TardisCompanionPermissions.exists(
+                com.porcupinestudios.tardisrb.core.Crew.REPAIR), "our repair permission isn't on their screen");
+        m.companions.remove(friend.getUUID());
+        CybermanLink.sync(server);
+        helper.assertFalse(t.isCrew(friend.getUUID()), "a companion they dropped is still our crew");
+        server.getPlayerList().remove(owner);
+        server.getPlayerList().remove(friend);
+        helper.succeed();
+    }
+
+    /** One hull: their hull and our health are one share, whichever side changes it. */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void theirHullIsOurHealth(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.empty());
+        TardisSavedData.Machine m = CybermanLink.machine(server, t).orElseThrow();
+        CybermanLink.sync(server);
+        double max = com.porcupinestudios.tardisrb.progression.Health.max(t);
+        m.procedure.hull = 50;
+        CybermanLink.sync(server);
+        helper.assertTrue(Math.abs(com.porcupinestudios.tardisrb.progression.Health.get(t) - max / 2) < 1e-6,
+                "their hull at 50 didn't set our health to half: " + com.porcupinestudios.tardisrb.progression
+                        .Health.get(t) + " of " + max);
+        com.porcupinestudios.tardisrb.progression.Health.set(t, max * 0.3);
+        CybermanLink.sync(server);
+        helper.assertTrue(m.procedure.hull == 30, "our health at 30% didn't set their hull: " + m.procedure.hull);
+        helper.succeed();
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

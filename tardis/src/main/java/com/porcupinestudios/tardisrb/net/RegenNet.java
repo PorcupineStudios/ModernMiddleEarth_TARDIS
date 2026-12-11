@@ -56,7 +56,8 @@ public final class RegenNet {
     }
 
     private static Optional<TardisRecord> mine(ServerPlayer player) {
-        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> t.isCrew(player.getUUID()));
+        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> com.porcupinestudios.tardisrb.core.Crew.allowed(
+                player.server, t, player, com.porcupinestudios.tardisrb.core.Crew.ROOMS));
     }
 
     /** Why a player can't use the Regenerator here, if they can't. */

@@ -157,9 +157,18 @@ one is the main machine later is one switch, not a rewrite.
    - **Chameleon circuit** (Kayla 2026-12-11): the Outside station's chameleon dial, reset button and lever pick and
      put on one of their exteriors (their XP unlock); notes in `tardis/docs/console.md`. PR 246 is merged into this
      branch for its console spacing.
+   - **Crew and hull** (Kayla 2026-12-11: "continue meshing the mods together"): their companions are our crew
+     (`CybermanCrew`): our record's owner and crew follow their owner and companion list each second, and our rights
+     (`core/Crew`: console, repair, rooms) ask their permissions, the console their "Operate TARDIS controls", repair
+     and rooms two permissions of ours added to their companion screen. One hull (`CybermanHull`): their 0-100 hull
+     and our health are one share; whichever changed since the last look sets the other. Tests
+     `theirCompanionsAreOurCrew`, `theirHullIsOurHealth`; 109/109 pass.
    - GameTests: `everyBoxIsTheirsWithOurRoomThatRegenerates`, `theirFlightGoesThroughOurVortex`,
      `theirFlyingBoxGoesUpIntoSpace`, `ourYokeFliesTheirBoxByHand`, `ourChameleonCircuitChangesTheirExterior`;
      107/107 pass with 246 merged in.
+   - Not yet: while their box flies, our record still holds where it took off (the monitor says "landed"); the
+     `TardisHost` interface of the bridge section is not built (each concern has its own hook instead: `Exteriors.Shell`,
+     `Doors.Host`, `Interiors.addHome`, `Crew.Judge`, `Chameleon.Circuit`, `SpaceTravel.Carrier`).
    - Not yet / untested: nothing seen in a client (their model on our loose box, door facing, space with a real
      client); our loose box (free flight) doesn't go up into space yet (piloting needs the camera carried too);
      exterior looks from repairs don't change their model; `Protection` still compares against the tuning's room;

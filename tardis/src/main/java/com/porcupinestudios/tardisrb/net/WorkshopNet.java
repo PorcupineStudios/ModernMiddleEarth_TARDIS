@@ -83,7 +83,8 @@ public final class WorkshopNet {
     }
 
     private static Optional<TardisRecord> mine(ServerPlayer player) {
-        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> t.isCrew(player.getUUID()));
+        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> com.porcupinestudios.tardisrb.core.Crew.allowed(
+                player.server, t, player, com.porcupinestudios.tardisrb.core.Crew.REPAIR));
     }
 
     /**

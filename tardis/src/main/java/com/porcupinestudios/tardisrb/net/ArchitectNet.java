@@ -75,7 +75,8 @@ public final class ArchitectNet {
     }
 
     private static Optional<TardisRecord> mine(ServerPlayer player) {
-        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> t.isCrew(player.getUUID()));
+        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> com.porcupinestudios.tardisrb.core.Crew.allowed(
+                player.server, t, player, com.porcupinestudios.tardisrb.core.Crew.ROOMS));
     }
 
     /** Opens the Architect for a crew member standing in their TARDIS (or says why it can't). */

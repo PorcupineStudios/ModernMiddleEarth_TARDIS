@@ -68,7 +68,8 @@ public final class ConsoleBlock extends Block implements EntityBlock {
         }
         if (player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
             var tardis = Interiors.at(sl, pos);
-            if (tardis.isEmpty() || !tardis.get().isCrew(sp.getUUID())) {
+            if (tardis.isEmpty() || !com.porcupinestudios.tardisrb.core.Crew.allowed(sl.getServer(), tardis.get(), sp,
+                    com.porcupinestudios.tardisrb.core.Crew.CONTROLS)) {
                 sp.displayClientMessage(Component.translatableWithFallback("tardis_rb.console.dead",
                         "The console stays dark"), true);
             } else if (level.getBlockEntity(pos) instanceof ConsoleBlockEntity console) {
