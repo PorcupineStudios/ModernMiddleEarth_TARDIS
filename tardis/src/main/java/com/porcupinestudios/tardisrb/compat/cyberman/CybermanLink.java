@@ -2,7 +2,11 @@ package com.porcupinestudios.tardisrb.compat.cyberman;
 
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.block.ConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.interior.Interiors;
+import com.porcupinestudios.tardisrb.time.PastWorlds;
+import com.porcupinestudios.tardisrb.time.TimeTravel;
+import java.util.List;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisDimensions;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisMaterialisation;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisSavedData;
@@ -13,6 +17,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -26,11 +31,14 @@ public final class CybermanLink {
 
     static final String MODULE = "cybermanmod";
     private static final String MACHINE = "machine";
+    private static final String CONSOLE = "console";
 
     private CybermanLink() {}
 
     static void register() {
         Interiors.addLocator(CybermanLink::at);
+        TimeTravel.addConsoleLocator(CybermanLink::console);
+        PastWorlds.addTimeless(TardisDimensions::isInterior); // their interiors have no past, like ours
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (e.getServer().getTickCount() % 20 == 0) {
                 sync(e.getServer());
@@ -75,15 +83,60 @@ public final class CybermanLink {
         return Optional.empty();
     }
 
-    /** Copies where each linked box has landed into its record (their flight moves it; ours never does). */
+    /**
+     * Copies where each linked box has landed into its record (their flight moves it; ours never does). A box that
+     * landed somewhere new has arrived: everyone in its interior goes to the moment our console aimed at, as after our
+     * own flights ({@link TimeTravel#arrive}).
+     */
     static void sync(MinecraftServer server) {
-        for (TardisRecord r : TardisManager.get(server).all()) {
-            machine(server, r).flatMap(CybermanLink::landed).ifPresent(at -> {
-                if (!r.location().equals(Optional.of(at))) {
-                    r.setLocation(Optional.of(at));
-                }
-            });
+        for (TardisRecord r : List.copyOf(TardisManager.get(server).all())) {
+            Optional<TardisSavedData.Machine> m = machine(server, r);
+            m.ifPresent(x -> holdDestination(server, x));
+            Optional<GlobalPos> at = m.flatMap(CybermanLink::landed);
+            if (at.isEmpty() || r.location().equals(at)) {
+                continue;
+            }
+            boolean moved = r.location().isPresent();
+            r.setLocation(at);
+            if (moved) {
+                ServerLevel inside = server.getLevel(m.get().interiorDimension);
+                List<ServerPlayer> aboard = inside == null ? List.of() : List.copyOf(inside.players());
+                TimeTravel.arrive(server, r, aboard);
+            }
         }
+    }
+
+    /** A past their box is setting off for or flying to stays open though nobody stands in it yet. */
+    static void holdDestination(MinecraftServer server, TardisSavedData.Machine m) {
+        boolean underWay = m.travelling() || m.procedure.active;
+        for (var key : new net.minecraft.resources.ResourceKey<?>[] {m.selectedDimension, m.targetDimension}) {
+            if (underWay && key != null) {
+                @SuppressWarnings("unchecked")
+                var level = (net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>) key;
+                if (PastWorlds.isPast(level)) {
+                    PastWorlds.hold(level, TimeTravel.now(server) + 200);
+                }
+            }
+        }
+    }
+
+    /** Remembers where our console stands in their interior (time travel reads its time controls). */
+    static void rememberConsole(TardisRecord tardis, BlockPos pos) {
+        CompoundTag tag = tardis.moduleData(MODULE);
+        if (!tag.contains(CONSOLE) || tag.getLong(CONSOLE) != pos.asLong()) {
+            tag.putLong(CONSOLE, pos.asLong());
+            tardis.setModuleData(MODULE, tag);
+        }
+    }
+
+    private static Optional<ConsoleBlockEntity> console(MinecraftServer server, TardisRecord tardis) {
+        CompoundTag tag = tardis.moduleData(MODULE);
+        if (!tag.contains(CONSOLE)) {
+            return Optional.empty();
+        }
+        return machine(server, tardis).map(m -> server.getLevel(m.interiorDimension))
+                .map(level -> level.getBlockEntity(BlockPos.of(tag.getLong(CONSOLE))))
+                .filter(ConsoleBlockEntity.class::isInstance).map(ConsoleBlockEntity.class::cast);
     }
 
     private static Optional<GlobalPos> landed(TardisSavedData.Machine m) {

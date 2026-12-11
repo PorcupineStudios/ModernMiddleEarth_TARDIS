@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.CustomPortalGeneration;
+import qouteall.q_misc_util.dimension.DimIntIdMap;
 import qouteall.q_misc_util.dimension.DimensionIntId;
 
 /**
@@ -20,6 +21,19 @@ public final class PastDimensions {
     private PastDimensions() {}
 
     public static void changed(MinecraftServer server) {
+        // IP 6.0.7's DimIntIdMap.removeUnused removes from the map it is iterating, which breaks fastutil's iterator
+        // when more than one dimension went away (crashed the server 2026-12-11 once The Cyberman Mod had unloaded
+        // TARDIS interiors and a past then closed). Take the gone ones out first, so it finds nothing to remove.
+        DimIntIdMap map = DimensionIntId.getServerMap(server);
+        java.util.Set<ResourceKey<Level>> live = new java.util.HashSet<>(server.levelKeys());
+        live.add(Level.OVERWORLD);
+        live.add(Level.NETHER);
+        live.add(Level.END);
+        for (ResourceKey<Level> key : List.copyOf(map.getDimIdSet())) {
+            if (!live.contains(key)) {
+                map.remove(key);
+            }
+        }
         DimensionIntId.onServerDimensionChanged(server);
     }
 

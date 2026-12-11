@@ -96,9 +96,23 @@ one is the main machine later is one switch, not a rewrite.
    instead of doing their own job (handbrake, phase lever, thrusters, land, relative, randomiser; the take-off lever is
    the throttle), and the console says which of ours come next. The door control works their door; phase, thrusters
    and piloting are refused. GameTest `CybermanTests.ourConsoleStartsTheirFlight`: our lever starts their checklist,
-   our controls finish it, their TARDIS takes off. Not yet: landing (their landing checklist is pressed the same
-   way, untested), time travel and fuel costs on their flights, our exterior windows in their interior (they look out
-   of where the record says the box stands, drawn as our police box's windows).
+   our controls finish it, their TARDIS takes off. Found while testing: with none of their buttons in the room their
+   checklists shrink to the throttle alone (their `definition` fills from the console profile's buttons, and our room
+   has none), so today a flight is our take-off lever to leave and again, when their landing checks come up, to land;
+   the regulator roles only come into play once the interior's `flight_profile` lists buttons.
+   **Landing and time travel** (built 2026-12-11, Kayla: "ignore fuel for now, focus on landing and time travel"):
+   at take-off the moment our time controls aim at is fixed (`TimeTravel.fixTarget`) and their destination becomes that
+   moment's past world (`TimeTravel.landingLevel`), held open while their box is under way (`PastWorlds.hold`, from
+   `CybermanLink.holdDestination`). When their box lands somewhere new, `CybermanLink.sync` calls the new
+   `TimeTravel.arrive` with everyone in their interior, as our own flights do. Their interiors are timeless
+   (`PastWorlds.addTimeless`), and `TimeTravel.console` finds our console in their interior (`addConsoleLocator`,
+   remembered on the first click). GameTest `CybermanTests.theirTardisLandsInThePast`: aimed at the world's first
+   moment, it takes off, lands in that past, and the pilot aboard is in that moment.
+   Also fixed on the way: Immersive Portals 6.0.7 renumbers dimensions by removing from the map it iterates, which
+   crashed the server when their interiors had unloaded and a past then closed; `compat/immportals/PastDimensions`
+   now takes gone dimensions out first.
+   Not yet: fuel (Kayla: later), our exterior windows in their interior (they look out of where the record says the
+   box stands, drawn as our police box's windows).
 4. Retire our exterior, door and flight code once theirs covers the pack (one card per system, with Kayla).
 
 ## Risks

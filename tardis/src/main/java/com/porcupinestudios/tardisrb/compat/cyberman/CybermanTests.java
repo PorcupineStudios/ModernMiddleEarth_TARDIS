@@ -20,6 +20,14 @@ import com.sapphic.zetaverse.cybus.mod.api.flight.TardisFlightEvents;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisFlightProcedure;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import com.porcupinestudios.tardisrb.gametest.TimeTravelTests;
+import com.porcupinestudios.tardisrb.progression.TardisContent;
+import com.porcupinestudios.tardisrb.time.PastWorlds;
+import com.porcupinestudios.tardisrb.time.TimeTravel;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisMaterialisation;
+import java.util.OptionalLong;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -120,4 +128,89 @@ public final class CybermanTests {
                 + m.procedure.active + ", phase=" + m.phase + ")");
         helper.succeed();
     }
+
+    /**
+     * Landing and time travel done-when: our console aims their TARDIS at the world's first moment; it takes off, their
+     * landing checklist is worked through with our controls, it lands in that moment's past, and the player aboard is
+     * then in that moment.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 1200)
+    public static void theirTardisLandsInThePast(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        long wait = Math.max(2, TardisContent.tuning().timeTravel().presentWithin() + 10 - TimeTravel.now(server));
+        Trip[] trip = {null};
+        int[] presses = {0};
+        // registered up front: a test's tick callbacks can't be added from inside one
+        helper.onEachTick(() -> {
+            Trip t = trip[0];
+            if (t == null) {
+                return;
+            }
+            TardisSavedData.Machine m = t.machine();
+            if (m.procedure.active && !m.procedure.complete && m.procedure.event != null && presses[0] < 40) {
+                TardisFlightEvents.Definition def = TardisFlightProcedure.definition(t.inside(), m, m.procedure.event);
+                if (def != null && !m.procedure.pending(def).isEmpty()) {
+                    ResourceLocation role = m.procedure.pending(def).getFirst();
+                    ResourceLocation ours = role.getPath().equals("flight_throttle_lever")
+                            ? TardisRB.id("demat_lever") : CybermanConsole.ourControl(role).orElse(null);
+                    if (ours != null) {
+                        presses[0]++;
+                        Component said = CybermanConsole.use(server, t.record(), t.console(), ours,
+                                ours.getPath().equals("demat_lever") ? "jump" : "none", Optional.of(t.pilot()))
+                                .orElse(Component.empty());
+                        TardisRB.LOG.info("[cyberman test] pressed {} as {}: {} (event {}, preparing {}, phase {})",
+                                ours, role, said.getString(), m.procedure.event, m.procedure.preparing, m.phase);
+                    }
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            Trip t = trip[0];
+            helper.assertTrue(t != null, "not set off yet");
+            TardisSavedData.Machine m = t.machine();
+            helper.assertTrue(m.phase == TardisMaterialisation.Phase.LANDED && t.past().equals(m.dimension),
+                    "not landed in the past yet: " + m.phase + " in " + m.dimension.location() + ", procedure "
+                            + m.procedure.event + " landing=" + m.procedure.landing + " presses=" + presses[0]);
+            OptionalLong when = TimeTravel.timeOf(t.pilot());
+            helper.assertTrue(when.isPresent(), "the pilot is still in the present");
+            helper.assertTrue(t.record().location().map(g -> g.dimension().equals(t.past())).orElse(false),
+                    "our record doesn't know it landed in the past");
+            TimeTravel.home(t.pilot());
+            server.getPlayerList().remove(t.pilot());
+        });
+        helper.runAfterDelay(wait, () -> {
+            ServerPlayer pilot = TimeTravelTests.mockPlayer(helper);
+            BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+            TardisSavedData.Machine m;
+            try {
+                m = TardisService.create(level, pos, pilot.getUUID(), 0F, TardisRB.id("create_console_room"));
+            } catch (Exception e) {
+                server.getPlayerList().remove(pilot);
+                helper.fail("their TARDIS did not grow our room: " + e.getMessage());
+                return;
+            }
+            ServerLevel inside = TardisDimensions.load(server, m);
+            BlockPos consolePos = m.origin.offset(15, 7, 15);
+            TardisRecord record = Interiors.at(inside, consolePos).orElseThrow();
+            record.passMilestone(TardisRB.id("vortex_drive")); // opens tardis_rb:time_travel
+            ConsoleBlockEntity console = (ConsoleBlockEntity) inside.getBlockEntity(consolePos);
+            console.setHandbrake(false);
+            console.setState("time_from", 1); // from the beginning of time, nothing added: the world's first moment
+            pilot.teleportTo(inside, m.origin.getX() + 15.5, m.origin.getY() + 7, m.origin.getZ() + 20.5, 180F, 0F);
+            CybermanConsole.use(server, record, console, TardisRB.id("demat_lever"), "jump", Optional.of(pilot));
+            if (!PastWorlds.isPast(m.selectedDimension)) {
+                server.getPlayerList().remove(pilot);
+                helper.fail("not aimed at a past: " + m.selectedDimension);
+                return;
+            }
+            trip[0] = new Trip(m, inside, record, console, pilot, m.selectedDimension);
+        });
+    }
+
+    private record Trip(TardisSavedData.Machine machine, ServerLevel inside, TardisRecord record,
+            ConsoleBlockEntity console, ServerPlayer pilot,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> past) {}
 }

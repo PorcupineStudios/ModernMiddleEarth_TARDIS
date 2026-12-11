@@ -6,6 +6,8 @@ import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.ConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.time.TimeTravel;
+import java.util.OptionalLong;
 import com.sapphic.zetaverse.cybus.mod.api.flight.TardisFlightEvents;
 import com.sapphic.zetaverse.cybus.mod.tardis.FlightProcedure;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisDimensions;
@@ -66,6 +68,7 @@ final class CybermanConsole {
             return Optional.empty();
         }
         TardisSavedData.Machine m = found.get();
+        CybermanLink.rememberConsole(tardis, console.getBlockPos());
         FlightProcedure f = m.procedure;
         boolean checklist = f.active && !f.complete && f.event != null;
         ResourceLocation role = TAKE_OFF.contains(action) ? throttleId()
@@ -112,7 +115,11 @@ final class CybermanConsole {
         if (to == null || TardisDimensions.isInterior(aim.get().dimension())) {
             return Component.translatableWithFallback("tardis_rb.cyberman.no_world", "That world can't be reached");
         }
-        m.selectedDimension = aim.get().dimension();
+        // time travel: the moment our time controls aim at is fixed now; their box lands in that moment's past world
+        // (or the present when they aim at it), and the crew follow on arrival (CybermanLink.sync)
+        TimeTravel.fixTarget(server, tardis);
+        to = TimeTravel.landingLevel(server, tardis, to, OptionalLong.empty());
+        m.selectedDimension = to.dimension();
         m.selectedPos = aim.get().pos().immutable();
         m.selectedHeading = aim.get().facing().map(d -> d.toYRot()).orElse(m.heading);
         ServerLevel inside = server.getLevel(m.interiorDimension);
@@ -126,6 +133,7 @@ final class CybermanConsole {
         m.procedure.preparing = true;
         m.procedure.start(def);
         TardisSavedData.get(server).setDirty();
+        CybermanLink.holdDestination(server, m);
         return pending(server, m);
     }
 
