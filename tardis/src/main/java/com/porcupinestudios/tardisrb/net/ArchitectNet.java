@@ -122,14 +122,20 @@ public final class ArchitectNet {
         for (int i = 0; i + 1 < p.tiles().size(); i += 2) {
             tiles.add(new Cell(p.tiles().get(i), p.tiles().get(i + 1)));
         }
-        ServerLevel level = sp.serverLevel();
-        return Architect.apply(level, Interiors.origin(t.plot()), t, new Architect.Proposal(spots, tiles),
+        Optional<Interiors.Home> home = Interiors.home(sp.server, t);
+        if (home.isEmpty()) {
+            return new Repairs.Outcome(Optional.of(Component.translatableWithFallback("tardis_rb.room.no_interior",
+                    "The interior can't be reached")));
+        }
+        return Architect.apply(home.get().level(), home.get().origin(), t, new Architect.Proposal(spots, tiles),
                 Optional.of(sp));
     }
 
     /** The grid as it stands for a TARDIS, and the rooms that can be bought. */
     public static View view(ServerLevel level, TardisRecord t, String message) {
-        Architect.Scene s = Architect.scene(level, Interiors.origin(t.plot()), t);
+        Optional<Interiors.Home> home = Interiors.home(level.getServer(), t);
+        Architect.Scene s = Architect.scene(home.map(Interiors.Home::level).orElse(level),
+                home.map(Interiors.Home::origin).orElse(Interiors.origin(t.plot())), t);
         Grid.Geo g = s.geo();
         List<Integer> reserved = new ArrayList<>();
         s.reserved().forEach(c -> {

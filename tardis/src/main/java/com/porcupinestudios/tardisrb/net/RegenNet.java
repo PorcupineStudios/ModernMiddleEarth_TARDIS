@@ -91,7 +91,14 @@ public final class RegenNet {
         }
         TardisRecord t = mine(player).orElseThrow();
         RegenTuning r = TardisContent.tuning().interior().regenerator();
-        Optional<Component> problem = Regenerator.start(player.serverLevel(), Interiors.origin(t.plot()), t, mode,
+        Optional<Interiors.Home> home = Interiors.home(player.server, t);
+        if (home.isEmpty()) {
+            Component none = Component.translatableWithFallback("tardis_rb.room.no_interior",
+                    "The interior can't be reached");
+            player.displayClientMessage(none, true);
+            return Optional.of(none);
+        }
+        Optional<Component> problem = Regenerator.start(home.get().level(), home.get().origin(), t, mode,
                 report -> {
                     if (!player.hasDisconnected()) {
                         PacketDistributor.sendToPlayer(player, state(t, report));

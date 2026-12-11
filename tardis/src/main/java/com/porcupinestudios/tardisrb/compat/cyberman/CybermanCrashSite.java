@@ -36,19 +36,7 @@ final class CybermanCrashSite {
     }
 
     static boolean place(ServerLevel level, BlockPos spot, Direction facing, TardisRecord wreck) {
-        level.setBlock(spot, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
-        try {
-            TardisSavedData.Machine m = TardisService.create(level, spot, NOBODY, facing.toYRot(), WRECK_ROOM);
-            CybermanLink.link(wreck, m);
-            TardisRB.LOG.info("[crash site] the wreck is a Cyberman Mod TARDIS ({}) with our wrecked room", m.id);
-            return true;
-        } catch (Exception e) {
-            TardisRB.LOG.error("[crash site] couldn't make the wreck a Cyberman Mod TARDIS; ours lands instead", e);
-            if (level.getBlockState(spot).is(TardisExteriorContent.EXTERIOR_BLOCK.get())) {
-                level.removeBlock(spot, false);
-            }
-            return false;
-        }
+        return CybermanShell.create(level, spot, facing, wreck).isPresent();
     }
 
     /** The first player inside an unclaimed linked TARDIS claims it, ours and theirs. Run each second. */

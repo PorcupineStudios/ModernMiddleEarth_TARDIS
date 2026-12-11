@@ -905,7 +905,7 @@ public final class Vortex {
                 : Flight.hop(server, tardis, target, Optional.of(facing), Optional.empty());
         if (!out.done()) {
             ServerLevel back = server.getLevel(from.dimension());
-            if (back != null && !(back.getBlockState(from.pos()).getBlock() instanceof ExteriorBlock)) {
+            if (back != null && !Exteriors.standsAt(back, from.pos())) {
                 Exteriors.place(back, from.pos(), Direction.from2DDataValue(trip.getInt("from_facing")), tardis.id());
             }
         }

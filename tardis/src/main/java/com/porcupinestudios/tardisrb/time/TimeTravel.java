@@ -224,17 +224,10 @@ public final class TimeTravel extends SavedData {
     private static void onArrived(JumpEvent.Arrived event) {
         TardisRecord tardis = event.tardis();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        Optional<ServerLevel> interior = server == null ? Optional.empty() : Interiors.level(server);
-        if (interior.isEmpty() || tardis.plot() < 0 || console(server, tardis).isEmpty()) {
+        if (server == null || console(server, tardis).isEmpty()) {
             return;
         }
-        List<ServerPlayer> aboard = new ArrayList<>();
-        for (ServerPlayer p : interior.get().players()) {
-            if (Interiors.at(interior.get(), p.blockPosition()).filter(t -> t.id().equals(tardis.id())).isPresent()) {
-                aboard.add(p);
-            }
-        }
-        arrive(server, tardis, aboard);
+        arrive(server, tardis, Interiors.aboard(server, tardis));
     }
 
     /**
@@ -380,12 +373,13 @@ public final class TimeTravel extends SavedData {
                 return found;
             }
         }
-        Optional<ServerLevel> interior = Interiors.level(server);
-        if (interior.isEmpty() || tardis.plot() < 0) {
+        Optional<Interiors.Home> home = Interiors.home(server, tardis);
+        if (home.isEmpty()) {
             return Optional.empty();
         }
-        BlockPos at = Interiors.origin(tardis.plot()).offset(TardisContent.tuning().interior().console());
-        return interior.get().getBlockEntity(at) instanceof ConsoleBlockEntity c ? Optional.of(c) : Optional.empty();
+        BlockPos at = home.get().origin().offset(TardisContent.tuning().interior().console());
+        return home.get().level().getBlockEntity(at) instanceof ConsoleBlockEntity c ? Optional.of(c)
+                : Optional.empty();
     }
 
     /**

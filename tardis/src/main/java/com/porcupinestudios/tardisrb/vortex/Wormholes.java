@@ -440,8 +440,7 @@ public final class Wormholes {
         Flight.Outcome out = Flight.summon(server, tardis, level, Vortex.ground(level, BlockPos.of(h.getLong("aim"))));
         if (!out.done()) {
             ServerLevel back = server.getLevel(from.dimension());
-            if (back != null && !(back.getBlockState(from.pos()).getBlock()
-                    instanceof com.porcupinestudios.tardisrb.block.ExteriorBlock)) {
+            if (back != null && !com.porcupinestudios.tardisrb.block.Exteriors.standsAt(back, from.pos())) {
                 com.porcupinestudios.tardisrb.block.Exteriors.place(back, from.pos(),
                         Direction.from2DDataValue(trip.getInt("from_facing")), tardis.id());
             }

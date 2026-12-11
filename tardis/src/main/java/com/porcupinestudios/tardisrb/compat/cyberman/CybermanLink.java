@@ -1,5 +1,11 @@
 package com.porcupinestudios.tardisrb.compat.cyberman;
 
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisInteriorDefinition;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisInteriors;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisPortals;
+import com.sapphic.zetaverse.cybus.mod.tardis.TardisService;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.block.ConsoleBlockEntity;
@@ -37,6 +43,8 @@ public final class CybermanLink {
 
     static void register() {
         Interiors.addLocator(CybermanLink::at);
+        Interiors.addHome(CybermanLink::home);
+        com.porcupinestudios.tardisrb.door.Doors.addHost(new DoorHost());
         TimeTravel.addConsoleLocator(CybermanLink::console);
         PastWorlds.addTimeless(TardisDimensions::isInterior); // their interiors have no past, like ours
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
@@ -79,6 +87,60 @@ public final class CybermanLink {
         return made;
     }
 
+    /**
+     * Where our room code finds the interior of a linked TARDIS: their interior dimension, with our origin where the
+     * console room's template put it (CybermanInteriors places the template's corner at their machine's origin). Their
+     * own interiors (not ours) have none, so our rooms, Architect and Regenerator leave them alone.
+     */
+    static Optional<Interiors.Home> home(MinecraftServer server, TardisRecord tardis) {
+        Optional<TardisSavedData.Machine> m = machine(server, tardis).filter(x -> x.ready);
+        if (m.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<TardisInteriorDefinition> def = TardisInteriors.find(server.registryAccess(), m.get().interiorId)
+                .filter(d -> d.template().type().equals(CybermanInteriors.TYPE));
+        Optional<StructureTemplate> room = def.flatMap(d -> server.getStructureManager()
+                .get(d.template().resolvedLocation()));
+        if (room.isEmpty()) {
+            return Optional.empty();
+        }
+        ServerLevel level;
+        try {
+            level = TardisDimensions.load(server, m.get());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        BlockPos origin = m.get().origin.subtract(Interiors.offset(room.get()));
+        BlockPos spawn = BlockPos.containing(TardisPortals.arrival(level, m.get()));
+        return Optional.of(new Interiors.Home(level, origin, spawn));
+    }
+
+    /** Their doors, for our code that opens and shuts a TARDIS's doors. */
+    private static final class DoorHost implements com.porcupinestudios.tardisrb.door.Doors.Host {
+        @Override
+        public boolean handles(MinecraftServer server, TardisRecord tardis) {
+            return machine(server, tardis).isPresent();
+        }
+
+        @Override
+        public boolean isOpen(MinecraftServer server, TardisRecord tardis) {
+            return machine(server, tardis).map(m -> m.open).orElse(false);
+        }
+
+        @Override
+        public boolean setOpen(MinecraftServer server, TardisRecord tardis, boolean open) {
+            TardisSavedData.Machine m = machine(server, tardis).orElseThrow();
+            if (m.open == open) {
+                return true;
+            }
+            if (open && (m.travelling() || !m.ready)) {
+                return false;
+            }
+            TardisService.open(server, m, open);
+            return m.open == open;
+        }
+    }
+
     private static Optional<TardisRecord> at(ServerLevel level, BlockPos pos) {
         if (!TardisDimensions.isInterior(level.dimension())) {
             return Optional.empty();
@@ -105,12 +167,12 @@ public final class CybermanLink {
             if (at.isEmpty() || r.location().equals(at)) {
                 continue;
             }
-            boolean moved = r.location().isPresent();
+            Optional<GlobalPos> from = r.location();
             r.setLocation(at);
-            if (moved) {
-                ServerLevel inside = server.getLevel(m.get().interiorDimension);
-                List<ServerPlayer> aboard = inside == null ? List.of() : List.copyOf(inside.players());
-                TimeTravel.arrive(server, r, aboard);
+            if (from.isPresent()) {
+                // their flight landed it: our arrival (time travel, and anything else listening) as after our flights
+                NeoForge.EVENT_BUS.post(new com.porcupinestudios.tardisrb.event.JumpEvent.Arrived(r, from.get(),
+                        at.get()));
             }
         }
     }

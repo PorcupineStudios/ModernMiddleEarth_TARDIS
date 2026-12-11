@@ -42,9 +42,7 @@ public final class TardisSounds {
                 level.playSound(null, outside.pos(), sound.get(), SoundSource.BLOCKS, 3f, 1f);
             }
         }
-        if (tardis.plot() >= 0) {
-            Interiors.level(server).ifPresent(level -> level.playSound(null, Interiors.spawn(tardis), sound.get(),
-                    SoundSource.BLOCKS, 3f, 1f));
-        }
+        Interiors.home(server, tardis).ifPresent(h -> h.level().playSound(null, h.spawn(), sound.get(),
+                SoundSource.BLOCKS, 3f, 1f));
     }
 }

@@ -73,6 +73,64 @@ public final class Interiors {
         return TardisManager.get(level.getServer()).byPlot(plotAt(pos));
     }
 
+    /**
+     * Where a TARDIS's interior is: the level, the origin our room code builds from (the floor in front of the
+     * console) and where a player arrives. One of our plots, or another mod's interior dimension (compat/cyberman:
+     * The Cyberman Mod's, with our console room built in it).
+     */
+    public record Home(ServerLevel level, BlockPos origin, BlockPos spawn) {}
+
+    private static final List<BiFunction<MinecraftServer, TardisRecord, Optional<Home>>> HOMES =
+            new CopyOnWriteArrayList<>();
+
+    /** Lets another mod's TARDIS say where a record's interior is. */
+    public static void addHome(BiFunction<MinecraftServer, TardisRecord, Optional<Home>> finder) {
+        HOMES.add(finder);
+    }
+
+    private static Optional<Home> otherHome(MinecraftServer server, TardisRecord tardis) {
+        for (BiFunction<MinecraftServer, TardisRecord, Optional<Home>> finder : HOMES) {
+            Optional<Home> found = finder.apply(server, tardis);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The interior of {@code tardis} as it stands (empty if it has none yet). */
+    public static Optional<Home> home(MinecraftServer server, TardisRecord tardis) {
+        Optional<Home> other = otherHome(server, tardis);
+        if (other.isPresent() || tardis.plot() < 0) {
+            return other;
+        }
+        return level(server).map(l -> new Home(l, origin(tardis.plot()), spawn(tardis)));
+    }
+
+    /** {@link #home}, building our first console room in a plot if the TARDIS has no interior anywhere yet. */
+    public static Optional<Home> ensureHome(MinecraftServer server, TardisRecord tardis) {
+        Optional<Home> other = otherHome(server, tardis);
+        if (other.isPresent()) {
+            return other;
+        }
+        return ensure(server, tardis) ? home(server, tardis) : Optional.empty();
+    }
+
+    /** Players standing in the interior of {@code tardis}. */
+    public static List<ServerPlayer> aboard(MinecraftServer server, TardisRecord tardis) {
+        Optional<Home> h = home(server, tardis);
+        if (h.isEmpty()) {
+            return List.of();
+        }
+        List<ServerPlayer> out = new java.util.ArrayList<>();
+        for (ServerPlayer p : h.get().level().players()) {
+            if (at(h.get().level(), p.blockPosition()).filter(t -> t.id().equals(tardis.id())).isPresent()) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
     /** Hands out a plot and builds the first console room, once. Returns false if it couldn't be built. */
     public static boolean ensure(MinecraftServer server, TardisRecord tardis) {
         if (tardis.plot() >= 0) {
@@ -154,11 +212,12 @@ public final class Interiors {
     }
 
     public static boolean enter(ServerPlayer player, TardisRecord tardis) {
-        if (!ensure(player.server, tardis)) {
+        Optional<Home> home = ensureHome(player.server, tardis);
+        if (home.isEmpty()) {
             return false;
         }
-        ServerLevel level = level(player.server).orElseThrow();
-        BlockPos at = spawn(tardis);
+        ServerLevel level = home.get().level();
+        BlockPos at = home.get().spawn();
         // the spawn is just inside the main doors, looking at the console
         player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180F, 0F);
         return true;

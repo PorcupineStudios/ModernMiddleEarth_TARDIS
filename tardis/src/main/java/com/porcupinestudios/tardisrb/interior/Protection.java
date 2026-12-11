@@ -84,10 +84,12 @@ public final class Protection {
             return false;
         }
         Optional<TardisRecord> tardis = Interiors.at(level, pos);
-        if (tardis.isEmpty() || tardis.get().plot() < 0) {
+        Optional<Interiors.Home> home = tardis.flatMap(r -> Interiors.home(level.getServer(), r))
+                .filter(h -> h.level() == level);
+        if (home.isEmpty()) {
             return false;
         }
-        return built(level, Interiors.origin(tardis.get().plot()), tardis.get(), pos, block);
+        return built(level, home.get().origin(), tardis.get(), pos, block);
     }
 
     /** {@link #built(ServerLevel, BlockPos, Block)} for the interior of {@code tardis} at {@code origin}. */

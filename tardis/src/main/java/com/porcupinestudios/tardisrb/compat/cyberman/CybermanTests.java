@@ -239,4 +239,11 @@ public final class CybermanTests {
     private record Trip(TardisSavedData.Machine machine, ServerLevel inside, TardisRecord record,
             ConsoleBlockEntity console, ServerPlayer pilot,
             net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> past) {}
+
+    /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
+    public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
+        return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())
+                && m.selectedPos != null && m.selectedPos.getX() == target.getX()
+                && m.selectedPos.getZ() == target.getZ()).isPresent();
+    }
 }

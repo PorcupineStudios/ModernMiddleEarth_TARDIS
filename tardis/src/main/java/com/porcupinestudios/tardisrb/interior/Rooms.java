@@ -89,11 +89,12 @@ public final class Rooms {
         if (blocked.isPresent()) {
             return new Repairs.Outcome(blocked);
         }
-        if (!Interiors.ensure(server, tardis)) {
+        Optional<Interiors.Home> home = Interiors.ensureHome(server, tardis);
+        if (home.isEmpty()) {
             return new Repairs.Outcome(Optional.of(Component.translatableWithFallback("tardis_rb.room.no_interior",
                     "The interior can't be reached")));
         }
-        return add(Interiors.level(server).orElseThrow(), Interiors.origin(tardis.plot()), tardis, id, player);
+        return add(home.get().level(), home.get().origin(), tardis, id, player);
     }
 
     /** Adds a room to an interior whose origin is {@code origin} (game tests build one anywhere). */

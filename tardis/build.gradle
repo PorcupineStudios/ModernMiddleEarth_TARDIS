@@ -38,8 +38,9 @@ def cybermanJar = configurations.detachedConfiguration(
         dependencies.create("maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"))
 cybermanJar.transitive = false
 
+// (all of the jars inside it: Immersive Portals, and GeckoLib, which their block entities extend)
 def unpackCybermanIp = tasks.register('unpackCybermanIp', Copy) {
-    from({ zipTree(cybermanJar.singleFile).matching { include 'META-INF/jarjar/immersive_portals-*.jar' } })
+    from({ zipTree(cybermanJar.singleFile).matching { include 'META-INF/jarjar/*.jar' } })
     into layout.buildDirectory.dir('cyberman-ip')
     eachFile { path = name }
     includeEmptyDirs = false
