@@ -105,3 +105,14 @@ dependencies {
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}"))
     compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
 }
+
+// The Cyberman Mod (optional, Kayla 2026-12-11): tardis_rb is becoming an addon of it, alongside our own TARDIS for now
+// (docs/plans/cyberman-addon.md). It is All Rights Reserved, so it is a private dependency: fetched from Modrinth's maven
+// at build time, never committed, never jar-in-jar, never shipped. Only compat/cyberman may touch its classes. Dev runs
+// load it with -Pcyberman (it brings its own GeckoLib, Cloth Config and Immersive Portals jar-in-jar).
+dependencies {
+    compileOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
+    if (project.hasProperty("cyberman")) {
+        runtimeOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
+    }
+}

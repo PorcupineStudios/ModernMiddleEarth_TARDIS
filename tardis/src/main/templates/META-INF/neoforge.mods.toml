@@ -52,6 +52,14 @@ versionRange = "[2.0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# The Cyberman Mod: optional; when present, compat/cyberman builds on its systems (docs/plans/cyberman-addon.md).
+[[dependencies.${mod_id}]]
+modId = "cybermanmod"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Six-direction gravity: Gravity Changer's mixins, ported (gravity/gc, see its NOTICE).
 [[mixins]]
 config = "tardis_rb.mixins.json"

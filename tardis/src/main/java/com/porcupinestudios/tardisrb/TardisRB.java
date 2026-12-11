@@ -52,6 +52,7 @@ public final class TardisRB {
         DoorNet.register(modBus);
         CrashSite.register();
         CreateCompat.register(modBus);
+        com.porcupinestudios.tardisrb.compat.cyberman.CybermanCompat.register();
         if (net.neoforged.fml.ModList.get().isLoaded("sable")) {
             com.porcupinestudios.tardisrb.compat.sable.ShipOrbits.register();
         }
