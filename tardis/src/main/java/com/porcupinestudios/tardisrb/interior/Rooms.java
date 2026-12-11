@@ -69,6 +69,9 @@ public final class Rooms {
         if (!feature.allowed()) {
             return Optional.of(feature.reason());
         }
+        if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
+            return Optional.empty();                                             // operators and commands
+        }
         if (tardis.roomCount() >= cap(tardis)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.room.cap",
                     "No space for another room (%s of %s); repair the room systems further", tardis.roomCount(),

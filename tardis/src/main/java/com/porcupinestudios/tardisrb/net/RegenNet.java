@@ -95,13 +95,16 @@ public final class RegenNet {
             return Optional.of(Component.translatableWithFallback("tardis_rb.regenerator.no_version",
                     "No interior version %s", version));
         }
-        Optional<Component> problem = Regenerator.start(player.serverLevel(), Interiors.origin(t.plot()), t, mode,
-                to.get(),
+        java.util.function.Supplier<Optional<Component>> go = () -> Regenerator.start(player.serverLevel(),
+                Interiors.origin(t.plot()), t, mode, to.get(),
                 report -> {
                     if (!player.hasDisconnected()) {
                         PacketDistributor.sendToPlayer(player, state(t, report));
                     }
                 });
+        // an operator's run is free, like a command's (Overrides)
+        Optional<Component> problem = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(player))
+                ? com.porcupinestudios.tardisrb.progression.Overrides.asCommand(go) : go.get();
         PacketDistributor.sendToPlayer(player, state(t, false, problem.isEmpty(), problem.map(Component::getString)
                 .orElse(Component.translatableWithFallback("tardis_rb.regenerator.working", "Working...").getString()),
                 -1, 0, List.of()));

@@ -87,16 +87,16 @@ public final class Flight {
         }
         double distance = Math.sqrt(from.pos().distSqr(to.pos()));
         double range = Unlocks.stat(tardis, "range");
-        if (distance > range) {
+        if (distance > range && !com.porcupinestudios.tardisrb.progression.Overrides.free(by)) {
             return Outcome.fail("tardis_rb.hop.range", "Too far: %s blocks, the TARDIS can hop %s",
                     (long) Math.ceil(distance), (long) range);
         }
         JumpEvent.Cost cost = NeoForge.EVENT_BUS.post(new JumpEvent.Cost(tardis, from, to, baseCost(distance)));
-        if (tardis.charge() < cost.charge()) {
+        if (!com.porcupinestudios.tardisrb.progression.Overrides.free(by) && tardis.charge() < cost.charge()) {
             return Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", cost.charge(),
                     tardis.charge());
         }
-        return land(server, tardis, from, level, level, to.pos(), cost.charge(), HOP_HISTORY, facing);
+        return land(server, tardis, from, level, level, to.pos(), com.porcupinestudios.tardisrb.progression.Overrides.free(by) ? 0 : cost.charge(), HOP_HISTORY, facing);
     }
 
     /**
@@ -140,11 +140,11 @@ public final class Flight {
             return Outcome.fail("tardis_rb.jump.missing", "That dimension isn't in this world");
         }
         JumpEvent.Cost cost = NeoForge.EVENT_BUS.post(new JumpEvent.Cost(tardis, from, to, dest.charge()));
-        if (tardis.charge() < cost.charge()) {
+        if (!com.porcupinestudios.tardisrb.progression.Overrides.free(by) && tardis.charge() < cost.charge()) {
             return Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", cost.charge(),
                     tardis.charge());
         }
-        return land(server, tardis, from, fromLevel, planned, to.pos(), cost.charge(), JUMP_HISTORY, facing);
+        return land(server, tardis, from, fromLevel, planned, to.pos(), com.porcupinestudios.tardisrb.progression.Overrides.free(by) ? 0 : cost.charge(), JUMP_HISTORY, facing);
     }
 
     /** Admin {@code /tardis summon}: lands the box near {@code target} in any dimension, free and unchecked. */

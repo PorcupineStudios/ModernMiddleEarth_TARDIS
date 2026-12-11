@@ -154,6 +154,7 @@ public final class Regenerator {
         final List<BlockPos> blockers = new ArrayList<>();
         final LongArrayList built = new LongArrayList();        // scratch cells the fresh build filled
         long cost;
+        final boolean free = com.porcupinestudios.tardisrb.progression.Overrides.inCommand();   // command or operator
 
         Job(ServerLevel level, BlockPos origin, TardisRecord tardis, Mode mode, InteriorVersion to,
                 Consumer<Report> done) {
@@ -231,7 +232,7 @@ public final class Regenerator {
                                 "%s of your blocks are in the way (outlined red): move them, or force it",
                                 blockers.size()));
                         phase = Phase.TIDY;
-                    } else if (cost > 0 && !record.useEnergy(r.energy(), cost)) {
+                    } else if (cost > 0 && !free && !record.useEnergy(r.energy(), cost)) {
                         problem = Optional.of(Component.translatableWithFallback("tardis_rb.regenerator.short",
                                 "Needs %s %s (has %s)", cost, Energy.nameOf(r.energy()), record.energy(r.energy())));
                         phase = Phase.TIDY;

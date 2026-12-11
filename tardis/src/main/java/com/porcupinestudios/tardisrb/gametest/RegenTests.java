@@ -82,6 +82,25 @@ public final class RegenTests {
         helper.succeed();
     }
 
+    /** Kayla 2026-12-10: "make commands and OPs override ALL requirements": a command's run costs nothing. */
+    @GameTest(template = "platform", timeoutTicks = 400)
+    public static void aCommandRegeneratesWithNoEnergy(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 200, -128));
+        TardisRecord t = interior(helper, origin, "Regen command test");
+        var energy = TardisContent.tuning().interior().regenerator().energy();
+        t.useEnergy(energy, t.energy(energy));
+        BlockPos wall = wall(level, origin);
+        level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+        Regenerator.Report poor = Regenerator.runNow(level, origin, t, Regenerator.Mode.REGENERATE, original());
+        helper.assertTrue(!poor.applied(), "ran with no energy");
+        Regenerator.Report r = com.porcupinestudios.tardisrb.progression.Overrides.asCommand(
+                () -> Regenerator.runNow(level, origin, t, Regenerator.Mode.REGENERATE, original()));
+        helper.assertTrue(r.applied(), "a command was refused: " + r.problem().map(c -> c.getString()).orElse(""));
+        helper.assertTrue(!com.porcupinestudios.tardisrb.progression.Overrides.inCommand(), "still in a command");
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", timeoutTicks = 400)
     public static void aPlayerBlockInTheWayStopsItUntilForced(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
