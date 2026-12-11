@@ -39,6 +39,11 @@ public final class Exteriors {
 
         /** The TARDIS whose exterior is at {@code pos} (any block of it). */
         Optional<TardisRecord> tardisAt(ServerLevel level, BlockPos pos);
+
+        /** What a loose box ({@code TardisBody}) is drawn as, for this shell's client side; empty: our police box. */
+        default Optional<String> look(net.minecraft.server.MinecraftServer server, TardisRecord tardis) {
+            return Optional.empty();
+        }
     }
 
     private static Shell shell = new PoliceBox();
@@ -70,6 +75,11 @@ public final class Exteriors {
 
     public static Direction facing(ServerLevel level, BlockPos base) {
         return shell.facing(level, base).or(() -> PoliceBox.facingOf(level, base)).orElse(Direction.NORTH);
+    }
+
+    /** What a loose box of {@code tardis} is drawn as ({@link Shell#look}). */
+    public static Optional<String> look(net.minecraft.server.MinecraftServer server, TardisRecord tardis) {
+        return shell.look(server, tardis);
     }
 
     /** Whether a TARDIS exterior stands at {@code base}. */

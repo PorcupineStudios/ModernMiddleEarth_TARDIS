@@ -174,6 +174,11 @@ final class CybermanShell implements Exteriors.Shell {
                 .map(m -> CybermanLink.record(server, m));
     }
 
+    @Override
+    public Optional<String> look(MinecraftServer server, TardisRecord tardis) {
+        return CybermanLink.machine(server, tardis).map(m -> m.model).map(ResourceLocation::toString);
+    }
+
     private static Optional<TardisExteriorBlockEntity> exterior(ServerLevel level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof TardisExteriorBlockEntity ext ? Optional.of(ext) : Optional.empty();
     }

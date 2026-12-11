@@ -280,6 +280,79 @@ public final class CybermanTests {
         helper.succeed();
     }
 
+    /**
+     * Kayla 2026-12-11: "Use their flight, but allow their flight to be compatible in our vortex". Our lever starts
+     * their take-off; once their box is in flight, the crew member at the lever flies it down our vortex as their
+     * exterior (the loose box draws as their model); our vortex then lands it at the course, which ends their flight
+     * with their rematerialisation there.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 1200)
+    public static void theirFlightGoesThroughOurVortex(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        Trip[] trip = {null};
+        BlockPos[] course = {null};
+        boolean[] seen = {false};
+        helper.onEachTick(() -> {
+            Trip t = trip[0];
+            if (t == null || seen[0] || !com.porcupinestudios.tardisrb.vortex.Vortex.inVortex(t.record())) {
+                return;
+            }
+            var body = com.porcupinestudios.tardisrb.flight.FreeFlight.body(server, t.record());
+            if (body.isPresent() && !body.get().shell().isEmpty()) {
+                helper.assertTrue(body.get().shell().equals(t.machine().model.toString()),
+                        "the box in the vortex isn't drawn as their exterior: " + body.get().shell());
+                helper.assertTrue(t.machine().phase == TardisMaterialisation.Phase.IN_FLIGHT,
+                        "their machine isn't held in flight: " + t.machine().phase);
+                seen[0] = true;
+                com.porcupinestudios.tardisrb.vortex.Vortex.arrive(server, t.record()); // to the end of the tunnel
+            }
+        });
+        helper.succeedWhen(() -> {
+            Trip t = trip[0];
+            helper.assertTrue(t != null && seen[0], "not in the vortex yet: "
+                    + (t == null ? "" : t.machine().phase + " " + t.machine().procedure.event));
+            TardisSavedData.Machine m = t.machine();
+            helper.assertTrue(m.phase == TardisMaterialisation.Phase.LANDED, "not landed yet: " + m.phase);
+            helper.assertTrue(level.getBlockEntity(m.exterior)
+                    instanceof com.sapphic.zetaverse.cybus.mod.tardis.TardisExteriorBlockEntity
+                    && m.exterior.getX() == course[0].getX() && m.exterior.getZ() == course[0].getZ(),
+                    "their box didn't come out at the course " + course[0] + ": " + m.exterior);
+            server.getPlayerList().remove(t.pilot());
+        });
+        ServerPlayer pilot = TimeTravelTests.mockPlayer(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+        TardisSavedData.Machine m;
+        try {
+            m = TardisService.create(level, pos, pilot.getUUID(), 0F, TardisRB.id("create_console_room"));
+        } catch (Exception e) {
+            server.getPlayerList().remove(pilot);
+            throw new AssertionError("their TARDIS did not grow our room: " + e.getMessage(), e);
+        }
+        ServerLevel inside = TardisDimensions.load(server, m);
+        BlockPos consolePos = m.origin.offset(15, 7, 15);
+        TardisRecord record = Interiors.at(inside, consolePos).orElseThrow();
+        com.porcupinestudios.tardisrb.gametest.FlightReady.navigation(server, record);
+        record.addCharge(1000);
+        ConsoleBlockEntity console = (ConsoleBlockEntity) inside.getBlockEntity(consolePos);
+        console.setHandbrake(false);
+        pilot.teleportTo(inside, m.origin.getX() + 15.5, m.origin.getY() + 7, m.origin.getZ() + 20.5, 180F, 0F);
+        CybermanConsole.use(server, record, console, TardisRB.id("demat_lever"), "jump", Optional.of(pilot));
+        helper.assertTrue(m.procedure.active, "their take-off didn't start");
+        course[0] = m.selectedPos;
+        trip[0] = new Trip(m, inside, record, console, pilot, m.selectedDimension);
+        int guard = 0;
+        TardisFlightEvents.Definition def = TardisFlightProcedure.definition(inside, m, m.procedure.event);
+        while (m.procedure.preparing && !m.procedure.pending(def).isEmpty() && guard++ < 10) {
+            ResourceLocation role = m.procedure.pending(def).getFirst();
+            ResourceLocation ours = role.getPath().equals("flight_throttle_lever") ? TardisRB.id("demat_lever")
+                    : CybermanConsole.ourControl(role).orElseThrow();
+            CybermanConsole.use(server, record, console, ours, ours.getPath().equals("demat_lever") ? "jump" : "none",
+                    Optional.of(pilot));
+        }
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

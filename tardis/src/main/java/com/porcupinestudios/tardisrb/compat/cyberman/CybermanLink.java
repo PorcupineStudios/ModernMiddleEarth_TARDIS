@@ -48,6 +48,7 @@ public final class CybermanLink {
         TimeTravel.addConsoleLocator(CybermanLink::console);
         PastWorlds.addTimeless(TardisDimensions::isInterior); // their interiors have no past, like ours
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+            CybermanVortex.tick(e.getServer());
             if (e.getServer().getTickCount() % 20 == 0) {
                 sync(e.getServer());
                 CybermanCrashSite.claim(e.getServer());

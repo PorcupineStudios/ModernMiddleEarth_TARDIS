@@ -134,6 +134,7 @@ final class CybermanConsole {
         m.procedure.start(def);
         TardisSavedData.get(server).setDirty();
         CybermanLink.holdDestination(server, m);
+        CybermanVortex.plan(server, tardis, aim.get(), player);
         return pending(server, m);
     }
 
