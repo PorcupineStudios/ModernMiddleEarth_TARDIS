@@ -2168,7 +2168,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:stone"
+                            "Name": "stormlight_archive:thaylen_marble"
                           }
                         }
                       ]
@@ -2186,7 +2186,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:stone"
+                        "Name": "stormlight_archive:thaylen_marble"
                       }
                     }
                   }

@@ -1,23 +1,38 @@
 {
   "has_precipitation": true,
-  "temperature": 0.2,
+  "temperature": 0.0,
   "downfall": 0.5,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "fog_color": 12898514,
+    "sky_color": 10270412,
+    "water_color": 3960470,
+    "water_fog_color": 1980496,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 10070934,
-    "foliage_color": 10070934
+    "grass_color": 7377520,
+    "foliage_color": 7377520
   },
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:mastwood_lone",
+      "stormlight_archive:frost_snow"
+    ],
+    []
+  ]
 }

@@ -8,6 +8,7 @@ are under the same licence as their source, and every one is credited in the mod
 | Folder | Source | Licence | Commit |
 |---|---|---|---|
 | `minetest_game/` | Minetest Game, `mods/default/textures` (https://github.com/minetest/minetest_game) | CC BY-SA 3.0; authors per file in `CREDITS.md` | 9e895af6 (2026-10-30) |
+| `ambientcg/` | ambientCG (https://ambientcg.com), `marble006.png` made from Marble006 (1K colour map, max-filtered, box-downscaled to 16 px, inverted) | CC0 | downloaded 2026-12-15 |
 | `pixel_perfection_ce/` | Pixel Perfection Community Edition (https://github.com/Athemis/PixelPerfectionCE), by XSSheep and contributors | CC BY-SA 4.0 (`LICENSE.md`) | 28e38cab (2021-12-20) |
 
 3D models adapted into block models: `models/` (its README lists them; all CC0 so far).
@@ -19,3 +20,4 @@ Added for Shinovar and the Reshi Isles (2026-12-15), same commit: `sweet_berry_b
 (an item texture), `acacia_log.png`, `acacia_log_top.png`, `acacia_leaves.png`, `basalt_top.png`.
 Added for the Frostlands (2026-12-15), same commit: `frosted_ice_0.png`.
 Added for Alethkar (2026-12-15), same commit: `dark_oak_log.png`, `dark_oak_log_top.png`, `oak_leaves.png`, `dead_bush.png`.
+Added for Thaylenah (2026-12-15), same commit: `spruce_log.png`, `spruce_log_top.png`, `spruce_leaves.png`, `bubble_coral.png`, `fern.png`.

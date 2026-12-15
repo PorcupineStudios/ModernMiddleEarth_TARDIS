@@ -111,6 +111,7 @@ public final class SAContent {
         stone("lakebed_stone", MapColor.SAND, 1.2f);
         stone("greatshell_carapace", MapColor.TERRACOTTA_BLACK, 2.0f);
         stone("horneater_slate", MapColor.DEEPSLATE, 1.8f);
+        stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
@@ -187,6 +188,19 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Thaylenah (docs/plans/roshar-regions/thaylenah.md): tall straight mastwood, and soft plants of a mild-storm land. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MASTWOOD_LOG =
+            BLOCKS.registerBlock("mastwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LOG).mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MASTWOOD_NEEDLES =
+            BLOCKS.registerBlock("mastwood_needles", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.WARPED_NYLIUM));
+    public static final DeferredBlock<RockPlantBlock> FINGERMOSS = BLOCKS.registerBlock("fingermoss", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> FRILLBLOOM = BLOCKS.registerBlock("frillbloom", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -215,6 +229,10 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(MARKEL_LOG);
         ITEMS.registerSimpleBlockItem(MARKEL_LEAVES);
         ITEMS.registerSimpleBlockItem(SNARLBRUSH);
+        ITEMS.registerSimpleBlockItem(MASTWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(MASTWOOD_NEEDLES);
+        ITEMS.registerSimpleBlockItem(FINGERMOSS);
+        ITEMS.registerSimpleBlockItem(FRILLBLOOM);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

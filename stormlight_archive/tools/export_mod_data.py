@@ -58,7 +58,7 @@ GROUND = {
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
-    "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
+    "thaylen_peaks": (f"{NS}:thaylen_marble", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
     "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"),
     # the Purelake's bed: pale rock, gravel furrows, silt of fresh crem (docs/plans/roshar-regions/purelake.md)
@@ -105,7 +105,7 @@ ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 1
 CLIMATE = {"frostlands": (0.1, 0.3), "polar_ice_sheet": (-0.5, 0.4), "pack_ice": (-0.2, 0.4),
            "misted_mountains": (0.0, 0.5), "urithiru_peaks": (-0.3, 0.4), "urithiru_foothills": (0.2, 0.3),
            "horneater_peaks": (0.35, 0.8),     # warm enough that its lakes never freeze (canon: warm peaks)
-           "thaylen_peaks": (0.2, 0.5), "shinovar": (0.7, 0.7),
+           "thaylen_peaks": (0.0, 0.5), "thaylen_highlands": (0.2, 0.6), "shinovar": (0.7, 0.7),
            "babatharnam_jungle": (0.95, 0.9), "reshi_isles": (0.95, 0.9), "reshi_coast": (0.9, 0.8),
            "azir_scrubland": (1.2, 0.2), "emul_rocklands": (1.3, 0.1), "makabak_plains": (1.0, 0.3),
            "purelake": (0.9, 0.6), "purelake_shores": (0.9, 0.6)}
@@ -645,13 +645,41 @@ write(os.path.join(DATA, "tags", "block", "pool_replaceable.json"), {"values": [
       "minecraft:snow_block", "minecraft:snow", "minecraft:powder_snow", f"{NS}:stonegrass", f"{NS}:crem"]})
 HORNEATER_LOOK = {"water": (40, 186, 120), "water_fog": (12, 70, 50)}
 
+# ------------------------------------------------------------------ Thaylenah (docs/plans/roshar-regions/thaylenah.md)
+# A cool southern island where the highstorms come mild: white marble (Thaylen City's fame) in boulders on the grey
+# andesite highlands and as the peaks' own rock; tall straight mastwood (guess: the timber of a wooden city and a
+# shipbuilding people), and the soft growth a gentle storm allows: fingermoss waving on the rock, frillbloom fans.
+MARBLE = f"{NS}:thaylen_marble"
+MASTWOOD = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:mastwood_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 9, "height_rand_a": 3, "height_rand_b": 2},
+    "foliage_provider": simple(state(f"{NS}:mastwood_needles", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
+                       "offset": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
+                       "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6}},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+FINGERMOSS, FRILLBLOOM = state(f"{NS}:fingermoss"), state(f"{NS}:frillbloom")
+GROVE = [{"type": "minecraft:noise_threshold_count", "noise_level": 0.5, "below_noise": 0, "above_noise": 2}]
+F.update({
+    "marble_boulders": feature("marble_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(MARBLE)}}, rare_surface(3)),
+    "mastwood_groves": feature("mastwood_groves", MASTWOOD, GROVE + on_surface(1)[1:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "mastwood_lone": feature("mastwood_lone", MASTWOOD, rare_surface(12)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "fingermoss": feature("fingermoss", patch(simple(FINGERMOSS), 12, 4, FINGERMOSS), rare_surface(2)),
+    "frillbloom": feature("frillbloom", patch(simple(FRILLBLOOM), 12, 3, FRILLBLOOM), rare_surface(2)),
+})
+THAYLEN_LOOK = {"grass": (112, 146, 112), "sky": (156, 182, 204), "fog": (196, 208, 210), "water": (60, 110, 150),
+                "water_fog": (30, 56, 80)}
+
 FROSTLANDS_LOOK = {"grass": (128, 146, 120), "sky": (150, 178, 210), "fog": (206, 214, 224)}
 
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
 PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
 REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
-               "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK}
+               "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
+               "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -688,6 +716,9 @@ PLAINS_FEATURES = {
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
+    "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
+                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
+    "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),
 }
@@ -1038,7 +1069,7 @@ def _hsv_adjust(rgb, hue=0.0, sat=1.0, val=1.0, tint=None, tint_amount=0.0):
         out = out * (1 - tint_amount) + lum / max(np.mean(tint) / 255, 1e-3) * (np.array(tint) / 255) * tint_amount
     return np.clip(out * 255, 0, 255)
 
-MT, PPCE = "minetest_game", "pixel_perfection_ce"
+MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
 # block name: (source folder, file, recolour, model kind)
 # Colour ramps (shadow, middle, light): a set of blocks that go together shares one, so stone and its bricks, and each
 # shalebark block and its fan, are the same colours; the source's shading (contrast-stretched) picks along the ramp.
@@ -1074,8 +1105,15 @@ RAMPS = {
     "snarlbrush": [(110, 88, 58), (164, 138, 96), (206, 184, 140)],
     # the Horneater Peaks: untainted dark grey slate
     "slate": [(40, 42, 46), (70, 72, 78), (108, 110, 116)],
+    # Thaylenah: white marble with grey veins, grey-barked mastwood and its blue-green needles, pink-violet fingermoss,
+    # orange frillbloom
+    "marble": [(150, 150, 152), (206, 204, 200), (238, 236, 230)],
+    "mastwood": [(62, 60, 58), (104, 100, 94), (146, 140, 130)],
+    "mastwood_needle": [(30, 52, 50), (52, 82, 76), (88, 120, 108)],
+    "fingermoss": [(78, 50, 76), (138, 88, 124), (186, 140, 172)],
+    "frillbloom": [(120, 52, 22), (204, 106, 40), (240, 168, 90)],
 }
-MT, PPCE = "minetest_game", "pixel_perfection_ce"
+MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
 THIRD_PARTY = {
     "azish_stone": (MT, "default_desert_stone", dict(ramp="azish", contrast=1.0), "cube"),
@@ -1124,6 +1162,13 @@ THIRD_PARTY = {
     "snarlbrush": (PPCE, "dead_bush", dict(ramp="snarlbrush", contrast=1.1), "cross"),
     # the Horneater Peaks
     "horneater_slate": (MT, "default_stone", dict(ramp="slate"), "cube"),
+    # Thaylenah
+    "thaylen_marble": (ACG, "marble006", dict(ramp="marble", contrast=0.9), "cube"),
+    "mastwood_log": (PPCE, "spruce_log", dict(ramp="mastwood", contrast=1.1), "log"),
+    "mastwood_log_top": (PPCE, "spruce_log_top", dict(ramp="mastwood"), "texture"),
+    "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
+    "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
+    "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -1202,6 +1247,9 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
                                                      and fnmatch.fnmatch(file + ".png", pat)),
                                                     "Minetest Game contributors (CC BY-SA 3.0)")
         where = f"Minetest Game `{file}.png`"
+    elif src == ACG:
+        who = "ambientCG (CC0), downscaled to 16 px, inverted and recoloured"
+        where = f"ambientCG `{file.capitalize()}` (https://ambientcg.com/view?id={file.capitalize()})"
     else:
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
         where = f"Pixel Perfection CE `{file}.png`"
@@ -1479,7 +1527,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
-                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace"]})
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble"]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [

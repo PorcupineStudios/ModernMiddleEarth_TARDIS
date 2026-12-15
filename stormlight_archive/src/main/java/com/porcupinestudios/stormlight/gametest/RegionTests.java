@@ -229,4 +229,32 @@ public final class RegionTests {
             helper.assertTrue(moss > 0, "moss rings the pool");
         });
     }
+
+    /** Thaylenah: mastwood stands tall in a grove, fingermoss and frillbloom grow on bare rock, marble boulders sit on it. */
+    @GameTest(template = "empty", batch = "regions_thaylenah", timeoutTicks = 200)
+    public static void thaylenahFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground)) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, 0, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        boolean tree = false;
+        for (int i = 0; i < 6 && !tree; i++) {
+            tree = place(level, "mastwood_lone", ground.above(), 1700 + i);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "fingermoss", ground.offset(5, 1, 5), 1800 + i);
+            place(level, "frillbloom", ground.offset(-5, 1, -5), 1900 + i);
+        }
+        int logs = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.MASTWOOD_LOG.get()));
+        int moss = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.FINGERMOSS.get()));
+        int frill = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.FRILLBLOOM.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(logs >= 9, "a mastwood grows tall (" + logs + " logs)");
+            helper.assertTrue(moss > 0 && frill > 0, "fingermoss and frillbloom on the rock (" + moss + ", " + frill + ")");
+        });
+    }
 }
