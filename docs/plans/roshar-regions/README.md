@@ -36,6 +36,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [Rira](rira.md) | `rira_woods` | `claude/roshar-region-rira` (stacked on Kharbranth) | First pass 2026-12-15 |
 | [Babatharnam](babatharnam.md) | `babatharnam_jungle` | `claude/roshar-region-babatharnam` (stacked on Rira) | First pass 2026-12-15 |
 | [Iri](iri.md) | `iri_plains` | `claude/roshar-region-iri` (stacked on Babatharnam) | First pass 2026-12-15 |
+| [Aimia](aimia.md) | `aimia` | `claude/roshar-region-aimia` (stacked on Iri) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and

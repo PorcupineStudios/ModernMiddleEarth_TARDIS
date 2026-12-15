@@ -113,6 +113,7 @@ public final class SAContent {
         stone("horneater_slate", MapColor.DEEPSLATE, 1.8f);
         stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
         stone("veden_marble", MapColor.TERRACOTTA_WHITE, 1.6f);
+        stone("dead_carapace", MapColor.TERRACOTTA_WHITE, 1.4f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)

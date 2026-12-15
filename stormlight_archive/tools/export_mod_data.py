@@ -697,6 +697,24 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Aimia (docs/plans/roshar-regions/aimia.md)
+# Islands Scoured of their people over the lanceryn, the fabrials that kept them alive broken, cold and storms returned:
+# dark deepslate under thick crem, almost nothing growing; rare bleached greatshell remains (canon: dead greatshells on
+# Akinah's beach) and rare dark rock spires (canon: Akinah's formations), spread thin as stand-ins until Akinah itself
+# is built.
+DEAD_SHELL = f"{NS}:dead_carapace"
+F.update({
+    "greatshell_remains": feature("greatshell_remains", {"type": f"{NS}:greatshell_remains", "config": {
+        "block": state(DEAD_SHELL), "min_length": 7, "max_length": 15, "broken_chance": 0.4}}, rare_surface(24)),
+    "dark_spires": feature("dark_spires", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 14}, "provider": simple(state("minecraft:polished_deepslate"))},
+                   {"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "provider": simple(state("minecraft:deepslate_tile_wall"))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:stonegrass", f"{NS}:crem_layer"]},
+        "prioritize_tip": True}}, rare_surface(16)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "shell_shards": feature("shell_shards", {"type": "minecraft:forest_rock", "config": {"state": state(DEAD_SHELL)}}, rare_surface(20)),
+})
+AIMIA_LOOK = {"grass": (118, 128, 110), "fog": (170, 178, 190), "sky": (132, 150, 178), "water": (40, 84, 120), "water_fog": (18, 40, 60)}
+
 # ------------------------------------------------------------------ Iri (docs/plans/roshar-regions/iri.md)
 # Warm, lush north-western plains (canon: Iri's warm climate and its plains). Goldgrass (a guess, golden like the
 # Iriali's hair) grows in tall waving swathes over pale sandstone, with frillbloom fans and fingermoss on the rock.
@@ -800,7 +818,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
-               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK}
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -840,6 +858,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
@@ -1248,6 +1267,7 @@ RAMPS = {
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
     "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
     "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
     "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
     "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
@@ -1330,6 +1350,7 @@ THIRD_PARTY = {
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
     "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
@@ -1710,7 +1731,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
-                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble"]})
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [

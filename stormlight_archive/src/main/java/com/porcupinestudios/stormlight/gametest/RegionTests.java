@@ -395,4 +395,29 @@ public final class RegionTests {
         int grass = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.GOLDGRASS.get()));
         helper.succeedIf(() -> helper.assertTrue(grass >= 20, "goldgrass in a swathe (" + grass + ")"));
     }
+
+    /** Aimia: a greatshell's bleached remains lie in the ground with ribs rising; a dark spire stands. */
+    @GameTest(template = "empty", batch = "regions_aimia", timeoutTicks = 200)
+    public static void aimiaFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-15, -4, -15), ground.offset(15, 16, 15))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean remains = false;
+        for (int i = 0; i < 6 && !remains; i++) {
+            remains = place(level, "greatshell_remains", ground.above(), 3100 + i);
+        }
+        boolean spire = false;
+        for (int i = 0; i < 6 && !spire; i++) {
+            spire = place(level, "dark_spires", ground.offset(10, 1, -10), 3200 + i);
+        }
+        int above = count(level, ground, 15, p -> p.getY() > ground.getY() && level.getBlockState(p).getBlock()
+                .builtInRegistryHolder().key().location().getPath().equals("dead_carapace"));
+        final boolean r = remains, s = spire;
+        helper.succeedIf(() -> {
+            helper.assertTrue(r && above >= 6, "greatshell ribs rise from the ground (" + above + " blocks)");
+            helper.assertTrue(s, "a dark spire stands");
+        });
+    }
 }

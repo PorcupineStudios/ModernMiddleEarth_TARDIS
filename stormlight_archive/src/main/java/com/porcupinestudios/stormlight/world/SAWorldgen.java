@@ -25,6 +25,7 @@ public final class SAWorldgen {
         DENSITY_FUNCTIONS.register("plains_support", () -> PlainsSupport.MAP_CODEC);
         FEATURES.register("shalebark", ShalebarkFeature::new);
         FEATURES.register("hinge_tree", HingeTreeFeature::new);
+        FEATURES.register("greatshell_remains", GreatshellRemainsFeature::new);
     }
 
     private SAWorldgen() {
