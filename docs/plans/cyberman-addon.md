@@ -207,6 +207,10 @@ one is the main machine later is one switch, not a rewrite.
      is optional, so a change in their alpha only turns it off) draws each solid neighbour of the doorway on into it
      up to the leaves, measured from their model closed, so every exterior the chameleon circuit picks fits and any
      room's wall material is used. It never draws into a real block over the door.
+     Kayla then saw "dithering": the pieces' faces shared the wall's plane (now set back 1/64 from it and from the
+     leaves), and Create's brass is a connected texture whose particle sprite is the whole tile sheet, so the pieces
+     take each side's texture from the wall model's own quad on that side. Not drawn during their portal mask pass.
+     Close-up shots `edge_left`/`edge_right` in `tools/cyberman_shots.py`.
    - **Stability**: the per-tick jobs on their machines (vortex, sync, crash site) and each record's sync run guarded
      (`CybermanLink.guarded`): an alpha update that breaks one logs once a minute instead of crashing the server
      every tick; a failing console route answers the click instead of throwing out of the network handler; the hull

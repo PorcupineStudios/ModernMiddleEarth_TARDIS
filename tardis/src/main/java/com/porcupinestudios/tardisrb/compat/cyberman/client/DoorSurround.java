@@ -41,16 +41,20 @@ import org.slf4j.Logger;
 public final class DoorSurround {
     private static final Logger LOG = LogUtils.getLogger();
     private static final double EPS = 1.0E-3;
+    /** How far the pieces stand back from the wall's faces: clear of depth fighting, too thin to see as a step. */
+    private static final double INSET = 1.0 / 64;
     /** The closed leaves in the door's block space, by model and heading (empty: nothing to fit). */
     private static final Map<Key, Optional<AABB>> LEAVES = new HashMap<>();
     private static boolean broken;
+    /** Set while their renderer draws a door's leaves as the mask of its portal: nothing of ours belongs in that. */
+    private static boolean masking;
 
     private record Key(DoorModelDefinition model, float heading, boolean onlyLeaves) {}
 
     private DoorSurround() {}
 
     public static void render(TardisDoorBlockEntity door, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (broken) {
+        if (broken || masking) {
             return;
         }
         Level level = door.getLevel();
@@ -64,6 +68,11 @@ public final class DoorSurround {
             broken = true;
             LOG.warn("The Cyberman Mod's door changed; its doorway is no longer closed round it", e);
         }
+    }
+
+    /** Their renderer starts ({@code true}) or ends drawing a portal mask (DoorRendererMixin). */
+    public static void masking(boolean on) {
+        masking = on;
     }
 
     private static Optional<AABB> leaves(TardisDoorBlockEntity door) {
@@ -97,19 +106,23 @@ public final class DoorSurround {
         Direction low = alongX ? Direction.WEST : Direction.NORTH;
         Direction high = low.getOpposite();
         VertexConsumer out = buffers.getBuffer(RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS));
+        // stop a little short of the door too: their frames have faces right at the leaves' edges
+        double left = from - INSET;
+        double right = to + INSET;
+        double under = Math.min(top + INSET, cells);
         for (int y = 0; y < cells; y++) {
-            double y1 = Math.min(y + 1, top);
+            double y1 = Math.min(y + 1, under);
             if (y1 - y > EPS) {
-                if (from > EPS) {
-                    piece(level, at.above(y).relative(low), low, alongX, 0, from, y, y1, out, pose, light);
+                if (left > EPS) {
+                    piece(level, at.above(y).relative(low), low, alongX, 0, left, y, y1, out, pose, light);
                 }
-                if (1 - to > EPS) {
-                    piece(level, at.above(y).relative(high), high, alongX, to, 1, y, y1, out, pose, light);
+                if (1 - right > EPS) {
+                    piece(level, at.above(y).relative(high), high, alongX, right, 1, y, y1, out, pose, light);
                 }
             }
         }
-        if (cells - top > EPS) {
-            piece(level, at.above(cells), Direction.UP, alongX, 0, 1, top, cells, out, pose, light);
+        if (cells - under > EPS) {
+            piece(level, at.above(cells), Direction.UP, alongX, 0, 1, under, cells, out, pose, light);
         }
     }
 
@@ -123,15 +136,16 @@ public final class DoorSurround {
         if (!state.isSolidRender(level, wall)) {
             return;
         }
-        TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModel(state)
-                .getParticleIcon(ModelData.EMPTY);
+        Faces faces = Faces.of(level, wall, state);
         int tint = Minecraft.getInstance().getBlockColors().getColor(state, level, wall, 0);
         int argb = 0xFF000000 | (tint == -1 ? 0xFFFFFF : tint);
-        float x0 = (float) (alongX ? a0 : 0);
-        float x1 = (float) (alongX ? a1 : 1);
-        float z0 = (float) (alongX ? 0 : a0);
-        float z1 = (float) (alongX ? 1 : a1);
-        Box box = new Box(x0, (float) y0, z0, x1, (float) y1, z1, sprite, argb, light, pose.last(), out);
+        // set back a little from both faces of the doorway: their door frames have faces in the wall's own plane,
+        // and a face of ours there flickers through them (Kayla 2026-12-15: "the dithering")
+        float x0 = (float) (alongX ? a0 : INSET);
+        float x1 = (float) (alongX ? a1 : 1 - INSET);
+        float z0 = (float) (alongX ? INSET : a0);
+        float z1 = (float) (alongX ? 1 - INSET : a1);
+        Box box = new Box(x0, (float) y0, z0, x1, (float) y1, z1, faces, argb, light, pose.last(), out);
         for (Direction face : Direction.values()) {
             if (face != against) {
                 box.face(face);
@@ -139,17 +153,67 @@ public final class DoorSurround {
         }
     }
 
+    /**
+     * Where in the block atlas each face of the wall block takes its texture from: the part its model's own quad on
+     * that side uses (u0, u1, v0, v1). Not the particle sprite: a connected-texture block's (Create's brass) is the
+     * whole sheet of tiles, and a face stretched over it speckled (Kayla 2026-12-15: "the dithering").
+     */
+    private record Faces(java.util.EnumMap<Direction, float[]> sides, float[] fallback) {
+        static Faces of(Level level, BlockPos at, BlockState state) {
+            net.minecraft.client.resources.model.BakedModel model =
+                    Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+            ModelData data = model.getModelData(level, at, state, level.getModelData(at));
+            net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(state.getSeed(at));
+            java.util.EnumMap<Direction, float[]> sides = new java.util.EnumMap<>(Direction.class);
+            for (Direction d : Direction.values()) {
+                random.setSeed(state.getSeed(at));
+                List<net.minecraft.client.renderer.block.model.BakedQuad> quads =
+                        model.getQuads(state, d, random, data, null);
+                if (!quads.isEmpty()) {
+                    sides.put(d, rect(quads.get(0)));
+                }
+            }
+            TextureAtlasSprite sprite = model.getParticleIcon(data);
+            return new Faces(sides, new float[] {sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1()});
+        }
+
+        float[] uv(Direction d) {
+            float[] side = sides.get(d);
+            return side != null ? side : fallback;
+        }
+
+        /** The quad's corner UVs, as (u0, u1, v0, v1) with u0 at its west/north/top edge as a block face reads. */
+        private static float[] rect(net.minecraft.client.renderer.block.model.BakedQuad quad) {
+            int[] v = quad.getVertices();
+            int stride = v.length / 4;
+            float u0 = Float.POSITIVE_INFINITY;
+            float u1 = Float.NEGATIVE_INFINITY;
+            float v0 = Float.POSITIVE_INFINITY;
+            float v1 = Float.NEGATIVE_INFINITY;
+            for (int i = 0; i < 4; i++) {
+                float u = Float.intBitsToFloat(v[i * stride + 4]);
+                float w = Float.intBitsToFloat(v[i * stride + 5]);
+                u0 = Math.min(u0, u);
+                u1 = Math.max(u1, u);
+                v0 = Math.min(v0, w);
+                v1 = Math.max(v1, w);
+            }
+            return new float[] {u0, u1, v0, v1};
+        }
+    }
+
     /** A box's faces, each textured with the part of the block's texture it would show in a full block. */
-    private record Box(float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sprite, int argb,
+    private record Box(float x0, float y0, float z0, float x1, float y1, float z1, Faces faces, int argb,
             int light, PoseStack.Pose pose, VertexConsumer out) {
         void face(Direction d) {
+            float b = (float) Math.floor(y0 + EPS); // the block row this box is in: its texture starts at its foot
             switch (d) {
                 case DOWN -> quad(d, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0, x0, x1, z1, z0);
                 case UP -> quad(d, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, x0, x1, z0, z1);
-                case NORTH -> quad(d, x1, y1, z0, x0, y1, z0, x0, y0, z0, x1, y0, z0, 1 - x1, 1 - x0, 1 - y1, 1 - y0);
-                case SOUTH -> quad(d, x0, y1, z1, x1, y1, z1, x1, y0, z1, x0, y0, z1, x0, x1, 1 - y1, 1 - y0);
-                case WEST -> quad(d, x0, y1, z0, x0, y1, z1, x0, y0, z1, x0, y0, z0, z0, z1, 1 - y1, 1 - y0);
-                case EAST -> quad(d, x1, y1, z1, x1, y1, z0, x1, y0, z0, x1, y0, z1, 1 - z1, 1 - z0, 1 - y1, 1 - y0);
+                case NORTH -> quad(d, x1, y1, z0, x0, y1, z0, x0, y0, z0, x1, y0, z0, 1 - x1, 1 - x0, 1 - (y1 - b), 1 - (y0 - b));
+                case SOUTH -> quad(d, x0, y1, z1, x1, y1, z1, x1, y0, z1, x0, y0, z1, x0, x1, 1 - (y1 - b), 1 - (y0 - b));
+                case WEST -> quad(d, x0, y1, z0, x0, y1, z1, x0, y0, z1, x0, y0, z0, z0, z1, 1 - (y1 - b), 1 - (y0 - b));
+                case EAST -> quad(d, x1, y1, z1, x1, y1, z0, x1, y0, z0, x1, y0, z1, 1 - z1, 1 - z0, 1 - (y1 - b), 1 - (y0 - b));
             }
         }
 
@@ -163,8 +227,9 @@ public final class DoorSurround {
         }
 
         private void vertex(Direction d, float x, float y, float z, float u, float v) {
+            float[] r = faces.uv(d);
             out.addVertex(pose, x, y, z).setColor(argb)
-                    .setUv(lerp(sprite.getU0(), sprite.getU1(), u), lerp(sprite.getV0(), sprite.getV1(), v))
+                    .setUv(lerp(r[0], r[1], u), lerp(r[2], r[3], v))
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                     .setNormal(pose, d.getStepX(), d.getStepY(), d.getStepZ());
         }

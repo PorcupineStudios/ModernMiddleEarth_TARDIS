@@ -34,6 +34,9 @@ VIEWS = [
     ("in_right", ["execute as @a at @s run tp @s ~3.2 ~ ~ 40 8"]),
     ("open_front", ["execute as @a run tardis door", "execute as @a at @s run tp @s ~-1.6 ~ ~-2.5 0 8"]),
     ("open_left", ["execute as @a at @s run tp @s ~-1.6 ~ ~2.2 -40 8"]),
+    # close up on the door's edges, shut, where depth fighting shows (Kayla 2026-12-15)
+    ("edge_left", ["execute as @a run tardis door", "execute as @a at @s run tp @s ~0.7 ~0.3 ~2.1 -35 10"]),
+    ("edge_right", ["execute as @a at @s run tp @s ~1.8 ~ ~ 35 10"]),
 ]
 
 
