@@ -33,7 +33,8 @@
     [],
     [
       "stormlight_archive:stonegrass_sparse",
-      "stormlight_archive:azish_scrub"
+      "stormlight_archive:azish_scrub",
+      "stormlight_archive:truthberries"
     ],
     []
   ]

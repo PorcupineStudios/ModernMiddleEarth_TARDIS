@@ -841,6 +841,24 @@ F.update({
 })
 ISLES_LOOK = {"sky": (140, 176, 210), "fog": (200, 214, 220), "grass": (110, 150, 104), "water": (52, 120, 170), "water_fog": (20, 52, 84)}
 
+# ------------------------------------------------------------------ Makabak: Azir, Tashikk and Emul (docs/plans/roshar-regions/makabak.md)
+# Canon: Azir is dry and warm with broad plains and few rivers (Coppermind); truthberries are its fruit (Fandom). Our
+# makabak_plains (an invented name) stands for Tashikk, Yezier and Desh, the lowlands west and south-west of Azir.
+# Tashikk is overgrown with brown grass a foot or two high (Edgedancer 1, our brushgrass) and drop-deads: tall twisty trees, apart from one another, their trunks woven like vines and their
+# branches pointing up (our woven_tree feature). Emul's Sesemalex Dar sits on a stone plain and sheds stormwater
+# through a drainage system of cracks (The Way of Kings 55): here the wild rock round it is cut by drain cracks.
+F.update({
+    # small loose clusters, each tree apart from the next (canon)
+    "dropdeads": feature("dropdeads", {"type": "minecraft:random_patch", "config": {"tries": 4, "xz_spread": 7, "y_spread": 2,
+        "feature": {"feature": {"type": f"{NS}:woven_tree", "config": {
+            "trunk": state(f"{NS}:dropdead_log", {"axis": "y"}),
+            "leaves": state(f"{NS}:dropdead_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+            "min_height": 7, "max_height": 12}}, "placement": [SOLID_BELOW]}}}, rare_surface(4)),
+    "truthberries": feature("truthberries", patch(simple(state(f"{NS}:truthberry_bush")), 10, 4, state(f"{NS}:truthberry_bush")), rare_surface(3)),
+    "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
+                            on_surface(1)),
+})
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -1051,9 +1069,9 @@ PLAINS_FEATURES = {
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
-    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
-    "makabak_plains": steps(veg=[F["azish_scrub"]]),
-    "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"]]),
+    "makabak_plains": steps(veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"]]),
+    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)
@@ -1509,6 +1527,9 @@ RAMPS = {
     "spirebud": [(84, 66, 80), (138, 112, 128), (194, 170, 180)],
     "spirebud_ochre": [(96, 80, 54), (150, 128, 90), (204, 184, 140)],
     "spirebud_tip": [(130, 84, 110), (196, 140, 168), (238, 200, 216)],
+    "dropdead": [(70, 58, 46), (114, 96, 76), (160, 140, 112)],
+    "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
+    "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1627,6 +1648,10 @@ THIRD_PARTY = {
     "spirebud": (PPCE, "horn_coral_block", dict(ramp="spirebud", contrast=1.1), "cube"),
     "spirebud_ochre": (PPCE, "tube_coral_block", dict(ramp="spirebud_ochre", contrast=1.1), "cube"),
     "spirebud_tip": (PPCE, "horn_coral", dict(ramp="spirebud_tip", contrast=1.1), "cross"),
+    "dropdead_log": (PPCE, "warped_stem", dict(ramp="dropdead", contrast=1.3), "log"),
+    "dropdead_log_top": (PPCE, "warped_stem_top", dict(ramp="dropdead", contrast=1.1), "texture"),
+    "dropdead_leaves": (PPCE, "acacia_leaves2", dict(ramp="dropdead_leaf", contrast=1.2), "leaves"),
+    "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

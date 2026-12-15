@@ -90,6 +90,10 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:spirebud` | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:spirebud_ochre` | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:spirebud_tip` | Pixel Perfection CE `horn_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dropdead_log` | Pixel Perfection CE `warped_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dropdead_log_top` | Pixel Perfection CE `warped_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dropdead_leaves` | Pixel Perfection CE `acacia_leaves2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:truthberry_bush` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
 | `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

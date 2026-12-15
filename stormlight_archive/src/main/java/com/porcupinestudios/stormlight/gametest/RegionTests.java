@@ -619,4 +619,34 @@ public final class RegionTests {
         int tall = count(level, ground, 8, p -> p.getY() >= ground.getY() + 3 && level.getBlockState(p).is(SAContent.SPIREBUD.get()));
         helper.succeedIf(() -> helper.assertTrue(grew && tall > 0 && tips > 0, "a spirebud colony (" + body + " body, " + tips + " tips, " + tall + " high)"));
     }
+
+    /** Makabak: a drop-dead's two strands wind up a woven trunk with branches climbing out of the top; drain cracks cut
+     *  the bare rock. */
+    @GameTest(template = "empty", batch = "regions_makabak", timeoutTicks = 200)
+    public static void makabakFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, -4, -12), ground.offset(12, 18, 12))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.SANDSTONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        BlockPos base = ground.offset(-6, 1, -6);
+        boolean tree = place(level, "dropdeads", base, 4300);
+        int high = count(level, base, 12, p -> p.getY() >= base.getY() + 7 && level.getBlockState(p).is(SAContent.DROPDEAD_LOG.get()));
+        int gaps = 0;
+        for (int y = 3; y < 6; y++) {                        // the woven trunk is open in places, not a solid column
+            for (int[] t : new int[][]{{0, 0}, {1, 0}, {1, 1}, {0, 1}}) {
+                if (level.isEmptyBlock(base.offset(t[0], y, t[1]))) {
+                    gaps++;
+                }
+            }
+        }
+        BlockPos crackAt = ground.offset(6, 1, 6);
+        boolean crack = place(level, "drain_cracks", crackAt, 4301);
+        int open = count(level, ground.offset(6, 0, 6), 8, p -> p.getY() == ground.getY() && level.isEmptyBlock(p));
+        int g2 = gaps;
+        helper.succeedIf(() -> {
+            helper.assertTrue(tree && high > 0 && g2 > 0, "a tall woven drop-dead (" + high + " high, " + g2 + " gaps)");
+            helper.assertTrue(crack && open > 0, "a drain crack cuts the rock (" + open + ")");
+        });
+    }
 }

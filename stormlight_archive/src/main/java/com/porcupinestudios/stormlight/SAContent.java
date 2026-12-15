@@ -341,6 +341,16 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> SPIREBUD_TIP = BLOCKS.registerBlock("spirebud_tip", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Makabak (docs/plans/roshar-regions/makabak.md): drop-dead trees (Tashikk) and truthberries (Azir), canon. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DROPDEAD_LOG =
+            BLOCKS.registerBlock("dropdead_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DROPDEAD_LEAVES =
+            BLOCKS.registerBlock("dropdead_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RockPlantBlock> TRUTHBERRY_BUSH = BLOCKS.registerBlock("truthberry_bush", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -413,6 +423,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SPIREBUD);
         ITEMS.registerSimpleBlockItem(SPIREBUD_OCHRE);
         ITEMS.registerSimpleBlockItem(SPIREBUD_TIP);
+        ITEMS.registerSimpleBlockItem(DROPDEAD_LOG);
+        ITEMS.registerSimpleBlockItem(DROPDEAD_LEAVES);
+        ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

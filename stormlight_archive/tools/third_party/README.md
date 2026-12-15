@@ -33,3 +33,4 @@ Added for Greater Hexi and Marat (2026-12-15), same commit: `wheat_stage7.png`.
 Added for the central and northern highlands (2026-12-15), same commit: `jungle_log1.png`, `jungle_log_top.png`, `jungle_leaves1.png`, `crimson_stem.png`, `crimson_stem_top.png`, `birch_leaves1.png`, `stripped_warped_stem.png`, `stripped_warped_stem_top.png`, `dark_oak_leaves1.png`, `lily_of_the_valley.png`, `fern1.png`, `nether_sprouts.png`.
 Added for Steen (2026-12-15), same commit: `oak_leaves1.png`, `oak_log1.png`, `oak_log_top.png`, `potatoes_stage2.png`, `oxeye_daisy.png`, `beetroots_stage3.png`.
 Added for the uncharted isles (2026-12-15), same commit: `horn_coral_block.png`, `horn_coral.png`, `tube_coral_block.png`.
+Added for Makabak (2026-12-15), same commit: `warped_stem.png`, `warped_stem_top.png`, `acacia_leaves2.png`.

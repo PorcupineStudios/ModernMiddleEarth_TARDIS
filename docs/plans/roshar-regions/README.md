@@ -45,6 +45,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [The central and northern highlands](highlands.md) | `central_highlands`, `northern_highlands` | `claude/roshar-region-highlands` (same branch as Hexi and Marat) | First pass 2026-12-15 |
 | [Steen](steen.md) | `steen_coast` | `claude/roshar-region-steen` (stacked on the highlands) | First pass 2026-12-15 |
 | [The uncharted isles](isles.md) | `uncharted_isles` | `claude/roshar-region-isles` (stacked on Steen) | First pass 2026-12-15 |
+| [Makabak: Azir, Tashikk, Emul](makabak.md) | `azir_scrubland`, `makabak_plains`, `emul_rocklands` | `claude/roshar-region-makabak` (stacked on the isles) | Refined 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
