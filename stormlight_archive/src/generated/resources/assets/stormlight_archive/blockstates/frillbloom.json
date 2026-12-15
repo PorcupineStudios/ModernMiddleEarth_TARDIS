@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "drawn=false": {
       "model": "stormlight_archive:block/frillbloom"
+    },
+    "drawn=true": {
+      "model": "stormlight_archive:block/frillbloom_drawn"
     }
   }
 }

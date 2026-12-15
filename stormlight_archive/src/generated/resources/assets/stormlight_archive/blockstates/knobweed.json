@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "drawn=false": {
       "model": "stormlight_archive:block/knobweed"
+    },
+    "drawn=true": {
+      "model": "stormlight_archive:block/knobweed_drawn"
     }
   }
 }

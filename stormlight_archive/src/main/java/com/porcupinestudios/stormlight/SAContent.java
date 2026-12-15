@@ -203,10 +203,10 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MASTWOOD_NEEDLES =
             BLOCKS.registerBlock("mastwood_needles", net.minecraft.world.level.block.LeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.WARPED_NYLIUM));
-    public static final DeferredBlock<RockPlantBlock> FINGERMOSS = BLOCKS.registerBlock("fingermoss", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> FINGERMOSS = BLOCKS.registerBlock("fingermoss", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<RockPlantBlock> FRILLBLOOM = BLOCKS.registerBlock("frillbloom", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> FRILLBLOOM = BLOCKS.registerBlock("frillbloom", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Jah Keved (docs/plans/roshar-regions/jahkeved.md): jella trees, crem-crusted, with fiery needle leaves. */
@@ -306,7 +306,7 @@ public final class SAContent {
             BLOCKS.registerBlock("dendrolith_fronds", net.minecraft.world.level.block.LeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.GRASS));
     /** The northern highlands: knobweed in the lee of rocks, blackbane, firemoss and ridgebark (canon plants). */
-    public static final DeferredBlock<RockPlantBlock> KNOBWEED = BLOCKS.registerBlock("knobweed", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> KNOBWEED = BLOCKS.registerBlock("knobweed", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RockPlantBlock> BLACKBANE = BLOCKS.registerBlock("blackbane", RockPlantBlock::new,

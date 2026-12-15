@@ -45,3 +45,5 @@ A separate agent checked the design against the Fandom wiki and Coppermind snipp
 first is fixed. Stumpweight was too tall and had leaves only at the top: it is now 2-3 blocks with leaves down its whole
 west side. Blackbane's leaf should be trefoil-tipped: this is noted above. Everything else is consistent with canon or
 labelled as a guess.
+
+- Second pass (claude/roshar-pass2-retract): fingermoss, frillbloom and knobweed pull in when a player walks into them (block state `drawn`, a low tight model) and open again 1.5-3 s later. Canon: Rosharan plants draw in at a touch or a footstep (frillblooms fold shut, fingermoss pulls back; TWoK). Knobweed doing the same is a guess.

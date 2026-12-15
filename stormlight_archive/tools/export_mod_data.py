@@ -2136,6 +2136,16 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
+RETRACTING = ("fingermoss", "frillbloom", "knobweed")
+for name in RETRACTING:
+    h = 4
+    model(f"{name}_drawn", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [0, 0, 16, 16], "texture": "#cross"}, f2: {"uv": [0, 0, 16, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([5, 0, 8], [11, h, 8], "north", "south"), ([8, 0, 5], [8, h, 11], "west", "east"))]})
+    state(name, {"drawn=false": {"model": f"{NS}:block/{name}"}, "drawn=true": {"model": f"{NS}:block/{name}_drawn"}})
 # Shinovar's wild strawberries: a low cross per age; the berries are the item (they plant it)
 for i in range(4):
     h = (7, 9, 10, 10)[i]

@@ -51,3 +51,5 @@ Checked against the Fandom wiki (Thaylenah, Thaylen City, Longbrow's Straits, Fl
 and Coppermind snippets. No built item contradicts canon; marble and mild storms are canon. One mismatch in spirit,
 fixed: the climate is cold, not merely cool and misty, so both biomes got colder. Islands, cliffs, lighthouses and Klna
 noted for later; the guesses above are labelled as such.
+
+- Second pass (claude/roshar-pass2-retract): fingermoss, frillbloom and knobweed pull in when a player walks into them (block state `drawn`, a low tight model) and open again 1.5-3 s later. Canon: Rosharan plants draw in at a touch or a footstep (frillblooms fold shut, fingermoss pulls back; TWoK). Knobweed doing the same is a guess.
