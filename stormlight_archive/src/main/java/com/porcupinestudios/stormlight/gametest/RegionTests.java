@@ -499,4 +499,42 @@ public final class RegionTests {
             helper.assertTrue(filtered, "no Earth soil away from Shinovar's side");
         });
     }
+
+    /** Greater Hexi: the hunched trees bend west down to near the ground; the storm ripples keep to Hexi (none in the
+     *  test world, which isn't Roshar), and a ripple stays on rock. */
+    @GameTest(template = "empty", batch = "regions_hexi", timeoutTicks = 200)
+    public static void hexiFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, -4, -12), ground.offset(12, 10, 12))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        BlockPos base = ground.offset(6, 1, 0);
+        boolean tree = place(level, "hexi_trees", base, 3700);
+        int lowWest = count(level, base.offset(-5, 0, 0), 2, p -> p.getX() < base.getX() - 2 && p.getY() <= base.getY() + 1
+                && level.getBlockState(p).is(SAContent.HUNCHWOOD_LOG.get()));
+        int east = count(level, base.offset(3, 3, 0), 2, p -> p.getX() > base.getX() && level.getBlockState(p).is(SAContent.HUNCHWOOD_LOG.get()));
+        boolean ripples = place(level, "hexi_ripples", ground.offset(-8, 1, -8), 3701);
+        BlockPos crust = ground.offset(-6, 1, 6);
+        level.setBlock(crust, SAContent.HEXI_RIPPLE.get().defaultBlockState(), 3);
+        boolean stays = SAContent.HEXI_RIPPLE.get().defaultBlockState().canSurvive(level, crust);
+        helper.succeedIf(() -> {
+            helper.assertTrue(tree && lowWest > 0 && east == 0, "the tree bends west to the ground (" + lowWest + " low west, " + east + " east)");
+            helper.assertTrue(!ripples, "no ripples outside Hexi");
+            helper.assertTrue(stays, "a ripple stays on rock");
+        });
+    }
+
+    /** Marat: brushgrass grows in swathes on the steppe's tuff. */
+    @GameTest(template = "empty", batch = "regions_marat", timeoutTicks = 200)
+    public static void maratFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.TUFF.defaultBlockState(), 2);
+        }
+        place(level, "brushgrass_swathes", ground.above(), 3800);
+        int grass = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.BRUSHGRASS.get()));
+        helper.succeedIf(() -> helper.assertTrue(grass >= 15, "brushgrass swathes (" + grass + ")"));
+    }
 }

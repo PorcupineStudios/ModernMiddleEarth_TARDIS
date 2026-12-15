@@ -264,6 +264,25 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> STONEBITER = BLOCKS.registerBlock("stonebiter", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.CORAL_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Greater Hexi (docs/plans/roshar-regions/hexi.md): storm ripples (lichen stormward, flat grass leeward), hunched thistle-leaved trees. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RippleCrustBlock> HEXI_RIPPLE =
+            BLOCKS.registerBlock("hexi_ripple", com.porcupinestudios.stormlight.block.RippleCrustBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).strength(0.4f).noOcclusion()
+                            .sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HUNCHWOOD_LOG =
+            BLOCKS.registerBlock("hunchwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> THISTLE_LEAVES =
+            BLOCKS.registerBlock("thistle_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.TERRACOTTA_PURPLE));
+    /** Marat (docs/plans/roshar-regions/hexi.md): brushgrass, the steppe's tall brown grass. */
+    public static final DeferredBlock<RockPlantBlock> BRUSHGRASS = BLOCKS.registerBlock("brushgrass", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Marat: its wheat-like grain (canon, Oathbringer 106), which grows from burrows. */
+    public static final DeferredBlock<RockPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.CROP).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -312,6 +331,11 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
         ITEMS.registerSimpleBlockItem(STONEBITER);
+        ITEMS.registerSimpleBlockItem(HEXI_RIPPLE);
+        ITEMS.registerSimpleBlockItem(HUNCHWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(THISTLE_LEAVES);
+        ITEMS.registerSimpleBlockItem(BRUSHGRASS);
+        ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

@@ -47,7 +47,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:markel_leaves` | Pixel Perfection CE `oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:snarlbrush` | Pixel Perfection CE `dead_bush.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:horneater_slate` | Minetest Game `default_stone.png` | Cisoun's texture pack (CC BY-SA 3.0) |
-| `stormlight_archive:thaylen_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px, inverted and recoloured |
+| `stormlight_archive:thaylen_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px and recoloured (inverted) |
 | `stormlight_archive:mastwood_log` | Pixel Perfection CE `spruce_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mastwood_log_top` | Pixel Perfection CE `spruce_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mastwood_needles` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -62,6 +62,13 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:stonebiter` | Pixel Perfection CE `crimson_roots.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stormbent_log` | Pixel Perfection CE `dark_oak_log1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stormbent_log_top` | Pixel Perfection CE `dark_oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hexi_lichen` | ambientCG `Moss002` (https://ambientcg.com/view?id=Moss002) | ambientCG (CC0), downscaled to 16 px and recoloured |
+| `stormlight_archive:hexi_flatgrass` | Pixel Perfection CE `grass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hunchwood_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hunchwood_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:thistle_leaves` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
 | `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dead_carapace` | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:goldgrass` | Pixel Perfection CE `grass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -72,7 +79,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:sinkwood_log_top` | Pixel Perfection CE `birch_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_leaves` | Pixel Perfection CE `dark_oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:bellbloom` | Pixel Perfection CE `lily_of_the_valley.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:veden_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px, inverted and recoloured |
+| `stormlight_archive:veden_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px and recoloured (inverted) |
 | `stormlight_archive:jella_log` | Pixel Perfection CE `oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_log_top` | Pixel Perfection CE `oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_leaves_gold` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

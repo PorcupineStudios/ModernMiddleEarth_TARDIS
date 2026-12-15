@@ -49,7 +49,7 @@ GROUND = {
     "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
     "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": (f"{NS}:lakebed_stone", 0.25, 0.45, None),
     "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
-    "hexi_highlands": ("granite", 0.15, 0.2, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
+    "hexi_highlands": ("stone", 0, 0.1, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
     "urithiru_foothills": ("stone", 0.05, 0.05, None), "jah_keved": ("andesite", 0.4, 0.25, None),
     "horneater_peaks": (f"{NS}:horneater_slate", 0.05, 0, "snow"),
     "horneater_foothills": ("tuff", 0.2, 0.1, None),
@@ -306,7 +306,7 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "block.stormlight_archive.vinebud": "Vinebud", "block.stormlight_archive.prickletac_stem": "Prickletac Stem",
         "block.stormlight_archive.prickletac_spines": "Prickletac Spines",
         **{f"block.{NS}.shalebark_crust_{c}": f"{c.title()} Shalebark" for c in ("bleached", "ochre", "rose", "ember", "teal")}, "block.stormlight_archive.hardened_crem": "Hardened Crem", "block.stormlight_archive.rockbud": "Rockbud",
-        "block.stormlight_archive.beads": "Shadesmar Beads"}
+        "block.stormlight_archive.beads": "Shadesmar Beads", "block.stormlight_archive.hexi_ripple": "Storm Ripple"}
 SKY_R, FOG_R = (122, 168, 214), (196, 206, 214)
 
 # ------------------------------------------------------------------ features (the Shattered Plains first)
@@ -716,6 +716,32 @@ F.update({
 })
 MISTED_LOOK = {"sky": (150, 166, 186), "fog": (214, 218, 222), "grass": (104, 140, 96)}
 
+# ------------------------------------------------------------------ Greater Hexi and Marat (docs/plans/roshar-regions/hexi.md)
+# Hexi (canon, Oathbringer 114): windswept flatlands like Alethkar's but without a single rockbud; the ground wrinkled
+# in ripples a few inches deep, lichen-crusted on the stormward side, grass laid flat on the lee; sparse scrawny trees,
+# hunched, thistle-leaved, their branches bent so far west they nearly touch the ground. Our ripple_field feature lays
+# rows of the hexi_ripple crust across the storms' path; hunched_tree makes the trees.
+# Marat (canon: tribal cities between the Vorin east and the Makabaki west; its land is not described): a guess, a
+# grass steppe like the brown grass of northern Tashikk next door, a foot or two high (Edgedancer), here brushgrass in
+# long swathes, with low tuff tors. Canon (Oathbringer 106, per Coppermind): a wheat-like grain grows from burrows in
+# Marat, eaten by disc-shaped clawed creatures whose seed-filled droppings, left to the east, sprout polyps that carry
+# the grain back west. Here: fields of marat_grain (the creatures and polyps are not built yet).
+F.update({
+    "hexi_ripples": feature("hexi_ripples", {"type": f"{NS}:ripple_field", "config": {
+        "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_highlands", "spacing": 2, "gap_chance": 0.2}},
+        [{"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}]),
+    "hexi_trees": feature("hexi_trees", {"type": f"{NS}:hunched_tree", "config": {
+        "trunk": state(f"{NS}:hunchwood_log", {"axis": "y"}),
+        "leaves": state(f"{NS}:thistle_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_height": 3, "max_height": 5, "min_reach": 3, "max_reach": 6}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "grain_fields": feature("grain_fields", patch(weighted([(state(f"{NS}:marat_grain"), 4), (state(f"{NS}:brushgrass"), 1)]), 128, 7,
+                                                  state(f"{NS}:marat_grain")), rare_surface(3)),
+    "brushgrass_swathes": feature("brushgrass_swathes", patch(simple(state(f"{NS}:brushgrass")), 96, 8, state(f"{NS}:brushgrass")), on_surface(3)),
+    "marat_tors": feature("marat_tors", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
+})
+HEXI_LOOK = {"sky": (166, 176, 190), "fog": (204, 200, 190), "grass": (128, 136, 92)}
+MARAT_LOOK = {"sky": (158, 180, 204), "fog": (214, 204, 182), "grass": (156, 142, 88)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -891,7 +917,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
-               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK}
+               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -914,6 +940,8 @@ PLAINS_FEATURES = {
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
                               veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
     "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"]]),
+    "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"]]),
+    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
@@ -1354,6 +1382,12 @@ RAMPS = {
     "strata_emerald": [(24, 78, 56), (40, 128, 90), (96, 180, 136)],
     "stonebiter": [(56, 18, 22), (106, 36, 42), (150, 72, 74)],
     "stormbent": [(58, 52, 46), (102, 92, 80), (148, 136, 118)],
+    "hexi_lichen": [(78, 80, 66), (114, 118, 96), (150, 150, 126)],
+    "hexi_flatgrass": [(70, 74, 54), (112, 114, 80), (156, 152, 112)],
+    "hunchwood": [(62, 52, 46), (104, 90, 78), (146, 132, 114)],
+    "thistle": [(70, 64, 82), (116, 108, 128), (164, 156, 170)],
+    "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
+    "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
     "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
     "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
@@ -1442,6 +1476,13 @@ THIRD_PARTY = {
     "stonebiter": (PPCE, "crimson_roots", dict(ramp="stonebiter", contrast=1.1), "cross"),
     "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
     "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
+    "hexi_lichen": (ACG, "moss002", dict(ramp="hexi_lichen", contrast=1.0), "texture"),
+    "hexi_flatgrass": (PPCE, "grass", dict(ramp="hexi_flatgrass", contrast=1.1, fill=True), "texture"),
+    "hunchwood_log": (PPCE, "acacia_log", dict(ramp="hunchwood", contrast=1.2), "log"),
+    "hunchwood_log_top": (PPCE, "acacia_log_top", dict(ramp="hunchwood", contrast=1.1), "texture"),
+    "thistle_leaves": (PPCE, "spruce_leaves", dict(ramp="thistle", contrast=1.2), "leaves"),
+    "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
+    "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
     "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
@@ -1528,7 +1569,7 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         rgb = _ramp(arr[..., :3].astype(float), alpha[..., 0], recolour["ramp"], recolour.get("contrast", 1.0))
     else:
         rgb = _hsv_adjust(arr[..., :3], **recolour)
-    if kind == "cube" and alpha.min() < 255:
+    if (kind == "cube" or recolour.get("fill")) and alpha.min() < 255:
         # a full block needs every pixel: the gaps between the branches are filled between the ramp's shadow and
         # middle, so these read as the same family as the solid ones
         if "ramp" in recolour:
@@ -1545,7 +1586,7 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
                                                     "Minetest Game contributors (CC BY-SA 3.0)")
         where = f"Minetest Game `{file}.png`"
     elif src == ACG:
-        who = "ambientCG (CC0), downscaled to 16 px, inverted and recoloured"
+        who = "ambientCG (CC0), downscaled to 16 px and recoloured" + (" (inverted)" if file.startswith("marble") else "")
         where = f"ambientCG `{file.capitalize()}` (https://ambientcg.com/view?id={file.capitalize()})"
     else:
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
@@ -1730,6 +1771,22 @@ model("beads", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:
                 "textures": {"all": f"{NS}:block/beads"}})
 state("beads", {"": {"model": f"{NS}:block/beads"}})
 item("beads")
+# Hexi's storm ripple: a low lichen crust on the east (stormward) side, grass laid flat to the west behind it; three
+# shapes picked at random so the rows don't read as laid bars
+RIPPLE_SHAPES = [(10, 14, 2), (8, 13, 3), (11, 15, 1)]       # (ridge from x, to x, height in pixels)
+for i, (x0, x1, h) in enumerate(RIPPLE_SHAPES):
+    model(f"hexi_ripple_{i}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
+        "textures": {"lichen": f"{NS}:block/hexi_lichen", "grass": f"{NS}:block/hexi_flatgrass", "particle": f"{NS}:block/hexi_lichen"},
+        "elements": [{"from": [x0, 0, 0], "to": [x1, h, 16], "faces": {
+                         "up": {"uv": [x0, 0, x1, 16], "texture": "#lichen"}, "east": {"uv": [0, 16 - h, 16, 16], "texture": "#lichen"},
+                         "west": {"uv": [0, 16 - h, 16, 16], "texture": "#lichen"}, "north": {"uv": [16 - x1, 16 - h, 16 - x0, 16], "texture": "#lichen", "cullface": "north"},
+                         "south": {"uv": [x0, 16 - h, x1, 16], "texture": "#lichen", "cullface": "south"}}},
+                     {"from": [0, 0.25, 0], "to": [x0, 0.25, 16], "shade": False, "faces": {
+                         "up": {"uv": [0, 0, 16, 16], "rotation": 270, "texture": "#grass"}}},
+                     {"from": [x1, 0.1, 0], "to": [16, 0.1, 16], "shade": False, "faces": {
+                         "up": {"uv": [0, 0, 16, 16], "rotation": 270, "texture": "#grass"}}}]})
+state("hexi_ripple", {"": [{"model": f"{NS}:block/hexi_ripple_{i}"} for i in range(len(RIPPLE_SHAPES))]})
+item("hexi_ripple", f"{NS}:block/hexi_ripple_0")
 for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     if kind == "cube":
         model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{name}"}})
@@ -1826,7 +1883,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overwo
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
                                     f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"] + [f"{NS}:strata_{c}" for c in STRATA]})
 # the original blocks drop themselves too
-for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
+for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines", "hexi_ripple"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]}]})

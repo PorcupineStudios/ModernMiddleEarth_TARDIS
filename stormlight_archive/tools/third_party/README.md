@@ -8,7 +8,7 @@ are under the same licence as their source, and every one is credited in the mod
 | Folder | Source | Licence | Commit |
 |---|---|---|---|
 | `minetest_game/` | Minetest Game, `mods/default/textures` (https://github.com/minetest/minetest_game) | CC BY-SA 3.0; authors per file in `CREDITS.md` | 9e895af6 (2026-10-30) |
-| `ambientcg/` | ambientCG (https://ambientcg.com), `marble006.png` made from Marble006 (1K colour map, max-filtered, box-downscaled to 16 px, inverted) | CC0 | downloaded 2026-12-15 |
+| `ambientcg/` | ambientCG (https://ambientcg.com), `marble006.png` made from Marble006 (1K colour map, max-filtered, box-downscaled to 16 px, inverted); `moss002.png` from Moss002 (1K colour map, box-downscaled to 16 px) | CC0 | downloaded 2026-12-15 |
 | `pixel_perfection_ce/` | Pixel Perfection Community Edition (https://github.com/Athemis/PixelPerfectionCE), by XSSheep and contributors | CC BY-SA 4.0 (`LICENSE.md`) | 28e38cab (2021-12-20) |
 
 3D models adapted into block models: `models/` (its README lists them; all CC0 so far).
@@ -29,3 +29,4 @@ Added for Iri (2026-12-15), same commit: `grass.png`, `seagrass.png`.
 Added for Natanatan (2026-12-15), same commit: `dark_oak_log1.png`, `acacia_leaves1.png`.
 Added for the Storm Barrens (2026-12-15), same commit: `crimson_roots.png`.
 Added for Urithiru (2026-12-15), same commit: `smooth_stone.png`.
+Added for Greater Hexi and Marat (2026-12-15), same commit: `wheat_stage7.png`.

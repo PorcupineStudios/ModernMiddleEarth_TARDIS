@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stormlight_archive:block/hexi_ripple_0"
+      },
+      {
+        "model": "stormlight_archive:block/hexi_ripple_1"
+      },
+      {
+        "model": "stormlight_archive:block/hexi_ripple_2"
+      }
+    ]
+  }
+}

@@ -41,6 +41,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [The Storm Barrens](stormbarrens.md) | `storm_barrens` | `claude/roshar-region-stormbarrens` (stacked on Natanatan) | First pass 2026-12-15 |
 | [The mountains of Ur](urithiru.md) | `urithiru_peaks`, `urithiru_foothills` | `claude/roshar-region-urithiru` (stacked on the Storm Barrens) | First pass 2026-12-15 |
 | [The Misted Mountains](misted.md) | `misted_mountains`, `misted_foothills` | `claude/roshar-region-misted` (stacked on the mountains of Ur) | First pass 2026-12-15 |
+| [Greater Hexi and Marat](hexi.md) | `hexi_highlands`, `marat_steppe` | `claude/roshar-region-highlands` (stacked on the Misted Mountains) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
