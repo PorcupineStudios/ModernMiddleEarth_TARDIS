@@ -332,7 +332,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.543,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -345,7 +345,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:andesite"
+                            "Name": "minecraft:diorite"
                           }
                         }
                       ]
@@ -363,7 +363,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:andesite"
+                        "Name": "minecraft:diorite"
                       }
                     }
                   }

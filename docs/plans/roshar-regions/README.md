@@ -43,6 +43,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [The Misted Mountains](misted.md) | `misted_mountains`, `misted_foothills` | `claude/roshar-region-misted` (stacked on the mountains of Ur) | First pass 2026-12-15 |
 | [Greater Hexi and Marat](hexi.md) | `hexi_highlands`, `marat_steppe` | `claude/roshar-region-highlands` (stacked on the Misted Mountains) | First pass 2026-12-15 |
 | [The central and northern highlands](highlands.md) | `central_highlands`, `northern_highlands` | `claude/roshar-region-highlands` (same branch as Hexi and Marat) | First pass 2026-12-15 |
+| [Steen](steen.md) | `steen_coast` | `claude/roshar-region-steen` (stacked on the highlands) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and

@@ -43,7 +43,7 @@ def title(s):
 #            sea = sand and gravel floor; obsidian / beads = Shadesmar
 GROUND = {
     "shinovar": ("stone", 0, 0, "soil"), "misted_mountains": ("stone", 0, 0.05, "snow"),
-    "misted_foothills": ("andesite", 0.3, 0.15, None), "steen_coast": ("andesite", 0.15, 0.25, None),
+    "misted_foothills": ("andesite", 0.3, 0.15, None), "steen_coast": ("diorite", 0.3, 0.05, None),
     "iri_plains": ("smooth_sandstone", 0.45, 0.2, None), "rira_woods": ("stone", 0.3, 0.3, None),
     "babatharnam_jungle": ("stone", 0.45, 0.2, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
     "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
@@ -796,6 +796,35 @@ F.update({
 CENTRAL_LOOK = {"sky": (150, 176, 204), "fog": (206, 210, 204), "grass": (118, 148, 96)}
 NORTHERN_LOOK = {"sky": (146, 168, 194), "fog": (200, 206, 210), "grass": (120, 138, 104)}
 
+# ------------------------------------------------------------------ Steen (docs/plans/roshar-regions/steen.md)
+# Canon: a small kingdom at the tip of a peninsula in the far south-west, sea on three sides, Liafor its one neighbour.
+# Its land isn't described. Guess: the far west, in the lee of the whole continent, gets Roshar's mildest storms outside
+# Shinovar, so a pale chalky coast (diorite) cut by stormwater cracks where longroot grows (canon: a tuber with sticky
+# sap that grows in rock cracks where stormwater collects), groves of breachtrees (canon: their cotton is spun into
+# cloth), and the herbs of a gentle land: fourleaf (canon: antiseptic sap, scares rotspren) and winterwort (canon: a
+# surgeon's sedative).
+F.update({
+    "stormwater_cracks": feature("stormwater_cracks", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:diorite")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:longroot"))}}, "placement": []},
+        "surface": "floor", "depth": 1, "vertical_range": 4, "extra_bottom_block_chance": 0.0, "vegetation_chance": 0.45,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 1}, "extra_edge_column_chance": 0.6}},
+        on_surface(1)),
+    "breachtree_groves": feature("breachtree_groves", {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(state(f"{NS}:breachtree_log", {"axis": "y"})),
+        "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 0},
+        "foliage_provider": simple(state(f"{NS}:breachtree_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+        "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+        "dirt_provider": simple(state("minecraft:diorite")),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}},
+        [{"type": "minecraft:noise_threshold_count", "noise_level": 0.4, "below_noise": 0, "above_noise": 2}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "fourleaf": feature("fourleaf", patch(simple(state(f"{NS}:fourleaf")), 12, 4, state(f"{NS}:fourleaf")), rare_surface(2)),
+    "winterwort": feature("winterwort", patch(simple(state(f"{NS}:winterwort")), 10, 4, state(f"{NS}:winterwort")), rare_surface(3)),
+})
+STEEN_LOOK = {"sky": (156, 186, 214), "fog": (210, 216, 214), "grass": (124, 158, 110), "water": (70, 140, 170), "water_fog": (30, 66, 90)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -923,7 +952,7 @@ F.update({
         "vegetation_feature": {"feature": SINKWOOD, "placement": []},
         "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.2, "vegetation_chance": 0.05,
         "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 10}, "extra_edge_column_chance": 0.6}},
-        rare_surface(2)),
+        on_surface(1)),
     "sinkwood_dry": feature("sinkwood_dry", SINKWOOD, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
 })
 RIRA_LOOK = {"grass": (90, 152, 86), "water": (60, 128, 110), "water_fog": (26, 64, 54), "fog": (190, 210, 196)}
@@ -972,7 +1001,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
-               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK}
+               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -999,6 +1028,7 @@ PLAINS_FEATURES = {
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
+    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
@@ -1454,6 +1484,11 @@ RAMPS = {
     "blackbane": [(14, 34, 22), (30, 64, 40), (60, 98, 64)],
     "firemoss": [(66, 34, 28), (106, 58, 44), (146, 92, 70)],
     "ridgebark": [(76, 48, 40), (120, 82, 64), (164, 124, 96)],
+    "breachtree": [(96, 92, 84), (150, 146, 134), (200, 196, 184)],
+    "breachtree_leaf": [(84, 108, 80), (138, 158, 124), (224, 226, 212)],
+    "longroot": [(52, 84, 54), (96, 132, 80), (150, 176, 112)],
+    "fourleaf": [(40, 82, 46), (76, 128, 70), (130, 176, 108)],
+    "winterwort": [(92, 110, 128), (156, 176, 196), (222, 232, 240)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1563,6 +1598,12 @@ THIRD_PARTY = {
     "blackbane": (PPCE, "fern1", dict(ramp="blackbane", contrast=1.2), "cross"),
     "firemoss": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "cross"),
     "ridgebark": (MT, "default_dry_shrub", dict(ramp="ridgebark", contrast=1.2), "cross"),
+    "breachtree_log": (PPCE, "oak_log1", dict(ramp="breachtree", contrast=1.1), "log"),
+    "breachtree_log_top": (PPCE, "oak_log_top", dict(ramp="breachtree", contrast=1.0), "texture"),
+    "breachtree_leaves": (PPCE, "oak_leaves1", dict(ramp="breachtree_leaf", contrast=1.4), "leaves"),
+    "longroot": (PPCE, "beetroots_stage3", dict(ramp="longroot", contrast=1.1), "water_cross"),
+    "fourleaf": (PPCE, "potatoes_stage2", dict(ramp="fourleaf", contrast=1.1), "cross"),
+    "winterwort": (PPCE, "oxeye_daisy", dict(ramp="winterwort", contrast=1.1), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

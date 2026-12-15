@@ -318,6 +318,21 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> RIDGEBARK = BLOCKS.registerBlock("ridgebark", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Steen (docs/plans/roshar-regions/steen.md): breachtrees (cotton), longroot in stormwater cracks, fourleaf, winterwort. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BREACHTREE_LOG =
+            BLOCKS.registerBlock("breachtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> BREACHTREE_LEAVES =
+            BLOCKS.registerBlock("breachtree_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.WOOL));
+    public static final DeferredBlock<UnderwaterPlantBlock> LONGROOT = BLOCKS.registerBlock("longroot", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<RockPlantBlock> FOURLEAF = BLOCKS.registerBlock("fourleaf", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> WINTERWORT = BLOCKS.registerBlock("winterwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -382,6 +397,11 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BLACKBANE);
         ITEMS.registerSimpleBlockItem(FIREMOSS);
         ITEMS.registerSimpleBlockItem(RIDGEBARK);
+        ITEMS.registerSimpleBlockItem(BREACHTREE_LOG);
+        ITEMS.registerSimpleBlockItem(BREACHTREE_LEAVES);
+        ITEMS.registerSimpleBlockItem(LONGROOT);
+        ITEMS.registerSimpleBlockItem(FOURLEAF);
+        ITEMS.registerSimpleBlockItem(WINTERWORT);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

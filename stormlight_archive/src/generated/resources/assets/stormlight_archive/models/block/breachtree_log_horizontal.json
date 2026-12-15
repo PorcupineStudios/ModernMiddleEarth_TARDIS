@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "stormlight_archive:block/breachtree_log",
+    "end": "stormlight_archive:block/breachtree_log_top"
+  }
+}

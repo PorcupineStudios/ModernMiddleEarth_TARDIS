@@ -580,4 +580,28 @@ public final class RegionTests {
         int other = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.KNOBWEED.get()) && p.getX() != ground.getX() - 1);
         helper.succeedIf(() -> helper.assertTrue(lee > 0 && other == 0, "knobweed only in the lee of the rock (" + lee + " lee, " + other + " elsewhere)"));
     }
+
+    /** Steen: stormwater cracks fill with water and longroot on the chalky rock; breachtrees grow. */
+    @GameTest(template = "empty", batch = "regions_steen", timeoutTicks = 200)
+    public static void steenFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, -4, -12), ground.offset(12, 10, 12))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.DIORITE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "stormwater_cracks", ground.offset(-6, 1, -6 + 4 * i), 4100 + i);
+        }
+        int water = count(level, ground, 12, p -> level.getFluidState(p).is(Fluids.WATER));
+        int roots = count(level, ground, 12, p -> level.getBlockState(p).is(SAContent.LONGROOT.get()));
+        boolean tree = false;
+        for (int i = 0; i < 4 && !tree; i++) {
+            tree = place(level, "breachtree_groves", ground.offset(6, 1, -6 + 4 * i), 4110 + i);
+        }
+        boolean t2 = tree;
+        helper.succeedIf(() -> {
+            helper.assertTrue(water > 0 && roots > 0, "stormwater cracks with longroot (" + water + " water, " + roots + " longroot)");
+            helper.assertTrue(t2, "a breachtree grows");
+        });
+    }
 }
