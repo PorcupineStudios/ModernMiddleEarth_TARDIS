@@ -53,6 +53,9 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:mastwood_needles` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:fingermoss` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frillbloom` | Pixel Perfection CE `fern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:sinkwood_log` | Pixel Perfection CE `birch_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:sinkwood_log_top` | Pixel Perfection CE `birch_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:sinkwood_leaves` | Pixel Perfection CE `dark_oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:bellbloom` | Pixel Perfection CE `lily_of_the_valley.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:veden_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px, inverted and recoloured |
 | `stormlight_archive:jella_log` | Pixel Perfection CE `oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

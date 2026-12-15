@@ -330,4 +330,29 @@ public final class RegionTests {
             helper.assertTrue(shale > 0, "shalebark on the boulder (" + shale + ")");
         });
     }
+
+    /** Rira: a sunken grove floods a hollow in the rock and sinkwoods stand in its water. */
+    @GameTest(template = "empty", batch = "regions_rira", timeoutTicks = 200)
+    public static void riraFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-15, -4, -15), ground.offset(15, 14, 15))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean grove = false;
+        for (int i = 0; i < 6 && !grove; i++) {
+            grove = place(level, "sunken_groves", ground.above(), 2600 + i);
+        }
+        boolean dry = false;
+        for (int i = 0; i < 6 && !dry; i++) {
+            dry = place(level, "sinkwood_dry", ground.offset(12, 1, 12), 2700 + i);
+        }
+        int water = count(level, ground, 12, p -> p.getY() <= ground.getY() && level.getFluidState(p).is(Fluids.WATER));
+        int logs = count(level, ground, 15, p -> level.getBlockState(p).is(SAContent.SINKWOOD_LOG.get()));
+        final boolean g = grove;
+        helper.succeedIf(() -> {
+            helper.assertTrue(g && water >= 20, "a sunken grove floods the hollow (" + water + " water)");
+            helper.assertTrue(logs >= 6, "sinkwoods stand (" + logs + " logs)");
+        });
+    }
 }

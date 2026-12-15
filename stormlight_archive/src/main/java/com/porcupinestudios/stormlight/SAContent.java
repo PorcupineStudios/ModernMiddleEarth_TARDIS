@@ -223,6 +223,13 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> BELLBLOOM = BLOCKS.registerBlock("bellbloom", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Rira (docs/plans/roshar-regions/rira.md): sinkwood, the trees of the sunken forests. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SINKWOOD_LOG =
+            BLOCKS.registerBlock("sinkwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> SINKWOOD_LEAVES =
+            BLOCKS.registerBlock("sinkwood_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.COLOR_GREEN));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -261,6 +268,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(EMBERBLOOM);
         ITEMS.registerSimpleBlockItem(LAVIS_POLYP);
         ITEMS.registerSimpleBlockItem(BELLBLOOM);
+        ITEMS.registerSimpleBlockItem(SINKWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(SINKWOOD_LEAVES);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

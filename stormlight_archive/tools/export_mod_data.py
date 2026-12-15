@@ -697,6 +697,31 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Rira (docs/plans/roshar-regions/rira.md)
+# Warm, lush north-west; canon names its "sunken forests". Here: broad shallow flooded hollows with sinkwood (a guess)
+# standing in them, tall pale water-stained trunks under wide crowns that trail hanging leaves, lily pads between; a
+# few sinkwoods on dry ground too.
+SINKWOOD = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:sinkwood_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 1},
+    "foliage_provider": simple(state(f"{NS}:sinkwood_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:cherry_foliage_placer", "radius": 4, "offset": 0, "height": 5,
+                       "wide_bottom_layer_hole_chance": 0.25, "corner_hole_chance": 0.25,
+                       "hanging_leaves_chance": 0.35, "hanging_leaves_extension_chance": 0.5},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "sunken_groves": feature("sunken_groves", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:mud")),
+        "vegetation_feature": {"feature": SINKWOOD, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.2, "vegetation_chance": 0.05,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 10}, "extra_edge_column_chance": 0.6}},
+        rare_surface(2)),
+    "sinkwood_dry": feature("sinkwood_dry", SINKWOOD, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+RIRA_LOOK = {"grass": (90, 152, 86), "water": (60, 128, 110), "water_fog": (26, 64, 54), "fog": (190, 210, 196)}
+
 # ------------------------------------------------------------------ Kharbranth (docs/plans/roshar-regions/kharbranth.md)
 # The cold Frostlands coast round the City of Bells: stunted growth in the open; in the lee of the many boulders, pockets
 # of shalebark of the garden colours (canon: the palace gardens grow its varieties), and rare clumps of bellblooms (a
@@ -737,7 +762,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
-               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK}
+               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -777,6 +802,8 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
+                                                           F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"]]),
@@ -1155,6 +1182,8 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "sinkwood": [(92, 100, 88), (150, 158, 140), (196, 200, 182)],
+    "sinkwood_leaf": [(30, 66, 56), (56, 104, 82), (104, 150, 110)],
     "bellbloom": [(120, 118, 128), (200, 198, 214), (240, 238, 248)],
     "lavis": [(96, 82, 52), (160, 140, 88), (212, 196, 130)],
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
@@ -1241,6 +1270,9 @@ THIRD_PARTY = {
     "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    "sinkwood_log": (PPCE, "birch_log", dict(ramp="sinkwood", contrast=0.55), "log"),
+    "sinkwood_log_top": (PPCE, "birch_log_top", dict(ramp="sinkwood"), "texture"),
+    "sinkwood_leaves": (PPCE, "dark_oak_leaves", dict(ramp="sinkwood_leaf", contrast=1.1), "leaves"),
     "bellbloom": (PPCE, "lily_of_the_valley", dict(ramp="bellbloom", contrast=1.1), "cross"),
     # Jah Keved
     "veden_marble": (ACG, "marble006", dict(ramp="veden_marble", contrast=0.9), "cube"),
