@@ -73,6 +73,10 @@ config = "tardis_rb.time.mixins.json"
 [[mixins]]
 config = "tardis_rb.immportals.mixins.json"
 
+# The Cyberman Mod's interior door drawn in a closed doorway (compat/cyberman/client/DoorSurround); client only.
+[[mixins]]
+config = "tardis_rb.cyberman.mixins.json"
+
 # Sable vs Immersive Portals collision (compat/sable); applies only when Sable is loaded.
 [[mixins]]
 config = "tardis_rb.sable.mixins.json"

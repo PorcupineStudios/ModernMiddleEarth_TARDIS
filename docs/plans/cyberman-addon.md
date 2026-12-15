@@ -201,6 +201,12 @@ one is the main machine later is one switch, not a rewrite.
      round them. The Create room (and the wreck made from it) now has solid casing behind the doorway, as their own
      rooms have; the Capaldi room was already backed. Existing interiors get it with the Regenerator. In-game
      shots: `tools/cyberman_shots.py` (project files `cyberman-addon/door/`).
+     That only backed the door: the slot beside and above the leaves was still open, because the leaves are
+     narrower and shorter than the block their door stands in and no block can fill part of it (Kayla: "the gap is
+     still there"). `compat/cyberman/client/DoorSurround` (called after their door renderer by a client mixin that
+     is optional, so a change in their alpha only turns it off) draws each solid neighbour of the doorway on into it
+     up to the leaves, measured from their model closed, so every exterior the chameleon circuit picks fits and any
+     room's wall material is used. It never draws into a real block over the door.
    - **Stability**: the per-tick jobs on their machines (vortex, sync, crash site) and each record's sync run guarded
      (`CybermanLink.guarded`): an alpha update that breaks one logs once a minute instead of crashing the server
      every tick; a failing console route answers the click instead of throwing out of the network handler; the hull
