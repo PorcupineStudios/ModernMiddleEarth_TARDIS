@@ -96,6 +96,9 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:truthberry_bush` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sea_frond` | Pixel Perfection CE `tall_seagrass_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:glassfern` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:glassfern_black` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:glassfern_rose` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:glassfern_amber` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lee_vines` | Pixel Perfection CE `vine.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brittles` | Pixel Perfection CE `dead_tube_coral_fan.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

@@ -917,7 +917,10 @@ F.update({
     "stone_mushrooms": feature("stone_mushrooms", {"type": f"{NS}:stone_mushroom", "config": {
         "stem": state("minecraft:obsidian"), "cap": state("minecraft:obsidian"), "underside": state("minecraft:crying_obsidian"),
         "min_height": 4, "max_height": 9, "max_radius": 3}}, SM_PLACE(3)),
-    "glassferns": feature("glassferns", patch(simple(state(f"{NS}:glassfern")), 24, 5, state(f"{NS}:glassfern")), rare_surface(1)),
+    # many ferns are black, some bright like stained glass (canon)
+    "glassferns": feature("glassferns", patch(weighted([(state(f"{NS}:glassfern_black"), 5), (state(f"{NS}:glassfern"), 3),
+                                                        (state(f"{NS}:glassfern_rose"), 1), (state(f"{NS}:glassfern_amber"), 1)]),
+                                              24, 5, state(f"{NS}:glassfern")), rare_surface(1)),
     # Brandon: plants grow where people think of a place, and few think of the open ocean these lands mirror
     "glassferns_sparse": feature("glassferns_sparse", patch(simple(state(f"{NS}:glassfern")), 8, 4, state(f"{NS}:glassfern")), rare_surface(6)),
     "glass_jungle": feature("glass_jungle", glass_tree("minecraft:obsidian",
@@ -1623,6 +1626,9 @@ RAMPS = {
     "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
     "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
     "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
+    "glassfern_black": [(10, 8, 16), (34, 30, 48), (84, 76, 110)],
+    "glassfern_rose": [(110, 30, 80), (196, 80, 150), (250, 170, 220)],
+    "glassfern_amber": [(120, 60, 10), (210, 130, 40), (255, 210, 120)],
     "glassfern": [(60, 110, 140), (130, 196, 220), (220, 246, 255)],
     "lee_vines": [(40, 66, 34), (78, 112, 58), (130, 160, 96)],
     "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
@@ -1750,6 +1756,9 @@ THIRD_PARTY = {
     "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
     "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
     "glassfern": (PPCE, "large_fern_top", dict(ramp="glassfern", contrast=1.3), "cross"),
+    "glassfern_black": (PPCE, "large_fern_top", dict(ramp="glassfern_black", contrast=1.3), "cross"),
+    "glassfern_rose": (PPCE, "large_fern_top", dict(ramp="glassfern_rose", contrast=1.3), "cross"),
+    "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "brittles": (PPCE, "dead_tube_coral_fan", dict(ramp="brittles", contrast=1.3), "multiface"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),

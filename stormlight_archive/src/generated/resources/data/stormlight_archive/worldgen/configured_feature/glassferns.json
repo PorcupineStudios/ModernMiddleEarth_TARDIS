@@ -9,10 +9,33 @@
         "type": "minecraft:simple_block",
         "config": {
           "to_place": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "stormlight_archive:glassfern"
-            }
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "weight": 5,
+                "data": {
+                  "Name": "stormlight_archive:glassfern_black"
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "stormlight_archive:glassfern"
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "stormlight_archive:glassfern_rose"
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "stormlight_archive:glassfern_amber"
+                }
+              }
+            ]
           }
         }
       },

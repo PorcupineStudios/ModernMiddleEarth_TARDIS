@@ -681,7 +681,8 @@ public final class RegionTests {
         boolean mush = place(level, "stone_mushrooms", m, 4500);
         int cap = count(level, m, 4, p -> p.getY() >= m.getY() + 4 && level.getBlockState(p).is(Blocks.OBSIDIAN));
         place(level, "glassferns", ground.offset(6, 1, 6), 4501);
-        int ferns = count(level, ground, 12, p -> level.getBlockState(p).is(SAContent.GLASSFERN.get()));
+        int ferns = count(level, ground, 12, p -> level.getBlockState(p).is(SAContent.GLASSFERN.get()) || level.getBlockState(p).is(SAContent.GLASSFERN_BLACK.get())
+                || level.getBlockState(p).is(SAContent.GLASSFERN_ROSE.get()) || level.getBlockState(p).is(SAContent.GLASSFERN_AMBER.get()));
         boolean tree = false;
         for (int i = 0; i < 4 && !tree; i++) {
             tree = place(level, "glass_jungle", ground.offset(6, 1, -8 + 3 * i), 4510 + i);

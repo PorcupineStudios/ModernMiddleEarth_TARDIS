@@ -28,7 +28,6 @@ not changed here.
 Glass ferns are a new block, `glassfern`: pale cyan, glassy, faintly glowing, and shattering like glass.
 
 ## Not built yet
-- Black ferns and ferns in stained-glass colours.
 - Plants that shatter when walked through.
 - Red trees with mineral branch tips.
 - The forests near the Thaylenah Oathgate and Lasting Integrity.
@@ -40,3 +39,8 @@ A separate agent checked this design against the Fandom wiki and Coppermind snip
 fixed. The coloured-glass jungle had been in all three Nexuses, but canon gives them no plants and Brandon ties plants
 to human thought. The Nexuses are now nearly bare, and the jungle grows on the isles, after the canon island of black
 trees. The screenshot of the jungle was taken before that move. The icy frosted ground is our invention.
+
+## Second pass (2026-12-15): fern colours
+The canon review noted that many of Shadesmar's ferns are black and some are bright colours that blend like stained
+glass (Coppermind, through search). Glass fern patches are now mostly black (`glassfern_black`), with pale cyan
+(`glassfern`) and a few rose and amber ferns among them. The coloured ferns glow faintly; the black ones don't.

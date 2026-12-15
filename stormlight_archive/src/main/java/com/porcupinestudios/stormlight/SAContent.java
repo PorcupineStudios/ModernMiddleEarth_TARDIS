@@ -358,6 +358,16 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    /** More of Shadesmar's ferns (canon: many are black, some bright and blending like stained glass). */
+    public static final DeferredBlock<RockPlantBlock> GLASSFERN_BLACK = BLOCKS.registerBlock("glassfern_black", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> GLASSFERN_ROSE = BLOCKS.registerBlock("glassfern_rose", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    public static final DeferredBlock<RockPlantBlock> GLASSFERN_AMBER = BLOCKS.registerBlock("glassfern_amber", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
     /** Lee vines and brittles (docs/plans/roshar-regions/makabak.md): canon, vines on a wall's lee side, brittles on its storm side. */
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
             BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,
@@ -443,6 +453,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
         ITEMS.registerSimpleBlockItem(SEA_FROND);
         ITEMS.registerSimpleBlockItem(GLASSFERN);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_BLACK);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_ROSE);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_AMBER);
         ITEMS.registerSimpleBlockItem(LEE_VINES);
         ITEMS.registerSimpleBlockItem(BRITTLES);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
