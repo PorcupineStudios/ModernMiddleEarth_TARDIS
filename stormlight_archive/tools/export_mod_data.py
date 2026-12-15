@@ -859,6 +859,38 @@ F.update({
                             on_surface(1)),
 })
 
+# ------------------------------------------------------------------ the seas and the polar ice (docs/plans/roshar-regions/seas.md)
+# Canon says little of Roshar's seas: santhids, great shelled beasts crusted with seaweed and small crystals, follow ships
+# (Words of Radiance 1); being caught at sea in a highstorm means death. Roshar lies mostly in the southern hemisphere,
+# and the Frostlands are its cold south. Guesses: the shallow floors carry shell beds (the broken carapace of sea
+# creatures, our dead_carapace) and sea fronds, the dark weed of the santhid's shell; the deep floor only the odd shell
+# bed. Pack ice drifts in packed and blue icebergs over a freezing sea; the polar ice sheet is combed by the storms into
+# ice ridges, blunt to the east, with deep snow (our storm_ridge feature in packed ice).
+SEA_FLOOR = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                            {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}, {"type": "minecraft:biome"}]
+F.update({
+    "shell_beds": feature("shell_beds", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(f"{NS}:dead_carapace")), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:stone"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "half_height": 1}},
+        SEA_FLOOR(1)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "shell_beds_deep": feature("shell_beds_deep", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(f"{NS}:dead_carapace")), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:stone"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "half_height": 1}},
+        SEA_FLOOR(8)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "sea_fronds": feature("sea_fronds", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:sea_frond"))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        [{"type": "minecraft:count", "count": 2}] + SEA_FLOOR(1)[1:]),
+    "ice_ridges": feature("ice_ridges", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:packed_ice"), "min_length": 10, "max_length": 26, "min_height": 2, "max_height": 5,
+        "max_half_width": 3}}, rare_surface(3)),
+})
+SEA_LOOK = {"water": (52, 112, 170), "water_fog": (18, 44, 80)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -1035,7 +1067,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
-               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK}
+               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK, "shallow_sea": SEA_LOOK, "ocean": SEA_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -1064,6 +1096,8 @@ PLAINS_FEATURES = {
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"]]),
+    "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
@@ -1102,6 +1136,12 @@ PLAINS_FEATURES = {
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),
 }
+# the cold seas freeze over and carry icebergs; the ice sheet gets storm-combed ridges (the vanilla features by id)
+COLD = {"pack_ice": steps(local=["minecraft:iceberg_packed", "minecraft:iceberg_blue"]),
+        "polar_ice_sheet": steps(local=[F["ice_ridges"]], veg=[F["deep_snow"]])}
+for _b, _st in COLD.items():
+    _st[10] = ["minecraft:freeze_top_layer"]
+PLAINS_FEATURES.update(COLD)
 def with_stonegrass(b):
     """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
     out = [list(x) for x in (PLAINS_FEATURES.get(b) or steps())]
@@ -1530,6 +1570,7 @@ RAMPS = {
     "dropdead": [(70, 58, 46), (114, 96, 76), (160, 140, 112)],
     "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
     "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
+    "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1652,6 +1693,7 @@ THIRD_PARTY = {
     "dropdead_log_top": (PPCE, "warped_stem_top", dict(ramp="dropdead", contrast=1.1), "texture"),
     "dropdead_leaves": (PPCE, "acacia_leaves2", dict(ramp="dropdead_leaf", contrast=1.2), "leaves"),
     "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
+    "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

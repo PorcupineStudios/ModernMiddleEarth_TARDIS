@@ -351,6 +351,9 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> TRUTHBERRY_BUSH = BLOCKS.registerBlock("truthberry_bush", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** The seas (docs/plans/roshar-regions/seas.md): sea fronds, the dark weed that crusts santhid shells (canon) on the shallow floor. */
+    public static final DeferredBlock<UnderwaterPlantBlock> SEA_FROND = BLOCKS.registerBlock("sea_frond", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.TERRACOTTA_BROWN));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -426,6 +429,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(DROPDEAD_LOG);
         ITEMS.registerSimpleBlockItem(DROPDEAD_LEAVES);
         ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
+        ITEMS.registerSimpleBlockItem(SEA_FROND);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

@@ -649,4 +649,23 @@ public final class RegionTests {
             helper.assertTrue(crack && open > 0, "a drain crack cuts the rock (" + open + ")");
         });
     }
+
+    /** The seas: sea fronds grow on the shallow floor under water; shell beds turn the sand to broken carapace. */
+    @GameTest(template = "empty", batch = "regions_seas", timeoutTicks = 200)
+    public static void seasFeaturesGrow(GameTestHelper helper) {
+        BlockPos floor = lake(helper, 4);
+        ServerLevel level = helper.getLevel();
+        for (int i = 0; i < 3; i++) {
+            place(level, "sea_fronds", floor.above(), 4400 + i);
+        }
+        int fronds = count(level, floor, 8, p -> level.getBlockState(p).is(SAContent.SEA_FROND.get()));
+        level.setBlock(floor.offset(-3, 0, -3), Blocks.SAND.defaultBlockState(), 2);
+        boolean bed = place(level, "shell_beds", floor.offset(-3, 0, -3), 4410);
+        Block carapace = SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("dead_carapace")).findFirst().orElseThrow().get();
+        int shells = count(level, floor, 8, p -> level.getBlockState(p).is(carapace));
+        helper.succeedIf(() -> {
+            helper.assertTrue(fronds > 0, "sea fronds grow under water (" + fronds + ")");
+            helper.assertTrue(bed && shells > 0, "a shell bed (" + shells + ")");
+        });
+    }
 }

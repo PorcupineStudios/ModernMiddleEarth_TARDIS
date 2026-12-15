@@ -34,3 +34,4 @@ Added for the central and northern highlands (2026-12-15), same commit: `jungle_
 Added for Steen (2026-12-15), same commit: `oak_leaves1.png`, `oak_log1.png`, `oak_log_top.png`, `potatoes_stage2.png`, `oxeye_daisy.png`, `beetroots_stage3.png`.
 Added for the uncharted isles (2026-12-15), same commit: `horn_coral_block.png`, `horn_coral.png`, `tube_coral_block.png`.
 Added for Makabak (2026-12-15), same commit: `warped_stem.png`, `warped_stem_top.png`, `acacia_leaves2.png`.
+Added for the seas (2026-12-15), same commit: `tall_seagrass_top.png`.

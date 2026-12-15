@@ -46,6 +46,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [Steen](steen.md) | `steen_coast` | `claude/roshar-region-steen` (stacked on the highlands) | First pass 2026-12-15 |
 | [The uncharted isles](isles.md) | `uncharted_isles` | `claude/roshar-region-isles` (stacked on Steen) | First pass 2026-12-15 |
 | [Makabak: Azir, Tashikk, Emul](makabak.md) | `azir_scrubland`, `makabak_plains`, `emul_rocklands` | `claude/roshar-region-makabak` (stacked on the isles) | Refined 2026-12-15 |
+| [The seas and the polar ice](seas.md) | `shallow_sea`, `ocean`, `pack_ice`, `polar_ice_sheet` | `claude/roshar-region-seas` (stacked on Makabak) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
