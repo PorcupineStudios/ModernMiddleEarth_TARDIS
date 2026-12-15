@@ -24,6 +24,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | Region | Biomes | Branch | Status |
 |---|---|---|---|
 | [The Purelake](purelake.md) | `purelake`, `purelake_shores` | `claude/roshar-region-purelake` | First pass 2026-12-15 |
+| [Shinovar](shinovar.md) | `shinovar` | `claude/roshar-region-shinovar` (stacked on the Purelake) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and

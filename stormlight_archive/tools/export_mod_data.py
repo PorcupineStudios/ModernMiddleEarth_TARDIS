@@ -508,6 +508,27 @@ F.update({
                                                               state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), on_floor(2)),
     "lake_boulders": feature("lake_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_surface(10)),
 })
+# ------------------------------------------------------------------ Shinovar (docs/plans/roshar-regions/shinovar.md)
+# Soil and grass that never pulls in, straight-trunked leafy trees dotted over the plains, Earth's animals; strawberries
+# are its rare treat. Walking on stone is profane to the Shin, and a family keeps its own boulder (Wind and Truth): lone
+# boulders sit in the grass, left alone.
+SHIN_TREES = {"type": "minecraft:random_selector", "config": {"features": [
+    {"feature": "minecraft:birch_checked", "chance": 0.3}, {"feature": "minecraft:fancy_oak_checked", "chance": 0.12}],
+    "default": "minecraft:oak_checked"}}
+F.update({
+    "shin_trees": feature("shin_trees", SHIN_TREES, [{"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
+        {"data": 0, "weight": 6}, {"data": 1, "weight": 3}, {"data": 3, "weight": 1}]}}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]),
+    "wild_strawberries": feature("wild_strawberries", patch(simple(state(f"{NS}:strawberry_plant", {"age": "3"})), 24, 4,
+                                                            state(f"{NS}:strawberry_plant", {"age": "0"})), rare_surface(10)),
+    "shin_boulders": feature("shin_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:stone")}}, rare_surface(24)),
+})
+# grazing country (Szeth's father trained shepherds): flocks of sheep most of all
+SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("minecraft:pig", 6, 2, 4),
+                ("minecraft:sheep", 16, 3, 6), ("minecraft:cow", 5, 2, 4)]
+CREATURES["shinovar"] = SHIN_ANIMALS
+
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
 PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
 REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK}
@@ -536,6 +557,9 @@ PLAINS_FEATURES = {
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"]]),
+    "shinovar": steps(local=[F["shin_boulders"]],
+                      veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
+                           F["wild_strawberries"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),
 }
@@ -941,6 +965,9 @@ THIRD_PARTY = {
     "gnarlroot_log_top": (PPCE, "jungle_log_top", dict(ramp="gnarlroot"), "texture"),
     "gnarlroot_fronds": (PPCE, "jungle_leaves", dict(ramp="gnarl_fronds", contrast=1.1), "leaves"),
     "ribbonfrond": (PPCE, "kelp_plant", dict(ramp="ribbonfrond"), "water_cross"),
+    # Shinovar: wild strawberries (low plants on soil; deeper leaves and brighter fruit than the berry bush they come from)
+    **{f"strawberry_plant_stage{i}": (PPCE, f"sweet_berry_bush_stage{i}", dict(hue=0.01, sat=1.15, val=0.95), "texture") for i in range(4)},
+    "strawberries": (PPCE, "sweet_berries", dict(hue=0.015, sat=1.2, val=1.05), "texture"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -1235,6 +1262,19 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# Shinovar's wild strawberries: a low cross per age; the berries are the item (they plant it)
+for i in range(4):
+    h = (7, 9, 10, 10)[i]
+    model(f"strawberry_plant_stage{i}", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/strawberry_plant_stage{i}", "cross": f"{NS}:block/strawberry_plant_stage{i}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [0, 0, 16, 16], "texture": "#cross"}, f2: {"uv": [0, 0, 16, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([0.8, 0, 8], [15.2, h, 8], "north", "south"), ([8, 0, 0.8], [8, h, 15.2], "west", "east"))]})
+state("strawberry_plant", {f"age={i}": {"model": f"{NS}:block/strawberry_plant_stage{i}"} for i in range(4)})
+write(os.path.join(ASSETS, "models", "item", "strawberries.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/strawberries"}})
+lang.update({f"block.{NS}.strawberry_plant": "Wild Strawberries", f"item.{NS}.strawberries": "Strawberries"})
+write(os.path.join(DATA, "loot_table", "blocks", "strawberry_plant.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:strawberries"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 for name in MESH_BLOCKS:
     model_path = f"{NS}:block/{name}"
     state(name, {"": {"model": model_path}})

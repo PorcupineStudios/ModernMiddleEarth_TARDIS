@@ -92,4 +92,38 @@ public final class RegionTests {
             helper.assertTrue(holes >= 3, "drain holes open into the bed (" + holes + " water blocks below the bed)");
         });
     }
+
+    /** A 21x21 meadow: dirt under grass, open air above. Returns the grass's top. */
+    private static BlockPos meadow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(1, 4, 1)).offset(16, 0, 16);
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = -4; dy <= 16; dy++) {
+                    Block b = dy < 0 ? Blocks.DIRT : dy == 0 ? Blocks.GRASS_BLOCK : Blocks.AIR;
+                    level.setBlock(c.offset(dx, dy, dz), b.defaultBlockState(), 2);
+                }
+            }
+        }
+        return c;
+    }
+
+    @GameTest(template = "empty", batch = "regions_shinovar", timeoutTicks = 200)
+    public static void shinovarFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (int i = 0; i < 4; i++) {
+            place(level, "wild_strawberries", ground.offset(-5, 1, -5), 600 + i);
+        }
+        boolean grew = false;
+        for (int i = 0; i < 8 && !grew; i++) {
+            grew = place(level, "shin_trees", ground.offset(5, 1, 5), 700 + i);
+        }
+        final boolean tree = grew;
+        int berries = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.STRAWBERRY_PLANT.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(berries > 0, "wild strawberries grow on grass");
+            helper.assertTrue(tree, "a Shin tree grows on the meadow");
+        });
+    }
 }

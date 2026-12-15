@@ -32,6 +32,11 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:gnarlroot_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:gnarlroot_fronds` | Pixel Perfection CE `jungle_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:ribbonfrond` | Pixel Perfection CE `kelp_plant.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:strawberry_plant_stage0` | Pixel Perfection CE `sweet_berry_bush_stage0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:strawberry_plant_stage1` | Pixel Perfection CE `sweet_berry_bush_stage1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:strawberry_plant_stage2` | Pixel Perfection CE `sweet_berry_bush_stage2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:strawberry_plant_stage3` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:strawberries` | Pixel Perfection CE `sweet_berries.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
 

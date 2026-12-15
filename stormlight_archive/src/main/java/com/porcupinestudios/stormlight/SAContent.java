@@ -8,6 +8,7 @@ import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
 import com.porcupinestudios.stormlight.block.ShalebarkCrustBlock;
 import com.porcupinestudios.stormlight.block.StonegrassBlock;
+import com.porcupinestudios.stormlight.block.StrawberryPlantBlock;
 import com.porcupinestudios.stormlight.block.UnderwaterPlantBlock;
 import com.porcupinestudios.stormlight.block.WaterDecorBlock;
 import java.util.ArrayList;
@@ -149,6 +150,14 @@ public final class SAContent {
     public static final DeferredBlock<WaterDecorBlock> LAKEBED_PEBBLES = BLOCKS.registerBlock("lakebed_pebbles",
             WaterDecorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission()
                     .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY));
+    /** Shinovar (docs/plans/roshar-regions/shinovar.md): wild strawberries, and the berries, which plant it. */
+    public static final DeferredBlock<StrawberryPlantBlock> STRAWBERRY_PLANT = BLOCKS.registerBlock("strawberry_plant",
+            p -> new StrawberryPlantBlock(SAContent.STRAWBERRIES, p), BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH)
+                    .mapColor(MapColor.PLANT));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.ItemNameBlockItem> STRAWBERRIES =
+            ITEMS.register("strawberries", () -> new net.minecraft.world.item.ItemNameBlockItem(STRAWBERRY_PLANT.get(),
+                    new net.minecraft.world.item.Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                            .nutrition(2).saturationModifier(0.3f).build())));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
