@@ -604,4 +604,19 @@ public final class RegionTests {
             helper.assertTrue(t2, "a breachtree grows");
         });
     }
+
+    /** The uncharted isles: spirebud colonies grow tall columns with living tips. */
+    @GameTest(template = "empty", batch = "regions_isles", timeoutTicks = 200)
+    public static void islesFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, -4, -8), ground.offset(8, 16, 8))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean grew = place(level, "spirebud_colonies", ground.above(), 4200);
+        int body = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.SPIREBUD.get()));
+        int tips = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.SPIREBUD_TIP.get()));
+        int tall = count(level, ground, 8, p -> p.getY() >= ground.getY() + 3 && level.getBlockState(p).is(SAContent.SPIREBUD.get()));
+        helper.succeedIf(() -> helper.assertTrue(grew && tall > 0 && tips > 0, "a spirebud colony (" + body + " body, " + tips + " tips, " + tall + " high)"));
+    }
 }

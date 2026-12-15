@@ -333,6 +333,14 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> WINTERWORT = BLOCKS.registerBlock("winterwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** The uncharted isles (docs/plans/roshar-regions/isles.md): spirebud colonies, shell grown like coral, with living tips. */
+    public static final DeferredBlock<Block> SPIREBUD = BLOCKS.registerSimpleBlock("spirebud",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(1.2f).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
+    public static final DeferredBlock<Block> SPIREBUD_OCHRE = BLOCKS.registerSimpleBlock("spirebud_ochre",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.2f).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
+    public static final DeferredBlock<RockPlantBlock> SPIREBUD_TIP = BLOCKS.registerBlock("spirebud_tip", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -402,6 +410,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LONGROOT);
         ITEMS.registerSimpleBlockItem(FOURLEAF);
         ITEMS.registerSimpleBlockItem(WINTERWORT);
+        ITEMS.registerSimpleBlockItem(SPIREBUD);
+        ITEMS.registerSimpleBlockItem(SPIREBUD_OCHRE);
+        ITEMS.registerSimpleBlockItem(SPIREBUD_TIP);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

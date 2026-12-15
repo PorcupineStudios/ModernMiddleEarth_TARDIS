@@ -825,6 +825,22 @@ F.update({
 })
 STEEN_LOOK = {"sky": (156, 186, 214), "fog": (210, 216, 214), "grass": (124, 158, 110), "water": (70, 140, 170), "water_fog": (30, 66, 90)}
 
+# ------------------------------------------------------------------ the uncharted isles (docs/plans/roshar-regions/isles.md)
+# The mod's own archipelagos across the far oceans (roshar_globe_gen.py), so a voyage round the world has landfalls.
+# Canon: no one has sailed the Ocean of Origins and come back; legends tell of an inhabited island out there (the
+# Uvara; Brandon: the far side of the world is mostly empty ocean, so these stay small). Guess: lands no person has
+# touched, where shell-life grows unchecked under the full force of fresh storms: squat, thick-footed spirebud colonies
+# (shell columns grown like coral, each generation on the last one's dead shells like prickletac; our spire_colony
+# feature) in two colours, thick rockbud fields and vinebuds.
+def spires(body, lo, hi):
+    return {"type": f"{NS}:spire_colony", "config": {"body": state(f"{NS}:{body}"), "tip": state(f"{NS}:spirebud_tip"),
+            "max_columns": 4, "min_height": lo, "max_height": hi}}
+F.update({
+    "spirebud_colonies": feature("spirebud_colonies", spires("spirebud", 3, 7), on_surface(1)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "spirebud_ochre": feature("spirebud_ochre", spires("spirebud_ochre", 2, 5), rare_surface(2)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+ISLES_LOOK = {"sky": (140, 176, 210), "fog": (200, 214, 220), "grass": (110, 150, 104), "water": (52, 120, 170), "water_fog": (20, 52, 84)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -1001,7 +1017,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
-               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK}
+               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -1029,6 +1045,7 @@ PLAINS_FEATURES = {
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"]]),
+    "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
@@ -1489,6 +1506,9 @@ RAMPS = {
     "longroot": [(52, 84, 54), (96, 132, 80), (150, 176, 112)],
     "fourleaf": [(40, 82, 46), (76, 128, 70), (130, 176, 108)],
     "winterwort": [(92, 110, 128), (156, 176, 196), (222, 232, 240)],
+    "spirebud": [(84, 66, 80), (138, 112, 128), (194, 170, 180)],
+    "spirebud_ochre": [(96, 80, 54), (150, 128, 90), (204, 184, 140)],
+    "spirebud_tip": [(130, 84, 110), (196, 140, 168), (238, 200, 216)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1604,6 +1624,9 @@ THIRD_PARTY = {
     "longroot": (PPCE, "beetroots_stage3", dict(ramp="longroot", contrast=1.1), "water_cross"),
     "fourleaf": (PPCE, "potatoes_stage2", dict(ramp="fourleaf", contrast=1.1), "cross"),
     "winterwort": (PPCE, "oxeye_daisy", dict(ramp="winterwort", contrast=1.1), "cross"),
+    "spirebud": (PPCE, "horn_coral_block", dict(ramp="spirebud", contrast=1.1), "cube"),
+    "spirebud_ochre": (PPCE, "tube_coral_block", dict(ramp="spirebud_ochre", contrast=1.1), "cube"),
+    "spirebud_tip": (PPCE, "horn_coral", dict(ramp="spirebud_tip", contrast=1.1), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

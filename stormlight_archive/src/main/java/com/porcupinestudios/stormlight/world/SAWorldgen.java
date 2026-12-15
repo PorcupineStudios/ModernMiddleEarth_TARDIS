@@ -33,6 +33,7 @@ public final class SAWorldgen {
         FEATURES.register("ripple_field", RippleFieldFeature::new);
         FEATURES.register("hunched_tree", HunchedTreeFeature::new);
         FEATURES.register("lee_tree", LeeTreeFeature::new);
+        FEATURES.register("spire_colony", SpireColonyFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;
