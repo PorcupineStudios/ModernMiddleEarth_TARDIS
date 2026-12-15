@@ -1883,6 +1883,20 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
         where = f"Pixel Perfection CE `{file}.png`"
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+# leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
+# of each texture's pixels (the leaves drawn in against the twigs), a little darker still
+FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds")
+FOLD_KEEP = 0.4
+for name in FOLDING:
+    arr = np.array(Image.open(os.path.join(tex, name + ".png")).convert("RGBA"))
+    lum = arr[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+    solid = arr[..., 3] > 0
+    cut = np.percentile(lum[solid], FOLD_KEEP * 100)
+    out = arr.copy()
+    out[..., :3] = (arr[..., :3] * 0.8).astype(np.uint8)
+    out[..., 3] = np.where(solid & (lum <= cut), 255, 0)
+    Image.fromarray(out, "RGBA").save(os.path.join(tex, name + "_folded.png"))
+    credits.append(f"| `{NS}:{name}` (folded) | the block's own texture above, thinned and darkened | as above |")
 # blocks adapted from free 3D models (tools/mesh_to_block.py; models in tools/third_party/models/)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mesh_to_block
@@ -2136,6 +2150,10 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+for name in FOLDING:
+    model(name + "_folded", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
+                             "textures": {"all": f"{NS}:block/{name}_folded"}})
+    state(name, {"folded=false": {"model": f"{NS}:block/{name}"}, "folded=true": {"model": f"{NS}:block/{name}_folded"}})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
 RETRACTING = ("fingermoss", "frillbloom", "knobweed")
 for name in RETRACTING:

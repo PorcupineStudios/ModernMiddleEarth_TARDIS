@@ -47,3 +47,5 @@ west side. Blackbane's leaf should be trefoil-tipped: this is noted above. Every
 labelled as a guess.
 
 - Second pass (claude/roshar-pass2-retract): fingermoss, frillbloom and knobweed pull in when a player walks into them (block state `drawn`, a low tight model) and open again 1.5-3 s later. Canon: Rosharan plants draw in at a touch or a footstep (frillblooms fold shut, fingermoss pulls back; TWoK). Knobweed doing the same is a guess.
+
+- Second pass (claude/roshar-pass2-storm-fold): stumpweight and scalespray fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.

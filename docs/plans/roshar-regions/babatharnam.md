@@ -39,3 +39,5 @@ Checked against the Fandom wiki (Babatharnam, Marabethia, Yulay, Purelake, Rira,
 snippets. Fixed: the lying trees kept an upright stump, but canon has the whole plant lie down, so they now lie whole;
 and fewer lie flat (canon ties lying down to an approaching storm). Snails, the humid look and the jungle id are
 labelled guesses.
+
+- Second pass (claude/roshar-pass2-storm-fold): hinge trees (only their fronds for now; lying the whole tree flat is still to do) fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.

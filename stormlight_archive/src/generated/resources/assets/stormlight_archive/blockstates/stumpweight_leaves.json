@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "folded=false": {
       "model": "stormlight_archive:block/stumpweight_leaves"
+    },
+    "folded=true": {
+      "model": "stormlight_archive:block/stumpweight_leaves_folded"
     }
   }
 }

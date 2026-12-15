@@ -227,4 +227,27 @@ public final class HighstormTests {
             helper.assertTrue(debris.isRemoved(), "the debris is still flying");
         });
     }
+
+    /**
+     * Jellas, hinge trees, stumpweight and scalespray fold their leaves for a highstorm: shut in the lead-up and
+     * while the storm is on, open a day before and a day after (block/StormFoldingLeavesBlock).
+     */
+    @GameTest(template = "empty")
+    public static void leavesFoldForAHighstorm(GameTestHelper helper) {
+        WeatherSettings s = settings(helper);
+        WeatherMap map = RosharWeather.map();
+        Highstorms.Settings h = Highstorms.settings();
+        double a = StormWalls.arrival(s, map, SEED, 3, 0, 0);
+        helper.assertTrue(!Double.isNaN(a), "wall 3 doesn't reach Kholinar");
+        java.util.function.DoubleFunction<Boolean> folded = t ->
+                com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.foldFor(StormWalls.at(s, map, SEED, 0, 0, t), h);
+        helper.assertFalse(folded.apply(a - 24000), "leaves folded a day before the storm");
+        helper.assertTrue(folded.apply(a - h.foldLeadTicks() / 2), "leaves still open just before the wall");
+        helper.assertTrue(folded.apply(a + 200), "leaves open while the wall passes");
+        helper.assertFalse(folded.apply(a + 24000), "leaves still folded a day after the storm");
+        var leaves = com.porcupinestudios.stormlight.SAContent.JELLA_LEAVES_GOLD.get().defaultBlockState();
+        helper.assertTrue(leaves.hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED)
+                && !leaves.getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "jella leaves start open");
+        helper.succeed();
+    }
 }
