@@ -240,6 +240,12 @@ public final class SAContent {
     public static final DeferredBlock<WaterDecorBlock> BABATH_SNAIL = BLOCKS.registerBlock("babath_snail", WaterDecorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.DECORATED_POT).pushReaction(PushReaction.DESTROY));
+    /** Iri (docs/plans/roshar-regions/iri.md): goldgrass, tall and golden on the warm plains. */
+    public static final DeferredBlock<RockPlantBlock> GOLDGRASS = BLOCKS.registerBlock("goldgrass", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -283,6 +289,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(HINGETREE_LOG);
         ITEMS.registerSimpleBlockItem(HINGETREE_FRONDS);
         ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
+        ITEMS.registerSimpleBlockItem(GOLDGRASS);
+        ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

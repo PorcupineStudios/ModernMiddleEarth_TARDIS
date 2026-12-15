@@ -380,4 +380,19 @@ public final class RegionTests {
             helper.assertTrue(snails > 0, "snails on the rock (" + snails + ")");
         });
     }
+
+    /** Iri: goldgrass grows in a swathe on the sandstone. */
+    @GameTest(template = "empty", batch = "regions_iri", timeoutTicks = 200)
+    public static void iriFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.SMOOTH_SANDSTONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "goldgrass_swathes", ground.above(), 3000 + i);
+        }
+        int grass = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.GOLDGRASS.get()));
+        helper.succeedIf(() -> helper.assertTrue(grass >= 20, "goldgrass in a swathe (" + grass + ")"));
+    }
 }

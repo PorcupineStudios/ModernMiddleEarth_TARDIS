@@ -697,6 +697,26 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Iri (docs/plans/roshar-regions/iri.md)
+# Warm, lush north-western plains (canon: Iri's warm climate and its plains). Goldgrass (a guess, golden like the
+# Iriali's hair) grows in tall waving swathes over pale sandstone, with frillbloom fans and fingermoss on the rock.
+GOLDGRASS = state(f"{NS}:goldgrass")
+F.update({
+    "goldgrass_swathes": feature("goldgrass_swathes", patch(simple(GOLDGRASS), 64, 7, GOLDGRASS),
+                                 [{"type": "minecraft:noise_threshold_count", "noise_level": 0.0, "below_noise": 1, "above_noise": 5},
+                                  {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                                  {"type": "minecraft:biome"}]),
+    # ponds with dripgrass (canon: Lake Iri is harvested for it); small and scattered here, the lake itself is map work
+    "iri_ponds": feature("iri_ponds", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:mud")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:dripgrass"))}}, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.3, "vegetation_chance": 0.5,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 6}, "extra_edge_column_chance": 0.5}},
+        rare_surface(6)),
+    "iri_boulders": feature("iri_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:smooth_sandstone")}}, rare_surface(5)),
+})
+IRI_LOOK = {"grass": (150, 162, 82), "fog": (204, 212, 194), "sky": (140, 176, 208), "water": (64, 150, 160), "water_fog": (28, 74, 80)}
+
 # ------------------------------------------------------------------ Babatharnam (docs/plans/roshar-regions/babatharnam.md)
 # Warm and humid between the Purelake and the western mountains. Canon: trees that lie down flat, trunk and all, as if
 # hinged, when a highstorm comes (TWoK 46), and very tasty snails (TWoK 46). Hinge trees (our own feature type) stand
@@ -780,7 +800,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
-               "babatharnam_jungle": BABATH_LOOK}
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -820,6 +840,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
@@ -839,6 +860,20 @@ def with_stonegrass(b):
     if tier:
         out[9].insert(0, F[tier])
     return out if any(out) else None
+def check_feature_order():
+    """Minecraft refuses a world whose biomes list two features of one step in opposite orders (it only finds out when
+    the world loads, which GameTests don't do): fail the export instead, naming the pair."""
+    from itertools import combinations
+    biomes = set(PLAINS_FEATURES) | set(GROUND)
+    for st in range(11):
+        before = {}
+        for b in sorted(biomes):
+            fs = (with_stonegrass(b) or [[] for _ in range(11)])[st]
+            for x, y in combinations(fs, 2):
+                if before.get((y, x)):
+                    raise SystemExit(f"feature order cycle in step {st}: {x} before {y} in {b}, the other way in {before[(y, x)]}")
+                before.setdefault((x, y), b)
+check_feature_order()
 for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
     grass = PLAINS_CHASM_GRASS if b.endswith("chasm") else PLAINS_GRASS
@@ -1201,6 +1236,8 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "dripgrass": [(30, 80, 60), (60, 140, 96), (130, 196, 140)],
+    "goldgrass": [(122, 96, 34), (196, 164, 64), (238, 214, 120)],
     "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
     "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
     "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
@@ -1292,6 +1329,8 @@ THIRD_PARTY = {
     "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
     "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
