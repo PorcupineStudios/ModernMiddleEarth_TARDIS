@@ -70,4 +70,5 @@ Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to
 |---|---|---|
 | `stormlight_archive:stagm` | Potato, https://opengameart.org/content/potato (`potato.obj`) | Paulo Moisés (CC0) |
 | `stormlight_archive:lakebed_pebbles` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_2a.obj`) | Asset Quest, www.assetquest.dev (CC0) |
+| `stormlight_archive:lavis_polyp` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_3b_Moss.obj`) | Asset Quest, www.assetquest.dev (CC0) |
 | `stormlight_archive:tidecup` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Water_Lettuce_1.obj`) | Asset Quest, www.assetquest.dev (CC0) |

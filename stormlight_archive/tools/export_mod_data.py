@@ -54,7 +54,7 @@ GROUND = {
     "horneater_peaks": (f"{NS}:horneater_slate", 0.05, 0, "snow"),
     "horneater_foothills": ("tuff", 0.2, 0.1, None),
     "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0, 0.15, None),
-    "herdaz_crags": ("granite", 0.1, 0.15, None), "alethkar": ("stone", 0.3, 0.2, None),
+    "herdaz_crags": ("granite", 0.4, 0.1, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
@@ -697,6 +697,23 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Herdaz (docs/plans/roshar-regions/herdaz.md)
+# Humid and temperate, greener than its neighbours, an agrarian land: thick stonegrass on granite, moss in the damp, wild
+# lavis polyps (the grainbud Roshar's farms grow) in clusters, rockbuds and vinebuds.
+LAVIS = state(f"{NS}:lavis_polyp", {"waterlogged": "false"})
+F.update({
+    # feral lavis: fields gone wild since the farms were abandoned (guess: Herdaz fell to the Fused), in broad patches
+    "lavis_clusters": feature("lavis_clusters", patch(simple(LAVIS), 64, 6, LAVIS), rare_surface(4)),
+    "granite_moss": feature("granite_moss", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 5, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:moss_carpet"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:granite", "minecraft:stone"]}]}}]}}},
+        rare_surface(2)),
+    "granite_boulders": feature("granite_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(4)),
+})
+HERDAZ_LOOK = {"grass": (92, 150, 78), "fog": (184, 204, 196), "water": (52, 120, 140), "water_fog": (24, 60, 70)}
+
 THAYLEN_LOOK = {"grass": (112, 146, 112), "sky": (156, 182, 204), "fog": (196, 208, 210), "water": (60, 110, 150),
                 "water_fog": (30, 56, 80)}
 
@@ -707,7 +724,8 @@ PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
 REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
-               "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK}
+               "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
+               "herdaz_crags": HERDAZ_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -747,6 +765,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
     "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
@@ -1122,6 +1141,7 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "lavis": [(96, 82, 52), (160, 140, 88), (212, 196, 130)],
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
     "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
@@ -1224,6 +1244,10 @@ MESH_BLOCKS = {
                         dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="lake_pebble"),
                         "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
                         "Asset Quest, www.assetquest.dev (CC0)"),
+    "lavis_polyp": ("assetquest_pond_kit/Pebble_3b_Moss.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                    dict(box=(2, 0, 2, 14, 7, 14), voxel=1, colours=4, ramp="lavis"),
+                    "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                    "Asset Quest, www.assetquest.dev (CC0)"),
     "tidecup": ("assetquest_pond_kit/Water_Lettuce_1.obj", "assetquest_pond_kit/Pond_Plants_Atlas.png",
                 dict(box=(1, 0, 1, 15, 6, 15), voxel=1, colours=4, ramp="tidecup"),
                 "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",

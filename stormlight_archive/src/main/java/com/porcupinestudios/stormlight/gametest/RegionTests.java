@@ -284,4 +284,24 @@ public final class RegionTests {
             helper.assertTrue(marble >= 10, "veden marble in the ground (" + marble + ")");
         });
     }
+
+    /** Herdaz: wild lavis polyps cluster on the granite, moss grows on it. */
+    @GameTest(template = "empty", batch = "regions_herdaz", timeoutTicks = 200)
+    public static void herdazFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.GRANITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "lavis_clusters", ground.offset(4, 1, 4), 2200 + i);
+            place(level, "granite_moss", ground.offset(-4, 1, -4), 2300 + i);
+        }
+        int lavis = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.LAVIS_POLYP.get()));
+        int moss = count(level, ground, 10, p -> level.getBlockState(p).is(Blocks.MOSS_CARPET));
+        helper.succeedIf(() -> {
+            helper.assertTrue(lavis >= 3, "lavis polyps cluster (" + lavis + ")");
+            helper.assertTrue(moss >= 5, "moss on the granite (" + moss + ")");
+        });
+    }
 }
