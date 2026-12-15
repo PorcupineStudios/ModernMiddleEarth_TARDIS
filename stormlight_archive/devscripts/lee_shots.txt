@@ -1,0 +1,15 @@
+# Lee vines on west faces, brittles on east faces (docs/plans/roshar-regions/makabak.md), in Emul's stepped rock.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/execute in stormlight_archive:roshar run tp @s -47309 200 22208
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~2 ~ 270 20
+wait 400
+shot lee_east_view
+/execute at @s run tp @s ~ ~ ~ 90 20
+wait 200
+shot lee_west_view
+quit

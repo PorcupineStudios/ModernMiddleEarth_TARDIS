@@ -36,3 +36,4 @@ Added for the uncharted isles (2026-12-15), same commit: `horn_coral_block.png`,
 Added for Makabak (2026-12-15), same commit: `warped_stem.png`, `warped_stem_top.png`, `acacia_leaves2.png`.
 Added for the seas (2026-12-15), same commit: `tall_seagrass_top.png`.
 Added for Shadesmar (2026-12-15), same commit: `large_fern_top.png`.
+Added for lee vines and brittles (2026-12-15), same commit: `vine.png`, `dead_tube_coral_fan.png`.

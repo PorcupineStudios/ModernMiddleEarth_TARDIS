@@ -358,6 +358,14 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    /** Lee vines and brittles (docs/plans/roshar-regions/makabak.md): canon, vines on a wall's lee side, brittles on its storm side. */
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
+            BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.PLANT).sound(SoundType.VINE));
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> BRITTLES =
+            BLOCKS.registerBlock("brittles", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.TERRACOTTA_WHITE)
+                            .sound(SoundType.CORAL_BLOCK));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -435,6 +443,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
         ITEMS.registerSimpleBlockItem(SEA_FROND);
         ITEMS.registerSimpleBlockItem(GLASSFERN);
+        ITEMS.registerSimpleBlockItem(LEE_VINES);
+        ITEMS.registerSimpleBlockItem(BRITTLES);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

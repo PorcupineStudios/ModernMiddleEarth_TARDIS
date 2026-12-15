@@ -855,6 +855,12 @@ F.update({
             "leaves": state(f"{NS}:dropdead_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
             "min_height": 7, "max_height": 12}}, "placement": [SOLID_BELOW]}}}, rare_surface(4)),
     "truthberries": feature("truthberries", patch(simple(state(f"{NS}:truthberry_bush")), 10, 4, state(f"{NS}:truthberry_bush")), rare_surface(3)),
+    # vines on the lee (west) face of rock, brittles on the storm (east) face (canon, Yeddaw in Tashikk; brittles are
+    # named only there, so only Tashikk's plains get them)
+    "lee_vines": feature("lee_vines", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 6, "tries": 96}}, on_surface(2)),
+    "brittles": feature("brittles", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:brittles"), "side": "east", "spread": 6, "tries": 96}}, on_surface(2)),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1148,9 +1154,9 @@ PLAINS_FEATURES = {
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
-    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"]]),
-    "makabak_plains": steps(veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"]]),
-    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"]]),
+    "makabak_plains": steps(veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
+    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)
@@ -1618,6 +1624,8 @@ RAMPS = {
     "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
     "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
     "glassfern": [(60, 110, 140), (130, 196, 220), (220, 246, 255)],
+    "lee_vines": [(40, 66, 34), (78, 112, 58), (130, 160, 96)],
+    "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1742,6 +1750,8 @@ THIRD_PARTY = {
     "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
     "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
     "glassfern": (PPCE, "large_fern_top", dict(ramp="glassfern", contrast=1.3), "cross"),
+    "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
+    "brittles": (PPCE, "dead_tube_coral_fan", dict(ramp="brittles", contrast=1.3), "multiface"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

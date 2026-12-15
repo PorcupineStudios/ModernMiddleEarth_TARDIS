@@ -693,4 +693,29 @@ public final class RegionTests {
             helper.assertTrue(t2, "a glass-leaved tree grows");
         });
     }
+
+    /** Lee vines cling only to a wall's west (lee) face, brittles only to its east (storm) face. */
+    @GameTest(template = "empty", batch = "regions_lee", timeoutTicks = 200)
+    public static void leeVinesAndBrittles(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, -2, -8), ground.offset(8, 6, 8))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.SANDSTONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int z = -6; z <= 6; z++) {                       // a wall two high running north to south
+            for (int y = 1; y <= 2; y++) {
+                level.setBlock(ground.offset(0, y, z), Blocks.SANDSTONE.defaultBlockState(), 2);
+            }
+        }
+        place(level, "lee_vines", ground.above(), 4600);
+        place(level, "brittles", ground.above(), 4601);
+        int westVines = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.LEE_VINES.get()) && p.getX() == ground.getX() - 1);
+        int vinesElsewhere = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.LEE_VINES.get()) && p.getX() != ground.getX() - 1);
+        int eastBrittles = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.BRITTLES.get()) && p.getX() == ground.getX() + 1);
+        int brittlesElsewhere = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.BRITTLES.get()) && p.getX() != ground.getX() + 1);
+        helper.succeedIf(() -> {
+            helper.assertTrue(westVines > 0 && vinesElsewhere == 0, "vines only on the lee face (" + westVines + ", " + vinesElsewhere + " elsewhere)");
+            helper.assertTrue(eastBrittles > 0 && brittlesElsewhere == 0, "brittles only on the storm face (" + eastBrittles + ", " + brittlesElsewhere + " elsewhere)");
+        });
+    }
 }

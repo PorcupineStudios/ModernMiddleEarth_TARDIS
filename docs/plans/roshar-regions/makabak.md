@@ -33,7 +33,6 @@ the lowlands west and south-west of Azir. (In canon, Tashikk lies south and sout
 
 ## Not built yet
 - Yeddaw's trenches and rockbud farms.
-- Vines on lee walls.
 - Sesemalex Dar's troughs.
 - Truthberry smoke.
 - Drop-dead trunks with more than two strands.
@@ -44,3 +43,17 @@ A separate agent checked this design against the Fandom wiki. It made three poin
   for all the lowlands west and south-west of Azir.
 - "Makabak plains" is not a canon name. It is now labelled as invented.
 - Drop-deads grow in small loose patches. They now grow in clusters instead of as lone trees.
+
+## Second pass (2026-12-15): lee vines and brittles
+- **Canon.** In Yeddaw, vines coat the lee side of a wall and give way to brittles on the storm side (Edgedancer;
+  Fandom: Yeddaw). Each brittle is a plant shaped like a flat stone, with stems creeping out from its sides toward the
+  light (Edgedancer 11, through Fandom: Flora of Roshar).
+- **New feature.** `stormlight_archive:faced_crust` (`world/FacedCrustFeature`) puts a multiface block on rock faces
+  turned one way only. Now:
+  - `lee_vines` cling to west faces in Azir, Tashikk and Emul;
+  - `brittles` cling to east faces in Tashikk only, the one place canon names them.
+- **Textures.** Recoloured from Pixel Perfection CE: vine for the lee vines, dead tube coral fan for the brittles.
+- **Canon review.** A separate agent made two points:
+  - Brittles are separate flat-stone plants, not a crust. Ours are a crust for now, and a truer small-plant model is
+    still to do.
+  - Brittles should be limited to Tashikk. That is done.

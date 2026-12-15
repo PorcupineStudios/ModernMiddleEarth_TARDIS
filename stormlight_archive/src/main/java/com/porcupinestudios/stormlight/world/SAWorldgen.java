@@ -37,6 +37,7 @@ public final class SAWorldgen {
         FEATURES.register("woven_tree", WovenTreeFeature::new);
         FEATURES.register("drain_crack", DrainCrackFeature::new);
         FEATURES.register("stone_mushroom", StoneMushroomFeature::new);
+        FEATURES.register("faced_crust", FacedCrustFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;
