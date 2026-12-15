@@ -57,7 +57,7 @@ GROUND = {
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
-    "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": ("stone", 0.4, 0.3, None),
+    "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
     "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"),
     # the Purelake's bed: pale rock, gravel furrows, silt of fresh crem (docs/plans/roshar-regions/purelake.md)
@@ -529,9 +529,36 @@ SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("
                 ("minecraft:sheep", 16, 3, 6), ("minecraft:cow", 5, 2, 4)]
 CREATURES["shinovar"] = SHIN_ANIMALS
 
+# ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
+# Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
+# rising in sharp spines (Relu-na: mountainous, very green, peaks and ledges between the plates). Frondtrees (tall, straight, a crown of fronds) and tidecup rosettes; the warm Reshi Sea round them.
+CARAPACE = f"{NS}:greatshell_carapace"
+def frondtree(ground):
+    return {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:frondtree_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 2},
+    "foliage_provider": simple(state(f"{NS}:frondtree_fronds", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
+    "dirt_provider": simple(state(ground)),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "carapace_spines": feature("carapace_spines", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 8}, "provider": simple(state(CARAPACE))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:stonegrass"]},
+        "prioritize_tip": False}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "frondtrees": feature("frondtrees", frondtree(CARAPACE),
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+         {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "frondtrees_coast": feature("frondtrees_coast", frondtree("minecraft:sandstone"), rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "tidecups": feature("tidecups", patch(simple(state(f"{NS}:tidecup")), 20, 5, state(f"{NS}:tidecup")), on_surface(2)),
+})
+REGION_WARM_SEA = {"water": (64, 196, 206), "water_fog": (20, 92, 110)}
+
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
 PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
-REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK}
+REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
+               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -560,6 +587,8 @@ PLAINS_FEATURES = {
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"]]),
+    "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
+    "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),
 }
@@ -932,6 +961,12 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
+    # fronds, coral-orange tidecups
+    "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
+    "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
+    "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
 }
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -968,6 +1003,11 @@ THIRD_PARTY = {
     # Shinovar: wild strawberries (low plants on soil; deeper leaves and brighter fruit than the berry bush they come from)
     **{f"strawberry_plant_stage{i}": (PPCE, f"sweet_berry_bush_stage{i}", dict(hue=0.01, sat=1.15, val=0.95), "texture") for i in range(4)},
     "strawberries": (PPCE, "sweet_berries", dict(hue=0.015, sat=1.2, val=1.05), "texture"),
+    # the Reshi Isles
+    "greatshell_carapace": (PPCE, "basalt_top", dict(ramp="carapace", contrast=1.2), "cube"),
+    "frondtree_log": (PPCE, "acacia_log", dict(ramp="frondtree"), "log"),
+    "frondtree_log_top": (PPCE, "acacia_log_top", dict(ramp="frondtree"), "texture"),
+    "frondtree_fronds": (PPCE, "acacia_leaves", dict(ramp="frond_green", contrast=1.1), "leaves"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -979,6 +1019,10 @@ MESH_BLOCKS = {
                         dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="lake_pebble"),
                         "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
                         "Asset Quest, www.assetquest.dev (CC0)"),
+    "tidecup": ("assetquest_pond_kit/Water_Lettuce_1.obj", "assetquest_pond_kit/Pond_Plants_Atlas.png",
+                dict(box=(1, 0, 1, 15, 6, 15), voxel=1, colours=4, ramp="tidecup"),
+                "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                "Asset Quest, www.assetquest.dev (CC0)"),
 }
 
 def _ramp(rgb, alpha, ramp, contrast=1.0):

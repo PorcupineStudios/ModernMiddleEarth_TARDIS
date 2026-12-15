@@ -126,4 +126,31 @@ public final class RegionTests {
             helper.assertTrue(tree, "a Shin tree grows on the meadow");
         });
     }
+
+    @GameTest(template = "empty", batch = "regions_reshi", timeoutTicks = 200)
+    public static void reshiFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        Block carapace = SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("greatshell_carapace"))
+                .findFirst().orElseThrow().get();
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -2, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, carapace.defaultBlockState(), 2);
+        }
+        boolean grew = false;
+        for (int i = 0; i < 8 && !grew; i++) {
+            grew = place(level, "frondtrees", ground.offset(5, 1, 5), 800 + i);
+        }
+        final boolean tree = grew;
+        for (int i = 0; i < 3; i++) {
+            place(level, "tidecups", ground.offset(-5, 1, -5), 900 + i);
+        }
+        place(level, "carapace_spines", ground.offset(-5, 1, 5), 950);
+        int cups = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.TIDECUP.get()));
+        int spine = count(level, ground.offset(-5, 0, 5), 0, p -> p.getY() > ground.getY() && level.getBlockState(p).is(carapace));
+        helper.succeedIf(() -> {
+            helper.assertTrue(tree, "a frondtree grows on carapace");
+            helper.assertTrue(cups > 0, "tidecups grow");
+            helper.assertTrue(spine >= 2, "a carapace spine rises (" + spine + ")");
+        });
+    }
 }

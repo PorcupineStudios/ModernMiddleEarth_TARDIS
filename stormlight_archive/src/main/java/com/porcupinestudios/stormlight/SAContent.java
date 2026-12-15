@@ -109,6 +109,7 @@ public final class SAContent {
         stone("frostland_shale_bricks", MapColor.QUARTZ, 1.2f);
         stone("alethi_stone_bricks", MapColor.STONE, 1.5f);
         stone("lakebed_stone", MapColor.SAND, 1.2f);
+        stone("greatshell_carapace", MapColor.TERRACOTTA_BLACK, 2.0f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
@@ -158,6 +159,16 @@ public final class SAContent {
             ITEMS.register("strawberries", () -> new net.minecraft.world.item.ItemNameBlockItem(STRAWBERRY_PLANT.get(),
                     new net.minecraft.world.item.Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(2).saturationModifier(0.3f).build())));
+    /** The Reshi Isles (docs/plans/roshar-regions/reshi.md): frondtrees, and tidecup rosettes. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> FRONDTREE_LOG =
+            BLOCKS.registerBlock("frondtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FRONDTREE_FRONDS =
+            BLOCKS.registerBlock("frondtree_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RockPlantBlock> TIDECUP = BLOCKS.registerBlock("tidecup", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -179,6 +190,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(RIBBONFROND);
         ITEMS.registerSimpleBlockItem(STAGM);
         ITEMS.registerSimpleBlockItem(LAKEBED_PEBBLES);
+        ITEMS.registerSimpleBlockItem(FRONDTREE_LOG);
+        ITEMS.registerSimpleBlockItem(FRONDTREE_FRONDS);
+        ITEMS.registerSimpleBlockItem(TIDECUP);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

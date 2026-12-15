@@ -2249,7 +2249,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:stone"
+                            "Name": "stormlight_archive:greatshell_carapace"
                           }
                         }
                       ]
@@ -2267,7 +2267,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:stone"
+                        "Name": "stormlight_archive:greatshell_carapace"
                       }
                     }
                   }

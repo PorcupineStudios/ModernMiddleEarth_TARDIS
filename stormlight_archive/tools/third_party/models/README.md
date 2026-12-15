@@ -6,5 +6,5 @@ adapted model is credited in the mod (`assets/stormlight_archive/credits.md`, wr
 
 | Folder | Source | Author | Licence | Files kept |
 |---|---|---|---|---|
-| `assetquest_pond_kit/` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit | Asset Quest (www.assetquest.dev) | CC0 (`Pond_Kit_License.txt`) | `Pebble_2a` (converted from FBX with `assimp export`), `Pond_Props_BaseColor.png` |
+| `assetquest_pond_kit/` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit | Asset Quest (www.assetquest.dev) | CC0 (`Pond_Kit_License.txt`) | `Pebble_2a`, `Water_Lettuce_1` (converted from FBX with `assimp export`), `Pond_Props_BaseColor.png`, `Pond_Plants_Atlas.png` (from the kit's TGA, scaled to 512) |
 | `potato_paulo_moises/` | Potato, https://opengameart.org/content/potato | Paulo Moisés | CC0 | `potato.obj`, `potato_texture.png` |

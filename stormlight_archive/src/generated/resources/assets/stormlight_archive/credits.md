@@ -37,6 +37,10 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:strawberry_plant_stage2` | Pixel Perfection CE `sweet_berry_bush_stage2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:strawberry_plant_stage3` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:strawberries` | Pixel Perfection CE `sweet_berries.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:greatshell_carapace` | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:frondtree_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:frondtree_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:frondtree_fronds` | Pixel Perfection CE `acacia_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
 
@@ -48,3 +52,4 @@ Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to
 |---|---|---|
 | `stormlight_archive:stagm` | Potato, https://opengameart.org/content/potato (`potato.obj`) | Paulo Moisés (CC0) |
 | `stormlight_archive:lakebed_pebbles` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_2a.obj`) | Asset Quest, www.assetquest.dev (CC0) |
+| `stormlight_archive:tidecup` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Water_Lettuce_1.obj`) | Asset Quest, www.assetquest.dev (CC0) |

@@ -14,3 +14,6 @@ are under the same licence as their source, and every one is credited in the mod
 
 Added for the Purelake (2026-12-15), from Pixel Perfection CE at 28e38cab: `diorite.png`, `jungle_log.png`,
 `jungle_log_top.png`, `jungle_leaves.png`, `kelp_plant.png`.
+
+Added for Shinovar and the Reshi Isles (2026-12-15), same commit: `sweet_berry_bush_stage0-3.png`, `sweet_berries.png`
+(an item texture), `acacia_log.png`, `acacia_log_top.png`, `acacia_leaves.png`, `basalt_top.png`.

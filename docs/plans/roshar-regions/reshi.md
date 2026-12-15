@@ -1,0 +1,49 @@
+# The Reshi Isles (first pass 2026-12-15)
+
+Biomes: `reshi_isles` (the islands) and `reshi_coast` (the warm mainland coast facing them).
+
+## Canon (paraphrased)
+- The northernmost land of Roshar, across the Reshi Sea from the mainland; many of the "islands" are not islands but
+  island-sized greatshells, living creatures (WoR Interlude I-3, Rysn on Tai-na).
+- The Reshi Sea is deeper than the Purelake but warm most of the time, dotted with tropical islands and now and then a
+  greatshell (TWoK I-8).
+- Outsiders seeking the simple life, and islanders alike, "go with" their island: fight when it fights another island,
+  rest otherwise; the people of Kadrix ride greatshells (WoR I-3). When an island dies it becomes an empty shell and
+  people move off; its gemheart is sought (Word of Brandon, Salt Lake City ComicCon 2017). The Reshi greatshells are
+  the largest of all (Word of Brandon, Chicago 2016).
+- Relu-na, the one island described closely, is mountainous and very green with no beach: its shell is crusted with
+  lichen and small rockbuds, rises in sharp peaks, with deep ledges between the plates; its head and house-sized
+  glassy black eyes sit at the shell's edge, and the Reshi lower food to its mouth on ropes (WoR I-3). Villages are huts.
+- Kurth, the City of Lightning, is an island city (TWoK 16).
+
+## Guesses (not in canon)
+- **Greatshell carapace**: the ground of the isles is the living shell, mottled green with lichen (after Relu-na),
+  with stonegrass, crem and fields of small rockbuds on it; **shell spines** (columns of carapace three to eight tall)
+  stand for its peaks. Islands that are true rock aren't told apart yet.
+- **Frondtree** (fronds that pull in are not built yet; dalewillow's streamer fronds are the canon model): a tall straight trunk of warm brown bark with an umbrella crown of deep green fronds, for the tropical
+  look without Earth's palms (only Shinovar has Earth plants). Thick on the isles, scattered on the coast.
+- **Tidecup**: a low coral-orange rosette whose leaves close into a cup, in the undergrowth of isles and coast.
+- Warm turquoise water round the isles and along the coast.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `greatshell_carapace` | stone | Pixel Perfection CE `basalt_top`, recoloured |
+| `frondtree_log` | log | Pixel Perfection CE `acacia_log` and `acacia_log_top`, recoloured |
+| `frondtree_fronds` | leaves | Pixel Perfection CE `acacia_leaves`, recoloured |
+| `tidecup` | plant | `Water_Lettuce_1` from Asset Quest's CC0 Free Lowpoly Pond Kit, voxelized and recoloured |
+
+## Features
+Isles: shell spines (local); frondtrees, tidecups, vinebuds. Coast: scattered frondtrees, tidecups, rockbuds.
+
+## Not built yet
+Islands that move and fight (living greatshell islands as creatures, the head and eyes at the shell's edge, feeding
+ropes), dead-shell islands (violet blood, luckspren), Kurth, villages of huts, greatshells to ride, larkins, santhids
+in the Reshi Sea, deep ledges between the plates (terrain), frondtree fronds pulling in.
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Reshi Isles, Tai-na, Relu-na, Greatshell, Santhid, Larkin, Flora of Roshar, the WoR
+Interlude 3 summary). One conflict, fixed: the shell was dark plates, but the island canon describes is very green,
+lichen- and rockbud-crusted with sharp peaks, so the carapace is now green and mottled, the isles carry rockbud fields
+and the spines are taller. Citations fixed (who "goes with" the island; Kadrix for riding; Words of Brandon dated).
+"Frondtree" and "tidecup" are not canon names.
