@@ -251,11 +251,15 @@ def build():
                     else:
                         s = BASE if side else "minecraft:air"
                     setb((x, y, z), s)
-    # ---------------------------------------------------------------- the door's alcove (south)
+    # ---------------------------------------------------------------- behind the door (south)
+    # The door is The Cyberman Mod's (Kayla 2026-12-11: "their ... door logic"); its leaves stand a little back in the
+    # doorway and are narrower than it, so an open alcove behind showed as empty space round their sides (Kayla
+    # 2026-12-15). The alcove is solid now: brass right behind the doorway, so what shows round the leaves is the
+    # brass wall the door is set in (their own rooms back their door with a solid block the same way), casing round it.
     for x in range(-2, 3):
         for z in (9, 10):
             for y in range(-1, 4):
-                setb((x, y, z), FRAME if y in (-1, 3) or abs(x) == 2 or z == 10 else "minecraft:air")
+                setb((x, y, z), BRASS if z == 9 and abs(x) <= 1 and 0 <= y <= 2 else FRAME)
     # ---------------------------------------------------------------- the boiler bay
     for cx, cz in BOILERS:
         for x in range(cx - 1, cx + 2):

@@ -1,6 +1,11 @@
 # TARDIS: the console model and its controls
 Read when: the console block/renderer, console controls (data `tardis/control/`), clicking controls, the course.
 
+- **2026-12-15: flight checks and one destination** (docs/plans/cyberman-addon.md phase 6). Go: drift lever, handbrake,
+  vector lever in one inlay; stabiliser + phase lever beside randomiser/fast return. When: regulator bank (six
+  buttons). Their actions are `role_*` (`ConsoleControls.isRole`), answered by `compat/cyberman/CybermanConsole` through
+  data `tardis/cyberman_roles/`. Hooks for other TARDISes: `addRoute` (take a click), `addCourseListener` (after the
+  console's own action; must not load terrain), `addReadoutPart` (change monitor lines); all three are guarded.
 - **2026-12-11: chameleon circuit** (Kayla: "add in some additional controls and reorganize our console to fit the
   chameleon circuit"): the Outside station (panel 0) lost the phase key and lever (the box flies by The Cyberman
   Mod's flight; files kept for a later tier). Rim row: door wheel, facing compass, thrusters + flight yoke (both start

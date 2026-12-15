@@ -350,5 +350,19 @@
   "tardis_rb.control.regulator_gamma": "Regulator Gamma",
   "tardis_rb.control.regulator_delta": "Regulator Delta",
   "tardis_rb.control.regulator_epsilon": "Regulator Epsilon",
-  "tardis_rb.control.regulator_zeta": "Regulator Zeta"
+  "tardis_rb.control.regulator_zeta": "Regulator Zeta",
+  "tardis_rb.action.role_drift": "Flight check: corrects the drift when the checklist asks",
+  "tardis_rb.action.role_vector": "Flight check: sets the vector when the checklist asks",
+  "tardis_rb.action.role_stabiliser": "Flight check: stabilises the vortex when the checklist asks (landed, with an iron ingot: patches the hull)",
+  "tardis_rb.console.no_check": "No flight check is waiting",
+  "tardis_rb.console.route_failed": "That control didn't respond (see the server log)",
+  "tardis_rb.cyberman.wrong_control": "Not that one! %s",
+  "tardis_rb.cyberman.hull_whole": "The hull is whole",
+  "tardis_rb.cyberman.hull_patched": "Hull patched: %s%%",
+  "tardis_rb.action.role_regulator_alpha": "Flight check: regulator alpha when the checklist asks",
+  "tardis_rb.action.role_regulator_beta": "Flight check: regulator beta when the checklist asks",
+  "tardis_rb.action.role_regulator_gamma": "Flight check: regulator gamma when the checklist asks",
+  "tardis_rb.action.role_regulator_delta": "Flight check: regulator delta when the checklist asks",
+  "tardis_rb.action.role_regulator_epsilon": "Flight check: regulator epsilon when the checklist asks",
+  "tardis_rb.action.role_regulator_zeta": "Flight check: regulator zeta when the checklist asks"
 }

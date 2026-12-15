@@ -174,6 +174,39 @@ one is the main machine later is one switch, not a rewrite.
      exterior looks from repairs don't change their model; `Protection` still compares against the tuning's room;
      fuel (Kayla: later).
 
+6. **Solid foundations** (2026-12-15; Kayla: "make my tardis mod and the cybermen mod extremely compatible ... focus on
+   solid foundations rather than adding anything new"):
+   - **One destination** (`CybermanCourse`; "making our xyz controls work even though theirs uses a textbox"): our
+     coordinate levers, dimension dial and facing compass write their aim onto their machine (`selectedDimension`,
+     `selectedPos`, `selectedHeading`) as they turn (`ConsoleControls.addCourseListener`, run after every click the
+     console handles itself), so their monitor, their throttle and our take-off lever fly to the same place. The last
+     one set wins: what we wrote is kept in the record (`moduleData("cybermanmod").course`); when their destination
+     differs from it, someone set it on their side (monitor text box, their buttons) and our take-off lever flies
+     that, and our monitor's Where/When sides say "Monitor set ... (flown next)", until our controls move again.
+     Following never loads terrain (`ConsoleControls.aim(..., loadTerrain false)`: land-on-ground only finds the
+     ground in loaded chunks; take-off finds it properly). Our monitor's Outside side shows their phase and hull
+     (`ConsoleControls.addReadoutPart`), fixing "the monitor says landed while their box flies".
+   - **A control of ours for each of theirs**: their checklists (`TardisFlightEvents`) ask for throttle, handbrake,
+     phase, vector, stabiliser, drift, return and six regulators. Ours, in `tardis/cyberman_roles/console.json`:
+     take-off lever, handbrake, phase lever (back on Go), new vector and drift levers flanking the handbrake, new
+     stabiliser dial by the phase lever, fast return, and a new regulator bank (six buttons, on When: Go is full at the
+     shared control scale). The old map that made the land switch, relative switch and randomiser into regulators is
+     gone. New controls use `role_*` actions (`ConsoleControls.isRole`): they only answer a checklist and say "No
+     flight check is waiting" otherwise; the stabiliser with an iron ingot patches the hull 10 while landed, as
+     their stabiliser does. Their own rooms' checklists only include controls their scanner finds as blocks, so in
+     our rooms their prepare/landing checks are still the throttle alone and transit checks don't come up; the
+     controls are ready for whenever they do (players placing their control blocks, a later flight profile).
+   - **The door fit** (Kayla: "doesn't have empty space around the sides"): their interior door's leaves stand a
+     little back in our one-block doorway and are narrower than it, so the open alcove behind our old door showed
+     round them. The Create room (and the wreck made from it) now has solid casing behind the doorway, as their own
+     rooms have; the Capaldi room was already backed. Existing interiors get it with the Regenerator. In-game
+     shots: `tools/cyberman_shots.py` (project files `cyberman-addon/door/`).
+   - **Stability**: the per-tick jobs on their machines (vortex, sync, crash site) and each record's sync run guarded
+     (`CybermanLink.guarded`): an alpha update that breaks one logs once a minute instead of crashing the server
+     every tick; a failing console route answers the click instead of throwing out of the network handler; the hull
+     share skips a TARDIS with no health yet (it divided by zero); our console is only read where its chunk is loaded.
+   - GameTests: `everyFlightRoleHasOurControl`, `ourCoordinatesAreTheirDestination`, `ourFlightChecksAnswerTheirEvents`.
+
 ## Risks
 - **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:
   Aeronautics/Sable support (`cybermanmod.aeronautics.mixins.json`, applied whenever Aeronautics is installed) needs

@@ -48,12 +48,31 @@ public final class CybermanLink {
         TimeTravel.addConsoleLocator(CybermanLink::console);
         PastWorlds.addTimeless(TardisDimensions::isInterior); // their interiors have no past, like ours
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
-            CybermanVortex.tick(e.getServer());
-            if (e.getServer().getTickCount() % 20 == 0) {
-                sync(e.getServer());
-                CybermanCrashSite.claim(e.getServer());
+            MinecraftServer server = e.getServer();
+            guarded(server, "vortex", () -> CybermanVortex.tick(server));
+            if (server.getTickCount() % 20 == 0) {
+                guarded(server, "sync", () -> sync(server));
+                guarded(server, "crash site", () -> CybermanCrashSite.claim(server));
             }
         });
+    }
+
+    private static long lastWarned = Long.MIN_VALUE;
+
+    /**
+     * Runs one of our per-tick jobs on their machines. Their mod is an alpha whose fields and methods change between
+     * releases; a job that breaks on one logs (at most once a minute) and the server keeps running, instead of the
+     * exception taking the whole server down every tick.
+     */
+    static void guarded(MinecraftServer server, String job, Runnable run) {
+        try {
+            run.run();
+        } catch (RuntimeException | LinkageError e) {
+            if (server.getTickCount() - lastWarned >= 1200 || lastWarned == Long.MIN_VALUE) {
+                lastWarned = server.getTickCount();
+                com.porcupinestudios.tardisrb.TardisRB.LOG.error("The Cyberman Mod link failed in its {} job", job, e);
+            }
+        }
     }
 
     /** Their machine this record stands for, if it is linked to one. */
@@ -171,23 +190,27 @@ public final class CybermanLink {
      */
     static void sync(MinecraftServer server) {
         for (TardisRecord r : List.copyOf(TardisManager.get(server).all())) {
-            Optional<TardisSavedData.Machine> m = machine(server, r);
-            m.ifPresent(x -> {
-                holdDestination(server, x);
-                CybermanCrew.sync(r, x);
-                CybermanHull.sync(server, r, x);
-            });
-            Optional<GlobalPos> at = m.flatMap(CybermanLink::landed);
-            if (at.isEmpty() || r.location().equals(at)) {
-                continue;
-            }
-            Optional<GlobalPos> from = r.location();
-            r.setLocation(at);
-            if (from.isPresent()) {
-                // their flight landed it: our arrival (time travel, and anything else listening) as after our flights
-                NeoForge.EVENT_BUS.post(new com.porcupinestudios.tardisrb.event.JumpEvent.Arrived(r, from.get(),
-                        at.get()));
-            }
+            guarded(server, "sync of " + r.name(), () -> syncOne(server, r));
+        }
+    }
+
+    private static void syncOne(MinecraftServer server, TardisRecord r) {
+        Optional<TardisSavedData.Machine> m = machine(server, r);
+        m.ifPresent(x -> {
+            holdDestination(server, x);
+            CybermanCrew.sync(r, x);
+            CybermanHull.sync(server, r, x);
+        });
+        Optional<GlobalPos> at = m.flatMap(CybermanLink::landed);
+        if (at.isEmpty() || r.location().equals(at)) {
+            return;
+        }
+        Optional<GlobalPos> from = r.location();
+        r.setLocation(at);
+        if (from.isPresent()) {
+            // their flight landed it: our arrival (time travel, and anything else listening) as after our flights
+            NeoForge.EVENT_BUS.post(new com.porcupinestudios.tardisrb.event.JumpEvent.Arrived(r, from.get(),
+                    at.get()));
         }
     }
 
@@ -219,8 +242,10 @@ public final class CybermanLink {
         if (!tag.contains(CONSOLE)) {
             return Optional.empty();
         }
+        BlockPos pos = BlockPos.of(tag.getLong(CONSOLE));
         return machine(server, tardis).map(m -> server.getLevel(m.interiorDimension))
-                .map(level -> level.getBlockEntity(BlockPos.of(tag.getLong(CONSOLE))))
+                .filter(level -> level.isLoaded(pos)) // never load their interior just to read our console
+                .map(level -> level.getBlockEntity(pos))
                 .filter(ConsoleBlockEntity.class::isInstance).map(ConsoleBlockEntity.class::cast);
     }
 

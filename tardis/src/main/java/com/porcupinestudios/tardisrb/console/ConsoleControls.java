@@ -378,8 +378,16 @@ public final class ConsoleControls {
         String action = control.action(click);
         ResourceLocation controlId = ResourceLocation.tryParse(control.id());
         for (Route route : ROUTES) {
-            Optional<Component> routed = controlId == null ? Optional.empty()
-                    : route.use(server, tardis, console, controlId, action, player);
+            Optional<Component> routed;
+            try {
+                routed = controlId == null ? Optional.empty()
+                        : route.use(server, tardis, console, controlId, action, player);
+            } catch (RuntimeException | LinkageError e) {
+                // another mod's TARDIS failing must not throw out of a click (it would kick the player)
+                com.porcupinestudios.tardisrb.TardisRB.LOG.error("Console route failed for {}", control.id(), e);
+                return Component.translatableWithFallback("tardis_rb.console.route_failed",
+                        "That control didn't respond (see the server log)");
+            }
             if (routed.isPresent()) {
                 return routed.get();
             }

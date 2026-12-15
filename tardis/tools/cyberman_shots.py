@@ -72,8 +72,6 @@ def main():
     out = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "/mnt/project-files/cyberman-addon/door")
     os.makedirs(out, exist_ok=True)
     room_shots.save()
-    with open(os.path.join(room_shots.RUN, "options.txt"), "a") as f:
-        f.write("hideGui:false\n")
     datapack(room)
     xvfb = subprocess.Popen(["Xvfb", ":98", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
@@ -101,7 +99,10 @@ def main():
                 print("the client stopped; see " + logname)
                 break
     finally:
-        os.killpg(client.pid, signal.SIGTERM)
+        try:
+            os.killpg(client.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
         xvfb.terminate()
         subprocess.run("pkill -f 'fml.modFolders=ringbearer_api' || true", shell=True)
         shutil.rmtree(os.path.join(SAVE, "datapacks", "shots"), ignore_errors=True)

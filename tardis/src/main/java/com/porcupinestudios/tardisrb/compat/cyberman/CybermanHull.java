@@ -21,6 +21,9 @@ final class CybermanHull {
 
     static void sync(MinecraftServer server, TardisRecord r, TardisSavedData.Machine m) {
         double max = Health.max(r);
+        if (!(max > 0) || !Double.isFinite(max)) {
+            return; // no health to share yet: dividing by it would wipe their hull
+        }
         double health = Health.get(r);
         int hull = m.procedure.hull;
         CompoundTag tag = r.moduleData(CybermanLink.MODULE);
