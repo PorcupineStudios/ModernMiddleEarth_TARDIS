@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "stormlight_archive:gnarlroot_log",
-    "stormlight_archive:frondtree_log"
+    "stormlight_archive:frondtree_log",
+    "stormlight_archive:markel_log"
   ]
 }

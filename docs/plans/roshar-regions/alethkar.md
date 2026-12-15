@@ -1,0 +1,53 @@
+# Alethkar and the Unclaimed Hills (first pass 2026-12-15)
+
+Biomes: `alethkar` and `unclaimed_hills`. Both already had rockbuds, shalebark, vinebuds and prickletac; this pass
+adds the trees and scrub canon gives them.
+
+## Canon (paraphrased)
+- Alethkar isn't the harshest of the stormlands but no soft western land either: buildings are low and squat, their
+  sturdy sides to the east and windows only on the lee, and the grass and trees have learned to weather the storms too
+  (Oathbringer 5).
+- Markel trees: bark coated with stone, branches thick as a man's leg (TWoK 16); broad clam-shaped leaves that open and
+  close, up to about 16 feet tall; they grow in Jah Keved and north-western Alethkar (Coppermind, via search).
+- Snarlbrush grows in dense thickets round the bases of stout markels, surviving storms by crowding together; dry, it is
+  tan, and thrown water turns it green at once before it fades back (Kaladin remembering a lesson of Lirin's at
+  Hearthstone, TWoK; Coppermind, via search). Hearthstone's grain comes from fields of lavis polyps
+  (TWoK 16); small slimy lurgs hop on the rocks (TWoK 16).
+- The Unclaimed Hills, in the Frostlands by Alethkar: monotonous rocky hills, tough retracting grass, spiny plants and
+  scrub; highstorms very strong far in (TWoK 2). Now nearly empty (TWoK 28); once part of the Granite Kingdom, Natanatan (the map of Roshar).
+
+## Guesses (not in canon)
+- **Markel tree shape**: short (about five blocks), a stout trunk of grey stone-coated bark forking into a couple of
+  heavy limbs, with low broad clumps of leaves (standing in for the clam-shaped ones, which don't open and close yet).
+  Leaf colour is a guess (dark olive). Scattered over Alethkar, about one every three chunks; none in the Unclaimed
+  Hills (canon names no trees there).
+- **Snarlbrush** drawn tan (its dry state); in Alethkar it grows only round markels (our rule; canon says it grows
+  thickly there, not that it grows nowhere else); in the Unclaimed Hills as loose scrub. Greening when wet is not built.
+- The retracting grass of both lands is the mod's stonegrass (already there).
+- Tree-like plants on rock: the block under a markel's trunk becomes stone.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `markel_log` | log (stone-hard, stone sounds) | Pixel Perfection CE `dark_oak_log` and `dark_oak_log_top`, recoloured |
+| `markel_leaves` | leaves | Pixel Perfection CE `oak_leaves`, recoloured |
+| `snarlbrush` | plant | Pixel Perfection CE `dead_bush`, recoloured |
+
+## Features
+Alethkar: markel trees, then snarlbrush thickets round them (after the existing rockbuds, shalebark, vinebuds,
+prickletac). Unclaimed Hills: the same thinner, and loose snarlbrush scrub.
+
+## Not built yet
+Lavis polyp fields and wild polyps; lurgs (fist-sized, six-legged, brown-green and slimy, living in silk cocoons in rock
+crevices); knobweed (TWoK 23) and longroot (in stone cracks where storm water pools, TWoK 37); markel leaves opening and
+closing; snarlbrush greening when wet; Kholinar's windblades (curving fins of rock with red, white, yellow and orange
+strata, WoR interludes) and its carved ornamental shalebark; Alethi towns (wedge houses roofed with tarred wood,
+breakwalls, commonwater cut into the rock); hills (terrain stays flat).
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Alethkar, Hearthstone, Unclaimed Hills, Flora of Roshar, Lurg, Lavis Polyp, Kholinar,
+Natanatan, Shalebark, chapter summaries TWoK 2, 16, 28 and Oathbringer 5-10) and Coppermind search snippets. Two
+conflicts, fixed: markels were drawn as tall round-crowned trees, but they are short (up to about 16 feet) with broad
+clam-shaped leaves, so they are now short forking trees with low broad leaf clumps; and nothing puts markels in the
+Unclaimed Hills, so they are gone from there. Citations fixed (snarlbrush; Natanatan from the map); knobweed,
+longroot, lurg details, windblades and Hearthstone's buildings noted for later.

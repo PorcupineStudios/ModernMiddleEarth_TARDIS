@@ -44,7 +44,7 @@ there). Never add a texture without its licence and author.
 - **Regions designed from canon** (2026-12-15, Aaron's standing loop): one doc per region in
   `docs/plans/roshar-regions/` (canon vs guesses, blocks, features, the canon review), one branch each, checked by
   `gametest/RegionTests`. Done: the Purelake (lakebed stone, gnarlroot trees in the shallows, ribbonfrond, stagm,
-  pebbles, drain holes; clear pale water, one block deep); Shinovar (Earth's trees, meadows and animals, wild strawberries, family boulders); the Reshi Isles (green greatshell carapace with spines, frondtrees, tidecups, warm sea); the Frostlands (laits: clustered outcrops full of colourful growth, rimefrost, snow dustings).
+  pebbles, drain holes; clear pale water, one block deep); Shinovar (Earth's trees, meadows and animals, wild strawberries, family boulders); the Reshi Isles (green greatshell carapace with spines, frondtrees, tidecups, warm sea); the Frostlands (laits: clustered outcrops full of colourful growth, rimefrost, snow dustings); Alethkar (short stone-barked markel trees with snarlbrush thickets) and the Unclaimed Hills (snarlbrush scrub).
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
   every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
   `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.

@@ -174,6 +174,18 @@ public final class SAContent {
             BLOCKS.registerBlock("rimefrost", net.minecraft.world.level.block.GlowLichenBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.ICE)
                             .sound(SoundType.POWDER_SNOW));
+    /** Alethkar and the Unclaimed Hills (docs/plans/roshar-regions/alethkar.md): markel trees, stone-barked, and the
+     *  snarlbrush that grows in thickets round them. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MARKEL_LOG =
+            BLOCKS.registerBlock("markel_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.STONE).strength(3.0f)
+                            .sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MARKEL_LEAVES =
+            BLOCKS.registerBlock("markel_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RockPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -199,6 +211,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(FRONDTREE_FRONDS);
         ITEMS.registerSimpleBlockItem(TIDECUP);
         ITEMS.registerSimpleBlockItem(RIMEFROST);
+        ITEMS.registerSimpleBlockItem(MARKEL_LOG);
+        ITEMS.registerSimpleBlockItem(MARKEL_LEAVES);
+        ITEMS.registerSimpleBlockItem(SNARLBRUSH);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

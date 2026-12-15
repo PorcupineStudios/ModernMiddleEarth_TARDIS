@@ -576,6 +576,31 @@ F.update({
          {"type": "minecraft:biome"}]),
     "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
 })
+# ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
+# Markel trees: bark coated with stone, branches thick as a man's leg, broad clam-shaped leaves that open and close,
+# up to about 16 feet (so about five blocks); snarlbrush in dense thickets round their bases. The thicket is its own feature after the trees: snarlbrush only where a markel trunk stands within two.
+MARKEL = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:markel_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1},
+    "foliage_provider": simple(state(f"{NS}:markel_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+NEAR_MARKEL = {"type": "minecraft:any_of", "predicates": [
+    {"type": "minecraft:matching_blocks", "offset": [dx, 0, dz], "blocks": f"{NS}:markel_log"}
+    for dx in range(-2, 3) for dz in range(-2, 3) if (dx, dz) != (0, 0) and abs(dx) + abs(dz) <= 3]}
+SNARL = state(f"{NS}:snarlbrush")
+F.update({
+    "markel_trees": feature("markel_trees", MARKEL, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "snarlbrush_thickets": feature("snarlbrush_thickets", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 3, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(SNARL)}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": SNARL}, NEAR_MARKEL]}}]}}},
+        on_surface(14)),
+    "snarlbrush_scrub": feature("snarlbrush_scrub", patch(simple(SNARL), 10, 4, SNARL), on_surface(1)),
+})
+
 FROSTLANDS_LOOK = {"grass": (128, 146, 120), "sky": (150, 178, 210), "fog": (206, 214, 224)}
 
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
@@ -597,8 +622,10 @@ PLAINS_FEATURES = {
     "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
-    "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"]]),
-    "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"]]),
+    "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
+                           F["markel_trees"], F["snarlbrush_thickets"]]),
+    "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
+                                                         F["snarlbrush_scrub"]]),
     "natanatan": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
     "makabak_plains": steps(veg=[F["azish_scrub"]]),
@@ -993,6 +1020,10 @@ RAMPS = {
     "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
     # the Frostlands: rime, white with a cold blue shadow
     "rime": [(168, 190, 206), (214, 228, 238), (246, 250, 252)],
+    # Alethkar: markel bark coated in stone, its dark olive leaves, tan dry snarlbrush
+    "markel": [(84, 84, 82), (126, 124, 118), (168, 164, 154)],
+    "markel_leaf": [(42, 58, 40), (72, 92, 58), (112, 128, 80)],
+    "snarlbrush": [(110, 88, 58), (164, 138, 96), (206, 184, 140)],
 }
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -1036,6 +1067,11 @@ THIRD_PARTY = {
     "frondtree_fronds": (PPCE, "acacia_leaves", dict(ramp="frond_green", contrast=1.1), "leaves"),
     # the Frostlands: rime crystals (the brightest specks of frosted ice, the rest cut away)
     "rimefrost": (PPCE, "frosted_ice_0", dict(ramp="rime", contrast=1.3, key=0.5), "multiface"),
+    # Alethkar and the Unclaimed Hills
+    "markel_log": (PPCE, "dark_oak_log", dict(ramp="markel", contrast=1.15), "log"),
+    "markel_log_top": (PPCE, "dark_oak_log_top", dict(ramp="markel"), "texture"),
+    "markel_leaves": (PPCE, "oak_leaves", dict(ramp="markel_leaf", contrast=1.1), "leaves"),
+    "snarlbrush": (PPCE, "dead_bush", dict(ramp="snarlbrush", contrast=1.1), "cross"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)

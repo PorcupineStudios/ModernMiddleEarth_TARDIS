@@ -179,4 +179,27 @@ public final class RegionTests {
             helper.assertTrue(rime > 0, "rime clings to the shale");
         });
     }
+
+    @GameTest(template = "empty", batch = "regions_alethkar", timeoutTicks = 200)
+    public static void alethkarFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -2, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        boolean grew = false;
+        for (int i = 0; i < 10 && !grew; i++) {
+            grew = place(level, "markel_trees", ground.above(), 1300 + i);
+        }
+        final boolean tree = grew;
+        for (int i = 0; i < 4; i++) {
+            place(level, "snarlbrush_thickets", ground.offset(1, 1, 1), 1400 + i);
+        }
+        int logs = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.MARKEL_LOG.get()));
+        int snarl = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.SNARLBRUSH.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(tree && logs >= 3, "a short markel tree grows on rock (" + logs + " logs)");
+            helper.assertTrue(snarl > 0, "snarlbrush grows round its base");
+        });
+    }
 }
