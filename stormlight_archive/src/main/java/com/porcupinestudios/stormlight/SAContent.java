@@ -247,6 +247,13 @@ public final class SAContent {
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
+    /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STORMBENT_LOG =
+            BLOCKS.registerBlock("stormbent_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> STORMBENT_LEAVES =
+            BLOCKS.registerBlock("stormbent_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -292,6 +299,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
         ITEMS.registerSimpleBlockItem(GOLDGRASS);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
+        ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
+        ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

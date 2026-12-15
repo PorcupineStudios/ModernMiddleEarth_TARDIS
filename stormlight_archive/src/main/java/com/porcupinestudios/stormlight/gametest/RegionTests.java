@@ -420,4 +420,22 @@ public final class RegionTests {
             helper.assertTrue(s, "a dark spire stands");
         });
     }
+
+    /** Natanatan: a stormbent tree grows, its trunk stepping west and its crown streaming west of the trunk's foot. */
+    @GameTest(template = "empty", batch = "regions_natanatan", timeoutTicks = 200)
+    public static void natanatanFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.TUFF.defaultBlockState(), 2);
+        }
+        boolean tree = false;
+        for (int i = 0; i < 6 && !tree; i++) {
+            tree = place(level, "stormbent_lone", ground.above(), 3300 + i);
+        }
+        int west = count(level, ground, 10, p -> p.getX() < ground.getX() - 1 && level.getBlockState(p).is(SAContent.STORMBENT_LEAVES.get()));
+        int east = count(level, ground, 10, p -> p.getX() > ground.getX() + 1 && level.getBlockState(p).is(SAContent.STORMBENT_LEAVES.get()));
+        final boolean t = tree;
+        helper.succeedIf(() -> helper.assertTrue(t && west > east, "the crown streams west (" + west + " west, " + east + " east)"));
+    }
 }

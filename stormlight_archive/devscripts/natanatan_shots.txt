@@ -1,0 +1,20 @@
+# Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent forests.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s 20019 200 7808
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 0 12
+wait 400
+shot natanatan
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot natanatan_back
+/tp @s 20019 200 8408
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot natanatan_high
+quit

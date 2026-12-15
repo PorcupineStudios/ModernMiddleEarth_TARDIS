@@ -1,0 +1,11 @@
+{
+  "type": "stormlight_archive:greatshell_remains",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:dead_carapace"
+    },
+    "min_length": 9,
+    "max_length": 18,
+    "broken_chance": 0.6
+  }
+}

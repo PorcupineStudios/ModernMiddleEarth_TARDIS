@@ -697,6 +697,27 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Natanatan (docs/plans/roshar-regions/natanatan.md)
+# The fallen kingdom nearest the Origin, where the storms hit first: desolate plains and overgrown forests (canon), no
+# people. Stormbent trees (a guess, our leaning_tree feature) grow thick in old overgrown stands, low trunks stepping
+# west with the wind and crowns combed out to the lee; elsewhere open tuff with granite boulders (the Granite Kingdom),
+# prickletac, and the odd greatshell's bones (a guess; canon has greatshells hunted there).
+def stormbent(lean):
+    return {"type": f"{NS}:leaning_tree", "config": {
+        "trunk": state(f"{NS}:stormbent_log", {"axis": "y"}),
+        "crown": state(f"{NS}:stormbent_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_height": 3, "max_height": 6, "lean_chance": lean}}
+F.update({
+    "stormbent_forest": feature("stormbent_forest", stormbent(0.55), [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 10},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "stormbent_lone": feature("stormbent_lone", stormbent(0.7), rare_surface(6)),
+    "natan_boulders": feature("natan_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(3)),
+    "hunted_greatshells": feature("hunted_greatshells", {"type": f"{NS}:greatshell_remains", "config": {
+        "block": state(f"{NS}:dead_carapace"), "min_length": 9, "max_length": 18, "broken_chance": 0.6}}, rare_surface(30)),
+})
+NATAN_LOOK = {"grass": (128, 138, 96), "fog": (196, 196, 184), "sky": (138, 162, 194)}
+
 # ------------------------------------------------------------------ Aimia (docs/plans/roshar-regions/aimia.md)
 # Islands Scoured of their people over the lanceryn, the fabrials that kept them alive broken, cold and storms returned:
 # dark deepslate under thick crem, almost nothing growing; rare bleached greatshell remains (canon: dead greatshells on
@@ -818,7 +839,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
-               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK}
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -838,7 +859,8 @@ PLAINS_FEATURES = {
                            F["markel_trees"], F["snarlbrush_thickets"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
-    "natanatan": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"]]),
+    "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
+                       veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
     "makabak_plains": steps(veg=[F["azish_scrub"]]),
     "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
@@ -1267,6 +1289,8 @@ RAMPS = {
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
     "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "stormbent": [(58, 52, 46), (102, 92, 80), (148, 136, 118)],
+    "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
     "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
     "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
     "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
@@ -1350,6 +1374,9 @@ THIRD_PARTY = {
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
     "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
+    "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
+    "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
     "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),

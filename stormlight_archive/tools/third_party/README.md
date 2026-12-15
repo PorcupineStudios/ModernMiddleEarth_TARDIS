@@ -26,3 +26,4 @@ Added for Kharbranth (2026-12-15), same commit: `lily_of_the_valley.png`.
 Added for Rira (2026-12-15), same commit: `birch_log.png`, `birch_log_top.png`, `dark_oak_leaves.png`.
 Added for Babatharnam (2026-12-15), same commit: `stripped_jungle_log.png`, `stripped_jungle_log_top.png`.
 Added for Iri (2026-12-15), same commit: `grass.png`, `seagrass.png`.
+Added for Natanatan (2026-12-15), same commit: `dark_oak_log1.png`, `acacia_leaves1.png`.
