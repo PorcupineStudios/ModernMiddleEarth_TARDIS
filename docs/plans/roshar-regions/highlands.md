@@ -1,0 +1,47 @@
+# The central and northern highlands (first pass 2026-12-15)
+
+Biomes: `central_highlands` (andesite) and `northern_highlands` (tuff boulder fields). The books barely describe these
+lands, so they carry Roshar's canon plants that no region had yet.
+
+## Where they are (our reading of the map)
+- **Central highlands**: the Triax and Tu Fallia uplands east of the Purelake, under mountains to the west. Canon says
+  little about them beyond Tu Fallia's nomads (Oathbringer 106), and that storms weaken in the west (The Way of Kings,
+  Interlude 1).
+- **Northern highlands**: the rocky borderland between northern Jah Keved and Herdaz, in Alethkar's lee.
+
+## Canon plants (paraphrased; Fandom: Flora of Roshar, Knobweed, Blackbane, Firemoss; Coppermind via search)
+- **Stumpweight**: knobby and about man-high, with big leaves down the leeward side only, like the rungs of a ladder.
+  The leaves fold round the trunk in a storm.
+- **Scalespray**: a tall tree with scale-like bark. Its crown of fronds pulls into the trunk in a storm, but the big
+  fruit clusters stay outside.
+- **Dendrolith**: a tree with gnarled bark of stone. Its fronds are compared to a dalewillow's.
+- **Knobweed**: thin, rigid stalks topped with fronds that pull back into the stem. It grows thickest on the west side
+  of rocks, and its sap is an antiseptic.
+- **Blackbane**: a deadly poison, with a narrow dark green leaf whose tip splits into three prongs.
+- **Firemoss**: a red-brown narcotic moss that smoulders when rubbed.
+- **Ridgebark**: a cheap, common stimulant, chewed to stay awake.
+
+## Guesses
+Which plants grow where. Ridgebark as a scrubby shrub and firemoss as a living ground moss. Scalespray's height, teal
+fronds and orange fruit. Dendrolith's forking trunk and pale fronds. The skies and grass tints.
+
+## New worldgen pieces
+- Feature `stormlight_archive:lee_tree` (`world/LeeTreeFeature`): a short knobby trunk with leaves down its west side
+  only. Stumpweight uses it.
+- Knobweed is a random patch that grows only where rock stands to the east (`LEE_OF_ROCK` in export_mod_data.py).
+- Scalespray is a vanilla tree with an `attached_to_leaves` decorator that hangs its fruit under the crown.
+- New blocks: stumpweight log and leaves, scalespray log, fronds and fruit, dendrolith log (stone-hard) and fronds,
+  knobweed, blackbane, firemoss, ridgebark. Textures are recoloured from Pixel Perfection CE and Minetest Game, and
+  credited in credits.md.
+
+## Not built yet
+- The storm states: scalespray pulling in and shortening, stumpweight folding its leaves, knobweed pulling in its
+  fronds.
+- Uses: knobweed sap as an antiseptic, blackbane as a poison, firemoss and ridgebark as substances.
+- A blackbane texture that shows the trefoil leaf tip. It uses a fern texture for now.
+
+## Canon review (2026-12-15)
+A separate agent checked the design against the Fandom wiki and Coppermind snippets. It found two conflicts, and the
+first is fixed. Stumpweight was too tall and had leaves only at the top: it is now 2-3 blocks with leaves down its whole
+west side. Blackbane's leaf should be trefoil-tipped: this is noted above. Everything else is consistent with canon or
+labelled as a guess.

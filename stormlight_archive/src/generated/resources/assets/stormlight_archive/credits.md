@@ -67,6 +67,20 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:hunchwood_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hunchwood_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:thistle_leaves` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:stumpweight_log` | Pixel Perfection CE `jungle_log1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:stumpweight_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:stumpweight_leaves` | Pixel Perfection CE `jungle_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:scalespray_log` | Pixel Perfection CE `crimson_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:scalespray_log_top` | Pixel Perfection CE `crimson_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:scalespray_fronds` | Pixel Perfection CE `birch_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:scalespray_fruit` | Pixel Perfection CE `sweet_berries.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dendrolith_log` | Pixel Perfection CE `stripped_warped_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dendrolith_log_top` | Pixel Perfection CE `stripped_warped_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:dendrolith_fronds` | Pixel Perfection CE `dark_oak_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:knobweed` | Pixel Perfection CE `lily_of_the_valley.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:blackbane` | Pixel Perfection CE `fern1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:firemoss` | Pixel Perfection CE `nether_sprouts.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:ridgebark` | Minetest Game `default_dry_shrub.png` | Extex101 (CC BY-SA 3.0); Derived from the original texture by celeron55 |
 | `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
 | `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

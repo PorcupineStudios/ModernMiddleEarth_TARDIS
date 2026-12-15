@@ -537,4 +537,47 @@ public final class RegionTests {
         int grass = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.BRUSHGRASS.get()));
         helper.succeedIf(() -> helper.assertTrue(grass >= 15, "brushgrass swathes (" + grass + ")"));
     }
+
+    /** The central highlands: a stumpweight keeps its leaves on the lee (west) side only; scalespray and dendroliths grow. */
+    @GameTest(template = "empty", batch = "regions_central", timeoutTicks = 200)
+    public static void centralHighlandsFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-14, -4, -14), ground.offset(14, 14, 14))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.ANDESITE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        BlockPos stump = ground.offset(0, 1, 0);
+        boolean grew = place(level, "stumpweight_groves", stump, 3900);
+        int west = count(level, stump, 4, p -> p.getX() < stump.getX() && level.getBlockState(p).is(SAContent.STUMPWEIGHT_LEAVES.get()));
+        int east = count(level, stump, 4, p -> p.getX() > stump.getX() && level.getBlockState(p).is(SAContent.STUMPWEIGHT_LEAVES.get()));
+        boolean scale = false, dendro = false;
+        for (int i = 0; i < 4 && !(scale && dendro); i++) {
+            scale |= place(level, "scalespray_trees", ground.offset(-8 + i, 1, 9), 3910 + i);
+            dendro |= place(level, "dendroliths", ground.offset(8 - i, 1, -9), 3920 + i);
+        }
+        boolean s2 = scale, d2 = dendro;
+        helper.succeedIf(() -> {
+            helper.assertTrue(west > 0 && east == 0, "stumpweight leaves only on the lee side (" + west + " west, " + east + " east)");
+            helper.assertTrue(s2 && d2, "scalespray and dendrolith trees grow");
+        });
+    }
+
+    /** The northern highlands: knobweed grows only where rock stands to its east (in the rock's lee). */
+    @GameTest(template = "empty", batch = "regions_northern", timeoutTicks = 200)
+    public static void northernHighlandsFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 4, 10))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.TUFF.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int z = -8; z <= 8; z++) {                       // a low wall of tuff running north to south
+            level.setBlock(ground.offset(0, 1, z), Blocks.TUFF.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "knobweed_lee", ground.offset(0, 1, 0), 4000 + i);
+        }
+        int lee = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.KNOBWEED.get()) && p.getX() == ground.getX() - 1);
+        int other = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.KNOBWEED.get()) && p.getX() != ground.getX() - 1);
+        helper.succeedIf(() -> helper.assertTrue(lee > 0 && other == 0, "knobweed only in the lee of the rock (" + lee + " lee, " + other + " elsewhere)"));
+    }
 }

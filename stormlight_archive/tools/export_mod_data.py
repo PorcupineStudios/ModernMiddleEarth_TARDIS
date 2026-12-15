@@ -742,6 +742,60 @@ F.update({
 HEXI_LOOK = {"sky": (166, 176, 190), "fog": (204, 200, 190), "grass": (128, 136, 92)}
 MARAT_LOOK = {"sky": (158, 180, 204), "fog": (214, 204, 182), "grass": (156, 142, 88)}
 
+# ------------------------------------------------------------------ the central and northern highlands (docs/plans/roshar-regions/highlands.md)
+# Roshar's canon plants that no region had yet. Central highlands (the Triax and Tu Fallia uplands east of the Purelake,
+# where storms have weakened): woods of stumpweight (canon: knobby, man-high, big leaves down the lee side only; our
+# lee_tree feature), scalespray (canon: tall, scale-barked, a crown of fronds that pulls in, big fruit clusters left out)
+# and dendrolith (canon: stone-like bark, fronds like a dalewillow's). Northern highlands (the rocky borderland between
+# Jah Keved and Herdaz): boulder fields with knobweed in the lee of every rock (canon: it grows thickest on the west side
+# of rock formations), blackbane (canon: narrow dark trefoil-tipped leaves, deadly), red-brown firemoss and ridgebark
+# (canon: a stimulant chewed to stay awake; here a scrubby shrub, a guess). Where each grows is our guess.
+def leaf(n):
+    return state(f"{NS}:{n}", {"persistent": "false", "distance": "1", "waterlogged": "false"})
+STUMPWEIGHT = {"type": f"{NS}:lee_tree", "config": {"trunk": state(f"{NS}:stumpweight_log", {"axis": "y"}),
+               "leaves": state(f"{NS}:stumpweight_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+               "min_height": 2, "max_height": 3, "knob_chance": 0.35}}
+SCALESPRAY = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:scalespray_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0},
+    "foliage_provider": simple(leaf("scalespray_fronds")),
+    "foliage_placer": {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
+    "dirt_provider": simple(state("minecraft:andesite")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [{"type": "minecraft:attached_to_leaves", "probability": 0.12, "exclusion_radius_xz": 1, "exclusion_radius_y": 0,
+                    "required_empty_blocks": 1, "block_provider": simple(state(f"{NS}:scalespray_fruit")), "directions": ["down"]}],
+    "ignore_vines": True, "force_dirt": False}}
+DENDROLITH = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:dendrolith_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 1},
+    "foliage_provider": simple(leaf("dendrolith_fronds")),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
+    "dirt_provider": simple(state("minecraft:andesite")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+LEE_OF_ROCK = {"type": "minecraft:all_of", "predicates": [
+    {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+    {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+    {"type": "minecraft:matching_blocks", "offset": [1, 0, 0], "blocks": ["minecraft:tuff", "minecraft:cobbled_deepslate", "minecraft:andesite"]}]}
+TREE_PLACE = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]
+F.update({
+    "stumpweight_groves": feature("stumpweight_groves", STUMPWEIGHT, [{"type": "minecraft:noise_threshold_count", "noise_level": 0.1,
+                                  "below_noise": 1, "above_noise": 7}, {"type": "minecraft:in_square"},
+                                  {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "scalespray_trees": feature("scalespray_trees", SCALESPRAY, TREE_PLACE(1)),
+    "dendroliths": feature("dendroliths", DENDROLITH, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "north_boulders": feature("north_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, on_surface(2)),
+    "knobweed_lee": feature("knobweed_lee", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:knobweed"))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": LEE_OF_ROCK}]}}}, on_surface(4)),
+    "blackbane": feature("blackbane", patch(simple(state(f"{NS}:blackbane")), 10, 4, state(f"{NS}:blackbane")), rare_surface(3)),
+    "firemoss": feature("firemoss", patch(simple(state(f"{NS}:firemoss")), 16, 3, state(f"{NS}:firemoss")), rare_surface(2)),
+    "ridgebark_scrub": feature("ridgebark_scrub", patch(simple(state(f"{NS}:ridgebark")), 20, 5, state(f"{NS}:ridgebark")), on_surface(1)),
+})
+CENTRAL_LOOK = {"sky": (150, 176, 204), "fog": (206, 210, 204), "grass": (118, 148, 96)}
+NORTHERN_LOOK = {"sky": (146, 168, 194), "fog": (200, 206, 210), "grass": (120, 138, 104)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -917,7 +971,8 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
-               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK}
+               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
+               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -942,6 +997,8 @@ PLAINS_FEATURES = {
     "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"]]),
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
+    "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
+    "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
@@ -1386,6 +1443,17 @@ RAMPS = {
     "hexi_flatgrass": [(70, 74, 54), (112, 114, 80), (156, 152, 112)],
     "hunchwood": [(62, 52, 46), (104, 90, 78), (146, 132, 114)],
     "thistle": [(70, 64, 82), (116, 108, 128), (164, 156, 170)],
+    "stumpweight": [(64, 50, 40), (110, 88, 66), (156, 130, 100)],
+    "stumpweight_leaf": [(46, 70, 40), (84, 116, 64), (132, 160, 96)],
+    "scalespray": [(92, 70, 50), (148, 118, 84), (196, 168, 124)],
+    "scalespray_frond": [(38, 80, 76), (70, 126, 112), (120, 170, 150)],
+    "scalespray_fruit": [(130, 66, 30), (200, 122, 48), (240, 186, 96)],
+    "dendrolith": [(84, 86, 88), (128, 130, 130), (172, 172, 168)],
+    "dendrolith_frond": [(70, 90, 56), (118, 142, 92), (170, 188, 136)],
+    "knobweed": [(58, 84, 46), (104, 136, 76), (176, 196, 132)],
+    "blackbane": [(14, 34, 22), (30, 64, 40), (60, 98, 64)],
+    "firemoss": [(66, 34, 28), (106, 58, 44), (146, 92, 70)],
+    "ridgebark": [(76, 48, 40), (120, 82, 64), (164, 124, 96)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1481,6 +1549,20 @@ THIRD_PARTY = {
     "hunchwood_log": (PPCE, "acacia_log", dict(ramp="hunchwood", contrast=1.2), "log"),
     "hunchwood_log_top": (PPCE, "acacia_log_top", dict(ramp="hunchwood", contrast=1.1), "texture"),
     "thistle_leaves": (PPCE, "spruce_leaves", dict(ramp="thistle", contrast=1.2), "leaves"),
+    "stumpweight_log": (PPCE, "jungle_log1", dict(ramp="stumpweight", contrast=1.2), "log"),
+    "stumpweight_log_top": (PPCE, "jungle_log_top", dict(ramp="stumpweight", contrast=1.1), "texture"),
+    "stumpweight_leaves": (PPCE, "jungle_leaves1", dict(ramp="stumpweight_leaf", contrast=1.2), "leaves"),
+    "scalespray_log": (PPCE, "crimson_stem", dict(ramp="scalespray", contrast=1.2), "log"),
+    "scalespray_log_top": (PPCE, "crimson_stem_top", dict(ramp="scalespray", contrast=1.1), "texture"),
+    "scalespray_fronds": (PPCE, "birch_leaves1", dict(ramp="scalespray_frond", contrast=1.2), "leaves"),
+    "scalespray_fruit": (PPCE, "sweet_berries", dict(ramp="scalespray_fruit", contrast=1.2), "cross"),
+    "dendrolith_log": (PPCE, "stripped_warped_stem", dict(ramp="dendrolith", contrast=1.3), "log"),
+    "dendrolith_log_top": (PPCE, "stripped_warped_stem_top", dict(ramp="dendrolith", contrast=1.1), "texture"),
+    "dendrolith_fronds": (PPCE, "dark_oak_leaves1", dict(ramp="dendrolith_frond", contrast=1.2), "leaves"),
+    "knobweed": (PPCE, "lily_of_the_valley", dict(ramp="knobweed", contrast=1.2), "cross"),
+    "blackbane": (PPCE, "fern1", dict(ramp="blackbane", contrast=1.2), "cross"),
+    "firemoss": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "cross"),
+    "ridgebark": (MT, "default_dry_shrub", dict(ramp="ridgebark", contrast=1.2), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

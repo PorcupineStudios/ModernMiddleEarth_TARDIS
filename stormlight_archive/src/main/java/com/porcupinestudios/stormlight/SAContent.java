@@ -283,6 +283,41 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.CROP).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** The central highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith trees (canon). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STUMPWEIGHT_LOG =
+            BLOCKS.registerBlock("stumpweight_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> STUMPWEIGHT_LEAVES =
+            BLOCKS.registerBlock("stumpweight_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SCALESPRAY_LOG =
+            BLOCKS.registerBlock("scalespray_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> SCALESPRAY_FRONDS =
+            BLOCKS.registerBlock("scalespray_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_CYAN));
+    public static final DeferredBlock<HangingVineBlock> SCALESPRAY_FRUIT = BLOCKS.registerBlock("scalespray_fruit", HangingVineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DENDROLITH_LOG =
+            BLOCKS.registerBlock("dendrolith_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2.0f).mapColor(MapColor.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DENDROLITH_FRONDS =
+            BLOCKS.registerBlock("dendrolith_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.GRASS));
+    /** The northern highlands: knobweed in the lee of rocks, blackbane, firemoss and ridgebark (canon plants). */
+    public static final DeferredBlock<RockPlantBlock> KNOBWEED = BLOCKS.registerBlock("knobweed", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> BLACKBANE = BLOCKS.registerBlock("blackbane", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> FIREMOSS = BLOCKS.registerBlock("firemoss", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> RIDGEBARK = BLOCKS.registerBlock("ridgebark", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -336,6 +371,17 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(THISTLE_LEAVES);
         ITEMS.registerSimpleBlockItem(BRUSHGRASS);
         ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
+        ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LOG);
+        ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LEAVES);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_LOG);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_FRONDS);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_FRUIT);
+        ITEMS.registerSimpleBlockItem(DENDROLITH_LOG);
+        ITEMS.registerSimpleBlockItem(DENDROLITH_FRONDS);
+        ITEMS.registerSimpleBlockItem(KNOBWEED);
+        ITEMS.registerSimpleBlockItem(BLACKBANE);
+        ITEMS.registerSimpleBlockItem(FIREMOSS);
+        ITEMS.registerSimpleBlockItem(RIDGEBARK);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

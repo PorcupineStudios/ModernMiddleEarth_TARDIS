@@ -30,3 +30,4 @@ Added for Natanatan (2026-12-15), same commit: `dark_oak_log1.png`, `acacia_leav
 Added for the Storm Barrens (2026-12-15), same commit: `crimson_roots.png`.
 Added for Urithiru (2026-12-15), same commit: `smooth_stone.png`.
 Added for Greater Hexi and Marat (2026-12-15), same commit: `wheat_stage7.png`.
+Added for the central and northern highlands (2026-12-15), same commit: `jungle_log1.png`, `jungle_log_top.png`, `jungle_leaves1.png`, `crimson_stem.png`, `crimson_stem_top.png`, `birch_leaves1.png`, `stripped_warped_stem.png`, `stripped_warped_stem_top.png`, `dark_oak_leaves1.png`, `lily_of_the_valley.png`, `fern1.png`, `nether_sprouts.png`.
