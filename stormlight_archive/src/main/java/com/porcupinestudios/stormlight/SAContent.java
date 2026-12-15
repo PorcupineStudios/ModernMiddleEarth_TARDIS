@@ -169,6 +169,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> TIDECUP = BLOCKS.registerBlock("tidecup", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+    /** The Frostlands (docs/plans/roshar-regions/frostlands.md): rime on the shale's north and shaded faces. */
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> RIMEFROST =
+            BLOCKS.registerBlock("rimefrost", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.ICE)
+                            .sound(SoundType.POWDER_SNOW));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -193,6 +198,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(FRONDTREE_LOG);
         ITEMS.registerSimpleBlockItem(FRONDTREE_FRONDS);
         ITEMS.registerSimpleBlockItem(TIDECUP);
+        ITEMS.registerSimpleBlockItem(RIMEFROST);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

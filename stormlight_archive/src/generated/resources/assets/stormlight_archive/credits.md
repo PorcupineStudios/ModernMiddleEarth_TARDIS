@@ -41,6 +41,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:frondtree_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frondtree_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frondtree_fronds` | Pixel Perfection CE `acacia_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:rimefrost` | Pixel Perfection CE `frosted_ice_0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
 

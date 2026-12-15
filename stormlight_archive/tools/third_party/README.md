@@ -17,3 +17,4 @@ Added for the Purelake (2026-12-15), from Pixel Perfection CE at 28e38cab: `dior
 
 Added for Shinovar and the Reshi Isles (2026-12-15), same commit: `sweet_berry_bush_stage0-3.png`, `sweet_berries.png`
 (an item texture), `acacia_log.png`, `acacia_log_top.png`, `acacia_leaves.png`, `basalt_top.png`.
+Added for the Frostlands (2026-12-15), same commit: `frosted_ice_0.png`.

@@ -1,0 +1,47 @@
+# The Frostlands (first pass 2026-12-15)
+
+Biome: `frostlands` (south-eastern Roshar). Already had pale Frostland shale for rock, shale boulders and sparse
+rockbuds; this pass adds laits, rime and snow, and a colder look.
+
+## Canon (paraphrased)
+- A large landmass making up Roshar's south-east (Fandom wiki, Frostlands; Isaac Stewart's map of the southern
+  Frostlands, labelled in Thaylen glyphs).
+- Shallan crosses the southern Frostlands with Tvlakv's caravan: little grows, though more than on the Shattered Plains
+  (WoR 13); the plants are fewer than in the west but much hardier, shed leaves easily that root as new shoots, and the
+  land is much flatter than Jah Keved (WoR 17). Rockbuds stay small; grass grows in sparse patches in the shelter of
+  rocks (Coppermind, via search; chapter unconfirmed). The Frostlands are unusually cold, and their highstorms among
+  the strongest (Coppermind, via search).
+- Laits: places sheltered from highstorms by rock outcrops, abundant with life (TWoK 3; Kharbranth sits in one);
+  Shallan sketches a lait's plants and small wild creatures, titled as Unclaimed Hills lait flora (WoR 30). The
+  Unclaimed Hills are part of the Frostlands by Alethkar: monotonous rocky hills, tough retracting grass, spiny plants
+  and scrub (Fandom wiki).
+- Cities sit mostly on the coast (Kharbranth, Amydlatn, New Natanan); Longbrow's Straits part it from Thaylenah.
+
+## Guesses (not in canon)
+- **Cold**: as the name says. Snow can fall (temperature 0.1), thin dustings of snow lie on the ground in patches, and
+  the sky and fog are a colder, paler blue; stonegrass is a frosted grey-green.
+- **Whitespines** (horse-sized, white-spined predators; canon places a den near Hearthstone in Alethkar, TWoK 31) could
+  roam here too.
+- **Laits** as patches: where a broad noise is high, shale outcrops cluster and, among them, dense colourful growth
+  (shalebark fans of every colour, rockbuds, vinebuds); elsewhere the land stays bare. (Real hollows behind outcrops need
+  terrain, which stays flat for now.)
+- **Rimefrost**: white rime crystals clinging to the sides of shale and boulders, a lichen-like layer.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `rimefrost` | wall layer (like glow lichen, no light) | Pixel Perfection CE `frosted_ice_0`: its brightest specks kept, recoloured white-blue |
+
+## Features
+Shale boulders, lait outcrops (local); rockbuds, lait growth, rimefrost, snow dustings (vegetation).
+
+## Not built yet
+Real laits (hollows in the lee of outcrops), whitespines, the creatures of the laits, leaves that drift and root,
+stonegrass gathered in the lee of rocks, coastal cities in laits and coves (Kharbranth, Amydlatn, New Natanan).
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Frostlands, Lait, Whitespine, Unclaimed Hills, Amydlatn, Shallan's sketchbook, the
+WoR 11-35 chapter summaries) and search snippets of Coppermind. No conflicts: canon calls the Frostlands unusually
+cold (snow falling is still a guess) and "rimefrost" is not a canon name. Fixed for it: WoR 17's hardy, leaf-rooting
+plants and flatness added; the sketched lait is the Unclaimed Hills'; whitespines are canon only near Hearthstone, so
+moved to guesses; coastal cities noted.

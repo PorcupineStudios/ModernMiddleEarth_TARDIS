@@ -3,8 +3,8 @@
   "temperature": 0.1,
   "downfall": 0.3,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 13555424,
+    "sky_color": 9876178,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -13,8 +13,8 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 9284245,
-    "foliage_color": 9284245
+    "grass_color": 8426104,
+    "foliage_color": 8426104
   },
   "spawners": {},
   "spawn_costs": {},
@@ -24,7 +24,8 @@
     [],
     [],
     [
-      "stormlight_archive:shale_boulders"
+      "stormlight_archive:shale_boulders",
+      "stormlight_archive:lait_outcrops"
     ],
     [],
     [],
@@ -33,7 +34,10 @@
     [],
     [
       "stormlight_archive:stonegrass_sparse",
-      "stormlight_archive:rockbuds_sparse"
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:lait_growth",
+      "stormlight_archive:rimefrost",
+      "stormlight_archive:frost_snow"
     ],
     []
   ]

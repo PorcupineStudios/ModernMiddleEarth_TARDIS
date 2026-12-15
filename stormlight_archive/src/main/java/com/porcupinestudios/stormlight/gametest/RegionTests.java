@@ -153,4 +153,30 @@ public final class RegionTests {
             helper.assertTrue(spine >= 2, "a carapace spine rises (" + spine + ")");
         });
     }
+
+    @GameTest(template = "empty", batch = "regions_frostlands", timeoutTicks = 200)
+    public static void frostlandsFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        Block shale = SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("frostland_shale"))
+                .findFirst().orElseThrow().get();
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -2, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, shale.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(4, 1, 0), ground.offset(4, 4, 8))) {
+            level.setBlock(p, shale.defaultBlockState(), 2);          // a wall for the rime
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "lait_growth", ground.offset(-5, 1, -5), 1000 + i);
+            place(level, "rimefrost", ground.offset(5, 2, 4), 1100 + i);
+            place(level, "rimefrost", ground.offset(3, 2, 4), 1200 + i);
+        }
+        int plants = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.ROCKBUD.get())
+                || SAContent.PLANTS.stream().anyMatch(b -> level.getBlockState(p).is(b.get())));
+        int rime = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.RIMEFROST.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(plants > 3, "a lait fills with growth (" + plants + ")");
+            helper.assertTrue(rime > 0, "rime clings to the shale");
+        });
+    }
 }

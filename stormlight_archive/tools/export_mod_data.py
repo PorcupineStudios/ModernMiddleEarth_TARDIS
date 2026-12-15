@@ -555,10 +555,33 @@ F.update({
 })
 REGION_WARM_SEA = {"water": (64, 196, 206), "water_fog": (20, 92, 110)}
 
+# ------------------------------------------------------------------ the Frostlands (docs/plans/roshar-regions/frostlands.md)
+# Cold and sparse, more growing than on the Plains but little; laits (hollows sheltered by rock outcrops) burst with
+# colourful growth. Both lait features follow the same broad noise, so their rocks and their plants come together.
+LAIT_PLACE = lambda n, step: [{"type": "minecraft:noise_threshold_count", "noise_level": 0.55, "below_noise": 0, "above_noise": n},
+                              {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                              {"type": "minecraft:biome"}]
+LAIT_PLANTS = weighted([(state(f"{NS}:shalebark_fan_rose"), 3), (state(f"{NS}:shalebark_fan_gold"), 3), (state(f"{NS}:shalebark_fan_blue"), 2),
+                        (state(f"{NS}:shalebark_fan_ember"), 2), (ROCKBUD, 4), (VINEBUD, 3)])
+F.update({
+    "lait_outcrops": feature("lait_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:frostland_shale")}}, LAIT_PLACE(3, 0)),
+    "lait_growth": feature("lait_growth", patch(LAIT_PLANTS, 48, 6, ROCKBUD), LAIT_PLACE(6, 0)),
+    "rimefrost": feature("rimefrost", {"type": "minecraft:multiface_growth", "config": {
+        "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
+        "can_place_on_wall": True, "chance_of_spreading": 0.6,
+        "can_be_placed_on": [f"{NS}:frostland_shale", "minecraft:stone", "minecraft:tuff"]}},
+        [{"type": "minecraft:count", "count": 20}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
+         {"type": "minecraft:biome"}]),
+    "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
+})
+FROSTLANDS_LOOK = {"grass": (128, 146, 120), "sky": (150, 178, 210), "fog": (206, 214, 224)}
+
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
 PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
 REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
-               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA}
+               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -580,7 +603,8 @@ PLAINS_FEATURES = {
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
     "makabak_plains": steps(veg=[F["azish_scrub"]]),
     "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
-    "frostlands": steps(local=[F["shale_boulders"]], veg=[F["rockbuds_sparse"]]),
+    "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"]]),
@@ -967,6 +991,8 @@ RAMPS = {
     "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
     "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
     "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
+    # the Frostlands: rime, white with a cold blue shadow
+    "rime": [(168, 190, 206), (214, 228, 238), (246, 250, 252)],
 }
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -1008,6 +1034,8 @@ THIRD_PARTY = {
     "frondtree_log": (PPCE, "acacia_log", dict(ramp="frondtree"), "log"),
     "frondtree_log_top": (PPCE, "acacia_log_top", dict(ramp="frondtree"), "texture"),
     "frondtree_fronds": (PPCE, "acacia_leaves", dict(ramp="frond_green", contrast=1.1), "leaves"),
+    # the Frostlands: rime crystals (the brightest specks of frosted ice, the rest cut away)
+    "rimefrost": (PPCE, "frosted_ice_0", dict(ramp="rime", contrast=1.3, key=0.5), "multiface"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -1062,6 +1090,10 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     img = img.crop((0, 0, img.width, img.width))                  # first frame of an animation strip
     arr = np.array(img)
     alpha = arr[..., 3:].astype(float)
+    if "key" in recolour:      # cut away the darker share of the pixels: keeps only the bright specks
+        lum = arr[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+        alpha = np.where(lum[..., None] >= np.percentile(lum, recolour["key"] * 100), 255.0, 0.0)
+        arr = arr.copy(); arr[..., 3] = alpha[..., 0]
     if "ramp" in recolour:
         rgb = _ramp(arr[..., :3].astype(float), alpha[..., 0], recolour["ramp"], recolour.get("contrast", 1.0))
     else:
@@ -1284,6 +1316,23 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
                      "axis=z": {"model": f"{NS}:block/{name}_horizontal", "x": 90},
                      "axis=x": {"model": f"{NS}:block/{name}_horizontal", "x": 90, "y": 90}})
         continue
+    elif kind == "multiface":
+        # glow lichen's model and blockstate, with our texture: one face per side it clings to
+        model(name, {"ambientocclusion": False, "render_type": "minecraft:cutout",
+                     "textures": {"particle": f"{NS}:block/{name}", "face": f"{NS}:block/{name}"},
+                     "elements": [{"from": [0, 0, 0.1], "to": [16, 16, 0.1], "faces": {
+                         "north": {"uv": [16, 0, 0, 16], "texture": "#face"}, "south": {"uv": [0, 0, 16, 16], "texture": "#face"}}}]})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
+        none = {d: "false" for d in ("down", "east", "north", "south", "up", "west")}
+        parts = []
+        for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}),
+                       ("up", {"x": 270}), ("down", {"x": 90})):
+            m = {"model": f"{NS}:block/{name}", **({"uvlock": True} if rot else {}), **rot}
+            parts.append({"apply": m, "when": {d: "true"}})
+            parts.append({"apply": m, "when": dict(none)})
+        write(os.path.join(ASSETS, "blockstates", f"{name}.json"), {"multipart": parts})
+        continue
     elif kind == "water_cross":
         # a cross 11 pixels tall, so it stays under calf-deep water (the texture squeezed to fit)
         h = 11
@@ -1375,7 +1424,7 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     if kind == "texture":
         continue
     entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
-    if kind in ("glass", "cross", "leaves", "water_cross"):
+    if kind in ("glass", "cross", "leaves", "water_cross", "multiface"):
         entry["conditions"] = [{"condition": "minecraft:any_of", "terms": [
             {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
             {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
