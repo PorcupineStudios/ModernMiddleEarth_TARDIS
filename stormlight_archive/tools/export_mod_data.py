@@ -53,7 +53,7 @@ GROUND = {
     "urithiru_foothills": ("stone", 0.05, 0.05, None), "jah_keved": ("andesite", 0.4, 0.25, None),
     "horneater_peaks": (f"{NS}:horneater_slate", 0.05, 0, "snow"),
     "horneater_foothills": ("tuff", 0.2, 0.1, None),
-    "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0, 0.15, None),
+    "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0.1, 0.1, None),
     "herdaz_crags": ("granite", 0.4, 0.1, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
@@ -105,7 +105,7 @@ ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 1
 CLIMATE = {"frostlands": (0.1, 0.3), "polar_ice_sheet": (-0.5, 0.4), "pack_ice": (-0.2, 0.4),
            "misted_mountains": (0.0, 0.5), "urithiru_peaks": (-0.3, 0.4), "urithiru_foothills": (0.2, 0.3),
            "horneater_peaks": (0.35, 0.8),     # warm enough that its lakes never freeze (canon: warm peaks)
-           "thaylen_peaks": (0.0, 0.5), "thaylen_highlands": (0.2, 0.6), "shinovar": (0.7, 0.7),
+           "thaylen_peaks": (0.0, 0.5), "kharbranth_cliffs": (0.15, 0.5), "thaylen_highlands": (0.2, 0.6), "shinovar": (0.7, 0.7),
            "babatharnam_jungle": (0.95, 0.9), "reshi_isles": (0.95, 0.9), "reshi_coast": (0.9, 0.8),
            "azir_scrubland": (1.2, 0.2), "emul_rocklands": (1.3, 0.1), "makabak_plains": (1.0, 0.3),
            "purelake": (0.9, 0.6), "purelake_shores": (0.9, 0.6)}
@@ -697,6 +697,18 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Kharbranth (docs/plans/roshar-regions/kharbranth.md)
+# The cold Frostlands coast round the City of Bells: stunted growth in the open; in the lee of the many boulders, pockets
+# of shalebark of the garden colours (canon: the palace gardens grow its varieties), and rare clumps of bellblooms (a
+# guess, named for the City of Bells).
+BELLBLOOM = state(f"{NS}:bellbloom")
+F.update({
+    "kharbranth_boulders": feature("kharbranth_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}}, on_surface(1)),
+    "shalebark_wilds": feature("shalebark_wilds", shalebark_clusters(), on_walls(5)),
+    "bellblooms": feature("bellblooms", patch(simple(BELLBLOOM), 12, 3, BELLBLOOM), rare_surface(4)),
+})
+KHARBRANTH_LOOK = {"grass": (118, 150, 104), "fog": (200, 210, 214), "water": (56, 104, 140), "water_fog": (26, 52, 74)}
+
 # ------------------------------------------------------------------ Herdaz (docs/plans/roshar-regions/herdaz.md)
 # Humid and temperate, greener than its neighbours, an agrarian land: thick stonegrass on granite, moss in the damp, wild
 # lavis polyps (the grainbud Roshar's farms grow) in clusters, rockbuds and vinebuds.
@@ -725,7 +737,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
-               "herdaz_crags": HERDAZ_LOOK}
+               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -765,6 +777,8 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
+                                                                     F["bellblooms"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
@@ -1141,6 +1155,7 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "bellbloom": [(120, 118, 128), (200, 198, 214), (240, 238, 248)],
     "lavis": [(96, 82, 52), (160, 140, 88), (212, 196, 130)],
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
@@ -1226,6 +1241,7 @@ THIRD_PARTY = {
     "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    "bellbloom": (PPCE, "lily_of_the_valley", dict(ramp="bellbloom", contrast=1.1), "cross"),
     # Jah Keved
     "veden_marble": (ACG, "marble006", dict(ramp="veden_marble", contrast=0.9), "cube"),
     "jella_log": (PPCE, "oak_log", dict(ramp="jella_bark", contrast=1.2), "log"),

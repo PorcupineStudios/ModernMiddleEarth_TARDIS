@@ -219,6 +219,10 @@ public final class SAContent {
     public static final DeferredBlock<WaterDecorBlock> LAVIS_POLYP = BLOCKS.registerBlock("lavis_polyp", WaterDecorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.4f).noOcclusion()
                     .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Kharbranth (docs/plans/roshar-regions/kharbranth.md): bellblooms, pale nodding cups of a mild-storm coast. */
+    public static final DeferredBlock<RockPlantBlock> BELLBLOOM = BLOCKS.registerBlock("bellbloom", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -256,6 +260,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(JELLA_LEAVES_ROSE);
         ITEMS.registerSimpleBlockItem(EMBERBLOOM);
         ITEMS.registerSimpleBlockItem(LAVIS_POLYP);
+        ITEMS.registerSimpleBlockItem(BELLBLOOM);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

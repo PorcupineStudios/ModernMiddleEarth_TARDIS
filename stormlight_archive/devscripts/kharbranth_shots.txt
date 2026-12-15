@@ -1,0 +1,20 @@
+# Kharbranth (docs/plans/roshar-regions/kharbranth.md): wild shalebark on boulders, bellblooms.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -18893 200 22336
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot kharbranth
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot kharbranth_back
+/tp @s -18700 200 22100
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot kharbranth_high
+quit

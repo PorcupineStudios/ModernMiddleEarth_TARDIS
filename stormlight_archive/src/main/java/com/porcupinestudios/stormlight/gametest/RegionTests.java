@@ -304,4 +304,30 @@ public final class RegionTests {
             helper.assertTrue(moss >= 5, "moss on the granite (" + moss + ")");
         });
     }
+
+    /** Kharbranth: shalebark runs over a boulder, bellblooms grow on the rock. */
+    @GameTest(template = "empty", batch = "regions_kharbranth", timeoutTicks = 200)
+    public static void kharbranthFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-2, 1, -2), ground.offset(2, 3, 2))) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 6; i++) {
+            place(level, "shalebark_wilds", ground.offset(3, 1, 0), 2400 + i);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "bellblooms", ground.offset(-6, 1, -6), 2500 + i);
+        }
+        int bells = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.BELLBLOOM.get()));
+        int shale = count(level, ground, 10, p -> level.getBlockState(p).getBlock().builtInRegistryHolder().key()
+                .location().getPath().startsWith("shalebark"));
+        helper.succeedIf(() -> {
+            helper.assertTrue(bells > 0, "bellblooms on the rock (" + bells + ")");
+            helper.assertTrue(shale > 0, "shalebark on the boulder (" + shale + ")");
+        });
+    }
 }

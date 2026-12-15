@@ -32,6 +32,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [Thaylenah](thaylenah.md) | `thaylen_highlands`, `thaylen_peaks` | `claude/roshar-region-thaylenah` (stacked on the Horneater Peaks) | First pass 2026-12-15 |
 | [Jah Keved](jahkeved.md) | `jah_keved` | `claude/roshar-region-jahkeved` (stacked on Thaylenah) | First pass 2026-12-15 |
 | [Herdaz](herdaz.md) | `herdaz_crags` | `claude/roshar-region-herdaz` (stacked on Jah Keved) | First pass 2026-12-15 |
+| [Kharbranth](kharbranth.md) | `kharbranth_cliffs` | `claude/roshar-region-kharbranth` (stacked on Herdaz) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
