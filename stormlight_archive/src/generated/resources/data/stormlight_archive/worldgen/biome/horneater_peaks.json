@@ -1,12 +1,12 @@
 {
   "has_precipitation": true,
-  "temperature": 0.1,
-  "downfall": 0.4,
+  "temperature": 0.35,
+  "downfall": 0.8,
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 2669176,
+    "water_fog_color": 804402,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -19,5 +19,27 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [
+      "stormlight_archive:emerald_pools"
+    ],
+    [],
+    [
+      "stormlight_archive:slate_boulders",
+      "stormlight_archive:steam_vents",
+      "stormlight_archive:ice_fields"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:pool_moss",
+      "stormlight_archive:powder_drifts"
+    ],
+    []
+  ]
 }

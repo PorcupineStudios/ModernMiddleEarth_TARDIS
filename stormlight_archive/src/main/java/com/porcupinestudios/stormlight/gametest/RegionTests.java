@@ -202,4 +202,31 @@ public final class RegionTests {
             helper.assertTrue(snarl > 0, "snarlbrush grows round its base");
         });
     }
+
+    @GameTest(template = "empty", batch = "regions_horneater", timeoutTicks = 200)
+    public static void horneaterFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        Block slate = SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("horneater_slate"))
+                .findFirst().orElseThrow().get();
+        // the lakes reach 12 blocks out: a wide slate pad with open air over it
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-15, -4, -15), ground.offset(15, 8, 15))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? slate.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean made = false;
+        for (int i = 0; i < 6 && !made; i++) {
+            made = place(level, "emerald_pools", ground.above(), 1500 + i);
+        }
+        final boolean pool = made;
+        for (int i = 0; i < 8; i++) {
+            // round the shore, where the moss grows in the world (the lake fills the middle)
+            place(level, "pool_moss", ground.offset((i % 4 < 2 ? 1 : -1) * (i % 2 == 0 ? 9 : 4), 1, (i % 4 < 2 ? 1 : -1) * (i % 2 == 0 ? 4 : 9)), 1600 + i);
+        }
+        int water = count(level, ground, 8, p -> p.getY() <= ground.getY() && level.getFluidState(p).is(Fluids.WATER));
+        int moss = count(level, ground, 15, p -> level.getBlockState(p).is(Blocks.MOSS_CARPET));
+        helper.succeedIf(() -> {
+            helper.assertTrue(pool && water >= 6, "a hot pool opens in the slate (" + water + " water)");
+            helper.assertTrue(moss > 0, "moss rings the pool");
+        });
+    }
 }

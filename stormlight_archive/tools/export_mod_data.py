@@ -51,7 +51,8 @@ GROUND = {
     "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
     "hexi_highlands": ("granite", 0.15, 0.2, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
     "urithiru_foothills": ("stone", 0.05, 0.05, None), "jah_keved": ("andesite", 0.4, 0.25, None),
-    "horneater_peaks": ("basalt", 0, 0.05, "snow"), "horneater_foothills": ("tuff", 0.2, 0.1, None),
+    "horneater_peaks": (f"{NS}:horneater_slate", 0.05, 0, "snow"),
+    "horneater_foothills": ("tuff", 0.2, 0.1, None),
     "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0, 0.15, None),
     "herdaz_crags": ("granite", 0.1, 0.15, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
@@ -103,7 +104,8 @@ ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 1
 # climate per biome: (temperature, downfall)
 CLIMATE = {"frostlands": (0.1, 0.3), "polar_ice_sheet": (-0.5, 0.4), "pack_ice": (-0.2, 0.4),
            "misted_mountains": (0.0, 0.5), "urithiru_peaks": (-0.3, 0.4), "urithiru_foothills": (0.2, 0.3),
-           "horneater_peaks": (0.1, 0.4), "thaylen_peaks": (0.2, 0.5), "shinovar": (0.7, 0.7),
+           "horneater_peaks": (0.35, 0.8),     # warm enough that its lakes never freeze (canon: warm peaks)
+           "thaylen_peaks": (0.2, 0.5), "shinovar": (0.7, 0.7),
            "babatharnam_jungle": (0.95, 0.9), "reshi_isles": (0.95, 0.9), "reshi_coast": (0.9, 0.8),
            "azir_scrubland": (1.2, 0.2), "emul_rocklands": (1.3, 0.1), "makabak_plains": (1.0, 0.3),
            "purelake": (0.9, 0.6), "purelake_shores": (0.9, 0.6)}
@@ -601,12 +603,55 @@ F.update({
     "snarlbrush_scrub": feature("snarlbrush_scrub", patch(simple(SNARL), 10, 4, SNARL), on_surface(1)),
 })
 
+# ------------------------------------------------------------------ the Horneater Peaks (docs/plans/roshar-regions/horneater.md)
+# Dark grey slate, clean of crem (the peaks rise above where crem builds up); warm for their height round big warm
+# emerald lakes (each peak's crater in canon), with steam vents and moss, grass beside them; beyond, ice fields and
+# powder snow left by the storms.
+SLATE = f"{NS}:horneater_slate"
+F.update({
+    "emerald_pools": feature("emerald_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state(SLATE)),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:seagrass"))}}, "placement": []},
+        "surface": "floor", "depth": 3, "vertical_range": 5, "extra_bottom_block_chance": 0.3, "vegetation_chance": 0.0,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 7, "max_inclusive": 12}, "extra_edge_column_chance": 0.5}},
+        rare_surface(16)),
+    "pool_moss": feature("pool_moss", {"type": "minecraft:random_patch", "config": {"tries": 40, "xz_spread": 7, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:moss_carpet"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+            {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": o, "fluids": "minecraft:water"}
+                                                         for o in ([1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1], [2, -1, 0], [-2, -1, 0], [0, -1, 2], [0, -1, -2])]}]}}]}}},
+        on_surface(6)),
+    "steam_vents": feature("steam_vents", {"type": "minecraft:random_patch", "config": {"tries": 16, "xz_spread": 6, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:magma_block"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": [SLATE, "minecraft:snow_block", "minecraft:tuff"]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:moss_carpet"]},
+            {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": o, "fluids": "minecraft:water"}
+                                                         for o in ([2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2], [3, 0, 0], [-3, 0, 0], [0, 0, 3], [0, 0, -3])]}]}}]}}},
+        [{"type": "minecraft:count", "count": 4}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "ice_fields": feature("ice_fields", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 7, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": weighted([(state("minecraft:packed_ice"), 4), (state("minecraft:blue_ice"), 1)])}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": ["minecraft:snow_block", SLATE]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:powder_snow"]}]}}]}}},
+        rare_surface(4)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "slate_boulders": feature("slate_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(SLATE)}}, rare_surface(4)),
+    "powder_drifts": feature("powder_drifts", patch(simple(state("minecraft:powder_snow")), 12, 3, state("minecraft:powder_snow")), rare_surface(6)),
+})
+write(os.path.join(DATA, "tags", "block", "pool_replaceable.json"), {"values": ["#minecraft:base_stone_overworld",
+      "minecraft:snow_block", "minecraft:snow", "minecraft:powder_snow", f"{NS}:stonegrass", f"{NS}:crem"]})
+HORNEATER_LOOK = {"water": (40, 186, 120), "water_fog": (12, 70, 50)}
+
 FROSTLANDS_LOOK = {"grass": (128, 146, 120), "sky": (150, 178, 210), "fog": (206, 214, 224)}
 
 # the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
 PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
 REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
-               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK}
+               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
+               "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -638,6 +683,9 @@ PLAINS_FEATURES = {
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"]]),
+    "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
+                             veg=[F["pool_moss"], F["powder_drifts"]]),
+    "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
@@ -1024,6 +1072,8 @@ RAMPS = {
     "markel": [(84, 84, 82), (126, 124, 118), (168, 164, 154)],
     "markel_leaf": [(42, 58, 40), (72, 92, 58), (112, 128, 80)],
     "snarlbrush": [(110, 88, 58), (164, 138, 96), (206, 184, 140)],
+    # the Horneater Peaks: untainted dark grey slate
+    "slate": [(40, 42, 46), (70, 72, 78), (108, 110, 116)],
 }
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -1072,6 +1122,8 @@ THIRD_PARTY = {
     "markel_log_top": (PPCE, "dark_oak_log_top", dict(ramp="markel"), "texture"),
     "markel_leaves": (PPCE, "oak_leaves", dict(ramp="markel_leaf", contrast=1.1), "leaves"),
     "snarlbrush": (PPCE, "dead_bush", dict(ramp="snarlbrush", contrast=1.1), "cross"),
+    # the Horneater Peaks
+    "horneater_slate": (MT, "default_stone", dict(ramp="slate"), "cube"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -1426,7 +1478,8 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
       {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
-      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone"]})
+      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace"]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [

@@ -28,6 +28,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [The Reshi Isles](reshi.md) | `reshi_isles`, `reshi_coast` | `claude/roshar-region-reshi` (stacked on Shinovar) | First pass 2026-12-15 |
 | [The Frostlands](frostlands.md) | `frostlands` | `claude/roshar-region-frostlands` (stacked on the Reshi Isles) | First pass 2026-12-15 |
 | [Alethkar and the Unclaimed Hills](alethkar.md) | `alethkar`, `unclaimed_hills` | `claude/roshar-region-alethkar` (stacked on the Frostlands) | First pass 2026-12-15 |
+| [The Horneater Peaks](horneater.md) | `horneater_peaks`, `horneater_foothills` | `claude/roshar-region-horneater` (stacked on Alethkar) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
