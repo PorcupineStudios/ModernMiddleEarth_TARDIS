@@ -1,0 +1,19 @@
+# The Purelake (docs/plans/roshar-regions/purelake.md): near a shore, and out on the open lake.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -37740 70 2784 -60 25
+wait 600
+shot purelake_shore
+/tp @s ~ ~ ~ 120 30
+wait 200
+shot purelake_shore_back
+/tp @s -37996 66 5088 0 35
+wait 600
+shot purelake_open
+/tp @s ~ 62.2 ~ 0 10
+wait 120
+shot purelake_underwater
+quit

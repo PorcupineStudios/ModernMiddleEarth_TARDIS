@@ -502,7 +502,8 @@ F.update({
     "gnarlroot_shore": feature("gnarlroot_shore", gnarlroot(2, 5), rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
     "stagm_shallows": feature("stagm_shallows", water_patch(simple(STAGM), 12, 3, STAGM), on_floor(1)),
     "stagm_shore": feature("stagm_shore", patch(simple(state(f"{NS}:stagm", {"waterlogged": "false"})), 6, 3, state(f"{NS}:stagm")), rare_surface(4)),
-    "ribbonfrond": feature("ribbonfrond", water_patch(simple(state(f"{NS}:ribbonfrond")), 24, 4, state(f"{NS}:ribbonfrond")), on_floor(3)),
+    # thin beds of it here and there, not a meadow (the open lake is placid and empty)
+    "ribbonfrond": feature("ribbonfrond", water_patch(simple(state(f"{NS}:ribbonfrond")), 10, 3, state(f"{NS}:ribbonfrond")), rare_floor(2)),
     "lakebed_pebbles": feature("lakebed_pebbles", water_patch(simple(state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), 8, 4,
                                                               state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), on_floor(2)),
     "lake_boulders": feature("lake_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_surface(10)),
@@ -1212,6 +1213,18 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
                      "axis=z": {"model": f"{NS}:block/{name}_horizontal", "x": 90},
                      "axis=x": {"model": f"{NS}:block/{name}_horizontal", "x": 90, "y": 90}})
         continue
+    elif kind == "water_cross":
+        # a cross 11 pixels tall, so it stays under calf-deep water (the texture squeezed to fit)
+        h = 11
+        planes = [([0.8, 0, 8], [15.2, h, 8], "x"), ([8, 0, 0.8], [8, h, 15.2], "z")]
+        model(name, {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+                     "elements": [{"from": a, "to": b, "shade": False,
+                                   "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                                   "faces": ({"north": {"uv": [0, 0, 16, 16], "texture": "#cross"}, "south": {"uv": [0, 0, 16, 16], "texture": "#cross"}}
+                                             if ax == "x" else {"west": {"uv": [0, 0, 16, 16], "texture": "#cross"}, "east": {"uv": [0, 0, 16, 16], "texture": "#cross"}})}
+                                  for a, b, ax in planes]})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     elif kind == "leaves":
         model(name, {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
                      "textures": {"all": f"{NS}:block/{name}"}})
