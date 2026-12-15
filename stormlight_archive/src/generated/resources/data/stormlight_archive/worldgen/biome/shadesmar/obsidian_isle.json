@@ -17,5 +17,20 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:glass_jungle",
+      "stormlight_archive:glassferns"
+    ],
+    []
+  ]
 }

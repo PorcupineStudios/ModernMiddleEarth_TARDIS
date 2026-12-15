@@ -1,0 +1,42 @@
+# Shadesmar's land (first pass 2026-12-15)
+
+Biomes: the obsidian biomes of Shadesmar, which mirror Roshar's oceans. Shadesmar's bead seas already existed and are
+not changed here.
+
+## Canon (paraphrased; Fandom: Shadesmar and the Nexus pages; Coppermind through search)
+- Shadesmar's land is black obsidian ridges under a black sky with a small, near white sun. Lights like candle flames
+  hover over the seas.
+- Plants and trees there are obsidian, glass or crystal, in many colours. Many are brittle.
+- Tree-high mushroom-shaped obsidian growths are alive but grow very slowly (Oathbringer 97).
+- The northern shores of the Sea of Lost Lights have ferns and obsidian mushrooms.
+- An island further south has black trees with many-coloured leaves.
+- The southern edge has leafless crystal trees with spiky limbs.
+- True forests grow near the Thaylenah Oathgate and Lasting Integrity.
+- Plants grow where people think about a place (Brandon). The Nexuses are large land regions that mirror open oceans,
+  which few people think about.
+
+## What's built (which biome gets what is our guess)
+| Biome | Growth |
+|---|---|
+| `obsidian_shore` | tree-high obsidian mushrooms with a crying-obsidian underside (new `stone_mushroom` feature), glass ferns |
+| `obsidian_isle` | black obsidian-trunked trees with many-coloured stained-glass crowns, glass ferns |
+| `obsidian_causeway` | glass ferns |
+| `obsidian_wastes` | an occasional obsidian mushroom |
+| `nexus_of_*` | nearly bare: a rare patch of glass ferns |
+| `frosted_obsidian` | leafless crystal trees, with forking spiky limbs of pale blue glass |
+
+Glass ferns are a new block, `glassfern`: pale cyan, glassy, faintly glowing, and shattering like glass.
+
+## Not built yet
+- Black ferns and ferns in stained-glass colours.
+- Plants that shatter when walked through.
+- Red trees with mineral branch tips.
+- The forests near the Thaylenah Oathgate and Lasting Integrity.
+- Mountains for the Nexus of Transition.
+- The candle-flame souls, the sky rippling with light in a highstorm, and the road of clouds.
+
+## Canon review (2026-12-15)
+A separate agent checked this design against the Fandom wiki and Coppermind snippets. It found one conflict, now
+fixed. The coloured-glass jungle had been in all three Nexuses, but canon gives them no plants and Brandon ties plants
+to human thought. The Nexuses are now nearly bare, and the jungle grows on the isles, after the canon island of black
+trees. The screenshot of the jungle was taken before that move. The icy frosted ground is our invention.

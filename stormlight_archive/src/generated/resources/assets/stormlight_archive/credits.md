@@ -95,6 +95,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:dropdead_leaves` | Pixel Perfection CE `acacia_leaves2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:truthberry_bush` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sea_frond` | Pixel Perfection CE `tall_seagrass_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:glassfern` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
 | `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

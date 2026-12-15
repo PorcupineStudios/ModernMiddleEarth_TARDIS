@@ -1,0 +1,20 @@
+# Shadesmar's land (docs/plans/roshar-regions/shadesmar.md): obsidian mushrooms and glass ferns; glass jungle; crystal trees.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/execute in stormlight_archive:shadesmar run tp @s -7859 140 7876
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 15
+wait 400
+shot sm_shore
+/execute in stormlight_archive:shadesmar run tp @s -17139 140 17028
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 15
+wait 400
+shot sm_nexus
+/execute in stormlight_archive:shadesmar run tp @s -39603 140 17796
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 15
+wait 400
+shot sm_frosted
+quit

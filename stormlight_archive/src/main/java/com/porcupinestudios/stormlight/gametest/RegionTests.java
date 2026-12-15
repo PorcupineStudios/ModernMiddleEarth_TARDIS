@@ -668,4 +668,29 @@ public final class RegionTests {
             helper.assertTrue(bed && shells > 0, "a shell bed (" + shells + ")");
         });
     }
+
+    /** Shadesmar: an obsidian mushroom stands tree-high on obsidian; glass ferns grow on it; glass trees grow. */
+    @GameTest(template = "empty", batch = "regions_shadesmar", timeoutTicks = 200)
+    public static void shadesmarFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, -4, -12), ground.offset(12, 16, 12))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        BlockPos m = ground.offset(-6, 1, -6);
+        boolean mush = place(level, "stone_mushrooms", m, 4500);
+        int cap = count(level, m, 4, p -> p.getY() >= m.getY() + 4 && level.getBlockState(p).is(Blocks.OBSIDIAN));
+        place(level, "glassferns", ground.offset(6, 1, 6), 4501);
+        int ferns = count(level, ground, 12, p -> level.getBlockState(p).is(SAContent.GLASSFERN.get()));
+        boolean tree = false;
+        for (int i = 0; i < 4 && !tree; i++) {
+            tree = place(level, "glass_jungle", ground.offset(6, 1, -8 + 3 * i), 4510 + i);
+        }
+        boolean t2 = tree;
+        helper.succeedIf(() -> {
+            helper.assertTrue(mush && cap >= 5, "a tree-high obsidian mushroom (" + cap + " cap blocks)");
+            helper.assertTrue(ferns > 0, "glass ferns (" + ferns + ")");
+            helper.assertTrue(t2, "a glass-leaved tree grows");
+        });
+    }
 }

@@ -891,6 +891,41 @@ F.update({
 })
 SEA_LOOK = {"water": (52, 112, 170), "water_fog": (18, 44, 80)}
 
+# ------------------------------------------------------------------ Shadesmar's land (docs/plans/roshar-regions/shadesmar.md)
+# Canon (Fandom: Shadesmar; Coppermind via search): the land is black obsidian ridges under a black sky; its plants and
+# trees are obsidian, glass or crystal in many colours, some brittle; mushroom-shaped obsidian growths reach the height
+# of a tree and live very slowly (Oathbringer 97). Along the northern shores of the Sea of Lost Lights grow fern-like
+# plants and mushroom trees; further south a jungle of black trees with many-coloured leaves; at the southern edge,
+# leafless crystal trees with spiky limbs; true forests near the Thaylenah Oathgate and Lasting Integrity. Plants grow
+# where people think of a place (Brandon), so the great land regions mirroring open ocean (the Nexuses) stay nearly
+# bare, and the glass-leaved black trees grow on the isles. Which of our Shadesmar biomes gets which is our guess.
+def glass_tree(trunk, leaves, placer, trunk_placer):
+    return {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(state(trunk)), "trunk_placer": trunk_placer,
+        "foliage_provider": leaves, "foliage_placer": placer,
+        "dirt_provider": simple(state("minecraft:obsidian")),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}}
+SM_PLACE = lambda chance: rare_surface(chance)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]
+F.update({
+    "stone_mushrooms": feature("stone_mushrooms", {"type": f"{NS}:stone_mushroom", "config": {
+        "stem": state("minecraft:obsidian"), "cap": state("minecraft:obsidian"), "underside": state("minecraft:crying_obsidian"),
+        "min_height": 4, "max_height": 9, "max_radius": 3}}, SM_PLACE(3)),
+    "glassferns": feature("glassferns", patch(simple(state(f"{NS}:glassfern")), 24, 5, state(f"{NS}:glassfern")), rare_surface(1)),
+    # Brandon: plants grow where people think of a place, and few think of the open ocean these lands mirror
+    "glassferns_sparse": feature("glassferns_sparse", patch(simple(state(f"{NS}:glassfern")), 8, 4, state(f"{NS}:glassfern")), rare_surface(6)),
+    "glass_jungle": feature("glass_jungle", glass_tree("minecraft:obsidian",
+        weighted([(state(f"minecraft:{c}_stained_glass"), w) for c, w in (("cyan", 3), ("magenta", 2), ("light_blue", 3), ("purple", 2), ("lime", 1), ("orange", 1))]),
+        {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+        {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0}),
+        [{"type": "minecraft:count", "count": 3}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "crystal_trees": feature("crystal_trees", glass_tree("minecraft:light_blue_stained_glass",
+        simple(state("minecraft:white_stained_glass")),
+        {"type": "minecraft:blob_foliage_placer", "radius": 0, "offset": 0, "height": 1},
+        {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 3, "height_rand_b": 2}), SM_PLACE(2)),
+})
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -1074,6 +1109,16 @@ def steps(lakes=(), local=(), veg=()):
     out = [[] for _ in range(11)]
     out[1] = list(lakes); out[3] = list(local); out[9] = list(veg)
     return out
+SM_FEATURES = {
+    "obsidian_shore": steps(veg=[F["stone_mushrooms"], F["glassferns"]]),
+    "obsidian_isle": steps(veg=[F["glass_jungle"], F["glassferns"]]),
+    "obsidian_causeway": steps(veg=[F["glassferns"]]),
+    "obsidian_wastes": steps(veg=[F["stone_mushrooms"]]),
+    "nexus_of_imagination": steps(veg=[F["glassferns_sparse"]]),
+    "nexus_of_truth": steps(veg=[F["glassferns_sparse"]]),
+    "nexus_of_transition": steps(veg=[F["glassferns_sparse"]]),
+    "frosted_obsidian": steps(veg=[F["crystal_trees"]]),
+}
 PLAINS_FEATURES = {
     "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["crem_drifts"], F["shalebark_sparse"],
                                                           F["vinebuds_sparse"], F["prickletac_crem"]]),
@@ -1185,7 +1230,8 @@ for c, b in meta["biomes"].items():
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     write(os.path.join(DATA, "worldgen", "biome", "shadesmar", f"{b}.json"),
-          biome_json(0.5, 0.0, rgb, (4, 3, 10), (34, 26, 60), water=rgb, water_fog=(20, 16, 40), precip=False))
+          biome_json(0.5, 0.0, rgb, (4, 3, 10), (34, 26, 60), water=rgb, water_fog=(20, 16, 40), precip=False,
+                     features=SM_FEATURES.get(b)))
     lang[f"biome.{NS}.shadesmar.{b}"] = title(b)
 
 # ------------------------------------------------------------------ noise settings, dimensions, world type
@@ -1571,6 +1617,7 @@ RAMPS = {
     "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
     "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
     "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
+    "glassfern": [(60, 110, 140), (130, 196, 220), (220, 246, 255)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1694,6 +1741,7 @@ THIRD_PARTY = {
     "dropdead_leaves": (PPCE, "acacia_leaves2", dict(ramp="dropdead_leaf", contrast=1.2), "leaves"),
     "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
     "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
+    "glassfern": (PPCE, "large_fern_top", dict(ramp="glassfern", contrast=1.3), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

@@ -35,3 +35,4 @@ Added for Steen (2026-12-15), same commit: `oak_leaves1.png`, `oak_log1.png`, `o
 Added for the uncharted isles (2026-12-15), same commit: `horn_coral_block.png`, `horn_coral.png`, `tube_coral_block.png`.
 Added for Makabak (2026-12-15), same commit: `warped_stem.png`, `warped_stem_top.png`, `acacia_leaves2.png`.
 Added for the seas (2026-12-15), same commit: `tall_seagrass_top.png`.
+Added for Shadesmar (2026-12-15), same commit: `large_fern_top.png`.
