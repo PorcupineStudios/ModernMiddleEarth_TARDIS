@@ -53,6 +53,12 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:mastwood_needles` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:fingermoss` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frillbloom` | Pixel Perfection CE `fern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:veden_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px, inverted and recoloured |
+| `stormlight_archive:jella_log` | Pixel Perfection CE `oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:jella_log_top` | Pixel Perfection CE `oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:jella_leaves_gold` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:jella_leaves_rose` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:emberbloom` | Pixel Perfection CE `fire_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
 

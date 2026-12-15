@@ -32,14 +32,23 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:veden_quarry_stone"
+    ],
     [],
     [],
     [],
     [],
     [],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:shalebark_sparse",
+      "stormlight_archive:vinebuds",
+      "stormlight_archive:jella_trees",
+      "stormlight_archive:markel_trees_common",
+      "stormlight_archive:snarlbrush_thickets",
+      "stormlight_archive:emberblooms"
     ],
     []
   ]

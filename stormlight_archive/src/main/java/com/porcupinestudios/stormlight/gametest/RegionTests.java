@@ -257,4 +257,31 @@ public final class RegionTests {
             helper.assertTrue(moss > 0 && frill > 0, "fingermoss and frillbloom on the rock (" + moss + ", " + frill + ")");
         });
     }
+
+    /** Jah Keved: a jella tree grows its bright crown, and veden marble breaks the andesite. */
+    @GameTest(template = "empty", batch = "regions_jahkeved", timeoutTicks = 200)
+    public static void jahKevedFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        boolean tree = false;
+        for (int i = 0; i < 6 && !tree; i++) {
+            tree = place(level, "jella_trees", ground.above(), 2000 + i);
+        }
+        boolean quarry = false;
+        for (int i = 0; i < 6 && !quarry; i++) {
+            quarry = place(level, "veden_quarry_stone", ground.offset(6, 0, 6), 2100 + i);
+        }
+        int logs = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.JELLA_LOG.get()));
+        int leaves = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.JELLA_LEAVES_GOLD.get())
+                || level.getBlockState(p).is(SAContent.JELLA_LEAVES_ROSE.get()));
+        int marble = count(level, ground, 10, p -> level.getBlockState(p).getBlock().builtInRegistryHolder().key()
+                .location().getPath().equals("veden_marble"));
+        helper.succeedIf(() -> {
+            helper.assertTrue(logs >= 3 && leaves >= 10, "a jella tree grows (" + logs + " logs, " + leaves + " leaves)");
+            helper.assertTrue(marble >= 10, "veden marble in the ground (" + marble + ")");
+        });
+    }
 }

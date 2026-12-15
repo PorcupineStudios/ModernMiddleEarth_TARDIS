@@ -669,6 +669,34 @@ F.update({
     "fingermoss": feature("fingermoss", patch(simple(FINGERMOSS), 12, 4, FINGERMOSS), rare_surface(2)),
     "frillbloom": feature("frillbloom", patch(simple(FRILLBLOOM), 12, 3, FRILLBLOOM), rare_surface(2)),
 })
+# ------------------------------------------------------------------ Jah Keved (docs/plans/roshar-regions/jahkeved.md)
+# Temperate eastern backcountry: jella trees (crem-crusted trunks, bursts of long needle leaves in yellow, orange, red and
+# pink), markels (canon: they grow in Jah Keved too), and rose-cream veden marble breaking the ground where the
+# princedoms quarry it (House Davar's wealth came from marble deposits).
+VEDEN_MARBLE = f"{NS}:veden_marble"
+JELLA = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:jella_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
+    "foliage_provider": weighted([(state(f"{NS}:jella_leaves_gold", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 3),
+                                  (state(f"{NS}:jella_leaves_rose", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 2)]),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 1, "height": 3},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    # lush (canon: woods that need a machete): jella groves where a broad noise is high, a jella or two everywhere else
+    "jella_trees": feature("jella_trees", JELLA, [{"type": "minecraft:noise_threshold_count", "noise_level": 0.2, "below_noise": 1, "above_noise": 6},
+                                                  {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                                  SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "markel_trees_common": feature("markel_trees_common", MARKEL, on_surface(1)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "emberblooms": feature("emberblooms", patch(simple(state(f"{NS}:emberbloom")), 16, 4, state(f"{NS}:emberbloom")), rare_surface(2)),
+    "veden_quarry_stone": feature("veden_quarry_stone", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(VEDEN_MARBLE)), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:andesite", "minecraft:stone", f"{NS}:stonegrass", f"{NS}:crem"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 6}, "half_height": 2}},
+        rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+})
+
 THAYLEN_LOOK = {"grass": (112, 146, 112), "sky": (156, 182, 204), "fog": (196, 208, 210), "water": (60, 110, 150),
                 "water_fog": (30, 56, 80)}
 
@@ -716,6 +744,9 @@ PLAINS_FEATURES = {
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
+    "jah_keved": steps(local=[F["veden_quarry_stone"]],
+                       veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
+                            F["snarlbrush_thickets"], F["emberblooms"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
     "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
@@ -1112,6 +1143,12 @@ RAMPS = {
     "mastwood_needle": [(30, 52, 50), (52, 82, 76), (88, 120, 108)],
     "fingermoss": [(78, 50, 76), (138, 88, 124), (186, 140, 172)],
     "frillbloom": [(120, 52, 22), (204, 106, 40), (240, 168, 90)],
+    # Jah Keved: rose-cream marble, crem-crusted jella bark, its fiery leaves in two mixes
+    "veden_marble": [(150, 122, 116), (210, 184, 172), (240, 224, 212)],
+    "jella_bark": [(86, 70, 66), (132, 112, 102), (176, 156, 142)],
+    "jella_gold": [(150, 70, 20), (226, 142, 34), (252, 214, 90)],
+    "jella_rose": [(132, 30, 40), (210, 64, 70), (246, 140, 150)],
+    "emberbloom": [(110, 24, 14), (200, 60, 24), (250, 150, 60)],
 }
 MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -1169,6 +1206,13 @@ THIRD_PARTY = {
     "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    # Jah Keved
+    "veden_marble": (ACG, "marble006", dict(ramp="veden_marble", contrast=0.9), "cube"),
+    "jella_log": (PPCE, "oak_log", dict(ramp="jella_bark", contrast=1.2), "log"),
+    "jella_log_top": (PPCE, "oak_log_top", dict(ramp="jella_bark"), "texture"),
+    "jella_leaves_gold": (PPCE, "birch_leaves", dict(ramp="jella_gold", contrast=1.2), "leaves"),
+    "jella_leaves_rose": (PPCE, "birch_leaves", dict(ramp="jella_rose", contrast=1.2), "leaves"),
+    "emberbloom": (PPCE, "fire_coral", dict(ramp="emberbloom", contrast=1.1), "cross"),
 }
 # blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
 # texture, conversion settings, source, author and licence)
@@ -1527,7 +1571,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
-                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble"]})
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble"]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [

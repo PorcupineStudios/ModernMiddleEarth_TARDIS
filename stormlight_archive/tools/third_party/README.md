@@ -21,3 +21,4 @@ Added for Shinovar and the Reshi Isles (2026-12-15), same commit: `sweet_berry_b
 Added for the Frostlands (2026-12-15), same commit: `frosted_ice_0.png`.
 Added for Alethkar (2026-12-15), same commit: `dark_oak_log.png`, `dark_oak_log_top.png`, `oak_leaves.png`, `dead_bush.png`.
 Added for Thaylenah (2026-12-15), same commit: `spruce_log.png`, `spruce_log_top.png`, `spruce_leaves.png`, `bubble_coral.png`, `fern.png`.
+Added for Jah Keved (2026-12-15), same commit: `oak_log.png`, `oak_log_top.png`, `birch_leaves.png`, `fire_coral.png`.

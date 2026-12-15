@@ -1,0 +1,53 @@
+# Jah Keved (first pass 2026-12-15)
+
+Biome: `jah_keved`, the Veden backcountry (the Horneater Peaks have their own page). Before this pass it was bare
+andesite with stonegrass and chulls.
+
+## Canon (paraphrased)
+- The second-largest state, in eastern Roshar, between the Reshi and Tarat seas; two central ranges, the Horneater
+  Peaks and Bavland, a small mining region of mines, villages and wandering miners (Jah Keved; TWoK Interlude 3).
+- Temperate with distinct seasons; lush but with few big rivers, woods dense enough to need a machete, highlands often
+  overgrown with vines; rockbuds, shalebark, jella and markel trees common; emberblooms, Eyes of Ishi, valaplumes. The
+  land just west of the Horneater Peaks lies in their rain shadow and gets almost only highstorm rain (Coppermind via
+  search: Jah Keved, Valam princedom).
+- Jella leaves are long, thin and needle-like, in yellow, red, pink and orange, and draw in before a storm
+  (Coppermind via search: Jella). Markels: stone-coated bark, limbs thick as a man's leg, snarlbrush thick round their
+  bases (TWoK 16).
+- House Davar's fortune came from marble quarries on its land, later found to be soulcast in secret (TWoK 7).
+- Axehounds (six-legged, trumpeting, kept as pets; wild ones bigger, in packs) and chulls are common; horses numerous
+  but costly (TWoK Interlude 2; Axehound).
+
+## Guesses (not in canon)
+- **Jella trees**: short crem-crusted trunks (the crem crust from a fan page, not the books) under round bursts of
+  needle leaves in two mixes, gold-orange and red-pink. Groves where a broad noise is high, one or two per chunk
+  elsewhere.
+- **Emberblooms**: canon names them, not their look; drawn as ember-red coral-like flowers on rock.
+- **Veden marble**: rose-cream (colour a guess), in rare quarry-like patches in the ground, about one every 32 chunks
+  (canon shows one house's quarries, partly fake, so it stays rare).
+- Grey andesite ground with stonegrass and crem; the markel and snarlbrush blocks are Alethkar's.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `jella_log` | log | Pixel Perfection CE `oak_log` and `oak_log_top`, recoloured |
+| `jella_leaves_gold`, `jella_leaves_rose` | leaves | Pixel Perfection CE `birch_leaves`, recoloured |
+| `emberbloom` | plant on rock | Pixel Perfection CE `fire_coral`, recoloured |
+| `veden_marble` | stone | ambientCG `Marble006` (CC0), recoloured |
+
+No free 3D model was needed (all are crosses, leaves or full blocks).
+
+## Features
+Veden marble patches; rockbud fields, shalebark, vinebuds, jella trees, markels with snarlbrush thickets round them,
+emberblooms.
+
+## Not built yet
+The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi
+and valaplumes; jella leaves drawing in; axehounds, cremlings, prickleshells; Vedenar on the Tarat coast; the Davar
+estate and its walled gardens.
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Jah Keved, House Davar, Horneater Peaks, Axehound, Bavland, Vedenar, Flora and Fauna of
+Roshar, WoR 45 and 61 recaps) and Coppermind snippets. Two conflicts, fixed: the land was too bare for a lush country,
+so jellas now grow in groves, markels are common with snarlbrush round them, rockbuds and vinebuds are dense and
+emberblooms were added; and marble showed everywhere though canon only has one house's quarries, so it is now rare and
+the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later.

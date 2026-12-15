@@ -112,6 +112,7 @@ public final class SAContent {
         stone("greatshell_carapace", MapColor.TERRACOTTA_BLACK, 2.0f);
         stone("horneater_slate", MapColor.DEEPSLATE, 1.8f);
         stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
+        stone("veden_marble", MapColor.TERRACOTTA_WHITE, 1.6f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
@@ -201,6 +202,19 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> FRILLBLOOM = BLOCKS.registerBlock("frillbloom", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Jah Keved (docs/plans/roshar-regions/jahkeved.md): jella trees, crem-crusted, with fiery needle leaves. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> JELLA_LOG =
+            BLOCKS.registerBlock("jella_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> JELLA_LEAVES_GOLD =
+            BLOCKS.registerBlock("jella_leaves_gold", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> JELLA_LEAVES_ROSE =
+            BLOCKS.registerBlock("jella_leaves_rose", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_RED));
+    public static final DeferredBlock<RockPlantBlock> EMBERBLOOM = BLOCKS.registerBlock("emberbloom", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -233,6 +247,10 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(MASTWOOD_NEEDLES);
         ITEMS.registerSimpleBlockItem(FINGERMOSS);
         ITEMS.registerSimpleBlockItem(FRILLBLOOM);
+        ITEMS.registerSimpleBlockItem(JELLA_LOG);
+        ITEMS.registerSimpleBlockItem(JELLA_LEAVES_GOLD);
+        ITEMS.registerSimpleBlockItem(JELLA_LEAVES_ROSE);
+        ITEMS.registerSimpleBlockItem(EMBERBLOOM);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);
