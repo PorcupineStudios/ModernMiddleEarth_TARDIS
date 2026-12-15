@@ -178,7 +178,7 @@
   "tardis_rb.control.dimension_dial": "Dimension Dial",
   "tardis_rb.control.directional_pointer": "Directional Pointer",
   "tardis_rb.control.door_control": "Door Control",
-  "tardis_rb.control.drift_lever": "Coordinated Flight Lever",
+  "tardis_rb.control.drift_lever": "Drift Lever",
   "tardis_rb.control.facing_compass": "Facing Compass",
   "tardis_rb.control.fast_return": "Fast Return Switch",
   "tardis_rb.control.flight_button": "Flight Control Button",
@@ -342,5 +342,13 @@
   "tardis_rb.chameleon.already": "Already disguised as %s",
   "tardis_rb.chameleon.worn": "Disguise: %s (worn now)",
   "tardis_rb.chameleon.pick": "Disguise: %s",
-  "tardis_rb.chameleon.locked": "Disguise: %s (unlock: %s)"
+  "tardis_rb.chameleon.locked": "Disguise: %s (unlock: %s)",
+  "tardis_rb.control.vector_lever": "Vector Lever",
+  "tardis_rb.control.stabiliser": "Stabiliser",
+  "tardis_rb.control.regulator_alpha": "Regulator Alpha",
+  "tardis_rb.control.regulator_beta": "Regulator Beta",
+  "tardis_rb.control.regulator_gamma": "Regulator Gamma",
+  "tardis_rb.control.regulator_delta": "Regulator Delta",
+  "tardis_rb.control.regulator_epsilon": "Regulator Epsilon",
+  "tardis_rb.control.regulator_zeta": "Regulator Zeta"
 }

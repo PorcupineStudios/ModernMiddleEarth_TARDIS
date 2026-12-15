@@ -541,6 +541,150 @@ public final class CybermanTests {
         helper.succeed();
     }
 
+    /** A TARDIS of theirs with our Create room, our record for it and its console, for the tests below. */
+    private record Linked(TardisSavedData.Machine machine, ServerLevel inside, TardisRecord record,
+            ConsoleBlockEntity console, ServerPlayer pilot) {}
+
+    private static Linked linked(GameTestHelper helper, String name) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer pilot = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+        TardisSavedData.Machine m;
+        try {
+            m = TardisService.create(level, pos, pilot.getUUID(), 0F, TardisRB.id("create_console_room"));
+        } catch (Exception e) {
+            throw new AssertionError("their TARDIS did not grow our room: " + e.getMessage(), e);
+        }
+        ServerLevel inside = TardisDimensions.load(level.getServer(), m);
+        BlockPos consolePos = m.origin.offset(15, 7, 15);
+        TardisRecord record = Interiors.at(inside, consolePos).orElseThrow(
+                () -> new AssertionError("no record of ours for their TARDIS"));
+        com.porcupinestudios.tardisrb.gametest.FlightReady.navigation(level.getServer(), record);
+        ConsoleBlockEntity console = (ConsoleBlockEntity) inside.getBlockEntity(consolePos);
+        helper.assertTrue(console != null, "no console block entity");
+        return new Linked(m, inside, record, console, pilot);
+    }
+
+    private static ConsoleBlockEntity.Shown control(MinecraftServer server, TardisRecord record, String id) {
+        return com.porcupinestudios.tardisrb.console.ConsoleControls.shown(server, record).stream()
+                .filter(c -> c.id().equals(TardisRB.id(id).toString())).findFirst()
+                .orElseThrow(() -> new AssertionError(id + " is not on the console"));
+    }
+
+    /**
+     * Kayla 2026-12-15 ("making console controls that correspond to the cybermen mod controls we don't have anything
+     * analogous to"): every control any of their flight events can ask for has a control of ours that a console
+     * station puts on the panel.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform")
+    public static void everyFlightRoleHasOurControl(GameTestHelper helper) {
+        java.util.Set<ResourceLocation> stationed = new java.util.HashSet<>();
+        TardisContent.get().stations().values().forEach(st -> st.tiers().forEach(t -> stationed.addAll(
+                t.controls().values())));
+        List<String> missing = new ArrayList<>();
+        for (TardisFlightEvents.Definition def : TardisFlightEvents.values()) {
+            for (ResourceLocation role : def.controls()) {
+                Optional<ResourceLocation> ours = CybermanConsole.ourControl(role);
+                if (ours.isEmpty() || !stationed.contains(ours.get())) {
+                    missing.add(def.id().getPath() + ": " + role + " -> " + ours);
+                }
+            }
+        }
+        helper.assertTrue(missing.isEmpty(), "their flight controls with no control of ours on the console: " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * Kayla 2026-12-15 ("making our xyz controls work even though theirs uses a textbox"): our coordinate levers set
+     * their destination as they turn; a destination typed on their side wins (monitor says so, the take-off lever flies
+     * it) until our controls move again.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void ourCoordinatesAreTheirDestination(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Linked l = linked(helper, "cyber_navigator");
+        TardisSavedData.Machine m = l.machine();
+        ConsoleBlockEntity.Shown lever = control(server, l.record(), "x_lever_4");
+        com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, l.record(), l.console(), lever, "handle",
+                Optional.empty());
+        BlockPos ours = com.porcupinestudios.tardisrb.console.ConsoleControls.aim(server, l.record(), l.console(),
+                Optional.empty(), false).orElseThrow().pos();
+        helper.assertTrue(ours.equals(m.selectedPos), "turning our X lever did not set their destination: ours "
+                + ours + ", theirs " + m.selectedPos);
+        helper.assertFalse(CybermanCourse.theirsIsNewer(l.record(), m), "our own course counts as theirs");
+
+        BlockPos typed = new BlockPos(ours.getX() + 300, 80, ours.getZ() - 200);
+        m.selectedPos = typed;
+        helper.assertTrue(CybermanCourse.theirsIsNewer(l.record(), m), "a course typed on their monitor isn't seen");
+        com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, l.record(), l.console(),
+                control(server, l.record(), "handbrake"), "handle", Optional.empty());
+        helper.assertTrue(typed.equals(m.selectedPos), "the handbrake overwrote their typed course: " + m.selectedPos);
+        List<String> where = new ArrayList<>();
+        CybermanCourse.readout(server, l.record(), l.console(), 1, where);
+        helper.assertTrue(where.stream().anyMatch(x -> x.startsWith("Monitor set")),
+                "our monitor doesn't say the typed course is flown next: " + where);
+        l.console().setHandbrake(false);
+        CybermanConsole.use(server, l.record(), l.console(), TardisRB.id("demat_lever"), "jump",
+                Optional.of(l.pilot()));
+        helper.assertTrue(m.procedure.active, "the take-off lever did not start their checklist");
+        helper.assertTrue(m.selectedPos.getX() == typed.getX() && m.selectedPos.getZ() == typed.getZ(),
+                "the take-off lever did not fly the typed course: " + m.selectedPos);
+        m.procedure.reset();
+        TardisSavedData.get(server).setDirty();
+
+        com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, l.record(), l.console(), lever, "handle",
+                Optional.empty());
+        BlockPos again = com.porcupinestudios.tardisrb.console.ConsoleControls.aim(server, l.record(), l.console(),
+                Optional.empty(), false).orElseThrow().pos();
+        helper.assertTrue(again.equals(m.selectedPos), "our lever moved again but their course stayed the typed one: "
+                + m.selectedPos + " (ours " + again + ")");
+        helper.succeed();
+    }
+
+    /**
+     * Their in-flight checks (correct the drift, stabilise the vortex) are answered from our console's flight-check
+     * controls, and our stabiliser patches their hull with an iron ingot as theirs does.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void ourFlightChecksAnswerTheirEvents(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Linked l = linked(helper, "cyber_checker");
+        TardisSavedData.Machine m = l.machine();
+        for (String event : List.of("correct_drift", "stabilise_vortex")) {
+            TardisFlightEvents.Definition def = TardisFlightProcedure.definition(l.inside(), m,
+                    TardisFlightEvents.id(event));
+            m.procedure.reset();
+            m.procedure.active = true;
+            TardisFlightProcedure.begin(server, m, def);
+            int before = m.procedure.completedEvents;
+            int guard = 0;
+            while (!m.procedure.complete && guard++ < 10) {
+                ResourceLocation role = m.procedure.pending(def).getFirst();
+                ResourceLocation ours = CybermanConsole.ourControl(role)
+                        .orElseThrow(() -> new AssertionError("no control of ours is " + role));
+                ConsoleBlockEntity.Shown shown = control(server, l.record(), ours.getPath());
+                String part = shown.actions().keySet().iterator().next();
+                com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, l.record(), l.console(), shown, part,
+                        Optional.of(l.pilot()));
+            }
+            helper.assertTrue(m.procedure.complete && m.procedure.completedEvents == before + 1,
+                    event + " was not answered from our console: pending " + m.procedure.pending(def));
+        }
+        m.procedure.reset();
+        m.procedure.hull = 50;
+        l.pilot().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2));
+        ConsoleBlockEntity.Shown stabiliser = control(server, l.record(), "stabiliser");
+        com.porcupinestudios.tardisrb.console.ConsoleControls.use(server, l.record(), l.console(), stabiliser,
+                stabiliser.actions().keySet().iterator().next(), Optional.of(l.pilot()));
+        helper.assertTrue(m.procedure.hull == 60, "the stabiliser with an iron ingot didn't patch their hull: "
+                + m.procedure.hull);
+        helper.assertTrue(l.pilot().getMainHandItem().getCount() == 1, "the iron ingot was not used up");
+        TardisSavedData.get(server).setDirty();
+        helper.succeed();
+    }
+
     /** Whether the machine linked to {@code tardis} is setting off (or flying) for {@code target}. */
     public static boolean settingOff(MinecraftServer server, TardisRecord tardis, BlockPos target) {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())

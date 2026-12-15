@@ -88,7 +88,18 @@ public final class ConsoleControls {
 
     /** An action name data may use: one of {@link #ACTIONS} or a coordinate slot ({@code x0}, {@code z3}, {@code y1}). */
     public static boolean isAction(String action) {
-        return ACTIONS.contains(action) || slot(action) >= 0 || timeDigit(action) >= 0;
+        return ACTIONS.contains(action) || slot(action) >= 0 || timeDigit(action) >= 0 || isRole(action);
+    }
+
+    /** Prefix of a flight-check action ({@code role_drift}, {@code role_regulator_alpha}). */
+    public static final String ROLE = "role_";
+
+    /**
+     * A flight-check control: it answers a step of another flight's checklist (compat/cyberman: The Cyberman Mod's
+     * drift, vector, stabiliser and regulator checks) and does nothing of its own.
+     */
+    public static boolean isRole(String action) {
+        return action.startsWith(ROLE) && action.length() > ROLE.length();
     }
 
     /** The digit a target-time action sets ({@code time0} is the first, highest digit), or -1. */
@@ -237,6 +248,39 @@ public final class ConsoleControls {
         ROUTES.add(route);
     }
 
+    /**
+     * Told after the console did one of its own actions (not a routed one), so another TARDIS can follow where the
+     * controls aim (compat/cyberman: The Cyberman Mod's destination follows our coordinate, dimension and facing
+     * controls). Listeners must be cheap and must not load or generate terrain.
+     */
+    @FunctionalInterface
+    public interface CourseListener {
+        void changed(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+                Optional<ServerPlayer> player);
+    }
+
+    private static final List<CourseListener> COURSE_LISTENERS = new CopyOnWriteArrayList<>();
+
+    public static void addCourseListener(CourseListener listener) {
+        COURSE_LISTENERS.add(listener);
+    }
+
+    /**
+     * Changes the monitor's lines for another TARDIS (compat/cyberman: their flight state, a destination typed on
+     * their monitor). {@code lines} is the station's readout for {@code side}; a part may change or add lines.
+     */
+    @FunctionalInterface
+    public interface ReadoutPart {
+        void lines(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console, int side,
+                List<String> lines);
+    }
+
+    private static final List<ReadoutPart> READOUT_PARTS = new CopyOnWriteArrayList<>();
+
+    public static void addReadoutPart(ReadoutPart part) {
+        READOUT_PARTS.add(part);
+    }
+
     /** Where the controls aim a take-off: the dimension, the spot, and the facing if one is set. */
     public record Aim(ResourceKey<net.minecraft.world.level.Level> dimension, BlockPos pos, Optional<Direction> facing) {}
 
@@ -339,6 +383,26 @@ public final class ConsoleControls {
             if (routed.isPresent()) {
                 return routed.get();
             }
+        }
+        Component said = own(server, tardis, console, control, click, action, step, dir, player);
+        for (CourseListener listener : COURSE_LISTENERS) {
+            try {
+                listener.changed(server, tardis, console, player);
+            } catch (RuntimeException | LinkageError e) {
+                // another mod's TARDIS failing to follow must never break our console
+                com.porcupinestudios.tardisrb.TardisRB.LOG.warn("Console course listener failed", e);
+            }
+        }
+        return said;
+    }
+
+    /** The console's own job for one click (no route took it). */
+    private static Component own(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            ConsoleBlockEntity.Shown control, String click, String action, int step, int dir,
+            Optional<ServerPlayer> player) {
+        List<Integer> steps = TardisContent.tuning().console().steps();
+        if (isRole(action)) {
+            return Component.translatableWithFallback("tardis_rb.console.no_check", "No flight check is waiting");
         }
         int slot = slot(action);
         if (slot >= 0) {
@@ -643,6 +707,16 @@ public final class ConsoleControls {
      */
     public static Optional<Aim> aim(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
             Optional<ServerPlayer> player) {
+        return aim(server, tardis, console, player, true);
+    }
+
+    /**
+     * As {@link #aim(MinecraftServer, TardisRecord, ConsoleBlockEntity, Optional)}; with {@code loadTerrain} false the
+     * land-on-ground switch only finds the ground where the target's chunk is already loaded (else it keeps the
+     * controls' Y), so following the controls never loads or generates far terrain.
+     */
+    public static Optional<Aim> aim(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            Optional<ServerPlayer> player, boolean loadTerrain) {
         if (tardis.location().isEmpty()) {
             return Optional.empty();
         }
@@ -658,7 +732,8 @@ public final class ConsoleControls {
         ResourceKey<net.minecraft.world.level.Level> dim = dest.map(Destination::dimension)
                 .orElse(tardis.location().get().dimension());
         ServerLevel level = server.getLevel(dim);
-        if (console.state("land") != 0 && level != null) {
+        if (console.state("land") != 0 && level != null
+                && (loadTerrain || level.hasChunk(target.getX() >> 4, target.getZ() >> 4))) {
             target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     target.getX(), target.getZ()), target.getZ());
         }
@@ -847,6 +922,13 @@ public final class ConsoleControls {
                         + TardisContent.tuning().console().coordinates().memorySlots());
                 out.add("Crew\t" + (tardis.crew().size() + (tardis.owner().isPresent() ? 1 : 0)));
                 out.add("Stage\t" + tardis.stage().map(ResourceLocation::getPath).orElse("-"));
+            }
+        }
+        for (ReadoutPart part : READOUT_PARTS) {
+            try {
+                part.lines(server, tardis, console, side, out);
+            } catch (RuntimeException | LinkageError e) {
+                com.porcupinestudios.tardisrb.TardisRB.LOG.warn("Console readout part failed", e);
             }
         }
         return out;

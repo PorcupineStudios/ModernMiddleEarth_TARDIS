@@ -128,6 +128,14 @@ def g(arr, *items):
     return (arr, list(items))
 
 
+# 2026-12-15 (Kayla: "making console controls that correspond to the cybermen mod controls we don't have anything
+# analogous to"): The Cyberman Mod's flight checklists ask for a handbrake, phase, vector, stabiliser, drift lever,
+# return and six regulators. Handbrake and fast return were ours already; the phase lever comes back (Go), the drift
+# and vector levers flank the handbrake and the stabiliser sits by the phase lever (Go), and the regulator bank is on
+# When (Go is full at the shared scale). Their roles: data tardis/cyberman_roles/console.json.
+REGULATORS = [c(f"regulator_{r}", "button", act("button", f"role_regulator_{r}"), name=f"Regulator {r.capitalize()}")
+              for r in ("alpha", "beta", "gamma", "delta", "epsilon", "zeta")]
+
 STATIONS = {
     # 2026-12-11 (Kayla: "add in some additional controls and reorganize our console to fit the chameleon circuit"):
     # the box flies by The Cyberman Mod's flight, so our phase key and lever left the panel (their files stay, for a
@@ -153,16 +161,22 @@ STATIONS = {
         ("r", [g("row", *[c(f"y_lever_{n + 1}", "dial", act("dial", f"y{n}"), notch=90) for n in range(4)])]),
         ("l", [g("row", Z[0], Z[5])])]),
     "go": (3, "Go", [
-        ("c", [g("row", c("handbrake", "lever", act("lever", "handbrake"))),
+        ("c", [g("row", c("drift_lever", "lever", act("lever", "role_drift"), name="Drift Lever"),
+                 c("handbrake", "lever", act("lever", "handbrake")),
+                 c("vector_lever", "lever", act("lever", "role_vector"), name="Vector Lever")),
                g("row", c("demat_lever", "hero_lever", act("hero_lever", "jump")))]),
         ("l", [g("row", c("randomiser", "button", act("button", "random")),
-                 c("fast_return", "button", act("button", "fast_return")))])]),
+                 c("fast_return", "button", act("button", "fast_return"))),
+               g("row", c("stabiliser", "dial", act("dial", "role_stabiliser"), notch=45, name="Stabiliser"),
+                 c("phase_lever", "lever", act("lever", "phase")))])]),
     "when": (4, "When", [
         ("r", [g("row", c("time_lever", "lever", act("lever", "time_from"))),
                g("row", c("dimension_dial", "hero_dial", act("hero_dial", "destination")))]),
         ("l", [g("row", c("time_drums", "drums", {f"drum_{n + 1}": f"time{n}" for n in range(3)})),
                g("row", c("time_unit_dial", "dial", act("dial", "time_unit"), notch=90))]),
-        ("r", [g("row", c("telepathic_circuits", "button", act("button", "none")))])]),
+        ("r", [g("row", c("telepathic_circuits", "button", act("button", "none"))),
+               g("row", *REGULATORS[:3])]),
+        ("l", [g("row", *REGULATORS[3:])])]),
     "ship": (5, "Ship", [
         ("l", [g("row", c("", "hero_lever")),
                g("row", c("memory_bank", "memory", {f"slot_{n}": "memory" for n in range(20)})),

@@ -17,12 +17,11 @@ import com.sapphic.zetaverse.cybus.mod.tardis.TardisNavigation;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisSavedData;
 import com.sapphic.zetaverse.cybus.mod.tardis.TardisService;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +30,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * <li>the take-off lever ({@code jump}/{@code hop}) aims as our console always does ({@link ConsoleControls#aim}), sets
  * that as their destination and starts their pre-flight checklist; while their checklist runs it is their throttle;
  * <li>while their checklist runs, a control with a flight role (data {@code tardis/cyberman_roles/*.json}:
- * {@code {"roles": {"tardis_rb:handbrake": "cybermanmod:flight_regulator_alpha", ...}}}) presses that role instead of
+ * {@code {"roles": {"tardis_rb:drift_lever": "cybermanmod:flight_drift_lever", ...}}}) presses that role instead of
  * doing its own job, so their checklist, hull damage and crashes run unchanged;
  * <li>the door control opens and shuts their door;
  * <li>the flight yoke and thrusters start their manual flight ({@link #fly});
@@ -76,14 +76,21 @@ final class CybermanConsole {
         CybermanLink.rememberConsole(tardis, console.getBlockPos());
         FlightProcedure f = m.procedure;
         boolean checklist = f.active && !f.complete && f.event != null;
-        ResourceLocation role = TAKE_OFF.contains(action) ? throttleId()
-                : roles.get(control);
+        ResourceLocation role = roles.containsKey(control) ? roles.get(control)
+                : TAKE_OFF.contains(action) ? throttleId() : null;
         if (checklist && role != null) {
             if (player.isEmpty()) {
-                return Optional.of(Component.literal("Only a crew member at the console can do that"));
+                return Optional.of(Component.translatableWithFallback("tardis_rb.cyberman.crew_only",
+                        "Only a crew member at the console can do that"));
             }
-            TardisFlightProcedure.press(player.get(), m, role);
+            if (!TardisFlightProcedure.press(player.get(), m, role)) {
+                return Optional.of(Component.translatableWithFallback("tardis_rb.cyberman.wrong_control",
+                        "Not that one! %s", pending(server, m)));
+            }
             return Optional.of(pending(server, m));
+        }
+        if (ConsoleControls.isRole(action)) {
+            return Optional.of(check(server, m, control, player));
         }
         if (TAKE_OFF.contains(action)) {
             return Optional.of(takeOff(server, tardis, console, m, player));
@@ -119,8 +126,20 @@ final class CybermanConsole {
         if (aim.isEmpty()) {
             return Component.translatableWithFallback("tardis_rb.console.nowhere", "The TARDIS isn't standing anywhere");
         }
-        ServerLevel to = server.getLevel(aim.get().dimension());
-        if (to == null || TardisDimensions.isInterior(aim.get().dimension())) {
+        // the last destination set wins (CybermanCourse): one typed on their monitor since our controls last moved
+        // is kept, else our controls' aim (with the ground found, which following the controls never loads)
+        CybermanCourse.Course course;
+        if (CybermanCourse.theirsIsNewer(tardis, m)) {
+            course = CybermanCourse.Course.of(m).orElseThrow();
+        } else {
+            course = CybermanCourse.ours(server, tardis, console, m, player, true).orElse(null);
+            if (course == null) {
+                return Component.translatableWithFallback("tardis_rb.cyberman.no_world", "That world can't be reached");
+            }
+            CybermanCourse.remember(tardis, course);
+        }
+        ServerLevel to = server.getLevel(course.dimension());
+        if (to == null || TardisDimensions.isInterior(course.dimension())) {
             return Component.translatableWithFallback("tardis_rb.cyberman.no_world", "That world can't be reached");
         }
         // time travel: the moment our time controls aim at is fixed now; their box lands in that moment's past world
@@ -128,8 +147,13 @@ final class CybermanConsole {
         TimeTravel.fixTarget(server, tardis);
         to = TimeTravel.landingLevel(server, tardis, to, OptionalLong.empty());
         m.selectedDimension = to.dimension();
-        m.selectedPos = aim.get().pos().immutable();
-        m.selectedHeading = aim.get().facing().map(d -> d.toYRot()).orElse(m.heading);
+        m.selectedPos = course.pos();
+        m.selectedHeading = course.heading();
+        if (!to.dimension().equals(course.dimension())) {
+            // flying to a past world: what we wrote is still the present course, so the next press doesn't think
+            // their side changed it
+            CybermanCourse.remember(tardis, new CybermanCourse.Course(to.dimension(), course.pos(), course.heading()));
+        }
         ServerLevel inside = server.getLevel(m.interiorDimension);
         TardisFlightEvents.Definition def = TardisFlightProcedure.definition(inside, m, PREPARE);
         if (def == null) {
@@ -180,6 +204,38 @@ final class CybermanConsole {
                 "The TARDIS can't lift off where it stands");
     }
 
+    /**
+     * A flight-check control (drift, vector, stabiliser, regulators) used when no checklist waits. Like their console's
+     * stabiliser, ours takes an iron ingot to patch the hull 10 while the box stands (their hull is our health share,
+     * CybermanHull); the amount is theirs, so both consoles repair alike.
+     */
+    private static Component check(MinecraftServer server, TardisSavedData.Machine m, ResourceLocation control,
+            Optional<ServerPlayer> player) {
+        boolean stabiliser = FlightRole.STABILISER.equals(roles.get(control));
+        if (stabiliser && player.isPresent() && player.get().getMainHandItem().is(Items.IRON_INGOT)
+                && !m.travelling() && !m.procedure.active) {
+            if (m.procedure.hull >= 100) {
+                return Component.translatableWithFallback("tardis_rb.cyberman.hull_whole", "The hull is whole");
+            }
+            ServerPlayer p = player.get();
+            if (!p.getAbilities().instabuild) {
+                p.getMainHandItem().shrink(1);
+            }
+            m.procedure.hull = Math.min(100, m.procedure.hull + 10);
+            TardisSavedData.get(server).setDirty();
+            return Component.translatableWithFallback("tardis_rb.cyberman.hull_patched", "Hull patched: %s%%",
+                    m.procedure.hull);
+        }
+        return Component.translatableWithFallback("tardis_rb.console.no_check", "No flight check is waiting");
+    }
+
+    /** Their flight controls that our controls stand for, by name. */
+    static final class FlightRole {
+        static final ResourceLocation STABILISER = TardisFlightEvents.id("flight_stabilizer_comparator");
+
+        private FlightRole() {}
+    }
+
     /** "Next: <our control>, <our control>, ..." for the checklist step their flight is waiting on. */
     private static Component pending(MinecraftServer server, TardisSavedData.Machine m) {
         FlightProcedure f = m.procedure;
@@ -192,11 +248,18 @@ final class CybermanConsole {
             return Component.translatableWithFallback("tardis_rb.cyberman.under_way", "Under way");
         }
         Map<ResourceLocation, ResourceLocation> byRole = new HashMap<>();
-        roles.forEach((ours, theirs) -> byRole.putIfAbsent(theirs, ours));
-        byRole.put(throttleId(), TardisRB.id("demat_lever"));
-        List<ResourceLocation> left = f.pending(def);
-        String names = left.stream().map(r -> byRole.getOrDefault(r, r).getPath().replace('_', ' '))
-                .collect(Collectors.joining(", "));
+        new java.util.TreeMap<>(roles).forEach((ours, theirs) -> byRole.putIfAbsent(theirs, ours));
+        byRole.putIfAbsent(throttleId(), TardisRB.id("demat_lever"));
+        MutableComponent names = Component.empty();
+        for (ResourceLocation r : f.pending(def)) {
+            if (!names.getSiblings().isEmpty()) {
+                names.append(", ");
+            }
+            ResourceLocation ours = byRole.get(r);
+            names.append(ours == null ? Component.literal(r.getPath().replace('_', ' '))
+                    : Component.translatableWithFallback("tardis_rb.control." + ours.getPath(),
+                            ours.getPath().replace('_', ' ')));
+        }
         return Component.translatableWithFallback("tardis_rb.cyberman.next", "Checklist: %s", names);
     }
 

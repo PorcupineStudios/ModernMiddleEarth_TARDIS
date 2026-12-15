@@ -28,8 +28,44 @@
     },
     "telepathic_circuits": {
       "kind": "button",
-      "u": 0.2619,
+      "u": -0.1146,
       "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_alpha": {
+      "kind": "button",
+      "u": 0.0904,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_beta": {
+      "kind": "button",
+      "u": 0.2094,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_gamma": {
+      "kind": "button",
+      "u": 0.3284,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_delta": {
+      "kind": "button",
+      "u": -0.2176,
+      "v": 1.0545,
+      "scale": 0.36
+    },
+    "regulator_epsilon": {
+      "kind": "button",
+      "u": -0.0986,
+      "v": 1.0545,
+      "scale": 0.36
+    },
+    "regulator_zeta": {
+      "kind": "button",
+      "u": 0.0204,
+      "v": 1.0545,
       "scale": 0.36
     }
   },
@@ -40,7 +76,13 @@
         "dimension_dial": "tardis_rb:dimension_dial",
         "time_drums": "tardis_rb:time_drums",
         "time_unit_dial": "tardis_rb:time_unit_dial",
-        "telepathic_circuits": "tardis_rb:telepathic_circuits"
+        "telepathic_circuits": "tardis_rb:telepathic_circuits",
+        "regulator_alpha": "tardis_rb:regulator_alpha",
+        "regulator_beta": "tardis_rb:regulator_beta",
+        "regulator_gamma": "tardis_rb:regulator_gamma",
+        "regulator_delta": "tardis_rb:regulator_delta",
+        "regulator_epsilon": "tardis_rb:regulator_epsilon",
+        "regulator_zeta": "tardis_rb:regulator_zeta"
       }
     }
   ]

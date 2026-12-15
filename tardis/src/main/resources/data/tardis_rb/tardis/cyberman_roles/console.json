@@ -1,10 +1,18 @@
 {
+  "_comment": "Which of our console controls answers which of The Cyberman Mod's flight checklist controls (compat/cyberman/CybermanConsole). While one of their checklists runs, pressing ours presses theirs. Every control their flight events ask for needs one (CybermanTests.everyFlightRoleHasOurControl).",
   "roles": {
-    "tardis_rb:handbrake": "cybermanmod:flight_regulator_alpha",
-    "tardis_rb:phase_lever": "cybermanmod:flight_regulator_beta",
-    "tardis_rb:thrusters": "cybermanmod:flight_regulator_gamma",
-    "tardis_rb:land_switch": "cybermanmod:flight_regulator_delta",
-    "tardis_rb:relative_switch": "cybermanmod:flight_regulator_epsilon",
-    "tardis_rb:randomiser": "cybermanmod:flight_regulator_zeta"
+    "tardis_rb:demat_lever": "cybermanmod:flight_throttle_lever",
+    "tardis_rb:handbrake": "cybermanmod:flight_handbrake_lever",
+    "tardis_rb:phase_lever": "cybermanmod:flight_phase_repeater",
+    "tardis_rb:vector_lever": "cybermanmod:flight_vector_lever",
+    "tardis_rb:stabiliser": "cybermanmod:flight_stabilizer_comparator",
+    "tardis_rb:drift_lever": "cybermanmod:flight_drift_lever",
+    "tardis_rb:fast_return": "cybermanmod:flight_return_repeater",
+    "tardis_rb:regulator_alpha": "cybermanmod:flight_regulator_alpha",
+    "tardis_rb:regulator_beta": "cybermanmod:flight_regulator_beta",
+    "tardis_rb:regulator_gamma": "cybermanmod:flight_regulator_gamma",
+    "tardis_rb:regulator_delta": "cybermanmod:flight_regulator_delta",
+    "tardis_rb:regulator_epsilon": "cybermanmod:flight_regulator_epsilon",
+    "tardis_rb:regulator_zeta": "cybermanmod:flight_regulator_zeta"
   }
 }

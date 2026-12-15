@@ -29,6 +29,7 @@ public final class CybermanCompat {
             CybermanLink.register();
             CybermanCrew.register();
             CybermanConsole.register();
+            CybermanCourse.register();
             com.porcupinestudios.tardisrb.console.Chameleon.addCircuit(new CybermanChameleon());
             CybermanCrashSite.register();
             // registered here, not by @GameTestHolder, so the test class is never loaded without The Cyberman Mod
