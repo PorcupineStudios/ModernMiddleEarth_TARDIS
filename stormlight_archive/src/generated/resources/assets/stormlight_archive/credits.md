@@ -53,6 +53,9 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:mastwood_needles` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:fingermoss` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frillbloom` | Pixel Perfection CE `fern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hingetree_log` | Pixel Perfection CE `stripped_jungle_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hingetree_log_top` | Pixel Perfection CE `stripped_jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hingetree_fronds` | Pixel Perfection CE `jungle_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_log` | Pixel Perfection CE `birch_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_log_top` | Pixel Perfection CE `birch_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_leaves` | Pixel Perfection CE `dark_oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -74,5 +77,6 @@ Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to
 |---|---|---|
 | `stormlight_archive:stagm` | Potato, https://opengameart.org/content/potato (`potato.obj`) | Paulo Moisés (CC0) |
 | `stormlight_archive:lakebed_pebbles` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_2a.obj`) | Asset Quest, www.assetquest.dev (CC0) |
+| `stormlight_archive:babath_snail` | Snail 3D model, https://opengameart.org/content/snail-3d-model (`snail.obj`) | tinyworlds (CC0) |
 | `stormlight_archive:lavis_polyp` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_3b_Moss.obj`) | Asset Quest, www.assetquest.dev (CC0) |
 | `stormlight_archive:tidecup` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Water_Lettuce_1.obj`) | Asset Quest, www.assetquest.dev (CC0) |

@@ -1,0 +1,22 @@
+{
+  "type": "stormlight_archive:hinge_tree",
+  "config": {
+    "trunk": {
+      "Name": "stormlight_archive:hingetree_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "crown": {
+      "Name": "stormlight_archive:hingetree_fronds",
+      "Properties": {
+        "persistent": "true",
+        "distance": "7",
+        "waterlogged": "false"
+      }
+    },
+    "min_length": 5,
+    "max_length": 9,
+    "lying_chance": 0.12
+  }
+}

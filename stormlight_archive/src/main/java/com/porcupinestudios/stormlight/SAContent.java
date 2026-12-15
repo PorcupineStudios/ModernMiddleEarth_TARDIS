@@ -230,6 +230,16 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> SINKWOOD_LEAVES =
             BLOCKS.registerBlock("sinkwood_leaves", net.minecraft.world.level.block.LeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.COLOR_GREEN));
+    /** Babatharnam (docs/plans/roshar-regions/babatharnam.md): hinge trees that lie down for storms, and its snails. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HINGETREE_LOG =
+            BLOCKS.registerBlock("hingetree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> HINGETREE_FRONDS =
+            BLOCKS.registerBlock("hingetree_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<WaterDecorBlock> BABATH_SNAIL = BLOCKS.registerBlock("babath_snail", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.DECORATED_POT).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -270,6 +280,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BELLBLOOM);
         ITEMS.registerSimpleBlockItem(SINKWOOD_LOG);
         ITEMS.registerSimpleBlockItem(SINKWOOD_LEAVES);
+        ITEMS.registerSimpleBlockItem(HINGETREE_LOG);
+        ITEMS.registerSimpleBlockItem(HINGETREE_FRONDS);
+        ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

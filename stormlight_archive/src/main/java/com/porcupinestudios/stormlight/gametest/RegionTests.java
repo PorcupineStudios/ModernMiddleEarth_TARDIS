@@ -355,4 +355,29 @@ public final class RegionTests {
             helper.assertTrue(logs >= 6, "sinkwoods stand (" + logs + " logs)");
         });
     }
+
+    /** Babatharnam: hinge trees grow, standing or lying flat whole; snails on the rock. */
+    @GameTest(template = "empty", batch = "regions_babatharnam", timeoutTicks = 200)
+    public static void babatharnamFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "hinge_trees", ground.above(), 2800 + i);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "babath_snails", ground.offset(-6, 1, 6), 2900 + i);
+        }
+        int upright = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.HINGETREE_LOG.get())
+                && level.getBlockState(p).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) == net.minecraft.core.Direction.Axis.Y);
+        int flat = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.HINGETREE_LOG.get())
+                && level.getBlockState(p).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y);
+        int snails = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.BABATH_SNAIL.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(upright + flat >= 6, "hinge trees grow (" + upright + " upright, " + flat + " flat logs)");
+            helper.assertTrue(snails > 0, "snails on the rock (" + snails + ")");
+        });
+    }
 }

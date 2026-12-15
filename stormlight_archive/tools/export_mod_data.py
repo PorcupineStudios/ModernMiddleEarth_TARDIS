@@ -45,7 +45,7 @@ GROUND = {
     "shinovar": ("stone", 0, 0, "soil"), "misted_mountains": ("stone", 0, 0.05, "snow"),
     "misted_foothills": ("andesite", 0.3, 0.15, None), "steen_coast": ("andesite", 0.15, 0.25, None),
     "iri_plains": ("smooth_sandstone", 0.45, 0.2, None), "rira_woods": ("stone", 0.3, 0.3, None),
-    "babatharnam_jungle": ("stone", 0.3, 0.45, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
+    "babatharnam_jungle": ("stone", 0.45, 0.2, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
     "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
     "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": (f"{NS}:lakebed_stone", 0.25, 0.45, None),
     "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
@@ -697,6 +697,23 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Babatharnam (docs/plans/roshar-regions/babatharnam.md)
+# Warm and humid between the Purelake and the western mountains. Canon: trees that lie down flat, trunk and all, as if
+# hinged, when a highstorm comes (TWoK 46), and very tasty snails (TWoK 46). Hinge trees (our own feature type) stand
+# in thick stands, a share found still lying after the last storm; snail shells on the rock.
+def hinge_tree(lying):
+    return {"type": f"{NS}:hinge_tree", "config": {
+        "trunk": state(f"{NS}:hingetree_log", {"axis": "y"}),
+        "crown": state(f"{NS}:hingetree_fronds", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_length": 5, "max_length": 9, "lying_chance": lying}}
+SNAIL = state(f"{NS}:babath_snail", {"waterlogged": "false"})
+F.update({
+    "hinge_trees": feature("hinge_trees", hinge_tree(0.12), [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+                                                            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "babath_snails": feature("babath_snails", patch(simple(SNAIL), 10, 4, SNAIL), rare_surface(2)),
+})
+BABATH_LOOK = {"grass": (84, 156, 70), "fog": (196, 212, 190), "water": (54, 138, 120), "water_fog": (24, 70, 58)}
+
 # ------------------------------------------------------------------ Rira (docs/plans/roshar-regions/rira.md)
 # Warm, lush north-west; canon names its "sunken forests". Here: broad shallow flooded hollows with sinkwood (a guess)
 # standing in them, tall pale water-stained trunks under wide crowns that trail hanging leaves, lily pads between; a
@@ -762,7 +779,8 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
-               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK}
+               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
+               "babatharnam_jungle": BABATH_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -802,6 +820,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"]]),
+    "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
@@ -1182,6 +1201,9 @@ RAMPS = {
     "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
     "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
+    "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
+    "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
     "sinkwood": [(92, 100, 88), (150, 158, 140), (196, 200, 182)],
     "sinkwood_leaf": [(30, 66, 56), (56, 104, 82), (104, 150, 110)],
     "bellbloom": [(120, 118, 128), (200, 198, 214), (240, 238, 248)],
@@ -1270,6 +1292,9 @@ THIRD_PARTY = {
     "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
+    "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
+    "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
     "sinkwood_log": (PPCE, "birch_log", dict(ramp="sinkwood", contrast=0.55), "log"),
     "sinkwood_log_top": (PPCE, "birch_log_top", dict(ramp="sinkwood"), "texture"),
     "sinkwood_leaves": (PPCE, "dark_oak_leaves", dict(ramp="sinkwood_leaf", contrast=1.1), "leaves"),
@@ -1292,6 +1317,9 @@ MESH_BLOCKS = {
                         dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="lake_pebble"),
                         "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
                         "Asset Quest, www.assetquest.dev (CC0)"),
+    "babath_snail": ("snail_tinyworlds/snail.obj", "snail_tinyworlds/snail_color.png",
+                     dict(box=(4, 0, 4, 12, 6, 12), voxel=1, colours=4, ramp="snail"),
+                     "Snail 3D model, https://opengameart.org/content/snail-3d-model", "tinyworlds (CC0)"),
     "lavis_polyp": ("assetquest_pond_kit/Pebble_3b_Moss.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
                     dict(box=(2, 0, 2, 14, 7, 14), voxel=1, colours=4, ramp="lavis"),
                     "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",

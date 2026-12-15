@@ -24,3 +24,4 @@ Added for Thaylenah (2026-12-15), same commit: `spruce_log.png`, `spruce_log_top
 Added for Jah Keved (2026-12-15), same commit: `oak_log.png`, `oak_log_top.png`, `birch_leaves.png`, `fire_coral.png`.
 Added for Kharbranth (2026-12-15), same commit: `lily_of_the_valley.png`.
 Added for Rira (2026-12-15), same commit: `birch_log.png`, `birch_log_top.png`, `dark_oak_leaves.png`.
+Added for Babatharnam (2026-12-15), same commit: `stripped_jungle_log.png`, `stripped_jungle_log_top.png`.
