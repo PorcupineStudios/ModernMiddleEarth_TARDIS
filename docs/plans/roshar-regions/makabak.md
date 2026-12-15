@@ -57,3 +57,12 @@ A separate agent checked this design against the Fandom wiki. It made three poin
   - Brittles are separate flat-stone plants, not a crust. Ours are a crust for now, and a truer small-plant model is
     still to do.
   - Brittles should be limited to Tashikk. That is done.
+
+## Second pass (2026-12-15): brittles as plants
+Following the canon review, brittles are no longer a crust. Each is now a small flat stone of a plant, adapted from
+Asset Quest's CC0 `Pebble_2a` model (`MESH_BLOCKS`). They sit on the ground at the storm-side (east) foot of rock in
+Tashikk. Tashikk's plains had almost no rock faces, so they now carry low, wind-worn sandstone outcrops (our
+`storm_ridge` feature; vanilla boulders won't sit on sandstone). The vines and brittles grow on these. The stems that
+creep out round a brittle's sides are not modelled yet.
+
+Devscripts that lift the camera need `/gamemode spectator`, or the player falls before the shot.

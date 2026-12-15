@@ -37,3 +37,4 @@ Added for Makabak (2026-12-15), same commit: `warped_stem.png`, `warped_stem_top
 Added for the seas (2026-12-15), same commit: `tall_seagrass_top.png`.
 Added for Shadesmar (2026-12-15), same commit: `large_fern_top.png`.
 Added for lee vines and brittles (2026-12-15), same commit: `vine.png`, `dead_tube_coral_fan.png`.
+Brittles (2026-12-15): `assetquest_pond_kit/Pebble_2a.obj` (+ .mtl), Asset Quest, CC0, already in the folder.

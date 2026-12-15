@@ -859,8 +859,16 @@ F.update({
     # named only there, so only Tashikk's plains get them)
     "lee_vines": feature("lee_vines", {"type": f"{NS}:faced_crust", "config": {
         "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 6, "tries": 96}}, on_surface(2)),
-    "brittles": feature("brittles", {"type": f"{NS}:faced_crust", "config": {
-        "block": state(f"{NS}:brittles"), "side": "east", "spread": 6, "tries": 96}}, on_surface(2)),
+    "brittles": feature("brittles", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 6, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:brittles", {"waterlogged": "false"}))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [-1, 0, 0], "direction": "east"}]}}]}}}, on_surface(2)),
+    # low wind-worn outcrops (forest_rock won't sit on sandstone): faces for the vines and brittles
+    "tashikk_outcrops": feature("tashikk_outcrops", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:sandstone"), "min_length": 4, "max_length": 9, "min_height": 2, "max_height": 3,
+        "max_half_width": 1}}, on_surface(1)),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1158,7 +1166,7 @@ PLAINS_FEATURES = {
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"]]),
-    "makabak_plains": steps(veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
+    "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["rimefrost"], F["frost_snow"]]),
@@ -1760,7 +1768,6 @@ THIRD_PARTY = {
     "glassfern_rose": (PPCE, "large_fern_top", dict(ramp="glassfern_rose", contrast=1.3), "cross"),
     "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
-    "brittles": (PPCE, "dead_tube_coral_fan", dict(ramp="brittles", contrast=1.3), "multiface"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -1794,6 +1801,10 @@ MESH_BLOCKS = {
     "babath_snail": ("snail_tinyworlds/snail.obj", "snail_tinyworlds/snail_color.png",
                      dict(box=(4, 0, 4, 12, 6, 12), voxel=1, colours=4, ramp="snail"),
                      "Snail 3D model, https://opengameart.org/content/snail-3d-model", "tinyworlds (CC0)"),
+    "brittles": ("assetquest_pond_kit/Pebble_2a.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                 dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="brittles"),
+                 "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                 "Asset Quest, www.assetquest.dev (CC0)"),
     "lavis_polyp": ("assetquest_pond_kit/Pebble_3b_Moss.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
                     dict(box=(2, 0, 2, 14, 7, 14), voxel=1, colours=4, ramp="lavis"),
                     "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",

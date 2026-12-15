@@ -372,10 +372,10 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
             BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.PLANT).sound(SoundType.VINE));
-    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> BRITTLES =
-            BLOCKS.registerBlock("brittles", net.minecraft.world.level.block.GlowLichenBlock::new,
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.TERRACOTTA_WHITE)
-                            .sound(SoundType.CORAL_BLOCK));
+    /** Brittles: canon, plants shaped like a flat stone for protection, stems creeping out round the sides (Edgedancer 11). */
+    public static final DeferredBlock<WaterDecorBlock> BRITTLES = BLOCKS.registerBlock("brittles", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.3f).noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)

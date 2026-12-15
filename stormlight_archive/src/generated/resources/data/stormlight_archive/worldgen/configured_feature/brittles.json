@@ -1,11 +1,56 @@
 {
-  "type": "stormlight_archive:faced_crust",
+  "type": "minecraft:random_patch",
   "config": {
-    "block": {
-      "Name": "stormlight_archive:brittles"
-    },
-    "side": "east",
-    "spread": 6,
-    "tries": 96
+    "tries": 64,
+    "xz_spread": 6,
+    "y_spread": 3,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "stormlight_archive:brittles",
+              "Properties": {
+                "waterlogged": "false"
+              }
+            }
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "direction": "up"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "offset": [
+                  -1,
+                  0,
+                  0
+                ],
+                "direction": "east"
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 }
