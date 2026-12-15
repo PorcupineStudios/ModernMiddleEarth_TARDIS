@@ -697,6 +697,25 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ the Misted Mountains (docs/plans/roshar-regions/misted.md)
+# The windbreak that shelters Shinovar (canon): mist-grey peaks; on the foothills, where the storms are already broken,
+# Roshar's rock life meets Shinovar's: on the side facing Shinovar only (canon: Shin life can't live under the storms),
+# pockets of real soil with grass and Shinovar's straight-trunked leafy trees creeping out of the west among the
+# stonegrass and rockbuds (a guess), and mossy boulders in the damp.
+SHIN_SIDE = {"type": f"{NS}:biome_to_west", "biome": f"{NS}:shinovar", "distance": 1600, "step": 64}
+F.update({
+    "soil_pockets": feature("soil_pockets", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state("minecraft:grass_block", {"snowy": "false"})), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:andesite", "minecraft:stone", f"{NS}:crem"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 5}, "half_height": 1}},
+        on_surface(2)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, SHIN_SIDE, {"type": "minecraft:biome"}]),
+    "misted_trees": feature("misted_trees", SHIN_TREES, [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+        SHIN_SIDE, {"type": "minecraft:biome"}]),
+    "mossy_boulders": feature("mossy_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:mossy_cobblestone")}}, rare_surface(3)),
+})
+MISTED_LOOK = {"sky": (150, 166, 186), "fog": (214, 218, 222), "grass": (104, 140, 96)}
+
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
 # The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
 # life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
@@ -871,7 +890,8 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
                "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
-               "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK}
+               "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
+               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -891,6 +911,9 @@ PLAINS_FEATURES = {
                            F["markel_trees"], F["snarlbrush_thickets"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
+    "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
+                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
+    "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),

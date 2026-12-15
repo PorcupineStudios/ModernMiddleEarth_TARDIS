@@ -16,6 +16,8 @@ public final class SAWorldgen {
             DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, StormlightArchive.MOD_ID);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> PLACEMENTS =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, StormlightArchive.MOD_ID);
 
     static {
         BIOME_SOURCES.register("roshar", () -> MapBiomes.Roshar.CODEC);
@@ -28,6 +30,10 @@ public final class SAWorldgen {
         FEATURES.register("greatshell_remains", GreatshellRemainsFeature::new);
         FEATURES.register("leaning_tree", LeaningTreeFeature::new);
         FEATURES.register("storm_ridge", StormRidgeFeature::new);
+        PLACEMENTS.register("biome_to_west", () -> {
+            BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
+            return BiomeUpwindPlacement.TYPE;
+        });
     }
 
     private SAWorldgen() {
@@ -37,5 +43,6 @@ public final class SAWorldgen {
         BIOME_SOURCES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
         FEATURES.register(modBus);
+        PLACEMENTS.register(modBus);
     }
 }

@@ -476,4 +476,27 @@ public final class RegionTests {
                 && level.getBlockState(p).getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) >= 2);
         helper.succeedIf(() -> helper.assertTrue(deep >= 10, "deep snow drifts (" + deep + ")"));
     }
+
+    /** The Misted Mountains: the soil pockets keep to the side facing Shinovar; with no Shinovar to the west of the test
+     *  ground (the test world isn't Roshar) none opens. */
+    @GameTest(template = "empty", batch = "regions_misted", timeoutTicks = 200)
+    public static void mistedFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        net.minecraft.world.level.levelgen.placement.PlacedFeature pf = level.registryAccess()
+                .registryOrThrow(Registries.PLACED_FEATURE).get(ResourceLocation.fromNamespaceAndPath(StormlightArchive.MOD_ID, "soil_pockets"));
+        boolean any = false;
+        for (int i = 0; i < 6; i++) {
+            any |= pf.place(level, level.getChunkSource().getGenerator(), RandomSource.create(3700 + i), ground.above());
+        }
+        boolean disk = place(level, "soil_pockets", ground, 3790);
+        final boolean filtered = !any, d = disk;
+        helper.succeedIf(() -> {
+            helper.assertTrue(d, "the soil pocket itself grows");
+            helper.assertTrue(filtered, "no Earth soil away from Shinovar's side");
+        });
+    }
 }
