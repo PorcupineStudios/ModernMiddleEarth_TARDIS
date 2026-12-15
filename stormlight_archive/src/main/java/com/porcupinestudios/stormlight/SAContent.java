@@ -8,6 +8,8 @@ import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
 import com.porcupinestudios.stormlight.block.ShalebarkCrustBlock;
 import com.porcupinestudios.stormlight.block.StonegrassBlock;
+import com.porcupinestudios.stormlight.block.UnderwaterPlantBlock;
+import com.porcupinestudios.stormlight.block.WaterDecorBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -105,6 +107,7 @@ public final class SAContent {
         stone("frostland_shale", MapColor.QUARTZ, 1.2f);
         stone("frostland_shale_bricks", MapColor.QUARTZ, 1.2f);
         stone("alethi_stone_bricks", MapColor.STONE, 1.5f);
+        stone("lakebed_stone", MapColor.SAND, 1.2f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
@@ -128,6 +131,24 @@ public final class SAContent {
     public static final DeferredBlock<HangingVineBlock> CHASMVINE = BLOCKS.registerBlock("chasmvine",
             HangingVineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission()
                     .noOcclusion().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY));
+    /** The Purelake (docs/plans/roshar-regions/purelake.md): gnarlroot trees standing in the shallows. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> GNARLROOT_LOG =
+            BLOCKS.registerBlock("gnarlroot_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> GNARLROOT_FRONDS =
+            BLOCKS.registerBlock("gnarlroot_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LEAVES).mapColor(MapColor.WARPED_STEM));
+    /** Ribbons swaying in the Purelake's clear water. */
+    public static final DeferredBlock<UnderwaterPlantBlock> RIBBONFROND = BLOCKS.registerBlock("ribbonfrond",
+            UnderwaterPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.COLOR_ORANGE));
+    /** Stagm, the brownish tuber that grows in puddles and shallows. */
+    public static final DeferredBlock<WaterDecorBlock> STAGM = BLOCKS.registerBlock("stagm", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.ROOTED_DIRT).pushReaction(PushReaction.DESTROY));
+    /** Pale pebbles on the Purelake's bed. */
+    public static final DeferredBlock<WaterDecorBlock> LAKEBED_PEBBLES = BLOCKS.registerBlock("lakebed_pebbles",
+            WaterDecorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -144,6 +165,11 @@ public final class SAContent {
         SHALEBARK_CRUSTS.forEach(ITEMS::registerSimpleBlockItem);
         ITEMS.registerSimpleBlockItem(CHASMVINE);
         ITEMS.registerSimpleBlockItem(SPHERE_LAMP);
+        ITEMS.registerSimpleBlockItem(GNARLROOT_LOG);
+        ITEMS.registerSimpleBlockItem(GNARLROOT_FRONDS);
+        ITEMS.registerSimpleBlockItem(RIBBONFROND);
+        ITEMS.registerSimpleBlockItem(STAGM);
+        ITEMS.registerSimpleBlockItem(LAKEBED_PEBBLES);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

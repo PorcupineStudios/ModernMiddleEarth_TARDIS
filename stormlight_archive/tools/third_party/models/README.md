@@ -1,0 +1,10 @@
+# Third-party 3D models
+
+Free 3D models adapted into block models by `../../mesh_to_block.py` (voxelized, recoloured onto a Rosharan ramp,
+merged into boxes), run from `../../export_mod_data.py` (table `MESH_BLOCKS`). Only the files used are kept. Every
+adapted model is credited in the mod (`assets/stormlight_archive/credits.md`, written by the export).
+
+| Folder | Source | Author | Licence | Files kept |
+|---|---|---|---|---|
+| `assetquest_pond_kit/` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit | Asset Quest (www.assetquest.dev) | CC0 (`Pond_Kit_License.txt`) | `Pebble_2a` (converted from FBX with `assimp export`), `Pond_Props_BaseColor.png` |
+| `potato_paulo_moises/` | Potato, https://opengameart.org/content/potato | Paulo Moisés | CC0 | `potato.obj`, `potato_texture.png` |

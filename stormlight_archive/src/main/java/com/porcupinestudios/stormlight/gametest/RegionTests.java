@@ -1,0 +1,95 @@
+package com.porcupinestudios.stormlight.gametest;
+
+import com.porcupinestudios.stormlight.SAContent;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Each designed region's features really grow where they are meant to (docs/plans/roshar-regions/): on a patch of
+ * the region's ground built in the test world, every configured feature is placed a few times and must leave its
+ * blocks. Catches feature JSON that loads but places nothing (wrong predicates, roots that can't reach the bed).
+ */
+@GameTestHolder(StormlightArchive.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class RegionTests {
+    private RegionTests() {}
+
+    /** A 21x21 lake: lakebed stone four deep, water two deep over it, open air above. Returns the bed's top. */
+    private static BlockPos lake(GameTestHelper helper, int depth) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(1, 4, 1)).offset(16, 0, 16);
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = -4; dy <= 12; dy++) {
+                    Block b = dy <= 0 ? SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("lakebed_stone"))
+                            .findFirst().orElseThrow().get() : dy <= depth ? Blocks.WATER : Blocks.AIR;
+                    level.setBlock(c.offset(dx, dy, dz), b.defaultBlockState(), 2);
+                }
+            }
+        }
+        return c;
+    }
+
+    private static boolean place(ServerLevel level, String id, BlockPos pos, long seed) {
+        ConfiguredFeature<?, ?> f = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
+                .get(ResourceLocation.fromNamespaceAndPath(StormlightArchive.MOD_ID, id));
+        if (f == null) {
+            throw new IllegalStateException("no configured feature " + id);
+        }
+        return f.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), pos);
+    }
+
+    private static int count(ServerLevel level, BlockPos c, int r, java.util.function.Predicate<BlockPos> test) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -8, -r), c.offset(r, 14, r))) {
+            if (test.test(p)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    @GameTest(template = "empty", batch = "regions_purelake", timeoutTicks = 200)
+    public static void purelakeFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bed = lake(helper, 1);
+        BlockPos water = bed.above();
+        boolean grew = false;
+        for (int i = 0; i < 8 && !grew; i++) {
+            grew = place(level, "gnarlroot_shallows", water, 100 + i);
+        }
+        final boolean tree = grew;
+        int logs = count(level, bed, 10, p -> level.getBlockState(p).is(SAContent.GNARLROOT_LOG.get()));
+        int fronds = count(level, bed, 10, p -> level.getBlockState(p).is(SAContent.GNARLROOT_FRONDS.get()));
+        for (int i = 0; i < 4; i++) {
+            place(level, "stagm_shallows", water.offset(-6, 0, -6), 200 + i);
+            place(level, "ribbonfrond", water.offset(6, 0, -6), 300 + i);
+            place(level, "lakebed_pebbles", water.offset(-6, 0, 6), 400 + i);
+        }
+        place(level, "drainholes", bed.offset(6, 0, 6), 500);
+        int stagm = count(level, bed, 10, p -> level.getBlockState(p).is(SAContent.STAGM.get()));
+        int ribbons = count(level, bed, 10, p -> level.getBlockState(p).is(SAContent.RIBBONFROND.get()));
+        int pebbles = count(level, bed, 10, p -> level.getBlockState(p).is(SAContent.LAKEBED_PEBBLES.get()));
+        int holes = count(level, bed.offset(6, 0, 6), 2, p -> p.getY() <= bed.getY()
+                && level.getFluidState(p).is(Fluids.WATER));
+        helper.succeedIf(() -> {
+            helper.assertTrue(tree && logs >= 4 && fronds > 0, "a gnarlroot grows in the shallows (logs " + logs + ", fronds " + fronds + ")");
+            helper.assertTrue(stagm > 0, "stagm grows in the shallows");
+            helper.assertTrue(ribbons > 0, "ribbonfrond grows under water");
+            helper.assertTrue(pebbles > 0, "pebbles lie on the bed");
+            helper.assertTrue(holes >= 3, "drain holes open into the bed (" + holes + " water blocks below the bed)");
+        });
+    }
+}

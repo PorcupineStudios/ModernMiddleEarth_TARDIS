@@ -1,0 +1,30 @@
+# Roshar, region by region (started 2026-12-15)
+
+Aaron's standing loop (2026-12-15): design every region of Roshar in turn from canon, filling gaps with educated
+guesses that differ from the other regions; textures from free texture packs, block models adapted from free 3D models
+(custom only as a last resort); every design checked against canon by a separate reviewer. Land stays flat for now
+(Aaron 2026-12-10), so no region changes terrain heights.
+
+Each region's doc marks what is **canon** (with where it comes from) and what is a **guess**, lists the blocks and
+features it adds, and ends with the canon review's findings and what was changed for them.
+
+## Sources
+- The Stormlight Archive Fandom wiki (stormlightarchive.fandom.com, read through its API) and Reactor/Tor.com's
+  ecology articles. Coppermind turns automated readers away (a Cloudflare check), so it isn't read directly.
+- Nothing is quoted from the books: canon details are paraphrased.
+
+## Assets
+- Textures: recoloured from Pixel Perfection CE (CC BY-SA 4.0) and Minetest Game (CC BY-SA 3.0),
+  `stormlight_archive/tools/third_party/`.
+- Block models: free 3D models (CC0 so far) voxelized by `stormlight_archive/tools/mesh_to_block.py`, kept in
+  `tools/third_party/models/`.
+- Everything is credited in `assets/stormlight_archive/credits.md` (written by the export).
+
+## Regions
+| Region | Biomes | Branch | Status |
+|---|---|---|---|
+| [The Purelake](purelake.md) | `purelake`, `purelake_shores` | `claude/roshar-region-purelake` | First pass 2026-12-15 |
+
+## Checks
+`RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
+must leave its blocks.

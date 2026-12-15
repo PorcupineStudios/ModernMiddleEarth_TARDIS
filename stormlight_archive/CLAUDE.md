@@ -23,7 +23,7 @@ there). Never add a texture without its licence and author.
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
 | `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
-| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
+| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
 ## How the world works
@@ -41,6 +41,10 @@ there). Never add a texture without its licence and author.
   is Azish stone with scrub and boulders, Emul redrock, the Frostlands pale shale, Alethkar and the eastern hills
   rockbuds and shalebark fans; on the Shattered Plains, shalebark plateaus carry fans and mounds and the chasms hang
   with chasmvine. Keep each feature step in one order across biomes (Minecraft refuses a cycle).
+- **Regions designed from canon** (2026-12-15, Aaron's standing loop): one doc per region in
+  `docs/plans/roshar-regions/` (canon vs guesses, blocks, features, the canon review), one branch each, checked by
+  `gametest/RegionTests`. Done: the Purelake (lakebed stone, gnarlroot trees in the shallows, ribbonfrond, stagm,
+  pebbles, drain holes; clear pale water, one block deep).
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
   every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
   `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.

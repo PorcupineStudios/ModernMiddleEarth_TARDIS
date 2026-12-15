@@ -9,3 +9,8 @@ are under the same licence as their source, and every one is credited in the mod
 |---|---|---|---|
 | `minetest_game/` | Minetest Game, `mods/default/textures` (https://github.com/minetest/minetest_game) | CC BY-SA 3.0; authors per file in `CREDITS.md` | 9e895af6 (2026-10-30) |
 | `pixel_perfection_ce/` | Pixel Perfection Community Edition (https://github.com/Athemis/PixelPerfectionCE), by XSSheep and contributors | CC BY-SA 4.0 (`LICENSE.md`) | 28e38cab (2021-12-20) |
+
+3D models adapted into block models: `models/` (its README lists them; all CC0 so far).
+
+Added for the Purelake (2026-12-15), from Pixel Perfection CE at 28e38cab: `diorite.png`, `jungle_log.png`,
+`jungle_log_top.png`, `jungle_leaves.png`, `kelp_plant.png`.

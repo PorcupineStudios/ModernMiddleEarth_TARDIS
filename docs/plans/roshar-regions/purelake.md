@@ -1,0 +1,69 @@
+# The Purelake (first pass 2026-12-15)
+
+Biomes: `purelake` (the water) and `purelake_shores` (the land round it). Map: south-central Roshar. The bed is one
+block under the water (calf-deep, the usual depth), two in broad shallow hollows, deeper only in drain holes
+(`roshar_globe_gen.py`, after the canon review).
+
+## Canon (paraphrased)
+- An immense, glass-clear lake, the largest inland water on Roshar, hundreds of miles wide. Never more than about six
+  feet deep, mostly calf-deep, and warm; it only turns cold in highstorms (TWoK Interlude I-1, Ishikk; WoR 81, Zahel).
+- The bed is only occasionally rocky or uneven and easy to walk; the water drains into pits and holes when a storm
+  comes, and people shove their rafts into crevices between ridges of stone to shelter (TWoK I-1). The bed has many
+  holes and furrows (Oathbringer 92).
+- The tides are irregular; when the water drops, cottages sometimes drain (TWoK I-1).
+- Highstorms are weaker here than in the east (TWoK I-1).
+- Gnarled trees stand out of the shallows, roots gripping the holes and furrows of the bed; rock outcrops break the
+  surface near the coast, the open lake further in is placid and empty (Oathbringer 92, Szeth).
+- Full of tiny fish (kolgril, said to ease aching joints, and the elusive stumpy cort among them), colourful cremlings,
+  and eel-like riverspren; schools of fish scatter from a walker (TWoK I-1; OB 92). Sanderson has likened its fish to
+  the aviar of *Sixth of the Dusk*.
+- Purelakers live in villages (Fu Abra, Fu Ralis, Fu Namir, Fu Albast, Fu Moorin), in cottages whose floors sit under a
+  few inches of water, with tables raised above it; they walk the lake in lake sandals, keep fish traps, and worship
+  Nu Ralik in holy grottos (TWoK I-1).
+- A Skybreaker fortress stands near the Purelake (Oathbringer).
+
+## Guesses (not in canon)
+- **Stagm** is canon as a brownish tuber growing in puddles (TWoK 54); growing in the Purelake's shallows is a guess.
+- **Lakebed stone**: the bed's rock, pale and warm grey, worn smooth; gravel in the furrows and silt of fresh crem in
+  patches. Also the rock of the shores, so the lake and its shores read as one country.
+- **Gnarlroot** (the gnarled trees, unnamed in canon): a short crooked trunk of grey, stony bark that branches, standing
+  on a skirt of roots reaching through the water into the holes of the bed, with a small crown of muted sea-green
+  fronds. Sparse on the open lake, a few on the shores.
+- **Ribbonfrond**: rust-amber ribbons swaying under water from the rock. Most Rosharan plants pull in when touched;
+  this one is a flat ribbon (retracting is not built).
+- **Lakebed pebbles**: pale stones lying on the bed.
+- **Drain holes**: small shafts 3-7 blocks deep into the bed, the "pits and holes" the lake drains into. Kept as water
+  for now (draining in storms is not built).
+- Shores: lakebed stone with crem and stonegrass, sparse rockbuds, vinebuds, gnarlroots, stagm, low boulders.
+- Water colour pale turquoise, with a light underwater fog so it reads as clear.
+- Storm shelter value 0.7 on the lake, 0.8 on the shores (weather/roshar.json `shelter`): storms hit softer than in
+  the east, as canon says, but still kill in the open.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `lakebed_stone` | stone | Pixel Perfection CE `diorite`, recoloured |
+| `gnarlroot_log` | log | Pixel Perfection CE `jungle_log` and `jungle_log_top`, recoloured |
+| `gnarlroot_fronds` | leaves | Pixel Perfection CE `jungle_leaves`, recoloured |
+| `ribbonfrond` | under-water plant | Pixel Perfection CE `kelp_plant` (first frame), recoloured |
+| `stagm` | waterloggable tuber | the CC0 "Potato" model by Paulo Moisés, voxelized and recoloured |
+| `lakebed_pebbles` | waterloggable pebbles | `Pebble_2a` from Asset Quest's CC0 Free Lowpoly Pond Kit, voxelized and recoloured |
+
+## Features
+Lake: drain holes and outcrops (local step); gnarlroots, stagm, ribbonfrond, pebbles (vegetation step). Shores: low
+boulders; rockbuds, gnarlroots, stagm, vinebuds. Tropical fish stand in for the lake's tiny fish until its own creatures
+are made.
+
+## Not built yet
+Purelaker villages (cottages with flooded floors, raised tables, fish traps, holy grottos in the rock ridges), rafts,
+the Skybreaker fortress, cremlings, kolgril and stumpy cort, riverspren, irregular tides, storms draining the lake into
+its holes, ribbonfrond retracting.
+
+## Canon review (2026-12-15)
+A separate reviewer checked this design against the Fandom wiki (The Purelake, Ishikk, Kolgril, Flora of Roshar,
+Cremling, Holy grotto, Highstorm, Selay, the Interlude I-1 summary). No conflicts in the guesses; "gnarlroot" and
+"ribbonfrond" are not canon names. Fixed for it: the lake was up to three blocks deep (canon: never over about six
+feet, mostly calf-deep), now one block with two in hollows; the water was too tinted for "perfectly transparent", now
+fainter with a lighter fog and less crem on the bed; citations corrected (holes and furrows are Oathbringer 92; stagm's
+Purelake home is a guess; no source for sleeping on rafts, dropped); villages, tides, fish traps, grottos, the
+stumpy cort and the Skybreaker fortress added above for later.

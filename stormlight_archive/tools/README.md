@@ -1,6 +1,7 @@
 # Map pipeline
 
-Three scripts, run in order. Python 3 with numpy, scipy and Pillow.
+Three scripts, run in order. Python 3 with numpy, scipy, Pillow, and trimesh with rtree (for `mesh_to_block.py`,
+which the export runs to turn the free 3D models in `third_party/models/` into block models).
 
 ```
 curl -o locations.json https://raw.githubusercontent.com/jofwu/roshar-map/master/src/store/locations.json

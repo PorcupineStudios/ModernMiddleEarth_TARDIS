@@ -1,0 +1,106 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "stormlight_archive:gnarlroot_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "trunk_placer": {
+      "type": "minecraft:upwards_branching_trunk_placer",
+      "base_height": 2,
+      "height_rand_a": 1,
+      "height_rand_b": 3,
+      "extra_branch_steps": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
+      },
+      "place_branch_per_log_probability": 0.45,
+      "extra_branch_length": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 1
+      },
+      "can_grow_through": [
+        "stormlight_archive:gnarlroot_log",
+        "stormlight_archive:gnarlroot_fronds",
+        "minecraft:water"
+      ]
+    },
+    "foliage_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "stormlight_archive:gnarlroot_fronds",
+        "Properties": {
+          "persistent": "false",
+          "distance": "1",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "foliage_placer": {
+      "type": "minecraft:random_spread_foliage_placer",
+      "radius": 2,
+      "offset": 0,
+      "foliage_height": 2,
+      "leaf_placement_attempts": 40
+    },
+    "root_placer": {
+      "type": "minecraft:mangrove_root_placer",
+      "trunk_offset_y": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      },
+      "root_provider": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "stormlight_archive:gnarlroot_log",
+          "Properties": {
+            "axis": "y"
+          }
+        }
+      },
+      "mangrove_root_placement": {
+        "can_grow_through": [
+          "stormlight_archive:gnarlroot_log",
+          "minecraft:water",
+          "stormlight_archive:ribbonfrond"
+        ],
+        "muddy_roots_in": [],
+        "muddy_roots_provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "stormlight_archive:gnarlroot_log",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        "max_root_width": 6,
+        "max_root_length": 9,
+        "random_skew_chance": 0.3
+      }
+    },
+    "dirt_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "stormlight_archive:lakebed_stone"
+      }
+    },
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 0,
+      "upper_size": 1
+    },
+    "decorators": [],
+    "ignore_vines": true,
+    "force_dirt": false
+  }
+}

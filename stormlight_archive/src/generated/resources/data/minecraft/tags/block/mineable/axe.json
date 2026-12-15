@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "stormlight_archive:prickletac_stem"
+    "stormlight_archive:prickletac_stem",
+    "stormlight_archive:gnarlroot_log"
   ]
 }

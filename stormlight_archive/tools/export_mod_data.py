@@ -47,7 +47,7 @@ GROUND = {
     "iri_plains": ("smooth_sandstone", 0.45, 0.2, None), "rira_woods": ("stone", 0.3, 0.3, None),
     "babatharnam_jungle": ("stone", 0.3, 0.45, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
     "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
-    "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": ("stone", 0.2, 0.6, None),
+    "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": (f"{NS}:lakebed_stone", 0.25, 0.45, None),
     "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
     "hexi_highlands": ("granite", 0.15, 0.2, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
     "urithiru_foothills": ("stone", 0.05, 0.05, None), "jah_keved": ("andesite", 0.4, 0.25, None),
@@ -59,7 +59,9 @@ GROUND = {
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": ("stone", 0, 0, "snow"), "reshi_isles": ("stone", 0.4, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
-    "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"), "purelake": ("stone", 0, 0, "sea"),
+    "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"),
+    # the Purelake's bed: pale rock, gravel furrows, silt of fresh crem (docs/plans/roshar-regions/purelake.md)
+    "purelake": (f"{NS}:lakebed_stone", 0, 0.08, "lakebed"),
     "pack_ice": ("stone", 0, 0, "sea"), "polar_ice_sheet": ("packed_ice", 0, 0, "ice"),
     # the Shattered Plains (placed by world/ShatteredPlains.java, not painted on the map)
     "shattered_plains_chasm": ("tuff", 0, 0, "chasm"),
@@ -136,12 +138,18 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                           "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:packed_mud"}}},
                          {"type": "minecraft:block", "result_state": {"Name": "minecraft:mud"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": crem_block}}
+        elif special == "lakebed":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch", "min_threshold": round(norm.inv_cdf(0.82), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary", "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}},
+                         {"type": "minecraft:block", "result_state": rock_state}]
         elif special == "sea":
             floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": 0.0, "max_threshold": 1e9},
                           "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}},
                          {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:sandstone"}}
-        if special not in ("soil", "ice", "sea", "chasm"):
+        if special not in ("soil", "ice", "sea", "chasm", "lakebed"):
             if biome in PLAINS_PATCH:
                 patch_rock, share = PLAINS_PATCH[biome]
                 floor_seq.append({"type": "minecraft:condition",
@@ -215,7 +223,7 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
                                   "shattered_plains_crem_crust", "shattered_plains_shalebark")}
 
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
-               features=None, creatures=None):
+               features=None, creatures=None, water_creatures=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -223,8 +231,10 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
     if grass:
         eff["grass_color"] = to_int(grass); eff["foliage_color"] = to_int(grass)
     return {"has_precipitation": precip, "temperature": temp, "downfall": down, "effects": eff,
-            "spawners": {"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
-                                      for t, w, a, b in (creatures or [])]} if creatures else {}, "spawn_costs": {}, "carvers": {}, "features": features or []}
+            "spawners": {**({"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                         for t, w, a, b in creatures]} if creatures else {}),
+                         **({"water_ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                               for t, w, a, b in water_creatures]} if water_creatures else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
 # ------------------------------------------------------------------ the map files
 mapdir = os.path.join(DATA, "map")
@@ -435,6 +445,73 @@ F = {
         "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
         "prioritize_tip": False}}, on_surface(6)),
 }
+# ------------------------------------------------------------------ the Purelake (docs/plans/roshar-regions/purelake.md)
+# Mid-calf deep, glass-clear and warm; a rocky bed with holes and furrows it drains into in storms; rock outcrops near the
+# shores; gnarled trees standing in the shallows with their roots in the holes; stagm tubers in the shallows.
+LAKEBED = f"{NS}:lakebed_stone"
+WATER_HERE = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "fluids": "minecraft:water"}}
+on_floor = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]
+rare_floor = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                             {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]
+def water_patch(block_provider, tries, spread, survive_state):
+    """Like patch(), but into water on a solid bed (the block is waterlogged or lives in water)."""
+    return {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": spread, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": block_provider}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+            {"type": "minecraft:would_survive", "state": survive_state},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}}
+def gnarlroot(trunk_extra, root_len):
+    """A gnarlroot: a short crooked trunk that branches, on a skirt of roots reaching down through the water into
+    the bed (vanilla's mangrove placers, with our blocks; the roots are the log itself)."""
+    log = state(f"{NS}:gnarlroot_log", {"axis": "y"})
+    return {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(log),
+        "trunk_placer": {"type": "minecraft:upwards_branching_trunk_placer", "base_height": 2, "height_rand_a": 1,
+                         "height_rand_b": trunk_extra, "extra_branch_steps": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3},
+                         "place_branch_per_log_probability": 0.45,
+                         "extra_branch_length": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
+                         "can_grow_through": [f"{NS}:gnarlroot_log", f"{NS}:gnarlroot_fronds", "minecraft:water"]},
+        "foliage_provider": simple(state(f"{NS}:gnarlroot_fronds", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+        "foliage_placer": {"type": "minecraft:random_spread_foliage_placer", "radius": 2, "offset": 0, "foliage_height": 2,
+                           "leaf_placement_attempts": 40},
+        "root_placer": {"type": "minecraft:mangrove_root_placer",
+                        "trunk_offset_y": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
+                        "root_provider": simple(log),
+                        "mangrove_root_placement": {"can_grow_through": [f"{NS}:gnarlroot_log", "minecraft:water", f"{NS}:ribbonfrond"],
+                                                    "muddy_roots_in": [], "muddy_roots_provider": simple(log),
+                                                    "max_root_width": 6, "max_root_length": root_len, "random_skew_chance": 0.3}},
+        "dirt_provider": simple(state(LAKEBED)),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}}
+STAGM = state(f"{NS}:stagm", {"waterlogged": "true"})
+F.update({
+    # drain holes: little shafts down into the bed, a few blocks deep, full of water
+    "drainholes": feature("drainholes", {"type": "minecraft:random_patch", "config": {"tries": 5, "xz_spread": 1, "y_spread": 0, "feature": {
+        "feature": {"type": "minecraft:block_column", "config": {
+            "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7},
+                        "provider": simple(state("minecraft:water", {"level": "0"}))}],
+            "direction": "down", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": [LAKEBED, "minecraft:gravel", f"{NS}:crem"]},
+            "prioritize_tip": False}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "offset": [0, 1, 0], "fluids": "minecraft:water"}}]}}},
+        rare_floor(2) + [WATER_HERE, {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}]),
+    # rock outcrops breaking the surface (more by the shores in the books; here spread thin over the whole lake)
+    "lake_outcrops": feature("lake_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_floor(7) + [WATER_HERE]),
+    "gnarlroot_shallows": feature("gnarlroot_shallows", gnarlroot(3, 9), rare_floor(5) + [WATER_HERE]),
+    "gnarlroot_shore": feature("gnarlroot_shore", gnarlroot(2, 5), rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "stagm_shallows": feature("stagm_shallows", water_patch(simple(STAGM), 12, 3, STAGM), on_floor(1)),
+    "stagm_shore": feature("stagm_shore", patch(simple(state(f"{NS}:stagm", {"waterlogged": "false"})), 6, 3, state(f"{NS}:stagm")), rare_surface(4)),
+    "ribbonfrond": feature("ribbonfrond", water_patch(simple(state(f"{NS}:ribbonfrond")), 24, 4, state(f"{NS}:ribbonfrond")), on_floor(3)),
+    "lakebed_pebbles": feature("lakebed_pebbles", water_patch(simple(state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), 8, 4,
+                                                              state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), on_floor(2)),
+    "lake_boulders": feature("lake_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_surface(10)),
+})
+# the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
+PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
+REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK}
+WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
+
 def steps(lakes=(), local=(), veg=()):
     out = [[] for _ in range(11)]
     out[1] = list(lakes); out[3] = list(local); out[9] = list(veg)
@@ -455,6 +532,11 @@ PLAINS_FEATURES = {
     "makabak_plains": steps(veg=[F["azish_scrub"]]),
     "emul_rocklands": steps(local=[F["redrock_boulders"]], veg=[F["azish_scrub"]]),
     "frostlands": steps(local=[F["shale_boulders"]], veg=[F["rockbuds_sparse"]]),
+    # the Purelake (keep these in this order wherever they appear)
+    "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
+                      veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"]]),
+    "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
+                                                              F["vinebuds_sparse"]]),
 }
 def with_stonegrass(b):
     """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
@@ -474,11 +556,13 @@ for c, b in meta["biomes"].items():
     t, dwn = CLIMATE.get(b, (0.6, 0.4))
     grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
     plains = b in PLAINS        # the painted plains biome takes the plains' palette, like the kinds placed on it
+    look = REGION_LOOK.get(b, {})
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, rgb, PLAINS_SKY if plains else SKY_R, PLAINS_FOG if plains else FOG_R,
-                     water=PLAINS_WATER if plains else (63, 118, 228), water_fog=PLAINS_WATER_FOG if plains else (5, 5, 51),
-                     precip=t < 1.1, grass=PLAINS_GRASS if plains else grass, features=with_stonegrass(b),
-                     creatures=CREATURES.get(b)))
+          biome_json(t, dwn, rgb, look.get("sky", PLAINS_SKY if plains else SKY_R), look.get("fog", PLAINS_FOG if plains else FOG_R),
+                     water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
+                     water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
+                     precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
+                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -816,6 +900,13 @@ RAMPS = {
     "sb_rose": [(98, 74, 80), (150, 114, 120), (198, 164, 168)],
     "sb_teal": [(70, 86, 84), (112, 130, 124), (162, 178, 168)],
     "sb_bleached": [(150, 138, 126), (198, 188, 174), (234, 226, 212)],
+    # the Purelake: pale warm lakebed rock, grey stony bark, muted sea-green fronds, rust-amber ribbons in the water
+    "lakebed": [(126, 126, 112), (176, 174, 156), (216, 212, 192)],
+    "gnarlroot": [(66, 64, 56), (106, 102, 88), (146, 140, 120)],
+    "gnarl_fronds": [(46, 80, 70), (80, 122, 100), (128, 164, 124)],
+    "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
+    "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
+    "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
 }
 MT, PPCE = "minetest_game", "pixel_perfection_ce"
 # block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
@@ -843,6 +934,23 @@ THIRD_PARTY = {
     "chasmvine": (PPCE, "weeping_vines_plant", dict(hue=0.30, sat=0.7, val=0.9), "cross"),
     "sphere_lamp": (PPCE, "sea_lantern", dict(hue=0.06, sat=1.6, val=1.0), "cube"),
     "shadesmar_glass": (MT, "default_obsidian_glass", dict(), "glass"),
+    # the Purelake (kinds: log = side, with <name>_top as its ends; texture = a texture only; leaves; water_cross)
+    "lakebed_stone": (PPCE, "diorite", dict(ramp="lakebed", contrast=0.8), "cube"),
+    "gnarlroot_log": (PPCE, "jungle_log", dict(ramp="gnarlroot", contrast=1.1), "log"),
+    "gnarlroot_log_top": (PPCE, "jungle_log_top", dict(ramp="gnarlroot"), "texture"),
+    "gnarlroot_fronds": (PPCE, "jungle_leaves", dict(ramp="gnarl_fronds", contrast=1.1), "leaves"),
+    "ribbonfrond": (PPCE, "kelp_plant", dict(ramp="ribbonfrond"), "water_cross"),
+}
+# blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
+# texture, conversion settings, source, author and licence)
+MESH_BLOCKS = {
+    "stagm": ("potato_paulo_moises/potato.obj", "potato_paulo_moises/potato_texture.png",
+              dict(box=(2, 0, 2, 14, 6, 14), voxel=1, colours=5, ramp="stagm", rot_x=90),
+              "Potato, https://opengameart.org/content/potato", "Paulo Moisés (CC0)"),
+    "lakebed_pebbles": ("assetquest_pond_kit/Pebble_2a.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                        dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="lake_pebble"),
+                        "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                        "Asset Quest, www.assetquest.dev (CC0)"),
 }
 
 def _ramp(rgb, alpha, ramp, contrast=1.0):
@@ -906,10 +1014,22 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
         where = f"Pixel Perfection CE `{file}.png`"
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+# blocks adapted from free 3D models (tools/mesh_to_block.py; models in tools/third_party/models/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mesh_to_block
+mesh_credits = []
+for name, (obj, mtex, conv, where, who) in MESH_BLOCKS.items():
+    conv = dict(conv); conv["ramp"] = RAMPS[conv["ramp"]]
+    boxes, cols, grid = mesh_to_block.convert(os.path.join(TP, "models", obj), texture=os.path.join(TP, "models", mtex), **conv)
+    mesh_to_block.write_block(os.path.join(ASSETS, "models", "block"), tex, name, NS, boxes, cols, grid, conv["voxel"])
+    mesh_credits.append(f"| `{NS}:{name}` | {where} (`{os.path.basename(obj)}`) | {who} |")
 credits += ["", "Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, "
             "https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE "
             "(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, "
-            "saturation and brightness adjusted), and the first frame only of animated textures.", ""]
+            "saturation and brightness adjusted), and the first frame only of animated textures.", "",
+            "## Block models adapted from free 3D models", "",
+            "Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to_block.py`.", "",
+            "| Block | Source | Author and licence |", "|---|---|---|", *mesh_credits, ""]
 with open(os.path.join(ASSETS, "credits.md"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(credits))
 
@@ -1081,26 +1201,50 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         model(name, {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
                      "textures": {"all": f"{NS}:block/{name}"}})
         item(name)
+    elif kind == "texture":
+        continue
+    elif kind == "log":
+        model(name, {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/{name}", "end": f"{NS}:block/{name}_top"}})
+        model(name + "_horizontal", {"parent": "minecraft:block/cube_column_horizontal",
+                                     "textures": {"side": f"{NS}:block/{name}", "end": f"{NS}:block/{name}_top"}})
+        item(name)
+        state(name, {"axis=y": {"model": f"{NS}:block/{name}"},
+                     "axis=z": {"model": f"{NS}:block/{name}_horizontal", "x": 90},
+                     "axis=x": {"model": f"{NS}:block/{name}_horizontal", "x": 90, "y": 90}})
+        continue
+    elif kind == "leaves":
+        model(name, {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
+                     "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
     else:
         model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
                      "textures": {"cross": f"{NS}:block/{name}"}})
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+for name in MESH_BLOCKS:
+    model_path = f"{NS}:block/{name}"
+    state(name, {"": {"model": model_path}})
+    item(name)
 STONE_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cube" and n != "sphere_lamp"]
 PLANT_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cross"]
+LOGS = [n for n, v in THIRD_PARTY.items() if v[3] == "log"]
+LEAVES = [n for n, v in THIRD_PARTY.items() if v[3] == "leaves"]
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "item", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "leaves.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
       {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
                                     + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
-      {"replace": False, "values": [f"{NS}:prickletac_stem"]})
+      {"replace": False, "values": [f"{NS}:prickletac_stem"] + [f"{NS}:{n}" for n in LOGS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
-      {"replace": False, "values": [f"{NS}:prickletac_spines"]})
+      {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
       {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
-      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale"]})
+      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone"]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
@@ -1126,16 +1270,22 @@ write(os.path.join(DATA, "loot_table", "blocks", "vinebud.json"), {"type": "mine
         {"condition": "minecraft:block_state_property", "block": f"{NS}:vinebud", "properties": {"half": "lower"}},
         {"condition": "minecraft:survives_explosion"}]}]})
 # loot: each drops itself (glass only with silk touch, like vanilla glass; plants only with shears or silk touch)
+for name in MESH_BLOCKS:
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+lang.update({f"block.{NS}.{n}": n.replace("_", " ").title() for n in MESH_BLOCKS})
 for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    if kind == "texture":
+        continue
     entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
-    if kind in ("glass", "cross"):
+    if kind in ("glass", "cross", "leaves", "water_cross"):
         entry["conditions"] = [{"condition": "minecraft:any_of", "terms": [
             {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
             {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
                 {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n in THIRD_PARTY})
+lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
 # ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)
 # Dark rounded plates with pale fringed rims, like bracket fungus on the rock.
 # Wild colours stay muted (the bright reds and blues are garden kinds); each kind keeps its hue in the rim and ribs.

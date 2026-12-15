@@ -27,5 +27,19 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:chasmvine` | Pixel Perfection CE `weeping_vines_plant.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sphere_lamp` | Pixel Perfection CE `sea_lantern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:shadesmar_glass` | Minetest Game `default_obsidian_glass.png` | PilzAdam (CC BY-SA 3.0) |
+| `stormlight_archive:lakebed_stone` | Pixel Perfection CE `diorite.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:gnarlroot_log` | Pixel Perfection CE `jungle_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:gnarlroot_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:gnarlroot_fronds` | Pixel Perfection CE `jungle_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:ribbonfrond` | Pixel Perfection CE `kelp_plant.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
+
+## Block models adapted from free 3D models
+
+Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to_block.py`.
+
+| Block | Source | Author and licence |
+|---|---|---|
+| `stormlight_archive:stagm` | Potato, https://opengameart.org/content/potato (`potato.obj`) | Paulo Moisés (CC0) |
+| `stormlight_archive:lakebed_pebbles` | Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit (`Pebble_2a.obj`) | Asset Quest, www.assetquest.dev (CC0) |
