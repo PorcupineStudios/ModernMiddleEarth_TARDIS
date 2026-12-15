@@ -27,3 +27,4 @@ Added for Rira (2026-12-15), same commit: `birch_log.png`, `birch_log_top.png`, 
 Added for Babatharnam (2026-12-15), same commit: `stripped_jungle_log.png`, `stripped_jungle_log_top.png`.
 Added for Iri (2026-12-15), same commit: `grass.png`, `seagrass.png`.
 Added for Natanatan (2026-12-15), same commit: `dark_oak_log1.png`, `acacia_leaves1.png`.
+Added for the Storm Barrens (2026-12-15), same commit: `crimson_roots.png`.

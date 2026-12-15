@@ -54,6 +54,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:fingermoss` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frillbloom` | Pixel Perfection CE `fern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dripgrass` | Pixel Perfection CE `seagrass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:stonebiter` | Pixel Perfection CE `crimson_roots.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stormbent_log` | Pixel Perfection CE `dark_oak_log1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stormbent_log_top` | Pixel Perfection CE `dark_oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

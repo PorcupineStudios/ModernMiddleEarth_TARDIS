@@ -1,0 +1,20 @@
+# The Storm Barrens (docs/plans/roshar-regions/stormbarrens.md): storm ridges, stonebiters.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s 11571 200 -6912
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 0 12
+wait 400
+shot stormbarrens
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot stormbarrens_back
+/tp @s 11571 200 -6312
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot stormbarrens_high
+quit

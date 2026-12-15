@@ -56,7 +56,7 @@ GROUND = {
     "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0.1, 0.1, None),
     "herdaz_crags": ("granite", 0.4, 0.1, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
-    "storm_barrens": ("smooth_basalt", 0, 0.08, None), "natanatan": ("tuff", 0.1, 0.2, None),
+    "storm_barrens": ("smooth_basalt", 0, 0.04, None), "natanatan": ("tuff", 0.1, 0.2, None),
     "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": (f"{NS}:thaylen_marble", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
@@ -697,6 +697,25 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ the Storm Barrens (docs/plans/roshar-regions/stormbarrens.md)
+# The easternmost coast of old Natanatan facing the Origin, where the storms are fiercest (canon): soil stripped to bare
+# dark rock (basalt, a guess kept muted; Natanatan's granite boulders carry the Granite Kingdom), wind-carved ridges with blunt heads east and tails west (our storm_ridge feature), spindly pillars, and only
+# scattered clusters of stonebiters (our name for the deep crimson rockbuds that eat stone, TWoK 46).
+STONEBITER = state(f"{NS}:stonebiter")
+F.update({
+    "storm_ridges": feature("storm_ridges", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:smooth_basalt"), "min_length": 12, "max_length": 30, "min_height": 3, "max_height": 7,
+        "max_half_width": 3}}, rare_surface(2)),
+    "stonebiters": feature("stonebiters", patch(simple(STONEBITER), 8, 2, STONEBITER), rare_surface(3)),
+    # spindly stone pillars (canon: the storms wear the far east into small plateaus and spindly pillars)
+    "storm_pillars": feature("storm_pillars", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 10}, "provider": simple(state("minecraft:smooth_basalt"))},
+                   {"height": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 2}, "provider": simple(state("minecraft:polished_blackstone_wall"))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:crem_layer"]},
+        "prioritize_tip": True}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+BARRENS_LOOK = {"grass": (120, 120, 104), "fog": (150, 156, 168), "sky": (110, 128, 156), "water": (40, 64, 96), "water_fog": (16, 30, 46)}
+
 # ------------------------------------------------------------------ Natanatan (docs/plans/roshar-regions/natanatan.md)
 # The fallen kingdom nearest the Origin, where the storms hit first: desolate plains and overgrown forests (canon), no
 # people. Stormbent trees (a guess, our leaning_tree feature) grow thick in old overgrown stands, low trunks stepping
@@ -839,7 +858,7 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
-               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK}
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -859,6 +878,7 @@ PLAINS_FEATURES = {
                            F["markel_trees"], F["snarlbrush_thickets"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
+    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"]]),
@@ -1289,6 +1309,7 @@ RAMPS = {
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
     "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "stonebiter": [(56, 18, 22), (106, 36, 42), (150, 72, 74)],
     "stormbent": [(58, 52, 46), (102, 92, 80), (148, 136, 118)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
     "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
@@ -1374,6 +1395,7 @@ THIRD_PARTY = {
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
     "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    "stonebiter": (PPCE, "crimson_roots", dict(ramp="stonebiter", contrast=1.1), "cross"),
     "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
     "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

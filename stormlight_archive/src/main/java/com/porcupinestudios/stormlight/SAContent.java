@@ -254,6 +254,10 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> STORMBENT_LEAVES =
             BLOCKS.registerBlock("stormbent_leaves", net.minecraft.world.level.block.LeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    /** The Storm Barrens (docs/plans/roshar-regions/stormbarrens.md): stonebiters, crimson rockbuds that eat stone. */
+    public static final DeferredBlock<RockPlantBlock> STONEBITER = BLOCKS.registerBlock("stonebiter", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -301,6 +305,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
+        ITEMS.registerSimpleBlockItem(STONEBITER);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

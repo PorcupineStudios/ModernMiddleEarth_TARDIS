@@ -27,6 +27,7 @@ public final class SAWorldgen {
         FEATURES.register("hinge_tree", HingeTreeFeature::new);
         FEATURES.register("greatshell_remains", GreatshellRemainsFeature::new);
         FEATURES.register("leaning_tree", LeaningTreeFeature::new);
+        FEATURES.register("storm_ridge", StormRidgeFeature::new);
     }
 
     private SAWorldgen() {

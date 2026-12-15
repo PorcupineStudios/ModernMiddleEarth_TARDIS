@@ -438,4 +438,26 @@ public final class RegionTests {
         final boolean t = tree;
         helper.succeedIf(() -> helper.assertTrue(t && west > east, "the crown streams west (" + west + " west, " + east + " east)"));
     }
+
+    /** The Storm Barrens: a storm ridge rises highest at its eastern head and tapers west; stonebiters grow. */
+    @GameTest(template = "empty", batch = "regions_stormbarrens", timeoutTicks = 200)
+    public static void stormBarrensFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-15, -4, -15), ground.offset(15, 14, 15))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        BlockPos head = ground.offset(12, 1, 0);
+        boolean ridge = place(level, "storm_ridges", head, 3400);
+        for (int i = 0; i < 3; i++) {
+            place(level, "stonebiters", ground.offset(0, 1, 10), 3500 + i);
+        }
+        int nearHead = count(level, head, 1, p -> p.getY() > ground.getY() + 2 && level.getBlockState(p).is(Blocks.SMOOTH_BASALT));
+        int nearTail = count(level, head.offset(-11, 0, 0), 1, p -> p.getY() > ground.getY() + 2 && level.getBlockState(p).is(Blocks.SMOOTH_BASALT));
+        int biters = count(level, ground, 15, p -> level.getBlockState(p).is(SAContent.STONEBITER.get()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(ridge && nearHead > nearTail, "the ridge is high at its head and low at its tail (" + nearHead + " vs " + nearTail + ")");
+            helper.assertTrue(biters > 0, "stonebiters grow (" + biters + ")");
+        });
+    }
 }
