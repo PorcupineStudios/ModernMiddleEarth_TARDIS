@@ -460,4 +460,20 @@ public final class RegionTests {
             helper.assertTrue(biters > 0, "stonebiters grow (" + biters + ")");
         });
     }
+
+    /** Urithiru: deep snow drifts lie on the peaks' rock. */
+    @GameTest(template = "empty", batch = "regions_urithiru", timeoutTicks = 200)
+    public static void urithiruFeaturesGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.CALCITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "deep_snow", ground.above(), 3600 + i);
+        }
+        int deep = count(level, ground, 10, p -> level.getBlockState(p).is(Blocks.SNOW)
+                && level.getBlockState(p).getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) >= 2);
+        helper.succeedIf(() -> helper.assertTrue(deep >= 10, "deep snow drifts (" + deep + ")"));
+    }
 }

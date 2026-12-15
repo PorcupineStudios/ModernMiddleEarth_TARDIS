@@ -1,0 +1,20 @@
+# Urithiru (docs/plans/roshar-regions/urithiru.md): strata pillars on the snowy peaks and the foothills.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -36045 230 12544
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~4 ~ 40 15
+wait 400
+shot urithiru_peaks
+/tp @s -35213 200 15360
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot urithiru_foothills
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot urithiru_foothills_back
+quit

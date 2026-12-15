@@ -114,6 +114,12 @@ public final class SAContent {
         stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
         stone("veden_marble", MapColor.TERRACOTTA_WHITE, 1.6f);
         stone("dead_carapace", MapColor.TERRACOTTA_WHITE, 1.4f);
+        // Urithiru's strata (docs/plans/roshar-regions/urithiru.md): smooth, hard, too hard to scratch with a knife
+        stone("strata_brown", MapColor.TERRACOTTA_BROWN, 2.2f);
+        stone("strata_yellow", MapColor.TERRACOTTA_YELLOW, 2.2f);
+        stone("strata_red", MapColor.TERRACOTTA_RED, 2.2f);
+        stone("strata_orange", MapColor.TERRACOTTA_ORANGE, 2.2f);
+        stone("strata_emerald", MapColor.EMERALD, 2.2f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)

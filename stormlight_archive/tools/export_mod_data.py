@@ -697,6 +697,18 @@ F.update({
         rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 
+# ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
+# The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
+# life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
+# the tower's carved walls, not the mountains' rock: the strata blocks exist for building the tower and are not placed in
+# the wild.
+STRATA = ["brown", "yellow", "red", "orange", "emerald"]
+F.update({
+    "deep_snow": feature("deep_snow", patch(weighted([(state("minecraft:snow", {"layers": str(n)}), w) for n, w in ((2, 3), (3, 3), (4, 2), (5, 1), (6, 1))]),
+                                            48, 6, state("minecraft:snow", {"layers": "1"})), on_surface(3)),
+})
+URITHIRU_LOOK = {"sky": (120, 156, 214), "fog": (214, 222, 236)}
+
 # ------------------------------------------------------------------ the Storm Barrens (docs/plans/roshar-regions/stormbarrens.md)
 # The easternmost coast of old Natanatan facing the Origin, where the storms are fiercest (canon): soil stripped to bare
 # dark rock (basalt, a guess kept muted; Natanatan's granite boulders carry the Granite Kingdom), wind-carved ridges with blunt heads east and tails west (our storm_ridge feature), spindly pillars, and only
@@ -858,7 +870,8 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
                "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
                "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
-               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK}
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
+               "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
 
 def steps(lakes=(), local=(), veg=()):
@@ -878,6 +891,8 @@ PLAINS_FEATURES = {
                            F["markel_trees"], F["snarlbrush_thickets"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
+    "urithiru_peaks": steps(veg=[F["deep_snow"]]),
+    "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
@@ -1309,6 +1324,11 @@ RAMPS = {
     # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
     # fronds, coral-orange tidecups
     "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "strata_brown": [(78, 58, 42), (120, 92, 66), (158, 128, 96)],
+    "strata_yellow": [(130, 104, 44), (190, 160, 76), (226, 204, 124)],
+    "strata_red": [(96, 38, 30), (146, 64, 50), (186, 104, 84)],
+    "strata_orange": [(132, 70, 30), (190, 112, 54), (228, 160, 98)],
+    "strata_emerald": [(24, 78, 56), (40, 128, 90), (96, 180, 136)],
     "stonebiter": [(56, 18, 22), (106, 36, 42), (150, 72, 74)],
     "stormbent": [(58, 52, 46), (102, 92, 80), (148, 136, 118)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1395,6 +1415,7 @@ THIRD_PARTY = {
     "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
     "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
     "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    **{f"strata_{c}": (PPCE, "smooth_stone", dict(ramp=f"strata_{c}", contrast=0.9), "cube") for c in STRATA},
     "stonebiter": (PPCE, "crimson_roots", dict(ramp="stonebiter", contrast=1.1), "cross"),
     "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
     "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
@@ -1780,7 +1801,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
-                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"]})
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"] + [f"{NS}:strata_{c}" for c in STRATA]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [

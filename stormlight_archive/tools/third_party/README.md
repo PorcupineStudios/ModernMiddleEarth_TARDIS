@@ -28,3 +28,4 @@ Added for Babatharnam (2026-12-15), same commit: `stripped_jungle_log.png`, `str
 Added for Iri (2026-12-15), same commit: `grass.png`, `seagrass.png`.
 Added for Natanatan (2026-12-15), same commit: `dark_oak_log1.png`, `acacia_leaves1.png`.
 Added for the Storm Barrens (2026-12-15), same commit: `crimson_roots.png`.
+Added for Urithiru (2026-12-15), same commit: `smooth_stone.png`.

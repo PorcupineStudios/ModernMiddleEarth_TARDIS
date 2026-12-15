@@ -9,6 +9,11 @@
     "stormlight_archive:greatshell_carapace",
     "stormlight_archive:thaylen_marble",
     "stormlight_archive:veden_marble",
-    "stormlight_archive:dead_carapace"
+    "stormlight_archive:dead_carapace",
+    "stormlight_archive:strata_brown",
+    "stormlight_archive:strata_yellow",
+    "stormlight_archive:strata_red",
+    "stormlight_archive:strata_orange",
+    "stormlight_archive:strata_emerald"
   ]
 }

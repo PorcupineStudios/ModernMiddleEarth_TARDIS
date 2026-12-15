@@ -39,6 +39,7 @@ features it adds, and ends with the canon review's findings and what was changed
 | [Aimia](aimia.md) | `aimia` | `claude/roshar-region-aimia` (stacked on Iri) | First pass 2026-12-15 |
 | [Natanatan](natanatan.md) | `natanatan` | `claude/roshar-region-natanatan` (stacked on Aimia) | First pass 2026-12-15 |
 | [The Storm Barrens](stormbarrens.md) | `storm_barrens` | `claude/roshar-region-stormbarrens` (stacked on Natanatan) | First pass 2026-12-15 |
+| [The mountains of Ur](urithiru.md) | `urithiru_peaks`, `urithiru_foothills` | `claude/roshar-region-urithiru` (stacked on the Storm Barrens) | First pass 2026-12-15 |
 
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
