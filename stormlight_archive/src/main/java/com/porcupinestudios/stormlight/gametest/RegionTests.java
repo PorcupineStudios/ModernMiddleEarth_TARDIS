@@ -933,4 +933,20 @@ public final class RegionTests {
             helper.assertTrue(grass > 5, "thick grass by the pool (" + grass + ")");
         });
     }
+
+    /** Knobweed sap clears poison; a blackbane leaf poisons whoever eats it. */
+    @GameTest(template = "empty", batch = "regions_herbs", timeoutTicks = 200)
+    public static void knobweedSapHealsAndBlackbanePoisons(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+        pig.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)));
+        level.addFreshEntity(pig);
+        SAContent.BLACKBANE_LEAF.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.BLACKBANE_LEAF.get()), level, pig);
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "blackbane didn't poison");
+        SAContent.KNOBWEED_SAP.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.KNOBWEED_SAP.get()), level, pig);
+        helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "knobweed sap didn't clear the poison");
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "knobweed sap didn't help heal");
+        pig.discard();
+        helper.succeed();
+    }
 }

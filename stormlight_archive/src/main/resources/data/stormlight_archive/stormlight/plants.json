@@ -3,5 +3,9 @@
   "shatter_regrow_chance": 0.05,
   "shatter_spare_sneaking": true,
   "_snarlbrush": "Snarlbrush poured over with water (bucket or water bottle) stays green this many ticks, unless it rains.",
-  "snarlbrush_wet_ticks": 400
+  "snarlbrush_wet_ticks": 400,
+  "_herbs": "Knobweed sap (antiseptic) clears poison and regenerates for this many ticks; blackbane leaf poisons and withers (wither level from 0) for this many ticks.",
+  "knobweed_sap_regen_ticks": 120,
+  "blackbane_ticks": 300,
+  "blackbane_wither_level": 1
 }

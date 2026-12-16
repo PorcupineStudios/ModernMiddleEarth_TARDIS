@@ -14,17 +14,21 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /**
  * Tuning for how Roshar's and Shadesmar's plants behave in play ({@code data/stormlight_archive/stormlight/plants.json},
- * a reload listener): how fast shattered glass plants grow back, whether sneaking spares them, and how long poured water keeps
- * snarlbrush green. (Storm folding is
+ * a reload listener): how fast shattered glass plants grow back, whether sneaking spares them, how long poured water keeps
+ * snarlbrush green, and what knobweed sap and blackbane do to whoever takes them. (Storm folding is
  * in highstorms.json, with the storms.)
  */
-public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSneaking, int snarlbrushWetTicks) {
+public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSneaking, int snarlbrushWetTicks,
+        int sapRegenTicks, int blackbaneTicks, int blackbaneWither) {
     private static volatile PlantSettings settings = of(new JsonObject());
 
     static PlantSettings of(JsonObject o) {
         return new PlantSettings(GsonHelper.getAsDouble(o, "shatter_regrow_chance", 0.05),
                 GsonHelper.getAsBoolean(o, "shatter_spare_sneaking", true),
-                Math.max(1, GsonHelper.getAsInt(o, "snarlbrush_wet_ticks", 400)));
+                Math.max(1, GsonHelper.getAsInt(o, "snarlbrush_wet_ticks", 400)),
+                Math.max(1, GsonHelper.getAsInt(o, "knobweed_sap_regen_ticks", 120)),
+                Math.max(1, GsonHelper.getAsInt(o, "blackbane_ticks", 300)),
+                Math.max(0, GsonHelper.getAsInt(o, "blackbane_wither_level", 1)));
     }
 
     public static PlantSettings get() {
