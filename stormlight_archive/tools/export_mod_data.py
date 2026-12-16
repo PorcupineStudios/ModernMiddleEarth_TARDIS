@@ -1883,6 +1883,8 @@ THIRD_PARTY = {
     "lakefruit": (PPCE, "sweet_berries", dict(ramp="lakefruit", contrast=1.2), "cross"),
     "knobweed_sap": (PPCE, "honey_bottle", dict(hue=0.12, sat=0.6, val=0.9), "texture"),
     "blackbane_leaf": (PPCE, "kelp_item", dict(ramp="blackbane", contrast=1.2), "texture"),
+    "firemoss_pinch": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "texture"),
+    "ridgebark_strip": (PPCE, "dead_bush", dict(ramp="ridgebark", contrast=1.2), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -2384,7 +2386,8 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
 # knobweed and blackbane give their herbs (knobweed sap sometimes, blackbane a leaf or two); the plant itself
 # only with shears or silk touch, as for the other plants
-for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackbane", "blackbane_leaf", 1.0, 2)):
+for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackbane", "blackbane_leaf", 1.0, 2),
+                                  ("firemoss", "firemoss_pinch", 1.0, 2), ("ridgebark", "ridgebark_strip", 0.7, 2)):
     write(os.path.join(DATA, "loot_table", "blocks", f"{plant}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{plant}", "conditions": [SHEARS_OR_SILK]}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]},
@@ -2392,7 +2395,8 @@ for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackb
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}}]}],
          "conditions": [{"condition": "minecraft:random_chance", "chance": chance}]}]})
     write(os.path.join(ASSETS, "models", "item", f"{herb}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{herb}"}})
-lang.update({f"item.{NS}.knobweed_sap": "Knobweed Sap", f"item.{NS}.blackbane_leaf": "Blackbane Leaf"})
+lang.update({f"item.{NS}.knobweed_sap": "Knobweed Sap", f"item.{NS}.blackbane_leaf": "Blackbane Leaf",
+             f"item.{NS}.firemoss_pinch": "Pinch of Firemoss", f"item.{NS}.ridgebark_strip": "Ridgebark Strip"})
 # ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)
 # Dark rounded plates with pale fringed rims, like bracket fungus on the rock.
 # Wild colours stay muted (the bright reds and blues are garden kinds); each kind keeps its hue in the rim and ribs.

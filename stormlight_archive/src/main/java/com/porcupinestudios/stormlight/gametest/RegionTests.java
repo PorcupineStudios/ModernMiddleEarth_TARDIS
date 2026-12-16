@@ -946,6 +946,12 @@ public final class RegionTests {
         SAContent.KNOBWEED_SAP.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.KNOBWEED_SAP.get()), level, pig);
         helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "knobweed sap didn't clear the poison");
         helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "knobweed sap didn't help heal");
+        SAContent.FIREMOSS_PINCH.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.FIREMOSS_PINCH.get()), level, pig);
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), "firemoss didn't dull pain");
+        SAContent.FIREMOSS_PINCH.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.FIREMOSS_PINCH.get()), level, pig);
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "a second pinch of firemoss didn't leave it reeling");
+        SAContent.RIDGEBARK_STRIP.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.RIDGEBARK_STRIP.get()), level, pig);
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "ridgebark didn't quicken");
         pig.discard();
         helper.succeed();
     }

@@ -397,6 +397,10 @@ public final class SAContent {
             ITEMS.register("knobweed_sap", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SAP));
     public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> BLACKBANE_LEAF =
             ITEMS.register("blackbane_leaf", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.POISON));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> FIREMOSS_PINCH =
+            ITEMS.register("firemoss_pinch", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.MOSS));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> RIDGEBARK_STRIP =
+            ITEMS.register("ridgebark_strip", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.BARK));
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LURG_COCOON =
             BLOCKS.registerBlock("lurg_cocoon", net.minecraft.world.level.block.GlowLichenBlock::new,

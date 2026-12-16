@@ -7,5 +7,8 @@
   "_herbs": "Knobweed sap (antiseptic) clears poison and regenerates for this many ticks; blackbane leaf poisons and withers (wither level from 0) for this many ticks.",
   "knobweed_sap_regen_ticks": 120,
   "blackbane_ticks": 300,
-  "blackbane_wither_level": 1
+  "blackbane_wither_level": 1,
+  "_substances": "A pinch of firemoss gives resistance and strength this long (taken again while under it: nausea too); a ridgebark strip gives speed and haste this long.",
+  "firemoss_ticks": 400,
+  "ridgebark_ticks": 1200
 }
