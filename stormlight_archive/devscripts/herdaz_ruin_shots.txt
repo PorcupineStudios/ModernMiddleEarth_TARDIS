@@ -1,0 +1,15 @@
+# An abandoned Herdazian farmstead (docs/plans/roshar-regions/herdaz.md).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -8653 200 -4416
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 600
+/execute positioned -8653 100 -4416 positioned over world_surface run place feature stormlight_archive:herdaz_ruins
+wait 60
+/execute positioned -8659 100 -4394 positioned over world_surface run tp @s ~ ~10 ~ 180 30
+wait 100
+shot herdaz_ruin
+quit

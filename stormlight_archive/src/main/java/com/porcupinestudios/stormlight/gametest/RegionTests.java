@@ -1284,4 +1284,34 @@ public final class RegionTests {
             helper.assertTrue(pa >= 12, "manor windows (" + pa + ")");
         });
     }
+
+    /** Herdaz: abandoned farmsteads, roofless granite walls broken down, rubble and overgrowth. */
+    @GameTest(template = "empty", batch = "regions_herdaz_ruins", timeoutTicks = 200)
+    public static void herdazFarmsteadsLieInRuins(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 8, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "herdaz_ruins", centre.above(), 12);
+        int walls = 0, tall = 0, moss = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 6, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.POLISHED_GRANITE)) {
+                walls++;
+                if (p.getY() >= centre.getY() + 3) tall++;
+            }
+            if (s.is(Blocks.MOSS_CARPET)) moss++;
+        }
+        final int w = walls, t = tall, m = moss;
+        helper.succeedIf(() -> {
+            helper.assertTrue(w >= 30, "broken walls (" + w + ")");
+            helper.assertTrue(t < w / 2, "mostly broken down, not standing (" + t + " of " + w + " at full height)");
+            helper.assertTrue(m >= 3, "moss inside (" + m + ")");
+        });
+    }
 }
