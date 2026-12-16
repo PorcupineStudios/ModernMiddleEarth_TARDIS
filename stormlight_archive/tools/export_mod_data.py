@@ -1004,7 +1004,10 @@ F.update({
         "floor": state("minecraft:smooth_sandstone"), "indicium": state(f"{NS}:azish_stone"),
         "step": state("minecraft:sandstone_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
         "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"), "brittle": state(f"{NS}:brittles", {"waterlogged": "false"}),
-        "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")]}},
+        "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")],
+        # wall-top gardens in bowls, a few bridges between them (canon, Edgedancer 8); the plants are our guess
+        "bridge": state("minecraft:spruce_planks"),
+        "garden": [state(f"{NS}:truthberry_bush"), state(f"{NS}:rockbud"), state(f"{NS}:rockbud"), state(f"{NS}:azish_scrub"), state(f"{NS}:eyes_of_ishi")]}},
         [{"type": f"{NS}:near_point", "x": YEDDAW[0], "z": YEDDAW[1], "radius": 172}]),
     # storm ridges and holy grottos (canon, TWoK Interlude 1: rafts pushed into crevices between stone ridges in a
     # storm; Nu Ralik worshipped only inside a holy grotto; the grotto's inside is our guess)

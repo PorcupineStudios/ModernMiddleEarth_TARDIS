@@ -25,11 +25,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * farms on the ground between the trenches; vines on the lee side of walls. Ours: a spiral trench and spokes worked out
  * from each column's place (so every chunk in the city builds its own part, with no size limit), painted facades in
  * colour columns, raised doors with a step, windows, lee vines on the west-facing walls, rockbud rows on the flats.
+ * Gardens (canon, Edgedancer 8): on the wall tops, bowl-like hollows in the stone, with a few bridges between them over
+ * the trenches, too few to go round the city by. Ours: a bowl where the wall top is wide enough, planted from
+ * {@code garden}, and now and then a plank bridge from one bowl straight to the next across the trenches between.
  */
 public class YeddawFeature extends Feature<YeddawFeature.Config> {
     public record Config(int x, int z, int radius, int depth, int spacing, int spokes, BlockState floor,
                          BlockState indicium, BlockState step, BlockState vine, BlockState crop, BlockState brittle,
-                         List<BlockState> paints)
+                         List<BlockState> paints, BlockState bridge, List<BlockState> garden)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
@@ -44,10 +47,13 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
                 BlockState.CODEC.fieldOf("vine").forGetter(Config::vine),
                 BlockState.CODEC.fieldOf("crop").forGetter(Config::crop),
                 BlockState.CODEC.fieldOf("brittle").forGetter(Config::brittle),
-                BlockState.CODEC.listOf().fieldOf("paints").forGetter(Config::paints)).apply(i, Config::new));
+                BlockState.CODEC.listOf().fieldOf("paints").forGetter(Config::paints),
+                BlockState.CODEC.fieldOf("bridge").forGetter(Config::bridge),
+                BlockState.CODEC.listOf().fieldOf("garden").forGetter(Config::garden)).apply(i, Config::new));
     }
 
-    private static final int INDICIUM = 14, PLAZA = 22;
+    private static final int INDICIUM = 14, PLAZA = 22, GARDEN_CELL = 22, BOWL = 4;
+    private static final double BRIDGE_CHANCE = 0.35;
 
     public YeddawFeature() {
         super(Config.CODEC);
@@ -79,6 +85,119 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
         return false;
     }
 
+    /** The middle of the garden bowl in a garden cell, or null if the wall top there is too narrow for one (pure). */
+    public static int[] garden(Config c, int cellX, int cellZ) {
+        long key = cellX * 341873128712L + cellZ * 132897987541L;
+        int gx = c.x() + cellX * GARDEN_CELL + (int) (hash(key, 21) * (GARDEN_CELL - 8)) - (GARDEN_CELL - 8) / 2;
+        int gz = c.z() + cellZ * GARDEN_CELL + (int) (hash(key, 22) * (GARDEN_CELL - 8)) - (GARDEN_CELL - 8) / 2;
+        double r = Math.sqrt(Mth.square(gx - c.x()) + Mth.square(gz - c.z()));
+        if (r < PLAZA + BOWL + 2 || r > c.radius() - BOWL - 2 || trench(c, gx, gz)) {
+            return null;
+        }
+        for (int k = 0; k < 12; k++) {         // room all round: no trench within a stride of the bowl's rim
+            double a = k * Mth.TWO_PI / 12;
+            if (trench(c, gx + (int) Math.round(Math.cos(a) * (BOWL + 2)), gz + (int) Math.round(Math.sin(a) * (BOWL + 2)))) {
+                return null;
+            }
+        }
+        return new int[] {gx, gz};
+    }
+
+    /** The gardens and bridges near a chunk, worked out once for all its columns. */
+    record Plan(List<int[]> gardens, List<int[][]> bridges) {
+        static Plan near(Config c, int x0, int z0) {
+            List<int[]> gardens = new java.util.ArrayList<>();
+            List<int[][]> bridges = new java.util.ArrayList<>();
+            int ca = Math.floorDiv(x0 - c.x() + GARDEN_CELL / 2, GARDEN_CELL), cb = Math.floorDiv(z0 - c.z() + GARDEN_CELL / 2, GARDEN_CELL);
+            for (int i = ca - 2; i <= ca + 2; i++) {
+                for (int j = cb - 2; j <= cb + 2; j++) {
+                    int[] a = garden(c, i, j);
+                    if (a == null) {
+                        continue;
+                    }
+                    gardens.add(a);
+                    for (int[] n : new int[][] {{i + 1, j}, {i, j + 1}}) {
+                        int[] b = bridgeTo(c, i, j, n);
+                        if (b != null) {
+                            bridges.add(new int[][] {a, b});
+                        }
+                    }
+                }
+            }
+            return new Plan(gardens, bridges);
+        }
+
+        int bowl(int x, int z) {
+            for (int[] g : gardens) {
+                double d = Math.sqrt(Mth.square(x - g[0]) + Mth.square(z - g[1]));
+                if (d <= BOWL) {
+                    return d <= BOWL - 1.5 ? 2 : 1;
+                }
+            }
+            return 0;
+        }
+
+        boolean bridge(int x, int z) {
+            for (int[][] b : bridges) {
+                if (nearSegment(x, z, b[0], b[1])) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    /** The far end of the bridge from garden cell i, j to neighbour cell n, or null if there is none (pure). */
+    private static int[] bridgeTo(Config c, int i, int j, int[] n) {
+        if (hash(i * 92821L + j * 68917L + n[0] * 7L + n[1] * 13L, 23) >= BRIDGE_CHANCE) {
+            return null;
+        }
+        return garden(c, n[0], n[1]);
+    }
+
+    /** How far below the wall top the garden bowl's floor is at this column: 0 outside every bowl (pure). */
+    public static int bowl(Config c, int x, int z) {
+        int cx = Math.floorDiv(x - c.x() + GARDEN_CELL / 2, GARDEN_CELL), cz = Math.floorDiv(z - c.z() + GARDEN_CELL / 2, GARDEN_CELL);
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                int[] g = garden(c, i, j);
+                if (g != null) {
+                    double d = Math.sqrt(Mth.square(x - g[0]) + Mth.square(z - g[1]));
+                    if (d <= BOWL) {
+                        return d <= BOWL - 1.5 ? 2 : 1;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Whether a bridge between two gardens crosses this column (pure). Bridges run to the east and south neighbours. */
+    public static boolean bridge(Config c, int x, int z) {
+        int cx = Math.floorDiv(x - c.x() + GARDEN_CELL / 2, GARDEN_CELL), cz = Math.floorDiv(z - c.z() + GARDEN_CELL / 2, GARDEN_CELL);
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                int[] a = garden(c, i, j);
+                if (a == null) {
+                    continue;
+                }
+                for (int[] n : new int[][] {{i + 1, j}, {i, j + 1}}) {
+                    int[] b = bridgeTo(c, i, j, n);
+                    if (b != null && nearSegment(x, z, a, b)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean nearSegment(int x, int z, int[] a, int[] b) {
+        double dx = b[0] - a[0], dz = b[1] - a[1], len2 = dx * dx + dz * dz;
+        double t = Mth.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / len2, 0, 1);
+        return Mth.square(x - (a[0] + t * dx)) + Mth.square(z - (a[1] + t * dz)) <= 1.0;
+    }
+
     /** How deep a trench floor is here: deeper outward, so the city drains away from the Indicium. */
     private static int depth(Config c, int x, int z) {
         double r = Math.sqrt(Mth.square(x - c.x()) + Mth.square(z - c.z()));
@@ -91,6 +210,7 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
         Config c = ctx.config();
         int x0 = (ctx.origin().getX() >> 4) << 4, z0 = (ctx.origin().getZ() >> 4) << 4;
         boolean any = false;
+        Plan plan = Plan.near(c, x0 + 8, z0 + 8);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
@@ -113,16 +233,19 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
                     for (int y = floor + 1; y <= ground + 2; y++) {
                         level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
                     }
+                    if (plan.bridge(x, z)) {       // a bridge across, level with the wall tops
+                        level.setBlock(m.set(x, ground - 1, z), c.bridge(), 2);
+                    }
                     continue;
                 }
-                wall(level, c, x, z, ground, m);
+                wall(level, c, plan, x, z, ground, m);
             }
         }
         return any;
     }
 
     /** A solid column: facades on any side that faces a trench, rockbuds on top of the flats. */
-    private static void wall(WorldGenLevel level, Config c, int x, int z, int ground, BlockPos.MutableBlockPos m) {
+    private static void wall(WorldGenLevel level, Config c, Plan plan, int x, int z, int ground, BlockPos.MutableBlockPos m) {
         boolean facade = false;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             int nx = x + d.getStepX(), nz = z + d.getStepZ();
@@ -169,6 +292,21 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
                     }
                 }
             }
+        }
+        int bowl = facade ? 0 : plan.bowl(x, z);
+        if (bowl > 0) {                       // a garden: a hollow in the wall top, planted
+            for (int y = ground - bowl; y < ground; y++) {
+                level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+            }
+            double h = hash(x * 49157L + z * 98317L, 24);
+            if (!c.garden().isEmpty() && h < 0.6) {
+                BlockState plant = c.garden().get((int) (h / 0.6 * c.garden().size()) % c.garden().size());
+                BlockPos at = new BlockPos(x, ground - bowl, z);
+                if (plant.canSurvive(level, at)) {
+                    level.setBlock(at, plant, 2);
+                }
+            }
+            return;
         }
         if (!facade && Math.floorMod(x + z, 3) == 0 && Math.floorMod(x - z, 2) == 0 && !nearTrench(c, x, z)) {
             BlockPos above = new BlockPos(x, ground, z);

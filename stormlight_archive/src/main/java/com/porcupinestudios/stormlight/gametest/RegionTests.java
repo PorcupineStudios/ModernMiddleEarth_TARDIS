@@ -1129,7 +1129,8 @@ public final class RegionTests {
                 Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CHISELED_SANDSTONE.defaultBlockState(),
                 Blocks.SANDSTONE_STAIRS.defaultBlockState(), SAContent.LEE_VINES.get().defaultBlockState(),
                 SAContent.ROCKBUD.get().defaultBlockState(), SAContent.BRITTLES.get().defaultBlockState(),
-                java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState()));
+                java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState()),
+                Blocks.SPRUCE_PLANKS.defaultBlockState(), java.util.List.of(Blocks.DEAD_BUSH.defaultBlockState()));
         var feature = new com.porcupinestudios.stormlight.world.YeddawFeature();
         for (int cx = (centre.getX() - R) >> 4; cx <= (centre.getX() + R) >> 4; cx++) {
             for (int cz = (centre.getZ() - R) >> 4; cz <= (centre.getZ() + R) >> 4; cz++) {
@@ -1148,6 +1149,22 @@ public final class RegionTests {
             if (s.is(SAContent.ROCKBUD.get())) buds++;
         }
         boolean outerTrench = com.porcupinestudios.stormlight.world.YeddawFeature.trench(config, centre.getX() + 18, centre.getZ());
+        // the full-size city's plan (pure): garden bowls on the wall tops and a few bridges between them
+        var full = new com.porcupinestudios.stormlight.world.YeddawFeature.Config(0, 0, 150, 7, 22, 7, config.floor(),
+                config.indicium(), config.step(), config.vine(), config.crop(), config.brittle(), config.paints(), config.bridge(),
+                config.garden());
+        int bowls = 0, bridges = 0, dryBridges = 0;
+        for (int x = -150; x <= 150; x++) {
+            for (int z = -150; z <= 150; z++) {
+                if (com.porcupinestudios.stormlight.world.YeddawFeature.bowl(full, x, z) > 0) bowls++;
+                if (com.porcupinestudios.stormlight.world.YeddawFeature.bridge(full, x, z)) {
+                    if (com.porcupinestudios.stormlight.world.YeddawFeature.trench(full, x, z)) bridges++; else dryBridges++;
+                }
+            }
+        }
+        final int bw = bowls, br = bridges;
+        helper.assertTrue(bw >= 200, "garden bowls on the wall tops (" + bw + ")");
+        helper.assertTrue(br >= 6, "bridges over the trenches (" + br + ")");
         final int f = floor, pt = paint, in = indicium, st = steps, b = buds;
         helper.succeedIf(() -> {
             helper.assertTrue(outerTrench, "the plaza ring round the Indicium is a trench");
