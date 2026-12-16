@@ -1101,6 +1101,16 @@ F.update({
         "tower": state(f"{NS}:thaylen_marble"), "lamp": state(f"{NS}:sphere_lamp"), "lighthouse_one_in": 3}},
         [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # real laits (canon, TWoK 3, WoR 17, 30: places sheltered from the storms by rock outcrops, abundant with life):
+    # a shale crescent cupped round the east, a sunken hollow of growth and a pool in its lee, sometimes a hamlet
+    "lait_hollows": feature("lait_hollows", {"type": f"{NS}:lait_hollow", "config": {
+        "rock": state(f"{NS}:frostland_shale"),
+        "rime": state(f"{NS}:rimefrost", {d: "false" for d in ("north", "south", "east", "west", "up", "down")} | {"waterlogged": "false"}),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")] + [ROCKBUD, ROCKBUD, STONEGRASS, STONEGRASS, STONEGRASS],
+        "hut": state(f"{NS}:frostland_shale_bricks"), "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "hamlet_one_in": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 14}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1437,7 +1447,7 @@ PLAINS_FEATURES = {
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
-                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"]]),
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"], F["lait_hollows"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],

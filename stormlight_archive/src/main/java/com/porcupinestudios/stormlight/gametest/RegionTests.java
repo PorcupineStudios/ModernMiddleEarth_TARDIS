@@ -1366,6 +1366,41 @@ public final class RegionTests {
         });
     }
 
+    /** The Frostlands: a real lait, a shale crescent round the east with a sunken hollow of growth and a pool in its lee. */
+    @GameTest(template = "empty", batch = "regions_lait_hollow", timeoutTicks = 200)
+    public static void laitHollowsShelterGrowth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-20, -4, -20), centre.offset(20, 0, 20))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-20, 1, -20), centre.offset(20, 12, 20))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "lait_hollows", centre.above(), 5);
+        var shale = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("frostland_shale"));
+        int eastRock = 0, westRock = 0, plants = 0, sunk = 0, water = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-20, -3, -20), centre.offset(20, 12, 20))) {
+            var s = level.getBlockState(p);
+            if (s.is(shale) && p.getY() > centre.getY()) {
+                if (p.getX() > centre.getX() + 4) eastRock++;
+                if (p.getX() < centre.getX() - 4) westRock++;
+            }
+            if (s.is(SAContent.ROCKBUD.get()) || s.is(SAContent.STONEGRASS.get())) {
+                plants++;
+                if (p.getY() <= centre.getY()) sunk++;
+            }
+            if (s.is(Blocks.WATER)) water++;
+        }
+        final int e = eastRock, w = westRock, pl = plants, sk = sunk, wa = water;
+        helper.succeedIf(() -> {
+            helper.assertTrue(e >= 60 && w < e / 4, "the crescent shelters from the east (" + e + " east, " + w + " west)");
+            helper.assertTrue(pl >= 30 && sk >= pl / 2, "growth in the sunken hollow (" + pl + ", " + sk + " below the land)");
+            helper.assertTrue(wa >= 1, "a pool at the bottom (" + wa + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {
