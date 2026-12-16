@@ -1906,6 +1906,10 @@ THIRD_PARTY = {
     "firemoss_pinch": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "texture"),
     "ridgebark_strip": (PPCE, "dead_bush", dict(ramp="ridgebark", contrast=1.2), "texture"),
     "breachtree_cotton": (PPCE, "string_item", dict(ramp="breachtree_cotton", contrast=1.1), "texture"),
+    "fourleaf_sap": (PPCE, "honey_bottle", dict(hue=0.22, sat=0.55, val=0.85), "texture"),
+    "winterwort_oil": (PPCE, "honey_bottle", dict(hue=0.5, sat=0.25, val=1.0), "texture"),
+    "truthberries": (PPCE, "sweet_berries", dict(ramp="truthberry", contrast=1.2), "texture"),
+    "truthberry_sprig": (PPCE, "dead_bush", dict(ramp="truthberry", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -2425,7 +2429,8 @@ lang[f"item.{NS}.breachtree_cotton"] = "Breachtree Cotton"
 # knobweed and blackbane give their herbs (knobweed sap sometimes, blackbane a leaf or two); the plant itself
 # only with shears or silk touch, as for the other plants
 for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackbane", "blackbane_leaf", 1.0, 2),
-                                  ("firemoss", "firemoss_pinch", 1.0, 2), ("ridgebark", "ridgebark_strip", 0.7, 2)):
+                                  ("firemoss", "firemoss_pinch", 1.0, 2), ("ridgebark", "ridgebark_strip", 0.7, 2),
+                                  ("fourleaf", "fourleaf_sap", 0.5, 1), ("winterwort", "winterwort_oil", 0.4, 1)):
     write(os.path.join(DATA, "loot_table", "blocks", f"{plant}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{plant}", "conditions": [SHEARS_OR_SILK]}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]},
@@ -2433,6 +2438,18 @@ for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackb
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}}]}],
          "conditions": [{"condition": "minecraft:random_chance", "chance": chance}]}]})
     write(os.path.join(ASSETS, "models", "item", f"{herb}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{herb}"}})
+# truthberry bushes give berries (harmless food) and sometimes a sprig of stalk and leaves to burn
+write(os.path.join(DATA, "loot_table", "blocks", "truthberry_bush.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberry_bush", "conditions": [SHEARS_OR_SILK]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberries", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberry_sprig"}],
+     "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]}]})
+for it in ("truthberries", "truthberry_sprig"):
+    write(os.path.join(ASSETS, "models", "item", f"{it}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{it}"}})
+lang.update({f"item.{NS}.fourleaf_sap": "Fourleaf Sap", f"item.{NS}.winterwort_oil": "Winterwort Oil",
+             f"item.{NS}.truthberries": "Truthberries", f"item.{NS}.truthberry_sprig": "Truthberry Sprig"})
 lang.update({f"item.{NS}.knobweed_sap": "Knobweed Sap", f"item.{NS}.blackbane_leaf": "Blackbane Leaf",
              f"item.{NS}.firemoss_pinch": "Pinch of Firemoss", f"item.{NS}.ridgebark_strip": "Ridgebark Strip"})
 # ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)

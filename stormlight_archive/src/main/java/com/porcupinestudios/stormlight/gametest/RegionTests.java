@@ -952,6 +952,18 @@ public final class RegionTests {
         helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "a second pinch of firemoss didn't leave it reeling");
         SAContent.RIDGEBARK_STRIP.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.RIDGEBARK_STRIP.get()), level, pig);
         helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "ridgebark didn't quicken");
+        SAContent.WINTERWORT_OIL.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.WINTERWORT_OIL.get()), level, pig);
+        helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "winterwort oil didn't sedate");
+        BlockPos fire = helper.absolutePos(new BlockPos(5, 2, 5));
+        level.setBlock(fire.below(), Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState(), 2);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var sprig = new net.minecraft.world.item.ItemStack(SAContent.TRUTHBERRY_SPRIG.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sprig);
+        sprig.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(fire), net.minecraft.core.Direction.UP, fire, false)));
+        helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.AreaEffectCloud.class, new net.minecraft.world.phys.AABB(fire).inflate(2)).isEmpty(),
+                "a truthberry sprig on a campfire made no smoke");
         helper.assertTrue(level.getServer().getRecipeManager().byKey(StormlightArchive.id("breachtree_cloth")).isPresent(),
                 "no recipe spins breachtree cotton into cloth");
         pig.discard();

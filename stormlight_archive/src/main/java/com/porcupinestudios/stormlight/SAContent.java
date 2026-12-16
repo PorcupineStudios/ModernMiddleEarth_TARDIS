@@ -404,6 +404,16 @@ public final class SAContent {
     /** Breachtree cotton (docs/plans/roshar-regions/steen.md): spun into scratchy cloth; four make white wool. */
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> BREACHTREE_COTTON =
             ITEMS.registerSimpleItem("breachtree_cotton");
+    /** Steen and Azir: fourleaf sap (antiseptic), winterwort oil (sedative), truthberries and their smoking sprigs. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> FOURLEAF_SAP =
+            ITEMS.register("fourleaf_sap", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SAP));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> WINTERWORT_OIL =
+            ITEMS.register("winterwort_oil", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SEDATIVE));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TRUTHBERRIES =
+            ITEMS.registerSimpleItem("truthberries", new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2f).build()));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.TruthberrySprigItem> TRUTHBERRY_SPRIG =
+            ITEMS.register("truthberry_sprig", com.porcupinestudios.stormlight.block.TruthberrySprigItem::new);
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LURG_COCOON =
             BLOCKS.registerBlock("lurg_cocoon", net.minecraft.world.level.block.GlowLichenBlock::new,

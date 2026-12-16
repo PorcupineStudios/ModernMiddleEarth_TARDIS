@@ -34,7 +34,7 @@ the lowlands west and south-west of Azir. (In canon, Tashikk lies south and sout
 ## Not built yet
 - Yeddaw's trenches and rockbud farms.
 - Sesemalex Dar's troughs.
-- Truthberry smoke.
+- Truthberry smoke: built in a second pass below.
 - Drop-dead trunks with more than two strands: built in a second pass below.
 
 ## Canon review (2026-12-15)
@@ -68,3 +68,5 @@ creep out round a brittle's sides are not modelled yet.
 Devscripts that lift the camera need `/gamemode spectator`, or the player falls before the shot.
 
 - Second pass (claude/roshar-pass2-dropdead-strands): drop-dead trunks with more strands. A tree now gets two to four strands (`max_strands` in the feature JSON). Three or four wind round a three-by-three ring, and these old, thick trees grow a little taller with an extra branch per strand. Checked by the GameTests, with no picture yet.
+
+- Second pass (claude/roshar-pass2-steen-azir-herbs): truthberry smoke. Truthberry bushes drop berries (harmless food, canon) and sometimes a sprig of stalk and leaves. Using a sprig on a lit campfire burns it into a cloud of smoke that makes anyone in it reel (nausea), after canon's intoxicating smoke. The size and length of the cloud are in plants.json.

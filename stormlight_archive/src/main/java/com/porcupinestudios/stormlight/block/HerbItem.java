@@ -17,10 +17,11 @@ import net.minecraft.world.level.Level;
  * it smoulders into a vapour that washes pain away and steadies resolve; a narcotic one comes to need more of) gives
  * resistance and strength for a while, with smoke; taken again while still under it, it leaves the user reeling
  * (nausea), our stand-in for its hold. A strip of ridgebark (a cheap stimulant chewed to stay awake) quickens the
- * hands and feet. Lengths and strengths: plants.json.
+ * hands and feet. Fourleaf sap is an antiseptic like knobweed's; winterwort oil (canon: a surgeon's sedative) slows
+ * the user and lets them heal. Lengths and strengths: plants.json.
  */
 public class HerbItem extends Item {
-    public enum Kind { SAP, POISON, MOSS, BARK }
+    public enum Kind { SAP, POISON, MOSS, BARK, SEDATIVE }
 
     private final Kind kind;
 
@@ -55,6 +56,9 @@ public class HerbItem extends Item {
                     sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, entity.getX(), entity.getEyeY() - 0.2,
                             entity.getZ(), 8, 0.15, 0.1, 0.15, 0.01);
                 }
+            } else if (kind == Kind.SEDATIVE) {
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, s.winterwortTicks(), 1));
+                entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, s.winterwortTicks(), 0));
             } else {
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, s.ridgebarkTicks(), 0));
                 entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, s.ridgebarkTicks(), 0));

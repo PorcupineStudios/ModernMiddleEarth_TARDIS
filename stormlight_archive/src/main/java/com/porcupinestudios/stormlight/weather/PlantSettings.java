@@ -19,7 +19,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * in highstorms.json, with the storms.)
  */
 public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSneaking, int snarlbrushWetTicks,
-        int sapRegenTicks, int blackbaneTicks, int blackbaneWither, int firemossTicks, int ridgebarkTicks) {
+        int sapRegenTicks, int blackbaneTicks, int blackbaneWither, int firemossTicks, int ridgebarkTicks, int winterwortTicks,
+        int truthSmokeTicks, float truthSmokeRadius) {
     private static volatile PlantSettings settings = of(new JsonObject());
 
     static PlantSettings of(JsonObject o) {
@@ -30,7 +31,10 @@ public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSnea
                 Math.max(1, GsonHelper.getAsInt(o, "blackbane_ticks", 300)),
                 Math.max(0, GsonHelper.getAsInt(o, "blackbane_wither_level", 1)),
                 Math.max(1, GsonHelper.getAsInt(o, "firemoss_ticks", 400)),
-                Math.max(1, GsonHelper.getAsInt(o, "ridgebark_ticks", 1200)));
+                Math.max(1, GsonHelper.getAsInt(o, "ridgebark_ticks", 1200)),
+                Math.max(1, GsonHelper.getAsInt(o, "winterwort_ticks", 300)),
+                Math.max(1, GsonHelper.getAsInt(o, "truthberry_smoke_ticks", 300)),
+                Math.max(0.5f, GsonHelper.getAsFloat(o, "truthberry_smoke_radius", 3f)));
     }
 
     public static PlantSettings get() {

@@ -10,5 +10,9 @@
   "blackbane_wither_level": 1,
   "_substances": "A pinch of firemoss gives resistance and strength this long (taken again while under it: nausea too); a ridgebark strip gives speed and haste this long.",
   "firemoss_ticks": 400,
-  "ridgebark_ticks": 1200
+  "ridgebark_ticks": 1200,
+  "_steen_azir": "Winterwort oil (sedative) slows and heals this long. A truthberry sprig thrown on a lit campfire makes a cloud of intoxicating smoke (nausea) this long and this wide.",
+  "winterwort_ticks": 300,
+  "truthberry_smoke_ticks": 300,
+  "truthberry_smoke_radius": 3.0
 }
