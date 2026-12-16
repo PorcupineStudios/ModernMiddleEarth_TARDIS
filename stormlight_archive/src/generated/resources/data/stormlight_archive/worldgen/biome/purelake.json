@@ -42,7 +42,8 @@
     [],
     [
       "stormlight_archive:drainholes",
-      "stormlight_archive:lake_outcrops"
+      "stormlight_archive:lake_outcrops",
+      "stormlight_archive:skybreaker_compound"
     ],
     [],
     [],
@@ -55,7 +56,8 @@
       "stormlight_archive:ribbonfrond",
       "stormlight_archive:lakebed_pebbles",
       "stormlight_archive:purelake_villages",
-      "stormlight_archive:purelake_grottos"
+      "stormlight_archive:purelake_grottos",
+      "stormlight_archive:obsidian_ruins"
     ],
     []
   ]

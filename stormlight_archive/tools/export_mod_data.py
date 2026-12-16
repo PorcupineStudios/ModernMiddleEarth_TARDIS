@@ -257,6 +257,8 @@ SHIN_MONASTERIES = [
 ]
 # Urithiru, at the map's label (1969.5, 1678.2 px)
 URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
+# The Skybreakers' stronghold on the Purelake's northern edge, in Marabethia (pixel 1944, 1492, its gate near the water)
+SKYBREAKER_COMPOUND = (int((1944 - 2519.2) * 64), int((1492 - 1447) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1276,6 +1278,28 @@ F.update({
         "lamp": state(f"{NS}:sphere_lamp"), "furrow": state("minecraft:coarse_dirt"), "plaza": state("minecraft:smooth_stone"),
         "platform": state("minecraft:polished_andesite"), "mosaic": state("minecraft:light_blue_glazed_terracotta", {"facing": "north"})}},
         [{"type": f"{NS}:near_point", "x": URITHIRU[0], "z": URITHIRU[1], "radius": 300}]),
+    # the Skybreakers' stronghold (canon: on the Purelake's northern edge in Marabethia, where they train squires, using
+    # the lake, as by sinking things for them to fetch; called on for Marabethian law). Its look is our guess: a dark
+    # basalt compound, barracks, cells, a yard, a spire with ledges for flying drills, a pier with sunk barrels
+    "skybreaker_compound": feature("skybreaker_compound", {"type": f"{NS}:skybreaker_compound", "config": {
+        "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1],
+        "wall": state("minecraft:smooth_basalt"), "pillar": state("minecraft:polished_basalt", {"axis": "y"}),
+        "roof": state("minecraft:polished_deepslate"), "yard": state("minecraft:packed_mud"),
+        "deck": state("minecraft:dark_oak_planks"),
+        "post": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "bars": state("minecraft:iron_bars", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "lantern": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+        "sunk": state("minecraft:barrel", {"facing": "up", "open": "false"}),
+        "ledge": state("minecraft:polished_deepslate_slab", {"type": "top", "waterlogged": "false"})}},
+        [{"type": f"{NS}:near_point", "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1], "radius": 140}]),
+    # the obsidian fortress of Purelake legend (canon: a great obsidian fortress stood on the lake before the Recreance and
+    # is thought destroyed; locals still talk of big structures, outsiders call it myth): broken obsidian walls standing
+    # in the shallows, rare; their layout is our guess (the Herdaz ruin's broken houses, in obsidian)
+    "obsidian_ruins": feature("obsidian_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
+        "wall": state("minecraft:obsidian"), "rubble": state("minecraft:obsidian"),
+        "overgrowth": [state("minecraft:obsidian")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1614,9 +1638,9 @@ PLAINS_FEATURES = {
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"], F["lait_hollows"]]),
     # the Purelake (keep these in this order wherever they appear)
-    "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
+    "purelake": steps(local=[F["drainholes"], F["lake_outcrops"], F["skybreaker_compound"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
-                           F["purelake_villages"], F["purelake_grottos"]]),
+                           F["purelake_villages"], F["purelake_grottos"], F["obsidian_ruins"]]),
     "shinovar": steps(local=[F["shin_boulders"], F["shin_monasteries"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"], F["shin_farmsteads"]]),
@@ -1626,7 +1650,7 @@ PLAINS_FEATURES = {
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"],
                                                          F["reshi_villages"]]),
-    "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
+    "reshi_coast": steps(local=[F["skybreaker_compound"]], veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],

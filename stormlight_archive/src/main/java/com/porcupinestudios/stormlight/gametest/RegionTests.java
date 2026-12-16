@@ -1098,6 +1098,56 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * The Purelake: the Skybreakers' stronghold, a walled basalt compound with barracks, barred cells, a spire with ledges
+     * for flying drills, and a pier out over the lake with barrels sunk beside it.
+     */
+    @GameTest(template = "empty", batch = "regions_skybreaker_compound", timeoutTicks = 300)
+    public static void skybreakersTrainOnTheLake(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
+            boolean lake = p.getZ() - centre.getZ() > 32;
+            level.setBlock(p, p.getY() < centre.getY() - (lake ? 2 : 0) ? Blocks.STONE.defaultBlockState()
+                    : lake && p.getY() == centre.getY() - 2 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.SkybreakerCompoundFeature.Config(centre.getX(), centre.getZ(), centre.getY(),
+                Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState(), Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
+                Blocks.PACKED_MUD.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DARK_OAK_FENCE.defaultBlockState(),
+                Blocks.IRON_BARS.defaultBlockState(), Blocks.LANTERN.defaultBlockState(), Blocks.BARREL.defaultBlockState(),
+                Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+        var feature = new com.porcupinestudios.stormlight.world.SkybreakerCompoundFeature();
+        for (int cx = (centre.getX() - 26) >> 4; cx <= (centre.getX() + 26) >> 4; cx++) {
+            for (int cz = (centre.getZ() - 26) >> 4; cz <= (centre.getZ() + 70) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int basalt = 0, bars = 0, deck = 0, sunk = 0, ledges = 0, tall = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.SMOOTH_BASALT)) { basalt++; if (p.getY() > centre.getY() + 30) tall++; }
+            if (s.is(Blocks.IRON_BARS)) bars++;
+            if (s.is(Blocks.DARK_OAK_PLANKS)) deck++;
+            if (s.is(Blocks.BARREL)) sunk++;
+            if (s.is(Blocks.POLISHED_DEEPSLATE_SLAB)) ledges++;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int b = basalt, ba = bars, d = deck, s = sunk, l = ledges, t = tall;
+        helper.succeedIf(() -> {
+            helper.assertTrue(b >= 1200, "basalt walls and halls (" + b + ")");
+            helper.assertTrue(ba >= 20, "barred cells (" + ba + ")");
+            helper.assertTrue(t >= 50, "a tall spire (" + t + ")");
+            helper.assertTrue(l >= 15, "ledges for flying drills (" + l + ")");
+            helper.assertTrue(d >= 60, "a pier over the lake (" + d + ")");
+            helper.assertTrue(s >= 2, "barrels sunk for the squires to fetch (" + s + ")");
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {

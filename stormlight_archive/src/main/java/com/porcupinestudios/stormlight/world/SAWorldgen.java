@@ -59,6 +59,7 @@ public final class SAWorldgen {
         FEATURES.register("shin_monastery", ShinMonasteryFeature::new);
         FEATURES.register("occupation_camp", OccupationCampFeature::new);
         FEATURES.register("urithiru", UrithiruFeature::new);
+        FEATURES.register("skybreaker_compound", SkybreakerCompoundFeature::new);
         FEATURES.register("purelake_grotto", PurelakeGrottoFeature::new);
         FEATURES.register("reshi_village", ReshiVillageFeature::new);
         FEATURES.register("veden_estate", VedenEstateFeature::new);
