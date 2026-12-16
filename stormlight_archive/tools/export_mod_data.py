@@ -2421,9 +2421,10 @@ model("lurg_cocoon", {"ambientocclusion": True, "textures": {"particle": f"{NS}:
 model("snarlbrush_wet", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/snarlbrush_wet"}})
 state("snarlbrush", {"wet=false": {"model": f"{NS}:block/snarlbrush"}, "wet=true": {"model": f"{NS}:block/snarlbrush_wet"}})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
-RETRACTING = ("fingermoss", "frillbloom", "knobweed")
+# Marat grain pulls right down into its burrow (canon, docs/plans/roshar-regions/hexi.md): drawn, a stub two pixels high
+RETRACTING = ("fingermoss", "frillbloom", "knobweed", "marat_grain")
 for name in RETRACTING:
-    h = 4
+    h = 2 if name == "marat_grain" else 4
     model(f"{name}_drawn", {"ambientocclusion": False, "render_type": "minecraft:cutout",
           "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
           "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},

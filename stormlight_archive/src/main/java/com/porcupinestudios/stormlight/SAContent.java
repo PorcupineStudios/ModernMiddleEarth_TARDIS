@@ -293,7 +293,8 @@ public final class SAContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Marat: its wheat-like grain (canon, Oathbringer 106), which grows from burrows. */
-    public static final DeferredBlock<RockPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", RockPlantBlock::new,
+    /** Marat grain pulls down into its burrows when something comes near (canon), as fingermoss does (drawn state). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.CROP).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** The central highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith trees (canon). */

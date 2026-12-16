@@ -1244,4 +1244,13 @@ public final class RegionTests {
         helper.assertTrue(n == 8, "rest brings breath back twice as fast (" + n + ")");
         helper.succeed();
     }
+
+    /** Marat: its grain pulls down into its burrow when something comes near (the client-side drawn state). */
+    @GameTest(template = "empty", batch = "regions_marat_grain")
+    public static void maratGrainPullsIntoItsBurrow(GameTestHelper helper) {
+        var grain = SAContent.MARAT_GRAIN.get().defaultBlockState();
+        helper.assertTrue(grain.hasProperty(com.porcupinestudios.stormlight.block.RetractingPlantBlock.DRAWN)
+                && !grain.getValue(com.porcupinestudios.stormlight.block.RetractingPlantBlock.DRAWN), "marat grain stands open and can draw in");
+        helper.succeed();
+    }
 }
