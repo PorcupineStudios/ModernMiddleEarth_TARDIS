@@ -1253,4 +1253,35 @@ public final class RegionTests {
                 && !grain.getValue(com.porcupinestudios.stormlight.block.RetractingPlantBlock.DRAWN), "marat grain stands open and can draw in");
         helper.succeed();
     }
+
+    /** Jah Keved: a lighteyes' estate, a marble-walled garden of bright shalebark round a pool, a two-storey manor. */
+    @GameTest(template = "empty", batch = "regions_veden_estate", timeoutTicks = 200)
+    public static void vedenEstatesHaveWalledGardens(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-14, -3, -14), centre.offset(14, 0, 14))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-14, 1, -14), centre.offset(14, 12, 14))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "veden_estates", centre.above(), 3);
+        var marble = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("veden_marble"));
+        int walls = 0, fans = 0, water = 0, panes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 0, -12), centre.offset(12, 10, 12))) {
+            var s = level.getBlockState(p);
+            if (s.is(marble)) walls++;
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().startsWith("shalebark_fan")) fans++;
+            if (s.is(Blocks.WATER)) water++;
+            if (s.is(Blocks.GLASS_PANE)) panes++;
+        }
+        final int w = walls, f = fans, wa = water, pa = panes;
+        helper.succeedIf(() -> {
+            helper.assertTrue(w >= 400, "marble walls and manor (" + w + ")");
+            helper.assertTrue(f >= 10, "beds of shalebark (" + f + ")");
+            helper.assertTrue(wa >= 9, "a garden pool (" + wa + ")");
+            helper.assertTrue(pa >= 12, "manor windows (" + pa + ")");
+        });
+    }
 }

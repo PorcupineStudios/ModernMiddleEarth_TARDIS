@@ -1019,6 +1019,16 @@ F.update({
         "rope": state("minecraft:chain", {"axis": "y", "waterlogged": "false"}), "min_huts": 3, "max_huts": 5, "radius": 12}},
         [{"type": "minecraft:rarity_filter", "chance": 20}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Veden estates (canon: marble-quarry wealth, House Davar TWoK 7; Vedeny gardens with valaplumes and Eyes of Ishi;
+    # bright garden shalebark; the layout is our guess): a marble-walled garden, a flat-roofed manor, beds and a pool
+    "veden_estates": feature("veden_estates", {"type": f"{NS}:veden_estate", "config": {
+        "wall": state(VEDEN_MARBLE), "cap": state("minecraft:smooth_stone_slab", {"type": "bottom", "waterlogged": "false"}),
+        "path": state("minecraft:polished_andesite"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "ember", "gold", "blue")]
+                  + [state(f"{NS}:eyes_of_ishi"), state(f"{NS}:eyes_of_ishi"), state(f"{NS}:rockbud")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 120}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1371,7 +1381,8 @@ PLAINS_FEATURES = {
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
-                            F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"]]),
+                            F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
+                            F["veden_estates"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
