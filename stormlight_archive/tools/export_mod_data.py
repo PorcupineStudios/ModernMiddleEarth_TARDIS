@@ -233,6 +233,10 @@ VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
 # Kholinar sits at world 0, 0 (the map's origin); its windblades' bands also line its scooped districts
 KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
             "fin_length": 150, "bowls": 4, "bowl_depth": 5}
+# Thaylen City: on the coast north of its map label (2314.0, 1882.9 px; the map puts the label inland), on the east
+# shore of the bay round (2318, 1844 px): the docks reach into the bay at the north-west, the Royal Ward's north edge
+# looks over the sea, and the city backs onto the rising ground south and east
+THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1158,6 +1162,25 @@ F.update({
             "inlay": state("minecraft:chiseled_stone_bricks"), "strata": KHOLINAR_STRATA,
             "shalebark": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")]}}},
         [{"type": f"{NS}:near_point", "x": KHOLINAR["x"], "z": KHOLINAR["z"], "radius": KHOLINAR["radius"] + 12}]),
+    # Thaylen City (canon, OB 58/59/120, TWoK 33: a port with its back to a mountain; a wide squat wall west, the Low
+    # Ward at its foot and wooden docks beyond, swept away by the Everstorm; the raised Ancient Ward; step-like Loft
+    # Wards up to the Royal Ward with mansions and the ten domed temples; the Oathgate on the Royal Ward's north edge;
+    # a four-pointed star pattern; fine marble; hundreds of buildings fallen in). Terraces, star and layout: our guess.
+    "thaylen_city": feature("thaylen_city", {"type": f"{NS}:thaylen_city", "config": {
+        "layout": {"x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 150, "wall_x": 110, "tier_run": 18, "step": 3,
+                   "levels": 6},
+        "palette": {
+            "marble": state(MARBLE), "trim": state("minecraft:calcite"), "timber": state("minecraft:birch_planks"),
+            "post": state(f"{NS}:mastwood_log", {"axis": "y"}),
+            "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:birch_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "street": state("minecraft:polished_diorite"), "deck": state("minecraft:spruce_planks"),
+            "pier": state(f"{NS}:mastwood_log", {"axis": "y"}), "rubble": state("minecraft:cobbled_deepslate"),
+            "brazier": state("minecraft:campfire", {"lit": "true", "facing": "north", "signal_fire": "false", "waterlogged": "false"}),
+            "inlay": state("minecraft:chiseled_quartz_block")},
+        "ruined": 0.3}},
+        [{"type": f"{NS}:near_point", "x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 162}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1482,7 +1505,7 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
@@ -1523,7 +1546,8 @@ PLAINS_FEATURES = {
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
                                                                F["herdaz_ruins"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
-                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"]]),
+                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"],
+                                                                  F["thaylen_city"]]),
     "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),

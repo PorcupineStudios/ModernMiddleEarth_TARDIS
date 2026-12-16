@@ -1402,6 +1402,71 @@ public final class RegionTests {
     }
 
     /**
+     * Thaylen City: a small copy with marble terraces climbing east to the Royal Ward, the wall and ruined docks west,
+     * ten domed temples with braziers, the Oathgate platform, timber houses, some fallen in.
+     */
+    @GameTest(template = "empty", batch = "regions_thaylen_city", timeoutTicks = 400)
+    public static void thaylenCityClimbsToTheRoyalWard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 100;
+        var marble = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("thaylen_marble"));
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            boolean sea = p.getX() - centre.getX() < -80;
+            level.setBlock(p, p.getY() < centre.getY() - (sea ? 4 : 0) ? Blocks.STONE.defaultBlockState()
+                    : sea && p.getY() < centre.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var layout = new com.porcupinestudios.stormlight.world.ThaylenCityFeature.Layout(centre.getX(), centre.getZ(), R, 70, 12, 3, 5,
+                centre.getY());
+        var palette = new com.porcupinestudios.stormlight.world.ThaylenCityFeature.Palette(marble.defaultBlockState(),
+                Blocks.CALCITE.defaultBlockState(), Blocks.BIRCH_PLANKS.defaultBlockState(), Blocks.BIRCH_LOG.defaultBlockState(),
+                Blocks.DARK_OAK_STAIRS.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(), Blocks.BIRCH_DOOR.defaultBlockState(),
+                Blocks.POLISHED_DIORITE.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(),
+                Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState(), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        var config = new com.porcupinestudios.stormlight.world.ThaylenCityFeature.Config(layout, palette, 0.3f);
+        var feature = new com.porcupinestudios.stormlight.world.ThaylenCityFeature();
+        for (int cx = (centre.getX() - R - 2) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 2) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int wall = 0, braziers = 0, inlay = 0, doors = 0, rubble = 0, piers = 0, dome = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -8, -R - 2), centre.offset(R + 2, 40, R + 2))) {
+            var s = level.getBlockState(p);
+            int dx = p.getX() - centre.getX(), dy = p.getY() - centre.getY();
+            if (s.is(marble) && dx < -70 && dx >= -78 && dy >= 4) wall++;
+            if (s.is(marble) && dy >= 15 + 7) dome++;
+            if (s.is(Blocks.CAMPFIRE)) braziers++;
+            if (s.is(Blocks.CHISELED_QUARTZ_BLOCK)) inlay++;
+            if (s.is(Blocks.BIRCH_DOOR)) doors++;
+            if (s.is(Blocks.COBBLED_DEEPSLATE)) rubble++;
+            if (s.is(Blocks.STRIPPED_SPRUCE_LOG)) piers++;
+        }
+        int low = surface(level, centre.offset(-55, 0, 30)), high = surface(level, centre.offset(85, 0, 10));
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int w = wall, b = braziers, in = inlay, d = doors, ru = rubble, pi = piers, dm = dome, lo = low, hi = high;
+        helper.succeedIf(() -> {
+            helper.assertTrue(w >= 300, "the squat wall (" + w + ")");
+            helper.assertTrue(b == 10, "ten temples' braziers (" + b + ")");
+            helper.assertTrue(dm >= 300, "temple domes (" + dm + ")");
+            helper.assertTrue(in >= 40, "the Oathgate's inlay (" + in + ")");
+            helper.assertTrue(d >= 40, "house doors (" + d + ")");
+            helper.assertTrue(ru >= 30, "fallen houses (" + ru + ")");
+            helper.assertTrue(pi >= 10, "pier posts (" + pi + ")");
+            helper.assertTrue(hi - lo >= 12, "terraces climbing east (" + lo + " to " + hi + ")");
+        });
+    }
+
+    private static int surface(ServerLevel level, BlockPos column) {
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+    }
+
+    /**
      * Kholinar: a small copy of the capital with its great wall and gates, windblades banded in bright strata,
      * scooped districts, the palace on its plinth, the Oathgate platform, and rows of wedge houses.
      */
