@@ -1278,6 +1278,41 @@ public final class RegionTests {
         });
     }
 
+    /** The Storm Barrens: a little storm port, a squat lit lighthouse on the shore and stone huts inland, doors west. */
+    @GameTest(template = "empty", batch = "regions_storm_port", timeoutTicks = 200)
+    public static void stormPortsKeepALighthouse(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -4, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 16, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(9, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);       // the sea, east
+        }
+        place(level, "storm_ports", centre.above(), 8);
+        int tower = 0, huts = 0, lamps = 0, high = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 16, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.TUFF_BRICKS)) {
+                tower++;
+                high = Math.max(high, p.getY() - centre.getY());
+            }
+            if (s.is(Blocks.POLISHED_TUFF)) huts++;
+            if (s.is(SAContent.SPHERE_LAMP.get())) lamps++;
+        }
+        final int t = tower, h = huts, l = lamps, hi = high;
+        helper.succeedIf(() -> {
+            helper.assertTrue(t >= 150, "a squat stone lighthouse (" + t + ")");
+            helper.assertTrue(hi >= 10 && hi <= 13, "the lighthouse is short: " + hi + " high");
+            helper.assertTrue(l == 1, "a sphere lamp in its crown (" + l + ")");
+            helper.assertTrue(h >= 100, "stone huts inland (" + h + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {

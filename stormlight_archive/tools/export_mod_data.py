@@ -1081,6 +1081,15 @@ F.update({
         "wall": state("minecraft:cracked_polished_blackstone_bricks"), "rubble": state("minecraft:cobbled_deepslate"),
         "ash": state("minecraft:gray_carpet"), "beam": state("minecraft:stripped_dark_oak_log", {"axis": "x"})}},
         [{"type": f"{NS}:near_point", "x": VEDENAR[0], "z": VEDENAR[1], "radius": 170}]),
+    # little storm ports on the crumbling east coast (canon, Oathbringer Interlude 1: Puuli's squat lighthouse Defiance
+    # at a little port, his stone hut, the storm's wrack gathered up; doors face west in the east). The look: our guess.
+    "storm_ports": feature("storm_ports", {"type": f"{NS}:storm_port", "config": {
+        "tower": state("minecraft:tuff_bricks"), "hut": state("minecraft:polished_tuff"),
+        "roof": state("minecraft:tuff_brick_slab", {"type": "bottom", "waterlogged": "false"}),
+        "lamp": state(f"{NS}:sphere_lamp"), "wood": state("minecraft:stripped_spruce_log", {"axis": "x"}),
+        "sail": state("minecraft:white_carpet"), "wrack": state("minecraft:dead_bush")}},
+        [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1409,7 +1418,7 @@ PLAINS_FEATURES = {
     "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
-    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
+    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),

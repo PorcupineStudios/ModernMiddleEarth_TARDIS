@@ -42,6 +42,9 @@ public class StormRidgeFeature extends Feature<StormRidgeFeature.Config> {
             return false;
         }
         int length = c.minLength() + r.nextInt(Math.max(1, c.maxLength() - c.minLength() + 1));
+        // the tail runs west: keep it within the chunks a feature may write to (23 blocks west of the chunk's centre)
+        int westmost = ((head.getX() >> 4) * 16 + 8) - 23;
+        length = Math.max(1, Math.min(length, head.getX() - westmost + 1));
         int height = c.minHeight() + r.nextInt(Math.max(1, c.maxHeight() - c.minHeight() + 1));
         int placed = 0;
         for (int i = 0; i < length; i++) {
