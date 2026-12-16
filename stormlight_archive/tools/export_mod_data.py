@@ -1743,6 +1743,7 @@ RAMPS = {
     "lakefruit_bark": [(56, 50, 46), (96, 86, 76), (140, 128, 112)],
     "lakefruit_leaf": [(24, 58, 40), (48, 100, 64), (96, 150, 98)],
     "lakefruit": [(60, 30, 70), (122, 62, 118), (184, 124, 168)],
+    "breachtree_cotton": [(150, 142, 126), (204, 198, 182), (240, 236, 224)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1885,6 +1886,7 @@ THIRD_PARTY = {
     "blackbane_leaf": (PPCE, "kelp_item", dict(ramp="blackbane", contrast=1.2), "texture"),
     "firemoss_pinch": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "texture"),
     "ridgebark_strip": (PPCE, "dead_bush", dict(ramp="ridgebark", contrast=1.2), "texture"),
+    "breachtree_cotton": (PPCE, "string_item", dict(ramp="breachtree_cotton", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -2384,6 +2386,16 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
+# breachtree leaves sometimes give cotton (canon: spun into a scratchy cloth); four make a block of white wool
+write(os.path.join(DATA, "loot_table", "blocks", "breachtree_leaves.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:breachtree_leaves", "conditions": [SHEARS_OR_SILK]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:breachtree_cotton"}],
+     "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}, {"condition": "minecraft:inverted", "term": SHEARS_OR_SILK}]}]})
+write(os.path.join(ASSETS, "models", "item", "breachtree_cotton.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/breachtree_cotton"}})
+write(os.path.join(DATA, "recipe", "breachtree_cloth.json"), {"type": "minecraft:crafting_shaped", "category": "building",
+      "pattern": ["cc", "cc"], "key": {"c": {"item": f"{NS}:breachtree_cotton"}}, "result": {"id": "minecraft:white_wool", "count": 1}})
+lang[f"item.{NS}.breachtree_cotton"] = "Breachtree Cotton"
 # knobweed and blackbane give their herbs (knobweed sap sometimes, blackbane a leaf or two); the plant itself
 # only with shears or silk touch, as for the other plants
 for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackbane", "blackbane_leaf", 1.0, 2),

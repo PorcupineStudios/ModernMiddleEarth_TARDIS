@@ -952,6 +952,8 @@ public final class RegionTests {
         helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "a second pinch of firemoss didn't leave it reeling");
         SAContent.RIDGEBARK_STRIP.get().finishUsingItem(new net.minecraft.world.item.ItemStack(SAContent.RIDGEBARK_STRIP.get()), level, pig);
         helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "ridgebark didn't quicken");
+        helper.assertTrue(level.getServer().getRecipeManager().byKey(StormlightArchive.id("breachtree_cloth")).isPresent(),
+                "no recipe spins breachtree cotton into cloth");
         pig.discard();
         helper.succeed();
     }

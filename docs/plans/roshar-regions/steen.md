@@ -26,10 +26,12 @@ Biome: `steen_coast` (pale diorite, stonegrass).
 
 ## Not built yet
 - Steen's harbours and merchant towns.
-- Breachtree cotton as an item.
+- Breachtree cotton as an item: built in a second pass below.
 - The herbs' uses as medicines.
 
 ## Canon review (2026-12-15)
 A separate agent checked this design against the Fandom wiki and Coppermind snippets. It found no conflicts, and it
 added the Everstorm caveat noted above. One look fix came from the screenshots rather than the review: the first
 version had too many pools and too dense groves, which read as snowy ponds, so both were thinned.
+
+- Second pass (claude/roshar-pass2-herbs): breachtree cotton. Breaking or decaying breachtree leaves sometimes gives cotton (one in ten when not using shears), and four make a block of white wool (canon: spun into scratchy cloth). The texture is Pixel Perfection CE string, recoloured.

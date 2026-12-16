@@ -401,6 +401,9 @@ public final class SAContent {
             ITEMS.register("firemoss_pinch", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.MOSS));
     public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> RIDGEBARK_STRIP =
             ITEMS.register("ridgebark_strip", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.BARK));
+    /** Breachtree cotton (docs/plans/roshar-regions/steen.md): spun into scratchy cloth; four make white wool. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> BREACHTREE_COTTON =
+            ITEMS.registerSimpleItem("breachtree_cotton");
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LURG_COCOON =
             BLOCKS.registerBlock("lurg_cocoon", net.minecraft.world.level.block.GlowLichenBlock::new,
