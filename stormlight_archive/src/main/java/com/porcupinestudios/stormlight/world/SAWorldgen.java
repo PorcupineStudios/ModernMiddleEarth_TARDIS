@@ -43,6 +43,7 @@ public final class SAWorldgen {
         FEATURES.register("nomad_camp", NomadCampFeature::new);
         FEATURES.register("purelake_village", PurelakeVillageFeature::new);
         FEATURES.register("shin_farmstead", ShinFarmsteadFeature::new);
+        FEATURES.register("unkalaki_town", UnkalakiTownFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;

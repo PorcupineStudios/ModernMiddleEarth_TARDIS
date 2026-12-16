@@ -691,6 +691,14 @@ F.update({
             {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:powder_snow"]}]}}]}}},
         rare_surface(4)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
     "slate_boulders": feature("slate_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(SLATE)}}, rare_surface(4)),
+    # Unkalaki hamlets (canon: villages cluster by the vents and round the warm crater lakes; the huts are our guess):
+    # domed huts of piled slate round a pool, doors toward the water, a cook pot and a lantern by each door
+    "unkalaki_towns": feature("unkalaki_towns", {"type": f"{NS}:unkalaki_town", "config": {
+        "wall": state(SLATE), "cap": state("minecraft:polished_deepslate"),
+        "pot": state("minecraft:water_cauldron", {"level": "3"}),
+        "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "min_huts": 3, "max_huts": 5}},
+        [{"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "powder_drifts": feature("powder_drifts", patch(simple(state("minecraft:powder_snow")), 12, 3, state("minecraft:powder_snow")), rare_surface(6)),
 })
 write(os.path.join(DATA, "tags", "block", "pool_replaceable.json"), {"values": ["#minecraft:base_stone_overworld",
@@ -1330,7 +1338,8 @@ PLAINS_FEATURES = {
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"], F["shin_farmsteads"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
-                             veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"]]),
+                             veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],
+                                  F["unkalaki_towns"]]),
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),

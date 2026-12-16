@@ -1,0 +1,16 @@
+# Unkalaki hamlets by the warm pools of the Horneater Peaks (docs/plans/roshar-regions/horneater.md), from high up.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -10668 230 6304
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 700
+/execute at @s positioned over world_surface run tp @s ~ ~40 ~ 40 50
+wait 300
+shot unkalaki_high
+/execute at @s run tp @s ~ ~ ~ 220 50
+wait 200
+shot unkalaki_high_back
+quit

@@ -1076,4 +1076,36 @@ public final class RegionTests {
             helper.assertTrue(sh >= 3, "sheep (" + sh + ")");
         });
     }
+
+    /** The Horneater Peaks: an Unkalaki hamlet of domed slate huts round a warm pool, doors toward the water. */
+    @GameTest(template = "empty", batch = "regions_unkalaki", timeoutTicks = 200)
+    public static void unkalakiHutsRingAWarmPool(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 8, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-4, -1, -4), centre.offset(4, 0, 4))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
+        }
+        place(level, "unkalaki_towns", centre.above(), 31);
+        var slate = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("horneater_slate"));
+        int walls = 0, caps = 0, pots = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 6, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(slate)) walls++;
+            if (s.is(Blocks.POLISHED_DEEPSLATE)) caps++;
+            if (s.is(Blocks.WATER_CAULDRON)) pots++;
+        }
+        final int w = walls, cp = caps, pt = pots;
+        helper.succeedIf(() -> {
+            helper.assertTrue(cp >= 3, "domed huts, one cap each (" + cp + ")");
+            helper.assertTrue(w >= 3 * 25, "slate walls (" + w + ")");
+            helper.assertTrue(pt >= 2, "cook pots by the doors (" + pt + ")");
+        });
+    }
 }
