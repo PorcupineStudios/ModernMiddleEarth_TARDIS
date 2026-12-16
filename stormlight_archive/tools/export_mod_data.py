@@ -2319,6 +2319,13 @@ for name in RETRACTING:
                         "faces": {f1: {"uv": [0, 0, 16, 16], "texture": "#cross"}, f2: {"uv": [0, 0, 16, 16], "texture": "#cross"}}}
                        for a, b, f1, f2 in (([5, 0, 8], [11, h, 8], "north", "south"), ([8, 0, 5], [8, h, 11], "west", "east"))]})
     state(name, {"drawn=false": {"model": f"{NS}:block/{name}"}, "drawn=true": {"model": f"{NS}:block/{name}_drawn"}})
+# ribbonfrond pulls in too: drawn, a low tuft of its ribbons
+model("ribbonfrond_drawn", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+      "textures": {"particle": f"{NS}:block/ribbonfrond", "cross": f"{NS}:block/ribbonfrond"},
+      "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                    "faces": {f1: {"uv": [2, 11, 14, 16], "texture": "#cross"}, f2: {"uv": [2, 11, 14, 16], "texture": "#cross"}}}
+                   for a, b, f1, f2 in (([4, 0, 8], [12, 4, 8], "north", "south"), ([8, 0, 4], [8, 4, 12], "west", "east"))]})
+state("ribbonfrond", {"drawn=false": {"model": f"{NS}:block/ribbonfrond"}, "drawn=true": {"model": f"{NS}:block/ribbonfrond_drawn"}})
 # Shinovar's wild strawberries: a low cross per age; the berries are the item (they plant it)
 for i in range(4):
     h = (7, 9, 10, 10)[i]

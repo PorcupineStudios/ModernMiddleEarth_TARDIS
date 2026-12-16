@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
- * Stonegrass, and the plants that pull in (fingermoss, frillbloom, knobweed: {@code RetractingPlantBlock}), reacting
+ * Stonegrass, and the plants that pull in (fingermoss, frillbloom, knobweed, ribbonfrond: any block with {@code RetractingPlantBlock.DRAWN}), reacting
  * to movement near them, on the client only. Living things near the camera (the nearest
  * {@value #MAX_ENTITIES}) stamp the tufts round their feet each tick; a stamped tuft drops to its pulled-in model at
  * once, stays down 2-4 s after the last stamp, then rises through seven easing steps of {@value #STEP_MS} ms each
@@ -87,7 +87,7 @@ final class StonegrassMotion {
                         if (s.is(SAContent.STONEGRASS.get())) {
                             TOUCHED.put(p.asLong(), now);
                             set(level, p, s, 1);
-                        } else if (s.getBlock() instanceof RetractingPlantBlock) {
+                        } else if (s.hasProperty(RetractingPlantBlock.DRAWN)) {
                             DRAWN_AT.put(p.asLong(), now);
                             draw(level, p, s, true);
                         }
@@ -118,7 +118,7 @@ final class StonegrassMotion {
             long pos = e.getLongKey();
             p.set(pos);
             BlockState s = level.getBlockState(p);
-            if (!(s.getBlock() instanceof RetractingPlantBlock)) {
+            if (!(s.hasProperty(RetractingPlantBlock.DRAWN))) {
                 done.add(pos);
             } else if (now - e.getLongValue() > holdMs(pos) * 3 / 4) {
                 draw(level, p, s, false);

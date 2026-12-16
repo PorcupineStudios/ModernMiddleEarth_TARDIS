@@ -151,8 +151,8 @@ public final class SAContent {
             BLOCKS.registerBlock("gnarlroot_fronds", net.minecraft.world.level.block.LeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LEAVES).mapColor(MapColor.WARPED_STEM));
     /** Ribbons swaying in the Purelake's clear water. */
-    public static final DeferredBlock<UnderwaterPlantBlock> RIBBONFROND = BLOCKS.registerBlock("ribbonfrond",
-            UnderwaterPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingWaterPlantBlock> RIBBONFROND = BLOCKS.registerBlock("ribbonfrond",
+            com.porcupinestudios.stormlight.block.RetractingWaterPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.COLOR_ORANGE));
     /** Stagm, the brownish tuber that grows in puddles and shallows. */
     public static final DeferredBlock<WaterDecorBlock> STAGM = BLOCKS.registerBlock("stagm", WaterDecorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instabreak().noCollission().noOcclusion()

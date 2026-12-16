@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "drawn=false": {
       "model": "stormlight_archive:block/ribbonfrond"
+    },
+    "drawn=true": {
+      "model": "stormlight_archive:block/ribbonfrond_drawn"
     }
   }
 }

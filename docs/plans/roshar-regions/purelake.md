@@ -57,7 +57,7 @@ are made.
 ## Not built yet
 Purelaker villages (cottages with flooded floors, raised tables, fish traps, holy grottos in the rock ridges), rafts,
 the Skybreaker fortress, cremlings, kolgril and stumpy cort, riverspren, irregular tides, storms draining the lake into
-its holes, ribbonfrond retracting.
+its holes; (ribbonfrond retracting: built in a second pass below).
 
 ## Canon review (2026-12-15)
 A separate reviewer checked this design against the Fandom wiki (The Purelake, Ishikk, Kolgril, Flora of Roshar,
@@ -67,3 +67,5 @@ feet, mostly calf-deep), now one block with two in hollows; the water was too ti
 fainter with a lighter fog and less crem on the bed; citations corrected (holes and furrows are Oathbringer 92; stagm's
 Purelake home is a guess; no source for sleeping on rafts, dropped); villages, tides, fish traps, grottos, the
 stumpy cort and the Skybreaker fortress added above for later.
+
+- Second pass (claude/roshar-pass2-ribbonfrond): ribbonfrond pulls in when something wades or swims into it, and opens again 1.5-3 s later, like fingermoss and frillbloom (`RetractingWaterPlantBlock`, the same client-side `drawn` state, so it works with shaders). Pulled in, it is a low tuft of its ribbons.
