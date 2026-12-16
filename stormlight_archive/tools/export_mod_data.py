@@ -1073,6 +1073,16 @@ F.update({
         {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 10},
         {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "stormbent_lone": feature("stormbent_lone", stormbent(0.7), rare_surface(6)),
+    # jungle undergrowth in the overgrown stands (canon: Natanatan is overgrown forest and jungle; what grows under it
+    # is our guess): thick snarlbrush, knobweed and fingermoss on the floor, lee vines up the trunks' west sides
+    "stormbent_undergrowth": feature("stormbent_undergrowth", patch(weighted([(state(f"{NS}:snarlbrush"), 4), (state(f"{NS}:knobweed"), 2),
+        (state(f"{NS}:fingermoss"), 1)]), 48, 6, state(f"{NS}:snarlbrush")), [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 5},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "stormbent_creepers": feature("stormbent_creepers", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 7, "tries": 128}}, [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 3},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "natan_boulders": feature("natan_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(3)),
     "hunted_greatshells": feature("hunted_greatshells", {"type": f"{NS}:greatshell_remains", "config": {
         "block": state(f"{NS}:dead_carapace"), "min_length": 9, "max_length": 18, "broken_chance": 0.6}}, rare_surface(30)),
@@ -1260,7 +1270,8 @@ PLAINS_FEATURES = {
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
-                       veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"]]),
+                       veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
+                            F["stormbent_undergrowth"], F["stormbent_creepers"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),

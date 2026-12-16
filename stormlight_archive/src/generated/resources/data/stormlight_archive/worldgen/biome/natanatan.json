@@ -47,7 +47,9 @@
       "stormlight_archive:shalebark_sparse",
       "stormlight_archive:prickletac_tuff",
       "stormlight_archive:stormbent_forest",
-      "stormlight_archive:stormbent_lone"
+      "stormlight_archive:stormbent_lone",
+      "stormlight_archive:stormbent_undergrowth",
+      "stormlight_archive:stormbent_creepers"
     ],
     []
   ]

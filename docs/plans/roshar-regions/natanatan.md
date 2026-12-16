@@ -32,10 +32,12 @@ lean in the feature's JSON; it always leans west, downwind of the highstorms.
 Granite boulders, greatshell skeletons; rockbuds, shalebark, prickletac, stormbent stands and lone stormbents.
 
 ## Not built yet
-Ruins of the old kingdom; the crumbling east coast and New Natanan; live greatshells; jungle undergrowth.
+Ruins of the old kingdom; the crumbling east coast and New Natanan; live greatshells; (jungle undergrowth: built in a second pass below).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Natanatan, New Natanan, Feverstone Keep, Dalinar's Visions, Highstorm, Shattered
 Plains, Unclaimed Hills, Stormseat, Greatshell) and Coppermind snippets. Fixed: boulders are now granite for the
 Granite Kingdom, the overgrown stands are bigger, and spiny prickletac was added; the greatshell bones are labelled a
 guess. Feverstone Keep is in Iri, so nothing was taken from it.
+
+- Second pass (claude/roshar-pass2-natan-undergrowth): jungle undergrowth in the overgrown stormbent stands (canon: overgrown forests and jungles; what grows under them is our guess). The floor gets thick snarlbrush, knobweed and fingermoss, and lee vines climb the trunks' west sides. Both follow the stands' noise, so the open land stays bare.
