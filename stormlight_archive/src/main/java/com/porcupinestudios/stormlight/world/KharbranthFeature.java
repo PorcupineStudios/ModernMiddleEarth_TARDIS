@@ -35,7 +35,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * door, and a few open belfries; quays and piers at the mouth; the Conclave's columned front in the cliff at the crack's
  * narrow end, a great hall behind it cut into the mountain, its gardens on the terrace in front; under the hall, the
  * Palanaeum as a square pit narrowing downward, its walkway sloping down round the walls and stepping one band in each
- * turn, shelves along the back, a lift's chain down the middle (the great hall stands in for the Veil); a hospital on the
+ * turn, shelves along the back, a lift's chain down the middle; the great hall is the Veil, with two rows of balconies
+ * cut into its side walls; a hospital on the
  * lowest terrace. The city faces whichever
  * way its harbour lies (from the map), snapped to the nearest compass direction. City-scale: each column follows from
  * its place in the plan, so each chunk builds its own part.
@@ -103,7 +104,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  Conclave hall HALL_LEN deep, HALL_HALF half wide, HALL_H high, its front FRONT short of the crack's end; the
      *  Palanaeum's levels (LEVEL_H high, each ring LEDGE narrower than the one above, the top PIT in half size);
      *  piers every PIER_GAP, PIER_LEN out; the gardens GARDEN deep in front of the Conclave. */
-    static final int LU = 8, LV = 7, HOUSE = 5, STAIR = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 12, FRONT = 18,
+    static final int LU = 8, LV = 7, HOUSE = 5, STAIR = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
             LEVELS = 6, LEVEL_H = 5, PIT = 15, PIER_GAP = 18, PIER_LEN = 16, GARDEN = 16, CLEAR = 14, QUAY = 6,
             SHORE_REACH = 80;
     static final double LEDGE = 2.5;
@@ -219,7 +220,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     static boolean conclave(Layout l, int u, int v) {
         int f = front(l);
-        return u >= f && u <= f + HALL_LEN && Math.abs(v) <= HALL_HALF;
+        return u >= f && u <= f + HALL_LEN && (Math.abs(v) <= HALL_HALF || Math.abs(v) <= HALL_HALF + ALCOVE && u > f && u < f + HALL_LEN);
     }
 
     static Kind kind(Layout l, int u, int v) {
@@ -491,6 +492,15 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         level.setBlock(m.set(x, floor + HOSP_H, z), c.trim(), 2);
     }
 
+    /** The Veil (canon, TWoK 7: a tall hall before the Palanaeum, dozens of balconies rented by scholars in its walls):
+     *  two rows of balconies along both side walls, four wide with a pillar between. */
+    static final int[] BALCONIES = {5, 11};
+
+    static boolean balcony(int du) {
+        int k = Math.floorMod(du - 1, 6);
+        return du > 1 && du < HALL_LEN - 1 && k >= 1 && k <= 4;
+    }
+
     static boolean belfry(int i, int j) {
         return hash(i, j, 7) < 0.08;
     }
@@ -513,6 +523,20 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         for (int y = Math.min(seabed, tc - 1) - 1; y < roof; y++) {              // solid first, then carve
             level.setBlock(m.set(x, y, z), mtn > 0 ? rockAt(c, x, y, z, base, roof) : c.trim(), 2);
         }
+        if (Math.abs(v) > HALL_HALF) {                                           // the Veil's balconies, cut into the walls
+            for (int row : BALCONIES) {
+                if (balcony(du)) {
+                    for (int y = tc + row; y < tc + row + 3; y++) {
+                        level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    level.setBlock(m.set(x, tc + row - 1, z), c.floor(), 2);
+                    if (Math.abs(v) == HALL_HALF + ALCOVE && Math.floorMod(du - 1, 6) == 2) {
+                        level.setBlock(m.set(x, tc + row + 1, z), c.lamp(), 2);
+                    }
+                }
+            }
+            return;
+        }
         if (mtn <= 0 && !(frontWall || backWall || sideWall)) {
             clear(level, m, x, z, tc + HALL_H + 1, roof + CLEAR);
         }
@@ -532,6 +556,16 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         }
                     } else if (!column && y < tc + 6) {
                         s = c.floor();
+                    }
+                } else if (sideWall && balcony(du)) {
+                    for (int row : BALCONIES) {
+                        if (y == tc + row) {
+                            s = c.rail();                                        // the balcony's parapet
+                        } else if (y > tc + row && y < tc + row + 3) {
+                            s = Blocks.AIR.defaultBlockState();
+                        } else if (y == tc + row - 1) {
+                            s = c.floor();
+                        }
                     }
                 }
                 level.setBlock(m.set(x, y, z), s, 2);
