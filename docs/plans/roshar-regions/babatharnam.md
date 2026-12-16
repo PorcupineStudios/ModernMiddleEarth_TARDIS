@@ -31,7 +31,7 @@ lying share all in the feature's JSON.
 Hinge trees (six tries a chunk); rockbud fields, vinebuds, snails.
 
 ## Not built yet
-Hinge trees folding flat for real as a highstorm nears and rising after (a block state driven by the weather API);
+Hinge trees folding flat: built in the second pass below;
 the Reshi Sea coast, the lake by Rira and the mountains (map); Panatham and Sween.
 
 ## Canon review (2026-12-15)
@@ -40,4 +40,6 @@ snippets. Fixed: the lying trees kept an upright stump, but canon has the whole 
 and fewer lie flat (canon ties lying down to an approaching storm). Snails, the humid look and the jungle id are
 labelled guesses.
 
-- Second pass (claude/roshar-pass2-storm-fold): hinge trees (only their fronds for now; lying the whole tree flat is still to do) fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
+- Second pass (claude/roshar-pass2-storm-fold): hinge trees fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
+
+- Second pass (claude/roshar-pass2-hinge): hinge trees now lie down for real. Each tree stands on a `hingetree_foot` block; in the minutes before a highstorm it lays the whole tree (trunk and crown) flat to the west, the lee, and some time after the storm it raises it again (`hinge_rise_chance` in highstorms.json, slow to rise). A tree only swings where the ground is clear. Trees found lying at worldgen rise after a few minutes unless a storm is near.

@@ -25,6 +25,8 @@
   "_fold": "Leaves that fold for a storm (jella, hinge tree, stumpweight, scalespray): shut this many ticks before the wall, and while the storm is at least this strong.",
   "fold_lead_ticks": 3600,
   "fold_intensity": 0.05,
+  "_hinge": "Hinge trees lie down for a storm with the same lead; after it, each random tick raises one with this chance (slow to rise).",
+  "hinge_rise_chance": 0.25,
   "debris": [
     {
       "item": "minecraft:stick",

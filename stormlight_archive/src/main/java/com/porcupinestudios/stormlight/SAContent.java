@@ -244,6 +244,9 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> HINGETREE_FRONDS =
             BLOCKS.registerBlock("hingetree_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.HingeFootBlock> HINGETREE_FOOT =
+            BLOCKS.registerBlock("hingetree_foot", com.porcupinestudios.stormlight.block.HingeFootBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<WaterDecorBlock> BABATH_SNAIL = BLOCKS.registerBlock("babath_snail", WaterDecorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.DECORATED_POT).pushReaction(PushReaction.DESTROY));

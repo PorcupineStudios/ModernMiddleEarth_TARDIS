@@ -1041,7 +1041,8 @@ def hinge_tree(lying):
     return {"type": f"{NS}:hinge_tree", "config": {
         "trunk": state(f"{NS}:hingetree_log", {"axis": "y"}),
         "crown": state(f"{NS}:hingetree_fronds", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
-        "min_length": 5, "max_length": 9, "lying_chance": lying}}
+        "min_length": 5, "max_length": 9, "lying_chance": lying,
+        "foot": state(f"{NS}:hingetree_foot", {"lying": "false", "facing": "west"})}}
 SNAIL = state(f"{NS}:babath_snail", {"waterlogged": "false"})
 F.update({
     "hinge_trees": feature("hinge_trees", hinge_tree(0.12), [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
@@ -2154,6 +2155,12 @@ for name in FOLDING:
     model(name + "_folded", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
                              "textures": {"all": f"{NS}:block/{name}_folded"}})
     state(name, {"folded=false": {"model": f"{NS}:block/{name}"}, "folded=true": {"model": f"{NS}:block/{name}_folded"}})
+# the hinge at a hinge tree's foot (block/HingeFootBlock): looks like the trunk standing; drops a hinge tree log
+model("hingetree_foot", {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/hingetree_log", "end": f"{NS}:block/hingetree_log_top"}})
+state("hingetree_foot", {"": {"model": f"{NS}:block/hingetree_foot"}})
+lang[f"block.{NS}.hingetree_foot"] = "Hinge Tree Foot"
+write(os.path.join(DATA, "loot_table", "blocks", "hingetree_foot.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:hingetree_log"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
 RETRACTING = ("fingermoss", "frillbloom", "knobweed")
 for name in RETRACTING:
@@ -2192,7 +2199,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "picka
       {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
                                     + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
-      {"replace": False, "values": [f"{NS}:prickletac_stem"] + [f"{NS}:{n}" for n in LOGS]})
+      {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot"] + [f"{NS}:{n}" for n in LOGS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),

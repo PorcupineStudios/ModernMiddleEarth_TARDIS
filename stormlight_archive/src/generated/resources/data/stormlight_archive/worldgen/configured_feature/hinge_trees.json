@@ -17,6 +17,13 @@
     },
     "min_length": 5,
     "max_length": 9,
-    "lying_chance": 0.12
+    "lying_chance": 0.12,
+    "foot": {
+      "Name": "stormlight_archive:hingetree_foot",
+      "Properties": {
+        "lying": "false",
+        "facing": "west"
+      }
+    }
   }
 }

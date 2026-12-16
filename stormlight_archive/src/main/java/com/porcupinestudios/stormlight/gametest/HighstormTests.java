@@ -250,4 +250,41 @@ public final class HighstormTests {
                 && !leaves.getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "jella leaves start open");
         helper.succeed();
     }
+
+    /**
+     * A hinge tree lies down whole to the west for a storm and stands again after (block/HingeFootBlock), and won't
+     * swing into rock.
+     */
+    @GameTest(template = "empty")
+    public static void hingeTreesLieDownForAStorm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(8, 2, 3));
+        var log = com.porcupinestudios.stormlight.SAContent.HINGETREE_LOG.get();
+        var leaf = com.porcupinestudios.stormlight.SAContent.HINGETREE_FRONDS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true);
+        for (int z = -3; z <= 3; z++) {
+            for (int i = 0; i <= 9; i++) {
+                level.setBlock(foot.offset(-i, -1, z), Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        level.setBlock(foot, com.porcupinestudios.stormlight.SAContent.HINGETREE_FOOT.get().defaultBlockState(), 2);
+        com.porcupinestudios.stormlight.world.HingeTreeShape.of(foot, net.minecraft.core.Direction.UP, 4, log.defaultBlockState(), leaf)
+                .forEach((p, st) -> level.setBlock(p, st, 2));
+        helper.assertTrue(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.UP, net.minecraft.core.Direction.WEST, true), "the tree didn't lie down");
+        for (int i = 1; i <= 4; i++) {
+            helper.assertTrue(level.getBlockState(foot.west(i)).is(log), "no trunk lying west at " + i);
+            helper.assertFalse(level.getBlockState(foot.above(i)).is(log), "trunk still standing at " + i);
+        }
+        helper.assertTrue(level.getBlockState(foot.west(5)).is(leaf.getBlock())
+                && level.getBlockState(foot.west(5)).getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED),
+                "no folded crown at the trunk's end");
+        helper.assertTrue(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP, false), "the tree didn't stand again");
+        helper.assertTrue(level.getBlockState(foot.above(4)).is(log) && !level.getBlockState(foot.west(2)).is(log), "the tree isn't standing");
+        level.setBlock(foot.west(3), Blocks.STONE.defaultBlockState(), 2);
+        helper.assertFalse(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.UP, net.minecraft.core.Direction.WEST, true), "the tree swung into rock");
+        helper.succeed();
+    }
 }

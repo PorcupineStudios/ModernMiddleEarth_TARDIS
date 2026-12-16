@@ -17,17 +17,18 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * Babatharnam's hinge trees ({@code stormlight_archive:hinge_tree}; docs/plans/roshar-regions/babatharnam.md): a trunk
  * hinged at its foot that either stands or lies flat along the ground, whole, as the trees lie down for a highstorm.
  * The crown is a flat tuft at the trunk's end. {@code lying_chance} is the share found lying (slow to rise after a
- * storm; folding them for real when a storm comes is not built yet).
+ * storm). With a {@code foot} (block/HingeFootBlock) the trees lie down and rise for real with the storms.
  */
 public class HingeTreeFeature extends Feature<HingeTreeFeature.Config> {
-    public record Config(BlockState trunk, BlockState crown, int minLength, int maxLength, float lyingChance)
-            implements FeatureConfiguration {
+    public record Config(BlockState trunk, BlockState crown, int minLength, int maxLength, float lyingChance,
+            java.util.Optional<BlockState> foot) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("trunk").forGetter(Config::trunk),
                 BlockState.CODEC.fieldOf("crown").forGetter(Config::crown),
                 Codec.intRange(2, 16).fieldOf("min_length").forGetter(Config::minLength),
                 Codec.intRange(2, 16).fieldOf("max_length").forGetter(Config::maxLength),
-                Codec.floatRange(0, 1).fieldOf("lying_chance").forGetter(Config::lyingChance)).apply(i, Config::new));
+                Codec.floatRange(0, 1).fieldOf("lying_chance").forGetter(Config::lyingChance),
+                BlockState.CODEC.optionalFieldOf("foot").forGetter(Config::foot)).apply(i, Config::new));
     }
 
     public HingeTreeFeature() {
@@ -53,42 +54,20 @@ public class HingeTreeFeature extends Feature<HingeTreeFeature.Config> {
                 return false;
             }
         }
-        BlockState log = axis(c.trunk(), along.getAxis());
-        level.setBlock(base, log, 2);
-        for (int i = 1; i <= length; i++) {
-            level.setBlock(base.relative(along, i), log, 2);
+        // the foot: a hinge block that lays the tree down for storms ({@code foot}), else a log
+        BlockState foot = c.foot().orElse(axis(c.trunk(), along.getAxis()));
+        if (foot.hasProperty(com.porcupinestudios.stormlight.block.HingeFootBlock.LYING)) {
+            foot = foot.setValue(com.porcupinestudios.stormlight.block.HingeFootBlock.LYING, lying)
+                    .setValue(com.porcupinestudios.stormlight.block.HingeFootBlock.FACING, lying ? along : Direction.WEST);
         }
-        BlockPos end = base.relative(along, length + 1);
+        level.setBlock(base, foot, 2);
         BlockState leaf = c.crown().hasProperty(BlockStateProperties.PERSISTENT)
                 ? c.crown().setValue(BlockStateProperties.PERSISTENT, true) : c.crown();
-        if (lying) {
-            // a crown pressed flat: a low fan spreading from the trunk's end, two blocks high at most
-            Direction side = along.getClockWise();
-            for (int a = 0; a <= 2; a++) {
-                for (int s = -2; s <= 2; s++) {
-                    for (int y = 0; y <= (Math.abs(s) < 2 && a < 2 ? 1 : 0); y++) {
-                        if (Math.abs(s) + a > 3 || (Math.abs(s) == 2 && a == 2)) {
-                            continue;
-                        }
-                        leaves(level, end.relative(along, a).relative(side, s).above(y), leaf);
-                    }
-                }
-            }
-        } else {
-            // an umbrella tuft: a wide flat layer and a smaller one over it, with fronds drooping at the rim
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    int d = Math.abs(dx) + Math.abs(dz);
-                    if (d <= 3) {
-                        leaves(level, end.offset(dx, -1, dz), leaf);
-                    }
-                    if (d <= 1) {
-                        leaves(level, end.offset(dx, 0, dz), leaf);
-                    }
-                    if (d == 3 && r.nextInt(3) == 0) {
-                        leaves(level, end.offset(dx, -2, dz), leaf);
-                    }
-                }
+        for (var e : HingeTreeShape.of(base, along, length, c.trunk(), leaf).entrySet()) {
+            if (e.getValue().getBlock() != leaf.getBlock()) {
+                level.setBlock(e.getKey(), e.getValue(), 2);
+            } else {
+                leaves(level, e.getKey(), leaf);
             }
         }
         return true;

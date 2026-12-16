@@ -78,7 +78,7 @@ public final class Highstorms {
             float wallDamage, int wallDamageTicks, float stormDamage, int stormDamageTicks, double exposedIntensity,
             double shelteredBelow, double hitPush, double hitLift, double gustMin, double gustMax, double gustSeconds,
             double debrisWall, double debrisStorm, double debrisSheltered, double debrisDistance, double debrisSpeed,
-            double debrisSpread, double foldLeadTicks, double foldIntensity, List<Debris> debris) {
+            double debrisSpread, double foldLeadTicks, double foldIntensity, double hingeRiseChance, List<Debris> debris) {
         static Settings of(JsonObject o) {
             List<Debris> debris = new ArrayList<>();
             for (JsonElement e : GsonHelper.getAsJsonArray(o, "debris", new com.google.gson.JsonArray())) {
@@ -112,7 +112,8 @@ public final class Highstorms {
                     GsonHelper.getAsDouble(o, "debris_speed", 1.4),
                     GsonHelper.getAsDouble(o, "debris_spread", 1.6),
                     GsonHelper.getAsDouble(o, "fold_lead_ticks", 3600),
-                    GsonHelper.getAsDouble(o, "fold_intensity", 0.05), List.copyOf(debris));
+                    GsonHelper.getAsDouble(o, "fold_intensity", 0.05),
+                    GsonHelper.getAsDouble(o, "hinge_rise_chance", 0.25), List.copyOf(debris));
         }
     }
 
