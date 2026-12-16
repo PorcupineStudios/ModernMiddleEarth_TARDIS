@@ -1039,6 +1039,45 @@ public final class RegionTests {
         });
     }
 
+    /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
+    @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
+    public static void occupationCampsHoldHerdaz(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 14, 24))) {
+            level.setBlock(p, p.getY() <= centre.getY() ? Blocks.GRANITE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "occupation_camps", centre.above(), 778);
+        int canvas = 0, red = 0, stakes = 0, pen = 0, fires = 0, ditch = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -1, -24), centre.offset(24, 14, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.LIGHT_GRAY_WOOL)) canvas++;
+            if (s.is(Blocks.RED_WOOL)) red++;
+            if (s.is(Blocks.DARK_OAK_FENCE)) stakes++;
+            if (s.is(Blocks.SPRUCE_FENCE)) pen++;
+            if (s.is(Blocks.CAMPFIRE)) fires++;
+            if (p.getY() == centre.getY() && s.isAir()) ditch++;
+        }
+        int chulls = level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.Chull.class,
+                new net.minecraft.world.phys.AABB(centre).inflate(24)).size();
+        level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.Chull.class,
+                new net.minecraft.world.phys.AABB(centre).inflate(24)).forEach(e -> e.discard());
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 14, 24))) {
+            level.setBlock(p, p.getY() <= centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int cv = canvas, r = red, st = stakes, pe = pen, f = fires, d = ditch, ch = chulls;
+        helper.succeedIf(() -> {
+            helper.assertTrue(cv >= 150, "canvas tents (" + cv + ")");
+            helper.assertTrue(r >= 60, "the officers' pavilion (" + r + ")");
+            helper.assertTrue(st >= 60, "a line of stakes (" + st + ")");
+            helper.assertTrue(pe >= 20, "a chull pen (" + pe + ")");
+            helper.assertTrue(f == 2, "two cookfires (" + f + ")");
+            helper.assertTrue(d >= 120, "a ditch round it (" + d + ")");
+            helper.assertTrue(ch == 2, "chulls in the pen (" + ch + ")");
+        });
+    }
+
     /** Shinovar: a farmstead all of timber and earth (no stone: the Shin hold it holy), with wheat, a pasture and sheep. */
     @GameTest(template = "empty", batch = "regions_shin_farmstead", timeoutTicks = 200)
     public static void shinFarmsteadsAreTimberAndEarth(GameTestHelper helper) {

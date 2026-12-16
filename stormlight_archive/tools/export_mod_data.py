@@ -1248,6 +1248,21 @@ F.update({
                   "path": state("minecraft:dirt_path"), "crop": state("minecraft:wheat", {"age": "5"}),
                   "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 0}}},
         []),
+    # occupiers' camps in Herdaz (canon, Rhythm of War: Herdaz fought Odium's armies for over a year after the Everstorm
+    # and fell; singer soldiers and Fused hold the land; the camp itself is our guess): a square army camp, ditch and
+    # stakes open to the west, rows of tall canvas tents, cookfires, a red officers' pavilion with banners, a chull pen,
+    # supplies, a lookout
+    "occupation_camps": feature("occupation_camps", {"type": f"{NS}:occupation_camp", "config": {
+        "canvas": state("minecraft:light_gray_wool"), "pavilion": state("minecraft:red_wool"),
+        "stake": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "pen": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "fire": state("minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"}),
+        "banner": state("minecraft:red_banner", {"rotation": "4"}), "pole": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "platform": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "supplies": [state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:hay_block", {"axis": "y"}),
+                     state("minecraft:spruce_planks")], "chulls": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 90}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1611,7 +1626,7 @@ PLAINS_FEATURES = {
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"], F["shalebark_snails"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
-                                                               F["herdaz_ruins"]]),
+                                                               F["herdaz_ruins"], F["occupation_camps"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"],
                                                                   F["thaylen_city"]]),
