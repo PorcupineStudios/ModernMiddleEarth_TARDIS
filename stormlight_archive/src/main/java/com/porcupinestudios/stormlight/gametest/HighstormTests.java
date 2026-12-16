@@ -248,6 +248,10 @@ public final class HighstormTests {
         var leaves = com.porcupinestudios.stormlight.SAContent.JELLA_LEAVES_GOLD.get().defaultBlockState();
         helper.assertTrue(leaves.hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED)
                 && !leaves.getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "jella leaves start open");
+        helper.assertTrue(com.porcupinestudios.stormlight.SAContent.MARKEL_LEAVES.get().defaultBlockState()
+                .hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "markel leaves don't close for storms");
+        helper.assertTrue(com.porcupinestudios.stormlight.SAContent.SNARLBRUSH.get().defaultBlockState()
+                .hasProperty(com.porcupinestudios.stormlight.block.WettingPlantBlock.WET), "snarlbrush can't green when wet");
         helper.succeed();
     }
 

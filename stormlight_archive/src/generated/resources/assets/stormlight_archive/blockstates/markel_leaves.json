@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "folded=false": {
       "model": "stormlight_archive:block/markel_leaves"
+    },
+    "folded=true": {
+      "model": "stormlight_archive:block/markel_leaves_folded"
     }
   }
 }

@@ -1686,6 +1686,7 @@ RAMPS = {
     "lee_vines": [(40, 66, 34), (78, 112, 58), (130, 160, 96)],
     "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
     "lurg_silk": [(150, 140, 118), (196, 186, 160), (232, 224, 200)],
+    "snarlbrush_wet": [(52, 82, 40), (92, 132, 62), (150, 180, 104)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1815,6 +1816,7 @@ THIRD_PARTY = {
     "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
+    "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -1932,7 +1934,7 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
-FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds")
+FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds", "markel_leaves")
 FOLD_KEEP = 0.4
 for name in FOLDING:
     arr = np.array(Image.open(os.path.join(tex, name + ".png")).convert("RGBA"))
@@ -2223,6 +2225,9 @@ model("lurg_cocoon", {"ambientocclusion": True, "textures": {"particle": f"{NS}:
           ("north", [5, 6, 11, 13]), ("south", [5, 6, 11, 13]), ("east", [0, 6, 4, 13]), ("west", [12, 6, 16, 13]),
           ("up", [5, 0, 11, 4]), ("down", [5, 12, 11, 16]))}},
                    {"from": [6, 2, 0], "to": [10, 11, 2.5], "faces": {d: {"uv": [6, 2, 10, 11], "texture": "#silk"} for d in ("south", "up", "down", "east", "west")}}]})
+# snarlbrush greens when wet (block/WettingPlantBlock)
+model("snarlbrush_wet", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/snarlbrush_wet"}})
+state("snarlbrush", {"wet=false": {"model": f"{NS}:block/snarlbrush"}, "wet=true": {"model": f"{NS}:block/snarlbrush_wet"}})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
 RETRACTING = ("fingermoss", "frillbloom", "knobweed")
 for name in RETRACTING:

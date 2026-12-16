@@ -40,7 +40,7 @@ prickletac). Unclaimed Hills: the same thinner, and loose snarlbrush scrub.
 ## Not built yet
 Lavis polyp fields and wild polyps; lurgs (fist-sized, six-legged, brown-green and slimy, living in silk cocoons in rock
 crevices); knobweed (TWoK 23) and longroot (in stone cracks where storm water pools, TWoK 37); markel leaves opening and
-closing; snarlbrush greening when wet; Kholinar's windblades (curving fins of rock with red, white, yellow and orange
+closing and snarlbrush greening when wet (built in a second pass below); Kholinar's windblades (curving fins of rock with red, white, yellow and orange
 strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns (wedge houses roofed with tarred wood,
 breakwalls, commonwater cut into the rock); hills (terrain stays flat).
 
@@ -57,3 +57,5 @@ longroot, lurg details, windblades and Hearthstone's buildings noted for later.
 - Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.
 
 - Second pass (claude/roshar-pass2-lurgs): lurg cocoons (`lurg_cocoon`, a small silk lump that clings to rock like lichen; texture: Pixel Perfection CE white wool, recoloured). Canon (TWoK 16): lurgs spin silk cocoons into the cracks between rocks, and rain dissolves the silk. They sit on the west (lee) faces of Alethkar's boulders, where the storm rain hits least. That spot is our guess. Alethkar now gets the boulders the Unclaimed Hills have. The lurgs themselves are still to do.
+
+- Second pass (claude/roshar-pass2-markel-snarl): markel leaves now close for highstorms like the jellas' do (StormFoldingLeavesBlock, same lead time). Snarlbrush greens when wet (`WettingPlantBlock`): under open sky in the rain, a highstorm's included, each plant turns green on a random tick and fades back to tan once the rain has gone. Canon says thrown water greens it at once; greening when splashed by a bucket or a potion is still to do.

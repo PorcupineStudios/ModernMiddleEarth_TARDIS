@@ -190,10 +190,10 @@ public final class SAContent {
             BLOCKS.registerBlock("markel_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.STONE).strength(3.0f)
                             .sound(SoundType.STONE));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MARKEL_LEAVES =
-            BLOCKS.registerBlock("markel_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> MARKEL_LEAVES =
+            BLOCKS.registerBlock("markel_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
-    public static final DeferredBlock<RockPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.WettingPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", com.porcupinestudios.stormlight.block.WettingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Thaylenah (docs/plans/roshar-regions/thaylenah.md): tall straight mastwood, and soft plants of a mild-storm land. */
