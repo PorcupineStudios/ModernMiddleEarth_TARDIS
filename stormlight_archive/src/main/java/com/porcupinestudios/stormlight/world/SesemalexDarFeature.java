@@ -14,11 +14,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * Sesemalex Dar, the trough city of Emul ({@code stormlight_archive:sesemalex_dar}; docs/plans/roshar-regions/makabak.md).
- * Canon (The Way of Kings 46, 54, 55): one of the oldest cities on Roshar, likely a Dawncity, built in giant troughs on a
+ * Canon (The Way of Kings 46, 54, 55): Emul's capital and one of the oldest cities on Roshar (Au-nak thinks it a Dawncity; it has no Oathgate), built in giant troughs on a
  * stone plain in a pattern that guards it from highstorms and that the Emuli hold sacred; each trough has a lip at its
  * edge so water off the plain doesn't pour in, and a system of cracks drains it; the city is at the heart of the long war
  * between Emul and Tukar. Ours (guesses): a square glyph of broad straight troughs on a grid, crossed by two diagonals,
- * round a sunken plaza with a raised dais of glyph-cut stone for the Oathgate; a raised lip along every trough edge; a
+ * round a sunken plaza with a raised dais of glyph-cut stone, a shrine to the pattern; a raised lip along every trough edge; a
  * drain crack down the middle of each trough with water at its bottom; flat-roofed houses of cut stone set against the
  * trough walls, their roofs below the plain so the storm passes over; log barricades with a gate across the troughs'
  * outer ends for the war. Like Yeddaw it works out each column from its place, so every chunk builds its own part.

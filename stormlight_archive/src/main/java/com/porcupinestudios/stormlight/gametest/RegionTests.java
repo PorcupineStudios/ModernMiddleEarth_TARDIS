@@ -1368,7 +1368,7 @@ public final class RegionTests {
         });
     }
 
-    /** Natanatan: ruins of the fallen kingdom, mossy old stone broken down among the undergrowth. */
+    /** Natanatan: ruins of the fallen Granite Kingdom, rough granite broken down among the undergrowth. */
     @GameTest(template = "empty", batch = "regions_natan_ruins", timeoutTicks = 200)
     public static void natanatanHoldsOldRuins(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1383,7 +1383,7 @@ public final class RegionTests {
         place(level, "natan_ruins", centre.above(), 21);
         int walls = 0;
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 6, 24))) {
-            if (level.getBlockState(p).is(Blocks.MOSSY_STONE_BRICKS)) walls++;
+            if (level.getBlockState(p).is(Blocks.GRANITE)) walls++;
         }
         final int w = walls;
         helper.succeedIf(() -> helper.assertTrue(w >= 30, "mossy old walls (" + w + ")"));

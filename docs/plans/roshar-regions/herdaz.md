@@ -11,7 +11,7 @@ granite with a little stonegrass.
   Alethkar, in its lee, so the storms come a little gentler (Coppermind via search; Fandom: Herdaz).
 - Herdazian food is mostly shellfood and flatbread (Coppermind via search). Yu-nerig, sea greatshells, come ashore at
   the peninsula tips to pupate (Coppermind via search: Yu-nerig).
-- Once part of the Silver Kingdom of Rishir; the first target of Alethi wars; conquered by the Fused in Rhythm of War.
+- Once part of the Silver Kingdom of Rishir; the first target of Alethi wars; still fighting in Rhythm of War 1, when the Fused had decided to crush it.
 - Lavis polyps are a cultivated grainbud, rock-like closed shells (Fandom: Rockbud).
 
 ## Guesses (not in canon)
@@ -41,4 +41,4 @@ rivers and yu-nerig noted for later.
 
 - Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.
 - Canon check (2026-12-16): Herdaz farms are a guess; Hearthstone in Alethkar is the canon lavis farm.
-- Second pass (claude/roshar-pass2-herdaz-ruins): abandoned farmsteads (feature `herdaz_ruins`, `HerdazRuinFeature`, about 1 in 30 chunks). Canon: Herdaz is farming country, fought over for years and conquered by the Fused (RoW 1). Our guess, in keeping with the feral lavis: two or three roofless houses of polished granite with walls broken down to stumps and rubble fallen beside them. Moss, wild lavis and rockbuds grow inside, and a knee-high broken field wall runs off from them. Not built: the occupiers' camps, yu-nerig, the coasts. Shot: pass2_herdaz_ruin.jpg (the broken walls on the right and left).
+- Second pass (claude/roshar-pass2-herdaz-ruins): abandoned farmsteads (feature `herdaz_ruins`, `HerdazRuinFeature`, about 1 in 30 chunks). Canon: Herdaz was fought over for years, and the Fused had decided to crush it (RoW 1). That it is farming country is our guess, as is the rest, in keeping with the feral lavis: two or three roofless houses of polished granite with walls broken down to stumps and rubble fallen beside them. Moss, wild lavis and rockbuds grow inside, and a knee-high broken field wall runs off from them. Not built: the occupiers' camps, yu-nerig, the coasts. Shot: pass2_herdaz_ruin.jpg (the broken walls on the right and left).

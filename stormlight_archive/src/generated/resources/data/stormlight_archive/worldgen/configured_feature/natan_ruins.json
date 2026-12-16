@@ -2,10 +2,10 @@
   "type": "stormlight_archive:herdaz_ruin",
   "config": {
     "wall": {
-      "Name": "minecraft:mossy_stone_bricks"
+      "Name": "minecraft:granite"
     },
     "rubble": {
-      "Name": "minecraft:cracked_stone_bricks"
+      "Name": "minecraft:mossy_cobblestone"
     },
     "overgrowth": [
       {

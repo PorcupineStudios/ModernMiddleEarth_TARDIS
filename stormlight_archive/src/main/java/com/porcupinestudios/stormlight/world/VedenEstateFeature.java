@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * A Veden lighteyes' estate with a walled garden ({@code stormlight_archive:veden_estate};
- * docs/plans/roshar-regions/jahkeved.md). Canon: Jah Keved's houses grew rich on marble quarries (House Davar, TWoK 7);
+ * docs/plans/roshar-regions/jahkeved.md). Canon: House Davar grew rich on marble (faked with a Soulcaster, TWoK 7), so marble walls for Veden estates in general are our guess;
  * Shallan grew up on such an estate, drawing in its gardens, and the world guide's Vedeny garden holds valaplumes and
  * Eyes of Ishi; garden shalebark comes in bright kinds. Ours: a square garden wall of the local marble with a gate on
  * the west, a flat-roofed two-storey marble manor with a parapet in the east half (flat and low to the east against the

@@ -1031,7 +1031,7 @@ F.update({
                   + [state(f"{NS}:eyes_of_ishi"), state(f"{NS}:eyes_of_ishi"), state(f"{NS}:rockbud")]}},
         [{"type": "minecraft:rarity_filter", "chance": 120}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
-    # abandoned Herdazian farmsteads (canon: farming country, conquered by the Fused, RoW 1; the ruins are our guess,
+    # abandoned Herdazian farmsteads (canon: fought over, the Fused set to crush it, RoW 1; farming country is a guess; the ruins are our guess,
     # with the region's feral lavis): roofless granite houses broken to stumps, rubble, moss and lavis inside, a field wall
     "herdaz_ruins": feature("herdaz_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
         "wall": state("minecraft:polished_granite"), "rubble": state("minecraft:cobblestone"),
@@ -1042,11 +1042,11 @@ F.update({
     # ruins of old Natanatan (canon: the fallen kingdom's land lies empty and overgrown; its ruins are listed as not yet
     # seen, so their look is our guess): the same broken-house layout as Herdaz's, in mossy old stone, moss and the jungle's undergrowth
     "natan_ruins": feature("natan_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
-        "wall": state("minecraft:mossy_stone_bricks"), "rubble": state("minecraft:cracked_stone_bricks"),
+        "wall": state("minecraft:granite"), "rubble": state("minecraft:mossy_cobblestone"),
         "overgrowth": [state("minecraft:moss_carpet"), state("minecraft:moss_carpet"), state(f"{NS}:knobweed"), state(f"{NS}:snarlbrush")]}},
         [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
-    # Steen's merchant harbours (canon: a peninsula kingdom of merchant lords; the harbour is our guess): a railed pier
+    # Steen's merchant harbours (canon: a small coastal country by the Aimian Sea; the harbour is our guess): a railed pier
     # on posts with cargo and a lantern, and pale stone warehouses at its foot
     "steen_harbours": feature("steen_harbours", {"type": f"{NS}:steen_harbour", "config": {
         "deck": state("minecraft:spruce_planks"), "post": state(f"{NS}:breachtree_log", {"axis": "y"}),
@@ -1057,7 +1057,7 @@ F.update({
         [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
     # Sesemalex Dar, Emul's trough city (canon, The Way of Kings 46, 54, 55: giant troughs in a sacred storm-proof
-    # pattern, a lip at each trough's edge, drainage cracks; a likely Dawncity; the heart of the Emul-Tukar war). The
+    # pattern, a lip at each trough's edge, drainage cracks; Emul's capital; the heart of the Emul-Tukar war). The
     # grid, diagonals, dais, houses and barricades are our guesses. At the map's label.
     "sesemalex_dar": feature("sesemalex_dar", {"type": f"{NS}:sesemalex_dar", "config": {
         "x": SESEMALEX[0], "z": SESEMALEX[1], "half": 144, "spacing": 48, "width": 6, "depth": 10,
