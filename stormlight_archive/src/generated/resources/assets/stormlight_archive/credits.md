@@ -139,7 +139,6 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:emberbloom` | Pixel Perfection CE `fire_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lurg` (entity) | Pixel Perfection CE `slime_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:skyeel` (entity) | Pixel Perfection CE `entity/fish/cod.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_leaves_gold` (folded) | the block's own texture above, thinned and darkened | as above |
 | `stormlight_archive:jella_leaves_rose` (folded) | the block's own texture above, thinned and darkened | as above |
 | `stormlight_archive:hingetree_fronds` (folded) | the block's own texture above, thinned and darkened | as above |

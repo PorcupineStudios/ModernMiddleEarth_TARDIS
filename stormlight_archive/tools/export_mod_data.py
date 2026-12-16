@@ -540,10 +540,6 @@ F.update({
 SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("minecraft:pig", 6, 2, 4),
                 ("minecraft:sheep", 16, 3, 6), ("minecraft:cow", 5, 2, 4)]
 CREATURES["shinovar"] = SHIN_ANIMALS
-# skyeels (canon: common on Roshar's coasts): the coast and island biomes
-for _b in ("kharbranth_cliffs", "purelake_shores", "reshi_coast", "reshi_isles", "steen_coast", "thaylen_highlands",
-           "uncharted_isles"):
-    CREATURES.setdefault(_b, []).append((f"{NS}:skyeel", 4, 1, 2))
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -1737,7 +1733,6 @@ RAMPS = {
     "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
-    "skyeel": [(38, 46, 58), (82, 100, 116), (150, 170, 178)],       # skyeels' dusky sea-blue
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
     "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
@@ -2098,19 +2093,6 @@ _lg_rgb[16, 1] = (180, 176, 140)
 Image.fromarray(np.concatenate([np.clip(_lg_rgb, 0, 255), np.full(_lg.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "lurg.png"))
 credits.append(f"| `{NS}:lurg` (entity) | Pixel Perfection CE `slime_block.png` | "
-               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
-# skyeels (client/SkyeelModel, 64x32): Pixel Perfection CE's cod skin, pixels shuffled and gradient-mapped to a dusky
-# sea-blue; the fins (u 16-52, v 8-16) paler
-_se = np.array(Image.open(os.path.join(TP, PPCE, "entity", "cod.png")).convert("RGBA"))
-_se_px = _se.reshape(-1, 4)
-_se_px = _se_px[_se_px[:, 3] > 0]
-_se_px = np.random.default_rng(11).choice(_se_px, 64 * 32).reshape(32, 64, 4)
-_se_rgb = _ramp(_se_px[..., :3].astype(float), np.full((32, 64), 255.0), "skyeel", 1.1)
-_se_rgb[8:16, 16:52] = _se_rgb[8:16, 16:52] * 0.55 + np.array([170, 190, 196]) * 0.45
-_se_rgb[2:4, 0:1] = (16, 18, 22)
-Image.fromarray(np.concatenate([np.clip(_se_rgb, 0, 255), np.full((32, 64, 1), 255.0)], -1).astype(np.uint8),
-                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "skyeel.png"))
-credits.append(f"| `{NS}:skyeel` (entity) | Pixel Perfection CE `entity/fish/cod.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
@@ -2788,21 +2770,13 @@ write(os.path.join(DATA, "creature", "chull.json"), {
     "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5,
     "rig_above_height": 2.0, "growth": CHULL_GROWTH})
 write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:rockbud"]})
-# the small creatures' numbers (entity/Cremling, Lurg, Skyeel; read at startup as the chull's are)
+# the small creatures' numbers (entity/Cremling, Lurg; read at startup as the chull's are). Skyeels: tools/fauna.py
+# on the fauna branch (cremlings and lurgs belong in its skyeel_prey tag)
 _small = "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py."
 write(os.path.join(DATA, "creature", "cremling.json"), {"_comment": _small, "max_health": 2.0, "movement_speed": 0.3,
       "panic_speed": 1.6, "flee_distance": 5.0, "wander_speed": 0.9})
 write(os.path.join(DATA, "creature", "lurg.json"), {"_comment": _small, "max_health": 3.0, "movement_speed": 0.25,
       "panic_speed": 1.5, "flee_distance": 4.0, "hop_interval": 6})
-write(os.path.join(DATA, "creature", "skyeel.json"), {
-    "_comment": _small + " Skyeels (canon: gas pouches under the wings keep them up; they dive on fish, crabs and "
-                "rats, let the gas out, roll on their prey, eat, and wiggle off to fill up again over an hour or two: "
-                "shortened here). Prey is the tag stormlight_archive:skyeel_prey.",
-    "max_health": 8.0, "movement_speed": 0.2, "flight_speed": 0.6, "dive_speed": 1.6, "cruise_height_min": 6,
-    "cruise_height_max": 16, "cruise_range": 20, "hunt_range": 24, "hunt_chance": 0.01, "regas_ticks": 2400,
-    "wander_speed": 0.6, "luckspren_chance": 0.35})
-write(os.path.join(DATA, "tags", "entity_type", "skyeel_prey.json"), {"values": [
-    f"{NS}:cremling", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:silverfish"]})
 # big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
 write(os.path.join(DATA, "ringbearer", "navigation", "chull.json"), {
     "min_height": 2.0, "step": 1.0, "crush": f"#{NS}:chull_crushes", "turn": 6.0, "sync_path": True})
@@ -2821,8 +2795,6 @@ lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
-lang.update({f"entity.{NS}.skyeel": "Skyeel", f"item.{NS}.skyeel_spawn_egg": "Skyeel Spawn Egg"})
-write(os.path.join(ASSETS, "models", "item", "skyeel_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))

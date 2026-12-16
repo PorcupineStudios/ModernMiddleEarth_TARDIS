@@ -576,25 +576,6 @@ public final class WorldTests {
     }
 
     /**
-     * Skyeels: they fly (no gravity) while inflated; striking a cremling (prey by tag) kills it and lets the gas out, so
-     * the eel falls and crawls for its regas time, then fills and flies again.
-     */
-    @GameTest(template = "empty", timeoutTicks = 60)
-    public static void skyeelsDiveDeflateAndRise(GameTestHelper helper) {
-        var eel = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.SKYEEL.get(), new BlockPos(6, 3, 6));
-        var cremling = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), new BlockPos(6, 2, 6));
-        helper.assertTrue(eel.inflated() && eel.isNoGravity(), "a new skyeel should be up on its gas");
-        helper.assertTrue(cremling.getType().is(com.porcupinestudios.stormlight.entity.Skyeel.PREY), "cremlings are prey");
-        eel.strike(cremling);
-        helper.assertTrue(!cremling.isAlive(), "the strike should kill the cremling");
-        helper.assertTrue(!eel.inflated() && !eel.isNoGravity() && eel.regasTicks() > 0,
-                "after the strike the eel should be deflated, regas " + eel.regasTicks());
-        eel.setInflated(true);
-        helper.assertTrue(eel.inflated() && eel.isNoGravity(), "filled again, it should fly");
-        helper.succeed();
-    }
-
-    /**
      * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
      * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
      * potential and elders are rare; an elder drops a small gemheart (chulls never carry bigger)s and the young drop none.
