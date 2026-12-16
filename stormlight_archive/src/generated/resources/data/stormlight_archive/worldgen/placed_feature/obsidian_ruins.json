@@ -2,8 +2,15 @@
   "feature": "stormlight_archive:obsidian_ruins",
   "placement": [
     {
+      "type": "stormlight_archive:near_point",
+      "x": -37753,
+      "z": 5062,
+      "radius": 360,
+      "fade": 200
+    },
+    {
       "type": "minecraft:rarity_filter",
-      "chance": 160
+      "chance": 5
     },
     {
       "type": "minecraft:heightmap",

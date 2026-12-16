@@ -16,18 +16,21 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * docs/plans/roshar-regions/purelake.md). Canon (Coppermind's Purelake page via search; paraphrased): the Skybreakers
  * keep a stronghold on the lake's northern edge, in Marabethia, where they train their squires, often using the lake
  * itself, as by setting things in the water for the squires to fetch; Marabethia's rulers call on them to enforce the
- * law, as when prisoners broke out of a jail on the lake's north shore (1174).
+ * law, as when prisoners broke out of a small north-shore town's jail (1174; the squires hunted them as a test); the
+ * squires' fighting test was held on the lake, on poles topped with pouches of coloured powder reached by Lashing
+ * (Oathbringer 98).
  *
- * <p>Ours (all guesses past where it is and what it is for): a square walled compound of dark basalt, austere as the
- * order's law, with a gate to the lake; barracks along the west wall, a cell block with barred windows on the east; a
- * bare training yard; a slender spire in the middle with ledges jutting out at every few storeys for squires learning
- * to fly; and a pier from the gate out over the lake, its posts hung with lanterns and barrels sunk on the lakebed
- * beside it for the fetching drills. Every column follows from its place in the plan, so each chunk builds its own part.
+ * <p>Ours (all guesses past where it is, what it is for and the powder poles): a square walled compound of smooth
+ * basalt, austere as the order's law, with a gate to the lake; barracks along the west wall, a cell block with barred
+ * windows on the east (canon's jail was the town's, not the order's); a bare training yard; a slender spire in the
+ * middle with ledges jutting out at every few storeys for squires learning to fly; a pier from the gate out over the
+ * lake, its posts hung with lanterns and barrels sunk on the lakebed beside it for the fetching drills; and east of the
+ * pier, in the water, a field of tall poles each topped with a pouch of coloured powder. Every column follows from its place in the plan, so each chunk builds its own part.
  */
 public class SkybreakerCompoundFeature extends Feature<SkybreakerCompoundFeature.Config> {
     public record Config(int x, int z, int baseY, BlockState wall, BlockState pillar, BlockState roof, BlockState yard,
                          BlockState deck, BlockState post, BlockState bars, BlockState lantern, BlockState sunk,
-                         BlockState ledge) implements FeatureConfiguration {
+                         BlockState ledge, java.util.List<BlockState> pouches) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
                 Codec.INT.fieldOf("z").forGetter(Config::z),
@@ -41,11 +44,14 @@ public class SkybreakerCompoundFeature extends Feature<SkybreakerCompoundFeature
                 BlockState.CODEC.fieldOf("bars").forGetter(Config::bars),
                 BlockState.CODEC.fieldOf("lantern").forGetter(Config::lantern),
                 BlockState.CODEC.fieldOf("sunk").forGetter(Config::sunk),
-                BlockState.CODEC.fieldOf("ledge").forGetter(Config::ledge)).apply(i, Config::new));
+                BlockState.CODEC.fieldOf("ledge").forGetter(Config::ledge),
+                BlockState.CODEC.listOf().fieldOf("pouches").forGetter(Config::pouches)).apply(i, Config::new));
     }
 
     /** The wall's half size and height; the spire's radius, height and middle (z); the pier's furthest reach. */
     static final int HALF = 22, WALL = 7, SPIRE_R = 3, SPIRE_H = 42, SPIRE_Z = -6, PIER = 90;
+    /** The powder poles: east of the pier from POLES_X0 to POLES_X1, every POLE_GAP blocks. */
+    static final int POLES_X0 = 8, POLES_X1 = 32, POLE_GAP = 6;
 
     public SkybreakerCompoundFeature() {
         super(Config.CODEC);
@@ -60,7 +66,7 @@ public class SkybreakerCompoundFeature extends Feature<SkybreakerCompoundFeature
         WorldGenLevel level = ctx.level();
         Config c = ctx.config();
         int x0 = (ctx.origin().getX() >> 4) << 4, z0 = (ctx.origin().getZ() >> 4) << 4;
-        if (x0 + 16 < c.x() - HALF - 2 || x0 > c.x() + HALF + 2 || z0 + 16 < c.z() - HALF - 2 || z0 > c.z() + PIER) {
+        if (x0 + 16 < c.x() - HALF - 2 || x0 > c.x() + Math.max(HALF + 2, POLES_X1) || z0 + 16 < c.z() - HALF - 2 || z0 > c.z() + PIER) {
             return false;
         }
         int base = base(c), sea = c.baseY() != Integer.MIN_VALUE ? c.baseY() - 2 : level.getSeaLevel();
@@ -72,6 +78,9 @@ public class SkybreakerCompoundFeature extends Feature<SkybreakerCompoundFeature
                     inside(level, c, x, z, dx, dz, base, m);
                 } else if (dz > HALF + 1 && dz <= PIER && Math.abs(dx) <= 5) {
                     pier(level, c, x, z, dx, dz, base, sea, m);
+                } else if (dz > HALF + 1 && dz <= PIER && dx >= POLES_X0 && dx <= POLES_X1
+                        && Math.floorMod(dx - POLES_X0, POLE_GAP) == 0 && Math.floorMod(dz, POLE_GAP) == 3) {
+                    pole(level, c, x, z, dx, dz, m);
                 }
             }
         }
@@ -166,6 +175,23 @@ public class SkybreakerCompoundFeature extends Feature<SkybreakerCompoundFeature
             }
         }
         level.setBlock(m.set(x, base + height, z), c.roof(), 2);
+    }
+
+    /** A powder pole standing in the water, 5 to 10 high, a pouch of coloured powder on top. */
+    private static void pole(WorldGenLevel level, Config c, int x, int z, int dx, int dz, BlockPos.MutableBlockPos m) {
+        int ground = FeatureSurface.height(level, x, z);
+        if (level.getBlockState(m.set(x, ground - 1, z)).getFluidState().isEmpty() || c.pouches().isEmpty()) {
+            return;
+        }
+        int bed = ground - 1;
+        while (bed > level.getMinBuildHeight() && !level.getBlockState(m.set(x, bed, z)).getFluidState().isEmpty()) {
+            bed--;
+        }
+        int h = 5 + Math.floorMod(dx * 31 + dz * 17, 6);
+        for (int y = bed + 1; y < ground + h; y++) {
+            level.setBlock(m.set(x, y, z), c.post(), 2);
+        }
+        level.setBlock(m.set(x, ground + h, z), c.pouches().get(Math.floorMod(dx * 7 + dz * 3, c.pouches().size())), 2);
     }
 
     /** The pier from the gate out over the lake: a path on land, a deck on posts over water, lanterns, sunk barrels. */

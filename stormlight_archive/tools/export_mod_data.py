@@ -259,6 +259,8 @@ SHIN_MONASTERIES = [
 URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
 # The Skybreakers' stronghold on the Purelake's northern edge, in Marabethia (pixel 1944, 1492, its gate near the water)
 SKYBREAKER_COMPOUND = (int((1944 - 2519.2) * 64), int((1492 - 1447) * 64))
+# where the remains of the Purelake's legendary obsidian fortress lie scattered (our guess: near the lake's middle)
+PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1293,7 +1295,8 @@ F.update({
         [{"type": f"{NS}:near_point", "x": URITHIRU[0], "z": URITHIRU[1], "radius": 300}]),
     # the Skybreakers' stronghold (canon: on the Purelake's northern edge in Marabethia, where they train squires, using
     # the lake, as by sinking things for them to fetch; called on for Marabethian law). Its look is our guess: a dark
-    # basalt compound, barracks, cells, a yard, a spire with ledges for flying drills, a pier with sunk barrels
+    # basalt compound, barracks, cells, a yard, a spire with ledges for flying drills, a pier with sunk barrels; the poles
+    # topped with pouches of coloured powder are canon (Oathbringer 98: the squires' test on the lake)
     "skybreaker_compound": feature("skybreaker_compound", {"type": f"{NS}:skybreaker_compound", "config": {
         "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1],
         "wall": state("minecraft:smooth_basalt"), "pillar": state("minecraft:polished_basalt", {"axis": "y"}),
@@ -1303,15 +1306,18 @@ F.update({
         "bars": state("minecraft:iron_bars", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
         "lantern": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
         "sunk": state("minecraft:barrel", {"facing": "up", "open": "false"}),
-        "ledge": state("minecraft:polished_deepslate_slab", {"type": "top", "waterlogged": "false"})}},
+        "ledge": state("minecraft:polished_deepslate_slab", {"type": "top", "waterlogged": "false"}),
+        "pouches": [state(f"minecraft:{c}_carpet") for c in ("red", "blue", "yellow", "white", "green")]}},
         [{"type": f"{NS}:near_point", "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1], "radius": 140}]),
     # the obsidian fortress of Purelake legend (canon: a great obsidian fortress stood on the lake before the Recreance and
     # is thought destroyed; locals still talk of big structures, outsiders call it myth): broken obsidian walls standing
-    # in the shallows, rare; their layout is our guess (the Herdaz ruin's broken houses, in obsidian)
+    # in the shallows, all round one place in the lake, the pieces of the one fortress; its place and layout are our guess
+    # (the Herdaz ruin's broken houses, in obsidian)
     "obsidian_ruins": feature("obsidian_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
         "wall": state("minecraft:obsidian"), "rubble": state("minecraft:obsidian"),
         "overgrowth": [state("minecraft:obsidian")]}},
-        [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+        [{"type": f"{NS}:near_point", "x": PURELAKE_FORTRESS[0], "z": PURELAKE_FORTRESS[1], "radius": 360, "fade": 200},
+         {"type": "minecraft:rarity_filter", "chance": 5}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),

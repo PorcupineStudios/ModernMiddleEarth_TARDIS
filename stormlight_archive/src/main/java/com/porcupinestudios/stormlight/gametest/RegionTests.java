@@ -1082,7 +1082,7 @@ public final class RegionTests {
         boolean topClear = level.getBlockState(centre.offset(-10, 27, 0)).isAir();
         boolean stepped = !level.getBlockState(centre.offset(-36, 4, 0)).isAir() && level.getBlockState(centre.offset(-36, 12, 0)).isAir();
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -6, -R), centre.offset(R, 34, R))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int st = strataN, g = glass, f = furrow, pa = pads, e = east, la = lamps;
         helper.succeedIf(() -> {
@@ -1107,7 +1107,7 @@ public final class RegionTests {
         ServerLevel level = helper.getLevel();
         BlockPos ground = meadow(helper);
         BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
-        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(36, 50, 72))) {
             boolean lake = p.getZ() - centre.getZ() > 32;
             level.setBlock(p, p.getY() < centre.getY() - (lake ? 2 : 0) ? Blocks.STONE.defaultBlockState()
                     : lake && p.getY() == centre.getY() - 2 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -1116,28 +1116,29 @@ public final class RegionTests {
                 Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState(), Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
                 Blocks.PACKED_MUD.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DARK_OAK_FENCE.defaultBlockState(),
                 Blocks.IRON_BARS.defaultBlockState(), Blocks.LANTERN.defaultBlockState(), Blocks.BARREL.defaultBlockState(),
-                Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+                Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState(), java.util.List.of(Blocks.RED_CARPET.defaultBlockState()));
         var feature = new com.porcupinestudios.stormlight.world.SkybreakerCompoundFeature();
-        for (int cx = (centre.getX() - 26) >> 4; cx <= (centre.getX() + 26) >> 4; cx++) {
+        for (int cx = (centre.getX() - 26) >> 4; cx <= (centre.getX() + 34) >> 4; cx++) {
             for (int cz = (centre.getZ() - 26) >> 4; cz <= (centre.getZ() + 70) >> 4; cz++) {
                 feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
                         level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
                         new BlockPos(cx * 16, centre.getY(), cz * 16), config));
             }
         }
-        int basalt = 0, bars = 0, deck = 0, sunk = 0, ledges = 0, tall = 0;
-        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
+        int basalt = 0, bars = 0, deck = 0, sunk = 0, ledges = 0, tall = 0, pouches = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(36, 50, 72))) {
             var s = level.getBlockState(p);
             if (s.is(Blocks.SMOOTH_BASALT)) { basalt++; if (p.getY() > centre.getY() + 30) tall++; }
             if (s.is(Blocks.IRON_BARS)) bars++;
             if (s.is(Blocks.DARK_OAK_PLANKS)) deck++;
             if (s.is(Blocks.BARREL)) sunk++;
             if (s.is(Blocks.POLISHED_DEEPSLATE_SLAB)) ledges++;
+            if (s.is(Blocks.RED_CARPET)) pouches++;
         }
-        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(28, 50, 72))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-28, -6, -28), centre.offset(36, 50, 72))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
-        final int b = basalt, ba = bars, d = deck, s = sunk, l = ledges, t = tall;
+        final int b = basalt, ba = bars, d = deck, s = sunk, l = ledges, t = tall, po = pouches;
         helper.succeedIf(() -> {
             helper.assertTrue(b >= 1200, "basalt walls and halls (" + b + ")");
             helper.assertTrue(ba >= 20, "barred cells (" + ba + ")");
@@ -1145,6 +1146,7 @@ public final class RegionTests {
             helper.assertTrue(l >= 15, "ledges for flying drills (" + l + ")");
             helper.assertTrue(d >= 60, "a pier over the lake (" + d + ")");
             helper.assertTrue(s >= 2, "barrels sunk for the squires to fetch (" + s + ")");
+            helper.assertTrue(po >= 10, "powder pouches on poles in the lake (" + po + ")");
         });
     }
 
@@ -1173,7 +1175,7 @@ public final class RegionTests {
         level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.Chull.class,
                 new net.minecraft.world.phys.AABB(centre).inflate(24)).forEach(e -> e.discard());
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 14, 24))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int cv = canvas, r = red, st = stakes, pe = pen, f = fires, d = ditch, ch = chulls;
         helper.succeedIf(() -> {
@@ -1587,7 +1589,7 @@ public final class RegionTests {
             if (dx < -W - 3 && s.is(Blocks.PACKED_MUD) && p.getY() == centre.getY()) mole++;
         }
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 34, -10, -R - 4), centre.offset(R + 4, 30, R + 4))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int b = bricks, pa = paint, ro = roof, d = doors, mo = mole;
         helper.succeedIf(() -> {
@@ -1650,7 +1652,7 @@ public final class RegionTests {
             counts[k] = new int[] {wall, lamps, mural, planks, path, glass, high};
         }
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -16, -R), centre.offset(R, 34, R))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         int[] hall = counts[0], ravine = counts[1];
         helper.succeedIf(() -> {
@@ -1709,7 +1711,7 @@ public final class RegionTests {
         }
         boolean oculus = level.getBlockState(centre.offset(1, 16, 1)).isAir();
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int dm = dome, sp = spires, gr = grate, ca = canopy, ti = tiles, d = doors;
         final boolean oc = oculus;
@@ -1770,7 +1772,7 @@ public final class RegionTests {
         }
         int low = surface(level, centre.offset(-55, 0, 30)), high = surface(level, centre.offset(85, 0, 10));
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int w = wall, b = braziers, in = inlay, d = doors, ru = rubble, pi = piers, dm = dome, lo = low, hi = high;
         helper.succeedIf(() -> {
@@ -1844,7 +1846,7 @@ public final class RegionTests {
         }
         // the copy is big enough to reach the next batches' plots: clear it away again
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int wh = wallHigh, go = gateOpen, te = terracotta, fh = finHigh, pa = palace, in = inlay, d = doors, pn = panes;
         helper.succeedIf(() -> {

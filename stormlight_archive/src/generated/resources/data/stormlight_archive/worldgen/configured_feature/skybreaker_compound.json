@@ -61,6 +61,23 @@
         "type": "top",
         "waterlogged": "false"
       }
-    }
+    },
+    "pouches": [
+      {
+        "Name": "minecraft:red_carpet"
+      },
+      {
+        "Name": "minecraft:blue_carpet"
+      },
+      {
+        "Name": "minecraft:yellow_carpet"
+      },
+      {
+        "Name": "minecraft:white_carpet"
+      },
+      {
+        "Name": "minecraft:green_carpet"
+      }
+    ]
   }
 }
