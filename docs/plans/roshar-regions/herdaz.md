@@ -30,7 +30,7 @@ granite with a little stonegrass.
 Granite boulders; rockbud fields, vinebuds, feral lavis patches, moss on granite.
 
 ## Not built yet
-Peninsulas, beaches and rivers (the map decides them); yu-nerig; shellfood creatures; real lavis farms in rows; ruins
+Peninsulas, beaches and rivers (the map decides them); yu-nerig; shellfood creatures; (lavis farms in rows: built in a second pass below); ruins
 and occupation camps.
 
 ## Canon review (2026-12-15)
@@ -38,3 +38,5 @@ Checked against the Fandom wiki (Herdaz, Rockbud, Lavis, Silver Kingdoms) and Co
 Yu-nerig). No outright conflict. One soft conflict, fixed: lavis is a crop, not a wild plant, so the wild clusters are
 now feral fields from abandoned farms, in broad patches. "Crags" isn't canon (kept as an internal id). Coast,
 rivers and yu-nerig noted for later.
+
+- Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.

@@ -745,4 +745,39 @@ public final class RegionTests {
             helper.assertTrue(height >= 6, "it stands tall (" + height + ")");
         });
     }
+
+    /** Lavis farms: rows of polyps on dried-crem beds with bare furrows between, and a breakwall to the east. */
+    @GameTest(template = "empty", batch = "regions_farms", timeoutTicks = 200)
+    public static void lavisFarmsGrowInRows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-16, -2, -16), centre.offset(16, 0, 16))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-16, 1, -16), centre.offset(16, 6, 16))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean placed = place(level, "lavis_farms", centre.above(), 7300);
+        int polyps = 0, beds = 0, walls = 0;
+        java.util.Set<Integer> rows = new java.util.HashSet<>();
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-16, -1, -16), centre.offset(16, 3, 16))) {
+            var s = level.getBlockState(p);
+            if (s.is(SAContent.LAVIS_POLYP.get())) {
+                polyps++;
+                rows.add(p.getZ());
+            } else if (s.is(SAContent.DRIED_CREM.get())) {
+                beds++;
+            } else if (s.is(Blocks.COBBLESTONE)) {
+                walls++;
+            }
+        }
+        final int fp = polyps, fb = beds, fw = walls, fr = rows.size();
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed, "the farm wasn't placed on level rock");
+            helper.assertTrue(fp > 30 && fb >= fp, "polyps on beds (" + fp + " polyps, " + fb + " beds)");
+            helper.assertTrue(fr >= 4, "in rows (" + fr + ")");
+            helper.assertTrue(fw >= 6, "a breakwall (" + fw + ")");
+        });
+    }
 }

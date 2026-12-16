@@ -877,6 +877,14 @@ F.update({
         "min_length": 26, "max_length": 40, "min_height": 12, "max_height": 24}},
         [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 900, "fade": 400},
          {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    # lavis farms (canon: lavis is a labour-heavy grain crop grown in polyp fields that feed towns like Hearthstone and
+    # their princes' armies; seeds set in crem paste): rows on beds of dried crem, a breakwall on the stormward side
+    "lavis_farms": feature("lavis_farms", {"type": f"{NS}:lavis_farm", "config": {
+        "polyp": state(f"{NS}:lavis_polyp", {"waterlogged": "false"}), "bed": state(f"{NS}:dried_crem"),
+        "wall": state("minecraft:cobblestone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,
+        "row_spacing": 2, "harvested": 0.15}},
+        [{"type": "minecraft:rarity_filter", "chance": 28}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1155,7 +1163,7 @@ PLAINS_FEATURES = {
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
-                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"]]),
+                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
@@ -1192,7 +1200,7 @@ PLAINS_FEATURES = {
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
-                            F["snarlbrush_thickets"], F["emberblooms"]]),
+                            F["snarlbrush_thickets"], F["emberblooms"], F["lavis_farms"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
@@ -1200,7 +1208,7 @@ PLAINS_FEATURES = {
                                                            F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"]]),
-    "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"]]),
+    "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
     "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
