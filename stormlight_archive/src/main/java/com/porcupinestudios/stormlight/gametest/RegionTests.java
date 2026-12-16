@@ -882,4 +882,26 @@ public final class RegionTests {
             helper.assertTrue(bushes > 0, "Eyes of Ishi (" + bushes + ")");
         });
     }
+
+    /** Kharbranth: snails crawl only beside shalebark. */
+    @GameTest(template = "empty", batch = "regions_shalebark_snails", timeoutTicks = 200)
+    public static void snailsKeepToShalebark(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-7, 0, -7), ground.offset(7, 0, 7))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-7, 1, -7), ground.offset(7, 5, 7))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int z = -3; z <= 3; z++) {
+            level.setBlock(ground.offset(0, 1, z), SAContent.SHALEBARK_CRUSTS.get(0).get().defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 6; i++) {
+            place(level, "shalebark_snails", ground.above(), 8100 + i);
+        }
+        int near = count(level, ground, 7, p -> Math.abs(p.getX() - ground.getX()) <= 1 && level.getBlockState(p).is(SAContent.BABATH_SNAIL.get()));
+        int far = count(level, ground, 7, p -> Math.abs(p.getX() - ground.getX()) > 1 && level.getBlockState(p).is(SAContent.BABATH_SNAIL.get()));
+        helper.succeedIf(() -> helper.assertTrue(near > 0 && far == 0, "snails beside the shalebark (" + near + " near, " + far + " away)"));
+    }
 }

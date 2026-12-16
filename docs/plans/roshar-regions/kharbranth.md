@@ -36,3 +36,5 @@ Checked against the Fandom wiki (Kharbranth, Shalebark, Skyeel, Santhid, Cremlin
 Sketchbook) and Coppermind snippets (Kharbranth, Frostlands). Conflicts, fixed: the mild storms belong to the sheltered
 city, while the land round it is cold Frostlands with stunted growth, so the biome got colder, thinner grass, and
 shalebark only in small pockets on boulders; bellblooms made rare. Skyeels, santhids and snails noted for later.
+
+- Second pass (claude/roshar-pass2-shalebark-snails): snails on the shalebark. Canon (Shallan's sketches): snails and cremlings crawl over shalebark. `shalebark_snails` puts the snail shells only right beside a shalebark crust, in Kharbranth. Cremlings are creatures and still to do.

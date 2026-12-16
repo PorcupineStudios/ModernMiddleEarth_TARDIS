@@ -1,0 +1,172 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 48,
+    "xz_spread": 6,
+    "y_spread": 4,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "stormlight_archive:babath_snail",
+              "Properties": {
+                "waterlogged": "false"
+              }
+            }
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "direction": "up"
+              },
+              {
+                "type": "minecraft:any_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      -1,
+                      0,
+                      0
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      1,
+                      -1,
+                      0
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      -1,
+                      -1,
+                      0
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      0,
+                      -1,
+                      1
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [
+                      0,
+                      -1,
+                      -1
+                    ],
+                    "blocks": [
+                      "stormlight_archive:shalebark_crust_bleached",
+                      "stormlight_archive:shalebark_crust_ochre",
+                      "stormlight_archive:shalebark_crust_rose",
+                      "stormlight_archive:shalebark_crust_ember",
+                      "stormlight_archive:shalebark_crust_teal"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

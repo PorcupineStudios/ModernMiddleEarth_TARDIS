@@ -1106,6 +1106,17 @@ F.update({
     "hinge_trees": feature("hinge_trees", hinge_tree(0.12), [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
                                                             {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "babath_snails": feature("babath_snails", patch(simple(SNAIL), 10, 4, SNAIL), rare_surface(2)),
+    # Kharbranth: snails on the shalebark (canon, Shallan's sketches: snails and cremlings crawl over shalebark); a shell
+    # only where a shalebark crust is right beside it
+    "shalebark_snails": feature("shalebark_snails", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 4,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(SNAIL)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:any_of", "predicates": [
+                            {"type": "minecraft:matching_blocks", "offset": o, "blocks": [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]}
+                            for o in ([1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1])]}]}}]}}},
+        on_surface(3)),
 })
 BABATH_LOOK = {"grass": (84, 156, 70), "fog": (196, 212, 190), "water": (54, 138, 120), "water_fog": (24, 70, 58)}
 
@@ -1249,7 +1260,7 @@ PLAINS_FEATURES = {
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
-                                                                     F["bellblooms"]]),
+                                                                     F["bellblooms"], F["shalebark_snails"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
