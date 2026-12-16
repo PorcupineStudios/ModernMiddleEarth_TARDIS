@@ -1229,6 +1229,55 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Vedenar (Jah Keved): burned terraces of stone plates, the palace plate highest in the middle, house stumps of
+     * blackened stone on them, ash and rubble. A small copy.
+     */
+    @GameTest(template = "empty", batch = "regions_vedenar", timeoutTicks = 200)
+    public static void vedenarLiesBurnedOnItsTerraces(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        int R = 56;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -2, -R - 2), centre.offset(R + 2, 0, R + 2))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, 1, -R - 2), centre.offset(R + 2, 16, R + 2))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.VedenarFeature.Config(centre.getX(), centre.getZ(), R, 12, 2,
+                Blocks.CALCITE.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(),
+                Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(),
+                Blocks.GRAY_CARPET.defaultBlockState(), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
+        var feature = new com.porcupinestudios.stormlight.world.VedenarFeature();
+        for (int cx = (centre.getX() - R) >> 4; cx <= (centre.getX() + R) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R) >> 4; cz <= (centre.getZ() + R) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY() + 1, cz * 16), config));
+            }
+        }
+        int soot = 0, marble = 0, stumps = 0, ash = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, 1, -R), centre.offset(R, 16, R))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.BLACKSTONE)) soot++;
+            if (s.is(Blocks.CALCITE)) marble++;
+            if (s.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)) stumps++;
+            if (s.is(Blocks.GRAY_CARPET)) ash++;
+        }
+        // the palace plate in the middle is the highest step
+        int middle = 0;
+        while (middle < 16 && !level.getBlockState(centre.above(middle + 1)).isAir()) middle++;
+        final int so = soot, ma = marble, st = stumps, as = ash, mid = middle;
+        helper.succeedIf(() -> {
+            helper.assertTrue(so >= 1000, "sooted terraces (" + so + ")");
+            helper.assertTrue(ma >= 200 && ma < so, "a little old pale stone through the soot (" + ma + ")");
+            helper.assertTrue(st >= 40, "burned house stumps (" + st + ")");
+            helper.assertTrue(as >= 20, "ash (" + as + ")");
+            helper.assertTrue(mid >= 8, "the palace plate four steps up in the middle (" + mid + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {

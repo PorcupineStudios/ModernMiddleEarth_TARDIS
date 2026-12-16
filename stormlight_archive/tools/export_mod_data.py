@@ -227,6 +227,8 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
 # Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
 YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
 # Sesemalex Dar's middle, from its map label (1734.3, 1742.7 px), on the Azir-Emul border
+# Vedenar's middle, from its map label (2286.8, 1696.8 px), on Jah Keved's south coast
+VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
 # fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
@@ -1071,6 +1073,14 @@ F.update({
         "dais": state(f"{NS}:glyph_redrock"), "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
         "barricade": state("minecraft:spruce_log", {"axis": "x"})}},
         [{"type": f"{NS}:near_point", "x": SESEMALEX[0], "z": SESEMALEX[1], "radius": 210}]),
+    # Vedenar, Jah Keved's capital, burned in the war of succession (canon, WoR Interlude 14: terraced formations like
+    # plates or shelves of shalebark, now black, a heap of rubble and ash). Plates, houses and palace plate: our guesses.
+    "vedenar": feature("vedenar", {"type": f"{NS}:vedenar", "config": {
+        "x": VEDENAR[0], "z": VEDENAR[1], "radius": 140, "plates": 26, "step": 2,
+        "plate": state(f"{NS}:veden_marble"), "sooted": state("minecraft:blackstone"),
+        "wall": state("minecraft:cracked_polished_blackstone_bricks"), "rubble": state("minecraft:cobbled_deepslate"),
+        "ash": state("minecraft:gray_carpet"), "beam": state("minecraft:stripped_dark_oak_log", {"axis": "x"})}},
+        [{"type": f"{NS}:near_point", "x": VEDENAR[0], "z": VEDENAR[1], "radius": 170}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1425,7 +1435,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
-                            F["veden_estates"]]),
+                            F["veden_estates"], F["vedenar"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
