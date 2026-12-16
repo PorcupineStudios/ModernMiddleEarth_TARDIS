@@ -1002,6 +1002,15 @@ F.update({
         "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"), "brittle": state(f"{NS}:brittles", {"waterlogged": "false"}),
         "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")]}},
         [{"type": f"{NS}:near_point", "x": YEDDAW[0], "z": YEDDAW[1], "radius": 172}]),
+    # storm ridges and holy grottos (canon, TWoK Interlude 1: rafts pushed into crevices between stone ridges in a
+    # storm; Nu Ralik worshipped only inside a holy grotto; the grotto's inside is our guess)
+    "purelake_grottos": feature("purelake_grottos", {"type": f"{NS}:purelake_grotto", "config": {
+        "rock": state(LAKEBED), "ledge": state(f"{NS}:lakebed_stone"),
+        "candle": state("minecraft:white_candle", {"candles": "3", "lit": "true", "waterlogged": "false"}),
+        "glow": state("minecraft:sea_pickle", {"pickles": "3", "waterlogged": "true"}),
+        "raft": state("minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"}), "length": 13}},
+        [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1341,7 +1350,7 @@ PLAINS_FEATURES = {
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
-                           F["purelake_villages"]]),
+                           F["purelake_villages"], F["purelake_grottos"]]),
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"], F["shin_farmsteads"]]),

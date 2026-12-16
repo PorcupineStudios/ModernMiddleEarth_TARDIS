@@ -1158,4 +1158,39 @@ public final class RegionTests {
             helper.assertTrue(b >= 5, "rockbud farms on the flats (" + b + ")");
         });
     }
+
+    /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
+    @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
+    public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, -2, -12), centre.offset(12, 0, 12))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 1, -12), centre.offset(12, 1, 12))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 2, -12), centre.offset(12, 12, 12))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "purelake_grottos", centre.offset(0, 2, 0), 99);
+        var lakebed = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("lakebed_stone"));
+        int rock = 0, candles = 0, pickles = 0, raft = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 1, -12), centre.offset(12, 12, 12))) {
+            var s = level.getBlockState(p);
+            if (s.is(lakebed)) rock++;
+            if (s.is(Blocks.WHITE_CANDLE)) candles++;
+            if (s.is(Blocks.SEA_PICKLE)) pickles++;
+            if (s.is(Blocks.OAK_SLAB)) raft++;
+        }
+        boolean door = level.getBlockState(centre.offset(-5, 2, 0)).isAir() && level.getBlockState(centre.offset(-5, 3, 0)).isAir();
+        final int ro = rock, ca = candles, pi = pickles, ra = raft;
+        helper.succeedIf(() -> {
+            helper.assertTrue(ro >= 100, "stone ridges (" + ro + ")");
+            helper.assertTrue(ca >= 2 && pi >= 1, "a lit grotto (" + ca + " candles, " + pi + " sea pickles)");
+            helper.assertTrue(door, "the grotto's door on the west");
+            helper.assertTrue(ra >= 4, "a raft in the crevice (" + ra + ")");
+        });
+    }
 }
