@@ -38,9 +38,14 @@ public final class SAWorldgen {
         FEATURES.register("drain_crack", DrainCrackFeature::new);
         FEATURES.register("stone_mushroom", StoneMushroomFeature::new);
         FEATURES.register("faced_crust", FacedCrustFeature::new);
+        FEATURES.register("windblade", WindbladeFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;
+        });
+        PLACEMENTS.register("near_point", () -> {
+            NearPointPlacement.TYPE = () -> NearPointPlacement.CODEC;
+            return NearPointPlacement.TYPE;
         });
     }
 

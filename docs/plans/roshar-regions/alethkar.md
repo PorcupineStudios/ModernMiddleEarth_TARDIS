@@ -41,7 +41,7 @@ prickletac). Unclaimed Hills: the same thinner, and loose snarlbrush scrub.
 Lavis polyp fields and wild polyps; lurgs (fist-sized, six-legged, brown-green and slimy, living in silk cocoons in rock
 crevices); knobweed (TWoK 23) and longroot (in stone cracks where storm water pools, TWoK 37); markel leaves opening and
 closing; snarlbrush greening when wet; Kholinar's windblades (curving fins of rock with red, white, yellow and orange
-strata, WoR interludes) and its carved ornamental shalebark; Alethi towns (wedge houses roofed with tarred wood,
+strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns (wedge houses roofed with tarred wood,
 breakwalls, commonwater cut into the rock); hills (terrain stays flat).
 
 ## Canon review (2026-12-15)
@@ -51,3 +51,5 @@ conflicts, fixed: markels were drawn as tall round-crowned trees, but they are s
 clam-shaped leaves, so they are now short forking trees with low broad leaf clumps; and nothing puts markels in the
 Unclaimed Hills, so they are gone from there. Citations fixed (snarlbrush; Natanatan from the map); knobweed,
 longroot, lurg details, windblades and Hearthstone's buildings noted for later.
+
+- Second pass (claude/roshar-pass2-windblades): Kholinar's windblades. Canon (Kholinar on the Fandom wiki, WoR interlude 12): huge curving fins of rock through the city, sides lined with red, white, yellow and orange strata, curving, rising and falling like leaping fish. Built as `stormlight_archive:windblade`: thin fins 26-40 long and 12-24 tall that swing side to side, have steep ends and a long humped crest, and curl over a little at the top. The bands follow world height, so every fin shows the same layers (vanilla terracottas, weighted toward the paler ones to keep the muted look). They stand within 900 blocks of Kholinar (the map origin, `near_point` placement), thinning over the outer 400. Our guesses: their size, spacing and that they reach past the city. The city itself is still to build.

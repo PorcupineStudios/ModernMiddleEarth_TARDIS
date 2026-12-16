@@ -869,6 +869,14 @@ F.update({
     "tashikk_outcrops": feature("tashikk_outcrops", {"type": f"{NS}:storm_ridge", "config": {
         "block": state("minecraft:sandstone"), "min_length": 4, "max_length": 9, "min_height": 2, "max_height": 3,
         "max_half_width": 1}}, on_surface(1)),
+    # Kholinar's windblades (canon: huge curving fins of rock through the city, sides lined with red, white, yellow and
+    # orange strata, rising and falling like leaping fish; WoR interlude 12). Vanilla terracottas carry the strata.
+    "windblades": feature("windblades", {"type": f"{NS}:windblade", "config": {
+        "strata": [state(f"minecraft:{c}") for c in ("terracotta", "white_terracotta", "red_terracotta", "light_gray_terracotta",
+                                                     "yellow_terracotta", "terracotta", "white_terracotta", "orange_terracotta")],
+        "min_length": 26, "max_length": 40, "min_height": 12, "max_height": 24}},
+        [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 900, "fade": 400},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1147,7 +1155,7 @@ PLAINS_FEATURES = {
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
-                           F["markel_trees"], F["snarlbrush_thickets"]]),
+                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],

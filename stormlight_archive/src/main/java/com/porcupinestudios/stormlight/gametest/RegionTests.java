@@ -719,4 +719,30 @@ public final class RegionTests {
             helper.assertTrue(eastBrittles > 0 && brittlesElsewhere == 0, "brittles only on the storm face (" + eastBrittles + ", " + brittlesElsewhere + " elsewhere)");
         });
     }
+
+    /** Kholinar: a windblade rises as a thin banded fin of several strata, taller than wide. */
+    @GameTest(template = "empty", batch = "regions_kholinar", timeoutTicks = 200)
+    public static void kholinarWindbladesRise(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        place(level, "windblades", ground.above(), 7100);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        java.util.Set<net.minecraft.world.level.block.Block> kinds = new java.util.HashSet<>();
+        int n = 0, top = Integer.MIN_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -4, -24), centre.offset(24, 40, 24))) {
+            var b = level.getBlockState(p).getBlock();
+            if (b == Blocks.RED_TERRACOTTA || b == Blocks.WHITE_TERRACOTTA || b == Blocks.YELLOW_TERRACOTTA
+                    || b == Blocks.ORANGE_TERRACOTTA || b == Blocks.TERRACOTTA) {
+                kinds.add(b);
+                n++;
+                top = Math.max(top, p.getY());
+            }
+        }
+        final int count = n, height = top - ground.getY();
+        helper.succeedIf(() -> {
+            helper.assertTrue(count > 100, "a windblade rises (" + count + " blocks)");
+            helper.assertTrue(kinds.size() >= 4, "its sides show strata (" + kinds.size() + " kinds)");
+            helper.assertTrue(height >= 6, "it stands tall (" + height + ")");
+        });
+    }
 }
