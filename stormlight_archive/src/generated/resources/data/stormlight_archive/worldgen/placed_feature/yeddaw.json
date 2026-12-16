@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:yeddaw",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -49395,
+      "z": 15584,
+      "radius": 172
+    }
+  ]
+}

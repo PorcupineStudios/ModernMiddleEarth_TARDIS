@@ -70,3 +70,12 @@ Devscripts that lift the camera need `/gamemode spectator`, or the player falls 
 - Second pass (claude/roshar-pass2-dropdead-strands): drop-dead trunks with more strands. A tree now gets two to four strands (`max_strands` in the feature JSON). Three or four wind round a three-by-three ring, and these old, thick trees grow a little taller with an extra branch per strand. Checked by the GameTests, with no picture yet.
 
 - Second pass (claude/roshar-pass2-steen-azir-herbs): truthberry smoke. Truthberry bushes drop berries (harmless food, canon) and sometimes a sprig of stalk and leaves. Using a sprig on a lit campfire burns it into a cloud of smoke that makes anyone in it reel (nausea), after canon's intoxicating smoke. The size and length of the cloud are in plants.json.
+- Second pass (claude/roshar-pass2-yeddaw): Yeddaw, the trench city (feature `yeddaw`, `YeddawFeature`, at the map label, world about -49395, 15584, in the Azir scrubland that covers Tashikk on our map; radius 150). Canon (Edgedancer 2, 4, 8, 11):
+  - the city was cut into the ground by hired Shardblades;
+  - its trenches of many widths interconnect like a maze in a rough spiral toward the Grand Indicium, a mound rising over the ground in the middle;
+  - the city slopes down from the Indicium so storm water drains out;
+  - homes are bored into the trench walls, painted bright colours in columns, one building from the next;
+  - doors stand up steps against the runoff;
+  - farms sit on the ground between the trenches, and vines grow on the lee side of walls.
+
+  Ours: a spiral trench 4-8 wide, a plaza ring round the Indicium, and seven spokes, each starting and stopping at its own rings. It is worked out per column, so every chunk builds its own part. Floors are 7 deep at the middle and 10 at the edge, and the Indicium is a dome of Azish stone bricks. The trench walls are painted terracotta in colour columns, with doors bored in up a sandstone step and windows. Lee vines hang on the west-facing walls, and rockbud rows grow on the flats. Not built: the Indicium's inside, bridges over the trenches, the Tashi mural, the immigrant quarter's shanties on stilts. Shots: pass2_yeddaw_*.jpg.

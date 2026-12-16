@@ -1108,4 +1108,54 @@ public final class RegionTests {
             helper.assertTrue(pt >= 2, "cook pots by the doors (" + pt + ")");
         });
     }
+
+    /**
+     * Yeddaw (Tashikk): trenches cut into the rock in a spiral round the Indicium's mound, walls painted in colour
+     * columns with doors up a step. A small copy of the city in the test area (the real one sits at its map label).
+     */
+    @GameTest(template = "empty", batch = "regions_yeddaw", timeoutTicks = 200)
+    public static void yeddawIsCutIntoTheGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        int R = 40;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -12, -R - 2), centre.offset(R + 2, 0, R + 2))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, 1, -R - 2), centre.offset(R + 2, 16, R + 2))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.YeddawFeature.Config(centre.getX(), centre.getZ(), R, 5, 12, 5,
+                Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CHISELED_SANDSTONE.defaultBlockState(),
+                Blocks.SANDSTONE_STAIRS.defaultBlockState(), SAContent.LEE_VINES.get().defaultBlockState(),
+                SAContent.ROCKBUD.get().defaultBlockState(),
+                java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState()));
+        var feature = new com.porcupinestudios.stormlight.world.YeddawFeature();
+        for (int cx = (centre.getX() - R) >> 4; cx <= (centre.getX() + R) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R) >> 4; cz <= (centre.getZ() + R) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY() + 1, cz * 16), config));
+            }
+        }
+        int floor = 0, paint = 0, indicium = 0, steps = 0, buds = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -12, -R), centre.offset(R, 16, R))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.SMOOTH_SANDSTONE)) floor++;
+            if (s.is(Blocks.ORANGE_TERRACOTTA) || s.is(Blocks.LIGHT_BLUE_TERRACOTTA)) paint++;
+            if (s.is(Blocks.CHISELED_SANDSTONE) && p.getY() > centre.getY()) indicium++;
+            if (s.is(Blocks.SANDSTONE_STAIRS)) steps++;
+            if (s.is(SAContent.ROCKBUD.get())) buds++;
+        }
+        boolean outerTrench = com.porcupinestudios.stormlight.world.YeddawFeature.trench(config, centre.getX() + 18, centre.getZ());
+        final int f = floor, pt = paint, in = indicium, st = steps, b = buds;
+        helper.succeedIf(() -> {
+            helper.assertTrue(outerTrench, "the plaza ring round the Indicium is a trench");
+            helper.assertTrue(f >= 400, "trench floors (" + f + ")");
+            helper.assertTrue(pt >= 300, "painted walls (" + pt + ")");
+            helper.assertTrue(in >= 200, "the Indicium's mound over the ground (" + in + ")");
+            helper.assertTrue(st >= 3, "doors up a step (" + st + ")");
+            helper.assertTrue(b >= 5, "rockbud farms on the flats (" + b + ")");
+        });
+    }
 }

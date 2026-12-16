@@ -44,6 +44,7 @@ public final class SAWorldgen {
         FEATURES.register("purelake_village", PurelakeVillageFeature::new);
         FEATURES.register("shin_farmstead", ShinFarmsteadFeature::new);
         FEATURES.register("unkalaki_town", UnkalakiTownFeature::new);
+        FEATURES.register("yeddaw", YeddawFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;

@@ -224,6 +224,8 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
                                   "marat_steppe", "iri_plains", "shattered_plains", "shattered_plains_rockbud_fields",
                                   "shattered_plains_crem_crust", "shattered_plains_shalebark")}
 
+# Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
+YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
 # fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
 CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_chasm": 16, "shattered_plains_crem_crust": 12,
@@ -990,6 +992,16 @@ F.update({
         "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 3}},
         [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Yeddaw, Tashikk's trench city (canon, Edgedancer: trenches cut by Shardblades, a maze in a rough spiral to the
+    # mound of the Grand Indicium, sloping down from it to drain; homes bored into the walls, painted in colour columns,
+    # doors up steps; farms between the trenches; vines on lee walls). At the map's label (1747.4, 1690.5 px).
+    "yeddaw": feature("yeddaw", {"type": f"{NS}:yeddaw", "config": {
+        "x": YEDDAW[0], "z": YEDDAW[1], "radius": 150, "depth": 7, "spacing": 22, "spokes": 7,
+        "floor": state("minecraft:smooth_sandstone"), "indicium": state(f"{NS}:azish_stone_bricks"),
+        "step": state("minecraft:sandstone_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"),
+        "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")]}},
+        [{"type": f"{NS}:near_point", "x": YEDDAW[0], "z": YEDDAW[1], "radius": 172}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1321,7 +1333,7 @@ PLAINS_FEATURES = {
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"]]),
-    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
