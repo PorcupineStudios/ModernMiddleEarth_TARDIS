@@ -1,0 +1,49 @@
+{
+  "type": "stormlight_archive:steen_harbour",
+  "config": {
+    "deck": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "post": {
+      "Name": "stormlight_archive:breachtree_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "rail": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "wall": {
+      "Name": "minecraft:polished_diorite"
+    },
+    "roof": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "cargo": {
+      "Name": "minecraft:barrel",
+      "Properties": {
+        "facing": "up",
+        "open": "false"
+      }
+    },
+    "lamp": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "false",
+        "waterlogged": "false"
+      }
+    },
+    "pier_length": 12
+  }
+}

@@ -1044,6 +1044,16 @@ F.update({
         "overgrowth": [state("minecraft:moss_carpet"), state("minecraft:moss_carpet"), state(f"{NS}:knobweed"), state(f"{NS}:snarlbrush")]}},
         [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Steen's merchant harbours (canon: a peninsula kingdom of merchant lords; the harbour is our guess): a railed pier
+    # on posts with cargo and a lantern, and pale stone warehouses at its foot
+    "steen_harbours": feature("steen_harbours", {"type": f"{NS}:steen_harbour", "config": {
+        "deck": state("minecraft:spruce_planks"), "post": state(f"{NS}:breachtree_log", {"axis": "y"}),
+        "rail": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "wall": state("minecraft:polished_diorite"), "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "cargo": state("minecraft:barrel", {"facing": "up", "open": "false"}),
+        "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "pier_length": 12}},
+        [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1365,7 +1375,8 @@ PLAINS_FEATURES = {
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
-    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"]]),
+    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
+                                                                           F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
     "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),

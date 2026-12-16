@@ -25,7 +25,7 @@ Biome: `steen_coast` (pale diorite, stonegrass).
 - A mild, cool sea look.
 
 ## Not built yet
-- Steen's harbours and merchant towns.
+- Steen's harbours: built in a second pass below. Merchant towns proper are still open.
 - Breachtree cotton as an item: built in a second pass below.
 - The herbs' uses as medicines: built in a second pass below.
 
@@ -37,3 +37,5 @@ version had too many pools and too dense groves, which read as snowy ponds, so b
 - Second pass (claude/roshar-pass2-herbs): breachtree cotton. Breaking or decaying breachtree leaves sometimes gives cotton (one in ten when not using shears), and four make a block of white wool (canon: spun into scratchy cloth). The texture is Pixel Perfection CE string, recoloured.
 
 - Second pass (claude/roshar-pass2-steen-azir-herbs): the herbs' uses. Fourleaf sometimes drops sap, an antiseptic that clears poison like knobweed sap. Winterwort sometimes drops oil, a sedative that slows you and helps you heal. Numbers are in `stormlight/plants.json`.
+
+- Second pass (claude/roshar-pass2-steen-harbours): merchant harbours (feature `steen_harbours`, rarity 25 on steen_coast). Canon only says Steen is a trading nation on the coast, so the look is a guess: a three-wide spruce pier on breachtree posts running out to sea from the nearest shore, railed, with barrels waiting on it and a lantern at the end, and two or three warehouses of pale polished diorite inland with flat roofs and doors to the sea. The pier is shortened when the shore is far from the chunk centre so the feature never writes outside its chunks. Shots: `devscripts/steen_harbour_shots.txt`.

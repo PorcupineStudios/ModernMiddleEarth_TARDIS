@@ -1335,4 +1335,38 @@ public final class RegionTests {
         final int w = walls;
         helper.succeedIf(() -> helper.assertTrue(w >= 30, "mossy old walls (" + w + ")"));
     }
+
+    /** Steen: a merchant harbour, a railed pier out over the sea with cargo, and stone warehouses at its foot. */
+    @GameTest(template = "empty", batch = "regions_steen_harbour", timeoutTicks = 200)
+    public static void steenHarboursReachIntoTheSea(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -4, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 10, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(10, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);       // the sea, east
+        }
+        place(level, "steen_harbours", centre.above(), 8);
+        int deck = 0, overWater = 0, walls = 0, cargo = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 8, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.SPRUCE_PLANKS)) {
+                deck++;
+                if (level.getBlockState(p.below()).is(Blocks.WATER)) overWater++;
+            }
+            if (s.is(Blocks.POLISHED_DIORITE)) walls++;
+            if (s.is(Blocks.BARREL)) cargo++;
+        }
+        final int d = deck, o = overWater, w = walls, cg = cargo;
+        helper.succeedIf(() -> {
+            helper.assertTrue(d >= 30 && o >= 20, "a pier over the water (" + d + " planks, " + o + " over water)");
+            helper.assertTrue(w >= 2 * 50, "warehouses (" + w + ")");
+            helper.assertTrue(cg >= 2, "cargo on the pier (" + cg + ")");
+        });
+    }
 }
