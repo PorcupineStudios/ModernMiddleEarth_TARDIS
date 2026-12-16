@@ -229,6 +229,8 @@ YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
 # Sesemalex Dar's middle, from its map label (1734.3, 1742.7 px), on the Azir-Emul border
 # Vedenar's middle, from its map label (2286.8, 1696.8 px), on Jah Keved's south coast
 VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
+# Akinah: the map has no small northern Aimian isle, so it sits near the northern shore of the main island
+AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
 # fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
@@ -1111,6 +1113,14 @@ F.update({
         "hamlet_one_in": 3}},
         [{"type": "minecraft:rarity_filter", "chance": 14}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Akinah, the Rock of Secrets (canon, TWoK 33, OB Interlude 4, Dawnshard: a city among tall dark rock formations
+    # like walls, in tenfold symmetry, ruined under crem, ringed by tall Soulcast spikes). Ripple rings: our guess.
+    "akinah": feature("akinah", {"type": f"{NS}:akinah", "config": {
+        "x": AKINAH[0], "z": AKINAH[1], "radius": 72, "ring_step": 16, "spike_radius": 96, "spikes": 40, "spike_height": 13,
+        "rock": state("minecraft:deepslate"), "ruin": state("minecraft:cracked_deepslate_bricks"),
+        "crem": state(f"{NS}:crem"), "crem_layer": state(f"{NS}:crem_layer", {"layers": "2"}),
+        "spike": state("minecraft:polished_basalt", {"axis": "y"}), "dais": state("minecraft:polished_deepslate")}},
+        [{"type": f"{NS}:near_point", "x": AKINAH[0], "z": AKINAH[1], "radius": 110}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1466,7 +1476,7 @@ PLAINS_FEATURES = {
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["vedenar"]]),
-    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
+    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],

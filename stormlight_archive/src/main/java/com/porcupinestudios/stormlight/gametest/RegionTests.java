@@ -1401,6 +1401,69 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Akinah (Aimia): dark rock walls in a tenfold pattern round a ten-sided dais, ruins under crem, a ring of tall
+     * spikes. A small copy; the pattern's symmetry is checked on the full-size plan.
+     */
+    @GameTest(template = "empty", batch = "regions_akinah", timeoutTicks = 200)
+    public static void akinahStandsInTenfoldRings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        int R = 40;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 8, -2, -R - 8), centre.offset(R + 8, 0, R + 8))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 8, 1, -R - 8), centre.offset(R + 8, 24, R + 8))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.AkinahFeature.Config(centre.getX(), centre.getZ(), 34, 12, 42, 20, 13,
+                Blocks.DEEPSLATE.defaultBlockState(), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState(),
+                SAContent.CREM.get().defaultBlockState(), SAContent.CREM_LAYER.get().defaultBlockState(),
+                Blocks.POLISHED_BASALT.defaultBlockState(), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        var feature = new com.porcupinestudios.stormlight.world.AkinahFeature();
+        for (int cx = (centre.getX() - R - 6) >> 4; cx <= (centre.getX() + R + 6) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 6) >> 4; cz <= (centre.getZ() + R + 6) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY() + 1, cz * 16), config));
+            }
+        }
+        int walls = 0, tall = 0, spikes = 0, crem = 0, dais = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 6, -1, -R - 6), centre.offset(R + 6, 24, R + 6))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.DEEPSLATE)) {
+                walls++;
+                if (p.getY() >= centre.getY() + 9) tall++;
+            }
+            if (s.is(Blocks.POLISHED_BASALT) && p.getY() >= centre.getY() + 10) spikes++;
+            if (s.is(SAContent.CREM.get()) || s.is(SAContent.CREM_LAYER.get())) crem++;
+            if (s.is(Blocks.POLISHED_DEEPSLATE)) dais++;
+        }
+        // tenfold: the plan is the same turned a tenth of the way round
+        var full = new com.porcupinestudios.stormlight.world.AkinahFeature.Config(0, 0, 72, 16, 96, 40, 13, config.rock(),
+                config.ruin(), config.crem(), config.cremLayer(), config.spike(), config.dais());
+        int same = 0, total = 0;
+        for (int r = 12; r <= 70; r += 2) {
+            for (int k = 0; k < 40; k++) {
+                double a = k * Math.PI / 20 + 0.013;
+                var here = com.porcupinestudios.stormlight.world.AkinahFeature.kind(full, (int) Math.round(r * Math.cos(a)), (int) Math.round(r * Math.sin(a)));
+                double b = a + Math.PI / 5;
+                var turned = com.porcupinestudios.stormlight.world.AkinahFeature.kind(full, (int) Math.round(r * Math.cos(b)), (int) Math.round(r * Math.sin(b)));
+                total++;
+                if ((here == com.porcupinestudios.stormlight.world.AkinahFeature.Kind.WALL) == (turned == com.porcupinestudios.stormlight.world.AkinahFeature.Kind.WALL)) same++;
+            }
+        }
+        final int w = walls, t = tall, sp = spikes, cr = crem, d = dais, sm = same, tt = total;
+        helper.succeedIf(() -> {
+            helper.assertTrue(w >= 800 && t >= 100, "tall dark walls (" + w + ", " + t + " high up)");
+            helper.assertTrue(sp >= 20, "a ring of tall spikes (" + sp + " blocks high up)");
+            helper.assertTrue(cr >= 300, "crem over the ruins (" + cr + ")");
+            helper.assertTrue(d >= 100, "the ten-sided dais (" + d + ")");
+            helper.assertTrue(sm >= tt * 0.7, "the walls keep a tenfold symmetry (" + sm + " of " + tt + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {

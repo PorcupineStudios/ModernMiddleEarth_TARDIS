@@ -30,9 +30,22 @@ and broken-rib chance in the feature's JSON.
 Greatshell remains, dark spires, carapace boulders; thick crem drifts.
 
 ## Not built yet
-The archipelago (map); Akinah (spikes, ruins, storm, caverns, Oathgate); larkin and hordelings; fake gemhearts.
+The archipelago (map); Akinah's guarding storm, caverns, Oathgate and the Sleepless; larkin and hordelings; fake
+gemhearts.
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Aimia, Akinah, Larkin, Lanceryn, The Sleepless, Kaza) and Coppermind snippets.
 Fixed: remains and spires are Akinah's, not the whole nation's, so both are now rare stand-ins; the Scouring was an
 ecological collapse more than war damage, so growth is almost gone and crem lies thick.
+
+## Second pass (claude/roshar-pass2-akinah)
+Akinah, the Rock of Secrets, as one city-scale feature (`stormlight_archive:akinah`, `world/AkinahFeature`), placed
+near a fixed point on the main island's northern shore (the map has no separate northern isle).
+- Canon (paraphrased; TWoK 33, Oathbringer Interlude 4, Dawnshard): a ruined city of tall, dark rock formations
+  that stand like walls in a tenfold pattern, old buildings buried under crem, and huge Soulcast spikes guarding it.
+- Built: concentric dark walls (deepslate) whose rings ripple tenfold, cut by gates and ten spokes; broken ruins
+  (cracked deepslate bricks) half under crem layers between them; a polished dais in the middle; a ring of forty
+  basalt spikes outside, leaning outward, rising from the sea surface where they stand over water.
+- Guesses: the rings' ripple shape, the dais, the spike count, and the place. Tuning (radius, ring step, spike
+  count and height, blocks) lives in the feature's JSON.
+- Test: `RegionTests.akinahStandsInTenfoldRings` checks walls, spikes and tenfold symmetry on a small copy.

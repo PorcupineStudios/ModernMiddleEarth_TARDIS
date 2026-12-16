@@ -50,6 +50,7 @@ public final class SAWorldgen {
         FEATURES.register("storm_port", StormPortFeature::new);
         FEATURES.register("thaylen_harbour", ThaylenHarbourFeature::new);
         FEATURES.register("lait_hollow", LaitHollowFeature::new);
+        FEATURES.register("akinah", AkinahFeature::new);
         FEATURES.register("purelake_grotto", PurelakeGrottoFeature::new);
         FEATURES.register("reshi_village", ReshiVillageFeature::new);
         FEATURES.register("veden_estate", VedenEstateFeature::new);
