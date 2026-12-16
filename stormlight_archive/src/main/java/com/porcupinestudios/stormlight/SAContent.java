@@ -309,6 +309,16 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> SCALESPRAY_FRONDS =
             BLOCKS.registerBlock("scalespray_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_CYAN));
+    /** Horneater Peaks: lakefruit trees in the warm ring round the emerald pools (canon fruit trees; the kind is ours). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LAKEFRUIT_LOG =
+            BLOCKS.registerBlock("lakefruit_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> LAKEFRUIT_LEAVES =
+            BLOCKS.registerBlock("lakefruit_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<HangingVineBlock> LAKEFRUIT = BLOCKS.registerBlock("lakefruit", HangingVineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<HangingVineBlock> SCALESPRAY_FRUIT = BLOCKS.registerBlock("scalespray_fruit", HangingVineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY));
@@ -431,6 +441,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(VALAPLUME_LOG);
         ITEMS.registerSimpleBlockItem(VALAPLUME_LEAVES);
         ITEMS.registerSimpleBlockItem(EYES_OF_ISHI);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT_LOG);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT_LEAVES);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT);
         ITEMS.registerSimpleBlockItem(EMBERBLOOM);
         ITEMS.registerSimpleBlockItem(LAVIS_POLYP);
         ITEMS.registerSimpleBlockItem(BELLBLOOM);

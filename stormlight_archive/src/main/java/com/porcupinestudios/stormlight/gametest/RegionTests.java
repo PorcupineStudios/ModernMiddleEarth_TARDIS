@@ -904,4 +904,33 @@ public final class RegionTests {
         int far = count(level, ground, 7, p -> Math.abs(p.getX() - ground.getX()) > 1 && level.getBlockState(p).is(SAContent.BABATH_SNAIL.get()));
         helper.succeedIf(() -> helper.assertTrue(near > 0 && far == 0, "snails beside the shalebark (" + near + " near, " + far + " away)"));
     }
+
+    /** Horneater Peaks: lakefruit trees grow, and thick grass gathers by a warm pool (the trees' nearness is in their placement). */
+    @GameTest(template = "empty", batch = "regions_warm_ring", timeoutTicks = 200)
+    public static void warmRingGrowsByThePools(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, -3, -12), ground.offset(12, 0, 12))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-12, 1, -12), ground.offset(12, 12, 12))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-2, -1, -2), ground.offset(2, 0, 2))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
+        }
+        boolean tree = false;
+        for (int i = 0; i < 12 && !tree; i++) {
+            tree = place(level, "lakefruit_trees", ground.offset(5, 1, i % 3 - 1), 8200 + i);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "warm_ring_grass", ground.offset(0, 1, 0), 8300 + i);
+        }
+        int grass = count(level, ground, 12, p -> level.getBlockState(p).is(SAContent.STONEGRASS.get()));
+        final boolean t = tree;
+        helper.succeedIf(() -> {
+            helper.assertTrue(t, "no lakefruit tree by the pool");
+            helper.assertTrue(grass > 5, "thick grass by the pool (" + grass + ")");
+        });
+    }
 }

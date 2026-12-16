@@ -35,7 +35,7 @@ Peaks: emerald pools (lakes step), slate boulders (local), pool moss and powder 
 boulders, rockbuds, pool moss.
 
 ## Not built yet
-Crater lakes at true summits (terrain stays flat); heat and steam rising; grass and fruit trees in the warm ring; the
+Crater lakes at true summits (terrain stays flat); heat and steam rising; (grass and fruit trees in the warm ring: built in a second pass below); the
 perpendicularity; the river to Vedenar; Unkalaki towns on the lake shores.
 
 ## Canon review (2026-12-15)
@@ -44,3 +44,5 @@ Lunu'anaki, Song, Nuatoma, the TWoK 46 and WoR 46 summaries) and Coppermind snip
 land allows: the pools were small, scattered and could freeze, but canon has a large warm crater lake on each peak,
 so they are now rare big lakes that never freeze (biome temperature raised to 0.35) with steam vents beside them;
 canon's ice fields beyond the warmth are added. "Shardpool" is a fan term; the perpendicularity is Cultivation's.
+
+- Second pass (claude/roshar-pass2-warm-ring): the warm ring. Canon (WoR 46): the lakes' warmth keeps a pocket of grass and fruit trees that would not grow so high. Thick stonegrass and lakefruit trees now grow only within about eight blocks of an emerald pool. Lakefruit is our own fruit tree, since canon names none: a short grey-barked tree with deep green leaves and plum-coloured fruit hanging under them (Pixel Perfection CE jungle log, oak leaves and sweet berries, recoloured).

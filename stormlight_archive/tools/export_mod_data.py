@@ -620,6 +620,20 @@ F.update({
 # emerald lakes (each peak's crater in canon), with steam vents and moss, grass beside them; beyond, ice fields and
 # powder snow left by the storms.
 SLATE = f"{NS}:horneater_slate"
+# near a warm pool: water within about eight blocks, a block or two down (the pools are sunk into the slate)
+NEAR_POOL = {"type": "minecraft:any_of", "predicates": [
+    {"type": "minecraft:matching_fluids", "offset": [dx, dy, dz], "fluids": ["minecraft:water"]}
+    for dx in range(-8, 9, 2) for dz in range(-8, 9, 2) for dy in (-1, -2) if 2 <= max(abs(dx), abs(dz))]}
+LAKEFRUIT = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:lakefruit_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
+    "foliage_provider": simple(state(f"{NS}:lakefruit_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+    "dirt_provider": simple(state(SLATE)),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [{"type": "minecraft:attached_to_leaves", "probability": 0.15, "exclusion_radius_xz": 1, "exclusion_radius_y": 0,
+                    "required_empty_blocks": 1, "block_provider": simple(state(f"{NS}:lakefruit")), "directions": ["down"]}],
+    "ignore_vines": True, "force_dirt": False}}
 F.update({
     "emerald_pools": feature("emerald_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
         "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state(SLATE)),
@@ -627,6 +641,18 @@ F.update({
         "surface": "floor", "depth": 3, "vertical_range": 5, "extra_bottom_block_chance": 0.3, "vegetation_chance": 0.0,
         "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 7, "max_inclusive": 12}, "extra_edge_column_chance": 0.5}},
         rare_surface(16)),
+    # the warm ring (canon, WoR 46: the lakes' warmth keeps a pocket of grass and fruit trees that wouldn't grow so high):
+    # thick stonegrass and lakefruit trees (our own fruit tree: canon names none) only within about eight blocks of a pool
+    "lakefruit_trees": feature("lakefruit_trees", LAKEFRUIT, [{"type": "minecraft:count", "count": 8}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:block_predicate_filter", "predicate": NEAR_POOL},
+        SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "warm_ring_grass": feature("warm_ring_grass", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEGRASS)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}, NEAR_POOL]}}]}}},
+        [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "pool_moss": feature("pool_moss", {"type": "minecraft:random_patch", "config": {"tries": 40, "xz_spread": 7, "y_spread": 2, "feature": {
         "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:moss_carpet"))}},
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
@@ -1247,7 +1273,7 @@ PLAINS_FEATURES = {
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
-                             veg=[F["pool_moss"], F["powder_drifts"]]),
+                             veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"]]),
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
@@ -1714,6 +1740,9 @@ RAMPS = {
     "snarlbrush_wet": [(52, 82, 40), (92, 132, 62), (150, 180, 104)],
     "valaplume_bark": [(70, 58, 52), (124, 106, 94), (176, 160, 146)],
     "valaplume_leaf": [(62, 22, 24), (118, 46, 42), (166, 88, 72)],
+    "lakefruit_bark": [(56, 50, 46), (96, 86, 76), (140, 128, 112)],
+    "lakefruit_leaf": [(24, 58, 40), (48, 100, 64), (96, 150, 98)],
+    "lakefruit": [(60, 30, 70), (122, 62, 118), (184, 124, 168)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1848,6 +1877,10 @@ THIRD_PARTY = {
     "valaplume_log": (PPCE, "birch_log", dict(ramp="valaplume_bark", contrast=1.2), "log"),
     "valaplume_log_top": (PPCE, "birch_log_top", dict(ramp="valaplume_bark"), "texture"),
     "valaplume_leaves": (PPCE, "spruce_leaves", dict(ramp="valaplume_leaf", contrast=1.2), "leaves"),
+    "lakefruit_log": (PPCE, "jungle_log", dict(ramp="lakefruit_bark", contrast=1.2), "log"),
+    "lakefruit_log_top": (PPCE, "jungle_log_top", dict(ramp="lakefruit_bark"), "texture"),
+    "lakefruit_leaves": (PPCE, "oak_leaves1", dict(ramp="lakefruit_leaf", contrast=1.2), "leaves"),
+    "lakefruit": (PPCE, "sweet_berries", dict(ramp="lakefruit", contrast=1.2), "cross"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

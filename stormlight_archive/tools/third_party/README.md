@@ -40,3 +40,4 @@ Added for lee vines and brittles (2026-12-15), same commit: `vine.png`, `dead_tu
 Brittles (2026-12-15): `assetquest_pond_kit/Pebble_2a.obj` (+ .mtl), Asset Quest, CC0, already in the folder.
 Added for lurg cocoons (2026-12-16), same commit: `white_wool.png`.
 Added for valaplumes and Eyes of Ishi (2026-12-16), same commit: `sweet_berry_bush_stage3.png`, `spruce_leaves.png`, `birch_log.png`, `birch_log_top.png` (some were already here).
+Added for lakefruit (2026-12-16): `jungle_log.png`, `jungle_log_top.png`, `oak_leaves1.png`, `sweet_berries.png` (already in the folder).
