@@ -372,6 +372,10 @@ public final class SAContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
     /** Lee vines and brittles (docs/plans/roshar-regions/makabak.md): canon, vines on a wall's lee side, brittles on its storm side. */
+    /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LURG_COCOON =
+            BLOCKS.registerBlock("lurg_cocoon", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.WOOL).sound(SoundType.WOOL));
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
             BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.PLANT).sound(SoundType.VINE));
@@ -461,6 +465,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(GLASSFERN_AMBER);
         ITEMS.registerSimpleBlockItem(LEE_VINES);
         ITEMS.registerSimpleBlockItem(BRITTLES);
+        ITEMS.registerSimpleBlockItem(LURG_COCOON);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

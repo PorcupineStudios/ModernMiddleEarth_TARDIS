@@ -869,6 +869,10 @@ F.update({
     "truthberries": feature("truthberries", patch(simple(state(f"{NS}:truthberry_bush")), 10, 4, state(f"{NS}:truthberry_bush")), rare_surface(3)),
     # vines on the lee (west) face of rock, brittles on the storm (east) face (canon, Yeddaw in Tashikk; brittles are
     # named only there, so only Tashikk's plains get them)
+    # lurg cocoons (canon, TWoK 16: fist-sized six-legged amphibians that live in silk cocoons spun into crevices between
+    # rocks; rain dissolves the silk): on the lee faces of Alethkar's boulders, where the storm rain hits least (a guess)
+    "lurg_cocoons": feature("lurg_cocoons", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lurg_cocoon"), "side": "west", "spread": 5, "tries": 10}}, on_surface(1)),
     "lee_vines": feature("lee_vines", {"type": f"{NS}:faced_crust", "config": {
         "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 6, "tries": 96}}, on_surface(2)),
     "brittles": feature("brittles", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 6, "y_spread": 3,
@@ -1186,7 +1190,7 @@ PLAINS_FEATURES = {
     "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
-    "alethkar": steps(veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
+    "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
                            F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
@@ -1681,6 +1685,7 @@ RAMPS = {
     "glassfern": [(60, 110, 140), (130, 196, 220), (220, 246, 255)],
     "lee_vines": [(40, 66, 34), (78, 112, 58), (130, 160, 96)],
     "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
+    "lurg_silk": [(150, 140, 118), (196, 186, 160), (232, 224, 200)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1809,6 +1814,7 @@ THIRD_PARTY = {
     "glassfern_rose": (PPCE, "large_fern_top", dict(ramp="glassfern_rose", contrast=1.3), "cross"),
     "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
+    "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
@@ -2211,6 +2217,12 @@ for name in ("glassfern", "glassfern_black", "glassfern_rose", "glassfern_amber"
                         "faces": {f1: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}, f2: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}}}
                        for a, b, f1, f2 in (([3, 0, 8], [13, h, 8], "north", "south"), ([8, 0, 3], [8, h, 13], "west", "east"))]})
     state(name, {"shattered=false": {"model": f"{NS}:block/{name}"}, "shattered=true": {"model": f"{NS}:block/{name}_shattered"}})
+# lurg cocoons: a small silk lump on the rock face instead of a flat crust (multiface blockstate as for lee vines)
+model("lurg_cocoon", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/lurg_cocoon", "silk": f"{NS}:block/lurg_cocoon"},
+      "elements": [{"from": [5, 3, 0], "to": [11, 10, 3.5], "faces": {d: {"uv": uv, "texture": "#silk"} for d, uv in (
+          ("north", [5, 6, 11, 13]), ("south", [5, 6, 11, 13]), ("east", [0, 6, 4, 13]), ("west", [12, 6, 16, 13]),
+          ("up", [5, 0, 11, 4]), ("down", [5, 12, 11, 16]))}},
+                   {"from": [6, 2, 0], "to": [10, 11, 2.5], "faces": {d: {"uv": [6, 2, 10, 11], "texture": "#silk"} for d in ("south", "up", "down", "east", "west")}}]})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
 RETRACTING = ("fingermoss", "frillbloom", "knobweed")
 for name in RETRACTING:

@@ -839,4 +839,20 @@ public final class RegionTests {
             helper.assertTrue(tips >= 1, "its limbs end in minerals (" + tips + ")");
         });
     }
+
+    /** Alethkar: lurg cocoons cling to the lee (west) faces of rock, never the storm side. */
+    @GameTest(template = "empty", batch = "regions_lurgs", timeoutTicks = 200)
+    public static void lurgCocoonsClingToTheLee(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-1, 1, -4), ground.offset(1, 3, 4))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 6; i++) {
+            place(level, "lurg_cocoons", ground.above(), 7700 + i);
+        }
+        int west = count(level, ground, 6, p -> p.getX() < ground.getX() - 1 && level.getBlockState(p).is(SAContent.LURG_COCOON.get()));
+        int east = count(level, ground, 6, p -> p.getX() > ground.getX() + 1 && level.getBlockState(p).is(SAContent.LURG_COCOON.get()));
+        helper.succeedIf(() -> helper.assertTrue(west > 0 && east == 0, "cocoons in the lee (" + west + " west, " + east + " east)"));
+    }
 }
