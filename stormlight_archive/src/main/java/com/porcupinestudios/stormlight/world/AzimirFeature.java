@@ -21,7 +21,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * than Kholinar and one of the safest; the Bronze Palace, the Prime's compound, where everything, the buildings and even
  * the garden's trees, is bronze by Soulcasting, a cluster of rounded, bulbous buildings, often with spires, ringed
  * completely by a wall; the Oathgate platform covered by a great bronze dome, the Grand Market, an indoor market round
- * the control building, which is kept as a monument; a people who love patterns.
+ * the control building, which is kept as a religious monument of some kind; a people who love patterns. The oculus and
+ * the control building's spire are ours (canon's control buildings are round, with a curved wall and a keyhole).
  *
  * <p>Ours: the Grand Market's dome over a floor of stalls under coloured canopies, the control building in the middle and
  * an oculus above it; the walled palace compound of bronze bulbs with spires among bronze trees; streets of flat-roofed

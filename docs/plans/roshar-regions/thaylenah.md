@@ -60,20 +60,25 @@ noted for later; the guesses above are labelled as such.
 Thaylen City as one city-scale feature (`stormlight_archive:thaylen_city`, `world/ThaylenCityFeature`), on the coast
 north of its map label (the generated map puts the label inland), on the east shore of a bay.
 - Canon (paraphrased; Oathbringer 58, 59 and 120, TWoK 33): a port with its back to a mountain for shelter; a wide,
-  squat wall to the west, from the cliffs to the foothills, with the Low Ward's modest buildings at its foot and the
-  wooden docks beyond it, all swept away by the Everstorm; the raised Ancient Ward near the middle, shaped by rock
+  squat wall to the west, from the cliffs to the foothills, with the Low Ward's modest stone buildings at its foot,
+  which came through the Everstorm, and beyond the wall, on a small western peninsula, the wooden docks (warehouses,
+  taverns, shops), swept away completely; the raised Ancient Ward near the middle, shaped by rock
   carved long ago; step-like Loft Wards behind it, many of their buildings wooden; the Royal Ward at the top with
   palaces, mansions and the ten temples of the Heralds (high domes where glyphward smoke pools before leaking out of
-  a hole, great braziers); the Oathgate platform on the Royal Ward's northern edge near the sea cliffs; a four-pointed
-  star pattern; fine marble; hundreds of buildings fallen in, rubble slid down onto the tiers below.
+  a hole, great braziers); the Oathgate platform on the Royal Ward's northern edge near the sea cliffs, made a sculpture
+  garden whose statues are mostly toppled; the city's plan follows a four-pointed star cymatic pattern (TWoK 33, the
+  plate Kabsal uses); fine marble; hundreds of buildings fallen in, rubble slid down onto the tiers below.
 - Built: marble terraces climbing east in six tiers (3 blocks each), curving back at their ends, cut into the
   ground and built up from it, their faces marble with calcite edges, stair lanes every 40 blocks; the Ancient Ward as
   a raised four-pointed star; the wall (8 deep, 7 high, crenellated) with a gate; ruined piers of posts and broken
   decks wherever the sea lies beyond the wall; timber houses (birch, mastwood posts, hipped dark roofs) on the lower
-  tiers and marble mansions on the Royal Ward, about a third fallen into stumps and rubble; ten domed temples with a
-  smoke hole and a burning brazier; the Oathgate platform with an inlaid ring and its control building, placed as far
+  tiers and marble mansions on the Royal Ward, about a third of the Loft Wards' fallen into stumps and rubble, the
+  Low Ward whole; ten domed temples with a
+  smoke hole and a burning brazier; the Oathgate platform with an inlaid ring, its control building and a ring of
+  statues, most toppled, placed as far
   north on the Royal Ward's edge as the land reaches (read from the map).
-- Guesses: the terraces as built steps on flat land (canon has a mountainside), the star shape of the Ancient Ward,
+- Guesses: the terraces as built steps on flat land (canon has a mountainside), the star shape of the Ancient Ward
+  (canon's star is the whole city's plan),
   the sizes, the temples' layout in two rows, the house style. The map's sea lies north of the city, so the docks
   sit only at its north-west corner where the bay reaches past the wall.
 - Not built: palaces, the temples' carvings and statues, the Simulacrum of Paralet, the mountain behind.

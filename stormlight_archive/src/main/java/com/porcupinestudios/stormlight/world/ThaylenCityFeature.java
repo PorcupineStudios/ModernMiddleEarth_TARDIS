@@ -21,7 +21,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * out beyond it; the raised Ancient Ward in the middle, its shape carved millennia ago; step-like Loft Wards climbing
  * behind it, many of their buildings wooden; the Royal Ward at the top with palaces, mansions and the ten temples of the
  * Heralds, high domes where glyphward smoke pools and leaks out through a hole; the Oathgate platform on the Royal Ward's
- * northern edge near the sea cliffs; a four-pointed star pattern; famed for fine marble; after the Everstorm hundreds of
+ * northern edge near the sea cliffs, made a sculpture garden; the city's plan follows a four-pointed star cymatic
+ * pattern (TWoK 33, Kabsal's plate); famed for fine marble; after the Everstorm hundreds of
  * buildings fallen in and the docks swept away.
  *
  * <p>Ours: terraces of marble cut into the ground and built up from it, curving back at their ends like seats round a
@@ -186,6 +187,21 @@ public class ThaylenCityFeature extends Feature<ThaylenCityFeature.Config> {
         return hash(i, j, 4) > 0.14;
     }
 
+    /** Whether house lot (i, j) fell in the Everstorm: the Low Ward's modest stone houses in the wall's shadow came
+     *  through (OB 58), the Royal Ward's mansions fell less often than the wooden Loft Wards. */
+    static boolean ruined(Layout l, int i, int j, float chance) {
+        int lvl = level(l, i * LX + 3, j * LZ + 3);
+        if (lvl == 0) {
+            return false;
+        }
+        return hash(i, j, 6) < chance * (lvl >= l.levels() ? 0.5 : 1);
+    }
+
+    /** The Oathgate platform's statues (it was made a sculpture garden; most now lie toppled): offsets from its
+     *  centre, and for a toppled one the block it fell onto. */
+    static final int[][] STATUES = {{8, 0, 9, 0}, {6, 6, 7, 7}, {0, 8, 0, 9}, {-6, 6, -7, 7}, {-6, -6, -7, -7},
+            {0, -8, 0, -9}, {6, -6, 7, -7}, {4, 3, 5, 3}};
+
     static Kind kind(Layout l, int x, int z) {
         if (Math.hypot(x, z) > l.radius() + 0.5) {
             return Kind.OUTSIDE;
@@ -289,12 +305,12 @@ public class ThaylenCityFeature extends Feature<ThaylenCityFeature.Config> {
                     case HOUSE -> {
                         int i = Math.floorDiv(rx, LX), j = Math.floorDiv(rz, LZ);
                         boolean royal = lvl >= l.levels();
-                        boolean ruin = hash(i, j, 6) < ctx.config().ruined() * (royal ? 0.5 : 1);
+                        boolean ruin = ruined(l, i, j, ctx.config().ruined());
                         house(level, m, x, z, Math.floorMod(rx, LX) - 1, Math.floorMod(rz, LZ) - 1, t, royal, ruin, hash(x, z, 8), c);
                     }
                     case STREET -> {
                         int i = Math.floorDiv(rx, LX), j = Math.floorDiv(rz, LZ);
-                        boolean byRuin = lot(l, i, j) && hash(i, j, 6) < ctx.config().ruined();
+                        boolean byRuin = lot(l, i, j) && ruined(l, i, j, ctx.config().ruined());
                         if (byRuin && hash(x, z, 9) < 0.25) {
                             level.setBlock(m.set(x, t, z), c.rubble(), 2);       // rubble slid out into the street
                         }
@@ -410,6 +426,21 @@ public class ThaylenCityFeature extends Feature<ThaylenCityFeature.Config> {
         }
         if (d > OR - 0.5 && Math.abs(dz) <= 1 && dx < 0) {
             level.setBlock(m.set(x, top - 1, z), stair(Blocks.DIORITE_STAIRS.defaultBlockState(), Direction.EAST), 2);
+        }
+        for (int k = 0; k < STATUES.length; k++) {                              // the sculpture garden, mostly toppled
+            int[] st = STATUES[k];
+            boolean standing = k % 4 == 0;
+            if (dx == st[0] && dz == st[1]) {
+                int h = standing ? 3 : 1;
+                for (int y = top; y < top + h; y++) {
+                    level.setBlock(m.set(x, y, z), c.trim(), 2);
+                }
+                if (standing) {
+                    level.setBlock(m.set(x, top + h, z), c.marble(), 2);
+                }
+            } else if (!standing && dx == st[2] && dz == st[3]) {
+                level.setBlock(m.set(x, top, z), c.trim(), 2);                  // the fallen figure
+            }
         }
         if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) {
             boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;

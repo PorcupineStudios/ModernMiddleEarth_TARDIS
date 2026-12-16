@@ -1167,7 +1167,8 @@ F.update({
     # Thaylen City (canon, OB 58/59/120, TWoK 33: a port with its back to a mountain; a wide squat wall west, the Low
     # Ward at its foot and wooden docks beyond, swept away by the Everstorm; the raised Ancient Ward; step-like Loft
     # Wards up to the Royal Ward with mansions and the ten domed temples; the Oathgate on the Royal Ward's north edge;
-    # a four-pointed star pattern; fine marble; hundreds of buildings fallen in). Terraces, star and layout: our guess.
+    # a four-pointed star cymatic plan; fine marble; hundreds of buildings fallen in, the Low Ward spared; the Oathgate a
+    # sculpture garden). Terraces, the star-shaped Ancient Ward and layout: our guess.
     "thaylen_city": feature("thaylen_city", {"type": f"{NS}:thaylen_city", "config": {
         "layout": {"x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 150, "wall_x": 110, "tier_run": 18, "step": 3,
                    "levels": 6},
@@ -1185,8 +1186,8 @@ F.update({
         [{"type": f"{NS}:near_point", "x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 162}]),
     # Azimir (canon, WoR Interlude 9, OB; Coppermind: Azimir, Grand Market: a city bigger than Kholinar; the Bronze
     # Palace, all bronze by Soulcasting down to its garden's trees, rounded bulbous buildings with spires, ringed by a
-    # wall; the Oathgate under a great bronze dome, the Grand Market, its control building a monument; patterns loved).
-    # Copper stands in for bronze; layout and sizes: our guess.
+    # wall; the Oathgate under a great bronze dome, the Grand Market, its control building a religious monument; patterns
+    # loved). Copper for bronze, the oculus, the control building's spire, layout and sizes: our guess.
     "azimir": feature("azimir", {"type": f"{NS}:azimir", "config": {
         "layout": {"x": AZIMIR[0], "z": AZIMIR[1], "radius": 180, "dome": 30, "palace": 40},
         "palette": {
