@@ -47,3 +47,4 @@ plants and flatness added; the sketched lait is the Unclaimed Hills'; whitespine
 moved to guesses; coastal cities noted.
 
 - Second pass (claude/roshar-pass2-frost-lee): stonegrass gathers in the lee of rocks. Canon (WoR 17): in the Frostlands it grows thick only where rock breaks the storm. The open shale now has only a trace of stonegrass (share 0.03, down from 0.1), and `frost_lee_stonegrass` puts tufts only where shale stands within three blocks to the east. Checked by a GameTest.
+- Canon check (2026-12-16): grass on the sheltered side of rocks is canon (Coppermind, Frostlands). "Stonegrass" is our name, not canon.

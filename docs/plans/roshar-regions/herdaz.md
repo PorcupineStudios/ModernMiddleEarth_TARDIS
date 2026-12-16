@@ -40,3 +40,4 @@ now feral fields from abandoned farms, in broad patches. "Crags" isn't canon (ke
 rivers and yu-nerig noted for later.
 
 - Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.
+- Canon check (2026-12-16): Herdaz farms are a guess; Hearthstone in Alethkar is the canon lavis farm.

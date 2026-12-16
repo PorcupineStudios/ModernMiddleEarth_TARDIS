@@ -891,7 +891,7 @@ F.update({
         "strata": [state(f"minecraft:{c}") for c in ("terracotta", "white_terracotta", "red_terracotta", "light_gray_terracotta",
                                                      "yellow_terracotta", "terracotta", "white_terracotta", "orange_terracotta")],
         "min_length": 26, "max_length": 40, "min_height": 12, "max_height": 24}},
-        [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 900, "fade": 400},
+        [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 550, "fade": 400},
          {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     # lavis farms (canon: lavis is a labour-heavy grain crop grown in polyp fields that feed towns like Hearthstone and
     # their princes' armies; seeds set in crem paste): rows on beds of dried crem, a breakwall on the stormward side
@@ -963,7 +963,7 @@ F.update({
                                               24, 5, state(f"{NS}:glassfern")), rare_surface(1)),
     # Brandon: plants grow where people think of a place, and few think of the open ocean these lands mirror
     "glassferns_sparse": feature("glassferns_sparse", patch(simple(state(f"{NS}:glassfern")), 8, 4, state(f"{NS}:glassfern")), rare_surface(6)),
-    "glass_jungle": feature("glass_jungle", glass_tree("minecraft:obsidian",
+    "glass_jungle": feature("glass_jungle", glass_tree("minecraft:tinted_glass",
         weighted([(state(f"minecraft:{c}_stained_glass"), w) for c, w in (("cyan", 3), ("magenta", 2), ("light_blue", 3), ("purple", 2), ("lime", 1), ("orange", 1))]),
         {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
         {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0}),
