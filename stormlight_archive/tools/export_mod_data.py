@@ -976,6 +976,16 @@ F.update({
         "min_houses": 3, "max_houses": 5, "radius": 14, "traps": 3, "rafts": 2}},
         [{"type": "minecraft:rarity_filter", "chance": 70}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Shin farmsteads (canon: the Shin revere farmers, keep horses, chickens, pigs and sheep, and never walk on stone;
+    # the layout is our guess): a timber-framed farmhouse on an earth footing, a sheep pasture, wheat, hay, an earth path
+    "shin_farmsteads": feature("shin_farmsteads", {"type": f"{NS}:shin_farmstead", "config": {
+        "frame": state("minecraft:dark_oak_log", {"axis": "y"}), "wall": state("minecraft:spruce_planks"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "fence": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "path": state("minecraft:dirt_path"), "crop": state("minecraft:wheat", {"age": "5"}),
+        "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1318,7 +1328,7 @@ PLAINS_FEATURES = {
                            F["purelake_villages"]]),
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
-                           F["wild_strawberries"]]),
+                           F["wild_strawberries"], F["shin_farmsteads"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
                              veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"]]),
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),

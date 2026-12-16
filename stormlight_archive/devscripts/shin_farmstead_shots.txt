@@ -1,0 +1,16 @@
+# A Shin farmstead (docs/plans/roshar-regions/shinovar.md): all timber and earth, wheat, a sheep pasture.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -62316 200 672
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 2000
+/weather clear
+wait 500
+/execute positioned -62312 200 680 positioned over world_surface run place feature stormlight_archive:shin_farmsteads
+wait 80
+/execute positioned -62312 200 712 positioned over world_surface run tp @s ~ ~12 ~ 180 25
+wait 100
+shot shin_farmstead
+quit

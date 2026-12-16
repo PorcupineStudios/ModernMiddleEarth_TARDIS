@@ -1038,4 +1038,42 @@ public final class RegionTests {
             helper.assertTrue(r >= 3, "rafts (" + r + ")");
         });
     }
+
+    /** Shinovar: a farmstead all of timber and earth (no stone: the Shin hold it holy), with wheat, a pasture and sheep. */
+    @GameTest(template = "empty", batch = "regions_shin_farmstead", timeoutTicks = 200)
+    public static void shinFarmsteadsAreTimberAndEarth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.DIRT.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 0, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 10, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "shin_farmsteads", centre.above(), 777);
+        int timber = 0, stone = 0, wheat = 0, fences = 0, roof = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 0, -24), centre.offset(24, 10, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.SPRUCE_PLANKS) || s.is(Blocks.DARK_OAK_LOG)) timber++;
+            if (s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.COBBLESTONE)) stone++;
+            if (s.is(Blocks.WHEAT)) wheat++;
+            if (s.is(Blocks.SPRUCE_FENCE)) fences++;
+            if (s.is(Blocks.DARK_OAK_STAIRS)) roof++;
+        }
+        int sheep = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class,
+                new net.minecraft.world.phys.AABB(centre).inflate(24)).size();
+        final int t = timber, st = stone, w = wheat, f = fences, ro = roof, sh = sheep;
+        helper.succeedIf(() -> {
+            helper.assertTrue(t >= 50, "timber house (" + t + ")");
+            helper.assertTrue(st == 0, "no stone (" + st + ")");
+            helper.assertTrue(w >= 60, "wheat (" + w + ")");
+            helper.assertTrue(f >= 28, "pasture fence (" + f + ")");
+            helper.assertTrue(ro >= 30, "a pitched roof (" + ro + ")");
+            helper.assertTrue(sh >= 3, "sheep (" + sh + ")");
+        });
+    }
 }
