@@ -1699,6 +1699,7 @@ MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
 RAMPS = {
     "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
+    "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
     "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
@@ -2045,6 +2046,20 @@ os.makedirs(os.path.join(ASSETS, "textures", "entity"), exist_ok=True)
 Image.fromarray(np.concatenate([_cr_rgb, _cr[..., 3:].astype(float)], -1).astype(np.uint8), "RGBA").save(
     os.path.join(ASSETS, "textures", "entity", "cremling.png"))
 credits.append(f"| `{NS}:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# lurgs (client/LurgModel, 32x32): Pixel Perfection CE's slime block tiled, its pixels shuffled, gradient-mapped to slick brown-green,
+# the back (body top, u 6-11 v 0-6) greener, the belly paler, the eye bumps (u 0-4, v 16-18) near-black with a glint
+_lg = np.array(Image.open(os.path.join(TP, PPCE, "slime_block.png")).convert("RGBA"))
+_lg = np.tile(_lg, (2, 2, 1))
+_lg = np.random.default_rng(7).permutation(_lg.reshape(-1, 4)).reshape(_lg.shape)   # its swirl would read as a pattern
+_lg_rgb = _ramp(_lg[..., :3].astype(float), np.full(_lg.shape[:2], 255.0), "lurg", 1.2)
+_lg_rgb[0:6, 6:11] = _lg_rgb[0:6, 6:11] * np.array([0.85, 1.08, 0.8])
+_lg_rgb[0:6, 11:16] = _lg_rgb[0:6, 11:16] * 0.6 + np.array([150, 140, 100]) * 0.4
+_lg_rgb[16:18, 0:4] = (22, 20, 16)
+_lg_rgb[16, 1] = (180, 176, 140)
+Image.fromarray(np.concatenate([np.clip(_lg_rgb, 0, 255), np.full(_lg.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "lurg.png"))
+credits.append(f"| `{NS}:lurg` (entity) | Pixel Perfection CE `slime_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
@@ -2738,6 +2753,8 @@ write(os.path.join(RES, "data", "ringbearer_harness", "draught", "stormlight_chu
 lang.update({f"entity.{NS}.chull": "Chull", f"item.{NS}.chull_spawn_egg": "Chull Spawn Egg"})
 lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg": "Cremling Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))

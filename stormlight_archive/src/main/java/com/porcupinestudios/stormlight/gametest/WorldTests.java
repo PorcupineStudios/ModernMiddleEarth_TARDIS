@@ -552,6 +552,30 @@ public final class WorldTests {
     }
 
     /**
+     * Lurgs: rain dissolves a cocoon and the lurg comes out; a lurg spins a new cocoon on the rock beside it (its west,
+     * lee, face first) and goes into it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void lurgsLeaveAndSpinCocoons(GameTestHelper helper) {
+        BlockPos rock = new BlockPos(6, 2, 6), at = rock.west();
+        helper.setBlock(rock, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(at, SAContent.LURG_COCOON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST), true));
+        com.porcupinestudios.stormlight.block.LurgCocoonBlock.dissolve(helper.getLevel(), helper.absolutePos(at));
+        helper.assertBlockNotPresent(SAContent.LURG_COCOON.get(), at);
+        var lurgs = helper.getEntities(com.porcupinestudios.stormlight.entity.SAEntities.LURG.get());
+        helper.assertTrue(lurgs.size() == 1, "one lurg should come out, got " + lurgs.size());
+        var lurg = lurgs.get(0);
+        helper.assertTrue(lurg.trySpin(), "the lurg found no rock to spin on");
+        helper.assertTrue(lurg.isRemoved(), "the lurg should be inside its cocoon");
+        var state = helper.getBlockState(at);
+        helper.assertTrue(state.is(SAContent.LURG_COCOON.get()) && state.getValue(
+                net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST)),
+                "a new cocoon should cling to the rock's west face, got " + state);
+        helper.succeed();
+    }
+
+    /**
      * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
      * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
      * potential and elders are rare; an elder drops a small gemheart (chulls never carry bigger)s and the young drop none.

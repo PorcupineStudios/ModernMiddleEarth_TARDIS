@@ -14,5 +14,9 @@
   "_steen_azir": "Winterwort oil (sedative) slows and heals this long. A truthberry sprig thrown on a lit campfire makes a cloud of intoxicating smoke (nausea) this long and this wide.",
   "winterwort_ticks": 300,
   "truthberry_smoke_ticks": 300,
-  "truthberry_smoke_radius": 3.0
+  "truthberry_smoke_radius": 3.0,
+  "_lurgs": "Rain dissolves a lurg cocoon open to the sky: the chance per random tick while it rains there that the lurg comes out. Out in the dry, a lurg spins itself a new cocoon in a nearby rock face: the chance per tick, once it has been out at least this many ticks.",
+  "lurg_hatch_chance": 0.3,
+  "lurg_spin_chance": 0.002,
+  "lurg_min_out_ticks": 2400
 }

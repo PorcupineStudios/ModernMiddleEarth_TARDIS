@@ -415,8 +415,8 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.TruthberrySprigItem> TRUTHBERRY_SPRIG =
             ITEMS.register("truthberry_sprig", com.porcupinestudios.stormlight.block.TruthberrySprigItem::new);
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
-    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LURG_COCOON =
-            BLOCKS.registerBlock("lurg_cocoon", net.minecraft.world.level.block.GlowLichenBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.LurgCocoonBlock> LURG_COCOON =
+            BLOCKS.registerBlock("lurg_cocoon", com.porcupinestudios.stormlight.block.LurgCocoonBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.WOOL).sound(SoundType.WOOL));
     public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
             BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,

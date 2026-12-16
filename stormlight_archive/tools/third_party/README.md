@@ -44,3 +44,4 @@ Added for lakefruit (2026-12-16): `jungle_log.png`, `jungle_log_top.png`, `oak_l
 Added for knobweed sap and blackbane leaf (2026-12-16): the item textures `honey_bottle.png` and `kelp.png` (saved here as `kelp_item.png`), Pixel Perfection CE, CC BY-SA 4.0.
 Added for breachtree cotton (2026-12-16): the item texture `string.png`, saved here as `string_item.png`.
 Added for cremlings (2026-12-16): the entity texture `entity/endermite.png` (Pixel Perfection CE, CC BY-SA 4.0), gradient-mapped to a reddish shell.
+Added for lurgs (2026-12-16): `slime_block.png` (Pixel Perfection CE, CC BY-SA 4.0), tiled and recoloured as the lurg skin.

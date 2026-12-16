@@ -38,3 +38,4 @@ city, while the land round it is cold Frostlands with stunted growth, so the bio
 shalebark only in small pockets on boulders; bellblooms made rare. Skyeels, santhids and snails noted for later.
 
 - Second pass (claude/roshar-pass2-shalebark-snails): snails on the shalebark. Canon (Shallan's sketches): snails and cremlings crawl over shalebark. `shalebark_snails` puts the snail shells only right beside a shalebark crust, in Kharbranth. Cremlings are creatures and still to do.
+- Cremlings (claude/roshar-pass2-cremlings): the entity `cremling`, an ambient crustacean on vanilla endermite boxes in a reddish recolour of Pixel Perfection CE's endermite skin. It flees players and climbs walls, and spawns all over Roshar where crem falls (thickest by the Purelake, in the chasms and the jungles; none in Shinovar, on the ice or at sea).
