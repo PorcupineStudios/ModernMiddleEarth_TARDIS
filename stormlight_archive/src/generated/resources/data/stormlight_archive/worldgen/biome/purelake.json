@@ -17,6 +17,14 @@
     "foliage_color": 6594450
   },
   "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ],
     "water_ambient": [
       {
         "type": "minecraft:tropical_fish",

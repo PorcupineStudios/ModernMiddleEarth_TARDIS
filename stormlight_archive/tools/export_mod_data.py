@@ -224,8 +224,16 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
                                   "marat_steppe", "iri_plains", "shattered_plains", "shattered_plains_rockbud_fields",
                                   "shattered_plains_crem_crust", "shattered_plains_shalebark")}
 
+# cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
+# fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
+CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_chasm": 16, "shattered_plains_crem_crust": 12,
+                    "natanatan": 10, "babatharnam_jungle": 10, "reshi_isles": 8, "reshi_coast": 8}
+CREMLING_NONE = ("shinovar", "pack_ice", "polar_ice_sheet", "ocean", "shallow_sea")
+def cremlings(b):
+    return None if b in CREMLING_NONE else [(f"{NS}:cremling", CREMLING_WEIGHTS.get(b, 6), 2, 5)]
+
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
-               features=None, creatures=None, water_creatures=None):
+               features=None, creatures=None, water_creatures=None, ambient=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -235,6 +243,8 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
     return {"has_precipitation": precip, "temperature": temp, "downfall": down, "effects": eff,
             "spawners": {**({"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
                                          for t, w, a, b in creatures]} if creatures else {}),
+                         **({"ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                         for t, w, a, b in ambient]} if ambient else {}),
                          **({"water_ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
                                                for t, w, a, b in water_creatures]} if water_creatures else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
@@ -1344,7 +1354,8 @@ for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
     grass = PLAINS_CHASM_GRASS if b.endswith("chasm") else PLAINS_GRASS
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b)))
+          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b),
+                     ambient=cremlings(b)))
     lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
 for c, b in meta["biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -1357,7 +1368,7 @@ for c, b in meta["biomes"].items():
                      water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
                      water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
                      precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
-                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b)))
+                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b), ambient=cremlings(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -1687,6 +1698,7 @@ MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
 # shalebark block and its fan, are the same colours; the source's shading (contrast-stretched) picks along the ramp.
 RAMPS = {
     "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
+    "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
     "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
@@ -2025,6 +2037,15 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
         where = f"Pixel Perfection CE `{file}.png`"
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+# cremlings: vanilla's endermite box layout (the renderer uses its model), Pixel Perfection CE's endermite skin
+# gradient-mapped onto the cremling ramp
+_cr = np.array(Image.open(os.path.join(TP, PPCE, "entity", "endermite.png")).convert("RGBA"))
+_cr_rgb = _ramp(_cr[..., :3].astype(float), _cr[..., 3].astype(float), "cremling", 1.1)
+os.makedirs(os.path.join(ASSETS, "textures", "entity"), exist_ok=True)
+Image.fromarray(np.concatenate([_cr_rgb, _cr[..., 3:].astype(float)], -1).astype(np.uint8), "RGBA").save(
+    os.path.join(ASSETS, "textures", "entity", "cremling.png"))
+credits.append(f"| `{NS}:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
 FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds", "markel_leaves")
@@ -2715,6 +2736,8 @@ write(os.path.join(RES, "data", "ringbearer_harness", "draught", "stormlight_chu
     "max_push": 400.0, "stiffness_hz": 1.0, "damping_ratio": 0.6, "smoothing_hz": 3.0, "slack": 1.0,
     "break_distance": 10.0})
 lang.update({f"entity.{NS}.chull": "Chull", f"item.{NS}.chull_spawn_egg": "Chull Spawn Egg"})
+lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg": "Cremling Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))

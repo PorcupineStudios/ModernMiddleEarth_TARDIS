@@ -531,6 +531,27 @@ public final class WorldTests {
     }
 
     /**
+     * Cremlings: small and frail, ambient (their own cap), climb what they walk into, and spawn by Purelake's water but
+     * not in Shinovar, where no crem falls.
+     */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void cremlingsAreSmallAmbientClimbers(GameTestHelper helper) {
+        var cremling = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), new BlockPos(2, 2, 2));
+        helper.assertTrue(cremling.getMaxHealth() == 2f, "cremling health " + cremling.getMaxHealth());
+        helper.assertTrue(cremling.getType().getCategory() == net.minecraft.world.entity.MobCategory.AMBIENT,
+                "cremlings should be ambient");
+        cremling.horizontalCollision = true;
+        helper.assertTrue(cremling.onClimbable(), "a cremling against a wall should climb it");
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        java.util.function.Function<String, Boolean> spawnsIn = b -> biomes.get(StormlightArchive.id(b)).getMobSettings()
+                .getMobs(net.minecraft.world.entity.MobCategory.AMBIENT).unwrap().stream()
+                .anyMatch(d -> d.type == com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get());
+        helper.assertTrue(spawnsIn.apply("purelake"), "cremlings should spawn in the Purelake");
+        helper.assertTrue(!spawnsIn.apply("shinovar"), "no cremlings in Shinovar");
+        helper.succeed();
+    }
+
+    /**
      * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
      * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
      * potential and elders are rare; an elder drops a small gemheart (chulls never carry bigger)s and the young drop none.
