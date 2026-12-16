@@ -1,0 +1,21 @@
+# Plants hiding from a highstorm (docs/plans/roshar-regions/babatharnam.md, second passes): hinge trees in Babatharnam
+# before a wall, then after one is sent 1200 blocks east (random ticks sped up so the grove reacts at once).
+# Creative on a barrier, not spectator: chunks near only spectators get no random ticks.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -46605 200 2304
+/gamemode creative
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~8 ~ 40 30
+/execute at @s run setblock ~ ~-1 ~ minecraft:barrier
+wait 400
+shot storm_fold_before
+/gamerule randomTickSpeed 600
+/roshar_weather highstorm send 1200
+wait 500
+shot storm_fold_after
+/gamerule randomTickSpeed 3
+quit

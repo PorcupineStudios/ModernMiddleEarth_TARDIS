@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
  * The hinge at a hinge tree's foot (docs/plans/roshar-regions/babatharnam.md; canon TWoK 46: the trees lie down flat,
- * trunk and all, as if hinged, when a highstorm comes). On random ticks it lays its tree down to the west, the lee,
+ * trunk and all, as if hinged, when a highstorm comes). On random ticks it lays its tree down to the west, the lee (north or south where that ground is taken),
  * in the minutes before a highstorm (the same lead as folding leaves, {@code fold_lead_ticks}), and once the storm
  * has passed raises it again, slowly ({@code hinge_rise_chance} per tick, in highstorms.json). A tree only moves
  * when the ground it swings to is clear; a trunk cut down to under two logs stays as it is.
@@ -53,8 +53,12 @@ public class HingeFootBlock extends Block {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         boolean storm = StormFoldingLeavesBlock.shouldFold(level, pos);
         if (storm && !state.getValue(LYING)) {
-            if (swing(level, pos, Direction.UP, Direction.WEST, true)) {
-                level.setBlock(pos, state.setValue(LYING, true).setValue(FACING, Direction.WEST), Block.UPDATE_ALL);
+            // to the lee if the ground there is clear, else across the wind (a crowded grove lies down every way)
+            for (Direction d : new Direction[] {Direction.WEST, random.nextBoolean() ? Direction.NORTH : Direction.SOUTH}) {
+                if (swing(level, pos, Direction.UP, d, true)) {
+                    level.setBlock(pos, state.setValue(LYING, true).setValue(FACING, d), Block.UPDATE_ALL);
+                    break;
+                }
             }
         } else if (!storm && state.getValue(LYING) && random.nextDouble() < Highstorms.settings().hingeRiseChance()) {
             if (swing(level, pos, state.getValue(FACING), Direction.UP, false)) {
