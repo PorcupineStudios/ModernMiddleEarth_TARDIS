@@ -252,6 +252,12 @@ public final class HighstormTests {
                 .hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "markel leaves don't close for storms");
         helper.assertTrue(com.porcupinestudios.stormlight.SAContent.SNARLBRUSH.get().defaultBlockState()
                 .hasProperty(com.porcupinestudios.stormlight.block.WettingPlantBlock.WET), "snarlbrush can't green when wet");
+        BlockPos bush = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.getLevel().setBlock(bush.below(), Blocks.STONE.defaultBlockState(), 2);
+        helper.getLevel().setBlock(bush, com.porcupinestudios.stormlight.SAContent.SNARLBRUSH.get().defaultBlockState(), 2);
+        com.porcupinestudios.stormlight.block.WettingPlantBlock.wet(helper.getLevel(), bush, helper.getLevel().getBlockState(bush));
+        helper.assertTrue(helper.getLevel().getBlockState(bush).getValue(com.porcupinestudios.stormlight.block.WettingPlantBlock.WET),
+                "water didn't green the snarlbrush");
         helper.succeed();
     }
 

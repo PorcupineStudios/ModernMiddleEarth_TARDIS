@@ -35,6 +35,34 @@ public class WettingPlantBlock extends RockPlantBlock {
         builder.add(WET);
     }
 
+    /** Water poured or splashed on it (a water bucket or a water bottle) greens it at once, for a while (canon). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        boolean water = stack.is(net.minecraft.world.item.Items.WATER_BUCKET) || (stack.is(net.minecraft.world.item.Items.POTION)
+                && stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                        net.minecraft.world.item.alchemy.PotionContents.EMPTY).is(net.minecraft.world.item.alchemy.Potions.WATER));
+        if (!water) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        wet(level, pos, state);
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Greens the plant now; it fades back after {@code snarlbrush_wet_ticks} (plants.json) unless it is raining. */
+    public static void wet(net.minecraft.world.level.Level level, BlockPos pos, BlockState state) {
+        if (!level.isClientSide) {
+            level.setBlock(pos, state.setValue(WET, true), Block.UPDATE_CLIENTS);
+            level.scheduleTick(pos, state.getBlock(), com.porcupinestudios.stormlight.weather.PlantSettings.get().snarlbrushWetTicks());
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        randomTick(state, level, pos, random);
+    }
+
     @Override
     protected boolean isRandomlyTicking(BlockState state) {
         return true;
