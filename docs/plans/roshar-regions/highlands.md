@@ -35,7 +35,7 @@ fronds and orange fruit. Dendrolith's forking trunk and pale fronds. The skies a
   credited in credits.md.
 
 ## Not built yet
-- The storm states: scalespray pulling in and shortening, stumpweight folding its leaves, knobweed pulling in its
+- The storm states (built in the second passes below): scalespray pulling in and shortening, stumpweight folding its leaves, knobweed pulling in its
   fronds.
 - Uses: knobweed sap as an antiseptic, blackbane as a poison, firemoss and ridgebark as substances.
 - A blackbane texture that shows the trefoil leaf tip. It uses a fern texture for now.
@@ -49,3 +49,5 @@ labelled as a guess.
 - Second pass (claude/roshar-pass2-retract): fingermoss, frillbloom and knobweed pull in when a player walks into them (block state `drawn`, a low tight model) and open again 1.5-3 s later. Canon: Rosharan plants draw in at a touch or a footstep (frillblooms fold shut, fingermoss pulls back; TWoK). Knobweed doing the same is a guess.
 
 - Second pass (claude/roshar-pass2-storm-fold): stumpweight and scalespray fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
+
+- Second pass (claude/roshar-pass2-scalespray): scalespray shrinks for a storm (canon, per the canon check: the crown pulls into the trunk and the tree drops to about half its height, the fruit left out and easy to pick). The lowest log does it on a random tick with the same lead as folding leaves: the top half of the trunk goes, and the crown, folded, and its fruit come down onto the rest. After the storm the logs grow back and the crown rises. The lowest log keeps the count (`drawn`).

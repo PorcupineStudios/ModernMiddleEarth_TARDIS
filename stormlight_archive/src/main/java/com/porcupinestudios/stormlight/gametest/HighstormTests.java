@@ -287,4 +287,41 @@ public final class HighstormTests {
                 net.minecraft.core.Direction.UP, net.minecraft.core.Direction.WEST, true), "the tree swung into rock");
         helper.succeed();
     }
+
+    /** Scalespray draws its crown into the trunk for a storm, shrinking to half height, and grows back after. */
+    @GameTest(template = "empty")
+    public static void scalesprayShrinksForAStorm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(4, 2, 4));
+        var log = com.porcupinestudios.stormlight.SAContent.SCALESPRAY_LOG.get();
+        var frond = com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRONDS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true);
+        // the test's ceiling of barriers sits low: clear the air the tree needs
+        for (BlockPos p : BlockPos.betweenClosed(foot.offset(-3, 0, -3), foot.offset(3, 10, 3))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 8; i++) {
+            level.setBlock(foot.above(i), log.defaultBlockState(), 2);
+        }
+        BlockPos top = foot.above(7);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (dx != 0 || dz != 0) {
+                    level.setBlock(top.offset(dx, 0, dz), frond, 2);
+                }
+            }
+        }
+        level.setBlock(top.offset(2, -1, 0), com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRUIT.get().defaultBlockState(), 2);
+        int k = com.porcupinestudios.stormlight.block.ScalesprayLogBlock.draw(level, foot);
+        helper.assertTrue(k == 4, "drew in " + k + " logs, not half of 8");
+        helper.assertTrue(level.getBlockState(foot.above(3)).is(log) && !level.getBlockState(foot.above(4)).is(log), "trunk isn't half height");
+        helper.assertTrue(level.getBlockState(top.offset(1, -4, 0)).is(frond.getBlock())
+                && level.getBlockState(top.offset(1, -4, 0)).getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED),
+                "the crown didn't come down folded: " + level.getBlockState(top.offset(1, -4, 0)));
+        helper.assertTrue(level.getBlockState(top.offset(2, -5, 0)).is(com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRUIT.get()),
+                "the fruit didn't come down with the crown");
+        helper.assertTrue(com.porcupinestudios.stormlight.block.ScalesprayLogBlock.open(level, foot, k), "the tree didn't open");
+        helper.assertTrue(level.getBlockState(top).is(log) && level.getBlockState(top.east()).is(frond.getBlock()), "the tree isn't whole again");
+        helper.succeed();
+    }
 }

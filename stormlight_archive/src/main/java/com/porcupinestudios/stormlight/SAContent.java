@@ -293,8 +293,8 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> STUMPWEIGHT_LEAVES =
             BLOCKS.registerBlock("stumpweight_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
-    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SCALESPRAY_LOG =
-            BLOCKS.registerBlock("scalespray_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ScalesprayLogBlock> SCALESPRAY_LOG =
+            BLOCKS.registerBlock("scalespray_log", com.porcupinestudios.stormlight.block.ScalesprayLogBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> SCALESPRAY_FRONDS =
             BLOCKS.registerBlock("scalespray_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
