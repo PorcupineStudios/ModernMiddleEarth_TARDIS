@@ -1,0 +1,59 @@
+{
+  "type": "stormlight_archive:urithiru",
+  "config": {
+    "x": -35180,
+    "z": 14796,
+    "radius": 112,
+    "tiers": 10,
+    "tier_height": 24,
+    "storey": 4,
+    "band": 6,
+    "strata": [
+      {
+        "Name": "stormlight_archive:strata_brown"
+      },
+      {
+        "Name": "stormlight_archive:strata_yellow"
+      },
+      {
+        "Name": "stormlight_archive:strata_brown"
+      },
+      {
+        "Name": "stormlight_archive:strata_orange"
+      },
+      {
+        "Name": "stormlight_archive:strata_brown"
+      },
+      {
+        "Name": "stormlight_archive:strata_yellow"
+      },
+      {
+        "Name": "stormlight_archive:strata_red"
+      },
+      {
+        "Name": "stormlight_archive:strata_brown"
+      },
+      {
+        "Name": "stormlight_archive:strata_emerald"
+      }
+    ],
+    "floor": {
+      "Name": "minecraft:smooth_stone"
+    },
+    "glass": {
+      "Name": "minecraft:light_blue_stained_glass"
+    },
+    "lamp": {
+      "Name": "stormlight_archive:sphere_lamp"
+    },
+    "furrow": {
+      "Name": "minecraft:coarse_dirt"
+    },
+    "plaza": {
+      "Name": "minecraft:smooth_stone"
+    },
+    "platform": {
+      "Name": "minecraft:polished_andesite"
+    }
+  }
+}

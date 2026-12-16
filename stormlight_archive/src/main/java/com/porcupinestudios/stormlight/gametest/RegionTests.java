@@ -1039,6 +1039,65 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Urithiru, small: tiers stepping in toward a flat east face, banded strata walls with windows, a shaft through the
+     * middle, furrowed terraces, and the ring of Oathgate platforms before it.
+     */
+    @GameTest(template = "empty", batch = "regions_urithiru", timeoutTicks = 400)
+    public static void urithiruRisesInTiers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 62;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -6, -R), centre.offset(R, 34, R))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        java.util.List<net.minecraft.world.level.block.state.BlockState> strata = new java.util.ArrayList<>();
+        for (String c : new String[] {"brown", "yellow", "red", "orange", "emerald"}) {
+            strata.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("strata_" + c)).defaultBlockState());
+        }
+        var lamp = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("sphere_lamp")).defaultBlockState();
+        var config = new com.porcupinestudios.stormlight.world.UrithiruFeature.Config(centre.getX(), centre.getZ(), centre.getY(), 40, 3, 8, 4,
+                strata, Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), lamp,
+                Blocks.COARSE_DIRT.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 5);
+        var feature = new com.porcupinestudios.stormlight.world.UrithiruFeature();
+        for (int cx = (centre.getX() - R + 2) >> 4; cx <= (centre.getX() + R - 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R + 2) >> 4; cz <= (centre.getZ() + R - 2) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int strataN = 0, glass = 0, furrow = 0, pads = 0, east = 0, lamps = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -2, -R), centre.offset(R, 34, R))) {
+            var s = level.getBlockState(p);
+            int dx = p.getX() - centre.getX();
+            if (strata.contains(s)) strataN++;
+            if (s.is(Blocks.LIGHT_BLUE_STAINED_GLASS)) { glass++; if (dx == 0) east++; }
+            if (s.is(Blocks.COARSE_DIRT)) furrow++;
+            if (s.is(Blocks.POLISHED_ANDESITE) && dx > 0) pads++;
+            if (s.is(lamp.getBlock())) lamps++;
+        }
+        boolean shaftOpen = level.getBlockState(centre.offset(-8, 12, 0)).isAir() && level.getBlockState(centre.offset(-8, 4, 0)).isAir();
+        boolean topClear = level.getBlockState(centre.offset(-10, 27, 0)).isAir();
+        boolean stepped = !level.getBlockState(centre.offset(-36, 4, 0)).isAir() && level.getBlockState(centre.offset(-36, 12, 0)).isAir();
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -6, -R), centre.offset(R, 34, R))) {
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int st = strataN, g = glass, f = furrow, pa = pads, e = east, la = lamps;
+        helper.succeedIf(() -> {
+            helper.assertTrue(st >= 2000, "strata walls (" + st + ")");
+            helper.assertTrue(g >= 300, "windows (" + g + ")");
+            helper.assertTrue(e >= 100, "glazed bays on the flat east face (" + e + ")");
+            helper.assertTrue(f >= 100, "furrowed terraces (" + f + ")");
+            helper.assertTrue(pa >= 300, "Oathgate platforms (" + pa + ")");
+            helper.assertTrue(la >= 20, "lamps inside (" + la + ")");
+            helper.assertTrue(shaftOpen, "the shaft is open through the middle");
+            helper.assertTrue(topClear, "nothing above the top tier");
+            helper.assertTrue(stepped, "the tiers step in");
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {
@@ -1064,7 +1123,7 @@ public final class RegionTests {
         level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.Chull.class,
                 new net.minecraft.world.phys.AABB(centre).inflate(24)).forEach(e -> e.discard());
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 14, 24))) {
-            level.setBlock(p, p.getY() <= centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int cv = canvas, r = red, st = stakes, pe = pen, f = fires, d = ditch, ch = chulls;
         helper.succeedIf(() -> {
@@ -1478,7 +1537,7 @@ public final class RegionTests {
             if (dx < -W - 3 && s.is(Blocks.PACKED_MUD) && p.getY() == centre.getY()) mole++;
         }
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 34, -10, -R - 4), centre.offset(R + 4, 30, R + 4))) {
-            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int b = bricks, pa = paint, ro = roof, d = doors, mo = mole;
         helper.succeedIf(() -> {
@@ -1541,7 +1600,7 @@ public final class RegionTests {
             counts[k] = new int[] {wall, lamps, mural, planks, path, glass, high};
         }
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -16, -R), centre.offset(R, 34, R))) {
-            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         int[] hall = counts[0], ravine = counts[1];
         helper.succeedIf(() -> {
@@ -1600,7 +1659,7 @@ public final class RegionTests {
         }
         boolean oculus = level.getBlockState(centre.offset(1, 16, 1)).isAir();
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int dm = dome, sp = spires, gr = grate, ca = canopy, ti = tiles, d = doors;
         final boolean oc = oculus;
@@ -1661,7 +1720,7 @@ public final class RegionTests {
         }
         int low = surface(level, centre.offset(-55, 0, 30)), high = surface(level, centre.offset(85, 0, 10));
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int w = wall, b = braziers, in = inlay, d = doors, ru = rubble, pi = piers, dm = dome, lo = low, hi = high;
         helper.succeedIf(() -> {
@@ -1735,7 +1794,7 @@ public final class RegionTests {
         }
         // the copy is big enough to reach the next batches' plots: clear it away again
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
-            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         final int wh = wallHigh, go = gateOpen, te = terracotta, fh = finHigh, pa = palace, in = inlay, d = doors, pn = panes;
         helper.succeedIf(() -> {

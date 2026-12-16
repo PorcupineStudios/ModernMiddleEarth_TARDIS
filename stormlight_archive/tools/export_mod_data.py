@@ -255,6 +255,8 @@ SHIN_MONASTERIES = [
     ("edgedancer", "hall", 1597, 1477, "light_gray"), ("stoneward", "hall", 1582, 1514, "orange"),
     ("willshaper", "watch", 1460, 1600, "purple"), ("elsecaller", "city", 1529, 1620, "cyan"),
 ]
+# Urithiru, at the map's label (1969.5, 1678.2 px)
+URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1263,6 +1265,17 @@ F.update({
                      state("minecraft:spruce_planks")], "chulls": 2}},
         [{"type": "minecraft:rarity_filter", "chance": 90}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Urithiru (canon, Oathbringer and the Coppermind via search: ten tiers, each smaller, half circles flat on the
+    # stormward east; fields on the lower roofs; the bottom tier jutting out in plateau-sized sections with old furrows;
+    # smooth carved strata in five colours; a central shaft with balcony lifts; windows and balconies; ten Oathgate
+    # platforms in a ring on the plateau before it, ten feet high with ramps). Scaled to the world's height: our guess.
+    "urithiru": feature("urithiru", {"type": f"{NS}:urithiru", "config": {
+        "x": URITHIRU[0], "z": URITHIRU[1], "radius": 112, "tiers": 10, "tier_height": 24, "storey": 4,
+        "band": 6, "strata": [state(f"{NS}:strata_{c}") for c in ("brown", "yellow", "brown", "orange", "brown", "yellow", "red", "brown", "emerald")],
+        "floor": state("minecraft:smooth_stone"), "glass": state("minecraft:light_blue_stained_glass"),
+        "lamp": state(f"{NS}:sphere_lamp"), "furrow": state("minecraft:coarse_dirt"), "plaza": state("minecraft:smooth_stone"),
+        "platform": state("minecraft:polished_andesite")}},
+        [{"type": f"{NS}:near_point", "x": URITHIRU[0], "z": URITHIRU[1], "radius": 300}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1582,15 +1595,15 @@ PLAINS_FEATURES = {
     "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
-    "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
+    "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
     "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),
-    "urithiru_peaks": steps(veg=[F["deep_snow"]]),
-    "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
+    "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
+    "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
