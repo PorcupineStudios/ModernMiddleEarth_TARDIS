@@ -18,8 +18,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * Rossen Dar, Marat's port ({@code stormlight_archive:rossen_dar}; docs/plans/roshar-regions/hexi.md). Canon (Coppermind's
  * Rossen Dar and Marat pages via search; paraphrased): a city on the Southern Depths coast near the Tukari border, west
  * of Jabom, perhaps Marat's capital and the centre of its trade; foreign merchants crowd its bazaar for fine housewares;
- * a cluster of luxury villas built entirely of crem stands in its northern reaches; Marat is tribal, each city led by an
- * "elder brother".
+ * a cluster of luxury villas built entirely of crem stands in its northern reaches; Marat's cities are loosely tied and
+ * tribally run under one highprince, whom they call "elder brother" (Oathbringer 106).
  *
  * <p>Ours (guesses past those): low flat-roofed courtyard houses of dried crem on a grid of earth streets, each round a
  * small open court, with a parapet of hardened crem; by the harbour an open-air bazaar of canopied stalls laid with
