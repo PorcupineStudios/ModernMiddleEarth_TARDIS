@@ -31,10 +31,12 @@ Biomes: `hexi_highlands` (stone; no rockbuds, almost no stonegrass) and `marat_s
   Minetest dry grass. All are recoloured and credited in credits.md.
 
 ## Not built yet
-Marat's grain-eating disc creatures and the polyps; the grain pulling down into its burrows; Hexi's nomad camps;
+Marat's grain-eating disc creatures and the polyps; the grain pulling down into its burrows; (Hexi's nomad camps: built in a second pass below);
 Marat's tribal cities (Rossen Dar and others along the Southern Depths).
 
 ## Canon review (2026-12-15)
 A separate agent checked the design against the Fandom wiki (Greater Hexi, Marat, Tu Fallia) and Coppermind snippets.
 It found no conflicts. One small note: canon describes the ripples as shallow grooves, and ours are raised crusts of
 the same depth. It suggested Marat's burrowing grain as a signature plant, which was added as `marat_grain` fields.
+
+- Second pass (claude/roshar-pass2-nomad-camps): nomad camps (`stormlight_archive:nomad_camp`). Canon (Oathbringer 106): nomads live in Hexi's backwaters. The camp itself is our guess: a crescent windbreak of piled stone, two high, open to the west (the lee), sheltering two or three low hide tents (brown wool, carpet floors) round a cold fire pit, the doors facing the fire. About one chunk in 60.

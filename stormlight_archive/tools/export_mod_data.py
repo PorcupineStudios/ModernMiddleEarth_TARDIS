@@ -941,6 +941,14 @@ F.update({
         "row_spacing": 2, "harvested": 0.15}},
         [{"type": "minecraft:rarity_filter", "chance": 28}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Hexi's nomad camps (canon: nomads live in Hexi's backwaters, Oathbringer 106; the camp is our guess): a stone
+    # windbreak opening west, low hide tents round a cold fire pit
+    "nomad_camps": feature("nomad_camps", {"type": f"{NS}:nomad_camp", "config": {
+        "hide": state("minecraft:brown_wool"), "wall": state("minecraft:cobblestone"),
+        "fire": state("minecraft:campfire", {"lit": "false", "facing": "north", "signal_fire": "false", "waterlogged": "false"}),
+        "rug": state("minecraft:light_gray_carpet"), "radius": 8}},
+        [{"type": "minecraft:rarity_filter", "chance": 60}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1258,7 +1266,7 @@ PLAINS_FEATURES = {
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
                               veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
     "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"]]),
-    "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"]]),
+    "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),

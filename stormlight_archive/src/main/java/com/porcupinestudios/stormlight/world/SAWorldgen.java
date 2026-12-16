@@ -40,6 +40,7 @@ public final class SAWorldgen {
         FEATURES.register("faced_crust", FacedCrustFeature::new);
         FEATURES.register("windblade", WindbladeFeature::new);
         FEATURES.register("lavis_farm", LavisFarmFeature::new);
+        FEATURES.register("nomad_camp", NomadCampFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;
             return BiomeUpwindPlacement.TYPE;

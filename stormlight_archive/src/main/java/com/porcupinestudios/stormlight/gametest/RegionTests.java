@@ -957,4 +957,35 @@ public final class RegionTests {
         pig.discard();
         helper.succeed();
     }
+
+    /** Hexi: a nomad camp, hide tents and a fire pit, sheltered by a windbreak on the east. */
+    @GameTest(template = "empty", batch = "regions_nomads", timeoutTicks = 200)
+    public static void nomadCampsShelterInTheLee(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, -2, -12), centre.offset(12, 0, 12))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 1, -12), centre.offset(12, 5, 12))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "nomad_camps", centre.above(), 8500);
+        int hide = 0, eastWall = 0, westWall = 0, fire = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 0, -12), centre.offset(12, 4, 12))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.BROWN_WOOL)) hide++;
+            if (s.is(Blocks.CAMPFIRE)) fire++;
+            if (s.is(Blocks.COBBLESTONE)) {
+                if (p.getX() > centre.getX() + 2) eastWall++;
+                if (p.getX() < centre.getX() - 2) westWall++;
+            }
+        }
+        final int h = hide, e = eastWall, w = westWall, f = fire;
+        helper.succeedIf(() -> {
+            helper.assertTrue(h >= 16, "hide tents (" + h + ")");
+            helper.assertTrue(f == 1, "a fire pit (" + f + ")");
+            helper.assertTrue(e > 8 && w == 0, "a windbreak on the east only (" + e + " east, " + w + " west)");
+        });
+    }
 }

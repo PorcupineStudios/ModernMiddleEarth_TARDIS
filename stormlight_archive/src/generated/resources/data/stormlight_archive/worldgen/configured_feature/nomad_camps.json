@@ -1,0 +1,24 @@
+{
+  "type": "stormlight_archive:nomad_camp",
+  "config": {
+    "hide": {
+      "Name": "minecraft:brown_wool"
+    },
+    "wall": {
+      "Name": "minecraft:cobblestone"
+    },
+    "fire": {
+      "Name": "minecraft:campfire",
+      "Properties": {
+        "lit": "false",
+        "facing": "north",
+        "signal_fire": "false",
+        "waterlogged": "false"
+      }
+    },
+    "rug": {
+      "Name": "minecraft:light_gray_carpet"
+    },
+    "radius": 8
+  }
+}
