@@ -167,6 +167,11 @@ public final class RegionTests {
             level.setBlock(p, shale.defaultBlockState(), 2);          // a wall for the rime
         }
         for (int i = 0; i < 3; i++) {
+            place(level, "frost_lee_stonegrass", ground.offset(4, 1, 4), 1300 + i);
+        }
+        int lee = count(level, ground, 10, p -> p.getX() < ground.getX() + 4 && level.getBlockState(p).is(SAContent.STONEGRASS.get()));
+        int windward = count(level, ground, 10, p -> p.getX() > ground.getX() + 4 && level.getBlockState(p).is(SAContent.STONEGRASS.get()));
+        for (int i = 0; i < 3; i++) {
             place(level, "lait_growth", ground.offset(-5, 1, -5), 1000 + i);
             place(level, "rimefrost", ground.offset(5, 2, 4), 1100 + i);
             place(level, "rimefrost", ground.offset(3, 2, 4), 1200 + i);
@@ -177,6 +182,7 @@ public final class RegionTests {
         helper.succeedIf(() -> {
             helper.assertTrue(plants > 3, "a lait fills with growth (" + plants + ")");
             helper.assertTrue(rime > 0, "rime clings to the shale");
+            helper.assertTrue(lee > 3 && windward == 0, "stonegrass gathers in the lee of the rock (" + lee + " west, " + windward + " east)");
         });
     }
 

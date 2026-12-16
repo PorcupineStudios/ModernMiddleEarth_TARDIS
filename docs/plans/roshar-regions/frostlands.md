@@ -37,7 +37,7 @@ Shale boulders, lait outcrops (local); rockbuds, lait growth, rimefrost, snow du
 
 ## Not built yet
 Real laits (hollows in the lee of outcrops), whitespines, the creatures of the laits, leaves that drift and root,
-stonegrass gathered in the lee of rocks, coastal cities in laits and coves (Kharbranth, Amydlatn, New Natanan).
+stonegrass gathered in the lee of rocks (built in a second pass below), coastal cities in laits and coves (Kharbranth, Amydlatn, New Natanan).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Frostlands, Lait, Whitespine, Unclaimed Hills, Amydlatn, Shallan's sketchbook, the
@@ -45,3 +45,5 @@ WoR 11-35 chapter summaries) and search snippets of Coppermind. No conflicts: ca
 cold (snow falling is still a guess) and "rimefrost" is not a canon name. Fixed for it: WoR 17's hardy, leaf-rooting
 plants and flatness added; the sketched lait is the Unclaimed Hills'; whitespines are canon only near Hearthstone, so
 moved to guesses; coastal cities noted.
+
+- Second pass (claude/roshar-pass2-frost-lee): stonegrass gathers in the lee of rocks. Canon (WoR 17): in the Frostlands it grows thick only where rock breaks the storm. The open shale now has only a trace of stonegrass (share 0.03, down from 0.1), and `frost_lee_stonegrass` puts tufts only where shale stands within three blocks to the east. Checked by a GameTest.

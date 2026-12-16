@@ -57,7 +57,7 @@ GROUND = {
     "herdaz_crags": ("granite", 0.4, 0.1, None), "alethkar": ("stone", 0.3, 0.2, None),
     "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
     "storm_barrens": ("smooth_basalt", 0, 0.04, None), "natanatan": ("tuff", 0.1, 0.2, None),
-    "frostlands": (f"{NS}:frostland_shale", 0.1, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
+    "frostlands": (f"{NS}:frostland_shale", 0.03, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
     "thaylen_peaks": (f"{NS}:thaylen_marble", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
     "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
     "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"),
@@ -568,6 +568,18 @@ LAIT_PLANTS = weighted([(state(f"{NS}:shalebark_fan_rose"), 3), (state(f"{NS}:sh
 F.update({
     "lait_outcrops": feature("lait_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:frostland_shale")}}, LAIT_PLACE(3, 0)),
     "lait_growth": feature("lait_growth", patch(LAIT_PLANTS, 48, 6, ROCKBUD), LAIT_PLACE(6, 0)),
+    # stonegrass gathered in the lee of rocks (canon, WoR 17: in the Frostlands it grows thick only where a rock breaks
+    # the storm): tufts only within three blocks west of shale, elsewhere the cold rock stays nearly bare
+    "frost_lee_stonegrass": feature("frost_lee_stonegrass", {"type": "minecraft:random_patch", "config": {"tries": 160, "xz_spread": 7, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEGRASS)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:any_of", "predicates": [
+                            {"type": "minecraft:matching_blocks", "offset": [d, dy, 0], "blocks": f"{NS}:frostland_shale"}
+                            for d in (1, 2, 3) for dy in (0, 1)]}]}}]}}},
+        [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),
     "rimefrost": feature("rimefrost", {"type": "minecraft:multiface_growth", "config": {
         "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
         "can_place_on_wall": True, "chance_of_spreading": 0.6,
@@ -1198,7 +1210,7 @@ PLAINS_FEATURES = {
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
-                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["rimefrost"], F["frost_snow"]]),
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"]]),
