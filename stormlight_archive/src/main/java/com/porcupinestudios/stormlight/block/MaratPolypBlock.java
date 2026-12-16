@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.porcupinestudios.stormlight.SAContent;
 import com.porcupinestudios.stormlight.weather.PlantSettings;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -12,8 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A Marat polyp (canon, Coppermind: Marat): the disc creatures leave the grain's seeds in their droppings to the east, the
- * seeds grow into polyps, and the polyps carry the grain back west, where they turn into grain again. Ours: on a random
- * tick a polyp sometimes creeps a block or two west (a step aside now and then), and sometimes takes root as Marat grain.
+ * seeds grow into polyps, and the wind carries the polyps back west, where they turn into grain again. Ours: on a random
+ * tick a polyp sometimes tumbles a block or two downwind (the API's wind at the place: on Roshar the trade winds and
+ * the storms blow west), more often the stronger the wind, and sometimes takes root as Marat grain.
  * Chances in stormlight/plants.json ({@code marat_polyp_*}).
  */
 public class MaratPolypBlock extends RockPlantBlock {
@@ -40,14 +42,18 @@ public class MaratPolypBlock extends RockPlantBlock {
             level.setBlock(pos, SAContent.MARAT_GRAIN.get().defaultBlockState(), 3);
             return;
         }
-        if (random.nextDouble() < s.maratPolypCreepChance()) {
-            creep(state, level, pos, random);
+        var wind = com.porcupinestudios.ringbearer.api.provider.Providers.wind(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        double strength = Math.min(1, wind.speed() / s.maratPolypFullWind());
+        if (strength > 0 && random.nextDouble() < s.maratPolypCreepChance() * strength) {
+            Direction downwind = Math.abs(wind.east()) >= Math.abs(wind.south())
+                    ? (wind.east() > 0 ? Direction.EAST : Direction.WEST) : (wind.south() > 0 ? Direction.SOUTH : Direction.NORTH);
+            creep(state, level, pos, random, downwind);
         }
     }
 
-    /** Move one or two blocks west (up or down a block where the ground steps). True if it moved. */
-    public static boolean creep(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BlockPos to = pos.west(1 + random.nextInt(2)).south(random.nextInt(3) - 1);
+    /** Tumble one or two blocks along {@code dir}, now and then a step aside (up or down a block where the ground steps). True if it moved. */
+    public static boolean creep(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, Direction dir) {
+        BlockPos to = pos.relative(dir, 1 + random.nextInt(2)).relative(dir.getClockWise(), random.nextInt(3) - 1);
         for (int dy : new int[] {0, 1, -1}) {
             BlockPos p = to.above(dy);
             BlockState here = level.getBlockState(p);

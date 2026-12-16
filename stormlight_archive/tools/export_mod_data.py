@@ -1081,10 +1081,10 @@ F.update({
         "wall": state("minecraft:cracked_polished_blackstone_bricks"), "rubble": state("minecraft:cobbled_deepslate"),
         "ash": state("minecraft:gray_carpet"), "beam": state("minecraft:stripped_dark_oak_log", {"axis": "x"})}},
         [{"type": f"{NS}:near_point", "x": VEDENAR[0], "z": VEDENAR[1], "radius": 170}]),
-    # little storm ports on the crumbling east coast (canon, Oathbringer Interlude 1: Puuli's squat lighthouse Defiance
-    # at a little port, his stone hut, the storm's wrack gathered up; doors face west in the east). The look: our guess.
+    # little storm ports on the crumbling east coast (canon, Oathbringer Interlude 1: Puuli's squat two-storey lighthouse
+    # Defiance, stonework under crem, mirrors shining through a hole; his stone hut; the storm's wrack gathered up).
     "storm_ports": feature("storm_ports", {"type": f"{NS}:storm_port", "config": {
-        "tower": state("minecraft:tuff_bricks"), "hut": state("minecraft:polished_tuff"),
+        "tower": state("minecraft:tuff_bricks"), "coat": state(f"{NS}:hardened_crem"), "hut": state("minecraft:polished_tuff"),
         "roof": state("minecraft:tuff_brick_slab", {"type": "bottom", "waterlogged": "false"}),
         "lamp": state(f"{NS}:sphere_lamp"), "wood": state("minecraft:stripped_spruce_log", {"axis": "x"}),
         "sail": state("minecraft:white_carpet"), "wrack": state("minecraft:dead_bush")}},

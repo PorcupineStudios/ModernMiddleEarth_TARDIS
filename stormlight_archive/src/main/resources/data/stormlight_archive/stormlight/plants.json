@@ -19,7 +19,8 @@
   "lurg_hatch_chance": 0.3,
   "lurg_spin_chance": 0.002,
   "lurg_min_out_ticks": 2400,
-  "_marat": "Marat polyps (from the seeds the disc creatures leave) creep west: the chance per random tick that one moves a block or two west, and the chance per random tick that it takes root as Marat grain instead.",
+  "_marat": "Marat polyps (from the seeds the disc creatures leave) are blown downwind: the chance per random tick that one tumbles a block or two, at full wind (m/s, marat_polyp_full_wind; less in lighter wind), and the chance per random tick that it takes root as Marat grain instead.",
   "marat_polyp_creep_chance": 0.6,
-  "marat_polyp_root_chance": 0.05
+  "marat_polyp_root_chance": 0.05,
+  "marat_polyp_full_wind": 6.0
 }

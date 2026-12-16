@@ -4,6 +4,9 @@
     "tower": {
       "Name": "minecraft:tuff_bricks"
     },
+    "coat": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
     "hut": {
       "Name": "minecraft:polished_tuff"
     },

@@ -604,7 +604,7 @@ public final class WorldTests {
             helper.assertTrue(polyp != null, "a polyp should be left by the disc");
             disc.discard();
             boolean moved = com.porcupinestudios.stormlight.block.MaratPolypBlock.creep(level.getBlockState(polyp), level,
-                    polyp, net.minecraft.util.RandomSource.create(3));
+                    polyp, net.minecraft.util.RandomSource.create(3), net.minecraft.core.Direction.WEST);
             helper.assertTrue(moved, "the polyp should creep");
             helper.assertTrue(!level.getBlockState(polyp).is(SAContent.MARAT_POLYP.get()), "the polyp should have left its place");
             boolean west = false;

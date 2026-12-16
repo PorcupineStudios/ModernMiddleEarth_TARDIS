@@ -18,15 +18,16 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * docs/plans/roshar-regions/stormbarrens.md). Canon (Oathbringer Interlude 1): Puuli keeps a lighthouse, Defiance, at a
  * little port on the crumbling eastern edge of Roshar, and lives in a fine stone hut; lighthouses there are squat,
  * short and powerful, and enduring; after the Everstorm he drags a cart about the port gathering what the storm left:
- * wood, scraps of rockbud, branches, a tattered sail pulled from the surf and spread on the rocks. Doors in the east face
- * west, away from the storms (Fandom: Roshar). Ours: a squat, broad stone lighthouse on the shore with a sphere lamp in
- * its crown, two or three low flat-roofed stone huts inland with their doors to the west, and storm wrack about them.
+ * wood, scraps of rockbud, branches, a tattered sail pulled from the surf and spread on the rocks.
+ * Ours: a squat, broad lighthouse on the shore (below), two or three low flat-roofed stone huts inland with their doors
+ * to the west, away from the storms (our guess, after the east's life that turns from them), and storm wrack about them.
  */
 public class StormPortFeature extends Feature<StormPortFeature.Config> {
-    public record Config(BlockState tower, BlockState hut, BlockState roof, BlockState lamp, BlockState wood,
+    public record Config(BlockState tower, BlockState coat, BlockState hut, BlockState roof, BlockState lamp, BlockState wood,
                          BlockState sail, BlockState wrack) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("tower").forGetter(Config::tower),
+                BlockState.CODEC.fieldOf("coat").forGetter(Config::coat),
                 BlockState.CODEC.fieldOf("hut").forGetter(Config::hut),
                 BlockState.CODEC.fieldOf("roof").forGetter(Config::roof),
                 BlockState.CODEC.fieldOf("lamp").forGetter(Config::lamp),
@@ -112,41 +113,54 @@ public class StormPortFeature extends Feature<StormPortFeature.Config> {
         return true;
     }
 
-    /** A squat lighthouse: a broad round foot, a narrower stage, a lamp in an open crown, a cap; door away from the sea. */
+    /**
+     * A squat lighthouse like Defiance (canon, Oathbringer Interlude 1; Fandom: Defiance): only two storeys, squat as a
+     * bunker, good stonework under a skin of crem; its light is mirrors at the rim shining out through a hole. Ours: a
+     * broad round tower eight high, crem over the stone outside, a floor between the storeys, a low domed roof, and a
+     * sphere lamp at the rim of the upper storey shining out to sea through a hole; the door away from the sea.
+     */
     private static void lighthouse(WorldGenLevel level, BlockPos foot, Direction sea, Config c) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 int d2 = dx * dx + dz * dz;
+                if (d2 > 10) {
+                    continue;
+                }
                 for (int y = -3; y < 0; y++) {               // footings down to the rock
-                    if (d2 <= 9 && !level.getBlockState(m.set(foot.getX() + dx, foot.getY() + y, foot.getZ() + dz)).isSolid()) {
+                    if (!level.getBlockState(m.set(foot.getX() + dx, foot.getY() + y, foot.getZ() + dz)).isSolid()) {
                         level.setBlock(m, c.tower(), 2);
                     }
                 }
-                for (int y = 0; y <= 11; y++) {
-                    int radius2 = y < 6 ? 9 : y < 9 ? 4 : 2;
+                boolean outer = d2 >= 7, wall = d2 >= 5;
+                for (int y = 0; y <= 8; y++) {
                     m.set(foot.getX() + dx, foot.getY() + y, foot.getZ() + dz);
-                    if (d2 > radius2 + 1) {
-                        continue;
+                    BlockState st;
+                    if (y == 8) {
+                        st = d2 <= 4 ? c.coat() : null;                         // the low dome
+                    } else if (y == 7 || y == 0 || y == 4) {
+                        st = outer ? c.coat() : c.tower();                      // floors and roof
+                    } else {
+                        st = outer ? c.coat() : wall ? c.tower() : Blocks.AIR.defaultBlockState();
                     }
-                    boolean shell = d2 >= (y < 6 ? 5 : 2);
-                    if (y == 9) {                             // the crown: a lamp in the middle, open all round
-                        level.setBlock(m, dx == 0 && dz == 0 ? c.lamp() : Blocks.AIR.defaultBlockState(), 2);
-                    } else if (y == 10 || y == 11 && d2 <= 1) {
-                        level.setBlock(m, c.tower(), 2);
-                    } else if (y == 6 || y == 0) {
-                        level.setBlock(m, c.tower(), 2);       // floors
-                    } else if (y < 11) {
-                        level.setBlock(m, shell ? c.tower() : Blocks.AIR.defaultBlockState(), 2);
+                    if (st != null) {
+                        level.setBlock(m, st, 2);
                     }
                 }
             }
         }
-        BlockPos door = foot.relative(sea.getOpposite(), 3);
-        level.setBlock(door.above(1), Blocks.AIR.defaultBlockState(), 2);
-        level.setBlock(door.above(2), Blocks.AIR.defaultBlockState(), 2);
-        level.setBlock(door.relative(sea.getOpposite(), -1).above(1), Blocks.AIR.defaultBlockState(), 2);
-        level.setBlock(door.relative(sea.getOpposite(), -1).above(2), Blocks.AIR.defaultBlockState(), 2);
+        // the light: a sphere lamp at the rim of the upper storey, shining out through a hole to the sea
+        level.setBlock(foot.relative(sea, 1).above(6), c.lamp(), 2);
+        for (int k = 2; k <= 3; k++) {
+            level.setBlock(foot.relative(sea, k).above(6), Blocks.AIR.defaultBlockState(), 2);
+        }
+        // a ladder hole between the storeys, and the door away from the sea
+        level.setBlock(foot.above(4), Blocks.AIR.defaultBlockState(), 2);
+        for (int k = 2; k <= 3; k++) {
+            BlockPos door = foot.relative(sea.getOpposite(), k);
+            level.setBlock(door.above(1), Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(door.above(2), Blocks.AIR.defaultBlockState(), 2);
+        }
     }
 
     /** A low stone hut, five by five, three high inside, a flat roof; its door on the west, away from the storms. */

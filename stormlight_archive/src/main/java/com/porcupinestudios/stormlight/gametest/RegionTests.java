@@ -1306,8 +1306,8 @@ public final class RegionTests {
         }
         final int t = tower, h = huts, l = lamps, hi = high;
         helper.succeedIf(() -> {
-            helper.assertTrue(t >= 150, "a squat stone lighthouse (" + t + ")");
-            helper.assertTrue(hi >= 10 && hi <= 13, "the lighthouse is short: " + hi + " high");
+            helper.assertTrue(t >= 60, "a squat stone lighthouse (" + t + ")");
+            helper.assertTrue(hi >= 6 && hi <= 8, "the lighthouse is short: " + hi + " high");
             helper.assertTrue(l == 1, "a sphere lamp in its crown (" + l + ")");
             helper.assertTrue(h >= 100, "stone huts inland (" + h + ")");
         });
