@@ -36,7 +36,7 @@ rockbuds; this pass adds laits, rime and snow, and a colder look.
 Shale boulders, lait outcrops (local); rockbuds, lait growth, rimefrost, snow dustings (vegetation).
 
 ## Not built yet
-Real laits (hollows in the lee of outcrops: built in a second pass below), whitespines, the creatures of the laits, leaves that drift and root,
+Real laits (hollows in the lee of outcrops: built in a second pass below), whitespines, the creatures of the laits, leaves that drift and root (built in a second pass below),
 stonegrass gathered in the lee of rocks (built in a second pass below), coastal cities in laits and coves (Kharbranth, Amydlatn, New Natanan).
 
 ## Canon review (2026-12-15)
@@ -50,3 +50,5 @@ moved to guesses; coastal cities noted.
 - Canon check (2026-12-16): grass on the sheltered side of rocks is canon (Coppermind, Frostlands). "Stonegrass" is our name, not canon.
 
 - Second pass (claude/roshar-pass2-lait-hollows): real laits (feature `lait_hollows`, `LaitHollowFeature`, about 1 in 14 Frostland chunks). Canon (TWoK 3; WoR 30; Fandom: Lait): a lait is a place sheltered from the highstorms by rock outcroppings and abundant with life; Kharbranth sits in one, and Bornwater is another settlement in a lait. Ours: a crescent of Frostland shale, five to seven high in its middle and lower toward its tips, cupped round the east like a hand against the storms, with rime on its storm face; in its lee a bowl sunk one block, two in its heart, with a small pool at the bottom and colourful growth over most of its floor (shalebark fans of every colour, rockbuds, stonegrass); one lait in three has a hamlet of one or two low shale-brick huts with their doors west. The land is otherwise kept flat: the hollow is a feature dug a block or two down, not terrain. Shots: `devscripts/lait_hollow_shots.txt`.
+
+- Second pass (claude/roshar-pass2-frostleaf): leaves that drift and root. Canon (WoR 17): Frostland plants are hardy, shed their leaves easily, and the fallen leaves take root as new shoots. Ours: `frostleaf`, a low silver-green bush (texture from Pixel Perfection CE's sweet berry bush, recoloured), and `frostleaf_fallen`, a loose leaf on the ground. On random ticks a bush sheds a leaf two to six blocks downwind (more often in strong wind, `frostleafShedChance`/`frostleafFullWind` in `stormlight/plants.json`); a fallen leaf roots as a new bush unless bushes already crowd it (`frostleafCrowd` within three blocks), withers by chance, or creeps on downwind. So stands slowly walk west with the storms. Worldgen: `frostleaf_stands` and `frostleaf_litter` patches in the Frostlands. "Frostleaf" is our name, not canon. Checked by the GameTest `frostleafLeavesRootAsNewShoots`.

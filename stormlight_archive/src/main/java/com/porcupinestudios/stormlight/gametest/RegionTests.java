@@ -1204,6 +1204,56 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * The Frostlands: a frostleaf bush sheds leaves a few blocks off, and fallen leaves root as new bushes, or wither
+     * where the bushes are already crowded (WoR 17).
+     */
+    @GameTest(template = "empty", batch = "regions_frostleaf", timeoutTicks = 200)
+    public static void frostleafLeavesRootAsNewShoots(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -1, -10), ground.offset(10, 6, 10))) {
+            level.setBlock(p, p.getY() < ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var bush = com.porcupinestudios.stormlight.SAContent.FROSTLEAF.get();
+        var leaf = com.porcupinestudios.stormlight.SAContent.FROSTLEAF_FALLEN.get();
+        level.setBlock(ground, bush.defaultBlockState(), 2);
+        var random = net.minecraft.util.RandomSource.create(5);
+        for (int i = 0; i < 400; i++) {
+            level.getBlockState(ground).randomTick(level, ground, random);
+        }
+        java.util.List<BlockPos> leaves = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -1, -10), ground.offset(10, 3, 10))) {
+            if (level.getBlockState(p).is(leaf)) leaves.add(p.immutable());
+        }
+        int fell = leaves.size();
+        for (int i = 0; i < 200; i++) {
+            for (BlockPos p : leaves) {
+                if (level.getBlockState(p).is(leaf)) level.getBlockState(p).randomTick(level, p, random);
+            }
+        }
+        int bushes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -1, -10), ground.offset(10, 3, 10))) {
+            if (level.getBlockState(p).is(bush) && !p.equals(ground)) bushes++;
+        }
+        // crowded: a leaf among five bushes withers rather than roots
+        BlockPos c = ground.offset(0, 0, 8);
+        for (int[] o : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}}) {
+            level.setBlock(c.offset(o[0], 0, o[1]), bush.defaultBlockState(), 2);
+        }
+        level.setBlock(c, leaf.defaultBlockState(), 2);
+        for (int i = 0; i < 300 && level.getBlockState(c).is(leaf); i++) {
+            level.getBlockState(c).randomTick(level, c, random);
+        }
+        boolean crowdedRooted = level.getBlockState(c).is(bush);
+        final int f = fell, b = bushes;
+        helper.succeedIf(() -> {
+            helper.assertTrue(f >= 5, "leaves shed (" + f + ")");
+            helper.assertTrue(b >= 1, "fallen leaves rooted as bushes (" + b + ")");
+            helper.assertTrue(!crowdedRooted, "no rooting among crowded bushes");
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {

@@ -21,7 +21,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSneaking, int snarlbrushWetTicks,
         int sapRegenTicks, int blackbaneTicks, int blackbaneWither, int firemossTicks, int ridgebarkTicks, int winterwortTicks,
         int truthSmokeTicks, float truthSmokeRadius, double lurgHatchChance, double lurgSpinChance, int lurgMinOutTicks,
-        double maratPolypCreepChance, double maratPolypRootChance, double maratPolypFullWind) {
+        double maratPolypCreepChance, double maratPolypRootChance, double maratPolypFullWind,
+        double frostleafShedChance, double frostleafFullWind, double frostleafRootChance, double frostleafWitherChance, int frostleafCrowd) {
     private static volatile PlantSettings settings = of(new JsonObject());
 
     static PlantSettings of(JsonObject o) {
@@ -41,7 +42,12 @@ public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSnea
                 Math.max(0, GsonHelper.getAsInt(o, "lurg_min_out_ticks", 2400)),
                 GsonHelper.getAsDouble(o, "marat_polyp_creep_chance", 0.6),
                 GsonHelper.getAsDouble(o, "marat_polyp_root_chance", 0.05),
-                Math.max(0.1, GsonHelper.getAsDouble(o, "marat_polyp_full_wind", 6.0)));
+                Math.max(0.1, GsonHelper.getAsDouble(o, "marat_polyp_full_wind", 6.0)),
+                GsonHelper.getAsDouble(o, "frostleaf_shed_chance", 0.1),
+                Math.max(0.1, GsonHelper.getAsDouble(o, "frostleaf_full_wind", 8.0)),
+                GsonHelper.getAsDouble(o, "frostleaf_root_chance", 0.12),
+                GsonHelper.getAsDouble(o, "frostleaf_wither_chance", 0.08),
+                Math.max(1, GsonHelper.getAsInt(o, "frostleaf_crowd", 4)));
     }
 
     public static PlantSettings get() {

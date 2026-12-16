@@ -22,5 +22,11 @@
   "_marat": "Marat polyps (from the seeds the disc creatures leave) are blown downwind: the chance per random tick that one tumbles a block or two, at full wind (m/s, marat_polyp_full_wind; less in lighter wind), and the chance per random tick that it takes root as Marat grain instead.",
   "marat_polyp_creep_chance": 0.6,
   "marat_polyp_root_chance": 0.05,
-  "marat_polyp_full_wind": 6.0
+  "marat_polyp_full_wind": 6.0,
+  "_frostleaf": "Frostleaf bushes (Frostlands) shed leaves that root as new shoots: the chance per random tick a bush drops a leaf (30% of it in still air, all of it at frostleaf_full_wind m/s), and for a fallen leaf the chance per random tick it roots (only while fewer than frostleaf_crowd bushes stand within 3 blocks; else it withers) or withers; otherwise the wind may tumble it on.",
+  "frostleaf_shed_chance": 0.1,
+  "frostleaf_full_wind": 8.0,
+  "frostleaf_root_chance": 0.12,
+  "frostleaf_wither_chance": 0.08,
+  "frostleaf_crowd": 4
 }

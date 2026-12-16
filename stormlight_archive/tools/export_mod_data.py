@@ -658,6 +658,10 @@ F.update({
          {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
          {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
          {"type": "minecraft:biome"}]),
+    # frostleaf (canon, WoR 17: the Frostlands' hardy plants shed leaves easily that root as new shoots; name and look
+    # are ours): small scattered stands of bushes with a few fallen leaves about them, on the shale
+    "frostleaf_stands": feature("frostleaf_stands", patch(simple(state(f"{NS}:frostleaf")), 18, 4, state(f"{NS}:frostleaf")), rare_surface(5)),
+    "frostleaf_litter": feature("frostleaf_litter", patch(simple(state(f"{NS}:frostleaf_fallen")), 10, 5, state(f"{NS}:frostleaf_fallen")), rare_surface(5)),
     "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
 })
 # ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
@@ -1671,7 +1675,7 @@ PLAINS_FEATURES = {
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
-                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"], F["lait_hollows"]]),
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frostleaf_stands"], F["frostleaf_litter"], F["frost_snow"], F["lait_hollows"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"], F["skybreaker_compound"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
@@ -2085,6 +2089,7 @@ RAMPS = {
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
     "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
+    "frostleaf": [(58, 80, 76), (118, 148, 134), (204, 224, 212)],   # frostleaf: a frosted grey-green, pale-tipped (a guess)
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
     "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
@@ -2310,6 +2315,8 @@ THIRD_PARTY = {
     "truthberry_sprig": (PPCE, "dead_bush", dict(ramp="truthberry", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "marat_polyp": (PPCE, "bubble_coral", dict(ramp="marat_polyp", contrast=1.1), "cross"),
+    "frostleaf": (PPCE, "sweet_berry_bush_stage2", dict(ramp="frostleaf", contrast=1.15), "cross"),
+    "frostleaf_fallen": (PPCE, "sweet_berry_bush_stage0", dict(ramp="frostleaf", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
     "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
@@ -3170,5 +3177,6 @@ lang.update({f"entity.{NS}.marat_disc": "Marat Disc", f"item.{NS}.marat_disc_spa
 write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
+lang[f"block.{NS}.frostleaf_fallen"] = "Fallen Frostleaf"
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
 print("wrote", RES)

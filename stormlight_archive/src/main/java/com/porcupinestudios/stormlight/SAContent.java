@@ -301,6 +301,13 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.MaratPolypBlock> MARAT_POLYP = BLOCKS.registerBlock("marat_polyp", com.porcupinestudios.stormlight.block.MaratPolypBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.SLIME_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
+    /** Frostleaf (our name), the Frostlands' hardy shrub whose shed leaves root as new shoots (WoR 17), and a fallen leaf. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FrostleafBlock> FROSTLEAF = BLOCKS.registerBlock("frostleaf", com.porcupinestudios.stormlight.block.FrostleafBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.AZALEA).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FrostleafBlock> FROSTLEAF_FALLEN = BLOCKS.registerBlock("frostleaf_fallen", com.porcupinestudios.stormlight.block.FrostleafBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
     /** The central highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith trees (canon). */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STUMPWEIGHT_LOG =
             BLOCKS.registerBlock("stumpweight_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
@@ -490,6 +497,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BRUSHGRASS);
         ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
         ITEMS.registerSimpleBlockItem(MARAT_POLYP);
+        ITEMS.registerSimpleBlockItem(FROSTLEAF);
+        ITEMS.registerSimpleBlockItem(FROSTLEAF_FALLEN);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LOG);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LEAVES);
         ITEMS.registerSimpleBlockItem(SCALESPRAY_LOG);
