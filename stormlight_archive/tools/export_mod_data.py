@@ -261,6 +261,9 @@ URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
 SKYBREAKER_COMPOUND = (int((1944 - 2519.2) * 64), int((1492 - 1447) * 64))
 # where the remains of the Purelake's legendary obsidian fortress lie scattered (our guess: near the lake's middle)
 PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
+# Rossen Dar, Marat's port on the Southern Depths near the Tukari border (no map label: our place, on Marat's south
+# coast towards its western end, pixel 1866, 1843)
+ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1319,6 +1322,19 @@ F.update({
         [{"type": f"{NS}:near_point", "x": PURELAKE_FORTRESS[0], "z": PURELAKE_FORTRESS[1], "radius": 360, "fade": 200},
          {"type": "minecraft:rarity_filter", "chance": 5}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Rossen Dar (canon: Marat's port and trade centre on the Southern Depths near Tukar, a bazaar crowded with foreign
+    # merchants buying fine housewares, luxury villas built entirely of crem in its northern reaches). The rest is our
+    # guess: courtyard houses of dried crem, a canopied open-air bazaar by the harbour, crem piers, walled crem villas
+    "rossen_dar": feature("rossen_dar", {"type": f"{NS}:rossen_dar", "config": {
+        "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 110,
+        "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
+        "street": state("minecraft:packed_mud"), "garden": state(f"{NS}:marat_grain"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("orange", "yellow", "red", "cyan", "white", "lime")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:flower_pot"),
+                  state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+                  state("minecraft:white_carpet"), state("minecraft:cyan_carpet")]}},
+        [{"type": f"{NS}:near_point", "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 155}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1637,13 +1653,13 @@ PLAINS_FEATURES = {
                               veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
     "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
-    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
+    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),

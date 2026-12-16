@@ -1150,6 +1150,60 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Marat: Rossen Dar, a small copy: courtyard houses of dried crem, a canopied bazaar by the harbour, crem piers into
+     * the sea, and walled villas of crem round grain gardens in the north.
+     */
+    @GameTest(template = "empty", batch = "regions_rossen_dar", timeoutTicks = 400)
+    public static void rossenDarTradesInCrem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 70, W = 35;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 30, R + 34))) {
+            boolean sea = p.getZ() - centre.getZ() > W;
+            level.setBlock(p, p.getY() < centre.getY() - (sea ? 5 : 0) ? Blocks.STONE.defaultBlockState()
+                    : sea && p.getY() < centre.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var dried = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("dried_crem")).defaultBlockState();
+        var hard = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("hardened_crem")).defaultBlockState();
+        var fresh = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("crem")).defaultBlockState();
+        var config = new com.porcupinestudios.stormlight.world.RossenDarFeature.Config(centre.getX(), centre.getZ(), R, centre.getY(),
+                dried, hard, fresh, Blocks.PACKED_MUD.defaultBlockState(), Blocks.WHEAT.defaultBlockState(),
+                java.util.List.of(Blocks.ORANGE_WOOL.defaultBlockState()), java.util.List.of(Blocks.BARREL.defaultBlockState()));
+        var feature = new com.porcupinestudios.stormlight.world.RossenDarFeature();
+        for (int cx = (centre.getX() - R - 2) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 32) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int driedN = 0, freshN = 0, canopy = 0, wares = 0, grain = 0, pier = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -6, -R - 4), centre.offset(R + 4, 30, R + 34))) {
+            var s = level.getBlockState(p);
+            int dz = p.getZ() - centre.getZ();
+            if (s.is(dried.getBlock())) driedN++;
+            if (s.is(fresh.getBlock())) freshN++;
+            if (s.is(Blocks.ORANGE_WOOL)) canopy++;
+            if (s.is(Blocks.BARREL)) wares++;
+            if (s.is(Blocks.WHEAT)) grain++;
+            if (s.is(hard.getBlock()) && dz > W + 3 && p.getY() == centre.getY() - 1) pier++;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 30, R + 34))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int d = driedN, f = freshN, ca = canopy, wa = wares, g = grain, pi = pier;
+        helper.succeedIf(() -> {
+            helper.assertTrue(d >= 2000, "dried-crem houses (" + d + ")");
+            helper.assertTrue(f >= 150, "fresh-crem villas (" + f + ")");
+            helper.assertTrue(ca >= 30, "bazaar canopies (" + ca + ")");
+            helper.assertTrue(wa >= 10, "wares on the stalls (" + wa + ")");
+            helper.assertTrue(g >= 10, "grain in the villa gardens (" + g + ")");
+            helper.assertTrue(pi >= 20, "piers into the sea (" + pi + ")");
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {
