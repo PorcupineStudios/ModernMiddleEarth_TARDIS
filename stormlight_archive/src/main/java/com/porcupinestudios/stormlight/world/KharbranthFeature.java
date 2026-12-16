@@ -21,18 +21,22 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * Kharbranth, the City of Bells ({@code stormlight_archive:kharbranth}; docs/plans/roshar-regions/kharbranth.md). Canon
- * (TWoK 3, 24, 37; Oathbringer 58; paraphrased): a city-state on a natural harbour, built up the sides of a wide,
+ * (TWoK 3, 5, 7, 33; Oathbringer 58; paraphrased): a city-state on a natural harbour, built up the sides of a wide,
  * wedge-shaped crack in a steep slope that opens onto the sea; its houses blocky, of daub, mostly painted red and orange,
  * now and then blue or yellow; bells everywhere, great and small; a mountain behind it takes the highstorms, so the city
- * hardly feels them; the Conclave, the king's palace, stands at the top of the city, set into the rock, with the
- * Palanaeum, the great library, beneath it, and palace gardens of shalebark.
+ * hardly feels them, and the city faces a little south; free docks open to every ship; the Conclave, the king's palace,
+ * stands at the top of the city, set into the rock; beneath it the Palanaeum, the great library, cut into the rock as an
+ * upside-down pyramid with balcony walkways sloping down round its four walls, and lifts; hospitals paid for by its
+ * fees; palace gardens of shalebark (chapter unverified).
  *
  * <p>Ours (guesses past those): the mountain is a massif of rock built up from the flat land, its cliffs falling sheer into
  * the crack; the crack's floor rises inland in terraces curved back like seats round a stage, a stair street climbing
  * its middle; on the terraces, packed daub houses of one to three storeys, many with a bell hung under a beam over the
  * door, and a few open belfries; quays and piers at the mouth; the Conclave's columned front in the cliff at the crack's
  * narrow end, a great hall behind it cut into the mountain, its gardens on the terrace in front; under the hall, the
- * Palanaeum as a stepped pit, an upside-down pyramid of ledges lined with shelves, with lamps. The city faces whichever
+ * Palanaeum as a square pit narrowing downward, its walkway sloping down round the walls and stepping one band in each
+ * turn, shelves along the back, a lift's chain down the middle (the great hall stands in for the Veil); a hospital on the
+ * lowest terrace. The city faces whichever
  * way its harbour lies (from the map), snapped to the nearest compass direction. City-scale: each column follows from
  * its place in the plan, so each chunk builds its own part.
  */
@@ -51,7 +55,8 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     public record Palette(BlockState rock, BlockState band, BlockState snow, BlockState trim, BlockState floor,
                           BlockState street, BlockState window, BlockState door, BlockState shelf, BlockState lamp,
-                          BlockState rail, BlockState deck, BlockState pier, List<BlockState> daub, List<BlockState> garden) {
+                          BlockState rail, BlockState deck, BlockState pier, BlockState hospital, List<BlockState> daub,
+                          List<BlockState> garden) {
         public static final Codec<Palette> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("rock").forGetter(Palette::rock),
                 BlockState.CODEC.fieldOf("band").forGetter(Palette::band),
@@ -66,6 +71,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 BlockState.CODEC.fieldOf("rail").forGetter(Palette::rail),
                 BlockState.CODEC.fieldOf("deck").forGetter(Palette::deck),
                 BlockState.CODEC.fieldOf("pier").forGetter(Palette::pier),
+                BlockState.CODEC.fieldOf("hospital").forGetter(Palette::hospital),
                 BlockState.CODEC.listOf().fieldOf("daub").forGetter(Palette::daub),
                 BlockState.CODEC.listOf().fieldOf("garden").forGetter(Palette::garden)).apply(i, Palette::new));
     }
@@ -109,7 +115,9 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
     }
 
     /** The mouth and the way in: in a test (base given) the mouth is the given point and the city runs north; otherwise
-     *  the nearest shore to the given point along the four compass directions, the city running away from the sea. */
+     *  the shore south of the given point (canon, Oathbringer 58: the city faces a little south, which spared it the
+     *  Everstorm), or failing that the nearest shore along the other compass directions, the city running away from
+     *  the sea. */
     static Frame frame(Layout l) {
         return FRAMES.computeIfAbsent(l, k -> {
             if (k.baseY() != Integer.MIN_VALUE) {
@@ -118,9 +126,12 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             RosharMap map = RosharMap.get();
             int best = Integer.MAX_VALUE;
             Frame f = new Frame(k.x(), k.z(), 0, -1);
-            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            for (int[] d : new int[][] {{0, 1}, {1, 0}, {-1, 0}, {0, -1}}) {      // south first: canon has it face south
                 for (int r = 0; r < 700; r += 2) {
                     if (map.surfaceAt(k.x() + d[0] * r, k.z() + d[1] * r) < 63) {
+                        if (d[1] == 1) {
+                            return new Frame(k.x(), k.z() + r, 0, -1);
+                        }
                         if (r < best) {
                             best = r;
                             f = new Frame(k.x() + d[0] * r, k.z() + d[1] * r, -d[0], -d[1]);
@@ -198,6 +209,14 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         return Math.max(0, (int) Math.round(h));
     }
 
+    /** The hospital (canon: Kharbranth's hospitals, paid for by the Palanaeum's fees, TWoK 7): one long building on the
+     *  lowest terrace, beside the stair street. Its size and place are ours. */
+    static final int HOSP_U = 3, HOSP_V = 6, HOSP_DEEP = 11, HOSP_WIDE = 17, HOSP_H = 8;
+
+    static boolean hospital(int u, int v) {
+        return u >= HOSP_U && u < HOSP_U + HOSP_DEEP && v >= HOSP_V && v < HOSP_V + HOSP_WIDE;
+    }
+
     static boolean conclave(Layout l, int u, int v) {
         int f = front(l);
         return u >= f && u <= f + HALL_LEN && Math.abs(v) <= HALL_HALF;
@@ -237,6 +256,9 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             return false;
         }
         if (Math.min(Math.abs(v0), Math.abs(v1)) <= STAIR + 1 || v0 <= 0 && v1 >= 0) {
+            return false;
+        }
+        if (u1 >= HOSP_U - 1 && u0 <= HOSP_U + HOSP_DEEP && v1 >= HOSP_V - 1 && v0 <= HOSP_V + HOSP_WIDE) {
             return false;
         }
         return hash(i, j, 4) > 0.1;
@@ -297,6 +319,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         any = true;
                     }
                     case CITY -> {
+                        if (hospital(u, v)) {
+                            hospitalColumn(level, m, c, f, x, z, u - HOSP_U, v - HOSP_V, floor, base + top(l, HOSP_U, HOSP_V));
+                            any = true;
+                            continue;
+                        }
                         int t = base + top(l, u, v);
                         fill(level, m, x, z, floor, t, c.rock());
                         clear(level, m, x, z, t, Math.max(ground, t) + CLEAR + 40);
@@ -433,6 +460,37 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         }
     }
 
+    /** The hospital: two storeys of pale walls with tall windows, a wide door onto the stair street, a flat roof. */
+    private static void hospitalColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Frame f, int x, int z,
+                                       int hu, int hv, int seabed, int floor) {
+        fill(level, m, x, z, seabed, floor, c.rock());
+        clear(level, m, x, z, floor, floor + HOSP_H + CLEAR);
+        level.setBlock(m.set(x, floor - 1, z), c.floor(), 2);
+        boolean front = hu == 0, back = hu == HOSP_DEEP - 1, side = hv == 0 || hv == HOSP_WIDE - 1;
+        boolean door = hv == 0 && Math.abs(hu - HOSP_DEEP / 2) <= 1;           // the door faces the stair street
+        if (front || back || side) {
+            for (int y = floor; y < floor + HOSP_H; y++) {
+                boolean corner = (front || back) && side;
+                boolean window = !corner && (y - floor) % 4 >= 1 && (y - floor) % 4 <= 2 && ((front || back) ? hv % 3 == 1 : hu % 3 == 1);
+                BlockState st = door && y < floor + 3 ? Blocks.AIR.defaultBlockState() : window ? c.window() : corner ? c.trim() : c.hospital();
+                if (window && st.hasProperty(BlockStateProperties.NORTH)) {
+                    boolean alongV = front || back;
+                    boolean alongX = alongV == (f.ix() == 0);
+                    st = alongX ? st.setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true)
+                            : st.setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
+                }
+                level.setBlock(m.set(x, y, z), st, 2);
+            }
+        } else {
+            level.setBlock(m.set(x, floor + 3, z), c.floor(), 2);               // the upper floor
+            if (hu % 4 == 2 && hv % 4 == 2) {
+                level.setBlock(m.set(x, floor + 2, z), c.lamp(), 2);
+                level.setBlock(m.set(x, floor + HOSP_H - 2, z), c.lamp(), 2);
+            }
+        }
+        level.setBlock(m.set(x, floor + HOSP_H, z), c.trim(), 2);
+    }
+
     static boolean belfry(int i, int j) {
         return hash(i, j, 7) < 0.08;
     }
@@ -510,21 +568,27 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             }
             return;
         }
-        int ledge = tc - 1 - n * LEVEL_H;
+        // a balcony walkway sloping down round the four walls, one band in per turn (the seam where p wraps joins a band
+        // to the next one in), shelves along its back, a rail at its lip, a lift's chain down the middle
+        double p = (Math.atan2(v, pu) + Math.PI) / (2 * Math.PI);
+        int ledge = tc - 2 - (int) Math.round((n - 1 + p) * LEVEL_H);
         for (int y = ledge + 1; y < tc; y++) {
             level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
         }
         level.setBlock(m.set(x, ledge, z), c.floor(), 2);
         double outer = PIT - (n - 1) * LEDGE, inner = PIT - n * LEDGE;
-        if (n >= 2 && s > outer - 1) {
-            for (int y = ledge + 1; y <= ledge + 3; y++) {
+        boolean seam = p < 0.04 || p > 0.96;
+        if (s > outer - 1) {
+            for (int y = ledge + 1; y <= Math.min(ledge + 3, tc - 2); y++) {
                 level.setBlock(m.set(x, y, z), y == ledge + 3 && hash(x, z, 31) < 0.15 ? c.lamp() : c.shelf(), 2);
             }
-        } else if (n < LEVELS && s <= inner + 1) {
+        } else if (n < LEVELS && s <= inner + 1 && !seam) {
             level.setBlock(m.set(x, ledge + 1, z), c.rail(), 2);
         }
-        if (n == LEVELS && s == 0) {
-            level.setBlock(m.set(x, ledge + 1, z), c.lamp(), 2);
+        if (pu == 0 && v == 0) {
+            for (int y = ledge + 1; y < tc + HALL_H; y++) {
+                level.setBlock(m.set(x, y, z), Blocks.CHAIN.defaultBlockState(), 2);
+            }
         }
     }
 

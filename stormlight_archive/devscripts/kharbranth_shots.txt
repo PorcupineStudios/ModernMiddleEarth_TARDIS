@@ -1,22 +1,25 @@
-# Kharbranth, the City of Bells (docs/plans/roshar-regions/kharbranth.md, second pass).
+# Kharbranth, the City of Bells (docs/plans/roshar-regions/kharbranth.md, second pass). Needs renderDistance:18.
 wait 100
 hud off
-/execute in stormlight_archive:roshar run tp @s -19100 200 22387
+/execute in stormlight_archive:roshar run tp @s -18874 200 22650
 /gamemode spectator
 /gamerule doDaylightCycle false
 /time set 3000
 /weather clear
 wait 1600
-/tp @s -19235 95 22387 -90 8
+/tp @s -18874 95 22808 180 8
 wait 600
 shot pass2_kharbranth_harbour
-/tp @s -19250 175 22300 -60 32
+/tp @s -18990 175 22840 155 32
 wait 600
 shot pass2_kharbranth_above
-/execute positioned -19095 100 22389 positioned over world_surface run tp @s ~ ~2 ~ -75 -5
+/execute positioned -18869 100 22663 positioned over world_surface run tp @s ~ ~2 ~ 165 -5
 wait 300
 shot pass2_kharbranth_street
-/tp @s -19014 101 22387 -90 38
+/tp @s -18874 101 22583 180 38
 wait 300
 shot pass2_kharbranth_palanaeum
+/execute positioned -18878 100 22728 positioned over world_surface run tp @s ~ ~3 ~ -140 5
+wait 300
+shot pass2_kharbranth_hospital
 quit

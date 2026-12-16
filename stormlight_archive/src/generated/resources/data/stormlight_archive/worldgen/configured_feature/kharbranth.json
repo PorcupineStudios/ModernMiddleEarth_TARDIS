@@ -71,6 +71,9 @@
           "axis": "y"
         }
       },
+      "hospital": {
+        "Name": "minecraft:white_terracotta"
+      },
       "daub": [
         {
           "Name": "minecraft:red_terracotta"

@@ -1362,7 +1362,7 @@ F.update({
                     "door": state("minecraft:spruce_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
                     "shelf": state("minecraft:bookshelf"), "lamp": state(f"{NS}:sphere_lamp"),
                     "rail": state("minecraft:andesite_wall"), "deck": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
-                    "pier": state("minecraft:spruce_log", {"axis": "y"}),
+                    "pier": state("minecraft:spruce_log", {"axis": "y"}), "hospital": state("minecraft:white_terracotta"),
                     "daub": [state(f"minecraft:{c}_terracotta") for c in ("red", "red", "red", "orange", "orange", "orange", "blue", "yellow")],
                     "garden": [state(f"{NS}:{n}") for n in ("shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold", "shalebark_fan_blue")]}}},
         [{"type": f"{NS}:near_point", "x": KHARBRANTH[0], "z": KHARBRANTH[1], "radius": 760}]),
