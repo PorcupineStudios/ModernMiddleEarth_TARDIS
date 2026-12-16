@@ -1314,4 +1314,25 @@ public final class RegionTests {
             helper.assertTrue(m >= 3, "moss inside (" + m + ")");
         });
     }
+
+    /** Natanatan: ruins of the fallen kingdom, mossy old stone broken down among the undergrowth. */
+    @GameTest(template = "empty", batch = "regions_natan_ruins", timeoutTicks = 200)
+    public static void natanatanHoldsOldRuins(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 8, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "natan_ruins", centre.above(), 21);
+        int walls = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 6, 24))) {
+            if (level.getBlockState(p).is(Blocks.MOSSY_STONE_BRICKS)) walls++;
+        }
+        final int w = walls;
+        helper.succeedIf(() -> helper.assertTrue(w >= 30, "mossy old walls (" + w + ")"));
+    }
 }

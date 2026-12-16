@@ -41,3 +41,4 @@ Granite Kingdom, the overgrown stands are bigger, and spiny prickletac was added
 guess. Feverstone Keep is in Iri, so nothing was taken from it.
 
 - Second pass (claude/roshar-pass2-natan-undergrowth): jungle undergrowth in the overgrown stormbent stands (canon: overgrown forests and jungles; what grows under them is our guess). The floor gets thick snarlbrush, knobweed and fingermoss, and lee vines climb the trunks' west sides. Both follow the stands' noise, so the open land stays bare.
+- Second pass (claude/roshar-pass2-natan-ruins): ruins of old Natanatan (feature `natan_ruins`, about 1 in 45 chunks). Canon says the fallen kingdom's land lies empty and overgrown, and its ruins aren't described, so their look is our guess. They reuse the Herdaz ruin layout (`HerdazRuinFeature`) in mossy and cracked stone bricks: broken house walls among moss, knobweed and snarlbrush. Not built: anything bigger, such as a city of the old kingdom.

@@ -1037,6 +1037,13 @@ F.update({
                        state(f"{NS}:rockbud")]}},
         [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # ruins of old Natanatan (canon: the fallen kingdom's land lies empty and overgrown; its ruins are listed as not yet
+    # seen, so their look is our guess): the same broken-house layout as Herdaz's, in mossy old stone, moss and the jungle's undergrowth
+    "natan_ruins": feature("natan_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
+        "wall": state("minecraft:mossy_stone_bricks"), "rubble": state("minecraft:cracked_stone_bricks"),
+        "overgrowth": [state("minecraft:moss_carpet"), state("minecraft:moss_carpet"), state(f"{NS}:knobweed"), state(f"{NS}:snarlbrush")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1367,7 +1374,7 @@ PLAINS_FEATURES = {
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
-                            F["stormbent_undergrowth"], F["stormbent_creepers"]]),
+                            F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),

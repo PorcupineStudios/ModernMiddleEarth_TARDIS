@@ -16,7 +16,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * An abandoned Herdazian farmstead ({@code stormlight_archive:herdaz_ruin}; docs/plans/roshar-regions/herdaz.md). Canon:
  * Herdaz is farming country, fought over for years and conquered by the Fused (Rhythm of War 1). Ours (a guess, in
  * keeping with the region's feral lavis): two or three roofless granite houses with walls broken down to stumps,
- * rubble fallen round them, moss and wild lavis growing inside, and a broken field wall running off from them.
+ * rubble fallen round them, moss and wild lavis growing inside, and a broken field wall running off from them. The same
+ * layout, in mossy old stone, makes the ruins of old Natanatan ({@code natan_ruins}).
  */
 public class HerdazRuinFeature extends Feature<HerdazRuinFeature.Config> {
     public record Config(BlockState wall, BlockState rubble, List<BlockState> overgrowth) implements FeatureConfiguration {

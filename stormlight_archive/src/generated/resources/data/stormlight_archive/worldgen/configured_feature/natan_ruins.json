@@ -1,0 +1,25 @@
+{
+  "type": "stormlight_archive:herdaz_ruin",
+  "config": {
+    "wall": {
+      "Name": "minecraft:mossy_stone_bricks"
+    },
+    "rubble": {
+      "Name": "minecraft:cracked_stone_bricks"
+    },
+    "overgrowth": [
+      {
+        "Name": "minecraft:moss_carpet"
+      },
+      {
+        "Name": "minecraft:moss_carpet"
+      },
+      {
+        "Name": "stormlight_archive:knobweed"
+      },
+      {
+        "Name": "stormlight_archive:snarlbrush"
+      }
+    ]
+  }
+}
