@@ -1,20 +1,22 @@
-# Kharbranth (docs/plans/roshar-regions/kharbranth.md): wild shalebark on boulders, bellblooms.
+# Kharbranth, the City of Bells (docs/plans/roshar-regions/kharbranth.md, second pass).
 wait 100
 hud off
+/execute in stormlight_archive:roshar run tp @s -19100 200 22387
+/gamemode spectator
 /gamerule doDaylightCycle false
-/time set 2000
+/time set 3000
 /weather clear
-/tp @s -18893 200 22336
-wait 400
-/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
-wait 400
-shot kharbranth
-/execute at @s run tp @s ~ ~ ~ 220 15
-wait 200
-shot kharbranth_back
-/tp @s -18700 200 22100
-wait 400
-/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
-wait 400
-shot kharbranth_high
+wait 1600
+/tp @s -19235 95 22387 -90 8
+wait 600
+shot pass2_kharbranth_harbour
+/tp @s -19250 175 22300 -60 32
+wait 600
+shot pass2_kharbranth_above
+/execute positioned -19095 100 22389 positioned over world_surface run tp @s ~ ~2 ~ -75 -5
+wait 300
+shot pass2_kharbranth_street
+/tp @s -19014 101 22387 -90 38
+wait 300
+shot pass2_kharbranth_palanaeum
 quit

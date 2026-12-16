@@ -1285,6 +1285,66 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Kharbranth: a crack in a mountain open to the harbour, daub houses on its terraces with bells, the Conclave in the
+     * rock at its end and the Palanaeum's shelves in a pit beneath it, piers at the mouth.
+     */
+    @GameTest(template = "empty", batch = "regions_kharbranth", timeoutTicks = 200)
+    public static void kharbranthRingsWithBells(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos mouth = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int W = 40, L = 80, SEA = 26;
+        BlockPos lo = mouth.offset(-W - 32, -32, -L - 46), hi = mouth.offset(W + 32, 40, SEA + 2);
+        for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+            boolean sea = p.getZ() - mouth.getZ() > 0;
+            level.setBlock(p, p.getY() < mouth.getY() - (sea ? 5 : 0) ? Blocks.STONE.defaultBlockState()
+                    : sea && p.getY() < mouth.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var lamp = com.porcupinestudios.stormlight.SAContent.SPHERE_LAMP.get().defaultBlockState();
+        var layout = new com.porcupinestudios.stormlight.world.KharbranthFeature.Layout(mouth.getX(), mouth.getZ(), mouth.getY(), W, L, 8, 3, 30);
+        var palette = new com.porcupinestudios.stormlight.world.KharbranthFeature.Palette(Blocks.ANDESITE.defaultBlockState(),
+                Blocks.TUFF.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(),
+                Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(),
+                Blocks.SPRUCE_DOOR.defaultBlockState(), Blocks.BOOKSHELF.defaultBlockState(), lamp, Blocks.ANDESITE_WALL.defaultBlockState(),
+                Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_LOG.defaultBlockState(),
+                java.util.List.of(Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState()),
+                java.util.List.of(Blocks.FERN.defaultBlockState()));
+        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette);
+        var feature = new com.porcupinestudios.stormlight.world.KharbranthFeature();
+        for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
+            for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, mouth.getY(), cz * 16), config));
+            }
+        }
+        int daub = 0, bells = 0, shelves = 0, lamps = 0, piers = 0, stairs = 0, high = 0;
+        for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.RED_TERRACOTTA) || s.is(Blocks.ORANGE_TERRACOTTA)) daub++;
+            if (s.is(Blocks.BELL)) bells++;
+            if (s.is(Blocks.BOOKSHELF)) shelves++;
+            if (s.is(lamp.getBlock())) lamps++;
+            if (s.is(Blocks.SPRUCE_LOG) && p.getZ() > mouth.getZ()) piers++;
+            if (s.is(Blocks.STONE_BRICK_STAIRS)) stairs++;
+            if (s.is(Blocks.ANDESITE) && p.getY() > mouth.getY() + 20) high++;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int d = daub, b = bells, sh = shelves, la = lamps, pi = piers, st = stairs, hi2 = high;
+        helper.succeedIf(() -> {
+            helper.assertTrue(d >= 250, "daub houses (" + d + ") bells " + b + " shelves " + sh + " lamps " + la + " piers " + pi + " stairs " + st + " mountain " + hi2);
+            helper.assertTrue(b >= 3, "bells (" + b + ") daub " + d);
+            helper.assertTrue(sh >= 100, "Palanaeum shelves (" + sh + ")");
+            helper.assertTrue(la >= 10, "lamps in the Conclave and Palanaeum (" + la + ")");
+            helper.assertTrue(pi >= 6, "piers into the harbour (" + pi + ")");
+            helper.assertTrue(st >= 6, "the stair street (" + st + ")");
+            helper.assertTrue(hi2 >= 500, "the mountain round the crack (" + hi2 + ")");
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {

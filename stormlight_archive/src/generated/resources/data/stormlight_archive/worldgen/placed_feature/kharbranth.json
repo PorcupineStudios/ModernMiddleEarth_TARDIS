@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:kharbranth",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -18874,
+      "z": 22387,
+      "radius": 760
+    }
+  ]
+}

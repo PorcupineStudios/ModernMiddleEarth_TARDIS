@@ -264,6 +264,7 @@ PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
 # Rossen Dar, Marat's port on the Southern Depths near the Tukari border (no map label: our place, on Marat's south
 # coast towards its western end, pixel 1866, 1843)
 ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
+KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1350,6 +1351,21 @@ F.update({
                   state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
                   state("minecraft:white_carpet"), state("minecraft:cyan_carpet")]}},
         [{"type": f"{NS}:near_point", "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 155}]),
+    # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
+    # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
+    "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
+        "layout": {"x": KHARBRANTH[0], "z": KHARBRANTH[1], "crack_width": 70, "crack_length": 150, "tier_run": 16, "step": 4, "peak": 80},
+        "palette": {"rock": state("minecraft:andesite"), "band": state("minecraft:tuff"), "snow": state("minecraft:snow_block"),
+                    "trim": state("minecraft:stone_bricks"), "floor": state("minecraft:polished_andesite"),
+                    "street": state("minecraft:smooth_stone"),
+                    "window": state("minecraft:glass_pane", {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}),
+                    "door": state("minecraft:spruce_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+                    "shelf": state("minecraft:bookshelf"), "lamp": state(f"{NS}:sphere_lamp"),
+                    "rail": state("minecraft:andesite_wall"), "deck": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+                    "pier": state("minecraft:spruce_log", {"axis": "y"}),
+                    "daub": [state(f"minecraft:{c}_terracotta") for c in ("red", "red", "red", "orange", "orange", "orange", "blue", "yellow")],
+                    "garden": [state(f"{NS}:{n}") for n in ("shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold", "shalebark_fan_blue")]}}},
+        [{"type": f"{NS}:near_point", "x": KHARBRANTH[0], "z": KHARBRANTH[1], "radius": 760}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1674,7 +1690,7 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
@@ -1711,7 +1727,7 @@ PLAINS_FEATURES = {
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
-                                                                     F["bellblooms"], F["shalebark_snails"]]),
+                                                                     F["bellblooms"], F["shalebark_snails"], F["kharbranth"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
                                                                F["herdaz_ruins"], F["occupation_camps"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
