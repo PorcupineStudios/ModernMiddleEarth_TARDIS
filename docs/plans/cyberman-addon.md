@@ -211,6 +211,10 @@ one is the main machine later is one switch, not a rewrite.
      leaves), and Create's brass is a connected texture whose particle sprite is the whole tile sheet, so the pieces
      take each side's texture from the wall model's own quad on that side. Not drawn during their portal mask pass.
      Close-up shots `edge_left`/`edge_right` in `tools/cyberman_shots.py`.
+     Then "still not seamless with the blocks": a strip of a block's texture beside the leaves showed as a second
+     border. Now the wall's room-facing faces round the doorway are drawn again 1/256 in front of themselves,
+     stretched so each block (and the row over the door) runs to the leaves with its whole texture, lit and shaded as
+     the world shades block faces; the depth boxes keep only the reveal faces seen past the leaves.
    - **Stability**: the per-tick jobs on their machines (vortex, sync, crash site) and each record's sync run guarded
      (`CybermanLink.guarded`): an alpha update that breaks one logs once a minute instead of crashing the server
      every tick; a failing console route answers the click instead of throwing out of the network handler; the hull

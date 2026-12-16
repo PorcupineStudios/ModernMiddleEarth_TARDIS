@@ -105,24 +105,114 @@ public final class DoorSurround {
         }
         Direction low = alongX ? Direction.WEST : Direction.NORTH;
         Direction high = low.getOpposite();
+        // the room is on the side the leaves stand nearer to
+        double depth = alongX ? (l.minZ + l.maxZ) / 2 : (l.minX + l.maxX) / 2;
+        Direction room = alongX ? (depth < 0.5 ? Direction.NORTH : Direction.SOUTH)
+                : (depth < 0.5 ? Direction.WEST : Direction.EAST);
         VertexConsumer out = buffers.getBuffer(RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS));
-        // stop a little short of the door too: their frames have faces right at the leaves' edges
+        double under = Math.min(top, cells);
+        // The wall's face round the doorway, drawn again a hair in front of itself and stretched so that its blocks
+        // meet the leaves: the column each side from the block edge to the leaves, the row over the door down to
+        // them. Every block keeps its own whole texture (borders and all), so the doorway reads as the wall built to
+        // the door's size (Kayla 2026-12-15: "still not seamless with the blocks").
+        Wall wall = new Wall(level, at, alongX, room, low, high, from, to, under, cells, pose.last(), out);
+        boolean overTop = cells - under > EPS;
+        for (int y = 0; y < cells; y++) {
+            wall.face(at.above(y).relative(low), -1, 0, y, y + 1);
+            wall.face(at.above(y).relative(high), 1, 2, y, y + 1);
+        }
+        if (overTop) {
+            BlockPos over = at.above(cells);
+            wall.face(over.relative(low), -1, 0, cells, cells + 1);
+            wall.face(over, 0, 1, cells, cells + 1);
+            wall.face(over.relative(high), 1, 2, cells, cells + 1);
+        }
+        // the doorway's sides in depth, seen past the leaves at a slant; their front is the face above. Set back a
+        // little from the leaves and the wall's faces: their door frames have faces in those planes.
         double left = from - INSET;
         double right = to + INSET;
-        double under = Math.min(top + INSET, cells);
+        double over = Math.min(top + INSET, cells);
         for (int y = 0; y < cells; y++) {
-            double y1 = Math.min(y + 1, under);
+            double y1 = Math.min(y + 1, over);
             if (y1 - y > EPS) {
                 if (left > EPS) {
-                    piece(level, at.above(y).relative(low), low, alongX, 0, left, y, y1, out, pose, light);
+                    piece(level, at.above(y).relative(low), low, room, alongX, 0, left, y, y1, out, pose, light);
                 }
                 if (1 - right > EPS) {
-                    piece(level, at.above(y).relative(high), high, alongX, right, 1, y, y1, out, pose, light);
+                    piece(level, at.above(y).relative(high), high, room, alongX, right, 1, y, y1, out, pose, light);
                 }
             }
         }
-        if (cells - under > EPS) {
-            piece(level, at.above(cells), Direction.UP, alongX, 0, 1, under, cells, out, pose, light);
+        if (cells - over > EPS) {
+            piece(level, at.above(cells), Direction.UP, room, alongX, 0, 1, over, cells, out, pose, light);
+        }
+    }
+
+    /**
+     * The wall round the doorway as the room sees it, stretched: along the wall, the block each side of the door
+     * column spans to the leaves ({@code from}, {@code to}) and the door column itself to the leaves; up, the rows
+     * beside the door to the leaves' top ({@code under}) and the row over it down to there.
+     */
+    private record Wall(Level level, BlockPos at, boolean alongX, Direction room, Direction low, Direction high,
+            double from, double to, double under, int cells, PoseStack.Pose pose, VertexConsumer out) {
+        /** How far in front of the wall's own faces: clear of depth fighting, far too thin to see. */
+        private static final float LIFT = 1.0F / 256;
+
+        private double along(double a) {
+            if (a <= 0) {
+                return -1 + (a + 1) * (from + 1);
+            }
+            if (a <= 1) {
+                return from + a * (to - from);
+            }
+            return to + (a - 1) * (2 - to);
+        }
+
+        private double up(double y) {
+            return y <= cells ? y * under / cells : under + (y - cells) * (cells + 1 - under);
+        }
+
+        /** The block at {@code p}'s face to the room, its square a0..a1 by y0..y1 of the wall drawn stretched. */
+        void face(BlockPos p, double a0, double a1, double y0, double y1) {
+            BlockState state = level.getBlockState(p);
+            if (!state.isSolidRender(level, p) || level.getBlockState(p.relative(room)).isSolidRender(level,
+                    p.relative(room))) {
+                return; // not a wall face the room sees
+            }
+            float[] r = Faces.of(level, p, state).uv(room);
+            int tint = Minecraft.getInstance().getBlockColors().getColor(state, level, p, 0);
+            float shade = level.getShade(room, true);
+            int c = Math.round(255 * shade);
+            int rgb = tint == -1 ? c << 16 | c << 8 | c
+                    : Math.round((tint >> 16 & 0xFF) * shade) << 16 | Math.round((tint >> 8 & 0xFF) * shade) << 8
+                            | Math.round((tint & 0xFF) * shade);
+            int argb = 0xFF000000 | rgb;
+            int light = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, p.relative(room));
+            float s0 = (float) along(a0);
+            float s1 = (float) along(a1);
+            float b = (float) up(y0);
+            float t = (float) up(y1);
+            float plane = room.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? -LIFT : 1 + LIFT;
+            // the room sees u run from its left: +x for a north face, -x south, -z west... as blocks are drawn
+            boolean flip = room == Direction.NORTH || room == Direction.EAST;
+            float uL = flip ? r[1] : r[0];
+            float uR = flip ? r[0] : r[1];
+            // corners counter-clockwise as the room sees them: top-left, bottom-left, bottom-right, top-right
+            float aL = flip ? s1 : s0;
+            float aR = flip ? s0 : s1;
+            vertex(aL, t, plane, uL, r[2], argb, light);
+            vertex(aL, b, plane, uL, r[3], argb, light);
+            vertex(aR, b, plane, uR, r[3], argb, light);
+            vertex(aR, t, plane, uR, r[2], argb, light);
+        }
+
+        private void vertex(float a, float y, float plane, float u, float v, int argb, int light) {
+            float x = alongX ? a : plane;
+            float z = alongX ? plane : a;
+            // lit facing up, which the world's entity lighting leaves at full brightness: the shade is in the colour,
+            // as the world shades block faces
+            out.addVertex(pose, x, y, z).setColor(argb).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light).setNormal(pose, 0, 1, 0);
         }
     }
 
@@ -130,8 +220,8 @@ public final class DoorSurround {
      * One box of the wall at {@code wall} reaching into the doorway, from {@code a0} to {@code a1} along the wall and
      * {@code y0} to {@code y1} up; drawn only where that wall is a solid block. The face against the wall is left out.
      */
-    private static void piece(Level level, BlockPos wall, Direction against, boolean alongX, double a0, double a1,
-            double y0, double y1, VertexConsumer out, PoseStack pose, int light) {
+    private static void piece(Level level, BlockPos wall, Direction against, Direction room, boolean alongX,
+            double a0, double a1, double y0, double y1, VertexConsumer out, PoseStack pose, int light) {
         BlockState state = level.getBlockState(wall);
         if (!state.isSolidRender(level, wall)) {
             return;
@@ -139,15 +229,13 @@ public final class DoorSurround {
         Faces faces = Faces.of(level, wall, state);
         int tint = Minecraft.getInstance().getBlockColors().getColor(state, level, wall, 0);
         int argb = 0xFF000000 | (tint == -1 ? 0xFFFFFF : tint);
-        // set back a little from both faces of the doorway: their door frames have faces in the wall's own plane,
-        // and a face of ours there flickers through them (Kayla 2026-12-15: "the dithering")
         float x0 = (float) (alongX ? a0 : INSET);
         float x1 = (float) (alongX ? a1 : 1 - INSET);
         float z0 = (float) (alongX ? INSET : a0);
         float z1 = (float) (alongX ? 1 - INSET : a1);
         Box box = new Box(x0, (float) y0, z0, x1, (float) y1, z1, faces, argb, light, pose.last(), out);
         for (Direction face : Direction.values()) {
-            if (face != against) {
+            if (face != against && face != room) {
                 box.face(face);
             }
         }
