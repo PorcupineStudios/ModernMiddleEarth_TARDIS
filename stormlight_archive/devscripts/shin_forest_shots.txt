@@ -1,0 +1,18 @@
+# Shinovar's forest belt at the Misted Mountains' foot (docs/plans/roshar-regions/shinovar.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -58300 200 -1300
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 1000
+/execute positioned -58600 100 -1300 positioned over world_surface run tp @s ~ ~35 ~ 270 15
+wait 500
+shot pass2_shin_forest
+/tp @s -58050 150 -1300
+wait 500
+/execute positioned -58050 100 -1300 positioned over world_surface run tp @s ~ ~2 ~ 260 0
+wait 300
+shot pass2_shin_forest_inside
+quit

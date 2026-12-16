@@ -567,6 +567,9 @@ F.update({
 SHIN_TREES = {"type": "minecraft:random_selector", "config": {"features": [
     {"feature": "minecraft:birch_checked", "chance": 0.3}, {"feature": "minecraft:fancy_oak_checked", "chance": 0.12}],
     "default": "minecraft:oak_checked"}}
+SHIN_FOREST = {"type": "minecraft:random_selector", "config": {"features": [
+    {"feature": "minecraft:pine_checked", "chance": 0.3}, {"feature": "minecraft:dark_oak_checked", "chance": 0.12},
+    {"feature": "minecraft:oak_checked", "chance": 0.1}], "default": "minecraft:spruce_checked"}}
 F.update({
     "shin_trees": feature("shin_trees", SHIN_TREES, [{"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
         {"data": 0, "weight": 6}, {"data": 1, "weight": 3}, {"data": 3, "weight": 1}]}}, {"type": "minecraft:in_square"},
@@ -575,6 +578,16 @@ F.update({
     "wild_strawberries": feature("wild_strawberries", patch(simple(state(f"{NS}:strawberry_plant", {"age": "3"})), 24, 4,
                                                             state(f"{NS}:strawberry_plant", {"age": "0"})), rare_surface(10)),
     "shin_boulders": feature("shin_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:stone")}}, rare_surface(24)),
+    # the forest belt at the Misted Mountains' foot (canon, Wind and Truth: forest by the mountains, rolling grassy hills
+    # further out; its trees are our guess: Earth's mountain conifers with some dark oak), thinning out westward over
+    # about ten map pixels from the foothills, ferns under it
+    "shin_forest": feature("shin_forest", SHIN_FOREST, [{"type": "minecraft:count", "count": 7}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"},
+        {"type": f"{NS}:biome_to_west", "biome": f"{NS}:misted_foothills", "distance": 640, "step": 32, "east": True}]),
+    "shin_forest_ferns": feature("shin_forest_ferns", patch(simple(state("minecraft:fern")), 32, 6, state("minecraft:fern")),
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}, {"type": f"{NS}:biome_to_west", "biome": f"{NS}:misted_foothills", "distance": 640, "step": 32, "east": True}]),
 })
 # grazing country (Szeth's father trained shepherds): flocks of sheep most of all
 SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("minecraft:pig", 6, 2, 4),
@@ -1642,7 +1655,7 @@ PLAINS_FEATURES = {
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
                            F["purelake_villages"], F["purelake_grottos"], F["obsidian_ruins"]]),
     "shinovar": steps(local=[F["shin_boulders"], F["shin_monasteries"]],
-                      veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
+                      veg=[F["shin_trees"], F["shin_forest"], F["shin_forest_ferns"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"], F["shin_farmsteads"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
                              veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],

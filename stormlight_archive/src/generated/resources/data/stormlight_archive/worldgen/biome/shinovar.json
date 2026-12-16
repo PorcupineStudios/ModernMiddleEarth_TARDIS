@@ -65,6 +65,8 @@
     [],
     [
       "stormlight_archive:shin_trees",
+      "stormlight_archive:shin_forest",
+      "stormlight_archive:shin_forest_ferns",
       "minecraft:patch_grass_plain",
       "minecraft:patch_tall_grass_2",
       "minecraft:flower_plains",
