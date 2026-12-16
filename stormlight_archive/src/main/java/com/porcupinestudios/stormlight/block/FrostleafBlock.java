@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Frostleaf (our name), a hardy Frostland shrub, and the leaves it sheds (docs/plans/roshar-regions/frostlands.md).
- * Canon (WoR 17): the Frostlands' plants are fewer than the west's but much hardier, and shed their leaves easily, and the
+ * Inspired by canon (WoR 17, the rooting detail unverified): the Frostlands' plants are fewer than the west's but much hardier, and shed their leaves easily, and the
  * leaves take root as new shoots. Ours: on a random tick a bush sometimes drops a leaf two to six blocks downwind (the
  * API's wind; any way at all in still air), more often in a strong wind; a fallen leaf may tumble on downwind, wither,
  * or take root as a new bush, unless the bushes round it are already crowded. Chances in stormlight/plants.json

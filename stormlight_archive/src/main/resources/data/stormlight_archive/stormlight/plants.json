@@ -28,5 +28,7 @@
   "frostleaf_full_wind": 8.0,
   "frostleaf_root_chance": 0.12,
   "frostleaf_wither_chance": 0.08,
-  "frostleaf_crowd": 4
+  "frostleaf_crowd": 4,
+  "_crustspine": "Crustspine (Frostlands) is brittle: anything moving through it faster than crustspine_snap_speed blocks a tick (walking is about 0.22, sprinting about 0.28; 0 snaps on any movement) snaps the segment it touches, and the segments above crumble.",
+  "crustspine_snap_speed": 0.24
 }

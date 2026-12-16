@@ -302,6 +302,10 @@ public final class SAContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.SLIME_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
     /** Frostleaf (our name), the Frostlands' hardy shrub whose shed leaves root as new shoots (WoR 17), and a fallen leaf. */
+    /** Crustspine: brittle, sandstone-like stalks in the southern Frostlands whose green tips pull in (canon, WoR). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.CrustspineBlock> CRUSTSPINE = BLOCKS.registerBlock("crustspine", com.porcupinestudios.stormlight.block.CrustspineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.2f).noCollission().noOcclusion()
+                    .sound(SoundType.DRIPSTONE_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.FrostleafBlock> FROSTLEAF = BLOCKS.registerBlock("frostleaf", com.porcupinestudios.stormlight.block.FrostleafBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.AZALEA).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
@@ -498,6 +502,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
         ITEMS.registerSimpleBlockItem(MARAT_POLYP);
         ITEMS.registerSimpleBlockItem(FROSTLEAF);
+        ITEMS.registerSimpleBlockItem(CRUSTSPINE);
         ITEMS.registerSimpleBlockItem(FROSTLEAF_FALLEN);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LOG);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LEAVES);

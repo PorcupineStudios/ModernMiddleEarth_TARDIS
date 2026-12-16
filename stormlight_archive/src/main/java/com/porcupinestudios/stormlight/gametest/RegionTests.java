@@ -1254,6 +1254,37 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * The Frostlands: crustspine stands in stalks a few blocks high, its green tips can pull in, and it is brittle:
+     * something running through snaps it and the stalk above crumbles, while something walking slowly passes.
+     */
+    @GameTest(template = "empty", batch = "regions_crustspine", timeoutTicks = 100)
+    public static void crustspineSnapsWhenRunThrough(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var spine = com.porcupinestudios.stormlight.SAContent.CRUSTSPINE.get();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlock(base.below(), Blocks.STONE.defaultBlockState(), 3);
+        for (int i = 0; i < 4; i++) {
+            level.setBlock(base.above(i), spine.defaultBlockState(), 3);
+        }
+        helper.assertTrue(spine.defaultBlockState().hasProperty(com.porcupinestudios.stormlight.block.RetractingPlantBlock.DRAWN),
+                "crustspine tips can draw in");
+        helper.assertTrue(spine.defaultBlockState().canSurvive(level, base.above(4)), "a segment stands on a segment");
+        var walker = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        walker.setPos(base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5);
+        walker.setDeltaMovement(0.1, 0, 0);
+        level.getBlockState(base.above()).entityInside(level, base.above(), walker);
+        helper.assertTrue(level.getBlockState(base.above(3)).is(spine), "a slow walker passes through");
+        walker.setDeltaMovement(0.35, 0, 0);
+        level.getBlockState(base.above()).entityInside(level, base.above(), walker);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBlockState(base).is(spine), "the stump below the snap stands");
+            for (int i = 1; i < 4; i++) {
+                helper.assertTrue(level.getBlockState(base.above(i)).isAir(), "segment " + i + " snapped or crumbled");
+            }
+        });
+    }
+
     /** Herdaz: an occupiers' camp, a square of ditch and stakes round rows of canvas tents, a red pavilion and a chull pen. */
     @GameTest(template = "empty", batch = "regions_occupation_camp", timeoutTicks = 200)
     public static void occupationCampsHoldHerdaz(GameTestHelper helper) {

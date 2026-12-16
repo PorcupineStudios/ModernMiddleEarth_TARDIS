@@ -22,7 +22,8 @@ public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSnea
         int sapRegenTicks, int blackbaneTicks, int blackbaneWither, int firemossTicks, int ridgebarkTicks, int winterwortTicks,
         int truthSmokeTicks, float truthSmokeRadius, double lurgHatchChance, double lurgSpinChance, int lurgMinOutTicks,
         double maratPolypCreepChance, double maratPolypRootChance, double maratPolypFullWind,
-        double frostleafShedChance, double frostleafFullWind, double frostleafRootChance, double frostleafWitherChance, int frostleafCrowd) {
+        double frostleafShedChance, double frostleafFullWind, double frostleafRootChance, double frostleafWitherChance, int frostleafCrowd,
+        double crustspineSnapSpeed) {
     private static volatile PlantSettings settings = of(new JsonObject());
 
     static PlantSettings of(JsonObject o) {
@@ -47,7 +48,8 @@ public record PlantSettings(double shatterRegrowChance, boolean shatterSpareSnea
                 Math.max(0.1, GsonHelper.getAsDouble(o, "frostleaf_full_wind", 8.0)),
                 GsonHelper.getAsDouble(o, "frostleaf_root_chance", 0.12),
                 GsonHelper.getAsDouble(o, "frostleaf_wither_chance", 0.08),
-                Math.max(1, GsonHelper.getAsInt(o, "frostleaf_crowd", 4)));
+                Math.max(1, GsonHelper.getAsInt(o, "frostleaf_crowd", 4)),
+                Math.max(0.0, GsonHelper.getAsDouble(o, "crustspine_snap_speed", 0.24)));
     }
 
     public static PlantSettings get() {

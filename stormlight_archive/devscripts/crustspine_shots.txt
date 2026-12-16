@@ -1,0 +1,21 @@
+# Crustspine in the southern Frostlands (docs/plans/roshar-regions/frostlands.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 3060 200 18240
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 600
+/execute positioned 3060 100 18240 positioned over world_surface run place feature stormlight_archive:crustspine
+/execute positioned 3068 100 18236 positioned over world_surface run place feature stormlight_archive:crustspine
+/execute positioned 3054 100 18248 positioned over world_surface run place feature stormlight_archive:crustspine
+/execute positioned 3066 100 18250 positioned over world_surface run place feature stormlight_archive:crustspine
+wait 100
+/execute positioned 3046 100 18252 positioned over world_surface run tp @s ~ ~4 ~ -130 18
+wait 300
+shot pass2_crustspine
+/execute positioned 3058 100 18243 positioned over world_surface run tp @s ~ ~2.2 ~ -150 10
+wait 200
+shot pass2_crustspine_close
+quit

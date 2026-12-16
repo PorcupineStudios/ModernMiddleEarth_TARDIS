@@ -121,6 +121,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:truthberry_sprig` | Pixel Perfection CE `dead_bush.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_grain` | Pixel Perfection CE `wheat_stage7.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_polyp` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:crustspine` | Pixel Perfection CE `dead_bush.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frostleaf` | Pixel Perfection CE `sweet_berry_bush_stage2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frostleaf_fallen` | Pixel Perfection CE `sweet_berry_bush_stage0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
@@ -140,6 +141,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:jella_leaves_gold` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_leaves_rose` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:emberbloom` | Pixel Perfection CE `fire_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:crustspine` (bare and leafed) | Pixel Perfection CE `dead_bush.png`, green tips added | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lurg` (entity) | Pixel Perfection CE `slime_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

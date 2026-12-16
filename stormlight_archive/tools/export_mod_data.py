@@ -662,6 +662,17 @@ F.update({
     # are ours): small scattered stands of bushes with a few fallen leaves about them, on the shale
     "frostleaf_stands": feature("frostleaf_stands", patch(simple(state(f"{NS}:frostleaf")), 18, 4, state(f"{NS}:frostleaf")), rare_surface(5)),
     "frostleaf_litter": feature("frostleaf_litter", patch(simple(state(f"{NS}:frostleaf_fallen")), 10, 5, state(f"{NS}:frostleaf_fallen")), rare_surface(5)),
+    # crustspine (canon, WoR: common in the southern Frostlands, tall as a wagon seat): stalks 2-4 high in loose thickets,
+    # densest in the south (a near_point on the Frostlands' southern third, fading north)
+    "crustspine": feature("crustspine", {"type": "minecraft:random_patch", "config": {"tries": 20, "xz_spread": 5, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:block_column", "config": {
+            "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "provider": simple(state(f"{NS}:crustspine"))}],
+            "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", "minecraft:snow"]},
+            "prioritize_tip": False}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        rare_surface(6)[:-1] + [{"type": f"{NS}:near_point", "x": 3060, "z": 18240, "radius": 3200, "fade": 4000}, {"type": "minecraft:biome"}]),
     "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
 })
 # ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
@@ -1675,7 +1686,7 @@ PLAINS_FEATURES = {
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
-                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frostleaf_stands"], F["frostleaf_litter"], F["frost_snow"], F["lait_hollows"]]),
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frostleaf_stands"], F["frostleaf_litter"], F["crustspine"], F["frost_snow"], F["lait_hollows"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"], F["skybreaker_compound"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
@@ -2089,6 +2100,7 @@ RAMPS = {
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
     "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
+    "crustspine": [(112, 84, 58), (172, 140, 100), (222, 202, 164)],   # crustspine: sandstone-like branches (canon)
     "frostleaf": [(58, 80, 76), (118, 148, 134), (204, 224, 212)],   # frostleaf: a frosted grey-green, pale-tipped (a guess)
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
@@ -2315,6 +2327,7 @@ THIRD_PARTY = {
     "truthberry_sprig": (PPCE, "dead_bush", dict(ramp="truthberry", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "marat_polyp": (PPCE, "bubble_coral", dict(ramp="marat_polyp", contrast=1.1), "cross"),
+    "crustspine": (PPCE, "dead_bush", dict(ramp="crustspine", contrast=1.25), "cross"),
     "frostleaf": (PPCE, "sweet_berry_bush_stage2", dict(ramp="frostleaf", contrast=1.15), "cross"),
     "frostleaf_fallen": (PPCE, "sweet_berry_bush_stage0", dict(ramp="frostleaf", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
@@ -2431,6 +2444,22 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
         where = f"Pixel Perfection CE `{file}.png`"
     credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+# crustspine (canon): its branch tips carry tiny green leaves, which pull in. The bare texture is the recoloured dead
+# bush; the leafed one adds a green pixel or two at each tip (an opaque pixel with clear sky above it)
+_cs = np.array(Image.open(os.path.join(tex, "crustspine.png")).convert("RGBA"))
+Image.fromarray(_cs, "RGBA").save(os.path.join(tex, "crustspine_bare.png"))
+_op = _cs[..., 3] > 0
+_up = np.vstack([np.zeros((1, _op.shape[1]), bool), _op[:-1]])            # opaque straight above
+_above3 = _up | np.roll(_up, 1, 1) | np.roll(_up, -1, 1)                    # ... or diagonally above
+_tip = _op & ~_above3                                                       # branch ends only
+_tip[11:] = False                                  # only the upper branches leaf
+_leaf = _cs.copy()
+for (y, x) in zip(*np.where(_tip)):
+    _leaf[y, x, :3] = (96, 142, 70) if (x + y) % 2 else (128, 170, 88)
+    if y > 0:
+        _leaf[y - 1, x] = (80, 124, 60, 255)
+Image.fromarray(_leaf, "RGBA").save(os.path.join(tex, "crustspine.png"))
+credits.append(f"| `{NS}:crustspine` (bare and leafed) | Pixel Perfection CE `dead_bush.png`, green tips added | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # cremlings: vanilla's endermite box layout (the renderer uses its model), Pixel Perfection CE's endermite skin
 # gradient-mapped onto the cremling ramp
 _cr = np.array(Image.open(os.path.join(TP, PPCE, "entity", "endermite.png")).convert("RGBA"))
@@ -2780,6 +2809,9 @@ model("ribbonfrond_drawn", {"ambientocclusion": False, "render_type": "minecraft
                     "faces": {f1: {"uv": [2, 11, 14, 16], "texture": "#cross"}, f2: {"uv": [2, 11, 14, 16], "texture": "#cross"}}}
                    for a, b, f1, f2 in (([4, 0, 8], [12, 4, 8], "north", "south"), ([8, 0, 4], [8, 4, 12], "west", "east"))]})
 state("ribbonfrond", {"drawn=false": {"model": f"{NS}:block/ribbonfrond"}, "drawn=true": {"model": f"{NS}:block/ribbonfrond_drawn"}})
+# crustspine pulls its green tips into the stalk (canon): drawn, the same branches bare
+model("crustspine_drawn", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/crustspine_bare"}})
+state("crustspine", {"drawn=false": {"model": f"{NS}:block/crustspine"}, "drawn=true": {"model": f"{NS}:block/crustspine_drawn"}})
 # Shinovar's wild strawberries: a low cross per age; the berries are the item (they plant it)
 for i in range(4):
     h = (7, 9, 10, 10)[i]
