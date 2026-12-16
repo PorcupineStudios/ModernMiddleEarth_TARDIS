@@ -1121,6 +1121,19 @@ F.update({
         "crem": state(f"{NS}:crem"), "crem_layer": state(f"{NS}:crem_layer", {"layers": "2"}),
         "spike": state("minecraft:polished_basalt", {"axis": "y"}), "dais": state("minecraft:polished_deepslate")}},
         [{"type": f"{NS}:near_point", "x": AKINAH[0], "z": AKINAH[1], "radius": 110}]),
+    # Alethi towns (canon, TWoK 16 and 37: rows of wedge houses, low side to the storm, thick tarred wooden roofs, west
+    # fronts nearly all window; a breakwall round the town; the commonwater, a hole cut in the rock for rain, in the
+    # centre; the citylord's manor; OB 5: roofless and missing houses after the Everstorm). Size and stone: our guess.
+    "alethi_towns": feature("alethi_towns", {"type": f"{NS}:alethi_town", "config": {
+        "wall": state("minecraft:stone_bricks"), "corner": state(f"{NS}:hardened_crem"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "roof_fill": state("minecraft:dark_oak_planks"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "door": state("minecraft:dark_oak_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+        "breakwall": state("minecraft:cobblestone"), "wall_radius": 21, "storm_wall": 5, "lee_wall": 2, "commonwater": 3,
+        "empty": 0.12, "ruined": 0.15}},
+        [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1432,7 +1445,7 @@ PLAINS_FEATURES = {
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
-                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"]]),
+                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],

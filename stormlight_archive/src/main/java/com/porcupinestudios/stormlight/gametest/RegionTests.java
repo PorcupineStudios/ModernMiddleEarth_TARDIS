@@ -1402,6 +1402,52 @@ public final class RegionTests {
     }
 
     /**
+     * Alethkar: a town of wedge houses (west fronts glazed, east backs blind), a commonwater cut in the middle, a
+     * breakwall taller on the storm side, a manor; plenty of lots inside the wall.
+     */
+    @GameTest(template = "empty", batch = "regions_alethi_town", timeoutTicks = 200)
+    public static void alethiTownsTurnTheirBacksToTheStorm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -8, -24), centre.offset(24, -1, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 0, -24), centre.offset(24, 14, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        int lots = com.porcupinestudios.stormlight.world.AlethiTownFeature.lotCount(21, 3);
+        place(level, "alethi_towns", centre, 4242);
+        int westGlass = 0, eastGlass = 0, water = 0, roof = 0, doors = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-23, -8, -23), centre.offset(23, 14, 23))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.GLASS_PANE)) {
+                // a pane on a west front has open air to its west
+                if (level.getBlockState(p.west()).isAir()) westGlass++;
+                if (level.getBlockState(p.east()).isAir() && !level.getBlockState(p.west()).isAir()) eastGlass++;
+            }
+            if (s.is(Blocks.WATER) && Math.abs(p.getX() - centre.getX()) <= 4 && Math.abs(p.getZ() - centre.getZ()) <= 4) water++;
+            if (s.is(Blocks.DARK_OAK_STAIRS)) roof++;
+            if (s.is(Blocks.DARK_OAK_DOOR)) doors++;
+        }
+        int stormH = 0, leeH = 0;
+        for (int y = 0; y < 10; y++) {
+            if (level.getBlockState(centre.offset(20, y, 6)).is(Blocks.COBBLESTONE)) stormH++;
+            if (level.getBlockState(centre.offset(-20, y, 6)).is(Blocks.COBBLESTONE)) leeH++;
+        }
+        final int l = lots, wg = westGlass, eg = eastGlass, w = water, ro = roof, d = doors, sh = stormH, lh = leeH;
+        helper.succeedIf(() -> {
+            helper.assertTrue(l >= 12, "house lots (" + l + ")");
+            helper.assertTrue(wg >= 60, "glazed west fronts (" + wg + ")");
+            helper.assertTrue(eg <= wg / 10, "blind east backs (" + eg + " vs " + wg + ")");
+            helper.assertTrue(w >= 20, "the commonwater (" + w + ")");
+            helper.assertTrue(ro >= 100, "tarred roofs (" + ro + ")");
+            helper.assertTrue(d >= 16, "doors (" + d + ")");
+            helper.assertTrue(sh > lh && lh >= 2, "breakwall taller to the storm (" + sh + " vs " + lh + ")");
+        });
+    }
+
+    /**
      * Akinah (Aimia): dark rock walls in a tenfold pattern round a ten-sided dais, ruins under crem, a ring of tall
      * spikes. A small copy; the pattern's symmetry is checked on the full-size plan.
      */

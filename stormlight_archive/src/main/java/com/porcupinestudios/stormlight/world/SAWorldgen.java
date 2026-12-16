@@ -51,6 +51,7 @@ public final class SAWorldgen {
         FEATURES.register("thaylen_harbour", ThaylenHarbourFeature::new);
         FEATURES.register("lait_hollow", LaitHollowFeature::new);
         FEATURES.register("akinah", AkinahFeature::new);
+        FEATURES.register("alethi_town", AlethiTownFeature::new);
         FEATURES.register("purelake_grotto", PurelakeGrottoFeature::new);
         FEATURES.register("reshi_village", ReshiVillageFeature::new);
         FEATURES.register("veden_estate", VedenEstateFeature::new);

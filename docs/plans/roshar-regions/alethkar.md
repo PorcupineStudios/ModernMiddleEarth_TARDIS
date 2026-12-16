@@ -41,8 +41,8 @@ prickletac). Unclaimed Hills: the same thinner, and loose snarlbrush scrub.
 Lavis polyp fields and wild polyps; lurgs (fist-sized, six-legged, brown-green and slimy, living in silk cocoons in rock
 crevices); knobweed (TWoK 23) and longroot (in stone cracks where storm water pools, TWoK 37); markel leaves opening and
 closing and snarlbrush greening when wet (built in a second pass below); Kholinar's windblades (curving fins of rock with red, white, yellow and orange
-strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns (wedge houses roofed with tarred wood,
-breakwalls, commonwater cut into the rock); hills (terrain stays flat).
+strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns (built in a second pass below; Kholinar
+itself and war camps are still open); hills (terrain stays flat).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Alethkar, Hearthstone, Unclaimed Hills, Flora of Roshar, Lurg, Lavis Polyp, Kholinar,
@@ -61,3 +61,20 @@ longroot, lurg details, windblades and Hearthstone's buildings noted for later.
 - Second pass (claude/roshar-pass2-markel-snarl): markel leaves now close for highstorms like the jellas' do (StormFoldingLeavesBlock, same lead time). Snarlbrush greens when wet (`WettingPlantBlock`): under open sky in the rain, a highstorm's included, each plant turns green on a random tick and fades back to tan once the rain has gone. Canon says thrown water greens it at once, so using a water bucket or a water bottle on it greens it for 20 seconds (`snarlbrush_wet_ticks` in plants.json).
 - Canon check (2026-12-16): the windblades' shape and colours are supported, but canon puts them in and round the city, so they now thin out from 150 blocks to 550 (was 500 to 900). Lavis: Coppermind says the seed is mixed with stumpweight sap and scattered on hillsides, and crem patches the polyps where farmers dig out worms. So the dried-crem beds stand for those crem patches, and the rows are a game shorthand on flat land. Lurg cocoons in the lee are a guess (canon: in crevices, dissolved by rain); rain releasing the lurgs is still to do. Markel leaves closing for storms is a guess, since canon only says they open and close. Snarlbrush is supported.
 - Third pass (claude/roshar-pass2-lurgs-alive): the lurgs themselves (entity `lurg`): a low slick brown-green body, six splayed legs walking in alternating tripods and two eye bumps on the back (canon, TWoK 16), on our own small model; skin from Pixel Perfection CE's slime block, shuffled and recoloured. They hop as they move. Rain falling on a cocoon dissolves it and lets the lurg out (canon: the silk is watertight from inside but rain dissolves it); once dry and out a while, a lurg spins a new cocoon on a nearby rock face (west first) and goes in, so the cocoons are the population. Tuning: `lurg_*` in stormlight/plants.json. Not built: the mucus patches they leave where they land, and hunting insects.
+
+## Second pass (claude/roshar-pass2-alethi-towns)
+Alethi towns like Hearthstone, as one feature (`stormlight_archive:alethi_town`, `world/AlethiTownFeature`), rare in
+the alethkar biome (rarity 160).
+- Canon (paraphrased; TWoK 16 and 37, Oathbringer 5): rows of wedge-shaped houses with the low side to the storm,
+  thick roofs of tarred wood, few windows on the north and south sides and west fronts that are nearly all window; a
+  breakwall round the town; the commonwater, a big hole cut into the rock to catch rain, in the centre; the citylord's
+  manor; after the Everstorm, houses missing or standing without roofs.
+- Built: a ring breakwall of cobblestone, two thick and five high on the storm (east) half, thinning to two high on
+  the lee, with gates west, north and south; a round commonwater cut in steps with standing water; fourteen wedge
+  houses (stone brick, crem corners, dark oak roofs stepping down to the east, glazed west fronts with a door)
+  in rows along two streets; a larger two-storey manor on the west street. Some lots stay empty and some houses are
+  roofless ruins (`empty`, `ruined`).
+- Guesses: the size (Hearthstone has about a hundred buildings; a feature fits about fifteen within 22 blocks), the
+  stone, the ring shape of the breakwall and the gates; the town is flat, where Hearthstone climbs a hillside.
+- Test: `RegionTests.alethiTownsTurnTheirBacksToTheStorm` (glazed west fronts, blind east backs, commonwater, roofs,
+  doors, a breakwall taller on the storm side).
