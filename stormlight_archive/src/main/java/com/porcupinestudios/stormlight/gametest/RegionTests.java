@@ -1402,6 +1402,56 @@ public final class RegionTests {
     }
 
     /**
+     * Kasitor: a small copy on a test shore (water to the west): brick houses with painted bands and tile roofs, the
+     * quay, moles out into the water, the steps facing the bay.
+     */
+    @GameTest(template = "empty", batch = "regions_kasitor", timeoutTicks = 400)
+    public static void kasitorIsABrickPortOnABay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 60, W = 20;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 34, -10, -R - 4), centre.offset(R + 4, 30, R + 4))) {
+            boolean sea = p.getX() - centre.getX() < -W;
+            level.setBlock(p, p.getY() < centre.getY() - (sea ? 5 : 0) ? Blocks.STONE.defaultBlockState()
+                    : sea && p.getY() < centre.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.KasitorFeature.Config(centre.getX(), centre.getZ(), R, centre.getY(),
+                Blocks.BRICKS.defaultBlockState(), Blocks.MUD_BRICKS.defaultBlockState(), Blocks.ACACIA_STAIRS.defaultBlockState(),
+                Blocks.PACKED_MUD.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(), Blocks.ACACIA_DOOR.defaultBlockState(),
+                java.util.List.of(Blocks.YELLOW_TERRACOTTA.defaultBlockState()), Blocks.ACACIA_PLANKS.defaultBlockState());
+        var feature = new com.porcupinestudios.stormlight.world.KasitorFeature();
+        for (int cx = (centre.getX() - R - 32) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 2) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int bricks = 0, paint = 0, roof = 0, doors = 0, mole = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 32, -6, -R - 2), centre.offset(R + 2, 30, R + 2))) {
+            var s = level.getBlockState(p);
+            int dx = p.getX() - centre.getX();
+            if (s.is(Blocks.BRICKS)) bricks++;
+            if (s.is(Blocks.YELLOW_TERRACOTTA)) paint++;
+            if (s.is(Blocks.ACACIA_STAIRS)) roof++;
+            if (s.is(Blocks.ACACIA_DOOR)) doors++;
+            if (dx < -W - 3 && s.is(Blocks.PACKED_MUD) && p.getY() == centre.getY()) mole++;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 34, -10, -R - 4), centre.offset(R + 4, 30, R + 4))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int b = bricks, pa = paint, ro = roof, d = doors, mo = mole;
+        helper.succeedIf(() -> {
+            helper.assertTrue(b >= 1500, "brick (" + b + ")");
+            helper.assertTrue(pa >= 100, "painted bands (" + pa + ")");
+            helper.assertTrue(ro >= 200, "tile roofs (" + ro + ")");
+            helper.assertTrue(d >= 20, "doors (" + d + ")");
+            helper.assertTrue(mo >= 30, "moles out into the water (" + mo + ")");
+        });
+    }
+
+    /**
      * Azimir: a small copy with the Grand Market's bronze dome over stalls and the control building, the walled Bronze
      * Palace of bulbs, spires and bronze trees, and houses of Azish stone with patterned tile bands.
      */

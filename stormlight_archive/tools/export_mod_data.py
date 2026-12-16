@@ -239,6 +239,8 @@ KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 2
 THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
 # Azimir's middle, from its map label (1786.4, 1685.0 px), in the Azir scrubland
 AZIMIR = (round((1786.4 - 2519.2) * 64), round((1685.0 - 1447.0) * 64))
+# Kasitor: on the shore of the bay north-west of its map label (1674.3, 1269.8 px; the label sits inland)
+KASITOR = (round((1660 - 2519.2) * 64), round((1265 - 1447) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1202,6 +1204,18 @@ F.update({
             "post": state("minecraft:acacia_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
             "inlay": state("minecraft:chiseled_sandstone")}}},
         [{"type": f"{NS}:near_point", "x": AZIMIR[0], "z": AZIMIR[1], "radius": 192}]),
+    # Kasitor (canon, TWoK Interlude 5: Iri's second city, a brick port on a bay where the great spren Cusicesh rises
+    # each morning; the Iriali paint colours and patterns on their skin). Painted bands, quay, moles, steps: our guess.
+    "kasitor": feature("kasitor", {"type": f"{NS}:kasitor", "config": {
+        "x": KASITOR[0], "z": KASITOR[1], "radius": 120,
+        "brick": state("minecraft:bricks"), "corner": state("minecraft:mud_bricks"),
+        "roof": state("minecraft:acacia_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "street": state("minecraft:packed_mud"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "door": state("minecraft:acacia_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+        "paint": [state(f"minecraft:{c}_terracotta") for c in ("yellow", "orange", "lime", "light_blue", "white", "magenta")],
+        "cap": state("minecraft:acacia_planks")}},
+        [{"type": f"{NS}:near_point", "x": KASITOR[0], "z": KASITOR[1], "radius": 165}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1526,7 +1540,7 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"]]),
     "ocean": steps(local=[F["shell_beds_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"]]),
@@ -1558,7 +1572,7 @@ PLAINS_FEATURES = {
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["vedenar"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"]]),
-    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
+    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
