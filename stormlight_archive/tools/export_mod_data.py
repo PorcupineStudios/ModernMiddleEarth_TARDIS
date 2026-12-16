@@ -695,7 +695,21 @@ JELLA = {"type": "minecraft:tree", "config": {
     "dirt_provider": simple(state("minecraft:stone")),
     "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
     "decorators": [], "ignore_vines": True, "force_dirt": False}}
+# valaplumes (Coppermind: a Jah Keved tree with thin red leaves) and Eyes of Ishi (a spiky bush with large yellow
+# flowers); both known only from a Vedeny garden picture, so where they grow is our guess: valaplumes as narrow
+# plumes of red needles scattered through the country, Eyes of Ishi in loose clumps on open rock
+VALAPLUME = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:valaplume_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
+    "foliage_provider": simple(state(f"{NS}:valaplume_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": 2, "offset": 0, "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2}},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
 F.update({
+    "valaplumes": feature("valaplumes", VALAPLUME, [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:in_square"},
+                          {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "eyes_of_ishi": feature("eyes_of_ishi", patch(simple(state(f"{NS}:eyes_of_ishi")), 12, 4, state(f"{NS}:eyes_of_ishi")), rare_surface(3)),
     # lush (canon: woods that need a machete): jella groves where a broad noise is high, a jella or two everywhere else
     "jella_trees": feature("jella_trees", JELLA, [{"type": "minecraft:noise_threshold_count", "noise_level": 0.2, "below_noise": 1, "above_noise": 6},
                                                   {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
@@ -1228,7 +1242,7 @@ PLAINS_FEATURES = {
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
-                            F["snarlbrush_thickets"], F["emberblooms"], F["lavis_farms"]]),
+                            F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
@@ -1687,6 +1701,8 @@ RAMPS = {
     "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
     "lurg_silk": [(150, 140, 118), (196, 186, 160), (232, 224, 200)],
     "snarlbrush_wet": [(52, 82, 40), (92, 132, 62), (150, 180, 104)],
+    "valaplume_bark": [(70, 58, 52), (124, 106, 94), (176, 160, 146)],
+    "valaplume_leaf": [(62, 22, 24), (118, 46, 42), (166, 88, 72)],
     "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
@@ -1817,6 +1833,10 @@ THIRD_PARTY = {
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
     "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
+    "eyes_of_ishi": (PPCE, "sweet_berry_bush_stage3", dict(hue=0.13, sat=0.85, val=1.05), "cross"),
+    "valaplume_log": (PPCE, "birch_log", dict(ramp="valaplume_bark", contrast=1.2), "log"),
+    "valaplume_log_top": (PPCE, "birch_log_top", dict(ramp="valaplume_bark"), "texture"),
+    "valaplume_leaves": (PPCE, "spruce_leaves", dict(ramp="valaplume_leaf", contrast=1.2), "leaves"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),

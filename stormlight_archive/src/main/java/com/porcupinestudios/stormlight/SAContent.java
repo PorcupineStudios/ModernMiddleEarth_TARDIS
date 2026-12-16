@@ -219,6 +219,16 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> JELLA_LEAVES_ROSE =
             BLOCKS.registerBlock("jella_leaves_rose", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_RED));
+    /** Jah Keved: valaplumes (a tree with thin red leaves) and Eyes of Ishi (a spiky bush with big yellow flowers). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> VALAPLUME_LOG =
+            BLOCKS.registerBlock("valaplume_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> VALAPLUME_LEAVES =
+            BLOCKS.registerBlock("valaplume_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.COLOR_RED));
+    public static final DeferredBlock<RockPlantBlock> EYES_OF_ISHI = BLOCKS.registerBlock("eyes_of_ishi", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RockPlantBlock> EMBERBLOOM = BLOCKS.registerBlock("emberbloom", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
@@ -418,6 +428,9 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(JELLA_LOG);
         ITEMS.registerSimpleBlockItem(JELLA_LEAVES_GOLD);
         ITEMS.registerSimpleBlockItem(JELLA_LEAVES_ROSE);
+        ITEMS.registerSimpleBlockItem(VALAPLUME_LOG);
+        ITEMS.registerSimpleBlockItem(VALAPLUME_LEAVES);
+        ITEMS.registerSimpleBlockItem(EYES_OF_ISHI);
         ITEMS.registerSimpleBlockItem(EMBERBLOOM);
         ITEMS.registerSimpleBlockItem(LAVIS_POLYP);
         ITEMS.registerSimpleBlockItem(BELLBLOOM);

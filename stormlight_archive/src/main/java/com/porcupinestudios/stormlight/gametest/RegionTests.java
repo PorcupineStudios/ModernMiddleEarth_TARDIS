@@ -855,4 +855,31 @@ public final class RegionTests {
         int east = count(level, ground, 6, p -> p.getX() > ground.getX() + 1 && level.getBlockState(p).is(SAContent.LURG_COCOON.get()));
         helper.succeedIf(() -> helper.assertTrue(west > 0 && east == 0, "cocoons in the lee (" + west + " west, " + east + " east)"));
     }
+
+    /** Jah Keved: valaplumes, narrow trees of red needles, and Eyes of Ishi bushes. */
+    @GameTest(template = "empty", batch = "regions_valaplume", timeoutTicks = 200)
+    public static void valaplumesAndEyesOfIshiGrow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, -1, -8), ground.offset(8, 0, 8))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, 1, -8), ground.offset(8, 14, 8))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean grew = false;
+        for (int i = 0; i < 10 && !grew; i++) {
+            grew = place(level, "valaplumes", ground.offset(-4, 1, -4), 7900 + i);
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "eyes_of_ishi", ground.offset(4, 1, 4), 7950 + i);
+        }
+        int leaves = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.VALAPLUME_LEAVES.get()));
+        int bushes = count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.EYES_OF_ISHI.get()));
+        final boolean g = grew;
+        helper.succeedIf(() -> {
+            helper.assertTrue(g && leaves > 8, "a valaplume grows (" + leaves + " leaves)");
+            helper.assertTrue(bushes > 0, "Eyes of Ishi (" + bushes + ")");
+        });
+    }
 }

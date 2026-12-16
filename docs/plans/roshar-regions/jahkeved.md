@@ -41,8 +41,8 @@ Veden marble patches; rockbud fields, shalebark, vinebuds, jella trees, markels 
 emberblooms.
 
 ## Not built yet
-The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi
-and valaplumes; jella leaves drawing in; axehounds, cremlings, prickleshells; Vedenar on the Tarat coast; the Davar
+The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi (built in a second pass below)
+and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, prickleshells; Vedenar on the Tarat coast; the Davar
 estate and its walled gardens.
 
 ## Canon review (2026-12-15)
@@ -55,3 +55,5 @@ the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later
 - Second pass (claude/roshar-pass2-storm-fold): jellas fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
 
 - Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.
+
+- Second pass (claude/roshar-pass2-valaplumes): valaplumes and Eyes of Ishi. Coppermind (from the world guide's picture of a Vedeny garden) gives a valaplume as a tree with thin red leaves, and Eyes of Ishi as a spiky bush with large yellow flowers. Valaplumes are narrow, tiered trees of muted red needles, scattered through Jah Keved (spruce-style crown; Pixel Perfection CE birch log and spruce leaves, recoloured). Eyes of Ishi grow in loose clumps on open rock (sweet berry bush, its hue shifted so the berries read as yellow flowers). Where they grow and their shapes are guesses. The picture was taken before the red was muted.
