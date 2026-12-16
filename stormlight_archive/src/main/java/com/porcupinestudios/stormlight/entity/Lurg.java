@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@code lurg_*} in stormlight/plants.json.
  */
 public class Lurg extends PathfinderMob {
+    private static final CreatureStats STATS = CreatureStats.load("lurg");
     private int outTicks;
 
     public Lurg(EntityType<? extends Lurg> type, Level level) {
@@ -41,15 +42,17 @@ public class Lurg extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 3.0).add(Attributes.MOVEMENT_SPEED, 0.25)
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, STATS.get("max_health"))
+                .add(Attributes.MOVEMENT_SPEED, STATS.get("movement_speed"))
                 .add(Attributes.JUMP_STRENGTH, 0.5);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new PanicGoal(this, 1.5));
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 4.0f, 1.1, 1.4));
+        goalSelector.addGoal(1, new PanicGoal(this, STATS.get("panic_speed")));
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, (float) STATS.get("flee_distance"), 1.1,
+                STATS.get("panic_speed")));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0, 0.02f));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
@@ -58,7 +61,7 @@ public class Lurg extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         // it bounces rather than walks: a hop whenever it is under way on the ground
-        if (onGround() && !getNavigation().isDone() && tickCount % 6 == 0) {
+        if (onGround() && !getNavigation().isDone() && tickCount % (int) STATS.get("hop_interval") == 0) {
             jumpControl.jump();
         }
         outTicks++;

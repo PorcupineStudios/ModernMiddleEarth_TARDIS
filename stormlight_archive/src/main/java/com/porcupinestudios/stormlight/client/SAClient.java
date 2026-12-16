@@ -82,6 +82,8 @@ public final class SAClient {
                 e.registerLayerDefinition(ChullModel.LAYER, ChullModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(LurgModel.LAYER, LurgModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(SkyeelModel.LAYER, SkyeelModel::createLayer));
         // stonegrass takes the biome's grass colour, as vanilla grass does (in the hand: the Shattered Plains' sage)
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) ->
                 e.register((state, level, pos, tint) -> level != null && pos != null
@@ -96,6 +98,8 @@ public final class SAClient {
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), CremlingRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.LURG.get(), LurgRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.SKYEEL.get(), SkyeelRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.STORM_DEBRIS.get(),
                         c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 2.5f, false)));

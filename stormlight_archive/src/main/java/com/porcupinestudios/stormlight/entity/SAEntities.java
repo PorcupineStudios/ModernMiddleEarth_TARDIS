@@ -30,6 +30,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Lurg>> LURG = TYPES.register("lurg",
             () -> EntityType.Builder.of(Lurg::new, MobCategory.CREATURE).sized(0.4f, 0.25f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("lurg"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Skyeel>> SKYEEL = TYPES.register("skyeel",
+            () -> EntityType.Builder.of(Skyeel::new, MobCategory.CREATURE).sized(0.6f, 0.4f).eyeHeight(0.25f)
+                    .clientTrackingRange(10).build("skyeel"));
     /** Debris on a highstorm's wind (weather/Highstorms). */
     public static final DeferredHolder<EntityType<?>, EntityType<StormDebris>> STORM_DEBRIS = TYPES.register(
             "storm_debris", () -> EntityType.Builder.<StormDebris>of(StormDebris::new, MobCategory.MISC)
@@ -42,6 +45,9 @@ public final class SAEntities {
 
     public static final DeferredItem<Item> LURG_SPAWN_EGG = SAContent.ITEMS.register("lurg_spawn_egg",
             () -> new DeferredSpawnEggItem(LURG, 0x5A5434, 0x6E8A4A, new Item.Properties()));
+
+    public static final DeferredItem<Item> SKYEEL_SPAWN_EGG = SAContent.ITEMS.register("skyeel_spawn_egg",
+            () -> new DeferredSpawnEggItem(SKYEEL, 0x52647A, 0x9CB0B8, new Item.Properties()));
 
     /** A shed chull shell, left behind by each molt. */
     public static final DeferredItem<Item> CHULL_MOLT = SAContent.ITEMS.register("chull_molt",
@@ -64,11 +70,14 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CHULL.get(), Chull.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CREMLING.get(), Cremling.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LURG.get(), Lurg.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SKYEEL.get(), Skyeel.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CREMLING.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Cremling::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(LURG.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Lurg::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(SKYEEL.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Skyeel::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }
 }

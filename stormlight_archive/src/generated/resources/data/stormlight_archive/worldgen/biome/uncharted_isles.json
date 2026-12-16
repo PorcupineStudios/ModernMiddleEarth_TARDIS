@@ -17,6 +17,14 @@
     "foliage_color": 7247464
   },
   "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
     "ambient": [
       {
         "type": "stormlight_archive:cremling",

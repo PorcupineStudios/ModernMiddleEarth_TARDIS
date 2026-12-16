@@ -45,3 +45,4 @@ Added for knobweed sap and blackbane leaf (2026-12-16): the item textures `honey
 Added for breachtree cotton (2026-12-16): the item texture `string.png`, saved here as `string_item.png`.
 Added for cremlings (2026-12-16): the entity texture `entity/endermite.png` (Pixel Perfection CE, CC BY-SA 4.0), gradient-mapped to a reddish shell.
 Added for lurgs (2026-12-16): `slime_block.png` (Pixel Perfection CE, CC BY-SA 4.0), tiled and recoloured as the lurg skin.
+Added for skyeels (2026-12-16): the entity texture `entity/fish/cod.png` (Pixel Perfection CE, CC BY-SA 4.0), saved as `entity/cod.png`, shuffled and recoloured.
