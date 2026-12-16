@@ -1090,6 +1090,17 @@ F.update({
         "sail": state("minecraft:white_carpet"), "wrack": state("minecraft:dead_bush")}},
         [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # the Thaylen coast (canon: mild storms let Thaylens build in wood, docks and lofts especially, OB 58; Klna builds
+    # ships; lighthouses along Longbrow's Straits, OB Interlude 1): timber villages with a ship on the slip, or a tall
+    # slender marble lighthouse. The look: our guess.
+    "thaylen_harbours": feature("thaylen_harbours", {"type": f"{NS}:thaylen_harbour", "config": {
+        "frame": state(f"{NS}:mastwood_log", {"axis": "x"}), "wall": state("minecraft:birch_planks"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "deck": state("minecraft:spruce_planks"), "hull": state("minecraft:dark_oak_planks"),
+        "rib": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "tower": state(f"{NS}:thaylen_marble"), "lamp": state(f"{NS}:sphere_lamp"), "lighthouse_one_in": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1455,7 +1466,7 @@ PLAINS_FEATURES = {
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
                                                                F["herdaz_ruins"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
-                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"]]),
+                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"]]),
     "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
     "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
                                                               F["vinebuds_sparse"]]),

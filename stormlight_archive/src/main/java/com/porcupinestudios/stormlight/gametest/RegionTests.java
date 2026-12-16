@@ -1313,6 +1313,59 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Thaylenah: a shipwrights' village (timber houses, a pier, a half-built hull on the slip) or a tall marble
+     * lighthouse, by the sea. Seeds chosen for one of each.
+     */
+    @GameTest(template = "empty", batch = "regions_thaylen_harbour", timeoutTicks = 200)
+    public static void thaylenCoastBuildsInWood(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        int wood = 0, hull = 0, ribs = 0, marble = 0, lamps = 0, high = 0;
+        for (long seed = 1; seed <= 12 && (wood == 0 || marble == 0); seed++) {
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -4, -24), centre.offset(24, 0, 24))) {
+                level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+            }
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 24, 24))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(9, -3, -24), centre.offset(24, 0, 24))) {
+                level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);       // the sea, east
+            }
+            place(level, "thaylen_harbours", centre.above(), seed);
+            int w = 0, h = 0, rb = 0, mb = 0, lp = 0, hi = 0;
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 24, 24))) {
+                var s = level.getBlockState(p);
+                if (s.is(Blocks.BIRCH_PLANKS)) w++;
+                if (s.is(Blocks.DARK_OAK_PLANKS)) h++;
+                if (s.is(Blocks.DARK_OAK_FENCE)) rb++;
+                if (s.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("thaylen_marble")))) {
+                    mb++;
+                    hi = Math.max(hi, p.getY() - centre.getY());
+                }
+                if (s.is(SAContent.SPHERE_LAMP.get())) lp++;
+            }
+            if (w > 0 && wood == 0) {
+                wood = w;
+                hull = h;
+                ribs = rb;
+            }
+            if (mb > 0 && marble == 0) {
+                marble = mb;
+                lamps = lp;
+                high = hi;
+            }
+        }
+        final int wd = wood, hl = hull, rb = ribs, mb = marble, lp = lamps, hi = high;
+        helper.succeedIf(() -> {
+            helper.assertTrue(wd >= 150, "timber houses (" + wd + ")");
+            helper.assertTrue(hl >= 30 && rb >= 6, "a hull on the slip, planked and ribbed (" + hl + ", " + rb + " ribs)");
+            helper.assertTrue(mb >= 150 && hi >= 18, "a tall marble lighthouse (" + mb + ", " + hi + " high)");
+            helper.assertTrue(lp == 1, "its lamp (" + lp + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {

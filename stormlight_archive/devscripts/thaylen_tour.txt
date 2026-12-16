@@ -1,0 +1,14 @@
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -11181 200 24096
+/gamemode spectator
+wait 300
+/tp @s -14317 200 25376
+wait 300
+/tp @s -10797 200 25568
+wait 300
+/tp @s -17325 200 26400
+wait 300
+/tp @s -13805 200 30368
+wait 300
+quit
