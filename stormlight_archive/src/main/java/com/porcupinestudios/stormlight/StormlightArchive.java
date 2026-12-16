@@ -29,6 +29,7 @@ public final class StormlightArchive {
     public StormlightArchive(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, SAConfig.SPEC);
         com.porcupinestudios.stormlight.entity.SAEntities.register(modBus);
+        com.porcupinestudios.stormlight.entity.fauna.Fauna.register(modBus); // axehounds, chasmfiends, skyeels
         SAContent.register(modBus);
         SAWorldgen.register(modBus);
         NeoForge.EVENT_BUS.addListener(WorldWrap::onPlayerTick);

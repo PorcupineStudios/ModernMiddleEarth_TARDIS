@@ -225,7 +225,7 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
                                   "shattered_plains_crem_crust", "shattered_plains_shalebark")}
 
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
-               features=None, creatures=None, water_creatures=None):
+               features=None, creatures=None, water_creatures=None, ambient=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -236,7 +236,9 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
             "spawners": {**({"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
                                          for t, w, a, b in creatures]} if creatures else {}),
                          **({"water_ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
-                                               for t, w, a, b in water_creatures]} if water_creatures else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
+                                               for t, w, a, b in water_creatures]} if water_creatures else {}),
+                         **({"ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                         for t, w, a, b in ambient]} if ambient else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
 # ------------------------------------------------------------------ the map files
 mapdir = os.path.join(DATA, "map")
@@ -1130,6 +1132,17 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
                "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK, "shallow_sea": SEA_LOOK, "ocean": SEA_LOOK}
 WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
+# the fauna pass (tools/fauna.py, docs/plans/roshar-fauna.md): wild axehound packs on the eastern rocklands and
+# steppes; skyeels over the coasts (their own spawn rule wants open sky and water near)
+AXEHOUND = (f"{NS}:axehound", 2, 3, 5)
+for _b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "northern_highlands", "natanatan",
+           "marat_steppe", "iri_plains", "herdaz_crags", "shattered_plains", "shattered_plains_rockbud_fields"):
+    CREATURES[_b] = list(CREATURES.get(_b, [])) + [AXEHOUND]
+SKYEEL = (f"{NS}:skyeel", 10, 2, 4)
+AMBIENT = {b: [SKYEEL] for b in ("kharbranth_cliffs", "reshi_coast", "reshi_isles", "steen_coast", "shallow_sea",
+                                 "uncharted_isles", "thaylen_highlands")}
+for _b in ("purelake", "purelake_shores", "makabak_plains"):  # inland waters: our guess, so fewer
+    AMBIENT[_b] = [(SKYEEL[0], 4, 1, 3)]
 
 def steps(lakes=(), local=(), veg=()):
     out = [[] for _ in range(11)]
@@ -1238,7 +1251,7 @@ for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
     grass = PLAINS_CHASM_GRASS if b.endswith("chasm") else PLAINS_GRASS
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
-          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b)))
+          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b), ambient=AMBIENT.get(b)))
     lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
 for c, b in meta["biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -1251,7 +1264,7 @@ for c, b in meta["biomes"].items():
                      water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
                      water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
                      precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
-                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b)))
+                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b), ambient=AMBIENT.get(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -2497,6 +2510,11 @@ paint_items()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chull as chull_tool
 sound_entries, sound_lang = chull_tool.export(RES)
+import fauna as fauna_tool  # axehounds, chasmfiends, skyeels: rigs, skins, sounds, numbers
+_fe, _fl = fauna_tool.export(RES)
+sound_entries.update(_fe)
+sound_lang.update(_fl)
+fauna_tool.export_data(RES, write, lang)
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)

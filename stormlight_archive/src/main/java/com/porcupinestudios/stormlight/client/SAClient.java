@@ -90,6 +90,7 @@ public final class SAClient {
                         com.porcupinestudios.stormlight.SAContent.STONEGRASS.get()));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), ChullRenderer::new));
+        com.porcupinestudios.stormlight.client.fauna.FaunaClient.init(modBus); // axehounds, chasmfiends, skyeels
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.STORM_DEBRIS.get(),
                         c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 2.5f, false)));

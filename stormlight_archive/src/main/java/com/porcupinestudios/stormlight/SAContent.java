@@ -66,6 +66,12 @@ public final class SAContent {
     public static final DeferredBlock<Block> HARDENED_CREM = BLOCKS.registerSimpleBlock("hardened_crem",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 4.2f)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
+    /**
+     * A chasmfiend's chrysalis shell: what a pupating chasmfiend is drawn as (its rig's hide blocks), like an
+     * enormous oblong rockbud. Not placed in the world by anything; it has no item.
+     */
+    public static final DeferredBlock<Block> CHASMFIEND_CHRYSALIS = BLOCKS.registerSimpleBlock("chasmfiend_chrysalis",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).strength(3f, 6f).sound(SoundType.TUFF));
     /** One to eight layers of crem, like snow. */
     public static final DeferredBlock<CremLayerBlock> CREM_LAYER = BLOCKS.registerBlock("crem_layer", CremLayerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.3f).sound(SoundType.MUD)

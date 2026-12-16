@@ -47,6 +47,17 @@ stomp, `overlap`: how far through its step a group must be before the next start
 feet keep up), `sways`, `chains` (bones that lag behind turns), `parts`, `scale`, `scale_state` (NPC state multiplying
 the size, e.g. `getSpiderScaleAmount`), `hide` (below).
 
+## Walls, tilt and glow (2026-12-16, for Roshar's chasmfiend and skyeel)
+- Braced legs: a leg with `"brace": true` plants on a wall beside the body when one is within `gait.brace` blocks of
+  its hip (`RigDriver.wallDistance`), `brace_rise` up per block out; braced legs don't steer body height or tilt, and
+  `brace_lift` raises (or, negative, sinks) the body by the share braced. `RigState.braced()` counts them.
+- `gait.climb_tilt` (degrees, 0 = never): pitched up past it, every leg reaches ahead for the wall being climbed.
+- `RigHost.rigTilt(partial)`: extra body pitch and roll in degrees (positive pitch lifts the nose), e.g. a flier
+  banking or a climber on a wall.
+- `RigHost.rigAutoHide()` false + `RigDriver.setHidden(bool)`: hide on cue instead of when idle. `hide.palette`: block
+  ids picked by a hand-written cell's 4th number (1-based; 0 or none = `block`).
+- `RigRenderer.draw(..., glow, ...)`: a second, full-bright pass with a glow texture (eyes).
+
 ## Hiding as blocks (stone giants)
 `hide`: `block` (default stone), `wake` (6), `settle` (100 ticks), `ticks` (40, the whole change), `drop` (model px
 the body sinks), `pose` (bone -> extra rotation, degrees like a bone's), optional `blocks` (hand-written cells).

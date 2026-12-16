@@ -309,8 +309,17 @@ public final class Highstorms {
      * open east side shelters little). The wind needs the open sky within reach east: deep under rock nothing comes.
      */
     public static double exposure(Level level, Entity e) {
+        return exposureAt(level, e.getX(), e.getY(), e.getZ(), e.getBbHeight(), e.getEyeY() - e.getY());
+    }
+
+    /**
+     * {@link #exposure} for a body standing at a place without being there ({@code height} tall, eyes {@code eye}
+     * up): how a creature picks its shelter before a storm.
+     */
+    public static double exposureAt(Level level, double x, double y, double z, double height, double eye) {
         int lee = (int) Math.round(settings.leeBlocks());
-        BlockPos head = BlockPos.containing(e.getX(), e.getEyeY(), e.getZ());
+        double eyeY = y + eye;
+        BlockPos head = BlockPos.containing(x, eyeY, z);
         boolean sky = openSky(level, head);
         for (int i = 1; i <= lee && !sky; i++) {
             sky = openSky(level, head.relative(Direction.EAST, i)) || openSky(level, head.relative(Direction.EAST, i).above(i));
@@ -318,13 +327,13 @@ public final class Highstorms {
         if (!sky) {
             return 0;
         }
-        double feet = e.getY() + 0.2;
-        double body = e.getY() + e.getBbHeight() * 0.55;
+        double feet = y + 0.2;
+        double body = y + height * 0.55;
         double exposure = 0;
-        exposure += 0.25 * ray(level, e.getX(), feet, e.getZ(), lee, 0);
-        exposure += 0.3 * ray(level, e.getX(), body, e.getZ(), lee, 0);
-        exposure += 0.3 * ray(level, e.getX(), e.getEyeY(), e.getZ(), lee, 0);
-        exposure += 0.15 * ray(level, e.getX(), e.getEyeY(), e.getZ(), lee + 2, 0.6);
+        exposure += 0.25 * ray(level, x, feet, z, lee, 0);
+        exposure += 0.3 * ray(level, x, body, z, lee, 0);
+        exposure += 0.3 * ray(level, x, eyeY, z, lee, 0);
+        exposure += 0.15 * ray(level, x, eyeY, z, lee + 2, 0.6);
         return exposure;
     }
 

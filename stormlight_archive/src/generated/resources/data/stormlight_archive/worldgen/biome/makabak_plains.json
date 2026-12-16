@@ -16,7 +16,16 @@
     "grass_color": 9870940,
     "foliage_color": 9870940
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [

@@ -1,0 +1,1084 @@
+package com.porcupinestudios.stormlight.entity.fauna;
+
+import com.porcupinestudios.ringbearer.api.navigation.LargeNavigation;
+import com.porcupinestudios.ringbearer.api.navigation.Steering;
+import com.porcupinestudios.ringbearer.api.rig.RigDriver;
+import com.porcupinestudios.ringbearer.api.rig.RigHost;
+import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
+import com.porcupinestudios.ringbearer.api.rig.Rigs;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import com.porcupinestudios.stormlight.entity.CreatureStats;
+import com.porcupinestudios.stormlight.world.Realms;
+import java.util.ArrayDeque;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import org.joml.Vector3f;
+
+/**
+ * A chasmfiend: the greatshell of the Shattered Plains' chasms (docs/plans/roshar-fauna.md), on its rig
+ * ({@code rig/chasmfiend.json}): fourteen legs, braced on the chasm walls where they reach, four foreclaws, a dozen
+ * feeding claws, barbed mandibles and green eyes, schools of luckspren round it.
+ * <p>
+ * It prowls the chasm floors and eats carrion (anything that died down there, or meat thrown before it, which holds
+ * its attention); it fights what comes near with claw slams, sweeps and bites, trumpeting as it begins. Leg wounds add
+ * up until it topples, head low. A grown one climbs to a wide plateau before a highstorm, pupates in a chrysalis until
+ * the storm has passed, then comes out larger and goes back down. In the chasms through a storm it hunkers, braced.
+ */
+public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
+    private static final ResourceLocation RIG = StormlightArchive.id("chasmfiend");
+    private static final ResourceLocation PUPA_ARMOR = StormlightArchive.id("pupa_armor");
+    private static final ResourceLocation LEG_SLOW = StormlightArchive.id("leg_wounds");
+    static final FaunaTuning T = FaunaTuning.of("chasmfiend");
+    private static CreatureStats stats;
+
+    private static final EntityDataAccessor<CompoundTag> RIG_STATE =
+            SynchedEntityData.defineId(Chasmfiend.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Its body pitch now (climbing), degrees, synced so the clients tilt it too. */
+    private static final EntityDataAccessor<Float> TILT =
+            SynchedEntityData.defineId(Chasmfiend.class, EntityDataSerializers.FLOAT);
+
+    /** Where it is in its life: prowling the chasms, climbing out, walking in, a pupa, climbing back down. */
+    public enum Life { PROWL, CLIMB_UP, WALK_IN, PUPA, CLIMB_DOWN }
+
+    private final RigDriver rig;
+    private Life life = Life.PROWL;
+    private int hunger;
+    /** Ticks grown since it last pupated (or was born): past {@code mature_ticks} it is ready. */
+    private long grown;
+    private float legDamage;
+    private int toppled;
+    private boolean trumpeted;
+    private int busy;
+    private long pupaSince;
+    private boolean pupaStormSeen;
+    private int climbTicks;
+    private Vec3 climbDir = Vec3.ZERO;
+    @Nullable
+    private BlockPos lifeGoal;
+    private float tiltNow;
+    private float tiltPrev;
+    /** A strike to land at the action's cue: ticks to go, which. */
+    private int strikeIn = -1;
+    private String strikeKind = "";
+
+    public Chasmfiend(EntityType<? extends PathfinderMob> type, Level level) {
+        super(type, level);
+        rig = new RigDriver(this);
+        setId(ENTITY_COUNTER.getAndAdd(RigDriver.MAX_PARTS + 1) + 1);
+        xpReward = 80;
+    }
+
+    static CreatureStats stats() {
+        if (stats == null) {
+            stats = CreatureStats.load("chasmfiend");
+        }
+        return stats;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        CreatureStats s = stats();
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, s.get("max_health"))
+                .add(Attributes.MOVEMENT_SPEED, s.get("movement_speed"))
+                .add(Attributes.ATTACK_DAMAGE, s.get("attack_damage"))
+                .add(Attributes.ARMOR, s.get("armor"))
+                .add(Attributes.ARMOR_TOUGHNESS, s.get("armor_toughness"))
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+                .add(Attributes.FOLLOW_RANGE, s.get("follow_range"))
+                .add(Attributes.STEP_HEIGHT, s.get("step_height"))
+                .add(Attributes.SAFE_FALL_DISTANCE, 40);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RIG_STATE, new CompoundTag());
+        builder.define(TILT, 0f);
+    }
+
+    public Life life() {
+        return life;
+    }
+
+    public boolean toppled() {
+        return toppled > 0;
+    }
+
+    public boolean pupa() {
+        return rig.hidden();
+    }
+
+    public float legDamage() {
+        return legDamage;
+    }
+
+    // ---------------------------------------------------------------- the rig
+
+    @Override
+    public RigDriver rig() {
+        return rig;
+    }
+
+    @Nullable
+    @Override
+    public RigSkeleton findRig() {
+        return Rigs.byId(level(), RIG);
+    }
+
+    @Override
+    public float rigState(String key) {
+        return RigBits.get(entityData, RIG_STATE, key);
+    }
+
+    @Override
+    public void setRigState(String key, float value) {
+        RigBits.set(entityData, RIG_STATE, key, value);
+    }
+
+    @Override
+    public boolean rigAutoHide() {
+        return false; // it pupates on cue, not when idle
+    }
+
+    @Override
+    public float[] rigTilt(float partial) {
+        float t = Mth.lerp(partial, tiltPrev, tiltNow);
+        return t == 0 ? null : new float[] {t, 0};
+    }
+
+    @Override
+    public boolean rigAlly(Entity other) {
+        return other instanceof Chasmfiend;
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        if (rig != null) {
+            rig.setIds(id);
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return rig.parts();
+    }
+
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return !rig.ownPart(other) && super.canCollideWith(other);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return rig.cullingBox(super.getBoundingBoxForCulling());
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return rig.dimensions(super.getDefaultDimensions(pose));
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !rig.still() && life != Life.PUPA;
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (!rig.still()) {
+            super.knockback(strength * 0.1, x, z);
+        }
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new LargeNavigation(this, level);
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (!level().isClientSide || !Steering.lerpTo(this, x, y, z, yRot)) {
+            super.lerpTo(x, y, z, yRot, xRot, steps);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        if (level().isClientSide && life == Life.PROWL && tiltNow == 0) {
+            Steering.step(this);
+        }
+        super.aiStep();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    // ---------------------------------------------------------------- spawning
+
+    /** Only on a chasm floor of the Shattered Plains (its spawner checks the room; eggs go anywhere). */
+    public static boolean canSpawn(EntityType<Chasmfiend> type, LevelAccessor level, MobSpawnType reason, BlockPos pos,
+            RandomSource random) {
+        return reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND
+                || level.getBiome(pos).unwrapKey().map(k -> k.location().getPath().equals("shattered_plains_chasm"))
+                        .orElse(false);
+    }
+
+    /** Its size: a young one about half grown, a grown one near its full length (the scale attribute). */
+    public void setSize(double scale) {
+        getAttribute(Attributes.SCALE).setBaseValue(scale);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats().get("max_health") * scale * scale);
+        setHealth(getMaxHealth());
+        refreshDimensions();
+    }
+
+    public boolean grownUp() {
+        return getScale() >= T.num("adult_scale", 0.8);
+    }
+
+    // ---------------------------------------------------------------- hurt, toppling, death
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        String part = rig.lastPartHit(0);
+        if ("mouth".equals(part) && toppled > 0) { // head down: a blade up through the mouth's roof (canon's kill)
+            amount *= (float) T.num("toppled_mouth_damage", 3.0);
+        }
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide) {
+            if (part != null && part.startsWith("legs_") && toppled <= 0 && life == Life.PROWL) {
+                legDamage += amount;
+                if (legDamage >= getMaxHealth() * T.num("topple_share", 0.1)) {
+                    topple();
+                }
+                updateLegSlow();
+            }
+            if (level() instanceof ServerLevel sl) { // violet ichor
+                sl.sendParticles(new DustParticleOptions(new Vector3f(0.42f, 0.24f, 0.55f), 2.2f), getX(),
+                        getY() + getBbHeight() * 0.5, getZ(), 18, getBbWidth() * 0.4, getBbHeight() * 0.3,
+                        getBbWidth() * 0.4, 0.05);
+            }
+        }
+        return hurt;
+    }
+
+    /** Its legs cut from under it: down on its belly, head low, for a while. */
+    private void topple() {
+        toppled = T.ticks("topple_ticks", 120);
+        legDamage *= 0.4f;
+        strikeIn = -1;
+        rig.playAction("topple", getYRot());
+        navigation.stop();
+        RigBits.sound(this, Fauna.CHASMFIEND_HURT.get(), 3f, 0.7f);
+    }
+
+    /** Wounded legs slow it. */
+    private void updateLegSlow() {
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        speed.removeModifier(LEG_SLOW);
+        double k = Math.min(0.6, legDamage / getMaxHealth() * 2);
+        if (k > 0.02) {
+            speed.addTransientModifier(new AttributeModifier(LEG_SLOW, -k,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /** Its gemheart: a great emerald from a grown one, a large one from the young. Pupae give theirs too. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        spawnAtLocation(new ItemStack(grownUp() ? Fauna.GREAT_GEMHEART.get() : Fauna.LARGE_GEMHEART.get()));
+        // its violet ichor bursts over whoever brings it down
+        level.sendParticles(new DustParticleOptions(new Vector3f(0.42f, 0.24f, 0.55f), 3f), getX(),
+                getY() + getBbHeight() * 0.4, getZ(), (int) T.num("death_ichor", 120), getBbWidth() * 0.5,
+                getBbHeight() * 0.3, getBbWidth() * 0.5, 0.15);
+    }
+
+    @Override
+    protected void tickDeath() {
+        super.tickDeath();
+        if (level().isClientSide && deathTime % 2 == 0) {
+            RigBits.smokespren.accept(this); // silver wisps leaving the body
+        }
+    }
+
+    // ---------------------------------------------------------------- carrion
+
+    /** Where things died lately, per level: what chasmfiends come to eat. */
+    private record Carrion(Vec3 at, long until, float size) {}
+
+    private static final Map<ResourceKey<Level>, ArrayDeque<Carrion>> CARRION = new HashMap<>();
+
+    static void registerEvents() {
+        NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
+            LivingEntity dead = e.getEntity();
+            if (dead.level() instanceof ServerLevel level && Realms.isRoshar(level) && !(dead instanceof Chasmfiend)
+                    && dead.getBbHeight() >= 0.5f) {
+                ArrayDeque<Carrion> list = CARRION.computeIfAbsent(level.dimension(), k -> new ArrayDeque<>());
+                list.addLast(new Carrion(dead.position(), level.getGameTime() + T.ticks("carrion_ticks", 6000),
+                        dead.getBbWidth() * dead.getBbHeight()));
+                while (list.size() > 64) {
+                    list.removeFirst();
+                }
+            }
+        });
+    }
+
+    /** The nearest carrion within reach (expired ones forgotten), or null. */
+    @Nullable
+    private Vec3 nearestCarrion(double radius) {
+        ArrayDeque<Carrion> list = CARRION.get(level().dimension());
+        if (list == null) {
+            return null;
+        }
+        long now = level().getGameTime();
+        Vec3 best = null;
+        for (Iterator<Carrion> it = list.iterator(); it.hasNext(); ) {
+            Carrion c = it.next();
+            if (c.until() < now) {
+                it.remove();
+            } else if (c.at().distanceToSqr(position()) < radius * radius
+                    && (best == null || c.at().distanceToSqr(position()) < best.distanceToSqr(position()))) {
+                best = c.at();
+            }
+        }
+        return best;
+    }
+
+    private void eatCarrionAt(Vec3 at) {
+        ArrayDeque<Carrion> list = CARRION.get(level().dimension());
+        if (list != null) {
+            list.removeIf(c -> c.at().distanceToSqr(at) < 16);
+        }
+    }
+
+    // ---------------------------------------------------------------- the tick
+
+    @Override
+    public void tick() {
+        super.tick();
+        tiltPrev = tiltNow;
+        float want = entityData.get(TILT);
+        tiltNow += Mth.clamp(want - tiltNow, -3f, 3f);
+        rig.tick();
+        if (level().isClientSide) {
+            if (isAlive() && !pupa() && tickCount % 3 == 0) {
+                RigBits.luckspren.accept(this);
+            }
+            return;
+        }
+        if (busy > 0) {
+            busy--;
+        }
+        if (toppled > 0) {
+            toppled--;
+            navigation.stop();
+            if (toppled == 0) {
+                updateLegSlow();
+            }
+        }
+        if (strikeIn >= 0 && strikeIn-- == 0) {
+            landStrike(strikeKind);
+        }
+        hunger++;
+        if (life == Life.PROWL) {
+            grown++;
+        }
+        if (tickCount % 200 == 0 && legDamage > 0) {
+            legDamage = Math.max(0, legDamage - getMaxHealth() * 0.01f); // wounds close slowly
+            updateLegSlow();
+        }
+        if (getTarget() == null) {
+            trumpeted = false;
+        }
+    }
+
+    // ---------------------------------------------------------------- attacks
+
+    private float scaleK() {
+        return getScale();
+    }
+
+    /** Starts an attack: the action plays, the blow lands at its cue. */
+    private void attack(String kind) {
+        int len = rig.playAction(kind, getYRot());
+        busy = Math.max(busy, len);
+        strikeKind = kind;
+        strikeIn = switch (kind) {
+            case "slam" -> 15;
+            case "sweep" -> 13;
+            default -> 10;
+        };
+        navigation.stop();
+        if (kind.equals("slam")) {
+            RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
+        }
+    }
+
+    private void landStrike(String kind) {
+        float base = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float s = scaleK();
+        java.util.function.Predicate<LivingEntity> spare = e -> e instanceof Chasmfiend;
+        switch (kind) {
+            case "slam" -> {
+                float[] l = T.point("claw_upper_left_tip", -30, 20, -120);
+                float[] r = T.point("claw_upper_right_tip", 30, 20, -120);
+                RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.0 * s, base * 1.5f, 1.2, spare);
+                RigBits.strike(this, "claw_upper_right", r[0], r[1], r[2], 3.0 * s, base * 1.5f, 1.2, spare);
+                RigBits.sound(this, Fauna.CHASMFIEND_SLAM.get(), 3f, 0.9f);
+            }
+            case "sweep" -> {
+                float[] l = T.point("claw_upper_left_tip", -30, 20, -120);
+                float[] m = T.point("claw_lower_left_tip", -26, 30, -110);
+                RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.5 * s, base, 2.0, spare);
+                RigBits.strike(this, "claw_lower_left", m[0], m[1], m[2], 3.0 * s, base * 0.8f, 1.6, spare);
+                RigBits.sound(this, Fauna.CHASMFIEND_SLAM.get(), 2f, 1.2f);
+            }
+            default -> {
+                float[] j = T.point("jaws", 0, 8, -96);
+                RigBits.strike(this, "head", j[0], j[1], j[2], 2.4 * s, base * 1.2f, 0.6, spare);
+                RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 1.1f);
+            }
+        }
+    }
+
+    /** Where its jaws are now. */
+    public Vec3 jaws() {
+        float[] j = T.point("jaws", 0, 8, -96);
+        return rig.bonePoint("head", j[0], j[1], j[2]);
+    }
+
+    public void trumpet() {
+        int len = rig.playAction("trumpet", getYRot());
+        busy = Math.max(busy, len);
+        navigation.stop();
+        RigBits.sound(this, Fauna.CHASMFIEND_TRUMPET.get(), 6f, 1f);
+        trumpeted = true;
+    }
+
+    // ---------------------------------------------------------------- goals
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new LifeGoal());
+        goalSelector.addGoal(1, new HunkerGoal());
+        goalSelector.addGoal(2, new FightGoal());
+        goalSelector.addGoal(3, new FeedGoal());
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8, 0.002f) {
+            @Override
+            public boolean canUse() {
+                return life == Life.PROWL && toppled <= 0 && busy <= 0 && super.canUse();
+            }
+        });
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                p -> life == Life.PROWL && toppled <= 0 && p.getY() < getY() + T.num("reach_up", 10)
+                        && distanceToSqr(p) < sq(feeding() ? T.num("feed_ignore", 7) : T.num("aggro_radius", 20))));
+    }
+
+    private static double sq(double v) {
+        return v * v;
+    }
+
+    private boolean feeding;
+
+    private boolean feeding() {
+        return feeding;
+    }
+
+    /** The fight: trumpet first, then whichever blow reaches: bite at the head, slam ahead, sweep to the side. */
+    final class FightGoal extends Goal {
+        private int cooldown;
+        private int repath;
+
+        FightGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity t = getTarget();
+            return t != null && t.isAlive() && life == Life.PROWL && toppled <= 0;
+        }
+
+        @Override
+        public void start() {
+            if (!trumpeted) {
+                trumpet();
+            }
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null || busy > 0 || toppled > 0) {
+                return;
+            }
+            getLookControl().setLookAt(t, 10f, 20f);
+            float s = scaleK();
+            double toJaws = jaws().distanceTo(t.position().add(0, t.getBbHeight() * 0.5, 0));
+            Vec3 rel = t.position().subtract(position());
+            double flat = Math.sqrt(rel.x * rel.x + rel.z * rel.z);
+            float angle = Math.abs(Mth.wrapDegrees((float) (Mth.atan2(rel.z, rel.x) * Mth.RAD_TO_DEG) - 90f - getYRot()));
+            if (cooldown > 0) {
+                cooldown--;
+            }
+            if (cooldown <= 0) {
+                if (toJaws < T.num("bite_reach", 4.5) * s) {
+                    attack("bite");
+                    cooldown = T.ticks("attack_cooldown", 20);
+                    return;
+                }
+                if (angle < 30 && flat < T.num("slam_reach", 13) * s) {
+                    attack("slam");
+                    cooldown = T.ticks("attack_cooldown", 20) + 10;
+                    return;
+                }
+                if (angle < 95 && flat < T.num("sweep_reach", 11) * s) {
+                    attack("sweep");
+                    cooldown = T.ticks("attack_cooldown", 20);
+                    return;
+                }
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                navigation.moveTo(t, T.num("charge_speed", 1.25));
+            }
+        }
+
+        @Override
+        public void stop() {
+            navigation.stop();
+        }
+    }
+
+    /**
+     * Feeding: on carrion in the chasm, or meat thrown before it. While it feeds it ignores all but those right by it
+     * (as Shallan kept one busy with the dead from a fallen bridge).
+     */
+    final class FeedGoal extends Goal {
+        @Nullable
+        private Vec3 food;
+        @Nullable
+        private ItemEntity bait;
+        private int eating;
+
+        FeedGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (life != Life.PROWL || toppled > 0 || tickCount % 10 != 0) {
+                return false;
+            }
+            List<ItemEntity> baits = level().getEntitiesOfClass(ItemEntity.class,
+                    getBoundingBox().inflate(T.num("bait_radius", 24)), i -> i.getItem().is(Fauna.CHASMFIEND_BAIT));
+            bait = null;
+            for (ItemEntity i : baits) {
+                if (bait == null || i.distanceToSqr(Chasmfiend.this) < bait.distanceToSqr(Chasmfiend.this)) {
+                    bait = i;
+                }
+            }
+            if (bait != null) {
+                food = bait.position();
+                return true;
+            }
+            if (hunger < T.num("hunger_ticks", 9000) || getTarget() != null) {
+                return false;
+            }
+            food = nearestCarrion(T.num("carrion_radius", 40));
+            return food != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return food != null && toppled <= 0 && (getTarget() == null || feeding && getTarget().distanceTo(
+                    Chasmfiend.this) > T.num("feed_ignore", 7)) && life == Life.PROWL;
+        }
+
+        @Override
+        public void start() {
+            eating = 0;
+            feeding = true;
+            setTarget(null);
+        }
+
+        @Override
+        public void tick() {
+            if (food == null) {
+                return;
+            }
+            if (bait != null && bait.isAlive()) {
+                food = bait.position();
+            }
+            getLookControl().setLookAt(food.x, food.y, food.z);
+            if (jaws().distanceToSqr(food) > sq(3 * scaleK()) && eating == 0) {
+                if (navigation.isDone() || tickCount % 20 == 0) {
+                    navigation.moveTo(food.x, food.y, food.z, 1.0);
+                }
+                return;
+            }
+            navigation.stop();
+            if (eating % 60 == 0) {
+                rig.playAction("feed", getYRot());
+                RigBits.sound(Chasmfiend.this, Fauna.CHASMFIEND_FEED.get(), 2f, 1f);
+                for (ItemEntity i : level().getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(food))
+                        .inflate(3), i -> i.getItem().is(Fauna.CHASMFIEND_BAIT))) {
+                    i.getItem().shrink(1);
+                    if (i.getItem().isEmpty()) {
+                        i.discard();
+                    }
+                }
+            }
+            if (++eating >= T.ticks("feed_ticks", 240)) {
+                hunger = 0;
+                eatCarrionAt(food);
+                food = null;
+            }
+        }
+
+        @Override
+        public void stop() {
+            feeding = false;
+            food = null;
+            bait = null;
+        }
+    }
+
+    /** Through a highstorm in the chasms (and the flood it brings): braced and low, until it passes. */
+    final class HunkerGoal extends Goal {
+        HunkerGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return life == Life.PROWL && getTarget() == null && tickCount % 20 == 0
+                    && StormSense.storming(level(), getX(), getZ());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return getTarget() == null && StormSense.storming(level(), getX(), getZ());
+        }
+
+        @Override
+        public void tick() {
+            navigation.stop();
+            if (rig.action() == null || !"hunker".equals(rig.action())) {
+                rig.playAction("hunker", getYRot());
+            }
+        }
+
+        @Override
+        public void stop() {
+            if ("hunker".equals(rig.action())) {
+                rig.stopAction();
+            }
+        }
+    }
+
+    /**
+     * Its life: a grown one, with a highstorm due, climbs out of the chasm to a wide plateau and pupates there until
+     * the storm has passed; then it comes out bigger and climbs back down.
+     */
+    final class LifeGoal extends Goal {
+        LifeGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (life != Life.PROWL) {
+                return true;
+            }
+            if (!grownUp() || grown < T.num("mature_ticks", 48000) || getTarget() != null || toppled > 0
+                    || tickCount % 100 != 0) {
+                return false;
+            }
+            if (!StormSense.coming(level(), getX(), getZ(), T.num("pupate_lead_ticks", 9000))
+                    || StormSense.storming(level(), getX(), getZ())) {
+                return false;
+            }
+            return beginClimbUp();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return life != Life.PROWL && isAlive();
+        }
+
+        @Override
+        public void tick() {
+            switch (life) {
+                case CLIMB_UP -> climbUp();
+                case WALK_IN -> walkIn();
+                case PUPA -> pupaTick();
+                case CLIMB_DOWN -> climbDown();
+                default -> { }
+            }
+        }
+    }
+
+    /** Pupates now where it stands (commands and tests; the life goal comes here after walking in). */
+    public void pupate() {
+        life = Life.PUPA;
+        navigation.stop();
+        setNoGravity(false);
+        entityData.set(TILT, 0f);
+        rig.setHidden(true);
+        pupaSince = level().getGameTime();
+        pupaStormSeen = false;
+        var armor = getAttribute(Attributes.ARMOR);
+        armor.removeModifier(PUPA_ARMOR);
+        armor.addTransientModifier(new AttributeModifier(PUPA_ARMOR, -T.num("pupa_armor_loss", 12),
+                AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** Comes out of the chrysalis, larger, and heads back down into the chasms. */
+    public void emerge() {
+        rig.setHidden(false);
+        getAttribute(Attributes.ARMOR).removeModifier(PUPA_ARMOR);
+        double next = Math.min(T.num("max_scale", 1.3), getScale() * T.num("pupa_growth", 1.12));
+        float share = getHealth() / getMaxHealth();
+        getAttribute(Attributes.SCALE).setBaseValue(next);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats().get("max_health") * next * next);
+        setHealth(getMaxHealth() * Math.max(share, 0.8f));
+        refreshDimensions();
+        grown = 0;
+        life = Life.CLIMB_DOWN;
+        lifeGoal = null;
+        climbTicks = 0;
+        trumpet();
+    }
+
+    private void pupaTick() {
+        navigation.stop();
+        if (tickCount % 20 != 0) {
+            return;
+        }
+        if (StormSense.storming(level(), getX(), getZ())) {
+            pupaStormSeen = true;
+        }
+        long age = level().getGameTime() - pupaSince;
+        boolean after = pupaStormSeen && !StormSense.storming(level(), getX(), getZ());
+        if (age > T.num("pupa_min_ticks", 2400) && after || age > T.num("pupa_max_ticks", 96000)) {
+            emerge();
+        }
+    }
+
+    // ---- climbing: up a chasm wall to a plateau, and back down
+
+    /** Looks round for a wall it can climb to a plateau wide enough to pupate on; starts the climb if it finds one. */
+    boolean beginClimbUp() {
+        float s = scaleK();
+        double best = Double.MAX_VALUE;
+        Vec3 bestDir = null;
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a));
+            double wall = rig.wallDistance(getX(), getY() + 1.5, getZ(), d.x, d.z, 24);
+            if (Double.isNaN(wall)) {
+                continue;
+            }
+            Vec3 foot = position().add(d.scale(wall + 0.6));
+            int top = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(foot.x), Mth.floor(foot.z));
+            double climb = top - getY();
+            if (climb < 6 || climb > T.num("max_climb", 60) || !widePlateau(foot, d, top, s)) {
+                continue;
+            }
+            double score = wall + climb * 0.5;
+            if (score < best) {
+                best = score;
+                bestDir = d;
+            }
+        }
+        if (bestDir == null) {
+            return false;
+        }
+        climbDir = bestDir;
+        life = Life.CLIMB_UP;
+        climbTicks = 0;
+        return true;
+    }
+
+    /** Whether there is flat ground for its whole body beyond a wall's top (the plateau it pupates on). */
+    private boolean widePlateau(Vec3 wallFoot, Vec3 d, int top, float s) {
+        Vec3 side = new Vec3(-d.z, 0, d.x);
+        int need = (int) Math.ceil(T.num("plateau_depth", 18) * s);
+        for (int k = 3; k <= need; k += 3) {
+            for (int w = -1; w <= 1; w++) {
+                Vec3 p = wallFoot.add(d.scale(k)).add(side.scale(w * 4 * s));
+                int h = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(p.x), Mth.floor(p.z));
+                if (Math.abs(h - top) > 3) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private void faceDir(Vec3 d) {
+        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+    }
+
+    /**
+     * The climb: to the wall's foot, then straight up it, nose up with its legs on the rock; over the lip at the top
+     * it walks on.
+     */
+    private void climbUp() {
+        climbTicks++;
+        double wall = rig.wallDistance(getX(), getY() + 1, getZ(), climbDir.x, climbDir.z, 30);
+        double half = getBbWidth() / 2;
+        if (climbTicks > T.num("climb_timeout", 1200)) {
+            abortClimb();
+            return;
+        }
+        if (!isNoGravity()) { // walking to the foot of the wall
+            if (!Double.isNaN(wall) && wall > half + 0.8) {
+                Vec3 to = position().add(climbDir.scale(wall - half - 0.5));
+                if (navigation.isDone() || climbTicks % 20 == 0) {
+                    navigation.moveTo(to.x, to.y, to.z, 1.0);
+                }
+                return;
+            }
+            navigation.stop();
+            setNoGravity(true);
+            entityData.set(TILT, (float) T.num("climb_pitch", 62));
+            RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
+        }
+        faceDir(climbDir);
+        // up, pressing into the wall; away from an overhang that stops it
+        boolean blocked = verticalCollision && getDeltaMovement().y <= 0.01;
+        double speed = T.num("climb_speed", 0.12);
+        Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(0.03);
+        setDeltaMovement(push.x, speed, push.z);
+        // at the top: nothing ahead at the feet any more, so over the lip
+        boolean clear = Double.isNaN(rig.wallDistance(getX(), getY() + 0.2, getZ(), climbDir.x, climbDir.z, half + 1.5));
+        if (clear) {
+            setDeltaMovement(climbDir.x * 0.25, 0.15, climbDir.z * 0.25);
+            entityData.set(TILT, 0f);
+            setNoGravity(false);
+            life = Life.WALK_IN;
+            lifeGoal = BlockPos.containing(position().add(climbDir.scale(T.num("walk_in", 12) * scaleK())));
+            climbTicks = 0;
+        }
+    }
+
+    private void walkIn() {
+        climbTicks++;
+        if (lifeGoal == null || climbTicks > 600 || position().distanceToSqr(Vec3.atBottomCenterOf(lifeGoal)) < 9) {
+            pupate();
+            return;
+        }
+        if (navigation.isDone() || climbTicks % 20 == 0) {
+            int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lifeGoal.getX(), lifeGoal.getZ());
+            navigation.moveTo(lifeGoal.getX() + 0.5, y, lifeGoal.getZ() + 0.5, 0.9);
+        }
+    }
+
+    /** Back down: to the nearest edge with the chasm below, turn to face the plateau, and climb down backwards. */
+    private void climbDown() {
+        climbTicks++;
+        if (climbTicks > T.num("climb_timeout", 1200) * 2) {
+            abortClimb();
+            return;
+        }
+        if (lifeGoal == null) { // find the edge: the direction where the ground falls away nearest
+            double best = Double.MAX_VALUE;
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8;
+                Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a));
+                for (int k = 2; k < 40; k++) {
+                    Vec3 p = position().add(d.scale(k));
+                    int h = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(p.x), Mth.floor(p.z));
+                    if (getY() - h > 10) {
+                        if (k < best) {
+                            best = k;
+                            climbDir = d;
+                            lifeGoal = BlockPos.containing(position().add(d.scale(Math.max(0, k - getBbWidth() / 2 - 1))));
+                        }
+                        break;
+                    }
+                }
+            }
+            if (lifeGoal == null) {
+                abortClimb();
+            }
+            return;
+        }
+        if (!isNoGravity()) {
+            Vec3 edge = Vec3.atBottomCenterOf(lifeGoal);
+            if (position().multiply(1, 0, 1).distanceToSqr(edge.multiply(1, 0, 1)) > 4) {
+                if (navigation.isDone() || climbTicks % 20 == 0) {
+                    navigation.moveTo(edge.x, getY(), edge.z, 0.9);
+                }
+                return;
+            }
+            navigation.stop();
+            setNoGravity(true);
+            entityData.set(TILT, (float) T.num("climb_pitch", 62));
+        }
+        faceDir(climbDir.reverse());
+        // backwards over the edge until the feet hang over the chasm, then down along the wall
+        boolean overChasm = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(getX()),
+                Mth.floor(getZ())) < getY() - 3;
+        double speed = T.num("climb_speed", 0.12);
+        if (!overChasm) {
+            setDeltaMovement(climbDir.x * 0.12, 0, climbDir.z * 0.12);
+        } else {
+            boolean blocked = horizontalCollision;
+            Vec3 push = blocked ? climbDir.scale(0.08) : climbDir.scale(-0.02);
+            setDeltaMovement(push.x, -speed, push.z);
+            if (onGround()) {
+                setNoGravity(false);
+                entityData.set(TILT, 0f);
+                life = Life.PROWL;
+                lifeGoal = null;
+            }
+        }
+    }
+
+    private void abortClimb() {
+        setNoGravity(false);
+        entityData.set(TILT, 0f);
+        life = Life.PROWL;
+        lifeGoal = null;
+        grown = Math.max(0, grown - 12000); // tries again later
+    }
+
+    // ---------------------------------------------------------------- saving
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("Life", life.name());
+        tag.putInt("Hunger", hunger);
+        tag.putLong("Grown", grown);
+        tag.putFloat("LegDamage", legDamage);
+        tag.putLong("PupaSince", pupaSince);
+        tag.putBoolean("PupaStormSeen", pupaStormSeen);
+        tag.putDouble("ClimbX", climbDir.x);
+        tag.putDouble("ClimbZ", climbDir.z);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        try {
+            life = Life.valueOf(tag.getString("Life"));
+        } catch (IllegalArgumentException e) {
+            life = Life.PROWL;
+        }
+        hunger = tag.getInt("Hunger");
+        grown = tag.getLong("Grown");
+        legDamage = tag.getFloat("LegDamage");
+        pupaSince = tag.getLong("PupaSince");
+        pupaStormSeen = tag.getBoolean("PupaStormSeen");
+        climbDir = new Vec3(tag.getDouble("ClimbX"), 0, tag.getDouble("ClimbZ"));
+        if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN) {
+            setNoGravity(false); // a climb broken off by a reload starts again from the ground
+            life = Life.PROWL;
+        }
+        if (life == Life.PUPA) {
+            var armor = getAttribute(Attributes.ARMOR);
+            armor.removeModifier(PUPA_ARMOR);
+            armor.addTransientModifier(new AttributeModifier(PUPA_ARMOR, -T.num("pupa_armor_loss", 12),
+                    AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    // ---------------------------------------------------------------- sounds
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 300;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return pupa() ? null : random.nextInt(5) == 0 ? Fauna.CHASMFIEND_CLICK.get() : Fauna.CHASMFIEND_AMBIENT.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return Fauna.CHASMFIEND_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return Fauna.CHASMFIEND_DEATH.get();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        // footfalls come from the rig's feet (RigRenderer: sound, dust, shake)
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 4f;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return (float) (1.25 - 0.3 * getScale());
+    }
+}

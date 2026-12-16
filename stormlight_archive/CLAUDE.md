@@ -22,8 +22,8 @@ there). Never add a texture without its licence and author.
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
-| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
-| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests` |
+| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
 ## How the world works
@@ -77,6 +77,13 @@ there). Never add a texture without its licence and author.
   three times longer than the last, a hidden potential caps how far each can grow, food speeds it and crowding slows it
   within a cap, and adults and bigger drop gemhearts (tiny and small only: chulls never carry bigger). Numbers and why: the roadmap's Chull growth section. Film:
   `devscripts/growth_shots.txt`.
+- **Fauna pass** (2026-12-16, `docs/plans/roshar-fauna.md`, package `entity/fauna`, client `client/fauna`): axehounds
+  (wild packs under the biggest, flanking hunts, routs; tamed with meat, guard posts; sense highstorms and shelter),
+  chasmfiends (braced on chasm walls, part hitboxes, toppled by leg cuts, carrion, a chrysalis on a plateau before a
+  highstorm; own spawner `ChasmfiendSpawner`), skyeels (gas flight, rolling dives, crawling to a hollow to refill).
+  All API rigs made by `tools/fauna.py` (rigs, skins, sounds, numbers; run by the export); behaviour numbers in
+  `data/stormlight_archive/fauna/<name>.json` (reloadable, `FaunaTuning`), storm timing via `StormSense`. Luckspren
+  and smokespren are particles. Tests: `gametest/FaunaTests`, `FaunaRigTest`. Film: `devscripts/fauna_shots.txt`.
 - **Weather and highstorms** (2026-12-10): Roshar runs on the shared weather model (`api/docs/weather.md`) with its
   own settings (`weather/roshar.json`: 133.6 m a block, as the map is a whole globe; Kholinar at 21.45 S; trade winds
   from the east; a 500-day year with little season). Highstorms are the API's storm walls: from `origin_x` 36000 (the

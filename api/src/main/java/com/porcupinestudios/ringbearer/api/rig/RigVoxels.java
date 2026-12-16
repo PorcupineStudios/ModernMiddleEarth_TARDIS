@@ -38,9 +38,13 @@ public final class RigVoxels {
         Map<String, Integer> ids = new LinkedHashMap<>();
         List<int[]> out = new ArrayList<>();
         if (hide != null && !hide.blocks().isEmpty()) { // written by hand
-            int id = ids.computeIfAbsent(fallback, k -> ids.size());
+            ids.put(fallback, 0);
             for (List<Integer> b : hide.blocks()) {
                 if (b.size() >= 3) {
+                    // a fourth number picks from the hide's palette (a chrysalis on its foot of crem)
+                    String block = b.size() >= 4 && b.get(3) > 0 && b.get(3) <= hide.palette().size()
+                            ? hide.palette().get(b.get(3) - 1) : fallback;
+                    int id = ids.computeIfAbsent(block, k -> ids.size());
                     out.add(new int[] {b.get(0), b.get(1), b.get(2), id});
                 }
             }
