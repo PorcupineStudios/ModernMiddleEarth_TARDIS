@@ -237,6 +237,8 @@ KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 2
 # shore of the bay round (2318, 1844 px): the docks reach into the bay at the north-west, the Royal Ward's north edge
 # looks over the sea, and the city backs onto the rising ground south and east
 THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
+# Azimir's middle, from its map label (1786.4, 1685.0 px), in the Azir scrubland
+AZIMIR = (round((1786.4 - 2519.2) * 64), round((1685.0 - 1447.0) * 64))
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1181,6 +1183,24 @@ F.update({
             "inlay": state("minecraft:chiseled_quartz_block")},
         "ruined": 0.3}},
         [{"type": f"{NS}:near_point", "x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 162}]),
+    # Azimir (canon, WoR Interlude 9, OB; Coppermind: Azimir, Grand Market: a city bigger than Kholinar; the Bronze
+    # Palace, all bronze by Soulcasting down to its garden's trees, rounded bulbous buildings with spires, ringed by a
+    # wall; the Oathgate under a great bronze dome, the Grand Market, its control building a monument; patterns loved).
+    # Copper stands in for bronze; layout and sizes: our guess.
+    "azimir": feature("azimir", {"type": f"{NS}:azimir", "config": {
+        "layout": {"x": AZIMIR[0], "z": AZIMIR[1], "radius": 180, "dome": 30, "palace": 40},
+        "palette": {
+            "bronze": state("minecraft:waxed_copper_block"), "bronze_cut": state("minecraft:waxed_cut_copper"),
+            "foliage": state("minecraft:waxed_copper_grate", {"waterlogged": "false"}),
+            "spire": state("minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"}),
+            "stone": state("minecraft:smooth_sandstone"), "street": state("minecraft:cut_sandstone"),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:acacia_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "tiles": [state(f"minecraft:{c}_glazed_terracotta", {"facing": "north"}) for c in ("orange", "yellow", "light_blue", "lime", "magenta", "cyan")],
+            "canopies": [state(f"minecraft:{c}_wool") for c in ("red", "orange", "yellow", "lime", "cyan", "purple", "magenta", "light_blue")],
+            "post": state("minecraft:acacia_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "inlay": state("minecraft:chiseled_sandstone")}}},
+        [{"type": f"{NS}:near_point", "x": AZIMIR[0], "z": AZIMIR[1], "radius": 192}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1513,7 +1533,7 @@ PLAINS_FEATURES = {
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),
-    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"], F["sesemalex_dar"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"], F["sesemalex_dar"], F["azimir"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],

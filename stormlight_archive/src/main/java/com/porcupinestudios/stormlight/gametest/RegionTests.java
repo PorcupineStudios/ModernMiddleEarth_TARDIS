@@ -1402,6 +1402,64 @@ public final class RegionTests {
     }
 
     /**
+     * Azimir: a small copy with the Grand Market's bronze dome over stalls and the control building, the walled Bronze
+     * Palace of bulbs, spires and bronze trees, and houses of Azish stone with patterned tile bands.
+     */
+    @GameTest(template = "empty", batch = "regions_azimir", timeoutTicks = 400)
+    public static void azimirKeepsItsOathgateUnderADome(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 100;
+        var stone = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("azish_stone"));
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        var layout = new com.porcupinestudios.stormlight.world.AzimirFeature.Layout(centre.getX(), centre.getZ(), R, 20, 26, centre.getY());
+        var palette = new com.porcupinestudios.stormlight.world.AzimirFeature.Palette(Blocks.WAXED_COPPER_BLOCK.defaultBlockState(),
+                Blocks.WAXED_CUT_COPPER.defaultBlockState(), Blocks.WAXED_COPPER_GRATE.defaultBlockState(), Blocks.LIGHTNING_ROD.defaultBlockState(),
+                stone.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(),
+                Blocks.ACACIA_DOOR.defaultBlockState(), java.util.List.of(Blocks.ORANGE_GLAZED_TERRACOTTA.defaultBlockState()),
+                java.util.List.of(Blocks.RED_WOOL.defaultBlockState(), Blocks.CYAN_WOOL.defaultBlockState()),
+                Blocks.ACACIA_FENCE.defaultBlockState(), Blocks.CUT_SANDSTONE.defaultBlockState());
+        var config = new com.porcupinestudios.stormlight.world.AzimirFeature.Config(layout, palette);
+        var feature = new com.porcupinestudios.stormlight.world.AzimirFeature();
+        for (int cx = (centre.getX() - R - 2) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 2) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int dome = 0, spires = 0, grate = 0, canopy = 0, tiles = 0, doors = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -2, -R - 2), centre.offset(R + 2, 40, R + 2))) {
+            var s = level.getBlockState(p);
+            int dx = p.getX() - centre.getX(), dz = p.getZ() - centre.getZ();
+            if (s.is(Blocks.WAXED_COPPER_BLOCK) && Math.hypot(dx, dz) <= 21) dome++;
+            if (s.is(Blocks.LIGHTNING_ROD)) spires++;
+            if (s.is(Blocks.WAXED_COPPER_GRATE)) grate++;
+            if (s.is(Blocks.RED_WOOL) || s.is(Blocks.CYAN_WOOL)) canopy++;
+            if (s.is(Blocks.ORANGE_GLAZED_TERRACOTTA)) tiles++;
+            if (s.is(Blocks.ACACIA_DOOR)) doors++;
+        }
+        boolean oculus = level.getBlockState(centre.offset(1, 16, 1)).isAir();
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int dm = dome, sp = spires, gr = grate, ca = canopy, ti = tiles, d = doors;
+        final boolean oc = oculus;
+        helper.succeedIf(() -> {
+            helper.assertTrue(dm >= 1500, "the market's dome (" + dm + ")");
+            helper.assertTrue(oc, "an oculus at the crown");
+            helper.assertTrue(sp >= 8, "spires on the market and the palace's bulbs (" + sp + ")");
+            helper.assertTrue(gr >= 100, "bronze trees (" + gr + ")");
+            helper.assertTrue(ca >= 40, "stall canopies (" + ca + ")");
+            helper.assertTrue(ti >= 200, "patterned tile bands (" + ti + ")");
+            helper.assertTrue(d >= 40, "house doors (" + d + ")");
+        });
+    }
+
+    /**
      * Thaylen City: a small copy with marble terraces climbing east to the Royal Ward, the wall and ruined docks west,
      * ten domed temples with braziers, the Oathgate platform, timber houses, some fallen in.
      */
