@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Crustspine (canon, Words of Radiance: Shallan's sketches in the southern Frostlands; docs/plans/roshar-regions/frostlands.md):
+ * Crustspine (canon, Words of Radiance ch. 13: seen from a wagon in the southern Frostlands; docs/plans/roshar-regions/frostlands.md):
  * a shrub of brittle, twisted branches that look like sandstone, tall enough to reach from a wagon seat, each branch
- * tipped with tiny green leaves that pull back into the stalk when something comes near. Ours: a stalk two to four
+ * tipped with tiny green leaves that pull back into the stalk (what makes them pull in is our guess: something coming near). Ours: a stalk two to four
  * blocks high, one block per segment stacked on the one below; its leaves draw in like the other plants that pull in
  * ({@link RetractingPlantBlock#DRAWN}, set only on the client by {@code client/StonegrassMotion}). It is brittle: something
  * running or riding through it (faster than {@code crustspine_snap_speed} blocks a tick, in
