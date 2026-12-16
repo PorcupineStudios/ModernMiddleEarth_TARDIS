@@ -544,6 +544,8 @@ F.update({
 SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("minecraft:pig", 6, 2, 4),
                 ("minecraft:sheep", 16, 3, 6), ("minecraft:cow", 5, 2, 4)]
 CREATURES["shinovar"] = SHIN_ANIMALS
+# Marat's disc creatures (canon, Coppermind: Marat) graze the grain: entity/MaratDisc, block/MaratPolypBlock
+CREATURES["marat_steppe"] = CREATURES["marat_steppe"] + [(f"{NS}:marat_disc", 10, 2, 4)]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -799,7 +801,7 @@ MISTED_LOOK = {"sky": (150, 166, 186), "fog": (214, 218, 222), "grass": (104, 14
 # grass steppe like the brown grass of northern Tashikk next door, a foot or two high (Edgedancer), here brushgrass in
 # long swathes, with low tuff tors. Canon (Oathbringer 106, per Coppermind): a wheat-like grain grows from burrows in
 # Marat, eaten by disc-shaped clawed creatures whose seed-filled droppings, left to the east, sprout polyps that carry
-# the grain back west. Here: fields of marat_grain (the creatures and polyps are not built yet).
+# the grain back west. Here: fields of marat_grain, disc creatures (entity/MaratDisc) and polyps (block/MaratPolypBlock).
 F.update({
     "hexi_ripples": feature("hexi_ripples", {"type": f"{NS}:ripple_field", "config": {
         "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_highlands", "spacing": 2, "gap_chance": 0.2}},
@@ -1813,6 +1815,8 @@ RAMPS = {
     "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
+    "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
     "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
     "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
     "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
@@ -2037,6 +2041,7 @@ THIRD_PARTY = {
     "truthberries": (PPCE, "sweet_berries", dict(ramp="truthberry", contrast=1.2), "texture"),
     "truthberry_sprig": (PPCE, "dead_bush", dict(ramp="truthberry", contrast=1.1), "texture"),
     "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
+    "marat_polyp": (PPCE, "bubble_coral", dict(ramp="marat_polyp", contrast=1.1), "cross"),
     "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
     "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
@@ -2173,6 +2178,18 @@ _lg_rgb[16, 1] = (180, 176, 140)
 Image.fromarray(np.concatenate([np.clip(_lg_rgb, 0, 255), np.full(_lg.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "lurg.png"))
 credits.append(f"| `{NS}:lurg` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# Marat discs (client/MaratDiscModel, 32x32): Pixel Perfection CE's horn coral block, pixels shuffled, ramped to a dusty
+# ochre shell; the top plates (v 0-24 tops) a little lighter in rings, the claws and legs darker
+_md = np.array(Image.open(os.path.join(TP, PPCE, "horn_coral_block.png")).convert("RGBA"))
+_md = np.tile(_md, (2, 2, 1))[:32, :32]
+_md = np.random.default_rng(11).permutation(_md.reshape(-1, 4)).reshape(_md.shape)
+_md_rgb = _ramp(_md[..., :3].astype(float), np.full(_md.shape[:2], 255.0), "marat_disc", 1.2)
+_md_rgb[18:24, 0:20] = _md_rgb[18:24, 0:20] * 1.12          # the dome, sun-bleached
+_md_rgb[24:28, 20:32] = _md_rgb[24:28, 20:32] * 0.55        # claws and legs
+Image.fromarray(np.concatenate([np.clip(_md_rgb, 0, 255), np.full(_md.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "marat_disc.png"))
+credits.append(f"| `{NS}:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
@@ -2856,6 +2873,11 @@ write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:
 _small = "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py."
 write(os.path.join(DATA, "creature", "cremling.json"), {"_comment": _small, "max_health": 2.0, "movement_speed": 0.3,
       "panic_speed": 1.6, "flee_distance": 5.0, "wander_speed": 0.9})
+write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + " Disc creatures eat Marat grain "
+      "(a search radius, one try in hunger_interval ticks while not digesting) and leave a polyp digest_ticks later; "
+      "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
+      "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
+      "east_bias": 0.6})
 write(os.path.join(DATA, "creature", "lurg.json"), {"_comment": _small, "max_health": 3.0, "movement_speed": 0.25,
       "panic_speed": 1.5, "flee_distance": 4.0, "hop_interval": 6})
 # big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
@@ -2876,6 +2898,8 @@ lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.marat_disc": "Marat Disc", f"item.{NS}.marat_disc_spawn_egg": "Marat Disc Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))

@@ -297,6 +297,10 @@ public final class SAContent {
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.CROP).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Marat polyps: grow from the seeds disc creatures leave to the east and creep back west to become grain (canon). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.MaratPolypBlock> MARAT_POLYP = BLOCKS.registerBlock("marat_polyp", com.porcupinestudios.stormlight.block.MaratPolypBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.SLIME_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
     /** The central highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith trees (canon). */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STUMPWEIGHT_LOG =
             BLOCKS.registerBlock("stumpweight_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
@@ -485,6 +489,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(THISTLE_LEAVES);
         ITEMS.registerSimpleBlockItem(BRUSHGRASS);
         ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
+        ITEMS.registerSimpleBlockItem(MARAT_POLYP);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LOG);
         ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LEAVES);
         ITEMS.registerSimpleBlockItem(SCALESPRAY_LOG);
