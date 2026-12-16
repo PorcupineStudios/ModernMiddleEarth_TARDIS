@@ -28,7 +28,7 @@ not changed here.
 Glass ferns are a new block, `glassfern`: pale cyan, glassy, faintly glowing, and shattering like glass.
 
 ## Not built yet
-- Plants that shatter when walked through.
+- Plants that shatter when walked through: built in a second pass below.
 - Red trees with mineral branch tips.
 - The forests near the Thaylenah Oathgate and Lasting Integrity.
 - Mountains for the Nexus of Transition.
@@ -44,3 +44,5 @@ trees. The screenshot of the jungle was taken before that move. The icy frosted 
 The canon review noted that many of Shadesmar's ferns are black and some are bright colours that blend like stained
 glass (Coppermind, through search). Glass fern patches are now mostly black (`glassfern_black`), with pale cyan
 (`glassfern`) and a few rose and amber ferns among them. The coloured ferns glow faintly; the black ones don't.
+
+- Second pass (claude/roshar-pass2-shatter): the glass ferns (all four colours) shatter when a creature walks through them. They break with a crash of glass and leave a low stub of shards, which grows back over about 20 minutes (`shatter_regrow_chance` in the new `stormlight/plants.json`). Sneaking through spares them (`shatter_spare_sneaking`). The regrowth and the sneaking are our guesses. Checked by a GameTest, with no screenshot yet.

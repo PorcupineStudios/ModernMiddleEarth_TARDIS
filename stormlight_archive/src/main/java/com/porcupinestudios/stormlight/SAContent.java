@@ -358,17 +358,17 @@ public final class SAContent {
     public static final DeferredBlock<UnderwaterPlantBlock> SEA_FROND = BLOCKS.registerBlock("sea_frond", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.TERRACOTTA_BROWN));
     /** Shadesmar (docs/plans/roshar-regions/shadesmar.md): glass ferns, brittle plants of glass (canon: Shadesmar's glassy flora). */
-    public static final DeferredBlock<RockPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
     /** More of Shadesmar's ferns (canon: many are black, some bright and blending like stained glass). */
-    public static final DeferredBlock<RockPlantBlock> GLASSFERN_BLACK = BLOCKS.registerBlock("glassfern_black", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_BLACK = BLOCKS.registerBlock("glassfern_black", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<RockPlantBlock> GLASSFERN_ROSE = BLOCKS.registerBlock("glassfern_rose", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_ROSE = BLOCKS.registerBlock("glassfern_rose", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
-    public static final DeferredBlock<RockPlantBlock> GLASSFERN_AMBER = BLOCKS.registerBlock("glassfern_amber", RockPlantBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_AMBER = BLOCKS.registerBlock("glassfern_amber", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
                     .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
     /** Lee vines and brittles (docs/plans/roshar-regions/makabak.md): canon, vines on a wall's lee side, brittles on its storm side. */

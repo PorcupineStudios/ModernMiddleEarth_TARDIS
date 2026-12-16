@@ -2177,6 +2177,16 @@ state("hingetree_foot", {"": {"model": f"{NS}:block/hingetree_foot"}})
 lang[f"block.{NS}.hingetree_foot"] = "Hinge Tree Foot"
 write(os.path.join(DATA, "loot_table", "blocks", "hingetree_foot.json"), {"type": "minecraft:block", "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:hingetree_log"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# Shadesmar's glass ferns shatter when walked through (block/ShatteringPlantBlock): the stub left is a low cross of
+# the fern's own stems, the bottom of its texture
+for name in ("glassfern", "glassfern_black", "glassfern_rose", "glassfern_amber"):
+    h = 3
+    model(f"{name}_shattered", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}, f2: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([3, 0, 8], [13, h, 8], "north", "south"), ([8, 0, 3], [8, h, 13], "west", "east"))]})
+    state(name, {"shattered=false": {"model": f"{NS}:block/{name}"}, "shattered=true": {"model": f"{NS}:block/{name}_shattered"}})
 # plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
 RETRACTING = ("fingermoss", "frillbloom", "knobweed")
 for name in RETRACTING:

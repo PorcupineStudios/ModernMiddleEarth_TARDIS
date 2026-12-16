@@ -1,0 +1,5 @@
+{
+  "_comment": "How plants behave in play (weather/PlantSettings). Shadesmar's glass ferns shatter when walked through and grow back: the chance per random tick (about once a minute per plant at randomTickSpeed 3) that a stub regrows, and whether sneaking through spares them.",
+  "shatter_regrow_chance": 0.05,
+  "shatter_spare_sneaking": true
+}

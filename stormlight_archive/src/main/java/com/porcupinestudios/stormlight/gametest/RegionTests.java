@@ -780,4 +780,32 @@ public final class RegionTests {
             helper.assertTrue(fw >= 6, "a breakwall (" + fw + ")");
         });
     }
+
+    /** Shadesmar's glass ferns shatter to a stub when something walks through, and grow back. */
+    @GameTest(template = "empty", batch = "regions_shatter", timeoutTicks = 200)
+    public static void glassfernsShatterWhenWalkedThrough(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos fern = ground.above();
+        level.setBlock(ground, Blocks.OBSIDIAN.defaultBlockState(), 2);
+        level.setBlock(fern, SAContent.GLASSFERN.get().defaultBlockState(), 2);
+        var s = level.getBlockState(fern);
+        s.entityInside(level, fern, withMotion(net.minecraft.world.entity.EntityType.PIG.create(level), fern));
+        var after = level.getBlockState(fern);
+        helper.assertTrue(after.is(SAContent.GLASSFERN.get()) && after.getValue(com.porcupinestudios.stormlight.block.ShatteringPlantBlock.SHATTERED),
+                "the fern didn't shatter: " + after);
+        helper.assertTrue(after.isRandomlyTicking(), "the stub never grows back");
+        for (int i = 0; i < 400 && level.getBlockState(fern).getValue(com.porcupinestudios.stormlight.block.ShatteringPlantBlock.SHATTERED); i++) {
+            level.getBlockState(fern).randomTick(level, fern, level.random);
+        }
+        helper.assertFalse(level.getBlockState(fern).getValue(com.porcupinestudios.stormlight.block.ShatteringPlantBlock.SHATTERED),
+                "the stub didn't grow back");
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.entity.Entity withMotion(net.minecraft.world.entity.Entity e, BlockPos at) {
+        e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        e.setDeltaMovement(0.2, 0, 0);
+        return e;
+    }
 }
