@@ -1000,4 +1000,42 @@ public final class RegionTests {
             helper.assertTrue(e > 8 && w == 0, "a windbreak on the east only (" + e + " east, " + w + " west)");
         });
     }
+
+    /** The Purelake: a village of cottages stood in the water, floors flooded, with a raised table, traps and rafts. */
+    @GameTest(template = "empty", batch = "regions_purelake_village", timeoutTicks = 200)
+    public static void purelakeCottagesHaveFloodedFloors(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -2, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 1, 24))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 2, -24), centre.offset(24, 8, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        place(level, "purelake_villages", centre.offset(0, 2, 0), 4242);
+        int walls = 0, floodedInside = 0, tables = 0, stakes = 0, rafts = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 5, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("lakebed_stone")))) walls++;
+            if (s.is(Blocks.MANGROVE_SLAB)) tables++;
+            if (s.is(Blocks.MANGROVE_FENCE) && s.getValue(net.minecraft.world.level.block.FenceBlock.WATERLOGGED)) stakes++;
+            if (s.is(Blocks.OAK_SLAB)) rafts++;
+            // water on the floor under a roof: a flooded cottage floor
+            if (p.getY() == centre.getY() + 1 && s.is(Blocks.WATER) && level.getBlockState(p.above(3)).is(Blocks.SPRUCE_SLAB)) {
+                floodedInside++;
+            }
+        }
+        final int w = walls, f = floodedInside, t = tables, st = stakes, r = rafts;
+        helper.succeedIf(() -> {
+            helper.assertTrue(w >= 40, "cottage walls (" + w + ")");
+            helper.assertTrue(f >= 9, "flooded floors under roofs (" + f + ")");
+            helper.assertTrue(t >= 3, "raised tables (" + t + ")");
+            helper.assertTrue(st >= 8, "fish trap stakes and table legs (" + st + ")");
+            helper.assertTrue(r >= 3, "rafts (" + r + ")");
+        });
+    }
 }

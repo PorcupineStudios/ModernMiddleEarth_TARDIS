@@ -963,6 +963,19 @@ F.update({
         "rug": state("minecraft:light_gray_carpet"), "radius": 8}},
         [{"type": "minecraft:rarity_filter", "chance": 60}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Purelaker villages (canon, TWoK Interlude 1: cottage floors low enough that the lake covers them; rafts pushed
+    # into crevices in storms; the rest is our guess): low cottages of lakebed stone on gnarlroot posts, flat roofed,
+    # doors west, stood in the water; a table raised on a post inside; fish traps of stakes; rafts moored by the doors
+    "purelake_villages": feature("purelake_villages", {"type": f"{NS}:purelake_village", "config": {
+        "wall": state(f"{NS}:lakebed_stone"), "post": state(f"{NS}:gnarlroot_log", {"axis": "y"}),
+        "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "table_leg": state("minecraft:mangrove_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "true"}),
+        "table_top": state("minecraft:mangrove_slab", {"type": "bottom", "waterlogged": "false"}),
+        "stake": state("minecraft:mangrove_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "true"}),
+        "raft": state("minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"}),
+        "min_houses": 3, "max_houses": 5, "radius": 14, "traps": 3, "rafts": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 70}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1301,7 +1314,8 @@ PLAINS_FEATURES = {
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)
     "purelake": steps(local=[F["drainholes"], F["lake_outcrops"]],
-                      veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"]]),
+                      veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
+                           F["purelake_villages"]]),
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
                            F["wild_strawberries"]]),
