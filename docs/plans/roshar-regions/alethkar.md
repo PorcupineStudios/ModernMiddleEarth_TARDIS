@@ -41,8 +41,8 @@ prickletac). Unclaimed Hills: the same thinner, and loose snarlbrush scrub.
 Lavis polyp fields and wild polyps; lurgs (fist-sized, six-legged, brown-green and slimy, living in silk cocoons in rock
 crevices); knobweed (TWoK 23) and longroot (in stone cracks where storm water pools, TWoK 37); markel leaves opening and
 closing and snarlbrush greening when wet (built in a second pass below); Kholinar's windblades (curving fins of rock with red, white, yellow and orange
-strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns (built in a second pass below; Kholinar
-itself and war camps are still open); hills (terrain stays flat).
+strata, WoR interludes; built in a second pass below) and its carved ornamental shalebark; Alethi towns and Kholinar (built in second passes
+below; war camps are still open); hills (terrain stays flat).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Alethkar, Hearthstone, Unclaimed Hills, Flora of Roshar, Lurg, Lavis Polyp, Kholinar,
@@ -78,3 +78,27 @@ the alethkar biome (rarity 160).
   stone, the ring shape of the breakwall and the gates; the town is flat, where Hearthstone climbs a hillside.
 - Test: `RegionTests.alethiTownsTurnTheirBacksToTheStorm` (glazed west fronts, blind east backs, commonwater, roofs,
   doors, a breakwall taller on the storm side).
+
+## Second pass (claude/roshar-pass2-kholinar)
+Kholinar itself, at world 0, 0, as one city-scale feature (`stormlight_archive:kholinar`, `world/KholinarFeature`):
+each chunk builds its own columns from one pure plan, so the city is whole however the chunks generate.
+- Canon (paraphrased; TWoK 46 and 60, WoR Interlude 12, Oathbringer 1, 61, 62 and 78): the city trusts in enormous
+  walls rather than hiding from the storms; it is built among windblades, huge curving spines of rock banded red,
+  white, yellow and orange that rise and fall like leaping fish and cut through the city; the ground looks scooped out
+  by a finger, and cuts into it show those strata; stone buildings with wedge roofs pointing toward the Origin, with
+  ornamental shalebark carved round their bases; the palace, whose eastern wing once burned; the Oathgate platform
+  beside the palace.
+- Built: a ring wall 200 blocks out (polished andesite, 6 thick, 20 high, crenellated) with four gates and paved
+  avenues to them; nine long windblades that curve through the city, leap and dip along their length (gaps where they
+  dip), thick at the foot, a curling blade at the crest, banded in terracotta strata; four scooped districts dug 5
+  below the city, stepped at the rim, their cut faces banded the same way; rows of wedge houses on a lot grid (some two
+  storeys, some lots left as squares) with carved shalebark fans at their feet; the palace on a smooth stone plinth
+  with steps from the west, a tall wedge-roofed hall and a flat eastern wing behind it; the Oathgate platform north
+  of the palace, a raised round dais with a tenfold inlay, a small control building and a ramp.
+- Guesses: the layout (palace in the north-east quarter, Oathgate north of it), the wall's size and stone, the number
+  and paths of the windblades, the bowls, the house grid. The land stays flat: the city is levelled to the height at
+  its centre and the bowls are only dug a few blocks in. The countryside's small windblades no longer stand inside
+  the wall (`near_point` gained `exclude`).
+- Not built: the palace's inside, the monastery quarter, the Cult of Moments, the city's river crossing.
+- Test: `RegionTests.kholinarTrustsInItsWalls` (a 90-block copy: wall, gate, banded blades and cuts, palace, inlay,
+  houses; it clears itself away after, since it reaches other tests' plots).

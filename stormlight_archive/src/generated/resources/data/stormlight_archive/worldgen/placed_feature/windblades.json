@@ -10,7 +10,8 @@
       "x": 0,
       "z": 0,
       "radius": 550,
-      "fade": 400
+      "fade": 400,
+      "exclude": 215
     },
     {
       "type": "minecraft:heightmap",

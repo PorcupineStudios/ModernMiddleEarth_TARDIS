@@ -1,0 +1,116 @@
+{
+  "type": "stormlight_archive:kholinar",
+  "config": {
+    "layout": {
+      "x": 0,
+      "z": 0,
+      "radius": 200,
+      "wall_thickness": 6,
+      "wall_height": 20,
+      "gate": 8,
+      "fins": 9,
+      "fin_height": 36,
+      "fin_length": 150,
+      "bowls": 4,
+      "bowl_depth": 5
+    },
+    "palette": {
+      "wall": {
+        "Name": "minecraft:polished_andesite"
+      },
+      "house": {
+        "Name": "minecraft:stone_bricks"
+      },
+      "corner": {
+        "Name": "stormlight_archive:hardened_crem"
+      },
+      "roof": {
+        "Name": "minecraft:dark_oak_stairs",
+        "Properties": {
+          "facing": "west",
+          "half": "bottom",
+          "shape": "straight",
+          "waterlogged": "false"
+        }
+      },
+      "roof_fill": {
+        "Name": "minecraft:dark_oak_planks"
+      },
+      "window": {
+        "Name": "minecraft:glass_pane",
+        "Properties": {
+          "east": "false",
+          "west": "false",
+          "north": "false",
+          "south": "false",
+          "waterlogged": "false"
+        }
+      },
+      "door": {
+        "Name": "minecraft:dark_oak_door",
+        "Properties": {
+          "facing": "east",
+          "half": "lower",
+          "hinge": "left",
+          "open": "false",
+          "powered": "false"
+        }
+      },
+      "street": {
+        "Name": "minecraft:polished_andesite"
+      },
+      "plinth": {
+        "Name": "minecraft:smooth_stone"
+      },
+      "palace": {
+        "Name": "minecraft:mud_bricks"
+      },
+      "oathgate": {
+        "Name": "minecraft:stone_bricks"
+      },
+      "inlay": {
+        "Name": "minecraft:chiseled_stone_bricks"
+      },
+      "strata": [
+        {
+          "Name": "minecraft:terracotta"
+        },
+        {
+          "Name": "minecraft:white_terracotta"
+        },
+        {
+          "Name": "minecraft:red_terracotta"
+        },
+        {
+          "Name": "minecraft:light_gray_terracotta"
+        },
+        {
+          "Name": "minecraft:yellow_terracotta"
+        },
+        {
+          "Name": "minecraft:terracotta"
+        },
+        {
+          "Name": "minecraft:white_terracotta"
+        },
+        {
+          "Name": "minecraft:orange_terracotta"
+        }
+      ],
+      "shalebark": [
+        {
+          "Name": "stormlight_archive:shalebark_fan_rose"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_gold"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_blue"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_ember"
+        }
+      ]
+    }
+  }
+}

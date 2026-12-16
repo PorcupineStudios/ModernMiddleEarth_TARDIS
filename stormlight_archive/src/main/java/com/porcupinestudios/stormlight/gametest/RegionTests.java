@@ -1402,6 +1402,75 @@ public final class RegionTests {
     }
 
     /**
+     * Kholinar: a small copy of the capital with its great wall and gates, windblades banded in bright strata,
+     * scooped districts, the palace on its plinth, the Oathgate platform, and rows of wedge houses.
+     */
+    @GameTest(template = "empty", batch = "regions_kholinar", timeoutTicks = 400)
+    public static void kholinarTrustsInItsWalls(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 90;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, -1, R + 4))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, 0, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var layout = new com.porcupinestudios.stormlight.world.KholinarFeature.Layout(centre.getX(), centre.getZ(), R, 5, 16, 8,
+                3, 22, 70, 2, 4, centre.getY());
+        var strata = java.util.List.of(Blocks.TERRACOTTA.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState(),
+                Blocks.YELLOW_TERRACOTTA.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState());
+        var palette = new com.porcupinestudios.stormlight.world.KholinarFeature.Palette(Blocks.POLISHED_ANDESITE.defaultBlockState(),
+                Blocks.STONE_BRICKS.defaultBlockState(), SAContent.HARDENED_CREM.get().defaultBlockState(),
+                Blocks.DARK_OAK_STAIRS.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(),
+                Blocks.GLASS_PANE.defaultBlockState(), Blocks.DARK_OAK_DOOR.defaultBlockState(),
+                Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
+                Blocks.QUARTZ_BRICKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(),
+                Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), strata, java.util.List.of());
+        var config = new com.porcupinestudios.stormlight.world.KholinarFeature.Config(layout, palette);
+        var feature = new com.porcupinestudios.stormlight.world.KholinarFeature();
+        for (int cx = (centre.getX() - R - 2) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 2) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+            }
+        }
+        int wallHigh = 0, gateOpen = 0, terracotta = 0, finHigh = 0, palace = 0, inlay = 0, doors = 0, panes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -8, -R - 2), centre.offset(R + 2, 40, R + 2))) {
+            var s = level.getBlockState(p);
+            int dy = p.getY() - centre.getY();
+            if (s.is(Blocks.POLISHED_ANDESITE) && dy >= 12) wallHigh++;
+            if (s.is(net.minecraft.tags.BlockTags.TERRACOTTA)) {
+                terracotta++;
+                if (dy >= 10) finHigh++;
+            }
+            if (s.is(Blocks.QUARTZ_BRICKS)) palace++;
+            if (s.is(Blocks.CHISELED_STONE_BRICKS)) inlay++;
+            if (s.is(Blocks.DARK_OAK_DOOR)) doors++;
+            if (s.is(Blocks.GLASS_PANE)) panes++;
+        }
+        for (int y = 0; y < 10; y++) {
+            if (level.getBlockState(centre.offset(0, y, -R + 2)).isAir()) gateOpen++;
+        }
+        // the copy is big enough to reach the next batches' plots: clear it away again
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 4, -10, -R - 4), centre.offset(R + 4, 40, R + 4))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        final int wh = wallHigh, go = gateOpen, te = terracotta, fh = finHigh, pa = palace, in = inlay, d = doors, pn = panes;
+        helper.succeedIf(() -> {
+            helper.assertTrue(wh >= 2000, "a great wall (" + wh + " blocks high up)");
+            helper.assertTrue(go == 10, "an open gate (" + go + ")");
+            helper.assertTrue(te >= 1500 && fh >= 30, "banded windblades and cuts (" + te + ", " + fh + " high up)");
+            helper.assertTrue(pa >= 800, "the palace (" + pa + ")");
+            helper.assertTrue(in >= 60, "the Oathgate's inlay (" + in + ")");
+            helper.assertTrue(d >= 40, "house doors (" + d + ")");
+            helper.assertTrue(pn >= 300, "glazed fronts (" + pn + ")");
+        });
+    }
+
+    /**
      * Alethkar: a town of wedge houses (west fronts glazed, east backs blind), a commonwater cut in the middle, a
      * breakwall taller on the storm side, a manor; plenty of lots inside the wall.
      */

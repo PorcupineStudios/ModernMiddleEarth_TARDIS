@@ -1,0 +1,26 @@
+# Kholinar (docs/plans/roshar-regions/alethkar.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 0 220 0
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 900
+/execute positioned -170 100 170 positioned over world_surface run tp @s ~ ~70 ~ 225 25
+wait 400
+shot pass2_kholinar
+/execute positioned 0 100 0 positioned over world_surface run tp @s ~ ~120 ~ 0 90
+wait 300
+shot pass2_kholinar_plan
+/execute positioned 0 100 0 positioned over world_surface run tp @s ~ ~25 ~ 210 20
+wait 300
+shot pass2_kholinar_palace
+/execute positioned 0 100 232 positioned over world_surface run tp @s ~ ~10 ~ 180 8
+wait 300
+wait 300
+shot pass2_kholinar_wall
+/execute positioned -60 100 60 positioned over world_surface run tp @s ~ ~3 ~ 200 5
+wait 300
+shot pass2_kholinar_street
+quit

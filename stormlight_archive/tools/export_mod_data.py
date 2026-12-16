@@ -230,6 +230,9 @@ YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
 # Vedenar's middle, from its map label (2286.8, 1696.8 px), on Jah Keved's south coast
 VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
 # Akinah: the map has no small northern Aimian isle, so it sits near the northern shore of the main island
+# Kholinar sits at world 0, 0 (the map's origin); its windblades' bands also line its scooped districts
+KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 6, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
+            "fin_length": 150, "bowls": 4, "bowl_depth": 5}
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -412,6 +415,9 @@ under_ceiling = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "mi
                             "allowed_search_condition": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}},
                            {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
 CREM_LAYERS = weighted([(state(f"{NS}:crem_layer", {"layers": str(n)}), w) for n, w in ((1, 6), (2, 4), (3, 3), (4, 2), (6, 1))])
+KHOLINAR_STRATA = [state(f"minecraft:{c}") for c in ("terracotta", "white_terracotta", "red_terracotta", "light_gray_terracotta",
+                                                    "yellow_terracotta", "terracotta", "white_terracotta", "orange_terracotta")]
+
 F = {
     "rockbuds_sparse": feature("rockbuds_sparse", patch(simple(ROCKBUD), 6, 6, ROCKBUD), on_surface(1)),
     **{n: feature(n, patch(simple(STONEGRASS), 32, 4, STONEGRASS), on_surface(k)) for _, n, k in STONEGRASS_TIERS},
@@ -956,10 +962,10 @@ F.update({
     # Kholinar's windblades (canon: huge curving fins of rock through the city, sides lined with red, white, yellow and
     # orange strata, rising and falling like leaping fish; WoR interlude 12). Vanilla terracottas carry the strata.
     "windblades": feature("windblades", {"type": f"{NS}:windblade", "config": {
-        "strata": [state(f"minecraft:{c}") for c in ("terracotta", "white_terracotta", "red_terracotta", "light_gray_terracotta",
-                                                     "yellow_terracotta", "terracotta", "white_terracotta", "orange_terracotta")],
+        "strata": KHOLINAR_STRATA,
         "min_length": 26, "max_length": 40, "min_height": 12, "max_height": 24}},
-        [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 550, "fade": 400},
+        [{"type": "minecraft:rarity_filter", "chance": 6},
+         {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 550, "fade": 400, "exclude": KHOLINAR["radius"] + 15},
          {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     # lavis farms (canon: lavis is a labour-heavy grain crop grown in polyp fields that feed towns like Hearthstone and
     # their princes' armies; seeds set in crem paste): rows on beds of dried crem, a breakwall on the stormward side
@@ -1134,6 +1140,23 @@ F.update({
         "empty": 0.12, "ruined": 0.15}},
         [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Kholinar (canon, TWoK 46/60, WoR Interlude 12, OB 1/61/62/78: enormous walls trusted against the storms; windblades,
+    # huge banded spines of rock leaping like fish through the city; ground scooped as by a finger, its cuts showing red,
+    # white, yellow and orange strata; wedge roofs pointing at the Origin with carved ornamental shalebark round their
+    # feet; the palace, its eastern wing once burned; the Oathgate platform beside it). Layout and blocks: our guess.
+    "kholinar": feature("kholinar", {"type": f"{NS}:kholinar", "config": {
+        "layout": KHOLINAR,
+        "palette": {
+            "wall": state("minecraft:polished_andesite"), "house": state("minecraft:stone_bricks"), "corner": state(f"{NS}:hardened_crem"),
+            "roof": state("minecraft:dark_oak_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+            "roof_fill": state("minecraft:dark_oak_planks"),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:dark_oak_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "street": state("minecraft:polished_andesite"), "plinth": state("minecraft:smooth_stone"),
+            "palace": state("minecraft:mud_bricks"), "oathgate": state("minecraft:stone_bricks"),
+            "inlay": state("minecraft:chiseled_stone_bricks"), "strata": KHOLINAR_STRATA,
+            "shalebark": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")]}}},
+        [{"type": f"{NS}:near_point", "x": KHOLINAR["x"], "z": KHOLINAR["z"], "radius": KHOLINAR["radius"] + 12}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1445,7 +1468,7 @@ PLAINS_FEATURES = {
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
-                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"]]),
+                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"], F["kholinar"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
