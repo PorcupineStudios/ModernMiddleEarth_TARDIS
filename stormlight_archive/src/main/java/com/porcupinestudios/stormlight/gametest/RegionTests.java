@@ -1128,7 +1128,7 @@ public final class RegionTests {
         var config = new com.porcupinestudios.stormlight.world.YeddawFeature.Config(centre.getX(), centre.getZ(), R, 5, 12, 5,
                 Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CHISELED_SANDSTONE.defaultBlockState(),
                 Blocks.SANDSTONE_STAIRS.defaultBlockState(), SAContent.LEE_VINES.get().defaultBlockState(),
-                SAContent.ROCKBUD.get().defaultBlockState(),
+                SAContent.ROCKBUD.get().defaultBlockState(), SAContent.BRITTLES.get().defaultBlockState(),
                 java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState()));
         var feature = new com.porcupinestudios.stormlight.world.YeddawFeature();
         for (int cx = (centre.getX() - R) >> 4; cx <= (centre.getX() + R) >> 4; cx++) {

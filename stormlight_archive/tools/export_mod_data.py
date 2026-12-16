@@ -997,9 +997,9 @@ F.update({
     # doors up steps; farms between the trenches; vines on lee walls). At the map's label (1747.4, 1690.5 px).
     "yeddaw": feature("yeddaw", {"type": f"{NS}:yeddaw", "config": {
         "x": YEDDAW[0], "z": YEDDAW[1], "radius": 150, "depth": 7, "spacing": 22, "spokes": 7,
-        "floor": state("minecraft:smooth_sandstone"), "indicium": state(f"{NS}:azish_stone_bricks"),
+        "floor": state("minecraft:smooth_sandstone"), "indicium": state(f"{NS}:azish_stone"),
         "step": state("minecraft:sandstone_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
-        "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"),
+        "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"), "brittle": state(f"{NS}:brittles", {"waterlogged": "false"}),
         "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")]}},
         [{"type": f"{NS}:near_point", "x": YEDDAW[0], "z": YEDDAW[1], "radius": 172}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},

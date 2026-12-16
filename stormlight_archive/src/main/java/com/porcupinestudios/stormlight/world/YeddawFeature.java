@@ -28,7 +28,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  */
 public class YeddawFeature extends Feature<YeddawFeature.Config> {
     public record Config(int x, int z, int radius, int depth, int spacing, int spokes, BlockState floor,
-                         BlockState indicium, BlockState step, BlockState vine, BlockState crop, List<BlockState> paints)
+                         BlockState indicium, BlockState step, BlockState vine, BlockState crop, BlockState brittle,
+                         List<BlockState> paints)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
@@ -42,6 +43,7 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
                 BlockState.CODEC.fieldOf("step").forGetter(Config::step),
                 BlockState.CODEC.fieldOf("vine").forGetter(Config::vine),
                 BlockState.CODEC.fieldOf("crop").forGetter(Config::crop),
+                BlockState.CODEC.fieldOf("brittle").forGetter(Config::brittle),
                 BlockState.CODEC.listOf().fieldOf("paints").forGetter(Config::paints)).apply(i, Config::new));
     }
 
@@ -138,15 +140,25 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
                 level.setBlock(m.set(x, y, z), paint, 2);
             }
             long h = hash(x * 73856093L ^ z * 19349663L, 2) < 0.12 ? 1 : 0;
-            if (h == 1 && top >= floor + 4) {           // a door up a step, bored into the rock
-                level.setBlock(m.set(x, floor + 2, z), Blocks.AIR.defaultBlockState(), 2);
+            if (h == 1 && top >= floor + 5) {
+                // a door raised up steps cut in the stone (canon: three or four steps up, against the runoff): the
+                // doorway two up, two steps out into the trench, a third at the sill
                 level.setBlock(m.set(x, floor + 3, z), Blocks.AIR.defaultBlockState(), 2);
+                level.setBlock(m.set(x, floor + 4, z), Blocks.AIR.defaultBlockState(), 2);
                 BlockState step = c.step().hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                         ? c.step().setValue(BlockStateProperties.HORIZONTAL_FACING, d.getOpposite()) : c.step();
-                level.setBlock(m.set(nx, floor + 1, nz), step, 2);
+                level.setBlock(m.set(x, floor + 2, z), step, 2);
                 level.setBlock(m.set(x, floor + 1, z), c.floor(), 2);
+                level.setBlock(m.set(nx, floor + 1, nz), step, 2);
             } else if (hash(x * 83492791L ^ z * 2971215073L, 3) < 0.18 && top >= floor + 5) {
                 level.setBlock(m.set(x, floor + 4, z), Blocks.AIR.defaultBlockState(), 2);   // a window
+            }
+            if (d == Direction.EAST && hash(x * 31L + z * 17L, 6) < 0.5) {
+                // the wall's top on its storm (east) side: brittles, where the lee side has vines (canon, Edgedancer 11)
+                BlockPos lip = new BlockPos(x, ground, z);
+                if (level.getBlockState(lip).isAir()) {
+                    level.setBlock(lip, c.brittle(), 2);
+                }
             }
             if (d == Direction.WEST) {        // the wall's face looks west, the lee: vines down it
                 BlockState vine = c.vine().getBlock() instanceof MultifaceBlock

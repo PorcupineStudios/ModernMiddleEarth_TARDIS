@@ -11,7 +11,7 @@
       "Name": "minecraft:smooth_sandstone"
     },
     "indicium": {
-      "Name": "stormlight_archive:azish_stone_bricks"
+      "Name": "stormlight_archive:azish_stone"
     },
     "step": {
       "Name": "minecraft:sandstone_stairs",
@@ -27,6 +27,12 @@
     },
     "crop": {
       "Name": "stormlight_archive:rockbud"
+    },
+    "brittle": {
+      "Name": "stormlight_archive:brittles",
+      "Properties": {
+        "waterlogged": "false"
+      }
     },
     "paints": [
       {
