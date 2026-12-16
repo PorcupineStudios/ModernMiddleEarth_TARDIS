@@ -191,7 +191,7 @@ public class YeddawFeature extends Feature<YeddawFeature.Config> {
 
     /** The first open block over the rock (plants count as open). */
     private static int ground(WorldGenLevel level, int x, int z) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());
             if (!below.isAir() && !below.canBeReplaced()) {

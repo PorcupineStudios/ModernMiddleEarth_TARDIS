@@ -157,7 +157,7 @@ public class PurelakeVillageFeature extends Feature<PurelakeVillageFeature.Confi
 
     /** The topmost water block of the column, or null if the column's top isn't water. */
     private static BlockPos surface(WorldGenLevel level, BlockPos at) {
-        BlockPos p = new BlockPos(at.getX(), level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, at.getX(), at.getZ()) - 1, at.getZ());
+        BlockPos p = new BlockPos(at.getX(), FeatureSurface.height(level, at.getX(), at.getZ()) - 1, at.getZ());
         return level.getBlockState(p).is(Blocks.WATER) ? p : null;
     }
 

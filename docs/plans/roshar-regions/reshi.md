@@ -47,3 +47,8 @@ Interlude 3 summary). One conflict, fixed: the shell was dark plates, but the is
 lichen- and rockbud-crusted with sharp peaks, so the carapace is now green and mottled, the isles carry rockbud fields
 and the spines are taller. Citations fixed (who "goes with" the island; Kadrix for riding; Words of Brandon dated).
 "Frondtree" and "tidecup" are not canon names.
+- Second pass (claude/roshar-pass2-reshi-villages): Reshi villages (feature `reshi_villages`, `ReshiVillageFeature`, about 1 in 20 isle chunks). Canon (WoR Interlude 3): the Reshi live in villages of huts on the living islands and lower food to the creature's mouth on ropes over the shell's edge. Our guesses:
+  - three to five open-sided huts, a step up on frondtree posts, with plank floors and peaked roofs thatched with dried fronds (dark dried-kelp blocks, so they stand apart from the living crowns);
+  - at the nearest shore, a feeding post with an arm out over the water and a rope (chain) hanging down to it.
+
+  Shot: pass2_reshi_village.jpg. The same commit fixes our settlement features under `/place` and in tests: they now read the final surface heightmap there (`world/FeatureSurface`). The generation one goes stale in a running world.

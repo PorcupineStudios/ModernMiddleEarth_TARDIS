@@ -204,7 +204,7 @@ public class ShinFarmsteadFeature extends Feature<ShinFarmsteadFeature.Config> {
 
     /** The first open block above the ground (grass and small plants count as open). */
     private static BlockPos top(WorldGenLevel level, int x, int z) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());
             if (!below.isAir() && !below.canBeReplaced() && !below.is(net.minecraft.tags.BlockTags.LEAVES)

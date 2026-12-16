@@ -1011,6 +1011,14 @@ F.update({
         "raft": state("minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"}), "length": 13}},
         [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Reshi villages (canon, WoR Interlude 3: villages of huts on the living islands; food lowered on ropes to the
+    # creature's mouth; the huts' make is our guess): open-sided huts thatched with dried fronds on posts, a feeding rope at the shore
+    "reshi_villages": feature("reshi_villages", {"type": f"{NS}:reshi_village", "config": {
+        "post": state(f"{NS}:frondtree_log", {"axis": "y"}), "floor": state("minecraft:jungle_planks"),
+        "thatch": state("minecraft:dried_kelp_block"),     # dried fronds: reads apart from the living crowns
+        "rope": state("minecraft:chain", {"axis": "y", "waterlogged": "false"}), "min_huts": 3, "max_huts": 5, "radius": 12}},
+        [{"type": "minecraft:rarity_filter", "chance": 20}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1358,7 +1366,8 @@ PLAINS_FEATURES = {
                              veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],
                                   F["unkalaki_towns"]]),
     "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
-    "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"]]),
+    "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"],
+                                                         F["reshi_villages"]]),
     "reshi_coast": steps(veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],

@@ -110,7 +110,7 @@ public class PurelakeGrottoFeature extends Feature<PurelakeGrottoFeature.Config>
 
     /** The topmost water block of the column, or null if the column's top isn't water. */
     private static BlockPos surface(WorldGenLevel level, int x, int z) {
-        BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
+        BlockPos p = new BlockPos(x, FeatureSurface.height(level, x, z) - 1, z);
         return level.getBlockState(p).is(Blocks.WATER) ? p : null;
     }
 }

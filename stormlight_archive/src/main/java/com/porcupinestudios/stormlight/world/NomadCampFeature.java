@@ -92,7 +92,7 @@ public class NomadCampFeature extends Feature<NomadCampFeature.Config> {
 
     /** The first open block above the ground (under grass and small plants counts as open). */
     private static BlockPos top(WorldGenLevel level, int x, int z) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());
             if (!below.isAir() && !below.canBeReplaced()) {

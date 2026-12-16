@@ -1193,4 +1193,35 @@ public final class RegionTests {
             helper.assertTrue(ra >= 4, "a raft in the crevice (" + ra + ")");
         });
     }
+
+    /** The Reshi Isles: a village of frond-roofed huts on posts, and a feeding rope hung over the water at the shore. */
+    @GameTest(template = "empty", batch = "regions_reshi_village", timeoutTicks = 200)
+    public static void reshiVillagesFeedTheirIsland(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, -3, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 1, -24), centre.offset(24, 10, 24))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(16, -2, -24), centre.offset(24, 0, 24))) {
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), 2);       // the sea, east
+        }
+        place(level, "reshi_villages", centre.above(), 5);
+        int thatch = 0, floors = 0, rope = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-24, 0, -24), centre.offset(24, 10, 24))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.DRIED_KELP_BLOCK)) thatch++;
+            if (s.is(Blocks.JUNGLE_PLANKS)) floors++;
+            if (s.is(Blocks.CHAIN)) rope++;
+        }
+        final int t = thatch, f = floors, ro = rope;
+        helper.succeedIf(() -> {
+            helper.assertTrue(t >= 3 * 50, "frond roofs (" + t + ")");
+            helper.assertTrue(f >= 3 * 20, "hut floors (" + f + ")");
+            helper.assertTrue(ro >= 2, "a feeding rope over the water (" + ro + ")");
+        });
+    }
 }

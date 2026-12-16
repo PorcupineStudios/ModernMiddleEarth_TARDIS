@@ -134,13 +134,13 @@ public class UnkalakiTownFeature extends Feature<UnkalakiTownFeature.Config> {
     }
 
     private static boolean surfaceIsWater(WorldGenLevel level, int x, int z) {
-        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+        int y = FeatureSurface.height(level, x, z) - 1;
         return level.getBlockState(new BlockPos(x, y, z)).is(Blocks.WATER);
     }
 
     /** The first open block above the ground (snow layers, moss and plants count as open). */
     private static BlockPos top(WorldGenLevel level, int x, int z) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());
             if (!below.isAir() && !below.canBeReplaced() && !below.is(net.minecraft.tags.BlockTags.LEAVES)

@@ -91,7 +91,7 @@ public class LavisFarmFeature extends Feature<LavisFarmFeature.Config> {
 
     /** The top solid block of a column, under any grass or small plants. */
     private static int surface(WorldGenLevel level, int x, int z) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z) - 1, z);
         while (m.getY() > level.getMinBuildHeight() && (level.getBlockState(m).isAir() || level.getBlockState(m).canBeReplaced())) {
             m.move(0, -1, 0);
         }
