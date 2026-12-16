@@ -226,6 +226,8 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
 
 # Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
 YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
+# Sesemalex Dar's middle, from its map label (1734.3, 1742.7 px), on the Azir-Emul border
+SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
 # fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
 CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_chasm": 16, "shattered_plains_crem_crust": 12,
@@ -1054,6 +1056,16 @@ F.update({
         "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "pier_length": 12}},
         [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Sesemalex Dar, Emul's trough city (canon, The Way of Kings 46, 54, 55: giant troughs in a sacred storm-proof
+    # pattern, a lip at each trough's edge, drainage cracks; a likely Dawncity; the heart of the Emul-Tukar war). The
+    # grid, diagonals, dais, houses and barricades are our guesses. At the map's label.
+    "sesemalex_dar": feature("sesemalex_dar", {"type": f"{NS}:sesemalex_dar", "config": {
+        "x": SESEMALEX[0], "z": SESEMALEX[1], "half": 144, "spacing": 48, "width": 6, "depth": 10,
+        "floor": state("minecraft:polished_granite"), "house": state(f"{NS}:cut_redrock"),
+        "roof": state("minecraft:cut_red_sandstone"), "lip": state(f"{NS}:cut_redrock"),
+        "dais": state(f"{NS}:glyph_redrock"), "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+        "barricade": state("minecraft:spruce_log", {"axis": "x"})}},
+        [{"type": f"{NS}:near_point", "x": SESEMALEX[0], "z": SESEMALEX[1], "radius": 210}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1386,9 +1398,9 @@ PLAINS_FEATURES = {
     "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),
-    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"], F["sesemalex_dar"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
-    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"]]),
+    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frost_snow"]]),
     # the Purelake (keep these in this order wherever they appear)

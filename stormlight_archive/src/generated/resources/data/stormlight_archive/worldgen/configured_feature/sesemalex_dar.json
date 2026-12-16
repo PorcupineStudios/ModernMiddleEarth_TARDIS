@@ -1,0 +1,39 @@
+{
+  "type": "stormlight_archive:sesemalex_dar",
+  "config": {
+    "x": -50234,
+    "z": 18925,
+    "half": 144,
+    "spacing": 48,
+    "width": 6,
+    "depth": 10,
+    "floor": {
+      "Name": "minecraft:polished_granite"
+    },
+    "house": {
+      "Name": "stormlight_archive:cut_redrock"
+    },
+    "roof": {
+      "Name": "minecraft:cut_red_sandstone"
+    },
+    "lip": {
+      "Name": "stormlight_archive:cut_redrock"
+    },
+    "dais": {
+      "Name": "stormlight_archive:glyph_redrock"
+    },
+    "lamp": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "false",
+        "waterlogged": "false"
+      }
+    },
+    "barricade": {
+      "Name": "minecraft:spruce_log",
+      "Properties": {
+        "axis": "x"
+      }
+    }
+  }
+}

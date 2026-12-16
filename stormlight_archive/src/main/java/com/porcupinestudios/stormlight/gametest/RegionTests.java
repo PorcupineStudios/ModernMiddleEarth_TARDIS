@@ -1159,6 +1159,59 @@ public final class RegionTests {
         });
     }
 
+    /**
+     * Sesemalex Dar (Emul): broad troughs on a grid round a sunken plaza with a dais, a lip along each trough's edge, a
+     * drain crack with water down the middle, houses against the walls with roofs below the plain. A small copy.
+     */
+    @GameTest(template = "empty", batch = "regions_sesemalex", timeoutTicks = 200)
+    public static void sesemalexDarSitsInTroughs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY(), (ground.getZ() >> 4) * 16 + 8);
+        centre = centre.above(16);          // room below for the troughs and their cracks
+        int R = 56;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, -14, -R - 2), centre.offset(R + 2, 0, R + 2))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R - 2, 1, -R - 2), centre.offset(R + 2, 6, R + 2))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        var config = new com.porcupinestudios.stormlight.world.SesemalexDarFeature.Config(centre.getX(), centre.getZ(), R, 30, 6, 10,
+                Blocks.POLISHED_GRANITE.defaultBlockState(), Blocks.BRICKS.defaultBlockState(),
+                Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
+                Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), Blocks.LANTERN.defaultBlockState(),
+                Blocks.SPRUCE_LOG.defaultBlockState());
+        var feature = new com.porcupinestudios.stormlight.world.SesemalexDarFeature();
+        for (int cx = (centre.getX() - R) >> 4; cx <= (centre.getX() + R) >> 4; cx++) {
+            for (int cz = (centre.getZ() - R) >> 4; cz <= (centre.getZ() + R) >> 4; cz++) {
+                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        new BlockPos(cx * 16, centre.getY() + 1, cz * 16), config));
+            }
+        }
+        int floor = 0, house = 0, roofHigh = 0, lip = 0, dais = 0, water = 0, logs = 0;
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -14, -R), centre.offset(R, 6, R))) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.POLISHED_GRANITE)) floor++;
+            if (s.is(Blocks.BRICKS)) house++;
+            if (s.is(Blocks.CUT_RED_SANDSTONE) && p.getY() > centre.getY()) roofHigh++;
+            if (s.is(Blocks.SMOOTH_STONE)) lip++;
+            if (s.is(Blocks.CHISELED_STONE_BRICKS)) dais++;
+            if (s.is(Blocks.WATER)) water++;
+            if (s.is(Blocks.SPRUCE_LOG)) logs++;
+        }
+        final int f = floor, h = house, rh = roofHigh, l = lip, d = dais, w = water, lg = logs;
+        helper.succeedIf(() -> {
+            helper.assertTrue(f >= 1500, "trough floors (" + f + ")");
+            helper.assertTrue(h >= 100, "houses against the trough walls (" + h + ")");
+            helper.assertTrue(rh == 0, "house roofs stay below the plain (" + rh + ")");
+            helper.assertTrue(l >= 200, "a lip along the trough edges (" + l + ")");
+            helper.assertTrue(d >= 150, "the dais in the plaza (" + d + ")");
+            helper.assertTrue(w >= 50, "drain cracks with water at the bottom (" + w + ")");
+            helper.assertTrue(lg >= 20, "barricades across the troughs' mouths (" + lg + ")");
+        });
+    }
+
     /** The Purelake: two stone ridges with a raft in the crevice between, and a lit grotto in the western one. */
     @GameTest(template = "empty", batch = "regions_purelake_grotto", timeoutTicks = 200)
     public static void purelakeRidgesHoldAGrotto(GameTestHelper helper) {

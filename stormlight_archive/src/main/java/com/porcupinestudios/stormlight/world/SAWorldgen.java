@@ -45,6 +45,7 @@ public final class SAWorldgen {
         FEATURES.register("shin_farmstead", ShinFarmsteadFeature::new);
         FEATURES.register("unkalaki_town", UnkalakiTownFeature::new);
         FEATURES.register("yeddaw", YeddawFeature::new);
+        FEATURES.register("sesemalex_dar", SesemalexDarFeature::new);
         FEATURES.register("purelake_grotto", PurelakeGrottoFeature::new);
         FEATURES.register("reshi_village", ReshiVillageFeature::new);
         FEATURES.register("veden_estate", VedenEstateFeature::new);
