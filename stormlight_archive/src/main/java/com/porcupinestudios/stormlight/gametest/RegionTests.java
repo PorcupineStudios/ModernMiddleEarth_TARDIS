@@ -1224,4 +1224,24 @@ public final class RegionTests {
             helper.assertTrue(ro >= 2, "a feeding rope over the water (" + ro + ")");
         });
     }
+
+    /**
+     * Urithiru: thin air on the high peaks (stormlight/thin_air.json) covers Urithiru's peaks from y 240; a sprint builds
+     * up breathlessness and rest brings it back twice as fast.
+     */
+    @GameTest(template = "empty", batch = "regions_thin_air")
+    public static void thinAirWindsSprintersOnThePeaks(GameTestHelper helper) {
+        var s = com.porcupinestudios.stormlight.weather.ThinAir.settings();
+        helper.assertTrue(s.biomes().stream().anyMatch(b -> b.location().equals(com.porcupinestudios.stormlight.StormlightArchive.id("urithiru_peaks"))),
+                "Urithiru's peaks have thin air");
+        helper.assertTrue(s.minY() == 240, "from y 240 (" + s.minY() + ")");
+        int n = 0;
+        for (int i = 0; i < 10; i++) {
+            n = com.porcupinestudios.stormlight.weather.ThinAir.step(n, true, s);
+        }
+        helper.assertTrue(n == 10, "ten ticks of sprinting (" + n + ")");
+        n = com.porcupinestudios.stormlight.weather.ThinAir.step(n, false, s);
+        helper.assertTrue(n == 8, "rest brings breath back twice as fast (" + n + ")");
+        helper.succeed();
+    }
 }

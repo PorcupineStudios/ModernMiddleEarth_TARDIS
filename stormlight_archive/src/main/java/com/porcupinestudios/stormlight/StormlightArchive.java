@@ -43,6 +43,7 @@ public final class StormlightArchive {
         com.porcupinestudios.stormlight.weather.RosharWeather.register(); // the shared weather model, highstorms
         com.porcupinestudios.stormlight.weather.Highstorms.register(modBus); // spheres charging, shelter
         com.porcupinestudios.stormlight.weather.PlantSettings.register(); // plants.json
+        com.porcupinestudios.stormlight.weather.ThinAir.register(); // thin_air.json
     }
 
     public static ResourceLocation id(String path) {
