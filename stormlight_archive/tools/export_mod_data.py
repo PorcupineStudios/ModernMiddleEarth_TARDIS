@@ -957,6 +957,18 @@ F.update({
         simple(state("minecraft:white_stained_glass")),
         {"type": "minecraft:blob_foliage_placer", "radius": 0, "offset": 0, "height": 1},
         {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 3, "height_rand_b": 2}), SM_PLACE(2)),
+    # red trees whose limbs end in minerals (canon: on the isle with the black, many-coloured-leaved jungle; Oathbringer):
+    # red glass forking trunks tipped with knots of amethyst, calcite and raw copper, crystal clusters standing on them
+    "mineral_trees": feature("mineral_trees", {**(lambda t: {**t, "config": {**t["config"], "decorators": [
+        {"type": "minecraft:attached_to_leaves", "probability": 0.5, "exclusion_radius_xz": 0, "exclusion_radius_y": 0,
+         "required_empty_blocks": 1, "directions": ["up"],
+         "block_provider": simple(state("minecraft:amethyst_cluster", {"facing": "up", "waterlogged": "false"}))}]}})(
+        glass_tree("minecraft:red_stained_glass",
+                   weighted([(state("minecraft:amethyst_block"), 3), (state("minecraft:calcite"), 2), (state("minecraft:raw_copper_block"), 1)]),
+                   {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 1, "height": 2},
+                   {"type": "minecraft:forking_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 2}))},
+        [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         SOLID_BELOW, {"type": "minecraft:biome"}]),
 })
 
 # ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
@@ -1145,7 +1157,7 @@ def steps(lakes=(), local=(), veg=()):
     return out
 SM_FEATURES = {
     "obsidian_shore": steps(veg=[F["stone_mushrooms"], F["glassferns"]]),
-    "obsidian_isle": steps(veg=[F["glass_jungle"], F["glassferns"]]),
+    "obsidian_isle": steps(veg=[F["glass_jungle"], F["mineral_trees"], F["glassferns"]]),
     "obsidian_causeway": steps(veg=[F["glassferns"]]),
     "obsidian_wastes": steps(veg=[F["stone_mushrooms"]]),
     "nexus_of_imagination": steps(veg=[F["glassferns_sparse"]]),

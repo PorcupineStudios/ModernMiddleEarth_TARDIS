@@ -29,7 +29,7 @@ Glass ferns are a new block, `glassfern`: pale cyan, glassy, faintly glowing, an
 
 ## Not built yet
 - Plants that shatter when walked through: built in a second pass below.
-- Red trees with mineral branch tips.
+- Red trees with mineral branch tips: built in a second pass below.
 - The forests near the Thaylenah Oathgate and Lasting Integrity.
 - Mountains for the Nexus of Transition.
 - The candle-flame souls, the sky rippling with light in a highstorm, and the road of clouds.
@@ -46,3 +46,5 @@ glass (Coppermind, through search). Glass fern patches are now mostly black (`gl
 (`glassfern`) and a few rose and amber ferns among them. The coloured ferns glow faintly; the black ones don't.
 
 - Second pass (claude/roshar-pass2-shatter): the glass ferns (all four colours) shatter when a creature walks through them. They break with a crash of glass and leave a low stub of shards, which grows back over about 20 minutes (`shatter_regrow_chance` in the new `stormlight/plants.json`). Sneaking through spares them (`shatter_spare_sneaking`). The regrowth and the sneaking are our guesses. Checked by a GameTest, with no screenshot yet.
+
+- Second pass (claude/roshar-pass2-mineral-trees): red trees whose limbs end in minerals, on `obsidian_isle` with the glass jungle. Canon (Coppermind, from Oathbringer): they grow on the island for the Longbrow's Straits with the black, many-coloured-leaved trees. Ours have forking trunks of red glass, knots of amethyst, calcite and raw copper at each limb's end, and amethyst clusters standing on the knots. The minerals chosen are a guess. Sources: https://coppermind.net/wiki/Special:MobileDiff/146447

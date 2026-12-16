@@ -808,4 +808,29 @@ public final class RegionTests {
         e.setDeltaMovement(0.2, 0, 0);
         return e;
     }
+
+    /** Shadesmar: red glass trees whose limbs end in minerals. */
+    @GameTest(template = "empty", batch = "regions_mineral_trees", timeoutTicks = 200)
+    public static void mineralTreesGrowInShadesmar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-6, -1, -6), ground.offset(6, 0, 6))) {
+            level.setBlock(p, Blocks.OBSIDIAN.defaultBlockState(), 2);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-6, 1, -6), ground.offset(6, 14, 6))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean grew = false;
+        for (int i = 0; i < 10 && !grew; i++) {
+            grew = place(level, "mineral_trees", ground.above(), 7500 + i);
+        }
+        int trunk = count(level, ground, 8, p -> level.getBlockState(p).is(Blocks.RED_STAINED_GLASS));
+        int tips = count(level, ground, 8, p -> level.getBlockState(p).is(Blocks.AMETHYST_BLOCK)
+                || level.getBlockState(p).is(Blocks.CALCITE) || level.getBlockState(p).is(Blocks.RAW_COPPER_BLOCK));
+        final boolean g = grew;
+        helper.succeedIf(() -> {
+            helper.assertTrue(g && trunk >= 4, "a red trunk grows (" + trunk + ")");
+            helper.assertTrue(tips >= 1, "its limbs end in minerals (" + tips + ")");
+        });
+    }
 }
