@@ -1274,7 +1274,7 @@ F.update({
         "band": 6, "strata": [state(f"{NS}:strata_{c}") for c in ("brown", "yellow", "brown", "orange", "brown", "yellow", "red", "brown", "emerald")],
         "floor": state("minecraft:smooth_stone"), "glass": state("minecraft:light_blue_stained_glass"),
         "lamp": state(f"{NS}:sphere_lamp"), "furrow": state("minecraft:coarse_dirt"), "plaza": state("minecraft:smooth_stone"),
-        "platform": state("minecraft:polished_andesite")}},
+        "platform": state("minecraft:polished_andesite"), "mosaic": state("minecraft:light_blue_glazed_terracotta", {"facing": "north"})}},
         [{"type": f"{NS}:near_point", "x": URITHIRU[0], "z": URITHIRU[1], "radius": 300}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),

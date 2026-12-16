@@ -20,18 +20,21 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * bottom tier juts out in sections each the size of a plateau, grooved with old furrows; its stone is carved in smooth
  * bands of brown, yellow, red, orange and emerald; a shaft as wide as a ballroom rises through the middle from the first
  * floor to the last, lined with balcony lifts that crawl along trenches in its walls; many balconies and windows; the ten
- * Oathgate platforms stand in a ring on the great plateau before the tower, each about ten feet high with a ramp up.
+ * Oathgate platforms stand in a ring round a great plaza before the tower (east), each about ten feet high with wide
+ * ramps, a round building at its middle with a curved wall, a lock plate in it and glyph mosaics on its floor
+ * (Oathbringer 58).
  *
  * <p>Ours: scaled to fit the world's height (the real tower would be some 800 blocks); every column follows from
  * {@link #tiers}, so each chunk builds its own part. The tiers' storeys are hollow with floors, pillars and sphere lamps,
  * the outer walls banded in the five strata, windows on every storey, big glazed bays on the flat east face; terraces of
- * cold, empty furrows on the roofs; the Oathgates' small domed buildings on their platforms. The east-facing front plaza
- * is levelled stone. Rooms, corridors and the lifts' workings are not built.
+ * cold, empty furrows on the roofs; on each Oathgate platform its round building with a mosaic floor (the dome, the strata
+ * bands on it and the ramps' direction are guesses; no lock plate). The east-facing front plaza is levelled stone; canon's
+ * lower tiers meld into mountains to the north and south, which the flat land leaves out. Rooms, corridors and the lifts' workings are not built.
  */
 public class UrithiruFeature extends Feature<UrithiruFeature.Config> {
     public record Config(int x, int z, int baseY, int radius, int tiers, int tierHeight, int storey,
                          List<BlockState> strata, BlockState floor, BlockState glass, BlockState lamp,
-                         BlockState furrow, BlockState plaza, BlockState platform, int band) implements FeatureConfiguration {
+                         BlockState furrow, BlockState plaza, BlockState platform, int band, BlockState mosaic) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
                 Codec.INT.fieldOf("z").forGetter(Config::z),
@@ -47,7 +50,8 @@ public class UrithiruFeature extends Feature<UrithiruFeature.Config> {
                 BlockState.CODEC.fieldOf("furrow").forGetter(Config::furrow),
                 BlockState.CODEC.fieldOf("plaza").forGetter(Config::plaza),
                 BlockState.CODEC.fieldOf("platform").forGetter(Config::platform),
-                Codec.intRange(1, 24).optionalFieldOf("band", 5).forGetter(Config::band)).apply(i, Config::new));
+                Codec.intRange(1, 24).optionalFieldOf("band", 5).forGetter(Config::band),
+                BlockState.CODEC.optionalFieldOf("mosaic", Blocks.CHISELED_STONE_BRICKS.defaultBlockState()).forGetter(Config::mosaic)).apply(i, Config::new));
 
         /** The radius of tier {@code t}: from the full radius down to a third at the top. */
         double r(int t) {
@@ -250,6 +254,9 @@ public class UrithiruFeature extends Feature<UrithiruFeature.Config> {
                         level.setBlock(m.set(x, y, z), strata(c, base + 6 + g), 2);
                     }
                 }
+            }
+            if (d <= 1.5) {
+                level.setBlock(m.set(x, base + 2, z), c.mosaic(), 2);              // the glyph mosaic floor
             }
             if (d <= 2.5) {
                 level.setBlock(m.set(x, base + 6, z), strata(c, base + 6 + g), 2);

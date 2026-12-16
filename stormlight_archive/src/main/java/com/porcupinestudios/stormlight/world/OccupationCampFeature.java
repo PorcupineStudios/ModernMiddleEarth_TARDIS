@@ -19,13 +19,15 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * An occupiers' camp in Herdaz ({@code stormlight_archive:occupation_camp}; docs/plans/roshar-regions/herdaz.md).
- * Canon (Rhythm of War; Coppermind's summaries, paraphrased): after the Everstorm Herdaz fought Odium's armies for over a
- * year and fell; singer soldiers and Fused garrison the lands they hold, and Herdazian refugees fled west into Alethkar.
+ * Canon (Rhythm of War; Coppermind's summaries, paraphrased): Herdaz held out against Odium's armies after Alethkar fell,
+ * and the Fused set out to crush it (RoW 1); singer soldiers and Fused garrison what they hold (Hearthstone, in Alethkar,
+ * under Abiajan), and Herdazian refugees fled west into Alethkar.
  *
  * <p>Ours (all guesses): an army's camp, square and orderly where Hexi's nomad camps are low and round: a ditch with
  * a line of stakes inside it, open to the west; two rows of tall canvas tents with doors on the lane between them;
- * cookfires in the lane; a larger red pavilion on the east side for the officers, with banners; a fenced pen of
- * chulls for the supply carts; stacked supplies; and a lookout pole with a platform. Centred on its chunk; every block
+ * cookfires in the lane; a larger red pavilion on the east side for the officers, with banners (no canon colour for
+ * the singers' armies: red echoes their eyes); a fenced pen of chulls for the supply carts (chulls draw carts all over
+ * Roshar; singers using them is a guess); stacked supplies; and a lookout pole with a platform. Centred on its chunk; every block
  * within 20 of the middle.
  */
 public class OccupationCampFeature extends Feature<OccupationCampFeature.Config> {

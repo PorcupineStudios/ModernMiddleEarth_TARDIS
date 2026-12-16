@@ -1059,7 +1059,7 @@ public final class RegionTests {
         var lamp = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("sphere_lamp")).defaultBlockState();
         var config = new com.porcupinestudios.stormlight.world.UrithiruFeature.Config(centre.getX(), centre.getZ(), centre.getY(), 40, 3, 8, 4,
                 strata, Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), lamp,
-                Blocks.COARSE_DIRT.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 5);
+                Blocks.COARSE_DIRT.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 5, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
         var feature = new com.porcupinestudios.stormlight.world.UrithiruFeature();
         for (int cx = (centre.getX() - R + 2) >> 4; cx <= (centre.getX() + R - 2) >> 4; cx++) {
             for (int cz = (centre.getZ() - R + 2) >> 4; cz <= (centre.getZ() + R - 2) >> 4; cz++) {

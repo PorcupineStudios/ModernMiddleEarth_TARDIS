@@ -54,6 +54,12 @@
     },
     "platform": {
       "Name": "minecraft:polished_andesite"
+    },
+    "mosaic": {
+      "Name": "minecraft:light_blue_glazed_terracotta",
+      "Properties": {
+        "facing": "north"
+      }
     }
   }
 }
