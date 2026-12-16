@@ -241,6 +241,17 @@ THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
 AZIMIR = (round((1786.4 - 2519.2) * 64), round((1685.0 - 1447.0) * 64))
 # Kasitor: on the shore of the bay north-west of its map label (1674.3, 1269.8 px; the label sits inland)
 KASITOR = (round((1660 - 2519.2) * 64), round((1265 - 1447) * 64))
+# The ten Monasteries of Truth (Shinovar), one per Herald, picked along Shinovar's side of the Misted Mountains, north
+# to south, a map pixel each. Canon places the Windrunners' in the north on the leeward slopes, the Dustbringers' and
+# Skybreakers' in the east by the mountains, the Elsecallers' in southern Shinovar (Mokdown); the rest are our guesses.
+# (order, kind, px, pz, gem colour of the order for the floor mural)
+SHIN_MONASTERIES = [
+    ("windrunner", "hall", 1589, 1319, "light_blue"), ("lightweaver", "ravine", 1553, 1366, "magenta"),
+    ("truthwatcher", "hall", 1589, 1373, "green"), ("dustbringer", "pond", 1616, 1397, "red"),
+    ("skybreaker", "broken", 1611, 1438, "gray"), ("willshaper", "hall", 1597, 1477, "purple"),
+    ("stoneward", "hall", 1582, 1514, "orange"), ("edgedancer", "hall", 1570, 1552, "light_gray"),
+    ("bondsmith", "hall", 1555, 1589, "yellow"), ("elsecaller", "city", 1529, 1620, "cyan"),
+]
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
@@ -1216,6 +1227,23 @@ F.update({
         "paint": [state(f"minecraft:{c}_terracotta") for c in ("yellow", "orange", "lime", "light_blue", "white", "magenta")],
         "cap": state("minecraft:acacia_planks")}},
         [{"type": f"{NS}:near_point", "x": KASITOR[0], "z": KASITOR[1], "radius": 165}]),
+    # The Monasteries of Truth (canon: tall stone halls built to be defended, a floor mural of the Herald in each great
+    # hall, most with a town; Dustbringers' by a pond, slit windows and gem lights in the walls; Skybreakers' roof broken
+    # and chimney fallen; Lightweavers' cut into a ravine and lit from above, no town). Stone is the holy place's own;
+    # the way to the door and the towns are earth and timber (the Shin will not walk on stone). Tuff is our guess.
+    "shin_monasteries": feature("shin_monasteries", {"type": f"{NS}:shin_monastery", "config": {
+        "sites": [{"order": o, "kind": k, "x": int((px - 2519.2) * 64), "z": int((pz - 1447) * 64),
+                   "mural": [state(f"minecraft:{g}_concrete"), state(f"minecraft:{g}_concrete"), state("minecraft:calcite")]}
+                  for o, k, px, pz, g in SHIN_MONASTERIES],
+        "wall": state("minecraft:tuff_bricks"), "floor": state("minecraft:polished_tuff"), "trim": state("minecraft:chiseled_tuff_bricks"),
+        "roof": state("minecraft:polished_tuff"), "glass": state("minecraft:glass"), "lamp": state(f"{NS}:sphere_lamp"),
+        "path": state("minecraft:dirt_path"), "rubble": state("minecraft:cobbled_deepslate"), "water": state("minecraft:water", {"level": "0"}),
+        "house": {"frame": state("minecraft:dark_oak_log", {"axis": "y"}), "wall": state("minecraft:spruce_planks"),
+                  "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+                  "fence": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+                  "path": state("minecraft:dirt_path"), "crop": state("minecraft:wheat", {"age": "5"}),
+                  "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 0}}},
+        []),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),
 })
@@ -1531,8 +1559,8 @@ PLAINS_FEATURES = {
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"]],
-                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
-    "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"]]),
+                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain", F["shin_monasteries"]]),
+    "misted_mountains": steps(local=[F["mossy_boulders"]], veg=[F["deep_snow"], F["shin_monasteries"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"]]),
@@ -1559,7 +1587,7 @@ PLAINS_FEATURES = {
                            F["purelake_villages"], F["purelake_grottos"]]),
     "shinovar": steps(local=[F["shin_boulders"]],
                       veg=[F["shin_trees"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
-                           F["wild_strawberries"], F["shin_farmsteads"]]),
+                           F["wild_strawberries"], F["shin_farmsteads"], F["shin_monasteries"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
                              veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],
                                   F["unkalaki_towns"]]),

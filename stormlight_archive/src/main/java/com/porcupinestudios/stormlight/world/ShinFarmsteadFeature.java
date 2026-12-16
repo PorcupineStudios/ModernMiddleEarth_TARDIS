@@ -72,7 +72,7 @@ public class ShinFarmsteadFeature extends Feature<ShinFarmsteadFeature.Config> {
     }
 
     /** The farmhouse: a 7x5 timber frame three high on an earth footing, plank walls, a door south, a pitched roof. */
-    private static void farmhouse(WorldGenLevel level, BlockPos base, Config c) {
+    static void farmhouse(WorldGenLevel level, BlockPos base, Config c) {
         int y0 = base.getY();
         for (int dx = -HX - 1; dx <= HX + 1; dx++) {
             for (int dz = -HZ - 1; dz <= HZ + 1; dz++) {
@@ -203,7 +203,7 @@ public class ShinFarmsteadFeature extends Feature<ShinFarmsteadFeature.Config> {
     }
 
     /** The first open block above the ground (grass and small plants count as open). */
-    private static BlockPos top(WorldGenLevel level, int x, int z) {
+    static BlockPos top(WorldGenLevel level, int x, int z) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());

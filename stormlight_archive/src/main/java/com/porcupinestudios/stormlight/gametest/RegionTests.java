@@ -1452,6 +1452,73 @@ public final class RegionTests {
     }
 
     /**
+     * Shinovar's Monasteries of Truth: a tall stone hall with gem lamps in its walls, battlements and the Herald's mural in
+     * its floor, with a timber town on earth paths round it; and the Lightweavers', sunk in a cut and lit from above.
+     */
+    @GameTest(template = "empty", batch = "regions_shin_monastery", timeoutTicks = 400)
+    public static void shinMonasteriesHoldTheHonorblades(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        BlockPos centre = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
+        int R = 46;
+        var house = new com.porcupinestudios.stormlight.world.ShinFarmsteadFeature.Config(Blocks.DARK_OAK_LOG.defaultBlockState(),
+                Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.DARK_OAK_STAIRS.defaultBlockState(), Blocks.SPRUCE_FENCE.defaultBlockState(),
+                Blocks.DIRT_PATH.defaultBlockState(), Blocks.WHEAT.defaultBlockState(), Blocks.HAY_BLOCK.defaultBlockState(),
+                Blocks.DIRT.defaultBlockState(), 0);
+        var lamp = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("sphere_lamp")).defaultBlockState();
+        var feature = new com.porcupinestudios.stormlight.world.ShinMonasteryFeature();
+        int[][] counts = new int[2][];
+        String[] kinds = {"hall", "ravine"};
+        for (int k = 0; k < 2; k++) {
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -16, -R), centre.offset(R, 34, R))) {
+                level.setBlock(p, p.getY() < centre.getY() - 1 ? Blocks.DIRT.defaultBlockState()
+                        : p.getY() == centre.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            }
+            var site = new com.porcupinestudios.stormlight.world.ShinMonasteryFeature.Site("windrunner", kinds[k], centre.getX(), centre.getZ(),
+                    java.util.List.of(Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState(), Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
+                            Blocks.WHITE_TERRACOTTA.defaultBlockState()));
+            var config = new com.porcupinestudios.stormlight.world.ShinMonasteryFeature.Config(java.util.List.of(site), centre.getY(),
+                    Blocks.TUFF_BRICKS.defaultBlockState(), Blocks.POLISHED_TUFF.defaultBlockState(), Blocks.CHISELED_TUFF_BRICKS.defaultBlockState(),
+                    Blocks.POLISHED_TUFF.defaultBlockState(), Blocks.GLASS.defaultBlockState(), lamp, Blocks.DIRT_PATH.defaultBlockState(),
+                    Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.WATER.defaultBlockState(), house);
+            for (int cx = (centre.getX() - R + 4) >> 4; cx <= (centre.getX() + R - 4) >> 4; cx++) {
+                for (int cz = (centre.getZ() - R + 4) >> 4; cz <= (centre.getZ() + R - 4) >> 4; cz++) {
+                    feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
+                            level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                            new BlockPos(cx * 16, centre.getY(), cz * 16), config));
+                }
+            }
+            int wall = 0, lamps = 0, mural = 0, planks = 0, path = 0, glass = 0, high = 0;
+            for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -16, -R), centre.offset(R, 34, R))) {
+                var s = level.getBlockState(p);
+                if (s.is(Blocks.TUFF_BRICKS)) wall++;
+                if (s.is(lamp.getBlock())) lamps++;
+                if (s.is(Blocks.LIGHT_BLUE_TERRACOTTA)) mural++;
+                if (s.is(Blocks.SPRUCE_PLANKS)) planks++;
+                if (s.is(Blocks.DIRT_PATH)) path++;
+                if (s.is(Blocks.GLASS)) glass++;
+                if (s.is(Blocks.TUFF_BRICKS) && p.getY() >= centre.getY() + 16) high++;
+            }
+            counts[k] = new int[] {wall, lamps, mural, planks, path, glass, high};
+        }
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-R, -16, -R), centre.offset(R, 34, R))) {
+            level.setBlock(p, p.getY() < centre.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        int[] hall = counts[0], ravine = counts[1];
+        helper.succeedIf(() -> {
+            helper.assertTrue(hall[0] >= 700, "a tall stone hall (" + hall[0] + ")");
+            helper.assertTrue(hall[1] >= 16, "gem lamps set in the walls (" + hall[1] + ")");
+            helper.assertTrue(hall[2] >= 10, "the Herald in the floor (" + hall[2] + ")");
+            helper.assertTrue(hall[3] >= 150, "a timber town round it (" + hall[3] + ")");
+            helper.assertTrue(hall[4] >= 60, "earth paths, not stone (" + hall[4] + ")");
+            helper.assertTrue(hall[6] >= 20, "a tower over the roof (" + hall[6] + ")");
+            helper.assertTrue(ravine[3] == 0, "no town by the Lightweavers' (" + ravine[3] + ")");
+            helper.assertTrue(ravine[5] >= 20, "a skylight (" + ravine[5] + ")");
+            helper.assertTrue(ravine[6] < hall[6], "the Lightweavers' sunk lower (" + ravine[6] + ")");
+        });
+    }
+
+    /**
      * Azimir: a small copy with the Grand Market's bronze dome over stalls and the control building, the walled Bronze
      * Palace of bulbs, spires and bronze trees, and houses of Azish stone with patterned tile bands.
      */

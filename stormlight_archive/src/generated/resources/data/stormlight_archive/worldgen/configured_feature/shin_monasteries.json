@@ -1,0 +1,256 @@
+{
+  "type": "stormlight_archive:shin_monastery",
+  "config": {
+    "sites": [
+      {
+        "order": "windrunner",
+        "kind": "hall",
+        "x": -59532,
+        "z": -8192,
+        "mural": [
+          {
+            "Name": "minecraft:light_blue_concrete"
+          },
+          {
+            "Name": "minecraft:light_blue_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "lightweaver",
+        "kind": "ravine",
+        "x": -61836,
+        "z": -5184,
+        "mural": [
+          {
+            "Name": "minecraft:magenta_concrete"
+          },
+          {
+            "Name": "minecraft:magenta_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "truthwatcher",
+        "kind": "hall",
+        "x": -59532,
+        "z": -4736,
+        "mural": [
+          {
+            "Name": "minecraft:green_concrete"
+          },
+          {
+            "Name": "minecraft:green_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "dustbringer",
+        "kind": "pond",
+        "x": -57804,
+        "z": -3200,
+        "mural": [
+          {
+            "Name": "minecraft:red_concrete"
+          },
+          {
+            "Name": "minecraft:red_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "skybreaker",
+        "kind": "broken",
+        "x": -58124,
+        "z": -576,
+        "mural": [
+          {
+            "Name": "minecraft:gray_concrete"
+          },
+          {
+            "Name": "minecraft:gray_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "willshaper",
+        "kind": "hall",
+        "x": -59020,
+        "z": 1920,
+        "mural": [
+          {
+            "Name": "minecraft:purple_concrete"
+          },
+          {
+            "Name": "minecraft:purple_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "stoneward",
+        "kind": "hall",
+        "x": -59980,
+        "z": 4288,
+        "mural": [
+          {
+            "Name": "minecraft:orange_concrete"
+          },
+          {
+            "Name": "minecraft:orange_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "edgedancer",
+        "kind": "hall",
+        "x": -60748,
+        "z": 6720,
+        "mural": [
+          {
+            "Name": "minecraft:light_gray_concrete"
+          },
+          {
+            "Name": "minecraft:light_gray_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "bondsmith",
+        "kind": "hall",
+        "x": -61708,
+        "z": 9088,
+        "mural": [
+          {
+            "Name": "minecraft:yellow_concrete"
+          },
+          {
+            "Name": "minecraft:yellow_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
+        "order": "elsecaller",
+        "kind": "city",
+        "x": -63372,
+        "z": 11072,
+        "mural": [
+          {
+            "Name": "minecraft:cyan_concrete"
+          },
+          {
+            "Name": "minecraft:cyan_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      }
+    ],
+    "wall": {
+      "Name": "minecraft:tuff_bricks"
+    },
+    "floor": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "trim": {
+      "Name": "minecraft:chiseled_tuff_bricks"
+    },
+    "roof": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "glass": {
+      "Name": "minecraft:glass"
+    },
+    "lamp": {
+      "Name": "stormlight_archive:sphere_lamp"
+    },
+    "path": {
+      "Name": "minecraft:dirt_path"
+    },
+    "rubble": {
+      "Name": "minecraft:cobbled_deepslate"
+    },
+    "water": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "house": {
+      "frame": {
+        "Name": "minecraft:dark_oak_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "wall": {
+        "Name": "minecraft:spruce_planks"
+      },
+      "roof": {
+        "Name": "minecraft:dark_oak_stairs",
+        "Properties": {
+          "facing": "north",
+          "half": "bottom",
+          "shape": "straight",
+          "waterlogged": "false"
+        }
+      },
+      "fence": {
+        "Name": "minecraft:spruce_fence",
+        "Properties": {
+          "east": "false",
+          "west": "false",
+          "north": "false",
+          "south": "false",
+          "waterlogged": "false"
+        }
+      },
+      "path": {
+        "Name": "minecraft:dirt_path"
+      },
+      "crop": {
+        "Name": "minecraft:wheat",
+        "Properties": {
+          "age": "5"
+        }
+      },
+      "hay": {
+        "Name": "minecraft:hay_block",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "footing": {
+        "Name": "minecraft:dirt"
+      },
+      "sheep": 0
+    }
+  }
+}
