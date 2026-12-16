@@ -20,10 +20,27 @@
         ]
       },
       {
+        "order": "bondsmith",
+        "kind": "rock",
+        "x": -59084,
+        "z": -8128,
+        "mural": [
+          {
+            "Name": "minecraft:yellow_concrete"
+          },
+          {
+            "Name": "minecraft:yellow_concrete"
+          },
+          {
+            "Name": "minecraft:calcite"
+          }
+        ]
+      },
+      {
         "order": "lightweaver",
         "kind": "ravine",
-        "x": -61836,
-        "z": -5184,
+        "x": -65228,
+        "z": 512,
         "mural": [
           {
             "Name": "minecraft:magenta_concrete"
@@ -88,16 +105,16 @@
         ]
       },
       {
-        "order": "willshaper",
+        "order": "edgedancer",
         "kind": "hall",
         "x": -59020,
         "z": 1920,
         "mural": [
           {
-            "Name": "minecraft:purple_concrete"
+            "Name": "minecraft:light_gray_concrete"
           },
           {
-            "Name": "minecraft:purple_concrete"
+            "Name": "minecraft:light_gray_concrete"
           },
           {
             "Name": "minecraft:calcite"
@@ -122,33 +139,16 @@
         ]
       },
       {
-        "order": "edgedancer",
-        "kind": "hall",
-        "x": -60748,
-        "z": 6720,
+        "order": "willshaper",
+        "kind": "watch",
+        "x": -67788,
+        "z": 9792,
         "mural": [
           {
-            "Name": "minecraft:light_gray_concrete"
+            "Name": "minecraft:purple_concrete"
           },
           {
-            "Name": "minecraft:light_gray_concrete"
-          },
-          {
-            "Name": "minecraft:calcite"
-          }
-        ]
-      },
-      {
-        "order": "bondsmith",
-        "kind": "hall",
-        "x": -61708,
-        "z": 9088,
-        "mural": [
-          {
-            "Name": "minecraft:yellow_concrete"
-          },
-          {
-            "Name": "minecraft:yellow_concrete"
+            "Name": "minecraft:purple_concrete"
           },
           {
             "Name": "minecraft:calcite"
@@ -202,6 +202,9 @@
       "Properties": {
         "level": "0"
       }
+    },
+    "rock": {
+      "Name": "minecraft:tuff"
     },
     "house": {
       "frame": {

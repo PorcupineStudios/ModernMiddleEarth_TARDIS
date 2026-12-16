@@ -20,12 +20,16 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * north on the mountains' leeward slopes; the Dustbringers' is in the east by the Misted Mountains, on a hill beside a
  * pond that freezes over, a big stone block with slit windows lit by gemstones set in its walls; the Skybreakers' is at
  * the mountains' foot in the east, its roof broken and its chimney fallen; the Lightweavers' is cut down into a ravine,
- * lit from above, with no town; the Elsecallers' stands in the middle of the southern city of Mokdown.
+ * lit from above, with no town (canon: in the west, by the western mountains); the Elsecallers' stands in the middle of
+ * the city of Mokdown (our south is inferred).
  *
  * <p>Ours: a tall block of stone with a corner tower and battlements, slit windows, gem lamps in the walls, a dais for
  * the Honorblade at the north end and the Herald's figure in a ring on the floor, in that order's colours. The stone is
  * the holy place's; the way up to the door and the town round it are earth and timber, since the Shin will not walk on
- * stone. Kinds: {@code hall} (with a town), {@code pond}, {@code broken}, {@code ravine}, {@code city} (a bigger town).
+ * stone. Kinds: {@code hall} (with a town), {@code pond}, {@code broken}, {@code ravine}, {@code city} (a bigger town),
+ * {@code rock} (canon: the Bondsmiths' is a natural rock formation in the northern highlands: ours is the hall walled in
+ * rough rock with no tower) and {@code watch} (canon: the Willshapers' in the south is a fortress and watchtower against
+ * raiders from the coast: ours has a tower twice as tall).
  * Each column follows from the site's plan, so a chunk builds only its own part.
  */
 public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
@@ -40,7 +44,7 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
 
     public record Config(List<Site> sites, int baseY, BlockState wall, BlockState floor, BlockState trim,
                          BlockState roof, BlockState glass, BlockState lamp, BlockState path, BlockState rubble,
-                         BlockState water, ShinFarmsteadFeature.Config house) implements FeatureConfiguration {
+                         BlockState water, BlockState rock, ShinFarmsteadFeature.Config house) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Site.CODEC.listOf().fieldOf("sites").forGetter(Config::sites),
                 Codec.INT.optionalFieldOf("base_y", Integer.MIN_VALUE).forGetter(Config::baseY),
@@ -53,6 +57,7 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
                 BlockState.CODEC.fieldOf("path").forGetter(Config::path),
                 BlockState.CODEC.fieldOf("rubble").forGetter(Config::rubble),
                 BlockState.CODEC.fieldOf("water").forGetter(Config::water),
+                BlockState.CODEC.fieldOf("rock").forGetter(Config::rock),
                 ShinFarmsteadFeature.Config.CODEC.fieldOf("house").forGetter(Config::house)).apply(i, Config::new));
     }
 
@@ -144,11 +149,16 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
             for (int y = Math.min(ground, y0) - 1; y < y0; y++) {
                 level.setBlock(m.set(x, y, z), y == y0 - 1 ? c.path() : c.house().footing(), 2);
             }
-            for (int y = y0; y < y0 + H + TOWER + 4; y++) {
+            for (int y = y0; y < y0 + H + 2 * TOWER + 4; y++) {
                 level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
             }
             if (Math.abs(dx) <= HX && Math.abs(dz) <= HZ) {
                 hall(level, c, s, x, z, dx, dz, y0, m);
+            } else if (s.kind().equals("rock") && !(dz > 0 && Math.abs(dx) <= 1)) {
+                int h = H - 4 + (int) (hash(dx, dz, 13) * 7);                   // the rough rock the hall sits in
+                for (int y = y0; y < y0 + h; y++) {
+                    level.setBlock(m.set(x, y, z), c.rock(), 2);
+                }
             }
             return;
         }
@@ -192,6 +202,8 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
     private static void hall(WorldGenLevel level, Config c, Site s, int x, int z, int dx, int dz, int y0,
                              BlockPos.MutableBlockPos m) {
         boolean broken = s.kind().equals("broken");
+        BlockState wall = s.kind().equals("rock") ? c.rock() : c.wall();
+        int tower = s.kind().equals("watch") ? TOWER * 2 : TOWER;
         boolean edgeX = Math.abs(dx) == HX, edgeZ = Math.abs(dz) == HZ;
         int top = y0 + H - 1;                                                     // the roof's level
         level.setBlock(m.set(x, y0 - 1, z), mural(c, s, dx, dz), 2);
@@ -206,10 +218,10 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
                     continue;
                 }
                 boolean lamp = !corner && Math.floorMod(along + 2, 4) == 0 && (h == 2 || h == 7);
-                level.setBlock(m.set(x, y, z), lamp ? c.lamp() : h == 6 || h == H - 1 ? c.trim() : c.wall(), 2);
+                level.setBlock(m.set(x, y, z), lamp ? c.lamp() : (h == 6 || h == H - 1) && wall == c.wall() ? c.trim() : wall, 2);
             }
             if (Math.floorMod(along, 2) == 0 || corner) {                          // battlements
-                level.setBlock(m.set(x, top + 1, z), c.wall(), 2);
+                level.setBlock(m.set(x, top + 1, z), wall, 2);
             }
         } else {
             if (dz <= -HZ + 2) {                                                  // the dais of the Honorblade
@@ -220,7 +232,7 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
             }
             if (Math.abs(dx) == HX - 2 && Math.floorMod(dz, 4) == 0 && dz > -HZ + 2) {   // pillars down the hall
                 for (int y = y0; y < top; y++) {
-                    level.setBlock(m.set(x, y, z), c.wall(), 2);
+                    level.setBlock(m.set(x, y, z), wall, 2);
                 }
             }
             boolean hole = broken && sq((dx - 2) / 4.5) + sq((dz + 1) / 3.5) < 1 + 0.4 * (hash(dx, dz, 7) - 0.5);
@@ -233,20 +245,19 @@ public class ShinMonasteryFeature extends Feature<ShinMonasteryFeature.Config> {
                 level.setBlock(m.set(x, top, z), sky ? c.glass() : c.roof(), 2);
             }
         }
-        boolean tower = dx >= HX - 4 && dz <= -HZ + 4;
-        if (tower) {
+        if (dx >= HX - 4 && dz <= -HZ + 4 && !s.kind().equals("rock")) {
             boolean ring = dx == HX - 4 || dx == HX || dz == -HZ || dz == -HZ + 4;
-            for (int y = top + 1; y <= top + TOWER; y++) {
+            for (int y = top + 1; y <= top + tower; y++) {
                 int h = y - top;
                 boolean slit = (dx == HX - 2 || dz == -HZ + 2) && (h == 4 || h == 5);
                 if (ring && !slit) {
-                    level.setBlock(m.set(x, y, z), h == TOWER ? c.trim() : c.wall(), 2);
-                } else if (!ring && h == TOWER) {
+                    level.setBlock(m.set(x, y, z), h == tower ? c.trim() : c.wall(), 2);
+                } else if (!ring && h == tower) {
                     level.setBlock(m.set(x, y, z), c.roof(), 2);
                 }
             }
             if (ring && (Math.floorMod(dx + dz, 2) == 0)) {
-                level.setBlock(m.set(x, top + TOWER + 1, z), c.wall(), 2);
+                level.setBlock(m.set(x, top + tower + 1, z), c.wall(), 2);
             }
         }
         if (dx == -HX + 2 && dz == -HZ + 2) {                                    // the chimney

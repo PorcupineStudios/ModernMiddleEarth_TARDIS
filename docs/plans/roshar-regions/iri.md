@@ -41,13 +41,15 @@ a screenshot run caught one here).
 ## Second pass (claude/roshar-pass2-kasitor)
 Kasitor as one city-scale feature (`stormlight_archive:kasitor`, `world/KasitorFeature`), on the shore of the bay
 north-west of its map label (the generated map puts the label inland), listed in `iri_plains` and `shallow_sea`.
-- Canon (paraphrased; TWoK Interlude 5): Iri's second city, a brick port on a bay where the great spren Cusicesh rises
-  each morning; the Iriali paint colours and patterns on their skin.
+- Canon (paraphrased; TWoK Interlude 5, Coppermind via search): Iri's second city, a port on a bay near a small range
+  of mountains, where the great spren Cusicesh rises each morning and crowds watch from a viewing platform by the
+  docks; the Iriali have golden skin and hair and paint colours and patterns on it. Brick is unconfirmed (canon check
+  2026-12-16), kept as our guess.
 - Built: about 240 lots of brick houses on mud-brick corners with hipped acacia "tile" roofs, a painted band of colour
   (six terracotta colours) under the eaves, windows each side and doors toward the middle; houses step gently with the
   land (each lot's floor from the map); a packed-mud quay along every bit of shore; moles of brick running out into the
   bay on the diagonal with bollards, round the harbour; on the shore nearest the city's middle, a half ring of brick
-  steps facing the bay, where the city gathers to watch Cusicesh rise; two packed-mud streets through the middle.
+  steps facing the bay (our form of the canon viewing platform), where the city gathers to watch Cusicesh rise; two packed-mud streets through the middle.
 - Guesses: all of it past "brick port on a bay": the painted bands (from the Iriali's painted skin), roofs, quay,
   moles, the watching steps. Not built: Cusicesh itself (a spren), Rall Elorim.
 - Test: `RegionTests.kasitorIsABrickPortOnABay` (a 60-block copy on a test shore).

@@ -20,13 +20,15 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * Kasitor, Iri's great port ({@code stormlight_archive:kasitor}; docs/plans/roshar-regions/iri.md). Canon (TWoK Interlude
- * 5; Fandom: Kasitor, Iri; paraphrased): Iri's second city after Rall Elorim, a brick port on a bay where the vast spren
- * Cusicesh rises from the water each morning; the Iriali are a warm country's people who paint their skin with colours
- * and patterns and prize gold.
+ * 5; Fandom: Kasitor, Iri; Coppermind via search; paraphrased): Iri's second city after Rall Elorim, a port on a bay
+ * near a small range of mountains, where the vast spren Cusicesh rises from the water each morning (the city keeps its
+ * time by him) and crowds watch from a viewing platform by the docks; the Iriali have golden skin and hair and paint
+ * their skin with colours and patterns.
  *
- * <p>Ours (all guesses past "brick port on a bay"): brick houses with hipped tile roofs and a painted band of colour,
- * stepping gently with the land; a brick quay along the shore with long warehouses behind it and moles running out
- * into the bay round the harbour; and, where the city meets the water nearest its middle, a half ring of brick steps facing the bay, where
+ * <p>Ours (guesses, past the bay, the docks and the viewing place; brick is unconfirmed by the canon check): brick
+ * houses with hipped tile roofs and a painted band of colour, stepping gently with the land; a brick quay along the
+ * shore with long warehouses behind it and moles running out into the bay round the harbour; and, where the city meets
+ * the water nearest its middle, a half ring of steps facing the bay, our form of the viewing platform, where
  * the city gathers to watch Cusicesh rise. City-scale: each column follows from {@link #kind}.
  */
 public class KasitorFeature extends Feature<KasitorFeature.Config> {

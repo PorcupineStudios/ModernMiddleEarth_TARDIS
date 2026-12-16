@@ -1480,7 +1480,7 @@ public final class RegionTests {
             var config = new com.porcupinestudios.stormlight.world.ShinMonasteryFeature.Config(java.util.List.of(site), centre.getY(),
                     Blocks.TUFF_BRICKS.defaultBlockState(), Blocks.POLISHED_TUFF.defaultBlockState(), Blocks.CHISELED_TUFF_BRICKS.defaultBlockState(),
                     Blocks.POLISHED_TUFF.defaultBlockState(), Blocks.GLASS.defaultBlockState(), lamp, Blocks.DIRT_PATH.defaultBlockState(),
-                    Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.WATER.defaultBlockState(), house);
+                    Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.WATER.defaultBlockState(), Blocks.TUFF.defaultBlockState(), house);
             for (int cx = (centre.getX() - R + 4) >> 4; cx <= (centre.getX() + R - 4) >> 4; cx++) {
                 for (int cz = (centre.getZ() - R + 4) >> 4; cz <= (centre.getZ() + R - 4) >> 4; cz++) {
                     feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,

@@ -34,7 +34,8 @@
     [],
     [
       "stormlight_archive:soil_pockets",
-      "stormlight_archive:mossy_boulders"
+      "stormlight_archive:mossy_boulders",
+      "stormlight_archive:shin_monasteries"
     ],
     [],
     [],
@@ -45,8 +46,7 @@
       "stormlight_archive:stonegrass_lush",
       "stormlight_archive:rockbuds_sparse",
       "stormlight_archive:misted_trees",
-      "minecraft:patch_grass_plain",
-      "stormlight_archive:shin_monasteries"
+      "minecraft:patch_grass_plain"
     ],
     []
   ]

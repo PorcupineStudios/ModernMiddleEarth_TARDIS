@@ -55,7 +55,8 @@
     [],
     [],
     [
-      "stormlight_archive:shin_boulders"
+      "stormlight_archive:shin_boulders",
+      "stormlight_archive:shin_monasteries"
     ],
     [],
     [],
@@ -68,8 +69,7 @@
       "minecraft:patch_tall_grass_2",
       "minecraft:flower_plains",
       "stormlight_archive:wild_strawberries",
-      "stormlight_archive:shin_farmsteads",
-      "stormlight_archive:shin_monasteries"
+      "stormlight_archive:shin_farmsteads"
     ],
     []
   ]

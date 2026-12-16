@@ -23,9 +23,19 @@ wait 900
 /execute positioned -58104 100 -556 positioned over world_surface run tp @s ~ ~24 ~ 135 35
 wait 400
 shot pass2_shin_monastery_skybreaker
-/execute in stormlight_archive:roshar run tp @s -61836 200 -5184
+/execute in stormlight_archive:roshar run tp @s -65228 200 512
 wait 900
-/execute positioned -61826 100 -5158 positioned over world_surface run tp @s ~ ~22 ~ 160 40
+/execute positioned -65218 100 538 positioned over world_surface run tp @s ~ ~22 ~ 160 40
 wait 400
 shot pass2_shin_monastery_lightweaver
+/execute in stormlight_archive:roshar run tp @s -59084 200 -8128
+wait 900
+/execute positioned -59060 100 -8100 positioned over world_surface run tp @s ~ ~22 ~ 140 30
+wait 400
+shot pass2_shin_monastery_bondsmith
+/execute in stormlight_archive:roshar run tp @s -67788 200 9792
+wait 900
+/execute positioned -67760 100 9826 positioned over world_surface run tp @s ~ ~26 ~ 140 25
+wait 400
+shot pass2_shin_monastery_willshaper
 quit

@@ -33,7 +33,8 @@
     [],
     [],
     [
-      "stormlight_archive:mossy_boulders"
+      "stormlight_archive:mossy_boulders",
+      "stormlight_archive:shin_monasteries"
     ],
     [],
     [],
@@ -41,8 +42,7 @@
     [],
     [],
     [
-      "stormlight_archive:deep_snow",
-      "stormlight_archive:shin_monasteries"
+      "stormlight_archive:deep_snow"
     ],
     []
   ]
