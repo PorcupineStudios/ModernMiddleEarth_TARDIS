@@ -23,7 +23,8 @@
             }
           },
           "min_height": 7,
-          "max_height": 12
+          "max_height": 12,
+          "max_strands": 4
         }
       },
       "placement": [

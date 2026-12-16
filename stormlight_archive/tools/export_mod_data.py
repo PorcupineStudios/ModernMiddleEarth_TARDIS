@@ -905,7 +905,7 @@ F.update({
         "feature": {"feature": {"type": f"{NS}:woven_tree", "config": {
             "trunk": state(f"{NS}:dropdead_log", {"axis": "y"}),
             "leaves": state(f"{NS}:dropdead_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
-            "min_height": 7, "max_height": 12}}, "placement": [SOLID_BELOW]}}}, rare_surface(4)),
+            "min_height": 7, "max_height": 12, "max_strands": 4}}, "placement": [SOLID_BELOW]}}}, rare_surface(4)),
     "truthberries": feature("truthberries", patch(simple(state(f"{NS}:truthberry_bush")), 10, 4, state(f"{NS}:truthberry_bush")), rare_surface(3)),
     # vines on the lee (west) face of rock, brittles on the storm (east) face (canon, Yeddaw in Tashikk; brittles are
     # named only there, so only Tashikk's plains get them)

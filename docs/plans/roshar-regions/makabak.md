@@ -35,7 +35,7 @@ the lowlands west and south-west of Azir. (In canon, Tashikk lies south and sout
 - Yeddaw's trenches and rockbud farms.
 - Sesemalex Dar's troughs.
 - Truthberry smoke.
-- Drop-dead trunks with more than two strands.
+- Drop-dead trunks with more than two strands: built in a second pass below.
 
 ## Canon review (2026-12-15)
 A separate agent checked this design against the Fandom wiki. It made three points:
@@ -66,3 +66,5 @@ Tashikk. Tashikk's plains had almost no rock faces, so they now carry low, wind-
 creep out round a brittle's sides are not modelled yet.
 
 Devscripts that lift the camera need `/gamemode spectator`, or the player falls before the shot.
+
+- Second pass (claude/roshar-pass2-dropdead-strands): drop-dead trunks with more strands. A tree now gets two to four strands (`max_strands` in the feature JSON). Three or four wind round a three-by-three ring, and these old, thick trees grow a little taller with an extra branch per strand. Checked by the GameTests, with no picture yet.
