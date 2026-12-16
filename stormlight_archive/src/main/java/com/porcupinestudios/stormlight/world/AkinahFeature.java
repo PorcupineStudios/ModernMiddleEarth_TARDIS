@@ -13,9 +13,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 /**
  * Akinah, the Rock of Secrets, in Aimia ({@code stormlight_archive:akinah}; docs/plans/roshar-regions/aimia.md). Canon
- * (TWoK 33; Oathbringer Interlude 4; Dawnshard; Fandom: Akinah): a city built among natural stone formations, tall and
- * dark like walls, its underlying pattern in tenfold divine symmetry (one of the four cities whose pattern a cymatic
- * plate reproduces); now in ruins under crem; ringed by tall Soulcast spikes. Ours: dark rock walls standing in rings
+ (TWoK 33; Dawnshard; Fandom: Akinah): a city built among natural stone formations, its underlying pattern in
+ * tenfold divine symmetry (one of the four cities whose pattern a cymatic plate reproduces); now in ruins under crem;
+ * surrounded by massive spikes of Soulcast air; a working Oathgate hidden in caverns under a false one. Ours (the
+ * formations' darkness and wall shape are guesses): dark rock walls standing in rings
  * that ripple ten times round (like a cymatic figure) and ten spokes between them, broken by gaps; the stumps of
  * buildings between them, crem thick over everything; a ten-sided dais in the middle; a ring of forty tall spikes round
  * the whole. The storm, the caverns, the Oathgate and the Sleepless are not built. Each column is worked out from its

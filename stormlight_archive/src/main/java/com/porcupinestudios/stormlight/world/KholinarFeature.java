@@ -25,7 +25,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * walls instead of hiding from the storms; built among windblades, huge curving spines of rock banded red, white,
  * yellow and orange that rise and fall like leaping fish and cut through the city; ground that looks scooped out by a
  * finger, its cuts showing those bright strata; stone buildings with wedge roofs pointing toward the Origin, ornamental
- * shalebark carved round their bases; the palace, whose eastern wing once burned; the Oathgate platform beside it.
+ * shalebark carved round their bases (OB 78: the monastery buildings on the Oathgate platform; we give the whole city
+ * that look); the palace in the north of the city, raised above it, whose eastern wing once burned; east of it the
+ * Oathgate platform, the monastery dais, reached by the Sunwalk, a covered way from the palace (OB 78 and 83). The
+ * real wall uses the windblades for much of its length with masonry between; ours is a masonry ring (a guess).
  *
  * <p>City-scale: every column is worked out from {@link #plan} (a pure function of the config), so each chunk builds
  * its own part. The land stays flat: the city is levelled to one height, and the scooped districts are dug a few blocks
@@ -82,9 +85,13 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
     /** How far from its spine a windblade can reach: the foot plus the curl. */
     static final int FIN_HALF = (int) Math.ceil(FOOT + CURL);
     /** The palace plinth (x deep, z wide, high), its wedge-roofed hall (deep, low wall) and the flat eastern wing. */
-    static final int PW = 32, PD = 44, PH = 5, HALL = 12, HALL_LOW = 8, WING_LOW = 8;
+    static final int PW = 32, PD = 44, PH = 8, HALL = 12, HALL_LOW = 8, WING_LOW = 8;
     /** The Oathgate platform's radius and height, and its ramp's length. */
-    static final int OR = 10, OH = 6, RAMP = 6;
+    static final int OR = 16, OH = PH, RAMP = 8;
+    /** The Sunwalk from the palace's east side to the Oathgate: its length and half width. */
+    static final int WALK = 8, WALK_HALF = 1;
+    /** Chapels and housing on the Oathgate platform (the monastery dais): each chapel's north-west corner. */
+    static final int[][] CHAPELS = {{-2, -13}, {-2, 9}, {6, -8}, {6, 4}};
     /** How far above the city's level the levelling clears what stood there. */
     static final int CLEAR = 14;
 
@@ -114,9 +121,10 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
     private static Plan makePlan(Layout l) {
         java.util.Random r = new java.util.Random(l.x() * 341873128712L ^ l.z() * 132897987541L ^ 0x4B484F4CL);
         int R = l.radius(), inner = R - l.wallThickness() - 8;
-        // the palace in the north-east quarter, the Oathgate platform just north of it
-        int px = (int) (R * 0.18), pz = (int) (-R * 0.12) - PD / 2;
-        int ox = px + PW / 2, oz = pz - OR - 6;
+        // the palace in the north of the city on a raised plinth; the Oathgate platform east of it, joined by the
+        // Sunwalk from the palace's east side
+        int px = -PW / 2 - 10, pz = -R / 2 - PD / 2;
+        int ox = px + PW + WALK + OR, oz = pz + PD / 2;
         List<Spine> spines = new ArrayList<>();
         for (int f = 0; f < l.fins(); f++) {
             double a = Math.PI * 2 * f / Math.max(1, l.fins()) + r.nextDouble() * 0.5;
@@ -171,7 +179,8 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
 
     private static boolean nearCivic(double x, double z, int px, int pz, int ox, int oz, double margin) {
         boolean palace = x > px - PH - margin && x < px + PW + margin && z > pz - margin && z < pz + PD + margin;
-        return palace || Math.hypot(x - ox, z - oz) < OR + RAMP + margin;
+        boolean walk = x >= px + PW - margin && x <= ox && Math.abs(z - oz) <= WALK_HALF + 1 + margin;
+        return palace || walk || Math.hypot(x - ox, z - oz) < OR + RAMP + margin;
     }
 
     private static long key(int bx, int bz) {
@@ -268,7 +277,8 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
             }
         }
         double od = Math.hypot(x - p.ox(), z - p.oz());
-        if (od <= OR + 0.5 || (x < p.ox() - OR && x >= p.ox() - OR - RAMP && Math.abs(z - p.oz()) <= 2)) {
+        boolean walk = x >= p.px() + PW && x < p.ox() - OR + 1 && Math.abs(z - p.oz()) <= WALK_HALF + 1;
+        if (od <= OR + 0.5 || walk || (x > p.ox() + OR && x <= p.ox() + OR + RAMP && Math.abs(z - p.oz()) <= 2)) {
             return Kind.OATHGATE;
         }
         int i = Math.floorDiv(x, LX), j = Math.floorDiv(z, LZ);
@@ -470,16 +480,38 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
         }
     }
 
-    /** The Oathgate platform: a raised round dais with a tenfold inlay, a small control building and a ramp. */
+    /** The Oathgate platform (the monastery dais): a raised round dais with a tenfold inlay, the control building,
+     *  wedge-roofed chapels, a ramp down to the city, and the Sunwalk across to the palace. */
     private static void oathgate(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int z, int dx, int dz, int floor,
                                  Palette c) {
         double d = Math.hypot(dx, dz);
-        if (d > OR + 0.5) {                                                      // the ramp, rising east
-            int h = 1 + (dx + OR + RAMP);
+        if (d > OR + 0.5 && dx > 0) {                                            // the ramp down to the city, east
+            int h = OR + RAMP + 1 - dx;
             for (int y = floor - 1; y < floor + h - 1; y++) {
                 level.setBlock(m.set(x, y, z), c.oathgate(), 2);
             }
-            level.setBlock(m.set(x, floor + h - 1, z), stair(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), Direction.EAST), 2);
+            level.setBlock(m.set(x, floor + h - 1, z), stair(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), Direction.WEST), 2);
+            return;
+        }
+        if (d > OR + 0.5) {                                                      // the Sunwalk: a covered way on piers
+            int deck = floor + OH - 1;
+            boolean edge = Math.abs(dz) == WALK_HALF + 1, pier = Math.floorMod(dx, 4) == 0;
+            if (pier) {
+                for (int y = floor - 1; y < deck; y++) {
+                    level.setBlock(m.set(x, y, z), c.oathgate(), 2);
+                }
+            }
+            level.setBlock(m.set(x, deck, z), c.inlay(), 2);
+            if (edge) {
+                for (int y = deck + 1; y < deck + 4; y++) {
+                    level.setBlock(m.set(x, y, z), pier ? c.oathgate() : Blocks.AIR.defaultBlockState(), 2);
+                }
+                if (!pier) {
+                    level.setBlock(m.set(x, deck + 1, z), c.wall().is(Blocks.POLISHED_ANDESITE)
+                            ? Blocks.ANDESITE_WALL.defaultBlockState() : c.oathgate(), 2);
+                }
+            }
+            level.setBlock(m.set(x, deck + 4, z), c.roofFill(), 2);
             return;
         }
         int top = floor + OH;
@@ -498,6 +530,12 @@ public class KholinarFeature extends Feature<KholinarFeature.Config> {
                 }
             }
             level.setBlock(m.set(x, top + 5, z), c.inlay(), 2);
+        }
+        for (int[] ch : CHAPELS) {                                               // the monastery's chapels, wedge roofed
+            int hx = dx - ch[0], hz = dz - ch[1];
+            if (hx >= 0 && hx < HOUSE && hz >= 0 && hz < HOUSE) {
+                house(level, m, x, z, hx, hz, top, 3, c);
+            }
         }
     }
 

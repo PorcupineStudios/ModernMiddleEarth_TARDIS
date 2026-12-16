@@ -10,10 +10,10 @@ wait 900
 /execute positioned -170 100 170 positioned over world_surface run tp @s ~ ~70 ~ 225 25
 wait 400
 shot pass2_kholinar
-/execute positioned 0 100 0 positioned over world_surface run tp @s ~ ~120 ~ 0 90
+/execute positioned 0 100 -100 positioned over world_surface run tp @s ~ ~110 ~ 0 90
 wait 300
 shot pass2_kholinar_plan
-/execute positioned 0 100 0 positioned over world_surface run tp @s ~ ~25 ~ 210 20
+/execute positioned -50 100 -50 positioned over world_surface run tp @s ~ ~32 ~ 220 22
 wait 300
 shot pass2_kholinar_palace
 /execute positioned 0 100 232 positioned over world_surface run tp @s ~ ~10 ~ 180 8

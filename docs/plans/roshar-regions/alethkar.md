@@ -65,7 +65,7 @@ longroot, lurg details, windblades and Hearthstone's buildings noted for later.
 ## Second pass (claude/roshar-pass2-alethi-towns)
 Alethi towns like Hearthstone, as one feature (`stormlight_archive:alethi_town`, `world/AlethiTownFeature`), rare in
 the alethkar biome (rarity 160).
-- Canon (paraphrased; TWoK 16 and 37, Oathbringer 5): rows of wedge-shaped houses with the low side to the storm,
+- Canon (paraphrased; TWoK 16 and 37, Oathbringer 5 and 6): rows of wedge-shaped houses with the low side to the storm,
   thick roofs of tarred wood, few windows on the north and south sides and west fronts that are nearly all window; a
   breakwall round the town; the commonwater, a big hole cut into the rock to catch rain, in the centre; the citylord's
   manor; after the Everstorm, houses missing or standing without roofs.
@@ -85,20 +85,28 @@ each chunk builds its own columns from one pure plan, so the city is whole howev
 - Canon (paraphrased; TWoK 46 and 60, WoR Interlude 12, Oathbringer 1, 61, 62 and 78): the city trusts in enormous
   walls rather than hiding from the storms; it is built among windblades, huge curving spines of rock banded red,
   white, yellow and orange that rise and fall like leaping fish and cut through the city; the ground looks scooped out
-  by a finger, and cuts into it show those strata; stone buildings with wedge roofs pointing toward the Origin, with
-  ornamental shalebark carved round their bases; the palace, whose eastern wing once burned; the Oathgate platform
-  beside the palace.
-- Built: a ring wall 200 blocks out (polished andesite, 6 thick, 20 high, crenellated) with four gates and paved
+  by a finger, and cuts into it show those strata; the wall uses the windblades for much of its length with masonry
+  between, about 60 feet high and 10 thick (Coppermind); the palace stands in the north of the city, raised above
+  it, and its eastern wing once burned; east of it lies the Oathgate platform, which is the monastery dais, with
+  chapels and housing on it, reached from the palace's east side by the Sunwalk, a covered way (OB 78 and 83); the
+  monastery buildings there are fine stone with wedge roofs pointing toward the Origin and carved ornamental
+  shalebark round their bases (OB 78).
+- Built: a ring wall 200 blocks out (polished andesite, 3 thick, 20 high, crenellated) with four gates and paved
   avenues to them; nine long windblades that curve through the city, leap and dip along their length (gaps where they
   dip), thick at the foot, a curling blade at the crest, banded in terracotta strata; four scooped districts dug 5
   below the city, stepped at the rim, their cut faces banded the same way; rows of wedge houses on a lot grid (some two
-  storeys, some lots left as squares) with carved shalebark fans at their feet; the palace on a smooth stone plinth
-  with steps from the west, a tall wedge-roofed hall and a flat eastern wing behind it; the Oathgate platform north
-  of the palace, a raised round dais with a tenfold inlay, a small control building and a ramp.
-- Guesses: the layout (palace in the north-east quarter, Oathgate north of it), the wall's size and stone, the number
-  and paths of the windblades, the bowls, the house grid. The land stays flat: the city is levelled to the height at
+  storeys, some lots left as squares) with carved shalebark fans at their feet; the palace in the north of the city on a
+  smooth stone plinth 8 high with steps from the west, a tall wedge-roofed hall and a flat eastern wing behind it;
+  the Sunwalk, a roofed walkway on piers, from the palace's east side to the Oathgate platform; the platform, a
+  raised round dais with a tenfold inlay, the control building, four wedge-roofed chapels and a ramp east down to
+  the city.
+- Guesses: the exact layout, the house grid's wedge roofs and shalebark city-wide (canon names them for the
+  monastery buildings), the plinth standing in for the palace's raised ground, the wall's stone, the number
+  and paths of the windblades, the bowls. Departs from canon: our wall is a separate masonry ring, where the real
+  one is built into the windblades; its round shape is also unconfirmed. The land stays flat: the city is levelled to the height at
   its centre and the bowls are only dug a few blocks in. The countryside's small windblades no longer stand inside
   the wall (`near_point` gained `exclude`).
-- Not built: the palace's inside, the monastery quarter, the Cult of Moments, the city's river crossing.
+- Not built: the palace's inside, the Cult of Moments, the city's river crossing (the Windrunner River), a wall
+  that joins the windblades.
 - Test: `RegionTests.kholinarTrustsInItsWalls` (a 90-block copy: wall, gate, banded blades and cuts, palace, inlay,
   houses; it clears itself away after, since it reaches other tests' plots).

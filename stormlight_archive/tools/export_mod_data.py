@@ -231,7 +231,7 @@ YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
 VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
 # Akinah: the map has no small northern Aimian isle, so it sits near the northern shore of the main island
 # Kholinar sits at world 0, 0 (the map's origin); its windblades' bands also line its scooped districts
-KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 6, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
+KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
             "fin_length": 150, "bowls": 4, "bowl_depth": 5}
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
@@ -1119,8 +1119,8 @@ F.update({
         "hamlet_one_in": 3}},
         [{"type": "minecraft:rarity_filter", "chance": 14}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
-    # Akinah, the Rock of Secrets (canon, TWoK 33, OB Interlude 4, Dawnshard: a city among tall dark rock formations
-    # like walls, in tenfold symmetry, ruined under crem, ringed by tall Soulcast spikes). Ripple rings: our guess.
+    # Akinah, the Rock of Secrets (canon, TWoK 33 and Dawnshard: a city among natural stone formations in tenfold
+    # symmetry, ruined under crem, surrounded by massive spikes of Soulcast air). Dark walls, ripple rings: our guess.
     "akinah": feature("akinah", {"type": f"{NS}:akinah", "config": {
         "x": AKINAH[0], "z": AKINAH[1], "radius": 72, "ring_step": 16, "spike_radius": 96, "spikes": 40, "spike_height": 13,
         "rock": state("minecraft:deepslate"), "ruin": state("minecraft:cracked_deepslate_bricks"),
@@ -1140,10 +1140,11 @@ F.update({
         "empty": 0.12, "ruined": 0.15}},
         [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
-    # Kholinar (canon, TWoK 46/60, WoR Interlude 12, OB 1/61/62/78: enormous walls trusted against the storms; windblades,
+    # Kholinar (canon, TWoK 46/60, WoR Interlude 12, OB 1/61/62/78/83: enormous walls trusted against the storms; windblades,
     # huge banded spines of rock leaping like fish through the city; ground scooped as by a finger, its cuts showing red,
     # white, yellow and orange strata; wedge roofs pointing at the Origin with carved ornamental shalebark round their
-    # feet; the palace, its eastern wing once burned; the Oathgate platform beside it). Layout and blocks: our guess.
+    # feet (OB 78: on the monastery dais); the palace in the north, its eastern wing once burned; the Oathgate platform
+    # east of it by the Sunwalk). Layout, blocks and a separate ring wall (canon's joins the windblades): our guess.
     "kholinar": feature("kholinar", {"type": f"{NS}:kholinar", "config": {
         "layout": KHOLINAR,
         "palette": {

@@ -41,11 +41,14 @@ ecological collapse more than war damage, so growth is almost gone and crem lies
 ## Second pass (claude/roshar-pass2-akinah)
 Akinah, the Rock of Secrets, as one city-scale feature (`stormlight_archive:akinah`, `world/AkinahFeature`), placed
 near a fixed point on the main island's northern shore (the map has no separate northern isle).
-- Canon (paraphrased; TWoK 33, Oathbringer Interlude 4, Dawnshard): a ruined city of tall, dark rock formations
-  that stand like walls in a tenfold pattern, old buildings buried under crem, and huge Soulcast spikes guarding it.
+- Canon (paraphrased): a city built among natural stone formations, with a tenfold symmetry seen from above (TWoK
+  33); ruins under crem, and massive spikes of Soulcast air surrounding the city, some of which Kaza turned to smoke
+  so the ship could land (Dawnshard); under a false Oathgate chamber, a working Oathgate hidden in caverns
+  (Dawnshard).
 - Built: concentric dark walls (deepslate) whose rings ripple tenfold, cut by gates and ten spokes; broken ruins
   (cracked deepslate bricks) half under crem layers between them; a polished dais in the middle; a ring of forty
   basalt spikes outside, leaning outward, rising from the sea surface where they stand over water.
-- Guesses: the rings' ripple shape, the dais, the spike count, and the place. Tuning (radius, ring step, spike
+- Guesses: the formations being dark and wall-like, the rings' ripple shape, the dais, the spikes' count, outward
+  lean and basalt, and the place. Not built: the hidden Oathgate and its caverns, the Dawnshard mural, the storm. Tuning (radius, ring step, spike
   count and height, blocks) lives in the feature's JSON.
 - Test: `RegionTests.akinahStandsInTenfoldRings` checks walls, spikes and tenfold symmetry on a small copy.
