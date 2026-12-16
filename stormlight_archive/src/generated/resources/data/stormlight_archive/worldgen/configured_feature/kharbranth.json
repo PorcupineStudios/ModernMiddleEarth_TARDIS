@@ -114,6 +114,90 @@
           "Name": "stormlight_archive:shalebark_fan_blue"
         }
       ]
+    },
+    "detail": {
+      "beam": {
+        "Name": "minecraft:stripped_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "shutter": {
+        "Name": "minecraft:spruce_trapdoor",
+        "Properties": {
+          "facing": "north",
+          "half": "bottom",
+          "open": "true",
+          "powered": "false",
+          "waterlogged": "false"
+        }
+      },
+      "deck": {
+        "Name": "minecraft:spruce_slab",
+        "Properties": {
+          "type": "bottom",
+          "waterlogged": "false"
+        }
+      },
+      "clutter": [
+        {
+          "Name": "minecraft:flower_pot"
+        },
+        {
+          "Name": "minecraft:barrel",
+          "Properties": {
+            "facing": "up",
+            "open": "false"
+          }
+        },
+        {
+          "Name": "minecraft:decorated_pot",
+          "Properties": {
+            "facing": "north",
+            "cracked": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "Name": "minecraft:white_carpet"
+        },
+        {
+          "Name": "minecraft:lantern",
+          "Properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        }
+      ],
+      "cargo": [
+        {
+          "Name": "minecraft:barrel",
+          "Properties": {
+            "facing": "up",
+            "open": "false"
+          }
+        },
+        {
+          "Name": "minecraft:hay_block",
+          "Properties": {
+            "axis": "y"
+          }
+        },
+        {
+          "Name": "minecraft:white_wool"
+        },
+        {
+          "Name": "minecraft:brown_wool"
+        },
+        {
+          "Name": "minecraft:decorated_pot",
+          "Properties": {
+            "facing": "north",
+            "cracked": "false",
+            "waterlogged": "false"
+          }
+        }
+      ]
     }
   }
 }

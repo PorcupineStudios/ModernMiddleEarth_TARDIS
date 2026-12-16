@@ -77,10 +77,22 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 BlockState.CODEC.listOf().fieldOf("garden").forGetter(Palette::garden)).apply(i, Palette::new));
     }
 
-    public record Config(Layout layout, Palette palette) implements FeatureConfiguration {
+    /** The small things: window lintels, shutters, balcony and pier decks, odds and ends on roofs and quays. */
+    public record Detail(BlockState beam, BlockState shutter, BlockState deck, List<BlockState> clutter,
+                         List<BlockState> cargo) {
+        public static final Codec<Detail> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.fieldOf("beam").forGetter(Detail::beam),
+                BlockState.CODEC.fieldOf("shutter").forGetter(Detail::shutter),
+                BlockState.CODEC.fieldOf("deck").forGetter(Detail::deck),
+                BlockState.CODEC.listOf().fieldOf("clutter").forGetter(Detail::clutter),
+                BlockState.CODEC.listOf().fieldOf("cargo").forGetter(Detail::cargo)).apply(i, Detail::new));
+    }
+
+    public record Config(Layout layout, Palette palette, Detail detail) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Layout.CODEC.fieldOf("layout").forGetter(Config::layout),
-                Palette.CODEC.fieldOf("palette").forGetter(Config::palette)).apply(i, Config::new));
+                Palette.CODEC.fieldOf("palette").forGetter(Config::palette),
+                Detail.CODEC.fieldOf("detail").forGetter(Config::detail)).apply(i, Config::new));
     }
 
     /** The city's frame: the mouth of the crack on the shore (world x, z) and the way inland, a compass direction. */
@@ -100,12 +112,13 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     public enum Kind { OUTSIDE, PIER, MOUNTAIN, CITY, CONCLAVE }
 
-    /** House lots LU deep (inland) by LV wide, the house HOUSE square inside; the stair street's half width; the
+    /** House cells CU deep (inland) by CV wide, a house of four to six a side somewhere in each; the quay road's half
+     *  width; the Ralinsa's half width; the
      *  Conclave hall HALL_LEN deep, HALL_HALF half wide, HALL_H high, its front FRONT short of the crack's end; the
      *  Palanaeum's levels (LEVEL_H high, each ring LEDGE narrower than the one above, the top PIT in half size);
      *  piers every PIER_GAP, PIER_LEN out; the gardens GARDEN deep in front of the Conclave. */
-    static final int LU = 8, LV = 7, HOUSE = 5, STAIR = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
-            LEVELS = 6, LEVEL_H = 5, PIT = 15, PIER_GAP = 18, PIER_LEN = 16, GARDEN = 16, CLEAR = 14, QUAY = 6,
+    static final int CU = 7, CV = 7, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
+            LEVELS = 6, LEVEL_H = 5, PIT = 15, PIER_LEN = 16, GARDEN = 16, CLEAR = 14, QUAY = 6,
             SHORE_REACH = 80;
     static final double LEDGE = 2.5;
 
@@ -145,36 +158,155 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         });
     }
 
-    /** The crack's half width at u blocks in: widest at the mouth, closing to nothing at its end. */
-    static double halfWidth(Layout l, double u) {
-        return u < 0 ? l.width() : l.width() * Math.max(0, 1 - u / l.length());
+    /** 0 at the mouth and from the gardens on, 1 in the crack's middle: the city's wandering fades out at both ends,
+     *  so the quay and the Conclave stay square. */
+    static double taper(Layout l, double u) {
+        double t = u / Math.max(1, front(l) - GARDEN);
+        return t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t);
     }
 
-    /** How far up the city a point is: inland, the tiers curving back toward the sea at their ends. */
+    /** The crack's middle line, as an offset across it: it wanders, so the city is never split down the middle. */
+    static int centre(Layout l, int u) {
+        double w = Math.sin(u * 0.031 + 0.7) * 0.75 + Math.sin(u * 0.083 + 2.0) * 0.25;
+        return (int) Math.round(0.22 * l.width() * taper(l, u) * w);
+    }
+
+    /** The crack's half width on v's side at u blocks in: widest at the mouth, closing to nothing at its end, each side
+     *  bulging and pinching on its own. */
+    static double halfWidth(Layout l, double u, double v) {
+        if (u < 0) {
+            return l.width();
+        }
+        double side = v < 0 ? -1 : 1;
+        double wobble = 1 + 0.16 * Math.sin(u * 0.047 + side * 2.1) + 0.07 * Math.sin(u * 0.15 + side * 0.7);
+        return l.width() * Math.max(0, 1 - u / l.length()) * wobble;
+    }
+
+    /** How far up the city a point is: inland, the tiers curving back toward the sea at their ends, their edges wavy. */
     static double up(Layout l, double u, double v) {
-        return u + v * v / (3.0 * l.width());
+        double k = taper(l, u) * 0.6 + 0.4;
+        return u + v * v / (3.0 * l.width()) + k * (5 * Math.sin(u * 0.06 + v * 0.11) + 3 * Math.sin(v * 0.23 - u * 0.04));
     }
 
     static int front(Layout l) {
         return l.length() - FRONT;
     }
 
-    static int level(Layout l, int u, int v) {
-        int last = Math.max(1, (front(l) - GARDEN) / l.tierRun());
-        return Math.max(0, Math.min(last, (int) Math.floor(up(l, u, v) / l.tierRun())));
+    private static final Map<Layout, int[][]> TIERS = new ConcurrentHashMap<>();
+
+    /** The terraces: where each begins (in {@link #up}) and its height above the base. Each is its own depth (about half
+     *  to one and a half {@code tier_run}) and rises its own height (half to nearly twice {@code step}) over the one
+     *  below; the last runs on to the Conclave. */
+    static int[][] tiers(Layout l) {
+        return TIERS.computeIfAbsent(l, k -> {
+            java.util.List<int[]> out = new java.util.ArrayList<>();
+            int start = 0, h = 0;
+            for (int i = 0; start < front(k) - GARDEN || out.size() < 2; i++) {
+                out.add(new int[] {start, h});
+                start += (int) Math.round(k.tierRun() * (0.55 + 0.95 * hash(i, 1, 71)));
+                h += Math.max(1, (int) Math.round(k.step() * (0.5 + 1.25 * hash(i, 2, 72))));
+            }
+            return out.toArray(new int[0][]);
+        });
     }
 
-    static boolean stair(int v) {
-        return Math.abs(v) <= STAIR;
+    static int level(Layout l, int u, int v) {
+        int[][] t = tiers(l);
+        double up = up(l, u, v);
+        int lvl = 0;
+        while (lvl + 1 < t.length && t[lvl + 1][0] <= up) {
+            lvl++;
+        }
+        return lvl;
+    }
+
+    /** The direct stair (canon: there is a direct way from the docks to the Conclave, TWoK 3): a narrow flight that
+     *  meanders up the crack rather than running straight. */
+    static boolean stair(Layout l, int u, int v) {
+        return Math.abs(v - Math.round(6 * Math.sin(u * 0.06) * taper(l, u))) <= 1;
+    }
+
+    private static final Map<Layout, double[][]> RALINSA = new ConcurrentHashMap<>();
+
+    /** The Ralinsa's turning points (u, v): from the quay across and back up the crack in switchbacks, each leg ending
+     *  near a wall of the crack, to the gardens before the Conclave. */
+    static double[][] ralinsa(Layout l) {
+        return RALINSA.computeIfAbsent(l, k -> {
+            int legs = Math.max(2, (front(k) - GARDEN) / 26);
+            double[][] pts = new double[legs + 1][];
+            for (int i = 0; i <= legs; i++) {
+                double u = (front(k) - GARDEN) * i / (double) legs;
+                double side = i % 2 == 1 ? -1 : 1;
+                double reach = Math.max(0, halfWidth(k, u, side) - 8) * (0.75 + 0.25 * hash(i, legs, 51));
+                pts[i] = new double[] {u, i == 0 || i == legs ? 0 : side * reach};
+            }
+            return pts;
+        });
+    }
+
+    /** The Ralinsa's height above the base at (u, v), or -1 off it: it rises evenly along its length, from the quay to
+     *  the Conclave's floor. */
+    static int road(Layout l, int u, int v) {
+        double[][] p = ralinsa(l);
+        double total = 0, best = 1e9, at = 0;
+        for (int i = 0; i + 1 < p.length; i++) {
+            double du = p[i + 1][0] - p[i][0], dv = p[i + 1][1] - p[i][1], len = Math.hypot(du, dv);
+            double t = Math.max(0, Math.min(1, ((u - p[i][0]) * du + (v - p[i][1]) * dv) / (len * len)));
+            double d = Math.hypot(u - p[i][0] - t * du, v - p[i][1] - t * dv);
+            if (d < best) {
+                best = d;
+                at = total + t * len;
+            }
+            total += len;
+        }
+        if (best > ROAD) {
+            return -1;
+        }
+        // the ground under the road, averaged along it, so it ramps over the terrace edges instead of climbing walls
+        double sum = 0;
+        int n = 0;
+        for (double ds = -10; ds <= 10; ds += 2) {
+            double[] q = along(p, Math.max(0, Math.min(total, at + ds)));
+            sum += top(l, (int) Math.round(q[0]), (int) Math.round(q[1]));
+            n++;
+        }
+        double end = Math.min(1, Math.max(0, (at - (total - 12)) / 12));            // meets the Conclave's floor at its end
+        return (int) Math.round(sum / n * (1 - end) + hallFloor(l) * end);
+    }
+
+    /** The point s blocks along the polyline p. */
+    private static double[] along(double[][] p, double s) {
+        for (int i = 0; i + 1 < p.length; i++) {
+            double du = p[i + 1][0] - p[i][0], dv = p[i + 1][1] - p[i][1], len = Math.hypot(du, dv);
+            if (s <= len || i + 2 == p.length) {
+                double t = Math.min(1, s / len);
+                return new double[] {p[i][0] + t * du, p[i][1] + t * dv};
+            }
+            s -= len;
+        }
+        return p[p.length - 1];
+    }
+
+    static boolean nearRoad(Layout l, int u, int v, int margin) {
+        for (int du = -margin; du <= margin; du += margin) {
+            for (int dv = -margin; dv <= margin; dv += margin) {
+                if (road(l, u + du, v + dv) >= 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The walking surface above the base: tier levels, the stair street climbing to the next tier in steps. */
     static int top(Layout l, int u, int v) {
-        int lvl = level(l, u, v), h = lvl * l.step();
-        if (stair(v) && level(l, u + l.step(), v) > lvl) {
-            for (int k = 1; k <= l.step(); k++) {
+        int[][] t = tiers(l);
+        int lvl = level(l, u, v), h = t[lvl][1];
+        if (lvl + 1 < t.length && stair(l, u, v)) {
+            int dh = t[lvl + 1][1] - h;
+            for (int k = 1; k <= dh; k++) {
                 if (level(l, u + k, v) > lvl) {
-                    h += l.step() - k + 1;
+                    h += dh - k + 1;
                     break;
                 }
             }
@@ -186,8 +318,10 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  the crack's sides and higher inland, the whole massif an oval that tapers at its rim. */
     static int mountain(Layout l, int u, int v) {
         double w = l.width(), len = l.length();
-        double cu = (u - len * 0.6) / (len * 0.75 + 20), cv = v / (w + 30);
-        double e = 1 - Math.hypot(cu, cv);
+        double cu = (u - len * 0.6) / (len * 0.75 + 20), cv = v / (w + 40);
+        double th = Math.atan2(cv, cu);
+        double lobes = 1 + 0.12 * Math.sin(3 * th + 1) + 0.07 * Math.sin(7 * th + 0.4) + 0.04 * Math.sin(13 * th);
+        double e = 1 - Math.hypot(cu, cv) / lobes;
         if (e <= 0) {
             return 0;
         }
@@ -195,7 +329,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         if (u < 0) {
             dc = Math.abs(v) - w;
         } else if (u <= len) {
-            dc = (Math.abs(v) - halfWidth(l, u)) * 0.9;
+            dc = (Math.abs(v) - halfWidth(l, u, v)) * 0.9;
         } else {
             dc = Math.hypot(u - len, v);
         }
@@ -205,8 +339,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         double h = 6 + Math.min(dc, 30) * 1.6 + Math.max(0, u) * 0.22
                 + 4 * Math.sin(u * 0.13 + v * 0.07) + 3 * Math.sin(v * 0.21 - u * 0.05)
                 + 6 * Math.sin(u * 0.041 - v * 0.057) * Math.sin(v * 0.033 + u * 0.019) + 2.5 * (hash(u >> 2, v >> 2, 41) - 0.5);
-        double rim = e * (3.2 + 1.6 * Math.sin(Math.atan2(cv, cu) * 7 + 1.3) + 0.8 * Math.sin(Math.atan2(cv, cu) * 17));
-        h = Math.min(h, l.peak() - 6 + 6 * Math.sin(u * 0.07) * Math.sin(v * 0.09)) * Math.min(1, rim);
+        // rounded off on every side: foothills that swell into the massif over its outer half, not a cut edge
+        double t = Math.min(1, e / 0.5);
+        double envelope = t * t * (3 - 2 * t);
+        double ridge = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(u * 0.045 + 0.8) * Math.cos(v * 0.06 - 0.3));
+        h = Math.min(h, l.peak() * ridge) * envelope + 3 * envelope * Math.sin(u * 0.19 - v * 0.11);
         return Math.max(0, (int) Math.round(h));
     }
 
@@ -230,7 +367,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         if (u >= -SHORE_REACH && u < 0 && Math.abs(v) <= l.width()) {
             return Kind.PIER;                                                    // or the quay, on land
         }
-        if (u >= 0 && Math.abs(v) <= halfWidth(l, u)) {
+        if (u >= 0 && Math.abs(v) <= halfWidth(l, u, v)) {
             return Kind.CITY;
         }
         return mountain(l, u, v) > 0 ? Kind.MOUNTAIN : Kind.OUTSIDE;
@@ -241,28 +378,49 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         return top(l, front(l) - 1, 0);
     }
 
-    /** House lot (i, j): wholly inside the crack, on one tier, off the stair street and the gardens. */
+    /** House (i, j) of the cell grid (cells CU by CV): its corner (u0, v0) and size (su deep, sv wide), four to six
+     *  each way, set anywhere in its cell, so the houses never line up in rows. */
+    static int[] rect(int i, int j) {
+        int su = 4 + (int) (hash(i, j, 61) * 3), sv = 4 + (int) (hash(i, j, 62) * 3);
+        su = Math.min(su, CU - 1);
+        sv = Math.min(sv, CV);
+        int u0 = i * CU + 1 + (int) (hash(i, j, 63) * (CU - su)), v0 = j * CV + (int) (hash(i, j, 64) * (CV - sv + 1));   // a lane before every door
+        return new int[] {u0, v0, su, sv};
+    }
+
+    static int houseFloor(Layout l, int[] r) {
+        return top(l, r[0] + r[2] / 2, r[1] + r[3] / 2);
+    }
+
+    /** Whether cell (i, j) has a house: wholly inside the crack, on one tier, clear of the Ralinsa, the stair, the
+     *  hospital and the gardens. */
     static boolean lot(Layout l, int i, int j) {
-        int u0 = i * LU + 1, v0 = j * LV + 1, u1 = u0 + HOUSE - 1, v1 = v0 + HOUSE - 1;
-        if (u0 < 2 || u1 >= front(l) - GARDEN) {
+        int[] r = rect(i, j);
+        int u0 = r[0], v0 = r[1], u1 = u0 + r[2] - 1, v1 = v0 + r[3] - 1;
+        if (u0 < 2 || u1 >= front(l) - GARDEN || hash(i, j, 4) < 0.06) {
             return false;
         }
-        for (int[] p : new int[][] {{u0, v0}, {u1, v0}, {u0, v1}, {u1, v1}}) {
-            if (Math.abs(p[1]) > halfWidth(l, p[0]) - 2) {
+        int[][] pts = {{u0, v0}, {u1, v0}, {u0, v1}, {u1, v1}, {(u0 + u1) / 2, (v0 + v1) / 2}};
+        for (int[] p : pts) {
+            if (Math.abs(p[1]) > halfWidth(l, p[0], p[1]) - 2 || stair(l, p[0], p[1]) || nearRoad(l, p[0], p[1], 2)) {
                 return false;
             }
         }
-        int t = top(l, u0, v0);
-        if (top(l, u1, v0) != t || top(l, u0, v1) != t || top(l, u1, v1) != t || top(l, u0 - 1, v0) != t || top(l, u1 + 1, v1) != t) {
-            return false;
+        for (int v = v0 - 1; v <= v1 + 1; v++) {
+            if (stair(l, u0, v) || stair(l, u1, v)) {
+                return false;
+            }
         }
-        if (Math.min(Math.abs(v0), Math.abs(v1)) <= STAIR + 1 || v0 <= 0 && v1 >= 0) {
-            return false;
+        int t = top(l, (u0 + u1) / 2, (v0 + v1) / 2);
+        for (int[] p : pts) {
+            if (Math.abs(top(l, p[0], p[1]) - t) > l.step()) {
+                return false;                                                    // at most one terrace step under it
+            }
         }
         if (u1 >= HOSP_U - 1 && u0 <= HOSP_U + HOSP_DEEP && v1 >= HOSP_V - 1 && v0 <= HOSP_V + HOSP_WIDE) {
             return false;
         }
-        return hash(i, j, 4) > 0.1;
+        return true;
     }
 
     @Override
@@ -284,6 +442,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
                 int u = f.u(x, z), v = f.v(x, z);
+                v -= centre(l, u);                                               // the crack's wandering middle
                 Kind k = kind(l, u, v);
                 if (k == Kind.OUTSIDE) {
                     continue;
@@ -297,10 +456,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 switch (k) {
                     case PIER -> {
                         if (water) {
-                            if (nearLand(level, m, f, x, z)) {
-                                any |= pier(level, m, c, x, z, u, v, ground);
+                            int d = offshore(level, m, f, c, ctx.config().detail(), sea, x, z);
+                            if (d > 0) {
+                                any |= harbour(level, m, c, ctx.config().detail(), l, x, z, v, d, ground, floor);
                             }
-                        } else if (u < -QUAY && !stair(v)) {
+                        } else if (u < -QUAY && Math.abs(v) > STAIR) {
                             continue;                                            // the shore left as it is, but for the road down
                         } else {
                             fill(level, m, x, z, floor, base, c.rock());
@@ -325,6 +485,23 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                             any = true;
                             continue;
                         }
+                        int r = road(l, u, v);
+                        if (r >= 0) {                                            // the Ralinsa, on its own walls
+                            int t = base + r;
+                            fill(level, m, x, z, floor, t, c.trim());
+                            clear(level, m, x, z, t, Math.max(ground, t) + CLEAR + 40);
+                            level.setBlock(m.set(x, t - 1, z), c.floor(), 2);
+                            for (Direction dir : Direction.Plane.HORIZONTAL) {        // a step up where the road rises
+                                int nu = u + dir.getStepX() * f.ix() + dir.getStepZ() * f.iz();
+                                int nv = v - dir.getStepX() * f.iz() + dir.getStepZ() * f.ix();
+                                if (road(l, nu, nv) == r + 1) {
+                                    level.setBlock(m.set(x, t, z), stairs(Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState(), dir), 2);
+                                    break;
+                                }
+                            }
+                            any = true;
+                            continue;
+                        }
                         int t = base + top(l, u, v);
                         fill(level, m, x, z, floor, t, c.rock());
                         clear(level, m, x, z, t, Math.max(ground, t) + CLEAR + 40);
@@ -332,7 +509,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                                 || top(l, u, v + 1) < top(l, u, v) || top(l, u, v - 1) < top(l, u, v);
                         level.setBlock(m.set(x, t - 1, z), edge ? c.trim() : c.street(), 2);
                         any = true;
-                        if (stair(v)) {
+                        if (stair(l, u, v)) {
                             if (top(l, u + 1, v) > top(l, u, v)) {
                                 level.setBlock(m.set(x, t, z), stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f.inland()), 2);
                             }
@@ -342,12 +519,19 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                             garden(level, m, c, x, z, v, t);
                             continue;
                         }
-                        int i = Math.floorDiv(u, LU), j = Math.floorDiv(v, LV);
-                        int hu = Math.floorMod(u, LU) - 1, hv = Math.floorMod(v, LV) - 1;
-                        if (hu >= 0 && hu < HOUSE && hv >= 0 && hv < HOUSE && lot(l, i, j)) {
-                            house(level, m, c, f, x, z, hu, hv, t, i, j);
-                        } else if (Math.floorMod(u + 1, LU) == 1 && hv == HOUSE / 2 && lot(l, Math.floorDiv(u + 1, LU), j)
-                                && doorBell(Math.floorDiv(u + 1, LU), j)) {   // a beam out over the next house's door, a bell under it
+                        int i = Math.floorDiv(u, CU), j = Math.floorDiv(v, CV);
+                        int[] rc = rect(i, j);
+                        int hu = u - rc[0], hv = v - rc[1];
+                        int i2 = Math.floorDiv(u + 1, CU);
+                        int[] next = rect(i2, j);
+                        if (hu >= 0 && hu < rc[2] && hv >= 0 && hv < rc[3] && lot(l, i, j)) {
+                            int hf = base + houseFloor(l, rc);                   // on a footing of its own, over a terrace edge too
+                            fill(level, m, x, z, t, hf, c.trim());
+                            clear(level, m, x, z, hf, t + 1);
+                            house(level, m, c, ctx.config().detail(), f, x, z, hu, hv, rc[2], rc[3], hf, i, j);
+                        } else if (u + 1 == next[0] && v == next[1] + next[3] / 2 && lot(l, i2, j) && doorBell(i2, j)) {
+                            t = Math.max(t, base + houseFloor(l, next));
+                            // a beam out over the next house's door, a bell under it
                             level.setBlock(m.set(x, t + 3, z), c.trim(), 2);
                             level.setBlock(m.set(x, t + 2, z), Blocks.BELL.defaultBlockState()
                                     .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING).setValue(BellBlock.FACING, f.inland().getClockWise()), 2);
@@ -398,67 +582,155 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         }
     }
 
-    /** A Kharbranthian house: blocky daub walls in one colour (red and orange most, blue or yellow now and then), one to
-     *  three storeys under a flat roof with a low rim, a door facing down the crack, small windows; many hang a bell
-     *  under a beam over the door, and a few are belfries, a storey of open arches with a bell in it. */
-    private static void house(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Frame f, int x, int z, int hu,
-                              int hv, int floor, int i, int j) {
-        int last = HOUSE - 1, mid = HOUSE / 2;
-        double hs = hash(i, j, 5);
-        int storeys = hs < 0.25 ? 1 : hs < 0.8 ? 2 : 3;
+    /** A Kharbranthian house (canon, TWoK 3: blocky, of daub, square windows, painted bright, red and orange most,
+     *  sometimes blue or yellow; people hang bells near their homes). Ours, built per column from the house's own dice:
+     *  one to four storeys of three blocks; a plain block, or upper storeys stepped back to leave a roof terrace (behind
+     *  a daub parapet, or a wooden balcony rail), or an arcaded porch under the first floor, or a narrow tower with an
+     *  open loggia on top; windows glazed, open, or shuttered, some with wooden lintels; a stone plinth on some; doors
+     *  facing down the crack, and onto each roof terrace; odds and ends on the roofs; a few are belfries. */
+    private static void house(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Frame f, int x, int z,
+                              int hu, int hv, int su, int sv, int floor, int i, int j) {
+        double hs = hash(i, j, 5), st = hash(i, j, 9);
         boolean belfry = belfry(i, j);
+        int style = belfry ? 0 : st < 0.3 ? 0 : st < 0.55 ? 1 : st < 0.75 ? 2 : st < 0.88 ? 3 : 4;   // block, stepped, balcony, arcade, tower
+        if (style == 4 && (su > 5 || sv > 5)) {
+            style = 1;
+        }
+        int n = style == 4 ? 3 + (hs < 0.5 ? 1 : 0) : style == 0 ? (hs < 0.3 ? 1 : hs < 0.8 ? 2 : 3) : 2 + (hs < 0.4 ? 1 : 0);
+        int sideCut = hash(i, j, 10) < 0.5 ? -1 : 1;                             // which side a stepped house also steps back on
         BlockState daub = c.daub().get((int) (hash(i, j, 6) * c.daub().size()));
-        int wallTop = floor + storeys * 3;
-        boolean front = hu == 0, back = hu == last, side = hv == 0 || hv == last;
-        boolean wall = front || back || side, corner = (front || back) && side;
-        level.setBlock(m.set(x, floor - 1, z), c.floor(), 2);
-        if (wall) {
-            for (int y = floor; y < wallTop; y++) {
-                m.set(x, y, z);
-                if (front && hv == mid && y < floor + 2) {
-                    BlockState d = c.door();
-                    if (d.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                        d = d.setValue(BlockStateProperties.HORIZONTAL_FACING, f.inland());
-                    }
-                    if (d.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-                        d = d.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, y == floor ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
-                    }
-                    level.setBlock(m, d, 2);
-                } else if (!corner && (y - floor) % 3 == 1 && (side ? hu == mid : hv != mid) && !(front && y < floor + 3)) {
-                    BlockState w = c.window();
-                    if (w.hasProperty(BlockStateProperties.NORTH)) {
-                        boolean alongX = side == (f.ix() != 0);
-                        w = alongX ? w.setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true)
-                                : w.setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
-                    }
-                    level.setBlock(m, w, 2);
-                } else {
-                    level.setBlock(m, daub, 2);
-                }
+        int windowKind = (int) (hash(i, j, 11) * 3);                             // glazed, open, shuttered
+        boolean lintels = hash(i, j, 12) < 0.5, plinth = hash(i, j, 13) < 0.35;
+        // each storey's footprint: insets from the front, the low side and the high side
+        int[][] r = new int[n][];
+        for (int k = 0; k < n; k++) {
+            int fr = 0, lo = 0, hi = 0;
+            if (style == 1) {
+                fr = Math.min(k * 2, su - 3);
+                if (sideCut < 0) lo = Math.min(k, sv - 3); else hi = Math.min(k, sv - 3);
+            } else if (style == 2 && k >= 1) {
+                fr = 1;
+            } else if (style == 3 && k == 0) {
+                fr = 1;
+            }
+            r[k] = new int[] {fr, lo, hi};
+        }
+        int top = -1;
+        for (int k = 0; k < n; k++) {
+            if (inside(r[k], hu, hv, su, sv)) {
+                top = k;
             }
         }
-        level.setBlock(m.set(x, wallTop, z), daub, 2);                          // the flat roof
-        if (wall && !belfry) {
-            level.setBlock(m.set(x, wallTop + 1, z), daub, 2);                   // its low rim
+        level.setBlock(m.set(x, floor - 1, z), c.floor(), 2);
+        if (top < 0) {
+            return;
+        }
+        for (int k = 0; k <= top; k++) {
+            int y0 = floor + k * 3;
+            if (!inside(r[k], hu, hv, su, sv)) {                                 // under the arcade: posts, open between
+                boolean post = hv == 0 || hv == sv - 1 || hv % 2 == 0;
+                for (int y = y0; y < y0 + 3; y++) {
+                    level.setBlock(m.set(x, y, z), post ? (y == y0 + 2 ? daub : c.trim()) : y == y0 + 2 ? daub : Blocks.AIR.defaultBlockState(), 2);
+                }
+                continue;
+            }
+            if (k > 0) {
+                level.setBlock(m.set(x, y0 - 1, z), perimeter(r[k], hu, hv, su, sv) ? daub : c.floor(), 2);
+            }
+            if (!perimeter(r[k], hu, hv, su, sv)) {
+                continue;
+            }
+            int fu = r[k][0], lo = r[k][1], hi = sv - 1 - r[k][2];
+            boolean front = hu == fu, back = hu == su - 1, side = hv == lo || hv == hi, corner = (front || back) && side;
+            int mid = (lo + hi) / 2;
+            boolean loggia = style == 4 && k == n - 1;
+            boolean terraceDoor = k > 0 && r[k][0] > r[k - 1][0];
+            for (int y = y0; y < y0 + 3; y++) {
+                int row = y - y0;
+                BlockState b = daub;
+                if (loggia && !corner) {
+                    b = row == 2 ? daub : Blocks.AIR.defaultBlockState();
+                } else if (front && hv == mid && row < 2 && (k == 0 || terraceDoor)) {
+                    b = door(c, f, row == 0);
+                } else if (!corner && row == 1 && (side ? (hu - fu) % 2 == 1 : (hv - lo) % 2 == (sv + i) % 2) && !(front && Math.abs(hv - mid) < 1)) {
+                    b = window(c, dt, f, side, windowKind);
+                } else if (!corner && row == 2 && lintels && (side ? (hu - fu) % 2 == 1 : (hv - lo) % 2 == (sv + i) % 2)) {
+                    b = dt.beam();
+                } else if (row == 0 && k == 0 && plinth) {
+                    b = c.trim();
+                }
+                level.setBlock(m.set(x, y, z), b, 2);
+            }
+        }
+        int roof = floor + (top + 1) * 3;
+        boolean edge = perimeter(r[top], hu, hv, su, sv);
+        boolean terrace = top < n - 1;
+        level.setBlock(m.set(x, roof, z), terrace && style == 2 ? dt.deck() : daub, 2);
+        int rw = sv - r[top][1] - r[top][2], rd = su - r[top][0];
+        if (edge && !belfry && (terrace || rw >= 5 && rd >= 5)) {
+            level.setBlock(m.set(x, roof + 1, z), terrace && style == 2 ? c.rail() : daub, 2);
+        } else if (!edge && !belfry && hash(x, z, 14) < 0.06 && !dt.clutter().isEmpty()) {
+            level.setBlock(m.set(x, roof + 1, z), dt.clutter().get((int) (hash(x, z, 15) * dt.clutter().size())), 2);
         }
         if (belfry) {
-            int b = wallTop + 1;
-            boolean post = corner;
-            for (int y = b; y < b + 4; y++) {
-                if (post) {
-                    level.setBlock(m.set(x, y, z), c.trim(), 2);
-                }
+            int b = roof + 1;
+            boolean corner = (hu == 0 || hu == su - 1) && (hv == 0 || hv == sv - 1), wall = hu == 0 || hu == su - 1 || hv == 0 || hv == sv - 1;
+            for (int y = b; y < b + 4 && corner; y++) {
+                level.setBlock(m.set(x, y, z), c.trim(), 2);
             }
             if (wall && !corner) {
                 level.setBlock(m.set(x, b + 3, z), c.trim(), 2);                  // the arch heads
             }
             level.setBlock(m.set(x, b + 4, z), daub, 2);
-            if (hu == mid && hv == mid) {
+            if (hu == su / 2 && hv == sv / 2) {
                 level.setBlock(m.set(x, b + 2, z), Blocks.BELL.defaultBlockState()
                         .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING).setValue(BellBlock.FACING, f.inland()), 2);
                 level.setBlock(m.set(x, b + 3, z), c.trim(), 2);
             }
         }
+    }
+
+    private static boolean inside(int[] r, int hu, int hv, int su, int sv) {
+        return hu >= r[0] && hv >= r[1] && hv <= sv - 1 - r[2] && hu <= su - 1;
+    }
+
+    private static boolean perimeter(int[] r, int hu, int hv, int su, int sv) {
+        return hu == r[0] || hu == su - 1 || hv == r[1] || hv == sv - 1 - r[2];
+    }
+
+    private static BlockState door(Palette c, Frame f, boolean lower) {
+        BlockState d = c.door();
+        if (d.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            d = d.setValue(BlockStateProperties.HORIZONTAL_FACING, f.inland());
+        }
+        if (d.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            d = d.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, lower ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+        }
+        return d;
+    }
+
+    /** A square window: a pane, an open hole, or a shutter (an open trapdoor folded against one side of the hole). */
+    private static BlockState window(Palette c, Detail dt, Frame f, boolean side, int kind) {
+        boolean alongX = side == (f.ix() != 0);
+        if (kind == 1) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        if (kind == 2) {
+            BlockState t = dt.shutter();
+            if (t.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                t = t.setValue(BlockStateProperties.HORIZONTAL_FACING, alongX ? Direction.NORTH : Direction.EAST);
+            }
+            if (t.hasProperty(BlockStateProperties.OPEN)) {
+                t = t.setValue(BlockStateProperties.OPEN, true);
+            }
+            return t;
+        }
+        BlockState w = c.window();
+        if (w.hasProperty(BlockStateProperties.NORTH)) {
+            w = alongX ? w.setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true)
+                    : w.setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
+        }
+        return w;
     }
 
     /** The hospital: two storeys of pale walls with tall windows, a wide door onto the stair street, a flat roof. */
@@ -626,35 +898,96 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         }
     }
 
-    /** Whether open water at (x, z) has dry land within a pier's length inland of it (read from the world, never more
-     *  than a chunk away), so piers run out from the real shore and stop. */
-    static boolean nearLand(WorldGenLevel level, BlockPos.MutableBlockPos m, Frame f, int x, int z) {
-        for (int k = 2; k <= PIER_LEN; k += 2) {
-            int xx = x + k * f.ix(), zz = z + k * f.iz();
-            int g = FeatureSurface.height(level, xx, zz);
-            if (level.getBlockState(m.set(xx, g - 1, zz)).getFluidState().isEmpty()) {
+    /** How far out from dry land open water at (x, z) lies, looking inland up to a pier's length (read from the world,
+     *  never more than a chunk away), or -1 if no land is that near. */
+    static int offshore(WorldGenLevel level, BlockPos.MutableBlockPos m, Frame f, Palette c, Detail dt, int sea, int x, int z) {
+        for (int k = 1; k <= PIER_LEN; k++) {
+            BlockState b = level.getBlockState(m.set(x + k * f.ix(), sea - 1, z + k * f.iz()));
+            // land is ground standing at sea level: not water, and not the harbour's own wharf and piers
+            if (b.getFluidState().isEmpty() && !b.isAir() && !b.is(c.trim().getBlock()) && !b.is(c.pier().getBlock())
+                    && !b.is(dt.deck().getBlock()) && !b.is(c.street().getBlock())) {
+                return k;
+            }
+        }
+        return -1;
+    }
+
+    private static final Map<Layout, int[][]> PIERS = new ConcurrentHashMap<>();
+
+    /** The harbour's piers along the shore, each {v0, width, length, kind}: gaps, widths (two to four), lengths and
+     *  kinds all differ; kinds are a wooden pier on posts, one with a T-shaped head, one with an L-shaped head, and a
+     *  stone mole. No boats (Aaron: the dock and harbour only). */
+    static int[][] piers(Layout l) {
+        return PIERS.computeIfAbsent(l, k -> {
+            java.util.List<int[]> out = new java.util.ArrayList<>();
+            int v = -k.width() + 4;
+            for (int i = 0; v < k.width() - 4; i++) {
+                int w = 2 + (int) (hash(i, 3, 81) * 3), len = 7 + (int) (hash(i, 4, 82) * (PIER_LEN - 7));
+                int kind = (int) (hash(i, 5, 83) * 4);
+                if (Math.abs(v + w / 2) > STAIR + 2 || hash(i, 7, 85) < 0.7) {
+                    out.add(new int[] {v, w, len, kind});
+                }
+                v += w + 9 + (int) (hash(i, 8, 86) * 16);
+            }
+            return out.toArray(new int[0][]);
+        });
+    }
+
+    /** The harbour platform's depth out from the shore at v: a stone wharf whose edge juts and recedes. */
+    static int wharf(int v) {
+        return 2 + (int) (hash(Math.floorDiv(v, 11), 0, 87) * 6);
+    }
+
+    /** The harbour (canon, TWoK 3: a natural harbour; its docks are free to every ship): a stone wharf along the shore
+     *  with cargo on it, and piers of different kinds and sizes out from it. */
+    private static boolean harbour(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Layout l, int x,
+                                   int z, int v, int d, int surface, int seabed) {
+        int wh = wharf(v);
+        if (d <= wh) {
+            for (int y = seabed - 1; y <= surface; y++) {
+                level.setBlock(m.set(x, y, z), c.trim(), 2);
+            }
+            level.setBlock(m.set(x, surface, z), c.street(), 2);
+            if (d == wh && hash(x, z, 88) < 0.5) {
+                level.setBlock(m.set(x, surface + 1, z), c.rail(), 2);              // bollards and a low wall at the edge
+            } else if (d < wh && hash(x, z, 89) < 0.06 && !dt.cargo().isEmpty()) {
+                level.setBlock(m.set(x, surface + 1, z), dt.cargo().get((int) (hash(x, z, 90) * dt.cargo().size())), 2);
+            }
+            return true;
+        }
+        for (int[] p : piers(l)) {
+            int v0 = p[0], w = p[1], end = wh + p[2], kind = p[3];
+            int out = d - wh;
+            boolean onPier = v >= v0 && v < v0 + w && d <= end;
+            boolean head = d > end - 3 && d <= end && (kind == 1 ? v >= v0 - 3 && v < v0 + w + 3
+                    : kind == 2 && v >= v0 && v < v0 + w + 5);
+            if (onPier || head) {
+                if (kind == 3) {                                                 // a stone mole
+                    for (int y = seabed - 1; y <= surface; y++) {
+                        level.setBlock(m.set(x, y, z), c.trim(), 2);
+                    }
+                    level.setBlock(m.set(x, surface, z), c.street(), 2);
+                    if (d == end && (v == v0 || v == v0 + w - 1)) {
+                        level.setBlock(m.set(x, surface + 1, z), c.lamp(), 2);
+                    }
+                    return true;
+                }
+                boolean edgeV = v == v0 || v == v0 + w - 1 || head && !onPier;
+                boolean post = edgeV && (out % 3 == 0 || d == end);
+                if (post) {
+                    for (int y = surface; y >= seabed - 1; y--) {
+                        level.setBlock(m.set(x, y, z), c.pier(), 2);
+                    }
+                } else {
+                    level.setBlock(m.set(x, surface, z), dt.deck(), 2);
+                    if (hash(x, z, 91) < 0.05 && !dt.cargo().isEmpty()) {
+                        level.setBlock(m.set(x, surface + 1, z), dt.cargo().get((int) (hash(x, z, 92) * dt.cargo().size())), 2);
+                    }
+                }
                 return true;
             }
         }
         return false;
-    }
-
-    /** Piers out from the quay at the mouth: decks on posts. */
-    private static boolean pier(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, int x, int z, int u, int v,
-                                int surface) {
-        int pv = Math.floorMod(v, PIER_GAP);
-        if (pv > 2) {
-            return false;
-        }
-        boolean post = (pv == 0 || pv == 2) && Math.floorMod(u, 4) == 0;
-        if (post) {
-            for (int y = surface; y > surface - 16 && (y == surface || !level.getBlockState(m.set(x, y, z)).getFluidState().isEmpty()); y--) {
-                level.setBlock(m.set(x, y, z), c.pier(), 2);
-            }
-        } else {
-            level.setBlock(m.set(x, surface, z), c.deck(), 2);
-        }
-        return true;
     }
 
     private static BlockState stairs(BlockState s, Direction facing) {

@@ -1294,7 +1294,7 @@ public final class RegionTests {
         ServerLevel level = helper.getLevel();
         BlockPos ground = meadow(helper);
         BlockPos mouth = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
-        int W = 40, L = 80, SEA = 26;
+        int W = 50, L = 100, SEA = 26;
         BlockPos lo = mouth.offset(-W - 32, -32, -L - 46), hi = mouth.offset(W + 32, 40, SEA + 2);
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             boolean sea = p.getZ() - mouth.getZ() > 0;
@@ -1310,7 +1310,10 @@ public final class RegionTests {
                 Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_LOG.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(),
                 java.util.List.of(Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState()),
                 java.util.List.of(Blocks.FERN.defaultBlockState()));
-        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette);
+        var detail = new com.porcupinestudios.stormlight.world.KharbranthFeature.Detail(Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(),
+                Blocks.SPRUCE_TRAPDOOR.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), java.util.List.of(Blocks.FLOWER_POT.defaultBlockState()),
+                java.util.List.of(Blocks.BARREL.defaultBlockState()));
+        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail);
         var feature = new com.porcupinestudios.stormlight.world.KharbranthFeature();
         for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
             for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
