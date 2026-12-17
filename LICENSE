@@ -1,0 +1,78 @@
+PorcupineStudios Source-Available License (All Rights Reserved)
+Version 1.0, 2026-12-17
+
+Copyright (c) 2026 PorcupineStudios. All rights reserved.
+
+This license covers everything in this repository that PorcupineStudios or its
+contributors made, including source code, art, textures, models, sounds, data
+files, scripts, documentation and compiled builds (together, "the Software"). It
+does not cover third-party material; see NOTICE.md.
+
+The Software is NOT open source. Publishing its source does not place it in the
+public domain or give you any right not written below.
+
+1. WHAT YOU MAY DO
+
+   a. View and study the source code on GitHub, and fork it on GitHub only as
+      far as GitHub's Terms of Service require, for the purpose of proposing
+      changes back to this repository.
+   b. Build the Software from source and run it for your own personal,
+      non-commercial use, and to test changes you intend to contribute.
+   c. Download official releases from PorcupineStudios' own project pages
+      (for example its CurseForge or Modrinth pages, once published) and play
+      with them, alone or on a server you run.
+   d. Include the Software in a modpack only by referencing an official
+      release on a platform that downloads it from PorcupineStudios' own
+      project page (for example a CurseForge or Modrinth modpack manifest).
+      The files themselves must not be bundled or re-hosted.
+   e. Make videos, streams, screenshots, reviews and guides showing the
+      Software, including monetised ones.
+
+2. WHAT YOU MAY NOT DO
+
+   Without prior written permission from PorcupineStudios, you may not:
+
+   a. copy, re-upload, mirror, redistribute, sublicense, sell or rent the
+      Software or any part of it, in source or compiled form, modified or not;
+   b. use any part of the Software (code, art, models, sounds, data, designs)
+      in another mod, modpack, game, plugin, server software or other project;
+   c. publish modified versions, ports, forks outside GitHub, or derivative
+      works of the Software;
+   d. claim the Software, or any part of it, as your own work, or remove or
+      change copyright or license notices;
+   e. use the Software or any part of it to train, fine-tune or evaluate
+      machine-learning or AI models, or include it in datasets for that purpose;
+   f. use the names "TARDIS: Ring Bearer", "Ring Realms", "Ring Bearer" or
+      "PorcupineStudios", or the project's logos, in a way that suggests your
+      work is official or endorsed.
+
+3. CONTRIBUTIONS
+
+   By submitting a contribution (a pull request, patch, issue attachment or
+   anything else) to this repository, you confirm that you have the right to
+   submit it, and you grant PorcupineStudios a perpetual, worldwide,
+   irrevocable, royalty-free, non-exclusive license to use, modify, relicense
+   and distribute your contribution as part of the Software or otherwise. You
+   keep any other rights you hold in your contribution.
+
+4. TERMINATION
+
+   Any use outside these terms ends your rights under this license
+   automatically. PorcupineStudios may enforce its copyright, including by
+   takedown requests to hosting platforms.
+
+5. PERMISSIONS
+
+   For permissions not given here (for example bundling in a modpack,
+   reusing code, or translating), open an issue on this repository or contact
+   PorcupineStudios through its GitHub organisation. Only written permission
+   from PorcupineStudios counts.
+
+6. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+   PORCUPINESTUDIOS OR ITS CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+   ITS USE. BACK UP YOUR WORLDS.
