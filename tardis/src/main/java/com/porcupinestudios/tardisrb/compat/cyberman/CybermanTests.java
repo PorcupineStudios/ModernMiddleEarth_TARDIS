@@ -723,4 +723,95 @@ public final class CybermanTests {
                 && m.selectedPos != null && m.selectedPos.getX() == target.getX()
                 && m.selectedPos.getZ() == target.getZ()).isPresent();
     }
+
+    /**
+     * Kayla 2026-12-17: "make all the old Tardis commands work in the cybermen version". A box grown from their seed,
+     * with one of THEIR interiors, is "your TARDIS" to {@code /tardis} before anyone has stepped in; {@code enter} goes
+     * into their interior (never one of our old plots), and the commands that build our rooms say why they can't
+     * instead of building a second interior elsewhere.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void oldCommandsWorkOnTheirSeedBox(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        opAt4(owner);
+        ResourceLocation theirs = level.registryAccess().registryOrThrow(TardisInteriors.REGISTRY).keySet().stream()
+                .filter(id -> id.getNamespace().equals(CybermanCompat.MOD_ID)).sorted().findFirst()
+                .orElseThrow(() -> new AssertionError("they have no interior of their own"));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+        TardisSavedData.Machine machine;
+        try {
+            machine = TardisService.create(level, pos, owner.getUUID(), 0F, theirs);
+        } catch (Exception e) {
+            throw new AssertionError("their TARDIS did not grow " + theirs + ": " + e.getMessage(), e);
+        }
+        owner.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 3.5, 0F, 0F);
+        TardisRecord t = com.porcupinestudios.tardisrb.core.TardisManager.forPlayer(server, owner.getUUID())
+                .orElseThrow(() -> new AssertionError("their seed box isn't the owner's TARDIS to our commands"));
+        helper.assertTrue(CybermanLink.machine(server, t).map(m -> m.id.equals(machine.id)).orElse(false),
+                "the owner's TARDIS isn't their box");
+        for (String cmd : List.of("tardis info", "tardis health", "tardis charge 100", "tardis fullRestore",
+                "tardis check tardis_rb:short_hop")) {
+            helper.assertTrue(run(owner, cmd) >= 0, "/" + cmd + " failed on their box");
+        }
+        helper.assertTrue(run(owner, "tardis info") > 0 && run(owner, "tardis check tardis_rb:short_hop") > 0,
+                "/tardis info or check said no on their box");
+        helper.assertTrue(run(owner, "tardis enter") > 0
+                && owner.level().dimension().equals(machine.interiorDimension), "/tardis enter didn't go into their "
+                + "interior: " + owner.level().dimension().location());
+        helper.assertTrue(Interiors.at((ServerLevel) owner.level(), owner.blockPosition()).map(r -> r == t)
+                .orElse(false), "standing inside, the commands don't find this TARDIS");
+        helper.assertTrue(run(owner, "tardis rebuild_interior") == 0, "rebuild_interior claims to have rebuilt "
+                + "their own interior");
+        helper.assertTrue(t.plot() < 0, "a plot of our old interior dimension was built for their box: " + t.plot());
+        server.getPlayerList().deop(owner.getGameProfile());
+        server.getPlayerList().remove(owner);
+        helper.succeed();
+    }
+
+    /** Makes a player an operator at level 4 (the game test server's own op level is 0). */
+    private static void opAt4(ServerPlayer player) {
+        player.server.getPlayerList().getOps().add(new net.minecraft.server.players.ServerOpListEntry(
+                player.getGameProfile(), 4, false));
+    }
+
+    /** Runs a command as this player, the way typing it does; gives its result (-1 when it threw or wasn't found). */
+    private static int run(ServerPlayer player, String command) {
+        int[] result = {-1};
+        var source = player.createCommandSourceStack().withSuppressedOutput()
+                .withCallback((ok, value) -> result[0] = ok ? value : -1);
+        player.server.getCommands().performPrefixedCommand(source, command);
+        return result[0];
+    }
+
+    /**
+     * Kayla 2026-12-17: "make OP work correctly with the Tardis stuff like architect". The Architect as an operator
+     * sees it: every room may be bought (no room cap or requirements) and nothing costs charge; a player who isn't
+     * one sees the real limits. Operators also pass any door lock.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void operatorsSkipTheArchitectsLimits(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        opAt4(owner);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(owner));
+        helper.assertTrue(com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(owner)),
+                "the opped player isn't an operator to us");
+        Interiors.Home home = Interiors.home(server, t).orElseThrow(() -> new AssertionError("no interior found"));
+        var asOp = com.porcupinestudios.tardisrb.net.ArchitectNet.view(home.level(), t, "", Optional.of(owner));
+        helper.assertTrue(asOp.free(), "the Architect charges an operator");
+        helper.assertTrue(!asOp.buy().isEmpty() && asOp.buy().stream().allMatch(b -> b.blocked().isEmpty()),
+                "rooms are locked for an operator: " + asOp.buy().stream().filter(b -> !b.blocked().isEmpty())
+                        .map(b -> b.name() + ": " + b.blocked()).toList());
+        var asNobody = com.porcupinestudios.tardisrb.net.ArchitectNet.view(home.level(), t, "", Optional.empty());
+        helper.assertFalse(asNobody.free(), "the Architect is free for everyone");
+        com.porcupinestudios.tardisrb.door.DoorLock.cycleTo(t, com.porcupinestudios.tardisrb.door.DoorLock.State.LOCKED);
+        helper.assertTrue(com.porcupinestudios.tardisrb.door.DoorLock.mayUse(t, owner, false),
+                "a locked door keeps an operator out");
+        server.getPlayerList().deop(owner.getGameProfile());
+        server.getPlayerList().remove(owner);
+        helper.succeed();
+    }
 }

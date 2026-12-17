@@ -91,7 +91,7 @@ public final class ArchitectNet {
             player.displayClientMessage(blocked.get(), true);
             return blocked;
         }
-        PacketDistributor.sendToPlayer(player, view(player.serverLevel(), t.get(), ""));
+        PacketDistributor.sendToPlayer(player, view(player, t.get(), ""));
         return Optional.empty();
     }
 
@@ -107,7 +107,7 @@ public final class ArchitectNet {
     private static void reply(ServerPlayer sp, TardisRecord t, Repairs.Outcome out) {
         String msg = out.done() ? Component.translatableWithFallback("tardis_rb.architect.done", "Done").getString()
                 : out.problem().get().getString();
-        PacketDistributor.sendToPlayer(sp, view(sp.serverLevel(), t, msg));
+        PacketDistributor.sendToPlayer(sp, view(sp, t, msg));
     }
 
     private static Repairs.Outcome apply(ServerPlayer sp, TardisRecord t, Apply p) {
@@ -133,7 +133,16 @@ public final class ArchitectNet {
     }
 
     /** The grid as it stands for a TARDIS, and the rooms that can be bought. */
-    public static View view(ServerLevel level, TardisRecord t, String message) {
+    /** {@link #view(ServerLevel, TardisRecord, String, Optional)} as this player sees it (operators: all free). */
+    public static View view(ServerPlayer player, TardisRecord t, String message) {
+        return view(player.serverLevel(), t, message, Optional.of(player));
+    }
+
+    /**
+     * The grid as {@code viewer} sees it: rooms they may buy, and whether they pay at all (operators and commands
+     * don't, Kayla 2026-12-10, so the screen neither greys out rooms past the cap nor holds back a change for charge).
+     */
+    public static View view(ServerLevel level, TardisRecord t, String message, Optional<ServerPlayer> viewer) {
         Optional<Interiors.Home> home = Interiors.home(level.getServer(), t);
         Architect.Scene s = Architect.scene(home.map(Interiors.Home::level).orElse(level),
                 home.map(Interiors.Home::origin).orElse(Interiors.origin(t.plot())), t);
@@ -177,14 +186,14 @@ public final class ArchitectNet {
             }
             int[] f = Grid.footprint(g, size.get(), 0);
             Cost cost = TardisContent.get().cost(e.getValue().cost());
-            String why = Rooms.blocked(level.getServer(), t, e.getKey(), Optional.empty()).map(Component::getString)
+            String why = Rooms.blocked(level.getServer(), t, e.getKey(), viewer).map(Component::getString)
                     .orElse("");
             buy.add(new BuyView(e.getKey(), roomName(e.getKey()), costText(cost), why, f[0], f[1]));
         }
         ArchitectTuning a = TardisContent.tuning().architect();
         return new View(t.name(), g.reach(), a.moveCharge(), a.corridorCharge(), t.energy(a.energy()),
                 Energy.nameOf(a.energy()), reserved, ports, rooms,
-                tiles, buy, message);
+                tiles, buy, message, com.porcupinestudios.tardisrb.progression.Overrides.free(viewer));
     }
 
     private static int[] bounds(Set<Cell> cells) {
@@ -279,8 +288,8 @@ public final class ArchitectNet {
      * tiles (x, z pairs), the rooms to buy and a message.
      */
     public record View(String name, int reach, int moveCharge, int corridorCharge, long charge, String energy, List<Integer> reserved,
-            List<Integer> ports, List<RoomView> rooms, List<Integer> tiles, List<BuyView> buy, String message)
-            implements CustomPacketPayload {
+            List<Integer> ports, List<RoomView> rooms, List<Integer> tiles, List<BuyView> buy, String message,
+            boolean free) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(TardisRB.id("architect_view"));
         public static final StreamCodec<FriendlyByteBuf, View> CODEC = StreamCodec.of((b, v) -> {
             b.writeUtf(v.name);
@@ -297,6 +306,7 @@ public final class ArchitectNet {
             b.writeVarInt(v.buy.size());
             v.buy.forEach(r -> r.write(b));
             b.writeUtf(v.message);
+            b.writeBoolean(v.free);
         }, b -> {
             String name = b.readUtf();
             int reach = b.readVarInt();
@@ -317,7 +327,9 @@ public final class ArchitectNet {
             for (int i = 0; i < m; i++) {
                 buy.add(BuyView.read(b));
             }
-            return new View(name, reach, move, corridor, charge, energy, reserved, ports, rooms, tiles, buy, b.readUtf());
+            String message = b.readUtf();
+            return new View(name, reach, move, corridor, charge, energy, reserved, ports, rooms, tiles, buy, message,
+                    b.readBoolean());
         });
 
         @Override

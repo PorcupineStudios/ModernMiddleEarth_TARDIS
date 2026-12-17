@@ -400,14 +400,17 @@ public final class TimeTravel extends SavedData {
         if (target > now(server) - TardisContent.tuning().timeTravel().presentWithin()) {
             return OptionalLong.empty();
         }
-        if (!Unlocks.check(server, tardis, FEATURE, Optional.empty()).allowed()) {
+        // an operator aboard skips the locks (Overrides), as at every other control
+        Optional<ServerPlayer> op = Interiors.aboard(server, tardis).stream()
+                .filter(p -> com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(p))).findFirst();
+        if (!Unlocks.check(server, tardis, FEATURE, op).allowed()) {
             for (ServerPlayer p : tell) {
                 p.displayClientMessage(Component.translatableWithFallback("tardis_rb.time.locked",
                         "The time rotor stays still: this TARDIS can't leave the present yet."), true);
             }
             return OptionalLong.empty();
         }
-        if (target < 0 && !Unlocks.check(server, tardis, DEEP_FEATURE, Optional.empty()).allowed()) {
+        if (target < 0 && !Unlocks.check(server, tardis, DEEP_FEATURE, op).allowed()) {
             for (ServerPlayer p : tell) {
                 p.displayClientMessage(Component.translatableWithFallback("tardis_rb.time.deep_locked",
                         "The hull can't hold together before the world's first moment: aiming at its dawn."), true);

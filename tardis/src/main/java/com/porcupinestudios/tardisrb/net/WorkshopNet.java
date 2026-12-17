@@ -132,7 +132,7 @@ public final class WorkshopNet {
         for (Map.Entry<ResourceLocation, Research> e : new TreeMap<>(data.research()).entrySet()) {
             Research r = e.getValue();
             int level = t.researchLevel(e.getKey());
-            int state = switch (Researching.state(player.server, t, e.getKey())) {
+            int state = switch (Researching.state(player.server, t, e.getKey(), Optional.of(player))) {
                 case DONE -> DONE;
                 case RUNNING -> RUNNING;
                 case AVAILABLE -> AVAILABLE;

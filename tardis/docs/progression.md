@@ -40,4 +40,13 @@ during a command (`time/mixin/CommandsMixin` marks `Commands.performCommand`). C
 caps/requirements, research parents/requirements, room cap/requirements, destinations, `Repairs.pay` (all energy and
 item costs: repairs, research, rooms, Architect), the Regenerator's energy, hop range and charge, vortex trip and
 piloting burn. Order rules stay (repairs one level at a time, one research at once). GameTest
-`aCommandRegeneratesWithNoEnergy`.
+`aCommandRegeneratesWithNoEnergy`. Screens and shared displays ask with the viewer too (2026-12-17): the Architect's
+view (`free` flag: no charge check, every room buyable), research state in the workshop, the monitor's destination
+and schema lines (an op aboard: `ConsoleControls.opAboard`), time-travel locks (an op aboard), door locks. GameTest
+`operatorsSkipTheArchitectsLimits`. Not done: controls a station's tier hides stay hidden for ops (the console is shared).
+
+## `/tardis` on The Cyberman Mod's boxes (2026-12-17)
+Commands act on the TARDIS you stand in, else the one you own or crew (`TardisManager.forPlayer`: their seed boxes get
+records via `addSource`, and each second). `Interiors.addForeign`: a linked box never gets one of our plots;
+`addEntrance`: `enter` goes to their arrival spot, whichever interior. `rebuild_interior` there = forced Regenerator in
+place (our rooms) or a refusal (their own interior). GameTest `oldCommandsWorkOnTheirSeedBox`.
