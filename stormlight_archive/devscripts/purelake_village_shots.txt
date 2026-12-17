@@ -1,0 +1,18 @@
+# A Purelaker village (docs/plans/roshar-regions/purelake.md): cottages stood in the lake, traps, rafts.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -37996 80 5088
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 500
+/place feature stormlight_archive:purelake_villages -37992 64 5096
+wait 60
+/tp @s -38016 72 5076 -50 28
+wait 100
+shot purelake_village
+/tp @s -37996 66 5094 -90 12
+wait 60
+shot purelake_village_low
+quit

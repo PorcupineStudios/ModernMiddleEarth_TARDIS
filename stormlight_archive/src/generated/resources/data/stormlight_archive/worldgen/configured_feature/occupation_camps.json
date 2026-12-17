@@ -1,0 +1,82 @@
+{
+  "type": "stormlight_archive:occupation_camp",
+  "config": {
+    "canvas": {
+      "Name": "minecraft:light_gray_wool"
+    },
+    "pavilion": {
+      "Name": "minecraft:red_wool"
+    },
+    "stake": {
+      "Name": "minecraft:dark_oak_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "pen": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "fire": {
+      "Name": "minecraft:campfire",
+      "Properties": {
+        "facing": "north",
+        "lit": "true",
+        "signal_fire": "false",
+        "waterlogged": "false"
+      }
+    },
+    "banner": {
+      "Name": "minecraft:red_banner",
+      "Properties": {
+        "rotation": "4"
+      }
+    },
+    "pole": {
+      "Name": "minecraft:dark_oak_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "platform": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "supplies": [
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:hay_block",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      {
+        "Name": "minecraft:spruce_planks"
+      }
+    ],
+    "chulls": 2
+  }
+}

@@ -23,7 +23,10 @@
     [],
     [],
     [],
-    [],
+    [
+      "minecraft:iceberg_packed",
+      "minecraft:iceberg_blue"
+    ],
     [],
     [],
     [],
@@ -32,6 +35,8 @@
       "stormlight_archive:river_spill"
     ],
     [],
-    []
+    [
+      "minecraft:freeze_top_layer"
+    ]
   ]
 }

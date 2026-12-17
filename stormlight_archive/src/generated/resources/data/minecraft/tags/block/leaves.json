@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "stormlight_archive:gnarlroot_fronds",
+    "stormlight_archive:frondtree_fronds",
+    "stormlight_archive:markel_leaves",
+    "stormlight_archive:mastwood_needles",
+    "stormlight_archive:thistle_leaves",
+    "stormlight_archive:stumpweight_leaves",
+    "stormlight_archive:scalespray_fronds",
+    "stormlight_archive:dendrolith_fronds",
+    "stormlight_archive:breachtree_leaves",
+    "stormlight_archive:dropdead_leaves",
+    "stormlight_archive:valaplume_leaves",
+    "stormlight_archive:lakefruit_leaves",
+    "stormlight_archive:stormbent_leaves",
+    "stormlight_archive:hingetree_fronds",
+    "stormlight_archive:sinkwood_leaves",
+    "stormlight_archive:jella_leaves_gold",
+    "stormlight_archive:jella_leaves_rose"
+  ]
+}

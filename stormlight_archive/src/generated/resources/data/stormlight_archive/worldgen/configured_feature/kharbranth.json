@@ -1,0 +1,203 @@
+{
+  "type": "stormlight_archive:kharbranth",
+  "config": {
+    "layout": {
+      "x": -18874,
+      "z": 22387,
+      "crack_width": 70,
+      "crack_length": 150,
+      "tier_run": 16,
+      "step": 4,
+      "peak": 80
+    },
+    "palette": {
+      "rock": {
+        "Name": "minecraft:andesite"
+      },
+      "band": {
+        "Name": "minecraft:tuff"
+      },
+      "snow": {
+        "Name": "minecraft:snow_block"
+      },
+      "trim": {
+        "Name": "minecraft:stone_bricks"
+      },
+      "floor": {
+        "Name": "minecraft:polished_andesite"
+      },
+      "street": {
+        "Name": "minecraft:smooth_stone"
+      },
+      "window": {
+        "Name": "minecraft:glass_pane",
+        "Properties": {
+          "north": "false",
+          "south": "false",
+          "east": "false",
+          "west": "false",
+          "waterlogged": "false"
+        }
+      },
+      "door": {
+        "Name": "minecraft:spruce_door",
+        "Properties": {
+          "facing": "north",
+          "half": "lower",
+          "hinge": "left",
+          "open": "false",
+          "powered": "false"
+        }
+      },
+      "shelf": {
+        "Name": "minecraft:bookshelf"
+      },
+      "lamp": {
+        "Name": "stormlight_archive:sphere_lamp"
+      },
+      "rail": {
+        "Name": "minecraft:andesite_wall"
+      },
+      "deck": {
+        "Name": "minecraft:spruce_slab",
+        "Properties": {
+          "type": "bottom",
+          "waterlogged": "false"
+        }
+      },
+      "pier": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "hospital": {
+        "Name": "minecraft:white_terracotta"
+      },
+      "daub": [
+        {
+          "Name": "minecraft:red_terracotta"
+        },
+        {
+          "Name": "minecraft:red_terracotta"
+        },
+        {
+          "Name": "minecraft:red_terracotta"
+        },
+        {
+          "Name": "minecraft:orange_terracotta"
+        },
+        {
+          "Name": "minecraft:orange_terracotta"
+        },
+        {
+          "Name": "minecraft:orange_terracotta"
+        },
+        {
+          "Name": "minecraft:blue_terracotta"
+        },
+        {
+          "Name": "minecraft:yellow_terracotta"
+        }
+      ],
+      "garden": [
+        {
+          "Name": "stormlight_archive:shalebark_fan_rose"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_ember"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_gold"
+        },
+        {
+          "Name": "stormlight_archive:shalebark_fan_blue"
+        }
+      ]
+    },
+    "detail": {
+      "beam": {
+        "Name": "minecraft:stripped_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "shutter": {
+        "Name": "minecraft:spruce_trapdoor",
+        "Properties": {
+          "facing": "north",
+          "half": "bottom",
+          "open": "true",
+          "powered": "false",
+          "waterlogged": "false"
+        }
+      },
+      "deck": {
+        "Name": "minecraft:spruce_slab",
+        "Properties": {
+          "type": "bottom",
+          "waterlogged": "false"
+        }
+      },
+      "clutter": [
+        {
+          "Name": "minecraft:flower_pot"
+        },
+        {
+          "Name": "minecraft:barrel",
+          "Properties": {
+            "facing": "up",
+            "open": "false"
+          }
+        },
+        {
+          "Name": "minecraft:decorated_pot",
+          "Properties": {
+            "facing": "north",
+            "cracked": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "Name": "minecraft:white_carpet"
+        },
+        {
+          "Name": "minecraft:lantern",
+          "Properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        }
+      ],
+      "cargo": [
+        {
+          "Name": "minecraft:barrel",
+          "Properties": {
+            "facing": "up",
+            "open": "false"
+          }
+        },
+        {
+          "Name": "minecraft:hay_block",
+          "Properties": {
+            "axis": "y"
+          }
+        },
+        {
+          "Name": "minecraft:white_wool"
+        },
+        {
+          "Name": "minecraft:brown_wool"
+        },
+        {
+          "Name": "minecraft:decorated_pot",
+          "Properties": {
+            "facing": "north",
+            "cracked": "false",
+            "waterlogged": "false"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "stormlight_archive:hunched_tree",
+  "config": {
+    "trunk": {
+      "Name": "stormlight_archive:hunchwood_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "stormlight_archive:thistle_leaves",
+      "Properties": {
+        "persistent": "true",
+        "distance": "7",
+        "waterlogged": "false"
+      }
+    },
+    "min_height": 3,
+    "max_height": 5,
+    "min_reach": 3,
+    "max_reach": 6
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
+  "max_health": 2.0,
+  "movement_speed": 0.3,
+  "panic_speed": 1.6,
+  "flee_distance": 5.0,
+  "wander_speed": 0.9
+}

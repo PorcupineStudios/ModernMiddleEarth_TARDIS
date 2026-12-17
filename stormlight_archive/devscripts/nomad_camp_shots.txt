@@ -1,0 +1,15 @@
+# A Hexi nomad camp (docs/plans/roshar-regions/hexi.md), placed by command and seen from the lee side, above.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -28040 200 18696
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run place feature stormlight_archive:nomad_camps ~ ~ ~
+wait 40
+/execute at @s positioned over world_surface run tp @s ~-12 ~9 ~ -90 35
+wait 200
+shot nomad_camp
+quit

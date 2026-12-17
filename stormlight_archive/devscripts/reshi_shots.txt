@@ -1,0 +1,20 @@
+# The Reshi Isles (docs/plans/roshar-regions/reshi.md): an isle, and the coast facing it.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -32236 200 -11616
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~5 ~ 40 12
+wait 400
+shot reshi_isle
+/execute at @s run tp @s ~ ~ ~ 220 12
+wait 200
+shot reshi_isle_back
+/tp @s -39596 200 864
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~5 ~ 40 12
+wait 400
+shot reshi_coast
+quit

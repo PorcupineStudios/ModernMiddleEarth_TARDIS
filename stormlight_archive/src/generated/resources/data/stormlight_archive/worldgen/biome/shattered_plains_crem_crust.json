@@ -24,6 +24,14 @@
         "minCount": 1,
         "maxCount": 3
       }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 5
+      }
     ]
   },
   "spawn_costs": {},

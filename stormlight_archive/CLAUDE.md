@@ -16,14 +16,14 @@ there). Never add a texture without its licence and author.
 |---|---|
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
-| `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
+| `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
 | `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
-| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
+| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
 ## How the world works
@@ -41,6 +41,10 @@ there). Never add a texture without its licence and author.
   is Azish stone with scrub and boulders, Emul redrock, the Frostlands pale shale, Alethkar and the eastern hills
   rockbuds and shalebark fans; on the Shattered Plains, shalebark plateaus carry fans and mounds and the chasms hang
   with chasmvine. Keep each feature step in one order across biomes (Minecraft refuses a cycle).
+- **Regions designed from canon** (2026-12-15, Aaron's standing loop): one doc per region in
+  `docs/plans/roshar-regions/` (canon vs guesses, blocks, features, the canon review), one branch each, checked by
+  `gametest/RegionTests`. Done: the Purelake (lakebed stone, gnarlroot trees in the shallows, ribbonfrond, stagm,
+  pebbles, drain holes; clear pale water, one block deep); Shinovar (Earth's trees, meadows and animals, wild strawberries, family boulders); the Reshi Isles (green greatshell carapace with spines, frondtrees, tidecups, warm sea); the Frostlands (laits: clustered outcrops full of colourful growth, rimefrost, snow dustings); Alethkar (short stone-barked markel trees with snarlbrush thickets) and the Unclaimed Hills (snarlbrush scrub).
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
   every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
   `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.

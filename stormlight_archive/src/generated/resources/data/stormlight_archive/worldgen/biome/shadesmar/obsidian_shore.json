@@ -17,5 +17,20 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stone_mushrooms",
+      "stormlight_archive:glassferns"
+    ],
+    []
+  ]
 }

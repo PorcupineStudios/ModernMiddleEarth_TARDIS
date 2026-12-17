@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "layers": [
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 4,
+          "max_inclusive": 10
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "minecraft:smooth_basalt"
+          }
+        }
+      },
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 0,
+          "max_inclusive": 2
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "minecraft:polished_blackstone_wall"
+          }
+        }
+      }
+    ],
+    "direction": "up",
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": [
+        "minecraft:air",
+        "stormlight_archive:crem_layer"
+      ]
+    },
+    "prioritize_tip": true
+  }
+}

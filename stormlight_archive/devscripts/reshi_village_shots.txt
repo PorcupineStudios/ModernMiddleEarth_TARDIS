@@ -1,0 +1,15 @@
+# A Reshi village on a greatshell isle (docs/plans/roshar-regions/reshi.md): frond-roofed huts and a feeding rope.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -32236 200 -11616
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 600
+/execute positioned -32236 100 -11616 positioned over world_surface run place feature stormlight_archive:reshi_villages
+wait 60
+/execute positioned -32250 100 -11590 positioned over world_surface run tp @s ~ ~14 ~ -150 30
+wait 100
+shot reshi_village
+quit

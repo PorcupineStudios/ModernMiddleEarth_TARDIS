@@ -332,7 +332,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.543,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -345,7 +345,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:andesite"
+                            "Name": "minecraft:diorite"
                           }
                         }
                       ]
@@ -363,7 +363,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:andesite"
+                        "Name": "minecraft:diorite"
                       }
                     }
                   }
@@ -530,7 +530,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.041,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -860,7 +860,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": -0.084,
+                            "min_threshold": 0.041,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -873,7 +873,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:stone"
+                            "Name": "stormlight_archive:lakebed_stone"
                           }
                         }
                       ]
@@ -891,7 +891,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:stone"
+                        "Name": "stormlight_archive:lakebed_stone"
                       }
                     }
                   }
@@ -1078,7 +1078,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -1091,7 +1091,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:granite"
+                            "Name": "minecraft:stone"
                           }
                         }
                       ]
@@ -1109,7 +1109,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:granite"
+                        "Name": "minecraft:stone"
                       }
                     }
                   }
@@ -1357,24 +1357,9 @@
                           }
                         },
                         {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.543,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "stormlight_archive:crem"
-                            }
-                          }
-                        },
-                        {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:basalt"
+                            "Name": "stormlight_archive:horneater_slate"
                           }
                         }
                       ]
@@ -1392,7 +1377,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:basalt"
+                        "Name": "stormlight_archive:horneater_slate"
                       }
                     }
                   }
@@ -1559,7 +1544,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -1625,7 +1610,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -1904,7 +1889,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
-                            "min_threshold": 0.464,
+                            "min_threshold": 0.578,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -2183,7 +2168,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:stone"
+                            "Name": "stormlight_archive:thaylen_marble"
                           }
                         }
                       ]
@@ -2201,7 +2186,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:stone"
+                        "Name": "stormlight_archive:thaylen_marble"
                       }
                     }
                   }
@@ -2249,7 +2234,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:stone"
+                            "Name": "stormlight_archive:greatshell_carapace"
                           }
                         }
                       ]
@@ -2267,7 +2252,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:stone"
+                        "Name": "stormlight_archive:greatshell_carapace"
                       }
                     }
                   }
@@ -2565,8 +2550,8 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.0,
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -2577,9 +2562,24 @@
                           }
                         },
                         {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface_secondary",
+                            "min_threshold": 0.464,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:crem"
+                            }
+                          }
+                        },
+                        {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "minecraft:sand"
+                            "Name": "stormlight_archive:lakebed_stone"
                           }
                         }
                       ]
@@ -2597,7 +2597,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:sandstone"
+                        "Name": "stormlight_archive:lakebed_stone"
                       }
                     }
                   }

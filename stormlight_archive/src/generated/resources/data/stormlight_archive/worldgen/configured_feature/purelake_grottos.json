@@ -1,0 +1,34 @@
+{
+  "type": "stormlight_archive:purelake_grotto",
+  "config": {
+    "rock": {
+      "Name": "stormlight_archive:lakebed_stone"
+    },
+    "ledge": {
+      "Name": "stormlight_archive:lakebed_stone"
+    },
+    "candle": {
+      "Name": "minecraft:white_candle",
+      "Properties": {
+        "candles": "3",
+        "lit": "true",
+        "waterlogged": "false"
+      }
+    },
+    "glow": {
+      "Name": "minecraft:sea_pickle",
+      "Properties": {
+        "pickles": "3",
+        "waterlogged": "true"
+      }
+    },
+    "raft": {
+      "Name": "minecraft:oak_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "length": 13
+  }
+}

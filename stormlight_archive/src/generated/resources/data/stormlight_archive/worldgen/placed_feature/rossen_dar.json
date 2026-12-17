@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:rossen_dar",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -41804,
+      "z": 25344,
+      "radius": 155
+    }
+  ]
+}

@@ -494,7 +494,11 @@ Image.fromarray(riv, "L").save(f"{OUT}/roshar_rivers.png")
 yland = 64 + hgt * 160
 ysea = 62 - np.clip(4 + sea_d / UNIT * 0.8, 4, 48)
 yground = np.where(land, np.maximum(yland, 65), ysea)
-yground = np.where(lake, 60.0, yground)
+# the Purelake: mostly calf-deep (one block of water), two in broad shallow hollows, never deeper (canon: never more
+# than about six feet); its drain holes are features (docs/plans/roshar-regions/purelake.md)
+_hollow = nd.gaussian_filter(np.random.default_rng(SEED + 7).random(yground.shape).astype(f32), 6)
+_hollow = (_hollow - _hollow.min()) / max(float(_hollow.max() - _hollow.min()), 1e-6)
+yground = np.where(lake, np.where(_hollow > 0.62, 60.6, 61.4), yground)
 yground = np.where(ice_sheet & ~land, 64.0, yground)                      # the walkable polar sheet
 hh = ((yground + 64) * 64).clip(0, 65535)
 hh = nd.zoom(hh, 0.5, order=1, mode="grid-wrap", grid_mode=True)

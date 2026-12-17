@@ -3,25 +3,36 @@
   "temperature": 0.6,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
+    "fog_color": 12505796,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 3965038,
+    "water_fog_color": 1720374,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 5142602,
-    "foliage_color": 5142602
+    "grass_color": 5937238,
+    "foliage_color": 5937238
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
-    [],
+    [
+      "stormlight_archive:sunken_groves"
+    ],
     [],
     [],
     [],
@@ -32,7 +43,11 @@
       "stormlight_archive:river_spill"
     ],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:sinkwood_dry",
+      "minecraft:patch_waterlily",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:vinebuds"
     ],
     []
   ]

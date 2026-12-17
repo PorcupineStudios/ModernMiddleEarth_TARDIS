@@ -1,0 +1,123 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "lichen": "stormlight_archive:block/hexi_lichen",
+    "grass": "stormlight_archive:block/hexi_flatgrass",
+    "particle": "stormlight_archive:block/hexi_lichen"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            0,
+            15,
+            16
+          ],
+          "texture": "#lichen"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#lichen"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#lichen"
+        },
+        "north": {
+          "uv": [
+            1,
+            15,
+            5,
+            16
+          ],
+          "texture": "#lichen",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            11,
+            15,
+            15,
+            16
+          ],
+          "texture": "#lichen",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0.25,
+        0
+      ],
+      "to": [
+        11,
+        0.25,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 270,
+          "texture": "#grass"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0.1,
+        0
+      ],
+      "to": [
+        16,
+        0.1,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 270,
+          "texture": "#grass"
+        }
+      }
+    }
+  ]
+}

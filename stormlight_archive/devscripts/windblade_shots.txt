@@ -1,0 +1,19 @@
+# Kholinar's windblades (docs/plans/roshar-regions/alethkar.md): banded fins of rock round the map's origin.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 200 200 150
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~30 ~ 135 25
+wait 500
+shot windblades
+/execute at @s run tp @s ~ ~ ~ 315 20
+wait 300
+shot windblades_back
+/execute at @s positioned over world_surface run tp @s ~ ~45 ~ 200 50
+wait 200
+shot windblades_low
+quit

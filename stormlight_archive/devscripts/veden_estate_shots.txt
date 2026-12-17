@@ -1,0 +1,15 @@
+# A Veden estate with its walled garden (docs/plans/roshar-regions/jahkeved.md).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -19917 200 10112
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 600
+/execute positioned -19917 100 10112 positioned over world_surface run place feature stormlight_archive:veden_estates
+wait 60
+/execute positioned -19940 100 10120 positioned over world_surface run tp @s ~ ~14 ~ -110 32
+wait 100
+shot veden_estate
+quit

@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:skybreaker_compound",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -36812,
+      "z": 2880,
+      "radius": 140
+    }
+  ]
+}

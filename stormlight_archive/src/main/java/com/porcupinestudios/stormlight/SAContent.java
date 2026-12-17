@@ -8,6 +8,9 @@ import com.porcupinestudios.stormlight.block.RockPlantBlock;
 import com.porcupinestudios.stormlight.block.RockbudBlock;
 import com.porcupinestudios.stormlight.block.ShalebarkCrustBlock;
 import com.porcupinestudios.stormlight.block.StonegrassBlock;
+import com.porcupinestudios.stormlight.block.StrawberryPlantBlock;
+import com.porcupinestudios.stormlight.block.UnderwaterPlantBlock;
+import com.porcupinestudios.stormlight.block.WaterDecorBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -105,6 +108,18 @@ public final class SAContent {
         stone("frostland_shale", MapColor.QUARTZ, 1.2f);
         stone("frostland_shale_bricks", MapColor.QUARTZ, 1.2f);
         stone("alethi_stone_bricks", MapColor.STONE, 1.5f);
+        stone("lakebed_stone", MapColor.SAND, 1.2f);
+        stone("greatshell_carapace", MapColor.TERRACOTTA_BLACK, 2.0f);
+        stone("horneater_slate", MapColor.DEEPSLATE, 1.8f);
+        stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
+        stone("veden_marble", MapColor.TERRACOTTA_WHITE, 1.6f);
+        stone("dead_carapace", MapColor.TERRACOTTA_WHITE, 1.4f);
+        // Urithiru's strata (docs/plans/roshar-regions/urithiru.md): smooth, hard, too hard to scratch with a knife
+        stone("strata_brown", MapColor.TERRACOTTA_BROWN, 2.2f);
+        stone("strata_yellow", MapColor.TERRACOTTA_YELLOW, 2.2f);
+        stone("strata_red", MapColor.TERRACOTTA_RED, 2.2f);
+        stone("strata_orange", MapColor.TERRACOTTA_ORANGE, 2.2f);
+        stone("strata_emerald", MapColor.EMERALD, 2.2f);
         for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
             SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
@@ -128,6 +143,304 @@ public final class SAContent {
     public static final DeferredBlock<HangingVineBlock> CHASMVINE = BLOCKS.registerBlock("chasmvine",
             HangingVineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission()
                     .noOcclusion().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY));
+    /** The Purelake (docs/plans/roshar-regions/purelake.md): gnarlroot trees standing in the shallows. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> GNARLROOT_LOG =
+            BLOCKS.registerBlock("gnarlroot_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> GNARLROOT_FRONDS =
+            BLOCKS.registerBlock("gnarlroot_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LEAVES).mapColor(MapColor.WARPED_STEM));
+    /** Ribbons swaying in the Purelake's clear water. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingWaterPlantBlock> RIBBONFROND = BLOCKS.registerBlock("ribbonfrond",
+            com.porcupinestudios.stormlight.block.RetractingWaterPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.COLOR_ORANGE));
+    /** Stagm, the brownish tuber that grows in puddles and shallows. */
+    public static final DeferredBlock<WaterDecorBlock> STAGM = BLOCKS.registerBlock("stagm", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.ROOTED_DIRT).pushReaction(PushReaction.DESTROY));
+    /** Pale pebbles on the Purelake's bed. */
+    public static final DeferredBlock<WaterDecorBlock> LAKEBED_PEBBLES = BLOCKS.registerBlock("lakebed_pebbles",
+            WaterDecorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY));
+    /** Shinovar (docs/plans/roshar-regions/shinovar.md): wild strawberries, and the berries, which plant it. */
+    public static final DeferredBlock<StrawberryPlantBlock> STRAWBERRY_PLANT = BLOCKS.registerBlock("strawberry_plant",
+            p -> new StrawberryPlantBlock(SAContent.STRAWBERRIES, p), BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH)
+                    .mapColor(MapColor.PLANT));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.ItemNameBlockItem> STRAWBERRIES =
+            ITEMS.register("strawberries", () -> new net.minecraft.world.item.ItemNameBlockItem(STRAWBERRY_PLANT.get(),
+                    new net.minecraft.world.item.Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                            .nutrition(2).saturationModifier(0.3f).build())));
+    /** The Reshi Isles (docs/plans/roshar-regions/reshi.md): frondtrees, and tidecup rosettes. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> FRONDTREE_LOG =
+            BLOCKS.registerBlock("frondtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FRONDTREE_FRONDS =
+            BLOCKS.registerBlock("frondtree_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RockPlantBlock> TIDECUP = BLOCKS.registerBlock("tidecup", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+    /** The Frostlands (docs/plans/roshar-regions/frostlands.md): rime on the shale's north and shaded faces. */
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> RIMEFROST =
+            BLOCKS.registerBlock("rimefrost", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.ICE)
+                            .sound(SoundType.POWDER_SNOW));
+    /** Alethkar and the Unclaimed Hills (docs/plans/roshar-regions/alethkar.md): markel trees, stone-barked, and the
+     *  snarlbrush that grows in thickets round them. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MARKEL_LOG =
+            BLOCKS.registerBlock("markel_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.STONE).strength(3.0f)
+                            .sound(SoundType.STONE));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> MARKEL_LEAVES =
+            BLOCKS.registerBlock("markel_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.WettingPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", com.porcupinestudios.stormlight.block.WettingPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Thaylenah (docs/plans/roshar-regions/thaylenah.md): tall straight mastwood, and soft plants of a mild-storm land. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MASTWOOD_LOG =
+            BLOCKS.registerBlock("mastwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LOG).mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MASTWOOD_NEEDLES =
+            BLOCKS.registerBlock("mastwood_needles", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.WARPED_NYLIUM));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> FINGERMOSS = BLOCKS.registerBlock("fingermoss", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> FRILLBLOOM = BLOCKS.registerBlock("frillbloom", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Jah Keved (docs/plans/roshar-regions/jahkeved.md): jella trees, crem-crusted, with fiery needle leaves. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> JELLA_LOG =
+            BLOCKS.registerBlock("jella_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> JELLA_LEAVES_GOLD =
+            BLOCKS.registerBlock("jella_leaves_gold", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> JELLA_LEAVES_ROSE =
+            BLOCKS.registerBlock("jella_leaves_rose", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_RED));
+    /** Jah Keved: valaplumes (a tree with thin red leaves) and Eyes of Ishi (a spiky bush with big yellow flowers). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> VALAPLUME_LOG =
+            BLOCKS.registerBlock("valaplume_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> VALAPLUME_LEAVES =
+            BLOCKS.registerBlock("valaplume_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.COLOR_RED));
+    public static final DeferredBlock<RockPlantBlock> EYES_OF_ISHI = BLOCKS.registerBlock("eyes_of_ishi", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> EMBERBLOOM = BLOCKS.registerBlock("emberbloom", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Herdaz (docs/plans/roshar-regions/herdaz.md): wild lavis polyps, the grainbud the farms of Roshar grow. */
+    public static final DeferredBlock<WaterDecorBlock> LAVIS_POLYP = BLOCKS.registerBlock("lavis_polyp", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.4f).noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Kharbranth (docs/plans/roshar-regions/kharbranth.md): bellblooms, pale nodding cups of a mild-storm coast. */
+    public static final DeferredBlock<RockPlantBlock> BELLBLOOM = BLOCKS.registerBlock("bellbloom", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Rira (docs/plans/roshar-regions/rira.md): sinkwood, the trees of the sunken forests. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SINKWOOD_LOG =
+            BLOCKS.registerBlock("sinkwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> SINKWOOD_LEAVES =
+            BLOCKS.registerBlock("sinkwood_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.COLOR_GREEN));
+    /** Babatharnam (docs/plans/roshar-regions/babatharnam.md): hinge trees that lie down for storms, and its snails. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HINGETREE_LOG =
+            BLOCKS.registerBlock("hingetree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> HINGETREE_FRONDS =
+            BLOCKS.registerBlock("hingetree_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.HingeFootBlock> HINGETREE_FOOT =
+            BLOCKS.registerBlock("hingetree_foot", com.porcupinestudios.stormlight.block.HingeFootBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<WaterDecorBlock> BABATH_SNAIL = BLOCKS.registerBlock("babath_snail", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.DECORATED_POT).pushReaction(PushReaction.DESTROY));
+    /** Iri (docs/plans/roshar-regions/iri.md): goldgrass, tall and golden on the warm plains. */
+    public static final DeferredBlock<RockPlantBlock> GOLDGRASS = BLOCKS.registerBlock("goldgrass", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
+    /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STORMBENT_LOG =
+            BLOCKS.registerBlock("stormbent_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> STORMBENT_LEAVES =
+            BLOCKS.registerBlock("stormbent_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    /** The Storm Barrens (docs/plans/roshar-regions/stormbarrens.md): stonebiters, crimson rockbuds that eat stone. */
+    public static final DeferredBlock<RockPlantBlock> STONEBITER = BLOCKS.registerBlock("stonebiter", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Greater Hexi (docs/plans/roshar-regions/hexi.md): storm ripples (lichen stormward, flat grass leeward), hunched thistle-leaved trees. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RippleCrustBlock> HEXI_RIPPLE =
+            BLOCKS.registerBlock("hexi_ripple", com.porcupinestudios.stormlight.block.RippleCrustBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).strength(0.4f).noOcclusion()
+                            .sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HUNCHWOOD_LOG =
+            BLOCKS.registerBlock("hunchwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> THISTLE_LEAVES =
+            BLOCKS.registerBlock("thistle_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.TERRACOTTA_PURPLE));
+    /** Marat (docs/plans/roshar-regions/hexi.md): brushgrass, the steppe's tall brown grass. */
+    public static final DeferredBlock<RockPlantBlock> BRUSHGRASS = BLOCKS.registerBlock("brushgrass", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Marat: its wheat-like grain (canon, Oathbringer 106), which grows from burrows. */
+    /** Marat grain pulls down into its burrows when something comes near (canon), as fingermoss does (drawn state). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> MARAT_GRAIN = BLOCKS.registerBlock("marat_grain", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.CROP).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Marat polyps: grow from the seeds disc creatures leave to the east and creep back west to become grain (canon). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.MaratPolypBlock> MARAT_POLYP = BLOCKS.registerBlock("marat_polyp", com.porcupinestudios.stormlight.block.MaratPolypBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.SLIME_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
+    /** Frostleaf (our name), the Frostlands' hardy shrub whose shed leaves root as new shoots (WoR 17), and a fallen leaf. */
+    /** Crustspine: brittle, sandstone-like stalks in the southern Frostlands whose green tips pull in (canon, WoR). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.CrustspineBlock> CRUSTSPINE = BLOCKS.registerBlock("crustspine", com.porcupinestudios.stormlight.block.CrustspineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.2f).noCollission().noOcclusion()
+                    .sound(SoundType.DRIPSTONE_BLOCK).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FrostleafBlock> FROSTLEAF = BLOCKS.registerBlock("frostleaf", com.porcupinestudios.stormlight.block.FrostleafBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.AZALEA).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FrostleafBlock> FROSTLEAF_FALLEN = BLOCKS.registerBlock("frostleaf_fallen", com.porcupinestudios.stormlight.block.FrostleafBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).randomTicks());
+    /** The central highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith trees (canon). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STUMPWEIGHT_LOG =
+            BLOCKS.registerBlock("stumpweight_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> STUMPWEIGHT_LEAVES =
+            BLOCKS.registerBlock("stumpweight_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ScalesprayLogBlock> SCALESPRAY_LOG =
+            BLOCKS.registerBlock("scalespray_log", com.porcupinestudios.stormlight.block.ScalesprayLogBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> SCALESPRAY_FRONDS =
+            BLOCKS.registerBlock("scalespray_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_CYAN));
+    /** Horneater Peaks: lakefruit trees in the warm ring round the emerald pools (canon fruit trees; the kind is ours). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LAKEFRUIT_LOG =
+            BLOCKS.registerBlock("lakefruit_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> LAKEFRUIT_LEAVES =
+            BLOCKS.registerBlock("lakefruit_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<HangingVineBlock> LAKEFRUIT = BLOCKS.registerBlock("lakefruit", HangingVineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<HangingVineBlock> SCALESPRAY_FRUIT = BLOCKS.registerBlock("scalespray_fruit", HangingVineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DENDROLITH_LOG =
+            BLOCKS.registerBlock("dendrolith_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2.0f).mapColor(MapColor.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DENDROLITH_FRONDS =
+            BLOCKS.registerBlock("dendrolith_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.GRASS));
+    /** The northern highlands: knobweed in the lee of rocks, blackbane, firemoss and ridgebark (canon plants). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> KNOBWEED = BLOCKS.registerBlock("knobweed", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> BLACKBANE = BLOCKS.registerBlock("blackbane", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> FIREMOSS = BLOCKS.registerBlock("firemoss", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> RIDGEBARK = BLOCKS.registerBlock("ridgebark", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Steen (docs/plans/roshar-regions/steen.md): breachtrees (cotton), longroot in stormwater cracks, fourleaf, winterwort. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BREACHTREE_LOG =
+            BLOCKS.registerBlock("breachtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> BREACHTREE_LEAVES =
+            BLOCKS.registerBlock("breachtree_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.WOOL));
+    public static final DeferredBlock<UnderwaterPlantBlock> LONGROOT = BLOCKS.registerBlock("longroot", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
+    public static final DeferredBlock<RockPlantBlock> FOURLEAF = BLOCKS.registerBlock("fourleaf", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockPlantBlock> WINTERWORT = BLOCKS.registerBlock("winterwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** The uncharted isles (docs/plans/roshar-regions/isles.md): spirebud colonies, shell grown like coral, with living tips. */
+    public static final DeferredBlock<Block> SPIREBUD = BLOCKS.registerSimpleBlock("spirebud",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(1.2f).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
+    public static final DeferredBlock<Block> SPIREBUD_OCHRE = BLOCKS.registerSimpleBlock("spirebud_ochre",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.2f).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
+    public static final DeferredBlock<RockPlantBlock> SPIREBUD_TIP = BLOCKS.registerBlock("spirebud_tip", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Makabak (docs/plans/roshar-regions/makabak.md): drop-dead trees (Tashikk) and truthberries (Azir), canon. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DROPDEAD_LOG =
+            BLOCKS.registerBlock("dropdead_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DROPDEAD_LEAVES =
+            BLOCKS.registerBlock("dropdead_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RockPlantBlock> TRUTHBERRY_BUSH = BLOCKS.registerBlock("truthberry_bush", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** The seas (docs/plans/roshar-regions/seas.md): sea fronds, the dark weed that crusts santhid shells (canon) on the shallow floor. */
+    public static final DeferredBlock<UnderwaterPlantBlock> SEA_FROND = BLOCKS.registerBlock("sea_frond", UnderwaterPlantBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.TERRACOTTA_BROWN));
+    /** Shadesmar (docs/plans/roshar-regions/shadesmar.md): glass ferns, brittle plants of glass (canon: Shadesmar's glassy flora). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    /** More of Shadesmar's ferns (canon: many are black, some bright and blending like stained glass). */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_BLACK = BLOCKS.registerBlock("glassfern_black", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_ROSE = BLOCKS.registerBlock("glassfern_rose", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN_AMBER = BLOCKS.registerBlock("glassfern_amber", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY).lightLevel(s -> 3));
+    /** Lee vines and brittles (docs/plans/roshar-regions/makabak.md): canon, vines on a wall's lee side, brittles on its storm side. */
+    /** Knobweed sap and blackbane leaf (docs/plans/roshar-regions/highlands.md): a remedy and a poison. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> KNOBWEED_SAP =
+            ITEMS.register("knobweed_sap", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SAP));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> BLACKBANE_LEAF =
+            ITEMS.register("blackbane_leaf", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.POISON));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> FIREMOSS_PINCH =
+            ITEMS.register("firemoss_pinch", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.MOSS));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> RIDGEBARK_STRIP =
+            ITEMS.register("ridgebark_strip", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.BARK));
+    /** Breachtree cotton (docs/plans/roshar-regions/steen.md): spun into scratchy cloth; four make white wool. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> BREACHTREE_COTTON =
+            ITEMS.registerSimpleItem("breachtree_cotton");
+    /** Steen and Azir: fourleaf sap (antiseptic), winterwort oil (sedative), truthberries and their smoking sprigs. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> FOURLEAF_SAP =
+            ITEMS.register("fourleaf_sap", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SAP));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.HerbItem> WINTERWORT_OIL =
+            ITEMS.register("winterwort_oil", () -> new com.porcupinestudios.stormlight.block.HerbItem(com.porcupinestudios.stormlight.block.HerbItem.Kind.SEDATIVE));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TRUTHBERRIES =
+            ITEMS.registerSimpleItem("truthberries", new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2f).build()));
+    public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.TruthberrySprigItem> TRUTHBERRY_SPRIG =
+            ITEMS.register("truthberry_sprig", com.porcupinestudios.stormlight.block.TruthberrySprigItem::new);
+    /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.LurgCocoonBlock> LURG_COCOON =
+            BLOCKS.registerBlock("lurg_cocoon", com.porcupinestudios.stormlight.block.LurgCocoonBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.WOOL).sound(SoundType.WOOL));
+    public static final DeferredBlock<net.minecraft.world.level.block.GlowLichenBlock> LEE_VINES =
+            BLOCKS.registerBlock("lee_vines", net.minecraft.world.level.block.GlowLichenBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.PLANT).sound(SoundType.VINE));
+    /** Brittles: canon, plants shaped like a flat stone for protection, stems creeping out round the sides (Edgedancer 11). */
+    public static final DeferredBlock<WaterDecorBlock> BRITTLES = BLOCKS.registerBlock("brittles", WaterDecorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.3f).noOcclusion()
+                    .sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
     /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
     public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
             BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
@@ -144,6 +457,83 @@ public final class SAContent {
         SHALEBARK_CRUSTS.forEach(ITEMS::registerSimpleBlockItem);
         ITEMS.registerSimpleBlockItem(CHASMVINE);
         ITEMS.registerSimpleBlockItem(SPHERE_LAMP);
+        ITEMS.registerSimpleBlockItem(GNARLROOT_LOG);
+        ITEMS.registerSimpleBlockItem(GNARLROOT_FRONDS);
+        ITEMS.registerSimpleBlockItem(RIBBONFROND);
+        ITEMS.registerSimpleBlockItem(STAGM);
+        ITEMS.registerSimpleBlockItem(LAKEBED_PEBBLES);
+        ITEMS.registerSimpleBlockItem(FRONDTREE_LOG);
+        ITEMS.registerSimpleBlockItem(FRONDTREE_FRONDS);
+        ITEMS.registerSimpleBlockItem(TIDECUP);
+        ITEMS.registerSimpleBlockItem(RIMEFROST);
+        ITEMS.registerSimpleBlockItem(MARKEL_LOG);
+        ITEMS.registerSimpleBlockItem(MARKEL_LEAVES);
+        ITEMS.registerSimpleBlockItem(SNARLBRUSH);
+        ITEMS.registerSimpleBlockItem(MASTWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(MASTWOOD_NEEDLES);
+        ITEMS.registerSimpleBlockItem(FINGERMOSS);
+        ITEMS.registerSimpleBlockItem(FRILLBLOOM);
+        ITEMS.registerSimpleBlockItem(JELLA_LOG);
+        ITEMS.registerSimpleBlockItem(JELLA_LEAVES_GOLD);
+        ITEMS.registerSimpleBlockItem(JELLA_LEAVES_ROSE);
+        ITEMS.registerSimpleBlockItem(VALAPLUME_LOG);
+        ITEMS.registerSimpleBlockItem(VALAPLUME_LEAVES);
+        ITEMS.registerSimpleBlockItem(EYES_OF_ISHI);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT_LOG);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT_LEAVES);
+        ITEMS.registerSimpleBlockItem(LAKEFRUIT);
+        ITEMS.registerSimpleBlockItem(EMBERBLOOM);
+        ITEMS.registerSimpleBlockItem(LAVIS_POLYP);
+        ITEMS.registerSimpleBlockItem(BELLBLOOM);
+        ITEMS.registerSimpleBlockItem(SINKWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(SINKWOOD_LEAVES);
+        ITEMS.registerSimpleBlockItem(HINGETREE_LOG);
+        ITEMS.registerSimpleBlockItem(HINGETREE_FRONDS);
+        ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
+        ITEMS.registerSimpleBlockItem(GOLDGRASS);
+        ITEMS.registerSimpleBlockItem(DRIPGRASS);
+        ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
+        ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
+        ITEMS.registerSimpleBlockItem(STONEBITER);
+        ITEMS.registerSimpleBlockItem(HEXI_RIPPLE);
+        ITEMS.registerSimpleBlockItem(HUNCHWOOD_LOG);
+        ITEMS.registerSimpleBlockItem(THISTLE_LEAVES);
+        ITEMS.registerSimpleBlockItem(BRUSHGRASS);
+        ITEMS.registerSimpleBlockItem(MARAT_GRAIN);
+        ITEMS.registerSimpleBlockItem(MARAT_POLYP);
+        ITEMS.registerSimpleBlockItem(FROSTLEAF);
+        ITEMS.registerSimpleBlockItem(CRUSTSPINE);
+        ITEMS.registerSimpleBlockItem(FROSTLEAF_FALLEN);
+        ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LOG);
+        ITEMS.registerSimpleBlockItem(STUMPWEIGHT_LEAVES);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_LOG);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_FRONDS);
+        ITEMS.registerSimpleBlockItem(SCALESPRAY_FRUIT);
+        ITEMS.registerSimpleBlockItem(DENDROLITH_LOG);
+        ITEMS.registerSimpleBlockItem(DENDROLITH_FRONDS);
+        ITEMS.registerSimpleBlockItem(KNOBWEED);
+        ITEMS.registerSimpleBlockItem(BLACKBANE);
+        ITEMS.registerSimpleBlockItem(FIREMOSS);
+        ITEMS.registerSimpleBlockItem(RIDGEBARK);
+        ITEMS.registerSimpleBlockItem(BREACHTREE_LOG);
+        ITEMS.registerSimpleBlockItem(BREACHTREE_LEAVES);
+        ITEMS.registerSimpleBlockItem(LONGROOT);
+        ITEMS.registerSimpleBlockItem(FOURLEAF);
+        ITEMS.registerSimpleBlockItem(WINTERWORT);
+        ITEMS.registerSimpleBlockItem(SPIREBUD);
+        ITEMS.registerSimpleBlockItem(SPIREBUD_OCHRE);
+        ITEMS.registerSimpleBlockItem(SPIREBUD_TIP);
+        ITEMS.registerSimpleBlockItem(DROPDEAD_LOG);
+        ITEMS.registerSimpleBlockItem(DROPDEAD_LEAVES);
+        ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
+        ITEMS.registerSimpleBlockItem(SEA_FROND);
+        ITEMS.registerSimpleBlockItem(GLASSFERN);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_BLACK);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_ROSE);
+        ITEMS.registerSimpleBlockItem(GLASSFERN_AMBER);
+        ITEMS.registerSimpleBlockItem(LEE_VINES);
+        ITEMS.registerSimpleBlockItem(BRITTLES);
+        ITEMS.registerSimpleBlockItem(LURG_COCOON);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

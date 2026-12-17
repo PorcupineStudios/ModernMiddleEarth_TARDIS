@@ -23,7 +23,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:ice_ridges"
+    ],
     [],
     [],
     [],
@@ -31,7 +33,11 @@
     [
       "stormlight_archive:river_spill"
     ],
-    [],
-    []
+    [
+      "stormlight_archive:deep_snow"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
   ]
 }

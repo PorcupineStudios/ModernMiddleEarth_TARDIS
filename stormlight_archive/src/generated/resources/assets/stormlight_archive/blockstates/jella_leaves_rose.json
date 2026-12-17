@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "folded=false": {
+      "model": "stormlight_archive:block/jella_leaves_rose"
+    },
+    "folded=true": {
+      "model": "stormlight_archive:block/jella_leaves_rose_folded"
+    }
+  }
+}

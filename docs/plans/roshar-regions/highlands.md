@@ -1,0 +1,55 @@
+# The central and northern highlands (first pass 2026-12-15)
+
+Biomes: `central_highlands` (andesite) and `northern_highlands` (tuff boulder fields). The books barely describe these
+lands, so they carry Roshar's canon plants that no region had yet.
+
+## Where they are (our reading of the map)
+- **Central highlands**: the Triax and Tu Fallia uplands east of the Purelake, under mountains to the west. Canon says
+  little about them beyond Tu Fallia's nomads (Oathbringer 106), and that storms weaken in the west (The Way of Kings,
+  Interlude 1).
+- **Northern highlands**: the rocky borderland between northern Jah Keved and Herdaz, in Alethkar's lee.
+
+## Canon plants (paraphrased; Fandom: Flora of Roshar, Knobweed, Blackbane, Firemoss; Coppermind via search)
+- **Stumpweight**: knobby and about man-high, with big leaves down the leeward side only, like the rungs of a ladder.
+  The leaves fold round the trunk in a storm.
+- **Scalespray**: a tall tree with scale-like bark. Its crown of fronds pulls into the trunk in a storm, but the big
+  fruit clusters stay outside.
+- **Dendrolith**: a tree with gnarled bark of stone. Its fronds are compared to a dalewillow's.
+- **Knobweed**: thin, rigid stalks topped with fronds that pull back into the stem. It grows thickest on the west side
+  of rocks, and its sap is an antiseptic.
+- **Blackbane**: a deadly poison, with a narrow dark green leaf whose tip splits into three prongs.
+- **Firemoss**: a red-brown narcotic moss that smoulders when rubbed.
+- **Ridgebark**: a cheap, common stimulant, chewed to stay awake.
+
+## Guesses
+Which plants grow where. Ridgebark as a scrubby shrub and firemoss as a living ground moss. Scalespray's height, teal
+fronds and orange fruit. Dendrolith's forking trunk and pale fronds. The skies and grass tints.
+
+## New worldgen pieces
+- Feature `stormlight_archive:lee_tree` (`world/LeeTreeFeature`): a short knobby trunk with leaves down its west side
+  only. Stumpweight uses it.
+- Knobweed is a random patch that grows only where rock stands to the east (`LEE_OF_ROCK` in export_mod_data.py).
+- Scalespray is a vanilla tree with an `attached_to_leaves` decorator that hangs its fruit under the crown.
+- New blocks: stumpweight log and leaves, scalespray log, fronds and fruit, dendrolith log (stone-hard) and fronds,
+  knobweed, blackbane, firemoss, ridgebark. Textures are recoloured from Pixel Perfection CE and Minetest Game, and
+  credited in credits.md.
+
+## Not built yet
+- The storm states (built in the second passes below): scalespray pulling in and shortening, stumpweight folding its leaves, knobweed pulling in its
+  fronds.
+- Uses: knobweed sap as an antiseptic, blackbane as a poison, firemoss and ridgebark as substances.
+- A blackbane texture that shows the trefoil leaf tip. It uses a fern texture for now.
+
+## Canon review (2026-12-15)
+A separate agent checked the design against the Fandom wiki and Coppermind snippets. It found two conflicts, and the
+first is fixed. Stumpweight was too tall and had leaves only at the top: it is now 2-3 blocks with leaves down its whole
+west side. Blackbane's leaf should be trefoil-tipped: this is noted above. Everything else is consistent with canon or
+labelled as a guess.
+
+- Second pass (claude/roshar-pass2-retract): fingermoss, frillbloom and knobweed pull in when a player walks into them (block state `drawn`, a low tight model) and open again 1.5-3 s later. Canon: Rosharan plants draw in at a touch or a footstep (frillblooms fold shut, fingermoss pulls back; TWoK). Knobweed doing the same is a guess.
+
+- Second pass (claude/roshar-pass2-storm-fold): stumpweight and scalespray fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
+
+- Second pass (claude/roshar-pass2-scalespray): scalespray shrinks for a storm (canon, per the canon check: the crown pulls into the trunk and the tree drops to about half its height, the fruit left out and easy to pick). The lowest log does it on a random tick with the same lead as folding leaves: the top half of the trunk goes, and the crown, folded, and its fruit come down onto the rest. After the storm the logs grow back and the crown rises. The lowest log keeps the count (`drawn`).
+
+- Second pass (claude/roshar-pass2-herbs): uses for two plants. Knobweed sap (canon: a surgeon's antiseptic): breaking knobweed sometimes gives sap, and drinking it clears poison and gives a few seconds of regeneration. Blackbane leaf (canon: a deadly poison): blackbane drops a leaf or two, and eating one poisons and withers you. The plants themselves still need shears or silk touch. The numbers are in `stormlight/plants.json`. Firemoss: canon, rubbed between the fingers it smoulders into a vapour that washes pain away and steadies resolve, and it is addictive. A pinch (firemoss drops one or two) gives resistance and strength with a puff of smoke, and a second pinch while still under it adds nausea, our stand-in for its hold. Ridgebark: a strip (sometimes dropped) chewed to stay awake gives speed and haste.

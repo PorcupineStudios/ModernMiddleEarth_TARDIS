@@ -5,8 +5,8 @@
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 3436714,
+    "water_fog_color": 1190992,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -23,7 +23,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:shell_beds_deep"
+    ],
     [],
     [],
     [],

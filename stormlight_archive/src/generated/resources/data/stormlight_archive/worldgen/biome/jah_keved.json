@@ -24,6 +24,14 @@
         "minCount": 1,
         "maxCount": 3
       }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
     ]
   },
   "spawn_costs": {},
@@ -32,7 +40,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:veden_quarry_stone"
+    ],
     [],
     [],
     [],
@@ -41,7 +51,19 @@
       "stormlight_archive:river_spill"
     ],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:shalebark_sparse",
+      "stormlight_archive:vinebuds",
+      "stormlight_archive:jella_trees",
+      "stormlight_archive:markel_trees_common",
+      "stormlight_archive:snarlbrush_thickets",
+      "stormlight_archive:emberblooms",
+      "stormlight_archive:valaplumes",
+      "stormlight_archive:eyes_of_ishi",
+      "stormlight_archive:lavis_farms",
+      "stormlight_archive:veden_estates",
+      "stormlight_archive:vedenar"
     ],
     []
   ]

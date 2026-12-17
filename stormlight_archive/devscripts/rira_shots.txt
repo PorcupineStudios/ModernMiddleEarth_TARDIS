@@ -1,0 +1,20 @@
+# Rira (docs/plans/roshar-regions/rira.md): sunken groves of sinkwood.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -44045 200 -6592
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot rira
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot rira_back
+/tp @s -44045 200 -5992
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot rira_high
+quit

@@ -1,0 +1,52 @@
+{
+  "type": "stormlight_archive:shin_farmstead",
+  "config": {
+    "frame": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "wall": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "roof": {
+      "Name": "minecraft:dark_oak_stairs",
+      "Properties": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "fence": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "path": {
+      "Name": "minecraft:dirt_path"
+    },
+    "crop": {
+      "Name": "minecraft:wheat",
+      "Properties": {
+        "age": "5"
+      }
+    },
+    "hay": {
+      "Name": "minecraft:hay_block",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "footing": {
+      "Name": "minecraft:dirt"
+    },
+    "sheep": 3
+  }
+}

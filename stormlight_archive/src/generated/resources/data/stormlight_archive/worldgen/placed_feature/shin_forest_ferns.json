@@ -1,0 +1,26 @@
+{
+  "feature": "stormlight_archive:shin_forest_ferns",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "stormlight_archive:biome_to_west",
+      "biome": "stormlight_archive:misted_foothills",
+      "distance": 640,
+      "step": 32,
+      "east": true
+    }
+  ]
+}

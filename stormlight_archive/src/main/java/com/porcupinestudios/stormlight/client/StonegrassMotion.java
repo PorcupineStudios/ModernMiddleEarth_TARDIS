@@ -1,6 +1,7 @@
 package com.porcupinestudios.stormlight.client;
 
 import com.porcupinestudios.stormlight.SAContent;
+import com.porcupinestudios.stormlight.block.RetractingPlantBlock;
 import com.porcupinestudios.stormlight.block.StonegrassBlock;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
@@ -22,7 +23,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
- * Stonegrass pulling in near movement, on the client only. Living things near the camera (the nearest
+ * Stonegrass, and the plants that pull in (fingermoss, frillbloom, knobweed, ribbonfrond: any block with {@code RetractingPlantBlock.DRAWN}), reacting
+ * to movement near them, on the client only. Living things near the camera (the nearest
  * {@value #MAX_ENTITIES}) stamp the tufts round their feet each tick; a stamped tuft drops to its pulled-in model at
  * once, stays down 2-4 s after the last stamp, then rises through seven easing steps of {@value #STEP_MS} ms each
  * (pull 2-8, then 0 at rest), so the uncurl reads as smooth without a custom renderer. The change
@@ -42,6 +44,8 @@ final class StonegrassMotion {
 
     /** Tuft position -> when it was last stamped (ms). */
     private static final Long2LongOpenHashMap TOUCHED = new Long2LongOpenHashMap();
+    /** Retracting plant position -> when it was last touched (ms). */
+    private static final Long2LongOpenHashMap DRAWN_AT = new Long2LongOpenHashMap();
 
     private StonegrassMotion() {
     }
@@ -49,6 +53,7 @@ final class StonegrassMotion {
     static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
             TOUCHED.clear();
+            DRAWN_AT.clear();
         }
     }
 
@@ -82,6 +87,9 @@ final class StonegrassMotion {
                         if (s.is(SAContent.STONEGRASS.get())) {
                             TOUCHED.put(p.asLong(), now);
                             set(level, p, s, 1);
+                        } else if (s.hasProperty(RetractingPlantBlock.DRAWN)) {
+                            DRAWN_AT.put(p.asLong(), now);
+                            draw(level, p, s, true);
                         }
                     }
                 }
@@ -105,6 +113,25 @@ final class StonegrassMotion {
             }
         }
         done.forEach(TOUCHED::remove);
+        done.clear();
+        for (var e : DRAWN_AT.long2LongEntrySet()) {          // pulled-in plants open again 1.5-3 s after the last touch
+            long pos = e.getLongKey();
+            p.set(pos);
+            BlockState s = level.getBlockState(p);
+            if (!(s.hasProperty(RetractingPlantBlock.DRAWN))) {
+                done.add(pos);
+            } else if (now - e.getLongValue() > holdMs(pos) * 3 / 4) {
+                draw(level, p, s, false);
+                done.add(pos);
+            }
+        }
+        done.forEach(DRAWN_AT::remove);
+    }
+
+    private static void draw(ClientLevel level, BlockPos pos, BlockState state, boolean drawn) {
+        if (state.getValue(RetractingPlantBlock.DRAWN) != drawn) {
+            level.setBlock(pos, state.setValue(RetractingPlantBlock.DRAWN, drawn), FLAGS);
+        }
     }
 
     private static void set(ClientLevel level, BlockPos pos, BlockState state, int pull) {

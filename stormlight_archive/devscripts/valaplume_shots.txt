@@ -1,0 +1,19 @@
+# Valaplumes and Eyes of Ishi in Jah Keved (docs/plans/roshar-regions/jahkeved.md), a few placed by command in view.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -19917 200 10112
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run place feature stormlight_archive:valaplumes ~8 ~ ~6
+/execute at @s positioned over world_surface run place feature stormlight_archive:valaplumes ~12 ~ ~12
+/execute at @s positioned over world_surface run place feature stormlight_archive:valaplumes ~4 ~ ~14
+/execute at @s positioned over world_surface run place feature stormlight_archive:eyes_of_ishi ~4 ~ ~4
+/execute at @s positioned over world_surface run place feature stormlight_archive:eyes_of_ishi ~1 ~ ~8
+wait 60
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ -30 15
+wait 200
+shot valaplumes
+quit

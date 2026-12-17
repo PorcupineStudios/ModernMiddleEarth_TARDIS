@@ -1,0 +1,17 @@
+# Alethkar near Kholinar (0, 0) and the Unclaimed Hills: markel trees with snarlbrush round them.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s 600 200 900
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 40 15
+wait 400
+shot alethkar_markels
+/tp @s 13203 200 3872
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 40 15
+wait 400
+shot unclaimed_hills
+quit

@@ -1,0 +1,13 @@
+# Brittles at the storm-side foot of Tashikk's outcrops (docs/plans/roshar-regions/makabak.md).
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/gamemode spectator
+/execute in stormlight_archive:roshar run tp @s -58445 200 14592
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~5 ~ 70 35
+wait 400
+shot brittles
+quit

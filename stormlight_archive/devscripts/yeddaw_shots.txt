@@ -1,0 +1,22 @@
+# Yeddaw, the trench city of Tashikk (docs/plans/roshar-regions/makabak.md): from above, and down in a trench.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -49395 200 15584
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 700
+/execute positioned -49377 200 15584 positioned over world_surface run tp @s ~ ~0.2 ~ 0 -8
+wait 150
+shot yeddaw_trench_first
+/execute positioned -49395 200 15650 positioned over world_surface run tp @s ~ ~45 ~ 180 40
+wait 300
+shot yeddaw_above
+/execute positioned -49395 200 15584 positioned over world_surface run tp @s ~ ~70 ~ 0 90
+wait 200
+shot yeddaw_plan
+/execute positioned -49377 200 15584 positioned over world_surface run tp @s ~ ~0.2 ~ 0 -8
+wait 100
+shot yeddaw_trench
+quit

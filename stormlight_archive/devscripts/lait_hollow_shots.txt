@@ -1,0 +1,19 @@
+# A real lait in the Frostlands (docs/plans/roshar-regions/frostlands.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 4115 200 15008
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 600
+/execute positioned 4104 100 15000 positioned over world_surface run place feature stormlight_archive:lait_hollows
+/execute positioned 4152 100 15000 positioned over world_surface run place feature stormlight_archive:lait_hollows
+wait 100
+/execute positioned 4090 100 15006 positioned over world_surface run tp @s ~ ~10 ~ -90 30
+wait 300
+shot pass2_lait_hollow
+/execute positioned 4180 100 15006 positioned over world_surface run tp @s ~ ~8 ~ 90 20
+wait 200
+shot pass2_lait_hollow_storm_side
+quit

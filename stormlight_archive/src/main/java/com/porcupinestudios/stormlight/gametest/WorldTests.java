@@ -582,6 +582,91 @@ public final class WorldTests {
     }
 
     /**
+     * Cremlings: small and frail, ambient (their own cap), climb what they walk into, and spawn by Purelake's water but
+     * not in Shinovar, where no crem falls.
+     */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void cremlingsAreSmallAmbientClimbers(GameTestHelper helper) {
+        var cremling = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), new BlockPos(2, 2, 2));
+        helper.assertTrue(cremling.getMaxHealth() == 2f, "cremling health " + cremling.getMaxHealth());
+        helper.assertTrue(cremling.getType().getCategory() == net.minecraft.world.entity.MobCategory.AMBIENT,
+                "cremlings should be ambient");
+        cremling.horizontalCollision = true;
+        helper.assertTrue(cremling.onClimbable(), "a cremling against a wall should climb it");
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        java.util.function.Function<String, Boolean> spawnsIn = b -> biomes.get(StormlightArchive.id(b)).getMobSettings()
+                .getMobs(net.minecraft.world.entity.MobCategory.AMBIENT).unwrap().stream()
+                .anyMatch(d -> d.type == com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get());
+        helper.assertTrue(spawnsIn.apply("purelake"), "cremlings should spawn in the Purelake");
+        helper.assertTrue(!spawnsIn.apply("shinovar"), "no cremlings in Shinovar");
+        helper.succeed();
+    }
+
+    /**
+     * Lurgs: rain dissolves a cocoon and the lurg comes out; a lurg spins a new cocoon on the rock beside it (its west,
+     * lee, face first) and goes into it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void lurgsLeaveAndSpinCocoons(GameTestHelper helper) {
+        BlockPos rock = new BlockPos(6, 2, 6), at = rock.west();
+        helper.setBlock(rock, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(at, SAContent.LURG_COCOON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST), true));
+        com.porcupinestudios.stormlight.block.LurgCocoonBlock.dissolve(helper.getLevel(), helper.absolutePos(at));
+        helper.assertBlockNotPresent(SAContent.LURG_COCOON.get(), at);
+        var lurgs = helper.getEntities(com.porcupinestudios.stormlight.entity.SAEntities.LURG.get());
+        helper.assertTrue(lurgs.size() == 1, "one lurg should come out, got " + lurgs.size());
+        var lurg = lurgs.get(0);
+        helper.assertTrue(lurg.trySpin(), "the lurg found no rock to spin on");
+        helper.assertTrue(lurg.isRemoved(), "the lurg should be inside its cocoon");
+        var state = helper.getBlockState(at);
+        helper.assertTrue(state.is(SAContent.LURG_COCOON.get()) && state.getValue(
+                net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST)),
+                "a new cocoon should cling to the rock's west face, got " + state);
+        helper.succeed();
+    }
+
+    /**
+     * Marat's grain cycle (canon): a disc creature walks to Marat grain and eats it, then leaves a polyp where it stands;
+     * the polyp creeps west.
+     */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void maratDiscsEatGrainAndPolypsCreepWest(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        BlockPos grain = new BlockPos(5, 2, 4);
+        helper.setBlock(grain, SAContent.MARAT_GRAIN.get());
+        var disc = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.MARAT_DISC.get(), new BlockPos(2, 2, 4));
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(SAContent.MARAT_GRAIN.get(), grain);
+            helper.assertTrue(disc.digesting(), "the disc should be digesting the grain it ate");
+            helper.assertTrue(disc.leaveSeed(), "the disc found no room to leave a seed");
+            BlockPos at = disc.blockPosition();
+            var level = helper.getLevel();
+            BlockPos polyp = null;
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1))) {
+                if (level.getBlockState(p).is(SAContent.MARAT_POLYP.get())) {
+                    polyp = p.immutable();
+                }
+            }
+            helper.assertTrue(polyp != null, "a polyp should be left by the disc");
+            disc.discard();
+            boolean moved = com.porcupinestudios.stormlight.block.MaratPolypBlock.creep(level.getBlockState(polyp), level,
+                    polyp, net.minecraft.util.RandomSource.create(3), net.minecraft.core.Direction.WEST);
+            helper.assertTrue(moved, "the polyp should creep");
+            helper.assertTrue(!level.getBlockState(polyp).is(SAContent.MARAT_POLYP.get()), "the polyp should have left its place");
+            boolean west = false;
+            for (BlockPos p : BlockPos.betweenClosed(polyp.offset(-2, -1, -1), polyp.offset(-1, 1, 1))) {
+                west |= level.getBlockState(p).is(SAContent.MARAT_POLYP.get());
+            }
+            helper.assertTrue(west, "the polyp should be west of where it was");
+        });
+    }
+
+    /**
      * Growth: a chull at the end of its first stage molts into a juvenile (bigger, a shed shell left behind, soft for a
      * while); one at its potential never grows; no help makes growth faster than the cap; wild stages never exceed the
      * potential and elders are rare; an elder drops a small gemheart (chulls never carry bigger)s and the young drop none.

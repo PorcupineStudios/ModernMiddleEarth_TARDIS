@@ -1,0 +1,20 @@
+# Babatharnam (docs/plans/roshar-regions/babatharnam.md): hinge trees standing and lying, snails.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -46605 200 2304
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot babatharnam
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot babatharnam_back
+/tp @s -46605 200 2904
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot babatharnam_high
+quit

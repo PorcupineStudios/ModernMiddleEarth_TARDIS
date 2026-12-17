@@ -1,0 +1,18 @@
+# Shinovar (docs/plans/roshar-regions/shinovar.md): its meadows from a little above.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -62316 200 672
+wait 200
+/tp @s -62316 ~ 672
+/execute at @s run tp @s ~ ~ ~ 30 10
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 30 12
+wait 400
+shot shinovar_meadow
+/execute at @s run tp @s ~ ~ ~ 210 12
+wait 200
+shot shinovar_meadow_back
+quit

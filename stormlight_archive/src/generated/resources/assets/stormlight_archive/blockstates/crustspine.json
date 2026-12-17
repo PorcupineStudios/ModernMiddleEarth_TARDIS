@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "drawn=false": {
+      "model": "stormlight_archive:block/crustspine"
+    },
+    "drawn=true": {
+      "model": "stormlight_archive:block/crustspine_drawn"
+    }
+  }
+}
