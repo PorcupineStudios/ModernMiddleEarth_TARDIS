@@ -224,6 +224,22 @@ one is the main machine later is one switch, not a rewrite.
      every tick; a failing console route answers the click instead of throwing out of the network handler; the hull
      share skips a TARDIS with no health yet (it divided by zero); our console is only read where its chunk is loaded.
    - GameTests: `everyFlightRoleHasOurControl`, `ourCoordinatesAreTheirDestination`, `ourFlightChecksAnswerTheirEvents`.
+7. **Our own exteriors** (2026-12-17, Kayla: "can you make a steampunk exterior"): exteriors are their data, so ours
+   are `data/tardis_rb/cybermanmod/tardis_exterior/<id>.json` with a GeckoLib model, door animations and textures in
+   `assets/tardis_rb/{geo,animations,textures}/tardis/`. The first, **Steampunk** (`tardis_rb:steampunk`), is written
+   by `tools/steampunk_exterior.py` (our own art: dark iron columns and plinth, riveted copper walls with brass bands,
+   oak and brass doors with porthole windows, a glowing vacuum-tube sign, gauge, valve wheel, exhaust pipe and
+   chimney, stepped roof with a cog-ringed lamp; glass glows through `emissive_texture`). Rules for any exterior:
+   - Door leaves are bones `doorleft`/`doorright` (their names); the door is the same size outside and in (15 x 30
+     pixels here), or the Immersive Portals view through it is scaled. Interior doors are the leaves only, standing
+     5 pixels into the doorway block like theirs; our entrance frame (`DoorSurround`) is built round them.
+   - Their mod read an exterior's model and animation from its own jar only (a class resource), so every other mod's
+     exterior was "missing geometry" and their box wore the TT Capsule. Fixed by two optional common mixins
+     (`DoorGeometryMixin`, `TardisExteriorsMixin`) asking `compat/cyberman/ModAssets`, which reads `assets/` from any
+     mod. Not covered: OBJ meshes (`obj_model`) of other mods, read by `TardisModelHitboxes` the same way.
+   - `/tardis disguise <exterior>` puts one on your TARDIS (free, as commands are). GameTest
+     `ourSteampunkExteriorIsOneOfTheirs`; in-game shots `tools/exterior_shots.py` (project files
+     `steampunk-exterior/`).
 
 ## Risks
 - **It crashes in Kayla's profile today** (found by the install thread, 2026-12-11): 0.0.1B-6-ALPHA's Create:

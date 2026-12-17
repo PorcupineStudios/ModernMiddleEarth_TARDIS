@@ -1,0 +1,177 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "doors_open": {
+   "animation_length": 0.75,
+   "bones": {
+    "doorleft": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        -85,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "doorright": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        85,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  },
+  "doors_close": {
+   "animation_length": 0.75,
+   "bones": {
+    "doorleft": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        -85,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        0,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "doorright": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        85,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        0,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  },
+  "inner_open": {
+   "animation_length": 0.75,
+   "bones": {
+    "doorleft": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        85,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "doorright": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        -85,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  },
+  "inner_close": {
+   "animation_length": 0.75,
+   "bones": {
+    "doorleft": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        85,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        0,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "doorright": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0,
+        -85,
+        0
+       ]
+      },
+      "0.75": {
+       "vector": [
+        0,
+        0,
+        0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   }
+  }
+ }
+}

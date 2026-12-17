@@ -35,6 +35,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -92,6 +93,37 @@ public final class CybermanTests {
      * Phases 2 and 3 done-when: their TARDIS with our room gets one of our records (found from our console), and our
      * take-off lever sets their destination and starts their checklist, which our controls then work through.
      */
+    /**
+     * Our steampunk exterior (Kayla 2026-12-17) is one of theirs: in their exterior registry, worn by their box, and its
+     * model's geometry is found by the server (hitboxes, the door's leaves), with the door the same size inside and out
+     * so the view through it isn't scaled.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void ourSteampunkExteriorIsOneOfTheirs(GameTestHelper helper) throws Exception {
+        ServerLevel level = helper.getLevel();
+        ResourceLocation id = TardisRB.id("steampunk");
+        var def = level.registryAccess().registryOrThrow(TardisExteriorContent.EXTERIORS).getOptional(id)
+                .orElseThrow(() -> new AssertionError("steampunk isn't in their exterior registry"));
+        var body = com.sapphic.zetaverse.cybus.mod.tardis.DoorGeometry.bodyBoxes(def.exterior(), 0F, 0.0);
+        helper.assertTrue(!body.isEmpty(), "the server can't read the steampunk model's boxes");
+        helper.assertTrue(!com.sapphic.zetaverse.cybus.mod.tardis.DoorGeometry.boxes(def.exterior(), 0F, 0.0, true)
+                .isEmpty(), "the steampunk exterior has no door leaves");
+        var out = com.sapphic.zetaverse.cybus.mod.tardis.DoorGeometry.leafPortalFrame(def.exterior(), 0F, Vec3.ZERO,
+                def.exteriorAperture().orElseThrow());
+        var in = com.sapphic.zetaverse.cybus.mod.tardis.DoorGeometry.leafPortalFrame(def.interiorDoors(), 0F,
+                Vec3.ZERO, def.interiorAperture().orElseThrow());
+        helper.assertTrue(Math.abs(out.width() - in.width()) < 0.05 && Math.abs(out.height() - in.height()) < 0.05,
+                "the door is " + out.width() + "x" + out.height() + " outside but " + in.width() + "x" + in.height()
+                        + " inside");
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+        TardisSavedData.Machine m = TardisService.create(level, pos, UUID.randomUUID(), 0F,
+                TardisRB.id("create_console_room"));
+        TardisService.setExterior(level.getServer(), m, id);
+        helper.assertTrue(id.equals(m.model), "their box doesn't wear the steampunk exterior: " + m.model);
+        helper.succeed();
+    }
+
     @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
     public static void ourConsoleStartsTheirFlight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
