@@ -1,0 +1,7 @@
+{
+  "min_height": 2.0,
+  "step": 1.0,
+  "crush": "#stormlight_archive:chull_crushes",
+  "turn": 6.0,
+  "sync_path": true
+}

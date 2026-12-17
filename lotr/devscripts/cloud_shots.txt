@@ -1,0 +1,61 @@
+# The cloud sky (client/vfx/CloudSky): fair-weather cumulus on a summer afternoon in the Shire, a deep low overhead
+# (nimbostratus, rain), its shield seen from outside, a summer sunset, a thunderstorm on the horizon.
+# Seed 12345, save "vfx". Spectator mode. (/time set goes back to the year's first day: set the hour, then the season.)
+wait 300
+close
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+hud off
+/lotr_weather clear
+/time set 8500
+/lotr_season summer
+/spreadplayers 704 -320 0 1 false @s
+wait 600
+/tp @s 704 ~12 -320 90 -10
+/tick sprint 600
+wait 500
+/lotr_weather
+shot clouds_01_summer_afternoon_west
+/tp @s ~ ~ ~ 0 -70
+wait 150
+shot clouds_02_summer_overhead
+/lotr_weather storm 28 0 0
+/tick sprint 500
+wait 500
+/tp @s ~ ~ ~ 90 -10
+wait 200
+/lotr_weather
+shot clouds_03_under_the_low
+/tp @s ~ ~ ~ 0 -70
+wait 150
+shot clouds_04_under_the_low_overhead
+/lotr_weather clear
+/lotr_weather storm 28 -14000 9000
+/tick sprint 300
+wait 500
+/tp @s ~ ~ ~ 60 -8
+wait 200
+/lotr_weather
+shot clouds_05_low_from_outside
+/tp @s ~ ~ ~ 60 -45
+wait 150
+shot clouds_06_shield_overhead
+/time set 11900
+/lotr_season summer
+/tick sprint 100
+wait 300
+/tp @s ~ ~ ~ 90 -8
+wait 200
+shot clouds_07_sunset_west
+/lotr_weather clear
+/time set 8000
+/lotr_season summer
+/lotr_weather thunderstorm 5000 0
+/tick sprint 300
+wait 400
+/tp @s ~ ~ ~ -90 -6
+wait 200
+/lotr_weather
+shot clouds_08_thunderstorm_east
+quit

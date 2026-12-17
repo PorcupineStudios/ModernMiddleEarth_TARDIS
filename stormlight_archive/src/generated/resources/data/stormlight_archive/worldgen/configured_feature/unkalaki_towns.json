@@ -1,0 +1,26 @@
+{
+  "type": "stormlight_archive:unkalaki_town",
+  "config": {
+    "wall": {
+      "Name": "stormlight_archive:horneater_slate"
+    },
+    "cap": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "pot": {
+      "Name": "minecraft:water_cauldron",
+      "Properties": {
+        "level": "3"
+      }
+    },
+    "lamp": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "false",
+        "waterlogged": "false"
+      }
+    },
+    "min_huts": 3,
+    "max_huts": 5
+  }
+}

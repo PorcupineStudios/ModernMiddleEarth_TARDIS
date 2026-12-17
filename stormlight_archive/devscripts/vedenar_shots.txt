@@ -1,0 +1,16 @@
+# Vedenar (docs/plans/roshar-regions/jahkeved.md, second pass): Jah Keved's capital, burned on its terraces.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -14874 200 15987
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 700
+/execute positioned -14874 200 16080 positioned over world_surface run tp @s ~ ~40 ~ 180 30
+wait 300
+shot pass2_vedenar
+/execute positioned -14874 200 16020 positioned over world_surface run tp @s ~ ~3 ~ 180 10
+wait 300
+shot pass2_vedenar_close
+quit

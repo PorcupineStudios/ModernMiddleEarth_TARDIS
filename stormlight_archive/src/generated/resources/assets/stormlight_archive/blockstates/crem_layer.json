@@ -1,0 +1,404 @@
+{
+  "variants": {
+    "layers=1": [
+      {
+        "model": "stormlight_archive:block/crem_height2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height2_v2",
+        "y": 270
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "stormlight_archive:block/crem_height4",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height4_v2",
+        "y": 270
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "stormlight_archive:block/crem_height6",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height6_v2",
+        "y": 270
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "stormlight_archive:block/crem_height8",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height8_v2",
+        "y": 270
+      }
+    ],
+    "layers=5": [
+      {
+        "model": "stormlight_archive:block/crem_height10",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height10_v2",
+        "y": 270
+      }
+    ],
+    "layers=6": [
+      {
+        "model": "stormlight_archive:block/crem_height12",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height12_v2",
+        "y": 270
+      }
+    ],
+    "layers=7": [
+      {
+        "model": "stormlight_archive:block/crem_height14",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_height14_v2",
+        "y": 270
+      }
+    ],
+    "layers=8": [
+      {
+        "model": "stormlight_archive:block/crem",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_v1",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_v1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_v1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_v1",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/crem_v2",
+        "y": 0
+      },
+      {
+        "model": "stormlight_archive:block/crem_v2",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/crem_v2",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/crem_v2",
+        "y": 270
+      }
+    ]
+  }
+}

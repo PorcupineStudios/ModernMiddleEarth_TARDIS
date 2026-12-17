@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:akinah",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -75885,
+      "z": -96,
+      "radius": 110
+    }
+  ]
+}

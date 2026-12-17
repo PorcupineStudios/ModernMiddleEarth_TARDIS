@@ -1,7 +1,10 @@
 # Ring Bearer (Minecraft 1.21.1 NeoForge)
 
+> The `CLAUDE.md` files are working notes for the AI coding assistant that helps build these mods. Players and new
+> contributors: start with `README.md` and `CONTRIBUTING.md`.
+
 One public repo for the TARDIS: Ring Bearer modpack's own mods (public since 2026-11-11; what must never be committed:
-`lotr/CLAUDE.md`, top). Five Gradle subprojects, each its own NeoForge mod:
+`lotr/CLAUDE.md`, top). Six Gradle subprojects, each its own NeoForge mod:
 
 | Folder | Mod id | Package | Read first |
 |---|---|---|---|
@@ -10,6 +13,7 @@ One public repo for the TARDIS: Ring Bearer modpack's own mods (public since 202
 | `lotr/` | `lotr_port` | `com.porcupinestudios.lotrport` | `lotr/CLAUDE.md` |
 | `harness/` | `ringbearer_harness` | `com.porcupinestudios.ringbearer.harness` | `harness/docs/harness.md` |
 | `ringrealms/` | `ringrealms` | `com.porcupinestudios.ringrealms` | `ringrealms/CLAUDE.md` |
+| `stormlight_archive/` | `stormlight_archive` | `com.porcupinestudios.stormlight` | `stormlight_archive/CLAUDE.md` |
 
 Plans and roadmaps live in the repo, in `docs/plans/` (index: `docs/plans/README.md`; Aaron 2026-11-20: "all roadmaps
 and plans should be put in the repo"). Write new plans there, never only in a claude.ai doc. Not copied in yet (this
@@ -35,25 +39,70 @@ session couldn't open them; the index says how to bring them in):
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
 - **variant**: mob variants, a version of every mob (Cyber first): a mark on any living entity that changes its
   look (skin painted at runtime from its own model and texture), name and behaviour. How: `api/docs/mob-variants.md`.
+- **rig** and **navigation**: big creatures for every mod. Rigs (`rig/RigDriver`, `RigHost`, `client/rig/RigRenderer`,
+  data `<ns>/rig/*.json`): procedural bodies with IK legs on the real ground, springy chains, keyframed actions, part
+  hitboxes, hiding as blocks, sitting (`api/docs/rigs.md`). Navigation (`navigation/LargeNavigation`, data
+  `<ns>/ringbearer/navigation/*.json`): crushing plants, steps that grow with size, and the client steering the body along
+  its path between position updates (`api/docs/large-navigation.md`). LOTR's spiders, mûmak, dragon, stone giant and
+  Great Goblin and Stormlight's big chulls use them.
+- **weather**: the simulated weather model (moved from the LOTR port 2026-12-10): a world registers a `WeatherWorld`
+  (its map, settings file, save name) and gets storms, wind, rain shadows, local weather, time-travel replays and
+  storm walls (Roshar's highstorms). How: `api/docs/weather.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
   `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
-  "where is this player" is `level.dimension()`. The start world (config `worlds.startWorld`, else the first
+  "where is this player" is `level.dimension()`. The start world (config `worlds.startWorld`, else the highest-priority
   `StartWorld` a mod registers) is saved per world; new players start there and bedless respawns go there. Use
   `Worlds.spawn(level)`, never `getSharedSpawnPos` (other dimensions share the Overworld's). Plan:
   `docs/plans/world-structure.md`.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
-  sails and windmills: `Providers.wind`), roads near a place and their wear (`Providers.road`/`travelled`, for Ring
-  Realms' caravans; LOTR answers with `road/CaravanRoads`); registered on the mod bus.
+  sails and windmills: `Providers.wind`), the air temperature in degrees C (`Providers.temperature`; LOTR's seasons),
+  roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
+  `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
+  player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
 (`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).
+`stormlight_archive` (Roshar, the Stormlight Archive mod) depends on `api` only, like `ringrealms`.
 
 ## Build
-JDK 21. `./gradlew build` builds all five (jars in `*/build/libs/`); `./gradlew :tardis:runClient` etc. for one mod.
+JDK 21. `./gradlew build` builds all six (jars in `*/build/libs/`); `./gradlew :tardis:runClient` etc. for one mod.
 ModDevGradle 2, NeoForge 21.1.x, Parchment. Shared Gradle setup: `gradle/mod.gradle`; versions in `gradle.properties`,
 per-mod values in each folder's `gradle.properties`. CI builds every branch. The cloud sandbox used to be unable to
 reach maven.neoforged.net (builds verified only by CI); on 2026-11-24 it could, and builds and GameTests ran there.
+
+## Handoffs (several people's Claudes work here)
+Each person uses their own Claude account and can't see the others' sessions, so open pull requests are the shared
+record of who is doing what.
+- **Before starting**: list the open pull requests and the recent branches. If one covers the request, read its
+  `## Handoff` section and continue it instead of starting over. If it looks active (pushed in the last few hours),
+  tell the user before changing anything.
+- **Starting something new**: push a branch and open a draft pull request with the first commit, so the others see it.
+- **Before ending a turn that changed something**: push, then update the pull request's `## Handoff` section: who it's
+  for (first name), what is done, what is not done or not tested, and the next step. Replace the old text, don't append.
+- The repo is public: no private details, keys or account emails in a handoff.
+
+## Branches and releases (2026-12-17)
+**Branches**: `<type>/<mod>-<topic>`, lowercase words with hyphens, branched from `main` and merged back by pull request.
+- `type`: `feature`, `fix`, `docs`, `chore` (build, CI, dependencies), `art` (textures, models, sounds).
+- `mod`: `tardis`, `lotr`, `ringrealms`, `harness`, `api`, or `pack` for the whole repo.
+- Examples: `feature/tardis-vortex-arcs`, `fix/lotr-river-gaps`, `docs/pack-readme`, `chore/pack-neoforge-bump`.
+- Claude cloud sessions keep the `claude/...` branch the app gives them; name the PR title in the same shape
+  (`fix(lotr): river gaps`).
+
+**Releases**: each mod is versioned and released on its own, with semantic versions (`MAJOR.MINOR.PATCH`) in the
+mod's `gradle.properties` (`mod_version`).
+- Tag: `<mod>-v<version>`, e.g. `tardis-v0.2.0`, `lotr-v0.3.1`, `ringrealms-v0.1.0`; `<mod>` is the folder name.
+- Pre-releases add `-alpha.N` (incomplete, saves may break) or `-beta.N` (feature-complete, testing):
+  `lotr-v0.3.1-beta.2`. Published as GitHub pre-releases.
+- Release title: `<Mod name> <version>` (`TARDIS: Ring Bearer 0.2.0`). Jar name: `<mod_id>-1.21.1-<version>.jar`
+  (`tardis_rb-1.21.1-0.2.0.jar`; the build still names jars `<mod_id>-<version>.jar` until `gradle/mod.gradle` is
+  changed).
+- Bump PATCH for fixes, MINOR for features, MAJOR for changes that break saves or data packs. A release that needs a
+  newer `api` says so in its notes.
+- Each release adds its entry to the mod's `CHANGELOG.md` (move the `[Unreleased]` items under the new version).
+- CI's rolling `test-build` pre-release and the `merged-*` pre-releases stay as they are; they are not versioned
+  releases.
 
 ## Rules for every task
 - Tuning data (repairs, costs, research, quests, trades) loads through reload listeners so `/reload` and KubeJS apply

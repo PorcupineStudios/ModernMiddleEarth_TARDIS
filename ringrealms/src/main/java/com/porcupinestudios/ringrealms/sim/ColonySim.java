@@ -1,5 +1,6 @@
 package com.porcupinestudios.ringrealms.sim;
 
+import com.porcupinestudios.ringbearer.api.provider.Providers;
 import com.porcupinestudios.ringrealms.RRConfig;
 import com.porcupinestudios.ringrealms.def.CropDef;
 import com.porcupinestudios.ringrealms.def.Defs;
@@ -225,8 +226,10 @@ public final class ColonySim {
             case "comfort" -> (home == null ? 0.5 : 0.85 + 0.4 * quality);
             case "safety" -> 1.05 * Policies.modifier(colony, "safety");
             case "temperature" -> {
-                float t = level.getBiome(colony.hall()).value().getBaseTemperature();
-                yield t >= race.extra().minTemperature() && t <= race.extra().maxTemperature() ? 1.1 : 0.5;
+                // the air at the Hall (Middle-earth's comes from its seasons and weather), softened by a home
+                Settings.Climate climate = Defs.settings().climate();
+                double felt = climate.felt(Providers.temperature(level, colony.hall()), home != null);
+                yield climate.supply(felt, race.extra().comfortMin(), race.extra().comfortMax());
             }
             default -> {
                 NeedSource src = SOURCES.get(need);
@@ -799,15 +802,36 @@ public final class ColonySim {
 
     // ---- growth
 
+    /**
+     * Newcomers. On the immigration timer, when the colony is content and fed (and has a bed for one more), a newcomer
+     * comes to the Hall as an applicant ({@link Colony.Applicant}); up to {@code max_waiting} wait at once. The owner
+     * can welcome or turn each away on the colony screen; one nobody turned away joins by themselves after
+     * {@code decide_days} if there is still room. {@code decide_days} 0 lets newcomers in at once, as before.
+     */
     private static void immigration(ServerLevel level, Colony colony, long now, Settings s, RandomSource random) {
-        if (!RRConfig.IMMIGRATION.get() || now < colony.nextImmigrant) {
+        if (!RRConfig.IMMIGRATION.get()) {
             return;
         }
         Settings.Immigration im = s.immigration();
+        // applicants whose time is up join by themselves, oldest first, while there is room
+        for (var it = colony.applicants.iterator(); it.hasNext(); ) {
+            Colony.Applicant a = it.next();
+            if (a.joinAt() > now || !roomForOne(colony, im)) {
+                continue;
+            }
+            it.remove();
+            join(level, colony, a.colonist());
+        }
+        if (now < colony.nextImmigrant) {
+            return;
+        }
         colony.nextImmigrant = now + (long) (im.everyDays() * DAY / Math.max(0.05,
                 Policies.modifier(colony, "immigration")));
+        if (colony.applicants.size() >= Math.max(1, im.maxWaiting())) {
+            return;
+        }
         List<Colonist> living = colony.living();
-        if (im.maxPopulation() > 0 && living.size() >= im.maxPopulation()) {
+        if (im.maxPopulation() > 0 && living.size() + colony.applicants.size() >= im.maxPopulation()) {
             return;
         }
         double mood = living.stream().mapToDouble(c -> c.mood).average().orElse(s.mood().base());
@@ -818,13 +842,56 @@ public final class ColonySim {
         if (foodPoints(colony) / perDay < im.minFoodDays()) {
             return;
         }
-        if (im.needsBed() && Assign.freeBeds(colony) <= 0) {
+        if (im.needsBed() && Assign.freeBeds(colony) <= colony.applicants.size()) {
             return;
         }
         Recruit.roll(level, colony, now, random).ifPresent(c -> {
-            colony.colonists.add(c);
-            Events.log(level.getServer(), colony, Events.ARRIVED, c, c.who.race().toString());
+            if (im.decideDays() <= 0) {
+                join(level, colony, c);
+                return;
+            }
+            colony.applicants.add(new Colony.Applicant(c, now, now + (long) (im.decideDays() * DAY)));
+            Events.log(level.getServer(), colony, Events.APPLIED, c, c.who.race().toString());
         });
+    }
+
+    private static boolean roomForOne(Colony colony, Settings.Immigration im) {
+        if (im.maxPopulation() > 0 && colony.living().size() >= im.maxPopulation()) {
+            return false;
+        }
+        return !im.needsBed() || Assign.freeBeds(colony) > 0;
+    }
+
+    private static void join(ServerLevel level, Colony colony, Colonist c) {
+        colony.colonists.add(c);
+        Events.log(level.getServer(), colony, Events.ARRIVED, c, c.who.race().toString());
+    }
+
+    /**
+     * The owner's answer to an applicant: {@code welcome} lets them in now (a bed still needed, if the settings say
+     * so), otherwise they are turned away and leave. Returns a reason it could not be done, or null.
+     */
+    public static String decide(ServerLevel level, Colony colony, java.util.UUID applicant, boolean welcome) {
+        Colony.Applicant found = null;
+        for (Colony.Applicant a : colony.applicants) {
+            if (a.colonist().id().equals(applicant)) {
+                found = a;
+            }
+        }
+        if (found == null) {
+            return "That newcomer has gone.";
+        }
+        if (welcome && !roomForOne(colony, Defs.settings().immigration())) {
+            return "No free bed for them yet.";
+        }
+        colony.applicants.remove(found);
+        if (welcome) {
+            join(level, colony, found.colonist());
+        } else {
+            Events.log(level.getServer(), colony, Events.TURNED_AWAY, found.colonist(),
+                    found.colonist().who.race().toString());
+        }
+        return null;
     }
 
     private static void runRules(ServerLevel level, Colony colony, long now) {

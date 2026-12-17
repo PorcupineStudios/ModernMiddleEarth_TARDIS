@@ -18,7 +18,7 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
 | `body/` | `ColonistEntity` (right-click: card, or the market for a merchant at work) and `ActivityGoal` (visible work: farm, chop, build, sleep; other jobs stand at their job's `station` holding its `tool`), `WorkAnimation` (Blockbench work animations, played by `client/ColonistModel`, loaded by `client/ColonistAnimations` from `assets/*/colonist_animations`) |
 | `net/`, `client/` | `ColonyView` sent to the screen, `RRNet` payloads; `ColonyScreen` (with the Justice tab: cases, verdicts by hand, freeing), `RuleEditorScreen`, `ColonistRenderer`; `ColonistScreen` with `menu/ColonistMenu` and `net/ColonistView` (right-click a colonist: Overview, Needs, Skills, Social, Inventory) |
 | `command/` | `/ringrealms colony ...`, `build ...`, `prestige ...`, `justice cases` |
-| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: a right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear; `MarketTests`: buying and selling with coin and prices following supply, policies ruling taking and giving (Lord's due, No gifts, Tithe), barter credit and a debased coin; `RegionTests`: a land's crop sown only at home, a land's recipe run only there, its good cheap at home and dear away; `CaravanTests`: a caravan formed from chosen colonists is sent by a rule, sells and buys at another colony, and comes home with goods and profit; `CaravanTests.caravanGathersAndIsSeenOnItsRoute`: gathering at the Hall, a viewer on the route sees its members, times unchanged; `ProfessionTests.quarryOwesTheSameWatchedOrNot`; `AccessTests`: the Ledger and key find the colony stood in or the owner's own, a broken wall puts a house out of use by itself and mending it brings it back, with the label showing it; `RouteTests`: a route takes a road, a river blocks it, a Bridge plaque lets it cross, a broken deck blocks it again; `UxTests`: fix lines find a wall gap and a roof hole and say how many beds to add, a planned plaque waits and registers itself when the wall is mended, the Buildings list puts the broken first, the first steps tick themselves; `MarketTests.clickMerchantToTrade`; `LifeTests`: the journal keeps events in words and is saved, a colonist sits in the tavern, colonists speak and greet the owner, a watched day's free hours change nothing |
+| `gametest/` | `ColonyTests`: phase 1's done-when; `ResearchTests`: phase 2's; `PlaqueTests`: the plaque's controls; `JusticeTests`: phase 3's; `BuildingTypeTests`: choosing types, houses and dormitories; `ProfessionTests`: each profession's building makes its goods, healers mend, quarries, farms, forestries and pastures worked unseen take real ground and animals, a body works at its station with its tool and animation; `BodyTests`: bodies reap, fell, sleep, a stuck body gets free, trunks are shared and dropped when cut, the path budget holds, a quarryman digs and climbs out by the stair, a butcher slaughters, a beekeeper empties a full hive (their own batches: they set the hour); `LogisticsTests`: couriers fetch and return on one trip, fill straight across, a full chest stops work, chests mirror their depot, a courier body carries; `ColonistScreenTests`: a right-click opens the colonist's screen, gear is worn and saved, only the owner moves items, pack food is eaten first, a killed body drops its gear; `MarketTests`: buying and selling with coin and prices following supply, policies ruling taking and giving (Lord's due, No gifts, Tithe), barter credit and a debased coin; `RegionTests`: a land's crop sown only at home, a land's recipe run only there, its good cheap at home and dear away; `CaravanTests`: a caravan formed from chosen colonists is sent by a rule, sells and buys at another colony, and comes home with goods and profit; `CaravanTests.caravanGathersAndIsSeenOnItsRoute`: gathering at the Hall, a viewer on the route sees its members, times unchanged; `ProfessionTests.quarryOwesTheSameWatchedOrNot`; `AccessTests`: the Ledger and key find the colony stood in or the owner's own, a broken wall puts a house out of use by itself and mending it brings it back, with the label showing it; `RouteTests`: a route takes a road, a river blocks it, a Bridge plaque lets it cross, a broken deck blocks it again; `UxTests`: fix lines find a wall gap and a roof hole and say how many beds to add, a planned plaque waits and registers itself when the wall is mended, the Buildings list puts the broken first, the first steps tick themselves; `MarketTests.clickMerchantToTrade`; `NewcomerTests`: applicants turned away, welcomed and joining by themselves, the home-distance factor, the temperature need, creative research; `LifeTests`: the journal keeps events in words and is saved, a colonist sits in the tavern, colonists speak and greet the owner, a watched day's free hours change nothing |
 
 ## How it runs
 - A colony is simulated in steps of `period_ticks` (600) game ticks. Needs are a value, the tick it was set and a
@@ -134,6 +134,20 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   guards and witnesses report, cases are judged (by the owner, a magistrate, a court's judge or a mob, set by
   policy), and sentences are carried out. A colonist who deserts, escapes or is exiled is kept as not alive with that
   `cause`.
+- Newcomers (`ColonySim.immigration`, built 2026-12-11): on the immigration timer a content, fed colony with a
+  free bed gets an applicant (`Colony.applicants`, saved in `Progress`), not a colonist; up to `max_waiting` wait at
+  the Hall. They head the People page with Welcome and Turn away (`RRNet` actions `welcome`/`reject`,
+  `ColonySim.decide`); one nobody answers joins by themselves after `decide_days` if there is room (0 = at once).
+  Races and subraces are weighed by distance from their homes (`SubraceDef.homes`, LOTR's in its subrace files;
+  `rules/HomeDistance`, tuning `home_near`/`home_half`/`home_floor`); a race is as near as its nearest people.
+- Temperature need: the air at the Hall from `Providers.temperature` (LOTR's seasons and weather in Middle-earth,
+  else the biome), pulled toward `climate.shelter_temp` for colonists with a home, against the race's
+  `comfort_min`/`comfort_max` in degrees C.
+- Furniture: rooms ask for tags (`#ringrealms:crafting_tables`, `barrels`, `bookshelves`, `cooking`, `forges`,
+  `storage`, `lights`), which LOTR fills with its ovens, forges, chests, kegs, chandeliers, torches and tables
+  (`lotr/.../data/ringrealms/tags/block`). Use a tag, not a single block, in new room requirements.
+- Creative: a creative player's click on a research finishes it and its prerequisites at once (`Research.finishNow`),
+  ignoring points, items, level, prestige and milestones.
 - Research: anything a project names in `unlocks` (`job:`, `room:`, `site:`, `policy:`, `rule_block:`) is locked for
   a colony until it finishes that project (`Research.unlocked`). Perks multiply into `Policies.modifier`.
 - The Create patch is the built-in data pack `src/main/resources/compat/create`, added only when Create is loaded;
@@ -142,10 +156,17 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   COMMON `ringrealms-common.toml` (founding, difficulty, colonies), CLIENT (names over heads).
 
 ## Tests
-`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (76 GameTests,
+`./gradlew :ringrealms:test` (unit tests for `rules/`) and `./gradlew :ringrealms:runGameTestServer` (80 GameTests,
 under a minute; add `-PwithCreate` to load Create and test its patch). CI runs them with Create in the `ringrealms`
 matrix entry. Tests set `Defs.overrideSettings` (hall gap
 0, no desertion) and build their own rooms and farms so the real scans run.
+
+## Looking at the screens
+`client/DevScript` drives a client from a script (`-Dringrealms.devscript=<file in run/>`), like LOTR's: make a flat
+world with `:ringrealms:runServer`, copy it to `run/saves/ui` with cheats on, add a data pack with fast immigration if
+wanted, then `xvfb-run ./gradlew :ringrealms:runClient -PquickPlay=ui -PwindowSize=1280x720` (GUI scale 3, the
+tightest common layout). `devscripts/ui_shots.txt` founds a colony, builds a house and shoots every colony screen
+page, the plaque and plan screens and the colonist card. First run 2026-12-11 (12 layout bugs found and fixed).
 
 ## Not verified yet
 - The Create schematic hookup (`sim/Schematics`): its component ids were checked against Create 6.0.10's jar
@@ -154,9 +175,9 @@ matrix entry. Tests set `Defs.overrideSettings` (hall gap
 - A machine post wired to a real Create clutch: the post's signal is tested, the clutch is Create's own behaviour.
 - Barks over heads, sitting (its render offset) and the Journal tab have not been seen in a client: what is said,
   the seat claims and the journal are GameTested, the drawing is not.
-- The colony screen's sidebar, the Buildings page, the plaque screen's fix lines, the plan screen and the plan
-  panel over the game (`PlanHud`), and the red sparks have not been seen in a client (built 2026-12-08); their content
-  is GameTested. A fence gap's position is found by the same walk as a room's but has no GameTest (the test field
+- Seen in a headless client at 1280x720 on 2026-12-11 (`devscripts/ui_shots.txt`): every colony screen page, the
+  People page's applicants with Welcome / Turn away, the plaque screen (types and a registered House), the plan
+  screen and the colonist card's tabs. Not yet seen: the plan panel over the game (`PlanHud`) and the red sparks. A fence gap's position is found by the same walk as a room's but has no GameTest (the test field
   has no bounded ground for the fill to give up on).
 - The plaque labels, problem marks and colony key have not been seen in a client: the labels' content and auto-measure are GameTested, the drawing is not.
 - The colonist screen was opened and every tab screenshotted in a headless client (2026-12-04). The other screens (colony, plaque, drag-and-drop rule editor) and the renderer have not been opened in a client; the

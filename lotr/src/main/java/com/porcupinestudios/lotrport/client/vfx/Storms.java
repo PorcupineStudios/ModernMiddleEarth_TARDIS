@@ -2,7 +2,7 @@ package com.porcupinestudios.lotrport.client.vfx;
 
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.client.Atmosphere;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.world.level.material.FogType;
@@ -46,8 +46,18 @@ public final class Storms {
                 k = Math.max(k, m);
             }
         }
+        // how far you see in the rain or snow falling here, by how heavy it is (weather/Severity)
+        if (com.porcupinestudios.ringbearer.api.client.ClientWeather.active() && LotrClientConfig.VFX_STORM_STYLE.get()) {
+            boolean snow = mc.player != null && mc.level.getBiome(mc.player.blockPosition()).value()
+                    .getPrecipitationAt(mc.player.blockPosition()) == net.minecraft.world.level.biome.Biome.Precipitation.SNOW;
+            float vis = RainFx.visibilityBlocks(snow);
+            if (vis < far && mc.player != null && mc.level.canSeeSky(mc.player.blockPosition().above())) {
+                want = Math.min(want, Math.max(12, vis));
+                k = Math.max(k, Math.min(1, com.porcupinestudios.ringbearer.api.client.ClientWeather.rain() * 1.5f));
+            }
+        }
         // the weather model's fog where you stand (radiation and sea fog), for every land
-        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        float model = com.porcupinestudios.ringbearer.api.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
             float fogFar = Math.max(20, far * 0.12f);
             float m = (float) Math.pow(model, 1.2);
@@ -94,7 +104,7 @@ public final class Storms {
         if (storm != null && k > 0.001f && LotrClientConfig.VFX_STORMS.get()) {
             add(out, storm.color(), net.minecraft.util.GsonHelper.getAsFloat(d, "storm_haze", 0.7f) * k, storm.fogEnd());
         }
-        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        float model = com.porcupinestudios.ringbearer.api.client.ClientWeather.fog();
         if (model > 0.02f && LotrClientConfig.VFX_MIST.get()) {
             int c = 0xB8BCC0;
             try {

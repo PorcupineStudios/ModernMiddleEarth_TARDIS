@@ -28,7 +28,8 @@ import net.minecraft.resources.ResourceLocation;
  * @param nocturnal sleeps by day and works by night
  * @param names first names to pick from (subraces may bring their own)
  * @param schedule the day's activities, or the default schedule ({@code ringrealms:default})
- * @param temperature comfortable range of the biome temperature (vanilla scale)
+ * (extra) comfortMin, comfortMax: the air temperature (degrees C, as a colonist feels it: sheltered if housed;
+ *     {@code Settings.Climate}) the race is comfortable in
  */
 public record RaceDef(String name, double weight, List<ResourceLocation> skins, float scale, int adultAge, int lifespan,
         double foodPerDay, Map<String, Double> needRates, Map<String, StatRange> stats, Map<String, Double> passions,
@@ -64,15 +65,15 @@ public record RaceDef(String name, double weight, List<ResourceLocation> skins, 
 
     /** The rest of a race (a second group, codecs hold at most 16 fields). */
     public record Extra(double morality, double corruptionResistance, boolean nocturnal, List<String> names,
-            Optional<ResourceLocation> schedule, double minTemperature, double maxTemperature) {
+            Optional<ResourceLocation> schedule, double comfortMin, double comfortMax) {
         public static final com.mojang.serialization.MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("morality", 0.0).forGetter(Extra::morality),
                 Codec.DOUBLE.optionalFieldOf("corruption_resistance", 0.5).forGetter(Extra::corruptionResistance),
                 Codec.BOOL.optionalFieldOf("nocturnal", false).forGetter(Extra::nocturnal),
                 Codec.STRING.listOf().optionalFieldOf("names", List.of()).forGetter(Extra::names),
                 ResourceLocation.CODEC.optionalFieldOf("schedule").forGetter(Extra::schedule),
-                Codec.DOUBLE.optionalFieldOf("min_temperature", 0.0).forGetter(Extra::minTemperature),
-                Codec.DOUBLE.optionalFieldOf("max_temperature", 1.2).forGetter(Extra::maxTemperature))
+                Codec.DOUBLE.optionalFieldOf("comfort_min", 0.0).forGetter(Extra::comfortMin),
+                Codec.DOUBLE.optionalFieldOf("comfort_max", 26.0).forGetter(Extra::comfortMax))
                 .apply(i, Extra::new));
     }
 

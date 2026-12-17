@@ -1,0 +1,52 @@
+# The fauna pass (docs/plans/roshar-fauna.md): axehounds (three coats), a chasmfiend braced in a built chasm, skyeels.
+# A stone stage high over Kholinar so the ground under them is known.
+wait 100
+/execute in stormlight_archive:roshar run tp @s 20 205 20
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamerule doWeatherCycle false
+/weather clear
+/time set 3000
+wait 60
+/fill -10 199 -10 70 199 70 minecraft:stone
+/fill 32 200 10 32 214 66 minecraft:stone
+/fill 48 200 10 48 214 66 minecraft:stone
+/kill @e[type=!player]
+wait 20
+hud off
+# axehounds: slate, umber, rust
+/summon stormlight_archive:axehound 8 200 14 {Rotation:[-20f,0f],NoAI:1b,Variant:1}
+/summon stormlight_archive:axehound 11 200 16 {Rotation:[10f,0f],NoAI:1b,Variant:0}
+/summon stormlight_archive:axehound 14 200 13 {Rotation:[35f,0f],NoAI:1b,Variant:2}
+/tp @s 11 201.6 19.5 180 14
+wait 60
+shot axehounds
+/tp @s 18 202 15 90 18
+wait 30
+shot axehound_side
+# the chasmfiend between the walls (scale 0.8: a young adult)
+/summon stormlight_archive:chasmfiend 40 200 40 {Rotation:[180f,0f],NoAI:1b,attributes:[{id:"minecraft:generic.scale",base:0.8d}]}
+/tp @s 40 212 14 0 30
+wait 80
+shot chasmfiend_front
+/tp @s 40 226 56 180 55
+wait 40
+shot chasmfiend_above
+/tp @s 46 203 20 20 10
+wait 30
+shot chasmfiend_legs
+/kill @e[type=stormlight_archive:axehound]
+wait 30
+/kill @e[type=item]
+# skyeels: two hovering over the stage, one grounded and curled up
+/summon stormlight_archive:skyeel 9 202 14 {Rotation:[100f,0f],NoAI:1b,NoGravity:1b}
+/summon stormlight_archive:skyeel 14 203.5 16 {Rotation:[60f,0f],NoAI:1b,NoGravity:1b}
+/summon stormlight_archive:skyeel 12 200 9 {Rotation:[90f,0f],NoAI:1b}
+/tp @s 11.5 202.5 21 180 6
+wait 60
+shot skyeels
+/tp @s 7.5 203 12 -130 8
+wait 20
+shot skyeel_close
+quit

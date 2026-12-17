@@ -1,0 +1,17 @@
+{
+  "type": "stormlight_archive:stone_mushroom",
+  "config": {
+    "stem": {
+      "Name": "minecraft:obsidian"
+    },
+    "cap": {
+      "Name": "minecraft:obsidian"
+    },
+    "underside": {
+      "Name": "minecraft:crying_obsidian"
+    },
+    "min_height": 4,
+    "max_height": 9,
+    "max_radius": 3
+  }
+}

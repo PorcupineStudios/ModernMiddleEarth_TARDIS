@@ -1,0 +1,16 @@
+{
+  "type": "stormlight_archive:herdaz_ruin",
+  "config": {
+    "wall": {
+      "Name": "minecraft:obsidian"
+    },
+    "rubble": {
+      "Name": "minecraft:obsidian"
+    },
+    "overgrowth": [
+      {
+        "Name": "minecraft:obsidian"
+      }
+    ]
+  }
+}

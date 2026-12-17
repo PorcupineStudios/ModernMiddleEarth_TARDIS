@@ -1,0 +1,24 @@
+{
+  "feature": "stormlight_archive:windblades",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 6
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": 0,
+      "z": 0,
+      "radius": 550,
+      "fade": 400,
+      "exclude": 215
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

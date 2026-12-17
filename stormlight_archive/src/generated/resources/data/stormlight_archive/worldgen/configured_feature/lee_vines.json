@@ -1,0 +1,11 @@
+{
+  "type": "stormlight_archive:faced_crust",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:lee_vines"
+    },
+    "side": "west",
+    "spread": 6,
+    "tries": 96
+  }
+}

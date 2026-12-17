@@ -1,0 +1,21 @@
+# Greater Hexi and Marat (docs/plans/roshar-regions/hexi.md): storm ripples and hunched trees; Marat's brushgrass steppe.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -28045 200 18688
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 25
+wait 400
+shot hexi_west
+/execute at @s run tp @s ~ ~ ~ 200 40
+wait 200
+shot hexi_north
+/weather clear 99999
+/tp @s -38157 200 22592
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 60 15
+wait 400
+shot marat
+quit

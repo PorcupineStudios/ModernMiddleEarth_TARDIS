@@ -1,0 +1,12 @@
+{
+  "blocks": [
+    "ringbearer_harness:rudder"
+  ],
+  "lateral_grip": 0.12,
+  "max_impulse": 300.0,
+  "drag": 0.002,
+  "yaw_damping": 0.0,
+  "course_hold": 0.0,
+  "roll_damping": 0.0,
+  "righting": 0.0
+}

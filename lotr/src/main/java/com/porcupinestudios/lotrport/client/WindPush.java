@@ -1,5 +1,8 @@
 package com.porcupinestudios.lotrport.client;
 
+import com.porcupinestudios.ringbearer.api.client.ClientWeather;
+import com.porcupinestudios.ringbearer.api.weather.TerrainWind;
+
 import com.google.gson.JsonObject;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;

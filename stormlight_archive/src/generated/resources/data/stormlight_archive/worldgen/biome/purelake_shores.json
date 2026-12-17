@@ -1,0 +1,60 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.6,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 9887450,
+    "water_fog_color": 7914696,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 8039280,
+    "foliage_color": 8039280
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:lake_boulders"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_common",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:gnarlroot_shore",
+      "stormlight_archive:stagm_shore",
+      "stormlight_archive:vinebuds_sparse"
+    ],
+    []
+  ]
+}

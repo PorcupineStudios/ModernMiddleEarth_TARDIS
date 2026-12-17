@@ -1,0 +1,10 @@
+{
+  "type": "stormlight_archive:shadesmar",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "stormlight_archive:shadesmar",
+    "biome_source": {
+      "type": "stormlight_archive:shadesmar"
+    }
+  }
+}

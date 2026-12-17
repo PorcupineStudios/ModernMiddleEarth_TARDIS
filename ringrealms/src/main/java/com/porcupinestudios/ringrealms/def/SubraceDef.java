@@ -18,9 +18,21 @@ import net.minecraft.resources.ResourceLocation;
  * @param names first names; empty = the race's
  * @param homeFaction the faction whose grudges and opinions newcomers bring until acclimated (any id; LOTR's)
  * @param skins textures; empty = the race's
+ * @param homes where this people lives (block positions in a dimension): newcomers of it are likelier the nearer
+ *     the colony is ({@code Settings.Immigration}, {@code sim/Recruit}); empty = its race's other subraces' homes
  */
 public record SubraceDef(ResourceLocation race, String name, double weight, Map<String, Integer> skillBonus,
-        List<String> names, Optional<String> homeFaction, List<ResourceLocation> skins) {
+        List<String> names, Optional<String> homeFaction, List<ResourceLocation> skins, List<Home> homes) {
+    /** A place a people lives. */
+    public record Home(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, int x, int z) {
+        public static final Codec<Home> CODEC = RecordCodecBuilder.create(i -> i.group(
+                net.minecraft.resources.ResourceKey.codec(net.minecraft.core.registries.Registries.DIMENSION)
+                        .fieldOf("dimension").forGetter(Home::dimension),
+                Codec.INT.fieldOf("x").forGetter(Home::x),
+                Codec.INT.fieldOf("z").forGetter(Home::z))
+                .apply(i, Home::new));
+    }
+
     public static final Codec<SubraceDef> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("race").forGetter(SubraceDef::race),
             Codec.STRING.fieldOf("name").forGetter(SubraceDef::name),
@@ -29,6 +41,7 @@ public record SubraceDef(ResourceLocation race, String name, double weight, Map<
                     .forGetter(SubraceDef::skillBonus),
             Codec.STRING.listOf().optionalFieldOf("names", List.of()).forGetter(SubraceDef::names),
             Codec.STRING.optionalFieldOf("home_faction").forGetter(SubraceDef::homeFaction),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("skins", List.of()).forGetter(SubraceDef::skins))
+            ResourceLocation.CODEC.listOf().optionalFieldOf("skins", List.of()).forGetter(SubraceDef::skins),
+            Home.CODEC.listOf().optionalFieldOf("homes", List.of()).forGetter(SubraceDef::homes))
             .apply(i, SubraceDef::new));
 }

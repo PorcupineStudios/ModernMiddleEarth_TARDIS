@@ -1,0 +1,60 @@
+{
+  "type": "stormlight_archive:purelake_village",
+  "config": {
+    "wall": {
+      "Name": "stormlight_archive:lakebed_stone"
+    },
+    "post": {
+      "Name": "stormlight_archive:gnarlroot_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "roof": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "table_leg": {
+      "Name": "minecraft:mangrove_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "true"
+      }
+    },
+    "table_top": {
+      "Name": "minecraft:mangrove_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "stake": {
+      "Name": "minecraft:mangrove_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "true"
+      }
+    },
+    "raft": {
+      "Name": "minecraft:oak_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "min_houses": 3,
+    "max_houses": 5,
+    "radius": 14,
+    "traps": 3,
+    "rafts": 2
+  }
+}

@@ -1,5 +1,8 @@
 package com.porcupinestudios.lotrport.client.vfx;
 
+import com.porcupinestudios.ringbearer.api.client.SkyMask;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
+
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -10,10 +13,10 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.net.WeatherNet;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherNet;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -98,12 +101,22 @@ public final class SkyStorms {
         SEEN.putAll(next);
     }
 
+    /** Whether a storm in sight has its middle within {@code blocks} of a place (its towers are drawn here). */
+    static boolean stormNear(double x, double z, double blocks) {
+        for (Seen s : SEEN.values()) {
+            if (s.storm.kind == Storm.THUNDERSTORM && Math.hypot(s.storm.x - x, s.storm.z - z) < blocks) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * How much rain falls toward a direction (horizontal unit {@code dx, dz}) from {@code x, z}: the raining clouds of
      * the storms in sight, within {@code maxKm} and about 35 degrees of it, 0-1 (for {@link Rainbow}).
      */
     static float rainToward(double x, double z, double dx, double dz, double maxKm) {
-        double perBlock = WeatherSettings.get().metresPerBlock;
+        double perBlock = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().metresPerBlock;
         float best = 0;
         for (Seen s : SEEN.values()) {
             for (Cell c : cells(s.storm)) {
@@ -152,7 +165,7 @@ public final class SkyStorms {
             return;
         }
         boolean cellsOn = LotrClientConfig.VFX_SKY_STORMS.get();
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         long now = level.getGameTime();
         double eyeAlt = Math.max(0, eye.y - level.getSeaLevel()) * s.verticalScale;
@@ -215,8 +228,11 @@ public final class SkyStorms {
                 float g = Mth.lerp(far, lit, fog[1]);
                 float b = Mth.lerp(far, lit * 1.03f, fog[2]);
                 float[] quad = { hx, hz, w, y0, y1, r, g, b, a, (float) ((c.x + c.z) * 0.0007) };
-                (c.tower ? towers : decks).add(quad);
-                if (c.rain > 0.05f) {
+                // the cloud sky draws the decks when it is on, and the towers too when its shader does
+                if (c.tower ? !CloudSky.shaderDrawn() : !CloudSky.active()) {
+                    (c.tower ? towers : decks).add(quad);
+                }
+                if (c.rain > 0.05f && !CloudSky.shaderDrawn()) {
                     float dark = Mth.lerp(far, 0.6f * lit, fog[0]);
                     curtains.add(new float[] { hx, hz, w * 0.75f, yg, y0, dark, dark, Mth.lerp(far, 0.68f * lit, fog[2]),
                             a * Math.min(0.75f, c.rain), (float) (now * 0.002 + (c.x - c.z) * 0.0011) });
@@ -238,7 +254,7 @@ public final class SkyStorms {
             LotrPort.LOG.info("[weather] sky: {} storms in sight, {} towers, {} decks, {} curtains", SEEN.size(),
                     towers.size(), decks.size(), curtains.size());
         }
-        boolean pack = com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse();
+        boolean pack = com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse();
         if (pack) { // packs square a mod's sky colour (Complementary's "custom sky"): give the root
             for (List<float[]> l : List.of(curtains, decks, towers)) {
                 for (float[] q : l) {
@@ -321,9 +337,9 @@ public final class SkyStorms {
         long nanos = System.nanoTime();
         float dt = lastNanos == 0 ? 0 : Math.min(0.1f, (nanos - lastNanos) / 1e9f);
         lastNanos = nanos;
-        float rain = com.porcupinestudios.lotrport.client.ClientWeather.rain();
-        float thunder = com.porcupinestudios.lotrport.client.ClientWeather.thunder();
-        float cloud = com.porcupinestudios.lotrport.client.ClientWeather.cloud();
+        float rain = com.porcupinestudios.ringbearer.api.client.ClientWeather.rain();
+        float thunder = com.porcupinestudios.ringbearer.api.client.ClientWeather.thunder();
+        float cloud = com.porcupinestudios.ringbearer.api.client.ClientWeather.cloud();
         float flash = StormStyle.flash();
         // rain veils ringing the horizon while it rains here
         if (rain > 0.08f) {
@@ -348,9 +364,9 @@ public final class SkyStorms {
         }
         // the low ceiling: a dark deck overhead, drifting with the wind, fading into the horizon
         float overcast = Math.max(rain, smooth((cloud - 0.45f) / 0.4f));
-        float ca = overcast * StormStyle.num("ceiling", "alpha", 0.92f);
+        float ca = CloudSky.active() ? 0 : overcast * StormStyle.num("ceiling", "alpha", 0.92f);
         if (ca > 0.02f) {
-            float[] wind = com.porcupinestudios.lotrport.client.ClientWeather.wind();
+            float[] wind = com.porcupinestudios.ringbearer.api.client.ClientWeather.wind();
             if (wind != null) {
                 double repeats = StormStyle.num("ceiling", "repeats", 8);
                 ceilingU += wind[0] * dt * repeats * 0.0012; // drifting with the wind
@@ -439,7 +455,7 @@ public final class SkyStorms {
             }
         }
         // under a shader pack the pack's fog would hide them: drawn over its frame instead (overlay)
-        if (!com.porcupinestudios.lotrport.compat.iris.IrisCompat.shaderPackInUse()) {
+        if (!com.porcupinestudios.ringbearer.api.client.IrisCompat.shaderPackInUse()) {
             RenderSystem.setShaderTexture(0, whiteTex);
             RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                     com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);

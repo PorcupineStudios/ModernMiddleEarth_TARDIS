@@ -1,0 +1,21 @@
+# Steen merchant harbours (docs/plans/roshar-regions/steen.md, second pass): a plank pier into the sea, warehouses inland.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/execute in stormlight_archive:roshar run tp @s -67650 200 16032
+/gamemode spectator
+wait 400
+/execute positioned -67640 100 16032 positioned over world_surface run place feature stormlight_archive:steen_harbours
+/execute positioned -67640 100 16016 positioned over world_surface run place feature stormlight_archive:steen_harbours
+/execute positioned -67640 100 16048 positioned over world_surface run place feature stormlight_archive:steen_harbours
+/execute positioned -67624 100 16032 positioned over world_surface run place feature stormlight_archive:steen_harbours
+wait 100
+/tp @s -67700 85 16000 -130 25
+wait 200
+shot pass2_steen_harbour
+/tp @s -67630 80 16070 160 20
+wait 200
+shot pass2_steen_harbour_sheds
+quit

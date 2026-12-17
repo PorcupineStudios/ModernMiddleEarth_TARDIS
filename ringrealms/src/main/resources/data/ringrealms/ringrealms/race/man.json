@@ -35,8 +35,8 @@
   },
   "morality": 0.2,
   "corruption_resistance": 0.4,
-  "min_temperature": 0.0,
-  "max_temperature": 1.5,
+  "comfort_min": -5,
+  "comfort_max": 30,
   "names": [
     "Aldric",
     "Berwyn",

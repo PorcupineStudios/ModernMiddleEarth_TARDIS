@@ -1,0 +1,20 @@
+# Urithiru (docs/plans/roshar-regions/urithiru.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -35011 230 14967 135 -8
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 2400
+shot pass2_urithiru
+/tp @s -35391 215 14857 255 -12
+wait 1500
+shot pass2_urithiru_west
+/execute positioned -35103 100 14857 positioned over world_surface run tp @s ~ ~40 ~ 180 50
+wait 400
+shot pass2_urithiru_oathgates
+/execute positioned -35199 100 14797 positioned over world_surface run tp @s ~ ~2 ~ 90 -75
+wait 300
+shot pass2_urithiru_shaft
+quit

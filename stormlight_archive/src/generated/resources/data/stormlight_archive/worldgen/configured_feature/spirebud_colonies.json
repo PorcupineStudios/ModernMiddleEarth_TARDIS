@@ -1,0 +1,14 @@
+{
+  "type": "stormlight_archive:spire_colony",
+  "config": {
+    "body": {
+      "Name": "stormlight_archive:spirebud"
+    },
+    "tip": {
+      "Name": "stormlight_archive:spirebud_tip"
+    },
+    "max_columns": 4,
+    "min_height": 3,
+    "max_height": 7
+  }
+}

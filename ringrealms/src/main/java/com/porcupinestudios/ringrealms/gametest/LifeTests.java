@@ -147,7 +147,10 @@ public final class LifeTests {
         });
     }
 
-    /** Near a watcher every body may speak, and the owner close by is greeted first. */
+    /**
+     * Near a watcher bodies speak (up to max_speakers a round), and the owner close by is greeted once for the group,
+     * not by everyone at once.
+     */
     @GameTest(template = "field", batch = TALK, timeoutTicks = 400)
     public static void colonistsSpeakAndGreet(GameTestHelper h) {
         ground(h, 40);
@@ -164,10 +167,9 @@ public final class LifeTests {
                 Vec3 at = bs.get(0).position();
                 int spoke = Barks.chatter(level, c, List.of(at), at, "Aaron");
                 check(spoke == 2, "spoke " + spoke);
-                for (Colonist p : c.living()) {
-                    Barks.Said said = Barks.last(p.id());
-                    check(said != null && said.key().startsWith("ringrealms.bark.greet"), p.name() + " said " + said);
-                }
+                long greetings = c.living().stream().map(p -> Barks.last(p.id()))
+                        .filter(said -> said != null && said.key().startsWith("ringrealms.bark.greet")).count();
+                check(greetings == 1, greetings + " greetings, want one for the group");
                 // greeted once: the next round is ordinary talk
                 int again = Barks.chatter(level, c, List.of(at), at, "Aaron");
                 check(again == 2, "second round spoke " + again + ": " + BodyTests.describe(level, c));

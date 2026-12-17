@@ -1,0 +1,30 @@
+{
+  "feature": "stormlight_archive:shin_forest",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 7
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "stormlight_archive:biome_to_west",
+      "biome": "stormlight_archive:misted_foothills",
+      "distance": 640,
+      "step": 32,
+      "east": true
+    }
+  ]
+}

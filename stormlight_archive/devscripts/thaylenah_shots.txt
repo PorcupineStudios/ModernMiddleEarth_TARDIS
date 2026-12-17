@@ -1,0 +1,21 @@
+# Thaylenah (docs/plans/roshar-regions/thaylenah.md): andesite highlands with marble boulders, mastwood groves,
+# fingermoss and frillbloom; the white marble peaks.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -14733 200 27712
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot thaylen_highlands
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot thaylen_highlands_back
+/tp @s -6349 230 27072
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 40 20
+wait 400
+shot thaylen_peaks
+quit

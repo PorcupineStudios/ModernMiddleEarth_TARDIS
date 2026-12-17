@@ -1,0 +1,54 @@
+# Aimia (first pass 2026-12-15)
+
+Biome: `aimia`. Before this pass it was deepslate with a little crem.
+
+## Canon (paraphrased)
+- An island chain west of Shinovar, one large island and many small ones, between the Aimian Sea and the Endless Ocean
+  (Fandom: Aimia; Coppermind via search).
+- Recently Scoured, likely over its lanceryn, greatshells with gemhearts, now gone (TWoK 36); invaders looted the islands
+  and broke the fabrials that kept its ecosystem alive, and harsh storms and cold came back (Coppermind via search:
+  Scouring of Aimia). Its creatures are odd and now rare; larkin are nearly extinct (WoR Interlude 3).
+- Akinah, on a small northern island: a city among dark tall rock formations like walls, laid out in tenfold symmetry,
+  its ruins under crem, its rocky beach strewn with dead greatshells and fake gemhearts, ringed by forty-foot Soulcast
+  spikes and a constant storm, guarded by the Sleepless (TWoK 33; Oathbringer Interlude 4; Dawnshard).
+
+## Guesses (not in canon)
+- Dark deepslate ground under thick crem, almost nothing growing (a dying land), cool grey-blue look.
+- **Greatshell remains**: bleached skeletons, a half-sunk spine with arched ribs, rare (one in about 24 chunks), with
+  scattered carapace boulders; canon has them on Akinah's beach, these are thin stand-ins until Akinah is built.
+- **Dark spires**: tall dark stone columns, rare, standing in for Akinah's formations.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `dead_carapace` | stone | Pixel Perfection CE `basalt_top`, recoloured bone-pale |
+
+New worldgen feature type `stormlight_archive:greatshell_remains` (`world/GreatshellRemainsFeature`): block, length
+and broken-rib chance in the feature's JSON.
+
+## Features
+Greatshell remains, dark spires, carapace boulders; thick crem drifts.
+
+## Not built yet
+The archipelago (map); Akinah's guarding storm, caverns, Oathgate and the Sleepless; larkin and hordelings; fake
+gemhearts.
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Aimia, Akinah, Larkin, Lanceryn, The Sleepless, Kaza) and Coppermind snippets.
+Fixed: remains and spires are Akinah's, not the whole nation's, so both are now rare stand-ins; the Scouring was an
+ecological collapse more than war damage, so growth is almost gone and crem lies thick.
+
+## Second pass (claude/roshar-pass2-akinah)
+Akinah, the Rock of Secrets, as one city-scale feature (`stormlight_archive:akinah`, `world/AkinahFeature`), placed
+near a fixed point on the main island's northern shore (the map has no separate northern isle).
+- Canon (paraphrased): a city built among natural stone formations, with a tenfold symmetry seen from above (TWoK
+  33); ruins under crem, and massive spikes of Soulcast air surrounding the city, some of which Kaza turned to smoke
+  so the ship could land (Dawnshard); under a false Oathgate chamber, a working Oathgate hidden in caverns
+  (Dawnshard).
+- Built: concentric dark walls (deepslate) whose rings ripple tenfold, cut by gates and ten spokes; broken ruins
+  (cracked deepslate bricks) half under crem layers between them; a polished dais in the middle; a ring of forty
+  basalt spikes outside, leaning outward, rising from the sea surface where they stand over water.
+- Guesses: the formations being dark and wall-like, the rings' ripple shape, the dais, the spikes' count, outward
+  lean and basalt, and the place. Not built: the hidden Oathgate and its caverns, the Dawnshard mural, the storm. Tuning (radius, ring step, spike
+  count and height, blocks) lives in the feature's JSON.
+- Test: `RegionTests.akinahStandsInTenfoldRings` checks walls, spikes and tenfold symmetry on a small copy.

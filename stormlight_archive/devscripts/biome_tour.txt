@@ -1,0 +1,115 @@
+# Fly over every Roshar biome's middle and let it generate: then grep the log for 'far chunk' (features writing outside their chunks).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 0 200 0
+/gamemode spectator
+wait 100
+# shallow_sea
+/tp @s 55443 200 -11424
+wait 140
+# purelake
+/tp @s -37997 200 5088
+wait 140
+# shinovar
+/tp @s -62317 200 672
+wait 140
+# misted_mountains
+/tp @s -56557 200 2272
+wait 140
+# misted_foothills
+/tp @s -53613 200 -1120
+wait 140
+# steen_coast
+/tp @s -64941 200 16160
+wait 140
+# iri_plains
+/tp @s -53421 200 -9120
+wait 140
+# rira_woods
+/tp @s -44013 200 -6560
+wait 140
+# babatharnam_jungle
+/tp @s -46573 200 2336
+wait 140
+# makabak_plains
+/tp @s -58413 200 14624
+wait 140
+# azir_scrubland
+/tp @s -47661 200 13408
+wait 140
+# emul_rocklands
+/tp @s -47277 200 22240
+wait 140
+# marat_steppe
+/tp @s -38125 200 22624
+wait 140
+# purelake_shores
+/tp @s -41837 200 9056
+wait 140
+# reshi_coast
+/tp @s -39597 200 864
+wait 140
+# central_highlands
+/tp @s -28461 200 5152
+wait 140
+# hexi_highlands
+/tp @s -28013 200 18720
+wait 140
+# urithiru_peaks
+/tp @s -36013 200 12576
+wait 140
+# urithiru_foothills
+/tp @s -35181 200 15392
+wait 140
+# jah_keved
+/tp @s -19885 200 10144
+wait 140
+# horneater_peaks
+/tp @s -10669 200 6304
+wait 140
+# horneater_foothills
+/tp @s -7597 200 6048
+wait 140
+# northern_highlands
+/tp @s -19053 200 -2208
+wait 140
+# kharbranth_cliffs
+/tp @s -18861 200 22368
+wait 140
+# herdaz_crags
+/tp @s -8621 200 -4384
+wait 140
+# alethkar
+/tp @s 1107 200 3552
+wait 140
+# unclaimed_hills
+/tp @s 13203 200 3872
+wait 140
+# shattered_plains
+/tp @s 10323 200 11744
+wait 140
+# storm_barrens
+/tp @s 11603 200 -6880
+wait 140
+# natanatan
+/tp @s 20051 200 7840
+wait 140
+# frostlands
+/tp @s 4115 200 15008
+wait 140
+# thaylen_highlands
+/tp @s -14701 200 27744
+wait 140
+# thaylen_peaks
+/tp @s -6317 200 27104
+wait 140
+# reshi_isles
+/tp @s -32237 200 -11616
+wait 140
+# aimia
+/tp @s -76397 200 1824
+wait 140
+# uncharted_isles
+/tp @s 86099 200 -40672
+wait 140
+quit

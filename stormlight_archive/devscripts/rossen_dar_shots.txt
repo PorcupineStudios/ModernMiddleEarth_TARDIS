@@ -1,0 +1,19 @@
+# Rossen Dar (docs/plans/roshar-regions/hexi.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -41804 200 25344
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2500
+/weather clear
+wait 1200
+/execute positioned -41714 100 25474 positioned over world_surface run tp @s ~ ~45 ~ 145 28
+wait 500
+shot pass2_rossen_dar
+/execute positioned -41784 100 25394 positioned over world_surface run tp @s ~ ~10 ~ 150 22
+wait 300
+shot pass2_rossen_dar_bazaar
+/execute positioned -41804 100 25264 positioned over world_surface run tp @s ~ ~40 ~ 180 50
+wait 300
+shot pass2_rossen_dar_villas
+quit

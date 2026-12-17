@@ -8,7 +8,7 @@
   "priority": 25,
   "animation": "ringrealms:saw",
   "tool": "minecraft:iron_axe",
-  "station": "minecraft:crafting_table",
+  "station": "#ringrealms:crafting_tables",
   "recipes": [
     {
       "consumes": {

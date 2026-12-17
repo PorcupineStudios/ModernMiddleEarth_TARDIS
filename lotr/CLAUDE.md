@@ -4,8 +4,8 @@ Future-port of The Lord of the Rings Mod (1.7.10, Update 36.15) to Minecraft 1.2
 modpack project. Mod id `lotr_port`, main class `LotrPort`, package
 `com.porcupinestudios.lotrport`.
 
-**This repo is public** (2026-11-11). **We have no rights to the LOTR mod's files**: its creator's permission to use
-LOTR's assets was revoked, with a grace period to adjust (Aaron, 2026-11-27). LOTR's own files (textures, sounds, text,
+**This repo is public** (2026-11-11). **We have no rights to the LOTR mod's files** and do not distribute them (since
+2026-11-27). LOTR's own files (textures, sounds, text,
 the map) are never shipped or committed: the port reads them from the player's LOTR jar (plan:
 `docs/plans/legacy-jar-references.md`). Also never committed (all in `.gitignore`): the film music (private repo
 `PorcupineStudios/LOTR_music`, `lotr/docs/music.md`), the converter export (private repo
@@ -39,7 +39,7 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
 | Moria and Goblin Town (delves), the goblins faction, body and race | `delves-and-goblins.md`, then `delves.md` |
 | Boss fights: start/stop hooks and events, `/lotr_boss`, attacks, the climbing horde, staggers (the Great Goblin) | `boss-fights.md` |
 | Chases out of goblin towns: start/stop hooks and events, `/lotr_chase`, waves, leaping and climbing hunters, cut bridges | `chases.md` |
-| Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs: `rig.md` |
+| Factions, realms, pledging, kill alignment, influence ranges, the Factions screen; NPCs (types, trading, hiring, speech, creature models); player races and skin conversion | `factions-npcs-races.md`; big creature rigs (in the API since 2026-12-05): `api/docs/rigs.md` (repo root) |
 | Animals and their spawning, mounts and NPC riders, Rhosgobel rabbits, the harness mod's hooks | `animals-mounts.md` |
 | LOTR structures: rolls, rates, overlaps, foundations, doors, template NPCs; natural NPC spawning; landmark sites (the Last Homely House) | `structures.md` |
 | Map screen, waypoints (custom ones too), fast travel and companions, mini-quests, the Red Book, the title screen map | `map-quests.md` |
@@ -66,8 +66,8 @@ the topic file (or a new file listed here), never into this one. All in `lotr/do
   and register `lotr_port:alignment`-style condition types there. Never depend on `tardis/`.
 
 ## Decisions (Aaron, 2026-11-03)
-- ~~Reuse LOTR's textures, sounds and map image~~ (permission given 2026-11-11, revoked 2026-11-27: they are read
-  from the player's jar instead, see the top).
+- ~~Reuse LOTR's textures, sounds and map image~~ (dropped 2026-11-27: they are read from the player's jar instead,
+  see the top).
 - Middle-earth is always its own dimension, `lotr_port:middle_earth`, and the Overworld stays vanilla (Aaron 2026-12-08,
   as LOTR 1.7.10 did; no world type). Middle-earth is the start world by default (API `world/Worlds`).
 - Many LOTR systems get redesigned around RingRealms, Create and the TARDIS rather than copied.

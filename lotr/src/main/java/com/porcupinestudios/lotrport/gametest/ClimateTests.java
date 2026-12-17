@@ -2,11 +2,12 @@ package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.Seasons;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.Terrain;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.Clouds;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.Terrain;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,7 +35,7 @@ public final class ClimateTests {
     /** A low heading east: warm in its warm sector, cold behind its cold front, a little cool ahead. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void frontsBringTheirAir(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         Storm low = new Storm(Storm.CYCLONE, 0, 0, 10000, 25, 0, 0, 1, 0, 0); // heading east (+x); south is +z
         double warm = WeatherSim.frontAir(low, 4000, 5000, Math.hypot(4000, 5000), 1, s); // south-east
         double cold = WeatherSim.frontAir(low, -6000, -2000, Math.hypot(6000, 2000), 1, s); // behind, poleward
@@ -52,7 +53,7 @@ public final class ClimateTests {
     /** The seasons by latitude: the Shire's full, the far north's more, the far south's little, reversed past the equator. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void seasonsFollowLatitude(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double shire = s.seasonScale(0);
         double north = s.seasonScale(-90000);
         double harad = s.seasonScale(165000);
@@ -96,7 +97,7 @@ public final class ClimateTests {
 
     private static void report(Terrain t, Path dir) throws IOException {
         Files.createDirectories(dir);
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         MiddleEarthMap map = MiddleEarthMap.get();
         double sea = map.seaLevel();
         String[] wanted = {"forodwaith", "angmar", "misty_mountains", "lindon", "shire", "rivendell", "rohan", "gondor",
@@ -183,7 +184,7 @@ public final class ClimateTests {
 
     /** The grid cell of a land nearest its middle: {x, z, ground y}; null when the map has none of it. */
     static double[] place(Terrain t, String name) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         MiddleEarthMap map = MiddleEarthMap.get();
         double sea = map.seaLevel();
         double sx = 0;
@@ -247,7 +248,7 @@ public final class ClimateTests {
     /** Hard winters come as often as the data says, the same for the same world, coldest at midwinter. */
     @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
     public static void fellWintersComeRarely(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         long seed = 12345L;
         long year = Math.round(365.0 * DAY);
         int fell = 0;
@@ -289,7 +290,7 @@ public final class ClimateTests {
     /** The lands' own weather: Fangorn's still air, the Dead Marshes' fog, Rohan's wind; Mordor and the marshes' climate. */
     @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
     public static void landsHaveTheirOwnWeather(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         java.util.function.Function<String, double[]> w = path -> {
             for (var e : s.biomeWeather.entrySet()) {
                 String k = e.getKey();
@@ -314,7 +315,7 @@ public final class ClimateTests {
     @GameTest(template = EMPTY, batch = "climate_ice", timeoutTicks = 2000)
     public static void riversFreezeInHardWinters(GameTestHelper helper) {
         WeatherSim sim = WeatherTests.sim(helper);
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double[] shire = place(sim.t, "shire");
         double[] north = place(sim.t, "forodwaith");
         helper.assertTrue(shire != null && north != null, "the Shire or Forodwaith not found");
@@ -351,4 +352,167 @@ public final class ClimateTests {
         helper.assertTrue(shireFell == sim.frostIndex(shire[0], shire[1], fell + lag, 0, days, thaw, w), "not the same twice");
         helper.succeed();
     }
+
+    /**
+     * The clouds by kind: ahead of a deep low's warm front the order seen on Earth (cirrus farthest, then cirrostratus,
+     * altostratus, nimbostratus at the front), a line of cumulonimbus on its cold front; and over the map in a summer
+     * afternoon and a winter morning, the kinds counted (logged, for tuning).
+     */
+    @GameTest(template = EMPTY, batch = "climate_clouds", timeoutTicks = 4000)
+    public static void cloudsComeInTheirOrder(GameTestHelper helper) {
+        WeatherSim base = WeatherTests.sim(helper);
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
+        WeatherSim sim = new WeatherSim(base.t, 99L);
+        Terrain t = sim.t;
+        long summerNoon = 182 * DAY + 9000;
+        WeatherTests.calm(sim, 2 * (int) (DAY / s.stepTicks), 180 * DAY + 9000);
+        count(sim.snapshot(), "a summer afternoon, no storms");
+        // a deep low over the western sea, heading east (+x)
+        double lx = t.blockX(t.nx / 4);
+        double lz = t.blockZ(t.nz / 3);
+        Storm low = new Storm(Storm.CYCLONE, lx, lz, 16000, 26, 0, 0, 1, 0, 0);
+        sim.add(low);
+        sim.step(summerNoon);
+        sim.storms().removeIf(x -> x != low);
+        sim.step(summerNoon + s.stepTicks);
+        var snap = sim.snapshot();
+        // walk out from a point on the warm front (it runs from the middle ahead and a little equatorward, +z), square
+        // to it, into the air ahead of it
+        StringBuilder walk = new StringBuilder();
+        int lastHigh = -1;
+        double[] firstAt = new double[11];
+        java.util.Arrays.fill(firstAt, -1);
+        double wf = Math.toRadians(26.6);
+        double px = low.x + 0.6 * low.radius * Math.cos(wf);
+        double pz = low.z + 0.6 * low.radius * Math.sin(wf);
+        for (double q = 0.0; q <= 3.3; q += 0.1) {
+            double x = px + q * low.radius * Math.cos(wf - Math.PI / 2);
+            double z = pz + q * low.radius * Math.sin(wf - Math.PI / 2);
+            int c = t.at((int) Math.round(t.cellX(x)), (int) Math.round(t.cellZ(z)));
+            int o = c * Clouds.STRIDE;
+            int lk = snap.sky()[o + Clouds.LOW_KIND];
+            int mk = snap.sky()[o + Clouds.MID_KIND];
+            int hk = snap.sky()[o + Clouds.HIGH_KIND];
+            walk.append(String.format(java.util.Locale.ROOT, "%n  %.1f R: low %s %.2f, mid %s %.2f, high %s %.2f, water %.2f",
+                    q, Clouds.NAMES[lk], Clouds.f(snap.sky()[o + Clouds.LOW_COVER]), Clouds.NAMES[mk],
+                    Clouds.f(snap.sky()[o + Clouds.MID_COVER]), Clouds.NAMES[hk], Clouds.f(snap.sky()[o + Clouds.HIGH_COVER]),
+                    Clouds.f(snap.sky()[o + Clouds.WATER])));
+            for (int k : new int[] {lk, mk, hk}) {
+                if (k != 0 && firstAt[k] < 0) {
+                    firstAt[k] = q;
+                }
+            }
+            lastHigh = hk;
+        }
+        LotrPort.LOG.info("[weather] ahead of a 26 hPa low's warm front:{}", walk);
+        count(snap, "a summer afternoon with a deep low");
+        helper.assertTrue(firstAt[Clouds.NIMBOSTRATUS] >= 0 && firstAt[Clouds.ALTOSTRATUS] >= 0
+                && firstAt[Clouds.CIRROSTRATUS] >= 0 && firstAt[Clouds.CIRRUS] >= 0, "the shield's kinds missing: "
+                + java.util.Arrays.toString(firstAt));
+        helper.assertTrue(firstAt[Clouds.NIMBOSTRATUS] <= firstAt[Clouds.ALTOSTRATUS]
+                && firstAt[Clouds.ALTOSTRATUS] <= firstAt[Clouds.CIRROSTRATUS]
+                && firstAt[Clouds.CIRROSTRATUS] <= firstAt[Clouds.CIRRUS], "out of order: " + java.util.Arrays.toString(firstAt));
+        // the cold front: behind and equatorward
+        int cb = 0;
+        for (double q = 0.3; q <= 1.2; q += 0.15) {
+            double a = Math.toRadians(118.8);
+            double x = low.x + q * low.radius * Math.cos(a);
+            double z = low.z + q * low.radius * Math.sin(a);
+            int c = t.at((int) Math.round(t.cellX(x)), (int) Math.round(t.cellZ(z)));
+            cb += snap.sky()[c * Clouds.STRIDE + Clouds.LOW_KIND] == Clouds.CUMULONIMBUS ? 1 : 0;
+        }
+        helper.assertTrue(cb >= 2, "no cumulonimbus on the cold front: " + cb);
+        WeatherSim winter = new WeatherSim(base.t, 98L);
+        WeatherTests.calm(winter, 2 * (int) (DAY / s.stepTicks), 10 * DAY);
+        count(winter.snapshot(), "a winter morning, no storms");
+        helper.succeed();
+    }
+
+    private static void count(WeatherSim.Snapshot snap, String when) {
+        int[][] n = new int[3][11];
+        int land = 0;
+        Terrain t = snap.t();
+        for (int c = 0; c < t.nx * t.nz; c++) {
+            if (t.water[c] > 0.5) {
+                continue;
+            }
+            land++;
+            int o = c * Clouds.STRIDE;
+            n[0][snap.sky()[o + Clouds.LOW_KIND]]++;
+            n[1][snap.sky()[o + Clouds.MID_KIND]]++;
+            n[2][snap.sky()[o + Clouds.HIGH_KIND]]++;
+        }
+        StringBuilder b = new StringBuilder();
+        for (int layer = 0; layer < 3; layer++) {
+            b.append(layer == 0 ? " low:" : layer == 1 ? "; mid:" : "; high:");
+            for (int k = 0; k < 11; k++) {
+                if (n[layer][k] > 0) {
+                    b.append(String.format(java.util.Locale.ROOT, " %s %.0f%%", Clouds.NAMES[k], 100.0 * n[layer][k] / land));
+                }
+            }
+        }
+        LotrPort.LOG.info("[weather] clouds over the land, {}:{}", when, b);
+    }
+
+    /** How bad it is: rain classes by rate, thunderstorms by thunder, hail only in a severe storm above freezing. */
+    @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
+    public static void severityHasItsClasses(GameTestHelper helper) {
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.rain(0.1) == 0, "dry");
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.rain(0.4) == 1, "drizzle");
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.rain(2) == 3, "moderate");
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.rain(12) == 5, "violent");
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.storm(0.9) == 3
+                && com.porcupinestudios.ringbearer.api.weather.Severity.hail(0.9, 18)
+                && !com.porcupinestudios.ringbearer.api.weather.Severity.hail(0.9, -4)
+                && !com.porcupinestudios.ringbearer.api.weather.Severity.hail(0.4, 18), "hail");
+        String d = com.porcupinestudios.ringbearer.api.weather.Severity.describe(5, 0.85, 20, false);
+        helper.assertTrue(d.equals("heavy rain, a severe thunderstorm with hail"), d);
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.weather.Severity.visibilityKm(4, false)
+                < com.porcupinestudios.ringbearer.api.weather.Severity.visibilityKm(2, false), "visibility");
+        helper.succeed();
+    }
+
+    /**
+     * The forecast: an ensemble run ahead from now gives a line a period; a deep low coming in from the west brings rain
+     * where it will pass, with a chance; the members agree in the first hours more than a day on.
+     */
+    @GameTest(template = EMPTY, batch = "climate_forecast", timeoutTicks = 72000)
+    public static void forecastSeesTheLowComing(GameTestHelper helper) {
+        WeatherSim base = WeatherTests.sim(helper);
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
+        WeatherSim sim = new WeatherSim(base.t, 4242L);
+        long start = 120 * DAY + 6000;
+        WeatherTests.calm(sim, (int) (DAY / s.stepTicks), start - DAY);
+        double[] shire = place(sim.t, "shire");
+        helper.assertTrue(shire != null, "no Shire");
+        sim.add(new Storm(Storm.CYCLONE, shire[0] - 12000, shire[1] - 1500, 14000, 26, 0, 0, 1, 0, 0));
+        reportDone = false;
+        CompletableFuture.runAsync(() -> {
+            try {
+                long t0 = System.nanoTime();
+                var r = com.porcupinestudios.ringbearer.api.weather.Forecast.make(sim, start, 2, 1);
+                var lines = com.porcupinestudios.ringbearer.api.weather.Forecast.describe(r, shire[0], shire[1], start);
+                LotrPort.LOG.info("[weather] forecast for the Shire ({} ms):{}", (System.nanoTime() - t0) / 1_000_000,
+                        lines.stream().map(l -> "\n  " + l).reduce("", String::concat));
+                int c = r.cell(shire[0], shire[1]);
+                float most = 0;
+                for (int p = 0; p < r.periods(); p++) {
+                    most = Math.max(most, r.rainChance()[p][c]);
+                }
+                forecastOk = lines.size() == r.periods() && most > 0 && lines.get(0).contains(" C");
+                forecastWhy = "lines " + lines.size() + ", rain chance at most " + most;
+            } catch (Exception e) {
+                forecastWhy = e.toString();
+                LotrPort.LOG.error("[weather] forecast test", e);
+            }
+            reportDone = true;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(reportDone, "still running");
+            helper.assertTrue(forecastOk, "forecast: " + forecastWhy);
+        });
+    }
+
+    private static volatile boolean forecastOk;
+    private static volatile String forecastWhy = "";
 }

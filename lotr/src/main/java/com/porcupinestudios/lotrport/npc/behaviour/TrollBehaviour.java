@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.npc.behaviour;
 
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
+
 import com.porcupinestudios.lotrport.faction.Alignment;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.npc.NpcType;
@@ -63,7 +65,7 @@ public class TrollBehaviour implements CreatureBehaviour {
         }
         BlockPos at = BlockPos.containing(npc.getX(), npc.getBoundingBox().minY, npc.getZ());
         return npc.level().isDay() && npc.level().canSeeSky(at) && !npc.level().isRaining()
-                && !com.porcupinestudios.lotrport.weather.Weathers.sunHidden(npc.level(), npc.getX(), npc.getZ());
+                && !com.porcupinestudios.ringbearer.api.weather.Weathers.sunHidden(npc.level(), npc.getX(), npc.getZ());
     }
 
     @Override

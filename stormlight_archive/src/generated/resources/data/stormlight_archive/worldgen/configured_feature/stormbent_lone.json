@@ -1,0 +1,22 @@
+{
+  "type": "stormlight_archive:leaning_tree",
+  "config": {
+    "trunk": {
+      "Name": "stormlight_archive:stormbent_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "crown": {
+      "Name": "stormlight_archive:stormbent_leaves",
+      "Properties": {
+        "persistent": "true",
+        "distance": "7",
+        "waterlogged": "false"
+      }
+    },
+    "min_height": 3,
+    "max_height": 6,
+    "lean_chance": 0.7
+  }
+}

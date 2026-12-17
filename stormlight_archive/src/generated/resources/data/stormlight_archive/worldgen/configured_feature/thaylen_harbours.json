@@ -1,0 +1,46 @@
+{
+  "type": "stormlight_archive:thaylen_harbour",
+  "config": {
+    "frame": {
+      "Name": "stormlight_archive:mastwood_log",
+      "Properties": {
+        "axis": "x"
+      }
+    },
+    "wall": {
+      "Name": "minecraft:birch_planks"
+    },
+    "roof": {
+      "Name": "minecraft:dark_oak_stairs",
+      "Properties": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "deck": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "hull": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "rib": {
+      "Name": "minecraft:dark_oak_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "tower": {
+      "Name": "stormlight_archive:thaylen_marble"
+    },
+    "lamp": {
+      "Name": "stormlight_archive:sphere_lamp"
+    },
+    "lighthouse_one_in": 3
+  }
+}

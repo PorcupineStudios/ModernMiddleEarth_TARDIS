@@ -1,0 +1,20 @@
+# Iri (docs/plans/roshar-regions/iri.md): goldgrass plains.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -53453 200 -9152
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot iri
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot iri_back
+/tp @s -53453 200 -8552
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot iri_high
+quit
