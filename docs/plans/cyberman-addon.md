@@ -215,6 +215,10 @@ one is the main machine later is one switch, not a rewrite.
      border. Now the wall's room-facing faces round the doorway are drawn again 1/256 in front of themselves,
      stretched so each block (and the row over the door) runs to the leaves with its whole texture, lit and shaded as
      the world shades block faces; the depth boxes keep only the reveal faces seen past the leaves.
+     Kayla 2026-12-16: "it looks out of place, maybe make a custom entrance model?". Replaced by an entrance: a frame
+     built round the measured leaves (posts on plinths, a head with a ledge, standing out of the wall; a dark iron
+     reveal behind). Sizes and textures: `assets/tardis_rb/entrance/default.json`, written with the textures by
+     `tools/entrance.py`. Next if wanted: a style per room, or Kayla's own Blockbench parts.
    - **Stability**: the per-tick jobs on their machines (vortex, sync, crash site) and each record's sync run guarded
      (`CybermanLink.guarded`): an alpha update that breaks one logs once a minute instead of crashing the server
      every tick; a failing console route answers the click instead of throwing out of the network handler; the hull
