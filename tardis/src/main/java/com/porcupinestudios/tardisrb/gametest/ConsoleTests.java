@@ -67,8 +67,11 @@ public final class ConsoleTests {
         }
         // stations place the controls (docs/plans/console-redesign.md): a kind in a socket, in the Create style
         ConsoleBlockEntity.Shown lever = find(shown, "x_lever_1").get();
-        helper.assertTrue(lever.model().equals("fader") && lever.style().equals("tardis_rb:create")
-                && lever.panel() == 1, "x_lever_1 isn't a Create fader on the X station: " + lever);
+        // in the style of the console room it has (an unclaimed box grows the wreck room: the wreck style)
+        String style = com.porcupinestudios.tardisrb.console.ConsoleStyles.style(t,
+                com.porcupinestudios.tardisrb.console.ConsoleStyles.panel(1));
+        helper.assertTrue(lever.model().equals("fader") && lever.style().equals(style)
+                && lever.panel() == 1, "x_lever_1 isn't a " + style + " fader on the X station: " + lever);
         helper.assertTrue(find(shown, "demat_lever").get().model().equals("hero_lever"),
                 "the dematerialisation lever isn't the GO station's great lever");
 
@@ -121,17 +124,9 @@ public final class ConsoleTests {
         helper.assertTrue(t.location().get().pos().equals(from), "the TARDIS took off with the handbrake on");
         ConsoleControls.use(server, t, console, find(shown, "handbrake").get(), "handle", Optional.empty());
         String said = ConsoleControls.use(server, t, console, demat, "handle", Optional.empty()).getString();
-        helper.assertTrue(t.location().get().pos().equals(target),
-                "the dematerialisation lever didn't fly to " + target + ": " + said);
-
-        // fast return: armed, the next pull of the lever goes back to where it took off from
-        t.addCharge(100);
-        FlightReady.energy(t);
-        ConsoleControls.use(server, t, console, find(shown, "fast_return").get(), "button", Optional.empty());
-        helper.assertTrue(console.state("fast_return") == 1, "the fast return button didn't arm");
-        said = ConsoleControls.use(server, t, console, demat, "handle", Optional.empty()).getString();
-        helper.assertTrue(t.location().get().pos().equals(from), "fast return didn't go back to " + from + ": " + said);
-        helper.assertTrue(console.state("fast_return") == 0, "fast return stayed armed after going back");
+        // the flight is The Cyberman Mod's since 2026-12-11: the lever starts their take-off for our course
+        helper.assertTrue(com.porcupinestudios.tardisrb.compat.cyberman.CybermanTests.settingOff(server, t, target),
+                "the dematerialisation lever didn't set off for " + target + ": " + said);
         // (the schema chooser isn't on the console for now, asserted above: rooms come later, Aaron 2026-11-19)
         helper.succeed();
     }

@@ -224,16 +224,17 @@ public final class TimeTravel extends SavedData {
     private static void onArrived(JumpEvent.Arrived event) {
         TardisRecord tardis = event.tardis();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        Optional<ServerLevel> interior = server == null ? Optional.empty() : Interiors.level(server);
-        if (interior.isEmpty() || tardis.plot() < 0 || console(server, tardis).isEmpty()) {
+        if (server == null || console(server, tardis).isEmpty()) {
             return;
         }
-        List<ServerPlayer> aboard = new ArrayList<>();
-        for (ServerPlayer p : interior.get().players()) {
-            if (Interiors.at(interior.get(), p.blockPosition()).filter(t -> t.id().equals(tardis.id())).isPresent()) {
-                aboard.add(p);
-            }
-        }
+        arrive(server, tardis, Interiors.aboard(server, tardis));
+    }
+
+    /**
+     * A TARDIS landed with these players aboard: they go to the moment its console aims at (the present: home). Called
+     * for our own flights ({@code JumpEvent.Arrived}) and for another mod's TARDIS flown from our console.
+     */
+    public static void arrive(MinecraftServer server, TardisRecord tardis, List<ServerPlayer> aboard) {
         OptionalLong target = targetPast(server, tardis, aboard);
         if (target.isPresent()) {
             List<UUID> crew = new ArrayList<>();
@@ -356,13 +357,29 @@ public final class TimeTravel extends SavedData {
     }
 
     /** The console of a TARDIS, if it has an interior and the console stands. */
+    /** Finders for our console in another mod's TARDIS interior (compat/cyberman). */
+    private static final List<java.util.function.BiFunction<MinecraftServer, TardisRecord,
+            Optional<ConsoleBlockEntity>>> CONSOLES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addConsoleLocator(java.util.function.BiFunction<MinecraftServer, TardisRecord,
+            Optional<ConsoleBlockEntity>> locator) {
+        CONSOLES.add(locator);
+    }
+
     public static Optional<ConsoleBlockEntity> console(MinecraftServer server, TardisRecord tardis) {
-        Optional<ServerLevel> interior = Interiors.level(server);
-        if (interior.isEmpty() || tardis.plot() < 0) {
+        for (var locator : CONSOLES) {
+            Optional<ConsoleBlockEntity> found = locator.apply(server, tardis);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        Optional<Interiors.Home> home = Interiors.home(server, tardis);
+        if (home.isEmpty()) {
             return Optional.empty();
         }
-        BlockPos at = Interiors.origin(tardis.plot()).offset(TardisContent.tuning().interior().console());
-        return interior.get().getBlockEntity(at) instanceof ConsoleBlockEntity c ? Optional.of(c) : Optional.empty();
+        BlockPos at = home.get().origin().offset(TardisContent.tuning().interior().console());
+        return home.get().level().getBlockEntity(at) instanceof ConsoleBlockEntity c ? Optional.of(c)
+                : Optional.empty();
     }
 
     /**

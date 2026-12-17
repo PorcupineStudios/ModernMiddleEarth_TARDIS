@@ -1,0 +1,10 @@
+{
+  "kind": "button",
+  "actions": {
+    "button": "role_regulator_alpha"
+  },
+  "requirements": {
+    "type": "tardis_rb:research",
+    "research": "tardis_rb:dematerialised_flight"
+  }
+}

@@ -66,8 +66,11 @@ jobs:
       - name: Mods the TARDIS needs (versions only)
         run: |
           : > needed-mods.txt
-          for m in create immersive-portals-neoforge cloth-config jade create-aeronautics sable; do
-            find ~/.gradle/caches/modules-2/files-2.1/maven.modrinth/$m -name "*.jar" ! -name "*-sources.jar" \
+          # The Cyberman Mod carries Immersive Portals, GeckoLib and Cloth Config inside: no standalone IP jar
+          for m in create the-cyberman-mod immersive-portals-neoforge cloth-config jade create-aeronautics sable; do
+            d=~/.gradle/caches/modules-2/files-2.1/maven.modrinth/$m
+            [ -d "$d" ] || continue
+            find "$d" -name "*.jar" ! -name "*-sources.jar" \
               -printf "- %f (https://modrinth.com/mod/$m)\n" >> needed-mods.txt
           done
           cat needed-mods.txt

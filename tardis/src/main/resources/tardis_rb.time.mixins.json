@@ -4,6 +4,7 @@
   "package": "com.porcupinestudios.tardisrb.time.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CommandsMixin",
     "EntityChangeDimensionMixin",
     "MinecraftServerAccessor",
     "PortalBlockMixin",

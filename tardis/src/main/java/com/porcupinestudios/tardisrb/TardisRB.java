@@ -47,11 +47,13 @@ public final class TardisRB {
         Piloting.register();
         Vortex.register();
         com.porcupinestudios.tardisrb.flight.Materialise.register();
+        com.porcupinestudios.tardisrb.block.Exteriors.register();
         com.porcupinestudios.tardisrb.flight.TardisSounds.register(modBus);
         ConsoleNet.register(modBus);
         DoorNet.register(modBus);
         CrashSite.register();
         CreateCompat.register(modBus);
+        com.porcupinestudios.tardisrb.compat.cyberman.CybermanCompat.register(modBus);
         if (net.neoforged.fml.ModList.get().isLoaded("sable")) {
             com.porcupinestudios.tardisrb.compat.sable.ShipOrbits.register();
         }

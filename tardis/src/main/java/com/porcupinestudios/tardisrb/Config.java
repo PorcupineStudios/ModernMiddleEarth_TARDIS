@@ -22,6 +22,16 @@ public final class Config {
             .comment("Feature ids switched off for every TARDIS. Wins over forcedOnFeatures.")
             .defineListAllowEmpty("forcedOffFeatures", List.of(), () -> "", o -> o instanceof String);
 
+    /** Operators skip every requirement and cost (features, repairs, research, rooms, energy, items). */
+    public static final ModConfigSpec.BooleanValue OPS_OVERRIDE = BUILDER
+            .comment("Whether operators (and anything run from a command) skip every TARDIS requirement and cost.")
+            .define("opsOverrideRequirements", true);
+
+    /** The permission level that counts as an operator for OPS_OVERRIDE. */
+    public static final ModConfigSpec.IntValue OPS_OVERRIDE_LEVEL = BUILDER
+            .comment("Permission level a player needs to skip requirements (2 = ordinary op).")
+            .defineInRange("opsOverrideLevel", 2, 0, 4);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

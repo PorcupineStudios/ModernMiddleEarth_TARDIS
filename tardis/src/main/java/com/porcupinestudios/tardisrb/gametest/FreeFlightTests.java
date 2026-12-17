@@ -1,7 +1,6 @@
 package com.porcupinestudios.tardisrb.gametest;
 
 import com.porcupinestudios.tardisrb.TardisRB;
-import com.porcupinestudios.tardisrb.block.ExteriorBlock;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.door.Doors;
 import com.porcupinestudios.tardisrb.entity.TardisBody;
@@ -81,7 +80,7 @@ public final class FreeFlightTests {
 
         String said = FreeFlight.phase(server, t, Optional.empty()).getString();
         helper.assertTrue(FreeFlight.isLoose(t), "the box didn't come loose: " + said);
-        helper.assertTrue(!(helper.getLevel().getBlockState(base).getBlock() instanceof ExteriorBlock),
+        helper.assertTrue(!(com.porcupinestudios.tardisrb.block.Exteriors.standsAt(helper.getLevel(), base)),
                 "the exterior block is still there");
         TardisBody body = FreeFlight.body(server, t).orElse(null);
         helper.assertTrue(body != null, "no loose body");
@@ -109,7 +108,7 @@ public final class FreeFlightTests {
                         body.blockPosition()))), "the record doesn't follow the box: " + t.location());
                 String back = FreeFlight.phase(server, t, Optional.empty()).getString();
                 helper.assertTrue(!FreeFlight.isLoose(t) && body.isRemoved(), "it didn't set down: " + back);
-                helper.assertTrue(helper.getLevel().getBlockState(base).getBlock() instanceof ExteriorBlock,
+                helper.assertTrue(com.porcupinestudios.tardisrb.block.Exteriors.standsAt(helper.getLevel(), base),
                         "the block isn't back at " + base);
                 helper.assertTrue(t.location().get().pos().equals(base), "the record says " + t.location());
                 helper.succeed();
