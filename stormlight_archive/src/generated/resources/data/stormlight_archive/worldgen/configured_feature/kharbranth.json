@@ -336,6 +336,16 @@
           "axis": "y",
           "waterlogged": "false"
         }
+      },
+      "steel_door": {
+        "Name": "minecraft:iron_door",
+        "Properties": {
+          "facing": "north",
+          "half": "lower",
+          "hinge": "left",
+          "open": "false",
+          "powered": "false"
+        }
       }
     }
   }

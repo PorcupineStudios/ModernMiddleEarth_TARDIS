@@ -98,7 +98,7 @@ public final class KharbranthPlan {
      *  Conclave hall HALL_LEN deep, HALL_HALF half wide, HALL_H high, its front FRONT short of the crack's end; the
      *  Palanaeum's levels (LEVEL_H high, each ring LEDGE narrower than the one above, the top PIT in half size);
      *  the quay QUAY deep in front of the city; the gardens GARDEN deep in front of the Conclave. */
-    static final int CU = 9, CV = 9, STOREY = 4, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
+    static final int CU = 9, CV = 9, STOREY = 4, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 30, ALCOVE = 3, FORE = 8, FRAME = 6, BUTT = 2, FRONT = 18,
             LEVELS = 6, LEVEL_H = 5, PIT = 15, GARDEN = 16, CLEAR = 14, QUAY = 6,
             SHORE_REACH = 80, HAIRPIN = 3;
     static final double LEDGE = 2.5;
@@ -160,7 +160,13 @@ public final class KharbranthPlan {
         double side = v < 0 ? -1 : 1;
         double wobble = 1 + 0.16 * Math.sin(u * 0.047 + side * 2.1) + 0.07 * Math.sin(u * 0.15 + side * 0.7);
         double rough = l.rough() * (0.6 * Math.sin(u * 0.9 + side * 1.3) + 0.4 * Math.sin(u * 0.7 + side * 4.1));   // ribs 7-9 apart
-        return Math.max(0, l.width() * Math.max(0, 1 - u / l.length()) * wobble + rough * Math.min(1, (l.length() - u) / 20.0));
+        double hw = Math.max(0, l.width() * Math.max(0, 1 - u / l.length()) * wobble + rough * Math.min(1, (l.length() - u) / 20.0));
+        int f = front(l);
+        if (u < f) {                                                            // the forecourt cut back before the Conclave
+            double t = Math.max(0, Math.min(1, (u - (f - GARDEN - 12)) / 20.0));
+            hw = Math.max(hw, (HALL_HALF + FRAME + BUTT + 4) * t * t * (3 - 2 * t) + rough);
+        }
+        return hw;
     }
 
     /** How far up the city a point is: inland, the tiers curving back toward the sea at their ends, their edges wavy. */
@@ -209,6 +215,9 @@ public final class KharbranthPlan {
 
     /** The middle line of the stair or stair alley at (u, v), or MIN_VALUE off them. */
     static int stairAt(Layout l, int u, int v) {
+        if (u >= front(l) - GARDEN - 24 && u < front(l) - GARDEN && Math.abs(v) <= 4) {
+            return 0;                                                            // the grand stair, nine wide, up the last tiers
+        }
         int sl = stairLine(l, u);
         if (Math.abs(v - sl) <= 1) {
             return sl;
@@ -273,7 +282,7 @@ public final class KharbranthPlan {
                 double u = (front(k) - GARDEN) * i / (double) legs;
                 double side = i % 2 == 1 ? -1 : 1;
                 double reach = Math.max(0, halfWidth(k, u, side) - 8) * (0.75 + 0.25 * hash(i, legs, 51));
-                pts[i] = new double[] {u, i == 0 || i == legs ? 0 : side * reach};
+                pts[i] = new double[] {u, i == 0 ? 0 : i == legs ? side * 12 : side * reach};   // ends beside the grand stair
             }
             return pts;
         });
@@ -468,7 +477,8 @@ public final class KharbranthPlan {
 
     static boolean conclave(Layout l, int u, int v) {
         int f = front(l);
-        return u >= f && u <= f + HALL_LEN && (Math.abs(v) <= HALL_HALF || Math.abs(v) <= HALL_HALF + ALCOVE && u > f && u < f + HALL_LEN);
+        return u >= f && u <= f + HALL_LEN && (Math.abs(v) <= HALL_HALF || Math.abs(v) <= HALL_HALF + ALCOVE && u > f && u < f + HALL_LEN)
+                || u >= f - FORE && u < f && Math.abs(v) <= HALL_HALF + FRAME + BUTT;   // the forecourt, its frame and buttresses
     }
 
     static Kind kind(Layout l, int u, int v) {
@@ -638,7 +648,7 @@ public final class KharbranthPlan {
 
     /** The Veil (canon, TWoK 7: a tall hall before the Palanaeum, dozens of balconies rented by scholars in its walls):
      *  two rows of balconies along both side walls, four wide with a pillar between. */
-    static final int[] BALCONIES = {5, 11};
+    static final int[] BALCONIES = {5, 13, 21};
 
     static boolean balcony(int du) {
         int k = Math.floorMod(du - 1, 6);

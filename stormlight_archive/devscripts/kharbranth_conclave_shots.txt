@@ -1,0 +1,16 @@
+# Kharbranth redesign: the Conclave's front from the gardens and from down the city. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -18874 220 22650
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 1200
+/tp @s -18874 140 22680 180 8
+wait 400
+shot kr_conclave_far
+/tp @s -18852 126 22603 160 -10
+wait 300
+shot kr_conclave_side
+quit

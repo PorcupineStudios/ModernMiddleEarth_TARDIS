@@ -32,6 +32,7 @@ final class KharbranthLayoutTest {
             }
         }
         double share = house / (double) city;
+        System.out.println("Kharbranth hall floor " + KharbranthPlan.hallFloor(L) + " front " + KharbranthPlan.front(L));
         System.out.printf("Kharbranth: city %d columns, houses %.2f, Ralinsa %.2f, stairs %.2f%n", city, share,
                 road / (double) city, stair / (double) city);
         assertTrue(share >= 0.3, "houses cover " + share + " of the city");

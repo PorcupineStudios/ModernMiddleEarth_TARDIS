@@ -31,4 +31,13 @@ shot kr_behind
 /execute positioned -18880 100 22660 positioned over world_surface run tp @s ~ ~2 ~ 170 -4
 wait 300
 shot kr_street
+/tp @s -18874 122 22598 180 -25
+wait 300
+shot kr_conclave
+/tp @s -18862 124 22586 150 -18
+wait 300
+shot kr_veil
+/tp @s -18874 117 22556 180 45
+wait 300
+shot kr_palanaeum
 quit

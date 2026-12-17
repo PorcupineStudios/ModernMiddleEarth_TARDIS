@@ -1315,7 +1315,7 @@ public final class RegionTests {
                         .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP),
                 Blocks.STONE_BRICK_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), java.util.List.of(Blocks.WHITE_WOOL.defaultBlockState()),
                 java.util.List.of(java.util.List.of(Blocks.RED_TERRACOTTA.defaultBlockState()), java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState())),
-                java.util.List.of(1, 1), Blocks.CHAIN.defaultBlockState());
+                java.util.List.of(1, 1), Blocks.CHAIN.defaultBlockState(), Blocks.IRON_DOOR.defaultBlockState());
         var terrace = new com.porcupinestudios.stormlight.world.KharbranthFeature.Terrace(Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
                 Blocks.TUFF_BRICKS.defaultBlockState(), 0.3f, Blocks.CALCITE.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(), 5, 7);
         var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace);
