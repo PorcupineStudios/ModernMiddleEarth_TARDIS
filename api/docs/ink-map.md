@@ -86,5 +86,7 @@ world's own (`MapAtlas.style()`), else `ringbearer_api:ink`.
 ## Using it
 
 Drag or WASD to move, scroll to zoom (at the cursor), right-click to add a waypoint (type a name, Enter) or to remove
-the waypoint or death point under the cursor, click the legend to turn layers on and off, T (rebindable) teleports to
+the waypoint or death point under the cursor, the gear button (or O) opens the map's options (JourneyMap-style
+categories that open and close, each with Reset: layers on and off, style, the map screen, how fast the map fills in,
+and what the server allows; kept in `ringbearer_api-map-client.toml`), T (rebindable) teleports to
 the cursor where the map allows it, M or Esc closes.

@@ -125,7 +125,8 @@ final class BuiltinLayers {
             double sy = ctx.screenY(p.z() + 0.5);
             if (ctx.onScreen(sx, sy, 16)) {
                 ctx.mark(concept, sx, sy, p.color(), 0);
-                if (kind == Waypoints.Kind.WAYPOINT && !p.name().isEmpty() && ctx.view().zoom() > -3) {
+                if (kind == Waypoints.Kind.WAYPOINT && !p.name().isEmpty() && ctx.view().zoom() > -3
+                        && MapClientConfig.WAYPOINT_NAMES.get()) {
                     int w = ctx.font().width(p.name());
                     ctx.graphics().drawString(ctx.font(), p.name(), (int) sx - w / 2, (int) sy + 3,
                             0xFF000000 | ctx.style().ink().line(), false);

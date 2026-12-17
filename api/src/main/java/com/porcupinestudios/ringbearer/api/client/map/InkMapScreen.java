@@ -43,7 +43,7 @@ public class InkMapScreen extends Screen {
     private static final int FRAME_COLOR = 0xFF5A3A22;
     private static final float PAN_PIXELS = 12;
     private static final Map<ResourceKey<Level>, double[]> LAST = new HashMap<>();
-    private static boolean fullscreen;
+    private static Boolean fullscreen;
 
     private final List<ResourceKey<Level>> dims = new ArrayList<>();
     private ResourceKey<Level> shown;
@@ -54,8 +54,6 @@ public class InkMapScreen extends Screen {
     private int namingX;
     private int namingZ;
     private final List<Widget> widgets = new ArrayList<>();
-    private final List<int[]> legendRows = new ArrayList<>();
-    private final List<MapLayer> legendLayers = new ArrayList<>();
 
     private record Widget(String name, int x, int y, String glyph, Runnable action) {
     }
@@ -126,7 +124,7 @@ public class InkMapScreen extends Screen {
             fullscreen = !fullscreen;
             layout();
         }));
-        widgets.add(new Widget("style", -16, 6, "✎", this::nextStyle));
+        widgets.add(new Widget("options", -16, 6, "⚙", () -> Minecraft.getInstance().setScreen(new InkMapOptionsScreen(this))));
         if (dims.size() > 1) {
             widgets.add(new Widget("world", -30, 6, "◐", () -> show(dims.get((dims.indexOf(shown) + 1) % dims.size()), false)));
         }
@@ -135,22 +133,20 @@ public class InkMapScreen extends Screen {
         }
     }
 
+    /** The options changed the default: use it from the next layout. */
+    static void resetFullscreen() {
+        fullscreen = null;
+    }
+
     private void layout() {
+        if (fullscreen == null) {
+            fullscreen = MapClientConfig.FULLSCREEN.get();
+        }
         int b = fullscreen ? 0 : BORDER;
         view.window(b, b, width - b, height - b);
     }
 
-    /** The world's style, then each loaded style in turn. */
-    private void nextStyle() {
-        List<String> order = new ArrayList<>();
-        order.add("");
-        MapStyles.ids().forEach(id -> order.add(id.toString()));
-        int i = order.indexOf(MapClientConfig.STYLE.get());
-        MapClientConfig.STYLE.set(order.get((i + 1) % order.size()));
-        MapClientConfig.SPEC.save();
-    }
-
-    private MapContext context(GuiGraphics g, int mouseX, int mouseY, float pt) {
+    MapContext context(GuiGraphics g, int mouseX, int mouseY, float pt) {
         ResourceLocation styleId = MapStyles.chosen(atlas);
         return new MapContext(g, font, view, shown, atlas, styleId, MapStyles.get(styleId), MapStyles.json(styleId),
                 MapClient.rules(), pt, mouseX, mouseY);
@@ -178,7 +174,6 @@ public class InkMapScreen extends Screen {
             }
         }
         g.disableScissor();
-        drawLegend(ctx);
         Widget over = drawWidgets(g, mouseX, mouseY);
         if (!fullscreen) {
             Component t = getTitle();
@@ -187,7 +182,7 @@ public class InkMapScreen extends Screen {
         if (over != null) {
             g.renderTooltip(font, Component.translatableWithFallback("map.ringbearer_api.widget." + over.name(),
                     over.name()), mouseX, mouseY);
-        } else if (view.inside(mouseX, mouseY) && naming == null) {
+        } else if (view.inside(mouseX, mouseY) && naming == null && MapClientConfig.SHOW_CURSOR_INFO.get()) {
             drawHover(ctx);
         }
         super.render(g, mouseX, mouseY, pt);
@@ -327,40 +322,6 @@ public class InkMapScreen extends Screen {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
-    /** Layer toggles at the bottom left of the map. */
-    private void drawLegend(MapContext ctx) {
-        GuiGraphics g = ctx.graphics();
-        legendRows.clear();
-        legendLayers.clear();
-        int x = (int) view.left + 6;
-        int y = (int) view.bottom - 6;
-        List<MapLayer> layers = new ArrayList<>();
-        for (MapLayer l : MapLayers.all()) {
-            if (ctx.rules().shows(l.id()) && l.appliesTo(ctx)) {
-                layers.add(l);
-            }
-        }
-        int w = 0;
-        for (MapLayer l : layers) {
-            w = Math.max(w, font.width(l.name()) + 14);
-        }
-        int h = layers.size() * 11 + 4;
-        g.fill(x - 2, y - h, x + w + 2, y, 0xC02A1E14);
-        for (int i = 0; i < layers.size(); i++) {
-            MapLayer l = layers.get(i);
-            int ry = y - h + 3 + i * 11;
-            boolean on = MapLayers.shown(l);
-            g.fill(x, ry + 1, x + 8, ry + 9, 0xFFF0E0C0);
-            g.fill(x + 1, ry + 2, x + 7, ry + 8, 0xFF2A1E14);
-            if (on) {
-                g.fill(x + 2, ry + 3, x + 6, ry + 7, 0xFFF0E0C0); // ticked
-            }
-            g.drawString(font, l.name(), x + 12, ry + 1, on ? 0xFFF0E0C0 : 0xFF807060, false);
-            legendRows.add(new int[] {x - 2, ry, x + w + 2, ry + 11});
-            legendLayers.add(l);
-        }
-    }
-
     private Widget drawWidgets(GuiGraphics g, int mouseX, int mouseY) {
         Widget over = null;
         for (Widget w : widgets) {
@@ -481,14 +442,6 @@ public class InkMapScreen extends Screen {
                     return true;
                 }
             }
-            for (int i = 0; i < legendRows.size(); i++) {
-                int[] r = legendRows.get(i);
-                if (mx >= r[0] && mx < r[2] && my >= r[1] && my < r[3]) {
-                    MapLayers.toggle(legendLayers.get(i));
-                    click();
-                    return true;
-                }
-            }
             if (view.inside(mx, my)) {
                 dragging = true;
                 return true;
@@ -587,6 +540,10 @@ public class InkMapScreen extends Screen {
         if (MapClient.TELEPORT_KEY.matches(keyCode, scanCode) && canTeleport() && view.inside(mx, my)) {
             atlas.teleport(Mth.floor(view.blockX(mx)), Mth.floor(view.blockZ(my)));
             onClose();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_O) {
+            Minecraft.getInstance().setScreen(new InkMapOptionsScreen(this));
             return true;
         }
         if (MapKey.KEY.matches(keyCode, scanCode)) {

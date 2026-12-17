@@ -24,11 +24,34 @@ public final class MapLayers {
         return List.copyOf(LAYERS);
     }
 
+    /** Whether the player has this layer on (the map's options; kept in the client config). */
     public static boolean shown(MapLayer layer) {
-        return SHOWN.getOrDefault(layer.id(), layer.shownByDefault());
+        Boolean s = SHOWN.get(layer.id());
+        if (s == null) {
+            String id = layer.id().toString();
+            s = layer.shownByDefault() ? !MapClientConfig.LAYERS_OFF.get().contains(id)
+                    : MapClientConfig.LAYERS_ON.get().contains(id);
+            SHOWN.put(layer.id(), s);
+        }
+        return s;
+    }
+
+    public static void set(MapLayer layer, boolean on) {
+        SHOWN.put(layer.id(), on);
+        String id = layer.id().toString();
+        java.util.List<String> off = new ArrayList<>(MapClientConfig.LAYERS_OFF.get());
+        java.util.List<String> onList = new ArrayList<>(MapClientConfig.LAYERS_ON.get());
+        off.remove(id);
+        onList.remove(id);
+        if (on != layer.shownByDefault()) {
+            (on ? onList : off).add(id);
+        }
+        MapClientConfig.LAYERS_OFF.set(off);
+        MapClientConfig.LAYERS_ON.set(onList);
+        MapClientConfig.SPEC.save();
     }
 
     public static void toggle(MapLayer layer) {
-        SHOWN.put(layer.id(), !shown(layer));
+        set(layer, !shown(layer));
     }
 }
