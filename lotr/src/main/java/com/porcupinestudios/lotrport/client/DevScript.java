@@ -82,6 +82,7 @@ public final class DevScript {
                             msg -> LotrPort.LOG.info("[devscript] {}", msg.getString()));
                     return;
                 }
+                case "walk" -> mc.options.keyUp.setDown(w[1].equals("on")); // hold forward (view bobbing films)
                 case "use" -> {
                     BlockPos p = new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]));
                     // an optional face (north, south, ...): which side is clicked, so held blocks go on walls
