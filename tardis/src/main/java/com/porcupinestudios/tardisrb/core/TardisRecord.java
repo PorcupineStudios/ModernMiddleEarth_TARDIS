@@ -62,24 +62,32 @@ public final class TardisRecord {
      * A room added along the console room's hallways. {@code slot} counts them (1 is the first). {@code layout} is
      * where it was built; rooms saved before rooms had real sizes (2026-12-10) have none and stand in their old slot.
      */
-    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout, Optional<GridSpot> grid) {
+    public record PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout, Optional<GridSpot> grid,
+            Optional<ResourceLocation> theme) {
         static final Codec<PlacedRoom> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("room").forGetter(PlacedRoom::room),
                 Codec.INT.fieldOf("slot").forGetter(PlacedRoom::slot),
                 Layout.CODEC.optionalFieldOf("layout").forGetter(PlacedRoom::layout),
-                GridSpot.CODEC.optionalFieldOf("grid").forGetter(PlacedRoom::grid))
+                GridSpot.CODEC.optionalFieldOf("grid").forGetter(PlacedRoom::grid),
+                // the room theme it was built in (interior/Themes); unset: the base theme (rooms from before themes)
+                ResourceLocation.CODEC.optionalFieldOf("theme").forGetter(PlacedRoom::theme))
                 .apply(i, PlacedRoom::new));
 
         public PlacedRoom(ResourceLocation room, int slot) {
-            this(room, slot, Optional.empty(), Optional.empty());
+            this(room, slot, Optional.empty(), Optional.empty(), Optional.empty());
         }
 
         public PlacedRoom(ResourceLocation room, int slot, Optional<Layout> layout) {
-            this(room, slot, layout, Optional.empty());
+            this(room, slot, layout, Optional.empty(), Optional.empty());
         }
 
         public PlacedRoom on(GridSpot spot) {
-            return new PlacedRoom(room, slot, Optional.empty(), Optional.of(spot));
+            return new PlacedRoom(room, slot, Optional.empty(), Optional.of(spot), theme);
+        }
+
+        /** This room, built in {@code theme} now. */
+        public PlacedRoom in(ResourceLocation theme) {
+            return new PlacedRoom(room, slot, layout, grid, Optional.of(theme));
         }
     }
 

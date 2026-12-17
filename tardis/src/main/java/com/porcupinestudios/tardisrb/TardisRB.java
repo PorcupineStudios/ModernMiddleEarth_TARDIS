@@ -64,6 +64,8 @@ public final class TardisRB {
         Doors.register();
         Windows.register();
         Protection.register();
+        com.porcupinestudios.tardisrb.interior.Themes.register();
+        com.porcupinestudios.tardisrb.interior.ThemeProcessor.register(modBus);
         com.porcupinestudios.tardisrb.interior.Regenerator.register();
         WorkshopNet.register(modBus);
         ArchitectNet.register(modBus);

@@ -9,3 +9,5 @@ First release (0.1.0) in development. Nothing has been released yet.
 ### Added
 - The crashed, dead TARDIS and its repair tree; rooms, the Architect and the Regenerator; the console and engine.
 - Short hops, the time vortex, free flight, dimensions and space; time travel with paradox; the see-through door.
+- Room and corridor themes: each interior version builds added rooms, shells, corridors and ducts in its own blocks
+  (data `tardis/theme/`, block slots swapped 1 for 1, custom room and hull overrides), restyled in place on a change.

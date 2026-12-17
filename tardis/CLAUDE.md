@@ -18,6 +18,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | Adding rooms, the room cap, room templates and layout | `docs/rooms.md` |
 | Empty shells, real-size room placement, spur corridors, service ducts, duct grating | `docs/shells-and-ducts.md` |
 | The Regenerator: rebuilding an interior in place round players' blocks, red outlines, force (`interior/Regenerator`) | `docs/regenerator.md` |
+| Room and corridor themes per interior version: block slots swapped 1 for 1, custom room/hull overrides, restyling (`interior/Themes`, data `tardis/theme/`) | `docs/themes.md` |
 | The Architect: rooms on a grid, corridor tiles, moving rooms with their contents, the Architect screen | `docs/architect.md` |
 | The dead TARDIS: wreck room, torn hull and breach barriers, the wreck console style, the interior sky (`tools/wreck_room.py`, `tools/wreck_console.py`, `client/InteriorSky`) | `docs/dead-tardis.md` |
 | Dimension travel: destination files, jumps, the console's destination picker | `docs/destinations.md` |
