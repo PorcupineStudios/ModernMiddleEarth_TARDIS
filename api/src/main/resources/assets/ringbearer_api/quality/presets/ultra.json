@@ -1,0 +1,64 @@
+{
+  "id": "ultra",
+  "order": 4,
+  "settings": [
+    {
+      "target": "minecraft",
+      "values": {
+        "renderDistance": 16,
+        "simulationDistance": 12,
+        "graphicsMode": "fancy",
+        "renderClouds": "fancy",
+        "particles": "all",
+        "entityShadows": true,
+        "mipmapLevels": 4,
+        "biomeBlendRadius": 5,
+        "ao": true,
+        "entityDistanceScaling": 1.25,
+        "prioritizeChunkUpdates": "player_affected"
+      }
+    },
+    {
+      "target": "distanthorizons",
+      "values": {
+        "Client.quickEnableRendering": true,
+        "Client.qualityPresetSetting": "EXTREME",
+        "Client.threadPresetSetting": "AGGRESSIVE",
+        "Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius": 512,
+        "Client.Advanced.Graphics.GenericRendering.enableCloudRendering": true
+      }
+    },
+    {
+      "target": "sodium",
+      "values": {
+        "quality.weatherQuality": "DEFAULT",
+        "quality.leavesQuality": "DEFAULT",
+        "performance.useEntityCulling": true,
+        "performance.useFogOcclusion": true,
+        "performance.animateOnlyVisibleTextures": true
+      }
+    },
+    {
+      "target": "iris",
+      "values": {
+        "shaders": true
+      }
+    },
+    {
+      "target": "immersive_portals",
+      "values": {
+        "maxPortalLayer": 5,
+        "portalRenderLimit": 300,
+        "reducedPortalRendering": false,
+        "enableClientPerformanceAdjustment": true
+      }
+    },
+    {
+      "target": "neoforge_config",
+      "mod": "create",
+      "values": {
+        "fanParticleDensity": 0.5
+      }
+    }
+  ]
+}

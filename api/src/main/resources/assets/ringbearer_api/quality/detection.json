@@ -1,0 +1,168 @@
+{
+  "_comment": "Rules for the Recommended button (api/docs/quality-presets.md). Each signal allows a highest tier; the lowest wins.",
+  "tiers": [
+    "potato",
+    "low",
+    "medium",
+    "high",
+    "ultra"
+  ],
+  "unknownVram": "medium",
+  "maxVramMb": 98304,
+  "gpuClasses": [
+    {
+      "name": "software",
+      "match": [
+        "llvmpipe",
+        "softpipe",
+        "swiftshader",
+        "basic render",
+        "virgl",
+        "gdi generic"
+      ],
+      "max": "potato",
+      "ignoreVram": true
+    },
+    {
+      "name": "old_integrated",
+      "match": [
+        "intel.*\\bhd graphics",
+        "intel.*uhd graphics",
+        "radeon\\(tm\\) r\\d graphics",
+        "radeon vega [3-8] ",
+        "mali",
+        "adreno",
+        "powervr"
+      ],
+      "max": "low",
+      "unknownVram": "low",
+      "ignoreVram": true
+    },
+    {
+      "name": "apple_pro",
+      "match": [
+        "apple m\\d (pro|max|ultra)"
+      ],
+      "max": "high",
+      "unknownVram": "high",
+      "ignoreVram": true
+    },
+    {
+      "name": "integrated",
+      "match": [
+        "iris\\(r\\) xe",
+        "iris xe",
+        "intel.*graphics",
+        "radeon\\(tm\\) graphics",
+        "radeon graphics",
+        "radeon \\d{3}m",
+        "vega \\d+ graphics",
+        "apple m\\d "
+      ],
+      "except": [
+        "\\barc\\b"
+      ],
+      "max": "medium",
+      "unknownVram": "medium",
+      "ignoreVram": true
+    },
+    {
+      "name": "intel_arc",
+      "match": [
+        "\\barc\\b"
+      ],
+      "max": "ultra",
+      "unknownVram": "high"
+    }
+  ],
+  "limits": {
+    "vramMb": [
+      [
+        0,
+        "potato"
+      ],
+      [
+        1500,
+        "low"
+      ],
+      [
+        3500,
+        "medium"
+      ],
+      [
+        5500,
+        "high"
+      ],
+      [
+        9500,
+        "ultra"
+      ]
+    ],
+    "heapMb": [
+      [
+        0,
+        "potato"
+      ],
+      [
+        3000,
+        "low"
+      ],
+      [
+        4500,
+        "medium"
+      ],
+      [
+        6000,
+        "high"
+      ],
+      [
+        9500,
+        "ultra"
+      ]
+    ],
+    "systemRamMb": [
+      [
+        0,
+        "potato"
+      ],
+      [
+        6000,
+        "low"
+      ],
+      [
+        7500,
+        "medium"
+      ],
+      [
+        15000,
+        "high"
+      ],
+      [
+        30000,
+        "ultra"
+      ]
+    ],
+    "threads": [
+      [
+        0,
+        "potato"
+      ],
+      [
+        4,
+        "low"
+      ],
+      [
+        6,
+        "medium"
+      ],
+      [
+        8,
+        "high"
+      ],
+      [
+        12,
+        "ultra"
+      ]
+    ]
+  }
+}
