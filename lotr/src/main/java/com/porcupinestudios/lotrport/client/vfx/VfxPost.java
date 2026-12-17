@@ -12,7 +12,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.client.Atmosphere;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -59,7 +59,7 @@ public final class VfxPost {
         }
         float base = total == 0 ? 0 : best / total;
         // the weather model's fog (humid, still, clear nights in low ground) thickens or thins the region's mist
-        float model = com.porcupinestudios.lotrport.client.ClientWeather.fog();
+        float model = com.porcupinestudios.ringbearer.api.client.ClientWeather.fog();
         return model < 0 ? base : base * Math.min(1.2f, 0.35f + 0.85f * model);
     }
 

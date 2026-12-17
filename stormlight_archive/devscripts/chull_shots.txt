@@ -1,0 +1,59 @@
+# The chull: standing, a calf, the claw clack, from the side, and walking toward a rockbud in hand.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 1000
+/tp @s 40 200 40
+wait 40
+/execute at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 18
+wait 30
+/kill @e[type=!player]
+/execute at @s positioned ~ ~ ~7 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[180f,0f],NoAI:1b}
+/execute at @s positioned ~-4 ~ ~10 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[150f,0f],NoAI:1b}
+/execute at @s positioned ~4 ~ ~8 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[215f,0f],Age:-24000,NoAI:1b}
+/clear @s
+wait 60
+shot chull_front
+clack
+wait 3
+shot chull_clack_1
+wait 3
+shot chull_clack_2
+wait 3
+shot chull_clack_3
+wait 3
+shot chull_clack_4
+wait 20
+/execute at @s positioned ~8 ~ ~7 positioned over motion_blocking run tp @s ~ ~1 ~ 90 12
+wait 30
+shot chull_side
+/kill @e[type=stormlight_archive:chull]
+/execute at @s positioned ~-6 ~ ~-1 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[0f,0f]}
+/give @s stormlight_archive:rockbud 16
+/execute at @s run tp @s ~ ~ ~ 65 20
+wait 8
+shot chull_walk_01
+wait 2
+shot chull_walk_02
+wait 2
+shot chull_walk_03
+wait 2
+shot chull_walk_04
+wait 2
+shot chull_walk_05
+wait 2
+shot chull_walk_06
+wait 2
+shot chull_walk_07
+wait 2
+shot chull_walk_08
+wait 2
+shot chull_walk_09
+wait 2
+shot chull_walk_10
+wait 2
+shot chull_walk_11
+wait 2
+shot chull_walk_12
+quit

@@ -987,7 +987,7 @@ public final class MapScreen extends Screen {
             onClose();
             return true;
         }
-        if (LotrClient.MAP_KEY.matches(keyCode, scanCode)) {
+        if (com.porcupinestudios.ringbearer.api.client.MapKey.KEY.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }

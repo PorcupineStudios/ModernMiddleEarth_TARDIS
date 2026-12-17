@@ -146,7 +146,7 @@ public class OrcBehaviour implements CreatureBehaviour {
         }
         var level = npc.level();
         if (!level.isDay() || !level.canSeeSky(npc.blockPosition())
-                || com.porcupinestudios.lotrport.weather.Weathers.sunHidden(level, npc.getX(), npc.getZ())) {
+                || com.porcupinestudios.ringbearer.api.weather.Weathers.sunHidden(level, npc.getX(), npc.getZ())) {
             return; // thick ash hides the sun (the Darkness out of Mordor): orcs go abroad by day
         }
         boolean darkBiome = level.getBiome(npc.blockPosition()).unwrapKey()

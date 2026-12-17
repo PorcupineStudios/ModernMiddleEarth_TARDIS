@@ -157,7 +157,7 @@ public class LotrNpc extends PathfinderMob implements net.minecraft.world.entity
 
     /** The entity an NPC type spawns as: a rigged one when a rig file names the type, else the plain NPC. */
     public static EntityType<? extends LotrNpc> entityTypeFor(ResourceLocation typeId) {
-        return com.porcupinestudios.lotrport.rig.Rigs.rigged(typeId) ? LotrEntities.RIGGED.get()
+        return com.porcupinestudios.ringbearer.api.rig.Rigs.rigged(typeId) ? LotrEntities.RIGGED.get()
                 : LotrEntities.NPC.get();
     }
 

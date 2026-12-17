@@ -1,0 +1,175 @@
+package com.porcupinestudios.stormlight;
+
+import com.porcupinestudios.stormlight.block.BeadsBlock;
+import com.porcupinestudios.stormlight.block.CremLayerBlock;
+import com.porcupinestudios.stormlight.block.HangingVineBlock;
+import com.porcupinestudios.stormlight.block.RockDoublePlantBlock;
+import com.porcupinestudios.stormlight.block.RockPlantBlock;
+import com.porcupinestudios.stormlight.block.RockbudBlock;
+import com.porcupinestudios.stormlight.block.ShalebarkCrustBlock;
+import com.porcupinestudios.stormlight.block.StonegrassBlock;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Blocks, their items and the creative tab. */
+public final class SAContent {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(StormlightArchive.MOD_ID);
+    /** Items (public: creature spawn eggs register here too, so they join the creative tab). */
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(StormlightArchive.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, StormlightArchive.MOD_ID);
+
+    /**
+     * Stonegrass: tufts that grow from rock or crem and pull in near movement (renderer: later phase). Tinted by the
+     * biome's grass colour, like vanilla grass, so it suits every region; walk-through and replaceable.
+     */
+    public static final DeferredBlock<StonegrassBlock> STONEGRASS = BLOCKS.registerBlock("stonegrass", StonegrassBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ)
+                    .pushReaction(PushReaction.DESTROY));
+    /** Vinebud: a ringed stalk, a cup of leaves, and long pale tendrils; two blocks tall, on rock or crem. */
+    public static final DeferredBlock<RockDoublePlantBlock> VINEBUD = BLOCKS.registerBlock("vinebud",
+            RockDoublePlantBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak()
+                    .noCollission().noOcclusion().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(PushReaction.DESTROY));
+    /** Prickletac ("twisted spine"): a colony whose stem is the old shells each generation of buds builds upon. */
+    public static final DeferredBlock<Block> PRICKLETAC_STEM = BLOCKS.registerSimpleBlock("prickletac_stem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5f).sound(SoundType.BONE_BLOCK));
+    /** The prickletac's living tips: spiny tufts at the ends of its branches. */
+    public static final DeferredBlock<Block> PRICKLETAC_SPINES = BLOCKS.registerSimpleBlock("prickletac_spines",
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.3f).sound(SoundType.AZALEA_LEAVES)
+                    .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
+    /** A full block of fresh crem: the darkest stage, as highstorms lay it down. */
+    public static final DeferredBlock<Block> CREM = BLOCKS.registerSimpleBlock("crem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD_BRICKS));
+    /** Crem that has dried out: lighter and firmer, like mud turned to dirt. */
+    public static final DeferredBlock<Block> DRIED_CREM = BLOCKS.registerSimpleBlock("dried_crem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.PACKED_MUD));
+    /** Old crem, dried hard and pale: nearly rock, and most of the Shattered Plains' ground. */
+    public static final DeferredBlock<Block> HARDENED_CREM = BLOCKS.registerSimpleBlock("hardened_crem",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 4.2f)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+    /** One to eight layers of crem, like snow. */
+    public static final DeferredBlock<CremLayerBlock> CREM_LAYER = BLOCKS.registerBlock("crem_layer", CremLayerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.3f).sound(SoundType.MUD)
+                    .forceSolidOff().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RockbudBlock> ROCKBUD = BLOCKS.registerBlock("rockbud", RockbudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.5f).sound(SoundType.STONE)
+                    .noOcclusion().pushReaction(PushReaction.DESTROY));
+    /** Shadesmar's glass beads: also the dimension's "fluid" below the bead line. */
+    public static final DeferredBlock<BeadsBlock> BEADS = BLOCKS.registerBlock("beads", BeadsBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.2f).sound(SoundType.AMETHYST)
+                    .noCollission().noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).replaceable());
+
+    // ---- blocks with textures from free texture packs (Minetest Game, Pixel Perfection CE), recoloured for Roshar by
+    // tools/export_mod_data.py; credits in assets/stormlight_archive/credits.md
+
+    /** Building stone and natural rock, by region: Azir's red stone, the Frostlands' pale shale, Alethi masonry. */
+    public static final List<DeferredBlock<Block>> STONES = new ArrayList<>();
+    /** Shalebark: the stony, coral-like plant that crusts eastern rock, as blocks. */
+    public static final List<DeferredBlock<Block>> SHALEBARK = new ArrayList<>();
+    /** Shalebark as it grows: low crusts of stacked plates, one per colour. */
+    public static final List<DeferredBlock<ShalebarkCrustBlock>> SHALEBARK_CRUSTS = new ArrayList<>();
+    /** Small plants on bare rock: shalebark fans, Azish scrub. */
+    public static final List<DeferredBlock<RockPlantBlock>> PLANTS = new ArrayList<>();
+
+    private static DeferredBlock<Block> stone(String name, MapColor colour, float hardness) {
+        DeferredBlock<Block> b = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                .mapColor(colour).strength(hardness, 6f));
+        STONES.add(b);
+        return b;
+    }
+
+    static {
+        stone("azish_stone", MapColor.TERRACOTTA_RED, 1.5f);
+        stone("azish_stone_bricks", MapColor.TERRACOTTA_RED, 1.5f);
+        stone("azish_sandstone_bricks", MapColor.SAND, 0.8f);
+        stone("redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("cut_redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("glyph_redrock", MapColor.COLOR_ORANGE, 0.8f);
+        stone("frostland_shale", MapColor.QUARTZ, 1.2f);
+        stone("frostland_shale_bricks", MapColor.QUARTZ, 1.2f);
+        stone("alethi_stone_bricks", MapColor.STONE, 1.5f);
+        for (String c : new String[] {"ochre", "ember", "rose", "teal", "bleached"}) {
+            SHALEBARK.add(BLOCKS.registerSimpleBlock("shalebark_" + c, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_PINK).strength(1.0f).sound(SoundType.CORAL_BLOCK)
+                    .requiresCorrectToolForDrops()));
+        }
+        for (String c : new String[] {"bleached", "ochre", "rose", "ember", "teal"}) {
+            SHALEBARK_CRUSTS.add(BLOCKS.registerBlock("shalebark_crust_" + c, ShalebarkCrustBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(0.8f)
+                            .sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)));
+        }
+        for (String p : new String[] {"shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold",
+                "shalebark_fan_blue", "azish_scrub", "dead_prickletac"}) {
+            PLANTS.add(BLOCKS.registerBlock(p, RockPlantBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).instabreak().noCollission().noOcclusion()
+                    .sound(p.startsWith("shalebark") ? SoundType.CORAL_BLOCK : SoundType.GRASS)
+                    .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)));
+        }
+    }
+
+    /** Vines hanging in the chasms of the Shattered Plains. */
+    public static final DeferredBlock<HangingVineBlock> CHASMVINE = BLOCKS.registerBlock("chasmvine",
+            HangingVineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission()
+                    .noOcclusion().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY));
+    /** A lamp of gemstone spheres holding Stormlight: cool, bright light. */
+    public static final DeferredBlock<Block> SPHERE_LAMP = BLOCKS.registerSimpleBlock("sphere_lamp",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(0.3f).sound(SoundType.GLASS)
+                    .lightLevel(s -> 15));
+    /** Dark glass, as Shadesmar's obsidian looks up close. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> SHADESMAR_GLASS =
+            BLOCKS.registerBlock("shadesmar_glass", net.minecraft.world.level.block.TransparentBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).mapColor(MapColor.COLOR_BLACK).strength(0.6f));
+
+    static {
+        STONES.forEach(ITEMS::registerSimpleBlockItem);
+        SHALEBARK.forEach(ITEMS::registerSimpleBlockItem);
+        PLANTS.forEach(ITEMS::registerSimpleBlockItem);
+        SHALEBARK_CRUSTS.forEach(ITEMS::registerSimpleBlockItem);
+        ITEMS.registerSimpleBlockItem(CHASMVINE);
+        ITEMS.registerSimpleBlockItem(SPHERE_LAMP);
+        ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
+        ITEMS.registerSimpleBlockItem(STONEGRASS);
+        ITEMS.registerSimpleBlockItem(CREM);
+        ITEMS.registerSimpleBlockItem(DRIED_CREM);
+        ITEMS.registerSimpleBlockItem(HARDENED_CREM);
+        ITEMS.registerSimpleBlockItem(CREM_LAYER);
+        ITEMS.registerSimpleBlockItem(ROCKBUD);
+        ITEMS.registerSimpleBlockItem(VINEBUD);
+        ITEMS.registerSimpleBlockItem(PRICKLETAC_STEM);
+        ITEMS.registerSimpleBlockItem(PRICKLETAC_SPINES);
+        ITEMS.registerSimpleBlockItem(BEADS);
+    }
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("stormlight_archive",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.stormlight_archive"))
+                    .icon(() -> new ItemStack(STONEGRASS.get()))
+                    .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+                    .build());
+
+    private SAContent() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
+}

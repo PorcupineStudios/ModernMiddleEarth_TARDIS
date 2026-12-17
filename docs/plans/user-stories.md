@@ -181,7 +181,7 @@ LOTR's missing 1.7.10 features are already tickets: issues #14 to #72 in "Ring B
 
 | Id | Story | Done when | Size | Status | From |
 |---|---|---|---|---|---|
-| LT-91 | As a **player**, I want those creatures to spawn naturally, spiders to climb walls, dragons to fly and mûmakil to be ridden, so that they're part of the world. | Spawn lists, wall climbing, flight and riding seats. | L | Open | `rig.md` |
+| LT-91 | As a **player**, I want those creatures to spawn naturally, spiders to climb walls, dragons to fly and mûmakil to be ridden, so that they're part of the world. | Spawn lists, wall climbing, flight and riding seats. | L | Open | `api/docs/rigs.md` |
 | LT-93 | As a **player**, I want the One Ring to be found somewhere, so that it isn't only a creative item. | The ring has loot or a quest source. | S | Open | `ring-and-looks.md` |
 | LT-94 | As a **player**, I want cloak and backpack slots, so that more gear has a place. | `curios/slots/cloak.json` and a back slot exist with tagged items. | S | Open | `ring-and-looks.md` |
 

@@ -1,5 +1,7 @@
 package com.porcupinestudios.lotrport.client;
 
+import com.porcupinestudios.ringbearer.api.client.ClientWeather;
+
 import com.google.gson.JsonObject;
 import com.porcupinestudios.lotrport.season.Seasons;
 import net.minecraft.core.BlockPos;

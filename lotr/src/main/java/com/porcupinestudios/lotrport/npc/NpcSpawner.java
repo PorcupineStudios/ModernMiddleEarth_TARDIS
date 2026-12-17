@@ -138,7 +138,7 @@ public final class NpcSpawner {
         }
         NpcSpawns.Entry entry = pick(spot, random);
         if (entry.dark() && !spot.hostilesInDay() && !Monster.isDarkEnoughToSpawn(level, ground, random)
-                && !com.porcupinestudios.lotrport.weather.Weathers.sunHidden(level, ground.getX(), ground.getZ())) {
+                && !com.porcupinestudios.ringbearer.api.weather.Weathers.sunHidden(level, ground.getX(), ground.getZ())) {
             // LOTR: orcs, wargs and spiders only in the dark, unless the biome allows hostiles by day, or thick ash
             // hides the sun (the Darkness out of Mordor)
             return 0;

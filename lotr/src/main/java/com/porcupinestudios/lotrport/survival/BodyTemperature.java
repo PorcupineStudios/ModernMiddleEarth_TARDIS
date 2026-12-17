@@ -7,8 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.lotrport.LotrConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.Seasons;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -279,10 +279,10 @@ public final class BodyTemperature {
         if (sim == null || Double.isNaN(air) || air >= num("extreme_danger_below", -12)) {
             return false;
         }
-        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
+        var ws = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         long now = level.getDayTime();
-        return com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), now, ws) == 3
-                && -com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), now, ws)
+        return com.porcupinestudios.ringbearer.api.weather.WeatherSim.winterKind(sim.seed(), now, ws) == 3
+                && -com.porcupinestudios.ringbearer.api.weather.WeatherSim.hardWinter(sim.seed(), now, ws)
                         >= num("extreme_active", 0.25) * ws.extremeWinterCold;
     }
 
@@ -292,14 +292,14 @@ public final class BodyTemperature {
         if (sim == null) {
             return;
         }
-        var ws = com.porcupinestudios.lotrport.weather.WeatherSettings.get();
+        var ws = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         long now = p.serverLevel().getDayTime();
-        int kind = com.porcupinestudios.lotrport.weather.WeatherSim.winterKind(sim.seed(), now, ws);
-        double cold = -com.porcupinestudios.lotrport.weather.WeatherSim.hardWinter(sim.seed(), now, ws);
+        int kind = com.porcupinestudios.ringbearer.api.weather.WeatherSim.winterKind(sim.seed(), now, ws);
+        double cold = -com.porcupinestudios.ringbearer.api.weather.WeatherSim.hardWinter(sim.seed(), now, ws);
         if (kind < 2 || cold < 2) {
             return;
         }
-        long w = Math.round(com.porcupinestudios.lotrport.weather.WeatherSim.years(now, ws));
+        long w = Math.round(com.porcupinestudios.ringbearer.api.weather.WeatherSim.years(now, ws));
         var tag = p.getPersistentData();
         String key = LotrPort.MOD_ID + ".winter_told";
         if (tag.getLong(key) == w + 1) {

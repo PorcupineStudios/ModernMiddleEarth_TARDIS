@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "stormlight_archive:rockbud",
+    "stormlight_archive:hardened_crem",
+    "stormlight_archive:azish_stone",
+    "stormlight_archive:azish_stone_bricks",
+    "stormlight_archive:azish_sandstone_bricks",
+    "stormlight_archive:redrock",
+    "stormlight_archive:cut_redrock",
+    "stormlight_archive:glyph_redrock",
+    "stormlight_archive:frostland_shale",
+    "stormlight_archive:frostland_shale_bricks",
+    "stormlight_archive:alethi_stone_bricks",
+    "stormlight_archive:shalebark_ochre",
+    "stormlight_archive:shalebark_ember",
+    "stormlight_archive:shalebark_rose",
+    "stormlight_archive:shalebark_teal",
+    "stormlight_archive:shalebark_bleached",
+    "stormlight_archive:shalebark_crust_bleached",
+    "stormlight_archive:shalebark_crust_ochre",
+    "stormlight_archive:shalebark_crust_rose",
+    "stormlight_archive:shalebark_crust_ember",
+    "stormlight_archive:shalebark_crust_teal"
+  ]
+}

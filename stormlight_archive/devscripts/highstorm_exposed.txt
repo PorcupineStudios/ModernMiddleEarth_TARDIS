@@ -1,0 +1,23 @@
+# Out in the open as a highstorm's wall hits (weather/Highstorms): survival, no armour, on a plateau facing east.
+# The death message in the log says how long it took (aim: about 20-30 s at the wall, Aaron 2026-12-10).
+# xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/highstorm_exposed.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/time set 4000
+/execute in stormlight_archive:roshar run tp @s 10163.5 140 12015.5 -90 0
+wait 100
+/gamemode survival
+/roshar_weather highstorm send 40
+wait 100
+/say wall due now
+wait 30
+shot e1_the_wall_hits
+wait 40
+shot e2_debris
+wait 100
+shot e3_battered
+wait 600
+shot e4_after
+quit

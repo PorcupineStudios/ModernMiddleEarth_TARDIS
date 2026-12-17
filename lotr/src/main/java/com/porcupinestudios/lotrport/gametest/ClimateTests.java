@@ -2,11 +2,11 @@ package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.Seasons;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.Terrain;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.Terrain;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
 import com.porcupinestudios.lotrport.world.map.MiddleEarthMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,7 +34,7 @@ public final class ClimateTests {
     /** A low heading east: warm in its warm sector, cold behind its cold front, a little cool ahead. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void frontsBringTheirAir(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         Storm low = new Storm(Storm.CYCLONE, 0, 0, 10000, 25, 0, 0, 1, 0, 0); // heading east (+x); south is +z
         double warm = WeatherSim.frontAir(low, 4000, 5000, Math.hypot(4000, 5000), 1, s); // south-east
         double cold = WeatherSim.frontAir(low, -6000, -2000, Math.hypot(6000, 2000), 1, s); // behind, poleward
@@ -52,7 +52,7 @@ public final class ClimateTests {
     /** The seasons by latitude: the Shire's full, the far north's more, the far south's little, reversed past the equator. */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 100)
     public static void seasonsFollowLatitude(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double shire = s.seasonScale(0);
         double north = s.seasonScale(-90000);
         double harad = s.seasonScale(165000);
@@ -96,7 +96,7 @@ public final class ClimateTests {
 
     private static void report(Terrain t, Path dir) throws IOException {
         Files.createDirectories(dir);
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         MiddleEarthMap map = MiddleEarthMap.get();
         double sea = map.seaLevel();
         String[] wanted = {"forodwaith", "angmar", "misty_mountains", "lindon", "shire", "rivendell", "rohan", "gondor",
@@ -183,7 +183,7 @@ public final class ClimateTests {
 
     /** The grid cell of a land nearest its middle: {x, z, ground y}; null when the map has none of it. */
     static double[] place(Terrain t, String name) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         MiddleEarthMap map = MiddleEarthMap.get();
         double sea = map.seaLevel();
         double sx = 0;
@@ -247,7 +247,7 @@ public final class ClimateTests {
     /** Hard winters come as often as the data says, the same for the same world, coldest at midwinter. */
     @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
     public static void fellWintersComeRarely(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         long seed = 12345L;
         long year = Math.round(365.0 * DAY);
         int fell = 0;
@@ -289,7 +289,7 @@ public final class ClimateTests {
     /** The lands' own weather: Fangorn's still air, the Dead Marshes' fog, Rohan's wind; Mordor and the marshes' climate. */
     @GameTest(template = EMPTY, batch = "climate", timeoutTicks = 100)
     public static void landsHaveTheirOwnWeather(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         java.util.function.Function<String, double[]> w = path -> {
             for (var e : s.biomeWeather.entrySet()) {
                 String k = e.getKey();
@@ -314,7 +314,7 @@ public final class ClimateTests {
     @GameTest(template = EMPTY, batch = "climate_ice", timeoutTicks = 2000)
     public static void riversFreezeInHardWinters(GameTestHelper helper) {
         WeatherSim sim = WeatherTests.sim(helper);
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         double[] shire = place(sim.t, "shire");
         double[] north = place(sim.t, "forodwaith");
         helper.assertTrue(shire != null && north != null, "the Shire or Forodwaith not found");

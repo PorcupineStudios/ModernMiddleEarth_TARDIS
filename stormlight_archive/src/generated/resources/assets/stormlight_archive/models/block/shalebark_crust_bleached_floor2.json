@@ -1,0 +1,239 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "stormlight_archive:block/shalebark_shelf_bleached",
+    "edge": "stormlight_archive:block/shalebark_shelf_edge_bleached",
+    "particle": "stormlight_archive:block/shalebark_plate_bleached",
+    "band": "stormlight_archive:block/shalebark_band_bleached",
+    "end": "stormlight_archive:block/shalebark_end_bleached",
+    "plate": "stormlight_archive:block/shalebark_plate_bleached",
+    "lip": "stormlight_archive:block/shalebark_lip_bleached",
+    "under": "stormlight_archive:block/shalebark_under_bleached"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        0,
+        3
+      ],
+      "to": [
+        11.5,
+        1.5,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#lip",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#lip",
+          "uv": [
+            3,
+            0,
+            13,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#lip",
+          "uv": [
+            3,
+            0,
+            13,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        4.5
+      ],
+      "to": [
+        13,
+        1.5,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            3,
+            0,
+            13,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#lip",
+          "uv": [
+            3,
+            0,
+            13,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#lip",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#lip",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        1,
+        1
+      ],
+      "to": [
+        13.5,
+        2.5,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            2.5,
+            0,
+            7.5,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#lip",
+          "uv": [
+            8.5,
+            0,
+            13.5,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#lip",
+          "uv": [
+            7,
+            0,
+            15,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#lip",
+          "uv": [
+            1,
+            0,
+            9,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        2.5
+      ],
+      "to": [
+        15,
+        2.5,
+        7.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "north": {
+          "texture": "#lip",
+          "uv": [
+            1,
+            0,
+            9,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#lip",
+          "uv": [
+            7,
+            0,
+            15,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#lip",
+          "uv": [
+            8.5,
+            0,
+            13.5,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#lip",
+          "uv": [
+            2.5,
+            0,
+            7.5,
+            3.0
+          ]
+        }
+      }
+    }
+  ]
+}

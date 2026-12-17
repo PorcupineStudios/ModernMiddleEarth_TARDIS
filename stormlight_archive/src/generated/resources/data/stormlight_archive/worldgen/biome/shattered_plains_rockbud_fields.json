@@ -1,0 +1,51 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.3,
+  "effects": {
+    "fog_color": 11841200,
+    "sky_color": 10792124,
+    "water_color": 6194310,
+    "water_fog_color": 1321002,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 9871980,
+    "foliage_color": 9871980
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:chull",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:crem_drifts",
+      "stormlight_archive:vinebuds"
+    ],
+    []
+  ]
+}

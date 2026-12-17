@@ -1,0 +1,73 @@
+# Timing the wall on a flat strip (weather/Highstorms): a 400-block stone strip high above Roshar, open sky, nothing
+# east; an unarmoured survival player at its east end, facing east. The log's "[devscript] /say wall" line and the
+# death message give the time to die (aim: about 20-30 s at the wall, Aaron 2026-12-10).
+wait 100
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/gamerule naturalRegeneration false
+/time set 4000
+/execute in stormlight_archive:roshar run tp @s 10785.5 221 12015.5 -90 0
+wait 300
+/execute in stormlight_archive:roshar run forceload add 10380 12000 10790 12032
+wait 400
+/execute in stormlight_archive:roshar run fill 10380 220 12005 10785 220 12026 minecraft:stone
+wait 100
+/execute in stormlight_archive:roshar run tp @s 10785.5 221 12015.5 -90 0
+wait 100
+health
+/gamemode survival
+/roshar_weather highstorm send 8
+/say wall sent 8 blocks east
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+wait 40
+health
+shot s_end
+quit

@@ -64,7 +64,7 @@ Read when: you touch `ring/`, `client/RingSight`, `client/ColorGrade`, `compat/i
   scales it; reduce motion turns it off. Checked headless (`devscripts/smear_shots.txt`, `turn` step in DevScript):
   120 degrees a second no smear, 400 some, 700 a clear diagonal smear. The headless client runs at ~10 fps, so the
   feel at 60+ fps (how quickly it comes and goes) is untested.
-- Shader packs (Iris, optional, `compat/iris/IrisCompat` by reflection on Iris's public API). With a pack on, Iris
+- Shader packs (Iris, optional, ringbearer_api `client/IrisCompat` (moved there 2026-12-10, so Roshar can use it too) by reflection on Iris's public API). With a pack on, Iris
   draws the world into its own targets and composites at the end of the frame, so the pass moves from
   `RenderLevelStageEvent.AFTER_LEVEL` to a GUI layer under everything (over the finished frame; the hand gets graded
   too). Region grading is scaled by `atmosphere.shaderPackGrading` (0.5: packs grade colour themselves); the Ring's
