@@ -1,0 +1,52 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 9870504,
+    "sky_color": 7241884,
+    "water_color": 2637920,
+    "water_fog_color": 1056302,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 7895144,
+    "foliage_color": 7895144
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:storm_ridges",
+      "stormlight_archive:storm_pillars"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonebiters",
+      "stormlight_archive:storm_ports"
+    ],
+    []
+  ]
+}

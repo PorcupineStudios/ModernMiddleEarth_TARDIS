@@ -8,7 +8,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   region, alignment >= 0 with the waypoint's faction, no mob attacking you, and the wait over
   (`fast_travel/settings.json`: 180-1800 s by distance). `/lotr_travel`, `/lotr_waypoints`; admin
   `/lotr waypoint unlock|ready|info`.
-- Map screen (rebuilt 2026-11-04 to match LOTR's `LOTRGuiMap`): key M opens it (`client/MapScreen`). Fullscreen by
+- Map screen (rebuilt 2026-11-04 to match LOTR's `LOTRGuiMap`): key M opens it (`client/MapScreen`); since 2026-12-04 M is the shared API's map key (`ringbearer_api` `client/MapKey`), which opens the map of where the player is: this one in Middle-earth and wherever no other world's map fits (`shared/SharedApiHooks` registers it as a `MapProvider`), Roshar's on Roshar. Fullscreen by
   default, widget for a framed window (30 px border); zoom powers -3..4 eased over 6 ticks; drag or WASD/arrows to
   pan; LOTR's 105 map labels (`assets/lotr_port/map/labels.json`, read by `converter/classfile.py` from the constants
   in LOTR's label class, lang `map_label.lotr_port.<id>` or the biome name) fading over their zoom range; widgets for

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "stormlight_archive:block/vinebud_bottom"
+    },
+    "half=upper": {
+      "model": "stormlight_archive:block/vinebud_top"
+    }
+  }
+}

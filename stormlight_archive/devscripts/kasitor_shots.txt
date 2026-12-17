@@ -1,0 +1,19 @@
+# Kasitor (docs/plans/roshar-regions/iri.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -54989 200 -11648
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 1000
+/weather clear
+wait 900
+/execute positioned -54900 100 -11560 positioned over world_surface run tp @s ~ ~45 ~ 135 25
+wait 400
+shot pass2_kasitor
+/execute positioned -54990 100 -11640 positioned over world_surface run tp @s ~ ~20 ~ 135 20
+wait 300
+shot pass2_kasitor_bay
+/execute positioned -54960 100 -11640 positioned over world_surface run tp @s ~ ~3 ~ 100 5
+wait 300
+shot pass2_kasitor_street
+quit

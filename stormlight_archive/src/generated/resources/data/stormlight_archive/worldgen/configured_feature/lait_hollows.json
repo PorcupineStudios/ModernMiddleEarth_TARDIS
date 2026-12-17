@@ -1,0 +1,60 @@
+{
+  "type": "stormlight_archive:lait_hollow",
+  "config": {
+    "rock": {
+      "Name": "stormlight_archive:frostland_shale"
+    },
+    "rime": {
+      "Name": "stormlight_archive:rimefrost",
+      "Properties": {
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false",
+        "waterlogged": "false"
+      }
+    },
+    "plants": [
+      {
+        "Name": "stormlight_archive:shalebark_fan_rose"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_gold"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_blue"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_ember"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "stormlight_archive:stonegrass"
+      },
+      {
+        "Name": "stormlight_archive:stonegrass"
+      },
+      {
+        "Name": "stormlight_archive:stonegrass"
+      }
+    ],
+    "hut": {
+      "Name": "stormlight_archive:frostland_shale_bricks"
+    },
+    "roof": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "hamlet_one_in": 3
+  }
+}

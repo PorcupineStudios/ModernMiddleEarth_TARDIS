@@ -62,3 +62,11 @@ type = "required"
 versionRange = "[9.5.1,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Optional: sails read the Ring Bearer API's wind (the LOTR port's weather) when it's installed.
+[[dependencies.${mod_id}]]
+modId = "ringbearer_api"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"

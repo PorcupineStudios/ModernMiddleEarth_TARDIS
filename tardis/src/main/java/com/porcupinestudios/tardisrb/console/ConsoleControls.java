@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -79,14 +80,26 @@ public final class ConsoleControls {
     /** Actions with no slot number. */
     public static final List<String> ACTIONS = List.of("screen", "relative", "land", "save", "memory", "facing",
             "destination", "random", "jump", "handbrake", "door", "none", "time_from", "time_unit", "fast_return",
-            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
+            "schema_prev", "schema_next", "add_room", "schema_info", "phase_key", "phase", "thrusters", "pilot", "safe_travel",
+            "chameleon", "chameleon_set", "chameleon_home", "x", "y", "z", "x_up", "x_down", "y_up", "y_down",
             "z_up", "z_down", "step", "reset", "hop");
     /** What gauges can show ({@link #values}). */
     public static final List<String> VALUES = List.of("charge", "rooms");
 
     /** An action name data may use: one of {@link #ACTIONS} or a coordinate slot ({@code x0}, {@code z3}, {@code y1}). */
     public static boolean isAction(String action) {
-        return ACTIONS.contains(action) || slot(action) >= 0 || timeDigit(action) >= 0;
+        return ACTIONS.contains(action) || slot(action) >= 0 || timeDigit(action) >= 0 || isRole(action);
+    }
+
+    /** Prefix of a flight-check action ({@code role_drift}, {@code role_regulator_alpha}). */
+    public static final String ROLE = "role_";
+
+    /**
+     * A flight-check control: it answers a step of another flight's checklist (compat/cyberman: The Cyberman Mod's
+     * drift, vector, stabiliser and regulator checks) and does nothing of its own.
+     */
+    public static boolean isRole(String action) {
+        return action.startsWith(ROLE) && action.length() > ROLE.length();
     }
 
     /** The digit a target-time action sets ({@code time0} is the first, highest digit), or -1. */
@@ -220,6 +233,58 @@ public final class ConsoleControls {
     private ConsoleControls() {}
 
     /**
+     * Another TARDIS that our console can drive (compat/cyberman: The Cyberman Mod's flight, Kayla 2026-12-11). A route
+     * that answers takes the click; otherwise the console does what it always does.
+     */
+    @FunctionalInterface
+    public interface Route {
+        Optional<Component> use(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+                ResourceLocation control, String action, Optional<ServerPlayer> player);
+    }
+
+    private static final List<Route> ROUTES = new CopyOnWriteArrayList<>();
+
+    public static void addRoute(Route route) {
+        ROUTES.add(route);
+    }
+
+    /**
+     * Told after the console did one of its own actions (not a routed one), so another TARDIS can follow where the
+     * controls aim (compat/cyberman: The Cyberman Mod's destination follows our coordinate, dimension and facing
+     * controls). Listeners must be cheap and must not load or generate terrain.
+     */
+    @FunctionalInterface
+    public interface CourseListener {
+        void changed(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+                Optional<ServerPlayer> player);
+    }
+
+    private static final List<CourseListener> COURSE_LISTENERS = new CopyOnWriteArrayList<>();
+
+    public static void addCourseListener(CourseListener listener) {
+        COURSE_LISTENERS.add(listener);
+    }
+
+    /**
+     * Changes the monitor's lines for another TARDIS (compat/cyberman: their flight state, a destination typed on
+     * their monitor). {@code lines} is the station's readout for {@code side}; a part may change or add lines.
+     */
+    @FunctionalInterface
+    public interface ReadoutPart {
+        void lines(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console, int side,
+                List<String> lines);
+    }
+
+    private static final List<ReadoutPart> READOUT_PARTS = new CopyOnWriteArrayList<>();
+
+    public static void addReadoutPart(ReadoutPart part) {
+        READOUT_PARTS.add(part);
+    }
+
+    /** Where the controls aim a take-off: the dimension, the spot, and the facing if one is set. */
+    public record Aim(ResourceKey<net.minecraft.world.level.Level> dimension, BlockPos pos, Optional<Direction> facing) {}
+
+    /**
      * The controls on a console at this position: those of its TARDIS whose requirements hold, in id order. A control
      * a station places (any tier) stands only where its station's current tier puts it, as that socket's kind in the
      * panel's interior style; other controls stand where their own file says (the monitor, a pack's extras).
@@ -277,7 +342,8 @@ public final class ConsoleControls {
             return Optional.empty();
         }
         Optional<TardisRecord> tardis = Interiors.at(level, pos);
-        if (tardis.isEmpty() || !tardis.get().isCrew(player.getUUID())) {
+        if (tardis.isEmpty() || !com.porcupinestudios.tardisrb.core.Crew.allowed(player.server, tardis.get(), player,
+                com.porcupinestudios.tardisrb.core.Crew.CONTROLS)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.console.dead", "The console stays dark"));
         }
         // the controls are within the console's radius of its block
@@ -310,6 +376,42 @@ public final class ConsoleControls {
         int step = steps.isEmpty() ? 1 : steps.get(Math.floorMod(console.step(), steps.size()));
         int dir = player.map(p -> p.isShiftKeyDown() ? -1 : 1).orElse(1);
         String action = control.action(click);
+        ResourceLocation controlId = ResourceLocation.tryParse(control.id());
+        for (Route route : ROUTES) {
+            Optional<Component> routed;
+            try {
+                routed = controlId == null ? Optional.empty()
+                        : route.use(server, tardis, console, controlId, action, player);
+            } catch (RuntimeException | LinkageError e) {
+                // another mod's TARDIS failing must not throw out of a click (it would kick the player)
+                com.porcupinestudios.tardisrb.TardisRB.LOG.error("Console route failed for {}", control.id(), e);
+                return Component.translatableWithFallback("tardis_rb.console.route_failed",
+                        "That control didn't respond (see the server log)");
+            }
+            if (routed.isPresent()) {
+                return routed.get();
+            }
+        }
+        Component said = own(server, tardis, console, control, click, action, step, dir, player);
+        for (CourseListener listener : COURSE_LISTENERS) {
+            try {
+                listener.changed(server, tardis, console, player);
+            } catch (RuntimeException | LinkageError e) {
+                // another mod's TARDIS failing to follow must never break our console
+                com.porcupinestudios.tardisrb.TardisRB.LOG.warn("Console course listener failed", e);
+            }
+        }
+        return said;
+    }
+
+    /** The console's own job for one click (no route took it). */
+    private static Component own(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            ConsoleBlockEntity.Shown control, String click, String action, int step, int dir,
+            Optional<ServerPlayer> player) {
+        List<Integer> steps = TardisContent.tuning().console().steps();
+        if (isRole(action)) {
+            return Component.translatableWithFallback("tardis_rb.console.no_check", "No flight check is waiting");
+        }
         int slot = slot(action);
         if (slot >= 0) {
             return turnSlot(console, action.charAt(0), slot, dir);
@@ -406,6 +508,9 @@ public final class ConsoleControls {
                 Repairs.Outcome added = Rooms.add(server, tardis, room.get(), player);
                 return added.problem().orElse(Component.translatableWithFallback("tardis_rb.console.room_added",
                         "%s added", roomName(room.get())));
+            }
+            case "chameleon", "chameleon_set", "chameleon_home" -> {
+                return Chameleon.use(server, tardis, console, action, dir, player);
             }
             case "phase_key" -> {
                 console.setState("phase_key", console.state("phase_key") == 0 ? 1 : 0);
@@ -604,6 +709,45 @@ public final class ConsoleControls {
         return new Flight.Outcome(Optional.empty(), Optional.empty());
     }
 
+    /**
+     * Where a take-off from this console would go, by the same rules as {@link #takeOff} (picked destination, course,
+     * land on ground, facing), without flying. Empty when the TARDIS isn't standing anywhere.
+     */
+    public static Optional<Aim> aim(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            Optional<ServerPlayer> player) {
+        return aim(server, tardis, console, player, true);
+    }
+
+    /**
+     * As {@link #aim(MinecraftServer, TardisRecord, ConsoleBlockEntity, Optional)}; with {@code loadTerrain} false the
+     * land-on-ground switch only finds the ground where the target's chunk is already loaded (else it keeps the
+     * controls' Y), so following the controls never loads or generates far terrain.
+     */
+    public static Optional<Aim> aim(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console,
+            Optional<ServerPlayer> player, boolean loadTerrain) {
+        if (tardis.location().isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Direction> facing = console.hasState("facing")
+                ? Optional.of(Direction.from2DDataValue(console.state("facing"))) : Optional.empty();
+        if (console.state("fast_return") != 0 && lastSpot(tardis).isPresent()) {
+            return Optional.of(new Aim(lastSpot(tardis).get().dimension(), lastSpot(tardis).get().pos(), facing));
+        }
+        BlockPos target = target(console, tardis.location().get().pos());
+        List<ResourceLocation> open = Destinations.open(server, tardis, player);
+        Optional<Destination> dest = open.isEmpty() ? Optional.empty()
+                : TardisContent.destination(open.get(Math.floorMod(console.destination(), open.size())));
+        ResourceKey<net.minecraft.world.level.Level> dim = dest.map(Destination::dimension)
+                .orElse(tardis.location().get().dimension());
+        ServerLevel level = server.getLevel(dim);
+        if (console.state("land") != 0 && level != null
+                && (loadTerrain || level.hasChunk(target.getX() >> 4, target.getZ() >> 4))) {
+            target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    target.getX(), target.getZ()), target.getZ());
+        }
+        return Optional.of(new Aim(dim, target, facing));
+    }
+
     /** Flies back to {@code spot}: a hop in the same dimension, else a jump through an open destination there. */
     private static Flight.Outcome goBack(MinecraftServer server, TardisRecord tardis, GlobalPos spot,
             ConsoleBlockEntity console, Optional<ServerPlayer> player) {
@@ -756,7 +900,7 @@ public final class ConsoleControls {
                                 ? "flown, " + FreeFlight.height(server, tardis) + " up"
                         : FreeFlight.thrusters(tardis) ? "hovering, " + FreeFlight.height(server, tardis) + " up"
                         : "loose (physics object)"));
-                out.add("Phase key\t" + (console.state("phase_key") != 0 ? "ON" : "off"));
+                out.add("Disguise\t" + Chameleon.readout(server, tardis, console));
                 out.add("Thrusters\t" + (FreeFlight.thrusters(tardis) ? "ON" : "off"));
                 out.add("Facing\t" + (console.hasState("facing")
                         ? Direction.from2DDataValue(console.state("facing")).getName() : "as before"));
@@ -788,6 +932,13 @@ public final class ConsoleControls {
                 out.add("Stage\t" + tardis.stage().map(ResourceLocation::getPath).orElse("-"));
             }
         }
+        for (ReadoutPart part : READOUT_PARTS) {
+            try {
+                part.lines(server, tardis, console, side, out);
+            } catch (RuntimeException | LinkageError e) {
+                com.porcupinestudios.tardisrb.TardisRB.LOG.warn("Console readout part failed", e);
+            }
+        }
         return out;
     }
 
@@ -803,7 +954,7 @@ public final class ConsoleControls {
         return Map.of("charge", cap <= 0 ? 0F : Math.min(1F, (float) tardis.charge() / cap),
                 "rooms", rooms <= 0 ? 0F : Math.min(1F, (float) tardis.roomCount() / rooms),
                 // 1 when the console room has its own ceiling and girders, so the console leaves out its arches
-                "no_shell", TardisContent.tuning().interior().consoleShell() ? 0F : 1F,
+                "no_shell", com.porcupinestudios.tardisrb.interior.Interiors.consoleShell(tardis) ? 0F : 1F,
                 // the console's machinery spins up and its valve glows brighter while the TARDIS flies
                 "flight", Vortex.inVortex(tardis)
                         || FreeFlight.isLoose(tardis) ? 1F : 0F);

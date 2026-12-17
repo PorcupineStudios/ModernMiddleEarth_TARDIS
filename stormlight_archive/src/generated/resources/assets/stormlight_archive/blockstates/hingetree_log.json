@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "stormlight_archive:block/hingetree_log"
+    },
+    "axis=z": {
+      "model": "stormlight_archive:block/hingetree_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "stormlight_archive:block/hingetree_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

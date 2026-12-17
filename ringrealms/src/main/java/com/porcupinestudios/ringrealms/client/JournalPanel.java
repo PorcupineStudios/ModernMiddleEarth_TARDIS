@@ -21,8 +21,8 @@ public final class JournalPanel {
      */
     public static int render(GuiGraphics g, Font font, int x, int y, int w, int h, List<JournalLine> journal,
             int scroll) {
-        g.drawString(font, Component.translatable("ringrealms.journal.title"), x, y, 0xFFE0C080, false);
-        int top = y + 12;
+        // the page's own header names it: no second title here
+        int top = y;
         if (journal.isEmpty()) {
             g.drawString(font, Component.translatable("ringrealms.journal.empty").withStyle(ChatFormatting.GRAY),
                     x, top, 0xFFA0A0A0, false);

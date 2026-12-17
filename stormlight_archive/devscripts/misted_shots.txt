@@ -1,0 +1,20 @@
+# The Misted Mountains (docs/plans/roshar-regions/misted.md): misty peaks; foothills where Shin soil meets rock.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -56589 230 2240
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~4 ~ 40 15
+wait 400
+shot misted_peaks
+/tp @s -58957 200 2368
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot misted_foothills
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot misted_foothills_back
+quit

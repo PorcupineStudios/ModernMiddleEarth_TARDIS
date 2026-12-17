@@ -1,0 +1,20 @@
+# The Horneater Peaks (docs/plans/roshar-regions/horneater.md): the slate heights with their emerald pools; foothills.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -10668 230 6304
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~8 ~ 40 25
+wait 400
+shot horneater_peaks
+/execute at @s run tp @s ~ ~ ~ 220 25
+wait 200
+shot horneater_peaks_back
+/tp @s -7596 200 6048
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 40 15
+wait 400
+shot horneater_foothills
+quit

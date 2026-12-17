@@ -1,0 +1,16 @@
+# Shadesmar's red mineral-tipped trees (docs/plans/roshar-regions/shadesmar.md), placed by command on the obsidian.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/execute in stormlight_archive:shadesmar run tp @s -7859 140 7876
+/gamemode spectator
+wait 400
+/execute at @s positioned over world_surface run place feature stormlight_archive:mineral_trees ~6 ~ ~-6
+/execute at @s positioned over world_surface run place feature stormlight_archive:mineral_trees ~12 ~ ~-1
+/execute at @s positioned over world_surface run place feature stormlight_archive:mineral_trees ~9 ~ ~-11
+/execute at @s positioned over world_surface run place feature stormlight_archive:mineral_trees ~16 ~ ~-8
+wait 60
+/execute at @s positioned over world_surface run tp @s ~-4 ~5 ~4 -135 12
+wait 200
+shot sm_mineral_trees
+quit

@@ -47,7 +47,12 @@
     "min_mood": 40,
     "min_food_days": 2,
     "needs_bed": true,
-    "max_population": 0
+    "max_population": 0,
+    "decide_days": 0.5,
+    "max_waiting": 3,
+    "home_near": 3000,
+    "home_half": 15000,
+    "home_floor": 0.03
   },
   "work": {
     "skill_max": 20,
@@ -94,6 +99,14 @@
     "happy_speed": 1.15,
     "seat_search": 12,
     "chat_radius": 16,
-    "feast_every_days": 7
+    "feast_every_days": 7,
+    "max_speakers": 2
+  },
+  "climate": {
+    "shelter_temp": 16,
+    "shelter_pull": 0.6,
+    "comfortable": 1.1,
+    "per_degree": 0.05,
+    "worst": 0.4
   }
 }

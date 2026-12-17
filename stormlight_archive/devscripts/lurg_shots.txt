@@ -1,0 +1,18 @@
+# Lurg cocoons on the lee (west) face of a rock in Alethkar (docs/plans/roshar-regions/alethkar.md), close up.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 1608 200 1608
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run fill ~3 ~ ~-2 ~5 ~2 ~2 minecraft:stone
+/execute at @s positioned over world_surface run place feature stormlight_archive:lurg_cocoons ~4 ~ ~
+/execute at @s positioned over world_surface run place feature stormlight_archive:lurg_cocoons ~4 ~ ~1
+/execute at @s positioned over world_surface run place feature stormlight_archive:lurg_cocoons ~4 ~ ~-1
+wait 40
+/execute at @s positioned over world_surface run tp @s ~-1 ~1 ~0.5 -90 10
+wait 200
+shot lurg_cocoons
+quit

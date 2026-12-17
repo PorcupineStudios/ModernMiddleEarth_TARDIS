@@ -1,0 +1,83 @@
+package com.porcupinestudios.stormlight.entity;
+
+import com.porcupinestudios.stormlight.SAContent;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Creatures: their types, attributes, where they may spawn, spawn eggs. Which biomes: the biome JSON's spawners. */
+public final class SAEntities {
+    private static final DeferredRegister<EntityType<?>> TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, StormlightArchive.MOD_ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Chull>> CHULL = TYPES.register("chull",
+            () -> EntityType.Builder.of(Chull::new, MobCategory.CREATURE).sized(1.7f, 1.6f).eyeHeight(1.0f)
+                    .clientTrackingRange(10).build("chull"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Cremling>> CREMLING = TYPES.register("cremling",
+            () -> EntityType.Builder.of(Cremling::new, MobCategory.AMBIENT).sized(0.35f, 0.2f).eyeHeight(0.12f)
+                    .clientTrackingRange(6).build("cremling"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Lurg>> LURG = TYPES.register("lurg",
+            () -> EntityType.Builder.of(Lurg::new, MobCategory.CREATURE).sized(0.4f, 0.25f).eyeHeight(0.2f)
+                    .clientTrackingRange(8).build("lurg"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
+            () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
+                    .clientTrackingRange(8).build("marat_disc"));
+    /** Debris on a highstorm's wind (weather/Highstorms). */
+    public static final DeferredHolder<EntityType<?>, EntityType<StormDebris>> STORM_DEBRIS = TYPES.register(
+            "storm_debris", () -> EntityType.Builder.<StormDebris>of(StormDebris::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(6).updateInterval(5).noSave().build("storm_debris"));
+    public static final DeferredItem<Item> CHULL_SPAWN_EGG = SAContent.ITEMS.register("chull_spawn_egg",
+            () -> new DeferredSpawnEggItem(CHULL, 0x5C4A42, 0xB8A48C, new Item.Properties()));
+
+    public static final DeferredItem<Item> CREMLING_SPAWN_EGG = SAContent.ITEMS.register("cremling_spawn_egg",
+            () -> new DeferredSpawnEggItem(CREMLING, 0x6E3634, 0xC48070, new Item.Properties()));
+
+    public static final DeferredItem<Item> LURG_SPAWN_EGG = SAContent.ITEMS.register("lurg_spawn_egg",
+            () -> new DeferredSpawnEggItem(LURG, 0x5A5434, 0x6E8A4A, new Item.Properties()));
+
+    public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
+            () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
+
+    /** A shed chull shell, left behind by each molt. */
+    public static final DeferredItem<Item> CHULL_MOLT = SAContent.ITEMS.register("chull_molt",
+            () -> new Item(new Item.Properties()));
+    /**
+     * Raw gemhearts ({@code growth.gemhearts} in creature/chull.json). Chulls only ever carry the two smallest, however
+     * old: the big ones are for greatshells such as chasmfiends, later.
+     */
+    public static final DeferredItem<Item> TINY_GEMHEART = SAContent.ITEMS.register("tiny_gemheart",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> SMALL_GEMHEART = SAContent.ITEMS.register("small_gemheart",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+    private SAEntities() {
+    }
+
+    public static void register(IEventBus modBus) {
+        TYPES.register(modBus);
+        SASounds.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CHULL.get(), Chull.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CREMLING.get(), Cremling.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LURG.get(), Lurg.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CREMLING.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Cremling::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(LURG.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Lurg::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+    }
+}

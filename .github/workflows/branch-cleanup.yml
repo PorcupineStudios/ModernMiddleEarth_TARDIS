@@ -1,0 +1,59 @@
+name: Branch cleanup
+
+# Deletes branches whose every commit is already in main (merged work), so the branch list only shows work in
+# progress. Never touches main, ci-screenshots (CI's screenshot branch), archive/* or a branch with an open pull
+# request; a branch with a commit in the last two hours is left for the next run (a session may still be pushing to it).
+# Runs when this file changes on main (the first cleanup), every Monday, and by hand from the Actions tab
+# ("Run workflow"; tick "dry run" to only list what would go).
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/branch-cleanup.yml']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list the branches that would be deleted'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          open=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '.[].head.ref')
+          cutoff=$(date -d '2 hours ago' +%s)
+          deleted=0
+          for ref in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin); do
+            case "$ref" in
+              HEAD|main|ci-screenshots|archive/*) continue ;;
+            esac
+            if echo "$open" | grep -qxF "$ref"; then echo "keep (open PR): $ref"; continue; fi
+            if ! git merge-base --is-ancestor "origin/$ref" origin/main; then continue; fi
+            if [ "$(git log -1 --format=%ct "origin/$ref")" -gt "$cutoff" ]; then echo "keep (commit in the last two hours): $ref"; continue; fi
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete: $ref"
+            else
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${ref}" && echo "deleted: $ref"
+            fi
+            deleted=$((deleted + 1))
+          done
+          echo "merged branches: $deleted"

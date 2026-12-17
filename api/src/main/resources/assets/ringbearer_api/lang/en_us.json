@@ -66,5 +66,8 @@
   "gui.ringbearer_api.quality.preset.high": "High",
   "gui.ringbearer_api.quality.preset.high.desc": "For good graphics cards (6 GB+): longer view, far Distant Horizons terrain, shaders on if you chose a shader pack.",
   "gui.ringbearer_api.quality.preset.ultra": "Ultra",
-  "gui.ringbearer_api.quality.preset.ultra.desc": "For high-end computers (10 GB+ video memory, 10 GB+ for Minecraft): Distant Horizons to the horizon at its best quality, shaders on, everything at full."
+  "gui.ringbearer_api.quality.preset.ultra.desc": "For high-end computers (10 GB+ video memory, 10 GB+ for Minecraft): Distant Horizons to the horizon at its best quality, shaders on, everything at full.",
+  "key.ringbearer_api.map": "Open the map",
+  "key.categories.ringbearer_api": "Ring Bearer",
+  "message.ringbearer_api.no_map": "There is no map of this place"
 }

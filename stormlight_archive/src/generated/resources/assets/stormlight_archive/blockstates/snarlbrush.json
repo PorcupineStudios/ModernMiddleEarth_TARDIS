@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "wet=false": {
+      "model": "stormlight_archive:block/snarlbrush"
+    },
+    "wet=true": {
+      "model": "stormlight_archive:block/snarlbrush_wet"
+    }
+  }
+}

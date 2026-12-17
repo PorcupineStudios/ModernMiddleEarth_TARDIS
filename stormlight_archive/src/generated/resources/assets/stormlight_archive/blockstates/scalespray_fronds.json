@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "folded=false": {
+      "model": "stormlight_archive:block/scalespray_fronds"
+    },
+    "folded=true": {
+      "model": "stormlight_archive:block/scalespray_fronds_folded"
+    }
+  }
+}

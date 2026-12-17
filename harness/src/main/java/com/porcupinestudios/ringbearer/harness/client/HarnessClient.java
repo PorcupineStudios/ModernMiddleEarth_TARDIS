@@ -28,7 +28,10 @@ public final class HarnessClient {
             e.registerLayerDefinition(WagonWheelModel.LAYER, WagonWheelModel::create);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
-                e.registerBlockEntityRenderer(HarnessMod.WAGON_WHEEL_BE.get(), WagonWheelRenderer::new));
+                {
+                    e.registerBlockEntityRenderer(HarnessMod.WAGON_WHEEL_BE.get(), WagonWheelRenderer::new);
+                    e.registerBlockEntityRenderer(HarnessMod.SAIL_BE.get(), SailRenderer::new);
+                });
         modBus.addListener(HarnessClient::addLayers);
         modBus.addListener(PartPoses::onProcess);
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(new HarnessFits()));

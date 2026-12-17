@@ -106,6 +106,9 @@ public final class Unlocks {
      */
     public static Result check(MinecraftServer server, TardisRecord tardis, ResourceLocation featureId,
             Optional<ServerPlayer> player) {
+        if (Overrides.free(player) && TardisContent.feature(featureId).isPresent()) {
+            return Result.yes();                                                // operators and commands
+        }
         int generation = TardisContent.get().generation();
         String key = tardis.id() + "|" + featureId;
         if (player.isEmpty()) {

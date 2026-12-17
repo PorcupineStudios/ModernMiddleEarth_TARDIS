@@ -1,0 +1,11 @@
+{
+  "kind": "dial",
+  "actions": {
+    "knob": "role_stabiliser"
+  },
+  "notch": 45,
+  "requirements": {
+    "type": "tardis_rb:research",
+    "research": "tardis_rb:dematerialised_flight"
+  }
+}

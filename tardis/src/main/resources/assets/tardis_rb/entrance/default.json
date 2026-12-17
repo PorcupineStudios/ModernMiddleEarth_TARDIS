@@ -1,0 +1,17 @@
+{
+  "_comment": "Sizes in pixels (16 to a block). The frame is built round the door's leaves by DoorSurround.",
+  "casing": "tardis_rb:block/entrance/casing",
+  "reveal": "tardis_rb:block/entrance/reveal",
+  "jamb_width": 3.5,
+  "jamb_depth": 1.5,
+  "overlap": 0.5,
+  "head_height": 3.0,
+  "head_depth": 2.0,
+  "head_overhang": 1.0,
+  "cornice_height": 1.0,
+  "cornice_depth": 2.5,
+  "cornice_overhang": 1.5,
+  "plinth_height": 3.0,
+  "plinth_depth": 2.0,
+  "plinth_overhang": 0.5
+}

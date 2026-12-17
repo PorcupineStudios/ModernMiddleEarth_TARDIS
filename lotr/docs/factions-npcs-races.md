@@ -98,7 +98,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   spiders, char/) come from `npcs.py CODE_SKINS` and `warg_type`.
 - Not yet: female NPCs, LOTR's trader outfits. `/lotr npc spawn|types|people` for testing.
 - Big creatures on procedural rigs (2026-11-16: IK legs on the real ground, body tilt, hitbox parts; spiders first):
-  **read `lotr/docs/rig.md`** before touching `rig/`, `RiggedNpc` or `data/<ns>/rig/`.
+  **read `api/docs/rigs.md`** before touching `rig/`, `RiggedNpc` or `data/<ns>/rig/`.
 
 ## Player races
 - Races are `data/<ns>/player_race/<id>.json` (`player/Races.Def`: scale, attributes, `model` = an `NpcModels` body,

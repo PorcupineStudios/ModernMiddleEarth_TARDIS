@@ -1,0 +1,11 @@
+{
+  "type": "stormlight_archive:faced_crust",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:lurg_cocoon"
+    },
+    "side": "west",
+    "spread": 5,
+    "tries": 10
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "stormlight_archive:lee_tree",
+  "config": {
+    "trunk": {
+      "Name": "stormlight_archive:stumpweight_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": {
+      "Name": "stormlight_archive:stumpweight_leaves",
+      "Properties": {
+        "persistent": "true",
+        "distance": "7",
+        "waterlogged": "false"
+      }
+    },
+    "min_height": 2,
+    "max_height": 3,
+    "knob_chance": 0.35
+  }
+}

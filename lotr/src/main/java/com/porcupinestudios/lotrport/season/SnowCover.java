@@ -1,8 +1,8 @@
 package com.porcupinestudios.lotrport.season;
 
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -55,7 +55,7 @@ public final class SnowCover {
         COUNTS[2].incrementAndGet();
         var snap = sim.snapshot();
         double rate = snap.t().sample(snap.rain(), top.getX() + 0.5, top.getZ() + 0.5);
-        double hours = 16.0 * 256 * WeatherSettings.get().secondsPerTick / 3600; // between picks of a column
+        double hours = 16.0 * 256 * com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().secondsPerTick / 3600; // between picks of a column
         int n = round(rate * hours * Seasons.num("snow_layers_per_mm", 0.4), level.random);
         if (n > 0) {
             COUNTS[3].addAndGet(lay(level, top, n, (int) Seasons.num("snow_max_layers", 24)));

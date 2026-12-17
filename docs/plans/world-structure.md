@@ -5,7 +5,8 @@ travelled to. but that messes things up because now theres no way for the mod to
 or middle earth. so we need a better structure to base our maps off of."
 
 Status: Aaron chose Option A on 2026-12-08. Built for the API, LOTR and the TARDIS (steps 1-3 below, with per-world
-sleep and the nether portal return); Stormlight's Roshar follows on its branch. Not built yet: per-world clocks (every
+sleep and the nether portal return), PR #241; Roshar and Shadesmar the same way on the Stormlight branch (start world
+priority: Middle-earth 10, Roshar 0, so Middle-earth is the default when both are installed). Not built yet: per-world clocks (every
 dimension still shares one clock, which runs on the start world's days, as before) and per-world vanilla weather.
 
 ## 1. How it works today (checked in the code, `main` and the Stormlight branches)

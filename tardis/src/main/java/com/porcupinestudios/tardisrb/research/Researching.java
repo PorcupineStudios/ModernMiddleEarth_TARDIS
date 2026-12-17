@@ -98,6 +98,9 @@ public final class Researching {
             return Optional.of(Component.translatableWithFallback("tardis_rb.research.busy",
                     "Other research is under way"));
         }
+        if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
+            return Optional.empty();                                             // operators and commands
+        }
         for (ResourceLocation parent : r.parents()) {
             if (!tardis.research().contains(parent)) {
                 return Optional.of(Component.translatableWithFallback("tardis_rb.research.parent",

@@ -1,0 +1,12 @@
+# Kharbranth: the Veil's balconies (docs/plans/roshar-regions/kharbranth.md).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -18874 200 22600
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+wait 1200
+/tp @s -18862 97 22588 150 -12
+wait 300
+shot pass2_kharbranth_veil
+quit

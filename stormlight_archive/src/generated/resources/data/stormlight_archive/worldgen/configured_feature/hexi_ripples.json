@@ -1,0 +1,11 @@
+{
+  "type": "stormlight_archive:ripple_field",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:hexi_ripple"
+    },
+    "biome": "stormlight_archive:hexi_highlands",
+    "spacing": 2,
+    "gap_chance": 0.2
+  }
+}

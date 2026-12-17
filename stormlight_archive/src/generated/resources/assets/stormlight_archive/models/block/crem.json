@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "stormlight_archive:block/crem_top",
+    "side": "stormlight_archive:block/crem"
+  }
+}

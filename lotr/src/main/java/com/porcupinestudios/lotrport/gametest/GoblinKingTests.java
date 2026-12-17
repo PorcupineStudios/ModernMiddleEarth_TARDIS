@@ -5,7 +5,7 @@ import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.npc.NpcData;
 import com.porcupinestudios.lotrport.npc.RiggedNpc;
 import com.porcupinestudios.lotrport.npc.behaviour.ThroneBehaviour;
-import com.porcupinestudios.lotrport.rig.Rigs;
+import com.porcupinestudios.ringbearer.api.rig.Rigs;
 import com.porcupinestudios.lotrport.world.delve.DelveFeature;
 import com.porcupinestudios.lotrport.world.delve.GoblinRules;
 import com.porcupinestudios.lotrport.world.delve.ThroneKings;

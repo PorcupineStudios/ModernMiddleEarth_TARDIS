@@ -1,0 +1,20 @@
+# Jah Keved (docs/plans/roshar-regions/jahkeved.md): jella trees, markels, rose-cream veden marble in the andesite.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -19917 200 10112
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot jah_keved
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot jah_keved_back
+/tp @s -19917 200 10900
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot jah_keved_high
+quit

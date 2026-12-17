@@ -14,7 +14,7 @@ Plan and reasons: `docs/plans/goblin-king-fight.md` (repo root). The first boss 
 - `BossFight.forceAttack(name)`, `wave()`, `setPhase(n)` for scripts.
 
 ## Data: `data/<ns>/boss_fights/<name>.json` (reload listener)
-`BossFightDef` documents every field. Attacks name a rig action (`lotr/docs/rig.md`) and land at `hit_tick`; their
+`BossFightDef` documents every field. Attacks name a rig action (`api/docs/rigs.md`) and land at `hit_tick`; their
 `hit.shape` is `arc` (sweep), `ring` (slam: a ring spreading over the floor), `line` (thrust), `grab`, `roar` (calls a
 wave, slows). `jump_dodges`: anyone off the ground and 0.4 above the floor when it passes is missed. `exposed`: hitting
 him after it lands staggers him. `chains`: in a phase with `chain` he can go straight into another.

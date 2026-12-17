@@ -1,0 +1,15 @@
+# Steen (docs/plans/roshar-regions/steen.md): a pale chalky coast with stormwater cracks, breachtree groves and herbs.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/tp @s -64700 200 16000
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 20
+wait 400
+shot steen
+/execute at @s run tp @s ~ ~ ~ 300 30
+wait 200
+shot steen_back
+quit

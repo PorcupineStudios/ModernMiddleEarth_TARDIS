@@ -10,17 +10,20 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Regenerator (docs/regenerator.md): Check (what would change, and which of your blocks are in the way, outlined
+ * The Regenerator (docs/regenerator.md): pick the console room version to rebuild into (Kayla 2026-12-10: "select
+ * between each version (original, broken, create)"; the one the TARDIS is now is marked), then Check (what would change, and which of your blocks are in the way, outlined
  * red), Regenerate (only when nothing is in the way) and Force (replaces the blocks in the way and deletes what they
  * hold; asks once more first).
  */
 public final class RegenScreen extends Screen {
     private RegenNet.State state;
     private boolean confirmForce;
+    private String selected;
 
     private RegenScreen(RegenNet.State state) {
         super(Component.translatableWithFallback("tardis_rb.regenerator.title", "Regenerator"));
         this.state = state;
+        this.selected = state.current();
     }
 
     /** Opens the screen, or brings the open one up to date; outlines the blocks in the way either way. */
@@ -43,7 +46,21 @@ public final class RegenScreen extends Screen {
     @Override
     protected void init() {
         int cx = width / 2;
-        int y = height / 2 + 10;
+        int y = height / 2 + 24;
+        int n = state.versions().size() / 2;
+        int w = 96;
+        int x0 = cx - (n * (w + 4) - 4) / 2;
+        for (int i = 0; i < n; i++) {
+            String id = state.versions().get(i * 2);
+            Component name = Component.literal(state.versions().get(i * 2 + 1)
+                    + (id.equals(state.current()) ? " (now)" : ""));
+            Button b = addRenderableWidget(Button.builder(name, btn -> {
+                selected = id;
+                confirmForce = false;
+                rebuildWidgets();
+            }).bounds(x0 + i * (w + 4), y - 28, w, 20).build());
+            b.active = !id.equals(selected);
+        }
         Button check = addRenderableWidget(Button.builder(Component.translatableWithFallback(
                 "tardis_rb.regenerator.scan", "Check"), b -> run(Regenerator.Mode.SCAN))
                 .bounds(cx - 154, y, 100, 20).build());
@@ -68,17 +85,18 @@ public final class RegenScreen extends Screen {
     }
 
     private void run(Regenerator.Mode mode) {
-        PacketDistributor.sendToServer(new RegenNet.Run(mode.ordinal()));
+        PacketDistributor.sendToServer(new RegenNet.Run(mode.ordinal(), selected == null ? "" : selected));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         int cx = width / 2;
-        int y = height / 2 - 60;
+        int y = height / 2 - 76;
         g.drawCenteredString(font, title, cx, y, 0xFFFFFF);
         g.drawCenteredString(font, Component.translatableWithFallback("tardis_rb.regenerator.help",
-                "Rebuilds this TARDIS's rooms as they should be. Your own blocks stay,"), cx, y + 18, 0xB0B0B0);
+                "Rebuilds the console room as the version picked below. Your own blocks stay,"), cx, y + 18,
+                0xB0B0B0);
         g.drawCenteredString(font, Component.translatableWithFallback("tardis_rb.regenerator.help2",
                 "unless one stands where a room's block belongs: then it is outlined red."), cx, y + 30, 0xB0B0B0);
         g.drawCenteredString(font, Component.translatableWithFallback("tardis_rb.regenerator.energy", "%s: %s",

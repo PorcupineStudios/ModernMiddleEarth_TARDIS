@@ -1,0 +1,10 @@
+{
+  "kind": "button",
+  "actions": {
+    "button": "role_regulator_epsilon"
+  },
+  "requirements": {
+    "type": "tardis_rb:research",
+    "research": "tardis_rb:dematerialised_flight"
+  }
+}

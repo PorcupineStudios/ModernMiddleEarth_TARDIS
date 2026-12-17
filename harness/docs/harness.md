@@ -1,5 +1,7 @@
 # Harness: animals pulling Create: Aeronautics vehicles
 
+Sails, keels and rudders (ships by the wind, tacking and jibing): `harness/docs/sails.md`.
+
 Read before touching `harness/`. Proof of concept agreed with Aaron 2026-11-24: horses first, other animals are
 calibrated later from the same data.
 

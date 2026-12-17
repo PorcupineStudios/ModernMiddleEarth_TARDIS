@@ -299,7 +299,9 @@ public final class Piloting {
             boolean boosting = perTick > ft.piloting().maxSpeed() * flightSpeed * ft.energy().boostOver();
             long cost = ft.energy().perSecond() + (boosting ? ft.energy().boostPerSecond() : 0);
             // runs dry: it burns what is left and flies on, slowly (PilotStatus.empty on the pilot's client)
-            FlightEnergy.burn(t, cost, true);
+            if (!com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(player))) {                       // operators fly free
+                FlightEnergy.burn(t, cost, true);
+            }
             FlightEnergy.second(t);
         }
         PacketDistributor.sendToPlayer(player, new PilotNet.Status(Health.get(t), Health.max(t), t.charge(),

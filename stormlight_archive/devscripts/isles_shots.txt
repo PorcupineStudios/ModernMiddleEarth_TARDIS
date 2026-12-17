@@ -1,0 +1,15 @@
+# The uncharted isles (docs/plans/roshar-regions/isles.md): spirebud colonies on untouched isles.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/tp @s 86067 200 -40704
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 20
+wait 400
+shot isles
+/execute at @s run tp @s ~ ~ ~ 300 30
+wait 200
+shot isles_back
+quit

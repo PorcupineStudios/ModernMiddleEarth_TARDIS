@@ -1,12 +1,12 @@
 package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.weather.LocalWeather;
-import com.porcupinestudios.lotrport.weather.Storm;
-import com.porcupinestudios.lotrport.weather.Terrain;
-import com.porcupinestudios.lotrport.weather.WeatherSettings;
-import com.porcupinestudios.lotrport.weather.WeatherSim;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
+import com.porcupinestudios.ringbearer.api.weather.Storm;
+import com.porcupinestudios.ringbearer.api.weather.Terrain;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import java.util.Arrays;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -33,7 +33,8 @@ public final class WeatherTests {
         synchronized (WeatherTests.class) {
             if (base == null) {
                 long start = System.nanoTime();
-                base = Weathers.build(helper.getLevel(), 12345L);
+                base = Weathers.build(helper.getLevel(), com.porcupinestudios.lotrport.weather.MiddleEarthWeather.map(),
+                        com.porcupinestudios.lotrport.weather.MiddleEarthWeather.SETTINGS, 12345L);
                 LotrPort.LOG.info("[weather] test grid {} x {} built in {} ms", base.t.nx, base.t.nz,
                         (System.nanoTime() - start) / 1_000_000);
             }
@@ -43,7 +44,7 @@ public final class WeatherTests {
 
     /** Steps with no storms (each new one taken away), for the shape of the climate alone. */
     static void calm(WeatherSim sim, int steps, long day) {
-        int every = WeatherSettings.get().stepTicks;
+        int every = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         for (int k = 0; k < steps; k++) {
             sim.step(day + (long) k * every);
             sim.removeNear(0, 0, 1e9);
@@ -167,7 +168,7 @@ public final class WeatherTests {
         helper.assertTrue(!Double.isNaN(sx), "no open sea west of Middle-earth at z " + sz);
         calm(sim, 1, NOON);
         Storm st = sim.add(new Storm(Storm.CYCLONE, sx, sz, 9000, 12, 0, 0, 1, 0, 0));
-        int every = WeatherSettings.get().stepTicks;
+        int every = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         for (int k = 0; k < 60; k++) { // six game hours
             sim.step(NOON + (long) k * every);
         }
@@ -197,7 +198,7 @@ public final class WeatherTests {
                 1, 0, 0));
         double hp = sim.t.sample(sim.t.relief, plains.x, plains.z);
         double hm = sim.t.sample(sim.t.relief, mountains.x, mountains.z);
-        int every = WeatherSettings.get().stepTicks;
+        int every = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         for (int k = 0; k < 40; k++) {
             sim.step(NOON + (long) k * every);
         }
@@ -217,7 +218,7 @@ public final class WeatherTests {
         WeatherSim sim = sim(helper);
         calm(sim, 120, NOON); // moisten the air
         Storm st = sim.add(new Storm(Storm.CYCLONE, -5000, 10000, 9000, 25, 0, 0, 1, 0, 0));
-        int every = WeatherSettings.get().stepTicks;
+        int every = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         for (int k = 0; k < 20; k++) {
             sim.step(NOON + (long) k * every);
             sim.storms().removeIf(s -> s != st);
@@ -236,7 +237,7 @@ public final class WeatherTests {
                 + "north; wind at its middle {} m/s", most, under.rain(), far,
                 Math.round(Math.hypot(under.windU(), under.windV())));
         helper.assertTrue(most > 1, "no rain under the low: " + most);
-        helper.assertTrue(far < WeatherSettings.get().rainThreshold, "rain far from the low: " + far);
+        helper.assertTrue(far < com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().rainThreshold, "rain far from the low: " + far);
         helper.succeed();
     }
 
@@ -354,10 +355,10 @@ public final class WeatherTests {
     public static void theFarNorthIsDry(GameTestHelper helper) {
         WeatherSim sim = sim(helper);
         Terrain t = sim.t;
-        int steps = 4 * 24000 / WeatherSettings.get().stepTicks;
+        int steps = 4 * 24000 / com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks;
         int clearNorth = 0;
         for (int k = 0; k < steps; k++) {
-            calm(sim, 1, NOON + (long) k * WeatherSettings.get().stepTicks);
+            calm(sim, 1, NOON + (long) k * com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings().stepTicks);
             clearNorth += t.sample(sim.snapshot().cloud(), 55616, -90304) < 0.2 ? 1 : 0;
         }
         double north = 0;
@@ -404,7 +405,7 @@ public final class WeatherTests {
     /** The seasons follow the calendar's year (Shire Reckoning, from Yule). */
     @GameTest(template = EMPTY, batch = "weather", timeoutTicks = 200)
     public static void seasonsFollowTheCalendar(GameTestHelper helper) {
-        WeatherSettings s = WeatherSettings.get();
+        WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         for (long day = 0; day < 800; day += 37) {
             long time = day * 24000;
             double want = -Math.cos(2 * Math.PI * com.porcupinestudios.lotrport.progress.Calendar.yearFraction(time));

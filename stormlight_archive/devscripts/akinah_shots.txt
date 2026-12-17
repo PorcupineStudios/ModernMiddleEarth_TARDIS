@@ -1,0 +1,19 @@
+# Akinah, the Rock of Secrets (docs/plans/roshar-regions/aimia.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -75885 200 -96
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 5000
+/weather clear
+wait 700
+/execute positioned -75885 100 0 positioned over world_surface run tp @s ~ ~45 ~ 180 35
+wait 300
+shot pass2_akinah
+/execute positioned -75885 100 -96 positioned over world_surface run tp @s ~ ~90 ~ 0 90
+wait 200
+shot pass2_akinah_plan
+/execute positioned -75870 100 -80 positioned over world_surface run tp @s ~ ~2 ~ 135 0
+wait 200
+shot pass2_akinah_inside
+quit

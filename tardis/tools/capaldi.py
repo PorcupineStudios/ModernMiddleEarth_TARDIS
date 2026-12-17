@@ -378,3 +378,5 @@ if __name__ == "__main__":
     models()
     lang()
     print("hallway ends:", json.dumps(ends))
+    import zfight  # no clipping faces in anything written (2026-12-10)
+    zfight.fix_all()

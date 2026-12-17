@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "shattered=false": {
+      "model": "stormlight_archive:block/glassfern"
+    },
+    "shattered=true": {
+      "model": "stormlight_archive:block/glassfern_shattered"
+    }
+  }
+}

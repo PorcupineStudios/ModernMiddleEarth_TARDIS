@@ -1,0 +1,15 @@
+# Lavis farms (docs/plans/roshar-regions/herdaz.md, alethkar.md): one placed by command in Alethkar, seen from above.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 1608 200 1608
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 400
+/execute at @s positioned over world_surface run place feature stormlight_archive:lavis_farms ~ ~ ~
+wait 40
+/execute at @s positioned over world_surface run tp @s ~-6 ~16 ~-18 -20 45
+wait 300
+shot lavis_farm
+quit

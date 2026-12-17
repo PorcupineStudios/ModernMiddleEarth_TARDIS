@@ -101,7 +101,7 @@ public final class Plaques {
             home = t != null && t.home();
             facts.add(r.floor() + " floor blocks, quality " + Math.round(r.quality()) + " ("
                     + Defs.quality().level(r.quality()) + ")");
-            facts.add(r.beds().size() + " beds, " + r.doors().size() + " doors");
+            facts.add(count(r.beds().size(), "bed") + ", " + count(r.doors().size(), "door"));
             for (Colonist c : colony.living()) {
                 if (c.home == r.id()) {
                     residents.add(c.name() + ", " + race(c.who.race()));
@@ -230,5 +230,10 @@ public final class Plaques {
         Assign.homes(colony);
         Assign.jobs(colony);
         return null;
+    }
+
+    /** "1 bed", "2 beds". */
+    private static String count(int n, String thing) {
+        return n + " " + thing + (n == 1 ? "" : "s");
     }
 }
