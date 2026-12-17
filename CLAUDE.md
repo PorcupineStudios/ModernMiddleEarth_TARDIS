@@ -55,6 +55,27 @@ ModDevGradle 2, NeoForge 21.1.x, Parchment. Shared Gradle setup: `gradle/mod.gra
 per-mod values in each folder's `gradle.properties`. CI builds every branch. The cloud sandbox used to be unable to
 reach maven.neoforged.net (builds verified only by CI); on 2026-11-24 it could, and builds and GameTests ran there.
 
+## Branches and releases (2026-12-17)
+**Branches**: `<type>/<mod>-<topic>`, lowercase words with hyphens, branched from `main` and merged back by pull request.
+- `type`: `feature`, `fix`, `docs`, `chore` (build, CI, dependencies), `art` (textures, models, sounds).
+- `mod`: `tardis`, `lotr`, `ringrealms`, `harness`, `api`, or `pack` for the whole repo.
+- Examples: `feature/tardis-vortex-arcs`, `fix/lotr-river-gaps`, `docs/pack-readme`, `chore/pack-neoforge-bump`.
+- Claude cloud sessions keep the `claude/...` branch the app gives them; name the PR title in the same shape
+  (`fix(lotr): river gaps`).
+
+**Releases**: each mod is versioned and released on its own, with semantic versions (`MAJOR.MINOR.PATCH`) in the
+mod's `gradle.properties` (`mod_version`).
+- Tag: `<mod>-v<version>`, e.g. `tardis-v0.2.0`, `lotr-v0.3.1`, `ringrealms-v0.1.0`; `<mod>` is the folder name.
+- Pre-releases add `-alpha.N` (incomplete, saves may break) or `-beta.N` (feature-complete, testing):
+  `lotr-v0.3.1-beta.2`. Published as GitHub pre-releases.
+- Release title: `<Mod name> <version>` (`TARDIS: Ring Bearer 0.2.0`). Jar name: `<mod_id>-1.21.1-<version>.jar`
+  (`tardis_rb-1.21.1-0.2.0.jar`; the build still names jars `<mod_id>-<version>.jar` until `gradle/mod.gradle` is
+  changed).
+- Bump PATCH for fixes, MINOR for features, MAJOR for changes that break saves or data packs. A release that needs a
+  newer `api` says so in its notes.
+- CI's rolling `test-build` pre-release and the `merged-*` pre-releases stay as they are; they are not versioned
+  releases.
+
 ## Rules for every task
 - Tuning data (repairs, costs, research, quests, trades) loads through reload listeners so `/reload` and KubeJS apply
   it live; datapack registries only for what world generation needs (dimensions, biomes, planets).
