@@ -74,6 +74,11 @@ ModDevGradle 2, NeoForge 21.1.x, Parchment. Shared Gradle setup: `gradle/mod.gra
 per-mod values in each folder's `gradle.properties`. CI builds every branch. The cloud sandbox used to be unable to
 reach maven.neoforged.net (builds verified only by CI); on 2026-11-24 it could, and builds and GameTests ran there.
 
+**Before pushing code from a cloud session, run `./ci.sh`**: the same build and tests as GitHub's, only for the mods the
+branch changed. Run it in the background (a `lotr` or `api` change takes longer than a 10-minute command limit) and push
+once its last line says `CI PASSED`. On `CI FAILED`, the logs are in `build/ci/`; fix it, then rerun just that step
+(`./ci.sh tardis`). If the sandbox can't run it (a download is blocked, out of memory), push and say so in the handoff.
+
 ## Handoffs (several people's Claudes work here)
 Each person uses their own Claude account and can't see the others' sessions, so open pull requests are the shared
 record of who is doing what.
