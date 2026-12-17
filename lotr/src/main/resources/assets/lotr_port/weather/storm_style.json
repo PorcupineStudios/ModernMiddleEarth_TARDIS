@@ -34,7 +34,8 @@
       0.3
     ],
     "alpha": 0.95,
-    "repeats": 8
+    "repeats": 8,
+    "world_height": 160
   },
   "bolts": {
     "per_minute": 9,

@@ -62,16 +62,43 @@ public final class SkyStorms {
     private static final Random RANDOM = new Random();
     private static final boolean DEV = System.getProperty("lotr_port.devscript") != null;
 
-    /** A storm as last heard, with its drift (blocks a tick) worked out from the last two reports. */
+    /**
+     * A storm as last heard. Its drift (blocks a second of real time) is worked out from the reports' arrival times,
+     * not game time: the client's game time is pulled back to the server's every second, and a lagging server moves
+     * its storms less in a second, so game-time drift jumped the storms back on every correction (rubberbanding). A
+     * report that disagrees with where the storm was drawn eases in over {@link #EASE} seconds instead of snapping.
+     */
     private static final class Seen {
         Storm storm;
-        long heard;
+        long heardNanos;
         double vx;
         double vz;
+        boolean drifting;
+        /** Where it was drawn minus where the report put it, when the report came; fades out over EASE. */
+        double ox;
+        double oz;
         float flash;
         float flashX;
         float flashZ;
+
+        double seconds(long nanos) {
+            return (nanos - heardNanos) / 1e9;
+        }
+
+        /** How far it is drawn from the reported place at {@code nanos}: its drift plus what is left of the ease. */
+        double dx(long nanos) {
+            double t = seconds(nanos);
+            return vx * t + ox * Math.max(0, 1 - t / EASE);
+        }
+
+        double dz(long nanos) {
+            double t = seconds(nanos);
+            return vz * t + oz * Math.max(0, 1 - t / EASE);
+        }
     }
+
+    /** Seconds over which a report's correction is eased in. */
+    private static final double EASE = 3;
 
     private record Pending(long at, double x, double z, float volume) {}
 
@@ -82,19 +109,30 @@ public final class SkyStorms {
     private SkyStorms() {}
 
     public static void receive(WeatherNet.Storms storms) {
-        ClientLevel level = Minecraft.getInstance().level;
-        long now = level == null ? 0 : level.getGameTime();
+        long nanos = System.nanoTime();
         Map<Integer, Seen> next = new HashMap<>();
         for (WeatherNet.StormView v : storms.storms()) {
             Seen s = SEEN.get(v.id());
             if (s == null) {
                 s = new Seen();
-            } else if (now > s.heard) {
-                s.vx = (v.x() - s.storm.x) / (now - s.heard);
-                s.vz = (v.z() - s.storm.z) / (now - s.heard);
+            } else {
+                double t = s.seconds(nanos);
+                // where it is drawn now, kept: the gap to the report fades out instead of jumping
+                double shownX = s.storm.x + s.dx(nanos);
+                double shownZ = s.storm.z + s.dz(nanos);
+                if (t > 0.5) {
+                    double vx = (v.x() - s.storm.x) / t;
+                    double vz = (v.z() - s.storm.z) / t;
+                    // averaged with the last, as the weather's steps land unevenly between reports
+                    s.vx = s.drifting ? 0.5 * (s.vx + vx) : vx;
+                    s.vz = s.drifting ? 0.5 * (s.vz + vz) : vz;
+                    s.drifting = true;
+                }
+                s.ox = shownX - v.x();
+                s.oz = shownZ - v.z();
             }
             s.storm = v.storm();
-            s.heard = now;
+            s.heardNanos = nanos;
             next.put(v.id(), s);
         }
         SEEN.clear();
@@ -165,6 +203,7 @@ public final class SkyStorms {
             return;
         }
         boolean cellsOn = LotrClientConfig.VFX_SKY_STORMS.get();
+        long frameNanos = System.nanoTime();
         WeatherSettings s = com.porcupinestudios.lotrport.weather.MiddleEarthWeather.settings();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         long now = level.getGameTime();
@@ -186,9 +225,8 @@ public final class SkyStorms {
         List<float[]> decks = new ArrayList<>();
         List<float[]> curtains = new ArrayList<>();
         for (Seen seen : cellsOn ? SEEN.values() : List.<Seen>of()) {
-            double age = now - seen.heard + partialTick;
-            double sx = seen.vx * age;
-            double sz = seen.vz * age;
+            double sx = seen.dx(frameNanos);
+            double sz = seen.dz(frameNanos);
             if (seen.flash > 0) {
                 seen.flash = Math.max(0, seen.flash - 0.12f);
             }
@@ -371,6 +409,8 @@ public final class SkyStorms {
                 double repeats = StormStyle.num("ceiling", "repeats", 8);
                 ceilingU += wind[0] * dt * repeats * 0.0012; // drifting with the wind
                 ceilingV += wind[1] * dt * repeats * 0.0012;
+                ceilingU -= Math.floor(ceilingU);
+                ceilingV -= Math.floor(ceilingV);
             }
             float[] col = StormStyle.rgba(GsonHelperLite.array(StormStyle.data(), "ceiling", "color"), 0.22f, 0.25f, 0.31f, 1);
             float light = 0.25f + 0.75f * day;
@@ -382,8 +422,9 @@ public final class SkyStorms {
                 g = (float) Math.sqrt(g);
                 b = (float) Math.sqrt(b);
             }
-            ceiling(sky, StormStyle.num("ceiling", "height", 18), StormStyle.num("ceiling", "radius", 220),
-                    StormStyle.num("ceiling", "repeats", 8), r, g, b, ca);
+            ceiling(sky, eye, StormStyle.num("ceiling", "height", 18), StormStyle.num("ceiling", "radius", 220),
+                    StormStyle.num("ceiling", "repeats", 8), StormStyle.num("ceiling", "world_height", 160), r, g, b,
+                    ca);
         }
         // bolts nearby while it thunders here
         float perMinute = StormStyle.num("bolts", "per_minute", 7);
@@ -414,11 +455,21 @@ public final class SkyStorms {
         }
     }
 
-    /** A grid of quads at {@code height} over the camera, out to {@code radius}, alpha fading toward the edge. */
-    private static void ceiling(Matrix4f m, float height, float radius, float tile, float r, float g, float b, float a) {
+    /**
+     * A grid of quads at {@code height} over the camera, out to {@code radius}, alpha fading toward the edge. It is
+     * drawn on the sky dome (each corner pushed out to {@link #DOME} along its direction), so it shows no parallax a
+     * near layer would (view bobbing shook it against the shader pack's clouds), and its texture is fixed to the
+     * world as a deck {@code worldHeight} blocks up would be: walking passes under it rather than carrying it along.
+     */
+    private static void ceiling(Matrix4f m, Vec3 eye, float height, float radius, float tile, float worldHeight,
+            float r, float g, float b, float a) {
         RenderSystem.setShaderTexture(0, ceilingTex);
+        // texture units per block walked: the layer's units per block (height / worldHeight) over its tile size
+        double perBlock = height / Math.max(1, worldHeight) / (2 * radius) * tile;
+        float u0 = (float) (Math.floorMod((long) Math.floor(eye.x * perBlock * 4096), 4096L) / 4096.0 + ceilingU);
+        float v0 = (float) (Math.floorMod((long) Math.floor(eye.z * perBlock * 4096), 4096L) / 4096.0 + ceilingV);
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        int n = 16;
+        int n = 24;
         float step = 2 * radius / n;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
@@ -430,8 +481,9 @@ public final class SkyStorms {
                     float fade = Math.max(0, 1 - d * d);
                     // the deck bows down toward the horizon, as a low layer seen in perspective does
                     float y = height - height * 0.6f * d * d;
-                    buf.addVertex(m, c[0], y, c[1])
-                            .setUv((float) (c[0] / (2 * radius) * tile + ceilingU), (float) (c[1] / (2 * radius) * tile + ceilingV))
+                    float k = DOME / (float) Math.sqrt(c[0] * c[0] + y * y + c[1] * c[1]);
+                    buf.addVertex(m, c[0] * k, y * k, c[1] * k)
+                            .setUv(c[0] / (2 * radius) * tile + u0, c[1] / (2 * radius) * tile + v0)
                             .setColor(r, g, b, a * fade);
                 }
             }

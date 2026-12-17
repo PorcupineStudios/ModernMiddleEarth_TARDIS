@@ -64,8 +64,13 @@ public final class HighstormSky {
     // where the front is: heard each second, carried on between
     private static float lastRaw = -2;
     private static double heardFront = Double.NaN;
+    /** When the last report came (System.nanoTime): the front is carried on in real time, since the client's game
+     * time is pulled back to the server's every second and a lagging server moves the wall less in a second. */
     private static long heardAt;
+    /** Blocks a second. */
     private static double rate;
+    /** Where the front was drawn minus the report, when it came; eased out over a second instead of snapping. */
+    private static double ease;
 
     // lightning
     private record Flash(double x, double z, double y, double radius, long at, float strength) {}
@@ -98,7 +103,8 @@ public final class HighstormSky {
         if (level == null || Double.isNaN(heardFront)) {
             return Double.NaN;
         }
-        return heardFront + rate * (level.getGameTime() - heardAt + partialTick);
+        double t = (System.nanoTime() - heardAt) / 1e9;
+        return heardFront + rate * t + ease * Math.max(0, 1 - t);
     }
 
     /** Flicker of a flash or bolt by its age in ticks: a stroke, a dark gap, return strokes, a fading glow. */
@@ -139,13 +145,20 @@ public final class HighstormSky {
             heardFront = Double.NaN;
         } else if (raw != lastRaw) {
             double f = mc.player.getX() + raw;
-            if (!Double.isNaN(heardFront) && now > heardAt && Math.abs(f - front(0)) < 400) {
-                rate = Mth.clamp((f - heardFront) / (now - heardAt), -4, 4);
-            } else if (Double.isNaN(heardFront)) {
-                rate = 0;
+            long nanos = System.nanoTime();
+            double t = (nanos - heardAt) / 1e9;
+            double shown = front(0);
+            if (!Double.isNaN(heardFront) && t > 0.25 && Math.abs(f - shown) < 400) {
+                rate = Mth.clamp((f - heardFront) / t, -80, 80);
+                ease = shown - f;
+            } else {
+                if (Double.isNaN(heardFront)) {
+                    rate = 0;
+                }
+                ease = 0;
             }
             heardFront = f;
-            heardAt = now;
+            heardAt = nanos;
         }
         lastRaw = raw;
         HighstormLook look = HighstormLook.get();
