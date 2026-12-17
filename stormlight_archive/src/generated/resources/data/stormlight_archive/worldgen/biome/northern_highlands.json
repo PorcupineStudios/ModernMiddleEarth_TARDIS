@@ -3,8 +3,8 @@
   "temperature": 0.6,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 13160146,
+    "sky_color": 9611458,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -13,24 +13,50 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 8428406,
-    "foliage_color": 8428406
+    "grass_color": 7899752,
+    "foliage_color": 7899752
   },
-  "spawners": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:north_boulders"
+    ],
     [],
     [],
     [],
     [],
     [
-      "stormlight_archive:stonegrass_common"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_common",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:knobweed_lee",
+      "stormlight_archive:blackbane",
+      "stormlight_archive:firemoss",
+      "stormlight_archive:ridgebark_scrub"
     ],
     []
   ]

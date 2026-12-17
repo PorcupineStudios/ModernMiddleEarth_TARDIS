@@ -231,4 +231,111 @@ public final class HighstormTests {
             helper.assertTrue(debris.isRemoved(), "the debris is still flying");
         });
     }
+
+    /**
+     * Jellas, hinge trees, stumpweight and scalespray fold their leaves for a highstorm: shut in the lead-up and
+     * while the storm is on, open a day before and a day after (block/StormFoldingLeavesBlock).
+     */
+    @GameTest(template = "empty")
+    public static void leavesFoldForAHighstorm(GameTestHelper helper) {
+        WeatherSettings s = settings(helper);
+        WeatherMap map = RosharWeather.map();
+        Highstorms.Settings h = Highstorms.settings();
+        double a = StormWalls.arrival(s, map, SEED, 3, 0, 0);
+        helper.assertTrue(!Double.isNaN(a), "wall 3 doesn't reach Kholinar");
+        java.util.function.DoubleFunction<Boolean> folded = t ->
+                com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.foldFor(StormWalls.at(s, map, SEED, 0, 0, t), h);
+        helper.assertFalse(folded.apply(a - 24000), "leaves folded a day before the storm");
+        helper.assertTrue(folded.apply(a - h.foldLeadTicks() / 2), "leaves still open just before the wall");
+        helper.assertTrue(folded.apply(a + 200), "leaves open while the wall passes");
+        helper.assertFalse(folded.apply(a + 24000), "leaves still folded a day after the storm");
+        var leaves = com.porcupinestudios.stormlight.SAContent.JELLA_LEAVES_GOLD.get().defaultBlockState();
+        helper.assertTrue(leaves.hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED)
+                && !leaves.getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "jella leaves start open");
+        helper.assertTrue(com.porcupinestudios.stormlight.SAContent.MARKEL_LEAVES.get().defaultBlockState()
+                .hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED), "markel leaves don't close for storms");
+        helper.assertTrue(com.porcupinestudios.stormlight.SAContent.SNARLBRUSH.get().defaultBlockState()
+                .hasProperty(com.porcupinestudios.stormlight.block.WettingPlantBlock.WET), "snarlbrush can't green when wet");
+        BlockPos bush = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.getLevel().setBlock(bush.below(), Blocks.STONE.defaultBlockState(), 2);
+        helper.getLevel().setBlock(bush, com.porcupinestudios.stormlight.SAContent.SNARLBRUSH.get().defaultBlockState(), 2);
+        com.porcupinestudios.stormlight.block.WettingPlantBlock.wet(helper.getLevel(), bush, helper.getLevel().getBlockState(bush));
+        helper.assertTrue(helper.getLevel().getBlockState(bush).getValue(com.porcupinestudios.stormlight.block.WettingPlantBlock.WET),
+                "water didn't green the snarlbrush");
+        helper.succeed();
+    }
+
+    /**
+     * A hinge tree lies down whole to the west for a storm and stands again after (block/HingeFootBlock), and won't
+     * swing into rock.
+     */
+    @GameTest(template = "empty")
+    public static void hingeTreesLieDownForAStorm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(8, 2, 3));
+        var log = com.porcupinestudios.stormlight.SAContent.HINGETREE_LOG.get();
+        var leaf = com.porcupinestudios.stormlight.SAContent.HINGETREE_FRONDS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true);
+        for (int z = -3; z <= 3; z++) {
+            for (int i = 0; i <= 9; i++) {
+                level.setBlock(foot.offset(-i, -1, z), Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        level.setBlock(foot, com.porcupinestudios.stormlight.SAContent.HINGETREE_FOOT.get().defaultBlockState(), 2);
+        com.porcupinestudios.stormlight.world.HingeTreeShape.of(foot, net.minecraft.core.Direction.UP, 4, log.defaultBlockState(), leaf)
+                .forEach((p, st) -> level.setBlock(p, st, 2));
+        helper.assertTrue(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.UP, net.minecraft.core.Direction.WEST, true), "the tree didn't lie down");
+        for (int i = 1; i <= 4; i++) {
+            helper.assertTrue(level.getBlockState(foot.west(i)).is(log), "no trunk lying west at " + i);
+            helper.assertFalse(level.getBlockState(foot.above(i)).is(log), "trunk still standing at " + i);
+        }
+        helper.assertTrue(level.getBlockState(foot.west(5)).is(leaf.getBlock())
+                && level.getBlockState(foot.west(5)).getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED),
+                "no folded crown at the trunk's end");
+        helper.assertTrue(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP, false), "the tree didn't stand again");
+        helper.assertTrue(level.getBlockState(foot.above(4)).is(log) && !level.getBlockState(foot.west(2)).is(log), "the tree isn't standing");
+        level.setBlock(foot.west(3), Blocks.STONE.defaultBlockState(), 2);
+        helper.assertFalse(com.porcupinestudios.stormlight.block.HingeFootBlock.swing(level, foot,
+                net.minecraft.core.Direction.UP, net.minecraft.core.Direction.WEST, true), "the tree swung into rock");
+        helper.succeed();
+    }
+
+    /** Scalespray draws its crown into the trunk for a storm, shrinking to half height, and grows back after. */
+    @GameTest(template = "empty")
+    public static void scalesprayShrinksForAStorm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(4, 2, 4));
+        var log = com.porcupinestudios.stormlight.SAContent.SCALESPRAY_LOG.get();
+        var frond = com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRONDS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true);
+        // the test's ceiling of barriers sits low: clear the air the tree needs
+        for (BlockPos p : BlockPos.betweenClosed(foot.offset(-3, 0, -3), foot.offset(3, 10, 3))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 8; i++) {
+            level.setBlock(foot.above(i), log.defaultBlockState(), 2);
+        }
+        BlockPos top = foot.above(7);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (dx != 0 || dz != 0) {
+                    level.setBlock(top.offset(dx, 0, dz), frond, 2);
+                }
+            }
+        }
+        level.setBlock(top.offset(2, -1, 0), com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRUIT.get().defaultBlockState(), 2);
+        int k = com.porcupinestudios.stormlight.block.ScalesprayLogBlock.draw(level, foot);
+        helper.assertTrue(k == 4, "drew in " + k + " logs, not half of 8");
+        helper.assertTrue(level.getBlockState(foot.above(3)).is(log) && !level.getBlockState(foot.above(4)).is(log), "trunk isn't half height");
+        helper.assertTrue(level.getBlockState(top.offset(1, -4, 0)).is(frond.getBlock())
+                && level.getBlockState(top.offset(1, -4, 0)).getValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED),
+                "the crown didn't come down folded: " + level.getBlockState(top.offset(1, -4, 0)));
+        helper.assertTrue(level.getBlockState(top.offset(2, -5, 0)).is(com.porcupinestudios.stormlight.SAContent.SCALESPRAY_FRUIT.get()),
+                "the fruit didn't come down with the crown");
+        helper.assertTrue(com.porcupinestudios.stormlight.block.ScalesprayLogBlock.open(level, foot, k), "the tree didn't open");
+        helper.assertTrue(level.getBlockState(top).is(log) && level.getBlockState(top.east()).is(frond.getBlock()), "the tree isn't whole again");
+        helper.succeed();
+    }
 }

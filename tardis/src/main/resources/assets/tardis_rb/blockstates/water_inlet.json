@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tardis_rb:block/engine/water_inlet"
+    },
+    "facing=east": {
+      "model": "tardis_rb:block/engine/water_inlet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tardis_rb:block/engine/water_inlet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tardis_rb:block/engine/water_inlet",
+      "y": 270
+    }
+  }
+}

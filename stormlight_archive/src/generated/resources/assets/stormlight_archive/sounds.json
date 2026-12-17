@@ -34,5 +34,153 @@
       "stormlight_archive:entity/chull/step2",
       "stormlight_archive:entity/chull/step3"
     ]
+  },
+  "entity.axehound.trumpet": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.trumpet",
+    "sounds": [
+      "stormlight_archive:entity/axehound/trumpet1",
+      "stormlight_archive:entity/axehound/trumpet2",
+      "stormlight_archive:entity/axehound/trumpet3"
+    ]
+  },
+  "entity.axehound.ambient": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.ambient",
+    "sounds": [
+      "stormlight_archive:entity/axehound/ambient1",
+      "stormlight_archive:entity/axehound/ambient2",
+      "stormlight_archive:entity/axehound/ambient3"
+    ]
+  },
+  "entity.axehound.whine": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.whine",
+    "sounds": [
+      "stormlight_archive:entity/axehound/whine1",
+      "stormlight_archive:entity/axehound/whine2"
+    ]
+  },
+  "entity.axehound.growl": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.growl",
+    "sounds": [
+      "stormlight_archive:entity/axehound/growl1",
+      "stormlight_archive:entity/axehound/growl2"
+    ]
+  },
+  "entity.axehound.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.hurt",
+    "sounds": [
+      "stormlight_archive:entity/axehound/hurt1",
+      "stormlight_archive:entity/axehound/hurt2"
+    ]
+  },
+  "entity.axehound.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.death",
+    "sounds": [
+      "stormlight_archive:entity/axehound/death1"
+    ]
+  },
+  "entity.axehound.step": {
+    "subtitle": "subtitles.stormlight_archive.entity.axehound.step",
+    "sounds": [
+      "stormlight_archive:entity/axehound/step1",
+      "stormlight_archive:entity/axehound/step2",
+      "stormlight_archive:entity/axehound/step3"
+    ]
+  },
+  "entity.chasmfiend.trumpet": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.trumpet",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/trumpet1",
+      "stormlight_archive:entity/chasmfiend/trumpet2"
+    ]
+  },
+  "entity.chasmfiend.ambient": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.ambient",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/ambient1",
+      "stormlight_archive:entity/chasmfiend/ambient2",
+      "stormlight_archive:entity/chasmfiend/ambient3"
+    ]
+  },
+  "entity.chasmfiend.click": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.click",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/click1",
+      "stormlight_archive:entity/chasmfiend/click2"
+    ]
+  },
+  "entity.chasmfiend.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.hurt",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/hurt1",
+      "stormlight_archive:entity/chasmfiend/hurt2"
+    ]
+  },
+  "entity.chasmfiend.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.death",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/death1"
+    ]
+  },
+  "entity.chasmfiend.step": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.step",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/step1",
+      "stormlight_archive:entity/chasmfiend/step2",
+      "stormlight_archive:entity/chasmfiend/step3"
+    ]
+  },
+  "entity.chasmfiend.feed": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.feed",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/feed1",
+      "stormlight_archive:entity/chasmfiend/feed2"
+    ]
+  },
+  "entity.chasmfiend.slam": {
+    "subtitle": "subtitles.stormlight_archive.entity.chasmfiend.slam",
+    "sounds": [
+      "stormlight_archive:entity/chasmfiend/slam1"
+    ]
+  },
+  "entity.skyeel.call": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.call",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/call1",
+      "stormlight_archive:entity/skyeel/call2",
+      "stormlight_archive:entity/skyeel/call3"
+    ]
+  },
+  "entity.skyeel.hiss": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.hiss",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/hiss1",
+      "stormlight_archive:entity/skyeel/hiss2"
+    ]
+  },
+  "entity.skyeel.fill": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.fill",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/fill1"
+    ]
+  },
+  "entity.skyeel.flap": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.flap",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/flap1",
+      "stormlight_archive:entity/skyeel/flap2"
+    ]
+  },
+  "entity.skyeel.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.hurt",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/hurt1",
+      "stormlight_archive:entity/skyeel/hurt2"
+    ]
+  },
+  "entity.skyeel.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.skyeel.death",
+    "sounds": [
+      "stormlight_archive:entity/skyeel/death1"
+    ]
   }
 }

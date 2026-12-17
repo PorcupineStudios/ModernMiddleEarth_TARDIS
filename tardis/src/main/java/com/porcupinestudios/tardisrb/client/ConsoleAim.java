@@ -44,9 +44,9 @@ public final class ConsoleAim {
         }
         Vec3 eye = mc.player.getEyePosition(partialTick);
         Vec3 end = eye.add(mc.player.getViewVector(partialTick).scale(ConsoleLayout.REACH));
-        ConsoleModel model = ConsoleModel.get();
         Aim best = null;
         for (ConsoleBlockEntity be : ConsoleBlockEntity.clientLoaded()) {
+            ConsoleModel model = ConsoleModel.get(be.style());
             if (be.getLevel() != mc.level || be.isRemoved()
                     || Vec3.atCenterOf(be.getBlockPos()).distanceToSqr(eye) > 64) {
                 continue;
@@ -63,7 +63,7 @@ public final class ConsoleAim {
                     }
                     continue;
                 }
-                Optional<ControlModels.Model> m = ControlModels.get(c.model());
+                Optional<ControlModels.Model> m = ControlModels.get(c);
                 Matrix4f place = model.placement(c);
                 if (m.isEmpty() || place == null) {
                     continue;

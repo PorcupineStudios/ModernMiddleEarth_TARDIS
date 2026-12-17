@@ -3,8 +3,8 @@
   "temperature": 0.6,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 12895416,
+    "sky_color": 9085634,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -13,8 +13,8 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 7243614,
-    "foliage_color": 7243614
+    "grass_color": 8424032,
+    "foliage_color": 8424032
   },
   "spawners": {
     "creature": [
@@ -23,6 +23,20 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
       }
     ]
   },
@@ -32,16 +46,27 @@
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:natan_boulders",
+      "stormlight_archive:hunted_greatshells"
+    ],
     [],
     [],
     [],
     [],
     [
+      "stormlight_archive:river_spill"
+    ],
+    [
       "stormlight_archive:stonegrass_sparse",
       "stormlight_archive:rockbuds_sparse",
-      "stormlight_archive:shalebark_sparse"
+      "stormlight_archive:shalebark_sparse",
+      "stormlight_archive:prickletac_tuff",
+      "stormlight_archive:stormbent_forest",
+      "stormlight_archive:stormbent_lone",
+      "stormlight_archive:stormbent_undergrowth",
+      "stormlight_archive:stormbent_creepers",
+      "stormlight_archive:natan_ruins"
     ],
     []
   ]

@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:azimir",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -46899,
+      "z": 15232,
+      "radius": 192
+    }
+  ]
+}

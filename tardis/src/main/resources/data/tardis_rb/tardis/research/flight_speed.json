@@ -5,20 +5,9 @@
   "levels": [
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:stabilizer_coil"
-            },
-            "count": 1
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 120
+        }
       },
       "stats": {
         "flight_speed": 0.25
@@ -26,20 +15,9 @@
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:stabilizer_coil"
-            },
-            "count": 2
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 300
+        }
       },
       "stats": {
         "flight_speed": 0.25
@@ -47,20 +25,9 @@
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:stabilizer_coil"
-            },
-            "count": 4
-          },
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 700
+        }
       },
       "stats": {
         "flight_speed": 0.25

@@ -1,0 +1,69 @@
+{
+  "type": "stormlight_archive:kasitor",
+  "config": {
+    "x": -54989,
+    "z": -11648,
+    "radius": 120,
+    "brick": {
+      "Name": "minecraft:bricks"
+    },
+    "corner": {
+      "Name": "minecraft:mud_bricks"
+    },
+    "roof": {
+      "Name": "minecraft:acacia_stairs",
+      "Properties": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "street": {
+      "Name": "minecraft:packed_mud"
+    },
+    "window": {
+      "Name": "minecraft:glass_pane",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "door": {
+      "Name": "minecraft:acacia_door",
+      "Properties": {
+        "facing": "north",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false",
+        "powered": "false"
+      }
+    },
+    "paint": [
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:lime_terracotta"
+      },
+      {
+        "Name": "minecraft:light_blue_terracotta"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
+      },
+      {
+        "Name": "minecraft:magenta_terracotta"
+      }
+    ],
+    "cap": {
+      "Name": "minecraft:acacia_planks"
+    }
+  }
+}

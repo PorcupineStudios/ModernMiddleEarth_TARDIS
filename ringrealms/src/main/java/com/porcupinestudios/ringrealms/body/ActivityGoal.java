@@ -80,6 +80,10 @@ public class ActivityGoal extends Goal {
     private BlockPos openChest;
     private long shutAt;
     private int crackTicks;
+    /** Off work: what the body is about ({@link OffWork}), the seat it is going to or sits on, its walking speed. */
+    private OffWork.Plan plan;
+    private BlockPos seat;
+    private double speed = SPEED;
 
     private record Spot(BlockPos stand, BlockPos face) {}
 
@@ -117,6 +121,7 @@ public class ActivityGoal extends Goal {
     @Override
     public void stop() {
         wake();
+        body.setSitting(false);
     }
 
     /** Gets the body out of the sleep pose: it must never stay lying down once its goal stops or it walks (#180). */
@@ -160,10 +165,12 @@ public class ActivityGoal extends Goal {
             openChest = null;
         }
         if (c.state.equals(com.porcupinestudios.ringrealms.sim.Caravans.AWAY)) {
+            standUp(colony, c);
             caravan(level, colony, c);
             return;
         }
         if (rescue(level, colony)) {
+            standUp(colony, c);
             return;
         }
         if (--think > 0) {
@@ -186,6 +193,7 @@ public class ActivityGoal extends Goal {
                 walk(target);
             }
             animate(c);
+            seated(level, colony, c);
             crack(level, colony, c);
             if (job != null && !far(job, 2.6) && cooldown == 0) {
                 act(level, colony, c);
@@ -205,6 +213,11 @@ public class ActivityGoal extends Goal {
         }
         job = null;
         task = null;
+        if (a != Activity.EAT && a != Activity.LEISURE) {
+            standUp(colony, c);
+            plan = null;
+            speed = SPEED;
+        }
         switch (a) {
             case SLEEP -> {
                 BlockPos bed = Schedules.place(colony, c, a);
@@ -221,13 +234,110 @@ public class ActivityGoal extends Goal {
                 }
             }
             case WORK -> work(level, colony, c);
-            default -> {
-                BlockPos p = Schedules.place(colony, c, a);
-                if (target == null || far(target, 8) || body.getRandom().nextInt(4) == 0) {
-                    target = p.offset(body.getRandom().nextInt(7) - 3, 0, body.getRandom().nextInt(7) - 3);
-                    walk(target);
+            default -> offWork(level, colony, c, a);
+        }
+    }
+
+    /**
+     * Free hours ({@link OffWork}): to a seat to sit on, someone to talk to, the feast at the Hall, or about a spot.
+     * A sad colonist walks slowly and a happy one briskly, off work only (work is the simulation's to time).
+     */
+    private void offWork(ServerLevel level, Colony colony, Colonist c, Activity a) {
+        var life = Defs.settings().life();
+        var mood = Defs.settings().mood();
+        speed = SPEED * (c.mood < mood.minorBreak() ? life.sadSpeed() : c.mood > mood.inspire() ? life.happySpeed() : 1);
+        OffWork.Plan p = OffWork.plan(level, colony, c, a, body);
+        plan = p;
+        why += " " + (p.seat() != null ? "seat " + p.seat().toShortString() : p.face() != null ? "with others"
+                : "about");
+        if (!p.hold().isEmpty() && !ItemStack.matches(body.getMainHandItem(), p.hold())) {
+            body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, p.hold().copy());
+        }
+        if (p.seat() != null) {
+            if (body.sitting() && p.seat().equals(seat)) {
+                target = seat;
+                return;
+            }
+            standUp(colony, c);
+            seat = p.seat();
+            target = seat;
+            walk(target);
+            return;
+        }
+        standUp(colony, c);
+        if (!p.roam()) {
+            target = p.go();
+            walk(target);
+        } else if (target == null || far(target, 8) || body.getRandom().nextInt(8) == 0) {
+            target = p.go().offset(body.getRandom().nextInt(5) - 2, 0, body.getRandom().nextInt(5) - 2);
+            walk(target);
+        }
+    }
+
+    /** Between thinks: sit down on reaching the seat, stay put on it, eat at a meal, face whoever is talked to. */
+    private void seated(ServerLevel level, Colony colony, Colonist c) {
+        if (plan == null) {
+            return;
+        }
+        if (seat != null && plan.seat() != null) {
+            net.minecraft.world.phys.Vec3 at = OffWork.sitAt(seat);
+            if (!body.sitting()) {
+                if (body.position().distanceToSqr(at) <= 1.8 * 1.8 && OffWork.seatable(level, seat)) {
+                    body.getNavigation().stop();
+                    Float yaw = OffWork.sitYaw(level, seat);
+                    float y = yaw == null ? body.getYRot() : yaw;
+                    body.moveTo(at.x, at.y, at.z, y, 0);
+                    body.setYHeadRot(y);
+                    body.yBodyRot = y;
+                    body.setSitting(true);
+                }
+                return;
+            }
+            if (!OffWork.seatable(level, seat)) {
+                standUp(colony, c); // the seat was broken or built over
+                return;
+            }
+            if (body.position().distanceToSqr(at) > 0.09) {
+                body.setPos(at.x, at.y, at.z);
+            }
+            body.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            long now = level.getGameTime();
+            if (now % 20 == 0) {
+                OffWork.keep(colony, c, seat, now);
+                if (!plan.hold().isEmpty() && body.getRandom().nextInt(3) == 0) {
+                    eatBite(level, plan.hold());
                 }
             }
+        } else if (plan.face() != null && target != null && !far(target, 2.5)) {
+            body.getLookControl().setLookAt(plan.face().x, plan.face().y, plan.face().z);
+            if (!plan.hold().isEmpty() && level.getGameTime() % 60 == 0 && body.getRandom().nextInt(2) == 0) {
+                eatBite(level, plan.hold());
+            }
+        }
+    }
+
+    /** A bite of what is held: a swing, the sound and crumbs (only shown; the simulation ate the meal). */
+    private void eatBite(ServerLevel level, ItemStack food) {
+        body.swing(InteractionHand.MAIN_HAND);
+        level.playSound(null, body.getX(), body.getY(), body.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EAT,
+                net.minecraft.sounds.SoundSource.NEUTRAL, 0.4f, 0.9f + body.getRandom().nextFloat() * 0.2f);
+        net.minecraft.world.phys.Vec3 look = body.getLookAngle();
+        level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(
+                net.minecraft.core.particles.ParticleTypes.ITEM, food), body.getX() + look.x * 0.4,
+                body.getEyeY() - 0.15, body.getZ() + look.z * 0.4, 4, 0.08, 0.08, 0.08, 0.04);
+    }
+
+    /** Off the seat, standing on top of it, its claim let go. */
+    private void standUp(Colony colony, Colonist c) {
+        if (body.sitting()) {
+            body.setSitting(false);
+            if (seat != null) {
+                body.setPos(seat.getX() + 0.5, seat.getY() + 1, seat.getZ() + 0.5);
+            }
+        }
+        if (seat != null) {
+            OffWork.release(colony, c.id());
+            seat = null;
         }
     }
 
@@ -497,7 +607,7 @@ public class ActivityGoal extends Goal {
                         }
                         if (trunk != null) {
                             trunkPath = trunk.from(i, lead);
-                            nav.moveTo(trunkPath, SPEED);
+                            nav.moveTo(trunkPath, speed);
                             trunkKey = place.key();
                             Routes.joined(colony);
                             return;
@@ -510,7 +620,7 @@ public class ActivityGoal extends Goal {
                     }
                     if (full != null && full.canReach()) {
                         Routes.learn(colony, place.key(), full, now);
-                        nav.moveTo(full, SPEED);
+                        nav.moveTo(full, speed);
                         trunkPath = nav.getPath();
                         trunkKey = place.key();
                         return;
@@ -518,7 +628,7 @@ public class ActivityGoal extends Goal {
                 }
             }
         }
-        nav.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, SPEED);
+        nav.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
     }
 
     private JobDef jobDef(Colonist c) {
@@ -540,16 +650,17 @@ public class ActivityGoal extends Goal {
             if (site != null) {
                 workDepot = Logistics.depot(colony, site);
                 if (Logistics.full(level, colony, Logistics.key(site))) {
-                    // its chest is full: nothing to do until a courier comes
-                    target = place;
-                    walk(place);
+                    // its chest is full: nothing to do until a courier comes, but they stay at their work
+                    target = idle(level, colony, c, def, place);
+                    walk(target);
                     return;
                 }
                 if (!def.work().equals("fish") && !WorkLedger.owed(colony, site, def)) {
-                    // the work owed so far is done: watching gets no more done than not (the step fills the ledger)
+                    // the work owed so far is done: watching gets no more done than not (the step fills the ledger);
+                    // they wait at their station, not wandering off
                     why += " waiting: nothing owed";
-                    target = place;
-                    walk(place);
+                    target = idle(level, colony, c, def, place);
+                    walk(target);
                     return;
                 }
             }
@@ -633,6 +744,12 @@ public class ActivityGoal extends Goal {
             body.swing(InteractionHand.MAIN_HAND);
         }
         walk(target);
+    }
+
+    /** Where a worker with nothing to do waits: at their station in their workplace, else its spot for them. */
+    private BlockPos idle(ServerLevel level, Colony colony, Colonist c, JobDef def, BlockPos place) {
+        Spot s = spot(level, colony, c, def);
+        return s != null ? s.stand() : place;
     }
 
     /**

@@ -1,0 +1,31 @@
+{
+  "type": "stormlight_archive:vedenar",
+  "config": {
+    "x": -14874,
+    "z": 15987,
+    "radius": 140,
+    "plates": 26,
+    "step": 2,
+    "plate": {
+      "Name": "stormlight_archive:veden_marble"
+    },
+    "sooted": {
+      "Name": "minecraft:blackstone"
+    },
+    "wall": {
+      "Name": "minecraft:cracked_polished_blackstone_bricks"
+    },
+    "rubble": {
+      "Name": "minecraft:cobbled_deepslate"
+    },
+    "ash": {
+      "Name": "minecraft:gray_carpet"
+    },
+    "beam": {
+      "Name": "minecraft:stripped_dark_oak_log",
+      "Properties": {
+        "axis": "x"
+      }
+    }
+  }
+}

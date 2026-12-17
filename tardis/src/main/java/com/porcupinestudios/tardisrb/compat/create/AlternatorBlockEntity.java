@@ -62,8 +62,8 @@ public final class AlternatorBlockEntity extends KineticBlockEntity {
         int reach = TardisContent.tuning().alternator().reach();
         for (int d = 1; d <= reach; d++) {
             BlockPos p = worldPosition.below(d);
-            if (server.getBlockState(p).getBlock() instanceof ExteriorBlock) {
-                Optional<TardisRecord> t = ExteriorBlock.tardisAt(server, p);
+            Optional<TardisRecord> t = com.porcupinestudios.tardisrb.block.Exteriors.tardisAt(server, p);
+            if (t.isPresent()) {
                 setDrop(t.isPresent() ? d : 0);
                 return t;
             }

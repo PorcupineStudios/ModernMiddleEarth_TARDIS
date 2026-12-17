@@ -1,0 +1,6 @@
+{
+  "order": 10,
+  "text": "Give your settlers a home",
+  "hint": "Hold a Building Plaque and right-click the air to plan a House or Dormitory. Hold it to see what's missing, build until every line is ticked, then hang it inside.",
+  "done": {"type": "ringrealms:has_building", "types": ["room:ringrealms:house", "room:ringrealms:dormitory"]}
+}

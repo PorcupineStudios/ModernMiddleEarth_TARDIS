@@ -1,9 +1,5 @@
 {
-  "model": "room_deleter",
-  "panel": 5,
-  "u": -0.2638,
-  "v": 0.475,
-  "scale": 0.8,
+  "kind": "button",
   "actions": {
     "button": "none"
   },

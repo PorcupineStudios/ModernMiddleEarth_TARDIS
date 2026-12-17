@@ -1,0 +1,68 @@
+{
+  "_comment": "Go. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 3,
+  "sockets": {
+    "drift_lever": {
+      "kind": "lever",
+      "u": -0.5095,
+      "v": 0.2055,
+      "scale": 0.36
+    },
+    "handbrake": {
+      "kind": "lever",
+      "u": -0.2422,
+      "v": 0.2055,
+      "scale": 0.36
+    },
+    "vector_lever": {
+      "kind": "lever",
+      "u": 0.025,
+      "v": 0.2055,
+      "scale": 0.36
+    },
+    "demat_lever": {
+      "kind": "hero_lever",
+      "u": 0.4439,
+      "v": 0.2391,
+      "scale": 0.36
+    },
+    "randomiser": {
+      "kind": "button",
+      "u": -0.3478,
+      "v": 0.7615,
+      "scale": 0.36
+    },
+    "fast_return": {
+      "kind": "button",
+      "u": -0.2288,
+      "v": 0.7615,
+      "scale": 0.36
+    },
+    "stabiliser": {
+      "kind": "dial",
+      "u": 0.0134,
+      "v": 0.7615,
+      "scale": 0.36
+    },
+    "phase_lever": {
+      "kind": "lever",
+      "u": 0.2436,
+      "v": 0.7256,
+      "scale": 0.36
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "drift_lever": "tardis_rb:drift_lever",
+        "handbrake": "tardis_rb:handbrake",
+        "vector_lever": "tardis_rb:vector_lever",
+        "demat_lever": "tardis_rb:demat_lever",
+        "randomiser": "tardis_rb:randomiser",
+        "fast_return": "tardis_rb:fast_return",
+        "stabiliser": "tardis_rb:stabiliser",
+        "phase_lever": "tardis_rb:phase_lever"
+      }
+    }
+  ]
+}

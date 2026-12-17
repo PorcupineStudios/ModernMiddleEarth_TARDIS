@@ -1,11 +1,7 @@
 {
-  "model": "push_switch",
-  "panel": 4,
-  "u": -0.0454,
-  "v": 0.4536,
-  "scale": 0.68,
+  "kind": "switch",
   "actions": {
-    "rod": "save"
+    "switch": "save"
   },
   "requirements": {
     "type": "tardis_rb:research",

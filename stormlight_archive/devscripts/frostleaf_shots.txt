@@ -1,0 +1,21 @@
+# Frostleaf in the Frostlands (docs/plans/roshar-regions/frostlands.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 4115 200 15008
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 600
+/execute positioned 4004 100 15000 positioned over world_surface run place feature stormlight_archive:frostleaf_stands
+/execute positioned 4008 100 15004 positioned over world_surface run place feature stormlight_archive:frostleaf_stands
+/execute positioned 3998 100 14996 positioned over world_surface run place feature stormlight_archive:frostleaf_litter
+/execute positioned 4012 100 14998 positioned over world_surface run place feature stormlight_archive:frostleaf_litter
+wait 100
+/execute positioned 3996 100 15006 positioned over world_surface run tp @s ~ ~3 ~ -120 30
+wait 300
+shot pass2_frostleaf
+/execute positioned 4004 100 15001 positioned over world_surface run tp @s ~ ~1.6 ~ 0 50
+wait 200
+shot pass2_frostleaf_close
+quit

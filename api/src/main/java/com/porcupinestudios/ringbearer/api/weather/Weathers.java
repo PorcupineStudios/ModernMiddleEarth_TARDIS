@@ -736,6 +736,7 @@ public final class Weathers {
             }
             if (sky) {
                 PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, p.getX(), p.getZ())));
+                PacketDistributor.sendToPlayer(p, cloudMap(snap, p.getX(), p.getZ(), s));
             }
             long when = com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p).orElse(level.getGameTime());
             LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), LocalWeather.at(snap, p.getX(), p.getY(),
@@ -755,6 +756,15 @@ public final class Weathers {
             PacketDistributor.sendToPlayer(p, new WeatherNet.Local(w.rain(), w.rainLevel(s), w.thunder(), w.windU(),
                     w.windV(), w.cloud(), w.temperature(), w.dust(), w.ash(), w.fog(), w.blizzard(),
                     wall == null ? 0 : (float) wall.intensity(), ahead));
+            // hail stings those caught out in a severe storm with their heads bare (weather/Severity)
+            if (Severity.hail(w.thunder(), w.temperature()) && !p.isCreative() && !p.isSpectator()
+                    && p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()
+                    && level.canSeeSky(p.blockPosition().above())) {
+                var sev = s.clouds.has("severity") ? s.clouds.getAsJsonObject("severity") : new com.google.gson.JsonObject();
+                if (level.random.nextFloat() < net.minecraft.util.GsonHelper.getAsFloat(sev, "hail_damage_chance", 0.12f)) {
+                    p.hurt(level.damageSources().generic(), net.minecraft.util.GsonHelper.getAsFloat(sev, "hail_damage", 1));
+                }
+            }
             if (w.thunder() > 0.3f && level.random.nextFloat() < w.thunder() * s.lightningPerMinute / 3) {
                 strike(level, p);
             }
@@ -795,6 +805,96 @@ public final class Weathers {
             return 1;
         }
         return WeatherSettings.byBiome(s.blizzardBoost, key.get().location().getPath(), 1);
+    }
+
+    /**
+     * The clouds round a place for the sky ({@code cloud_map_km} each way, whole model cells): the eight cloud bytes of
+     * each cell and its rain, for net/WeatherNet.CloudMap. ~10 KB before deflating.
+     */
+    public static WeatherNet.CloudMap cloudMap(WeatherSim.Snapshot snap, double x, double z, WeatherSettings s) {
+        Terrain t = snap.t();
+        int half = (int) Math.ceil(net.minecraft.util.GsonHelper.getAsDouble(s.clouds, "cloud_map_km", 420) * 1000 / s.metresPerBlock / t.cell);
+        int n = 2 * half + 1;
+        int ci = (int) Math.round(t.cellX(x));
+        int cj = (int) Math.round(t.cellZ(z));
+        int i0 = ci - half;
+        int j0 = cj - half;
+        int stride = WeatherNet.CloudMap.CELL;
+        byte[] out = new byte[n * n * stride];
+        byte[] sky = snap.sky();
+        for (int j = 0; j < n; j++) {
+            for (int i = 0; i < n; i++) {
+                int gi = i0 + i;
+                int gj = j0 + j;
+                if (gi < 0 || gj < 0 || gi >= t.nx || gj >= t.nz) {
+                    continue; // off the map: clear
+                }
+                int c = gj * t.nx + gi;
+                System.arraycopy(sky, c * Clouds.STRIDE, out, (j * n + i) * stride, Clouds.STRIDE);
+                out[(j * n + i) * stride + Clouds.STRIDE] = (byte) Math.clamp(Math.round(snap.rain()[c] * 20), 0, 255);
+                out[(j * n + i) * stride + Clouds.STRIDE + 1] = (byte) Math.clamp(Math.round(t.height[c] / 25), 0, 255);
+            }
+        }
+        return new WeatherNet.CloudMap(n, (float) t.blockX(i0), (float) t.blockZ(j0), t.cell, out);
+    }
+
+    private static final Map<ResourceKey<Level>, Forecast.Result> FORECASTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, java.util.concurrent.CompletableFuture<Forecast.Result>> MAKING =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, java.util.List<java.util.UUID>> WAITING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * {@code /<world>_weather forecast} ({@code /lotr_weather forecast}): the forecast where you stand, from the ensemble made this period (weather/Forecast); the
+     * first to ask in a period starts it (a few seconds off the server thread) and is told when it is ready.
+     */
+    public static int forecast(net.minecraft.commands.CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        WeatherSim sim = SIMS.get(level.dimension());
+        if (sim == null || !(src.getEntity() instanceof ServerPlayer p)) {
+            src.sendFailure(net.minecraft.network.chat.Component.literal("No simulated weather here."));
+            return 0;
+        }
+        int periodTicks = Math.max(1, net.minecraft.util.GsonHelper.getAsInt(Forecast.data(sim.t.settings()), "period_hours", 6)) * 1000;
+        long now = level.getDayTime();
+        Forecast.Result r = FORECASTS.get(level.dimension());
+        if (r != null && Math.floorDiv(r.madeAt(), periodTicks) == Math.floorDiv(now, periodTicks)) {
+            tellForecast(p, r);
+            return 1;
+        }
+        WAITING.computeIfAbsent(level.dimension(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(p.getUUID());
+        if (!MAKING.containsKey(level.dimension())) {
+            var key = level.dimension();
+            var server = level.getServer();
+            long start = Math.floorDiv(now, periodTicks) * periodTicks;
+            var job = java.util.concurrent.CompletableFuture.supplyAsync(() -> Forecast.make(sim, Math.max(start, now)),
+                    net.minecraft.Util.backgroundExecutor());
+            MAKING.put(key, job);
+            job.whenComplete((made, err) -> server.execute(() -> {
+                MAKING.remove(key);
+                if (err != null) {
+                    RingBearerApi.LOG.error("[weather] the forecast failed", err);
+                    return;
+                }
+                FORECASTS.put(key, made);
+                var waiting = WAITING.remove(key);
+                for (java.util.UUID id : waiting == null ? java.util.List.<java.util.UUID>of() : waiting) {
+                    ServerPlayer w = server.getPlayerList().getPlayer(id);
+                    if (w != null) {
+                        tellForecast(w, made);
+                    }
+                }
+            }));
+        }
+        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Reading the skies..."), false);
+        return 1;
+    }
+
+    private static void tellForecast(ServerPlayer p, Forecast.Result r) {
+        p.sendSystemMessage(net.minecraft.network.chat.Component.literal("The forecast here (" + r.members() + " runs of the weather):")
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        for (String line : Forecast.describe(r, p.getX(), p.getZ(), p.serverLevel().getDayTime())) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal(" " + line));
+        }
     }
 
     /** Lightning somewhere within 96 blocks of a player, where it is raining under the storm. */

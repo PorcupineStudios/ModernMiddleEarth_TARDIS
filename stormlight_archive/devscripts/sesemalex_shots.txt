@@ -1,0 +1,19 @@
+# Sesemalex Dar (docs/plans/roshar-regions/makabak.md, second pass): Emul's city in troughs on a stone plain.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear 99999
+/execute in stormlight_archive:roshar run tp @s -50234 200 18925
+/gamemode spectator
+wait 500
+/tp @s -50300 150 19020 -145 45
+wait 300
+shot pass2_sesemalex
+/execute positioned -50231 100 18990 positioned over world_surface run tp @s ~ ~1.5 ~ 180 -8
+wait 300
+shot pass2_sesemalex_trough
+/execute positioned -50225 100 18944 positioned over world_surface run tp @s ~ ~3 ~ 155 15
+wait 200
+shot pass2_sesemalex_plaza
+quit

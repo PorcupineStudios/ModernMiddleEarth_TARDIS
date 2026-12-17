@@ -1,0 +1,71 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_0"
+      }
+    },
+    {
+      "when": {
+        "part": "1"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_1"
+      }
+    },
+    {
+      "when": {
+        "part": "2"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_2"
+      }
+    },
+    {
+      "when": {
+        "part": "3"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_3"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_edge"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "tardis_rb:block/create_room/catwalk_edge",
+        "y": 270
+      }
+    }
+  ]
+}

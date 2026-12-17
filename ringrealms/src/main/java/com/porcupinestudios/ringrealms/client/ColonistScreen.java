@@ -48,7 +48,8 @@ public class ColonistScreen extends AbstractContainerScreen<ColonistMenu> {
     @Override
     protected void init() {
         super.init();
-        topPos = Math.max(TAB_H + 2, topPos);
+        // room for the tabs above, but never pushed off the bottom of a short window (GUI scale 3 at 720p)
+        topPos = Math.max(TAB_H, Math.min(Math.max(TAB_H + 2, topPos), height - imageHeight));
         menu.showSlots = TABS[tab].equals("inventory");
     }
 

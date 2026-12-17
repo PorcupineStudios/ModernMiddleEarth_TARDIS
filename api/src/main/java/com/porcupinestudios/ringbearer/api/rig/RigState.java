@@ -13,6 +13,14 @@ public final class RigState {
     public interface Ground {
         /** NaN when there is no ground in that span. */
         double height(double x, double z, double top, double bottom);
+
+        /**
+         * How far from (x, y, z) along the level direction (dx, dz) the first solid block face is, up to {@code max};
+         * NaN when there is none. Used by braced legs (a chasmfiend's legs up on the chasm walls).
+         */
+        default double wall(double x, double y, double z, double dx, double dz, double max) {
+            return Double.NaN;
+        }
     }
 
     /** Footfalls (sounds, dust, shake, stomp damage). */
@@ -25,6 +33,9 @@ public final class RigState {
         public double x;
         public double y;
         public double z;
+        /** Extra body pitch and roll from the mob ({@link RigHost#rigTilt}), radians. */
+        public float tiltPitch;
+        public float tiltRoll;
         /** Body yaw, Minecraft degrees. */
         public float yaw;
         /** Movement this tick, blocks. */
@@ -59,6 +70,8 @@ public final class RigState {
         /** Where the foot goes while seated (on the floor in front of the seat); valid while {@code seated}. */
         public final Vector3d seat = new Vector3d();
         public boolean seated;
+        /** Planted on a wall to the side instead of the ground (a braced leg). */
+        public boolean braced;
         float t;
         float dt;
         boolean placed;
@@ -137,6 +150,8 @@ public final class RigState {
         Matrix4d world = toWorld(body);
         Vector3d[] targets = new Vector3d[legs.length];
         double stepDist = g.stepDistance() * s;
+        boolean climbing = g.climbTilt() > 0 && body.tiltPitch >= Math.toRadians(g.climbTilt());
+        this.climbing = climbing;
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
             Vector3d home = world.transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
@@ -146,6 +161,20 @@ public final class RigState {
             double bottom = body.y - g.reachDown() * s;
             double h = body.airborne ? Double.NaN : ground.height(home.x, home.z, top, bottom);
             home.y = Double.isNaN(h) ? body.y : h;
+            legs[i].braced = false;
+            if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
+                Vector3d wallFoot = climb(world, body, leg, ground, g, s);
+                if (wallFoot != null) {
+                    home = wallFoot;
+                    legs[i].braced = true;
+                }
+            } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
+                Vector3d wallFoot = brace(world, body, leg, ground, g, s);
+                if (wallFoot != null) {
+                    home = wallFoot;
+                    legs[i].braced = true;
+                }
+            }
             targets[i] = home;
         }
 
@@ -218,6 +247,59 @@ public final class RigState {
         }
         settleBody(body, world, g);
         chains(body);
+    }
+
+    /**
+     * A braced leg's foot on the wall beside it, or null when no wall is in reach: from the hip straight out to its side
+     * (the way its rest foot lies from the body's middle) up to {@code brace} blocks, planted {@code brace_rise} of that
+     * distance above the hip, and as far along as its rest foot (plus the step's lead), so the leg spans the gap.
+     */
+    private static Vector3d brace(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s) {
+        Vector3d hip = world.transformPosition(new Vector3d(leg.hip()));
+        hip.add(body.vx * g.lead(), 0, body.vz * g.lead());
+        double side = Math.signum(leg.home().x);
+        if (side == 0) {
+            return null;
+        }
+        Vector3d out = world.transformDirection(new Vector3d(side, 0, 0)).normalize();
+        Vector3d along = world.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z)).sub(
+                world.transformPosition(new Vector3d(leg.hip())));
+        hip.add(along);
+        double d = ground.wall(hip.x, hip.y, hip.z, out.x, out.z, g.brace() * s);
+        if (Double.isNaN(d) || d < 0.3 * s) {
+            return null;
+        }
+        return new Vector3d(hip.x + out.x * d, hip.y + d * g.braceRise(), hip.z + out.z * d);
+    }
+
+    /**
+     * A leg's foot on the wall the body is climbing, or null when none is in reach: the hip turned up with the body's
+     * pitch, then straight ahead (the body's facing) to the wall, up to the hip's own height plus the gait's
+     * {@code brace} reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
+     */
+    private static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g,
+            float s) {
+        Matrix4d up = new Matrix4d(world).rotateX(body.tiltPitch);
+        Vector3d hip = up.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z));
+        Vector3d ahead = world.transformDirection(new Vector3d(0, 0, -1)).normalize();
+        double reach = (Math.abs(leg.hip().y) + Math.max(g.brace(), 1)) * s;
+        double d = ground.wall(hip.x, hip.y, hip.z, ahead.x, ahead.z, reach);
+        if (Double.isNaN(d)) {
+            return null;
+        }
+        return new Vector3d(hip.x + ahead.x * d, hip.y, hip.z + ahead.z * d);
+    }
+
+    /** Whether the body is pitched up far enough that its legs hold the wall ahead (the gait's climb_tilt). */
+    private boolean climbing;
+
+    /** How many legs are on the walls now. */
+    public int braced() {
+        int n = 0;
+        for (LegState l : legs) {
+            n += l.braced ? 1 : 0;
+        }
+        return n;
     }
 
     /**
@@ -310,7 +392,12 @@ public final class RigState {
         int nl = 0;
         int nr = 0;
         RigSkeleton sk = skeleton;
+        int braced = 0;
         for (int i = 0; i < n; i++) {
+            if (legs[i].braced) { // a foot on the wall holds the body up; it doesn't tell where the ground is
+                braced++;
+                continue;
+            }
             Vector3d p = inv.transformPosition(new Vector3d(legs[i].stepping ? legs[i].to : legs[i].foot));
             RigSkeleton.Leg leg = sk.legs[i];
             float dy = (float) p.y; // ground under that foot against the ground under the entity
@@ -331,7 +418,11 @@ public final class RigState {
             }
         }
         float reach = g.reachDown();
-        float wantLift = Math.max(-reach, Math.min(g.reachUp(), sum / n));
+        int grounded = n - braced;
+        float wantLift = grounded == 0 ? 0 : Math.max(-reach, Math.min(g.reachUp(), sum / grounded));
+        if (braced > 0 && !climbing) { // held between the walls: the body rides higher (or lower), more the more legs are up
+            wantLift += g.braceLift() * braced / n;
+        }
         float max = (float) Math.toRadians(g.maxTilt());
         float wantPitch = 0;
         if (nf > 0 && nb > 0 && sk.frontBackZ > 0.1f) {

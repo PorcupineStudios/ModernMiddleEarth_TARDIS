@@ -16,7 +16,16 @@
     "grass_color": 6851668,
     "foliage_color": 6851668
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 16,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
@@ -30,7 +39,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:chasm_moss",
       "stormlight_archive:chasm_vines",

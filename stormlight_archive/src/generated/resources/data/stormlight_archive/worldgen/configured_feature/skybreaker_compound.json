@@ -1,0 +1,83 @@
+{
+  "type": "stormlight_archive:skybreaker_compound",
+  "config": {
+    "x": -36812,
+    "z": 2880,
+    "wall": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "pillar": {
+      "Name": "minecraft:polished_basalt",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "roof": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "yard": {
+      "Name": "minecraft:packed_mud"
+    },
+    "deck": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "post": {
+      "Name": "minecraft:dark_oak_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "bars": {
+      "Name": "minecraft:iron_bars",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "lantern": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "false",
+        "waterlogged": "false"
+      }
+    },
+    "sunk": {
+      "Name": "minecraft:barrel",
+      "Properties": {
+        "facing": "up",
+        "open": "false"
+      }
+    },
+    "ledge": {
+      "Name": "minecraft:polished_deepslate_slab",
+      "Properties": {
+        "type": "top",
+        "waterlogged": "false"
+      }
+    },
+    "pouches": [
+      {
+        "Name": "minecraft:red_carpet"
+      },
+      {
+        "Name": "minecraft:blue_carpet"
+      },
+      {
+        "Name": "minecraft:yellow_carpet"
+      },
+      {
+        "Name": "minecraft:white_carpet"
+      },
+      {
+        "Name": "minecraft:green_carpet"
+      }
+    ]
+  }
+}

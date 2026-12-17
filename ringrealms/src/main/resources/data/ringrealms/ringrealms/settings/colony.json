@@ -47,7 +47,12 @@
     "min_mood": 40,
     "min_food_days": 2,
     "needs_bed": true,
-    "max_population": 0
+    "max_population": 0,
+    "decide_days": 0.5,
+    "max_waiting": 3,
+    "home_near": 3000,
+    "home_half": 15000,
+    "home_floor": 0.03
   },
   "work": {
     "skill_max": 20,
@@ -78,5 +83,30 @@
     "depot_stacks": 27,
     "hall_radius": 3,
     "sync_ticks": 20
+  },
+  "life": {
+    "journal_keep": 100,
+    "journal_repeat_ticks": 24000,
+    "bark_ticks": 100,
+    "bark_radius": 12,
+    "bark_chance": 0.08,
+    "bark_cooldown": 1200,
+    "bark_show_ticks": 80,
+    "greet_radius": 6,
+    "greet_cooldown": 6000,
+    "react_radius": 24,
+    "sad_speed": 0.6,
+    "happy_speed": 1.15,
+    "seat_search": 12,
+    "chat_radius": 16,
+    "feast_every_days": 7,
+    "max_speakers": 2
+  },
+  "climate": {
+    "shelter_temp": 16,
+    "shelter_pull": 0.6,
+    "comfortable": 1.1,
+    "per_degree": 0.05,
+    "worst": 0.4
   }
 }

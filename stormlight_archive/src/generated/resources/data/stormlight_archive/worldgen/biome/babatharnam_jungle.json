@@ -3,20 +3,29 @@
   "temperature": 0.95,
   "downfall": 0.9,
   "effects": {
-    "fog_color": 12898006,
+    "fog_color": 12899518,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 3574392,
+    "water_fog_color": 1590842,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 4030782,
-    "foliage_color": 4030782
+    "grass_color": 5545030,
+    "foliage_color": 5545030
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
@@ -28,9 +37,15 @@
     [],
     [],
     [],
-    [],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:hinge_trees",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:vinebuds",
+      "stormlight_archive:babath_snails"
     ],
     []
   ]

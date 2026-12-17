@@ -1,0 +1,6 @@
+{
+  "order": 60,
+  "text": "Start your first research",
+  "hint": "Open the Research page and click a project to queue it. A Library with a scholar makes research points.",
+  "done": {"type": "ringrealms:researching"}
+}

@@ -218,7 +218,8 @@ public final class WorldTests {
         for (int i = 0; i < 40; i++) {
             int x = (int) (map.seamX() + (long) i * 6551 % map.circumference());
             int z = (i * 97 % 400 - 200) * map.blocksPerPixel();
-            double expected = Math.max(map.surfaceAt(x, z), map.seaLevel());
+            double expected = Math.max(Math.max(map.surfaceAt(x, z), map.seaLevel()),
+                    com.porcupinestudios.stormlight.world.RosharRivers.get().fluidLevel(x, z));
             int top = roshar.surface(x, z);
             helper.assertTrue(Math.abs(top - expected) < 3, "ground at " + x + ", " + z + " is y " + top
                     + ", the map says " + expected);
@@ -229,16 +230,66 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /**
+     * Phase 2, rivers: in the real generator a river's reaches above sea level are still water at their level, at
+     * least 3 deep, with air above, and a weir is rock to a block under the water above it (which pours over).
+     */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void riversAreStillDeepWater(GameTestHelper helper) {
+        Gen roshar = gen(helper, "roshar");
+        com.porcupinestudios.stormlight.world.RosharRivers rivers =
+                com.porcupinestudios.stormlight.world.RosharRivers.get();
+        int reaches = 0, weirs = 0;
+        for (int r = 0; r < rivers.count() && (reaches < 12 || weirs < 6); r += 3) {
+            double[] steps = rivers.weirs(r);
+            int[] levels = rivers.reaches(r);
+            for (int k = 0; k < steps.length; k++) {
+                // the middle of the reach below weir k, and the middle of the weir
+                double end = k + 1 < steps.length ? steps[k + 1] : rivers.length(r);
+                double[] mid = rivers.at(r, (steps[k] + 16 + end) / 2);
+                int level = levels[k + 1];
+                int x = (int) Math.floor(mid[0]), z = (int) Math.floor(mid[1]);
+                if (level > 63 && rivers.fluidLevel(x, z) == level) {
+                    helper.assertTrue(roshar.at(x, level - 1, z).is(Blocks.WATER), "no water at the top of the reach at "
+                            + x + ", " + (level - 1) + ", " + z);
+                    helper.assertTrue(roshar.at(x, level - 3, z).is(Blocks.WATER), "reach under 3 deep at " + x + ", " + z);
+                    helper.assertTrue(roshar.at(x, level, z).isAir(), "no air over the reach at " + x + ", " + level + ", " + z);
+                    reaches++;
+                }
+                // the crest, under the water that pours over it
+                double[] weir = rivers.at(r, steps[k] + 8);
+                int wx = (int) Math.floor(weir[0]), wz = (int) Math.floor(weir[1]);
+                BlockState crest = roshar.at(wx, levels[k] - 2, wz);
+                helper.assertTrue(!crest.isAir() && !crest.is(Blocks.WATER),
+                        "weir at " + wx + ", " + wz + " is not rock up to " + (levels[k] - 1) + ": " + crest);
+                weirs++;
+            }
+        }
+        helper.assertTrue(reaches >= 12 && weirs >= 6, "checked " + reaches + " reaches, " + weirs + " weirs");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void shadesmarHasBeadSeasOverRoshar(GameTestHelper helper) {
         Gen shadesmar = gen(helper, "shadesmar");
         ShadesmarMap sm = ShadesmarMap.get();
-        double[] s = sm.toShadesmarMap(RosharMap.get().mapX(0), RosharMap.get().mapZ(0)); // over Kholinar
-        int x = (int) sm.blockX(s[0]);
-        int z = (int) sm.blockZ(s[1]);
+        // over the land round Kholinar (Kholinar itself is on a river, and rivers are obsidian causeways there)
+        int x = 0, z = 0;
+        search:
+        for (int d = 1024; d <= 4096; d += 512) {
+            for (int k = 0; k < 8; k++) {
+                double[] s = sm.toShadesmarMap(RosharMap.get().mapX(Math.cos(k * Math.PI / 4) * d),
+                        RosharMap.get().mapZ(Math.sin(k * Math.PI / 4) * d));
+                x = (int) sm.blockX(s[0]);
+                z = (int) sm.blockZ(s[1]);
+                if (sm.entries().get(sm.biomeIndexAt(x, z)).beads()) {
+                    break search;
+                }
+            }
+        }
         helper.assertTrue(shadesmar.at(x, 62, z).is(SAContent.BEADS.get()),
-                "no beads over Kholinar: " + shadesmar.at(x, 62, z));
-        helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar are not at the bead line");
+                "no beads over the land round Kholinar: " + shadesmar.at(x, 62, z));
+        helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar's land are not at the bead line");
         // over the far ocean: obsidian ground above the bead line
         double[] o = sm.toShadesmarMap((RosharMap.get().mapX(0) + RosharMap.get().width() / 2.0)
                 % RosharMap.get().width(), RosharMap.get().mapZ(0));
@@ -528,6 +579,91 @@ public final class WorldTests {
         helper.assertTrue(chull.getBreedOffspring(helper.getLevel(), chull) != null, "no calf");
         chull.clack();
         helper.succeedWhen(() -> helper.assertTrue(chull.isAlive(), "the chull died"));
+    }
+
+    /**
+     * Cremlings: small and frail, ambient (their own cap), climb what they walk into, and spawn by Purelake's water but
+     * not in Shinovar, where no crem falls.
+     */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void cremlingsAreSmallAmbientClimbers(GameTestHelper helper) {
+        var cremling = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), new BlockPos(2, 2, 2));
+        helper.assertTrue(cremling.getMaxHealth() == 2f, "cremling health " + cremling.getMaxHealth());
+        helper.assertTrue(cremling.getType().getCategory() == net.minecraft.world.entity.MobCategory.AMBIENT,
+                "cremlings should be ambient");
+        cremling.horizontalCollision = true;
+        helper.assertTrue(cremling.onClimbable(), "a cremling against a wall should climb it");
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        java.util.function.Function<String, Boolean> spawnsIn = b -> biomes.get(StormlightArchive.id(b)).getMobSettings()
+                .getMobs(net.minecraft.world.entity.MobCategory.AMBIENT).unwrap().stream()
+                .anyMatch(d -> d.type == com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get());
+        helper.assertTrue(spawnsIn.apply("purelake"), "cremlings should spawn in the Purelake");
+        helper.assertTrue(!spawnsIn.apply("shinovar"), "no cremlings in Shinovar");
+        helper.succeed();
+    }
+
+    /**
+     * Lurgs: rain dissolves a cocoon and the lurg comes out; a lurg spins a new cocoon on the rock beside it (its west,
+     * lee, face first) and goes into it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void lurgsLeaveAndSpinCocoons(GameTestHelper helper) {
+        BlockPos rock = new BlockPos(6, 2, 6), at = rock.west();
+        helper.setBlock(rock, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(at, SAContent.LURG_COCOON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST), true));
+        com.porcupinestudios.stormlight.block.LurgCocoonBlock.dissolve(helper.getLevel(), helper.absolutePos(at));
+        helper.assertBlockNotPresent(SAContent.LURG_COCOON.get(), at);
+        var lurgs = helper.getEntities(com.porcupinestudios.stormlight.entity.SAEntities.LURG.get());
+        helper.assertTrue(lurgs.size() == 1, "one lurg should come out, got " + lurgs.size());
+        var lurg = lurgs.get(0);
+        helper.assertTrue(lurg.trySpin(), "the lurg found no rock to spin on");
+        helper.assertTrue(lurg.isRemoved(), "the lurg should be inside its cocoon");
+        var state = helper.getBlockState(at);
+        helper.assertTrue(state.is(SAContent.LURG_COCOON.get()) && state.getValue(
+                net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST)),
+                "a new cocoon should cling to the rock's west face, got " + state);
+        helper.succeed();
+    }
+
+    /**
+     * Marat's grain cycle (canon): a disc creature walks to Marat grain and eats it, then leaves a polyp where it stands;
+     * the polyp creeps west.
+     */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void maratDiscsEatGrainAndPolypsCreepWest(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        BlockPos grain = new BlockPos(5, 2, 4);
+        helper.setBlock(grain, SAContent.MARAT_GRAIN.get());
+        var disc = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.MARAT_DISC.get(), new BlockPos(2, 2, 4));
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(SAContent.MARAT_GRAIN.get(), grain);
+            helper.assertTrue(disc.digesting(), "the disc should be digesting the grain it ate");
+            helper.assertTrue(disc.leaveSeed(), "the disc found no room to leave a seed");
+            BlockPos at = disc.blockPosition();
+            var level = helper.getLevel();
+            BlockPos polyp = null;
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1))) {
+                if (level.getBlockState(p).is(SAContent.MARAT_POLYP.get())) {
+                    polyp = p.immutable();
+                }
+            }
+            helper.assertTrue(polyp != null, "a polyp should be left by the disc");
+            disc.discard();
+            boolean moved = com.porcupinestudios.stormlight.block.MaratPolypBlock.creep(level.getBlockState(polyp), level,
+                    polyp, net.minecraft.util.RandomSource.create(3), net.minecraft.core.Direction.WEST);
+            helper.assertTrue(moved, "the polyp should creep");
+            helper.assertTrue(!level.getBlockState(polyp).is(SAContent.MARAT_POLYP.get()), "the polyp should have left its place");
+            boolean west = false;
+            for (BlockPos p : BlockPos.betweenClosed(polyp.offset(-2, -1, -1), polyp.offset(-1, 1, 1))) {
+                west |= level.getBlockState(p).is(SAContent.MARAT_POLYP.get());
+            }
+            helper.assertTrue(west, "the polyp should be west of where it was");
+        });
     }
 
     /**

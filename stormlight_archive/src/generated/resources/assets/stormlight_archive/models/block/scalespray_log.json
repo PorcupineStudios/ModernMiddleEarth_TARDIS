@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "stormlight_archive:block/scalespray_log",
+    "end": "stormlight_archive:block/scalespray_log_top"
+  }
+}

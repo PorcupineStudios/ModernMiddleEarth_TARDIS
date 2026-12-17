@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.greet_elf.1",
+    "ringrealms.bark.greet_elf.2"
+  ],
+  "greet": true,
+  "races": [
+    "ringrealms:elf"
+  ]
+}

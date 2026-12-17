@@ -1,9 +1,5 @@
 {
-  "model": "door_control",
-  "panel": 5,
-  "u": -0.3498,
-  "v": 0.1575,
-  "scale": 0.8,
+  "kind": "hero_wheel",
   "actions": {
     "wheel": "door"
   },

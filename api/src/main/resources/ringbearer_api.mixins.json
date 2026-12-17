@@ -9,12 +9,18 @@
     "LevelRainMixin",
     "LevelChunkRecordMixin",
     "PlayerRespawnMixin",
-    "NetherReturnMixin"
+    "NetherReturnMixin",
+    "EntityVariantNameMixin"
   ],
   "client": [
     "SkyLayersMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "client.LivingEntityRendererVariantMixin",
+    "client.RenderLayerVariantMixin",
+    "client.HumanoidArmorLayerVariantMixin"
+  ]
 }

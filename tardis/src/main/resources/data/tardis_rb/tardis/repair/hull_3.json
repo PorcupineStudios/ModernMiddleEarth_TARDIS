@@ -3,20 +3,9 @@
   "subsystem": "tardis_rb:hull",
   "level": 3,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:hull_plate"
-        },
-        "count": 8
-      }
-    ],
-    "charge": 1500,
-    "energy": [
-      {
-        "tier": 3,
-        "amount": 20000
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 1400,
+      "tardis_rb:rift": 200
+    }
   }
 }

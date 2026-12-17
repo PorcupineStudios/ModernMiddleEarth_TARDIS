@@ -12,11 +12,15 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Colony events in the world history log (recording from day one, root CLAUDE.md), each with the colony id and,
- * where it matters, the colonist.
+ * where it matters, the colonist. Each also goes in the colony's journal for the player ({@link ColonyJournal}).
  */
 public final class Events {
     public static final ResourceLocation FOUNDED = RingRealms.id("colony_founded");
     public static final ResourceLocation ARRIVED = RingRealms.id("colonist_arrived");
+    /** A newcomer came to the Hall asking to join (an applicant, not yet one of the colony). */
+    public static final ResourceLocation APPLIED = RingRealms.id("colonist_applied");
+    /** The owner turned an applicant away. */
+    public static final ResourceLocation TURNED_AWAY = RingRealms.id("colonist_turned_away");
     public static final ResourceLocation DIED = RingRealms.id("colonist_died");
     public static final ResourceLocation STARVING = RingRealms.id("colonist_starving");
     public static final ResourceLocation BREAK = RingRealms.id("mental_break");
@@ -29,6 +33,7 @@ public final class Events {
     public static final ResourceLocation VERDICT = RingRealms.id("verdict");
     public static final ResourceLocation LEFT = RingRealms.id("colonist_left");
     public static final ResourceLocation CARAVAN = RingRealms.id("caravan");
+    public static final ResourceLocation QUARREL = RingRealms.id("quarrel");
 
     /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
     private static long at = -1;
@@ -56,5 +61,6 @@ public final class Events {
         long tick = at >= 0 ? at : server.overworld().getGameTime();
         HistoryLog.get(server).append(new HistoryEntry(tick, type,
                 colony.charter.dimension(), Optional.of(colony.hall()), data));
+        ColonyJournal.record(server, colony, type, who, detail, tick);
     }
 }

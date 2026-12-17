@@ -12,6 +12,7 @@ public final class ApiConfigScreen {
     public ApiConfigScreen(net.neoforged.bus.api.IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
+        com.porcupinestudios.ringbearer.api.client.variant.VariantClient.register(modBus);
         MapKey.register(modBus);
         // the simulated weather where the player stands (weather/Weathers, client/ClientWeather)
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.handler = ClientWeather::receive;
@@ -20,5 +21,6 @@ public final class ApiConfigScreen {
         // the world's depth, kept for drawing over a shader pack's frame only where the sky shows (client/SkyMask)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, SkyMask::afterLevel);
+        com.porcupinestudios.ringbearer.api.client.quality.QualityClient.register(modBus, container);
     }
 }

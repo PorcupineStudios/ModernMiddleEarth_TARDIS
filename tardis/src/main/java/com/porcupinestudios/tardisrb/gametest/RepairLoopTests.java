@@ -2,7 +2,6 @@ package com.porcupinestudios.tardisrb.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.porcupinestudios.tardisrb.TardisRB;
-import com.porcupinestudios.tardisrb.block.ExteriorBlock;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.net.WorkshopNet;
 import com.porcupinestudios.tardisrb.progression.Cost;
@@ -51,7 +50,7 @@ public final class RepairLoopTests {
     }
 
     static int look(GameTestHelper helper, TardisRecord t) {
-        return helper.getLevel().getBlockState(t.location().get().pos()).getValue(ExteriorBlock.LOOK);
+        return com.porcupinestudios.tardisrb.look.Looks.exterior(helper.getLevel().getServer(), t);
     }
 
     static WorkshopNet.Entry node(WorkshopNet.WorkshopView view, ResourceLocation id) {
@@ -90,6 +89,7 @@ public final class RepairLoopTests {
         helper.assertTrue(before.entries().stream().noneMatch(e -> e.kind() > WorkshopNet.RESEARCH), "rooms shown");
         helper.assertFalse(WorkshopNet.act(player, t, WorkshopNet.REPAIR, repair).done(), "repaired with empty hands");
         give(player, TardisContent.get().cost(TardisContent.repair(repair).orElseThrow().cost()));
+        FlightReady.afford(t, TardisContent.get().cost(TardisContent.repair(repair).orElseThrow().cost()));
         Repairs.Outcome fixed = WorkshopNet.act(player, t, WorkshopNet.REPAIR, repair);
         helper.assertTrue(fixed.done(), "repair failed: " + fixed.problem().map(c -> c.getString()).orElse(""));
         helper.assertTrue(subsystem(WorkshopNet.view(player, t, ""), "navigation").level() == 1,
@@ -99,6 +99,7 @@ public final class RepairLoopTests {
         helper.assertTrue(look(helper, t) > 0, "the box looks the same after the repair");
 
         give(player, TardisContent.get().cost(TardisContent.research(node).orElseThrow().level(1).cost()));
+        FlightReady.afford(t, TardisContent.get().cost(TardisContent.research(node).orElseThrow().level(1).cost()));
         Repairs.Outcome bought = Researching.start(server, t, node, Optional.of(player));
         if (!bought.done()) {
             helper.fail("upgrade not bought: " + bought.problem().get().getString());
@@ -112,6 +113,7 @@ public final class RepairLoopTests {
     public static void anExplosionByTheBoxLowersTheHull(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         TardisRecord t = WreckTests.onPlatform(helper, Optional.empty());
+        FlightReady.energy(t);
         helper.assertTrue(Repairs.attempt(server, t, TardisRB.id("hull_1"), Optional.empty()).done(), "hull repair");
         helper.assertTrue(Unlocks.level(t, HULL) == 1, "hull not repaired");
         int patched = look(helper, t);

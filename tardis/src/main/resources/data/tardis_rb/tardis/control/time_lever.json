@@ -1,11 +1,7 @@
 {
-  "model": "time_lever",
-  "panel": 2,
-  "u": -0.1013,
-  "v": 0.1788,
-  "scale": 0.68,
+  "kind": "lever",
   "actions": {
-    "lever": "time_from"
+    "handle": "time_from"
   },
   "requirements": {
     "type": "ringbearer_api:not",

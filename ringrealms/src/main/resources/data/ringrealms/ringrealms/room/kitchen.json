@@ -7,7 +7,7 @@
       "block": "#ringrealms:cooking"
     },
     {
-      "block": "minecraft:crafting_table"
+      "block": "#ringrealms:crafting_tables"
     }
   ],
   "rank": 2,
@@ -22,7 +22,7 @@
     },
     {
       "name": "Barrel",
-      "block": "minecraft:barrel",
+      "block": "#ringrealms:barrels",
       "quality": 5
     },
     {

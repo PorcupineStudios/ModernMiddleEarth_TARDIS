@@ -349,15 +349,21 @@ public final class StormShelter {
      * there, so an east doorway is a draught and a back room is calm.
      */
     public static double exposure(Level level, Entity e) {
-        int x = Mth.floor(e.getX());
-        int z = Mth.floor(e.getZ());
-        double body = e.getY() + e.getBbHeight() * 0.5;
+        return exposureAt(level, e.getX(), e.getY(), e.getZ(), e.getBbHeight(), e.getEyeY() - e.getY());
+    }
+
+    /** {@link #exposure} for a body standing at a place ({@code height} tall, eyes {@code eye} up), there or not. */
+    public static double exposureAt(Level level, double px, double py, double pz, double height, double eye) {
+        int x = Mth.floor(px);
+        int z = Mth.floor(pz);
+        double body = py + height * 0.5;
+        double eyeY = py + eye;
         double exposure = exposureAt(level, x, z, body);
         if (exposure >= 1) {
             return 1;
         }
-        if (top(level, x, z) > e.getEyeY()) {
-            double door = (ray(level, x, e.getY() + 0.2, z) + ray(level, x, body, z) + ray(level, x, e.getEyeY(), z)) / 3;
+        if (top(level, x, z) > eyeY) {
+            double door = (ray(level, x, py + 0.2, z) + ray(level, x, body, z) + ray(level, x, eyeY, z)) / 3;
             exposure = Math.max(exposure, door);
         }
         return exposure;

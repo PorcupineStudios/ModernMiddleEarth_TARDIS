@@ -23,6 +23,20 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
       }
     ]
   },
@@ -39,7 +53,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:stonegrass_trace",
       "stormlight_archive:rockbuds_plains",

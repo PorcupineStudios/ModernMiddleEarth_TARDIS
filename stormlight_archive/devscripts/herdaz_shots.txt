@@ -1,0 +1,20 @@
+# Herdaz (docs/plans/roshar-regions/herdaz.md): green granite crags, lavis polyps, moss.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -8653 200 -4416
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot herdaz
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot herdaz_back
+/tp @s -8653 200 -3800
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot herdaz_high
+quit

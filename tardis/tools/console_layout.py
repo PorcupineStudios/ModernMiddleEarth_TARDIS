@@ -1,4 +1,7 @@
 """
+RETIRED 2026-12-08: replaced by tools/console_stations.py (stations) and tools/console_kinds.py (styles); running
+this would delete the station controls. Kept for its rendering helpers and history.
+
 The console's six themed sides and the small controls on them (Aaron, 2026-11-08: "Change the tardis console ... to
 have a plain texture. It should just be a blank slate for us to add the controls on top. Then add the controls on
 top, complete with hit boxes" and "each side of the console should have a theme and the monitor should say
@@ -422,7 +425,11 @@ def render(tris, eye, target, w, h, fov=34, ss=2):
         z = max(z, 0.01)
         return (W / 2 + x / z * focal, H / 2 - y / z * focal, z)
 
-    for pts, rgb, glow in tris:
+    # opaque first, then see-through ones (a 4th item: alpha; or "add" for a glow added on top), blended over them
+    tris = sorted(tris, key=lambda t: len(t) > 3)
+    for t in tris:
+        pts, rgb, glow = t[:3]
+        alpha = t[3] if len(t) > 3 else 1.0
         a = [pts[1][i] - pts[0][i] for i in range(3)]
         b = [pts[2][i] - pts[0][i] for i in range(3)]
         n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -433,6 +440,9 @@ def render(tris, eye, target, w, h, fov=34, ss=2):
             n = [-x for x in n]
         k = 1.0 if glow else 0.45 + 0.55 * max(0, sum(n[i] * light[i] for i in range(3)))
         col = np.array([ch * k for ch in rgb], dtype=np.float32)
+        # no near-plane clipping: leave out faces that reach behind the eye
+        if min(sum((p[i] - eye[i]) * f[i] for i in range(3)) for p in pts) < 0.05:
+            continue
         proj = [project(p) for p in pts]
         for tri in ((proj[0], proj[1], proj[2]), (proj[0], proj[2], proj[3])) if len(proj) == 4 else (proj,):
             (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = tri
@@ -451,8 +461,13 @@ def render(tris, eye, target, w, h, fov=34, ss=2):
             depth = 1 / (w0 / z0 + w1 / z1 + w2 / z2)
             zb = zbuf[by0:by1, bx0:bx1]
             m = inside & (depth < zb - 1e-5)
-            zb[m] = depth[m]
-            img[by0:by1, bx0:bx1][m] = col
+            if alpha == "add":
+                img[by0:by1, bx0:bx1][m] += col
+            elif alpha < 1.0:
+                img[by0:by1, bx0:bx1][m] = img[by0:by1, bx0:bx1][m] * (1 - alpha) + col * alpha
+            else:
+                zb[m] = depth[m]
+                img[by0:by1, bx0:bx1][m] = col
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").resize((w, h), Image.LANCZOS)
     return out, lambda p: tuple(c / ss for c in project(p)[:2])
 

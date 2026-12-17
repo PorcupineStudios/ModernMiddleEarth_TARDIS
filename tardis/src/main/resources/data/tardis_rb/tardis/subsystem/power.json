@@ -2,19 +2,29 @@
   "start_cap": 2,
   "levels": [
     {
-      "charge_cap": 100
+      "charge_cap": 100,
+      "artron_cap": 100,
+      "rift_cap": 0
     },
     {
-      "charge_cap": 300
+      "charge_cap": 300,
+      "artron_cap": 400,
+      "rift_cap": 0
     },
     {
-      "charge_cap": 1000
+      "charge_cap": 1000,
+      "artron_cap": 1500,
+      "rift_cap": 300
     },
     {
-      "charge_cap": 3000
+      "charge_cap": 3000,
+      "artron_cap": 5000,
+      "rift_cap": 1500
     },
     {
-      "charge_cap": 10000
+      "charge_cap": 10000,
+      "artron_cap": 15000,
+      "rift_cap": 5000
     }
   ]
 }

@@ -77,7 +77,7 @@ public final class Highstorms {
             float wallDamage, int wallDamageTicks, float stormDamage, int stormDamageTicks, double exposedIntensity,
             double shelteredBelow, double hitPush, double hitLift, double gustMin, double gustMax, double gustSeconds,
             double debrisWall, double debrisStorm, double debrisSheltered, double debrisDistance, double debrisSpeed,
-            double debrisSpread, List<Debris> debris) {
+            double debrisSpread, double foldLeadTicks, double foldIntensity, double hingeRiseChance, List<Debris> debris) {
         static Settings of(JsonObject o) {
             List<Debris> debris = new ArrayList<>();
             for (JsonElement e : GsonHelper.getAsJsonArray(o, "debris", new com.google.gson.JsonArray())) {
@@ -108,7 +108,10 @@ public final class Highstorms {
                     GsonHelper.getAsDouble(o, "debris_sheltered_share", 0.35),
                     GsonHelper.getAsDouble(o, "debris_distance", 22),
                     GsonHelper.getAsDouble(o, "debris_speed", 1.4),
-                    GsonHelper.getAsDouble(o, "debris_spread", 1.6), List.copyOf(debris));
+                    GsonHelper.getAsDouble(o, "debris_spread", 1.6),
+                    GsonHelper.getAsDouble(o, "fold_lead_ticks", 3600),
+                    GsonHelper.getAsDouble(o, "fold_intensity", 0.05),
+                    GsonHelper.getAsDouble(o, "hinge_rise_chance", 0.25), List.copyOf(debris));
         }
     }
 
@@ -304,6 +307,14 @@ public final class Highstorms {
      */
     public static double exposure(Level level, Entity e) {
         return StormShelter.exposure(level, e);
+    }
+
+    /**
+     * {@link #exposure} for a body standing at a place without being there ({@code height} tall, eyes {@code eye}
+     * up): how a creature picks its shelter before a storm.
+     */
+    public static double exposureAt(Level level, double x, double y, double z, double height, double eye) {
+        return StormShelter.exposureAt(level, x, y, z, height, eye);
     }
 
     /** Whether nothing that stops rain stands over a block (the heightmap: at once, unlike the sky light). */

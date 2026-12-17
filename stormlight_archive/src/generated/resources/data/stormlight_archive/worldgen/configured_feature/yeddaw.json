@@ -1,0 +1,84 @@
+{
+  "type": "stormlight_archive:yeddaw",
+  "config": {
+    "x": -49395,
+    "z": 15584,
+    "radius": 150,
+    "depth": 7,
+    "spacing": 22,
+    "spokes": 7,
+    "floor": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "indicium": {
+      "Name": "stormlight_archive:azish_stone"
+    },
+    "step": {
+      "Name": "minecraft:sandstone_stairs",
+      "Properties": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "vine": {
+      "Name": "stormlight_archive:lee_vines"
+    },
+    "crop": {
+      "Name": "stormlight_archive:rockbud"
+    },
+    "brittle": {
+      "Name": "stormlight_archive:brittles",
+      "Properties": {
+        "waterlogged": "false"
+      }
+    },
+    "paints": [
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:light_blue_terracotta"
+      },
+      {
+        "Name": "minecraft:lime_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:magenta_terracotta"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
+      },
+      {
+        "Name": "minecraft:cyan_terracotta"
+      }
+    ],
+    "bridge": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "garden": [
+      {
+        "Name": "stormlight_archive:truthberry_bush"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "stormlight_archive:azish_scrub"
+      },
+      {
+        "Name": "stormlight_archive:eyes_of_ishi"
+      }
+    ]
+  }
+}

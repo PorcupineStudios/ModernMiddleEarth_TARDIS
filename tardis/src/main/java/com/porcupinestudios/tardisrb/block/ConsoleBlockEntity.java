@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.block;
 
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
+import com.porcupinestudios.tardisrb.console.ConsoleStyles;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import java.util.ArrayList;
@@ -35,10 +36,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ConsoleBlockEntity extends BlockEntity {
     /**
      * A control as the client sees it: its model, where it stands on which panel, what each clickable part does and
-     * the values its gauges show (see {@code progression/Control}).
+     * the values its gauges show (see {@code progression/Control}). With a {@code style} (an interior style id),
+     * {@code model} is a control kind and the style gives its model; {@code notch} overrides a step kind's degrees per
+     * step (0 = the model's).
      */
     public record Shown(String id, String model, int panel, float u, float v, float turn, float scale,
-            Map<String, String> actions, List<String> shows) {
+            Map<String, String> actions, List<String> shows, String style, float notch) {
+        public Shown(String id, String model, int panel, float u, float v, float turn, float scale,
+                Map<String, String> actions, List<String> shows) {
+            this(id, model, panel, u, v, turn, scale, actions, shows, "", 0F);
+        }
+
         /** What clicking this part does ({@code none} if nothing). */
         public String action(String click) {
             return actions.getOrDefault(click, "none");
@@ -59,6 +67,12 @@ public final class ConsoleBlockEntity extends BlockEntity {
             ListTag l = new ListTag();
             shows.forEach(x -> l.add(StringTag.valueOf(x)));
             c.put("shows", l);
+            if (!style.isEmpty()) {
+                c.putString("style", style);
+            }
+            if (notch != 0) {
+                c.putFloat("notch", notch);
+            }
             return c;
         }
 
@@ -70,13 +84,15 @@ public final class ConsoleBlockEntity extends BlockEntity {
             c.getList("shows", Tag.TAG_STRING).forEach(t -> sh.add(t.getAsString()));
             return new Shown(c.getString("id"), c.getString("model"), c.getInt("panel"), c.getFloat("u"),
                     c.getFloat("v"), c.getFloat("turn"), c.contains("scale") ? c.getFloat("scale") : 1F, Map.copyOf(a),
-                    List.copyOf(sh));
+                    List.copyOf(sh), c.getString("style"), c.getFloat("notch"));
         }
     }
 
     private static final Set<ConsoleBlockEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
 
     private List<Shown> shown = new ArrayList<>();
+    /** The interior style the console's body is drawn in ({@code console/ConsoleStyles}, part {@code console/body}). */
+    private String style = "";
     private int dx;
     private int dy;
     private int dz;
@@ -100,6 +116,10 @@ public final class ConsoleBlockEntity extends BlockEntity {
     private float monitorAngle = Float.NaN;
     /** Client only: the angle the monitor is drawn at, easing toward {@link #monitorAngle}. */
     public float drawnAngle = Float.NaN;
+    /** Client only: the console's machinery drive angle (degrees), its speed now and when it was last drawn. */
+    public float drive;
+    public float driveSpeed;
+    public float drawnAt = Float.NaN;
 
     public ConsoleBlockEntity(BlockPos pos, BlockState state) {
         super(TardisBlocks.CONSOLE_BE.get(), pos, state);
@@ -125,9 +145,15 @@ public final class ConsoleBlockEntity extends BlockEntity {
             Optional<TardisRecord> tardis = Interiors.at(sl, pos);
             List<String> lines = tardis.isEmpty() ? List.of()
                     : ConsoleControls.readout(sl.getServer(), tardis.get(), be);
-            Map<String, Float> vals = tardis.isEmpty() ? Map.of() : ConsoleControls.values(tardis.get());
-            if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)) {
+            // a console outside a TARDIS (a test or a placed room) still follows the room tuning (no_shell)
+            Map<String, Float> vals = tardis.isEmpty() ? ConsoleControls.roomValues()
+                    : ConsoleControls.values(tardis.get());
+            String style = tardis.map(t -> ConsoleStyles.style(t, ConsoleStyles.BODY))
+                    .orElse(com.porcupinestudios.tardisrb.progression.TardisContent.tuning().console().style());
+            if (!now.equals(be.shown) || !lines.equals(be.readout) || !vals.equals(be.values)
+                    || !style.equals(be.style)) {
                 be.shown = now;
+                be.style = style;
                 be.readout = new ArrayList<>(lines);
                 be.values = new HashMap<>(vals);
                 be.changed();
@@ -151,6 +177,11 @@ public final class ConsoleBlockEntity extends BlockEntity {
         synchronized (CLIENT) {
             CLIENT.remove(this);
         }
+    }
+
+    /** The interior style of the console's body ("" until the server says). */
+    public String style() {
+        return style;
     }
 
     public List<Shown> shown() {
@@ -299,6 +330,7 @@ public final class ConsoleBlockEntity extends BlockEntity {
             list.add(s.save());
         }
         tag.put("shown", list);
+        tag.putString("style", style);
         CompoundTag vals = new CompoundTag();
         values.forEach(vals::putFloat);
         tag.put("values", vals);
@@ -335,6 +367,7 @@ public final class ConsoleBlockEntity extends BlockEntity {
                 shown.add(Shown.load((CompoundTag) t));
             }
         }
+        style = tag.getString("style");
         values = new HashMap<>();
         CompoundTag vals = tag.getCompound("values");
         vals.getAllKeys().forEach(k -> values.put(k, vals.getFloat(k)));

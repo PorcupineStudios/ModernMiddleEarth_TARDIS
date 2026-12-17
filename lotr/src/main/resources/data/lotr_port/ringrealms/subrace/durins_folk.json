@@ -13,5 +13,12 @@
     "Ori",
     "Nori"
   ],
-  "home_faction": "lotr_port:durins_folk"
+  "home_faction": "lotr_port:durins_folk",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 83648,
+      "z": -15424
+    }
+  ]
 }

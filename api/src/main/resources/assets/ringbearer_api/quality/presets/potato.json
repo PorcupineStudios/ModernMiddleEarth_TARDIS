@@ -1,0 +1,61 @@
+{
+  "id": "potato",
+  "order": 0,
+  "settings": [
+    {
+      "target": "minecraft",
+      "values": {
+        "renderDistance": 6,
+        "simulationDistance": 5,
+        "graphicsMode": "fast",
+        "renderClouds": "off",
+        "particles": "minimal",
+        "entityShadows": false,
+        "mipmapLevels": 0,
+        "biomeBlendRadius": 0,
+        "ao": false,
+        "entityDistanceScaling": 0.75,
+        "prioritizeChunkUpdates": "none"
+      }
+    },
+    {
+      "target": "distanthorizons",
+      "values": {
+        "Client.quickEnableRendering": false,
+        "Client.threadPresetSetting": "MINIMAL_IMPACT"
+      }
+    },
+    {
+      "target": "sodium",
+      "values": {
+        "quality.weatherQuality": "FAST",
+        "quality.leavesQuality": "FAST",
+        "performance.useEntityCulling": true,
+        "performance.useFogOcclusion": true,
+        "performance.animateOnlyVisibleTextures": true
+      }
+    },
+    {
+      "target": "iris",
+      "values": {
+        "shaders": false
+      }
+    },
+    {
+      "target": "immersive_portals",
+      "values": {
+        "maxPortalLayer": 1,
+        "portalRenderLimit": 50,
+        "reducedPortalRendering": true,
+        "enableClientPerformanceAdjustment": true
+      }
+    },
+    {
+      "target": "neoforge_config",
+      "mod": "create",
+      "values": {
+        "fanParticleDensity": 0.1
+      }
+    }
+  ]
+}

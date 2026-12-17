@@ -12,6 +12,7 @@ import com.porcupinestudios.tardisrb.entity.VortexArc;
 import com.porcupinestudios.tardisrb.entity.Wormhole;
 import com.porcupinestudios.tardisrb.flight.Destinations;
 import com.porcupinestudios.tardisrb.flight.Flight;
+import com.porcupinestudios.tardisrb.flight.FlightEnergy;
 import com.porcupinestudios.tardisrb.flight.FreeFlight;
 import com.porcupinestudios.tardisrb.flight.Piloting;
 import com.porcupinestudios.tardisrb.look.Looks;
@@ -196,12 +197,12 @@ public final class Vortex {
             }
             distance = Math.sqrt(from.pos().distSqr(target));
             double range = Unlocks.stat(tardis, "range");
-            if (distance > range) {
+            if (distance > range && !com.porcupinestudios.tardisrb.progression.Overrides.free(pilot)) {
                 return Flight.Outcome.fail("tardis_rb.hop.range", "Too far: %s blocks, the TARDIS can hop %s",
                         (long) Math.ceil(distance), (long) range);
             }
             long cost = Flight.baseCost(distance);
-            if (tardis.charge() < cost) {
+            if (!com.porcupinestudios.tardisrb.progression.Overrides.free(pilot) && tardis.charge() < cost) {
                 return Flight.Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", cost,
                         tardis.charge());
             }
@@ -211,7 +212,7 @@ public final class Vortex {
                 return new Flight.Outcome(closed, Optional.empty());
             }
             Destination d = TardisContent.destination(destination.get()).orElseThrow();
-            if (tardis.charge() < d.charge()) {
+            if (!com.porcupinestudios.tardisrb.progression.Overrides.free(pilot) && tardis.charge() < d.charge()) {
                 return Flight.Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", d.charge(),
                         tardis.charge());
             }
@@ -355,6 +356,9 @@ public final class Vortex {
         Optional<TardisBody> body = FreeFlight.body(server, tardis);
         keepLoaded(vortex, body.map(TardisBody::position)
                 .orElse(new Vec3(trip.getDouble("lane_x"), LANE_Y, trip.getDouble("progress"))));
+        if (server.getTickCount() % 20 == 0) {
+            FlightEnergy.second(tardis); // the TARDIS makes artron in flight
+        }
         if (body.isPresent() && trip.hasUUID("pilot")) {
             ServerPlayer pilot = server.getPlayerList().getPlayer(trip.getUUID("pilot"));
             trip.remove("pilot");
@@ -501,8 +505,8 @@ public final class Vortex {
         if (wormhole) {
             Health.set(tardis, Math.max(Math.min(1, Health.get(tardis)),
                     Health.get(tardis) - TardisContent.tuning().vortex().wormholes().exitDamage()));
-        } else {
-            tardis.useCharge(Math.min(tardis.charge(), tripCharge(server, tardis, trip)));
+        } else if (!com.porcupinestudios.tardisrb.progression.Overrides.op(java.util.Optional.ofNullable(pilot))) {
+            FlightEnergy.burn(tardis, tripCharge(server, tardis, trip), true);
         }
         old.ejectPassengers();
         clearTrip(server, tardis, trip, false);
@@ -901,7 +905,7 @@ public final class Vortex {
                 : Flight.hop(server, tardis, target, Optional.of(facing), Optional.empty());
         if (!out.done()) {
             ServerLevel back = server.getLevel(from.dimension());
-            if (back != null && !(back.getBlockState(from.pos()).getBlock() instanceof ExteriorBlock)) {
+            if (back != null && !Exteriors.standsAt(back, from.pos())) {
                 Exteriors.place(back, from.pos(), Direction.from2DDataValue(trip.getInt("from_facing")), tardis.id());
             }
         }

@@ -1,0 +1,20 @@
+{
+  "stats": [
+    {"attribute": "minecraft:generic.armor", "amount": 6},
+    {"attribute": "minecraft:generic.knockback_resistance", "amount": 0.4},
+    {"attribute": "minecraft:generic.max_health", "amount": 0.5, "operation": "add_multiplied_base"},
+    {"attribute": "minecraft:generic.movement_speed", "amount": -0.1, "operation": "add_multiplied_base"}
+  ],
+  "behaviour": {
+    "fearless": true,
+    "hostile": true,
+    "attack_damage": 3,
+    "attack_per_health": 0.15,
+    "converts_on_kill": true,
+    "sheds_armour": true,
+    "sheds_held": true
+  },
+  "immune_to": "#tardis_rb:cyber_immune",
+  "weakness": {"items": "#tardis_rb:cyber_weakness", "multiplier": 3},
+  "natural_chance": 0
+}

@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.greet.1",
+    "ringrealms.bark.greet.2",
+    "ringrealms.bark.greet.3",
+    "ringrealms.bark.greet.4"
+  ],
+  "greet": true,
+  "sound": "minecraft:entity.villager.ambient"
+}

@@ -34,6 +34,16 @@ public final class RRContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RingRealms.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, RingRealms.MOD_ID);
+    private static final DeferredRegister<net.minecraft.core.component.DataComponentType<?>> COMPONENTS =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, RingRealms.MOD_ID);
+    /** The type a Building Plaque was planned as ({@code world/PlaqueItem}). */
+    public static final Supplier<net.minecraft.core.component.DataComponentType<
+            com.porcupinestudios.ringrealms.world.PlaqueItem.Planned>> PLANNED = COMPONENTS.register("planned_type",
+                    () -> net.minecraft.core.component.DataComponentType
+                            .<com.porcupinestudios.ringrealms.world.PlaqueItem.Planned>builder()
+                            .persistent(com.porcupinestudios.ringrealms.world.PlaqueItem.Planned.CODEC)
+                            .networkSynchronized(com.porcupinestudios.ringrealms.world.PlaqueItem.Planned.STREAM_CODEC)
+                            .build());
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RingRealms.MOD_ID);
 
@@ -51,7 +61,9 @@ public final class RRContent {
     public static final Supplier<BlockItem> MACHINE_POST_ITEM = ITEMS.registerSimpleBlockItem(MACHINE_POST);
     public static final Supplier<net.minecraft.world.item.Item> MACHINE_OIL = ITEMS.registerSimpleItem("machine_oil");
     public static final Supplier<BlockItem> TOWN_HALL_ITEM = ITEMS.registerSimpleBlockItem(TOWN_HALL);
-    public static final Supplier<BlockItem> PLAQUE_ITEM = ITEMS.registerSimpleBlockItem(PLAQUE);
+    public static final Supplier<BlockItem> PLAQUE_ITEM = ITEMS.register("building_plaque",
+            () -> new com.porcupinestudios.ringrealms.world.PlaqueItem(PLAQUE.get(),
+                    new net.minecraft.world.item.Item.Properties()));
     public static final Supplier<com.porcupinestudios.ringrealms.world.LedgerItem> LEDGER = ITEMS.register(
             "steward_ledger", () -> new com.porcupinestudios.ringrealms.world.LedgerItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(1)));
@@ -76,6 +88,7 @@ public final class RRContent {
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        COMPONENTS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
         com.porcupinestudios.ringrealms.menu.ColonistMenu.register(modBus);
@@ -85,7 +98,9 @@ public final class RRContent {
         com.porcupinestudios.ringrealms.sim.CreateCompat.register(modBus);
         ColonyTicker.register();
         com.porcupinestudios.ringrealms.sim.Remeasure.register();
+        com.porcupinestudios.ringrealms.sim.Planning.register();
         com.porcupinestudios.ringrealms.net.PlaqueLabels.register();
+        com.porcupinestudios.ringrealms.sim.Barks.register();
         RRCommand.register();
         NeoForge.EVENT_BUS.addListener(RRContent::onBreak);
     }

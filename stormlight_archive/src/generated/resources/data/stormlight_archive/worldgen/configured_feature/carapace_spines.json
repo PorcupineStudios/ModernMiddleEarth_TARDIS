@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "layers": [
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 3,
+          "max_inclusive": 8
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "stormlight_archive:greatshell_carapace"
+          }
+        }
+      }
+    ],
+    "direction": "up",
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": [
+        "minecraft:air",
+        "stormlight_archive:stonegrass"
+      ]
+    },
+    "prioritize_tip": false
+  }
+}

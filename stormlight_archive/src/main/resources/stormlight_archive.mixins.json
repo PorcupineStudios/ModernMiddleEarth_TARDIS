@@ -4,6 +4,7 @@
   "package": "com.porcupinestudios.stormlight.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "NoiseBasedChunkGeneratorMixin",
     "LevelChunkShelterMixin"
   ],
   "injectors": {

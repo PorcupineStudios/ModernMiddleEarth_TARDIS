@@ -1,5 +1,6 @@
 name: Build
 
+# The build and test commands live in ci.sh, which Claude cloud sessions also run before they push.
 # One job builds; the GameTests and world checks then run side by side on their own runners (2026-11-28: one job in a
 # row took 16-20 min, the Middle-earth world check alone 10-13). Each test job compiles again from the Gradle cache
 # (about a minute), which is still far less than waiting for the others.
@@ -28,12 +29,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: No LOTR files in git
-        # We have no rights to LOTR's files (lotr/CLAUDE.md): the ones the port reads from the player's LOTR jar are
-        # gitignored (lotr/src/generated/resources/.gitignore, written by converter/LegacyAssetMap.java).
-        run: |
-          tracked="$(git ls-files -ci --exclude-standard)"
-          if [ -n "$tracked" ]; then echo "::error::Tracked files that must not be committed:"; echo "$tracked" | head -50; exit 1; fi
+      - name: No LOTR files in git, and ci.sh picks the right steps
+        run: ./ci.sh tracked selftest
       - name: Does the Middle-earth world check need to run?
         # Only what the Middle-earth world is made from: lotr, api, converter, the Gradle setup, this file. Always on
         # main, by hand, on a new branch, and when the diff can't be read (a force push).
@@ -46,7 +43,7 @@ jobs:
               && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
               && changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null)"; then
             echo "$changed"
-            echo "$changed" | grep -qE '^(lotr|api|converter|gradle)/|^[^/]*\.gradle$|^gradle\.properties$|^\.github/workflows/build\.yml$' || run=false
+            echo "$changed" | grep -qE '^(lotr|api|converter|gradle)/|^[^/]*\.gradle$|^gradle\.properties$|^\.github/workflows/build\.yml$|^ci\.sh$' || run=false
           fi
           echo "Middle-earth world check: $run"
           echo "middle_earth=$run" >> "$GITHUB_OUTPUT"
@@ -55,7 +52,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build --stacktrace
+      - run: ./ci.sh build
       # upload the jars for play-testing even when a GameTest fails
       - uses: actions/upload-artifact@v4
         with:
@@ -66,8 +63,11 @@ jobs:
       - name: Mods the TARDIS needs (versions only)
         run: |
           : > needed-mods.txt
-          for m in create immersive-portals-neoforge cloth-config jade create-aeronautics sable; do
-            find ~/.gradle/caches/modules-2/files-2.1/maven.modrinth/$m -name "*.jar" ! -name "*-sources.jar" \
+          # The Cyberman Mod carries Immersive Portals, GeckoLib and Cloth Config inside: no standalone IP jar
+          for m in create the-cyberman-mod immersive-portals-neoforge cloth-config jade create-aeronautics sable; do
+            d=~/.gradle/caches/modules-2/files-2.1/maven.modrinth/$m
+            [ -d "$d" ] || continue
+            find "$d" -name "*.jar" ! -name "*-sources.jar" \
               -printf "- %f (https://modrinth.com/mod/$m)\n" >> needed-mods.txt
           done
           cat needed-mods.txt
@@ -82,20 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - mod: lotr
-          - mod: tardis
-          # A horse pulling a real Aeronautics wagon on flat, uphill, downhill and side slopes, turning; the
-          # measurements are in the log ([harness-metrics]) and in harness/run/harness-metrics/; -PwithLotr adds the
-          # LOTR animals
-          - mod: harness
-            args: -PwithLotr
-          # Ring Realms: phase 1 (a season unseen, starvation, rules, the 100-colonist budget) and phase 2 (research,
-          # machine posts); with Create so its patch is tested too
-          - mod: ringrealms
-            args: -PwithCreate
-          # Stormlight Archive phase 1: the map, the loop, crossing between the realms, real chunks of both
-          - mod: stormlight_archive
+        mod: [lotr, tardis, harness, ringrealms, stormlight_archive]
     name: GameTests (${{ matrix.mod }})
     steps:
       - uses: actions/checkout@v4
@@ -105,15 +92,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: GameTests
-        # The game test server can exit 0 after a mod loading crash, so the log has to say the tests passed.
-        env:
-          MOD: ${{ matrix.mod }}
-          ARGS: ${{ matrix.args }}
-        run: |
-          # shellcheck disable=SC2086 # ARGS is empty or one flag
-          ./gradlew ":$MOD:runGameTestServer" $ARGS --stacktrace 2>&1 | tee gametest.log
-          grep "harness-metrics" gametest.log || true
-          grep -E "All [0-9]+ required tests passed" gametest.log
+        run: ./ci.sh ${{ matrix.mod }}
 
   middle-earth-world:
     needs: build
@@ -127,20 +106,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Middle-earth world
-        # A new normal world on a dedicated server (Middle-earth is its own dimension and the start world): WorldCheck
-        # logs the spawn and stops it.
-        # It generates ~200 far-apart chunks (side by side since 2026-11-28) plus structures in one tick: watchdog off
-        # (max-tick-time=-1), 10 GB heap (6 GB ran out saving them once the world went up to y 640, 2026-11-15;
-        # runners have 16 GB).
         timeout-minutes: 15
-        run: |
-          mkdir -p lotr/run
-          echo "eula=true" > lotr/run/eula.txt
-          printf 'online-mode=false\nlevel-name=middle-earth-check\nmax-tick-time=-1\n' > lotr/run/server.properties
-          cat lotr/run/server.properties
-          JAVA_TOOL_OPTIONS="-Dlotr_port.worldcheck=true -Xmx10g" ./gradlew :lotr:runServer --stacktrace 2>&1 | tee worldcheck.log
-          grep -E "\\[worldcheck\\]|WORLDCHECK" worldcheck.log
-          grep "WORLDCHECK PASSED" worldcheck.log
+        run: ./ci.sh middle-earth-world
       - name: LOTR export from its private repo (plant census only)
         # The export is LOTR's data, so it lives in the private PorcupineStudios/LOTR_export (secret LOTR_EXPORT_TOKEN).
         if: ${{ !cancelled() && contains(github.event.head_commit.message, '[plant-census]') }}
@@ -186,15 +153,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: TARDIS world
-        # A dedicated server: the crash site, its police box, and its interior in the interior dimension.
         timeout-minutes: 10
-        run: |
-          mkdir -p tardis/run
-          echo "eula=true" > tardis/run/eula.txt
-          printf 'online-mode=false\nlevel-name=tardis-check\n' > tardis/run/server.properties
-          JAVA_TOOL_OPTIONS="-Dtardis_rb.worldcheck=true" ./gradlew :tardis:runServer --stacktrace 2>&1 | tee tardis-world.log
-          grep -E "\\[worldcheck\\]|WORLDCHECK|crash site" tardis-world.log
-          grep "TARDIS WORLDCHECK PASSED" tardis-world.log
+        run: ./ci.sh tardis-world
 
   release:
     needs: [build, gametests, middle-earth-world, tardis-world]

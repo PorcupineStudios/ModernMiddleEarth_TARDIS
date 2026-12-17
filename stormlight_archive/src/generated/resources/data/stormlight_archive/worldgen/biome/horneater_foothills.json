@@ -5,8 +5,8 @@
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 2669176,
+    "water_fog_color": 804402,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -16,21 +16,36 @@
     "grass_color": 8029284,
     "foliage_color": 8029284
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:slate_boulders"
+    ],
     [],
     [],
     [],
     [],
     [
-      "stormlight_archive:stonegrass_common"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_common",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:pool_moss"
     ],
     []
   ]

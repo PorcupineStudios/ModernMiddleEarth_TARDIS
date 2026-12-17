@@ -16,22 +16,45 @@
     "grass_color": 9870940,
     "foliage_color": 9870940
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:tashikk_outcrops"
+    ],
     [],
     [],
     [],
     [],
     [
+      "stormlight_archive:river_spill"
+    ],
+    [
       "stormlight_archive:stonegrass_common",
-      "stormlight_archive:azish_scrub"
+      "stormlight_archive:brushgrass_swathes",
+      "stormlight_archive:azish_scrub",
+      "stormlight_archive:dropdeads",
+      "stormlight_archive:lee_vines",
+      "stormlight_archive:brittles"
     ],
     []
   ]

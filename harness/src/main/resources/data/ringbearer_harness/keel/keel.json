@@ -1,0 +1,12 @@
+{
+  "blocks": [
+    "ringbearer_harness:keel"
+  ],
+  "lateral_grip": 0.25,
+  "max_impulse": 2000.0,
+  "drag": 0.002,
+  "yaw_damping": 0.06,
+  "course_hold": 1.5,
+  "roll_damping": 0.1,
+  "righting": 1.5
+}

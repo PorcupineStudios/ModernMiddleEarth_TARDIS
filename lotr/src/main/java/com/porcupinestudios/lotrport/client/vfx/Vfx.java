@@ -42,5 +42,6 @@ public final class Vfx {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, RenderLevelStageEvent.class, VfxPost::afterLevel);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, ViewportEvent.RenderFog.class, Storms::fog);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ViewportEvent.ComputeFogColor.class, Storms::fogColor);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ViewportEvent.ComputeFogColor.class, StormSky::fogColor);
     }
 }

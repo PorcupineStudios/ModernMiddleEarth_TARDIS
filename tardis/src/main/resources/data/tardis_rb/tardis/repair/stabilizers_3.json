@@ -2,19 +2,9 @@
   "subsystem": "tardis_rb:stabilizers",
   "level": 3,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:stabilizer_coil"
-        },
-        "count": 3
-      }
-    ],
-    "energy": [
-      {
-        "tier": 2,
-        "amount": 6000
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 1000,
+      "tardis_rb:rift": 150
+    }
   }
 }

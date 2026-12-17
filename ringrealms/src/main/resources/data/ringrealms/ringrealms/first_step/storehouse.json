@@ -1,0 +1,6 @@
+{
+  "order": 40,
+  "text": "Build a storehouse",
+  "hint": "A closed room with chests, made a Storehouse with its plaque. Chests near the Town Hall count as stores too.",
+  "done": {"type": "ringrealms:has_building", "types": ["room:ringrealms:storehouse"]}
+}

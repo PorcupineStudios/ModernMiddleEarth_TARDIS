@@ -51,7 +51,9 @@
       "misted_mountains": 0.5,
       "misted_foothills": 0.4,
       "steen_coast": 0.6,
-      "iri_plains": 0.8
+      "iri_plains": 0.8,
+      "purelake": 0.7,
+      "purelake_shores": 0.8
     }
   }
 }

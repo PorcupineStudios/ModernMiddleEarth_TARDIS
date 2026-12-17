@@ -5,19 +5,8 @@
     "min": 1
   },
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:temporal_circuit"
-        },
-        "count": 2
-      },
-      {
-        "ingredient": {
-          "item": "tardis_rb:stabilizer_coil"
-        },
-        "count": 1
-      }
-    ]
+    "power": {
+      "tardis_rb:kinetic": 80
+    }
   }
 }

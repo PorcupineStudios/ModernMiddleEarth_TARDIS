@@ -84,16 +84,19 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      *        way the rest pose already bends
      * @param spread where the foot plants, as a multiple of the hip-to-foot distance across the ground at rest (1.4 =
      *        feet set wider than the model's rest pose, knees rising higher)
+     * @param brace whether it plants on a wall beside the body when one is within the gait's {@code brace} reach
+     *        (a chasmfiend's legs up on the chasm sides), instead of on the ground
      */
     public record Leg(String upper, String lower, List<Float> foot, int group, Optional<List<Float>> bend,
-            float spread) {
+            float spread, boolean brace) {
         public static final Codec<Leg> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("upper").forGetter(Leg::upper),
                 Codec.STRING.fieldOf("lower").forGetter(Leg::lower),
                 V.VEC.fieldOf("foot").forGetter(Leg::foot),
                 Codec.INT.optionalFieldOf("group", 0).forGetter(Leg::group),
                 V.VEC.optionalFieldOf("bend").forGetter(Leg::bend),
-                Codec.FLOAT.optionalFieldOf("spread", 1f).forGetter(Leg::spread))
+                Codec.FLOAT.optionalFieldOf("spread", 1f).forGetter(Leg::spread),
+                Codec.BOOL.optionalFieldOf("brace", false).forGetter(Leg::brace))
                 .apply(i, Leg::new));
     }
 
@@ -112,10 +115,18 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param stomp damage to small creatures under a landing foot (0 = none)
      * @param overlap how far through its step a group must be before the next group may lift (1 = never two groups
      *        off the ground at once; 0.5 = an elephant's overlapping walk)
+     * @param brace how far out from the hip a {@link Leg#brace} leg reaches for a wall (0 = never)
+     * @param braceRise how high on the wall it plants, per block out from the hip (0.3 = a little above the hip line)
+     * @param braceLift how much higher the body rides with every leg braced (blocks at scale 1; a share of it for some;
+     *        negative sinks it, as a chasmfiend hangs low between the walls)
+     * @param climbTilt from this body pitch up (degrees, set by {@link RigHost#rigTilt}) every leg reaches ahead for the
+     *        wall the body is climbing instead of the ground (0 = never)
      */
     public record Gait(float stepDistance, int stepTicks, float stepHeight, float lead, float reachUp,
-            float reachDown, float maxTilt, float bodySpring, float heavy, float stomp, float overlap) {
-        public static final Gait DEFAULT = new Gait(0.6f, 5, 0.25f, 3f, 0.6f, 1.2f, 20f, 0.35f, 0f, 0f, 1f);
+            float reachDown, float maxTilt, float bodySpring, float heavy, float stomp, float overlap, float brace,
+            float braceRise, float braceLift, float climbTilt) {
+        public static final Gait DEFAULT = new Gait(0.6f, 5, 0.25f, 3f, 0.6f, 1.2f, 20f, 0.35f, 0f, 0f, 1f, 0f, 0.3f,
+                0f, 0f);
         public static final Codec<Gait> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("step_distance", DEFAULT.stepDistance).forGetter(Gait::stepDistance),
                 Codec.INT.optionalFieldOf("step_ticks", DEFAULT.stepTicks).forGetter(Gait::stepTicks),
@@ -127,7 +138,11 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("body_spring", DEFAULT.bodySpring).forGetter(Gait::bodySpring),
                 Codec.FLOAT.optionalFieldOf("heavy", DEFAULT.heavy).forGetter(Gait::heavy),
                 Codec.FLOAT.optionalFieldOf("stomp", DEFAULT.stomp).forGetter(Gait::stomp),
-                Codec.FLOAT.optionalFieldOf("overlap", DEFAULT.overlap).forGetter(Gait::overlap))
+                Codec.FLOAT.optionalFieldOf("overlap", DEFAULT.overlap).forGetter(Gait::overlap),
+                Codec.FLOAT.optionalFieldOf("brace", DEFAULT.brace).forGetter(Gait::brace),
+                Codec.FLOAT.optionalFieldOf("brace_rise", DEFAULT.braceRise).forGetter(Gait::braceRise),
+                Codec.FLOAT.optionalFieldOf("brace_lift", DEFAULT.braceLift).forGetter(Gait::braceLift),
+                Codec.FLOAT.optionalFieldOf("climb_tilt", DEFAULT.climbTilt).forGetter(Gait::climbTilt))
                 .apply(i, Gait::new));
     }
 
@@ -187,11 +202,12 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * it sinks {@code drop} model pixels and turns its bones to {@code pose} (degrees, like a bone's rotation; the legs
      * kneel by IK), then becomes blocks on the grid. The blocks are its own boxes in that pose, filled into whole blocks
      * ({@code RigVoxels}), each of its box's {@code block} or else {@code block}; {@code blocks} (offsets from its feet)
-     * replaces them when given. It wakes the same way back when a target comes within {@code wake} blocks or it is hurt,
+     * replaces them when given (a fourth number in a cell picks block n of {@code palette}, 0 or none = {@code block}).
+     * It wakes the same way back when a target comes within {@code wake} blocks or it is hurt,
      * and hides again after {@code settle} ticks with nothing to fight.
      */
     public record Hide(String block, List<List<Integer>> blocks, float wake, int settle, int ticks, float drop,
-            Map<String, List<Float>> pose) {
+            Map<String, List<Float>> pose, List<String> palette) {
         public static final Codec<Hide> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("block", "minecraft:stone").forGetter(Hide::block),
                 Codec.INT.listOf().listOf().optionalFieldOf("blocks", List.of()).forGetter(Hide::blocks),
@@ -199,7 +215,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.INT.optionalFieldOf("settle", 100).forGetter(Hide::settle),
                 Codec.INT.optionalFieldOf("ticks", 40).forGetter(Hide::ticks),
                 Codec.FLOAT.optionalFieldOf("drop", 0f).forGetter(Hide::drop),
-                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Hide::pose))
+                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Hide::pose),
+                Codec.STRING.listOf().optionalFieldOf("palette", List.of()).forGetter(Hide::palette))
                 .apply(i, Hide::new));
     }
 

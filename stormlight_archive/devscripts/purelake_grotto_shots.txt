@@ -1,0 +1,18 @@
+# Storm ridges and a holy grotto in the Purelake (docs/plans/roshar-regions/purelake.md).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -37996 80 5088
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 500
+/place feature stormlight_archive:purelake_grottos -37960 64 5120
+wait 60
+/tp @s -37968 69 5112 -40 25
+wait 100
+shot purelake_grotto
+/tp @s -37965.8 63.3 5128.5 -90 15
+wait 60
+shot purelake_grotto_inside
+quit

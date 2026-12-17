@@ -82,12 +82,58 @@ public final class Doors {
         }
     }
 
+    /**
+     * Another mod's doors on a TARDIS (compat/cyberman: their exterior and interior doors carry their own portals).
+     * When a host handles a TARDIS, opening, shutting and asking go to it, and none of our portals are made.
+     */
+    public interface Host {
+        boolean handles(MinecraftServer server, TardisRecord tardis);
+
+        boolean isOpen(MinecraftServer server, TardisRecord tardis);
+
+        /** Opens or shuts the doors; false if they can't (in flight, no exterior). */
+        boolean setOpen(MinecraftServer server, TardisRecord tardis, boolean open);
+    }
+
+    private static final java.util.List<Host> HOSTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addHost(Host host) {
+        HOSTS.add(host);
+    }
+
+    /** The level the TARDIS's interior is in (ours, or another mod's interior dimension). */
+    private static Optional<ServerLevel> insideLevel(MinecraftServer server, TardisRecord tardis) {
+        return Interiors.home(server, tardis).map(Interiors.Home::level);
+    }
+
+    /**
+     * The host for a standing box. A loose one (free flight, the vortex) has our doorway following it, to wherever its
+     * interior is: the host's doors are only on its own exterior.
+     */
+    private static Optional<Host> host(MinecraftServer server, TardisRecord tardis) {
+        if (server == null || FreeFlight.isLoose(tardis)) {
+            return Optional.empty();
+        }
+        return HOSTS.stream().filter(h -> h.handles(server, tardis)).findFirst();
+    }
+
+    private static MinecraftServer server() {
+        return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+    }
+
     public static boolean isOpen(TardisRecord tardis) {
+        Optional<Host> h = host(server(), tardis);
+        if (h.isPresent()) {
+            return h.get().isOpen(server(), tardis);
+        }
         return tardis.moduleData(MODULE).getBoolean("open");
     }
 
     /** The doors are swinging shut; the portals stay until they are closed. */
     public static boolean isClosing(TardisRecord tardis) {
+        if (host(server(), tardis).isPresent()) {
+            return false;
+        }
         return tardis.moduleData(MODULE).contains("closing_at");
     }
 
@@ -133,7 +179,7 @@ public final class Doors {
             close(server, tardis);
             return;
         }
-        Portal in = Interiors.level(server).filter(l -> tag.hasUUID("inside"))
+        Portal in = insideLevel(server, tardis).filter(l -> tag.hasUUID("inside"))
                 .map(l -> l.getEntity(tag.getUUID("inside"))).filter(e -> e instanceof Portal).map(e -> (Portal) e)
                 .orElse(null);
         float spin = spin(body.get(), level.getGameTime());
@@ -208,12 +254,16 @@ public final class Doors {
 
     /** Opens the doors: builds the interior if needed and puts up the two portals. Returns false if it can't. */
     public static boolean open(MinecraftServer server, TardisRecord tardis) {
+        Optional<Host> h = host(server, tardis);
+        if (h.isPresent()) {
+            return h.get().isOpen(server, tardis) || h.get().setOpen(server, tardis, true);
+        }
         if (isOpen(tardis)) {
             return true;
         }
         FreeFlight.recover(server, tardis); // a lost box or a missing police box: put back first (2026-11-20)
         Optional<GlobalPos> where = tardis.location();
-        if (where.isEmpty() || !Interiors.ensure(server, tardis)) {
+        if (where.isEmpty() || Interiors.ensureHome(server, tardis).isEmpty()) {
             return false;
         }
         Optional<TardisBody> body = FreeFlight.body(server, tardis);
@@ -222,7 +272,7 @@ public final class Doors {
         }
         ServerLevel world = body.map(b -> (ServerLevel) b.level()).orElseGet(() -> server.getLevel(
                 where.get().dimension()));
-        Optional<ServerLevel> interior = Interiors.level(server);
+        Optional<ServerLevel> interior = insideLevel(server, tardis);
         if (world == null || interior.isEmpty()) {
             return false;
         }
@@ -280,6 +330,11 @@ public final class Doors {
      * With no swing time the doors close at once.
      */
     public static void shut(MinecraftServer server, TardisRecord tardis) {
+        Optional<Host> h = host(server, tardis);
+        if (h.isPresent()) {
+            h.get().setOpen(server, tardis, false);
+            return;
+        }
         CompoundTag tag = tardis.moduleData(MODULE);
         if (!tag.getBoolean("open") || tag.contains("closing_at")) {
             return;
@@ -319,6 +374,14 @@ public final class Doors {
      * or into the console room), so nobody is left inside the shut door block; then both portals go.
      */
     public static void close(MinecraftServer server, TardisRecord tardis) {
+        Optional<Host> h = host(server, tardis);
+        if (h.isPresent()) {
+            h.get().setOpen(server, tardis, false);
+            if (!tardis.moduleData(MODULE).getBoolean("open")) {
+                return;
+            }
+            // our doorway from a time it flew loose is still up: take it down too
+        }
         CompoundTag tag = tardis.moduleData(MODULE);
         if (!tag.getBoolean("open")) {
             return;
@@ -339,7 +402,7 @@ public final class Doors {
                 }
             });
         }
-        Interiors.level(server).ifPresent(l -> {
+        insideLevel(server, tardis).ifPresent(l -> {
             remove(l, tag, "inside");
             clearDoorway(l, interiorDoor(tardis), TardisContent.tuning().door().interiorFacing());
             setOpen(l, interiorDoor(tardis), false);
@@ -365,7 +428,10 @@ public final class Doors {
 
     /** The interior door's lower block. */
     public static BlockPos interiorDoor(TardisRecord tardis) {
-        return Interiors.origin(tardis.plot()).offset(TardisContent.tuning().door().interiorDoor());
+        MinecraftServer server = server();
+        BlockPos origin = (server == null ? Optional.<Interiors.Home>empty() : Interiors.home(server, tardis))
+                .map(Interiors.Home::origin).orElseGet(() -> Interiors.origin(tardis.plot()));
+        return origin.offset(TardisContent.tuning().door().interiorDoor());
     }
 
     /** Opens or shuts the two door blocks (exterior or interior) whose lower block is at {@code base}. */
@@ -408,6 +474,10 @@ public final class Doors {
 
     /** Using the doors: open ones start to shut, shutting ones swing open again, shut ones open. */
     public static boolean toggle(MinecraftServer server, TardisRecord tardis) {
+        Optional<Host> h = host(server, tardis);
+        if (h.isPresent()) {
+            return h.get().setOpen(server, tardis, !h.get().isOpen(server, tardis));
+        }
         if (isClosing(tardis)) {
             reopen(server, tardis);
             return true;

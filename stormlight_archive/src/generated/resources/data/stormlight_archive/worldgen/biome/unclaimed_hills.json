@@ -23,6 +23,20 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
       }
     ]
   },
@@ -39,12 +53,15 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:stonegrass_common",
       "stormlight_archive:rockbuds_sparse",
       "stormlight_archive:shalebark_sparse",
-      "stormlight_archive:prickletac_tuff"
+      "stormlight_archive:prickletac_tuff",
+      "stormlight_archive:snarlbrush_scrub"
     ],
     []
   ]

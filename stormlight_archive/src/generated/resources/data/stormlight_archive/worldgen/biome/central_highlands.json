@@ -3,8 +3,8 @@
   "temperature": 0.6,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 13554380,
+    "sky_color": 9875660,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -13,8 +13,8 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 8427856,
-    "foliage_color": 8427856
+    "grass_color": 7771232,
+    "foliage_color": 7771232
   },
   "spawners": {
     "creature": [
@@ -23,6 +23,20 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
       }
     ]
   },
@@ -37,9 +51,17 @@
     [],
     [],
     [],
-    [],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:stumpweight_groves",
+      "stormlight_archive:scalespray_trees",
+      "stormlight_archive:dendroliths",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:urithiru"
     ],
     []
   ]

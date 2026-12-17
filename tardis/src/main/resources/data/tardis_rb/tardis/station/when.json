@@ -1,0 +1,89 @@
+{
+  "_comment": "When. Made by tardis/tools/console_stations.py; edit the script, not this file.",
+  "panel": 4,
+  "sockets": {
+    "time_lever": {
+      "kind": "lever",
+      "u": 0.0183,
+      "v": 0.2055,
+      "scale": 0.36
+    },
+    "dimension_dial": {
+      "kind": "hero_dial",
+      "u": 0.4189,
+      "v": 0.2414,
+      "scale": 0.36
+    },
+    "time_drums": {
+      "kind": "drums",
+      "u": -0.3145,
+      "v": 0.6074,
+      "scale": 0.36
+    },
+    "time_unit_dial": {
+      "kind": "dial",
+      "u": 0.0266,
+      "v": 0.6074,
+      "scale": 0.36
+    },
+    "telepathic_circuits": {
+      "kind": "button",
+      "u": -0.1146,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_alpha": {
+      "kind": "button",
+      "u": 0.0904,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_beta": {
+      "kind": "button",
+      "u": 0.2094,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_gamma": {
+      "kind": "button",
+      "u": 0.3284,
+      "v": 0.8495,
+      "scale": 0.36
+    },
+    "regulator_delta": {
+      "kind": "button",
+      "u": -0.2176,
+      "v": 1.0545,
+      "scale": 0.36
+    },
+    "regulator_epsilon": {
+      "kind": "button",
+      "u": -0.0986,
+      "v": 1.0545,
+      "scale": 0.36
+    },
+    "regulator_zeta": {
+      "kind": "button",
+      "u": 0.0204,
+      "v": 1.0545,
+      "scale": 0.36
+    }
+  },
+  "tiers": [
+    {
+      "controls": {
+        "time_lever": "tardis_rb:time_lever",
+        "dimension_dial": "tardis_rb:dimension_dial",
+        "time_drums": "tardis_rb:time_drums",
+        "time_unit_dial": "tardis_rb:time_unit_dial",
+        "telepathic_circuits": "tardis_rb:telepathic_circuits",
+        "regulator_alpha": "tardis_rb:regulator_alpha",
+        "regulator_beta": "tardis_rb:regulator_beta",
+        "regulator_gamma": "tardis_rb:regulator_gamma",
+        "regulator_delta": "tardis_rb:regulator_delta",
+        "regulator_epsilon": "tardis_rb:regulator_epsilon",
+        "regulator_zeta": "tardis_rb:regulator_zeta"
+      }
+    }
+  ]
+}

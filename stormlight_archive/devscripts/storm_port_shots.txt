@@ -1,0 +1,17 @@
+# A little storm port on the east coast (docs/plans/roshar-regions/stormbarrens.md, second pass): one that generated
+# by itself, at the chunk centred on 17080, -2824 (shore seven blocks east).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 17080 200 -2824
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 9000
+/weather clear
+wait 700
+/execute positioned 17100 100 -2800 positioned over world_surface run tp @s ~ ~14 ~ 140 25
+wait 300
+shot pass2_storm_port
+/execute positioned 17060 100 -2835 positioned over world_surface run tp @s ~ ~3 ~ -60 5
+wait 300
+shot pass2_storm_port_huts
+quit

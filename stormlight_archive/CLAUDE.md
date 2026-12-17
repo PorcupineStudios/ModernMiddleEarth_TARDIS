@@ -14,17 +14,17 @@ there). Never add a texture without its licence and author.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
-| `entity/` | `Chull` (the first creature), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
+| `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
-| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `ShelterTests`: the storm shadow map |
-| `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top (`stormlight_archive.mixins.json`) |
-| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map |
+| `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top; `NoiseBasedChunkGeneratorMixin` (`stormlight_archive.mixins.json`) |
+| `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
 ## How the world works
@@ -42,9 +42,19 @@ there). Never add a texture without its licence and author.
   is Azish stone with scrub and boulders, Emul redrock, the Frostlands pale shale, Alethkar and the eastern hills
   rockbuds and shalebark fans; on the Shattered Plains, shalebark plateaus carry fans and mounds and the chasms hang
   with chasmvine. Keep each feature step in one order across biomes (Minecraft refuses a cycle).
+- **Regions designed from canon** (2026-12-15, Aaron's standing loop): one doc per region in
+  `docs/plans/roshar-regions/` (canon vs guesses, blocks, features, the canon review), one branch each, checked by
+  `gametest/RegionTests`. Done: the Purelake (lakebed stone, gnarlroot trees in the shallows, ribbonfrond, stagm,
+  pebbles, drain holes; clear pale water, one block deep); Shinovar (Earth's trees, meadows and animals, wild strawberries, family boulders); the Reshi Isles (green greatshell carapace with spines, frondtrees, tidecups, warm sea); the Frostlands (laits: clustered outcrops full of colourful growth, rimefrost, snow dustings); Alethkar (short stone-barked markel trees with snarlbrush thickets) and the Unclaimed Hills (snarlbrush scrub).
 - **Terrain** = surface height minus y (density `stormlight_archive:roshar_density`), so outside the Shattered Plains
   every column crosses zero once: no floating rock, no caves yet. Roshar's final density is
   `min(interpolated(roshar_density), plains_support)`. Build height -64 to 448.
+- **Rivers** (`RosharRivers`, from `roshar_rivers.json`): navigable for boats (Create's too): flat reaches of still
+  water from the sea up, a rock weir with a waterfall between reaches where the land climbs (a lock site), 16 to 96
+  wide, 4 to 10 deep, round the Shattered Plains, one through every inland city. The land surface is cut by them
+  (`RosharMap.landSurfaceAt`); their water above sea level comes from `RiverFluidPicker`. Numbers: `rivers` in
+  `roshar_map.json`; design: the roadmap's Rivers section. Checked by `RiversTest` (no water against air) and the
+  GameTest `riversAreStillDeepWater`. Film: `devscripts/river_shots.txt`.
 - **Shattered Plains** (`ShatteredPlains`): seeded chasms between plateaus of many heights and kinds, with overhangs,
   strata, slot canyons, bridges, tilted slabs and spires. Chasms are 32 to 44 deep, and climb to the land round the
   plains at the rim as walkable paths in. No rock floats: `LooseRock` (density function `plains_support`, in Roshar's
@@ -74,6 +84,13 @@ there). Never add a texture without its licence and author.
   three times longer than the last, a hidden potential caps how far each can grow, food speeds it and crowding slows it
   within a cap, and adults and bigger drop gemhearts (tiny and small only: chulls never carry bigger). Numbers and why: the roadmap's Chull growth section. Film:
   `devscripts/growth_shots.txt`.
+- **Fauna pass** (2026-12-16, `docs/plans/roshar-fauna.md`, package `entity/fauna`, client `client/fauna`): axehounds
+  (wild packs under the biggest, flanking hunts, routs; tamed with meat, guard posts; sense highstorms and shelter),
+  chasmfiends (braced on chasm walls, part hitboxes, toppled by leg cuts, carrion, a chrysalis on a plateau before a
+  highstorm; own spawner `ChasmfiendSpawner`), skyeels (gas flight, rolling dives, crawling to a hollow to refill).
+  All API rigs made by `tools/fauna.py` (rigs, skins, sounds, numbers; run by the export); behaviour numbers in
+  `data/stormlight_archive/fauna/<name>.json` (reloadable, `FaunaTuning`), storm timing via `StormSense`. Luckspren
+  and smokespren are particles. Tests: `gametest/FaunaTests`, `FaunaRigTest`. Film: `devscripts/fauna_shots.txt`.
 - **Weather and highstorms** (2026-12-10): Roshar runs on the shared weather model (`api/docs/weather.md`) with its
   own settings (`weather/roshar.json`: 133.6 m a block, as the map is a whole globe; Kholinar at 21.45 S; trade winds
   from the east; a 500-day year with little season). Highstorms are the API's storm walls: from `origin_x` 36000 (the
@@ -118,5 +135,5 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)
-Crem deposition (highstorms are built; they don't lay crem yet), the Weeping, rivers carved from `roshar_rivers.png`,
+Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
 more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.

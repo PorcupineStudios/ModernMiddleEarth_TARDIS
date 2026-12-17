@@ -1,0 +1,22 @@
+# Thaylen City (docs/plans/roshar-regions/thaylenah.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -12493 220 25837
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 900
+/execute positioned -12640 100 25917 positioned over world_surface run tp @s ~ ~55 ~ 240 22
+wait 400
+shot pass2_thaylen_city
+/execute positioned -12465 100 25837 positioned over world_surface run tp @s ~ ~25 ~ 270 25
+wait 300
+shot pass2_thaylen_city_temples
+/execute positioned -12411 100 25790 positioned over world_surface run tp @s ~ ~16 ~ 180 25
+wait 300
+shot pass2_thaylen_city_oathgate
+/execute positioned -12560 100 25867 positioned over world_surface run tp @s ~ ~3 ~ 250 8
+wait 300
+shot pass2_thaylen_city_street
+quit

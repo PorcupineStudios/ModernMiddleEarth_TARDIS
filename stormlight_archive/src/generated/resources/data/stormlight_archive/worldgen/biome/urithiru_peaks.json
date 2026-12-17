@@ -3,8 +3,8 @@
   "temperature": -0.3,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 14081772,
+    "sky_color": 7904470,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -16,8 +16,34 @@
     "grass_color": 11913392,
     "foliage_color": 11913392
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:deep_snow",
+      "stormlight_archive:urithiru"
+    ],
+    []
+  ]
 }

@@ -21,6 +21,19 @@ import qouteall.imm_ptl.core.portal.Portal;
  * ({@link ExteriorRenderer}), turned the way it faces, its doors swinging open and shut like the block's.
  */
 public final class TardisBodyRenderer extends EntityRenderer<TardisBody> {
+    /** Draws a box as another mod's exterior (compat/cyberman's client side); false to draw ours. */
+    public interface ShellDrawer {
+        /** Draws {@code shell} with its doors facing {@code yaw}, standing on the pose's origin. */
+        boolean draw(TardisBody body, String shell, float yaw, float partialTick, PoseStack pose,
+                MultiBufferSource buffers, int light);
+    }
+
+    private static ShellDrawer shellDrawer = (b, s, y, p, pose, buffers, light) -> false;
+
+    public static void setShellDrawer(ShellDrawer drawer) {
+        shellDrawer = drawer;
+    }
+
     public TardisBodyRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0.6F;
@@ -50,6 +63,14 @@ public final class TardisBodyRenderer extends EntityRenderer<TardisBody> {
             pose.mulPose(Axis.XP.rotationDegrees(32 * Mth.sin(t * 0.21F)));
             pose.mulPose(Axis.ZP.rotationDegrees(24 * Mth.sin(t * 0.16F + 1)));
             pose.translate(0, -half, 0);
+        }
+        if (!body.shell().isEmpty() && shellDrawer.draw(body, body.shell(), turn, partialTick, pose, buffers, light)) {
+            pose.popPose();
+            if (body.doorsOpen()) {
+                keepDoorway(body, partialTick, spin);
+            }
+            super.render(body, yaw, partialTick, pose, buffers, light);
+            return;
         }
         Quaternionf facing = Axis.YP.rotationDegrees(180 - turn);
         pose.mulPose(facing);

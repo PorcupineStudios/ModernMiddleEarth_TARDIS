@@ -2,47 +2,35 @@
   "levels": [
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 1
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 100
+        }
       },
       "stats": {
-        "charge_cap": 100
+        "charge_cap": 100,
+        "artron_cap": 200
       }
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 2
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 250
+        }
       },
       "stats": {
-        "charge_cap": 200
+        "charge_cap": 200,
+        "artron_cap": 400
       }
     },
     {
       "cost": {
-        "items": [
-          {
-            "ingredient": {
-              "item": "tardis_rb:artron_battery"
-            },
-            "count": 4
-          }
-        ]
+        "power": {
+          "tardis_rb:artron": 600
+        }
       },
       "stats": {
-        "charge_cap": 400
+        "charge_cap": 400,
+        "artron_cap": 800
       }
     }
   ]

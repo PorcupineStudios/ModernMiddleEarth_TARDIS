@@ -1,0 +1,57 @@
+{
+ "display_name": "Steampunk",
+ "exterior": {
+  "model": "tardis_rb:geo/tardis/steampunk_exterior.geo.json",
+  "texture": "tardis_rb:textures/tardis/steampunk.png",
+  "animations": "tardis_rb:animations/tardis/steampunk.animation.json",
+  "open_animation": "doors_open",
+  "close_animation": "doors_close",
+  "emissive_texture": "tardis_rb:textures/tardis/steampunk_emissive.png"
+ },
+ "interior_doors": {
+  "model": "tardis_rb:geo/tardis/steampunk_interior_doors.geo.json",
+  "texture": "tardis_rb:textures/tardis/steampunk.png",
+  "animations": "tardis_rb:animations/tardis/steampunk.animation.json",
+  "open_animation": "inner_open",
+  "close_animation": "inner_close",
+  "emissive_texture": "tardis_rb:textures/tardis/steampunk_emissive.png"
+ },
+ "exterior_aperture": {
+  "center": [
+   0,
+   1.09375,
+   -0.609375
+  ],
+  "width_axis": [
+   -1,
+   0,
+   0
+  ],
+  "height_axis": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.9375,
+  "height": 1.875
+ },
+ "interior_aperture": {
+  "center": [
+   0,
+   1.0,
+   0.3125
+  ],
+  "width_axis": [
+   1,
+   0,
+   0
+  ],
+  "height_axis": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.9375,
+  "height": 1.875
+ }
+}

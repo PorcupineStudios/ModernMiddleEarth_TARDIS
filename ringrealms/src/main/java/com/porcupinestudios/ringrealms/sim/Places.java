@@ -182,6 +182,7 @@ public final class Places {
         for (Site s : new ArrayList<>(colony.sites)) {
             recheckSite(level, colony, s);
         }
+        Planning.attemptAll(level, colony);
     }
 
     /** Measures one registered building again (its id), as {@link #recheck} does; false if it isn't there. */

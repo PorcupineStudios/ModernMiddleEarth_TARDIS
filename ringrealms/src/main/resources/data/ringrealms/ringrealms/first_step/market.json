@@ -1,0 +1,6 @@
+{
+  "order": 80,
+  "text": "Open a market",
+  "hint": "Build a Market room (barrel and lectern inside) and register it with a plaque. When a merchant works there, right-click them to trade.",
+  "done": {"type": "ringrealms:job_held", "job": "ringrealms:merchant"}
+}

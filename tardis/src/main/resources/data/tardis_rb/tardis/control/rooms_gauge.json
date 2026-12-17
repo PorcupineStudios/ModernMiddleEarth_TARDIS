@@ -1,0 +1,7 @@
+{
+  "kind": "gauge",
+  "actions": {},
+  "shows": [
+    "rooms"
+  ]
+}

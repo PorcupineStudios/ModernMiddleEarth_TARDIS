@@ -58,7 +58,7 @@ Principles:
 | Riddens | `tail_hours` 2 | gentle rain; plants open again; crem is wet |
 
 ### Shelter: how exposed is the player
-**Built:** a solid block within `lee_blocks` (4) east at head height counts as full shelter.
+**Built:** a solid block within `lee_blocks` (4) east at head height counts as full shelter. Replaced 2026-12-17 by the storm shadow map: `highstorm-shelter.md`.
 
 **Proposal:** an exposure value from 0 to 1, from a few short rays cast east at feet, body and head height, plus
 open sky above. Then:

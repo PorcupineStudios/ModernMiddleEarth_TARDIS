@@ -1,0 +1,18 @@
+{
+  "shell": {
+    "width": 65,
+    "height": 33,
+    "depth": 65
+  },
+  "cost": {
+    "power": {
+      "tardis_rb:artron": 1200,
+      "tardis_rb:rift": 300
+    }
+  },
+  "requirements": {
+    "type": "tardis_rb:subsystem_level",
+    "subsystem": "tardis_rb:rooms",
+    "min": 3
+  }
+}

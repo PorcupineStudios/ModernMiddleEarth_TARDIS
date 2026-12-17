@@ -2,14 +2,8 @@
   "subsystem": "tardis_rb:rooms",
   "level": 1,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:hull_plate"
-        },
-        "count": 1
-      }
-    ],
-    "charge": 100
+    "power": {
+      "tardis_rb:artron": 120
+    }
   }
 }

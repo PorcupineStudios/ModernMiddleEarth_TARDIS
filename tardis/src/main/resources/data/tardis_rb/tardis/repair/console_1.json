@@ -2,13 +2,8 @@
   "subsystem": "tardis_rb:console",
   "level": 1,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:temporal_circuit"
-        },
-        "count": 1
-      }
-    ]
+    "power": {
+      "tardis_rb:kinetic": 50
+    }
   }
 }

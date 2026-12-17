@@ -81,7 +81,7 @@ public final class FreeFlight {
         }
         Optional<GlobalPos> at = tardis.location();
         ServerLevel level = at.map(g -> server.getLevel(g.dimension())).orElse(null);
-        if (level == null || !(level.getBlockState(at.get().pos()).getBlock() instanceof ExteriorBlock)) {
+        if (level == null || !Exteriors.standsAt(level, at.get().pos())) {
             return Component.translatableWithFallback("tardis_rb.free_flight.not_standing",
                     "The TARDIS isn't standing anywhere");
         }
@@ -203,7 +203,7 @@ public final class FreeFlight {
             CompoundTag tag = tardis.moduleData(MODULE);
             tag.remove("body");
             tardis.setModuleData(MODULE, tag);
-        } else if (level.getBlockState(at.pos()).getBlock() instanceof ExteriorBlock) {
+        } else if (Exteriors.standsAt(level, at.pos())) {
             return false;
         }
         Tuning.FreeFlight t = TardisContent.tuning().flight();

@@ -160,6 +160,12 @@ These are not about fun but would bite a player:
 - **Screens not seen in a client**: colony, plaque, rule editor and market screens. A playtest pass (headless
   screenshots of each tab) would catch layout problems before players do.
 
+## Built so far
+
+- **B1, B2, B3** (2026-12-08): the journal (colony screen Journal tab; Aaron: nothing in chat, no "since you were last
+  here" line), barks and reactions from data, and off-work life (seats, talk, feast days, mood in the walk), with
+  idle workers waiting at their station. Details in `ringrealms/CLAUDE.md`, "A colony's life, shown".
+
 ## Suggested order
 
 1. **A** (start and first hour): small, and without it nobody plays at all.

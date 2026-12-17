@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.greet_hobbit.1",
+    "ringrealms.bark.greet_hobbit.2"
+  ],
+  "greet": true,
+  "races": [
+    "ringrealms:hobbit"
+  ]
+}

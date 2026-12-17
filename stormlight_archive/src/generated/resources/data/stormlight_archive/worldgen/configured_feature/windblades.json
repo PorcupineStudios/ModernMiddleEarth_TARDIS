@@ -1,0 +1,35 @@
+{
+  "type": "stormlight_archive:windblade",
+  "config": {
+    "strata": [
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:light_gray_terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      }
+    ],
+    "min_length": 26,
+    "max_length": 40,
+    "min_height": 12,
+    "max_height": 24
+  }
+}

@@ -59,7 +59,7 @@ public final class WinderBlockEntity extends KineticBlockEntity {
         if (found.isEmpty()) {
             int r = TardisContent.tuning().winder().linkRange();
             for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-r, -r, -r), worldPosition.offset(r, r, r))) {
-                found = ExteriorBlock.tardisAt(server, p);
+                found = com.porcupinestudios.tardisrb.block.Exteriors.tardisAt(server, p);
                 if (found.isPresent()) {
                     break;
                 }

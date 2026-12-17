@@ -1,0 +1,88 @@
+{
+  "type": "stormlight_archive:thaylen_city",
+  "config": {
+    "layout": {
+      "x": -12493,
+      "z": 25837,
+      "radius": 150,
+      "wall_x": 110,
+      "tier_run": 18,
+      "step": 3,
+      "levels": 6
+    },
+    "palette": {
+      "marble": {
+        "Name": "stormlight_archive:thaylen_marble"
+      },
+      "trim": {
+        "Name": "minecraft:calcite"
+      },
+      "timber": {
+        "Name": "minecraft:birch_planks"
+      },
+      "post": {
+        "Name": "stormlight_archive:mastwood_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "roof": {
+        "Name": "minecraft:dark_oak_stairs",
+        "Properties": {
+          "facing": "north",
+          "half": "bottom",
+          "shape": "straight",
+          "waterlogged": "false"
+        }
+      },
+      "window": {
+        "Name": "minecraft:glass_pane",
+        "Properties": {
+          "east": "false",
+          "west": "false",
+          "north": "false",
+          "south": "false",
+          "waterlogged": "false"
+        }
+      },
+      "door": {
+        "Name": "minecraft:birch_door",
+        "Properties": {
+          "facing": "east",
+          "half": "lower",
+          "hinge": "left",
+          "open": "false",
+          "powered": "false"
+        }
+      },
+      "street": {
+        "Name": "minecraft:polished_diorite"
+      },
+      "deck": {
+        "Name": "minecraft:spruce_planks"
+      },
+      "pier": {
+        "Name": "stormlight_archive:mastwood_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "rubble": {
+        "Name": "minecraft:cobbled_deepslate"
+      },
+      "brazier": {
+        "Name": "minecraft:campfire",
+        "Properties": {
+          "lit": "true",
+          "facing": "north",
+          "signal_fire": "false",
+          "waterlogged": "false"
+        }
+      },
+      "inlay": {
+        "Name": "minecraft:chiseled_quartz_block"
+      }
+    },
+    "ruined": 0.3
+  }
+}

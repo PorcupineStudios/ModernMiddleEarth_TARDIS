@@ -68,7 +68,8 @@ public final class RigSkeleton {
 
     /** A compiled leg; rest points in rig space. {@code home} is where the foot plants at rest (on the ground). */
     public record Leg(int upper, int lower, Vector3f hip, Vector3f knee, Vector3f foot, Vector3f footLocal, float l1,
-            float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home) {}
+            float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home,
+            boolean brace) {}
 
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
@@ -141,7 +142,7 @@ public final class RigSkeleton {
             Vector3f home = new Vector3f(hip.x + (foot.x - hip.x) * l.spread(), 0,
                     hip.z + (foot.z - hip.z) * l.spread());
             legList.add(new Leg(u, lo, hip, knee, foot, footLocal, hip.distance(knee), knee.distance(foot), pole, ur,
-                    lr, l.group(), home));
+                    lr, l.group(), home, l.brace()));
             reachMax = Math.max(reachMax, Math.max(foot.length(), home.length()));
         }
         legs = legList.toArray(new Leg[0]);

@@ -1,0 +1,20 @@
+# Aimia (docs/plans/roshar-regions/aimia.md): greatshell remains, dark spires.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+/tp @s -76429 200 1792
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 40 15
+wait 400
+shot aimia
+/execute at @s run tp @s ~ ~ ~ 220 15
+wait 200
+shot aimia_back
+/tp @s -76429 200 2392
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~10 ~ 40 30
+wait 400
+shot aimia_high
+quit

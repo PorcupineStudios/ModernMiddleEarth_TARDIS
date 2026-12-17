@@ -1,0 +1,76 @@
+{
+  "type": "stormlight_archive:rossen_dar",
+  "config": {
+    "x": -41804,
+    "z": 25344,
+    "radius": 110,
+    "dried": {
+      "Name": "stormlight_archive:dried_crem"
+    },
+    "hard": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "fresh": {
+      "Name": "stormlight_archive:crem"
+    },
+    "street": {
+      "Name": "minecraft:packed_mud"
+    },
+    "garden": {
+      "Name": "stormlight_archive:marat_grain"
+    },
+    "canopies": [
+      {
+        "Name": "minecraft:orange_wool"
+      },
+      {
+        "Name": "minecraft:yellow_wool"
+      },
+      {
+        "Name": "minecraft:red_wool"
+      },
+      {
+        "Name": "minecraft:cyan_wool"
+      },
+      {
+        "Name": "minecraft:white_wool"
+      },
+      {
+        "Name": "minecraft:lime_wool"
+      }
+    ],
+    "wares": [
+      {
+        "Name": "minecraft:decorated_pot",
+        "Properties": {
+          "facing": "north",
+          "cracked": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:flower_pot"
+      },
+      {
+        "Name": "minecraft:lantern",
+        "Properties": {
+          "hanging": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:white_carpet"
+      },
+      {
+        "Name": "minecraft:cyan_carpet"
+      }
+    ]
+  }
+}

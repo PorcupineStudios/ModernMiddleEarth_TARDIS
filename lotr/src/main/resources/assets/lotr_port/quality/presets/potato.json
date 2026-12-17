@@ -1,0 +1,18 @@
+{
+  "id": "potato",
+  "settings": [
+    {
+      "target": "neoforge_config",
+      "mod": "lotr_port",
+      "values": {
+        "vfx.particles": 0.25,
+        "vfx.falls": false,
+        "vfx.mist": false,
+        "vfx.shafts": false,
+        "vfx.aurora": false,
+        "vfx.skyStorms": false,
+        "atmosphere.grading": false
+      }
+    }
+  ]
+}

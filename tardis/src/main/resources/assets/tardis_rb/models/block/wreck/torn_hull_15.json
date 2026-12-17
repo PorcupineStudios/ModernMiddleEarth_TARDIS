@@ -1,0 +1,8 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "t": "tardis_rb:block/capaldi/wall_panel",
+  "particle": "tardis_rb:block/capaldi/wall_panel"
+ },
+ "elements": []
+}

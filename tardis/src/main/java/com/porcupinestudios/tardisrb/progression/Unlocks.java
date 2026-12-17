@@ -81,8 +81,16 @@ public final class Unlocks {
         return total;
     }
 
+    /** The kinetic store's cap (the old charge cap). */
     public static long chargeCap(TardisRecord tardis) {
-        return (long) stat(tardis, "charge_cap");
+        return energyCap(tardis, Energy.KINETIC);
+    }
+
+    /** How much of an energy the TARDIS can hold: its file's {@code cap_stat} ({@code charge_cap} for kinetic). */
+    public static long energyCap(TardisRecord tardis, ResourceLocation kind) {
+        Energy e = TardisContent.get().energies().get(kind);
+        String stat = e != null ? e.capStat() : Energy.KINETIC.equals(kind) ? "charge_cap" : null;
+        return stat == null ? 0 : (long) stat(tardis, stat);
     }
 
     /** The condition context for questions about this TARDIS, optionally asked by a player. */
@@ -98,6 +106,9 @@ public final class Unlocks {
      */
     public static Result check(MinecraftServer server, TardisRecord tardis, ResourceLocation featureId,
             Optional<ServerPlayer> player) {
+        if (Overrides.free(player) && TardisContent.feature(featureId).isPresent()) {
+            return Result.yes();                                                // operators and commands
+        }
         int generation = TardisContent.get().generation();
         String key = tardis.id() + "|" + featureId;
         if (player.isEmpty()) {

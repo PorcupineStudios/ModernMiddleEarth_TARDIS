@@ -1,0 +1,22 @@
+# Makabak (docs/plans/roshar-regions/makabak.md): Tashikk's brown grass and drop-deads; Azir's truthberries; Emul's drain cracks.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/tp @s -58445 200 14592
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 10
+wait 400
+shot makabak
+/tp @s -47693 200 13376
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 25
+wait 400
+shot azir
+/tp @s -47309 200 22208
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 35
+wait 400
+shot emul
+quit

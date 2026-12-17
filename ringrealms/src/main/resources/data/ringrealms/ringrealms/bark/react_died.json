@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "ringrealms.bark.react_died.1",
+    "ringrealms.bark.react_died.2",
+    "ringrealms.bark.react_died.3"
+  ],
+  "event": "ringrealms:colonist_died",
+  "self": false,
+  "weight": 1
+}

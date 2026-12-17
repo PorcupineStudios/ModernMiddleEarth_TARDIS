@@ -5,8 +5,8 @@
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 3436714,
+    "water_fog_color": 1190992,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -16,8 +16,39 @@
     "grass_color": 5011068,
     "foliage_color": 5011068
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:shell_beds"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:sea_fronds",
+      "stormlight_archive:thaylen_city",
+      "stormlight_archive:kasitor",
+      "stormlight_archive:rossen_dar",
+      "stormlight_archive:kharbranth"
+    ],
+    []
+  ]
 }

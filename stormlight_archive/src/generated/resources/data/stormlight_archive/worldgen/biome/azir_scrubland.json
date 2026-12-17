@@ -16,7 +16,16 @@
     "grass_color": 10524239,
     "foliage_color": 10524239
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
@@ -30,10 +39,17 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
     [
       "stormlight_archive:stonegrass_sparse",
-      "stormlight_archive:azish_scrub"
+      "stormlight_archive:azish_scrub",
+      "stormlight_archive:truthberries",
+      "stormlight_archive:lee_vines",
+      "stormlight_archive:yeddaw",
+      "stormlight_archive:sesemalex_dar",
+      "stormlight_archive:azimir"
     ],
     []
   ]

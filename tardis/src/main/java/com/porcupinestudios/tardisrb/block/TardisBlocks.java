@@ -1,5 +1,12 @@
 package com.porcupinestudios.tardisrb.block;
 
+import com.porcupinestudios.tardisrb.engine.DriveInputBlockEntity;
+import com.porcupinestudios.tardisrb.engine.DriveOutputBlockEntity;
+import com.porcupinestudios.tardisrb.engine.DrivePortBlock;
+import com.porcupinestudios.tardisrb.engine.EngineBlock;
+import com.porcupinestudios.tardisrb.engine.EngineBlockEntity;
+import com.porcupinestudios.tardisrb.engine.FireboxBlock;
+import com.porcupinestudios.tardisrb.engine.EnginePortBlock;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlock;
 import com.porcupinestudios.tardisrb.compat.create.WinderBlockEntity;
@@ -94,8 +101,60 @@ public final class TardisBlocks {
             () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(6, 0, 6, 10, 16, 10)));
     public static final DeferredBlock<CollisionOnlyBlock> COLLISION_PILLAR = BLOCKS.register("collision_pillar",
             () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(3, 0, 3, 13, 16, 13)));
+    /** Behind a hole in the dead TARDIS's hull: invisible, but nobody walks or falls out through it. */
+    public static final DeferredBlock<CollisionOnlyBlock> BREACH_BARRIER = BLOCKS.register("breach_barrier",
+            () -> new CollisionOnlyBlock(fixed().noOcclusion().noLootTable(), Block.box(0, 0, 0, 16, 16, 16)));
+    /** The dead TARDIS's walls and dome torn open round a hole, and its floor plates torn round a gap. */
+    public static final DeferredBlock<TornHullBlock> TORN_HULL = BLOCKS.register("torn_hull",
+            () -> new TornHullBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<TornHullBlock> TORN_FLOOR = BLOCKS.register("torn_floor",
+            () -> new TornHullBlock(room(0).noOcclusion()));
     public static final DeferredBlock<ConsoleHullBlock> CONSOLE_HULL = BLOCKS.register("console_hull",
             () -> new ConsoleHullBlock(fixed().noOcclusion().noLootTable()));
+
+    // ---- the Create console room (2026-12-09): its look is Create's own blocks; the exterior windows are ours, made
+    // by tools/create_room_blocks.py
+    /** The Create room's gallery: a grate whose pattern runs across blocks, framed where it ends. */
+    public static final DeferredBlock<CatwalkBlock> CATWALK = BLOCKS.register("catwalk",
+            () -> new CatwalkBlock(room(0).noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
+    /**
+     * The service ducts' cover (docs/plans/engine-room-and-rooms.md): the catwalk's grate, but players lift it (an
+     * ordinary iron block to break, drops itself) to lay lines in the duct under it; never protected.
+     */
+    public static final DeferredBlock<CatwalkBlock> DUCT_GRATING = BLOCKS.register("duct_grating",
+            () -> new CatwalkBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL)
+                    .strength(2.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion()
+                    .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)
+                    .isRedstoneConductor((s, l, p) -> false)));
+    /** The police box's window seen from inside, 3 x 2 panes, showing the world outside it (door/Windows). */
+    public static final DeferredBlock<ExteriorWindowBlock> EXTERIOR_WINDOW = BLOCKS.register("exterior_window",
+            () -> new ExteriorWindowBlock(room(6).noOcclusion(), 3, 2));
+
+    // ---- the TARDIS engine (2026-12-09, docs/plans/engine-room-and-rooms.md; art tools/engine_room.py)
+    public static final DeferredBlock<FireboxBlock> ENGINE = BLOCKS.register("engine",
+            () -> new FireboxBlock(room(13).noOcclusion()));
+    public static final DeferredBlock<EngineBlock> ENGINE_TOP = BLOCKS.register("engine_top",
+            () -> new EngineBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<EngineBlock> ENGINE_NECK = BLOCKS.register("engine_neck",
+            () -> new EngineBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<EnginePortBlock> FUEL_HATCH = port("fuel_hatch", EnginePortBlock.Kind.FUEL);
+    public static final DeferredBlock<EnginePortBlock> WATER_INLET = port("water_inlet", EnginePortBlock.Kind.WATER);
+    public static final DeferredBlock<EnginePortBlock> STEAM_OUTLET = port("steam_outlet", EnginePortBlock.Kind.STEAM);
+    public static final DeferredBlock<DrivePortBlock> DRIVE_INPUT = BLOCKS.register("drive_input",
+            () -> new DrivePortBlock(room(0).noOcclusion(), false));
+    public static final DeferredBlock<DrivePortBlock> DRIVE_OUTPUT = BLOCKS.register("drive_output",
+            () -> new DrivePortBlock(room(0).noOcclusion(), true));
+
+    private static DeferredBlock<EnginePortBlock> port(String name, EnginePortBlock.Kind kind) {
+        return BLOCKS.register(name, () -> new EnginePortBlock(room(0).noOcclusion(), kind));
+    }
+
+    /** The dead TARDIS's empty heart cradle under the console ({@link HeartCradleBlock}; art tools/heart_cradle.py). */
+    public static final DeferredBlock<HeartCradleBlock> HEART_CRADLE = BLOCKS.register("heart_cradle",
+            () -> new HeartCradleBlock(room(0).noOcclusion()));
+    public static final DeferredBlock<HeartCradleBlock> HEART_CRADLE_TOP = BLOCKS.register("heart_cradle_top",
+            () -> new HeartCradleBlock(room(0).noOcclusion()));
 
     /** The repair core under the console (Aaron 2026-11-10; {@link RepairCoreBlock}), 3 x 3 x 2 on the lower deck. */
     public static final DeferredBlock<RepairCoreBlock> REPAIR_CORE = BLOCKS.register("repair_core",
@@ -105,7 +164,9 @@ public final class TardisBlocks {
 
     static {
         for (DeferredBlock<?> b : List.of(FLOOR_PLATE, WALL_PANEL, FRAME, ROUNDEL_WALL, ROUNDEL_WALL_LIT, LIGHT_STRIP,
-                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB)) {
+                GRILLE_PLATE, FRAME_STAIRS, FLOOR_PLATE_STAIRS, FRAME_SLAB, EXTERIOR_WINDOW, CATWALK, DUCT_GRATING,
+                ENGINE,
+                FUEL_HATCH, WATER_INLET, STEAM_OUTLET, DRIVE_INPUT, DRIVE_OUTPUT)) {
             ITEMS.registerSimpleBlockItem(b);
         }
     }
@@ -123,6 +184,18 @@ public final class TardisBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBlockEntity>> CONSOLE_BE =
             BLOCK_ENTITIES.register("console",
                     () -> BlockEntityType.Builder.of(ConsoleBlockEntity::new, CONSOLE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveInputBlockEntity>> DRIVE_INPUT_BE =
+            BLOCK_ENTITIES.register("drive_input", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new DriveInputBlockEntity(TardisBlocks.DRIVE_INPUT_BE.get(), pos, state),
+                    DRIVE_INPUT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveOutputBlockEntity>> DRIVE_OUTPUT_BE =
+            BLOCK_ENTITIES.register("drive_output", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new DriveOutputBlockEntity(TardisBlocks.DRIVE_OUTPUT_BE.get(), pos, state),
+                    DRIVE_OUTPUT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineBlockEntity>> ENGINE_BE =
+            BLOCK_ENTITIES.register("engine",
+                    () -> BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RepairCoreBlockEntity>> REPAIR_CORE_BE =
             BLOCK_ENTITIES.register("repair_core",

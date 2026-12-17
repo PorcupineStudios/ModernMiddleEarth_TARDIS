@@ -1,0 +1,8 @@
+{
+  "lines": [
+    "ringrealms.bark.react_crime.1",
+    "ringrealms.bark.react_crime.2"
+  ],
+  "event": "ringrealms:crime",
+  "self": false
+}

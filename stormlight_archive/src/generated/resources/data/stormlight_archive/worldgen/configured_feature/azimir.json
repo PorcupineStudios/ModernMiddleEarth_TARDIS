@@ -1,0 +1,137 @@
+{
+  "type": "stormlight_archive:azimir",
+  "config": {
+    "layout": {
+      "x": -46899,
+      "z": 15232,
+      "radius": 180,
+      "dome": 30,
+      "palace": 40
+    },
+    "palette": {
+      "bronze": {
+        "Name": "minecraft:waxed_copper_block"
+      },
+      "bronze_cut": {
+        "Name": "minecraft:waxed_cut_copper"
+      },
+      "foliage": {
+        "Name": "minecraft:waxed_copper_grate",
+        "Properties": {
+          "waterlogged": "false"
+        }
+      },
+      "spire": {
+        "Name": "minecraft:lightning_rod",
+        "Properties": {
+          "facing": "up",
+          "powered": "false",
+          "waterlogged": "false"
+        }
+      },
+      "stone": {
+        "Name": "minecraft:smooth_sandstone"
+      },
+      "street": {
+        "Name": "minecraft:cut_sandstone"
+      },
+      "window": {
+        "Name": "minecraft:glass_pane",
+        "Properties": {
+          "east": "false",
+          "west": "false",
+          "north": "false",
+          "south": "false",
+          "waterlogged": "false"
+        }
+      },
+      "door": {
+        "Name": "minecraft:acacia_door",
+        "Properties": {
+          "facing": "east",
+          "half": "lower",
+          "hinge": "left",
+          "open": "false",
+          "powered": "false"
+        }
+      },
+      "tiles": [
+        {
+          "Name": "minecraft:orange_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        },
+        {
+          "Name": "minecraft:yellow_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        },
+        {
+          "Name": "minecraft:light_blue_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        },
+        {
+          "Name": "minecraft:lime_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        },
+        {
+          "Name": "minecraft:magenta_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        },
+        {
+          "Name": "minecraft:cyan_glazed_terracotta",
+          "Properties": {
+            "facing": "north"
+          }
+        }
+      ],
+      "canopies": [
+        {
+          "Name": "minecraft:red_wool"
+        },
+        {
+          "Name": "minecraft:orange_wool"
+        },
+        {
+          "Name": "minecraft:yellow_wool"
+        },
+        {
+          "Name": "minecraft:lime_wool"
+        },
+        {
+          "Name": "minecraft:cyan_wool"
+        },
+        {
+          "Name": "minecraft:purple_wool"
+        },
+        {
+          "Name": "minecraft:magenta_wool"
+        },
+        {
+          "Name": "minecraft:light_blue_wool"
+        }
+      ],
+      "post": {
+        "Name": "minecraft:acacia_fence",
+        "Properties": {
+          "east": "false",
+          "west": "false",
+          "north": "false",
+          "south": "false",
+          "waterlogged": "false"
+        }
+      },
+      "inlay": {
+        "Name": "minecraft:chiseled_sandstone"
+      }
+    }
+  }
+}

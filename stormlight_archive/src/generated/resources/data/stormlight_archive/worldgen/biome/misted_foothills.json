@@ -3,8 +3,8 @@
   "temperature": 0.6,
   "downfall": 0.4,
   "effects": {
-    "fog_color": 12898006,
-    "sky_color": 8038614,
+    "fog_color": 14080734,
+    "sky_color": 9873082,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "mood_sound": {
@@ -13,24 +13,42 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 8360546,
-    "foliage_color": 8360546
+    "grass_color": 6851680,
+    "foliage_color": 6851680
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:soil_pockets",
+      "stormlight_archive:mossy_boulders",
+      "stormlight_archive:shin_monasteries"
+    ],
     [],
     [],
     [],
     [],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:misted_trees",
+      "minecraft:patch_grass_plain"
     ],
     []
   ]

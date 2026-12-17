@@ -1,9 +1,5 @@
 {
-  "model": "dimension_dial",
-  "panel": 2,
-  "u": -0.358,
-  "v": 0.1788,
-  "scale": 0.68,
+  "kind": "hero_dial",
   "actions": {
     "knob": "destination"
   },

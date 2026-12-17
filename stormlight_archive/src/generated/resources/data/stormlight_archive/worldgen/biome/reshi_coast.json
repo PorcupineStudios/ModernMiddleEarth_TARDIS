@@ -5,8 +5,8 @@
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 4244686,
+    "water_fog_color": 1334382,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -16,21 +16,43 @@
     "grass_color": 5611100,
     "foliage_color": 5611100
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "features": [
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "stormlight_archive:skybreaker_compound"
+    ],
     [],
     [],
     [],
     [],
     [
-      "stormlight_archive:stonegrass_lush"
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:frondtrees_coast",
+      "stormlight_archive:tidecups",
+      "stormlight_archive:rockbuds_sparse"
     ],
     []
   ]

@@ -1,11 +1,7 @@
 {
-  "model": "telepathic_circuits",
-  "panel": 2,
-  "u": 0.1645,
-  "v": 0.545,
-  "scale": 0.68,
+  "kind": "button",
   "actions": {
-    "plate": "none"
+    "button": "none"
   },
   "requirements": {
     "type": "ringbearer_api:not",

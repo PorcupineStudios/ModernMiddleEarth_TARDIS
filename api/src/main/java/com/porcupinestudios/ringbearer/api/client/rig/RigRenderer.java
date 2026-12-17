@@ -67,6 +67,16 @@ public final class RigRenderer {
     /** Draws it; false when it has no rig on this side (the caller falls back to the creature model). */
     public static <T extends net.minecraft.world.entity.LivingEntity & RigHost> boolean draw(T npc,
             ResourceLocation texture, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+        return draw(npc, texture, null, partial, stack, buffers, light);
+    }
+
+    /**
+     * {@link #draw} with a glow layer: {@code glow} (same layout as the skin, transparent where nothing glows) drawn
+     * again over the body at full brightness, as eyes are (a chasmfiend's green eyes). Null for none.
+     */
+    public static <T extends net.minecraft.world.entity.LivingEntity & RigHost> boolean draw(T npc,
+            ResourceLocation texture, @javax.annotation.Nullable ResourceLocation glow, float partial, PoseStack stack,
+            MultiBufferSource buffers, int light) {
         RigDriver rig = npc.rig();
         RigSkeleton sk = rig.skeleton();
         RigState state = rig.rigState();
@@ -97,7 +107,16 @@ public final class RigRenderer {
             stack.mulPose(Axis.ZP.rotationDegrees(Math.min(f, 1f) * 90f));
         }
         stack.scale(body.scale, body.scale, body.scale);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+        // a marked NPC (a Cyber troll) wears its variant skin, painted over the rig's own meshes
+        ResourceLocation skin = com.porcupinestudios.ringbearer.api.client.variant.VariantSkins.skinFor(npc, texture,
+                sk, capture -> {
+                    for (ModelPart part : parts) {
+                        if (part != null) {
+                            part.render(new PoseStack(), capture, light, OverlayTexture.NO_OVERLAY);
+                        }
+                    }
+                }, java.util.Optional.empty());
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
         VertexConsumer blockVc = null;
         int overlay = LivingEntityRenderer.getOverlayCoords(npc, 0f);
         float tile = 16f / body.scale; // model pixels a block's texture covers, so it tiles at real block size
@@ -125,6 +144,21 @@ public final class RigRenderer {
                 }
             }
             stack.popPose();
+        }
+        if (glow != null && !npc.isInvisible()) { // a second pass, so the skin's buffer is never left mid-batch
+            VertexConsumer gv = buffers.getBuffer(RenderType.eyes(glow));
+            for (int b = 0; b < sk.count; b++) {
+                if (parts[b] == null) {
+                    continue;
+                }
+                stack.pushPose();
+                Matrix4f m = pose.bones[b];
+                stack.last().pose().mul(m);
+                stack.last().normal().mul(new Matrix3f(m).normal());
+                stack.scale(1, -1, -1);
+                parts[b].render(stack, gv, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
+                stack.popPose();
+            }
         }
         stack.popPose();
         return true;

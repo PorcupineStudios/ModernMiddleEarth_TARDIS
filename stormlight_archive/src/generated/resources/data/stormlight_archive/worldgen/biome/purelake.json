@@ -5,8 +5,8 @@
   "effects": {
     "fog_color": 12898006,
     "sky_color": 8038614,
-    "water_color": 4159204,
-    "water_fog_color": 329011,
+    "water_color": 9887450,
+    "water_fog_color": 7914696,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -16,8 +16,57 @@
     "grass_color": 6594450,
     "foliage_color": 6594450
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "minecraft:tropical_fish",
+        "weight": 25,
+        "minCount": 8,
+        "maxCount": 8
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:drainholes",
+      "stormlight_archive:lake_outcrops",
+      "stormlight_archive:skybreaker_compound"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:river_spill"
+    ],
+    [
+      "stormlight_archive:gnarlroot_shallows",
+      "stormlight_archive:stagm_shallows",
+      "stormlight_archive:ribbonfrond",
+      "stormlight_archive:lakebed_pebbles",
+      "stormlight_archive:purelake_villages",
+      "stormlight_archive:purelake_grottos",
+      "stormlight_archive:obsidian_ruins"
+    ],
+    []
+  ]
 }

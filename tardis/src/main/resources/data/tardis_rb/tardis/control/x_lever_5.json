@@ -1,11 +1,7 @@
 {
-  "model": "coordinate_lever",
-  "panel": 0,
-  "u": 0.3602,
-  "v": 0.1097,
-  "scale": 0.85,
+  "kind": "fader",
   "actions": {
-    "lever": "x6"
+    "handle": "x6"
   },
   "requirements": {
     "type": "tardis_rb:research",

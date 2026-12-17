@@ -2,14 +2,9 @@
   "subsystem": "tardis_rb:power",
   "level": 2,
   "cost": {
-    "items": [
-      {
-        "ingredient": {
-          "item": "tardis_rb:artron_battery"
-        },
-        "count": 2
-      }
-    ]
+    "power": {
+      "tardis_rb:artron": 150
+    }
   },
   "requirements": {
     "type": "tardis_rb:research",

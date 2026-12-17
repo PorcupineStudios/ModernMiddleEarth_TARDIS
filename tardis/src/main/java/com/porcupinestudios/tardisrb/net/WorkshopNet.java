@@ -83,7 +83,8 @@ public final class WorkshopNet {
     }
 
     private static Optional<TardisRecord> mine(ServerPlayer player) {
-        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> t.isCrew(player.getUUID()));
+        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> com.porcupinestudios.tardisrb.core.Crew.allowed(
+                player.server, t, player, com.porcupinestudios.tardisrb.core.Crew.REPAIR));
     }
 
     /**
@@ -155,15 +156,7 @@ public final class WorkshopNet {
     }
 
     private static String describe(Cost cost) {
-        List<String> parts = new ArrayList<>();
-        for (Cost.ItemCost c : cost.items()) {
-            ItemStack[] shown = c.ingredient().getItems();
-            parts.add(c.count() + " " + (shown.length > 0 ? shown[0].getHoverName().getString() : "?"));
-        }
-        if (cost.charge() > 0) {
-            parts.add(cost.charge() + " charge");
-        }
-        return parts.isEmpty() ? "free" : String.join(", ", parts);
+        return Repairs.describe(cost);
     }
 
     /** One thing buying a node changes: a named number (lang {@code tardis_rb.stat.<key>}) from {@code before}. */

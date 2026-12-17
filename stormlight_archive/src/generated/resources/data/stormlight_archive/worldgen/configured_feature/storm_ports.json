@@ -1,0 +1,36 @@
+{
+  "type": "stormlight_archive:storm_port",
+  "config": {
+    "tower": {
+      "Name": "minecraft:tuff_bricks"
+    },
+    "coat": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "hut": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "roof": {
+      "Name": "minecraft:tuff_brick_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "lamp": {
+      "Name": "stormlight_archive:sphere_lamp"
+    },
+    "wood": {
+      "Name": "minecraft:stripped_spruce_log",
+      "Properties": {
+        "axis": "x"
+      }
+    },
+    "sail": {
+      "Name": "minecraft:white_carpet"
+    },
+    "wrack": {
+      "Name": "minecraft:dead_bush"
+    }
+  }
+}

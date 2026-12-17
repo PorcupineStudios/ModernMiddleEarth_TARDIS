@@ -43,8 +43,8 @@
   },
   "morality": 0.1,
   "corruption_resistance": 0.6,
-  "min_temperature": -0.5,
-  "max_temperature": 1.2,
+  "comfort_min": -15,
+  "comfort_max": 28,
   "names": [
     "Balin",
     "Dain",

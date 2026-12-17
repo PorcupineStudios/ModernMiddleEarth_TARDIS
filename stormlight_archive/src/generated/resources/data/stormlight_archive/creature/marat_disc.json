@@ -1,0 +1,12 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Disc creatures eat Marat grain (a search radius, one try in hunger_interval ticks while not digesting) and leave a polyp digest_ticks later; east_bias is the share of wanders aimed east.",
+  "max_health": 6.0,
+  "movement_speed": 0.18,
+  "armor": 4.0,
+  "panic_speed": 1.4,
+  "wander_speed": 0.8,
+  "search_radius": 6,
+  "hunger_interval": 60,
+  "digest_ticks": 1200,
+  "east_bias": 0.6
+}

@@ -1,9 +1,5 @@
 {
-  "model": "valve_wheel",
-  "panel": 0,
-  "u": -0.216,
-  "v": 0.3877,
-  "scale": 0.578,
+  "kind": "wheel",
   "actions": {
     "wheel": "x4"
   },

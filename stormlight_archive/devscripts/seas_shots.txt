@@ -1,0 +1,22 @@
+# The seas and the polar ice (docs/plans/roshar-regions/seas.md): shell beds and sea fronds; icebergs; ice ridges.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear 99999
+/tp @s -16589 120 -13312
+wait 400
+/execute at @s positioned over ocean_floor run tp @s ~ ~2 ~ 120 25
+wait 400
+shot shallow_sea
+/tp @s 18099 200 41920
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~6 ~ 120 15
+wait 400
+shot pack_ice
+/tp @s -132045 200 -92608
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 15
+wait 400
+shot polar_ice
+quit

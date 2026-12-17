@@ -1,16 +1,5 @@
 {
-  "items": [
-    {
-      "ingredient": {
-        "item": "minecraft:copper_ingot"
-      },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 8
-    }
-  ]
+  "power": {
+    "tardis_rb:artron": 60
+  }
 }

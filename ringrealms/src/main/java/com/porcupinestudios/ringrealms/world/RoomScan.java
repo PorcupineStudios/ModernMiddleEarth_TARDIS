@@ -40,7 +40,18 @@ public final class RoomScan {
 
     /** A measured room, or why it isn't one. */
     public record Result(boolean closed, String problem, List<BlockPos> cells, BlockPos min, BlockPos max, int floor,
-            Map<Block, Integer> contents, List<BlockPos> beds, List<BlockPos> doors, int qualityBlocks) {
+            Map<Block, Integer> contents, List<BlockPos> beds, List<BlockPos> doors, int qualityBlocks,
+            BlockPos leak) {
+        public Result(boolean closed, String problem, List<BlockPos> cells, BlockPos min, BlockPos max, int floor,
+                Map<Block, Integer> contents, List<BlockPos> beds, List<BlockPos> doors, int qualityBlocks) {
+            this(closed, problem, cells, min, max, floor, contents, beds, doors, qualityBlocks, null);
+        }
+
+        /** Where the room is open (the hole in the roof, the gap in a wall), when the scan could tell; else null. */
+        public java.util.Optional<BlockPos> leakAt() {
+            return java.util.Optional.ofNullable(leak);
+        }
+
         public boolean unloaded() {
             return problem.equals(UNLOADED);
         }
@@ -76,6 +87,7 @@ public final class RoomScan {
     public static Result scan(ServerLevel level, BlockPos start) {
         List<BlockPos> cells = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
+        Map<BlockPos, BlockPos> parent = new HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         queue.add(start);
         seen.add(start);
@@ -91,7 +103,7 @@ public final class RoomScan {
             }
             cells.add(p);
             if (cells.size() > MAX_CELLS) {
-                return fail("not closed: more than " + MAX_CELLS + " open blocks");
+                return leak(level, "not closed: more than " + MAX_CELLS + " open blocks", gap(level, p, parent));
             }
             minX = Math.min(minX, p.getX());
             minY = Math.min(minY, p.getY());
@@ -100,10 +112,13 @@ public final class RoomScan {
             maxY = Math.max(maxY, p.getY());
             maxZ = Math.max(maxZ, p.getZ());
             if (maxX - minX > MAX_SPAN || maxZ - minZ > MAX_SPAN || maxY - minY > MAX_SPAN) {
-                return fail("not closed: wider than " + MAX_SPAN + " blocks");
+                return leak(level, "not closed: wider than " + MAX_SPAN + " blocks", gap(level, p, parent));
             }
             if (underSky(level, p)) {
-                return fail("not closed: open to the sky");
+                // out through a gap in a wall, or in through a hole in the roof right here
+                BlockPos gap = gapOrNull(level, p, parent);
+                return gap != null ? leak(level, "not closed: a gap in a wall", gap)
+                        : leak(level, "not closed: open to the sky", p);
             }
             BlockState inside = level.getBlockState(p);
             if (!inside.isAir()) {
@@ -119,6 +134,7 @@ public final class RoomScan {
                 }
                 if (open(level, n)) {
                     seen.add(n);
+                    parent.put(n, p);
                     queue.add(n);
                 } else {
                     if (shell.add(n)) {
@@ -162,6 +178,39 @@ public final class RoomScan {
         }
         return new Result(true, "", cells, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ), floor,
                 contents, beds, doors, quality);
+    }
+
+    private static Result leak(ServerLevel level, String why, BlockPos at) {
+        return new Result(false, why + " near " + at.toShortString(), List.of(), BlockPos.ZERO, BlockPos.ZERO, 0,
+                Map.of(), List.of(), List.of(), 0, at.immutable());
+    }
+
+    /**
+     * Where the fill got out: walking back from where it gave up to where it started, the cell nearest the start that
+     * is held between two walls (a doorway with no door, a missing block in a wall), else where it gave up.
+     */
+    private static BlockPos gap(ServerLevel level, BlockPos end, Map<BlockPos, BlockPos> parent) {
+        BlockPos g = gapOrNull(level, end, parent);
+        return g == null ? end : g;
+    }
+
+    /** As {@link #gap}, or null when the way out passes no cell held between walls. */
+    private static BlockPos gapOrNull(ServerLevel level, BlockPos end, Map<BlockPos, BlockPos> parent) {
+        List<BlockPos> path = new ArrayList<>();
+        for (BlockPos p = end; p != null && path.size() < MAX_CELLS; p = parent.get(p)) {
+            path.add(p);
+        }
+        for (int i = path.size() - 1; i >= 0; i--) {
+            BlockPos p = path.get(i);
+            boolean betweenX = !open(level, p.east()) && !open(level, p.west());
+            boolean betweenZ = !open(level, p.north()) && !open(level, p.south());
+            boolean inRoof = !open(level, p.east()) && !open(level, p.west()) && !open(level, p.north())
+                    && !open(level, p.south());
+            if ((betweenX || betweenZ) && i < path.size() - 1 || inRoof) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private static Result fail(String why) {

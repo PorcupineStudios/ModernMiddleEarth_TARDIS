@@ -10,13 +10,16 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.porcupinestudios.tardisrb.block.Exteriors;
+import com.porcupinestudios.tardisrb.console.Chameleon;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.flight.Flight;
 import com.porcupinestudios.tardisrb.flight.Landing;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.interior.Rooms;
+import com.porcupinestudios.tardisrb.net.ArchitectNet;
 import com.porcupinestudios.tardisrb.progression.Health;
+import com.porcupinestudios.tardisrb.progression.Overrides;
 import com.porcupinestudios.tardisrb.progression.Progression;
 import com.porcupinestudios.tardisrb.progression.Subsystem;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
@@ -24,6 +27,7 @@ import com.porcupinestudios.tardisrb.progression.Unlocks;
 import com.porcupinestudios.tardisrb.repair.Repairs;
 import com.porcupinestudios.tardisrb.research.Researching;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -119,6 +123,31 @@ public final class TardisCommand {
                             + "; inside doorway " + in.center() + " facing " + in.facing()), true);
                     return done ? 1 : 0;
                 }))
+                // /tardis disguise <exterior>: your TARDIS wears that exterior now (free, as every command is)
+                .then(Commands.literal("disguise").then(Commands.argument("exterior", ResourceLocationArgument.id())
+                        .suggests((ctx, builder) -> {
+                            var server = ctx.getSource().getServer();
+                            var t = ctx.getSource().getPlayer() == null ? Optional.<TardisRecord>empty()
+                                    : TardisManager.get(server).of(ctx.getSource().getPlayer().getUUID());
+                            return SharedSuggestionProvider.suggestResource(t.flatMap(r -> Chameleon.circuit(server, r)
+                                    .map(c -> c.disguises(server, r, Optional.empty()).stream()
+                                            .map(Chameleon.Disguise::id).toList())).orElse(List.of()), builder);
+                        })
+                        .executes(ctx -> {
+                            TardisRecord t = mine(ctx);
+                            var server = ctx.getSource().getServer();
+                            var circuit = Chameleon.circuit(server, t);
+                            if (circuit.isEmpty()) {
+                                ctx.getSource().sendFailure(Component.literal("No chameleon circuit is fitted"));
+                                return 0;
+                            }
+                            ResourceLocation id = ResourceLocationArgument.getId(ctx, "exterior");
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            Component said = Overrides.asCommand(() -> circuit.get().wear(server, t, id,
+                                    Optional.of(player)));
+                            ctx.getSource().sendSuccess(() -> said, true);
+                            return circuit.get().worn(server, t).map(id::equals).orElse(false) ? 1 : 0;
+                        })))
                 // /tardis fullRestore: every repair and research done, full health and charge, restored look
                 .then(Commands.literal("fullRestore").executes(ctx -> fullRestore(ctx, mine(ctx))))
                 .then(Commands.literal("data").executes(ctx -> {
@@ -210,6 +239,36 @@ public final class TardisCommand {
                             ctx.getSource().sendSuccess(() -> Component.literal("Room added."), true);
                             return 1;
                         })))
+                // the Regenerator (docs/regenerator.md): rebuild the rooms in place; check, or force over blocks in the way
+                .then(Commands.literal("regenerate").then(Commands.argument("version",
+                                com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((c, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                com.porcupinestudios.tardisrb.interior.Interiors.versions().stream()
+                                        .map(com.porcupinestudios.tardisrb.progression.InteriorVersion::id), sb))
+                        .executes(ctx -> regenerate(ctx, com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE))
+                        .then(Commands.literal("check").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN)))
+                        .then(Commands.literal("force").executes(ctx -> regenerate(ctx,
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE)))))
+                .then(Commands.literal("architect").executes(ctx -> {
+                    var problem = ArchitectNet.open(ctx.getSource().getPlayerOrException());
+                    problem.ifPresent(ctx.getSource()::sendFailure);
+                    return problem.isPresent() ? 0 : 1;
+                }))
+                // builds rooms round a console room at pos without a TARDIS or a cost, to see how they lay out
+                .then(Commands.literal("room_preview").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("room", ResourceLocationArgument.id())
+                                .suggests(ids(d -> d.rooms().keySet())).executes(ctx -> {
+                                    var problem = Rooms.preview(ctx.getSource().getLevel(),
+                                            BlockPosArgument.getBlockPos(ctx, "pos"),
+                                            ResourceLocationArgument.getId(ctx, "room"));
+                                    if (problem.isPresent()) {
+                                        ctx.getSource().sendFailure(problem.get());
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Room built."), true);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("research").then(Commands.argument("node", ResourceLocationArgument.id())
                         .suggests(ids(d -> d.research().keySet())).executes(ctx -> {
                             Researching.finish(ctx.getSource().getServer(), mine(ctx),
@@ -321,5 +380,14 @@ public final class TardisCommand {
             src.sendSuccess(() -> Component.literal("  milestones: " + t.milestones()), false);
         }
         return 1;
+    }
+
+    private static int regenerate(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+            com.porcupinestudios.tardisrb.interior.Regenerator.Mode mode)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var problem = com.porcupinestudios.tardisrb.net.RegenNet.run(ctx.getSource().getPlayerOrException(), mode,
+                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "version"));
+        problem.ifPresent(ctx.getSource()::sendFailure);
+        return problem.isPresent() ? 0 : 1;
     }
 }

@@ -82,7 +82,7 @@ public final class RigPose {
         Matrix4f bodyFrame = new Matrix4f()
                 .translation(move.x, lift - sk.hideDrop * h - sk.seatDrop * sink + move.y, -sk.seatBack * back + move.z)
                 .translate(c)
-                .rotateX(-pitch).rotateZ(roll).translate(-c.x, -c.y, -c.z);
+                .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-c.x, -c.y, -c.z);
         Quaternionf bodyTurn = bodyFrame.getNormalizedRotation(new Quaternionf());
 
         Quaternionf[] anim = new Quaternionf[sk.count];

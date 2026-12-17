@@ -1,0 +1,67 @@
+# Jah Keved (first pass 2026-12-15)
+
+Biome: `jah_keved`, the Veden backcountry (the Horneater Peaks have their own page). Before this pass it was bare
+andesite with stonegrass and chulls.
+
+## Canon (paraphrased)
+- The second-largest state, in eastern Roshar, between the Reshi and Tarat seas; two central ranges, the Horneater
+  Peaks and Bavland, a small mining region of mines, villages and wandering miners (Jah Keved; TWoK Interlude 3).
+- Temperate with distinct seasons; lush but with few big rivers, woods dense enough to need a machete, highlands often
+  overgrown with vines; rockbuds, shalebark, jella and markel trees common; emberblooms, Eyes of Ishi, valaplumes. The
+  land just west of the Horneater Peaks lies in their rain shadow and gets almost only highstorm rain (Coppermind via
+  search: Jah Keved, Valam princedom).
+- Jella leaves are long, thin and needle-like, in yellow, red, pink and orange, and draw in before a storm
+  (Coppermind via search: Jella). Markels: stone-coated bark, limbs thick as a man's leg, snarlbrush thick round their
+  bases (TWoK 16).
+- House Davar's fortune came from marble quarries on its land, later found to be soulcast in secret (TWoK 7).
+- Axehounds (six-legged, trumpeting, kept as pets; wild ones bigger, in packs) and chulls are common; horses numerous
+  but costly (TWoK Interlude 2; Axehound).
+
+## Guesses (not in canon)
+- **Jella trees**: short crem-crusted trunks (the crem crust from a fan page, not the books) under round bursts of
+  needle leaves in two mixes, gold-orange and red-pink. Groves where a broad noise is high, one or two per chunk
+  elsewhere.
+- **Emberblooms**: canon names them, not their look; drawn as ember-red coral-like flowers on rock.
+- **Veden marble**: rose-cream (colour a guess), in rare quarry-like patches in the ground, about one every 32 chunks
+  (canon shows one house's quarries, partly fake, so it stays rare).
+- Grey andesite ground with stonegrass and crem; the markel and snarlbrush blocks are Alethkar's.
+
+## Blocks
+| Block | Kind | Look from |
+|---|---|---|
+| `jella_log` | log | Pixel Perfection CE `oak_log` and `oak_log_top`, recoloured |
+| `jella_leaves_gold`, `jella_leaves_rose` | leaves | Pixel Perfection CE `birch_leaves`, recoloured |
+| `emberbloom` | plant on rock | Pixel Perfection CE `fire_coral`, recoloured |
+| `veden_marble` | stone | ambientCG `Marble006` (CC0), recoloured |
+
+No free 3D model was needed (all are crosses, leaves or full blocks).
+
+## Features
+Veden marble patches; rockbud fields, shalebark, vinebuds, jella trees, markels with snarlbrush thickets round them,
+emberblooms.
+
+## Not built yet
+The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi (built in a second pass below)
+and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, prickleshells; Vedenar on the Tarat coast; the Davar
+estate and its walled gardens.
+
+## Canon review (2026-12-15)
+Checked against the Fandom wiki (Jah Keved, House Davar, Horneater Peaks, Axehound, Bavland, Vedenar, Flora and Fauna of
+Roshar, WoR 45 and 61 recaps) and Coppermind snippets. Two conflicts, fixed: the land was too bare for a lush country,
+so jellas now grow in groves, markels are common with snarlbrush round them, rockbuds and vinebuds are dense and
+emberblooms were added; and marble showed everywhere though canon only has one house's quarries, so it is now rare and
+the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later.
+
+- Second pass (claude/roshar-pass2-storm-fold): jellas fold their leaves for a highstorm. Each leaf block shuts on a random tick in the minutes before the wall (`fold_lead_ticks` in highstorms.json, 3 min) and stays shut while the storm is strong (`fold_intensity`), then opens again. It is a real block state, so every player sees the same and shader packs work. The folded look keeps the darker inner share of the leaf texture.
+
+- Second pass (claude/roshar-pass2-lavis-farms): lavis farms (`stormlight_archive:lavis_farm`). Canon: lavis is a labour-heavy grain grown in polyp fields that feed towns and armies (Hearthstone, TWoK 16). Each farm is 16-26 blocks east to west and 11-17 north to south: rows of lavis polyps on beds of dried crem (our stand-in for seed paste), bare rock furrows between, a few polyps already picked, and a low cobblestone breakwall along the stormward east side with gaps for carts. The rows run with the storm. About one chunk in 28 in Alethkar, Jah Keved and Herdaz. Sizes, the wall and the crem beds are guesses.
+
+- Second pass (claude/roshar-pass2-valaplumes): valaplumes and Eyes of Ishi. Coppermind (from the world guide's picture of a Vedeny garden) gives a valaplume as a tree with thin red leaves, and Eyes of Ishi as a spiky bush with large yellow flowers. Valaplumes are narrow, tiered trees of muted red needles, scattered through Jah Keved (spruce-style crown; Pixel Perfection CE birch log and spruce leaves, recoloured). Eyes of Ishi grow in loose clumps on open rock (sweet berry bush, its hue shifted so the berries read as yellow flowers). Where they grow and their shapes are guesses. The picture was taken before the red was muted.
+- Second pass (claude/roshar-pass2-veden-estates): lighteyes' estates with walled gardens (feature `veden_estates`, `VedenEstateFeature`, about 1 in 120 Jah Keved chunks). Canon: House Davar, a minor rural house only recently risen, grew rich on marble, though Lin Davar faked the new deposits with a Soulcaster (TWoK 7), so the marble walls are our guess for Veden estates generally and the manor is kept modest; Shallan grew up drawing in her family estate's gardens, the world guide's Vedeny garden holds valaplumes and Eyes of Ishi, and garden shalebark comes in bright kinds. Ours:
+  - a square garden wall of Veden marble, capped, with a gate on the west;
+  - a two-storey marble manor with glass windows, a flat roof and a parapet in the east half (flat and low against the storms is our guess);
+  - in the west half, a paved walk to a pool between beds of bright shalebark fans, Eyes of Ishi and rockbuds.
+
+  Not built: the Davar estate itself (Vedenar: below). Shot: pass2_veden_estate.jpg.
+
+- Second pass (claude/roshar-pass2-vedenar): Vedenar, Jah Keved's capital, as it stands after the war of succession (feature `vedenar`, `VedenarFeature`, at its map label on the south coast, world about -14874, 15987; 280 blocks across). Canon (Words of Radiance Interlude 14; Fandom: Vedenar): on the southern coast over the Tarat Sea; the city had enormous terraced formations like plates or shelves of shalebark; every highprince converged on it in the war of succession, it caught fire and was mostly destroyed, and now it is black, its buildings and palace gone, a heap of rubble and ash. Ours: 26 rounded plates of Veden marble stacked in terraces one to four steps (two blocks each) high, lower outward, the biggest and highest in the middle for the palace (the land stays flat); soot (blackstone) over them in broad patches with the pale marble showing through in streaks; the stumps of burned houses in their outlines (cracked blackstone bricks, broken to uneven heights), ash (grey carpet), rubble and charred beams inside them. The city stops at the shore. Not built: its Oathgate (Oathgates aren't built in the mod yet), the river from the Horneater Peaks, the city before the fire. Shots: `devscripts/vedenar_shots.txt`.

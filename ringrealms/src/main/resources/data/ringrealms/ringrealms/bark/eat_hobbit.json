@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "ringrealms.bark.eat_hobbit.1",
+    "ringrealms.bark.eat_hobbit.2"
+  ],
+  "activity": "eat",
+  "races": [
+    "ringrealms:hobbit"
+  ],
+  "weight": 2
+}

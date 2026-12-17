@@ -136,6 +136,13 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
                 p.displayClientMessage(Component.translatable("ringrealms.marker.no_colony"), true);
                 return;
             }
+            PlaqueItem.Planned planned = PlaqueItem.planned(stack);
+            if (planned != null) {
+                // planned in the hand: registered now if it fits, else it waits and registers itself
+                p.displayClientMessage(com.porcupinestudios.ringrealms.sim.Planning.hang(sl, c.get(), pos,
+                        planned.key()), false);
+                Colonies.get(sl.getServer()).setDirty();
+            }
             RRNet.openPlaque(p, c.get(), pos, null);
         }
     }
@@ -161,7 +168,8 @@ public class PlaqueBlock extends HorizontalDirectionalBlock {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel sl) {
             Colonies all = Colonies.get(sl.getServer());
             for (Colony c : all.all()) {
-                if (c.charter.dimension().equals(sl.dimension()) && Places.unmark(c, pos)) {
+                if (c.charter.dimension().equals(sl.dimension()) && (Places.unmark(c, pos)
+                        | c.planned.remove(pos) != null)) {
                     all.setDirty();
                 }
             }

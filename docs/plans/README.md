@@ -28,14 +28,23 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ring Realms workplace chests, storehouses and couriers (depots, requests and offers, round trips, chests mirrored) | `docs/plans/ring-realms-logistics.md` |
 | Ring Realms phase 4: markets the owner trades at (policies), regional goods per land, caravan prefabs in rules, roads and bridges | `docs/plans/ring-realms-trade.md` |
 | Ring Realms watch parity (core rule: watching changes nothing): one work ledger for bodies and the step, fields on one clock, caravans gathering and seen on their route | `docs/plans/ring-realms-watch-parity.md` |
+| Virtual playthrough (2026-12-11): what a survival player can't reach across all mods (Ring Realms start, no zinc in Middle-earth, rifts, command-only milestones, boss trigger, NPCs that never spawn, colony upgrades), ordered by how badly it blocks | `docs/plans/virtual-playthrough-2026-12-11.md` |
+| Ring Realms virtual playthrough (2026-12-11): the mod traced as a survival player; two colony systems ship, no Town Hall recipe, LOTR furniture not counted, random-race newcomers, unreachable Royal Charter | `docs/plans/ring-realms-playthrough-2026-12-11.md` |
 | Ring Realms player's-eye audit (2026-12-04): the experience so far, what holds it back, proposals from a first-hour fix to threats, visitors and earned prestige | `docs/plans/ring-realms-player-audit.md` |
 | Ring Realms screens and buildings without a wiki (2026-12-06; Ledger, key, auto-measure and plaque labels built 12-07): a Ledger item and key for the colony screen, plan-first plaques with live requirements and room outlines, auto-measure, in-world labels, plain clicks on colonists and merchants, a self-ticking first-steps list | `docs/plans/ring-realms-ux.md` |
 | Ring Realms founding with countries (2026-12-06, Aaron chose 12-07: found a country, join one you are pledged to as its governor, or stay a free town; founding in another country costs alignment): every colony in a country (players' or from data, Middle-earth's through LOTR data), a Charter with a founding screen, later colonies settled by expeditions, territory through the API | `docs/plans/ring-realms-founding.md` |
+| TARDIS console redesign: one fixed layout of six stations, control tiers that upgrade with repairs (hard to overpowered), interior styles in the shared API built for a patchwork later (2026-12-08) | `docs/plans/console-redesign.md` (research: `console-redesign-research.md`; why it felt wrong, measured: `console-feel.md`; console rooms measured: `console-room-research.md`) |
 | Large creature navigation (shared, in `api`): size profiles, clearance grid and height field, steering, crushing, climbing, flight, for chasmfiends, dragons, stone giants and ents (2026-12-05) | `docs/plans/large-creature-navigation.md` |
 | Stormlight Archive (a sixth mod): Roshar as a looping globe, stone ground with stonegrass and crem, Shadesmar as a cartogram of attention, highstorms, flora and fauna, perpendicularities; phase 1 (the world) built 2026-12-04 in `stormlight_archive/` | `docs/plans/stormlight-archive.md` |
+| Roshar fauna detail pass: axehounds, chasmfiends, skyeels (rigs, AI, storm reactions, canon review), 2026-12-16 | `docs/plans/roshar-fauna.md` |
 | Highstorms in play (2026-12-10, proposal): what the inside of a highstorm is like from the books, and how shelter, push, damage, crem laying, Stormlight refilling and plants and animals should work in Minecraft, with questions for Aaron | `docs/plans/highstorm-gameplay.md` |
 | Highstorm shelter (2026-12-17): the storm shadow map, one lee-line height per column swept from the east, kept up to date on block changes; shelter, basins, doorways, and the agreed rules for destruction, crem and the Everstorm. Map and player exposure built | `docs/plans/highstorm-shelter.md` |
 | Which world is which (2026-12-08, proposal): Middle-earth, Roshar and the vanilla Overworld as fixed dimensions with a start-world setting, instead of world types that replace the Overworld | `docs/plans/world-structure.md` |
+| TARDIS engine and rooms (2026-12-09): the repair core as a 3D furnace-boiler under the console, five ports (fuel, water, steam, SU in, SU out) apart from it, preset and hand-built rooms joined by service ducts, no teleporting | `docs/plans/engine-room-and-rooms.md` |
+| TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
+| TARDIS energy: every cost in kinetic, artron or rift energy; rifts (2026-12-09) | `docs/plans/tardis-energy.md` |
+| The dead TARDIS: a wreck room and gutted console rebuilt piece by piece, the consciousness that sets its type (2026-12-09) | `docs/plans/dead-tardis.md` |
+| Cybermen: a Cyber version of every mob and NPC, skins painted at runtime from each mob's model (9-slice plating, rivets, faces), conversion on kill (2026-12-10); phase 1 built | `docs/plans/cybermen.md` |
 
 ## Tickets
 
@@ -63,3 +72,4 @@ session and ask for it to be saved).
 | Creature rigs proposal (referenced by `api/docs/rigs.md`) | https://claude.ai/artifact/SAvtwnRnAbBWj2ZwUMXNbX | `docs/plans/rig-proposal.md` |
 
 When one is copied in, move its row to the table above and point the CLAUDE.md or doc that links it at the file.
+| The Cyberman Mod as our base (2026-12-11, proposal): private dependency, what its TARDIS opens to addons, our systems mapped onto it, the `TardisHost` bridge, phases and risks | `docs/plans/cyberman-addon.md` |

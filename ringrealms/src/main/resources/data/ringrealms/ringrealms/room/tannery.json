@@ -7,7 +7,7 @@
       "block": "#minecraft:cauldrons"
     },
     {
-      "block": "minecraft:barrel"
+      "block": "#ringrealms:barrels"
     }
   ],
   "rank": 2,

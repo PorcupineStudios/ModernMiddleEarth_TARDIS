@@ -88,6 +88,19 @@ public final class RigDriver {
     private String lastPartHit;
     private int lastPartHitTick;
 
+    /** The real ground and walls round the mob, for its feet. */
+    private final RigState.Ground ground = new RigState.Ground() {
+        @Override
+        public double height(double x, double z, double top, double bottom) {
+            return groundHeight(x, z, top, bottom);
+        }
+
+        @Override
+        public double wall(double x, double y, double z, double dx, double dz, double max) {
+            return wallDistance(x, y, z, dx, dz, max);
+        }
+    };
+
     public <T extends Mob & RigHost> RigDriver(T mob) {
         this.mob = mob;
         this.host = mob;
@@ -177,6 +190,9 @@ public final class RigDriver {
         b.headYaw = Mth.wrapDegrees(Mth.rotLerp(partial, mob.yHeadRotO, mob.yHeadRot) - b.yaw);
         b.headPitch = mob.getViewXRot(partial);
         b.age = mob.tickCount + partial;
+        float[] tilt = host.rigTilt(partial);
+        b.tiltPitch = tilt == null ? 0 : (float) Math.toRadians(tilt[0]);
+        b.tiltRoll = tilt == null || tilt.length < 2 ? 0 : (float) Math.toRadians(tilt[1]);
         float u = hideProgress(partial);
         b.hide = u <= 0 ? 0 : smooth(Math.min(1, u / CROUCH));
         b.airborne = !mob.onGround() && !mob.isInWater() && !mob.onClimbable() && mob.getDeltaMovement().y < -0.2;
@@ -301,7 +317,7 @@ public final class RigDriver {
         actionTick(sk);
         RigState.Body b = body(1f);
         RigDef.Gait gait = sk.def.gait();
-        state.tick(b, this::groundHeight, (leg, x, y, z) -> landed(gait, leg, x, y, z, b.scale));
+        state.tick(b, ground, (leg, x, y, z) -> landed(gait, leg, x, y, z, b.scale));
         if (!mob.isAlive() || sk.parts.length == 0) {
             return;
         }
@@ -365,6 +381,25 @@ public final class RigDriver {
             wasHidden = settled;
             return;
         }
+        if (!host.rigAutoHide()) {
+            idle = 0;
+        } else {
+            autoHide(hide);
+        }
+        if (hidden() || hideNow > 0) {
+            mob.getNavigation().stop();
+            mob.setDeltaMovement(new Vec3(0, mob.getDeltaMovement().y, 0));
+            float yaw = Math.round(mob.getYRot() / 90f) * 90f;
+            mob.setYRot(yaw);
+            mob.setYBodyRot(yaw);
+            mob.yBodyRotO = yaw;
+            mob.setYHeadRot(yaw);
+            mob.yHeadRotO = yaw;
+        }
+    }
+
+    /** Hides with nothing to fight for {@code settle} ticks; wakes when a target comes near or it is hurt. */
+    private void autoHide(RigDef.Hide hide) {
         LivingEntity target = mob.getTarget();
         boolean near = target != null && target.isAlive() && mob.distanceTo(target) <= hide.wake();
         boolean hurtLately = mob.getLastHurtByMob() != null
@@ -385,16 +420,18 @@ public final class RigDriver {
                 host.setRigState(HIDDEN, 1f);
             }
         }
-        if (hidden() || hideNow > 0) {
-            mob.getNavigation().stop();
-            mob.setDeltaMovement(new Vec3(0, mob.getDeltaMovement().y, 0));
+    }
+
+    /** Hides it as blocks now (true) or wakes it (false), for a mob that hides on cue ({@link RigHost#rigAutoHide}). */
+    public void setHidden(boolean hide) {
+        if (hide && !hidden()) {
             float yaw = Math.round(mob.getYRot() / 90f) * 90f;
-            mob.setYRot(yaw);
+            mob.moveTo(Mth.floor(mob.getX()) + 0.5, mob.getY(), Mth.floor(mob.getZ()) + 0.5, yaw, 0);
             mob.setYBodyRot(yaw);
             mob.yBodyRotO = yaw;
             mob.setYHeadRot(yaw);
-            mob.yHeadRotO = yaw;
         }
+        host.setRigState(HIDDEN, hide ? 1f : 0f);
     }
 
     // ---------------------------------------------------------------- sitting
@@ -522,6 +559,28 @@ public final class RigDriver {
                 e.hurt(mob.damageSources().mobAttack(mob), gait.stomp());
             }
         }
+    }
+
+    /**
+     * How far along a level direction from a point the first block with a collision shape is (to the block's near
+     * face, stepped a quarter block at a time), up to {@code max}; NaN if none.
+     */
+    public double wallDistance(double x, double y, double z, double dx, double dz, double max) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        double len = Math.sqrt(dx * dx + dz * dz);
+        if (len < 1e-6) {
+            return Double.NaN;
+        }
+        dx /= len;
+        dz /= len;
+        for (double d = 0.25; d <= max; d += 0.25) {
+            pos.set(Mth.floor(x + dx * d), Mth.floor(y), Mth.floor(z + dz * d));
+            BlockState s = mob.level().getBlockState(pos);
+            if (!s.isAir() && !s.getCollisionShape(mob.level(), pos).isEmpty()) {
+                return Math.max(0, d - 0.2);
+            }
+        }
+        return Double.NaN;
     }
 
     /** The top of the highest collision shape in a column between two heights; NaN if none. */

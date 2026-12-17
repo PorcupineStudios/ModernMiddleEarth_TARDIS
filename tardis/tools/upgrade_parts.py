@@ -5,8 +5,7 @@ The crafted parts TARDIS repairs and upgrades cost (Aaron 2026-11-19: "upgrades 
 Writes, under tardis/src/main/resources:
 - per part (items registered in block/TardisBlocks.PARTS): its crafting recipe, item model, a placeholder picture
   (until Aaron's art) and English name;
-- the costs: every repair costs its subsystem's part, `level` of them (PART_FOR), plus the charge it had;
-- the upgrade tree (research): multi-level nodes and the two flight upgrades that unlock the console's flight
+- the upgrade tree (research), paid in energy since 2026-12-09: multi-level nodes and the two flight upgrades that unlock the console's flight
   controls (Aaron 2026-11-19: "the only unlockable console controls should be the materialized flight and the
   dematerialized flight (including xyz and dimensions), time and rooms will come later");
 - the console controls' requirements: flight controls need their upgrade, time and room controls (and the two that
@@ -51,38 +50,32 @@ PARTS = {
                         {"C": tag("c:ingots/copper"), "I": tag("c:ingots/iron"), "R": tag("c:dusts/redstone")}, 1,
                         ((200, 110, 60), (180, 180, 190))),
 }
-# subsystem -> part its repairs cost
-PART_FOR = {"power": "artron_battery", "hull": "hull_plate", "rooms": "hull_plate", "navigation": "temporal_circuit",
-            "console": "temporal_circuit", "scanner": "chronon_lens", "stabilizers": "stabilizer_coil"}
+# Costs are energy (Kayla 2026-12-09: "rework all of the costs ... to cost energy"); the parts above are crafted
+# for the broken pieces instead (docs/plans/dead-tardis.md). Repair costs live in the repair files, not here.
+
+
+def power(**kw):
+    names = {"kinetic": f"{NS}:kinetic", "artron": f"{NS}:artron", "rift": f"{NS}:rift"}
+    return {"power": {names[k]: v for k, v in kw.items()}}
+
+
 # the upgrade tree: id -> node
 RESEARCH = {
     "artron_theory": {"levels": [
-        {"cost": {"items": [{"ingredient": item(f"{NS}:artron_battery"), "count": 1}]}, "stats": {"charge_cap": 100}},
-        {"cost": {"items": [{"ingredient": item(f"{NS}:artron_battery"), "count": 2}]}, "stats": {"charge_cap": 200}},
-        {"cost": {"items": [{"ingredient": item(f"{NS}:artron_battery"), "count": 4}]}, "stats": {"charge_cap": 400}},
-    ]},
-    "hop_calibration": {"levels": [
-        {"cost": {"items": [{"ingredient": item(f"{NS}:temporal_circuit"), "count": n}]}, "stats": {"range": 1000}}
-        for n in (1, 2, 3)]},
-    "spatial_mapping": {"parents": [f"{NS}:artron_theory"],
-                        "cost": {"items": [{"ingredient": item(f"{NS}:chronon_lens"), "count": 2}], "charge": 50}},
+        {"cost": power(artron=a), "stats": {"charge_cap": c, "artron_cap": ac}}
+        for a, c, ac in ((100, 100, 200), (250, 200, 400), (600, 400, 800))]},
+    "hop_calibration": {"levels": [{"cost": power(artron=a), "stats": {"range": 1000}} for a in (100, 250, 500)]},
+    "spatial_mapping": {"parents": [f"{NS}:artron_theory"], "cost": power(artron=200)},
+    # nothing flies yet, so this one is paid in kinetic energy (the winder and the alternator)
     "materialised_flight": {
         "requirements": {"type": f"{NS}:subsystem_level", "subsystem": f"{NS}:navigation", "min": 1},
-        "cost": {"items": [{"ingredient": item(f"{NS}:temporal_circuit"), "count": 2},
-                           {"ingredient": item(f"{NS}:stabilizer_coil"), "count": 1}]}},
-    "dematerialised_flight": {
-        "parents": [f"{NS}:materialised_flight"],
-        "cost": {"items": [{"ingredient": item(f"{NS}:temporal_circuit"), "count": 4},
-                           {"ingredient": item(f"{NS}:artron_battery"), "count": 1}], "charge": 50}},
+        "cost": power(kinetic=80)},
+    "dematerialised_flight": {"parents": [f"{NS}:materialised_flight"], "cost": power(artron=200)},
     # flight speed (Aaron 2026-11-19): x(1 + stat) on the box's speed in the world / in the vortex
     "flight_speed": {"parents": [f"{NS}:materialised_flight"], "levels": [
-        {"cost": {"items": [{"ingredient": item(f"{NS}:stabilizer_coil"), "count": n},
-                            {"ingredient": item(f"{NS}:artron_battery"), "count": 1}]}, "stats": {"flight_speed": 0.25}}
-        for n in (1, 2, 4)]},
+        {"cost": power(artron=a), "stats": {"flight_speed": 0.25}} for a in (120, 300, 700)]},
     "vortex_speed": {"parents": [f"{NS}:dematerialised_flight"], "levels": [
-        {"cost": {"items": [{"ingredient": item(f"{NS}:temporal_circuit"), "count": n},
-                            {"ingredient": item(f"{NS}:artron_battery"), "count": 1}]}, "stats": {"vortex_speed": 0.25}}
-        for n in (2, 3, 5)]},
+        {"cost": power(artron=a), "stats": {"vortex_speed": 0.25}} for a in (250, 600, 1200)]},
 }
 MATERIALISED = {"thrusters", "flight_yoke", "phase_lever", "phase_key", "door_control", "facing_compass"}
 DEMATERIALISED = {"demat_lever", "handbrake", "land_switch", "dimension_dial", "relative_switch", "randomiser",
@@ -90,7 +83,7 @@ DEMATERIALISED = {"demat_lever", "handbrake", "land_switch", "dimension_dial", "
 LATER = {"time_lever", "time_drums", "time_unit_dial", "room_deleter", "schema_chooser", "screwdriver_holder",
          "telepathic_circuits"}
 NEVER = {"type": "ringbearer_api:not", "condition": {"type": "ringbearer_api:always"}}
-STATS = {"range": "Hop range", "charge_cap": "Charge capacity", "room_cap": "Room capacity",
+STATS = {"range": "Hop range", "charge_cap": "Kinetic capacity", "artron_cap": "Artron capacity", "rift_cap": "Rift capacity", "room_cap": "Room capacity",
          "controls": "Console controls", "health": "Hull health", "wormhole_sight": "Wormhole sight",
          "pull_resist": "Pull resistance", "flight_speed": "Flight speed bonus",
          "vortex_speed": "Vortex speed bonus"}
@@ -136,19 +129,6 @@ def main():
     lang[f"{NS}.workshop.tab.upgrades"] = "Upgrades"
     write(lang_path, dict(sorted(lang.items())))
 
-    # repairs: their subsystem's part, `level` of them, plus the charge they had
-    repairs = os.path.join(DATA, "tardis", "repair")
-    for f in sorted(os.listdir(repairs)):
-        with open(os.path.join(repairs, f), encoding="utf-8") as fh:
-            r = json.load(fh)
-        sub = r["subsystem"].split(":")[1]
-        old = r.get("cost")
-        charge = old.get("charge", 0) if isinstance(old, dict) else 0
-        cost = {"items": [{"ingredient": item(f"{NS}:{PART_FOR[sub]}"), "count": r["level"]}]}
-        if charge:
-            cost["charge"] = charge
-        r["cost"] = cost
-        write(os.path.join(repairs, f), r)
     research = os.path.join(DATA, "tardis", "research")
     for f in os.listdir(research):
         os.remove(os.path.join(research, f))

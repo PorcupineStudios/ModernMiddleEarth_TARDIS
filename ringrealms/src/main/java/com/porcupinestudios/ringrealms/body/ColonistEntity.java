@@ -38,6 +38,9 @@ public class ColonistEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> ANIM =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
+    /** Sitting on a seat off work ({@link OffWork}): drawn with legs forward, a little lower. */
+    private static final EntityDataAccessor<Boolean> SITTING =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
     private UUID colonyId;
     private ActivityGoal activity;
     private UUID colonistId;
@@ -77,6 +80,17 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(SKIN, "");
         builder.define(SLIM, false);
         builder.define(ANIM, "");
+        builder.define(SITTING, false);
+    }
+
+    public boolean sitting() {
+        return entityData.get(SITTING);
+    }
+
+    public void setSitting(boolean sit) {
+        if (sitting() != sit) {
+            entityData.set(SITTING, sit);
+        }
     }
 
     @Override
@@ -115,14 +129,47 @@ public class ColonistEntity extends PathfinderMob {
         }
     }
 
-    /** Shift-right-click: the colonist's screen (overview, needs, skills, social, inventory). */
+    /** What a right-click on a colonist opens. */
+    public enum Click { CARD, MARKET }
+
+    /**
+     * Talk to people, not blocks (plan {@code ring-realms-ux.md}, slice 4): a plain right-click opens the colonist's
+     * card, or the market when they are a merchant at an open market near its plaque; shift-right-click always opens
+     * the card (so a merchant's card is still reachable).
+     */
+    public Click clickTarget(Player player) {
+        if (player.isShiftKeyDown()) {
+            return Click.CARD;
+        }
+        return merchantPlaque().filter(p -> player.distanceToSqr(p.getCenter()) <= 16 * 16).isPresent() ? Click.MARKET
+                : Click.CARD;
+    }
+
+    /** The market's plaque when this colonist keeps an open market and is at work there (within 12 blocks). */
+    public java.util.Optional<net.minecraft.core.BlockPos> merchantPlaque() {
+        return colony().flatMap(c -> {
+            if (com.porcupinestudios.ringrealms.sim.Market.closed(c) != null
+                    || com.porcupinestudios.ringrealms.sim.Market.merchants(c).stream()
+                            .noneMatch(m -> m.id().equals(colonistId))) {
+                return java.util.Optional.empty();
+            }
+            return com.porcupinestudios.ringrealms.sim.Market.room(c).map(r -> r.marker())
+                    .filter(p -> distanceToSqr(p.getCenter()) <= 12 * 12);
+        });
+    }
+
     @Override
     protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
-        if (!player.isShiftKeyDown() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+        if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return super.mobInteract(player, hand);
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-            com.porcupinestudios.ringrealms.menu.ColonistMenu.open(sp, this);
+            if (clickTarget(player) == Click.MARKET) {
+                var c = colony().orElseThrow();
+                com.porcupinestudios.ringrealms.net.RRNet.openMarket(sp, c, merchantPlaque().orElseThrow(), null);
+            } else {
+                com.porcupinestudios.ringrealms.menu.ColonistMenu.open(sp, this);
+            }
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }

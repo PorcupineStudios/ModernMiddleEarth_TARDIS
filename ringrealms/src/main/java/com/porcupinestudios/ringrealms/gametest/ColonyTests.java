@@ -117,6 +117,8 @@ public final class ColonyTests {
         com.porcupinestudios.ringrealms.sim.Quarry.forget(c);
         com.porcupinestudios.ringrealms.sim.Logistics.forget(c);
         com.porcupinestudios.ringrealms.sim.Chests.forget(c);
+        com.porcupinestudios.ringrealms.sim.Barks.forget(c);
+        com.porcupinestudios.ringrealms.body.OffWork.forget(c);
         Colonies.get(h.getLevel().getServer()).remove(c.id());
         Defs.overrideSettings(null);
     }

@@ -128,6 +128,8 @@ public final class LotrClient {
         com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.mapHandler = WeatherMapLayer::receive;
+        com.porcupinestudios.ringbearer.api.weather.WeatherNet.cloudHandler = com.porcupinestudios.lotrport.client.vfx.CloudSky::receive;
+        com.porcupinestudios.ringbearer.api.client.ClientWeather.afterTick = com.porcupinestudios.lotrport.client.vfx.RainFx::tick;
         HudNet.bonusHandler = AlignmentPopups::receive;
         HudNet.drainHandler = LotrHud::drain;
         com.porcupinestudios.lotrport.net.FactionNet.viewHandler = FactionsScreen::show;
@@ -294,6 +296,7 @@ public final class LotrClient {
 
     @SubscribeEvent
     public static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) throws java.io.IOException {
+        com.porcupinestudios.lotrport.client.vfx.CloudShader.register(event);
         ColorGrade.register(event);
         com.porcupinestudios.lotrport.client.vfx.Vfx.shaders(event);
     }

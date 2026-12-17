@@ -1,0 +1,85 @@
+package com.porcupinestudios.stormlight.world;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
+/**
+ * Babatharnam's hinge trees ({@code stormlight_archive:hinge_tree}; docs/plans/roshar-regions/babatharnam.md): a trunk
+ * hinged at its foot that either stands or lies flat along the ground, whole, as the trees lie down for a highstorm.
+ * The crown is a flat tuft at the trunk's end. {@code lying_chance} is the share found lying (slow to rise after a
+ * storm). With a {@code foot} (block/HingeFootBlock) the trees lie down and rise for real with the storms.
+ */
+public class HingeTreeFeature extends Feature<HingeTreeFeature.Config> {
+    public record Config(BlockState trunk, BlockState crown, int minLength, int maxLength, float lyingChance,
+            java.util.Optional<BlockState> foot) implements FeatureConfiguration {
+        public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.fieldOf("trunk").forGetter(Config::trunk),
+                BlockState.CODEC.fieldOf("crown").forGetter(Config::crown),
+                Codec.intRange(2, 16).fieldOf("min_length").forGetter(Config::minLength),
+                Codec.intRange(2, 16).fieldOf("max_length").forGetter(Config::maxLength),
+                Codec.floatRange(0, 1).fieldOf("lying_chance").forGetter(Config::lyingChance),
+                BlockState.CODEC.optionalFieldOf("foot").forGetter(Config::foot)).apply(i, Config::new));
+    }
+
+    public HingeTreeFeature() {
+        super(Config.CODEC);
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<Config> ctx) {
+        WorldGenLevel level = ctx.level();
+        RandomSource r = ctx.random();
+        Config c = ctx.config();
+        BlockPos base = ctx.origin();
+        if (!level.isEmptyBlock(base) || !level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) {
+            return false;
+        }
+        int length = c.minLength() + r.nextInt(Math.max(1, c.maxLength() - c.minLength() + 1));
+        boolean lying = r.nextFloat() < c.lyingChance();
+        Direction along = lying ? Direction.Plane.HORIZONTAL.getRandomDirection(r) : Direction.UP;
+        // the whole trunk must have room (and, lying, ground under most of it)
+        for (int i = 1; i <= length; i++) {
+            BlockPos p = base.relative(along, i);
+            if (!level.isEmptyBlock(p)) {
+                return false;
+            }
+        }
+        // the foot: a hinge block that lays the tree down for storms ({@code foot}), else a log
+        BlockState foot = c.foot().orElse(axis(c.trunk(), along.getAxis()));
+        if (foot.hasProperty(com.porcupinestudios.stormlight.block.HingeFootBlock.LYING)) {
+            foot = foot.setValue(com.porcupinestudios.stormlight.block.HingeFootBlock.LYING, lying)
+                    .setValue(com.porcupinestudios.stormlight.block.HingeFootBlock.FACING, lying ? along : Direction.WEST);
+        }
+        level.setBlock(base, foot, 2);
+        BlockState leaf = c.crown().hasProperty(BlockStateProperties.PERSISTENT)
+                ? c.crown().setValue(BlockStateProperties.PERSISTENT, true) : c.crown();
+        for (var e : HingeTreeShape.of(base, along, length, c.trunk(), leaf).entrySet()) {
+            if (e.getValue().getBlock() != leaf.getBlock()) {
+                level.setBlock(e.getKey(), e.getValue(), 2);
+            } else {
+                leaves(level, e.getKey(), leaf);
+            }
+        }
+        return true;
+    }
+
+    private static void leaves(WorldGenLevel level, BlockPos p, BlockState leaf) {
+        if (level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced()) {
+            level.setBlock(p, leaf, 2);
+        }
+    }
+
+    private static BlockState axis(BlockState s, Direction.Axis a) {
+        return s.hasProperty(RotatedPillarBlock.AXIS) ? s.setValue(RotatedPillarBlock.AXIS, a) : s;
+    }
+}

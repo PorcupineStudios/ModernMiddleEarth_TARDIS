@@ -1,0 +1,14 @@
+{
+  "passes": [
+    {"type": "tint", "dark": "#3B4147", "mid": "#99A1A8", "light": "#E6EAED", "keep_hue": 0.1, "contrast": 0.85, "head_contrast": 0.35},
+    {"type": "wear", "streaks": 0.035, "grime": 0.16},
+    {"type": "plates", "min_face": 7, "min": 4, "max": 7, "seam": 0.32},
+    {"type": "tubes", "aspect": 2.5, "min_width": 5, "collar": 3, "depth": 0.3},
+    {"type": "bevel", "light": 0.32, "shadow": 0.3, "per": 8, "max": 2},
+    {"type": "rivets", "min_face": 6, "row_face": 14, "spacing": 5, "strength": 0.45},
+    {"type": "face", "socket": "#0B0D10", "eye_row": 0.42, "eye_gap": 0.28, "mouth_row": 0.76, "tear": 0.15}
+  ],
+  "parts": [
+    {"kind": "handles", "size": 0.38, "reach": 0.3}
+  ]
+}

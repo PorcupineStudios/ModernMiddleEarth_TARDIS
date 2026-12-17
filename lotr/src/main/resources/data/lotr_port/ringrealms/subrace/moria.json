@@ -10,5 +10,22 @@
     "Bolg",
     "Azog"
   ],
-  "home_faction": "lotr_port:gundabad"
+  "home_faction": "lotr_port:gundabad",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 45568,
+      "z": 14720
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 52544,
+      "z": -4288
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 49344,
+      "z": -17600
+    }
+  ]
 }

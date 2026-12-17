@@ -1,0 +1,22 @@
+{
+  "_comment": "Made by tardis/tools/wreck_console.py. The dead TARDIS: every control a snapped stub.",
+  "name": "Wreck",
+  "body": "wreck",
+  "texture": "tardis_rb:textures/entity/controls/wreck.png",
+  "glow_texture": "tardis_rb:textures/entity/controls/wreck.png",
+  "kinds": {
+    "lever": "wreck/stub",
+    "hero_lever": "wreck/stub",
+    "fader": "wreck/stub",
+    "wheel": "wreck/stub",
+    "hero_wheel": "wreck/stub",
+    "dial": "wreck/stub",
+    "hero_dial": "wreck/stub",
+    "button": "wreck/stub",
+    "switch": "wreck/stub",
+    "drums": "wreck/stub",
+    "memory": "wreck/stub",
+    "gauge": "wreck/stub",
+    "screen": "wreck/stub"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "lines": [
+    "ringrealms.bark.react_arrived_self.1",
+    "ringrealms.bark.react_arrived_self.2"
+  ],
+  "event": "ringrealms:colonist_arrived",
+  "self": true
+}
