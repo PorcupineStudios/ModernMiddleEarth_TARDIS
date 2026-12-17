@@ -47,8 +47,15 @@ public final class MapKeyNet {
         });
     }
 
+    /** Sends the player's rules, if their client has the API (never to a GameTest's mock player). */
     public static void sendRules(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, MapRules.of(player));
+        send(player, MapRules.of(player));
+    }
+
+    private static void send(ServerPlayer player, CustomPacketPayload payload) {
+        if (player.connection != null && player.connection.hasChannel(payload)) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
     }
 
     /**
@@ -57,7 +64,7 @@ public final class MapKeyNet {
      */
     public static boolean open(ServerPlayer player) {
         MapRules rules = MapRules.of(player);
-        PacketDistributor.sendToPlayer(player, rules);
+        send(player, rules);
         if (!rules.shows(MapAccess.MAP)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatableWithFallback(
                     "message.ringbearer_api.no_map", "You have no map of this place"), true);
@@ -67,7 +74,7 @@ public final class MapKeyNet {
         if (map.isPresent()) {
             map.get().open(player);
         } else {
-            PacketDistributor.sendToPlayer(player, new OpenInkMap());
+            send(player, new OpenInkMap());
         }
         return true;
     }
