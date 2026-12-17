@@ -30,6 +30,8 @@
 | 🐴 | **Ring Bearer: Harness** (`harness/`) | Hitch horses and other animals to Create: Aeronautics vehicles: wagons, carts and sleighs they really pull. |
 | ⚙️ | **Ring Bearer API** (`api/`) | The shared core: world history log, block and entity recorders, time layers, paradox, ages, mob variants, conditions and providers. |
 
+Each folder has its own README and CHANGELOG. More documentation: [`docs/`](docs/README.md).
+
 ### Highlights
 
 - **Repair a dead TARDIS.** A gutted console, a torn hull and a repair tree that unlocks flight, rooms and upgrades as
@@ -89,8 +91,9 @@ docs/plans/   design documents and roadmaps
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](../../issues). Pull requests are welcome too; please read
-[CONTRIBUTING.md](CONTRIBUTING.md) first, because contributions are accepted under this project's license terms.
+Bug reports and ideas are welcome in [Issues](../../issues); questions and chat in [Discussions](../../discussions).
+Pull requests are welcome too; please read [CONTRIBUTING.md](CONTRIBUTING.md) first, because contributions are accepted
+under this project's license terms. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

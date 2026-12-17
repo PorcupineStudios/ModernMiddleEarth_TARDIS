@@ -1,5 +1,8 @@
 # Ring Bearer (Minecraft 1.21.1 NeoForge)
 
+> The `CLAUDE.md` files are working notes for the AI coding assistant that helps build these mods. Players and new
+> contributors: start with `README.md` and `CONTRIBUTING.md`.
+
 One public repo for the TARDIS: Ring Bearer modpack's own mods (public since 2026-11-11; what must never be committed:
 `lotr/CLAUDE.md`, top). Five Gradle subprojects, each its own NeoForge mod:
 
@@ -73,6 +76,7 @@ mod's `gradle.properties` (`mod_version`).
   changed).
 - Bump PATCH for fixes, MINOR for features, MAJOR for changes that break saves or data packs. A release that needs a
   newer `api` says so in its notes.
+- Each release adds its entry to the mod's `CHANGELOG.md` (move the `[Unreleased]` items under the new version).
 - CI's rolling `test-build` pre-release and the `merged-*` pre-releases stay as they are; they are not versioned
   releases.
 
