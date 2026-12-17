@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:leaves",
+    {"id": "#c:glass_panes", "required": false},
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "minecraft:iron_bars",
+    "minecraft:chain",
+    "minecraft:scaffolding",
+    "minecraft:barrier"
+  ]
+}

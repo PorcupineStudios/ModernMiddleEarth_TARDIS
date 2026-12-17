@@ -8,13 +8,13 @@ import com.porcupinestudios.ringbearer.api.weather.StormWalls;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.world.Realms;
+import com.porcupinestudios.stormlight.weather.shelter.StormShelter;
 import com.porcupinestudios.stormlight.entity.SAEntities;
 import com.porcupinestudios.stormlight.entity.StormDebris;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -50,8 +50,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * <li><b>Spheres charge.</b> A sphere left out under the open sky while the storm is on (dropped on the ground) is
  * infused with Stormlight; it glows until {@code sphere_hold_days} later, then is dun again. The charge is the game
  * tick it runs out at ({@link #STORMLIGHT}), so nothing ticks in inventories.</li>
- * <li><b>Shelter.</b> A player out in it (open sky, and no solid block within {@code lee_blocks} to the east at head
- * height: the lee of a wall shelters) is driven west by the wind ({@code push}) and struck by debris
+ * <li><b>Shelter.</b> A player out in it (above the lee line of the storm shadow map, {@link StormShelter}) is driven west by the wind ({@code push}) and struck by debris
  * ({@code wall_damage} every {@code wall_damage_ticks} at the wall, {@code storm_damage} every
  * {@code storm_damage_ticks} behind it). Creative and spectator players are left alone.</li>
  * </ul>
@@ -74,7 +73,7 @@ public final class Highstorms {
     public record Debris(ResourceLocation item, float damage, int weight) {}
 
     /** The tuning ({@code highstorms.json}). */
-    public record Settings(double sphereHoldDays, double chargeIntensity, double push, double wallPush, double leeBlocks,
+    public record Settings(double sphereHoldDays, double chargeIntensity, double push, double wallPush,
             float wallDamage, int wallDamageTicks, float stormDamage, int stormDamageTicks, double exposedIntensity,
             double shelteredBelow, double hitPush, double hitLift, double gustMin, double gustMax, double gustSeconds,
             double debrisWall, double debrisStorm, double debrisSheltered, double debrisDistance, double debrisSpeed,
@@ -93,7 +92,6 @@ public final class Highstorms {
                     GsonHelper.getAsDouble(o, "charge_intensity", 0.3),
                     GsonHelper.getAsDouble(o, "push", 0.04),
                     GsonHelper.getAsDouble(o, "wall_push", 0.12),
-                    GsonHelper.getAsDouble(o, "lee_blocks", 4),
                     GsonHelper.getAsFloat(o, "wall_damage", 1),
                     Math.max(1, GsonHelper.getAsInt(o, "wall_damage_ticks", 44)),
                     GsonHelper.getAsFloat(o, "storm_damage", 1),
@@ -213,7 +211,7 @@ public final class Highstorms {
         if (player.isCreative() || exposure < s.shelteredBelow()) {
             return;
         }
-        double k = p.intensity() * exposure;
+        double k = p.intensity() * exposure * StormShelter.heightBoost(level, player); // the wind grows with height
         if (wall && STRUCK.getOrDefault(player.getUUID(), Long.MIN_VALUE) != p.index() && exposure > 0.3) {
             STRUCK.put(player.getUUID(), p.index()); // the wall's hit: thrown west, off your feet
             player.push(-s.hitPush() * k, s.hitLift() * k, 0);
@@ -304,12 +302,11 @@ public final class Highstorms {
     }
 
     /**
-     * How much of the storm reaches an entity, 0 (in full lee) to 1 (open ground): short rays east at its feet, body
-     * and head ({@code lee_blocks} long) and one slanting up east (the rain comes in at an angle, so a roof with an
-     * open east side shelters little). The wind needs the open sky within reach east: deep under rock nothing comes.
+     * How much of the storm reaches an entity, 0 (in full lee) to 1 (open ground), from the storm shadow map
+     * ({@link StormShelter#exposure}: the lee line over its column, and under cover a look east for an open doorway).
      */
     public static double exposure(Level level, Entity e) {
-        return exposureAt(level, e.getX(), e.getY(), e.getZ(), e.getBbHeight(), e.getEyeY() - e.getY());
+        return StormShelter.exposure(level, e);
     }
 
     /**
@@ -317,35 +314,7 @@ public final class Highstorms {
      * up): how a creature picks its shelter before a storm.
      */
     public static double exposureAt(Level level, double x, double y, double z, double height, double eye) {
-        int lee = (int) Math.round(settings.leeBlocks());
-        double eyeY = y + eye;
-        BlockPos head = BlockPos.containing(x, eyeY, z);
-        boolean sky = openSky(level, head);
-        for (int i = 1; i <= lee && !sky; i++) {
-            sky = openSky(level, head.relative(Direction.EAST, i)) || openSky(level, head.relative(Direction.EAST, i).above(i));
-        }
-        if (!sky) {
-            return 0;
-        }
-        double feet = y + 0.2;
-        double body = y + height * 0.55;
-        double exposure = 0;
-        exposure += 0.25 * ray(level, x, feet, z, lee, 0);
-        exposure += 0.3 * ray(level, x, body, z, lee, 0);
-        exposure += 0.3 * ray(level, x, eyeY, z, lee, 0);
-        exposure += 0.15 * ray(level, x, eyeY, z, lee + 2, 0.6);
-        return exposure;
-    }
-
-    /** 1 if nothing solid stands on the line east (rising {@code rise} a block), else 0. */
-    private static int ray(Level level, double x, double y, double z, int blocks, double rise) {
-        for (int i = 1; i <= blocks; i++) {
-            BlockPos pos = BlockPos.containing(x + i, y + rise * i, z);
-            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
-                return 0;
-            }
-        }
-        return 1;
+        return StormShelter.exposureAt(level, x, y, z, height, eye);
     }
 
     /** Whether nothing that stops rain stands over a block (the heightmap: at once, unlike the sky light). */

@@ -45,6 +45,7 @@ public final class StormlightArchive {
         com.porcupinestudios.stormlight.weather.Highstorms.register(modBus); // spheres charging, shelter
         com.porcupinestudios.stormlight.weather.PlantSettings.register(); // plants.json
         com.porcupinestudios.stormlight.weather.ThinAir.register(); // thin_air.json
+        com.porcupinestudios.stormlight.weather.shelter.StormShelter.register(); // the storm shadow map
     }
 
     public static ResourceLocation id(String path) {
