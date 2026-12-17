@@ -11,5 +11,12 @@
     "Feren",
     "Elros"
   ],
-  "home_faction": "lotr_port:wood_elf"
+  "home_faction": "lotr_port:wood_elf",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 78144,
+      "z": -12352
+    }
+  ]
 }

@@ -10,5 +10,12 @@
     "Sméagol",
     "Lotho"
   ],
-  "home_faction": "lotr_port:hobbit"
+  "home_faction": "lotr_port:hobbit",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 5056,
+      "z": 960
+    }
+  ]
 }

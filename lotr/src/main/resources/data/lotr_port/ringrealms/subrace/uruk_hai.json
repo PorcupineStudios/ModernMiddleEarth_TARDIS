@@ -10,5 +10,12 @@
     "Mauhúr",
     "Uglúk"
   ],
-  "home_faction": "lotr_port:isengard"
+  "home_faction": "lotr_port:isengard",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 37440,
+      "z": 42496
+    }
+  ]
 }

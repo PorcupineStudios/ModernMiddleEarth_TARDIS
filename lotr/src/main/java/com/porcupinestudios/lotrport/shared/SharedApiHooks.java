@@ -30,6 +30,12 @@ public final class SharedApiHooks {
         // The wind in Middle-earth is the weather model's (weather/Weathers.wind): for sails, windmills and the like.
         modBus.addListener((RegisterProvidersEvent event) -> event.wind(
                 com.porcupinestudios.lotrport.weather.Weathers::wind));
+        // The air temperature in Middle-earth is the weather model's (season/Seasons.temperature, degrees C): for
+        // Ring Realms' colonists and anything else that feels the weather. NaN outside Middle-earth: no answer.
+        modBus.addListener((RegisterProvidersEvent event) -> event.temperature((level, pos) -> {
+            double t = com.porcupinestudios.lotrport.season.Seasons.temperature(level, pos);
+            return Double.isFinite(t) ? java.util.OptionalDouble.of(t) : java.util.OptionalDouble.empty();
+        }));
         // Middle-earth's roads for Ring Realms' caravans: map roads and road works; caravans wear road works.
         modBus.addListener((RegisterProvidersEvent event) -> event.road(
                 new com.porcupinestudios.lotrport.road.CaravanRoads()));

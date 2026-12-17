@@ -22,6 +22,7 @@ public final class Providers {
     private static List<PlanetProvider> planets = List.of();
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
+    private static List<TemperatureProvider> temperatures = List.of();
     private static List<RoadProvider> roads = List.of();
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
@@ -44,6 +45,7 @@ public final class Providers {
             planets = List.copyOf(builder.planets);
             times = List.copyOf(builder.times);
             winds = List.copyOf(builder.winds);
+            temperatures = List.copyOf(builder.temperatures);
             roads = List.copyOf(builder.roads);
             seasons = List.copyOf(builder.seasons);
             dayModels = List.copyOf(builder.dayModels);
@@ -232,6 +234,22 @@ public final class Providers {
         return new Wind(Math.cos(a) * speed, Math.sin(a) * speed, 0.25 + 0.3 * rain, 0.03);
     }
 
+    /**
+     * The air temperature at a place in degrees Celsius, out in the open: the first provider with an answer (a
+     * finite number), else the biome's temperature on the scale the LOTR port uses outside Middle-earth (base
+     * temperature x 22 - 3: plains 14, desert 41, snowy plains -3), less 0.6 for every 100 blocks above y 64.
+     */
+    public static double temperature(Level level, net.minecraft.core.BlockPos pos) {
+        for (TemperatureProvider provider : temperatures) {
+            java.util.OptionalDouble t = provider.temperature(level, pos);
+            if (t.isPresent() && Double.isFinite(t.getAsDouble())) {
+                return t.getAsDouble();
+            }
+        }
+        double base = level.getBiome(pos).value().getBaseTemperature() * 22 - 3;
+        return base - Math.max(0, pos.getY() - 64) * 0.006;
+    }
+
     static final class Builder {
         final List<CrashSiteProvider> crashSites = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.world.StartWorld> startWorlds = new ArrayList<>();
@@ -239,6 +257,7 @@ public final class Providers {
         final List<PlanetProvider> planets = new ArrayList<>();
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
+        final List<TemperatureProvider> temperatures = new ArrayList<>();
         final List<RoadProvider> roads = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();

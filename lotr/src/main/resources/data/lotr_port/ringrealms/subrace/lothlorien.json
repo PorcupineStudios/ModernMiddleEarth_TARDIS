@@ -11,5 +11,12 @@
     "Rúmil",
     "Amroth"
   ],
-  "home_faction": "lotr_port:galadhrim"
+  "home_faction": "lotr_port:lothlorien",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 55360,
+      "z": 22080
+    }
+  ]
 }

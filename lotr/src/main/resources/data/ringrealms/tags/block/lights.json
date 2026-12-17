@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "lotr_port:blue_dwarven_chandelier",
+    "lotr_port:blue_mallorn_chandelier",
+    "lotr_port:bronze_chandelier",
+    "lotr_port:dwarven_chandelier",
+    "lotr_port:gold_chandelier",
+    "lotr_port:golden_mallorn_chandelier",
+    "lotr_port:green_mallorn_chandelier",
+    "lotr_port:high_elven_chandelier",
+    "lotr_port:iron_chandelier",
+    "lotr_port:mithril_chandelier",
+    "lotr_port:morgul_chandelier",
+    "lotr_port:orc_chandelier",
+    "lotr_port:silver_chandelier",
+    "lotr_port:silver_mallorn_chandelier",
+    "lotr_port:uruk_chandelier",
+    "lotr_port:wood_elven_chandelier",
+    "lotr_port:blue_mallorn_torch",
+    "lotr_port:golden_mallorn_torch",
+    "lotr_port:green_mallorn_torch",
+    "lotr_port:high_elven_torch",
+    "lotr_port:morgul_torch",
+    "lotr_port:orc_torch_block",
+    "lotr_port:silver_mallorn_torch",
+    "lotr_port:wood_elven_torch",
+    "lotr_port:tauredain_double_torch"
+  ]
+}
