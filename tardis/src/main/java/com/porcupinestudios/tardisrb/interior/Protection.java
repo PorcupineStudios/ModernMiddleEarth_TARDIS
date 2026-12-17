@@ -110,16 +110,23 @@ public final class Protection {
                 continue;
             }
             BlockPos local = at.get().local(pos);
-            if (Rooms.hull(room.get()).blocks().contains(block)
+            // as built in the room's theme (interior/Themes)
+            Themes.Applied theme = Themes.applied(Themes.built(placed));
+            java.util.Set<Block> hull = Rooms.hull(room.get(), theme).blocks();
+            if (hull.contains(block)
                     && at.get().hullCell(room.get().shell().isPresent(), local.getX(), local.getY(), local.getZ())) {
                 return true;
             }
-            if (room.get().template().isPresent() && block == blocks(level, room.get().template().get()).get(local)) {
-                return true;
+            if (room.get().template().isPresent()) {
+                net.minecraft.world.level.block.state.BlockState mine = theme.expected(level.getServer(),
+                        placed.room(), room.get()).get(local);
+                if (mine != null && block == mine.getBlock()) {
+                    return true;
+                }
             }
-            // the duct under a room on the Architect's grid
+            // the duct under a room on the Architect's grid (built with the corridors)
             if (placed.grid().isPresent() && local.getY() < 0 && local.getY() >= -Rooms.DUCT_DEPTH
-                    && Rooms.hull(room.get()).blocks().contains(block)) {
+                    && Architect.corridorHull(tardis).blocks().contains(block)) {
                 return true;
             }
         }
@@ -128,7 +135,7 @@ public final class Protection {
 
     /** Whether a block is part of an Architect corridor's hull (walls, floor, ceiling, lights, duct walls). */
     private static boolean corridor(BlockPos origin, TardisRecord tardis, BlockPos pos, Block block) {
-        if (tardis.corridors().isEmpty() || !TardisContent.tuning().interior().hull().blocks().contains(block)) {
+        if (tardis.corridors().isEmpty() || !Architect.corridorHull(tardis).blocks().contains(block)) {
             return false;
         }
         Grid.Geo g = Grid.geo(origin);
