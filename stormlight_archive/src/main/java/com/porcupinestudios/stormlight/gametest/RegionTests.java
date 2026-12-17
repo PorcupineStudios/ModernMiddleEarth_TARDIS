@@ -1302,7 +1302,7 @@ public final class RegionTests {
                     : sea && p.getY() < mouth.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         var lamp = com.porcupinestudios.stormlight.SAContent.SPHERE_LAMP.get().defaultBlockState();
-        var layout = new com.porcupinestudios.stormlight.world.KharbranthFeature.Layout(mouth.getX(), mouth.getZ(), mouth.getY(), W, L, 8, 3, 70, 12, 24, 2, 2);
+        var layout = new com.porcupinestudios.stormlight.world.KharbranthFeature.Layout(mouth.getX(), mouth.getZ(), mouth.getY(), W, L, 8, 3, 70, 12, 24, 2, 2, 16, 22, 12);
         var palette = new com.porcupinestudios.stormlight.world.KharbranthFeature.Palette(Blocks.ANDESITE.defaultBlockState(),
                 Blocks.TUFF.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(),
                 Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(),

@@ -12,7 +12,10 @@
       "shelf_min": 12,
       "shelf_max": 30,
       "shelf_rise": 2,
-      "rough": 2
+      "rough": 2,
+      "alley_min": 18,
+      "alley_max": 26,
+      "road_lamp": 12
     },
     "terrace": {
       "face": {

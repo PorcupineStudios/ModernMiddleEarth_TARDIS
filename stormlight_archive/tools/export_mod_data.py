@@ -1355,7 +1355,8 @@ F.update({
     # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
     "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
         "layout": {"x": KHARBRANTH[0], "z": KHARBRANTH[1], "crack_width": 70, "crack_length": 150, "tier_run": 11, "step": 4, "peak": 105,
-                   "shelf_min": 12, "shelf_max": 30, "shelf_rise": 2, "rough": 2},
+                   "shelf_min": 12, "shelf_max": 30, "shelf_rise": 2, "rough": 2,
+                   "alley_min": 18, "alley_max": 26, "road_lamp": 12},
         "terrace": {"face": state("minecraft:deepslate_bricks"), "accent": state("minecraft:tuff_bricks"), "accent_share": 0.3,
                     "cap": state("minecraft:polished_andesite"),
                     "buttress_top": state("minecraft:deepslate_brick_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),

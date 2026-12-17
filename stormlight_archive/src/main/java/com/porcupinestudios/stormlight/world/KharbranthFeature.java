@@ -44,9 +44,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
     /** Where and how big: the crack's size, the terraces (each about {@code tier_run} deep and rising about
      *  {@code step}), split across into shelves {@code shelf_min} to {@code shelf_max} wide, up to {@code shelf_rise} apart
-     *  in height; the mountain's peak; how far the crack's walls bulge and notch ({@code rough}). */
+     *  in height; the mountain's peak; how far the crack's walls bulge and notch ({@code rough}); stair alleys every
+     *  {@code alley_min} to {@code alley_max} across; a lamp every {@code road_lamp} along the Ralinsa. */
     public record Layout(int x, int z, int baseY, int width, int length, int tierRun, int step, int peak, int shelfMin,
-                         int shelfMax, int shelfRise, int rough) {
+                         int shelfMax, int shelfRise, int rough, int alleyMin, int alleyMax, int roadLamp) {
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Layout::x),
                 Codec.INT.fieldOf("z").forGetter(Layout::z),
@@ -59,7 +60,10 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 Codec.intRange(4, 60).fieldOf("shelf_min").forGetter(Layout::shelfMin),
                 Codec.intRange(4, 80).fieldOf("shelf_max").forGetter(Layout::shelfMax),
                 Codec.intRange(0, 4).fieldOf("shelf_rise").forGetter(Layout::shelfRise),
-                Codec.intRange(0, 4).fieldOf("rough").forGetter(Layout::rough)).apply(i, Layout::new));
+                Codec.intRange(0, 4).fieldOf("rough").forGetter(Layout::rough),
+                Codec.intRange(8, 80).fieldOf("alley_min").forGetter(Layout::alleyMin),
+                Codec.intRange(8, 80).fieldOf("alley_max").forGetter(Layout::alleyMax),
+                Codec.intRange(4, 60).fieldOf("road_lamp").forGetter(Layout::roadLamp)).apply(i, Layout::new));
     }
 
     public record Palette(BlockState rock, BlockState band, BlockState snow, BlockState trim, BlockState floor,
@@ -143,7 +147,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  piers every PIER_GAP, PIER_LEN out; the gardens GARDEN deep in front of the Conclave. */
     static final int CU = 7, CV = 7, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
             LEVELS = 6, LEVEL_H = 5, PIT = 15, PIER_LEN = 16, GARDEN = 16, CLEAR = 14, QUAY = 6,
-            SHORE_REACH = 80;
+            SHORE_REACH = 80, HAIRPIN = 3;
     static final double LEDGE = 2.5;
 
     private static final Map<Layout, Frame> FRAMES = new ConcurrentHashMap<>();
@@ -251,7 +255,61 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
     /** The direct stair (canon: there is a direct way from the docks to the Conclave, TWoK 3): a narrow flight that
      *  meanders up the crack rather than running straight. */
     static boolean stair(Layout l, int u, int v) {
-        return Math.abs(v - stairLine(l, u)) <= 1;
+        return stairAt(l, u, v) != Integer.MIN_VALUE;
+    }
+
+    /** The middle line of the stair or stair alley at (u, v), or MIN_VALUE off them. */
+    static int stairAt(Layout l, int u, int v) {
+        int sl = stairLine(l, u);
+        if (Math.abs(v - sl) <= 1) {
+            return sl;
+        }
+        if (u < 2 || u >= front(l) - GARDEN) {
+            return Integer.MIN_VALUE;
+        }
+        for (int[] a : alleys(l)) {
+            if (Math.abs(a[0] - v) > 6) {
+                continue;
+            }
+            int line = a[0] + a[3 + Math.min(a.length - 4, Math.floorDiv(u, a[2]))];
+            int d = v - line;
+            if (a[1] == 3 ? Math.abs(d) <= 1 : d == 0 || d == 1) {
+                return line;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    private static final Map<Layout, int[][]> ALLEYS = new ConcurrentHashMap<>();
+
+    /** The stair alleys up the city beside the direct stair, every alley_min to alley_max across: each {its v, width
+     *  (two or three), the length of its runs (four to seven), then each run's sideways offset}: an alley jogs a block
+     *  aside between runs, never straight for long. */
+    static int[][] alleys(Layout l) {
+        return ALLEYS.computeIfAbsent(l, k -> {
+            java.util.List<int[]> out = new java.util.ArrayList<>();
+            for (int side = -1; side <= 1; side += 2) {
+                int v = 0;
+                for (int j = 0; ; j++) {
+                    v += side * (k.alleyMin() + (int) Math.round(hash(j, side, 81) * (k.alleyMax() - k.alleyMin())));
+                    if (Math.abs(v) > k.width() + 10) {
+                        break;
+                    }
+                    int run = 4 + (int) (hash(j, side, 83) * 4), n = k.length() / run + 2;
+                    int[] a = new int[4 + n];
+                    a[0] = v;
+                    a[1] = hash(j, side, 82) < 0.5 ? 2 : 3;
+                    a[2] = run;
+                    int off = 0;
+                    for (int q = 0; q <= n; q++) {
+                        a[3 + q] = off;
+                        off = Math.max(-3, Math.min(3, off + (int) Math.floor(hash(j * 97 + q, side, 84) * 3) - 1));
+                    }
+                    out.add(a);
+                }
+            }
+            return out.toArray(new int[0][]);
+        });
     }
 
     private static final Map<Layout, double[][]> RALINSA = new ConcurrentHashMap<>();
@@ -272,34 +330,45 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         });
     }
 
-    /** The Ralinsa's height above the base at (u, v), or -1 off it: it rises evenly along its length, from the quay to
-     *  the Conclave's floor. */
+    /** The Ralinsa's height above the base at (u, v), or -1 off it. */
     static int road(Layout l, int u, int v) {
+        double[] r = roadAt(l, u, v);
+        return r == null ? -1 : (int) r[0];
+    }
+
+    /** The Ralinsa at (u, v): {height above the base, distance from its middle, distance along it}, or null off it. It
+     *  rises evenly along its length from the quay to the Conclave's floor, cut into the terraces or on its own walls,
+     *  and turns on level hairpin landings (2 HAIRPIN + 1 square). */
+    static double[] roadAt(Layout l, int u, int v) {
         double[][] p = ralinsa(l);
-        double total = 0, best = 1e9, at = 0;
+        double[] cum = new double[p.length];
+        double total = 0;
+        for (int i = 0; i + 1 < p.length; i++) {
+            cum[i] = total;
+            total += Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]);
+        }
+        cum[p.length - 1] = total;
+        int hf = hallFloor(l);
+        for (int i = 1; i + 1 < p.length; i++) {
+            int du = (int) Math.abs(u - Math.round(p[i][0])), dv = (int) Math.abs(v - Math.round(p[i][1]));
+            if (du <= HAIRPIN && dv <= HAIRPIN) {
+                return new double[] {Math.round(hf * cum[i] / total), Math.max(du, dv) == HAIRPIN ? ROAD : 0, cum[i]};
+            }
+        }
+        double best = 1e9, at = 0;
         for (int i = 0; i + 1 < p.length; i++) {
             double du = p[i + 1][0] - p[i][0], dv = p[i + 1][1] - p[i][1], len = Math.hypot(du, dv);
             double t = Math.max(0, Math.min(1, ((u - p[i][0]) * du + (v - p[i][1]) * dv) / (len * len)));
             double d = Math.hypot(u - p[i][0] - t * du, v - p[i][1] - t * dv);
             if (d < best) {
                 best = d;
-                at = total + t * len;
+                at = cum[i] + t * len;
             }
-            total += len;
         }
         if (best > ROAD) {
-            return -1;
+            return null;
         }
-        // the ground under the road, averaged along it, so it ramps over the terrace edges instead of climbing walls
-        double sum = 0;
-        int n = 0;
-        for (double ds = -10; ds <= 10; ds += 2) {
-            double[] q = along(p, Math.max(0, Math.min(total, at + ds)));
-            sum += top(l, (int) Math.round(q[0]), (int) Math.round(q[1]));
-            n++;
-        }
-        double end = Math.min(1, Math.max(0, (at - (total - 12)) / 12));            // meets the Conclave's floor at its end
-        return (int) Math.round(sum / n * (1 - end) + hallFloor(l) * end);
+        return new double[] {Math.round(hf * at / total), best, at};
     }
 
     /** The point s blocks along the polyline p. */
@@ -374,7 +443,8 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  across). */
     static int ground(Layout l, int u, int v) {
         int lvl = level(l, u, v);
-        return tiers(l)[lvl][1] + shelf(l, lvl, u, stair(l, u, v) ? stairLine(l, u) : v);
+        int sa = stairAt(l, u, v);
+        return tiers(l)[lvl][1] + shelf(l, lvl, u, sa != Integer.MIN_VALUE ? sa : v);
     }
 
     /** The walking surface above the base: tier levels and shelves, the stair street climbing to the next tier in
@@ -596,6 +666,22 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                                 if (road(l, nu, nv) == r + 1) {
                                     level.setBlock(m.set(x, t, z), stairs(Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState(), dir), 2);
                                     break;
+                                }
+                            }
+                            double[] ri = roadAt(l, u, v);
+                            if (ri[1] >= ROAD - 0.7) {                           // a parapet where the road stands over a drop
+                                boolean drop = false;
+                                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                                    if (road(l, u + d[0], v + d[1]) < 0 && top(l, u + d[0], v + d[1]) < r - 1
+                                            && Math.abs(v + d[1]) <= halfWidth(l, u + d[0], v + d[1])) {
+                                        drop = true;
+                                    }
+                                }
+                                if (drop) {
+                                    level.setBlock(m.set(x, t, z), c.rail(), 2);
+                                    if (Math.floorMod((int) ri[2], l.roadLamp()) == 0) {
+                                        level.setBlock(m.set(x, t + 1, z), c.lamp(), 2);
+                                    }
                                 }
                             }
                             any = true;
