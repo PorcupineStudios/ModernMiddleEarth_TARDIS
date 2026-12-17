@@ -71,6 +71,17 @@ ModDevGradle 2, NeoForge 21.1.x, Parchment. Shared Gradle setup: `gradle/mod.gra
 per-mod values in each folder's `gradle.properties`. CI builds every branch. The cloud sandbox used to be unable to
 reach maven.neoforged.net (builds verified only by CI); on 2026-11-24 it could, and builds and GameTests ran there.
 
+## Handoffs (several people's Claudes work here)
+Each person uses their own Claude account and can't see the others' sessions, so open pull requests are the shared
+record of who is doing what.
+- **Before starting**: list the open pull requests and the recent branches. If one covers the request, read its
+  `## Handoff` section and continue it instead of starting over. If it looks active (pushed in the last few hours),
+  tell the user before changing anything.
+- **Starting something new**: push a branch and open a draft pull request with the first commit, so the others see it.
+- **Before ending a turn that changed something**: push, then update the pull request's `## Handoff` section: who it's
+  for (first name), what is done, what is not done or not tested, and the next step. Replace the old text, don't append.
+- The repo is public: no private details, keys or account emails in a handoff.
+
 ## Branches and releases (2026-12-17)
 **Branches**: `<type>/<mod>-<topic>`, lowercase words with hyphens, branched from `main` and merged back by pull request.
 - `type`: `feature`, `fix`, `docs`, `chore` (build, CI, dependencies), `art` (textures, models, sounds).
