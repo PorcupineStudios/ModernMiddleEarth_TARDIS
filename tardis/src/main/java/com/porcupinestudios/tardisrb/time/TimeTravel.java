@@ -400,9 +400,9 @@ public final class TimeTravel extends SavedData {
         if (target > now(server) - TardisContent.tuning().timeTravel().presentWithin()) {
             return OptionalLong.empty();
         }
-        // an operator aboard skips the locks (Overrides), as at every other control
+        // a creative player aboard skips the locks (Overrides), as at every other control
         Optional<ServerPlayer> op = Interiors.aboard(server, tardis).stream()
-                .filter(p -> com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(p))).findFirst();
+                .filter(p -> com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(p))).findFirst();
         if (!Unlocks.check(server, tardis, FEATURE, op).allowed()) {
             for (ServerPlayer p : tell) {
                 p.displayClientMessage(Component.translatableWithFallback("tardis_rb.time.locked",

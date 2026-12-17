@@ -133,13 +133,13 @@ public final class ArchitectNet {
     }
 
     /** The grid as it stands for a TARDIS, and the rooms that can be bought. */
-    /** {@link #view(ServerLevel, TardisRecord, String, Optional)} as this player sees it (operators: all free). */
+    /** {@link #view(ServerLevel, TardisRecord, String, Optional)} as this player sees it (creative: all free). */
     public static View view(ServerPlayer player, TardisRecord t, String message) {
         return view(player.serverLevel(), t, message, Optional.of(player));
     }
 
     /**
-     * The grid as {@code viewer} sees it: rooms they may buy, and whether they pay at all (operators and commands
+     * The grid as {@code viewer} sees it: rooms they may buy, and whether they pay at all (creative players and commands
      * don't, Kayla 2026-12-10, so the screen neither greys out rooms past the cap nor holds back a change for charge).
      */
     public static View view(ServerLevel level, TardisRecord t, String message, Optional<ServerPlayer> viewer) {

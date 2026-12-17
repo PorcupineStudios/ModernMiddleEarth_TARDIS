@@ -790,12 +790,12 @@ public final class ConsoleControls {
     }
 
     /**
-     * An operator standing in this TARDIS, if any: the console's shared displays (monitor, schema plan) show what they
-     * may do, since ops skip every requirement (Overrides) and the knobs they turn index their own wider lists.
+     * A creative player standing in this TARDIS, if any: the console's shared displays (monitor, schema plan) show what
+     * they may do, since they skip every requirement (Overrides) and the knobs they turn index their own wider lists.
      */
-    static Optional<ServerPlayer> opAboard(MinecraftServer server, TardisRecord tardis) {
+    static Optional<ServerPlayer> creativeAboard(MinecraftServer server, TardisRecord tardis) {
         for (ServerPlayer p : Interiors.aboard(server, tardis)) {
-            if (com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(p))) {
+            if (com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(p))) {
                 return Optional.of(p);
             }
         }
@@ -817,7 +817,7 @@ public final class ConsoleControls {
     /** The schema chooser's room in words, with whether it can be added now. */
     public static String schemaText(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console) {
         return schema(console).map(r -> "Plan: " + roomName(r).getString()
-                + (Rooms.blocked(server, tardis, r, opAboard(server, tardis)).isEmpty() ? " (can add)" : ""))
+                + (Rooms.blocked(server, tardis, r, creativeAboard(server, tardis)).isEmpty() ? " (can add)" : ""))
                 .orElse("No room plans");
     }
 
@@ -873,9 +873,9 @@ public final class ConsoleControls {
     public static List<String> readout(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console) {
         int side = ConsoleLayout.side(console.monitorAngle());
         List<String> out = new ArrayList<>();
-        // the same list the destination knob turns through and take-off picks from: an operator aboard opens every
+        // the same list the destination knob turns through and take-off picks from: a creative player aboard opens every
         // destination for them (Overrides), so the monitor names what they will really fly to
-        List<ResourceLocation> open = Destinations.open(server, tardis, opAboard(server, tardis));
+        List<ResourceLocation> open = Destinations.open(server, tardis, creativeAboard(server, tardis));
         Optional<ResourceLocation> pick = open.isEmpty() ? Optional.empty()
                 : Optional.of(open.get(Math.floorMod(console.destination(), open.size())));
         Optional<BlockPos> at = tardis.location().map(g -> g.pos());

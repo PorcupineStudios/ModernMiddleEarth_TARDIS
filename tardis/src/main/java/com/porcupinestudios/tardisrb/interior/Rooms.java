@@ -70,7 +70,7 @@ public final class Rooms {
             return Optional.of(feature.reason());
         }
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands
+            return Optional.empty();                                             // creative players and commands
         }
         if (tardis.roomCount() >= cap(tardis)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.room.cap",

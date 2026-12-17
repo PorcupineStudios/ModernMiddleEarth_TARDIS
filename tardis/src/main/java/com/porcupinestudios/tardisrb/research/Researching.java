@@ -76,7 +76,7 @@ public final class Researching {
         return state(server, tardis, node, Optional.empty());
     }
 
-    /** {@link #state(MinecraftServer, TardisRecord, ResourceLocation)} as {@code player} sees it (operators: open). */
+    /** {@link #state(MinecraftServer, TardisRecord, ResourceLocation)} as {@code player} sees it (creative: open). */
     public static State state(MinecraftServer server, TardisRecord tardis, ResourceLocation node,
             Optional<ServerPlayer> player) {
         Research r = TardisContent.get().research().get(node);
@@ -105,7 +105,7 @@ public final class Researching {
                     "Other research is under way"));
         }
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands
+            return Optional.empty();                                             // creative players and commands
         }
         for (ResourceLocation parent : r.parents()) {
             if (!tardis.research().contains(parent)) {
