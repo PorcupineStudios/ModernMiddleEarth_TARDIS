@@ -110,8 +110,8 @@ public final class RegenNet {
                         PacketDistributor.sendToPlayer(player, state(t, report));
                     }
                 });
-        // an operator's run is free, like a command's (Overrides)
-        Optional<Component> problem = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(player))
+        // a creative player's run is free, like a command's (Overrides)
+        Optional<Component> problem = com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(player))
                 ? com.porcupinestudios.tardisrb.progression.Overrides.asCommand(go) : go.get();
         PacketDistributor.sendToPlayer(player, state(t, false, problem.isEmpty(), problem.map(Component::getString)
                 .orElse(Component.translatableWithFallback("tardis_rb.regenerator.working", "Working...").getString()),

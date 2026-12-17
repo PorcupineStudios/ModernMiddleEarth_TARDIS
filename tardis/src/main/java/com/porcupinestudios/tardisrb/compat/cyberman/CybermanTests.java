@@ -219,6 +219,8 @@ public final class CybermanTests {
         });
         helper.runAfterDelay(wait, () -> {
             ServerPlayer pilot = TimeTravelTests.mockPlayer(helper);
+            // a survival pilot plays by the rules (a creative one would skip the deep-time lock: Overrides)
+            pilot.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
             level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
@@ -511,8 +513,8 @@ public final class CybermanTests {
                         "handle", Optional.of(owner));
                 helper.assertTrue(want.id().equals(m.model), "their box doesn't wear " + want.id() + ": " + m.model
                         + " (" + worn.getString() + ")");
-                // operators skip the cost (Kayla 2026-12-10); the test server makes every player one
-                boolean free = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(owner));
+                // creative players skip the cost (Overrides); the owner is in survival here
+                boolean free = com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(owner));
                 helper.assertTrue(owner.experienceLevel == (free ? cost : 0), "the unlock was" + (free ? "" : "n't")
                         + " paid (op " + free + "): " + owner.experienceLevel);
                 server.getPlayerList().remove(owner);
@@ -534,12 +536,12 @@ public final class CybermanTests {
                 com.porcupinestudios.tardisrb.core.Crew.ROOMS), "the owner can't rebuild rooms");
         helper.assertFalse(com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
                 com.porcupinestudios.tardisrb.core.Crew.CONTROLS) && !com.porcupinestudios.tardisrb.progression
-                .Overrides.op(Optional.of(friend)), "a stranger may use the console");
+                .Overrides.creative(Optional.of(friend)), "a stranger may use the console");
         m.companions.put(friend.getUUID(), new java.util.HashSet<>(java.util.Set.of(
                 com.sapphic.zetaverse.cybus.mod.tardis.TardisCompanionPermissions.CONTROLS.toString())));
         CybermanLink.sync(server);
         helper.assertTrue(t.isCrew(friend.getUUID()), "their companion isn't our crew");
-        boolean op = com.porcupinestudios.tardisrb.progression.Overrides.op(Optional.of(friend));
+        boolean op = com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(friend));
         helper.assertTrue(com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
                 com.porcupinestudios.tardisrb.core.Crew.CONTROLS), "their controls permission doesn't open our console");
         helper.assertTrue(op || !com.porcupinestudios.tardisrb.core.Crew.allowed(server, t, friend,
@@ -722,5 +724,101 @@ public final class CybermanTests {
         return CybermanLink.machine(server, tardis).filter(m -> (m.procedure.active || m.travelling())
                 && m.selectedPos != null && m.selectedPos.getX() == target.getX()
                 && m.selectedPos.getZ() == target.getZ()).isPresent();
+    }
+
+    /**
+     * Kayla 2026-12-17: "make all the old Tardis commands work in the cybermen version". A box grown from their seed,
+     * with one of THEIR interiors, is "your TARDIS" to {@code /tardis} before anyone has stepped in; {@code enter} goes
+     * into their interior (never one of our old plots), and the commands that build our rooms say why they can't
+     * instead of building a second interior elsewhere.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void oldCommandsWorkOnTheirSeedBox(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        opAt4(owner);
+        ResourceLocation theirs = level.registryAccess().registryOrThrow(TardisInteriors.REGISTRY).keySet().stream()
+                .filter(id -> id.getNamespace().equals(CybermanCompat.MOD_ID)).sorted().findFirst()
+                .orElseThrow(() -> new AssertionError("they have no interior of their own"));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(pos, TardisExteriorContent.EXTERIOR_BLOCK.get().defaultBlockState(), 3);
+        TardisSavedData.Machine machine;
+        try {
+            machine = TardisService.create(level, pos, owner.getUUID(), 0F, theirs);
+        } catch (Exception e) {
+            throw new AssertionError("their TARDIS did not grow " + theirs + ": " + e.getMessage(), e);
+        }
+        owner.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 3.5, 0F, 0F);
+        TardisRecord t = com.porcupinestudios.tardisrb.core.TardisManager.forPlayer(server, owner.getUUID())
+                .orElseThrow(() -> new AssertionError("their seed box isn't the owner's TARDIS to our commands"));
+        helper.assertTrue(CybermanLink.machine(server, t).map(m -> m.id.equals(machine.id)).orElse(false),
+                "the owner's TARDIS isn't their box");
+        for (String cmd : List.of("tardis info", "tardis health", "tardis charge 100", "tardis fullRestore",
+                "tardis check tardis_rb:short_hop")) {
+            helper.assertTrue(run(owner, cmd) >= 0, "/" + cmd + " failed on their box");
+        }
+        helper.assertTrue(run(owner, "tardis info") > 0 && run(owner, "tardis check tardis_rb:short_hop") > 0,
+                "/tardis info or check said no on their box");
+        helper.assertTrue(run(owner, "tardis enter") > 0
+                && owner.level().dimension().equals(machine.interiorDimension), "/tardis enter didn't go into their "
+                + "interior: " + owner.level().dimension().location());
+        helper.assertTrue(Interiors.at((ServerLevel) owner.level(), owner.blockPosition()).map(r -> r == t)
+                .orElse(false), "standing inside, the commands don't find this TARDIS");
+        helper.assertTrue(run(owner, "tardis rebuild_interior") == 0, "rebuild_interior claims to have rebuilt "
+                + "their own interior");
+        helper.assertTrue(t.plot() < 0, "a plot of our old interior dimension was built for their box: " + t.plot());
+        server.getPlayerList().deop(owner.getGameProfile());
+        server.getPlayerList().remove(owner);
+        helper.succeed();
+    }
+
+    /** Makes a player an operator at level 4 (the game test server's own op level is 0). */
+    private static void opAt4(ServerPlayer player) {
+        player.server.getPlayerList().getOps().add(new net.minecraft.server.players.ServerOpListEntry(
+                player.getGameProfile(), 4, false));
+    }
+
+    /** Runs a command as this player, the way typing it does; gives its result (-1 when it threw or wasn't found). */
+    private static int run(ServerPlayer player, String command) {
+        int[] result = {-1};
+        var source = player.createCommandSourceStack().withSuppressedOutput()
+                .withCallback((ok, value) -> result[0] = ok ? value : -1);
+        player.server.getCommands().performPrefixedCommand(source, command);
+        return result[0];
+    }
+
+    /**
+     * Kayla 2026-12-17: "make OP work correctly with the Tardis stuff like architect", then "make it for creative rather
+     * than OPs so admins on a server can play normally in survival". The Architect as a creative player sees it: every
+     * room may be bought (no room cap or requirements) and nothing costs charge; an operator in survival sees the real
+     * limits. Creative players also pass any door lock.
+     */
+    @GameTest(templateNamespace = TardisRB.MOD_ID, template = "platform", timeoutTicks = 200)
+    public static void creativePlayersSkipTheArchitectsLimits(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer owner = TimeTravelTests.mockPlayer(helper);
+        opAt4(owner);
+        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        TardisRecord t = com.porcupinestudios.tardisrb.gametest.WreckTests.onPlatform(helper, Optional.of(owner));
+        helper.assertFalse(com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(owner)),
+                "an operator in survival skips the rules");
+        Interiors.Home home = Interiors.home(server, t).orElseThrow(() -> new AssertionError("no interior found"));
+        helper.assertFalse(com.porcupinestudios.tardisrb.net.ArchitectNet.view(home.level(), t, "", Optional.of(owner))
+                .free(), "the Architect is free for an operator in survival");
+        owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        helper.assertTrue(com.porcupinestudios.tardisrb.progression.Overrides.creative(Optional.of(owner)),
+                "a creative player doesn't skip the rules");
+        var asCreative = com.porcupinestudios.tardisrb.net.ArchitectNet.view(home.level(), t, "", Optional.of(owner));
+        helper.assertTrue(asCreative.free(), "the Architect charges a creative player");
+        helper.assertTrue(!asCreative.buy().isEmpty() && asCreative.buy().stream().allMatch(b -> b.blocked().isEmpty()),
+                "rooms are locked for a creative player: " + asCreative.buy().stream()
+                        .filter(b -> !b.blocked().isEmpty()).map(b -> b.name() + ": " + b.blocked()).toList());
+        com.porcupinestudios.tardisrb.door.DoorLock.cycleTo(t, com.porcupinestudios.tardisrb.door.DoorLock.State.LOCKED);
+        helper.assertTrue(com.porcupinestudios.tardisrb.door.DoorLock.mayUse(t, owner, false),
+                "a locked door keeps a creative player out");
+        server.getPlayerList().deop(owner.getGameProfile());
+        server.getPlayerList().remove(owner);
+        helper.succeed();
     }
 }

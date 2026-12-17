@@ -143,6 +143,40 @@ public final class Interiors {
         return Optional.empty();
     }
 
+    /** Where a player steps in: a level, a spot and the way they face. */
+    public record Entrance(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw) {}
+
+    private static final List<BiFunction<MinecraftServer, TardisRecord, Optional<Entrance>>> ENTRANCES =
+            new CopyOnWriteArrayList<>();
+    private static final List<java.util.function.BiPredicate<MinecraftServer, TardisRecord>> FOREIGN =
+            new CopyOnWriteArrayList<>();
+
+    /**
+     * Lets another mod's TARDIS say where a player steps into a record's interior, whether or not that interior is
+     * one our rooms can be built in (The Cyberman Mod's own interiors are not; {@code /tardis enter} still goes in).
+     */
+    public static void addEntrance(BiFunction<MinecraftServer, TardisRecord, Optional<Entrance>> finder) {
+        ENTRANCES.add(finder);
+    }
+
+    /**
+     * Lets another mod claim a record's interior: such a TARDIS never gets one of our plots (its interior is the other
+     * mod's, found by {@link #addHome} when it is one of our rooms and by {@link #addEntrance} always).
+     */
+    public static void addForeign(java.util.function.BiPredicate<MinecraftServer, TardisRecord> test) {
+        FOREIGN.add(test);
+    }
+
+    /** Whether another mod keeps this TARDIS's interior ({@link #addForeign}): no plot of ours is ever built for it. */
+    public static boolean foreign(MinecraftServer server, TardisRecord tardis) {
+        for (java.util.function.BiPredicate<MinecraftServer, TardisRecord> test : FOREIGN) {
+            if (test.test(server, tardis)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The interior of {@code tardis} as it stands (empty if it has none yet). */
     public static Optional<Home> home(MinecraftServer server, TardisRecord tardis) {
         Optional<Home> other = otherHome(server, tardis);
@@ -182,6 +216,9 @@ public final class Interiors {
         if (tardis.plot() >= 0) {
             return true;
         }
+        if (foreign(server, tardis)) {
+            return false; // another mod's interior (compat/cyberman): never one of our plots as well
+        }
         Optional<ServerLevel> level = level(server);
         if (level.isEmpty()) {
             TardisRB.LOG.error("[interior] dimension {} is missing", DIMENSION.location());
@@ -212,6 +249,9 @@ public final class Interiors {
      * (for interiors made before a layout change). The old plot is left as it is. Players inside are moved along.
      */
     public static boolean rebuild(MinecraftServer server, TardisRecord tardis) {
+        if (foreign(server, tardis)) {
+            return false; // another mod's interior: the Regenerator rebuilds ours in place there
+        }
         Optional<ServerLevel> level = level(server);
         Optional<StructureTemplate> room = level.flatMap(l -> l.getStructureManager().get(room(tardis)));
         if (level.isEmpty() || room.isEmpty()) {
@@ -262,6 +302,14 @@ public final class Interiors {
     }
 
     public static boolean enter(ServerPlayer player, TardisRecord tardis) {
+        for (BiFunction<MinecraftServer, TardisRecord, Optional<Entrance>> finder : ENTRANCES) {
+            Optional<Entrance> in = finder.apply(player.server, tardis);
+            if (in.isPresent()) {
+                player.teleportTo(in.get().level(), in.get().at().x, in.get().at().y, in.get().at().z, in.get().yaw(),
+                        0F);
+                return true;
+            }
+        }
         Optional<Home> home = ensureHome(player.server, tardis);
         if (home.isEmpty()) {
             return false;

@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
  * What a player may do aboard a TARDIS, by right: {@link #CONTROLS} (the console), {@link #REPAIR} (the repair and
  * research screens), {@link #ROOMS} (the Architect and the Regenerator). With no judge the answer is the record's crew
  * ({@link TardisRecord#isCrew}); a judge (another mod's companion list, such as The Cyberman Mod's per-companion
- * permissions) can answer instead. Operators may do everything (Kayla 2026-12-10: ops override all requirements).
+ * permissions) can answer instead. Creative players may do everything (Overrides).
  * New rights are new ids: callers ask by id, so a judge that doesn't know one leaves it to the crew list.
  */
 public final class Crew {
@@ -37,7 +37,7 @@ public final class Crew {
 
     public static boolean allowed(MinecraftServer server, TardisRecord tardis, ServerPlayer player,
             ResourceLocation right) {
-        if (Overrides.op(Optional.of(player))) {
+        if (Overrides.creative(Optional.of(player))) {
             return true;
         }
         for (Judge j : JUDGES) {

@@ -73,6 +73,12 @@ public final class Researching {
     }
 
     public static State state(MinecraftServer server, TardisRecord tardis, ResourceLocation node) {
+        return state(server, tardis, node, Optional.empty());
+    }
+
+    /** {@link #state(MinecraftServer, TardisRecord, ResourceLocation)} as {@code player} sees it (creative: open). */
+    public static State state(MinecraftServer server, TardisRecord tardis, ResourceLocation node,
+            Optional<ServerPlayer> player) {
         Research r = TardisContent.get().research().get(node);
         if (r != null && tardis.researchLevel(node) >= r.maxLevel()) {
             return State.DONE;
@@ -80,7 +86,7 @@ public final class Researching {
         if (tardis.researching().map(j -> j.node().equals(node)).orElse(false)) {
             return State.RUNNING;
         }
-        return blocked(server, tardis, node, Optional.empty()).isEmpty() ? State.AVAILABLE : State.LOCKED;
+        return blocked(server, tardis, node, player).isEmpty() ? State.AVAILABLE : State.LOCKED;
     }
 
     /** Why the next level of this node can't be bought now (ignoring cost), or empty. */
@@ -99,7 +105,7 @@ public final class Researching {
                     "Other research is under way"));
         }
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands
+            return Optional.empty();                                             // creative players and commands
         }
         for (ResourceLocation parent : r.parents()) {
             if (!tardis.research().contains(parent)) {
