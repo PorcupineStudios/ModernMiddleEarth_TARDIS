@@ -37,6 +37,31 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class GuiTests {
     private GuiTests() {}
 
+    /**
+     * A plaque's hover lists the requirement that stops a type first, with what the room has (2026-12-11: a 12-floor
+     * room without a table showed only the floor line, ticked, and the table line was cut off the info strip).
+     */
+    @GameTest(template = "empty", batch = "buildings")
+    public static void plaqueHoverPutsUnmetFirst(GameTestHelper helper) {
+        var hall = com.porcupinestudios.lotrport.colony.building.BuildingType.get(LotrPort.id("town_hall"));
+        if (hall.isEmpty()) {
+            helper.fail("no town_hall building type");
+            return;
+        }
+        String tip = com.porcupinestudios.lotrport.colony.book.PlaqueBook.needs(hall.get(),
+                java.util.Map.of("floor", 12), true);
+        String first = tip.split("\n")[0];
+        if (!first.startsWith("\u2718") || !first.contains("table") || !first.contains("has 0 of 1")) {
+            helper.fail("the missing table should come first, with what the room has: " + tip);
+            return;
+        }
+        if (!tip.contains("\u2714 a town hall needs 12 floor blocks")) {
+            helper.fail("the met floor requirement should still be listed, ticked: " + tip);
+            return;
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = "buildings", timeoutTicks = 200)
     public static void furnitureScreensBuild(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

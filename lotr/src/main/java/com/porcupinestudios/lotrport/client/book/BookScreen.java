@@ -273,19 +273,31 @@ public class BookScreen extends Screen {
             return;
         }
         int x = left ? LX : RX;
-        int top = BOTTOM - INFO_H;
+        // every line, so a long hover (a building type's requirements) is never cut off: the strip grows up over
+        // the page when it needs more than its own three lines, on a parchment fill so the page doesn't show through
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        for (String para : info.split("\n")) {
+            lines.addAll(font.split(Component.literal(para), PAGE_W));
+        }
+        int top = Math.max(TOP + HEAD_H, Math.min(BOTTOM - INFO_H, BOTTOM - 1 - lines.size() * 10));
+        if (top < BOTTOM - INFO_H) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(x - 3, top - 3, x + PAGE_W + 3, BOTTOM + 1, PALE);
+        }
         g.fill(x - 2, top - 2, x + PAGE_W + 2, top - 1, 0x40806040);
         int y = top + 1;
         boolean first = true;
-        for (String para : info.split("\n")) {
-            for (FormattedCharSequence l : font.split(Component.literal(para), PAGE_W)) {
-                if (y > BOTTOM - 8) {
-                    return;
-                }
-                g.drawString(font, l, x, y, over.isEmpty() ? RED : first ? INK : DIM, false);
-                first = false;
-                y += 10;
+        for (FormattedCharSequence l : lines) {
+            if (y > BOTTOM - 8) {
+                break;
             }
+            g.drawString(font, l, x, y, over.isEmpty() ? RED : first ? INK : DIM, false);
+            first = false;
+            y += 10;
+        }
+        if (top < BOTTOM - INFO_H) {
+            g.pose().popPose();
         }
     }
 
