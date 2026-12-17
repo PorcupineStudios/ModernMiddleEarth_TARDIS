@@ -37,7 +37,7 @@ shot kr_conclave
 /tp @s -18862 124 22586 150 -18
 wait 300
 shot kr_veil
-/tp @s -18874 117 22556 180 45
+/tp @s -18874 124 22548 180 40
 wait 300
 shot kr_palanaeum
 quit

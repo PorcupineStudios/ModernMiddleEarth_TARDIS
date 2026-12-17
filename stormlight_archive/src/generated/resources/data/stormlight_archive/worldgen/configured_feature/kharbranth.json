@@ -382,6 +382,12 @@
           "open": "false",
           "powered": "false"
         }
+      },
+      "facade": {
+        "Name": "minecraft:calcite"
+      },
+      "dome": {
+        "Name": "minecraft:waxed_cut_copper"
       }
     }
   }

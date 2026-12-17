@@ -27,6 +27,10 @@ Biome: `kharbranth_cliffs`, the Frostlands coast round the City of Bells. Before
 ## Features
 Andesite boulders; shalebark on their sides; sparse rockbuds and vinebuds; rare bellblooms.
 
+## Redesign (2026-12-17)
+Rebuilt to Aaron's brief (too uniform, winding streets, varied docks with platforms, book-style houses, rounded from
+every side, no ships), following `kharbranth-redesign.md`. Its section 6 has what was measured and the canon fixes.
+
 ## Not built yet
 The city's crack, harbour and cliffs and the mountain that shelters it (built in a second pass below); skyeels and santhids; snails and
 cremlings on shalebark.

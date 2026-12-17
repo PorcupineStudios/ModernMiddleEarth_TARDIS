@@ -1295,7 +1295,7 @@ public final class RegionTests {
         BlockPos ground = meadow(helper);
         BlockPos mouth = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
         int W = 50, L = 100, SEA = 26;
-        BlockPos lo = mouth.offset(-W - 32, -32, -L - 46), hi = mouth.offset(W + 32, 90, SEA + 2);
+        BlockPos lo = mouth.offset(-W - 32, -32, -L - 64), hi = mouth.offset(W + 32, 90, SEA + 2);
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             boolean sea = p.getZ() - mouth.getZ() > 0;
             level.setBlock(p, p.getY() < mouth.getY() - (sea ? 5 : 0) ? Blocks.STONE.defaultBlockState()
@@ -1315,7 +1315,8 @@ public final class RegionTests {
                         .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP),
                 Blocks.STONE_BRICK_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), java.util.List.of(Blocks.WHITE_WOOL.defaultBlockState()),
                 java.util.List.of(java.util.List.of(Blocks.RED_TERRACOTTA.defaultBlockState()), java.util.List.of(Blocks.ORANGE_TERRACOTTA.defaultBlockState())),
-                java.util.List.of(1, 1), Blocks.CHAIN.defaultBlockState(), Blocks.IRON_DOOR.defaultBlockState());
+                java.util.List.of(1, 1), Blocks.CHAIN.defaultBlockState(), Blocks.IRON_DOOR.defaultBlockState(),
+                Blocks.CALCITE.defaultBlockState(), Blocks.CUT_COPPER.defaultBlockState());
         var terrace = new com.porcupinestudios.stormlight.world.KharbranthFeature.Terrace(Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
                 Blocks.TUFF_BRICKS.defaultBlockState(), 0.3f, Blocks.CALCITE.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(), 5, 7);
         var rock = new com.porcupinestudios.stormlight.world.KharbranthFeature.Rock(java.util.List.of(Blocks.STONE.defaultBlockState()), 0.25f,

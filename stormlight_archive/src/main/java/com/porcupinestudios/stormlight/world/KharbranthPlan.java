@@ -99,7 +99,7 @@ public final class KharbranthPlan {
      *  Palanaeum's levels (LEVEL_H high, each ring LEDGE narrower than the one above, the top PIT in half size);
      *  the quay QUAY deep in front of the city; the gardens GARDEN deep in front of the Conclave. */
     static final int CU = 9, CV = 9, STOREY = 4, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 30, ALCOVE = 3, FORE = 8, FRAME = 6, BUTT = 2, FRONT = 18,
-            LEVELS = 6, LEVEL_H = 5, PIT = 15, GARDEN = 16, CLEAR = 14, QUAY = 6,
+            LEVELS = 6, LEVEL_H = 5, PIT = 15, PAL = 2 * PIT + 5, PAL_H = 10, LIFT = 6, GARDEN = 16, CLEAR = 14, QUAY = 6,
             SHORE_REACH = 80, HAIRPIN = 3;
     static final double LEDGE = 2.5;
 
@@ -171,7 +171,7 @@ public final class KharbranthPlan {
 
     /** How far up the city a point is: inland, the tiers curving back toward the sea at their ends, their edges wavy. */
     static double up(Layout l, double u, double v) {
-        double k = taper(l, u) * 0.6 + 0.4;
+        double k = taper(l, u) * 0.4 + 0.6;
         return u + v * v / (3.0 * l.width()) + k * (5 * Math.sin(u * 0.06 + v * 0.11) + 3 * Math.sin(v * 0.23 - u * 0.04));
     }
 
@@ -207,7 +207,8 @@ public final class KharbranthPlan {
         return lvl;
     }
 
-    /** The direct stair (canon: there is a direct way from the docks to the Conclave, TWoK 3): a narrow flight that
+    /** The direct stair (ours: canon's direct way from the docks to the Conclave, TWoK 3, is a street for rickshaws; the
+     *  Ralinsa is that street here, and this stair a shortcut for walkers): a narrow flight that
      *  meanders up the crack rather than running straight. */
     static boolean stair(Layout l, int u, int v) {
         return stairAt(l, u, v) != Integer.MIN_VALUE;
@@ -493,7 +494,8 @@ public final class KharbranthPlan {
     static boolean conclave(Layout l, int u, int v) {
         int f = front(l);
         return u >= f && u <= f + HALL_LEN && (Math.abs(v) <= HALL_HALF || Math.abs(v) <= HALL_HALF + ALCOVE && u > f && u < f + HALL_LEN)
-                || u >= f - FORE && u < f && Math.abs(v) <= HALL_HALF + FRAME + BUTT;   // the forecourt, its frame and buttresses
+                || u >= f - FORE && u < f && Math.abs(v) <= HALL_HALF + FRAME + BUTT   // the forecourt, its frame and buttresses
+                || u > f + HALL_LEN && u <= f + HALL_LEN + PAL && Math.abs(v) <= PIT + 2;   // the Palanaeum, past the Veil
     }
 
     static Kind kind(Layout l, int u, int v) {
@@ -662,8 +664,11 @@ public final class KharbranthPlan {
     }
 
     /** The Veil (canon, TWoK 7: a tall hall before the Palanaeum, dozens of balconies rented by scholars in its walls):
-     *  two rows of balconies along both side walls, four wide with a pillar between. */
+     *  three rows of balconies along both side walls, four wide with a pillar between. */
     static final int[] BALCONIES = {5, 13, 21};
+
+    /** Where the Conclave's domes sit across its front (both sides: v and -v). */
+    static final int[] DOMES = {0, 13};
 
     static boolean balcony(int du) {
         int k = Math.floorMod(du - 1, 6);
@@ -672,6 +677,40 @@ public final class KharbranthPlan {
 
     static boolean belfry(int i, int j) {
         return hash(i, j, 7) < 0.08;
+    }
+
+    /** House (i, j)'s dice for its look, with n storeys: {stepping (none; the top storey set back from the front; from
+     *  a side), which side, roof (plain, terrace, room, awning, belfry), windows (glazed, open, shuttered), tall windows,
+     *  timber bands, sills, plinth, pilaster rhythm (3, 4, or 0 for corners only), shade (0 the main one, 1 the next)}. */
+    static int[] look(int i, int j, int n) {
+        double sp = hash(i, j, 10), rk = hash(i, j, 17), rh = hash(i, j, 19);
+        return new int[] {
+                n < 2 ? 0 : sp < 0.45 ? 0 : sp < 0.75 ? 1 : 2,
+                hash(i, j, 16) < 0.5 ? -1 : 1,
+                belfry(i, j) ? 4 : rk < 0.30 ? 1 : rk < 0.45 ? 2 : rk < 0.55 ? 3 : 0,
+                (int) (hash(i, j, 11) * 3),
+                hash(i, j, 18) < 0.4 ? 1 : 0,
+                hash(i, j, 12) < 0.4 ? 1 : 0,
+                hash(i, j, 20) < 0.6 ? 1 : 0,
+                hash(i, j, 13) < 0.35 ? 1 : 0,
+                rh < 0.15 ? 3 : rh < 0.35 ? 4 : 0,
+                hash(i, j, 26) < 0.3 ? 1 : 0};
+    }
+
+    /** Which colour family house (i, j) takes, by weights (as {@code Detail.family} picks). */
+    static int familyIndex(int i, int j, java.util.List<Integer> weights) {
+        int total = 0;
+        for (int w : weights) {
+            total += w;
+        }
+        double pick = hash(i, j, 6) * total;
+        for (int k = 0; k < weights.size(); k++) {
+            pick -= weights.get(k);
+            if (pick < 0) {
+                return k;
+            }
+        }
+        return weights.size() - 1;
     }
 
     /** Whether the house of lot (i, j) hangs a bell over its door (built from the street column in front of it). */

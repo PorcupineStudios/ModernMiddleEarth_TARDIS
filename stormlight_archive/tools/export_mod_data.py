@@ -1399,7 +1399,9 @@ F.update({
                               [state("minecraft:yellow_terracotta"), state("minecraft:white_terracotta")]],
                    "shade_weights": [40, 35, 12, 13],
                    "chain": state("minecraft:chain", {"axis": "y", "waterlogged": "false"}),
-                   "steel_door": state("minecraft:iron_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"})}}},
+                   "steel_door": state("minecraft:iron_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+                   # canon: the Conclave's entrance painted white, squat metal-coloured domes on the ledges above
+                   "facade": state("minecraft:calcite"), "dome": state("minecraft:waxed_cut_copper")}}},
         [{"type": f"{NS}:near_point", "x": KHARBRANTH[0], "z": KHARBRANTH[1], "radius": 760}]),
     "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
                             on_surface(1)),

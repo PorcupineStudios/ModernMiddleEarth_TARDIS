@@ -1,0 +1,15 @@
+# Kharbranth: the Palanaeum past the Veil, and the Veil's steel door.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -18874 220 22600
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+wait 1200
+/tp @s -18874 124 22548 180 40
+wait 300
+shot kr_palanaeum
+/tp @s -18874 119 22560 180 -5
+wait 200
+shot kr_veil_door
+quit

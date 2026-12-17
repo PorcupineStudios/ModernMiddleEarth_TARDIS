@@ -33,17 +33,19 @@ import static com.porcupinestudios.stormlight.world.KharbranthPlan.*;
  * hardly feels them, and the city faces a little south; free docks open to every ship; the Conclave, the king's palace,
  * stands at the top of the city, set into the rock; beneath it the Palanaeum, the great library, cut into the rock as an
  * upside-down pyramid with balcony walkways sloping down round its four walls, and lifts; hospitals paid for by its
- * fees; palace gardens of shalebark (chapter unverified).
+ * fees; palace gardens of shalebark (TWoK 39); the Conclave's entrance painted white, cut into the rock, no gate, squat
+ * metal-coloured domes on the ledges above it; the Veil an entry hall of small balconies rented by scholars, the
+ * Palanaeum on its far side behind a steel door (TWoK 7).
  *
  * <p>Ours (guesses past those): the mountain is a massif of rock built up from the flat land, its cliffs falling sheer into
  * the crack; the crack's floor rises inland in terraces curved back like seats round a stage, a stair street climbing
  * its middle; on the terraces, packed daub houses of one to three storeys, many with a bell hung under a beam over the
  * door, and a few open belfries; quays and piers at the mouth; the Conclave's columned front in the cliff at the crack's
- * narrow end, a great hall behind it cut into the mountain, its gardens on the terrace in front; under the hall, the
- * Palanaeum as a square pit narrowing downward, its walkway sloping down round the walls and stepping one band in each
- * turn, shelves along the back, a lift's chain down the middle; the great hall is the Veil, with two rows of balconies
- * cut into its side walls; a hospital on the
- * lowest terrace. The city faces whichever
+ * narrow end, a great hall behind it cut into the mountain, its gardens on the terrace in front; the great hall is the
+ * Veil, with three rows of balconies cut into its side walls; past it, behind the steel door, the Palanaeum as a square
+ * pit narrowing downward, its walkway sloping down round the walls and stepping one band in each turn, shelves along
+ * the back, three lifts' chains; a hospital on the lowest terrace. Kharbranth is on the Frostlands' west coast in canon;
+ * ours stands where the map's label is, which the map draws on an isle. The city faces whichever
  * way its harbour lies (from the map), snapped to the nearest compass direction. City-scale: each column follows from
  * its place in the plan, so each chunk builds its own part.
  */
@@ -72,12 +74,13 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     /** The small things: window lintels, shutters, balcony and pier decks, odds and ends on roofs and quays; the
      *  houses' cornices (upside-down stairs, a top slab at the corners), window sills, roof awnings (cloth, one picked
-     *  per house), the cranes' chains, the Palanaeum's steel door, and the houses' daub: colour families, each two or three shades (the first the main one), picked by
+     *  per house), the cranes' chains, the Palanaeum's steel door, the Conclave's white front and its
+     *  domes, and the houses' daub: colour families, each two or three shades (the first the main one), picked by
      *  {@code shade_weights}. */
     public record Detail(BlockState beam, BlockState shutter, BlockState deck, List<BlockState> clutter,
                          List<BlockState> cargo, BlockState cornice, BlockState corniceCorner, BlockState sill,
                          List<BlockState> awning, List<List<BlockState>> shades, List<Integer> shadeWeights, BlockState chain,
-                         BlockState steelDoor) {
+                         BlockState steelDoor, BlockState facade, BlockState dome) {
         public static final Codec<Detail> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("beam").forGetter(Detail::beam),
                 BlockState.CODEC.fieldOf("shutter").forGetter(Detail::shutter),
@@ -91,22 +94,17 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 BlockState.CODEC.listOf().listOf().fieldOf("shades").forGetter(Detail::shades),
                 Codec.intRange(0, 1000).listOf().fieldOf("shade_weights").forGetter(Detail::shadeWeights),
                 BlockState.CODEC.fieldOf("chain").forGetter(Detail::chain),
-                BlockState.CODEC.fieldOf("steel_door").forGetter(Detail::steelDoor)).apply(i, Detail::new));
+                BlockState.CODEC.fieldOf("steel_door").forGetter(Detail::steelDoor),
+                BlockState.CODEC.fieldOf("facade").forGetter(Detail::facade),
+                BlockState.CODEC.fieldOf("dome").forGetter(Detail::dome)).apply(i, Detail::new));
 
         /** The colour family of house (i, j), by the weights. */
         List<BlockState> family(int i, int j) {
-            int total = 0;
+            java.util.List<Integer> w = new java.util.ArrayList<>();
             for (int k = 0; k < shades.size(); k++) {
-                total += k < shadeWeights.size() ? shadeWeights.get(k) : 1;
+                w.add(k < shadeWeights.size() ? shadeWeights.get(k) : 1);
             }
-            double pick = hash(i, j, 6) * total;
-            for (int k = 0; k < shades.size(); k++) {
-                pick -= k < shadeWeights.size() ? shadeWeights.get(k) : 1;
-                if (pick < 0) {
-                    return shades.get(k);
-                }
-            }
-            return shades.get(shades.size() - 1);
+            return shades.get(familyIndex(i, j, w));
         }
     }
 
@@ -419,16 +417,12 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  terrace behind has a back door onto it. */
     private static void house(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Frame f, int x, int z,
                               int hu, int hv, int su, int sv, int floor, int i, int j, int n, int backK) {
+        int[] lk = look(i, j, n);
         boolean belfry = belfry(i, j);
-        double sp = hash(i, j, 10), rk = hash(i, j, 17), rh = hash(i, j, 19);
-        int stepping = n < 2 ? 0 : sp < 0.45 ? 0 : sp < 0.75 ? 1 : 2;          // none; the top storey set back from the front; from a side
-        int sideCut = hash(i, j, 16) < 0.5 ? -1 : 1;
-        int roofKind = belfry ? 4 : rk < 0.30 ? 1 : rk < 0.45 ? 2 : rk < 0.55 ? 3 : 0;   // plain, terrace, room, awning, belfry
-        int windowKind = (int) (hash(i, j, 11) * 3);
-        boolean tall = hash(i, j, 18) < 0.4, bands = hash(i, j, 12) < 0.4, sills = hash(i, j, 20) < 0.6, plinth = hash(i, j, 13) < 0.35;
-        int rhythm = rh < 0.15 ? 3 : rh < 0.35 ? 4 : 0;                         // pilasters every 3 or 4 blocks, or only at the corners
+        int stepping = lk[0], sideCut = lk[1], roofKind = lk[2], windowKind = lk[3], rhythm = lk[8];
+        boolean tall = lk[4] == 1, bands = lk[5] == 1, sills = lk[6] == 1, plinth = lk[7] == 1;
         List<BlockState> fam = dt.family(i, j);
-        int main = fam.size() > 1 && hash(i, j, 26) < 0.3 ? 1 : 0;
+        int main = fam.size() > 1 ? lk[9] : 0;
         int[][] r = new int[n][];
         for (int k = 0; k < n; k++) {
             int fr = 0, lo = 0, hi = 0;
@@ -664,17 +658,19 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     /** The Conclave (canon, TWoK 3 and 7: the palace cut into the mountain at the top of the city, the Veil inside it,
      *  the Palanaeum beneath). Ours, built to read from the harbour: before it a forecourt cut back into the cliff; a
-     *  stepped arch frame three deep in the terrace walls' brick, buttresses at its sides; set back inside it the
-     *  facade, HALL_H high, pilasters standing proud every four, three tiers of windows, a great door seven wide and
+     *  stepped arch frame three deep in the terrace walls' brick, buttresses at its sides, squat copper domes on its top
+     *  (canon); set back inside it the facade, painted white (canon), HALL_H high, pilasters standing proud every four, three tiers of windows, a great door seven wide and
      *  nine high, a stepped pediment. Behind, the Veil: a hall HALL_H high with three rows of balconies cut into its
-     *  side walls and lamps hanging from its ceiling. Under the hall the Palanaeum, a walled pit entered by a steel
-     *  door: a walkway sloping down round its four walls, shelves along its back and a rail at its lip, a lift's chain
-     *  down the middle. */
+     *  smooth side walls and lamps hanging from its ceiling; a steel double door in its back wall. */
     private static void conclaveColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Terrace tr, Rock rk,
                                        Frame f, Layout l, int x, int z, int u, int v, int seabed, int base) {
         int du = u - front(l), tc = base + hallFloor(l), av = Math.abs(v);
         if (du < 0) {
-            forecourtColumn(level, m, c, tr, x, z, du, av, seabed, tc);
+            forecourtColumn(level, m, c, dt, tr, x, z, du, av, seabed, tc);
+            return;
+        }
+        if (du > HALL_LEN) {
+            palanaeumColumn(level, m, c, dt, rk, l, x, z, u, v, du - HALL_LEN - 1 - (PIT + 2), seabed, base, tc);
             return;
         }
         boolean frontWall = du == 0, backWall = du == HALL_LEN, sideWall = av == HALL_HALF;
@@ -704,7 +700,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         if (frontWall) {
             for (int y = tc; y <= tc + HALL_H; y++) {
                 int row = y - tc;
-                BlockState s = c.floor();
+                BlockState s = dt.facade();
                 boolean pil = Math.floorMod(v, 4) == 0;
                 boolean tier = row >= 12 && row <= 15 || row >= 18 && row <= 21 || row >= 24 && row <= 27;
                 if (av <= 3 && row < 9) {
@@ -729,7 +725,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             level.setBlock(m.set(x, tc - 1, z), c.trim(), 2);
         } else if (backWall || sideWall) {
             for (int y = tc; y <= tc + HALL_H; y++) {
-                BlockState s = c.trim();
+                BlockState s = c.floor();                                        // smooth stone walls
                 if (sideWall && balcony(du)) {
                     for (int row : BALCONIES) {
                         if (y == tc + row) {
@@ -737,9 +733,13 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         } else if (y > tc + row && y < tc + row + 3) {
                             s = Blocks.AIR.defaultBlockState();
                         } else if (y == tc + row - 1) {
-                            s = c.floor();
+                            s = c.trim();
                         }
                     }
+                } else if (backWall && (v == -1 || v == 0) && y < tc + 2) {
+                    s = steelDoor(dt, f, y == tc, v == -1);                      // the steel door to the Palanaeum
+                } else if (backWall && Math.abs(v) <= 2 && y < tc + 4) {
+                    s = c.trim();                                                // its frame
                 }
                 level.setBlock(m.set(x, y, z), s, 2);
             }
@@ -749,77 +749,99 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             for (int y = tc; y < tc + HALL_H; y++) {
                 level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
             }
-            level.setBlock(m.set(x, tc + HALL_H, z), c.trim(), 2);
+            level.setBlock(m.set(x, tc + HALL_H, z), c.rock(), 2);
             if (Math.floorMod(du, 6) == 3 && Math.floorMod(v, 6) == 3) {
-                for (int y = tc + HALL_H - 4; y < tc + HALL_H - 1; y++) {
+                for (int y = tc + HALL_H - 8; y < tc + HALL_H; y++) {
                     level.setBlock(m.set(x, y, z), dt.chain(), 2);
                 }
-                level.setBlock(m.set(x, tc + HALL_H - 5, z), c.lamp(), 2);
+                level.setBlock(m.set(x, tc + HALL_H - 9, z), c.lamp(), 2);
             }
         }
-        // the Palanaeum
-        int pu = du - HALL_LEN / 2;
-        int s = Math.max(Math.abs(pu), av);
+    }
+
+    private static BlockState steelDoor(Detail dt, Frame f, boolean lower, boolean left) {
+        BlockState b = dt.steelDoor();
+        if (b.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            b = b.setValue(BlockStateProperties.HORIZONTAL_FACING, f.inland());
+        }
+        if (b.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            b = b.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, lower ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+        }
+        if (b.hasProperty(BlockStateProperties.DOOR_HINGE)) {
+            b = b.setValue(BlockStateProperties.DOOR_HINGE, left ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT
+                    : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
+        }
+        return b;
+    }
+
+    /** The Palanaeum (canon, TWoK 7 and 33: past the Veil, behind its steel door; the library cut into the rock as an
+     *  upside-down pyramid, balcony walkways sloping down round its four walls, lifts): a square chamber, a walk round
+     *  the pit's mouth with a rail at its lip; in the pit, a walkway sloping down round the four walls, one band in per
+     *  turn (the seam where p wraps joins a band to the next one in), shelves along its back, a rail at its lip; three
+     *  lifts' chains. pu is along the chamber from its middle. */
+    private static void palanaeumColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Rock rk, Layout l,
+                                        int x, int z, int u, int v, int pu, int seabed, int base, int tc) {
+        int mtn = mountain(l, u, v), roof = Math.max(base + mtn, tc + PAL_H + 2);
+        for (int y = Math.min(seabed, tc - 1) - 1; y < roof; y++) {
+            level.setBlock(m.set(x, y, z), mtn > 0 ? rockAt(c, rk, x, y, z, base, roof, false) : c.trim(), 2);
+        }
+        int s = Math.max(Math.abs(pu), Math.abs(v));
+        if (s >= PIT + 2 && !(pu == -(PIT + 2) && Math.abs(v) <= 1)) {
+            return;                                                              // the chamber's walls, solid rock
+        }
+        if (s >= PIT + 2) {                                                      // the way in from the steel door
+            level.setBlock(m.set(x, tc - 1, z), c.trim(), 2);
+            for (int y = tc; y < tc + 4; y++) {
+                level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+            }
+            return;
+        }
+        level.setBlock(m.set(x, tc - 1, z), c.floor(), 2);
+        for (int y = tc; y < tc + PAL_H; y++) {
+            level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        level.setBlock(m.set(x, tc + PAL_H, z), c.trim(), 2);
+        if (Math.floorMod(pu, 6) == 3 && Math.floorMod(v, 6) == 3) {
+            level.setBlock(m.set(x, tc + PAL_H - 1, z), c.lamp(), 2);
+        }
+        if (s == PIT + 1) {
+            level.setBlock(m.set(x, tc, z), c.rail(), 2);                        // the rail round the pit's mouth
+            return;
+        }
         int n = 0;
         while (n < LEVELS && PIT - n * LEDGE >= s) {
             n++;
         }
-        if (n == 0 || frontWall || backWall || sideWall) {
-            if (s == (int) PIT + 1 && !(frontWall || backWall || sideWall)) {
-                // the pit walled round, a steel door in the front wall onto the walkway's top
-                boolean door = pu < 0 && (v == -2 || v == -1);
-                for (int y = tc; y < tc + 4; y++) {
-                    BlockState b = c.trim();
-                    if (door && y < tc + 2) {
-                        b = dt.steelDoor();
-                        if (b.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                            b = b.setValue(BlockStateProperties.HORIZONTAL_FACING, f.inland());
-                        }
-                        if (b.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-                            b = b.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, y == tc ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
-                        }
-                        if (b.hasProperty(BlockStateProperties.DOOR_HINGE)) {
-                            b = b.setValue(BlockStateProperties.DOOR_HINGE, v == -2
-                                    ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT
-                                    : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
-                        }
-                    } else if (y == tc + 3 && Math.floorMod(pu + v, 6) == 0) {
-                        b = c.lamp();
-                    }
-                    level.setBlock(m.set(x, y, z), b, 2);
-                }
-            }
-            return;
-        }
-        // a balcony walkway sloping down round the four walls, one band in per turn (the seam where p wraps joins a band
-        // to the next one in), shelves along its back, a rail at its lip, a lift's chain down the middle
         double p = (Math.atan2(v, pu) + Math.PI) / (2 * Math.PI);
         int ledge = tc - 2 - (int) Math.round((n - 1 + p) * LEVEL_H);
+        if (n == 0) {
+            return;
+        }
         for (int y = ledge + 1; y < tc; y++) {
             level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
         }
         level.setBlock(m.set(x, ledge, z), c.floor(), 2);
         double outer = PIT - (n - 1) * LEDGE, inner = PIT - n * LEDGE;
         boolean seam = p < 0.04 || p > 0.96;
-        if (s > outer - 1) {
+        boolean lift = pu == 0 && (v == 0 || Math.abs(v) == LIFT);
+        if (lift) {
+            for (int y = ledge + 1; y < tc + PAL_H; y++) {
+                level.setBlock(m.set(x, y, z), dt.chain(), 2);
+            }
+        } else if (s > outer - 1) {
             for (int y = ledge + 1; y <= Math.min(ledge + 3, tc - 2); y++) {
                 level.setBlock(m.set(x, y, z), y == ledge + 3 && hash(x, z, 31) < 0.15 ? c.lamp() : c.shelf(), 2);
             }
         } else if (n < LEVELS && s <= inner + 1 && !seam) {
             level.setBlock(m.set(x, ledge + 1, z), c.rail(), 2);
         }
-        if (pu == 0 && v == 0) {
-            for (int y = ledge + 1; y < tc + 4; y++) {
-                level.setBlock(m.set(x, y, z), dt.chain(), 2);
-            }
-        }
     }
 
     /** Before the Conclave's front (du from -FORE to -1): the forecourt's paving; the arch frame, three steps deep, in
      *  the terrace walls' brick, its opening widening and rising a step at a time outward, arched over the top; the
      *  facade's pilasters, one proud; buttresses at the frame's sides, sloping down outward from its top; lamps. */
-    private static void forecourtColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Terrace tr, int x, int z,
-                                        int du, int av, int seabed, int tc) {
+    private static void forecourtColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Terrace tr, int x,
+                                        int z, int du, int av, int seabed, int tc) {
         fill(level, m, x, z, seabed, tc, c.rock());
         level.setBlock(m.set(x, tc - 1, z), c.floor(), 2);
         clear(level, m, x, z, tc, tc + HALL_H + 40);
@@ -836,7 +858,13 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 }
             }
             if (k == 1 && av <= HALL_HALF && Math.floorMod(av, 4) == 0) {        // a pilaster, one proud of the facade
-                fill(level, m, x, z, tc, tc + HALL_H + 1, c.trim());
+                fill(level, m, x, z, av <= 4 ? tc + 10 : tc, tc + HALL_H + 1, c.trim());   // none across the great door
+            }
+            for (int dv : DOMES) {                                               // squat domes on the ledge above
+                double d = Math.pow((av - dv) / 2.5, 2) + Math.pow((k - 2) / 1.5, 2);
+                if (d <= 1) {
+                    fill(level, m, x, z, top, top + (d < 0.35 ? 3 : d < 0.75 ? 2 : 1), dt.dome());
+                }
             }
         } else if (av > HALL_HALF + FRAME && av <= HALL_HALF + FRAME + BUTT) {   // a buttress
             int h = top - (k - 1) * 3;

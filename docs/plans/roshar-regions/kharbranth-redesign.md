@@ -142,6 +142,41 @@ purely geometric.
 6. Mountain texture (3.6).
 7. Metrics GameTest and shots after each step; push to `claude/roshar-pass2-kharbranth` after each.
 
+## 6. Built (2026-12-17)
+All seven steps are on `claude/roshar-pass2-kharbranth` (commits 69e7c2c5 to the canon-fix commit after 73c33dfa). The
+pure plan lives in `world/KharbranthPlan.java`, and the block placement in `world/KharbranthFeature.java`. Every number
+above is in the feature's data (`layout`, `layout.harbour`, `terrace`, `rock`, `detail.shades`).
+
+Measured on the shipped layout by `KharbranthLayoutTest` (unit test, no world):
+- Houses cover **31%** of the city floor; the Ralinsa takes 10% and the stairs 12%. This is short of the 50% target:
+  alleys every 18-26 and the switchbacks leave narrow strips. Raising it means fewer alleys or houses that bend round
+  the road. Open.
+- The longest straight terrace edge (one edge, the same two heights) is **9**.
+- The Ralinsa rises at most 1 in 3 between its landings.
+- House colours (67 houses): red 23, orange 27, blue 10, yellow 7, all within 10 points of canon's weights.
+- No house matches any of its 30 nearest neighbours.
+- The daub share of wall blocks is not measured yet: it needs a world, so it belongs in the GameTest.
+
+The GameTest `kharbranthRingsWithBells` still builds a small city and counts daub, bells, shelves, lamps, piers, stairs,
+mountain and hospital. Shots: `devscripts/kharbranth_redesign_shots.txt` (8 angles plus the Conclave, the Veil and the
+Palanaeum), `kharbranth_conclave_shots.txt`, `kharbranth_palanaeum_shots.txt`.
+
+The canon check (a separate agent, 2026-12-17) led to these fixes:
+- The Conclave's front is painted white, with no gate, and has squat copper domes on the ledge above it.
+- The Palanaeum moved off the Veil's floor into its own chamber past the Veil, behind a steel double door. It now has
+  three lifts.
+- The Veil's walls are smooth stone.
+- The direct stair is no longer tagged as canon. Canon's direct route (TWoK 3) is a street that rickshaws use, and here
+  the Ralinsa plays that part.
+- The gardens are now sourced to TWoK 39.
+
+Still open from the canon check:
+- Canon puts Kharbranth on the Frostlands' west coast, on the mainland. Ours sits where the map's label is, and the
+  map draws that on an isle.
+- The steel door's carved pattern is not built.
+- The long sloping pillared hall behind the entrance is not built.
+- Rockslide scree on the east side is not built.
+
 ## Sources
 - Switchblade Gaming, Minecraft building tips: https://www.switchbladegaming.com/minecraft/building-tips/
 - Vibecraft, choosing materials: https://skills.sh/amenti-labs/vibecraft/choosing-materials
