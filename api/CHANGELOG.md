@@ -9,3 +9,5 @@ First release (0.1.0) in development. Nothing has been released yet.
 ### Added
 - History log, world clock and time layers, block and entity recorders, paradox, ages, mob variants, conditions,
   providers and worlds.
+- Graphics quality presets: a screen on the first launch (Potato to Ultra, and Recommended from the computer's
+  hardware) that sets every mod in the pack to match; Options > Quality Presets to choose again.

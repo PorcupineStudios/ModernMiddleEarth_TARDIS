@@ -60,6 +60,9 @@ session couldn't open them; the index says how to bring them in):
   roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
   `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
   player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.
+- **client/quality**: graphics quality presets for every mod in the pack (vanilla, NeoForge configs, Distant Horizons,
+  Sodium, Iris, Immersive Portals), asked on the first launch with a Recommended button from the hardware; presets and
+  detection rules are client resources (`assets/<ns>/quality/`). How: `api/docs/quality-presets.md`.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
 (`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).

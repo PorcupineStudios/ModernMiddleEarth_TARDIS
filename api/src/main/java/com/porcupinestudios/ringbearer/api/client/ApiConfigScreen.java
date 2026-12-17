@@ -21,5 +21,6 @@ public final class ApiConfigScreen {
         // the world's depth, kept for drawing over a shader pack's frame only where the sky shows (client/SkyMask)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, SkyMask::afterLevel);
+        com.porcupinestudios.ringbearer.api.client.quality.QualityClient.register(modBus, container);
     }
 }

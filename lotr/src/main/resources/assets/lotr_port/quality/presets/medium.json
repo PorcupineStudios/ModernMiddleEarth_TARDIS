@@ -1,0 +1,18 @@
+{
+  "id": "medium",
+  "settings": [
+    {
+      "target": "neoforge_config",
+      "mod": "lotr_port",
+      "values": {
+        "vfx.particles": 1.0,
+        "vfx.falls": true,
+        "vfx.mist": true,
+        "vfx.shafts": true,
+        "vfx.aurora": true,
+        "vfx.skyStorms": true,
+        "atmosphere.grading": true
+      }
+    }
+  ]
+}
