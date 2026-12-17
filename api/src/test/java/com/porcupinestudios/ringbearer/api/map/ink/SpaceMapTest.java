@@ -1,0 +1,87 @@
+package com.porcupinestudios.ringbearer.api.map.ink;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import com.porcupinestudios.ringbearer.api.client.map.MapGlobe;
+import com.porcupinestudios.ringbearer.api.client.map.MapSystem;
+import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+/** The globe camera and the orrery's sums: no game needed. */
+class SpaceMapTest {
+    @Test
+    void globePointsGoRoundTrip() {
+        GlobeCamera cam = new GlobeCamera(0.7, 0.4, 120);
+        cam.centerX = 300;
+        cam.centerY = 200;
+        for (double lon = -3; lon <= 3; lon += 0.5) {
+            for (double lat = -1.2; lat <= 1.2; lat += 0.4) {
+                double[] p = cam.project(lon, lat);
+                if (p[2] <= 0.05) {
+                    continue; // the far side has no screen point of its own
+                }
+                double[] back = cam.unproject(p[0], p[1]);
+                assertNotNull(back);
+                assertEquals(lon, back[0], 1e-6);
+                assertEquals(lat, back[1], 1e-6);
+            }
+        }
+        assertNull(cam.unproject(300 + 121, 200), "off the globe");
+    }
+
+    @Test
+    void theCameraFacesItsOwnSpotAndDragTurnsIt() {
+        GlobeCamera cam = new GlobeCamera(1.0, 0.3, 100);
+        double[] mid = cam.project(1.0, 0.3);
+        assertEquals(0, mid[0], 1e-9);
+        assertEquals(0, mid[1], 1e-9);
+        assertEquals(1, mid[2], 1e-9);
+        cam.drag(100 * 0.5, 0);
+        assertEquals(0.5, cam.lon, 1e-9, "dragging right brings the west round");
+        cam.drag(0, 1e6);
+        assertTrue(cam.lat < Math.PI / 2, "latitude stops short of the pole");
+    }
+
+    @Test
+    void aGlobeMapsBlocksToLongitudeAndLatitude() {
+        MapGlobe g = new MapGlobe(-1000, -500, 2000, 1000, Optional.empty());
+        assertEquals(0, g.lon(0), 1e-9);
+        assertEquals(0, g.lat(0), 1e-9);
+        assertEquals(Math.PI / 2, g.lat(-500), 1e-9);
+        assertEquals(-Math.PI, g.lon(-1000), 1e-9);
+        assertEquals(123, g.x(g.lon(123)), 1e-9);
+        assertEquals(-77, g.z(g.lat(-77)), 1e-9);
+    }
+
+    @Test
+    void bodiesOrbitAndMoonsFollowTheirPlanet() {
+        String json = """
+                {"name": "Test", "stars": [{"radius": 10}], "bodies": [
+                  {"id": "home", "dimension": "minecraft:overworld", "x": 100, "orbit_days": 40},
+                  {"id": "moon", "around": "home", "x": 10, "orbit_days": 4},
+                  {"id": "rock", "x": 0, "z": -50}
+                ]}""";
+        MapSystem s = MapSystem.FILE.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow()
+                .withId(ResourceLocation.fromNamespaceAndPath("test", "test"));
+        MapSystem.Body home = s.bodies().get(0);
+        MapSystem.Body moon = s.bodies().get(1);
+        MapSystem.Body rock = s.bodies().get(2);
+        double[] h0 = s.position(home, 0);
+        assertEquals(100, h0[0], 1e-9);
+        assertEquals(0, h0[1], 1e-9);
+        double[] h10 = s.position(home, 10); // a quarter round
+        assertEquals(100, Math.hypot(h10[0], h10[1]), 1e-9);
+        assertEquals(0, h10[0], 1e-9);
+        double[] m10 = s.position(moon, 10);
+        assertEquals(10, Math.hypot(m10[0] - h10[0], m10[1] - h10[1]), 1e-9);
+        assertEquals(h10[0], s.orbitCenter(moon, 10)[0], 1e-9);
+        assertEquals(-50, s.position(rock, 123)[1], 1e-9, "no orbit_days: it stays put");
+        assertTrue(s.bodyOf(net.minecraft.world.level.Level.OVERWORLD).isPresent());
+    }
+}

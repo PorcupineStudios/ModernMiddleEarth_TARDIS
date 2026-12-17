@@ -88,6 +88,17 @@ final class DevScript {
                         mc.screen.mouseReleased(x, y, 0);
                     }
                 }
+                case "drag" -> { // drag x y dx dy: a left-button drag on the open screen, in GUI pixels
+                    if (mc.screen != null) {
+                        double x = Double.parseDouble(w[1]);
+                        double y = Double.parseDouble(w[2]);
+                        double dx = Double.parseDouble(w[3]);
+                        double dy = Double.parseDouble(w[4]);
+                        mc.screen.mouseClicked(x, y, 0);
+                        mc.screen.mouseDragged(x + dx, y + dy, 0, dx, dy);
+                        mc.screen.mouseReleased(x + dx, y + dy, 0);
+                    }
+                }
                 case "key" -> {
                     if (mc.screen != null) {
                         mc.screen.keyPressed(Integer.parseInt(w[1]), 0, 0);

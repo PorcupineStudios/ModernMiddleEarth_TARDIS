@@ -18,7 +18,7 @@ there). Never add a texture without its licence and author.
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
-| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
+| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `RosharAtlas` (Roshar's and Shadesmar's painted maps, labels, plains layer and teleport on the API's ink map, `api/docs/ink-map.md`), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
@@ -65,10 +65,11 @@ there). Never add a texture without its licence and author.
   with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
   the dimension's default fluid, climbable, no collision); physical sea is obsidian. Its floor under the beads is as
   deep as the land above it was high. Build height -32 to 160.
-- **The map screen** works like the LOTR port's (`lotr/.../client/MapScreen`): framed or fullscreen, zoom in powers
-  of two, drag or WASD, labels fading by zoom, biome and block x, z under the cursor, T to teleport there (permission
+- **The map** is the API's ink map (2026-12-17, `api/docs/ink-map.md`): the painted sheet with the explored chunks
+  drawn block by block over it, framed or fullscreen, scroll to zoom, drag or WASD, labels fading by zoom, biome and
+  block x, z under the cursor, waypoints, T to teleport there (permission
   level `map_teleport_level` in the COMMON config, or creative). It loops east and west with the world, shows Roshar
-  or Shadesmar (widget), and draws this world's Shattered Plains from `PlainsOverlay`, which the server works out from
+  or Shadesmar (widget), and draws (as a layer, `client/RosharAtlas`) this world's Shattered Plains from `PlainsOverlay`, which the server works out from
   the seed at start (under a second) and sends deflated, once per world; the seed never leaves the server. Textures
   and labels: `assets/stormlight_archive/{textures/gui/map,map/labels.json}`, from `export_mod_data.py`.
 - **Creatures** are made by a tool each (`tools/chull.py`): the rig as bones and boxes (texture offsets packed by the
@@ -131,7 +132,7 @@ there). Never add a texture without its licence and author.
 Screens, headless: make a creative Roshar save (a normal world; Roshar is the start world when the LOTR port isn't in
 the run, else set the API config `worlds.startWorld`), run the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `confirmedExperimentalSettings` in its
 `level.dat`; `run/options.txt` `onboardAccessibility:false`), then
-`JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/map_shots.txt xvfb-run -a ./gradlew
+`JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/ink_map_shots.txt xvfb-run -a ./gradlew
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)

@@ -1,0 +1,47 @@
+# The ink map zoomed out past Roshar's painted map: the globe, then the Rosharan system (an orrery). Same save as
+# ink_map_shots.txt (run/saves/kholinar, GUI scale 2).
+wait 100
+/gamemode creative
+/time set 6000
+/execute in stormlight_archive:roshar positioned 40 0 30 positioned over world_surface run tp @s ~ ~ ~
+wait 300
+map
+wait 40
+scroll -1
+scroll -1
+scroll -1
+scroll -1
+scroll -1
+wait 20
+shot space_globe_near
+scroll -1
+scroll -1
+scroll -1
+wait 30
+mouse 330 200
+wait 10
+shot space_globe
+drag 400 225 -120 40
+wait 20
+shot space_globe_turned
+scroll -1
+scroll -1
+wait 30
+mouse 5 5
+wait 10
+shot space_system
+# Roshar on /time set 6000 (day 0.25): about (504, 263) in GUI pixels at 1600x900, GUI scale 2
+click 504 263
+wait 20
+shot space_entered
+scroll -1
+scroll -1
+wait 20
+scroll 1
+scroll 1
+scroll 1
+wait 20
+shot space_system_zoomed
+key 256
+wait 10
+quit

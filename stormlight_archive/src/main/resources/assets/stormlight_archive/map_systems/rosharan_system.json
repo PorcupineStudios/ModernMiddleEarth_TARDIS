@@ -1,0 +1,14 @@
+{
+  "name": "map.stormlight_archive.system.rosharan",
+  "stars": [
+    {"name": "The sun", "radius": 900, "color": "#fff0c0"}
+  ],
+  "bodies": [
+    {"id": "ashyn", "name": "Ashyn", "x": 4200, "radius": 260, "color": "#c9a46a", "orbit_days": 120, "phase": 140},
+    {"id": "roshar", "dimension": "stormlight_archive:roshar", "x": 8000, "radius": 340, "orbit_days": 500, "phase": 20},
+    {"id": "salas", "name": "Salas", "around": "roshar", "x": 900, "radius": 60, "color": "#c9a0d8", "orbit_days": 6, "phase": 30},
+    {"id": "nomon", "name": "Nomon", "around": "roshar", "x": 1250, "radius": 80, "color": "#e6eef6", "orbit_days": 9, "phase": 150},
+    {"id": "mishim", "name": "Mishim", "around": "roshar", "x": 1600, "radius": 55, "color": "#8ac28a", "orbit_days": 13, "phase": 260},
+    {"id": "braize", "name": "Braize", "x": 12500, "radius": 240, "color": "#8a5a4a", "orbit_days": 900, "phase": 250}
+  ]
+}
