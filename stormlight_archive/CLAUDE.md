@@ -21,8 +21,9 @@ there). Never add a texture without its licence and author.
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `MapScreen` (the map: opened by the shared map key, M, from the API; T teleports), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
-| `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, shelter; numbers `data/stormlight_archive/stormlight/highstorms.json`) |
-| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's |
+| `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `ShelterTests`: the storm shadow map |
+| `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top (`stormlight_archive.mixins.json`) |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
 
@@ -81,9 +82,11 @@ there). Never add a texture without its licence and author.
   3 hours of storm, 2 of riddens. `Highstorms`: a dropped sphere (`diamond_mark`, component
   `stormlight_archive:stormlight` = the tick its light runs out) under open sky in the storm is infused for
   `sphere_hold_days`; players out in it are struck by the wall (a shove west and up),
-  pushed west in gusts and battered, as much as they are exposed (`exposure`: rays east at feet, body and head and one
-  slanting up, `lee_blocks` long; a two-high wall east is a lee, a roof open to the east isn't; no open sky within
-  reach east, nothing comes); crouching braces; elytra can't fly in it. Debris (`entity/StormDebris`, drawn as items:
+  pushed west in gusts and battered, as much as they are exposed (`exposure`, from the storm shadow map,
+  `weather/shelter/StormShelter`, plan `docs/plans/highstorm-shelter.md`: each column's lee line, swept from the east,
+  k 0.25 so four blocks of lee per block of height, wind wrapping round thin pillars, basins sheltered when deep enough
+  for their width; under cover, rays east find open doorways; more push higher up; `/stormlight lee [show|rebuild]`);
+  crouching braces; elytra can't fly in it. Debris (`entity/StormDebris`, drawn as items:
   sticks, crem, cobblestone, rockbuds; damage type `storm_debris`, a projectile) flies in from the east, at the exposed
   and past the sheltered, breaking `#storm_breakable` panes and torches. Aim: ~20-30 s unarmoured at the wall kills
   (Aaron); plan `docs/plans/highstorm-gameplay.md`. `client/HighstormSky`: the wall coming, towering sheets of

@@ -1,5 +1,6 @@
 package com.porcupinestudios.stormlight.command;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.porcupinestudios.stormlight.SAConfig;
 import com.porcupinestudios.stormlight.world.Realms;
@@ -8,13 +9,16 @@ import com.porcupinestudios.stormlight.world.ShadesmarMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import com.porcupinestudios.stormlight.weather.shelter.StormShelter;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * {@code /stormlight realm}: cross between Roshar and Shadesmar at the matching place (until perpendicularities and
- * Oathgates exist). {@code /stormlight where}: the map position and biome under you.
+ * Oathgates exist). {@code /stormlight where}: the map position and biome under you. {@code /stormlight lee [show|rebuild]}:
+ * the storm shadow map where you stand.
  */
 public final class StormlightCommand {
     private StormlightCommand() {
@@ -25,7 +29,16 @@ public final class StormlightCommand {
                 .then(Commands.literal("realm")
                         .requires(s -> s.hasPermission(SAConfig.REALM_COMMAND_LEVEL.get()))
                         .executes(StormlightCommand::realm))
-                .then(Commands.literal("where").executes(StormlightCommand::where)));
+                .then(Commands.literal("where").executes(StormlightCommand::where))
+                .then(Commands.literal("lee").executes(StormlightCommand::lee)
+                        .then(Commands.literal("show").requires(s -> s.hasPermission(2))
+                                .executes(c -> showLee(c, 12))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 48))
+                                        .executes(c -> showLee(c, IntegerArgumentType.getInteger(c, "radius")))))
+                        .then(Commands.literal("rebuild").requires(s -> s.hasPermission(2))
+                                .executes(c -> rebuildLee(c, 4))
+                                .then(Commands.argument("chunks", IntegerArgumentType.integer(0, 16))
+                                        .executes(c -> rebuildLee(c, IntegerArgumentType.getInteger(c, "chunks")))))));
     }
 
     private static int realm(CommandContext<CommandSourceStack> ctx) {
@@ -38,6 +51,51 @@ public final class StormlightCommand {
             return 0;
         }
         return 1;
+    }
+
+    /** {@code /stormlight lee}: the storm shadow map where you stand (weather/shelter/StormShelter). */
+    private static int lee(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack src = ctx.getSource();
+        int x = Mth.floor(src.getPosition().x);
+        int z = Mth.floor(src.getPosition().z);
+        double lee = StormShelter.lee(src.getLevel(), x, z);
+        double top = StormShelter.top(src.getLevel(), x, z);
+        String exposure = src.getEntity() == null ? "-" : String.format("%.2f", StormShelter.exposure(src.getLevel(), src.getEntity()));
+        String text = String.format("Lee line %.2f · top %.0f · you at %.1f · exposure %s", lee, top, src.getPosition().y, exposure);
+        src.sendSuccess(() -> Component.literal(text), false);
+        src.sendSuccess(() -> Component.literal(StormShelter.stats(src.getLevel())), false);
+        return 1;
+    }
+
+    /** {@code /stormlight lee show [radius]}: the lee line drawn with particles where it stands above the ground. */
+    private static int showLee(CommandContext<CommandSourceStack> ctx, int radius) {
+        CommandSourceStack src = ctx.getSource();
+        ServerLevel level = src.getLevel();
+        int x0 = Mth.floor(src.getPosition().x);
+        int z0 = Mth.floor(src.getPosition().z);
+        int shown = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double lee = StormShelter.lee(level, x0 + dx, z0 + dz);
+                double top = StormShelter.top(level, x0 + dx, z0 + dz);
+                if (lee > top + 0.05) {
+                    level.sendParticles(src.getPlayer(), net.minecraft.core.particles.ParticleTypes.END_ROD, true,
+                            x0 + dx + 0.5, lee, z0 + dz + 0.5, 1, 0, 0, 0, 0);
+                    shown++;
+                }
+            }
+        }
+        int n = shown;
+        src.sendSuccess(() -> Component.literal(n + " columns in a lee"), false);
+        return n;
+    }
+
+    /** {@code /stormlight lee rebuild [chunks]}: reads the map again from the blocks round you. */
+    private static int rebuildLee(CommandContext<CommandSourceStack> ctx, int chunks) {
+        CommandSourceStack src = ctx.getSource();
+        int n = StormShelter.rebuild(src.getLevel(), Mth.floor(src.getPosition().x), Mth.floor(src.getPosition().z), chunks);
+        src.sendSuccess(() -> Component.literal("Rebuilt the storm shadow map over " + n + " chunks"), true);
+        return n;
     }
 
     private static int where(CommandContext<CommandSourceStack> ctx) {

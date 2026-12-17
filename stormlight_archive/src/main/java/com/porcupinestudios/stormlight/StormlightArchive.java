@@ -42,6 +42,7 @@ public final class StormlightArchive {
         com.porcupinestudios.stormlight.world.Realms.register(modBus);
         com.porcupinestudios.stormlight.weather.RosharWeather.register(); // the shared weather model, highstorms
         com.porcupinestudios.stormlight.weather.Highstorms.register(modBus); // spheres charging, shelter
+        com.porcupinestudios.stormlight.weather.shelter.StormShelter.register(); // the storm shadow map
     }
 
     public static ResourceLocation id(String path) {

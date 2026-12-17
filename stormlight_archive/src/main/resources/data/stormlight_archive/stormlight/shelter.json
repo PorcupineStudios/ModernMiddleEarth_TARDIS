@@ -1,0 +1,19 @@
+{
+  "_comment": "The storm shadow map (weather/shelter/StormShelter; design docs/plans/highstorm-shelter.md). The storm blows from the east; each column's lee line is where its shadow lies, and a point below it is sheltered. Every number is a placeholder to tune against the world (Aaron 2026-12-16).",
+  "k": 0.25,
+  "_k": "How far the lee line drops for each block west: 0.25 = four blocks of lee per block of height.",
+  "wrap": 1,
+  "_wrap": "The wind wraps round thin things: the lee carried from further east stands at most this far above its sideways neighbours, so a lone pillar's lee fades in a few blocks and a wide wall keeps its own.",
+  "skim_ratio": 0.1,
+  "_skim_ratio": "Between two rims the wind skims over: a hollow this deep for its width is sheltered (0.1: rims about 10 high for a 100-wide crater, 30 for 300).",
+  "full_depth": 1.0,
+  "_full_depth": "How far under the lee line the middle of a body must be for full shelter (crouching lowers it).",
+  "doorway_blocks": 6,
+  "_doorway_blocks": "Under cover, how far east a creature looks for an opening: an east doorway lets the storm in.",
+  "height_blocks": 32,
+  "height_max": 1.5,
+  "_height": "Above the lee line the wind grows by 1 for every height_blocks, up to height_max times.",
+  "scan_limit": 96,
+  "chunks_per_tick": 64,
+  "audit_columns_per_second": 1
+}

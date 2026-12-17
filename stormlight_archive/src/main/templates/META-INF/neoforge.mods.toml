@@ -30,3 +30,7 @@ type = "required"
 versionRange = "[0.1.0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# The storm shadow map (weather/shelter/StormShelter): block changes that move a column's top.
+[[mixins]]
+config = "stormlight_archive.mixins.json"

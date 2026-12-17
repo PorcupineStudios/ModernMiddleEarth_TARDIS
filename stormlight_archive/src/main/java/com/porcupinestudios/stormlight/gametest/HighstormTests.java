@@ -162,10 +162,10 @@ public final class HighstormTests {
 
     /**
      * Shelter is about the east (docs/plans/highstorm-gameplay.md): open ground is fully exposed; a wall two blocks
-     * high to the east is a lee; the same wall to the west is no help; a roof with its east side open still lets the
+     * high and five wide to the east is a lee (a lone pillar isn't: the wind wraps round it); the same wall to the west is no help; a roof with its east side open still lets the
      * storm in; under rock with no open sky within reach east, nothing comes.
      */
-    @GameTest(template = "empty", skyAccess = true)
+    @GameTest(template = "empty", skyAccess = true, batch = "shelter_east")
     public static void shelterIsAboutTheEast(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -173,12 +173,16 @@ public final class HighstormTests {
         player.moveTo(helper.absoluteVec(at.getCenter()).add(0, -0.5, 0));
         double open = Highstorms.exposure(level, player);
         helper.assertTrue(open > 0.99, "open ground isn't fully exposed: " + open);
-        helper.setBlock(at.east(2), Blocks.STONE);
-        helper.setBlock(at.above().east(2), Blocks.STONE);
+        for (int dz = -2; dz <= 2; dz++) {
+            helper.setBlock(at.east(2).south(dz), Blocks.STONE);
+            helper.setBlock(at.above().east(2).south(dz), Blocks.STONE);
+        }
         helper.assertTrue(!Highstorms.exposed(level, player), "a wall east of the player doesn't shelter: "
                 + Highstorms.exposure(level, player));
-        helper.setBlock(at.east(2), Blocks.AIR);
-        helper.setBlock(at.above().east(2), Blocks.AIR);
+        for (int dz = -2; dz <= 2; dz++) {
+            helper.setBlock(at.east(2).south(dz), Blocks.AIR);
+            helper.setBlock(at.above().east(2).south(dz), Blocks.AIR);
+        }
         helper.setBlock(at.west(2), Blocks.STONE);
         helper.setBlock(at.above().west(2), Blocks.STONE);
         helper.assertTrue(Highstorms.exposure(level, player) > 0.99, "a wall on the lee side shelters");

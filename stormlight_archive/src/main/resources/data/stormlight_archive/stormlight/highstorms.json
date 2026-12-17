@@ -5,7 +5,6 @@
   "exposed_intensity": 0.35,
   "push": 0.04,
   "wall_push": 0.12,
-  "lee_blocks": 4,
   "wall_damage": 1.0,
   "wall_damage_ticks": 22,
   "storm_damage": 1.0,

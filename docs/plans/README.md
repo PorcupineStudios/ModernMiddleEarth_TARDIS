@@ -34,6 +34,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Large creature navigation (shared, in `api`): size profiles, clearance grid and height field, steering, crushing, climbing, flight, for chasmfiends, dragons, stone giants and ents (2026-12-05) | `docs/plans/large-creature-navigation.md` |
 | Stormlight Archive (a sixth mod): Roshar as a looping globe, stone ground with stonegrass and crem, Shadesmar as a cartogram of attention, highstorms, flora and fauna, perpendicularities; phase 1 (the world) built 2026-12-04 in `stormlight_archive/` | `docs/plans/stormlight-archive.md` |
 | Highstorms in play (2026-12-10, proposal): what the inside of a highstorm is like from the books, and how shelter, push, damage, crem laying, Stormlight refilling and plants and animals should work in Minecraft, with questions for Aaron | `docs/plans/highstorm-gameplay.md` |
+| Highstorm shelter (2026-12-17): the storm shadow map, one lee-line height per column swept from the east, kept up to date on block changes; shelter, basins, doorways, and the agreed rules for destruction, crem and the Everstorm. Map and player exposure built | `docs/plans/highstorm-shelter.md` |
 | Which world is which (2026-12-08, proposal): Middle-earth, Roshar and the vanilla Overworld as fixed dimensions with a start-world setting, instead of world types that replace the Overworld | `docs/plans/world-structure.md` |
 
 ## Tickets
