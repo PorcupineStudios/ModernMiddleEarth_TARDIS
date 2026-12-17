@@ -6,7 +6,8 @@
   "mixins": [
     "HorseInventoryAccess",
     "HorseInventoryMenuMixin",
-    "WheelMountSteeringMixin"
+    "WheelMountSteeringMixin",
+    "SableSailWindMixin"
   ],
   "injectors": {
     "defaultRequire": 1

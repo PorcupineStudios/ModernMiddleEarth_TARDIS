@@ -37,6 +37,8 @@ public final class MiddleEarthWeather {
     public static void register() {
         Weathers.register(new WeatherWorld(LotrDimensions.MIDDLE_EARTH, SETTINGS, "lotr_port_weather", "Middle-earth",
                 MiddleEarthWeather::map, LotrConfig.WEATHER_SIMULATED::get));
+        // the severity thresholds (rain, snow, storms, hail) are Middle-earth's, on the server and the client
+        com.porcupinestudios.ringbearer.api.weather.Severity.settings = MiddleEarthWeather::settings;
         WeatherSim.calendar = new WeatherSim.Calendar() {
             @Override
             public double years(long dayTime) {

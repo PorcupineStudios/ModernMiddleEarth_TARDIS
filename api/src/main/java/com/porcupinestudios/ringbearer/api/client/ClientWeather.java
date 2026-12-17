@@ -18,6 +18,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 @EventBusSubscriber(modid = RingBearerApi.MOD_ID, value = Dist.CLIENT)
 public final class ClientWeather {
+    /** Run after each client weather tick, for a mod's rain and storm effects (the LOTR port's RainFx). */
+    public static Runnable afterTick = () -> { };
+
     private static WeatherNet.Local target;
     private static long heard = Long.MIN_VALUE;
     private static float rain;
@@ -120,5 +123,6 @@ public final class ClientWeather {
         windV += (target.windV() - windV) * 0.02f;
         level.setRainLevel(rain);
         level.setThunderLevel(thunder);
+        afterTick.run();
     }
 }

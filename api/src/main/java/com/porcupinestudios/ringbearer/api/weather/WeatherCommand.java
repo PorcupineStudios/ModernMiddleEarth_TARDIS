@@ -37,6 +37,8 @@ public final class WeatherCommand {
                             Weathers.sim(level).snapshot().storms().size())), false);
                     return 1;
                 })
+                // the forecast where you stand, from an ensemble of runs (weather/Forecast)
+                .then(Commands.literal("forecast").executes(ctx -> Weathers.forecast(ctx.getSource())))
                 .then(Commands.literal("storm").requires(src -> src.hasPermission(2))
                         .then(Commands.argument("depth", DoubleArgumentType.doubleArg(2, 40))
                                 .executes(ctx -> storm(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "depth"), 0, 0))
