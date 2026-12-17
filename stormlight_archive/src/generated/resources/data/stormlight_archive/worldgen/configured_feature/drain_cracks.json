@@ -1,0 +1,8 @@
+{
+  "type": "stormlight_archive:drain_crack",
+  "config": {
+    "min_length": 6,
+    "max_length": 16,
+    "max_depth": 2
+  }
+}

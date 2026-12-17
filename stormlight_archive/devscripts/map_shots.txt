@@ -1,0 +1,62 @@
+# The map screen on the Shattered Plains: framed, zoomed in, the teleport key, fullscreen zoomed out, Shadesmar.
+# xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/map_shots.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/tp @s 10259 260 11763
+wait 160
+shot world_plains
+map
+wait 30
+shot map_framed
+scroll 1
+wait 10
+scroll 1
+wait 10
+mouse 820 300
+wait 5
+shot map_zoomed
+key 84
+wait 160
+shot after_teleport
+/stormlight where
+wait 20
+map
+wait 30
+click 55 41
+wait 5
+scroll -1
+wait 5
+scroll -1
+wait 5
+scroll -1
+wait 5
+scroll -1
+wait 10
+mouse 640 500
+wait 5
+shot map_fullscreen_world
+click 387 11
+wait 10
+scroll 1
+wait 5
+scroll 1
+wait 5
+scroll 1
+wait 10
+shot map_shadesmar
+key 256
+wait 5
+# M in Shadesmar opens Shadesmar's map; in the Nether (no map fits, no LOTR here) it says there is none
+/stormlight realm
+wait 120
+map
+wait 30
+shot map_in_shadesmar
+key 256
+wait 5
+/execute in minecraft:the_nether run tp @s 0 120 0
+wait 80
+map
+wait 10
+shot map_in_nether
+quit

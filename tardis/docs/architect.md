@@ -32,3 +32,10 @@ Read when: the Architect screen, grid placement of rooms, corridor tiles, moving
 - Screenshots: `TARDIS_RB_ARCHITECT_PREVIEW=1` runs `client/ArchitectPreview` (adds library, closet, hangar, moves
   the library out west on new tiles, shots `architect_*.png` in `run/screenshots`); start it like
   `docs/headless-client.md`. Tests: `gametest/ArchitectTests`, grid checks in `ShellTests`.
+
+## Door walls (2026-12-10)
+Kayla: "rooms don't show which faces have doors and hallways try to connect to rooms even dead-ending into walls".
+A room's door faces come from `doors` in its room file, else shells get all four and templates are detected (an
+opening at y 1-2 behind the lane; library and workshop are N/S only), turned with the room (`Rooms.doors`). Grid
+plans, the Architect's join check (server and screen), ports and auto-placing only connect through a door face. The
+screen draws an amber notch on each door face (`RoomView.doors`, bits 0 N 1 E 2 S 3 W in the room's own turn).

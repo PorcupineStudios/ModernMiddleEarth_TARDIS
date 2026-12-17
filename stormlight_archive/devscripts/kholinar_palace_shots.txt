@@ -1,0 +1,16 @@
+# Kholinar: the palace, the Sunwalk and the Oathgate platform close up.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 0 220 -100
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 700
+/execute positioned 5 100 -45 positioned over world_surface run tp @s ~ ~45 ~ 180 35
+wait 300
+shot pass2_kholinar_palace
+/execute positioned 60 100 -100 positioned over world_surface run tp @s ~ ~20 ~ 90 25
+wait 200
+shot pass2_kholinar_oathgate
+quit

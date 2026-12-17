@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "stormlight_archive:prickletac_stem",
+    "stormlight_archive:hingetree_foot",
+    "stormlight_archive:gnarlroot_log",
+    "stormlight_archive:frondtree_log",
+    "stormlight_archive:markel_log",
+    "stormlight_archive:mastwood_log",
+    "stormlight_archive:stormbent_log",
+    "stormlight_archive:hunchwood_log",
+    "stormlight_archive:stumpweight_log",
+    "stormlight_archive:scalespray_log",
+    "stormlight_archive:dendrolith_log",
+    "stormlight_archive:breachtree_log",
+    "stormlight_archive:dropdead_log",
+    "stormlight_archive:valaplume_log",
+    "stormlight_archive:lakefruit_log",
+    "stormlight_archive:hingetree_log",
+    "stormlight_archive:sinkwood_log",
+    "stormlight_archive:jella_log"
+  ]
+}

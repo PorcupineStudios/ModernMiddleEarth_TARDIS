@@ -1,0 +1,19 @@
+# Stonegrass pulling in: stand in a clump, step back, watch it stay down and rise (a Shattered Plains shalebark plateau).
+# xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/stonegrass_shots.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720
+wait 100
+/gamerule doDaylightCycle false
+/time set 3000
+/execute in stormlight_archive:roshar run tp @s 10163.5 133 12015.5 0 35
+wait 200
+shot g1_rest
+/tp @s 10164.5 133 12022.5 0 35
+wait 40
+/tp @s 10163.5 133 12015.5 0 35
+wait 2
+shot g2_just_left
+wait 50
+shot g3_still_down
+wait 80
+shot g4_back_up
+quit

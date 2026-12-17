@@ -1,0 +1,36 @@
+{
+  "type": "stormlight_archive:akinah",
+  "config": {
+    "x": -75885,
+    "z": -96,
+    "radius": 72,
+    "ring_step": 16,
+    "spike_radius": 96,
+    "spikes": 40,
+    "spike_height": 13,
+    "rock": {
+      "Name": "minecraft:deepslate"
+    },
+    "ruin": {
+      "Name": "minecraft:cracked_deepslate_bricks"
+    },
+    "crem": {
+      "Name": "stormlight_archive:crem"
+    },
+    "crem_layer": {
+      "Name": "stormlight_archive:crem_layer",
+      "Properties": {
+        "layers": "2"
+      }
+    },
+    "spike": {
+      "Name": "minecraft:polished_basalt",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "dais": {
+      "Name": "minecraft:polished_deepslate"
+    }
+  }
+}

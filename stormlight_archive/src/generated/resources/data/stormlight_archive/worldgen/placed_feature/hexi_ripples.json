@@ -1,0 +1,9 @@
+{
+  "feature": "stormlight_archive:hexi_ripples",
+  "placement": [
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    }
+  ]
+}

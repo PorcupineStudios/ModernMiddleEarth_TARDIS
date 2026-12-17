@@ -1,0 +1,22 @@
+# Azimir (docs/plans/roshar-regions/makabak.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -46899 220 15232
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 900
+/execute positioned -46820 100 15330 positioned over world_surface run tp @s ~ ~60 ~ 140 25
+wait 400
+shot pass2_azimir
+/execute positioned -46930 100 15270 positioned over world_surface run tp @s ~ ~30 ~ 200 25
+wait 300
+shot pass2_azimir_palace
+/tp @s -46924 139 15240 270 -8
+wait 300
+shot pass2_azimir_market
+/execute positioned -46830 100 15250 positioned over world_surface run tp @s ~ ~3 ~ 80 5
+wait 300
+shot pass2_azimir_street
+quit

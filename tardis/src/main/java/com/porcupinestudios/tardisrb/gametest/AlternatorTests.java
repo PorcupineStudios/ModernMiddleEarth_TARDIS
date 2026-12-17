@@ -29,7 +29,12 @@ public final class AlternatorTests {
                 helper.fail("no alternator block entity");
                 return;
             }
-            helper.assertTrue(be.drop() == 2, "the alternator sees the box " + be.drop() + " blocks down");
+            int expect = 1; // the box's top (its height is the exterior's own; The Cyberman Mod's is three)
+            while (helper.getLevel().getBlockState(at.below(expect)).isAir()) {
+                expect++;
+            }
+            helper.assertTrue(be.drop() == expect, "the alternator sees the box " + be.drop() + " blocks down, not "
+                    + expect);
             helper.assertTrue(t.charge() == before, "it charged without turning");
             helper.succeed();
         });

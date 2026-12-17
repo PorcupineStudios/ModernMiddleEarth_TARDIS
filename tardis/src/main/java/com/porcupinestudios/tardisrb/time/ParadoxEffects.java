@@ -163,18 +163,7 @@ public final class ParadoxEffects {
 
     /** Players aboard the TARDIS of a past's crew (in its interior). */
     private static List<ServerPlayer> crewAboard(MinecraftServer server, String id) {
-        List<ServerPlayer> out = new ArrayList<>();
-        Optional<ServerLevel> interior = Interiors.level(server);
-        Optional<TardisRecord> tardis = tardisOf(server, id);
-        if (interior.isPresent() && tardis.isPresent()) {
-            for (ServerPlayer p : interior.get().players()) {
-                if (Interiors.at(interior.get(), p.blockPosition()).filter(r -> r.id().equals(tardis.get().id()))
-                        .isPresent()) {
-                    out.add(p);
-                }
-            }
-        }
-        return out;
+        return tardisOf(server, id).map(t -> Interiors.aboard(server, t)).orElse(List.of());
     }
 
     private static Optional<TardisRecord> tardisOf(MinecraftServer server, String pastId) {

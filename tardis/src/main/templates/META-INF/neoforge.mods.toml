@@ -52,6 +52,15 @@ versionRange = "[2.0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# The Cyberman Mod: required; its TARDIS is our exterior, door, interior dimension and flight, and its jar carries the
+# Immersive Portals build we use (docs/plans/cyberman-addon.md).
+[[dependencies.${mod_id}]]
+modId = "cybermanmod"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Six-direction gravity: Gravity Changer's mixins, ported (gravity/gc, see its NOTICE).
 [[mixins]]
 config = "tardis_rb.mixins.json"
@@ -63,6 +72,10 @@ config = "tardis_rb.time.mixins.json"
 # Fast space flight loads no chunks through Immersive Portals either (compat/immportals).
 [[mixins]]
 config = "tardis_rb.immportals.mixins.json"
+
+# The Cyberman Mod's interior door drawn in a closed doorway (compat/cyberman/client/DoorSurround); client only.
+[[mixins]]
+config = "tardis_rb.cyberman.mixins.json"
 
 # Sable vs Immersive Portals collision (compat/sable); applies only when Sable is loaded.
 [[mixins]]

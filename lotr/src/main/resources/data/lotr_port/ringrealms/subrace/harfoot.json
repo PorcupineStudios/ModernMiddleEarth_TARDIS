@@ -11,5 +11,17 @@
     "Tolman",
     "Bell"
   ],
-  "home_faction": "lotr_port:hobbit"
+  "home_faction": "lotr_port:hobbit",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 704,
+      "z": -320
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": -1728,
+      "z": 1216
+    }
+  ]
 }

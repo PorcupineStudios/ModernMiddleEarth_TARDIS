@@ -1,0 +1,28 @@
+{
+  "type": "stormlight_archive:herdaz_ruin",
+  "config": {
+    "wall": {
+      "Name": "minecraft:polished_granite"
+    },
+    "rubble": {
+      "Name": "minecraft:cobblestone"
+    },
+    "overgrowth": [
+      {
+        "Name": "minecraft:moss_carpet"
+      },
+      {
+        "Name": "minecraft:moss_carpet"
+      },
+      {
+        "Name": "stormlight_archive:lavis_polyp",
+        "Properties": {
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+# The Skybreakers' stronghold and the obsidian ruins (docs/plans/roshar-regions/purelake.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -36812 200 2880
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 1500
+/weather clear
+wait 900
+/execute positioned -36772 100 2950 positioned over world_surface run tp @s ~ ~32 ~ 150 25
+wait 400
+shot pass2_skybreaker_compound
+/execute positioned -36807 100 2985 positioned over world_surface run tp @s ~ ~4 ~ 180 -4
+wait 300
+shot pass2_skybreaker_pier
+/execute in stormlight_archive:roshar run tp @s -38344 120 4984
+wait 700
+/execute positioned -38344 100 4984 positioned over world_surface run place feature stormlight_archive:obsidian_ruins ~ ~ ~
+wait 100
+/execute positioned -38330 100 4998 positioned over world_surface run tp @s ~ ~8 ~ 135 25
+wait 300
+shot pass2_obsidian_ruins
+quit

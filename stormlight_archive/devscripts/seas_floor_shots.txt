@@ -1,0 +1,14 @@
+# The shallow sea floor from just under the surface (docs/plans/roshar-regions/seas.md).
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear 99999
+/effect give @s minecraft:night_vision 999 0 true
+/effect give @s minecraft:water_breathing 999 0 true
+/tp @s -16589 200 -13312
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~-2 ~ 120 30
+wait 400
+shot shallow_sea
+quit

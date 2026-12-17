@@ -1,0 +1,27 @@
+{
+  "type": "stormlight_archive:reshi_village",
+  "config": {
+    "post": {
+      "Name": "stormlight_archive:frondtree_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "floor": {
+      "Name": "minecraft:jungle_planks"
+    },
+    "thatch": {
+      "Name": "minecraft:dried_kelp_block"
+    },
+    "rope": {
+      "Name": "minecraft:chain",
+      "Properties": {
+        "axis": "y",
+        "waterlogged": "false"
+      }
+    },
+    "min_huts": 3,
+    "max_huts": 5,
+    "radius": 12
+  }
+}

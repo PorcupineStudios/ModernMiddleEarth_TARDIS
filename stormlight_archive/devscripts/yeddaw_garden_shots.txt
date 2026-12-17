@@ -1,0 +1,19 @@
+# Yeddaw's wall-top gardens and bridges (docs/plans/roshar-regions/makabak.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -49395 200 15584
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 700
+/execute positioned -49395 200 15650 positioned over world_surface run tp @s ~ ~22 ~ 180 50
+wait 300
+shot pass2_yeddaw_gardens
+/execute positioned -49450 200 15584 positioned over world_surface run tp @s ~ ~22 ~ -90 50
+wait 300
+shot pass2_yeddaw_gardens_2
+/execute positioned -49395 200 15520 positioned over world_surface run tp @s ~ ~22 ~ 0 50
+wait 300
+shot pass2_yeddaw_gardens_3
+quit

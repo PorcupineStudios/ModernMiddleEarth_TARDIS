@@ -474,6 +474,10 @@ public final class RRNet {
                 if (id == null || !Defs.RESEARCH.entries().containsKey(id)) {
                     return "No such research.";
                 }
+                if (player.isCreative()) {
+                    // creative: no points, items or prestige; the project and what it needs are done at once
+                    return com.porcupinestudios.ringrealms.sim.Research.finishNow(player.serverLevel(), colony, id);
+                }
                 if (colony.research.queue.contains(id)) {
                     com.porcupinestudios.ringrealms.sim.Research.unqueue(colony, id);
                     return null;
@@ -504,6 +508,21 @@ public final class RRNet {
                 com.porcupinestudios.ringrealms.sim.Society.verdict(level, colony, k, parts[1].equals("guilty"), null,
                         level.getServer().overworld().getGameTime(), Defs.settings());
                 return null;
+            }
+            case "welcome", "reject" -> {
+                // arg: the applicant's id; welcome lets them in now, reject turns them away
+                java.util.UUID id;
+                try {
+                    id = java.util.UUID.fromString(p.arg());
+                } catch (IllegalArgumentException e) {
+                    return "No such newcomer.";
+                }
+                ServerLevel level = player.server.getLevel(colony.charter.dimension());
+                if (level == null) {
+                    return "The colony's world isn't loaded.";
+                }
+                return com.porcupinestudios.ringrealms.sim.ColonySim.decide(level, colony, id,
+                        p.action().equals("welcome"));
             }
             case "free" -> {
                 java.util.UUID id;

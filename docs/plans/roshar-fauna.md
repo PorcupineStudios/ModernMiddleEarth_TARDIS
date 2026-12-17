@@ -1,0 +1,99 @@
+# Roshar fauna, detail pass: axehounds, chasmfiends, skyeels
+
+Aaron, 2026-12-16: "a detail oriented fauna pass. Focus on detailed models with high quality animations and rigs. And
+a complex AI behavior." Branch `claude/roshar-fauna` (off `claude/roshar-pass2-windblades`).
+
+## How they are built
+- **Rigs, not GeckoLib.** The pack has no GeckoLib, and the API already has a procedural rig (`api/docs/rigs.md`):
+  two-bone IK legs planted on the real ground, the body tilting over them, damped-spring chains, idle and walking
+  sways, keyframed actions with cues, flinches, part hitboxes, sitting and hiding as blocks. That beats keyframed
+  walk cycles for big legged creatures on Roshar's broken ground, so all three are rigs. Added to the API for them:
+  - `RigHost.rigTilt`: extra body pitch and roll from the mob (a skyeel nosing into a dive and banking).
+  - Braced legs (`Leg.brace`, `Gait.brace`, `brace_rise`, `brace_lift`): a leg plants on a wall beside the body when
+    one is in reach; a chasmfiend in a narrow chasm holds itself up between the walls. `Gait.climb_tilt`: pitched up
+    past it (climbing a wall), every leg reaches ahead for the wall instead.
+  - `RigHost.rigAutoHide` and `RigDriver.setHidden`: hiding on cue (the chasmfiend's chrysalis).
+  - Hide `palette` (a cell's 4th number picks a block): the chrysalis sits on a foot of crem.
+  - `RigRenderer.draw(..., glow, ...)`: a glow layer drawn full-bright (the chasmfiend's green eyes).
+- **Models**: `stormlight_archive/tools/fauna.py` builds each rig from bones placed by their real rest position and
+  facing; limbs run from joint to joint so IK lines up. Skins are painted per box face by role (carapace plate,
+  scaled hide, joint, claw, fin membrane, eye...), muted palettes. Axehounds and skyeels use 32 model pixels a block
+  (rig scale 0.5), twice a vanilla mob's skin density; the chasmfiend 8 a block (scale 2). No licensed mesh fits a box
+  rig, so the models are our own, from the canon descriptions. Preview: `build/fauna-preview/`.
+- **Numbers**: attributes in `creature/<name>.json` (startup), behaviour in `fauna/<name>.json` (reloads).
+
+## Axehound
+Canon (paraphrased from the Stormlight wiki): domesticated arthropods with dog-like traits; angular head, two
+sensitive antennae, ear holes; six legs, running on four with the front two claws pulled in close to the body; a
+scaly hide where carapace and skin fuse, smooth and more pliable than shell, barely shelled; up to a man's waist; lean
+and sleek; intelligent, kept as pets, hunting and guard animals; trumpeting calls; wild ones larger,
+hunting in clusters; they don't hold ground well and break into roving packs; tiny gemhearts.
+Ours: four IK legs at a diagonal trot, the front claws folded like a mantis' and lashing out in a bite; springy
+antennae and tail; trumpet, sniff, shake, eat, whine actions; lies down (the seat). A lean body with a tucked waist;
+the shell is thin, flush and close to the hide's colour (canon: barely shelled). Coat variants: umber, slate, rust,
+sand. Drops lean meat (mutton stands in) and, rarely, a tiny gemheart. Guesses: the tail; the coat colours. (The wiki
+also says large ones weigh near a ton; that clashes with "waist-high and lean", so we don't size from it.)
+- Wild packs: a leader (the biggest), members keep near it; roving; when hungry the leader trumpets and the pack
+  hunts `#axehound_prey`, members circling to flank before they close; they eat at the kill. When half the pack is
+  lost, or the leader, the rest break and scatter, then regroup under a new leader.
+- Taming: feed `#axehound_food` (a pup takes it more readily than a wild adult). Tame: follow, sit, defend the owner,
+  attack what the owner attacks; shift+use with an empty hand sets a guard post: it patrols there and trumpets an alarm
+  (the intruder glows briefly) at any monster coming near, then fights it.
+- Highstorms: it feels one coming long before people see it (`storm_sense_ticks`): restless, whining; then it goes to
+  the best lee it can find (the same exposure rays as players) and lies down until the storm has passed; a tame one
+  stays by its owner if the owner is sheltered.
+
+## Chasmfiend
+Canon: a greatshell of the Shattered Plains' chasms, up to fifty feet; long and narrow like a crayfish, a flattened
+tail; carapace of dark violet ink; fourteen trunk-like legs, four horse-sized foreclaws in broad shoulders, a dozen
+smaller legs by the mouth that hold its food; a twisted arrowhead face, uniform green eyes, barbed mandibles, deep
+overlapping trumpeting; holds itself up on the chasm walls; eats carrion though built as a predator; climbs to a
+wide plateau and pupates in a chrysalis like a huge oblong rockbud stuck down with something like crem, waiting for a
+highstorm, very vulnerable then; schools of small glowing arrow-like spren round it; silver smoke-like spren leave its
+body when it dies; violet ichor smelling of mould; a great emerald gemheart; gutted with a blade through the roof of its mouth; a
+chrysalis about 15 ft high.
+Ours: about 24 blocks nose to tail fan at scale 1 (adults 0.8 to 1.3); canon's "fifty feet" may mean height, which we
+read as length (a guess); the chrysalis is 5 blocks high; 7 pairs of IK legs (the middle five pairs brace on walls in reach), 4
+foreclaws, 6 pairs of feeding claws, 2 pairs of barbed mandibles, a twisted brow, green eyes with a faint sheen (the sheen is ours); actions trumpet,
+slam, sweep, bite, feed, topple, hunker; 12 hitboxes (head, mouth x2.5, shell, back, abdomen, tail, claws, four leg
+groups).
+- Prowls the chasm floors; eats carrion (things that died in the chasms) and stops to feed on meat thrown before it,
+  ignoring all but the nearest while it feeds; attacks what comes close: claw slam ahead, sweep to the side, bite at
+  the head; trumpets when it starts a fight.
+- Legs: damage to the leg hitboxes adds up; past a threshold it topples onto its belly for a few seconds, head low,
+  and can't strike (Adolin's cuts); while it is down, hits to the mouth do triple damage (the killing blow through
+  the mouth's roof). On death its violet ichor bursts out and silver smokespren rise.
+- Pupation: a grown one, with a highstorm due, finds a climb near a wide plateau, climbs the wall, walks in and
+  pupates (the rig hides as a chrysalis of blocks); armour drops; after the storm passes it emerges larger and goes
+  back down. Killed in the chrysalis it still gives its gemheart. Guess: what comes out (canon never lets one finish).
+- Spawns by its own rule (rare, out of sight on chasm floors of the Plains, one in a wide area), not by the biome lists.
+- Highstorms: in the chasms it hunkers down, braced, until the storm (and the flood) passes.
+
+## Skyeel
+Canon: eel-like amphibious fliers of Roshar's coasts, 4 to 5 feet long (some 7), a fin pattern on sides and top; fly
+on lighter-than-air gas in pouches under the wings, let it out to dive; take fish just under the surface, crabs and
+rats on docks, in a rolling pounce; curl up to eat; then wriggle to a hole or hollow to refill the pouches (an hour or
+two); clumsy on land; unafraid of people; trailed by tiny darting blue spren (sailors call them luckspren; the same
+spren as round chasmfiends).
+Ours: about 4.5 to 7 ft (rig scale 0.6 to 1.0); a 9-segment body swimming through the air (a travelling wave of sways), two-bone rippling wings with pouches
+under them; actions dive (pouches emptied and drawn up), pounce, curl, chew, call; body pitch and roll from its flight.
+- Soars over coasts and water; dives on `#skyeel_prey` and fish lying about (`#skyeel_prey_items`), venting its gas;
+  rolling pounce; curls to eat; grounded, it wriggles to the nearest hollow and curls there until its pouches fill
+  (`refill_ticks`, about an in-game hour), then lifts off. Not afraid of players.
+- Highstorms: before one it comes down into a hollow out of the wind and stays curled till it passes (ours).
+- Luckspren swarm round one in flight; only a few stay with it on the ground.
+- Spawns over the coasts; the Purelake and Makabak are our guess (canon names no inland waters), at a lower weight.
+
+## Canon review (separate agents, 2026-12-16)
+Applied: axehound plates and bulk cut back, waist tucked, muzzle shortened, loot (meat, rare tiny gemhearts); skyeels
+no longer axehound prey; chasmfiend chrysalis lowered to canon's height, eye glow dimmed and marked as ours, ichor on
+death, the mouth kill on a toppled fiend; skyeels resized to canon (they were all 7 ft or more), denser luckspren.
+Left for later: a sitting pose for a tame axehound (sits on its haunches; ours lies down), play (fetch) and pit
+fighting, a small quick breed against a big heavy one; the chasmfiend holding a carcass in its feeding legs and biting
+it through; strikes on the chrysalis killing the pupa; plateau-run events; spawn weight near docks for skyeels.
+
+## Not built yet
+- Axehound breeds (Selay; a small quick breed like Scrak), riding or harness; whistles and commands beyond sit and
+  guard; sitting on the haunches; fetch; fighting pits.
+- Chasmfiend hunts with bridge crews and bait on plateaus as events; the Parshendi side; ecology of over-hunting.
+- Skyeel nests and young; docks with crabs and rats (no such mobs yet).

@@ -117,6 +117,17 @@ def pip(x, z, colour="brass_light", s=0.6):
     return box((x - s / 2, B, z - s / 2), (x + s / 2, B + 0.25, z + s / 2), colour)
 
 
+def half_moon(cz, r, y0, y1, colour, step=0.8):
+    """A half disc of radius r round (0, cz), towards -z, in strips step deep: boxes side by side, none overlapping."""
+    out, z = [], 0.0
+    while z < r - 1e-6:
+        d = min(step, r - z)
+        hw = round(math.sqrt(max(0.0, r * r - (z + d / 2) ** 2)), 2)
+        out.append(box((-hw, y0, cz - z - d), (hw, y1, cz - z), colour))
+        z += d
+    return out
+
+
 def ring(r, w, y0, y1, colour, n=8):
     """A flat ring of n bars (a polygon outline) of radius r and width w, lying on the panel."""
     side = 2 * r * math.tan(math.pi / n) + 0.1
@@ -280,8 +291,8 @@ for r in range(4):
 (kind("gauge", "Gauge", "A half-moon pressure gauge set into the slope, its needle sweeping across it to show one "
       "value (charge, rooms).")
  .part("base", (0, 0, 0),
-       *[box((-0.9, B, -5.8), (0.9, B + 1.2, 0.6), "brass", ("y", a, (0, 0, 0.6))) for a in range(-90, 91, 15)],
-       *[box((-0.7, B, -4.9), (0.7, B + 1.3, 0.4), "cream", ("y", a, (0, 0, 0.4))) for a in range(-75, 76, 15)],
+       # the half-moon in stepped strips, not a fan of turned slabs (those overlapped and flickered, 2026-12-10)
+       *half_moon(0.6, 6.4, B, B + 1.2, "brass"), *half_moon(0.4, 5.3, B + 1.2, B + 1.3, "cream"),
        box((-5.6, B, 0.0), (5.6, B + 1.2, 1.4), "brass_dark"),
        *[box((-0.15, B + 1.3, -4.7), (0.15, B + 1.4, -3.9), "red" if a > 50 else "black", ("y", a, (0, 0, 0.4)))
          for a in range(-90, 91, 30)])
@@ -325,3 +336,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import zfight  # no clipping faces in anything written (2026-12-10)
+    zfight.fix_all()

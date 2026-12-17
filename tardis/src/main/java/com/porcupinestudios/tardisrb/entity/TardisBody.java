@@ -42,6 +42,9 @@ public class TardisBody extends Entity implements qouteall.imm_ptl.core.api.ImmP
             EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> THRUSTERS = SynchedEntityData.defineId(TardisBody.class,
             EntityDataSerializers.BOOLEAN);
+    /** What another mod's exterior draws the box as (compat/cyberman: their exterior model id); empty: our box. */
+    private static final EntityDataAccessor<String> SHELL = SynchedEntityData.defineId(TardisBody.class,
+            EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(TardisBody.class,
             EntityDataSerializers.INT);
     /** The doors: 0 shut, 1 open, 2 swinging shut (Aaron 2026-11-09: the doors open while it is an entity too). */
@@ -89,6 +92,7 @@ public class TardisBody extends Entity implements qouteall.imm_ptl.core.api.ImmP
         builder.define(TARDIS, Optional.empty());
         builder.define(THRUSTERS, false);
         builder.define(LOOK, 0);
+        builder.define(SHELL, "");
         builder.define(DOORS, (byte) 0);
         builder.define(LANE_X, Float.NaN);
         builder.define(LANE_Y, Float.NaN);
@@ -115,6 +119,10 @@ public class TardisBody extends Entity implements qouteall.imm_ptl.core.api.ImmP
     }
 
     /** Which exterior look (texture) it is drawn with, as the block's {@code look}. */
+    public String shell() {
+        return entityData.get(SHELL);
+    }
+
     public int look() {
         return entityData.get(LOOK);
     }
@@ -223,6 +231,11 @@ public class TardisBody extends Entity implements qouteall.imm_ptl.core.api.ImmP
         }
         if (!level().isClientSide && tickCount % 20 == 0) {
             FreeFlight.track(this);
+        }
+        if (!level().isClientSide && (tickCount == 1 || tickCount % 20 == 0)) {
+            tardis().flatMap(id -> com.porcupinestudios.tardisrb.core.TardisManager.get(getServer()).get(id))
+                    .flatMap(t -> com.porcupinestudios.tardisrb.block.Exteriors.look(getServer(), t))
+                    .filter(s -> !s.equals(shell())).ifPresent(s -> entityData.set(SHELL, s));
         }
         if (!level().isClientSide && crashing() && tickCount % 10 == 0) {
             shock(new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()), 0.05); // crackling

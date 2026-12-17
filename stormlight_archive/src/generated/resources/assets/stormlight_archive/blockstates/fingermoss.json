@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "drawn=false": {
+      "model": "stormlight_archive:block/fingermoss"
+    },
+    "drawn=true": {
+      "model": "stormlight_archive:block/fingermoss_drawn"
+    }
+  }
+}

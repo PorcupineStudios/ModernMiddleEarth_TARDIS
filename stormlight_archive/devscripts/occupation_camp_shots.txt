@@ -1,0 +1,18 @@
+# An occupiers' camp in Herdaz (docs/plans/roshar-regions/herdaz.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -8648 200 -4408
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 700
+/execute positioned -8648 100 -4408 positioned over world_surface run place feature stormlight_archive:occupation_camps ~ ~ ~
+wait 100
+/execute positioned -8676 100 -4382 positioned over world_surface run tp @s ~ ~20 ~ 225 30
+wait 300
+shot pass2_occupation_camp
+/execute positioned -8668 100 -4406 positioned over world_surface run tp @s ~ ~3 ~ 270 5
+wait 200
+shot pass2_occupation_camp_lane
+quit

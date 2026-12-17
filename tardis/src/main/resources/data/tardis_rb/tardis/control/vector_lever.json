@@ -1,0 +1,10 @@
+{
+  "kind": "lever",
+  "actions": {
+    "handle": "role_vector"
+  },
+  "requirements": {
+    "type": "tardis_rb:research",
+    "research": "tardis_rb:dematerialised_flight"
+  }
+}

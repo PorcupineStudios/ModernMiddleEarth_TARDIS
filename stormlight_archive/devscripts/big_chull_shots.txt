@@ -1,0 +1,50 @@
+# Small and large chulls side by side, on rough ground: the plain model and the rig.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 1000
+/tp @s 40 200 40
+wait 40
+/execute at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 15
+wait 30
+/kill @e[type=!player]
+/execute at @s positioned ~-3 ~ ~8 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[160f,0f],NoAI:1b}
+/execute at @s positioned ~5 ~ ~13 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[200f,0f],NoAI:1b,Tags:["big"],attributes:[{id:"minecraft:generic.scale",base:2.0d}]}
+wait 60
+shot big_front
+clack
+wait 4
+shot big_clack
+wait 30
+/execute at @s positioned ~14 ~ ~10 positioned over motion_blocking run tp @s ~ ~2 ~ 90 15
+wait 30
+shot big_side
+/execute as @e[type=stormlight_archive:chull] run data merge entity @s {NoAI:0b}
+/give @s stormlight_archive:rockbud 16
+/execute at @s positioned ~-10 ~ ~-6 positioned over motion_blocking run tp @s ~ ~1 ~ 30 12
+wait 10
+shot big_walk_01
+wait 2
+shot big_walk_02
+wait 2
+shot big_walk_03
+wait 2
+shot big_walk_04
+wait 2
+shot big_walk_05
+wait 2
+shot big_walk_06
+wait 2
+shot big_walk_07
+wait 2
+shot big_walk_08
+wait 2
+shot big_walk_09
+wait 2
+shot big_walk_10
+wait 2
+shot big_walk_11
+wait 2
+shot big_walk_12
+quit

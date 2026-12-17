@@ -1,0 +1,22 @@
+{
+  "display_name": "Capaldi Console Room",
+  "template": {
+    "type": "tardis_rb:structure",
+    "location": "tardis_rb:interior/console_room_capaldi"
+  },
+  "door": {
+    "block": "cybermanmod:tardis_interior_door",
+    "position": [
+      15,
+      4,
+      23
+    ],
+    "facing": "north"
+  },
+  "player_spawn": [
+    15.5,
+    4.03,
+    21.5
+  ],
+  "player_yaw": 180
+}

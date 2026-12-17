@@ -1,0 +1,3288 @@
+"""Write the Stormlight Archive mod's data from the map generators' output.
+
+    python3 export_mod_data.py <globe_dir> <shadesmar_dir> <mod_folder>
+
+globe_dir     output of roshar_globe_gen.py (roshar_biomes.png, roshar_height.png, roshar_globe.json)
+shadesmar_dir output of shadesmar_warp.py (shadesmar_biomes_warped.png, shadesmar_warp.bin)
+mod_folder    stormlight_archive/ in the repo; everything goes into src/generated/resources/
+
+Writes the bundled map (data/stormlight_archive/map/), biomes, noise settings, dimension types, dimensions, the world
+type, block models, generated 16x16 textures and en_us names. Tuning lives in the tables below and in the map JSON;
+re-run after changing them. Ground mixes (bare stone / crem / stonegrass) are the field guide's design targets.
+"""
+import json
+import fnmatch, re, math, os, shutil, sys
+from statistics import NormalDist
+import numpy as np
+from PIL import Image
+
+GD, SD, MOD = sys.argv[1:4]
+NS = "stormlight_archive"
+RES = os.path.join(MOD, "src", "generated", "resources")
+DATA = os.path.join(RES, "data", NS)
+ASSETS = os.path.join(RES, "assets", NS)
+meta = json.load(open(os.path.join(GD, "roshar_globe.json")))
+
+BLOCKS_PER_PIXEL = 64
+SEA = 63
+HV = 24
+# Rivers (world/RosharRivers.java), carved for boats: each river is flat reaches of still water, a rock weir between
+# two reaches (a lock site) where the land climbs more than max_cut above the water. Blocks unless noted.
+RIVERS = {"_comment": "Channel: width from roshar_rivers.json x width_scale, depth = width x depth_per_width within "
+                      "depth; under-water side ramps of up to side_ramp; a shore shelf one block above the water; then "
+                      "valley sides rising valley_slope blocks out per block up (at most max_valley wide) to the land. "
+                      "Reaches: the water stays level upstream until the banks stand max_cut above it, then a weir "
+                      "weir_length long lifts it to step_cut below the banks; weirs at least min_reach apart. "
+                      "levee: how far from the channel banks are raised to the water where the land is lower. "
+                      "A weir's crest lies a block under the upper water across the river and weir_overhang past each "
+                      "bank (the gorge below it is as much wider), so the whole river falls over it to the reach below (feature stormlight_archive:river_spill). weir_fade: below a weir the valley floor "
+                      "eases down to the lower reach over this many blocks per block of fall (a gorge below the fall, "
+                      "not one wall across the valley).",
+          "file": "roshar_rivers.json", "width_scale": 1.0, "depth_per_width": 0.2, "depth": [4, 10],
+          "side_ramp": 4, "shore": 2, "valley_slope": 2.0, "max_valley": 64, "max_cut": 24, "step_cut": 4,
+          "weir_length": 16, "min_reach": 48, "levee": 10, "weir_overhang": 4, "weir_fade": 4,
+          "sides": {"_comment": "Valley sides vary so no two slopes match (Aaron 2026-12-09: too uniform looked unnatural). "
+                                "Along each river and separately on each bank, over about length blocks: steepness "
+                                "scales valley_slope (low = steeper), shape is the profile's power (under 1 bows out, "
+                                "over 1 bows in), a bench_share of the banks get a ledge part way up. The slope's foot "
+                                "wanders up to wiggle blocks (noise wiggle_scale blocks across) and the slope is lumpy "
+                                "by up to bump blocks.",
+                    "steepness": [0.35, 1.9], "shape": [0.55, 1.8], "length": 220, "bench_share": 0.3,
+                    "wiggle": 7, "wiggle_scale": 30, "bump": 5}}
+
+def write(path, obj, compact=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, **({"separators": (",", ":")} if compact else {"indent": 2}))
+        f.write("\n")
+
+def title(s):
+    return " ".join(w if w in ("of", "the") else w.capitalize() for w in s.replace("/", " ").split("_"))
+
+# ------------------------------------------------------------------ ground palettes (the field guide)
+# biome: (rock, stonegrass share, crem share, special). Stonegrass is a tuft that grows on the ground (rock or crem), so
+# its share sets how thick the tufts grow (a feature per biome), not a surface block.
+#   special: soil = grass and dirt (Shinovar only); snow = snow over rock; sand = sand tops; ice = packed ice and snow;
+#            sea = sand and gravel floor; obsidian / beads = Shadesmar
+GROUND = {
+    "shinovar": ("stone", 0, 0, "soil"), "misted_mountains": ("stone", 0, 0.05, "snow"),
+    "misted_foothills": ("andesite", 0.3, 0.15, None), "steen_coast": ("diorite", 0.3, 0.05, None),
+    "iri_plains": ("smooth_sandstone", 0.45, 0.2, None), "rira_woods": ("stone", 0.3, 0.3, None),
+    "babatharnam_jungle": ("stone", 0.45, 0.2, None), "makabak_plains": ("sandstone", 0.2, 0.25, None),
+    "azir_scrubland": (f"{NS}:azish_stone", 0.1, 0.3, None), "emul_rocklands": (f"{NS}:redrock", 0.05, 0.15, None),
+    "marat_steppe": ("tuff", 0.5, 0.15, None), "purelake_shores": (f"{NS}:lakebed_stone", 0.25, 0.45, None),
+    "reshi_coast": ("sandstone", 0.4, 0.25, "sand"), "central_highlands": ("andesite", 0.35, 0.2, None),
+    "hexi_highlands": ("stone", 0, 0.1, None), "urithiru_peaks": ("calcite", 0, 0, "snow"),
+    "urithiru_foothills": ("stone", 0.05, 0.05, None), "jah_keved": ("andesite", 0.4, 0.25, None),
+    "horneater_peaks": (f"{NS}:horneater_slate", 0.05, 0, "snow"),
+    "horneater_foothills": ("tuff", 0.2, 0.1, None),
+    "northern_highlands": ("tuff", 0.2, 0.2, None), "kharbranth_cliffs": ("andesite", 0.1, 0.1, None),
+    "herdaz_crags": ("granite", 0.4, 0.1, None), "alethkar": ("stone", 0.3, 0.2, None),
+    "unclaimed_hills": ("tuff", 0.2, 0.2, None), "shattered_plains": (f"{NS}:hardened_crem", 0.02, 0.35, None),
+    "storm_barrens": ("smooth_basalt", 0, 0.04, None), "natanatan": ("tuff", 0.1, 0.2, None),
+    "frostlands": (f"{NS}:frostland_shale", 0.03, 0.2, None), "thaylen_highlands": ("andesite", 0.15, 0.25, None),
+    "thaylen_peaks": (f"{NS}:thaylen_marble", 0, 0, "snow"), "reshi_isles": (f"{NS}:greatshell_carapace", 0.35, 0.3, None),
+    "aimia": ("deepslate", 0.05, 0.2, None), "uncharted_isles": ("stone", 0.3, 0.1, None),
+    "ocean": ("stone", 0, 0, "sea"), "shallow_sea": ("stone", 0, 0, "sea"),
+    # the Purelake's bed: pale rock, gravel furrows, silt of fresh crem (docs/plans/roshar-regions/purelake.md)
+    "purelake": (f"{NS}:lakebed_stone", 0, 0.08, "lakebed"),
+    "pack_ice": ("stone", 0, 0, "sea"), "polar_ice_sheet": ("packed_ice", 0, 0, "ice"),
+    # the Shattered Plains (placed by world/ShatteredPlains.java, not painted on the map)
+    "shattered_plains_chasm": ("tuff", 0, 0, "chasm"),
+    "shattered_plains_rockbud_fields": (f"{NS}:hardened_crem", 0.05, 0.3, None),
+    "shattered_plains_crem_crust": (f"{NS}:hardened_crem", 0, 0.5, None),
+    "shattered_plains_shalebark": (f"{NS}:hardened_crem", 0.02, 0.3, None),
+    "shattered_plains_stormseat": ("stone", 0.02, 0.3, None),
+}
+PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
+          "shattered_plains_crem_crust", "shattered_plains_shalebark", "shattered_plains_stormseat"]
+# the plains' palette (muted to match Nick van Kleef's painting, 2026-12-08). The plains are crem through and through, and
+# crem lightens as it dries, like mud to dirt: fresh crem (darkest) in hollows, dried crem in patches, hardened crem
+# (pale and nearly rock) everywhere else. Grey-lavender sky and haze, murky storm pools, crem strata in the chasm walls.
+PLAINS_DRY_CREM = f"{NS}:dried_crem"       # the plains' "crem share" (the chasms keep fresh crem: storms rewet them)
+PLAINS_PATCH = {"shattered_plains": (f"{NS}:crem", 0.12), "shattered_plains_rockbud_fields": (f"{NS}:crem", 0.1),
+                "shattered_plains_crem_crust": (f"{NS}:crem", 0.2), "shattered_plains_shalebark": (f"{NS}:crem", 0.1)}
+PLAINS_SKY, PLAINS_FOG = (164, 172, 188), (180, 174, 176)
+PLAINS_WATER, PLAINS_WATER_FOG = (94, 132, 134), (20, 40, 42)
+# the grass tint: what stonegrass (and vanilla plants) take. Sage on the plateaus, alive but muted beside the crem;
+# deeper and greener in the chasms, where the storm water lies
+PLAINS_GRASS, PLAINS_CHASM_GRASS = (150, 162, 108), (104, 140, 84)
+# chasm wall strata, bottom to top, repeating: (block, thickness in blocks)
+PLAINS_STRATA = [(f"{NS}:hardened_crem", 4), (f"{NS}:dried_crem", 2), (f"{NS}:hardened_crem", 3), ("light_gray_terracotta", 1),
+                 (f"{NS}:hardened_crem", 3), (f"{NS}:dried_crem", 1), (f"{NS}:crem", 1), (f"{NS}:hardened_crem", 4),
+                 ("tuff", 1), (f"{NS}:dried_crem", 2), (f"{NS}:hardened_crem", 2), ("light_gray_terracotta", 2)]
+PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_rockbud_fields": (128, 110, 86),
+                  "shattered_plains_crem_crust": (150, 124, 92), "shattered_plains_shalebark": (116, 100, 96),
+                  "shattered_plains_stormseat": (132, 126, 120)}
+# hills: blocks of relief from the noise (the biome's "roughness" in the globe generator, scaled)
+ROUGH = {b: 0 for b in GROUND}
+ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 12, "thaylen_peaks": 10,
+              "misted_foothills": 8, "horneater_foothills": 8, "urithiru_foothills": 8, "emul_rocklands": 8,
+              "herdaz_crags": 9, "hexi_highlands": 7, "kharbranth_cliffs": 8, "northern_highlands": 7,
+              "storm_barrens": 7, "unclaimed_hills": 7, "thaylen_highlands": 7, "central_highlands": 6,
+              "jah_keved": 5, "alethkar": 4, "rira_woods": 5, "azir_scrubland": 5, "frostlands": 4, "aimia": 6,
+              "natanatan": 5, "uncharted_isles": 6, "steen_coast": 4, "shinovar": 4, "iri_plains": 3,
+              "makabak_plains": 3, "marat_steppe": 2, "babatharnam_jungle": 3, "reshi_coast": 2, "reshi_isles": 3,
+              "purelake_shores": 1, "shattered_plains": 1, "polar_ice_sheet": 1})
+# climate per biome: (temperature, downfall)
+CLIMATE = {"frostlands": (0.1, 0.3), "polar_ice_sheet": (-0.5, 0.4), "pack_ice": (-0.2, 0.4),
+           "misted_mountains": (0.0, 0.5), "urithiru_peaks": (-0.3, 0.4), "urithiru_foothills": (0.2, 0.3),
+           "horneater_peaks": (0.35, 0.8),     # warm enough that its lakes never freeze (canon: warm peaks)
+           "thaylen_peaks": (0.0, 0.5), "kharbranth_cliffs": (0.15, 0.5), "thaylen_highlands": (0.2, 0.6), "shinovar": (0.7, 0.7),
+           "babatharnam_jungle": (0.95, 0.9), "reshi_isles": (0.95, 0.9), "reshi_coast": (0.9, 0.8),
+           "azir_scrubland": (1.2, 0.2), "emul_rocklands": (1.3, 0.1), "makabak_plains": (1.0, 0.3),
+           "purelake": (0.9, 0.6), "purelake_shores": (0.9, 0.6)}
+
+def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
+    """Per-biome surface rules: floor block chosen by two noises (stonegrass share, crem share), rock beneath."""
+    rules = []
+    norm = NormalDist(0, 0.33)            # the surface noises are roughly normal round 0
+    for biome, (rock, g, c, special) in ground.items():
+        crem_here = PLAINS_DRY_CREM if biome in PLAINS and special != "chasm" else crem_block
+        rock_state = {"Name": f"minecraft:{rock}"} if ":" not in rock else {"Name": rock}
+        floor_seq = []
+        under = {"type": "minecraft:block", "result_state": rock_state}
+        if special == "soil":
+            floor_seq = [{"type": "minecraft:block", "result_state": {"Name": "minecraft:grass_block", "Properties": {"snowy": "false"}}}]
+            under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:dirt"}}
+        elif special == "snow":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": 150}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:snow_block"}}}]
+        elif special == "sand":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:not", "invert": {"type": "minecraft:y_above", "anchor": {"absolute": SEA + 3}, "surface_depth_multiplier": 0, "add_stone_depth": False}},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}}]
+        elif special == "ice":
+            floor_seq = [{"type": "minecraft:block", "result_state": {"Name": "minecraft:snow_block"}}]
+            under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:packed_ice"}}
+        elif special == "chasm":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": round(norm.inv_cdf(0.62), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:moss_block"}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary", "min_threshold": round(norm.inv_cdf(0.5), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch", "min_threshold": round(norm.inv_cdf(0.8), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:packed_mud"}}},
+                         {"type": "minecraft:block", "result_state": {"Name": "minecraft:mud"}}]
+            under = {"type": "minecraft:block", "result_state": {"Name": crem_block}}
+        elif special == "lakebed":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch", "min_threshold": round(norm.inv_cdf(0.82), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}},
+                         {"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary", "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_block}}},
+                         {"type": "minecraft:block", "result_state": rock_state}]
+        elif special == "sea":
+            floor_seq = [{"type": "minecraft:condition", "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": 0.0, "max_threshold": 1e9},
+                          "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}},
+                         {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}]
+            under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:sandstone"}}
+        if special not in ("soil", "ice", "sea", "chasm", "lakebed"):
+            if biome in PLAINS_PATCH:
+                patch_rock, share = PLAINS_PATCH[biome]
+                floor_seq.append({"type": "minecraft:condition",
+                                  "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch",
+                                              "min_threshold": round(norm.inv_cdf(1 - share), 3), "max_threshold": 1e9},
+                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": patch_rock if ":" in patch_rock else f"minecraft:{patch_rock}"}}})
+            if c > 0:
+                floor_seq.append({"type": "minecraft:condition",
+                                  "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface_secondary",
+                                              "min_threshold": round(norm.inv_cdf(1 - c), 3), "max_threshold": 1e9},
+                                  "then_run": {"type": "minecraft:block", "result_state": {"Name": crem_here}}})
+            floor_seq.append({"type": "minecraft:block", "result_state": rock_state})
+        rules.append({"type": "minecraft:condition",
+                      "if_true": {"type": "minecraft:biome", "biome_is": [f"{stone_ns}{biome}"]},
+                      "then_run": {"type": "minecraft:sequence", "sequence": [
+                          {"type": "minecraft:condition",
+                           "if_true": {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False,
+                                       "secondary_depth_range": 0, "surface_type": "floor"},
+                           "then_run": {"type": "minecraft:sequence", "sequence": floor_seq}},
+                          {"type": "minecraft:condition",
+                           "if_true": {"type": "minecraft:stone_depth", "offset": 3, "add_surface_depth": True,
+                                       "secondary_depth_range": 0, "surface_type": "floor"},
+                           "then_run": under}]}})
+    return rules
+
+def plains_strata(bottom, top):
+    """The plains' rock below the surface: flat strata (PLAINS_STRATA, repeating) from bottom to top, as y conditions."""
+    bands, y, i = [], bottom, 0
+    while y < top:
+        block, thick = PLAINS_STRATA[i % len(PLAINS_STRATA)]
+        bands.append((y, block if ":" in block else f"minecraft:{block}"))
+        y += thick; i += 1
+    def tree(lo, hi):          # a binary search on y, so each block checks ~8 conditions, not ~200
+        if hi - lo == 1:
+            return {"type": "minecraft:block", "result_state": {"Name": bands[lo][1]}}
+        mid = (lo + hi) // 2
+        return {"type": "minecraft:sequence", "sequence": [
+            {"type": "minecraft:condition",
+             "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": bands[mid][0]}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+             "then_run": tree(mid, hi)}, tree(lo, mid)]}
+    return tree(0, len(bands))
+
+def bedrock(min_y):
+    return {"type": "minecraft:condition",
+            "if_true": {"type": "minecraft:vertical_gradient", "random_name": "minecraft:bedrock_floor",
+                        "true_at_and_below": {"above_bottom": 0}, "false_at_and_above": {"above_bottom": 5}},
+            "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:bedrock"}}}
+
+def router(realm, min_y, top, density=None):
+    terrain = {"type": "minecraft:flat_cache", "argument": {"type": f"{NS}:map_terrain", "realm": realm}}
+    # density = (surface - y) / 8: positive is solid. Linear in y, so every column crosses zero once: no floating rock.
+    final = {"type": "minecraft:interpolated", "argument": {"type": "minecraft:mul", "argument1": 0.125, "argument2": {
+        "type": "minecraft:add", "argument1": terrain,
+        "argument2": {"type": "minecraft:y_clamped_gradient", "from_y": min_y, "to_y": top,
+                      "from_value": -min_y, "to_value": -top}}}}
+    zero = 0.0
+    # the 2D estimate stays for the preliminary surface; the final rock can be a full 3D function
+    # (on Roshar, plains_support then takes away any rock the Shattered Plains' chasms leave hanging loose)
+    full = final if density is None else {"type": "minecraft:min",
+                                          "argument1": {"type": "minecraft:interpolated", "argument": {"type": density}},
+                                          "argument2": {"type": f"{NS}:plains_support"}}
+    return {"barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero,
+            "temperature": zero, "vegetation": zero, "continents": zero, "erosion": zero, "depth": zero,
+            "ridges": zero, "initial_density_without_jaggedness": final, "final_density": full,
+            "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero}
+
+# creatures that spawn by biome: (entity, weight, min, max); chulls graze the eastern rocklands
+CHULL = (f"{NS}:chull", 6, 1, 3)
+CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "natanatan",
+                                  "marat_steppe", "iri_plains", "shattered_plains", "shattered_plains_rockbud_fields",
+                                  "shattered_plains_crem_crust", "shattered_plains_shalebark")}
+
+# Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
+YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
+# Sesemalex Dar's middle, from its map label (1734.3, 1742.7 px), on the Azir-Emul border
+# Vedenar's middle, from its map label (2286.8, 1696.8 px), on Jah Keved's south coast
+VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
+# Akinah: the map has no small northern Aimian isle, so it sits near the northern shore of the main island
+# Kholinar sits at world 0, 0 (the map's origin); its windblades' bands also line its scooped districts
+KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
+            "fin_length": 150, "bowls": 4, "bowl_depth": 5}
+# Thaylen City: on the coast north of its map label (2314.0, 1882.9 px; the map puts the label inland), on the east
+# shore of the bay round (2318, 1844 px): the docks reach into the bay at the north-west, the Royal Ward's north edge
+# looks over the sea, and the city backs onto the rising ground south and east
+THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
+# Azimir's middle, from its map label (1786.4, 1685.0 px), in the Azir scrubland
+AZIMIR = (round((1786.4 - 2519.2) * 64), round((1685.0 - 1447.0) * 64))
+# Kasitor: on the shore of the bay north-west of its map label (1674.3, 1269.8 px; the label sits inland)
+KASITOR = (round((1660 - 2519.2) * 64), round((1265 - 1447) * 64))
+# The ten Monasteries of Truth (Shinovar), one per Herald. Canon places (Coppermind, via search; canon-checked
+# 2026-12-16): the Windrunners' in the north on the mountains' leeward slopes south of Ayabiza; the Bondsmiths' a natural
+# rock formation in the northern highlands, half a day east of Ayabiza; the Lightweavers' in the west (by the western
+# mountains, not on our map yet); the Dustbringers' and Skybreakers' in the east at the Misted Mountains' foot; the
+# Willshapers' in the south by the coast near Koring, a fortress and watchtower against raiders; the Stonewards' on a
+# cliff in the south, nearest Clearmount; the Elsecallers' in Mokdown (south is our inference). Truthwatchers' and
+# Edgedancers' are guesses. (order, kind, px, pz, gem colour of the order for the floor mural)
+SHIN_MONASTERIES = [
+    ("windrunner", "hall", 1589, 1319, "light_blue"), ("bondsmith", "rock", 1596, 1320, "yellow"),
+    ("lightweaver", "ravine", 1500, 1455, "magenta"), ("truthwatcher", "hall", 1589, 1373, "green"),
+    ("dustbringer", "pond", 1616, 1397, "red"), ("skybreaker", "broken", 1611, 1438, "gray"),
+    ("edgedancer", "hall", 1597, 1477, "light_gray"), ("stoneward", "hall", 1582, 1514, "orange"),
+    ("willshaper", "watch", 1460, 1600, "purple"), ("elsecaller", "city", 1529, 1620, "cyan"),
+]
+# Urithiru, at the map's label (1969.5, 1678.2 px)
+URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
+# The Skybreakers' stronghold on the Purelake's northern edge, in Marabethia (pixel 1944, 1492, its gate near the water)
+SKYBREAKER_COMPOUND = (int((1944 - 2519.2) * 64), int((1492 - 1447) * 64))
+# where the remains of the Purelake's legendary obsidian fortress lie scattered (our guess: near the lake's middle)
+PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
+# Rossen Dar, Marat's port on the Southern Depths near the Tukari border (no map label: our place, on Marat's south
+# coast towards its western end, pixel 1866, 1843)
+ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
+KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
+AKINAH = (-75885, -96)
+SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
+# cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
+# fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
+CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_chasm": 16, "shattered_plains_crem_crust": 12,
+                    "natanatan": 10, "babatharnam_jungle": 10, "reshi_isles": 8, "reshi_coast": 8}
+CREMLING_NONE = ("shinovar", "pack_ice", "polar_ice_sheet", "ocean", "shallow_sea")
+def cremlings(b):
+    return None if b in CREMLING_NONE else [(f"{NS}:cremling", CREMLING_WEIGHTS.get(b, 6), 2, 5)]
+
+def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
+               features=None, creatures=None, water_creatures=None, ambient=None):
+    to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
+    eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
+           "water_fog_color": to_int(water_fog),
+           "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
+    if grass:
+        eff["grass_color"] = to_int(grass); eff["foliage_color"] = to_int(grass)
+    return {"has_precipitation": precip, "temperature": temp, "downfall": down, "effects": eff,
+            "spawners": {**({"creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                         for t, w, a, b in creatures]} if creatures else {}),
+                         **({"ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                         for t, w, a, b in ambient]} if ambient else {}),
+                         **({"water_ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                               for t, w, a, b in water_creatures]} if water_creatures else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
+
+# ------------------------------------------------------------------ the map files
+mapdir = os.path.join(DATA, "map")
+os.makedirs(mapdir, exist_ok=True)
+shutil.copy(os.path.join(GD, "roshar_biomes.png"), os.path.join(mapdir, "roshar_biomes.png"))
+shutil.copy(os.path.join(GD, "roshar_height.png"), os.path.join(mapdir, "roshar_height.png"))
+shutil.copy(os.path.join(SD, "shadesmar_biomes_warped.png"), os.path.join(mapdir, "shadesmar_biomes.png"))
+shutil.copy(os.path.join(SD, "shadesmar_warp.bin"), os.path.join(mapdir, "shadesmar_warp.bin"))
+write(os.path.join(mapdir, "roshar_rivers.json"), {"_comment": "Written by stormlight_archive/tools/export_mod_data.py "
+      "from roshar_globe_gen.py's river network. " + meta["river_network"]["_comment"],
+      "rivers": meta["river_network"]["rivers"]})
+kholinar = next(w for w in meta["waypoints"] if w["id"] == "kholinar")
+narak = next(w for w in meta["waypoints"] if w["id"] == "narak")
+# the plains' radius: how far the painted biome reaches from Narak (95th percentile), in blocks
+_bio = np.asarray(Image.open(os.path.join(GD, "roshar_biomes.png")).convert("RGB")).astype(np.int32)
+_sp_hex = next(c for c, b in meta["biomes"].items() if b == "shattered_plains")
+_spc = tuple(int(_sp_hex[i:i + 2], 16) for i in (1, 3, 5))
+_ys, _xs = np.nonzero((_bio[..., 0] == _spc[0]) & (_bio[..., 1] == _spc[1]) & (_bio[..., 2] == _spc[2]))
+plains_radius = float(np.percentile(np.hypot(_xs + 0.5 - narak["x"], _ys + 0.5 - narak["z"]), 95)) * BLOCKS_PER_PIXEL
+legend = [{"color": c, "biome": f"{NS}:{b}", "variation": ROUGH.get(b, 0)} for c, b in meta["biomes"].items()]
+legend.sort(key=lambda e: e["biome"] != f"{NS}:ocean")     # ocean first: unknown colours read as ocean
+BEAD_PREFIXES = ("sea_", "bead_", "luminous", "radiant", "empyrean", "astral", "basin", "glasswater", "salavashi",
+                 "lost_bead")
+sm_legend = [{"color": c, "biome": f"{NS}:shadesmar/{b}", "beads": b.startswith(BEAD_PREFIXES)}
+             for c, b in meta["shadesmar_biomes"].items()]
+write(os.path.join(mapdir, "roshar_map.json"), {
+    "_comment": "Written by stormlight_archive/tools/export_mod_data.py. origin = Roshar map pixel at world 0, 0 (Kholinar).",
+    "blocks_per_pixel": BLOCKS_PER_PIXEL, "origin": [round(kholinar["x"], 2), round(kholinar["z"], 2)], "sea_level": SEA,
+    "noise": {"seed": meta["seed"], "scale_blocks": 160, "octaves": 3, "blend_pixels": 3},
+    "height_compression": {"hv": HV},
+    "roshar": {"biomes": "roshar_biomes.png", "height": "roshar_height.png", "height_units_per_block": 64,
+               "height_offset": -64, "legend": legend},
+    "shattered_plains": {
+        "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",
+        "center": [round(narak["x"], 2), round(narak["z"], 2)], "radius_blocks": round(plains_radius),
+        "core_radius": 0.05, "rim_fade": [0.97, 1.05], "core_lift": 12, "wall_noise": 2.5,
+        "spokes": {"sectors": [5, 8], "half_width": [10, 15], "depth": 32},
+        "major": {"cell": 0.42, "jitter": [0.55, 1.0], "half_width": [9, 16], "depth": 32},
+        "minor": {"cell_blocks": 115, "half_width": [4, 9], "depth": 32, "great_plateau_share": 0.18},
+        "tiers": {"step": 3, "count": 5},
+        "shape": {"_comment": "Chasm walls: half-width x lip at the top, x undercut at the waist, x foot at the floor; each strata band (blocks) moves the wall up to strata_amp in or out; slot canyons sway by sway x half-width every sway_length blocks; rock bridges span slot canyons every bridges.spacing blocks along a crack (a share of them), width and thickness in blocks, their tops depth below the plain.",
+                  "lip": 0.8, "undercut": 1.3, "foot": 0.95, "strata_band": 6, "strata_amp": 2.0,
+                  "sway": 0.35, "sway_length": 9, "bridges": {"spacing": 70, "share": 0.45, "width": [3, 7], "depth": [4, 14], "thickness": [3, 5]},
+                  "tilt_share": 0.14, "tilt_slope": [0.18, 0.4], "tilt_max": 9, "tilt_step": 3,
+                  "spire_share": 0.05, "spire_height": [35, 85], "spire_radius": [6, 12]},
+        "map_overlay_cell": 8, "map_overlay_margin": 1.12, "chasm_biome": f"{NS}:shattered_plains_chasm", "core_biome": f"{NS}:shattered_plains_stormseat",
+        "kinds": [{"biome": f"{NS}:shattered_plains", "weight": 40},
+                  {"biome": f"{NS}:shattered_plains_rockbud_fields", "weight": 25},
+                  {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
+                  {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
+    "rivers": RIVERS,
+    "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
+                  "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend},
+})
+
+# ------------------------------------------------------------------ biomes
+lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
+        "generator.stormlight_archive.roshar": "Roshar",
+        "stormlight_archive.configuration.title": "Stormlight Archive",
+        "stormlight_archive.configuration.world": "World",
+        "stormlight_archive.configuration.rendering": "Rendering",
+        "stormlight_archive.configuration.stonegrass_motion": "Stonegrass pulls in near movement",
+        "stormlight_archive.configuration.wrap_world": "Roshar and Shadesmar loop",
+        "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
+        "stormlight_archive.configuration.weather": "Weather",
+        "stormlight_archive.configuration.weather_simulated": "Simulated weather and highstorms",
+        "commands.stormlight_archive.realm.failed": "Could not cross: the other realm isn't loaded in this world",
+        "block.stormlight_archive.stonegrass": "Stonegrass", "block.stormlight_archive.crem": "Crem",
+        "block.stormlight_archive.crem_layer": "Crem Layer",
+        "block.stormlight_archive.dried_crem": "Dried Crem",
+        "block.stormlight_archive.vinebud": "Vinebud", "block.stormlight_archive.prickletac_stem": "Prickletac Stem",
+        "block.stormlight_archive.prickletac_spines": "Prickletac Spines",
+        **{f"block.{NS}.shalebark_crust_{c}": f"{c.title()} Shalebark" for c in ("bleached", "ochre", "rose", "ember", "teal")}, "block.stormlight_archive.hardened_crem": "Hardened Crem", "block.stormlight_archive.rockbud": "Rockbud",
+        "block.stormlight_archive.beads": "Shadesmar Beads", "block.stormlight_archive.hexi_ripple": "Storm Ripple"}
+SKY_R, FOG_R = (122, 168, 214), (196, 206, 214)
+
+# ------------------------------------------------------------------ features (the Shattered Plains first)
+def feature(name, configured, placement):
+    write(os.path.join(DATA, "worldgen", "configured_feature", f"{name}.json"), configured)
+    write(os.path.join(DATA, "worldgen", "placed_feature", f"{name}.json"),
+          {"feature": f"{NS}:{name}", "placement": placement})
+    return f"{NS}:{name}"
+
+def state(name, props=None):
+    d = {"Name": name}
+    if props:
+        d["Properties"] = props
+    return d
+
+def patch(block_provider, tries, spread, survive_state=None, sturdy_below=False):
+    preds = [{"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}]
+    if survive_state:
+        preds.append({"type": "minecraft:would_survive", "state": survive_state})
+    if sturdy_below:     # carpets survive on anything that isn't air (water, vines): ask for real ground
+        preds.append({"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"})
+    return {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": spread, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": block_provider}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": preds}}]}}}
+
+simple = lambda st: {"type": "minecraft:simple_state_provider", "state": st}
+weighted = lambda entries: {"type": "minecraft:weighted_state_provider", "entries": [{"weight": w, "data": d} for d, w in entries]}
+on_surface = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]
+rare_surface = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                               {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]
+in_depth = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
+                       "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}}, {"type": "minecraft:biome"}]
+# down from the surface, into the walls under it (plateau sides, chasm walls), for features that look for walls
+on_walls = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                      {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform",
+                       "min_inclusive": -16, "max_inclusive": 2}},     # an offset can't pass 16, so two of them: to -32
+                      {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform",
+                       "min_inclusive": -16, "max_inclusive": 0}}, {"type": "minecraft:biome"}]
+ROCKBUD = state(f"{NS}:rockbud")
+STONEGRASS = state(f"{NS}:stonegrass")
+VINEBUD = state(f"{NS}:vinebud", {"half": "lower"})
+SOLID_BELOW = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+    {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+    {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}
+def prickletac(ground):
+    """A prickletac: a short forked stem of old shells with spiny live tips; the block under it settles to ground."""
+    return {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(state(f"{NS}:prickletac_stem")),
+        "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1},
+        "foliage_provider": simple(state(f"{NS}:prickletac_spines")),
+        "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 0, "height": 1},
+        "dirt_provider": simple(state(ground)),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}}
+# stonegrass thickness, from a biome's stonegrass share: (largest share, name, patches per chunk)
+STONEGRASS_TIERS = [(0.03, "stonegrass_trace", 1), (0.12, "stonegrass_sparse", 3), (0.28, "stonegrass_common", 8),
+                    (1.0, "stonegrass_lush", 16)]
+def stonegrass_tier(share):
+    return None if share <= 0 else next(n for top, n, _ in STONEGRASS_TIERS if share <= top)
+# shalebark colours: (crust colour, its fan or None, share of clusters)
+SHALEBARK_KINDS = [("bleached", None, 0.3), ("ochre", "gold", 0.25), ("rose", "rose", 0.2), ("ember", "ember", 0.15),
+                   ("teal", "blue", 0.1)]
+def shalebark_clusters():
+    """One patch of shalebark in one colour, the colour picked by share: shelves hung on any rock side in reach,
+    now and then a low clump on top (the stormlight_archive:shalebark feature, world/ShalebarkFeature)."""
+    def one(c, fan):
+        return {"feature": {"type": f"{NS}:shalebark", "config": {"state": state(f"{NS}:shalebark_crust_{c}",
+                                                                                 {"facing": "up", "shelves": "1", "left": "0", "right": "0",
+                                                                                  "reach": "1"})}},
+                "placement": []}
+    left, entries = 1.0, []
+    for c, fan, share in SHALEBARK_KINDS[:-1]:
+        entries.append({"feature": one(c, fan), "chance": round(share / left, 3)})
+        left -= share
+    return {"type": "minecraft:random_selector", "config": {"features": entries, "default": one(*SHALEBARK_KINDS[-1][:2])}}
+# hang from a ceiling: scan up through air to rock, then start one below it
+under_ceiling = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                           {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform",
+                            "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 110}}},
+                           {"type": "minecraft:environment_scan", "direction_of_search": "up", "max_steps": 16,
+                            "target_condition": {"type": "minecraft:solid"},
+                            "allowed_search_condition": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}},
+                           {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
+CREM_LAYERS = weighted([(state(f"{NS}:crem_layer", {"layers": str(n)}), w) for n, w in ((1, 6), (2, 4), (3, 3), (4, 2), (6, 1))])
+KHOLINAR_STRATA = [state(f"minecraft:{c}") for c in ("terracotta", "white_terracotta", "red_terracotta", "light_gray_terracotta",
+                                                    "yellow_terracotta", "terracotta", "white_terracotta", "orange_terracotta")]
+
+F = {
+    "rockbuds_sparse": feature("rockbuds_sparse", patch(simple(ROCKBUD), 6, 6, ROCKBUD), on_surface(1)),
+    **{n: feature(n, patch(simple(STONEGRASS), 32, 4, STONEGRASS), on_surface(k)) for _, n, k in STONEGRASS_TIERS},
+    "rockbuds_plains": feature("rockbuds_plains", patch(simple(ROCKBUD), 16, 6, ROCKBUD), on_surface(2)),
+    "vinebuds": feature("vinebuds", patch(simple(VINEBUD), 10, 4, VINEBUD), on_surface(1)),
+    "vinebuds_sparse": feature("vinebuds_sparse", patch(simple(VINEBUD), 6, 4, VINEBUD), rare_surface(3)),
+    "prickletac_crem": feature("prickletac_crem", prickletac(f"{NS}:hardened_crem"), rare_surface(6)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "prickletac_stone": feature("prickletac_stone", prickletac("minecraft:stone"), rare_surface(8)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "prickletac_tuff": feature("prickletac_tuff", prickletac("minecraft:tuff"), rare_surface(8)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "rockbuds_field": feature("rockbuds_field", patch(simple(ROCKBUD), 40, 7, ROCKBUD), on_surface(4)),
+    "crem_drifts": feature("crem_drifts", patch(CREM_LAYERS, 40, 6, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(3)),
+    "crem_drifts_thick": feature("crem_drifts_thick", patch(CREM_LAYERS, 64, 7, state(f"{NS}:crem_layer", {"layers": "1"})), on_surface(8)),
+    "boulders": feature("boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
+    # shalebark (reworked 2026-12-09, Aaron: like sea pickles, mostly on the sides): shelves on chasm and plateau walls;
+    # each cluster one muted colour, so a plateau reads as patches of growth, not confetti
+    "shalebark_clusters": feature("shalebark_clusters", shalebark_clusters(), on_walls(10)),
+    "shalebark_sparse": feature("shalebark_sparse", shalebark_clusters(), on_walls(2)),
+    "azish_scrub": feature("azish_scrub", patch(weighted([(state(f"{NS}:azish_scrub"), 5), (state(f"{NS}:dead_prickletac"), 1)]),
+                                                24, 6, state(f"{NS}:azish_scrub")), on_surface(2)),
+    "azish_boulders": feature("azish_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:azish_stone")}}, rare_surface(8)),
+    "redrock_boulders": feature("redrock_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:redrock")}}, rare_surface(4)),
+    "shale_boulders": feature("shale_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:frostland_shale")}}, rare_surface(6)),
+    "chasmvine": feature("chasmvine", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 8},
+                    "provider": simple(state(f"{NS}:chasmvine"))}],
+        "direction": "down", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, under_ceiling(48)),
+    "chasm_moss": feature("chasm_moss", patch(weighted([(state("minecraft:moss_carpet"), 6), (state("minecraft:fern"), 1),
+                                                        (state("minecraft:short_grass"), 1)]), 64, 7, state("minecraft:moss_carpet"), sturdy_below=True), on_surface(6)),
+    "chasm_vines": feature("chasm_vines", {"type": "minecraft:vines", "config": {}}, in_depth(140)),
+    "chasm_lichen": feature("chasm_lichen", {"type": "minecraft:multiface_growth", "config": {
+        "block": "minecraft:glow_lichen", "search_range": 20, "can_place_on_floor": False, "can_place_on_ceiling": True,
+        "can_place_on_wall": True, "chance_of_spreading": 0.5,
+        "can_be_placed_on": ["minecraft:tuff", "minecraft:stone", "minecraft:terracotta", "minecraft:orange_terracotta",
+                             "minecraft:yellow_terracotta", "minecraft:brown_terracotta", "minecraft:red_terracotta",
+                             "minecraft:white_terracotta", "minecraft:light_gray_terracotta", "minecraft:dripstone_block",
+                             "minecraft:packed_mud", f"{NS}:crem", f"{NS}:dried_crem", f"{NS}:hardened_crem"]}}, in_depth(40)),
+    # small clay-bottomed pools, vanilla's lush-cave pool feature: it stays near its chunk (minecraft:lake reaches two
+    # chunks out and crashed feature generation, "Requested chunk unavailable")
+    "chasm_pools": feature("chasm_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": "#minecraft:moss_replaceable", "ground_state": simple(state("minecraft:clay")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {
+            "to_place": simple(state("minecraft:seagrass"))}}, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.5,
+        "vegetation_chance": 0.15, "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4},
+        "extra_edge_column_chance": 0.4}}, rare_surface(4)),
+    "stormseat_rubble": feature("stormseat_rubble", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 5},
+                    "provider": weighted([(state("minecraft:cracked_stone_bricks"), 3), (state("minecraft:stone_bricks"), 2),
+                                          (state("minecraft:mossy_stone_bricks"), 1), (state(f"{NS}:crem"), 2)])}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        "prioritize_tip": False}}, on_surface(6)),
+}
+# ------------------------------------------------------------------ the Purelake (docs/plans/roshar-regions/purelake.md)
+# Mid-calf deep, glass-clear and warm; a rocky bed with holes and furrows it drains into in storms; rock outcrops near the
+# shores; gnarled trees standing in the shallows with their roots in the holes; stagm tubers in the shallows.
+LAKEBED = f"{NS}:lakebed_stone"
+WATER_HERE = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "fluids": "minecraft:water"}}
+on_floor = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                      {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]
+rare_floor = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                             {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]
+def water_patch(block_provider, tries, spread, survive_state):
+    """Like patch(), but into water on a solid bed (the block is waterlogged or lives in water)."""
+    return {"type": "minecraft:random_patch", "config": {"tries": tries, "xz_spread": spread, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": block_provider}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+            {"type": "minecraft:would_survive", "state": survive_state},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}}
+def gnarlroot(trunk_extra, root_len):
+    """A gnarlroot: a short crooked trunk that branches, on a skirt of roots reaching down through the water into
+    the bed (vanilla's mangrove placers, with our blocks; the roots are the log itself)."""
+    log = state(f"{NS}:gnarlroot_log", {"axis": "y"})
+    return {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(log),
+        "trunk_placer": {"type": "minecraft:upwards_branching_trunk_placer", "base_height": 2, "height_rand_a": 1,
+                         "height_rand_b": trunk_extra, "extra_branch_steps": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3},
+                         "place_branch_per_log_probability": 0.45,
+                         "extra_branch_length": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
+                         "can_grow_through": [f"{NS}:gnarlroot_log", f"{NS}:gnarlroot_fronds", "minecraft:water"]},
+        "foliage_provider": simple(state(f"{NS}:gnarlroot_fronds", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+        "foliage_placer": {"type": "minecraft:random_spread_foliage_placer", "radius": 2, "offset": 0, "foliage_height": 2,
+                           "leaf_placement_attempts": 40},
+        "root_placer": {"type": "minecraft:mangrove_root_placer",
+                        "trunk_offset_y": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
+                        "root_provider": simple(log),
+                        "mangrove_root_placement": {"can_grow_through": [f"{NS}:gnarlroot_log", "minecraft:water", f"{NS}:ribbonfrond"],
+                                                    "muddy_roots_in": [], "muddy_roots_provider": simple(log),
+                                                    "max_root_width": 6, "max_root_length": root_len, "random_skew_chance": 0.3}},
+        "dirt_provider": simple(state(LAKEBED)),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}}
+STAGM = state(f"{NS}:stagm", {"waterlogged": "true"})
+F.update({
+    # drain holes: little shafts down into the bed, a few blocks deep, full of water
+    "drainholes": feature("drainholes", {"type": "minecraft:random_patch", "config": {"tries": 5, "xz_spread": 1, "y_spread": 0, "feature": {
+        "feature": {"type": "minecraft:block_column", "config": {
+            "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7},
+                        "provider": simple(state("minecraft:water", {"level": "0"}))}],
+            "direction": "down", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": [LAKEBED, "minecraft:gravel", f"{NS}:crem"]},
+            "prioritize_tip": False}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "offset": [0, 1, 0], "fluids": "minecraft:water"}}]}}},
+        rare_floor(2) + [WATER_HERE, {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}]),
+    # rock outcrops breaking the surface (more by the shores in the books; here spread thin over the whole lake)
+    "lake_outcrops": feature("lake_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_floor(7) + [WATER_HERE]),
+    "gnarlroot_shallows": feature("gnarlroot_shallows", gnarlroot(3, 9), rare_floor(5) + [WATER_HERE]),
+    "gnarlroot_shore": feature("gnarlroot_shore", gnarlroot(2, 5), rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "stagm_shallows": feature("stagm_shallows", water_patch(simple(STAGM), 12, 3, STAGM), on_floor(1)),
+    "stagm_shore": feature("stagm_shore", patch(simple(state(f"{NS}:stagm", {"waterlogged": "false"})), 6, 3, state(f"{NS}:stagm")), rare_surface(4)),
+    # thin beds of it here and there, not a meadow (the open lake is placid and empty)
+    "ribbonfrond": feature("ribbonfrond", water_patch(simple(state(f"{NS}:ribbonfrond")), 10, 3, state(f"{NS}:ribbonfrond")), rare_floor(2)),
+    "lakebed_pebbles": feature("lakebed_pebbles", water_patch(simple(state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), 8, 4,
+                                                              state(f"{NS}:lakebed_pebbles", {"waterlogged": "true"})), on_floor(2)),
+    "lake_boulders": feature("lake_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_surface(10)),
+})
+# ------------------------------------------------------------------ Shinovar (docs/plans/roshar-regions/shinovar.md)
+# Soil and grass that never pulls in, straight-trunked leafy trees dotted over the plains, Earth's animals; strawberries
+# are its rare treat. Walking on stone is profane to the Shin, and a family keeps its own boulder (Wind and Truth): lone
+# boulders sit in the grass, left alone.
+SHIN_TREES = {"type": "minecraft:random_selector", "config": {"features": [
+    {"feature": "minecraft:birch_checked", "chance": 0.3}, {"feature": "minecraft:fancy_oak_checked", "chance": 0.12}],
+    "default": "minecraft:oak_checked"}}
+SHIN_FOREST = {"type": "minecraft:random_selector", "config": {"features": [
+    {"feature": "minecraft:pine_checked", "chance": 0.3}, {"feature": "minecraft:dark_oak_checked", "chance": 0.12},
+    {"feature": "minecraft:oak_checked", "chance": 0.1}], "default": "minecraft:spruce_checked"}}
+F.update({
+    "shin_trees": feature("shin_trees", SHIN_TREES, [{"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
+        {"data": 0, "weight": 6}, {"data": 1, "weight": 3}, {"data": 3, "weight": 1}]}}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]),
+    "wild_strawberries": feature("wild_strawberries", patch(simple(state(f"{NS}:strawberry_plant", {"age": "3"})), 24, 4,
+                                                            state(f"{NS}:strawberry_plant", {"age": "0"})), rare_surface(10)),
+    "shin_boulders": feature("shin_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:stone")}}, rare_surface(24)),
+    # the forest belt at the Misted Mountains' foot (canon, Wind and Truth: forest by the mountains, rolling grassy hills
+    # further out; its trees are our guess: Earth's mountain conifers with some dark oak), thinning out westward over
+    # about ten map pixels from the foothills, ferns under it
+    "shin_forest": feature("shin_forest", SHIN_FOREST, [{"type": "minecraft:count", "count": 7}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"},
+        {"type": f"{NS}:biome_to_west", "biome": f"{NS}:misted_foothills", "distance": 640, "step": 32, "east": True}]),
+    "shin_forest_ferns": feature("shin_forest_ferns", patch(simple(state("minecraft:fern")), 32, 6, state("minecraft:fern")),
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}, {"type": f"{NS}:biome_to_west", "biome": f"{NS}:misted_foothills", "distance": 640, "step": 32, "east": True}]),
+})
+# grazing country (Szeth's father trained shepherds): flocks of sheep most of all
+SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("minecraft:pig", 6, 2, 4),
+                ("minecraft:sheep", 16, 3, 6), ("minecraft:cow", 5, 2, 4)]
+CREATURES["shinovar"] = SHIN_ANIMALS
+# Marat's disc creatures (canon, Coppermind: Marat) graze the grain: entity/MaratDisc, block/MaratPolypBlock
+CREATURES["marat_steppe"] = CREATURES["marat_steppe"] + [(f"{NS}:marat_disc", 10, 2, 4)]
+
+# ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
+# Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
+# rising in sharp spines (Relu-na: mountainous, very green, peaks and ledges between the plates). Frondtrees (tall, straight, a crown of fronds) and tidecup rosettes; the warm Reshi Sea round them.
+CARAPACE = f"{NS}:greatshell_carapace"
+def frondtree(ground):
+    return {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:frondtree_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 2},
+    "foliage_provider": simple(state(f"{NS}:frondtree_fronds", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
+    "dirt_provider": simple(state(ground)),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "carapace_spines": feature("carapace_spines", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 8}, "provider": simple(state(CARAPACE))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:stonegrass"]},
+        "prioritize_tip": False}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "frondtrees": feature("frondtrees", frondtree(CARAPACE),
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+         {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "frondtrees_coast": feature("frondtrees_coast", frondtree("minecraft:sandstone"), rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "tidecups": feature("tidecups", patch(simple(state(f"{NS}:tidecup")), 20, 5, state(f"{NS}:tidecup")), on_surface(2)),
+})
+REGION_WARM_SEA = {"water": (64, 196, 206), "water_fog": (20, 92, 110)}
+
+# ------------------------------------------------------------------ the Frostlands (docs/plans/roshar-regions/frostlands.md)
+# Cold and sparse, more growing than on the Plains but little; laits (hollows sheltered by rock outcrops) burst with
+# colourful growth. Both lait features follow the same broad noise, so their rocks and their plants come together.
+LAIT_PLACE = lambda n, step: [{"type": "minecraft:noise_threshold_count", "noise_level": 0.55, "below_noise": 0, "above_noise": n},
+                              {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                              {"type": "minecraft:biome"}]
+LAIT_PLANTS = weighted([(state(f"{NS}:shalebark_fan_rose"), 3), (state(f"{NS}:shalebark_fan_gold"), 3), (state(f"{NS}:shalebark_fan_blue"), 2),
+                        (state(f"{NS}:shalebark_fan_ember"), 2), (ROCKBUD, 4), (VINEBUD, 3)])
+F.update({
+    "lait_outcrops": feature("lait_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(f"{NS}:frostland_shale")}}, LAIT_PLACE(3, 0)),
+    "lait_growth": feature("lait_growth", patch(LAIT_PLANTS, 48, 6, ROCKBUD), LAIT_PLACE(6, 0)),
+    # stonegrass gathered in the lee of rocks (canon, WoR 17: in the Frostlands it grows thick only where a rock breaks
+    # the storm): tufts only within three blocks west of shale, elsewhere the cold rock stays nearly bare
+    "frost_lee_stonegrass": feature("frost_lee_stonegrass", {"type": "minecraft:random_patch", "config": {"tries": 160, "xz_spread": 7, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEGRASS)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:any_of", "predicates": [
+                            {"type": "minecraft:matching_blocks", "offset": [d, dy, 0], "blocks": f"{NS}:frostland_shale"}
+                            for d in (1, 2, 3) for dy in (0, 1)]}]}}]}}},
+        [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),
+    "rimefrost": feature("rimefrost", {"type": "minecraft:multiface_growth", "config": {
+        "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
+        "can_place_on_wall": True, "chance_of_spreading": 0.6,
+        "can_be_placed_on": [f"{NS}:frostland_shale", "minecraft:stone", "minecraft:tuff"]}},
+        [{"type": "minecraft:count", "count": 20}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
+         {"type": "minecraft:biome"}]),
+    # frostleaf (canon, WoR 17: the Frostlands' hardy plants shed leaves easily that root as new shoots; name and look
+    # are ours): small scattered stands of bushes with a few fallen leaves about them, on the shale
+    "frostleaf_stands": feature("frostleaf_stands", patch(simple(state(f"{NS}:frostleaf")), 18, 4, state(f"{NS}:frostleaf")), rare_surface(5)),
+    "frostleaf_litter": feature("frostleaf_litter", patch(simple(state(f"{NS}:frostleaf_fallen")), 10, 5, state(f"{NS}:frostleaf_fallen")), rare_surface(5)),
+    # crustspine (canon, WoR: common in the southern Frostlands, tall as a wagon seat): stalks 2-4 high in loose thickets,
+    # densest in the south (a near_point on the Frostlands' southern third, fading north)
+    "crustspine": feature("crustspine", {"type": "minecraft:random_patch", "config": {"tries": 20, "xz_spread": 5, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:block_column", "config": {
+            "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "provider": simple(state(f"{NS}:crustspine"))}],
+            "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", "minecraft:snow"]},
+            "prioritize_tip": False}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        rare_surface(6)[:-1] + [{"type": f"{NS}:near_point", "x": 3060, "z": 18240, "radius": 3200, "fade": 4000}, {"type": "minecraft:biome"}]),
+    "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
+})
+# ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
+# Markel trees: bark coated with stone, branches thick as a man's leg, broad clam-shaped leaves that open and close,
+# up to about 16 feet (so about five blocks); snarlbrush in dense thickets round their bases. The thicket is its own feature after the trees: snarlbrush only where a markel trunk stands within two.
+MARKEL = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:markel_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1},
+    "foliage_provider": simple(state(f"{NS}:markel_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+NEAR_MARKEL = {"type": "minecraft:any_of", "predicates": [
+    {"type": "minecraft:matching_blocks", "offset": [dx, 0, dz], "blocks": f"{NS}:markel_log"}
+    for dx in range(-2, 3) for dz in range(-2, 3) if (dx, dz) != (0, 0) and abs(dx) + abs(dz) <= 3]}
+SNARL = state(f"{NS}:snarlbrush")
+F.update({
+    "markel_trees": feature("markel_trees", MARKEL, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "snarlbrush_thickets": feature("snarlbrush_thickets", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 3, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(SNARL)}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": SNARL}, NEAR_MARKEL]}}]}}},
+        on_surface(14)),
+    "snarlbrush_scrub": feature("snarlbrush_scrub", patch(simple(SNARL), 10, 4, SNARL), on_surface(1)),
+})
+
+# ------------------------------------------------------------------ the Horneater Peaks (docs/plans/roshar-regions/horneater.md)
+# Dark grey slate, clean of crem (the peaks rise above where crem builds up); warm for their height round big warm
+# emerald lakes (each peak's crater in canon), with steam vents and moss, grass beside them; beyond, ice fields and
+# powder snow left by the storms.
+SLATE = f"{NS}:horneater_slate"
+# near a warm pool: water within about eight blocks, a block or two down (the pools are sunk into the slate)
+NEAR_POOL = {"type": "minecraft:any_of", "predicates": [
+    {"type": "minecraft:matching_fluids", "offset": [dx, dy, dz], "fluids": ["minecraft:water"]}
+    for dx in range(-8, 9, 2) for dz in range(-8, 9, 2) for dy in (-1, -2) if 2 <= max(abs(dx), abs(dz))]}
+LAKEFRUIT = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:lakefruit_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
+    "foliage_provider": simple(state(f"{NS}:lakefruit_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+    "dirt_provider": simple(state(SLATE)),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [{"type": "minecraft:attached_to_leaves", "probability": 0.15, "exclusion_radius_xz": 1, "exclusion_radius_y": 0,
+                    "required_empty_blocks": 1, "block_provider": simple(state(f"{NS}:lakefruit")), "directions": ["down"]}],
+    "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "emerald_pools": feature("emerald_pools", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state(SLATE)),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:seagrass"))}}, "placement": []},
+        "surface": "floor", "depth": 3, "vertical_range": 5, "extra_bottom_block_chance": 0.3, "vegetation_chance": 0.0,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 7, "max_inclusive": 12}, "extra_edge_column_chance": 0.5}},
+        rare_surface(16)),
+    # the warm ring (canon, WoR 46: the lakes' warmth keeps a pocket of grass and fruit trees that wouldn't grow so high):
+    # thick stonegrass and lakefruit trees (our own fruit tree: canon names none) only within about eight blocks of a pool
+    "lakefruit_trees": feature("lakefruit_trees", LAKEFRUIT, [{"type": "minecraft:count", "count": 8}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:block_predicate_filter", "predicate": NEAR_POOL},
+        SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "warm_ring_grass": feature("warm_ring_grass", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEGRASS)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}, NEAR_POOL]}}]}}},
+        [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "pool_moss": feature("pool_moss", {"type": "minecraft:random_patch", "config": {"tries": 40, "xz_spread": 7, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:moss_carpet"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+            {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": o, "fluids": "minecraft:water"}
+                                                         for o in ([1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1], [2, -1, 0], [-2, -1, 0], [0, -1, 2], [0, -1, -2])]}]}}]}}},
+        on_surface(6)),
+    "steam_vents": feature("steam_vents", {"type": "minecraft:random_patch", "config": {"tries": 16, "xz_spread": 6, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:magma_block"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": [SLATE, "minecraft:snow_block", "minecraft:tuff"]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:moss_carpet"]},
+            {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": o, "fluids": "minecraft:water"}
+                                                         for o in ([2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2], [3, 0, 0], [-3, 0, 0], [0, 0, 3], [0, 0, -3])]}]}}]}}},
+        [{"type": "minecraft:count", "count": 4}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "ice_fields": feature("ice_fields", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 7, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": weighted([(state("minecraft:packed_ice"), 4), (state("minecraft:blue_ice"), 1)])}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": ["minecraft:snow_block", SLATE]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:powder_snow"]}]}}]}}},
+        rare_surface(4)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "slate_boulders": feature("slate_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(SLATE)}}, rare_surface(4)),
+    # Unkalaki hamlets (canon: villages cluster by the vents and round the warm crater lakes; the huts are our guess):
+    # domed huts of piled slate round a pool, doors toward the water, a cook pot and a lantern by each door
+    "unkalaki_towns": feature("unkalaki_towns", {"type": f"{NS}:unkalaki_town", "config": {
+        "wall": state(SLATE), "cap": state("minecraft:polished_deepslate"),
+        "pot": state("minecraft:water_cauldron", {"level": "3"}),
+        "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "min_huts": 3, "max_huts": 5}},
+        [{"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    "powder_drifts": feature("powder_drifts", patch(simple(state("minecraft:powder_snow")), 12, 3, state("minecraft:powder_snow")), rare_surface(6)),
+})
+write(os.path.join(DATA, "tags", "block", "pool_replaceable.json"), {"values": ["#minecraft:base_stone_overworld",
+      "minecraft:snow_block", "minecraft:snow", "minecraft:powder_snow", f"{NS}:stonegrass", f"{NS}:crem"]})
+HORNEATER_LOOK = {"water": (40, 186, 120), "water_fog": (12, 70, 50)}
+
+# ------------------------------------------------------------------ Thaylenah (docs/plans/roshar-regions/thaylenah.md)
+# A cool southern island where the highstorms come mild: white marble (Thaylen City's fame) in boulders on the grey
+# andesite highlands and as the peaks' own rock; tall straight mastwood (guess: the timber of a wooden city and a
+# shipbuilding people), and the soft growth a gentle storm allows: fingermoss waving on the rock, frillbloom fans.
+MARBLE = f"{NS}:thaylen_marble"
+MASTWOOD = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:mastwood_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 9, "height_rand_a": 3, "height_rand_b": 2},
+    "foliage_provider": simple(state(f"{NS}:mastwood_needles", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
+                       "offset": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
+                       "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6}},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+FINGERMOSS, FRILLBLOOM = state(f"{NS}:fingermoss"), state(f"{NS}:frillbloom")
+GROVE = [{"type": "minecraft:noise_threshold_count", "noise_level": 0.5, "below_noise": 0, "above_noise": 2}]
+F.update({
+    "marble_boulders": feature("marble_boulders", {"type": "minecraft:forest_rock", "config": {"state": state(MARBLE)}}, rare_surface(3)),
+    "mastwood_groves": feature("mastwood_groves", MASTWOOD, GROVE + on_surface(1)[1:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "mastwood_lone": feature("mastwood_lone", MASTWOOD, rare_surface(12)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "fingermoss": feature("fingermoss", patch(simple(FINGERMOSS), 12, 4, FINGERMOSS), rare_surface(2)),
+    "frillbloom": feature("frillbloom", patch(simple(FRILLBLOOM), 12, 3, FRILLBLOOM), rare_surface(2)),
+})
+# ------------------------------------------------------------------ Jah Keved (docs/plans/roshar-regions/jahkeved.md)
+# Temperate eastern backcountry: jella trees (crem-crusted trunks, bursts of long needle leaves in yellow, orange, red and
+# pink), markels (canon: they grow in Jah Keved too), and rose-cream veden marble breaking the ground where the
+# princedoms quarry it (House Davar's wealth came from marble deposits).
+VEDEN_MARBLE = f"{NS}:veden_marble"
+JELLA = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:jella_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
+    "foliage_provider": weighted([(state(f"{NS}:jella_leaves_gold", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 3),
+                                  (state(f"{NS}:jella_leaves_rose", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 2)]),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 1, "height": 3},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+# valaplumes (Coppermind: a Jah Keved tree with thin red leaves) and Eyes of Ishi (a spiky bush with large yellow
+# flowers); both known only from a Vedeny garden picture, so where they grow is our guess: valaplumes as narrow
+# plumes of red needles scattered through the country, Eyes of Ishi in loose clumps on open rock
+VALAPLUME = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:valaplume_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
+    "foliage_provider": simple(state(f"{NS}:valaplume_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": 2, "offset": 0, "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2}},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "valaplumes": feature("valaplumes", VALAPLUME, [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:in_square"},
+                          {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "eyes_of_ishi": feature("eyes_of_ishi", patch(simple(state(f"{NS}:eyes_of_ishi")), 12, 4, state(f"{NS}:eyes_of_ishi")), rare_surface(3)),
+    # lush (canon: woods that need a machete): jella groves where a broad noise is high, a jella or two everywhere else
+    "jella_trees": feature("jella_trees", JELLA, [{"type": "minecraft:noise_threshold_count", "noise_level": 0.2, "below_noise": 1, "above_noise": 6},
+                                                  {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                                  SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "markel_trees_common": feature("markel_trees_common", MARKEL, on_surface(1)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "emberblooms": feature("emberblooms", patch(simple(state(f"{NS}:emberbloom")), 16, 4, state(f"{NS}:emberbloom")), rare_surface(2)),
+    "veden_quarry_stone": feature("veden_quarry_stone", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(VEDEN_MARBLE)), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:andesite", "minecraft:stone", f"{NS}:stonegrass", f"{NS}:crem"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 6}, "half_height": 2}},
+        rare_surface(32)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+})
+
+# ------------------------------------------------------------------ the Misted Mountains (docs/plans/roshar-regions/misted.md)
+# The windbreak that shelters Shinovar (canon): mist-grey peaks; on the foothills, where the storms are already broken,
+# Roshar's rock life meets Shinovar's: on the side facing Shinovar only (canon: Shin life can't live under the storms),
+# pockets of real soil with grass and Shinovar's straight-trunked leafy trees creeping out of the west among the
+# stonegrass and rockbuds (a guess), and mossy boulders in the damp.
+SHIN_SIDE = {"type": f"{NS}:biome_to_west", "biome": f"{NS}:shinovar", "distance": 1600, "step": 64}
+F.update({
+    "soil_pockets": feature("soil_pockets", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state("minecraft:grass_block", {"snowy": "false"})), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:andesite", "minecraft:stone", f"{NS}:crem"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 5}, "half_height": 1}},
+        on_surface(2)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, SHIN_SIDE, {"type": "minecraft:biome"}]),
+    "misted_trees": feature("misted_trees", SHIN_TREES, [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+        SHIN_SIDE, {"type": "minecraft:biome"}]),
+    "mossy_boulders": feature("mossy_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:mossy_cobblestone")}}, rare_surface(3)),
+})
+MISTED_LOOK = {"sky": (150, 166, 186), "fog": (214, 218, 222), "grass": (104, 140, 96)}
+
+# ------------------------------------------------------------------ Greater Hexi and Marat (docs/plans/roshar-regions/hexi.md)
+# Hexi (canon, Oathbringer 114): windswept flatlands like Alethkar's but without a single rockbud; the ground wrinkled
+# in ripples a few inches deep, lichen-crusted on the stormward side, grass laid flat on the lee; sparse scrawny trees,
+# hunched, thistle-leaved, their branches bent so far west they nearly touch the ground. Our ripple_field feature lays
+# rows of the hexi_ripple crust across the storms' path; hunched_tree makes the trees.
+# Marat (canon: tribal cities between the Vorin east and the Makabaki west; its land is not described): a guess, a
+# grass steppe like the brown grass of northern Tashikk next door, a foot or two high (Edgedancer), here brushgrass in
+# long swathes, with low tuff tors. Canon (Oathbringer 106, per Coppermind): a wheat-like grain grows from burrows in
+# Marat, eaten by disc-shaped clawed creatures whose seed-filled droppings, left to the east, sprout polyps that carry
+# the grain back west. Here: fields of marat_grain, disc creatures (entity/MaratDisc) and polyps (block/MaratPolypBlock).
+F.update({
+    "hexi_ripples": feature("hexi_ripples", {"type": f"{NS}:ripple_field", "config": {
+        "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_highlands", "spacing": 2, "gap_chance": 0.2}},
+        [{"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}]),
+    "hexi_trees": feature("hexi_trees", {"type": f"{NS}:hunched_tree", "config": {
+        "trunk": state(f"{NS}:hunchwood_log", {"axis": "y"}),
+        "leaves": state(f"{NS}:thistle_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_height": 3, "max_height": 5, "min_reach": 3, "max_reach": 6}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "grain_fields": feature("grain_fields", patch(weighted([(state(f"{NS}:marat_grain"), 4), (state(f"{NS}:brushgrass"), 1)]), 128, 7,
+                                                  state(f"{NS}:marat_grain")), rare_surface(3)),
+    "brushgrass_swathes": feature("brushgrass_swathes", patch(simple(state(f"{NS}:brushgrass")), 96, 8, state(f"{NS}:brushgrass")), on_surface(3)),
+    "marat_tors": feature("marat_tors", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, rare_surface(5)),
+})
+HEXI_LOOK = {"sky": (166, 176, 190), "fog": (204, 200, 190), "grass": (128, 136, 92)}
+MARAT_LOOK = {"sky": (158, 180, 204), "fog": (214, 204, 182), "grass": (156, 142, 88)}
+
+# ------------------------------------------------------------------ the central and northern highlands (docs/plans/roshar-regions/highlands.md)
+# Roshar's canon plants that no region had yet. Central highlands (the Triax and Tu Fallia uplands east of the Purelake,
+# where storms have weakened): woods of stumpweight (canon: knobby, man-high, big leaves down the lee side only; our
+# lee_tree feature), scalespray (canon: tall, scale-barked, a crown of fronds that pulls in, big fruit clusters left out)
+# and dendrolith (canon: stone-like bark, fronds like a dalewillow's). Northern highlands (the rocky borderland between
+# Jah Keved and Herdaz): boulder fields with knobweed in the lee of every rock (canon: it grows thickest on the west side
+# of rock formations), blackbane (canon: narrow dark trefoil-tipped leaves, deadly), red-brown firemoss and ridgebark
+# (canon: a stimulant chewed to stay awake; here a scrubby shrub, a guess). Where each grows is our guess.
+def leaf(n):
+    return state(f"{NS}:{n}", {"persistent": "false", "distance": "1", "waterlogged": "false"})
+STUMPWEIGHT = {"type": f"{NS}:lee_tree", "config": {"trunk": state(f"{NS}:stumpweight_log", {"axis": "y"}),
+               "leaves": state(f"{NS}:stumpweight_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+               "min_height": 2, "max_height": 3, "knob_chance": 0.35}}
+SCALESPRAY = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:scalespray_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0},
+    "foliage_provider": simple(leaf("scalespray_fronds")),
+    "foliage_placer": {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
+    "dirt_provider": simple(state("minecraft:andesite")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [{"type": "minecraft:attached_to_leaves", "probability": 0.12, "exclusion_radius_xz": 1, "exclusion_radius_y": 0,
+                    "required_empty_blocks": 1, "block_provider": simple(state(f"{NS}:scalespray_fruit")), "directions": ["down"]}],
+    "ignore_vines": True, "force_dirt": False}}
+DENDROLITH = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:dendrolith_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 1},
+    "foliage_provider": simple(leaf("dendrolith_fronds")),
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
+    "dirt_provider": simple(state("minecraft:andesite")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+LEE_OF_ROCK = {"type": "minecraft:all_of", "predicates": [
+    {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+    {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+    {"type": "minecraft:matching_blocks", "offset": [1, 0, 0], "blocks": ["minecraft:tuff", "minecraft:cobbled_deepslate", "minecraft:andesite"]}]}
+TREE_PLACE = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]
+F.update({
+    "stumpweight_groves": feature("stumpweight_groves", STUMPWEIGHT, [{"type": "minecraft:noise_threshold_count", "noise_level": 0.1,
+                                  "below_noise": 1, "above_noise": 7}, {"type": "minecraft:in_square"},
+                                  {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "scalespray_trees": feature("scalespray_trees", SCALESPRAY, TREE_PLACE(1)),
+    "dendroliths": feature("dendroliths", DENDROLITH, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "north_boulders": feature("north_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}}, on_surface(2)),
+    "knobweed_lee": feature("knobweed_lee", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:knobweed"))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": LEE_OF_ROCK}]}}}, on_surface(4)),
+    "blackbane": feature("blackbane", patch(simple(state(f"{NS}:blackbane")), 10, 4, state(f"{NS}:blackbane")), rare_surface(3)),
+    "firemoss": feature("firemoss", patch(simple(state(f"{NS}:firemoss")), 16, 3, state(f"{NS}:firemoss")), rare_surface(2)),
+    "ridgebark_scrub": feature("ridgebark_scrub", patch(simple(state(f"{NS}:ridgebark")), 20, 5, state(f"{NS}:ridgebark")), on_surface(1)),
+})
+CENTRAL_LOOK = {"sky": (150, 176, 204), "fog": (206, 210, 204), "grass": (118, 148, 96)}
+NORTHERN_LOOK = {"sky": (146, 168, 194), "fog": (200, 206, 210), "grass": (120, 138, 104)}
+
+# ------------------------------------------------------------------ Steen (docs/plans/roshar-regions/steen.md)
+# Canon: a small kingdom at the tip of a peninsula in the far south-west, sea on three sides, Liafor its one neighbour.
+# Its land isn't described. Guess: the far west, in the lee of the whole continent, gets Roshar's mildest storms outside
+# Shinovar, so a pale chalky coast (diorite) cut by stormwater cracks where longroot grows (canon: a tuber with sticky
+# sap that grows in rock cracks where stormwater collects), groves of breachtrees (canon: their cotton is spun into
+# cloth), and the herbs of a gentle land: fourleaf (canon: antiseptic sap, scares rotspren) and winterwort (canon: a
+# surgeon's sedative).
+F.update({
+    "stormwater_cracks": feature("stormwater_cracks", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:diorite")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:longroot"))}}, "placement": []},
+        "surface": "floor", "depth": 1, "vertical_range": 4, "extra_bottom_block_chance": 0.0, "vegetation_chance": 0.45,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 1}, "extra_edge_column_chance": 0.6}},
+        on_surface(1)),
+    "breachtree_groves": feature("breachtree_groves", {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(state(f"{NS}:breachtree_log", {"axis": "y"})),
+        "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 0},
+        "foliage_provider": simple(state(f"{NS}:breachtree_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+        "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+        "dirt_provider": simple(state("minecraft:diorite")),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}},
+        [{"type": "minecraft:noise_threshold_count", "noise_level": 0.4, "below_noise": 0, "above_noise": 2}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "fourleaf": feature("fourleaf", patch(simple(state(f"{NS}:fourleaf")), 12, 4, state(f"{NS}:fourleaf")), rare_surface(2)),
+    "winterwort": feature("winterwort", patch(simple(state(f"{NS}:winterwort")), 10, 4, state(f"{NS}:winterwort")), rare_surface(3)),
+})
+STEEN_LOOK = {"sky": (156, 186, 214), "fog": (210, 216, 214), "grass": (124, 158, 110), "water": (70, 140, 170), "water_fog": (30, 66, 90)}
+
+# ------------------------------------------------------------------ the uncharted isles (docs/plans/roshar-regions/isles.md)
+# The mod's own archipelagos across the far oceans (roshar_globe_gen.py), so a voyage round the world has landfalls.
+# Canon: no one has sailed the Ocean of Origins and come back; legends tell of an inhabited island out there (the
+# Uvara; Brandon: the far side of the world is mostly empty ocean, so these stay small). Guess: lands no person has
+# touched, where shell-life grows unchecked under the full force of fresh storms: squat, thick-footed spirebud colonies
+# (shell columns grown like coral, each generation on the last one's dead shells like prickletac; our spire_colony
+# feature) in two colours, thick rockbud fields and vinebuds.
+def spires(body, lo, hi):
+    return {"type": f"{NS}:spire_colony", "config": {"body": state(f"{NS}:{body}"), "tip": state(f"{NS}:spirebud_tip"),
+            "max_columns": 4, "min_height": lo, "max_height": hi}}
+F.update({
+    "spirebud_colonies": feature("spirebud_colonies", spires("spirebud", 3, 7), on_surface(1)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "spirebud_ochre": feature("spirebud_ochre", spires("spirebud_ochre", 2, 5), rare_surface(2)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+ISLES_LOOK = {"sky": (140, 176, 210), "fog": (200, 214, 220), "grass": (110, 150, 104), "water": (52, 120, 170), "water_fog": (20, 52, 84)}
+
+# ------------------------------------------------------------------ Makabak: Azir, Tashikk and Emul (docs/plans/roshar-regions/makabak.md)
+# Canon: Azir is dry and warm with broad plains and few rivers (Coppermind); truthberries are its fruit (Fandom). Our
+# makabak_plains (an invented name) stands for Tashikk, Yezier and Desh, the lowlands west and south-west of Azir.
+# Tashikk is overgrown with brown grass a foot or two high (Edgedancer 1, our brushgrass) and drop-deads: tall twisty trees, apart from one another, their trunks woven like vines and their
+# branches pointing up (our woven_tree feature). Emul's Sesemalex Dar sits on a stone plain and sheds stormwater
+# through a drainage system of cracks (The Way of Kings 55): here the wild rock round it is cut by drain cracks.
+F.update({
+    # small loose clusters, each tree apart from the next (canon)
+    "dropdeads": feature("dropdeads", {"type": "minecraft:random_patch", "config": {"tries": 4, "xz_spread": 7, "y_spread": 2,
+        "feature": {"feature": {"type": f"{NS}:woven_tree", "config": {
+            "trunk": state(f"{NS}:dropdead_log", {"axis": "y"}),
+            "leaves": state(f"{NS}:dropdead_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+            "min_height": 7, "max_height": 12, "max_strands": 4}}, "placement": [SOLID_BELOW]}}}, rare_surface(4)),
+    "truthberries": feature("truthberries", patch(simple(state(f"{NS}:truthberry_bush")), 10, 4, state(f"{NS}:truthberry_bush")), rare_surface(3)),
+    # vines on the lee (west) face of rock, brittles on the storm (east) face (canon, Yeddaw in Tashikk; brittles are
+    # named only there, so only Tashikk's plains get them)
+    # lurg cocoons (canon, TWoK 16: fist-sized six-legged amphibians that live in silk cocoons spun into crevices between
+    # rocks; rain dissolves the silk): on the lee faces of Alethkar's boulders, where the storm rain hits least (a guess)
+    "lurg_cocoons": feature("lurg_cocoons", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lurg_cocoon"), "side": "west", "spread": 5, "tries": 10}}, on_surface(1)),
+    "lee_vines": feature("lee_vines", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 6, "tries": 96}}, on_surface(2)),
+    "brittles": feature("brittles", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 6, "y_spread": 3,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:brittles", {"waterlogged": "false"}))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [-1, 0, 0], "direction": "east"}]}}]}}}, on_surface(2)),
+    # low wind-worn outcrops (forest_rock won't sit on sandstone): faces for the vines and brittles
+    "tashikk_outcrops": feature("tashikk_outcrops", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:sandstone"), "min_length": 4, "max_length": 9, "min_height": 2, "max_height": 3,
+        "max_half_width": 1}}, on_surface(1)),
+    # Kholinar's windblades (canon: huge curving fins of rock through the city, sides lined with red, white, yellow and
+    # orange strata, rising and falling like leaping fish; WoR interlude 12). Vanilla terracottas carry the strata.
+    "windblades": feature("windblades", {"type": f"{NS}:windblade", "config": {
+        "strata": KHOLINAR_STRATA,
+        "min_length": 26, "max_length": 40, "min_height": 12, "max_height": 24}},
+        [{"type": "minecraft:rarity_filter", "chance": 6},
+         {"type": f"{NS}:near_point", "x": 0, "z": 0, "radius": 550, "fade": 400, "exclude": KHOLINAR["radius"] + 15},
+         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    # lavis farms (canon: lavis is a labour-heavy grain crop grown in polyp fields that feed towns like Hearthstone and
+    # their princes' armies; seeds set in crem paste): rows on beds of dried crem, a breakwall on the stormward side
+    "lavis_farms": feature("lavis_farms", {"type": f"{NS}:lavis_farm", "config": {
+        "polyp": state(f"{NS}:lavis_polyp", {"waterlogged": "false"}), "bed": state(f"{NS}:dried_crem"),
+        "wall": state("minecraft:cobblestone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,
+        "row_spacing": 2, "harvested": 0.15}},
+        [{"type": "minecraft:rarity_filter", "chance": 28}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Hexi's nomad camps (canon: nomads live in Hexi's backwaters, Oathbringer 106; the camp is our guess): a stone
+    # windbreak opening west, low hide tents round a cold fire pit
+    "nomad_camps": feature("nomad_camps", {"type": f"{NS}:nomad_camp", "config": {
+        "hide": state("minecraft:brown_wool"), "wall": state("minecraft:cobblestone"),
+        "fire": state("minecraft:campfire", {"lit": "false", "facing": "north", "signal_fire": "false", "waterlogged": "false"}),
+        "rug": state("minecraft:light_gray_carpet"), "radius": 8}},
+        [{"type": "minecraft:rarity_filter", "chance": 60}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Purelaker villages (canon, TWoK Interlude 1: cottage floors low enough that the lake covers them; rafts pushed
+    # into crevices in storms; the rest is our guess): low cottages of lakebed stone on gnarlroot posts, flat roofed,
+    # doors west, stood in the water; a table raised on a post inside; fish traps of stakes; rafts moored by the doors
+    "purelake_villages": feature("purelake_villages", {"type": f"{NS}:purelake_village", "config": {
+        "wall": state(f"{NS}:lakebed_stone"), "post": state(f"{NS}:gnarlroot_log", {"axis": "y"}),
+        "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "table_leg": state("minecraft:mangrove_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "true"}),
+        "table_top": state("minecraft:mangrove_slab", {"type": "bottom", "waterlogged": "false"}),
+        "stake": state("minecraft:mangrove_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "true"}),
+        "raft": state("minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"}),
+        "min_houses": 3, "max_houses": 5, "radius": 14, "traps": 3, "rafts": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 70}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Shin farmsteads (canon: the Shin revere farmers, keep horses, chickens, pigs and sheep, and never walk on stone;
+    # the layout is our guess): a timber-framed farmhouse on an earth footing, a sheep pasture, wheat, hay, an earth path
+    "shin_farmsteads": feature("shin_farmsteads", {"type": f"{NS}:shin_farmstead", "config": {
+        "frame": state("minecraft:dark_oak_log", {"axis": "y"}), "wall": state("minecraft:spruce_planks"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "fence": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "path": state("minecraft:dirt_path"), "crop": state("minecraft:wheat", {"age": "5"}),
+        "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Yeddaw, Tashikk's trench city (canon, Edgedancer: trenches cut by Shardblades, a maze in a rough spiral to the
+    # mound of the Grand Indicium, sloping down from it to drain; homes bored into the walls, painted in colour columns,
+    # doors up steps; farms between the trenches; vines on lee walls). At the map's label (1747.4, 1690.5 px).
+    "yeddaw": feature("yeddaw", {"type": f"{NS}:yeddaw", "config": {
+        "x": YEDDAW[0], "z": YEDDAW[1], "radius": 150, "depth": 7, "spacing": 22, "spokes": 7,
+        "floor": state("minecraft:smooth_sandstone"), "indicium": state(f"{NS}:azish_stone"),
+        "step": state("minecraft:sandstone_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "vine": state(f"{NS}:lee_vines"), "crop": state(f"{NS}:rockbud"), "brittle": state(f"{NS}:brittles", {"waterlogged": "false"}),
+        "paints": [state(f"minecraft:{c}_terracotta") for c in ("orange", "yellow", "light_blue", "lime", "red", "magenta", "white", "cyan")],
+        # wall-top gardens in bowls, a few bridges between them (canon, Edgedancer 8); the plants are our guess
+        "bridge": state("minecraft:spruce_planks"),
+        "garden": [state(f"{NS}:truthberry_bush"), state(f"{NS}:rockbud"), state(f"{NS}:rockbud"), state(f"{NS}:azish_scrub"), state(f"{NS}:eyes_of_ishi")]}},
+        [{"type": f"{NS}:near_point", "x": YEDDAW[0], "z": YEDDAW[1], "radius": 172}]),
+    # storm ridges and holy grottos (canon, TWoK Interlude 1: rafts pushed into crevices between stone ridges in a
+    # storm; Nu Ralik worshipped only inside a holy grotto; the grotto's inside is our guess)
+    "purelake_grottos": feature("purelake_grottos", {"type": f"{NS}:purelake_grotto", "config": {
+        "rock": state(LAKEBED), "ledge": state(f"{NS}:lakebed_stone"),
+        "candle": state("minecraft:white_candle", {"candles": "3", "lit": "true", "waterlogged": "false"}),
+        "glow": state("minecraft:sea_pickle", {"pickles": "3", "waterlogged": "true"}),
+        "raft": state("minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"}), "length": 13}},
+        [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Reshi villages (canon, WoR Interlude 3: villages of huts on the living islands; food lowered on ropes to the
+    # creature's mouth; the huts' make is our guess): open-sided huts thatched with dried fronds on posts, a feeding rope at the shore
+    "reshi_villages": feature("reshi_villages", {"type": f"{NS}:reshi_village", "config": {
+        "post": state(f"{NS}:frondtree_log", {"axis": "y"}), "floor": state("minecraft:jungle_planks"),
+        "thatch": state("minecraft:dried_kelp_block"),     # dried fronds: reads apart from the living crowns
+        "rope": state("minecraft:chain", {"axis": "y", "waterlogged": "false"}), "min_huts": 3, "max_huts": 5, "radius": 12}},
+        [{"type": "minecraft:rarity_filter", "chance": 20}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Veden estates (canon: marble-quarry wealth, House Davar TWoK 7; Vedeny gardens with valaplumes and Eyes of Ishi;
+    # bright garden shalebark; the layout is our guess): a marble-walled garden, a flat-roofed manor, beds and a pool
+    "veden_estates": feature("veden_estates", {"type": f"{NS}:veden_estate", "config": {
+        "wall": state(VEDEN_MARBLE), "cap": state("minecraft:smooth_stone_slab", {"type": "bottom", "waterlogged": "false"}),
+        "path": state("minecraft:polished_andesite"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "ember", "gold", "blue")]
+                  + [state(f"{NS}:eyes_of_ishi"), state(f"{NS}:eyes_of_ishi"), state(f"{NS}:rockbud")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 120}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # abandoned Herdazian farmsteads (canon: fought over, the Fused set to crush it, RoW 1; farming country is a guess; the ruins are our guess,
+    # with the region's feral lavis): roofless granite houses broken to stumps, rubble, moss and lavis inside, a field wall
+    "herdaz_ruins": feature("herdaz_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
+        "wall": state("minecraft:polished_granite"), "rubble": state("minecraft:cobblestone"),
+        "overgrowth": [state("minecraft:moss_carpet"), state("minecraft:moss_carpet"), state(f"{NS}:lavis_polyp", {"waterlogged": "false"}),
+                       state(f"{NS}:rockbud")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # ruins of old Natanatan (canon: the fallen kingdom's land lies empty and overgrown; its ruins are listed as not yet
+    # seen, so their look is our guess): the same broken-house layout as Herdaz's, in mossy old stone, moss and the jungle's undergrowth
+    "natan_ruins": feature("natan_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
+        "wall": state("minecraft:granite"), "rubble": state("minecraft:mossy_cobblestone"),
+        "overgrowth": [state("minecraft:moss_carpet"), state("minecraft:moss_carpet"), state(f"{NS}:knobweed"), state(f"{NS}:snarlbrush")]}},
+        [{"type": "minecraft:rarity_filter", "chance": 45}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Steen's merchant harbours (canon: a small coastal country by the Aimian Sea; the harbour is our guess): a railed pier
+    # on posts with cargo and a lantern, and pale stone warehouses at its foot
+    "steen_harbours": feature("steen_harbours", {"type": f"{NS}:steen_harbour", "config": {
+        "deck": state("minecraft:spruce_planks"), "post": state(f"{NS}:breachtree_log", {"axis": "y"}),
+        "rail": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "wall": state("minecraft:polished_diorite"), "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "cargo": state("minecraft:barrel", {"facing": "up", "open": "false"}),
+        "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "pier_length": 12}},
+        [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Sesemalex Dar, Emul's trough city (canon, The Way of Kings 46, 54, 55: giant troughs in a sacred storm-proof
+    # pattern, a lip at each trough's edge, drainage cracks; Emul's capital; the heart of the Emul-Tukar war). The
+    # grid, diagonals, dais, houses and barricades are our guesses. At the map's label.
+    "sesemalex_dar": feature("sesemalex_dar", {"type": f"{NS}:sesemalex_dar", "config": {
+        "x": SESEMALEX[0], "z": SESEMALEX[1], "half": 144, "spacing": 48, "width": 6, "depth": 10,
+        "floor": state("minecraft:polished_granite"), "house": state(f"{NS}:cut_redrock"),
+        "roof": state("minecraft:cut_red_sandstone"), "lip": state(f"{NS}:cut_redrock"),
+        "dais": state(f"{NS}:glyph_redrock"), "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+        "barricade": state("minecraft:spruce_log", {"axis": "x"})}},
+        [{"type": f"{NS}:near_point", "x": SESEMALEX[0], "z": SESEMALEX[1], "radius": 210}]),
+    # Vedenar, Jah Keved's capital, burned in the war of succession (canon, WoR Interlude 14: terraced formations like
+    # plates or shelves of shalebark, now black, a heap of rubble and ash). Plates, houses and palace plate: our guesses.
+    "vedenar": feature("vedenar", {"type": f"{NS}:vedenar", "config": {
+        "x": VEDENAR[0], "z": VEDENAR[1], "radius": 140, "plates": 26, "step": 2,
+        "plate": state(f"{NS}:veden_marble"), "sooted": state("minecraft:blackstone"),
+        "wall": state("minecraft:cracked_polished_blackstone_bricks"), "rubble": state("minecraft:cobbled_deepslate"),
+        "ash": state("minecraft:gray_carpet"), "beam": state("minecraft:stripped_dark_oak_log", {"axis": "x"})}},
+        [{"type": f"{NS}:near_point", "x": VEDENAR[0], "z": VEDENAR[1], "radius": 170}]),
+    # little storm ports on the crumbling east coast (canon, Oathbringer Interlude 1: Puuli's squat two-storey lighthouse
+    # Defiance, stonework under crem, mirrors shining through a hole; his stone hut; the storm's wrack gathered up).
+    "storm_ports": feature("storm_ports", {"type": f"{NS}:storm_port", "config": {
+        "tower": state("minecraft:tuff_bricks"), "coat": state(f"{NS}:hardened_crem"), "hut": state("minecraft:polished_tuff"),
+        "roof": state("minecraft:tuff_brick_slab", {"type": "bottom", "waterlogged": "false"}),
+        "lamp": state(f"{NS}:sphere_lamp"), "wood": state("minecraft:stripped_spruce_log", {"axis": "x"}),
+        "sail": state("minecraft:white_carpet"), "wrack": state("minecraft:dead_bush")}},
+        [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # the Thaylen coast (canon: mild storms let Thaylens build in wood, docks and lofts especially, OB 58; Klna builds
+    # ships; lighthouses along Longbrow's Straits, OB Interlude 1): timber villages with a ship on the slip, or a tall
+    # slender marble lighthouse. The look: our guess.
+    "thaylen_harbours": feature("thaylen_harbours", {"type": f"{NS}:thaylen_harbour", "config": {
+        "frame": state(f"{NS}:mastwood_log", {"axis": "x"}), "wall": state("minecraft:birch_planks"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "deck": state("minecraft:spruce_planks"), "hull": state("minecraft:dark_oak_planks"),
+        "rib": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "tower": state(f"{NS}:thaylen_marble"), "lamp": state(f"{NS}:sphere_lamp"), "lighthouse_one_in": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # real laits (canon, TWoK 3, WoR 17, 30: places sheltered from the storms by rock outcrops, abundant with life):
+    # a shale crescent cupped round the east, a sunken hollow of growth and a pool in its lee, sometimes a hamlet
+    "lait_hollows": feature("lait_hollows", {"type": f"{NS}:lait_hollow", "config": {
+        "rock": state(f"{NS}:frostland_shale"),
+        "rime": state(f"{NS}:rimefrost", {d: "false" for d in ("north", "south", "east", "west", "up", "down")} | {"waterlogged": "false"}),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")] + [ROCKBUD, ROCKBUD, STONEGRASS, STONEGRASS, STONEGRASS],
+        "hut": state(f"{NS}:frostland_shale_bricks"), "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "hamlet_one_in": 3}},
+        [{"type": "minecraft:rarity_filter", "chance": 14}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Akinah, the Rock of Secrets (canon, TWoK 33 and Dawnshard: a city among natural stone formations in tenfold
+    # symmetry, ruined under crem, surrounded by massive spikes of Soulcast air). Dark walls, ripple rings: our guess.
+    "akinah": feature("akinah", {"type": f"{NS}:akinah", "config": {
+        "x": AKINAH[0], "z": AKINAH[1], "radius": 72, "ring_step": 16, "spike_radius": 96, "spikes": 40, "spike_height": 13,
+        "rock": state("minecraft:deepslate"), "ruin": state("minecraft:cracked_deepslate_bricks"),
+        "crem": state(f"{NS}:crem"), "crem_layer": state(f"{NS}:crem_layer", {"layers": "2"}),
+        "spike": state("minecraft:polished_basalt", {"axis": "y"}), "dais": state("minecraft:polished_deepslate")}},
+        [{"type": f"{NS}:near_point", "x": AKINAH[0], "z": AKINAH[1], "radius": 110}]),
+    # Alethi towns (canon, TWoK 16 and 37: rows of wedge houses, low side to the storm, thick tarred wooden roofs, west
+    # fronts nearly all window; a breakwall round the town; the commonwater, a hole cut in the rock for rain, in the
+    # centre; the citylord's manor; OB 5: roofless and missing houses after the Everstorm). Size and stone: our guess.
+    "alethi_towns": feature("alethi_towns", {"type": f"{NS}:alethi_town", "config": {
+        "wall": state("minecraft:stone_bricks"), "corner": state(f"{NS}:hardened_crem"),
+        "roof": state("minecraft:dark_oak_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "roof_fill": state("minecraft:dark_oak_planks"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "door": state("minecraft:dark_oak_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+        "breakwall": state("minecraft:cobblestone"), "wall_radius": 21, "storm_wall": 5, "lee_wall": 2, "commonwater": 3,
+        "empty": 0.12, "ruined": 0.15}},
+        [{"type": "minecraft:rarity_filter", "chance": 160}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Kholinar (canon, TWoK 46/60, WoR Interlude 12, OB 1/61/62/78/83: enormous walls trusted against the storms; windblades,
+    # huge banded spines of rock leaping like fish through the city; ground scooped as by a finger, its cuts showing red,
+    # white, yellow and orange strata; wedge roofs pointing at the Origin with carved ornamental shalebark round their
+    # feet (OB 78: on the monastery dais); the palace in the north, its eastern wing once burned; the Oathgate platform
+    # east of it by the Sunwalk). Layout, blocks and a separate ring wall (canon's joins the windblades): our guess.
+    "kholinar": feature("kholinar", {"type": f"{NS}:kholinar", "config": {
+        "layout": KHOLINAR,
+        "palette": {
+            "wall": state("minecraft:polished_andesite"), "house": state("minecraft:stone_bricks"), "corner": state(f"{NS}:hardened_crem"),
+            "roof": state("minecraft:dark_oak_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+            "roof_fill": state("minecraft:dark_oak_planks"),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:dark_oak_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "street": state("minecraft:polished_andesite"), "plinth": state("minecraft:smooth_stone"),
+            "palace": state("minecraft:mud_bricks"), "oathgate": state("minecraft:stone_bricks"),
+            "inlay": state("minecraft:chiseled_stone_bricks"), "strata": KHOLINAR_STRATA,
+            "shalebark": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")]}}},
+        [{"type": f"{NS}:near_point", "x": KHOLINAR["x"], "z": KHOLINAR["z"], "radius": KHOLINAR["radius"] + 12}]),
+    # Thaylen City (canon, OB 58/59/120, TWoK 33: a port with its back to a mountain; a wide squat wall west, the Low
+    # Ward at its foot and wooden docks beyond, swept away by the Everstorm; the raised Ancient Ward; step-like Loft
+    # Wards up to the Royal Ward with mansions and the ten domed temples; the Oathgate on the Royal Ward's north edge;
+    # a four-pointed star cymatic plan; fine marble; hundreds of buildings fallen in, the Low Ward spared; the Oathgate a
+    # sculpture garden). Terraces, the star-shaped Ancient Ward and layout: our guess.
+    "thaylen_city": feature("thaylen_city", {"type": f"{NS}:thaylen_city", "config": {
+        "layout": {"x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 150, "wall_x": 110, "tier_run": 18, "step": 3,
+                   "levels": 6},
+        "palette": {
+            "marble": state(MARBLE), "trim": state("minecraft:calcite"), "timber": state("minecraft:birch_planks"),
+            "post": state(f"{NS}:mastwood_log", {"axis": "y"}),
+            "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:birch_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "street": state("minecraft:polished_diorite"), "deck": state("minecraft:spruce_planks"),
+            "pier": state(f"{NS}:mastwood_log", {"axis": "y"}), "rubble": state("minecraft:cobbled_deepslate"),
+            "brazier": state("minecraft:campfire", {"lit": "true", "facing": "north", "signal_fire": "false", "waterlogged": "false"}),
+            "inlay": state("minecraft:chiseled_quartz_block")},
+        "ruined": 0.3}},
+        [{"type": f"{NS}:near_point", "x": THAYLEN_CITY[0], "z": THAYLEN_CITY[1], "radius": 162}]),
+    # Azimir (canon, WoR Interlude 9, OB; Coppermind: Azimir, Grand Market: a city bigger than Kholinar; the Bronze
+    # Palace, all bronze by Soulcasting down to its garden's trees, rounded bulbous buildings with spires, ringed by a
+    # wall; the Oathgate under a great bronze dome, the Grand Market, its control building a religious monument; patterns
+    # loved). Copper for bronze, the oculus, the control building's spire, layout and sizes: our guess.
+    "azimir": feature("azimir", {"type": f"{NS}:azimir", "config": {
+        "layout": {"x": AZIMIR[0], "z": AZIMIR[1], "radius": 180, "dome": 30, "palace": 40},
+        "palette": {
+            "bronze": state("minecraft:waxed_copper_block"), "bronze_cut": state("minecraft:waxed_cut_copper"),
+            "foliage": state("minecraft:waxed_copper_grate", {"waterlogged": "false"}),
+            "spire": state("minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"}),
+            "stone": state("minecraft:smooth_sandstone"), "street": state("minecraft:cut_sandstone"),
+            "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "door": state("minecraft:acacia_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+            "tiles": [state(f"minecraft:{c}_glazed_terracotta", {"facing": "north"}) for c in ("orange", "yellow", "light_blue", "lime", "magenta", "cyan")],
+            "canopies": [state(f"minecraft:{c}_wool") for c in ("red", "orange", "yellow", "lime", "cyan", "purple", "magenta", "light_blue")],
+            "post": state("minecraft:acacia_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+            "inlay": state("minecraft:chiseled_sandstone")}}},
+        [{"type": f"{NS}:near_point", "x": AZIMIR[0], "z": AZIMIR[1], "radius": 192}]),
+    # Kasitor (canon, TWoK Interlude 5: Iri's second city, a brick port on a bay where the great spren Cusicesh rises
+    # each morning; the Iriali paint colours and patterns on their skin). Painted bands, quay, moles, steps: our guess.
+    "kasitor": feature("kasitor", {"type": f"{NS}:kasitor", "config": {
+        "x": KASITOR[0], "z": KASITOR[1], "radius": 120,
+        "brick": state("minecraft:bricks"), "corner": state("minecraft:mud_bricks"),
+        "roof": state("minecraft:acacia_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "street": state("minecraft:packed_mud"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "door": state("minecraft:acacia_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+        "paint": [state(f"minecraft:{c}_terracotta") for c in ("yellow", "orange", "lime", "light_blue", "white", "magenta")],
+        "cap": state("minecraft:acacia_planks")}},
+        [{"type": f"{NS}:near_point", "x": KASITOR[0], "z": KASITOR[1], "radius": 165}]),
+    # The Monasteries of Truth (canon: tall stone halls built to be defended, a floor mural of the Herald in each great
+    # hall, most with a town; Dustbringers' by a pond, slit windows and gem lights in the walls; Skybreakers' roof broken
+    # and chimney fallen (unconfirmed by the canon check); Lightweavers' cut into a ravine and lit from above, no town;
+    # Bondsmiths' a rock formation; Willshapers' a watchtower). In the local step, before the trees, so none grow on roofs. Stone is the holy place's own;
+    # the way to the door and the towns are earth and timber (the Shin will not walk on stone). Tuff is our guess.
+    "shin_monasteries": feature("shin_monasteries", {"type": f"{NS}:shin_monastery", "config": {
+        "sites": [{"order": o, "kind": k, "x": int((px - 2519.2) * 64), "z": int((pz - 1447) * 64),
+                   "mural": [state(f"minecraft:{g}_concrete"), state(f"minecraft:{g}_concrete"), state("minecraft:calcite")]}
+                  for o, k, px, pz, g in SHIN_MONASTERIES],
+        "wall": state("minecraft:tuff_bricks"), "floor": state("minecraft:polished_tuff"), "trim": state("minecraft:chiseled_tuff_bricks"),
+        "roof": state("minecraft:polished_tuff"), "glass": state("minecraft:glass"), "lamp": state(f"{NS}:sphere_lamp"),
+        "path": state("minecraft:dirt_path"), "rubble": state("minecraft:cobbled_deepslate"), "water": state("minecraft:water", {"level": "0"}), "rock": state("minecraft:tuff"),
+        "house": {"frame": state("minecraft:dark_oak_log", {"axis": "y"}), "wall": state("minecraft:spruce_planks"),
+                  "roof": state("minecraft:dark_oak_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+                  "fence": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+                  "path": state("minecraft:dirt_path"), "crop": state("minecraft:wheat", {"age": "5"}),
+                  "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 0}}},
+        []),
+    # occupiers' camps in Herdaz (canon, Rhythm of War: Herdaz fought Odium's armies for over a year after the Everstorm
+    # and fell; singer soldiers and Fused hold the land; the camp itself is our guess): a square army camp, ditch and
+    # stakes open to the west, rows of tall canvas tents, cookfires, a red officers' pavilion with banners, a chull pen,
+    # supplies, a lookout
+    "occupation_camps": feature("occupation_camps", {"type": f"{NS}:occupation_camp", "config": {
+        "canvas": state("minecraft:light_gray_wool"), "pavilion": state("minecraft:red_wool"),
+        "stake": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "pen": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "fire": state("minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"}),
+        "banner": state("minecraft:red_banner", {"rotation": "4"}), "pole": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "platform": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "supplies": [state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:hay_block", {"axis": "y"}),
+                     state("minecraft:spruce_planks")], "chulls": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 90}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Urithiru (canon, Oathbringer and the Coppermind via search: ten tiers, each smaller, half circles flat on the
+    # stormward east; fields on the lower roofs; the bottom tier jutting out in plateau-sized sections with old furrows;
+    # smooth carved strata in five colours; a central shaft with balcony lifts; windows and balconies; ten Oathgate
+    # platforms in a ring on the plateau before it, ten feet high with ramps). Scaled to the world's height: our guess.
+    "urithiru": feature("urithiru", {"type": f"{NS}:urithiru", "config": {
+        "x": URITHIRU[0], "z": URITHIRU[1], "radius": 112, "tiers": 10, "tier_height": 24, "storey": 4,
+        "band": 6, "strata": [state(f"{NS}:strata_{c}") for c in ("brown", "yellow", "brown", "orange", "brown", "yellow", "red", "brown", "emerald")],
+        "floor": state("minecraft:smooth_stone"), "glass": state("minecraft:light_blue_stained_glass"),
+        "lamp": state(f"{NS}:sphere_lamp"), "furrow": state("minecraft:coarse_dirt"), "plaza": state("minecraft:smooth_stone"),
+        "platform": state("minecraft:polished_andesite"), "mosaic": state("minecraft:light_blue_glazed_terracotta", {"facing": "north"})}},
+        [{"type": f"{NS}:near_point", "x": URITHIRU[0], "z": URITHIRU[1], "radius": 300}]),
+    # the Skybreakers' stronghold (canon: on the Purelake's northern edge in Marabethia, where they train squires, using
+    # the lake, as by sinking things for them to fetch; called on for Marabethian law). Its look is our guess: a dark
+    # basalt compound, barracks, cells, a yard, a spire with ledges for flying drills, a pier with sunk barrels; the poles
+    # topped with pouches of coloured powder are canon (Oathbringer 98: the squires' test on the lake)
+    "skybreaker_compound": feature("skybreaker_compound", {"type": f"{NS}:skybreaker_compound", "config": {
+        "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1],
+        "wall": state("minecraft:smooth_basalt"), "pillar": state("minecraft:polished_basalt", {"axis": "y"}),
+        "roof": state("minecraft:polished_deepslate"), "yard": state("minecraft:packed_mud"),
+        "deck": state("minecraft:dark_oak_planks"),
+        "post": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "bars": state("minecraft:iron_bars", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "lantern": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+        "sunk": state("minecraft:barrel", {"facing": "up", "open": "false"}),
+        "ledge": state("minecraft:polished_deepslate_slab", {"type": "top", "waterlogged": "false"}),
+        "pouches": [state(f"minecraft:{c}_carpet") for c in ("red", "blue", "yellow", "white", "green")]}},
+        [{"type": f"{NS}:near_point", "x": SKYBREAKER_COMPOUND[0], "z": SKYBREAKER_COMPOUND[1], "radius": 140}]),
+    # the obsidian fortress of Purelake legend (canon: a great obsidian fortress stood on the lake before the Recreance and
+    # is thought destroyed; locals still talk of big structures, outsiders call it myth): broken obsidian walls standing
+    # in the shallows, all round one place in the lake, the pieces of the one fortress; its place and layout are our guess
+    # (the Herdaz ruin's broken houses, in obsidian)
+    "obsidian_ruins": feature("obsidian_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
+        "wall": state("minecraft:obsidian"), "rubble": state("minecraft:obsidian"),
+        "overgrowth": [state("minecraft:obsidian")]}},
+        [{"type": f"{NS}:near_point", "x": PURELAKE_FORTRESS[0], "z": PURELAKE_FORTRESS[1], "radius": 360, "fade": 200},
+         {"type": "minecraft:rarity_filter", "chance": 5}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    # Rossen Dar (canon: Marat's port and trade centre on the Southern Depths near Tukar, a bazaar crowded with foreign
+    # merchants buying fine housewares, luxury villas built entirely of crem in its northern reaches). The rest is our
+    # guess: courtyard houses of dried crem, a canopied open-air bazaar by the harbour, crem piers, walled crem villas
+    "rossen_dar": feature("rossen_dar", {"type": f"{NS}:rossen_dar", "config": {
+        "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 110,
+        "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
+        "street": state("minecraft:packed_mud"), "garden": state(f"{NS}:marat_grain"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("orange", "yellow", "red", "cyan", "white", "lime")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:flower_pot"),
+                  state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
+                  state("minecraft:white_carpet"), state("minecraft:cyan_carpet")]}},
+        [{"type": f"{NS}:near_point", "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 155}]),
+    # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
+    # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
+    "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
+        "layout": {"x": KHARBRANTH[0], "z": KHARBRANTH[1], "crack_width": 70, "crack_length": 150, "tier_run": 16, "step": 4, "peak": 80},
+        "palette": {"rock": state("minecraft:andesite"), "band": state("minecraft:tuff"), "snow": state("minecraft:snow_block"),
+                    "trim": state("minecraft:stone_bricks"), "floor": state("minecraft:polished_andesite"),
+                    "street": state("minecraft:smooth_stone"),
+                    "window": state("minecraft:glass_pane", {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}),
+                    "door": state("minecraft:spruce_door", {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+                    "shelf": state("minecraft:bookshelf"), "lamp": state(f"{NS}:sphere_lamp"),
+                    "rail": state("minecraft:andesite_wall"), "deck": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+                    "pier": state("minecraft:spruce_log", {"axis": "y"}), "hospital": state("minecraft:white_terracotta"),
+                    "daub": [state(f"minecraft:{c}_terracotta") for c in ("red", "red", "red", "orange", "orange", "orange", "blue", "yellow")],
+                    "garden": [state(f"{NS}:{n}") for n in ("shalebark_fan_rose", "shalebark_fan_ember", "shalebark_fan_gold", "shalebark_fan_blue")]},
+        "detail": {"beam": state("minecraft:stripped_spruce_log", {"axis": "y"}),
+                   "shutter": state("minecraft:spruce_trapdoor", {"facing": "north", "half": "bottom", "open": "true", "powered": "false", "waterlogged": "false"}),
+                   "deck": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+                   "clutter": [state("minecraft:flower_pot"), state("minecraft:barrel", {"facing": "up", "open": "false"}),
+                               state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                               state("minecraft:white_carpet"), state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})],
+                   "cargo": [state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:hay_block", {"axis": "y"}),
+                             state("minecraft:white_wool"), state("minecraft:brown_wool"),
+                             state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"})]}}},
+        [{"type": f"{NS}:near_point", "x": KHARBRANTH[0], "z": KHARBRANTH[1], "radius": 760}]),
+    "drain_cracks": feature("drain_cracks", {"type": f"{NS}:drain_crack", "config": {"min_length": 6, "max_length": 16, "max_depth": 2}},
+                            on_surface(1)),
+})
+
+# ------------------------------------------------------------------ the seas and the polar ice (docs/plans/roshar-regions/seas.md)
+# Canon says little of Roshar's seas: santhids, great shelled beasts crusted with seaweed and small crystals, follow ships
+# (Words of Radiance 1); being caught at sea in a highstorm means death. Roshar lies mostly in the southern hemisphere,
+# and the Frostlands are its cold south. Guesses: the shallow floors carry shell beds (the broken carapace of sea
+# creatures, our dead_carapace) and sea fronds, the dark weed of the santhid's shell; the deep floor only the odd shell
+# bed. Pack ice drifts in packed and blue icebergs over a freezing sea; the polar ice sheet is combed by the storms into
+# ice ridges, blunt to the east, with deep snow (our storm_ridge feature in packed ice).
+SEA_FLOOR = lambda chance: [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+                            {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}, {"type": "minecraft:biome"}]
+F.update({
+    "shell_beds": feature("shell_beds", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(f"{NS}:dead_carapace")), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:stone"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "half_height": 1}},
+        SEA_FLOOR(1)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "shell_beds_deep": feature("shell_beds_deep", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": simple(state(f"{NS}:dead_carapace")), "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:stone"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "half_height": 1}},
+        SEA_FLOOR(8)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    "sea_fronds": feature("sea_fronds", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:sea_frond"))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        [{"type": "minecraft:count", "count": 2}] + SEA_FLOOR(1)[1:]),
+    "ice_ridges": feature("ice_ridges", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:packed_ice"), "min_length": 10, "max_length": 26, "min_height": 2, "max_height": 5,
+        "max_half_width": 3}}, rare_surface(3)),
+})
+SEA_LOOK = {"water": (52, 112, 170), "water_fog": (18, 44, 80)}
+
+# ------------------------------------------------------------------ Shadesmar's land (docs/plans/roshar-regions/shadesmar.md)
+# Canon (Fandom: Shadesmar; Coppermind via search): the land is black obsidian ridges under a black sky; its plants and
+# trees are obsidian, glass or crystal in many colours, some brittle; mushroom-shaped obsidian growths reach the height
+# of a tree and live very slowly (Oathbringer 97). Along the northern shores of the Sea of Lost Lights grow fern-like
+# plants and mushroom trees; further south a jungle of black trees with many-coloured leaves; at the southern edge,
+# leafless crystal trees with spiky limbs; true forests near the Thaylenah Oathgate and Lasting Integrity. Plants grow
+# where people think of a place (Brandon), so the great land regions mirroring open ocean (the Nexuses) stay nearly
+# bare, and the glass-leaved black trees grow on the isles. Which of our Shadesmar biomes gets which is our guess.
+def glass_tree(trunk, leaves, placer, trunk_placer):
+    return {"type": "minecraft:tree", "config": {
+        "trunk_provider": simple(state(trunk)), "trunk_placer": trunk_placer,
+        "foliage_provider": leaves, "foliage_placer": placer,
+        "dirt_provider": simple(state("minecraft:obsidian")),
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
+        "decorators": [], "ignore_vines": True, "force_dirt": False}}
+SM_PLACE = lambda chance: rare_surface(chance)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]
+F.update({
+    "stone_mushrooms": feature("stone_mushrooms", {"type": f"{NS}:stone_mushroom", "config": {
+        "stem": state("minecraft:obsidian"), "cap": state("minecraft:obsidian"), "underside": state("minecraft:crying_obsidian"),
+        "min_height": 4, "max_height": 9, "max_radius": 3}}, SM_PLACE(3)),
+    # many ferns are black, some bright like stained glass (canon)
+    "glassferns": feature("glassferns", patch(weighted([(state(f"{NS}:glassfern_black"), 5), (state(f"{NS}:glassfern"), 3),
+                                                        (state(f"{NS}:glassfern_rose"), 1), (state(f"{NS}:glassfern_amber"), 1)]),
+                                              24, 5, state(f"{NS}:glassfern")), rare_surface(1)),
+    # Brandon: plants grow where people think of a place, and few think of the open ocean these lands mirror
+    "glassferns_sparse": feature("glassferns_sparse", patch(simple(state(f"{NS}:glassfern")), 8, 4, state(f"{NS}:glassfern")), rare_surface(6)),
+    "glass_jungle": feature("glass_jungle", glass_tree("minecraft:tinted_glass",
+        weighted([(state(f"minecraft:{c}_stained_glass"), w) for c, w in (("cyan", 3), ("magenta", 2), ("light_blue", 3), ("purple", 2), ("lime", 1), ("orange", 1))]),
+        {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+        {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0}),
+        [{"type": "minecraft:count", "count": 3}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "crystal_trees": feature("crystal_trees", glass_tree("minecraft:light_blue_stained_glass",
+        simple(state("minecraft:white_stained_glass")),
+        {"type": "minecraft:blob_foliage_placer", "radius": 0, "offset": 0, "height": 1},
+        {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 3, "height_rand_b": 2}), SM_PLACE(2)),
+    # red trees whose limbs end in minerals (canon: on the isle with the black, many-coloured-leaved jungle; Oathbringer):
+    # red glass forking trunks tipped with knots of amethyst, calcite and raw copper, crystal clusters standing on them
+    "mineral_trees": feature("mineral_trees", {**(lambda t: {**t, "config": {**t["config"], "decorators": [
+        {"type": "minecraft:attached_to_leaves", "probability": 0.5, "exclusion_radius_xz": 0, "exclusion_radius_y": 0,
+         "required_empty_blocks": 1, "directions": ["up"],
+         "block_provider": simple(state("minecraft:amethyst_cluster", {"facing": "up", "waterlogged": "false"}))}]}})(
+        glass_tree("minecraft:red_stained_glass",
+                   weighted([(state("minecraft:amethyst_block"), 3), (state("minecraft:calcite"), 2), (state("minecraft:raw_copper_block"), 1)]),
+                   {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 1, "height": 2},
+                   {"type": "minecraft:forking_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 2}))},
+        [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+
+# ------------------------------------------------------------------ Urithiru (docs/plans/roshar-regions/urithiru.md)
+# The mountains of Ur round the tower, above the storms: cold thin air, barren peaks under deep pristine snow (canon),
+# life only in pockets. The strata, the bands of brown, yellow, red, orange and emerald in Urithiru's stone (canon), are
+# the tower's carved walls, not the mountains' rock: the strata blocks exist for building the tower and are not placed in
+# the wild.
+STRATA = ["brown", "yellow", "red", "orange", "emerald"]
+F.update({
+    "deep_snow": feature("deep_snow", patch(weighted([(state("minecraft:snow", {"layers": str(n)}), w) for n, w in ((2, 3), (3, 3), (4, 2), (5, 1), (6, 1))]),
+                                            48, 6, state("minecraft:snow", {"layers": "1"})), on_surface(3)),
+})
+URITHIRU_LOOK = {"sky": (120, 156, 214), "fog": (214, 222, 236)}
+
+# ------------------------------------------------------------------ the Storm Barrens (docs/plans/roshar-regions/stormbarrens.md)
+# The easternmost coast of old Natanatan facing the Origin, where the storms are fiercest (canon): soil stripped to bare
+# dark rock (basalt, a guess kept muted; Natanatan's granite boulders carry the Granite Kingdom), wind-carved ridges with blunt heads east and tails west (our storm_ridge feature), spindly pillars, and only
+# scattered clusters of stonebiters (our name for the deep crimson rockbuds that eat stone, TWoK 46).
+STONEBITER = state(f"{NS}:stonebiter")
+F.update({
+    "storm_ridges": feature("storm_ridges", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:smooth_basalt"), "min_length": 12, "max_length": 30, "min_height": 3, "max_height": 7,
+        "max_half_width": 3}}, rare_surface(2)),
+    "stonebiters": feature("stonebiters", patch(simple(STONEBITER), 8, 2, STONEBITER), rare_surface(3)),
+    # spindly stone pillars (canon: the storms wear the far east into small plateaus and spindly pillars)
+    "storm_pillars": feature("storm_pillars", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 10}, "provider": simple(state("minecraft:smooth_basalt"))},
+                   {"height": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 2}, "provider": simple(state("minecraft:polished_blackstone_wall"))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:crem_layer"]},
+        "prioritize_tip": True}}, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+BARRENS_LOOK = {"grass": (120, 120, 104), "fog": (150, 156, 168), "sky": (110, 128, 156), "water": (40, 64, 96), "water_fog": (16, 30, 46)}
+
+# ------------------------------------------------------------------ Natanatan (docs/plans/roshar-regions/natanatan.md)
+# The fallen kingdom nearest the Origin, where the storms hit first: desolate plains and overgrown forests (canon), no
+# people. Stormbent trees (a guess, our leaning_tree feature) grow thick in old overgrown stands, low trunks stepping
+# west with the wind and crowns combed out to the lee; elsewhere open tuff with granite boulders (the Granite Kingdom),
+# prickletac, and the odd greatshell's bones (a guess; canon has greatshells hunted there).
+def stormbent(lean):
+    return {"type": f"{NS}:leaning_tree", "config": {
+        "trunk": state(f"{NS}:stormbent_log", {"axis": "y"}),
+        "crown": state(f"{NS}:stormbent_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_height": 3, "max_height": 6, "lean_chance": lean}}
+F.update({
+    "stormbent_forest": feature("stormbent_forest", stormbent(0.55), [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 10},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "stormbent_lone": feature("stormbent_lone", stormbent(0.7), rare_surface(6)),
+    # jungle undergrowth in the overgrown stands (canon: Natanatan is overgrown forest and jungle; what grows under it
+    # is our guess): thick snarlbrush, knobweed and fingermoss on the floor, lee vines up the trunks' west sides
+    "stormbent_undergrowth": feature("stormbent_undergrowth", patch(weighted([(state(f"{NS}:snarlbrush"), 4), (state(f"{NS}:knobweed"), 2),
+        (state(f"{NS}:fingermoss"), 1)]), 48, 6, state(f"{NS}:snarlbrush")), [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 5},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "stormbent_creepers": feature("stormbent_creepers", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:lee_vines"), "side": "west", "spread": 7, "tries": 128}}, [
+        {"type": "minecraft:noise_threshold_count", "noise_level": 0.15, "below_noise": 0, "above_noise": 3},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "natan_boulders": feature("natan_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(3)),
+    "hunted_greatshells": feature("hunted_greatshells", {"type": f"{NS}:greatshell_remains", "config": {
+        "block": state(f"{NS}:dead_carapace"), "min_length": 9, "max_length": 18, "broken_chance": 0.6}}, rare_surface(30)),
+})
+NATAN_LOOK = {"grass": (128, 138, 96), "fog": (196, 196, 184), "sky": (138, 162, 194)}
+
+# ------------------------------------------------------------------ Aimia (docs/plans/roshar-regions/aimia.md)
+# Islands Scoured of their people over the lanceryn, the fabrials that kept them alive broken, cold and storms returned:
+# dark deepslate under thick crem, almost nothing growing; rare bleached greatshell remains (canon: dead greatshells on
+# Akinah's beach) and rare dark rock spires (canon: Akinah's formations), spread thin as stand-ins until Akinah itself
+# is built.
+DEAD_SHELL = f"{NS}:dead_carapace"
+F.update({
+    "greatshell_remains": feature("greatshell_remains", {"type": f"{NS}:greatshell_remains", "config": {
+        "block": state(DEAD_SHELL), "min_length": 7, "max_length": 15, "broken_chance": 0.4}}, rare_surface(24)),
+    "dark_spires": feature("dark_spires", {"type": "minecraft:block_column", "config": {
+        "layers": [{"height": {"type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 14}, "provider": simple(state("minecraft:polished_deepslate"))},
+                   {"height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "provider": simple(state("minecraft:deepslate_tile_wall"))}],
+        "direction": "up", "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:air", f"{NS}:stonegrass", f"{NS}:crem_layer"]},
+        "prioritize_tip": True}}, rare_surface(16)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "shell_shards": feature("shell_shards", {"type": "minecraft:forest_rock", "config": {"state": state(DEAD_SHELL)}}, rare_surface(20)),
+})
+AIMIA_LOOK = {"grass": (118, 128, 110), "fog": (170, 178, 190), "sky": (132, 150, 178), "water": (40, 84, 120), "water_fog": (18, 40, 60)}
+
+# ------------------------------------------------------------------ Iri (docs/plans/roshar-regions/iri.md)
+# Warm, lush north-western plains (canon: Iri's warm climate and its plains). Goldgrass (a guess, golden like the
+# Iriali's hair) grows in tall waving swathes over pale sandstone, with frillbloom fans and fingermoss on the rock.
+GOLDGRASS = state(f"{NS}:goldgrass")
+F.update({
+    "goldgrass_swathes": feature("goldgrass_swathes", patch(simple(GOLDGRASS), 64, 7, GOLDGRASS),
+                                 [{"type": "minecraft:noise_threshold_count", "noise_level": 0.0, "below_noise": 1, "above_noise": 5},
+                                  {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+                                  {"type": "minecraft:biome"}]),
+    # ponds with dripgrass (canon: Lake Iri is harvested for it); small and scattered here, the lake itself is map work
+    "iri_ponds": feature("iri_ponds", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:mud")),
+        "vegetation_feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:dripgrass"))}}, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.3, "vegetation_chance": 0.5,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 6}, "extra_edge_column_chance": 0.5}},
+        rare_surface(6)),
+    "iri_boulders": feature("iri_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:smooth_sandstone")}}, rare_surface(5)),
+})
+IRI_LOOK = {"grass": (150, 162, 82), "fog": (204, 212, 194), "sky": (140, 176, 208), "water": (64, 150, 160), "water_fog": (28, 74, 80)}
+
+# ------------------------------------------------------------------ Babatharnam (docs/plans/roshar-regions/babatharnam.md)
+# Warm and humid between the Purelake and the western mountains. Canon: trees that lie down flat, trunk and all, as if
+# hinged, when a highstorm comes (TWoK 46), and very tasty snails (TWoK 46). Hinge trees (our own feature type) stand
+# in thick stands, a share found still lying after the last storm; snail shells on the rock.
+def hinge_tree(lying):
+    return {"type": f"{NS}:hinge_tree", "config": {
+        "trunk": state(f"{NS}:hingetree_log", {"axis": "y"}),
+        "crown": state(f"{NS}:hingetree_fronds", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_length": 5, "max_length": 9, "lying_chance": lying,
+        "foot": state(f"{NS}:hingetree_foot", {"lying": "false", "facing": "west"})}}
+SNAIL = state(f"{NS}:babath_snail", {"waterlogged": "false"})
+F.update({
+    "hinge_trees": feature("hinge_trees", hinge_tree(0.12), [{"type": "minecraft:count", "count": 6}, {"type": "minecraft:in_square"},
+                                                            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "babath_snails": feature("babath_snails", patch(simple(SNAIL), 10, 4, SNAIL), rare_surface(2)),
+    # Kharbranth: snails on the shalebark (canon, Shallan's sketches: snails and cremlings crawl over shalebark); a shell
+    # only where a shalebark crust is right beside it
+    "shalebark_snails": feature("shalebark_snails", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 4,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(SNAIL)}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+                        {"type": "minecraft:any_of", "predicates": [
+                            {"type": "minecraft:matching_blocks", "offset": o, "blocks": [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]}
+                            for o in ([1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1])]}]}}]}}},
+        on_surface(3)),
+})
+BABATH_LOOK = {"grass": (84, 156, 70), "fog": (196, 212, 190), "water": (54, 138, 120), "water_fog": (24, 70, 58)}
+
+# ------------------------------------------------------------------ Rira (docs/plans/roshar-regions/rira.md)
+# Warm, lush north-west; canon names its "sunken forests". Here: broad shallow flooded hollows with sinkwood (a guess)
+# standing in them, tall pale water-stained trunks under wide crowns that trail hanging leaves, lily pads between; a
+# few sinkwoods on dry ground too.
+SINKWOOD = {"type": "minecraft:tree", "config": {
+    "trunk_provider": simple(state(f"{NS}:sinkwood_log", {"axis": "y"})),
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 1},
+    "foliage_provider": simple(state(f"{NS}:sinkwood_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
+    "foliage_placer": {"type": "minecraft:cherry_foliage_placer", "radius": 4, "offset": 0, "height": 5,
+                       "wide_bottom_layer_hole_chance": 0.25, "corner_hole_chance": 0.25,
+                       "hanging_leaves_chance": 0.35, "hanging_leaves_extension_chance": 0.5},
+    "dirt_provider": simple(state("minecraft:stone")),
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
+    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+F.update({
+    "sunken_groves": feature("sunken_groves", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+        "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:mud")),
+        "vegetation_feature": {"feature": SINKWOOD, "placement": []},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.2, "vegetation_chance": 0.05,
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 10}, "extra_edge_column_chance": 0.6}},
+        on_surface(1)),
+    "sinkwood_dry": feature("sinkwood_dry", SINKWOOD, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+})
+RIRA_LOOK = {"grass": (90, 152, 86), "water": (60, 128, 110), "water_fog": (26, 64, 54), "fog": (190, 210, 196)}
+
+# ------------------------------------------------------------------ Kharbranth (docs/plans/roshar-regions/kharbranth.md)
+# The cold Frostlands coast round the City of Bells: stunted growth in the open; in the lee of the many boulders, pockets
+# of shalebark of the garden colours (canon: the palace gardens grow its varieties), and rare clumps of bellblooms (a
+# guess, named for the City of Bells).
+BELLBLOOM = state(f"{NS}:bellbloom")
+F.update({
+    "kharbranth_boulders": feature("kharbranth_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}}, on_surface(1)),
+    "shalebark_wilds": feature("shalebark_wilds", shalebark_clusters(), on_walls(5)),
+    "bellblooms": feature("bellblooms", patch(simple(BELLBLOOM), 12, 3, BELLBLOOM), rare_surface(4)),
+})
+KHARBRANTH_LOOK = {"grass": (118, 150, 104), "fog": (200, 210, 214), "water": (56, 104, 140), "water_fog": (26, 52, 74)}
+
+# ------------------------------------------------------------------ Herdaz (docs/plans/roshar-regions/herdaz.md)
+# Humid and temperate, greener than its neighbours, an agrarian land: thick stonegrass on granite, moss in the damp, wild
+# lavis polyps (the grainbud Roshar's farms grow) in clusters, rockbuds and vinebuds.
+LAVIS = state(f"{NS}:lavis_polyp", {"waterlogged": "false"})
+F.update({
+    # feral lavis: fields gone wild since the farms were abandoned (guess: Herdaz fell to the Fused), in broad patches
+    "lavis_clusters": feature("lavis_clusters", patch(simple(LAVIS), 64, 6, LAVIS), rare_surface(4)),
+    "granite_moss": feature("granite_moss", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 5, "y_spread": 1, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:moss_carpet"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:granite", "minecraft:stone"]}]}}]}}},
+        rare_surface(2)),
+    "granite_boulders": feature("granite_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(4)),
+})
+HERDAZ_LOOK = {"grass": (92, 150, 78), "fog": (184, 204, 196), "water": (52, 120, 140), "water_fog": (24, 60, 70)}
+
+THAYLEN_LOOK = {"grass": (112, 146, 112), "sky": (156, 182, 204), "fog": (196, 208, 210), "water": (60, 110, 150),
+                "water_fog": (30, 56, 80)}
+
+FROSTLANDS_LOOK = {"grass": (128, 146, 120), "sky": (150, 178, 210), "fog": (206, 214, 224)}
+
+# the Purelake's waters: glassy and perfectly clear (its name), so a faint tint and a light fog; warm (tropical fish stand in for its tiny fish until its own are made)
+PURELAKE_LOOK = {"water": (150, 222, 218), "water_fog": (120, 196, 200)}
+REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
+               "reshi_isles": REGION_WARM_SEA, "reshi_coast": REGION_WARM_SEA, "frostlands": FROSTLANDS_LOOK,
+               "horneater_peaks": HORNEATER_LOOK, "horneater_foothills": HORNEATER_LOOK,
+               "thaylen_highlands": THAYLEN_LOOK, "thaylen_peaks": THAYLEN_LOOK,
+               "herdaz_crags": HERDAZ_LOOK, "kharbranth_cliffs": KHARBRANTH_LOOK, "rira_woods": RIRA_LOOK,
+               "babatharnam_jungle": BABATH_LOOK, "iri_plains": IRI_LOOK, "aimia": AIMIA_LOOK, "natanatan": NATAN_LOOK, "storm_barrens": BARRENS_LOOK,
+               "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
+               "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
+               "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK, "shallow_sea": SEA_LOOK, "ocean": SEA_LOOK}
+WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
+# the fauna pass (tools/fauna.py, docs/plans/roshar-fauna.md): wild axehound packs on the eastern rocklands and
+# steppes; skyeels over the coasts (their own spawn rule wants open sky and water near)
+AXEHOUND = (f"{NS}:axehound", 2, 3, 5)
+for _b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "northern_highlands", "natanatan",
+           "marat_steppe", "iri_plains", "herdaz_crags", "shattered_plains", "shattered_plains_rockbud_fields"):
+    CREATURES[_b] = list(CREATURES.get(_b, [])) + [AXEHOUND]
+SKYEEL = (f"{NS}:skyeel", 10, 2, 4)
+AMBIENT = {b: [SKYEEL] for b in ("kharbranth_cliffs", "reshi_coast", "reshi_isles", "steen_coast", "shallow_sea",
+                                 "uncharted_isles", "thaylen_highlands")}
+for _b in ("purelake", "purelake_shores", "makabak_plains"):  # inland waters: our guess, so fewer
+    AMBIENT[_b] = [(SKYEEL[0], 4, 1, 3)]
+
+def ambient_for(b):
+    """A biome's ambient spawns: its cremlings, then its skyeels."""
+    return (cremlings(b) or []) + (AMBIENT.get(b) or []) or None
+
+def steps(lakes=(), local=(), veg=()):
+    out = [[] for _ in range(11)]
+    out[1] = list(lakes); out[3] = list(local); out[9] = list(veg)
+    return out
+SM_FEATURES = {
+    "obsidian_shore": steps(veg=[F["stone_mushrooms"], F["glassferns"]]),
+    "obsidian_isle": steps(veg=[F["glass_jungle"], F["mineral_trees"], F["glassferns"]]),
+    "obsidian_causeway": steps(veg=[F["glassferns"]]),
+    "obsidian_wastes": steps(veg=[F["stone_mushrooms"]]),
+    "nexus_of_imagination": steps(veg=[F["glassferns_sparse"]]),
+    "nexus_of_truth": steps(veg=[F["glassferns_sparse"]]),
+    "nexus_of_transition": steps(veg=[F["glassferns_sparse"]]),
+    "frosted_obsidian": steps(veg=[F["crystal_trees"]]),
+}
+PLAINS_FEATURES = {
+    "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["crem_drifts"], F["shalebark_sparse"],
+                                                          F["vinebuds_sparse"], F["prickletac_crem"]]),
+    "shattered_plains_rockbud_fields": steps(veg=[F["rockbuds_field"], F["crem_drifts"], F["vinebuds"]]),
+    "shattered_plains_crem_crust": steps(veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
+    "shattered_plains_shalebark": steps(local=[F["boulders"]], veg=[F["shalebark_clusters"], F["rockbuds_sparse"]]),
+    "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
+    "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
+    # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
+    "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
+                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"], F["kholinar"]]),
+    "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
+                                                         F["snarlbrush_scrub"]]),
+    "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"], F["shin_monasteries"]],
+                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
+    "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
+    "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
+    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"]]),
+    "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
+    "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
+    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
+                                                                           F["steen_harbours"]]),
+    "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
+    "ocean": steps(local=[F["shell_beds_deep"]]),
+    "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
+    "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
+    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"], F["storm_ports"]]),
+    "natanatan": steps(local=[F["natan_boulders"], F["hunted_greatshells"]],
+                       veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
+                            F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),
+    "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"], F["sesemalex_dar"], F["azimir"]]),
+    "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
+    "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),
+    "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
+                        veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frostleaf_stands"], F["frostleaf_litter"], F["crustspine"], F["frost_snow"], F["lait_hollows"]]),
+    # the Purelake (keep these in this order wherever they appear)
+    "purelake": steps(local=[F["drainholes"], F["lake_outcrops"], F["skybreaker_compound"]],
+                      veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
+                           F["purelake_villages"], F["purelake_grottos"], F["obsidian_ruins"]]),
+    "shinovar": steps(local=[F["shin_boulders"], F["shin_monasteries"]],
+                      veg=[F["shin_trees"], F["shin_forest"], F["shin_forest_ferns"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
+                           F["wild_strawberries"], F["shin_farmsteads"]]),
+    "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
+                             veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],
+                                  F["unkalaki_towns"]]),
+    "horneater_foothills": steps(local=[F["slate_boulders"]], veg=[F["rockbuds_sparse"], F["pool_moss"]]),
+    "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"],
+                                                         F["reshi_villages"]]),
+    "reshi_coast": steps(local=[F["skybreaker_compound"]], veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
+    "jah_keved": steps(local=[F["veden_quarry_stone"]],
+                       veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
+                            F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
+                            F["veden_estates"], F["vedenar"]]),
+    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"]]),
+    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
+    "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
+    "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
+                                                           F["vinebuds"]]),
+    "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
+                                                                     F["bellblooms"], F["shalebark_snails"], F["kharbranth"]]),
+    "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
+                                                               F["herdaz_ruins"], F["occupation_camps"]]),
+    "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
+                                                                  F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"],
+                                                                  F["thaylen_city"]]),
+    "thaylen_peaks": steps(veg=[F["mastwood_lone"], F["frost_snow"]]),
+    "purelake_shores": steps(local=[F["lake_boulders"]], veg=[F["rockbuds_sparse"], F["gnarlroot_shore"], F["stagm_shore"],
+                                                              F["vinebuds_sparse"]]),
+}
+RIVER_SPILL = feature("river_spill", {"type": f"{NS}:river_spill", "config": {}}, [])
+# the cold seas freeze over and carry icebergs; the ice sheet gets storm-combed ridges (the vanilla features by id)
+COLD = {"pack_ice": steps(local=["minecraft:iceberg_packed", "minecraft:iceberg_blue"]),
+        "polar_ice_sheet": steps(local=[F["ice_ridges"]], veg=[F["deep_snow"]])}
+for _b, _st in COLD.items():
+    _st[10] = ["minecraft:freeze_top_layer"]
+PLAINS_FEATURES.update(COLD)
+def with_stonegrass(b):
+    """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
+    out = [list(x) for x in (PLAINS_FEATURES.get(b) or steps())]
+    tier = stonegrass_tier(GROUND.get(b, (None, 0))[1])
+    if tier:
+        out[9].insert(0, F[tier])
+    out[8].append(RIVER_SPILL)       # every Roshar biome: the weirs' falls (rivers never cross the plains, harmless)
+    return out if any(out) else None
+def check_feature_order():
+    """Minecraft refuses a world whose biomes list two features of one step in opposite orders (it only finds out when
+    the world loads, which GameTests don't do): fail the export instead, naming the pair."""
+    from itertools import combinations
+    biomes = set(PLAINS_FEATURES) | set(GROUND)
+    for st in range(11):
+        before = {}
+        for b in sorted(biomes):
+            fs = (with_stonegrass(b) or [[] for _ in range(11)])[st]
+            for x, y in combinations(fs, 2):
+                if before.get((y, x)):
+                    raise SystemExit(f"feature order cycle in step {st}: {x} before {y} in {b}, the other way in {before[(y, x)]}")
+                before.setdefault((x, y), b)
+check_feature_order()
+for b, c in PLAINS_COLOURS.items():
+    t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
+    grass = PLAINS_CHASM_GRASS if b.endswith("chasm") else PLAINS_GRASS
+    write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
+          biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b),
+                     ambient=ambient_for(b)))
+    lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
+for c, b in meta["biomes"].items():
+    rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    t, dwn = CLIMATE.get(b, (0.6, 0.4))
+    grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
+    plains = b in PLAINS        # the painted plains biome takes the plains' palette, like the kinds placed on it
+    look = REGION_LOOK.get(b, {})
+    write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
+          biome_json(t, dwn, rgb, look.get("sky", PLAINS_SKY if plains else SKY_R), look.get("fog", PLAINS_FOG if plains else FOG_R),
+                     water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
+                     water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
+                     precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
+                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b), ambient=ambient_for(b)))
+    lang[f"biome.{NS}.{b}"] = title(b)
+for c, b in meta["shadesmar_biomes"].items():
+    rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    write(os.path.join(DATA, "worldgen", "biome", "shadesmar", f"{b}.json"),
+          biome_json(0.5, 0.0, rgb, (4, 3, 10), (34, 26, 60), water=rgb, water_fog=(20, 16, 40), precip=False,
+                     features=SM_FEATURES.get(b)))
+    lang[f"biome.{NS}.shadesmar.{b}"] = title(b)
+
+# ------------------------------------------------------------------ noise settings, dimensions, world type
+ground_r = {b: v for b, v in GROUND.items()}
+write(os.path.join(DATA, "worldgen", "noise_settings", "roshar.json"), {
+    "sea_level": SEA, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False,
+    "legacy_random_source": False, "default_block": {"Name": "minecraft:stone"},
+    "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
+    # 4-block cells both ways, so the plains' ledges and overhangs survive the interpolation
+    "noise": {"min_y": -64, "height": 512, "size_horizontal": 1, "size_vertical": 1},
+    "noise_router": router("roshar", -64, 448, f"{NS}:roshar_density"), "spawn_target": [],
+    "surface_rule": {"type": "minecraft:sequence", "sequence": [bedrock(-64), {
+        "type": "minecraft:condition", "if_true": {"type": "minecraft:above_preliminary_surface"},
+        "then_run": {"type": "minecraft:sequence", "sequence": surface_rules(f"{NS}:", ground_r, f"{NS}:crem", f"{NS}:stonegrass")}},
+        # the plains' chasm walls: banded rock and crem, like the slot canyons Sanderson drew on
+        {"type": "minecraft:condition", "if_true": {"type": "minecraft:biome", "biome_is": [f"{NS}:{b}" for b in PLAINS]},
+         "then_run": {"type": "minecraft:condition",
+                      "if_true": {"type": "minecraft:y_above", "anchor": {"absolute": 0}, "surface_depth_multiplier": 0, "add_stone_depth": False},
+                      "then_run": plains_strata(0, 448)}}]}})
+sm_rules = []
+for c, b in meta["shadesmar_biomes"].items():
+    is_beads = b.startswith(BEAD_PREFIXES)
+    top = "minecraft:obsidian" if is_beads else ("minecraft:packed_ice" if b == "frosted_obsidian" else "minecraft:obsidian")
+    sm_rules.append({"type": "minecraft:condition", "if_true": {"type": "minecraft:biome", "biome_is": [f"{NS}:shadesmar/{b}"]},
+                     "then_run": {"type": "minecraft:condition",
+                                  "if_true": {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False,
+                                              "secondary_depth_range": 0, "surface_type": "floor"},
+                                  "then_run": {"type": "minecraft:sequence", "sequence": [
+                                      {"type": "minecraft:condition",
+                                       "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface",
+                                                   "min_threshold": 0.45, "max_threshold": 1e9},
+                                       "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:crying_obsidian"}}},
+                                      {"type": "minecraft:block", "result_state": {"Name": top}}]}}})
+write(os.path.join(DATA, "worldgen", "noise_settings", "shadesmar.json"), {
+    "sea_level": SEA, "disable_mob_generation": True, "aquifers_enabled": False, "ore_veins_enabled": False,
+    "legacy_random_source": False, "default_block": {"Name": "minecraft:obsidian"},
+    "default_fluid": {"Name": f"{NS}:beads"},
+    "noise": {"min_y": -32, "height": 192, "size_horizontal": 1, "size_vertical": 2},
+    "noise_router": router("shadesmar", -32, 160), "spawn_target": [],
+    "surface_rule": {"type": "minecraft:sequence", "sequence": [bedrock(-32), {
+        "type": "minecraft:condition", "if_true": {"type": "minecraft:above_preliminary_surface"},
+        "then_run": {"type": "minecraft:sequence", "sequence": sm_rules}}]}})
+write(os.path.join(DATA, "dimension_type", "roshar.json"), {
+    "ultrawarm": False, "natural": True, "coordinate_scale": 1.0, "has_skylight": True, "has_ceiling": False,
+    "ambient_light": 0.0, "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
+    "monster_spawn_block_light_limit": 0, "piglin_safe": False, "bed_works": True, "respawn_anchor_works": False,
+    "has_raids": True, "logical_height": 512, "min_y": -64, "height": 512,
+    "infiniburn": "#minecraft:infiniburn_overworld", "effects": "stormlight_archive:roshar"})
+write(os.path.join(DATA, "dimension_type", "shadesmar.json"), {
+    "ultrawarm": False, "natural": False, "coordinate_scale": 1.0, "has_skylight": False, "has_ceiling": False,
+    "ambient_light": 0.2, "fixed_time": 18000,
+    "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 0},
+    "monster_spawn_block_light_limit": 0, "piglin_safe": False, "bed_works": False, "respawn_anchor_works": False,
+    "has_raids": False, "logical_height": 192, "min_y": -32, "height": 192,
+    "infiniburn": "#minecraft:infiniburn_end", "effects": "minecraft:the_end"})
+roshar_dim = {"type": f"{NS}:roshar", "generator": {"type": "minecraft:noise", "settings": f"{NS}:roshar",
+                                                     "biome_source": {"type": f"{NS}:roshar"}}}
+write(os.path.join(DATA, "dimension", "roshar.json"), roshar_dim)
+write(os.path.join(DATA, "dimension", "shadesmar.json"), {
+    "type": f"{NS}:shadesmar", "generator": {"type": "minecraft:noise", "settings": f"{NS}:shadesmar",
+                                            "biome_source": {"type": f"{NS}:shadesmar"}}})
+# No world preset: Roshar is always its own dimension and the Overworld stays vanilla (2026-12-08,
+# docs/plans/world-structure.md).
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"), {"replace": False, "values": [f"{NS}:beads"]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
+      {"replace": False, "values": [f"{NS}:rockbud"]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "shovel.json"),
+      {"replace": False, "values": [f"{NS}:crem", f"{NS}:crem_layer", f"{NS}:dried_crem", f"{NS}:beads"]})
+
+# ------------------------------------------------------------------ textures (16x16, made here, not copied)
+rng = np.random.default_rng(1173)
+tex = os.path.join(ASSETS, "textures", "block")
+os.makedirs(tex, exist_ok=True)
+
+def save(name, arr):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).save(os.path.join(tex, name + ".png"))
+
+def stone_base(seed, base=(124, 124, 120), var=20):
+    r = np.random.default_rng(seed)
+    n = r.normal(0, var * 0.6, (16, 16)) + np.kron(r.normal(0, var * 0.5, (4, 4)), np.ones((4, 4)))
+    return np.stack([np.full((16, 16), base[i], float) + n for i in range(3)], -1)
+
+st = stone_base(1)
+top = st.copy()
+holes = rng.random((16, 16)) < 0.16
+top[holes] = [62, 64, 58]                                            # pinholes
+tufts = rng.random((16, 16)) < 0.42
+greens = np.stack([rng.integers(70, 120, (16, 16)), rng.integers(128, 176, (16, 16)), rng.integers(50, 84, (16, 16))], -1)
+top[tufts & ~holes] = greens[tufts & ~holes]
+# (the old pinhole stonegrass textures are no longer saved; drawing them still keeps the shared random stream, and
+# so every texture after them, the same)
+side = stone_base(2)
+for x in range(16):                                                   # a fringe of blades over the top edge
+    h = rng.integers(0, 4)
+    for y in range(h):
+        side[y, x] = greens[y, x]
+# crem in three stages, lighter as it dries (the Shattered Plains' dusty mauve-tan): fresh, dried, hardened
+def crem_tex(bands, grain, pits=0.0, r=None):
+    r = r or rng                     # the later stages draw from their own stream, so the textures after them don't shift
+    t = np.zeros((16, 16, 3))
+    for y in range(16):
+        t[y] = bands[(y // 3) % 3]
+    t += r.normal(0, grain, (16, 16, 1))
+    if pits:
+        t[r.random((16, 16)) < pits] -= 22                            # the pocked, stony face of old crem
+    return t
+save("crem", crem_tex([(126, 101, 94), (116, 92, 86), (135, 109, 101)], 6))
+# tops and bottoms: no strata (crem settles in layers, so the bands show only on the sides)
+def crem_top(colour, grain, seed, pits=0.0):
+    """A crem top: mottled like drying mud (soft light and dark blotches, grit, a few pits and flecks), no strata."""
+    r = np.random.default_rng(seed)
+    def blotches(cells, amp):          # smooth noise that tiles: a coarse grid, wrapped and blurred up to 16 px
+        g = r.normal(0, amp, (cells, cells))
+        big = np.kron(g, np.ones((16 // cells, 16 // cells)))
+        for _ in range(2):
+            big = (big + np.roll(big, 1, 0) + np.roll(big, -1, 0) + np.roll(big, 1, 1) + np.roll(big, -1, 1)) / 5
+        return big[..., None]
+    t = np.full((16, 16, 3), colour, float) + blotches(4, grain * 1.1) + blotches(8, grain * 1.7) \
+        + r.normal(0, grain * 0.7, (16, 16, 1))
+    t[r.random((16, 16)) < pits + 0.04] -= 20                        # pits and shadowed grit
+    t[r.random((16, 16)) < 0.04] += 16                               # pale flecks
+    return t
+save("crem_top", crem_top((125, 100, 93), 5, 1176))
+save("dried_crem_top", crem_top((159, 131, 122), 6, 1177))
+save("hardened_crem_top", crem_top((177, 151, 141), 7, 1178, 0.08))
+save("dried_crem", crem_tex([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, r=np.random.default_rng(1174)))
+save("hardened_crem", crem_tex([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, r=np.random.default_rng(1175)))
+# two more of each, top and side, so neighbouring blocks differ (with random turns in the blockstates the grid goes)
+CREM_STAGES = {"crem": ([(126, 101, 94), (116, 92, 86), (135, 109, 101)], 6, 0.0, (125, 100, 93), 5),
+               "dried_crem": ([(160, 132, 123), (149, 122, 114), (170, 142, 132)], 7, 0.0, (159, 131, 122), 6),
+               "hardened_crem": ([(178, 152, 142), (168, 143, 134), (186, 160, 150)], 9, 0.08, (177, 151, 141), 7)}
+for _i, (_n, (_bands, _grain, _pits, _top, _tgrain)) in enumerate(CREM_STAGES.items()):
+    for _v in (1, 2):
+        save(f"{_n}_{_v}", crem_tex(_bands, _grain, _pits, r=np.random.default_rng(2200 + 10 * _i + _v)))
+        save(f"{_n}_top_{_v}", crem_top(_top, _tgrain, 2300 + 10 * _i + _v, _pits))
+# ------------------------------------------------------------------ Rosharan plants, drawn as pixel sprites
+# Each sprite is 16 rows of 16 characters; a palette maps characters to colours ("." is clear). The colours stay
+# muted to sit with the crem: living greens lean sage and olive, shells and stems are greige like the rock.
+def sprite(rows, pal, jitter=0, seed=0):
+    r = np.random.default_rng(seed)
+    out = np.zeros((16, 16, 4))
+    for y, row in enumerate(rows):
+        assert len(row) == 16, (y, row)
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c = np.array(pal[ch], float) + (r.normal(0, jitter) if jitter else 0)
+                out[y, x] = [*np.clip(c, 0, 255), 255]
+    return out
+
+def save_rgba(name, arr):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(tex, name + ".png"))
+
+# stonegrass: grey tufts the biome tints (like vanilla grass), so one block suits every biome and grows on rock or crem
+save_rgba("stonegrass", sprite([
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "....4.......4...",
+    "....3..4....3...",
+    "...43..3...34...",
+    "...3...3.4.3..4.",
+    "..33.4.343.3.34.",
+    "..3..3.33..3.3..",
+    ".23.32.3..23.3..",
+    ".2.23..32.2.23..",
+    ".2.2..232.2.2...",
+    "22.2..2.2.22.2..",
+], {"2": (150, 150, 150), "3": (190, 190, 190), "4": (228, 228, 228)}, jitter=6, seed=11))
+
+# rockbud: a heavy shell of greige plates with dark seams, sage tendrils curling from its crown
+ROCKBUD_PAL = {"s": (104, 96, 88), "p": (150, 140, 126), "l": (176, 166, 150), "h": (192, 182, 166),
+               "g": (112, 136, 88), "G": (146, 166, 112)}
+save_rgba("rockbud", sprite([
+    "plpslpplpslplpsp",
+    "lpslphpslplpslhp",
+    "psppplspppslpppl",
+    "lpsplgGgGgplspls",
+    "plpsGgsgsgGpslpp",
+    "pplsgsGsGsgsplpl",
+    "slpsGsgsgsGplpsp",
+    "plpsgGsGsGgplspl",
+    "pslpsgGgGgsplpsp",
+    "lplpspppplpslpls",
+    "hlpsplhlpslphlps",
+    "plpslpplpslplpsp",
+    "pslplpsplpslpslp",
+    "spplpslpplspplps",
+    "psssppsspssppsps",
+    "ssssssssssssssss",
+], ROCKBUD_PAL, jitter=4, seed=12))
+
+# vinebud (two blocks tall): a ringed stalk on a flare of roots, a cup of dark leaves, and pale tendrils that wave
+VINE_PAL = {"t": (124, 110, 96), "T": (150, 136, 120), "r": (98, 86, 76), "k": (88, 104, 66), "K": (110, 128, 80),
+            "v": (166, 180, 138), "V": (198, 206, 170)}
+save_rgba("vinebud_bottom", sprite([
+    "...kK......Kk...",
+    "...kKk....kKk...",
+    "....kKk..kKk....",
+    ".....kKKKKk.....",
+    "......kKKk......",
+    "......tTTt......",
+    "......rrrr......",
+    "......tTTt......",
+    "......tTTt......",
+    "......rrrr......",
+    "......tTTt......",
+    "......tTTt......",
+    ".....rtTTtr.....",
+    "....rrtTTtrr....",
+    "...rr.rttr.rr...",
+    "..rr..r..r..rr..",
+], VINE_PAL, jitter=3, seed=13))
+save_rgba("vinebud_top", sprite([
+    "...V.......V....",
+    "...v...V...v..V.",
+    "..V....v..V...v.",
+    "..v...V...v..V..",
+    "...v..v..V...v..",
+    "...v.V...v..V...",
+    "..V..v...v..v...",
+    "..v...v.V...v...",
+    "...v..v.v..V....",
+    "...v.V..v..v....",
+    "...Kv.v.v.vK....",
+    "..kK.vvvvv.Kk...",
+    "..kKK.vvv.KKk...",
+    "...kKK.v.KKk....",
+    "...kKKk.kKKk....",
+    "...kKk....kKk...",
+], VINE_PAL, jitter=3, seed=14))
+
+# prickletac: a twisted stem of old shells (each bud builds on the last one's), live spiny tips at the ends
+STEM_PAL = {"a": (112, 100, 88), "b": (146, 132, 116), "c": (170, 156, 138), "d": (190, 176, 158)}
+save_rgba("prickletac_stem", sprite([
+    "bcdcbabcdcbabcdc",
+    "cdcbaacdcbaacdcb",
+    "bcbaabbcbaabbcba",
+    "aaabcdcbaaabcdcb",
+    "abcdcbaabcdcbaab",
+    "bcdcbaabcdcbaabc",
+    "cbcbaacbcbaacbcb",
+    "baaabcdcbaaabcdc",
+    "abcdcbaabcdcbaab",
+    "bcdcbaabcdcbaabc",
+    "cdcbaacdcbaacdcb",
+    "bcbaabbcbaabbcba",
+    "aaabcdcbaaabcdcb",
+    "abcdcbaabcdcbaab",
+    "bcdcbaabcdcbaabc",
+    "cbcbaacbcbaacbcb",
+], STEM_PAL, jitter=4, seed=15))
+SPINE_PAL = {"o": (78, 90, 62), "O": (104, 118, 80), "y": (160, 164, 124), "c": (146, 132, 116)}
+save_rgba("prickletac_spines", sprite([
+    "y...y...O...y..y",
+    ".O..O..O...O..O.",
+    "..O.O.O...O..O..",
+    "y..OoOO..O..O..y",
+    ".O..Oo.OO.OO..O.",
+    "..OO.oO.oO..OO..",
+    "y...OoocoOOO...y",
+    "..OOOoccco.OOO..",
+    "yOO..ocCcoOo...y",
+    "...OOoccco..OO..",
+    "..O..OocoOO...O.",
+    ".O.OO.oOo..OO..y",
+    "y.O..O.O.O...O..",
+    "..O.O..O..O...O.",
+    ".O..O..O...O...O",
+    "y...y..y...y...y",
+], {**SPINE_PAL, "C": (124, 112, 98)}, jitter=4, seed=16))
+beads = np.zeros((16, 16, 4))
+pal = np.array([[70, 60, 150], [40, 100, 170], [120, 60, 150], [90, 150, 200], [230, 160, 90]])
+for by in range(0, 16, 4):
+    for bx in range(0, 16, 4):
+        c = pal[rng.choice(len(pal), p=[0.3, 0.3, 0.2, 0.15, 0.05])]
+        for y in range(4):
+            for x in range(4):
+                d = (x - 1.5) ** 2 + (y - 1.5) ** 2
+                if d < 3.2:
+                    shade = 1.25 if (x == 1 and y == 1) else 1.0 - d * 0.08
+                    beads[by + y, bx + x, :3] = c * shade
+                    beads[by + y, bx + x, 3] = 225
+                else:
+                    beads[by + y, bx + x] = [20, 18, 40, 170]
+Image.fromarray(np.clip(beads, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(tex, "beads.png"))
+
+# ------------------------------------------------------------------ third-party textures, recoloured for Roshar
+# Free texture packs (tools/third_party/README.md): each block's texture is a source file run through a recolour.
+# Share-alike: the shipped textures keep their source's licence; credits.md lists each with its author.
+TP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "third_party")
+
+def _hsv_adjust(rgb, hue=0.0, sat=1.0, val=1.0, tint=None, tint_amount=0.0):
+    """Hue shift (turns), saturation and value scale, then a blend toward a tint colour (keeping the shading)."""
+    a = rgb.astype(float) / 255
+    mx, mn = a.max(-1), a.min(-1)
+    v = mx
+    s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-9), 0)
+    d = np.maximum(mx - mn, 1e-9)
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    h = np.where(mx == r, ((g - bl) / d) % 6, np.where(mx == g, (bl - r) / d + 2, (r - g) / d + 4)) / 6
+    h = np.where(mx == mn, 0, h)
+    h = (h + hue) % 1
+    s = np.clip(s * sat, 0, 1)
+    v = np.clip(v * val, 0, 1)
+    i = np.floor(h * 6).astype(int) % 6
+    f = h * 6 - np.floor(h * 6)
+    p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+    out = np.stack([np.choose(i, [v, q, p, p, t, v]), np.choose(i, [t, v, v, q, p, p]),
+                    np.choose(i, [p, p, t, v, v, q])], -1)
+    if tint is not None:
+        lum = out.mean(-1, keepdims=True)
+        out = out * (1 - tint_amount) + lum / max(np.mean(tint) / 255, 1e-3) * (np.array(tint) / 255) * tint_amount
+    return np.clip(out * 255, 0, 255)
+
+MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
+# block name: (source folder, file, recolour, model kind)
+# Colour ramps (shadow, middle, light): a set of blocks that go together shares one, so stone and its bricks, and each
+# shalebark block and its fan, are the same colours; the source's shading (contrast-stretched) picks along the ramp.
+RAMPS = {
+    "azish": [(78, 34, 30), (138, 64, 50), (186, 104, 80)],          # Azir's deep red stone
+    "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
+    "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
+    "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
+    "crustspine": [(112, 84, 58), (172, 140, 100), (222, 202, 164)],   # crustspine: sandstone-like branches (canon)
+    "frostleaf": [(58, 80, 76), (118, 148, 134), (204, 224, 212)],   # frostleaf: a frosted grey-green, pale-tipped (a guess)
+    "azish_sand": [(128, 84, 46), (190, 140, 84), (232, 194, 136)],  # its sandstone, and the scrub on it
+    "redrock": [(150, 78, 58), (204, 122, 90), (238, 170, 132)],     # Emul's salmon redrock
+    "shale": [(122, 130, 146), (182, 190, 202), (228, 232, 238)],    # the Frostlands' cold pale shale
+    "alethi": [(58, 64, 80), (104, 112, 128), (156, 162, 174)],      # Alethi masonry, blue-grey
+    "sb_ochre": [(100, 86, 66), (156, 134, 104), (204, 186, 152)],   # shalebark: one value range, five muted hues
+    "sb_ember": [(104, 72, 60), (156, 110, 92), (200, 156, 136)],    # (muted 2026-12-09: they sit on crem)
+    "sb_rose": [(98, 74, 80), (150, 114, 120), (198, 164, 168)],
+    "sb_teal": [(70, 86, 84), (112, 130, 124), (162, 178, 168)],
+    "sb_bleached": [(150, 138, 126), (198, 188, 174), (234, 226, 212)],
+    # the Purelake: pale warm lakebed rock, grey stony bark, muted sea-green fronds, rust-amber ribbons in the water
+    "lakebed": [(126, 126, 112), (176, 174, 156), (216, 212, 192)],
+    "gnarlroot": [(66, 64, 56), (106, 102, 88), (146, 140, 120)],
+    "gnarl_fronds": [(46, 80, 70), (80, 122, 100), (128, 164, 124)],
+    "ribbonfrond": [(118, 58, 50), (176, 102, 80), (224, 158, 118)],
+    "stagm": [(64, 46, 34), (120, 90, 64), (172, 140, 100)],
+    "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
+    "dripgrass": [(30, 80, 60), (60, 140, 96), (130, 196, 140)],
+    "goldgrass": [(122, 96, 34), (196, 164, 64), (238, 214, 120)],
+    "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
+    "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
+    "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
+    "sinkwood": [(92, 100, 88), (150, 158, 140), (196, 200, 182)],
+    "sinkwood_leaf": [(30, 66, 56), (56, 104, 82), (104, 150, 110)],
+    "bellbloom": [(120, 118, 128), (200, 198, 214), (240, 238, 248)],
+    "lavis": [(96, 82, 52), (160, 140, 88), (212, 196, 130)],
+    # the Reshi Isles: a living island's shell, green with lichen (Relu-na, WoR I-3); warm-brown frondtree bark, deep green
+    # fronds, coral-orange tidecups
+    "carapace": [(38, 52, 40), (76, 96, 64), (128, 142, 98)],
+    "strata_brown": [(78, 58, 42), (120, 92, 66), (158, 128, 96)],
+    "strata_yellow": [(130, 104, 44), (190, 160, 76), (226, 204, 124)],
+    "strata_red": [(96, 38, 30), (146, 64, 50), (186, 104, 84)],
+    "strata_orange": [(132, 70, 30), (190, 112, 54), (228, 160, 98)],
+    "strata_emerald": [(24, 78, 56), (40, 128, 90), (96, 180, 136)],
+    "stonebiter": [(56, 18, 22), (106, 36, 42), (150, 72, 74)],
+    "stormbent": [(58, 52, 46), (102, 92, 80), (148, 136, 118)],
+    "hexi_lichen": [(78, 80, 66), (114, 118, 96), (150, 150, 126)],
+    "hexi_flatgrass": [(70, 74, 54), (112, 114, 80), (156, 152, 112)],
+    "hunchwood": [(62, 52, 46), (104, 90, 78), (146, 132, 114)],
+    "thistle": [(70, 64, 82), (116, 108, 128), (164, 156, 170)],
+    "stumpweight": [(64, 50, 40), (110, 88, 66), (156, 130, 100)],
+    "stumpweight_leaf": [(46, 70, 40), (84, 116, 64), (132, 160, 96)],
+    "scalespray": [(92, 70, 50), (148, 118, 84), (196, 168, 124)],
+    "scalespray_frond": [(38, 80, 76), (70, 126, 112), (120, 170, 150)],
+    "scalespray_fruit": [(130, 66, 30), (200, 122, 48), (240, 186, 96)],
+    "dendrolith": [(84, 86, 88), (128, 130, 130), (172, 172, 168)],
+    "dendrolith_frond": [(70, 90, 56), (118, 142, 92), (170, 188, 136)],
+    "knobweed": [(58, 84, 46), (104, 136, 76), (176, 196, 132)],
+    "blackbane": [(14, 34, 22), (30, 64, 40), (60, 98, 64)],
+    "firemoss": [(66, 34, 28), (106, 58, 44), (146, 92, 70)],
+    "ridgebark": [(76, 48, 40), (120, 82, 64), (164, 124, 96)],
+    "breachtree": [(96, 92, 84), (150, 146, 134), (200, 196, 184)],
+    "breachtree_leaf": [(84, 108, 80), (138, 158, 124), (224, 226, 212)],
+    "longroot": [(52, 84, 54), (96, 132, 80), (150, 176, 112)],
+    "fourleaf": [(40, 82, 46), (76, 128, 70), (130, 176, 108)],
+    "winterwort": [(92, 110, 128), (156, 176, 196), (222, 232, 240)],
+    "spirebud": [(84, 66, 80), (138, 112, 128), (194, 170, 180)],
+    "spirebud_ochre": [(96, 80, 54), (150, 128, 90), (204, 184, 140)],
+    "spirebud_tip": [(130, 84, 110), (196, 140, 168), (238, 200, 216)],
+    "dropdead": [(70, 58, 46), (114, 96, 76), (160, 140, 112)],
+    "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
+    "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
+    "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
+    "glassfern_black": [(10, 8, 16), (34, 30, 48), (84, 76, 110)],
+    "glassfern_rose": [(110, 30, 80), (196, 80, 150), (250, 170, 220)],
+    "glassfern_amber": [(120, 60, 10), (210, 130, 40), (255, 210, 120)],
+    "glassfern": [(60, 110, 140), (130, 196, 220), (220, 246, 255)],
+    "lee_vines": [(40, 66, 34), (78, 112, 58), (130, 160, 96)],
+    "brittles": [(120, 112, 100), (176, 166, 150), (222, 214, 200)],
+    "lurg_silk": [(150, 140, 118), (196, 186, 160), (232, 224, 200)],
+    "snarlbrush_wet": [(52, 82, 40), (92, 132, 62), (150, 180, 104)],
+    "valaplume_bark": [(70, 58, 52), (124, 106, 94), (176, 160, 146)],
+    "valaplume_leaf": [(62, 22, 24), (118, 46, 42), (166, 88, 72)],
+    "lakefruit_bark": [(56, 50, 46), (96, 86, 76), (140, 128, 112)],
+    "lakefruit_leaf": [(24, 58, 40), (48, 100, 64), (96, 150, 98)],
+    "lakefruit": [(60, 30, 70), (122, 62, 118), (184, 124, 168)],
+    "breachtree_cotton": [(150, 142, 126), (204, 198, 182), (240, 236, 224)],
+    "marat_grain": [(110, 92, 50), (176, 152, 84), (226, 206, 136)],
+    "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
+    "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
+    "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
+    "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
+    "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
+    "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
+    # the Frostlands: rime, white with a cold blue shadow
+    "rime": [(168, 190, 206), (214, 228, 238), (246, 250, 252)],
+    # Alethkar: markel bark coated in stone, its dark olive leaves, tan dry snarlbrush
+    "markel": [(84, 84, 82), (126, 124, 118), (168, 164, 154)],
+    "markel_leaf": [(42, 58, 40), (72, 92, 58), (112, 128, 80)],
+    "snarlbrush": [(110, 88, 58), (164, 138, 96), (206, 184, 140)],
+    # the Horneater Peaks: untainted dark grey slate
+    "slate": [(40, 42, 46), (70, 72, 78), (108, 110, 116)],
+    # Thaylenah: white marble with grey veins, grey-barked mastwood and its blue-green needles, pink-violet fingermoss,
+    # orange frillbloom
+    "marble": [(150, 150, 152), (206, 204, 200), (238, 236, 230)],
+    "mastwood": [(62, 60, 58), (104, 100, 94), (146, 140, 130)],
+    "mastwood_needle": [(30, 52, 50), (52, 82, 76), (88, 120, 108)],
+    "fingermoss": [(78, 50, 76), (138, 88, 124), (186, 140, 172)],
+    "frillbloom": [(120, 52, 22), (204, 106, 40), (240, 168, 90)],
+    # Jah Keved: rose-cream marble, crem-crusted jella bark, its fiery leaves in two mixes
+    "veden_marble": [(150, 122, 116), (210, 184, 172), (240, 224, 212)],
+    "jella_bark": [(86, 70, 66), (132, 112, 102), (176, 156, 142)],
+    "jella_gold": [(150, 70, 20), (226, 142, 34), (252, 214, 90)],
+    "jella_rose": [(132, 30, 40), (210, 64, 70), (246, 140, 150)],
+    "emberbloom": [(110, 24, 14), (200, 60, 24), (250, 150, 60)],
+}
+MT, PPCE, ACG = "minetest_game", "pixel_perfection_ce", "ambientcg"
+# block name: (source folder, file, recolour (a ramp, or an HSV adjustment), model kind)
+THIRD_PARTY = {
+    "azish_stone": (MT, "default_desert_stone", dict(ramp="azish", contrast=1.0), "cube"),
+    "azish_stone_bricks": (MT, "default_desert_stone_brick", dict(ramp="azish", contrast=1.15), "cube"),
+    "azish_sandstone_bricks": (MT, "default_desert_sandstone_brick", dict(ramp="azish_sand", contrast=1.1), "cube"),
+    "redrock": (PPCE, "red_sandstone", dict(ramp="redrock"), "cube"),
+    "cut_redrock": (PPCE, "cut_red_sandstone", dict(ramp="redrock", contrast=1.1), "cube"),
+    "glyph_redrock": (PPCE, "chiseled_red_sandstone", dict(ramp="redrock", contrast=1.15), "cube"),
+    "frostland_shale": (MT, "default_silver_sandstone", dict(ramp="shale", contrast=0.55), "cube"),
+    "frostland_shale_bricks": (MT, "default_silver_sandstone_brick", dict(ramp="shale", contrast=1.3), "cube"),
+    "alethi_stone_bricks": (MT, "default_stone_block", dict(ramp="alethi", contrast=1.1), "cube"),
+    "shalebark_ochre": (MT, "default_coral_brown", dict(ramp="sb_ochre", contrast=0.8), "cube"),
+    "shalebark_ember": (MT, "default_coral_orange", dict(ramp="sb_ember", contrast=0.85), "cube"),
+    "shalebark_rose": (MT, "default_coral_pink", dict(ramp="sb_rose"), "cube"),
+    "shalebark_teal": (MT, "default_coral_cyan", dict(ramp="sb_teal"), "cube"),
+    "shalebark_bleached": (MT, "default_coral_skeleton", dict(ramp="sb_bleached", contrast=1.6), "cube"),
+    "shalebark_fan_rose": (PPCE, "brain_coral_fan", dict(ramp="sb_rose"), "cross"),
+    "shalebark_fan_ember": (PPCE, "fire_coral_fan", dict(ramp="sb_ember"), "cross"),
+    "shalebark_fan_gold": (PPCE, "horn_coral_fan", dict(ramp="sb_ochre"), "cross"),
+    "shalebark_fan_blue": (PPCE, "tube_coral_fan", dict(ramp="sb_teal"), "cross"),
+    "azish_scrub": (MT, "default_dry_grass_3", dict(ramp="azish_sand"), "cross"),
+    "dead_prickletac": (MT, "default_dry_shrub", dict(sat=0.8, val=1.1), "cross"),
+    "chasmvine": (PPCE, "weeping_vines_plant", dict(hue=0.30, sat=0.7, val=0.9), "cross"),
+    "sphere_lamp": (PPCE, "sea_lantern", dict(hue=0.06, sat=1.6, val=1.0), "cube"),
+    "shadesmar_glass": (MT, "default_obsidian_glass", dict(), "glass"),
+    # the Purelake (kinds: log = side, with <name>_top as its ends; texture = a texture only; leaves; water_cross)
+    "lakebed_stone": (PPCE, "diorite", dict(ramp="lakebed", contrast=0.8), "cube"),
+    "gnarlroot_log": (PPCE, "jungle_log", dict(ramp="gnarlroot", contrast=1.1), "log"),
+    "gnarlroot_log_top": (PPCE, "jungle_log_top", dict(ramp="gnarlroot"), "texture"),
+    "gnarlroot_fronds": (PPCE, "jungle_leaves", dict(ramp="gnarl_fronds", contrast=1.1), "leaves"),
+    "ribbonfrond": (PPCE, "kelp_plant", dict(ramp="ribbonfrond"), "water_cross"),
+    # Shinovar: wild strawberries (low plants on soil; deeper leaves and brighter fruit than the berry bush they come from)
+    **{f"strawberry_plant_stage{i}": (PPCE, f"sweet_berry_bush_stage{i}", dict(hue=0.01, sat=1.15, val=0.95), "texture") for i in range(4)},
+    "strawberries": (PPCE, "sweet_berries", dict(hue=0.015, sat=1.2, val=1.05), "texture"),
+    # the Reshi Isles
+    "greatshell_carapace": (PPCE, "basalt_top", dict(ramp="carapace", contrast=1.2), "cube"),
+    "frondtree_log": (PPCE, "acacia_log", dict(ramp="frondtree"), "log"),
+    "frondtree_log_top": (PPCE, "acacia_log_top", dict(ramp="frondtree"), "texture"),
+    "frondtree_fronds": (PPCE, "acacia_leaves", dict(ramp="frond_green", contrast=1.1), "leaves"),
+    # the Frostlands: rime crystals (the brightest specks of frosted ice, the rest cut away)
+    "rimefrost": (PPCE, "frosted_ice_0", dict(ramp="rime", contrast=1.3, key=0.5), "multiface"),
+    # Alethkar and the Unclaimed Hills
+    "markel_log": (PPCE, "dark_oak_log", dict(ramp="markel", contrast=1.15), "log"),
+    "markel_log_top": (PPCE, "dark_oak_log_top", dict(ramp="markel"), "texture"),
+    "markel_leaves": (PPCE, "oak_leaves", dict(ramp="markel_leaf", contrast=1.1), "leaves"),
+    "snarlbrush": (PPCE, "dead_bush", dict(ramp="snarlbrush", contrast=1.1), "cross"),
+    # the Horneater Peaks
+    "horneater_slate": (MT, "default_stone", dict(ramp="slate"), "cube"),
+    # Thaylenah
+    "thaylen_marble": (ACG, "marble006", dict(ramp="marble", contrast=0.9), "cube"),
+    "mastwood_log": (PPCE, "spruce_log", dict(ramp="mastwood", contrast=1.1), "log"),
+    "mastwood_log_top": (PPCE, "spruce_log_top", dict(ramp="mastwood"), "texture"),
+    "mastwood_needles": (PPCE, "spruce_leaves", dict(ramp="mastwood_needle", contrast=1.1), "leaves"),
+    "fingermoss": (PPCE, "bubble_coral", dict(ramp="fingermoss", contrast=1.1), "cross"),
+    "frillbloom": (PPCE, "fern", dict(ramp="frillbloom", contrast=1.1), "cross"),
+    "dripgrass": (PPCE, "seagrass", dict(ramp="dripgrass", contrast=1.1), "water_cross"),
+    **{f"strata_{c}": (PPCE, "smooth_stone", dict(ramp=f"strata_{c}", contrast=0.9), "cube") for c in STRATA},
+    "stonebiter": (PPCE, "crimson_roots", dict(ramp="stonebiter", contrast=1.1), "cross"),
+    "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
+    "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
+    "hexi_lichen": (ACG, "moss002", dict(ramp="hexi_lichen", contrast=1.0), "texture"),
+    "hexi_flatgrass": (PPCE, "grass", dict(ramp="hexi_flatgrass", contrast=1.1, fill=True), "texture"),
+    "hunchwood_log": (PPCE, "acacia_log", dict(ramp="hunchwood", contrast=1.2), "log"),
+    "hunchwood_log_top": (PPCE, "acacia_log_top", dict(ramp="hunchwood", contrast=1.1), "texture"),
+    "thistle_leaves": (PPCE, "spruce_leaves", dict(ramp="thistle", contrast=1.2), "leaves"),
+    "stumpweight_log": (PPCE, "jungle_log1", dict(ramp="stumpweight", contrast=1.2), "log"),
+    "stumpweight_log_top": (PPCE, "jungle_log_top", dict(ramp="stumpweight", contrast=1.1), "texture"),
+    "stumpweight_leaves": (PPCE, "jungle_leaves1", dict(ramp="stumpweight_leaf", contrast=1.2), "leaves"),
+    "scalespray_log": (PPCE, "crimson_stem", dict(ramp="scalespray", contrast=1.2), "log"),
+    "scalespray_log_top": (PPCE, "crimson_stem_top", dict(ramp="scalespray", contrast=1.1), "texture"),
+    "scalespray_fronds": (PPCE, "birch_leaves1", dict(ramp="scalespray_frond", contrast=1.2), "leaves"),
+    "scalespray_fruit": (PPCE, "sweet_berries", dict(ramp="scalespray_fruit", contrast=1.2), "cross"),
+    "dendrolith_log": (PPCE, "stripped_warped_stem", dict(ramp="dendrolith", contrast=1.3), "log"),
+    "dendrolith_log_top": (PPCE, "stripped_warped_stem_top", dict(ramp="dendrolith", contrast=1.1), "texture"),
+    "dendrolith_fronds": (PPCE, "dark_oak_leaves1", dict(ramp="dendrolith_frond", contrast=1.2), "leaves"),
+    "knobweed": (PPCE, "lily_of_the_valley", dict(ramp="knobweed", contrast=1.2), "cross"),
+    "blackbane": (PPCE, "fern1", dict(ramp="blackbane", contrast=1.2), "cross"),
+    "firemoss": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "cross"),
+    "ridgebark": (MT, "default_dry_shrub", dict(ramp="ridgebark", contrast=1.2), "cross"),
+    "breachtree_log": (PPCE, "oak_log1", dict(ramp="breachtree", contrast=1.1), "log"),
+    "breachtree_log_top": (PPCE, "oak_log_top", dict(ramp="breachtree", contrast=1.0), "texture"),
+    "breachtree_leaves": (PPCE, "oak_leaves1", dict(ramp="breachtree_leaf", contrast=1.4), "leaves"),
+    "longroot": (PPCE, "beetroots_stage3", dict(ramp="longroot", contrast=1.1), "water_cross"),
+    "fourleaf": (PPCE, "potatoes_stage2", dict(ramp="fourleaf", contrast=1.1), "cross"),
+    "winterwort": (PPCE, "oxeye_daisy", dict(ramp="winterwort", contrast=1.1), "cross"),
+    "spirebud": (PPCE, "horn_coral_block", dict(ramp="spirebud", contrast=1.1), "cube"),
+    "spirebud_ochre": (PPCE, "tube_coral_block", dict(ramp="spirebud_ochre", contrast=1.1), "cube"),
+    "spirebud_tip": (PPCE, "horn_coral", dict(ramp="spirebud_tip", contrast=1.1), "cross"),
+    "dropdead_log": (PPCE, "warped_stem", dict(ramp="dropdead", contrast=1.3), "log"),
+    "dropdead_log_top": (PPCE, "warped_stem_top", dict(ramp="dropdead", contrast=1.1), "texture"),
+    "dropdead_leaves": (PPCE, "acacia_leaves2", dict(ramp="dropdead_leaf", contrast=1.2), "leaves"),
+    "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
+    "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
+    "glassfern": (PPCE, "large_fern_top", dict(ramp="glassfern", contrast=1.3), "cross"),
+    "glassfern_black": (PPCE, "large_fern_top", dict(ramp="glassfern_black", contrast=1.3), "cross"),
+    "glassfern_rose": (PPCE, "large_fern_top", dict(ramp="glassfern_rose", contrast=1.3), "cross"),
+    "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
+    "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
+    "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
+    "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
+    "eyes_of_ishi": (PPCE, "sweet_berry_bush_stage3", dict(hue=0.13, sat=0.85, val=1.05), "cross"),
+    "valaplume_log": (PPCE, "birch_log", dict(ramp="valaplume_bark", contrast=1.2), "log"),
+    "valaplume_log_top": (PPCE, "birch_log_top", dict(ramp="valaplume_bark"), "texture"),
+    "valaplume_leaves": (PPCE, "spruce_leaves", dict(ramp="valaplume_leaf", contrast=1.2), "leaves"),
+    "lakefruit_log": (PPCE, "jungle_log", dict(ramp="lakefruit_bark", contrast=1.2), "log"),
+    "lakefruit_log_top": (PPCE, "jungle_log_top", dict(ramp="lakefruit_bark"), "texture"),
+    "lakefruit_leaves": (PPCE, "oak_leaves1", dict(ramp="lakefruit_leaf", contrast=1.2), "leaves"),
+    "lakefruit": (PPCE, "sweet_berries", dict(ramp="lakefruit", contrast=1.2), "cross"),
+    "knobweed_sap": (PPCE, "honey_bottle", dict(hue=0.12, sat=0.6, val=0.9), "texture"),
+    "blackbane_leaf": (PPCE, "kelp_item", dict(ramp="blackbane", contrast=1.2), "texture"),
+    "firemoss_pinch": (PPCE, "nether_sprouts", dict(ramp="firemoss", contrast=1.2), "texture"),
+    "ridgebark_strip": (PPCE, "dead_bush", dict(ramp="ridgebark", contrast=1.2), "texture"),
+    "breachtree_cotton": (PPCE, "string_item", dict(ramp="breachtree_cotton", contrast=1.1), "texture"),
+    "fourleaf_sap": (PPCE, "honey_bottle", dict(hue=0.22, sat=0.55, val=0.85), "texture"),
+    "winterwort_oil": (PPCE, "honey_bottle", dict(hue=0.5, sat=0.25, val=1.0), "texture"),
+    "truthberries": (PPCE, "sweet_berries", dict(ramp="truthberry", contrast=1.2), "texture"),
+    "truthberry_sprig": (PPCE, "dead_bush", dict(ramp="truthberry", contrast=1.1), "texture"),
+    "marat_grain": (PPCE, "wheat_stage7", dict(ramp="marat_grain", contrast=1.1), "cross"),
+    "marat_polyp": (PPCE, "bubble_coral", dict(ramp="marat_polyp", contrast=1.1), "cross"),
+    "crustspine": (PPCE, "dead_bush", dict(ramp="crustspine", contrast=1.25), "cross"),
+    "frostleaf": (PPCE, "sweet_berry_bush_stage2", dict(ramp="frostleaf", contrast=1.15), "cross"),
+    "frostleaf_fallen": (PPCE, "sweet_berry_bush_stage0", dict(ramp="frostleaf", contrast=1.1), "cross"),
+    "brushgrass": (MT, "default_dry_grass_3", dict(ramp="brushgrass", contrast=1.1), "cross"),
+    "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
+    "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
+    "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
+    "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
+    "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
+    "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
+    "sinkwood_log": (PPCE, "birch_log", dict(ramp="sinkwood", contrast=0.55), "log"),
+    "sinkwood_log_top": (PPCE, "birch_log_top", dict(ramp="sinkwood"), "texture"),
+    "sinkwood_leaves": (PPCE, "dark_oak_leaves", dict(ramp="sinkwood_leaf", contrast=1.1), "leaves"),
+    "bellbloom": (PPCE, "lily_of_the_valley", dict(ramp="bellbloom", contrast=1.1), "cross"),
+    # Jah Keved
+    "veden_marble": (ACG, "marble006", dict(ramp="veden_marble", contrast=0.9), "cube"),
+    "jella_log": (PPCE, "oak_log", dict(ramp="jella_bark", contrast=1.2), "log"),
+    "jella_log_top": (PPCE, "oak_log_top", dict(ramp="jella_bark"), "texture"),
+    "jella_leaves_gold": (PPCE, "birch_leaves", dict(ramp="jella_gold", contrast=1.2), "leaves"),
+    "jella_leaves_rose": (PPCE, "birch_leaves", dict(ramp="jella_rose", contrast=1.2), "leaves"),
+    "emberbloom": (PPCE, "fire_coral", dict(ramp="emberbloom", contrast=1.1), "cross"),
+}
+# blocks whose look is a free 3D model adapted by mesh_to_block.py: name: (model file under third_party/models/, its
+# texture, conversion settings, source, author and licence)
+MESH_BLOCKS = {
+    "stagm": ("potato_paulo_moises/potato.obj", "potato_paulo_moises/potato_texture.png",
+              dict(box=(2, 0, 2, 14, 6, 14), voxel=1, colours=5, ramp="stagm", rot_x=90),
+              "Potato, https://opengameart.org/content/potato", "Paulo Moisés (CC0)"),
+    "lakebed_pebbles": ("assetquest_pond_kit/Pebble_2a.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                        dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="lake_pebble"),
+                        "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                        "Asset Quest, www.assetquest.dev (CC0)"),
+    "babath_snail": ("snail_tinyworlds/snail.obj", "snail_tinyworlds/snail_color.png",
+                     dict(box=(4, 0, 4, 12, 6, 12), voxel=1, colours=4, ramp="snail"),
+                     "Snail 3D model, https://opengameart.org/content/snail-3d-model", "tinyworlds (CC0)"),
+    "brittles": ("assetquest_pond_kit/Pebble_2a.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                 dict(box=(1, 0, 1, 15, 4, 15), voxel=1, colours=4, ramp="brittles"),
+                 "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                 "Asset Quest, www.assetquest.dev (CC0)"),
+    "lavis_polyp": ("assetquest_pond_kit/Pebble_3b_Moss.obj", "assetquest_pond_kit/Pond_Props_BaseColor.png",
+                    dict(box=(2, 0, 2, 14, 7, 14), voxel=1, colours=4, ramp="lavis"),
+                    "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                    "Asset Quest, www.assetquest.dev (CC0)"),
+    "tidecup": ("assetquest_pond_kit/Water_Lettuce_1.obj", "assetquest_pond_kit/Pond_Plants_Atlas.png",
+                dict(box=(1, 0, 1, 15, 6, 15), voxel=1, colours=4, ramp="tidecup"),
+                "Free Lowpoly Pond Kit, https://opengameart.org/content/free-lowpoly-pond-kit",
+                "Asset Quest, www.assetquest.dev (CC0)"),
+}
+
+def _ramp(rgb, alpha, ramp, contrast=1.0):
+    """Gradient-map a texture onto a ramp: luminance, stretched to its own 3rd-97th percentile (of opaque pixels)
+    and scaled by contrast about the middle, picks a colour along shadow-middle-light."""
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    vis = lum[alpha > 0] if (alpha > 0).any() else lum.ravel()
+    lo, hi = np.percentile(vis, 3), np.percentile(vis, 97)
+    t = np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1)
+    t = np.clip(0.5 + (t - 0.5) * contrast, 0, 1)
+    c = np.array(RAMPS[ramp], float)
+    lowhalf = t[..., None] < 0.5
+    a = c[0] + (c[1] - c[0]) * (t[..., None] * 2)
+    b = c[1] + (c[2] - c[1]) * (t[..., None] * 2 - 1)
+    return np.where(lowhalf, a, b)
+
+def _mt_authors():
+    """Author of each Minetest Game texture, from its credits file (sections "Name (licence):" then "- `file`")."""
+    who, out = None, {}
+    for line in open(os.path.join(TP, MT, "CREDITS.md"), encoding="utf-8"):
+        m = re.match(r"^([^-\s`].*?) \((CC[^)]*)\):\s*$", line.strip())
+        if m:
+            who = f"{m.group(1)} ({m.group(2)})"
+            continue
+        m = re.match(r"^- `([^`]+)`(.*)$", line.strip())
+        if m and who:
+            out[m.group(1)] = who + (m.group(2).replace(" -- ", "; ") if m.group(2) else "")
+    return out
+
+MT_AUTHORS = _mt_authors()
+credits = ["# Texture credits", "",
+           "Textures recoloured for Roshar from free texture packs, under their original licences (share-alike: these "
+           "recoloured versions are under the same licence).", "",
+           "| Block | Source | Author and licence |", "|---|---|---|"]
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    img = Image.open(os.path.join(TP, src, file + ".png")).convert("RGBA")
+    img = img.crop((0, 0, img.width, img.width))                  # first frame of an animation strip
+    arr = np.array(img)
+    alpha = arr[..., 3:].astype(float)
+    if "key" in recolour:      # cut away the darker share of the pixels: keeps only the bright specks
+        lum = arr[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+        alpha = np.where(lum[..., None] >= np.percentile(lum, recolour["key"] * 100), 255.0, 0.0)
+        arr = arr.copy(); arr[..., 3] = alpha[..., 0]
+    if "ramp" in recolour:
+        rgb = _ramp(arr[..., :3].astype(float), alpha[..., 0], recolour["ramp"], recolour.get("contrast", 1.0))
+    else:
+        rgb = _hsv_adjust(arr[..., :3], **recolour)
+    if (kind == "cube" or recolour.get("fill")) and alpha.min() < 255:
+        # a full block needs every pixel: the gaps between the branches are filled between the ramp's shadow and
+        # middle, so these read as the same family as the solid ones
+        if "ramp" in recolour:
+            under = np.array(RAMPS[recolour["ramp"]][0], float) * 0.55 + np.array(RAMPS[recolour["ramp"]][1], float) * 0.45
+        else:
+            under = rgb[alpha[..., 0] > 0].mean(0) * 0.5
+        rgb = rgb * (alpha / 255) + under * (1 - alpha / 255)
+        alpha = np.full_like(alpha, 255)
+    out = np.concatenate([rgb, alpha], -1)
+    Image.fromarray(out.astype(np.uint8), "RGBA").save(os.path.join(tex, name + ".png"))
+    if src == MT:
+        who = MT_AUTHORS.get(file + ".png") or next((w for pat, w in MT_AUTHORS.items() if "*" in pat
+                                                     and fnmatch.fnmatch(file + ".png", pat)),
+                                                    "Minetest Game contributors (CC BY-SA 3.0)")
+        where = f"Minetest Game `{file}.png`"
+    elif src == ACG:
+        who = "ambientCG (CC0), downscaled to 16 px and recoloured" + (" (inverted)" if file.startswith("marble") else "")
+        where = f"ambientCG `{file.capitalize()}` (https://ambientcg.com/view?id={file.capitalize()})"
+    else:
+        who = "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0)"
+        where = f"Pixel Perfection CE `{file}.png`"
+    credits.append(f"| `{NS}:{name}` | {where} | {who} |")
+# crustspine (canon): its branch tips carry tiny green leaves, which pull in. The bare texture is the recoloured dead
+# bush; the leafed one adds a green pixel or two at each tip (an opaque pixel with clear sky above it)
+_cs = np.array(Image.open(os.path.join(tex, "crustspine.png")).convert("RGBA"))
+Image.fromarray(_cs, "RGBA").save(os.path.join(tex, "crustspine_bare.png"))
+_op = _cs[..., 3] > 0
+_up = np.vstack([np.zeros((1, _op.shape[1]), bool), _op[:-1]])            # opaque straight above
+_above3 = _up | np.roll(_up, 1, 1) | np.roll(_up, -1, 1)                    # ... or diagonally above
+_tip = _op & ~_above3                                                       # branch ends only
+_tip[11:] = False                                  # only the upper branches leaf
+_leaf = _cs.copy()
+for (y, x) in zip(*np.where(_tip)):
+    _leaf[y, x, :3] = (96, 142, 70) if (x + y) % 2 else (128, 170, 88)
+    if y > 0:
+        _leaf[y - 1, x] = (80, 124, 60, 255)
+Image.fromarray(_leaf, "RGBA").save(os.path.join(tex, "crustspine.png"))
+credits.append(f"| `{NS}:crustspine` (bare and leafed) | Pixel Perfection CE `dead_bush.png`, green tips added | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# cremlings: vanilla's endermite box layout (the renderer uses its model), Pixel Perfection CE's endermite skin
+# gradient-mapped onto the cremling ramp
+_cr = np.array(Image.open(os.path.join(TP, PPCE, "entity", "endermite.png")).convert("RGBA"))
+_cr_rgb = _ramp(_cr[..., :3].astype(float), _cr[..., 3].astype(float), "cremling", 1.1)
+os.makedirs(os.path.join(ASSETS, "textures", "entity"), exist_ok=True)
+Image.fromarray(np.concatenate([_cr_rgb, _cr[..., 3:].astype(float)], -1).astype(np.uint8), "RGBA").save(
+    os.path.join(ASSETS, "textures", "entity", "cremling.png"))
+credits.append(f"| `{NS}:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# lurgs (client/LurgModel, 32x32): Pixel Perfection CE's slime block tiled, its pixels shuffled, gradient-mapped to slick brown-green,
+# the back (body top, u 6-11 v 0-6) greener, the belly paler, the eye bumps (u 0-4, v 16-18) near-black with a glint
+_lg = np.array(Image.open(os.path.join(TP, PPCE, "slime_block.png")).convert("RGBA"))
+_lg = np.tile(_lg, (2, 2, 1))
+_lg = np.random.default_rng(7).permutation(_lg.reshape(-1, 4)).reshape(_lg.shape)   # its swirl would read as a pattern
+_lg_rgb = _ramp(_lg[..., :3].astype(float), np.full(_lg.shape[:2], 255.0), "lurg", 1.2)
+_lg_rgb[0:6, 6:11] = _lg_rgb[0:6, 6:11] * np.array([0.85, 1.08, 0.8])
+_lg_rgb[0:6, 11:16] = _lg_rgb[0:6, 11:16] * 0.6 + np.array([150, 140, 100]) * 0.4
+_lg_rgb[16:18, 0:4] = (22, 20, 16)
+_lg_rgb[16, 1] = (180, 176, 140)
+Image.fromarray(np.concatenate([np.clip(_lg_rgb, 0, 255), np.full(_lg.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "lurg.png"))
+credits.append(f"| `{NS}:lurg` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# Marat discs (client/MaratDiscModel, 32x32): Pixel Perfection CE's horn coral block, pixels shuffled, ramped to a dusty
+# ochre shell; the top plates (v 0-24 tops) a little lighter in rings, the claws and legs darker
+_md = np.array(Image.open(os.path.join(TP, PPCE, "horn_coral_block.png")).convert("RGBA"))
+_md = np.tile(_md, (2, 2, 1))[:32, :32]
+_md = np.random.default_rng(11).permutation(_md.reshape(-1, 4)).reshape(_md.shape)
+_md_rgb = _ramp(_md[..., :3].astype(float), np.full(_md.shape[:2], 255.0), "marat_disc", 1.2)
+_md_rgb[18:24, 0:20] = _md_rgb[18:24, 0:20] * 1.12          # the dome, sun-bleached
+_md_rgb[24:28, 20:32] = _md_rgb[24:28, 20:32] * 0.55        # claws and legs
+Image.fromarray(np.concatenate([np.clip(_md_rgb, 0, 255), np.full(_md.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "marat_disc.png"))
+credits.append(f"| `{NS}:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
+# of each texture's pixels (the leaves drawn in against the twigs), a little darker still
+FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds", "markel_leaves")
+FOLD_KEEP = 0.4
+for name in FOLDING:
+    arr = np.array(Image.open(os.path.join(tex, name + ".png")).convert("RGBA"))
+    lum = arr[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+    solid = arr[..., 3] > 0
+    cut = np.percentile(lum[solid], FOLD_KEEP * 100)
+    out = arr.copy()
+    out[..., :3] = (arr[..., :3] * 0.8).astype(np.uint8)
+    out[..., 3] = np.where(solid & (lum <= cut), 255, 0)
+    Image.fromarray(out, "RGBA").save(os.path.join(tex, name + "_folded.png"))
+    credits.append(f"| `{NS}:{name}` (folded) | the block's own texture above, thinned and darkened | as above |")
+# blocks adapted from free 3D models (tools/mesh_to_block.py; models in tools/third_party/models/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mesh_to_block
+mesh_credits = []
+for name, (obj, mtex, conv, where, who) in MESH_BLOCKS.items():
+    conv = dict(conv); conv["ramp"] = RAMPS[conv["ramp"]]
+    boxes, cols, grid = mesh_to_block.convert(os.path.join(TP, "models", obj), texture=os.path.join(TP, "models", mtex), **conv)
+    mesh_to_block.write_block(os.path.join(ASSETS, "models", "block"), tex, name, NS, boxes, cols, grid, conv["voxel"])
+    mesh_credits.append(f"| `{NS}:{name}` | {where} (`{os.path.basename(obj)}`) | {who} |")
+credits += ["", "Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, "
+            "https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE "
+            "(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, "
+            "saturation and brightness adjusted), and the first frame only of animated textures.", "",
+            "## Block models adapted from free 3D models", "",
+            "Voxelized, recoloured onto a colour ramp and merged into boxes by `tools/mesh_to_block.py`.", "",
+            "| Block | Source | Author and licence |", "|---|---|---|", *mesh_credits, ""]
+with open(os.path.join(ASSETS, "credits.md"), "w", encoding="utf-8") as fh:
+    fh.write("\n".join(credits))
+
+# ------------------------------------------------------------------ models and blockstates
+def model(name, obj):
+    write(os.path.join(ASSETS, "models", "block", f"{name}.json"), obj)
+
+def item(name, parent=None):
+    write(os.path.join(ASSETS, "models", "item", f"{name}.json"), {"parent": parent or f"{NS}:block/{name}"})
+
+def state(name, variants):
+    write(os.path.join(ASSETS, "blockstates", f"{name}.json"), {"variants": variants})
+
+# stonegrass: a tinted cross (tint 0 = the biome's grass colour, client/SAClient), and shorter ones for pulling in
+# (pull 1 right down, 2 and 3 rising: client/StonegrassMotion). The tips sink into the ground: the texture's base stays.
+# pull 1 is snapped down; 2-8 rise back, easing out (fast, then settling), one step every ~0.12 s; 0 is at rest
+STONEGRASS_PULL = {0: 1.0, 1: 0.2, **{k: round(0.2 + 0.8 * (1 - (1 - (k - 1) / 8) ** 2), 3) for k in range(2, 9)}}
+for pull, h in STONEGRASS_PULL.items():
+    top = round(16 * h, 2)
+    face = {"uv": [0, round(16 - top, 2), 16, 16], "texture": "#cross", "tintindex": 0}
+    rot = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}
+    model("stonegrass" if pull == 0 else f"stonegrass_pull{pull}", {
+        "ambientocclusion": False, "render_type": "minecraft:cutout",
+        "textures": {"cross": f"{NS}:block/stonegrass", "particle": f"{NS}:block/stonegrass"},
+        "elements": [{"from": [0.8, 0, 8], "to": [15.2, top, 8], "rotation": rot, "shade": False,
+                      "faces": {"north": face, "south": face}},
+                     {"from": [8, 0, 0.8], "to": [8, top, 15.2], "rotation": rot, "shade": False,
+                      "faces": {"west": face, "east": face}}]})
+state("stonegrass", {f"pull={pull}": {"model": f"{NS}:block/" + ("stonegrass" if pull == 0 else f"stonegrass_pull{pull}")}
+                     for pull in STONEGRASS_PULL})
+write(os.path.join(ASSETS, "models", "item", "stonegrass.json"),
+      {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/stonegrass"}})
+for half in ("bottom", "top"):
+    model(f"vinebud_{half}", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
+                              "textures": {"cross": f"{NS}:block/vinebud_{half}"}})
+state("vinebud", {"half=lower": {"model": f"{NS}:block/vinebud_bottom"}, "half=upper": {"model": f"{NS}:block/vinebud_top"}})
+write(os.path.join(ASSETS, "models", "item", "vinebud.json"),
+      {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/vinebud_top"}})
+# shalebark (Aaron 2026-12-09: like sea pickles, 1-4 to a block, mainly on the sides, a low version on top): thin
+# rounded shelves with fringed rims; the round outline and the fringe are in the textures (cutout). A wall shelf uses
+# the outer half of the disc, so it's round at the front and flat against the rock.
+# each wall shelf at a fixed height, so shelves line up from block to block; n shelves are the first n of these
+# (mid-height first, then above, below, top). A shelf joins the next block's only where that block has its height.
+WALL_LEVELS = [(1, 15, 6, 10), (0, 12, 10, 8), (3, 16, 2, 11), (2, 11, 13, 7)]    # (x from, x to, y, depth)
+FLOOR_SHELVES = [([3, 0, 3], [13, 1.5, 13]), ([7, 1, 1], [15, 2.5, 9]), ([1, 2, 7], [9, 3.5, 15]), ([5, 3, 5], [12, 4.5, 12])]
+for c, _, _ in SHALEBARK_KINDS:
+    sbtex = {"top": f"{NS}:block/shalebark_shelf_{c}", "edge": f"{NS}:block/shalebark_shelf_edge_{c}",
+           "particle": f"{NS}:block/shalebark_plate_{c}"}
+    edge = {"texture": "#edge", "uv": [0, 0, 16, 2]}
+    sbtex.update({"band": f"{NS}:block/shalebark_band_{c}", "end": f"{NS}:block/shalebark_end_{c}"})
+    sbtex.update({"plate": f"{NS}:block/shalebark_plate_{c}", "lip": f"{NS}:block/shalebark_lip_{c}",
+                  "under": f"{NS}:block/shalebark_under_{c}"})
+    def solid(fx, fy, fz, tx, ty, tz, skip=()):
+        """A solid piece of shelf: plate on top, pale underside, the rim's lip-over-fringe round its sides."""
+        h = (ty - fy) * 2                                      # rim rows: 2 px of shelf shows 4 rows of lip
+        faces = {"up": {"texture": "#plate"}, "down": {"texture": "#under"}}
+        for d, (u0, u1) in (("north", (16 - tx, 16 - fx)), ("south", (fx, tx)), ("east", (16 - tz, 16 - fz)),
+                            ("west", (fz, tz))):
+            if d not in skip:
+                faces[d] = {"texture": "#lip", "uv": [u0, 0, u1, h]}
+        return {"from": [fx, fy, fz], "to": [tx, ty, tz], "faces": faces}
+    solid_tex = {k: sbtex[k] for k in ("plate", "lip", "under", "particle")}
+    REACH = lambda r: (r - 1.5) * 1.8             # reach 0-3: how far the middle of the block dips in or bulges out
+    # each shelf height takes the block's reach its own way (some swell where others dip), so a stack of shelves varies
+    LEVEL_SWELL = {6: 1.0, 10: -0.7, 2: 0.6, 13: -1.0}
+    def wall_shelf(x0, x1, y, d, left, right, reach):
+        """One shelf of a wall model (facing north, on the block to the south), solid: a half-round built of three
+        steps out from the wall. Joined on the left (east, x 16) or right (west, x 0) it runs to that edge, straight,
+        with no step and no face there. Its depth is d at the block edges (so joined shelves always meet) and swells
+        or dips smoothly across the block with its reach, in 2 px slices."""
+        if left:
+            x1 = 16
+        if right:
+            x0 = 0
+        depth = lambda x: d + REACH(reach) * LEVEL_SWELL[y] * np.sin(np.pi * x / 16)
+        out = []
+        for inset, z0, z1 in ((0, 0.0, 0.55), (2, 0.55, 0.85), (4.5, 0.85, 1.0)):
+            a, b = x0 + (0 if right else inset), x1 - (0 if left else inset)
+            if b - a < 1:
+                continue
+            cuts = sorted({a, b} | {c for c in range(2, 16, 2) if a < c < b})
+            for sa, sb in zip(cuts, cuts[1:]):
+                dd = float(round(depth((sa + sb) / 2) * 2) / 2)
+                skip = {"south"} | ({"east"} if left and sb == 16 else set()) | ({"west"} if right and sa == 0 else set())
+                out.append(solid(sa, y, 16 - dd * z1, sb, y + 2, 16 - dd * z0, skip))
+        return out
+    for i, sh in enumerate(WALL_LEVELS):
+        for left in (False, True):
+            for right in (False, True):
+                for reach in range(4):
+                    if True:
+                        suffix = ("_l" if left else "") + ("_r" if right else "") + f"_{reach}"
+                        # 320 of these between the five kinds: written compact
+                        write(os.path.join(ASSETS, "models", "block", f"shalebark_crust_{c}_shelf{i + 1}{suffix}.json"),
+                              {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": solid_tex,
+                               "elements": wall_shelf(*sh, left, right, reach)}, compact=True)
+    for n in range(1, 5):
+        floor = []
+        for fa, fb in FLOOR_SHELVES[:n]:         # each a solid rounded disc: two crossing boxes, an octagon
+            (ax, ay, az), (bx, by, bz) = fa, fb
+            for ix, iz in ((1.5, 0), (0, 1.5)):
+                floor.append(solid(ax + ix, ay, az + iz, bx - ix, by, bz - iz))
+        model(f"shalebark_crust_{c}_floor{n}", {"parent": "minecraft:block/block", "textures": sbtex, "elements": floor})
+    # multipart: on the ground, the clump for the count; on a wall, each shelf the count has, joined on each side
+    # where the neighbour there has a shelf at that height (its count reaches that shelf)
+    parts = [{"when": {"facing": "up", "shelves": str(n)},
+              "apply": [{"model": f"{NS}:block/shalebark_crust_{c}_floor{n}", "y": y} for y in (0, 90, 180, 270)]}
+             for n in range(1, 5)]
+    for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for i in range(4):
+            have = "|".join(str(k) for k in range(i + 1, 5))          # neighbour counts that reach shelf i
+            lack = "|".join(str(k) for k in range(0, i + 1))
+            for left in (False, True):
+                for right in (False, True):
+                    for reach in range(4):
+                        if True:
+                            suffix = ("_l" if left else "") + ("_r" if right else "") + f"_{reach}"
+                            parts.append({"when": {"facing": f, "shelves": have, "left": have if left else lack,
+                                                   "right": have if right else lack, "reach": str(reach)},
+                                          "apply": {"model": f"{NS}:block/shalebark_crust_{c}_shelf{i + 1}{suffix}", "y": y}})
+    write(os.path.join(ASSETS, "blockstates", f"shalebark_crust_{c}.json"), {"multipart": parts}, compact=True)
+    write(os.path.join(ASSETS, "models", "item", f"shalebark_crust_{c}.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shalebark_shelf_{c}"}})
+model("prickletac_stem", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/prickletac_stem"}})
+state("prickletac_stem", {"": {"model": f"{NS}:block/prickletac_stem"}})
+item("prickletac_stem")
+model("prickletac_spines", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout",
+                            "textures": {"all": f"{NS}:block/prickletac_spines"}})
+state("prickletac_spines", {"": {"model": f"{NS}:block/prickletac_spines"}})
+item("prickletac_spines")
+# crem in its three stages: three texture variants each, every one turned four ways at random, so no grid shows
+CREM_VARIANTS = ("", "_1", "_2")
+for n in ("crem", "dried_crem", "hardened_crem"):
+    for v in CREM_VARIANTS:
+        model(f"{n}{v.replace('_', '_v')}", {"parent": "minecraft:block/cube_column", "textures": {
+            "end": f"{NS}:block/{n}_top{v}", "side": f"{NS}:block/{n}{v}"}})
+    state(n, {"": [{"model": f"{NS}:block/{n}{v.replace('_', '_v')}", "y": y} for v in CREM_VARIANTS for y in (0, 90, 180, 270)]})
+    item(n)
+layers = {}
+for n in range(1, 9):
+    name = f"crem_height{2 * n}" if n < 8 else "crem"
+    if n < 8:           # like snow's layer models, with the flat top on the top and bottom and the bands on the sides
+        h = 2 * n
+        for v in CREM_VARIANTS:
+            model(f"{name}{v.replace('_', '_v')}", {"parent": "minecraft:block/block",
+                         "textures": {"top": f"{NS}:block/crem_top{v}", "side": f"{NS}:block/crem{v}", "particle": f"{NS}:block/crem"},
+                         "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "faces": {
+                             **{d: {"uv": [0, 16 - h, 16, 16], "texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")},
+                             "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+                             "down": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "down"}}}]})
+    layers[f"layers={n}"] = [{"model": f"{NS}:block/{name}{v.replace('_', '_v')}", "y": y}
+                             for v in CREM_VARIANTS for y in (0, 90, 180, 270)]
+state("crem_layer", layers)
+item("crem_layer", f"{NS}:block/crem_height2")
+model("rockbud", {"parent": "minecraft:block/block", "textures": {"all": f"{NS}:block/rockbud", "particle": f"{NS}:block/rockbud"},
+                  "elements": [{"from": [3, 0, 3], "to": [13, 6, 13], "faces": {d: {"texture": "#all", "uv": [3, 3, 13, 13] if d in ("up", "down") else [3, 10, 13, 16]} for d in ("north", "south", "east", "west", "up", "down")}},
+                               {"from": [5, 6, 5], "to": [11, 8, 11], "faces": {d: {"texture": "#all", "uv": [5, 5, 11, 11] if d in ("up", "down") else [5, 8, 11, 10]} for d in ("north", "south", "east", "west", "up")}}]})
+state("rockbud", {"": {"model": f"{NS}:block/rockbud"}})
+item("rockbud")
+model("beads", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+                "textures": {"all": f"{NS}:block/beads"}})
+state("beads", {"": {"model": f"{NS}:block/beads"}})
+item("beads")
+# Hexi's storm ripple: a low lichen crust on the east (stormward) side, grass laid flat to the west behind it; three
+# shapes picked at random so the rows don't read as laid bars
+RIPPLE_SHAPES = [(10, 14, 2), (8, 13, 3), (11, 15, 1)]       # (ridge from x, to x, height in pixels)
+for i, (x0, x1, h) in enumerate(RIPPLE_SHAPES):
+    model(f"hexi_ripple_{i}", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
+        "textures": {"lichen": f"{NS}:block/hexi_lichen", "grass": f"{NS}:block/hexi_flatgrass", "particle": f"{NS}:block/hexi_lichen"},
+        "elements": [{"from": [x0, 0, 0], "to": [x1, h, 16], "faces": {
+                         "up": {"uv": [x0, 0, x1, 16], "texture": "#lichen"}, "east": {"uv": [0, 16 - h, 16, 16], "texture": "#lichen"},
+                         "west": {"uv": [0, 16 - h, 16, 16], "texture": "#lichen"}, "north": {"uv": [16 - x1, 16 - h, 16 - x0, 16], "texture": "#lichen", "cullface": "north"},
+                         "south": {"uv": [x0, 16 - h, x1, 16], "texture": "#lichen", "cullface": "south"}}},
+                     {"from": [0, 0.25, 0], "to": [x0, 0.25, 16], "shade": False, "faces": {
+                         "up": {"uv": [0, 0, 16, 16], "rotation": 270, "texture": "#grass"}}},
+                     {"from": [x1, 0.1, 0], "to": [16, 0.1, 16], "shade": False, "faces": {
+                         "up": {"uv": [0, 0, 16, 16], "rotation": 270, "texture": "#grass"}}}]})
+state("hexi_ripple", {"": [{"model": f"{NS}:block/hexi_ripple_{i}"} for i in range(len(RIPPLE_SHAPES))]})
+item("hexi_ripple", f"{NS}:block/hexi_ripple_0")
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    if kind == "cube":
+        model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
+    elif kind == "glass":
+        model(name, {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+                     "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
+    elif kind == "texture":
+        continue
+    elif kind == "log":
+        model(name, {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/{name}", "end": f"{NS}:block/{name}_top"}})
+        model(name + "_horizontal", {"parent": "minecraft:block/cube_column_horizontal",
+                                     "textures": {"side": f"{NS}:block/{name}", "end": f"{NS}:block/{name}_top"}})
+        item(name)
+        state(name, {"axis=y": {"model": f"{NS}:block/{name}"},
+                     "axis=z": {"model": f"{NS}:block/{name}_horizontal", "x": 90},
+                     "axis=x": {"model": f"{NS}:block/{name}_horizontal", "x": 90, "y": 90}})
+        continue
+    elif kind == "multiface":
+        # glow lichen's model and blockstate, with our texture: one face per side it clings to
+        model(name, {"ambientocclusion": False, "render_type": "minecraft:cutout",
+                     "textures": {"particle": f"{NS}:block/{name}", "face": f"{NS}:block/{name}"},
+                     "elements": [{"from": [0, 0, 0.1], "to": [16, 16, 0.1], "faces": {
+                         "north": {"uv": [16, 0, 0, 16], "texture": "#face"}, "south": {"uv": [0, 0, 16, 16], "texture": "#face"}}}]})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
+        none = {d: "false" for d in ("down", "east", "north", "south", "up", "west")}
+        parts = []
+        for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}),
+                       ("up", {"x": 270}), ("down", {"x": 90})):
+            m = {"model": f"{NS}:block/{name}", **({"uvlock": True} if rot else {}), **rot}
+            parts.append({"apply": m, "when": {d: "true"}})
+            parts.append({"apply": m, "when": dict(none)})
+        write(os.path.join(ASSETS, "blockstates", f"{name}.json"), {"multipart": parts})
+        continue
+    elif kind == "water_cross":
+        # a cross 11 pixels tall, so it stays under calf-deep water (the texture squeezed to fit)
+        h = 11
+        planes = [([0.8, 0, 8], [15.2, h, 8], "x"), ([8, 0, 0.8], [8, h, 15.2], "z")]
+        model(name, {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+                     "elements": [{"from": a, "to": b, "shade": False,
+                                   "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                                   "faces": ({"north": {"uv": [0, 0, 16, 16], "texture": "#cross"}, "south": {"uv": [0, 0, 16, 16], "texture": "#cross"}}
+                                             if ax == "x" else {"west": {"uv": [0, 0, 16, 16], "texture": "#cross"}, "east": {"uv": [0, 0, 16, 16], "texture": "#cross"}})}
+                                  for a, b, ax in planes]})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
+    elif kind == "leaves":
+        model(name, {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
+                     "textures": {"all": f"{NS}:block/{name}"}})
+        item(name)
+    else:
+        model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
+                     "textures": {"cross": f"{NS}:block/{name}"}})
+        write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
+    state(name, {"": {"model": f"{NS}:block/{name}"}})
+for name in FOLDING:
+    model(name + "_folded", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
+                             "textures": {"all": f"{NS}:block/{name}_folded"}})
+    state(name, {"folded=false": {"model": f"{NS}:block/{name}"}, "folded=true": {"model": f"{NS}:block/{name}_folded"}})
+# the hinge at a hinge tree's foot (block/HingeFootBlock): looks like the trunk standing; drops a hinge tree log
+model("hingetree_foot", {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/hingetree_log", "end": f"{NS}:block/hingetree_log_top"}})
+state("hingetree_foot", {"": {"model": f"{NS}:block/hingetree_foot"}})
+lang[f"block.{NS}.hingetree_foot"] = "Hinge Tree Foot"
+write(os.path.join(DATA, "loot_table", "blocks", "hingetree_foot.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:hingetree_log"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# Shadesmar's glass ferns shatter when walked through (block/ShatteringPlantBlock): the stub left is a low cross of
+# the fern's own stems, the bottom of its texture
+for name in ("glassfern", "glassfern_black", "glassfern_rose", "glassfern_amber"):
+    h = 3
+    model(f"{name}_shattered", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}, f2: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([3, 0, 8], [13, h, 8], "north", "south"), ([8, 0, 3], [8, h, 13], "west", "east"))]})
+    state(name, {"shattered=false": {"model": f"{NS}:block/{name}"}, "shattered=true": {"model": f"{NS}:block/{name}_shattered"}})
+# lurg cocoons: a small silk lump on the rock face instead of a flat crust (multiface blockstate as for lee vines)
+model("lurg_cocoon", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/lurg_cocoon", "silk": f"{NS}:block/lurg_cocoon"},
+      "elements": [{"from": [5, 3, 0], "to": [11, 10, 3.5], "faces": {d: {"uv": uv, "texture": "#silk"} for d, uv in (
+          ("north", [5, 6, 11, 13]), ("south", [5, 6, 11, 13]), ("east", [0, 6, 4, 13]), ("west", [12, 6, 16, 13]),
+          ("up", [5, 0, 11, 4]), ("down", [5, 12, 11, 16]))}},
+                   {"from": [6, 2, 0], "to": [10, 11, 2.5], "faces": {d: {"uv": [6, 2, 10, 11], "texture": "#silk"} for d in ("south", "up", "down", "east", "west")}}]})
+# snarlbrush greens when wet (block/WettingPlantBlock)
+model("snarlbrush_wet", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/snarlbrush_wet"}})
+state("snarlbrush", {"wet=false": {"model": f"{NS}:block/snarlbrush"}, "wet=true": {"model": f"{NS}:block/snarlbrush_wet"}})
+# plants that pull in near movement (canon; block/RetractingPlantBlock, client/StonegrassMotion): drawn, a low tight cross
+# Marat grain pulls right down into its burrow (canon, docs/plans/roshar-regions/hexi.md): drawn, a stub two pixels high
+RETRACTING = ("fingermoss", "frillbloom", "knobweed", "marat_grain")
+for name in RETRACTING:
+    h = 2 if name == "marat_grain" else 4
+    model(f"{name}_drawn", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/{name}", "cross": f"{NS}:block/{name}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [0, 0, 16, 16], "texture": "#cross"}, f2: {"uv": [0, 0, 16, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([5, 0, 8], [11, h, 8], "north", "south"), ([8, 0, 5], [8, h, 11], "west", "east"))]})
+    state(name, {"drawn=false": {"model": f"{NS}:block/{name}"}, "drawn=true": {"model": f"{NS}:block/{name}_drawn"}})
+# ribbonfrond pulls in too: drawn, a low tuft of its ribbons
+model("ribbonfrond_drawn", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+      "textures": {"particle": f"{NS}:block/ribbonfrond", "cross": f"{NS}:block/ribbonfrond"},
+      "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                    "faces": {f1: {"uv": [2, 11, 14, 16], "texture": "#cross"}, f2: {"uv": [2, 11, 14, 16], "texture": "#cross"}}}
+                   for a, b, f1, f2 in (([4, 0, 8], [12, 4, 8], "north", "south"), ([8, 0, 4], [8, 4, 12], "west", "east"))]})
+state("ribbonfrond", {"drawn=false": {"model": f"{NS}:block/ribbonfrond"}, "drawn=true": {"model": f"{NS}:block/ribbonfrond_drawn"}})
+# crustspine pulls its green tips into the stalk (canon): drawn, the same branches bare
+model("crustspine_drawn", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/crustspine_bare"}})
+state("crustspine", {"drawn=false": {"model": f"{NS}:block/crustspine"}, "drawn=true": {"model": f"{NS}:block/crustspine_drawn"}})
+# Shinovar's wild strawberries: a low cross per age; the berries are the item (they plant it)
+for i in range(4):
+    h = (7, 9, 10, 10)[i]
+    model(f"strawberry_plant_stage{i}", {"ambientocclusion": False, "render_type": "minecraft:cutout",
+          "textures": {"particle": f"{NS}:block/strawberry_plant_stage{i}", "cross": f"{NS}:block/strawberry_plant_stage{i}"},
+          "elements": [{"from": a, "to": b, "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                        "faces": {f1: {"uv": [0, 0, 16, 16], "texture": "#cross"}, f2: {"uv": [0, 0, 16, 16], "texture": "#cross"}}}
+                       for a, b, f1, f2 in (([0.8, 0, 8], [15.2, h, 8], "north", "south"), ([8, 0, 0.8], [8, h, 15.2], "west", "east"))]})
+state("strawberry_plant", {f"age={i}": {"model": f"{NS}:block/strawberry_plant_stage{i}"} for i in range(4)})
+write(os.path.join(ASSETS, "models", "item", "strawberries.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/strawberries"}})
+lang.update({f"block.{NS}.strawberry_plant": "Wild Strawberries", f"item.{NS}.strawberries": "Strawberries"})
+write(os.path.join(DATA, "loot_table", "blocks", "strawberry_plant.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:strawberries"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+for name in MESH_BLOCKS:
+    model_path = f"{NS}:block/{name}"
+    state(name, {"": {"model": model_path}})
+    item(name)
+STONE_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cube" and n != "sphere_lamp"]
+PLANT_LIKE = [n for n, v in THIRD_PARTY.items() if v[3] == "cross"]
+LOGS = [n for n, v in THIRD_PARTY.items() if v[3] == "log"]
+LEAVES = [n for n, v in THIRD_PARTY.items() if v[3] == "leaves"]
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "item", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "leaves.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LEAVES]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
+      {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
+                                    + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
+      {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot"] + [f"{NS}:{n}" for n in LOGS]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
+      {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
+      {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
+# Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
+write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
+      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
+                                    f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"] + [f"{NS}:strata_{c}" for c in STRATA]})
+# the original blocks drop themselves too
+for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines", "hexi_ripple"):
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
+         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# shalebark drops one item per shelf, like sea pickles
+for c, _, _ in SHALEBARK_KINDS:
+    sb = f"{NS}:shalebark_crust_{c}"
+    write(os.path.join(DATA, "loot_table", "blocks", f"shalebark_crust_{c}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": sb, "functions": [
+            {"function": "minecraft:set_count", "count": n, "add": False, "conditions": [
+                {"condition": "minecraft:block_state_property", "block": sb, "properties": {"shelves": str(n)}}]}
+            for n in range(2, 5)]}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# stonegrass, like grass, only with shears or silk touch; a vinebud drops one item, from its lower half
+SHEARS_OR_SILK = {"condition": "minecraft:any_of", "terms": [
+    {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+    {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+        {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
+write(os.path.join(DATA, "loot_table", "blocks", "stonegrass.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:stonegrass", "conditions": [SHEARS_OR_SILK]}]}]})
+write(os.path.join(DATA, "loot_table", "blocks", "vinebud.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:vinebud"}], "conditions": [
+        {"condition": "minecraft:block_state_property", "block": f"{NS}:vinebud", "properties": {"half": "lower"}},
+        {"condition": "minecraft:survives_explosion"}]}]})
+# loot: each drops itself (glass only with silk touch, like vanilla glass; plants only with shears or silk touch)
+for name in MESH_BLOCKS:
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+lang.update({f"block.{NS}.{n}": n.replace("_", " ").title() for n in MESH_BLOCKS})
+for name, (src, file, recolour, kind) in THIRD_PARTY.items():
+    if kind == "texture":
+        continue
+    entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
+    if kind in ("glass", "cross", "leaves", "water_cross", "multiface"):
+        entry["conditions"] = [{"condition": "minecraft:any_of", "terms": [
+            {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+            {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+                {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]
+    write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
+# breachtree leaves sometimes give cotton (canon: spun into a scratchy cloth); four make a block of white wool
+write(os.path.join(DATA, "loot_table", "blocks", "breachtree_leaves.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:breachtree_leaves", "conditions": [SHEARS_OR_SILK]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:breachtree_cotton"}],
+     "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}, {"condition": "minecraft:inverted", "term": SHEARS_OR_SILK}]}]})
+write(os.path.join(ASSETS, "models", "item", "breachtree_cotton.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/breachtree_cotton"}})
+write(os.path.join(DATA, "recipe", "breachtree_cloth.json"), {"type": "minecraft:crafting_shaped", "category": "building",
+      "pattern": ["cc", "cc"], "key": {"c": {"item": f"{NS}:breachtree_cotton"}}, "result": {"id": "minecraft:white_wool", "count": 1}})
+lang[f"item.{NS}.breachtree_cotton"] = "Breachtree Cotton"
+# knobweed and blackbane give their herbs (knobweed sap sometimes, blackbane a leaf or two); the plant itself
+# only with shears or silk touch, as for the other plants
+for plant, herb, chance, most in (("knobweed", "knobweed_sap", 0.4, 1), ("blackbane", "blackbane_leaf", 1.0, 2),
+                                  ("firemoss", "firemoss_pinch", 1.0, 2), ("ridgebark", "ridgebark_strip", 0.7, 2),
+                                  ("fourleaf", "fourleaf_sap", 0.5, 1), ("winterwort", "winterwort_oil", 0.4, 1)):
+    write(os.path.join(DATA, "loot_table", "blocks", f"{plant}.json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{plant}", "conditions": [SHEARS_OR_SILK]}],
+         "conditions": [{"condition": "minecraft:survives_explosion"}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{herb}", "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}}]}],
+         "conditions": [{"condition": "minecraft:random_chance", "chance": chance}]}]})
+    write(os.path.join(ASSETS, "models", "item", f"{herb}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{herb}"}})
+# truthberry bushes give berries (harmless food) and sometimes a sprig of stalk and leaves to burn
+write(os.path.join(DATA, "loot_table", "blocks", "truthberry_bush.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberry_bush", "conditions": [SHEARS_OR_SILK]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberries", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:truthberry_sprig"}],
+     "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]}]})
+for it in ("truthberries", "truthberry_sprig"):
+    write(os.path.join(ASSETS, "models", "item", f"{it}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{it}"}})
+lang.update({f"item.{NS}.fourleaf_sap": "Fourleaf Sap", f"item.{NS}.winterwort_oil": "Winterwort Oil",
+             f"item.{NS}.truthberries": "Truthberries", f"item.{NS}.truthberry_sprig": "Truthberry Sprig"})
+lang.update({f"item.{NS}.knobweed_sap": "Knobweed Sap", f"item.{NS}.blackbane_leaf": "Blackbane Leaf",
+             f"item.{NS}.firemoss_pinch": "Pinch of Firemoss", f"item.{NS}.ridgebark_strip": "Ridgebark Strip"})
+# ------------------------------------------------------------------ shalebark, after the book art (Aaron 2026-12-09)
+# Dark rounded plates with pale fringed rims, like bracket fungus on the rock.
+# Wild colours stay muted (the bright reds and blues are garden kinds); each kind keeps its hue in the rim and ribs.
+def _sb_cols(c):
+    lo, mid, hi = (np.array(v, float) for v in RAMPS[f"sb_{c}"])
+    plate = lo * 0.55 + np.array([10, 12, 16])            # the plates read dark, a little cool, like the art
+    return plate, mid, hi
+def shelf_top(c, seed):
+    """One shelf seen from above: a dark disc with faint ribs out from the centre, a pale bristly rim, clear outside."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    y, x = np.mgrid[0:16, 0:16] + 0.5
+    dx, dy = (x - 8) / 7.6, (y - 8) / 7.6
+    rad, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
+    edge = 1 + r.normal(0, 0.035, (16, 16))                # a ragged outline
+    out = np.zeros((16, 16, 4))
+    body = rad < edge - 0.2
+    rim = (rad >= edge - 0.2) & (rad < edge) & (r.random((16, 16)) < 0.85)
+    shade = 1 + 0.10 * np.cos(ang * 7 + r.normal(0, 0.3)) * np.clip(rad, 0, 1) + r.normal(0, 0.05, (16, 16))
+    col = plate[None, None] * shade[..., None] + (mid - plate)[None, None] * np.clip(rad - 0.5, 0, 1)[..., None] * 0.35
+    out[body, :3], out[body, 3] = col[body], 255
+    out[rim, :3] = (hi * 0.65 + mid * 0.35)[None] + r.normal(0, 8, (rim.sum(), 1))
+    out[rim, 3] = 255
+    specks = body & (r.random((16, 16)) < 0.025)            # the pale flecks in the drawing
+    out[specks, :3] = hi
+    return out
+def shelf_edge(c, seed):
+    """A shelf's rim from the side: a dark lip over a row of pale bristles, thinning out at the ends."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 4))
+    for x in range(16):
+        keep = 1 - abs(x - 7.5) / 9
+        if r.random() < keep:
+            out[0, x] = [*(plate * 1.15 + r.normal(0, 6)), 255]
+        if r.random() < keep * 0.9:
+            out[1, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
+    return out
+def shelf_band(c, seed):
+    """A joined wall shelf from above, its outer edge at the top (v 0): a straight pale fringe, dark plate behind."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    out = np.zeros((16, 16, 4))
+    for y in range(8):
+        for x in range(16):
+            if y == 0 and r.random() > 0.8:
+                continue                                       # a ragged fringe
+            if y == 0 or (y == 1 and r.random() < 0.35):
+                out[y, x] = [*(hi * 0.65 + mid * 0.35 + r.normal(0, 8)), 255]
+            else:
+                rib = 1 + 0.08 * np.cos(x * 1.4 + y * 0.3) + r.normal(0, 0.05)
+                out[y, x] = [*(plate * rib + (mid - plate) * max(0, 2 - y) * 0.12), 255]
+                if r.random() < 0.02:
+                    out[y, x, :3] = hi
+    out[8:] = out[:8]                                          # the lower half repeats, for the underside
+    return out
+def shelf_end(c, seed):
+    """The end of a joined shelf: the left half of the round shelf, the right half running on as a band."""
+    disc, band = shelf_top(c, seed), shelf_band(c, seed + 50)
+    out = band.copy()
+    out[:8, :8] = disc[:8, :8]
+    out[8:] = out[:8]
+    return out
+def shelf_solid(c, seed):
+    """Opaque faces for the solid (3D) shelves: the top (dark plate, faint ribs, pale flecks), the rim (a dark lip over a
+    pale bristly band, rows 0-3, repeated) and the underside (pale, streaked like gills)."""
+    r = np.random.default_rng(seed)
+    plate, mid, hi = _sb_cols(c)
+    fringe = hi * 0.65 + mid * 0.35
+    y, x = np.mgrid[0:16, 0:16]
+    top = plate[None, None] * (1 + 0.07 * np.cos(x * 1.2 + y * 0.4)[..., None] + r.normal(0, 0.05, (16, 16, 1)))
+    top[r.random((16, 16)) < 0.02] = hi
+    lip = np.zeros((16, 16, 3))
+    for yy in range(16):
+        k = yy % 4
+        base = plate * 1.15 if k < 2 else fringe
+        lip[yy] = base[None] + r.normal(0, 6 if k < 2 else 9, (16, 1))
+    for xx in range(16):                                       # bristles: the fringe ragged into the lip here and there
+        if r.random() < 0.3:
+            lip[1::4, xx] = fringe + r.normal(0, 8)
+    under = (fringe * 0.7 + mid * 0.3)[None, None] * (1 + 0.08 * np.cos(x * 2.1)[..., None] + r.normal(0, 0.04, (16, 16, 1)))
+    return top, lip, under
+for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
+    _t, _l, _u = shelf_solid(c, 3600 + i)
+    save(f"shalebark_plate_{c}", _t)
+    save(f"shalebark_lip_{c}", _l)
+    save(f"shalebark_under_{c}", _u)
+    save_rgba(f"shalebark_band_{c}", shelf_band(c, 3500 + i))
+    save_rgba(f"shalebark_end_{c}", shelf_end(c, 3100 + i))
+    save_rgba(f"shalebark_shelf_{c}", shelf_top(c, 3100 + i))
+    save_rgba(f"shalebark_shelf_edge_{c}", shelf_edge(c, 3200 + i))
+# ------------------------------------------------------------------ the map screen (client/MapScreen)
+# the painted maps (our own renders, no labels baked in) and the labels drawn over them, in each map's own pixels
+MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")
+os.makedirs(MAP_TEX, exist_ok=True)
+Image.open(os.path.join(GD, "roshar_parchment.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "roshar.png"), optimize=True)
+Image.open(os.path.join(SD, "view_sm_render.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "shadesmar.png"), optimize=True)
+smv = json.load(open(os.path.join(SD, "sm_view.json")))
+# zoom powers (screen px per map px = 2^power) each kind shows between, its size, colour, and whether it is a dot
+LABEL_KINDS = {"major": (-3.5, 0.5, 2.6, "ffffff", False), "sea": (-3.5, 1.0, 2.0, "d8ecff", False),
+               "region": (-2.0, 2.5, 1.1, "fff4dc", False), "city": (-1.5, 4.5, 1.0, "ffffff", True)}
+SM_KINDS = {"m": "major", "s": "sea", "r": "region", "c": "city"}
+def labels_of(points, shift=0.0, size=1.0):
+    out = []
+    for name, kind, x, z in points:
+        lo, hi, scale, colour, dot = LABEL_KINDS[kind]
+        lo, hi = lo + shift, hi + shift
+        out.append({"name": name, "kind": kind, "x": round(x, 1), "z": round(z, 1), "min_zoom": lo, "max_zoom": hi,
+                    "scale": round(scale * size, 2), "color": colour, "dot": dot})
+    return out
+write(os.path.join(ASSETS, "map", "labels.json"), {
+    "roshar": {"texture": f"{NS}:textures/gui/map/roshar.png", "width": meta["width"], "height": meta["height"],
+               "labels": labels_of([(w["name"], w["kind"], w["x"], w["z"]) for w in meta["waypoints"]
+                                    if w["realm"] == "physical"])},
+    "shadesmar": {"texture": f"{NS}:textures/gui/map/shadesmar.png", "width": smv["WS"], "height": smv["HS"],
+                  "labels": labels_of([(n, SM_KINDS[k], x * smv["WS"] / smv["VSW"], z * smv["HS"] / smv["VSH"])
+                                       for n, k, x, z in smv["wp"]], shift=1.5, size=0.6)},
+    # the Shattered Plains drawn from the world's own chasms (the server sends them): colours by what a pixel is
+    "plains": {"chasm": "ff3a2a1e", "plateau_low": "ffa8916c", "plateau_high": "fff2e4c4", "core": "fffff4d6",
+               "rim": "ffb4a07c"},
+    "zoom": {"min": -3, "max": 4, "start": -1, "pan_pixels_per_tick": 12, "zoom_millis": 300}})
+lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
+             "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
+             "screen.stormlight_archive.map.roshar": "Roshar",
+             "screen.stormlight_archive.map.shadesmar": "Shadesmar",
+             "screen.stormlight_archive.map.coords": "x: %s, z: %s",
+             "screen.stormlight_archive.map.tp": "Press '%s' to /tp",
+             "screen.stormlight_archive.map.elsewhere": "You are not on Roshar",
+             "screen.stormlight_archive.map.widget.zoom_in": "Zoom in",
+             "screen.stormlight_archive.map.widget.zoom_out": "Zoom out",
+             "screen.stormlight_archive.map.widget.fullscreen": "Fullscreen",
+             "screen.stormlight_archive.map.widget.labels": "Toggle labels",
+             "screen.stormlight_archive.map.widget.plains": "Toggle the Shattered Plains' chasms",
+             "screen.stormlight_archive.map.widget.realm": "Show the other realm",
+             "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})
+
+# ------------------------------------------------------------------ creatures (tools/chull.py: rig, skin, sounds)
+# Chull growth (entity/ChullGrowth): six stages a molt apart. Each stage takes three times the last (half a day, then
+# 1.5, 4.5, 13.5 and 40.5 in-game days of ticking near a player), so the early molts come quickly and an elder is
+# about 60 days of growth from a larva. Food lately makes it 1.5x faster, crowding (6 more within 12 blocks) halves it,
+# and nothing makes it more than 2x. Each chull's hidden potential is the last stage it can reach: 70% stop as adults,
+# 25% at great, 5% can become elders; a calf takes a parent's potential 60% of the time (else a new roll).
+CHULL_GROWTH = {
+    "stages": [
+        {"name": "cremling", "height": 0.35, "health": 6, "armor": 1, "ticks": 12000},
+        {"name": "juvenile", "height": 0.8, "health": 14, "armor": 3, "ticks": 36000},
+        {"name": "young", "height": 1.3, "health": 26, "armor": 5, "ticks": 108000},
+        {"name": "adult", "height": 1.8, "health": 40, "armor": 8, "ticks": 324000},
+        {"name": "great", "height": 2.5, "health": 70, "armor": 10, "ticks": 972000},
+        {"name": "elder", "height": 3.2, "health": 110, "armor": 12, "ticks": 0}],
+    "speed": {"fed": 1.5, "fed_ticks": 24000, "cap": 2.0},
+    "crowding": {"radius": 12.0, "count": 6, "factor": 0.5},
+    "potential_weights": {"4": 70, "5": 25, "6": 5},
+    "inherit_chance": 0.6,
+    "wild_stage_weights": {"1": 10, "2": 15, "3": 30, "4": 40, "5": 4, "6": 1},
+    "plains_elder_boost": 4.0,
+    "molt_ticks": 200, "soft_ticks": 1200, "soft_armor": -6.0, "breed_from_stage": 4,
+    # chulls only carry tiny and small gemhearts, even elders (Aaron): the big ones are for chasmfiends
+    "gemhearts": [{"stage": 4, "item": f"{NS}:tiny_gemheart", "chance": 0.35},
+                  {"stage": 5, "item": f"{NS}:tiny_gemheart", "chance": 1.0},
+                  {"stage": 6, "item": f"{NS}:small_gemheart", "chance": 1.0}]}
+
+def paint_items():
+    """Drawn here: a shed shell and three gemhearts (a cut gem, bigger and brighter with the stage)."""
+    out = os.path.join(ASSETS, "textures", "item")
+    os.makedirs(out, exist_ok=True)
+    yy, xx = np.mgrid[0:16, 0:16] + 0.5
+    def gem(name, r, light, dark):
+        img = np.zeros((16, 16, 4), np.uint8)
+        d = np.abs(xx - 8) + np.abs(yy - 8.5) * 0.8  # a rhombus
+        inside = d < r
+        shade = np.clip(1.15 - (xx + yy) / 26 + ((xx - 8) * (yy - 8) < 0) * 0.12, 0, 1)
+        col = np.array(dark)[None, None, :] * (1 - shade[..., None]) + np.array(light)[None, None, :] * shade[..., None]
+        edge = inside & (d > r - 1.1)
+        img[inside, :3] = col[inside]
+        img[edge, :3] = (np.array(dark) * 0.6).astype(np.uint8)
+        img[inside, 3] = 255
+        hl = inside & (np.abs(xx - (8 - r * 0.35)) < 1) & (np.abs(yy - (8.5 - r * 0.35)) < 1)
+        img[hl, :3] = 255
+        Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    gem("tiny_gemheart", 3.4, (150, 230, 170), (20, 90, 50))
+    gem("small_gemheart", 5.0, (130, 245, 165), (10, 100, 45))
+    img = np.zeros((16, 16, 4), np.uint8)  # the shell: a curved plate with segment lines
+    d = ((xx - 8) / 7) ** 2 + ((yy - 9) / 5) ** 2
+    inside = d < 1
+    v = np.clip(1 - d * 0.5 - (yy - 4) / 30, 0, 1)
+    img[inside, 0] = (110 + 80 * v)[inside]
+    img[inside, 1] = (90 + 60 * v)[inside]
+    img[inside, 2] = (75 + 45 * v)[inside]
+    img[inside & (np.abs((xx % 4) - 2) < 0.5)] = (70, 55, 45, 255)
+    img[inside, 3] = 255
+    Image.fromarray(img, "RGBA").save(os.path.join(out, "chull_molt.png"))
+    # a sphere (weather/Highstorms): a glass bead with a cut diamond in it; dun, and infused with Stormlight after a
+    # highstorm (glowing white-blue, a halo in the glass); the item model swaps by the "infused" property
+    def sphere(name, lit):
+        img = np.zeros((16, 16, 4), np.uint8)
+        d = np.hypot(xx - 8, yy - 8.5)
+        glass = d < 5.6
+        rim = glass & (d > 4.6)
+        gem = (np.abs(xx - 8) + np.abs(yy - 8.5)) < 2.6
+        if lit:
+            halo = np.clip(1 - d / 5.6, 0, 1)
+            img[glass, 0] = (150 + 90 * halo)[glass]
+            img[glass, 1] = (190 + 60 * halo)[glass]
+            img[glass, 2] = (225 + 30 * halo)[glass]
+            img[glass, 3] = (150 + 105 * halo)[glass]
+            img[gem] = (255, 255, 255, 255)
+            img[rim] = (120, 170, 215, 255)
+        else:
+            img[glass] = (150, 160, 168, 120)
+            img[rim] = (98, 106, 114, 230)
+            shade = np.clip(1.1 - (xx + yy) / 24, 0, 1)
+            g = np.stack([150 + 50 * shade, 155 + 50 * shade, 165 + 50 * shade], -1).astype(np.uint8)
+            img[gem, :3] = g[gem]
+            img[gem, 3] = 255
+        hl = glass & (np.abs(xx - 6) < 0.8) & (np.abs(yy - 6) < 0.8)
+        img[hl] = (255, 255, 255, 255)
+        Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    sphere("diamond_mark", False)
+    sphere("diamond_mark_infused", True)
+    write(os.path.join(ASSETS, "models", "item", "diamond_mark_infused.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/diamond_mark_infused"}})
+    write(os.path.join(ASSETS, "models", "item", "diamond_mark.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/diamond_mark"},
+           "overrides": [{"predicate": {f"{NS}:infused": 1}, "model": f"{NS}:item/diamond_mark_infused"}]})
+    lang[f"item.{NS}.diamond_mark"] = "Diamond Mark"
+    lang[f"entity.{NS}.storm_debris"] = "Storm Debris"
+    lang[f"death.attack.{NS}.highstorm"] = "%1$s was battered to death by the highstorm"
+    lang[f"death.attack.{NS}.highstorm.player"] = "%1$s was battered to death by the highstorm while fighting %2$s"
+    lang[f"death.attack.{NS}.storm_debris"] = "%1$s was struck down by debris on the highstorm's wind"
+    lang[f"death.attack.{NS}.storm_debris.player"] = "%1$s was struck down by storm debris while fighting %2$s"
+    for n, title in (("chull_molt", "Chull Molt"), ("tiny_gemheart", "Tiny Gemheart"),
+                     ("small_gemheart", "Small Gemheart")):
+        write(os.path.join(ASSETS, "models", "item", f"{n}.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
+        lang[f"item.{NS}.{n}"] = title
+paint_items()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chull as chull_tool
+sound_entries, sound_lang = chull_tool.export(RES)
+import fauna as fauna_tool  # axehounds, chasmfiends, skyeels: rigs, skins, sounds, numbers
+_fe, _fl = fauna_tool.export(RES)
+sound_entries.update(_fe)
+sound_lang.update(_fl)
+fauna_tool.export_data(RES, write, lang)
+write(os.path.join(ASSETS, "sounds.json"), sound_entries)
+lang.update(sound_lang)
+# the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)
+write(os.path.join(DATA, "creature", "chull.json"), {
+    "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
+    "max_health": 40.0, "movement_speed": 0.16, "armor": 8.0, "knockback_resistance": 0.6, "step_height": 1.0,
+    "follow_range": 16.0, "panic_speed": 1.3, "wander_speed": 0.7, "tempt_speed": 1.0, "clack_chance": 0.5,
+    "rig_above_height": 2.0, "growth": CHULL_GROWTH})
+write(os.path.join(DATA, "tags", "item", "chull_food.json"), {"values": [f"{NS}:rockbud"]})
+# the small creatures' numbers (entity/Cremling, Lurg; read at startup as the chull's are). Skyeels: tools/fauna.py
+# on the fauna branch (cremlings and lurgs belong in its skyeel_prey tag)
+_small = "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py."
+write(os.path.join(DATA, "creature", "cremling.json"), {"_comment": _small, "max_health": 2.0, "movement_speed": 0.3,
+      "panic_speed": 1.6, "flee_distance": 5.0, "wander_speed": 0.9})
+write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + " Disc creatures eat Marat grain "
+      "(a search radius, one try in hunger_interval ticks while not digesting) and leave a polyp digest_ticks later; "
+      "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
+      "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
+      "east_bias": 0.6})
+write(os.path.join(DATA, "creature", "lurg.json"), {"_comment": _small, "max_health": 3.0, "movement_speed": 0.25,
+      "panic_speed": 1.5, "flee_distance": 4.0, "hop_interval": 6})
+# big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
+write(os.path.join(DATA, "ringbearer", "navigation", "chull.json"), {
+    "min_height": 2.0, "step": 1.0, "crush": f"#{NS}:chull_crushes", "turn": 6.0, "sync_path": True})
+write(os.path.join(DATA, "tags", "block", "chull_crushes.json"), {"values": [
+    "#minecraft:leaves", "#minecraft:flowers", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern",
+    "minecraft:dead_bush", "minecraft:moss_carpet", f"{NS}:rockbud", f"{NS}:crem_layer", f"{NS}:azish_scrub",
+    f"{NS}:dead_prickletac", f"{NS}:shalebark_fan_rose", f"{NS}:shalebark_fan_ember", f"{NS}:shalebark_fan_gold",
+    f"{NS}:shalebark_fan_blue", f"{NS}:chasmvine"]})
+# chulls pull carts with the harness mod (data only: read if that mod is installed)
+write(os.path.join(RES, "data", "ringbearer_harness", "draught", "stormlight_chull.json"), {
+    "entities": [f"{NS}:chull"], "tow_point": [0.0, 0.8, 1.4], "min_gap": 0.5, "max_gap": 3.0, "max_pull": 900.0,
+    "max_push": 400.0, "stiffness_hz": 1.0, "damping_ratio": 0.6, "smoothing_hz": 3.0, "slack": 1.0,
+    "break_distance": 10.0})
+lang.update({f"entity.{NS}.chull": "Chull", f"item.{NS}.chull_spawn_egg": "Chull Spawn Egg"})
+lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg": "Cremling Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.marat_disc": "Marat Disc", f"item.{NS}.marat_disc_spawn_egg": "Marat Disc Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+
+lang[f"block.{NS}.frostleaf_fallen"] = "Fallen Frostleaf"
+write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
+print("wrote", RES)

@@ -35,5 +35,8 @@
   "ringbearer_api.echo.faded": "An echo fades away.",
   "ringbearer_api.echo.tooltip": "Echo of another time",
   "ringbearer_api.echo.fades_in": "Fades in %s s",
-  "ringbearer_api.echo.in_past": "Fades once carried out of its time"
+  "ringbearer_api.echo.in_past": "Fades once carried out of its time",
+  "key.ringbearer_api.map": "Open the map",
+  "key.categories.ringbearer_api": "Ring Bearer",
+  "message.ringbearer_api.no_map": "There is no map of this place"
 }

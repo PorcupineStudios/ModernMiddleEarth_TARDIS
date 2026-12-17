@@ -13,5 +13,17 @@
     "Sigrid",
     "Tilda"
   ],
-  "home_faction": "lotr_port:dale"
+  "home_faction": "lotr_port:dale",
+  "homes": [
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 83776,
+      "z": -14656
+    },
+    {
+      "dimension": "lotr_port:middle_earth",
+      "x": 83392,
+      "z": -12480
+    }
+  ]
 }

@@ -1,0 +1,132 @@
+package com.porcupinestudios.stormlight.entity.fauna;
+
+import com.porcupinestudios.stormlight.SAContent;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * The fauna pass (docs/plans/roshar-fauna.md): axehounds, chasmfiends and skyeels, on the API's rigs. Their types,
+ * attributes, spawn rules, sounds, spren particles, gemhearts and spawn eggs; tuning {@code fauna/<name>.json}.
+ */
+public final class Fauna {
+    private static final DeferredRegister<EntityType<?>> TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Registries.SOUND_EVENT, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, StormlightArchive.MOD_ID);
+
+    // sizes at scale 1: the rig's own scale multiplies them (RigDriver.dimensions)
+    public static final DeferredHolder<EntityType<?>, EntityType<Axehound>> AXEHOUND = TYPES.register("axehound",
+            () -> EntityType.Builder.of(Axehound::new, MobCategory.CREATURE).sized(1.6f, 1.9f).eyeHeight(1.6f)
+                    .clientTrackingRange(10).build("axehound"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Chasmfiend>> CHASMFIEND = TYPES.register(
+            "chasmfiend", () -> EntityType.Builder.of(Chasmfiend::new, MobCategory.MONSTER).sized(2.0f, 3.0f)
+                    .eyeHeight(2.2f).clientTrackingRange(16).fireImmune().build("chasmfiend"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Skyeel>> SKYEEL = TYPES.register("skyeel",
+            () -> EntityType.Builder.of(Skyeel::new, MobCategory.AMBIENT).sized(1.8f, 0.8f).eyeHeight(0.5f)
+                    .clientTrackingRange(10).build("skyeel"));
+
+    public static final DeferredItem<Item> AXEHOUND_SPAWN_EGG = SAContent.ITEMS.register("axehound_spawn_egg",
+            () -> new DeferredSpawnEggItem(AXEHOUND, 0x6E5F55, 0xA8977F, new Item.Properties()));
+    public static final DeferredItem<Item> CHASMFIEND_SPAWN_EGG = SAContent.ITEMS.register("chasmfiend_spawn_egg",
+            () -> new DeferredSpawnEggItem(CHASMFIEND, 0x3E3248, 0x5AA070, new Item.Properties()));
+    public static final DeferredItem<Item> SKYEEL_SPAWN_EGG = SAContent.ITEMS.register("skyeel_spawn_egg",
+            () -> new DeferredSpawnEggItem(SKYEEL, 0x6C7880, 0xB89C6C, new Item.Properties()));
+    /** A young chasmfiend's gemheart: already larger than any chull's. */
+    public static final DeferredItem<Item> LARGE_GEMHEART = SAContent.ITEMS.register("large_gemheart",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    /** A grown chasmfiend's: a raw, lumpy emerald as big as a man's head, glowing from within. */
+    public static final DeferredItem<Item> GREAT_GEMHEART = SAContent.ITEMS.register("great_gemheart",
+            () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUCKSPREN =
+            PARTICLES.register("luckspren", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKESPREN =
+            PARTICLES.register("smokespren", () -> new SimpleParticleType(false));
+
+    /** What axehounds eat, are tamed and bred with (raw meat by default). */
+    public static final TagKey<Item> AXEHOUND_FOOD = TagKey.create(Registries.ITEM, StormlightArchive.id("axehound_food"));
+    /** What a hungry wild pack hunts. */
+    public static final TagKey<EntityType<?>> AXEHOUND_PREY =
+            TagKey.create(Registries.ENTITY_TYPE, StormlightArchive.id("axehound_prey"));
+    /** What a chasmfiend stops to eat when it lies before it (meat thrown down to it, as Shallan did). */
+    public static final TagKey<Item> CHASMFIEND_BAIT = TagKey.create(Registries.ITEM, StormlightArchive.id("chasmfiend_bait"));
+    /** What a skyeel dives for, alive... */
+    public static final TagKey<EntityType<?>> SKYEEL_PREY =
+            TagKey.create(Registries.ENTITY_TYPE, StormlightArchive.id("skyeel_prey"));
+    /** ...and lying about (fish on the docks). */
+    public static final TagKey<Item> SKYEEL_PREY_ITEMS = TagKey.create(Registries.ITEM, StormlightArchive.id("skyeel_prey_items"));
+
+    // sounds (the files and subtitles: sounds.json, from tools/fauna.py)
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_TRUMPET = sound("axehound.trumpet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_AMBIENT = sound("axehound.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_WHINE = sound("axehound.whine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_GROWL = sound("axehound.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_HURT = sound("axehound.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_DEATH = sound("axehound.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_STEP = sound("axehound.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_TRUMPET = sound("chasmfiend.trumpet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_AMBIENT = sound("chasmfiend.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_CLICK = sound("chasmfiend.click");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_HURT = sound("chasmfiend.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_DEATH = sound("chasmfiend.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_STEP = sound("chasmfiend.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_FEED = sound("chasmfiend.feed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHASMFIEND_SLAM = sound("chasmfiend.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_CALL = sound("skyeel.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_HISS = sound("skyeel.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_FILL = sound("skyeel.fill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_FLAP = sound("skyeel.flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_HURT = sound("skyeel.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_DEATH = sound("skyeel.death");
+
+    private Fauna() {
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
+        String id = "entity." + name;
+        return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(StormlightArchive.id(id)));
+    }
+
+    public static void register(IEventBus modBus) {
+        TYPES.register(modBus);
+        SOUNDS.register(modBus);
+        PARTICLES.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(AXEHOUND.get(), Axehound.createAttributes().build());
+            e.put(CHASMFIEND.get(), Chasmfiend.createAttributes().build());
+            e.put(SKYEEL.get(), Skyeel.createAttributes().build());
+        });
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
+            e.register(AXEHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Axehound::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(SKYEEL.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
+                    Skyeel::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(CHASMFIEND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Chasmfiend::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        });
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FaunaTuning.Loader()));
+        Chasmfiend.registerEvents();
+        ChasmfiendSpawner.register();
+    }
+}

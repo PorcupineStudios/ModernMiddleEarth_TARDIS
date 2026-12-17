@@ -197,12 +197,12 @@ public final class Vortex {
             }
             distance = Math.sqrt(from.pos().distSqr(target));
             double range = Unlocks.stat(tardis, "range");
-            if (distance > range) {
+            if (distance > range && !com.porcupinestudios.tardisrb.progression.Overrides.free(pilot)) {
                 return Flight.Outcome.fail("tardis_rb.hop.range", "Too far: %s blocks, the TARDIS can hop %s",
                         (long) Math.ceil(distance), (long) range);
             }
             long cost = Flight.baseCost(distance);
-            if (tardis.charge() < cost) {
+            if (!com.porcupinestudios.tardisrb.progression.Overrides.free(pilot) && tardis.charge() < cost) {
                 return Flight.Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", cost,
                         tardis.charge());
             }
@@ -212,7 +212,7 @@ public final class Vortex {
                 return new Flight.Outcome(closed, Optional.empty());
             }
             Destination d = TardisContent.destination(destination.get()).orElseThrow();
-            if (tardis.charge() < d.charge()) {
+            if (!com.porcupinestudios.tardisrb.progression.Overrides.free(pilot) && tardis.charge() < d.charge()) {
                 return Flight.Outcome.fail("tardis_rb.hop.charge", "Needs %s charge (the TARDIS has %s)", d.charge(),
                         tardis.charge());
             }
@@ -505,7 +505,7 @@ public final class Vortex {
         if (wormhole) {
             Health.set(tardis, Math.max(Math.min(1, Health.get(tardis)),
                     Health.get(tardis) - TardisContent.tuning().vortex().wormholes().exitDamage()));
-        } else {
+        } else if (!com.porcupinestudios.tardisrb.progression.Overrides.op(java.util.Optional.ofNullable(pilot))) {
             FlightEnergy.burn(tardis, tripCharge(server, tardis, trip), true);
         }
         old.ejectPassengers();
@@ -905,7 +905,7 @@ public final class Vortex {
                 : Flight.hop(server, tardis, target, Optional.of(facing), Optional.empty());
         if (!out.done()) {
             ServerLevel back = server.getLevel(from.dimension());
-            if (back != null && !(back.getBlockState(from.pos()).getBlock() instanceof ExteriorBlock)) {
+            if (back != null && !Exteriors.standsAt(back, from.pos())) {
                 Exteriors.place(back, from.pos(), Direction.from2DDataValue(trip.getInt("from_facing")), tardis.id());
             }
         }

@@ -72,9 +72,45 @@ public final class SpaceTravel {
                 || Systems.isSystem(server, level.dimension()));
     }
 
-    /** Whether this entity is moved by the sky (not portals, riders or vehicles with riders). */
+    /**
+     * A vehicle that flies its riders through space (2026-12-11: The Cyberman Mod's flying TARDIS, compat/cyberman):
+     * the sky moves it like a loose entity, riders and all. One that can't climb past the world's build height says
+     * how high it can go, and that is its ceiling.
+     */
+    public interface Carrier {
+        boolean carries(Entity vehicle);
+
+        /** The highest it can climb in {@code world}; above it, it goes up into space. */
+        double ceiling(Entity vehicle, ServerLevel world);
+    }
+
+    private static final List<Carrier> CARRIERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final List<java.util.function.BiConsumer<Entity, Entity>> MOVED =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addCarrier(Carrier carrier) {
+        CARRIERS.add(carrier);
+    }
+
+    /** Told (old, new) after the sky moved an entity: a new entity when it changed dimension. */
+    public static void onMoved(java.util.function.BiConsumer<Entity, Entity> listener) {
+        MOVED.add(listener);
+    }
+
+    private static Optional<Carrier> carrier(Entity e) {
+        return CARRIERS.stream().filter(c -> c.carries(e)).findFirst();
+    }
+
+    /** Whether this entity is moved by the sky (not portals, riders, or vehicles with riders unless they carry them). */
     static boolean travels(Entity e) {
-        return e.isAlive() && !(e instanceof Portal) && !e.isPassenger() && !e.isVehicle();
+        return e.isAlive() && !(e instanceof Portal) && !e.isPassenger() && (!e.isVehicle() || carrier(e).isPresent());
+    }
+
+    /** The height above which {@code e} goes up into space from {@code world}. */
+    static double ceiling(Entity e, Planet planet, ServerLevel world) {
+        double c = planet.link().ceiling();
+        Optional<Carrier> k = carrier(e);
+        return k.isPresent() ? Math.min(c, k.get().ceiling(e, world)) : c;
     }
 
     private static void onTick(ServerTickEvent.Post event) {
@@ -102,7 +138,7 @@ public final class SpaceTravel {
                 if (!travels(e)) {
                     continue;
                 }
-                if (e.getY() > planet.link().ceiling()) {
+                if (e.getY() > ceiling(e, planet, world)) {
                     up.add(e);
                 } else if (outside(planet, e.getX(), e.getZ())) {
                     off.add(e);
@@ -307,7 +343,7 @@ public final class SpaceTravel {
             z = w.z();
             turn = w.turn();
         }
-        Vec3 to = new Vec3(x, planet.link().ceiling() - ARRIVE_INSIDE, z);
+        Vec3 to = new Vec3(x, ceiling(e, planet, world) - ARRIVE_INSIDE, z);
         world.getChunk(BlockPos.containing(to));
         if (e instanceof LivingEntity living) {
             setGravity(living, false);
@@ -342,6 +378,25 @@ public final class SpaceTravel {
      * pole); everything else moves the vanilla way, at once.
      */
     static Entity move(Entity e, ServerLevel to, Vec3 pos, float turn) {
+        Entity moved;
+        if (!(e instanceof ServerPlayer) && e.isVehicle()) {
+            // a carrier with its riders: they get off, all go, and they get back on where it came out
+            List<Entity> riders = List.copyOf(e.getPassengers());
+            e.ejectPassengers();
+            moved = moveOne(e, to, pos, turn);
+            for (Entity r : riders) {
+                Entity there = moveOne(r, to, pos, turn);
+                there.startRiding(moved, true);
+            }
+        } else {
+            moved = moveOne(e, to, pos, turn);
+        }
+        Entity done = moved;
+        MOVED.forEach(l -> l.accept(e, done));
+        return moved;
+    }
+
+    private static Entity moveOne(Entity e, ServerLevel to, Vec3 pos, float turn) {
         if (e instanceof ServerPlayer sp) {
             if (to != e.level()) {
                 setGravity(sp, isSpace(to));

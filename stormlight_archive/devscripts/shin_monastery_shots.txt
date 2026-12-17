@@ -1,0 +1,41 @@
+# Shinovar's Monasteries of Truth (docs/plans/roshar-regions/shinovar.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -59532 200 -8192
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 1000
+/weather clear
+wait 900
+/execute positioned -59502 100 -8158 positioned over world_surface run tp @s ~ ~26 ~ 140 28
+wait 400
+shot pass2_shin_monastery
+/execute positioned -59532 100 -8187 positioned over world_surface run tp @s ~ ~-9 ~ 180 25
+wait 200
+shot pass2_shin_monastery_hall
+/execute in stormlight_archive:roshar run tp @s -57804 200 -3200
+wait 900
+/execute positioned -57790 100 -3168 positioned over world_surface run tp @s ~ ~24 ~ 160 30
+wait 400
+shot pass2_shin_monastery_dustbringer
+/execute in stormlight_archive:roshar run tp @s -58124 200 -576
+wait 900
+/execute positioned -58104 100 -556 positioned over world_surface run tp @s ~ ~24 ~ 135 35
+wait 400
+shot pass2_shin_monastery_skybreaker
+/execute in stormlight_archive:roshar run tp @s -65228 200 512
+wait 900
+/execute positioned -65218 100 538 positioned over world_surface run tp @s ~ ~22 ~ 160 40
+wait 400
+shot pass2_shin_monastery_lightweaver
+/execute in stormlight_archive:roshar run tp @s -59084 200 -8128
+wait 900
+/execute positioned -59060 100 -8100 positioned over world_surface run tp @s ~ ~22 ~ 140 30
+wait 400
+shot pass2_shin_monastery_bondsmith
+/execute in stormlight_archive:roshar run tp @s -67788 200 9792
+wait 900
+/execute positioned -67760 100 9826 positioned over world_surface run tp @s ~ ~26 ~ 140 25
+wait 400
+shot pass2_shin_monastery_willshaper
+quit

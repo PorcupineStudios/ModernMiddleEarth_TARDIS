@@ -1,0 +1,29 @@
+# Marat's grain cycle close up: disc creatures among Marat grain, and the pale polyps creeping back west.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule randomTickSpeed 0
+/gamerule sendCommandFeedback false
+/time set 2000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:tuff
+/fill 30 201 30 50 206 50 minecraft:air
+/fill 37 201 43 44 201 47 stormlight_archive:marat_grain
+/setblock 38 201 42 stormlight_archive:marat_polyp
+/setblock 37 201 41 stormlight_archive:marat_polyp
+/setblock 43 201 42 stormlight_archive:marat_polyp
+/kill @e[type=!player]
+/summon stormlight_archive:marat_disc 39.5 201 42.5 {Rotation:[200f,0f],NoAI:1b}
+/summon stormlight_archive:marat_disc 41.6 201 41.8 {Rotation:[150f,0f],NoAI:1b}
+/summon stormlight_archive:marat_disc 42.6 201 43.4 {Rotation:[100f,0f],NoAI:1b}
+/tp @s 40.5 202.6 38.6 0 30
+wait 80
+shot pass2_marat_discs
+/tp @s 40.5 201.6 40.1 0 25
+wait 40
+shot pass2_marat_discs_close
+quit

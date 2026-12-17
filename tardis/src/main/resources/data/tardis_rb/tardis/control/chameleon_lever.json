@@ -1,0 +1,6 @@
+{
+  "kind": "lever",
+  "actions": {
+    "handle": "chameleon_set"
+  }
+}

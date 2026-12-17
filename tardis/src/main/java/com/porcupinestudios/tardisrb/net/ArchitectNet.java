@@ -75,7 +75,8 @@ public final class ArchitectNet {
     }
 
     private static Optional<TardisRecord> mine(ServerPlayer player) {
-        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> t.isCrew(player.getUUID()));
+        return Interiors.at(player.serverLevel(), player.blockPosition()).filter(t -> com.porcupinestudios.tardisrb.core.Crew.allowed(
+                player.server, t, player, com.porcupinestudios.tardisrb.core.Crew.ROOMS));
     }
 
     /** Opens the Architect for a crew member standing in their TARDIS (or says why it can't). */
@@ -122,14 +123,20 @@ public final class ArchitectNet {
         for (int i = 0; i + 1 < p.tiles().size(); i += 2) {
             tiles.add(new Cell(p.tiles().get(i), p.tiles().get(i + 1)));
         }
-        ServerLevel level = sp.serverLevel();
-        return Architect.apply(level, Interiors.origin(t.plot()), t, new Architect.Proposal(spots, tiles),
+        Optional<Interiors.Home> home = Interiors.home(sp.server, t);
+        if (home.isEmpty()) {
+            return new Repairs.Outcome(Optional.of(Component.translatableWithFallback("tardis_rb.room.no_interior",
+                    "The interior can't be reached")));
+        }
+        return Architect.apply(home.get().level(), home.get().origin(), t, new Architect.Proposal(spots, tiles),
                 Optional.of(sp));
     }
 
     /** The grid as it stands for a TARDIS, and the rooms that can be bought. */
     public static View view(ServerLevel level, TardisRecord t, String message) {
-        Architect.Scene s = Architect.scene(level, Interiors.origin(t.plot()), t);
+        Optional<Interiors.Home> home = Interiors.home(level.getServer(), t);
+        Architect.Scene s = Architect.scene(home.map(Interiors.Home::level).orElse(level),
+                home.map(Interiors.Home::origin).orElse(Interiors.origin(t.plot())), t);
         Grid.Geo g = s.geo();
         List<Integer> reserved = new ArrayList<>();
         s.reserved().forEach(c -> {
@@ -155,7 +162,7 @@ public final class ArchitectNet {
             }
             GridSpot spot = r.grid().orElse(new GridSpot(0, 0, 0));
             rooms.add(new RoomView(roomName(r.room()), f[0], f[1], r.grid().isPresent(), spot.x(), spot.z(),
-                    spot.turns(), shell, old[0], old[1], old[2], old[3]));
+                    spot.turns(), shell, old[0], old[1], old[2], old[3], doorMask(level.getServer(), r.room())));
         }
         List<Integer> tiles = new ArrayList<>();
         s.tiles().forEach(c -> {
@@ -207,8 +214,12 @@ public final class ArchitectNet {
      * turns), whether it is an empty shell, and for a room from before the grid the cells under it (old x0, z0, x1,
      * z1; x1 below x0 when there are none).
      */
+    /**
+     * A room on the grid; {@code doors}: the walls corridors may come through, as its template stands (bits 0 north,
+     * 1 east, 2 south, 3 west; turned with {@code turns} like the room).
+     */
     public record RoomView(String name, int w, int d, boolean placed, int x, int z, int turns, boolean shell, int oldX0,
-            int oldZ0, int oldX1, int oldZ1) {
+            int oldZ0, int oldX1, int oldZ1, int doors) {
         void write(FriendlyByteBuf b) {
             b.writeUtf(name);
             b.writeVarInt(w);
@@ -222,12 +233,27 @@ public final class ArchitectNet {
             b.writeInt(oldZ0);
             b.writeInt(oldX1);
             b.writeInt(oldZ1);
+            b.writeVarInt(doors);
         }
 
         static RoomView read(FriendlyByteBuf b) {
             return new RoomView(b.readUtf(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readInt(), b.readInt(),
-                    b.readVarInt(), b.readBoolean(), b.readInt(), b.readInt(), b.readInt(), b.readInt());
+                    b.readVarInt(), b.readBoolean(), b.readInt(), b.readInt(), b.readInt(), b.readInt(), b.readVarInt());
         }
+    }
+
+    /** A room's door walls as {@link RoomView#doors} bits. */
+    static int doorMask(net.minecraft.server.MinecraftServer server, ResourceLocation id) {
+        int mask = 0;
+        Optional<Room> room = TardisContent.room(id);
+        if (room.isPresent()) {
+            for (net.minecraft.core.Direction d : Rooms.doors(server, room.get())) {
+                mask |= 1 << ((d.get2DDataValue() + 2) % 4);         // 2D data: 0 south, 1 west, 2 north, 3 east
+            }
+        } else {
+            mask = 15;
+        }
+        return mask;
     }
 
     /** A room that can be bought: its id, name, cost, why it can't be bought now (empty if it can), footprint. */

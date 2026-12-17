@@ -1,7 +1,9 @@
 package com.porcupinestudios.lotrport.time;
 
+import com.porcupinestudios.ringbearer.api.weather.WeatherRuns;
+
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent;
 import com.porcupinestudios.ringbearer.api.time.TimeLayer;
 import com.porcupinestudios.ringbearer.api.time.TimeShift;

@@ -1,0 +1,52 @@
+{
+  "type": "stormlight_archive:alethi_town",
+  "config": {
+    "wall": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "corner": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "roof": {
+      "Name": "minecraft:dark_oak_stairs",
+      "Properties": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "roof_fill": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "window": {
+      "Name": "minecraft:glass_pane",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "door": {
+      "Name": "minecraft:dark_oak_door",
+      "Properties": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false",
+        "powered": "false"
+      }
+    },
+    "breakwall": {
+      "Name": "minecraft:cobblestone"
+    },
+    "wall_radius": 21,
+    "storm_wall": 5,
+    "lee_wall": 2,
+    "commonwater": 3,
+    "empty": 0.12,
+    "ruined": 0.15
+  }
+}

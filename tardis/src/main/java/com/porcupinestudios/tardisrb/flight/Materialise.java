@@ -58,6 +58,9 @@ public final class Materialise {
 
     /** Leaves a fading box where the TARDIS stood. */
     public static void fadeOut(ServerLevel level, BlockPos base, Direction facing, TardisRecord tardis) {
+        if (!com.porcupinestudios.tardisrb.block.Exteriors.policeBox()) {
+            return; // another mod's exterior fades itself (compat/cyberman)
+        }
         Dematerialising ghost = TardisEntities.DEMATERIALISING.get().create(level);
         if (ghost == null) {
             return;

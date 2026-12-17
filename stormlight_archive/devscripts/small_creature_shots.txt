@@ -1,0 +1,28 @@
+# Roshar's small creatures close up: cremlings, a lurg and its cocoon, a skyeel in the air and one deflated on the ground.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 2000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:smooth_stone
+/fill 30 201 30 50 206 50 minecraft:air
+/setblock 41 201 44 minecraft:stone
+/setblock 40 201 44 stormlight_archive:lurg_cocoon[east=true]
+/kill @e[type=!player]
+/summon stormlight_archive:cremling 39.5 201 42 {Rotation:[200f,0f],NoAI:1b}
+/summon stormlight_archive:cremling 40.3 201 41.6 {Rotation:[150f,0f],NoAI:1b}
+/summon stormlight_archive:lurg 41.5 201 42.3 {Rotation:[220f,0f],NoAI:1b}
+/summon stormlight_archive:skyeel 38.5 203 44 {Rotation:[120f,0f],NoAI:1b}
+/summon stormlight_archive:skyeel 42.5 201 45 {Rotation:[250f,0f],NoAI:1b,Inflated:0b}
+/tp @s 40.5 202.4 38.6 0 28
+wait 80
+shot small_creatures
+/tp @s 40.5 201.4 40.2 0 22
+wait 40
+shot small_creatures_close
+quit

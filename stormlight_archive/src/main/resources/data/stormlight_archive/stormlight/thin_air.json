@@ -1,0 +1,9 @@
+{
+  "_comment": "Thin air on the high peaks (weather/ThinAir; canon: lowlanders at Urithiru find the air thin and cold). In these biomes above min_y, sprinting adds this much food exhaustion each tick, and sprinting winded_after_ticks in a row (breath comes back twice as fast as it goes) leaves a player slowed (level from 0) for winded_ticks.",
+  "biomes": ["stormlight_archive:urithiru_peaks", "stormlight_archive:misted_mountains", "stormlight_archive:thaylen_peaks"],
+  "min_y": 240,
+  "sprint_exhaustion": 0.02,
+  "winded_after_ticks": 200,
+  "winded_ticks": 100,
+  "winded_level": 0
+}

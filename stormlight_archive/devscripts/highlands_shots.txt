@@ -1,0 +1,21 @@
+# The central and northern highlands (docs/plans/roshar-regions/highlands.md): stumpweight, scalespray and dendrolith
+# woods; boulder fields with knobweed in the lee of the rocks, blackbane, firemoss and ridgebark.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear 99999
+/tp @s -28493 200 5120
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 120 15
+wait 400
+shot central_highlands
+/execute at @s run tp @s ~ ~ ~ 270 20
+wait 200
+shot central_highlands_east
+/tp @s -19085 200 -2240
+wait 400
+/execute at @s positioned over world_surface run tp @s ~ ~3 ~ 270 25
+wait 400
+shot northern_highlands
+quit

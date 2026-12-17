@@ -35,7 +35,8 @@ public final class RepairStationBlock extends Block {
         }
         if (player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
             var tardis = Interiors.at(sl, pos);
-            if (tardis.isEmpty() || !tardis.get().isCrew(sp.getUUID())) {
+            if (tardis.isEmpty() || !com.porcupinestudios.tardisrb.core.Crew.allowed(sl.getServer(), tardis.get(), sp,
+                    com.porcupinestudios.tardisrb.core.Crew.REPAIR)) {
                 sp.displayClientMessage(Component.translatableWithFallback("tardis_rb.repair_station.dead",
                         "The station's screens stay dark"), true);
             } else {

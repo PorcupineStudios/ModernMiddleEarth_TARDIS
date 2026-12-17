@@ -1,0 +1,24 @@
+# An Alethi town (docs/plans/roshar-regions/alethkar.md, second pass).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 1800 200 8
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 9000
+/weather clear
+wait 700
+/execute positioned 1800 100 8 positioned over world_surface run place feature stormlight_archive:alethi_towns ~ ~ ~
+wait 100
+/execute positioned 1770 100 30 positioned over world_surface run tp @s ~ ~22 ~ 235 30
+wait 300
+shot pass2_alethi_town
+/execute positioned 1800 100 8 positioned over world_surface run tp @s ~ ~55 ~ 0 90
+wait 200
+shot pass2_alethi_town_plan
+/execute positioned 1829 100 -10 positioned over world_surface run tp @s ~ ~10 ~ 60 20
+wait 200
+shot pass2_alethi_town_storm
+/execute positioned 1803 100 13 positioned over world_surface run tp @s ~ ~2 ~ 135 5
+wait 200
+shot pass2_alethi_town_street
+quit

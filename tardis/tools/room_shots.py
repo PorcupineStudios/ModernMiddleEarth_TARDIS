@@ -37,6 +37,11 @@ VIEWS = {
     "dome": (2.5, 0.0, 3.5, 160, -65),
     "engine": (0.5, -4.0, 4.6, 180, 8),
     "ports": (-5.5, -3.0, -3.5, 120, 12),
+    # the console's panels close up (2026-12-10: controls overlapping, models clipping)
+    "panels_s": (0.5, 0.2, 2.9, 180, 48),
+    "panels_e": (3.0, 0.2, 0.25, 90, 48),
+    "panels_n": (0.5, 0.2, -2.4, 0, 48),
+    "panels_top": (0.5, 3.2, 0.3, 180, 89),
 }
 # the dead TARDIS's holes (tools/wreck_room.py): looking up into the dome's holes and out of the walls
 WRECK_VIEWS = {

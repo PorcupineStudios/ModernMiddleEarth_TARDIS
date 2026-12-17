@@ -45,19 +45,66 @@ public final class Recruit {
         BIASES.add(bias);
     }
 
-    /** A new colonist for the colony, or empty when no race is loaded. */
+    /**
+     * A new colonist for the colony, or empty when no race is loaded: the race by its weight times every bias and
+     * its peoples' nearness ({@link #nearness}), then the subrace by its weight times its own nearness. A race is as near as its nearest people.
+     */
     public static Optional<Colonist> roll(ServerLevel level, Colony colony, long now, RandomSource random) {
         List<Map.Entry<ResourceLocation, RaceDef>> races = new ArrayList<>(Defs.RACES.entries().entrySet());
         races.sort(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)));
+        Map<ResourceLocation, Double> near = nearness(colony);
         var pick = WeightedRoll.raceThenSubrace(races, e -> {
-                    double w = e.getValue().weight();
+                    double w = e.getValue().weight() * raceNearness(e.getKey(), near);
                     for (Bias b : BIASES) {
                         w *= Math.max(0, b.factor(level, colony, e.getKey()));
                     }
                     return w;
-                }, e -> Defs.subracesOf(e.getKey()), e -> e.getValue().weight(), random);
+                }, e -> Defs.subracesOf(e.getKey()),
+                e -> e.getValue().weight() * near.getOrDefault(e.getKey(), 1.0), random);
         return pick.map(p -> make(p.getKey().getKey(), p.getKey().getValue(),
                 p.getValue().map(Map.Entry::getKey), p.getValue().map(Map.Entry::getValue), colony, now, random));
+    }
+
+    /**
+     * Each subrace's nearness to the colony ({@code rules/HomeDistance} on the nearest of its homes in the colony's
+     * world; a subrace without homes uses its race's other subraces' homes). A subrace whose homes are all in other
+     * worlds, or that has none at all, gets 1: distance changes nothing there.
+     */
+    public static Map<ResourceLocation, Double> nearness(Colony colony) {
+        var im = Defs.settings().immigration();
+        Map<ResourceLocation, List<SubraceDef.Home>> byRace = new HashMap<>();
+        for (SubraceDef s : Defs.SUBRACES.entries().values()) {
+            byRace.computeIfAbsent(s.race(), k -> new ArrayList<>()).addAll(s.homes());
+        }
+        Map<ResourceLocation, Double> out = new HashMap<>();
+        for (Map.Entry<ResourceLocation, SubraceDef> e : Defs.SUBRACES.entries().entrySet()) {
+            List<SubraceDef.Home> homes = e.getValue().homes().isEmpty()
+                    ? byRace.getOrDefault(e.getValue().race(), List.of()) : e.getValue().homes();
+            double best = Double.MAX_VALUE;
+            for (SubraceDef.Home h : homes) {
+                if (h.dimension().equals(colony.charter.dimension())) {
+                    double dx = h.x() - colony.hall().getX();
+                    double dz = h.z() - colony.hall().getZ();
+                    best = Math.min(best, Math.sqrt(dx * dx + dz * dz));
+                }
+            }
+            out.put(e.getKey(), best == Double.MAX_VALUE ? 1.0
+                    : com.porcupinestudios.ringrealms.rules.HomeDistance.factor(best, im.homeNear(), im.homeHalf(),
+                            im.homeFloor()));
+        }
+        return out;
+    }
+
+    /**
+     * A race's nearness: that of its nearest people (a race is as near as its closest home); 1 for a race without
+     * subraces.
+     */
+    static double raceNearness(ResourceLocation race, Map<ResourceLocation, Double> near) {
+        double best = -1;
+        for (Map.Entry<ResourceLocation, SubraceDef> e : Defs.subracesOf(race)) {
+            best = Math.max(best, near.getOrDefault(e.getKey(), 1.0));
+        }
+        return best < 0 ? 1 : best;
     }
 
     /** Each trait by its chance, in id order, one per group. */

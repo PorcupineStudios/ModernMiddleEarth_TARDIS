@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "stormlight_archive:block/stumpweight_log",
+    "end": "stormlight_archive:block/stumpweight_log_top"
+  }
+}

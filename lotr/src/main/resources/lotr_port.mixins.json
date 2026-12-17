@@ -12,8 +12,6 @@
     "ModifierGlintMixin",
     "WorldGenRegionMixin",
     "NoVanillaStructuresMixin",
-    "WeatherMixin",
-    "LevelRainMixin",
     "BiomeSeasonMixin",
     "SnowMeltMixin",
     "IceMeltMixin"

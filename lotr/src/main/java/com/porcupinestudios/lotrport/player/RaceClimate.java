@@ -2,7 +2,7 @@ package com.porcupinestudios.lotrport.player;
 
 import com.porcupinestudios.lotrport.LotrConfig;
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.weather.Weathers;
+import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
 import java.util.Map;
 import java.util.UUID;

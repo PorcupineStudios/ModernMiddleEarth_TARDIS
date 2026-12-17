@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "stormlight_archive:block/hunchwood_log",
+    "end": "stormlight_archive:block/hunchwood_log_top"
+  }
+}

@@ -4,75 +4,75 @@
   "sockets": {
     "z_lever_1": {
       "kind": "fader",
-      "u": -0.6149,
-      "v": 0.2239,
-      "scale": 0.425
+      "u": -0.5791,
+      "v": 0.2322,
+      "scale": 0.36
     },
     "z_lever_2": {
       "kind": "fader",
-      "u": -0.4222,
-      "v": 0.2239,
-      "scale": 0.425
+      "u": -0.4129,
+      "v": 0.2322,
+      "scale": 0.36
     },
     "z_lever_3": {
       "kind": "fader",
-      "u": -0.2296,
-      "v": 0.2239,
-      "scale": 0.425
+      "u": -0.2466,
+      "v": 0.2322,
+      "scale": 0.36
     },
     "z_lever_4": {
       "kind": "fader",
-      "u": -0.0369,
-      "v": 0.2239,
-      "scale": 0.425
+      "u": -0.0804,
+      "v": 0.2322,
+      "scale": 0.36
     },
     "z_lever_5": {
       "kind": "fader",
-      "u": 0.1558,
-      "v": 0.2239,
-      "scale": 0.425
+      "u": 0.0859,
+      "v": 0.2322,
+      "scale": 0.36
     },
     "land_switch": {
       "kind": "switch",
-      "u": 0.4583,
-      "v": 0.2239,
-      "scale": 0.425
-    },
-    "z_wheel_1": {
-      "kind": "wheel",
-      "u": 0.0455,
-      "v": 0.6106,
-      "scale": 0.425
-    },
-    "z_wheel_2": {
-      "kind": "wheel",
-      "u": 0.3311,
-      "v": 0.6106,
-      "scale": 0.425
+      "u": 0.3617,
+      "v": 0.2075,
+      "scale": 0.36
     },
     "y_lever_1": {
       "kind": "dial",
-      "u": -0.1524,
-      "v": 0.9057,
-      "scale": 0.425
+      "u": -0.1697,
+      "v": 0.5891,
+      "scale": 0.36
     },
     "y_lever_2": {
       "kind": "dial",
-      "u": 0.0721,
-      "v": 0.9057,
-      "scale": 0.425
+      "u": 0.0235,
+      "v": 0.5891,
+      "scale": 0.36
     },
     "y_lever_3": {
       "kind": "dial",
-      "u": -0.1524,
-      "v": 1.1302,
-      "scale": 0.425
+      "u": 0.2168,
+      "v": 0.5891,
+      "scale": 0.36
     },
     "y_lever_4": {
       "kind": "dial",
-      "u": 0.0721,
-      "v": 1.1302,
-      "scale": 0.425
+      "u": 0.4101,
+      "v": 0.5891,
+      "scale": 0.36
+    },
+    "z_wheel_1": {
+      "kind": "wheel",
+      "u": -0.2125,
+      "v": 0.8943,
+      "scale": 0.36
+    },
+    "z_wheel_2": {
+      "kind": "wheel",
+      "u": 0.0325,
+      "v": 0.8943,
+      "scale": 0.36
     }
   },
   "tiers": [
@@ -84,12 +84,12 @@
         "z_lever_4": "tardis_rb:z_lever_4",
         "z_lever_5": "tardis_rb:z_lever_5",
         "land_switch": "tardis_rb:land_switch",
-        "z_wheel_1": "tardis_rb:z_wheel_1",
-        "z_wheel_2": "tardis_rb:z_wheel_2",
         "y_lever_1": "tardis_rb:y_lever_1",
         "y_lever_2": "tardis_rb:y_lever_2",
         "y_lever_3": "tardis_rb:y_lever_3",
-        "y_lever_4": "tardis_rb:y_lever_4"
+        "y_lever_4": "tardis_rb:y_lever_4",
+        "z_wheel_1": "tardis_rb:z_wheel_1",
+        "z_wheel_2": "tardis_rb:z_wheel_2"
       }
     }
   ]

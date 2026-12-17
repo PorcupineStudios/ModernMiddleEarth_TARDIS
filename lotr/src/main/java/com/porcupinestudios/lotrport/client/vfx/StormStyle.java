@@ -6,8 +6,8 @@ import com.google.gson.JsonParser;
 import com.porcupinestudios.lotrport.LotrClientConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.client.Atmosphere;
-import com.porcupinestudios.lotrport.client.ClientWeather;
-import com.porcupinestudios.lotrport.compat.iris.IrisCompat;
+import com.porcupinestudios.ringbearer.api.client.ClientWeather;
+import com.porcupinestudios.ringbearer.api.client.IrisCompat;
 import java.io.Reader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -92,7 +92,7 @@ public final class StormStyle {
         }
         // thick ash (Orodruin's plume, the Darkness out of Mordor) dims and browns the day: the style's ash.grade
         float ashK = LotrClientConfig.VFX_STORM_STYLE.get()
-                ? ashLevel(com.porcupinestudios.lotrport.client.ClientWeather.ash()) : 0;
+                ? ashLevel(com.porcupinestudios.ringbearer.api.client.ClientWeather.ash()) : 0;
         if (ashK > 0.002f) {
             JsonObject g = GsonHelper.getAsJsonObject(GsonHelper.getAsJsonObject(data(), "ash", new JsonObject()), "grade",
                     new JsonObject());

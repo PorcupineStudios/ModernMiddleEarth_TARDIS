@@ -1,0 +1,161 @@
+# The six growth stages in a row, a molt from adult to great, and an elder's gemheart. Labels are added afterwards.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamerule doMobLoot true
+/time set 2000
+hud off
+/tp @s 40 200 40
+wait 40
+/execute at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 0
+wait 30
+/kill @e[type=!player]
+/fill ~-14 ~ ~-6 ~14 ~12 ~20 air
+/fill ~-14 ~-1 ~-6 ~14 ~-1 ~20 stormlight_archive:stonegrass
+/fill ~-14 ~-2 ~-6 ~14 ~-2 ~20 stone
+wait 20
+/summon stormlight_archive:chull ~10.5 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:1,Potential:1,Grown:0.0d,Tags:["s1"]}
+/summon stormlight_archive:chull ~8 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:2,Potential:2,Grown:0.0d,Tags:["s2"]}
+/summon stormlight_archive:chull ~5 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:3,Potential:3,Grown:0.0d,Tags:["s3"]}
+/summon stormlight_archive:chull ~1.5 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:4,Potential:4,Grown:0.0d,Tags:["s4"]}
+/summon stormlight_archive:chull ~-3 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:5,Potential:5,Grown:0.0d,Tags:["s5"]}
+/summon stormlight_archive:chull ~-8.5 ~ ~12 {Rotation:[200f,0f],NoAI:1b,Stage:6,Potential:6,Grown:0.0d,Tags:["s6"]}
+/gamemode spectator
+/tp @s ~-1.5 ~2.4 ~1 0 12
+wait 80
+shot stages_01
+wait 20
+clack
+wait 3
+shot stages_02
+wait 6
+shot stages_03
+wait 30
+/tp @s ~ ~ ~ 0 10
+/tp @s ~0 ~ ~ -12 10
+wait 2
+shot sweep_01
+/tp @s ~0.5 ~ ~ -10 10
+wait 2
+shot sweep_02
+/tp @s ~0.5 ~ ~ -8 10
+wait 2
+shot sweep_03
+/tp @s ~0.5 ~ ~ -6 10
+wait 2
+shot sweep_04
+/tp @s ~0.5 ~ ~ -4 10
+wait 2
+shot sweep_05
+/tp @s ~0.5 ~ ~ -2 10
+wait 2
+shot sweep_06
+/tp @s ~0.5 ~ ~ 0 10
+wait 2
+shot sweep_07
+/tp @s ~0.5 ~ ~ 2 10
+wait 2
+shot sweep_08
+/tp @s ~0.5 ~ ~ 4 10
+wait 2
+shot sweep_09
+/tp @s ~0.5 ~ ~ 6 10
+wait 2
+shot sweep_10
+/tp @s ~0.5 ~ ~ 8 10
+wait 2
+shot sweep_11
+/tp @s ~0.5 ~ ~ 10 10
+wait 2
+shot sweep_12
+wait 20
+/kill @e[type=stormlight_archive:chull,tag=!s4]
+wait 30
+/kill @e[type=item]
+/execute as @e[tag=s4] run data merge entity @s {Potential:6,Grown:0.9999d}
+/execute as @e[tag=s4] at @s run tp @s ~ ~ ~ 160 0
+/execute as @e[tag=s4] at @s run tp @p ~2 ~3 ~-6 20 20
+wait 5
+wait 8
+shot molt_01
+wait 8
+shot molt_02
+wait 8
+shot molt_03
+wait 8
+shot molt_04
+wait 8
+shot molt_05
+wait 8
+shot molt_06
+wait 8
+shot molt_07
+wait 8
+shot molt_08
+wait 8
+shot molt_09
+wait 8
+shot molt_10
+wait 8
+shot molt_11
+wait 8
+shot molt_12
+wait 8
+shot molt_13
+wait 8
+shot molt_14
+wait 8
+shot molt_15
+wait 8
+shot molt_16
+wait 8
+shot molt_17
+wait 8
+shot molt_18
+wait 8
+shot molt_19
+wait 8
+shot molt_20
+wait 8
+shot molt_21
+wait 8
+shot molt_22
+wait 8
+shot molt_23
+wait 8
+shot molt_24
+wait 8
+shot molt_25
+wait 8
+shot molt_26
+wait 8
+shot molt_27
+wait 8
+shot molt_28
+wait 8
+shot molt_29
+wait 8
+shot molt_30
+/kill @e[type=item]
+/kill @e[tag=s4]
+wait 10
+/execute at @p rotated ~ 0 positioned ^ ^ ^10 positioned over motion_blocking run summon stormlight_archive:chull ~ ~ ~ {Rotation:[200f,0f],NoAI:1b,Stage:6,Potential:6,Tags:["elder"]}
+wait 40
+/kill @e[type=item]
+wait 5
+shot elder_01
+/kill @e[tag=elder]
+wait 25
+shot elder_02
+/execute at @e[type=item,limit=1,sort=nearest] run tp @p ~ ~1.2 ~-2 0 30
+wait 25
+shot elder_03
+hud on
+/gamemode creative
+/give @s stormlight_archive:tiny_gemheart
+/give @s stormlight_archive:small_gemheart
+/give @s stormlight_archive:chull_molt 3
+wait 20
+shot items
+quit

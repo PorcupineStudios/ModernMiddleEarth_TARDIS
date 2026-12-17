@@ -1,0 +1,23 @@
+{
+  "type": "stormlight_archive:lavis_farm",
+  "config": {
+    "polyp": {
+      "Name": "stormlight_archive:lavis_polyp",
+      "Properties": {
+        "waterlogged": "false"
+      }
+    },
+    "bed": {
+      "Name": "stormlight_archive:dried_crem"
+    },
+    "wall": {
+      "Name": "minecraft:cobblestone"
+    },
+    "min_width": 11,
+    "max_width": 17,
+    "min_length": 16,
+    "max_length": 26,
+    "row_spacing": 2,
+    "harvested": 0.15
+  }
+}

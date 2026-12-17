@@ -212,12 +212,16 @@ public final class TardisCommand {
                             return 1;
                         })))
                 // the Regenerator (docs/regenerator.md): rebuild the rooms in place; check, or force over blocks in the way
-                .then(Commands.literal("regenerate")
+                .then(Commands.literal("regenerate").then(Commands.argument("version",
+                                com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((c, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                com.porcupinestudios.tardisrb.interior.Interiors.versions().stream()
+                                        .map(com.porcupinestudios.tardisrb.progression.InteriorVersion::id), sb))
                         .executes(ctx -> regenerate(ctx, com.porcupinestudios.tardisrb.interior.Regenerator.Mode.REGENERATE))
                         .then(Commands.literal("check").executes(ctx -> regenerate(ctx,
                                 com.porcupinestudios.tardisrb.interior.Regenerator.Mode.SCAN)))
                         .then(Commands.literal("force").executes(ctx -> regenerate(ctx,
-                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE))))
+                                com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE)))))
                 .then(Commands.literal("architect").executes(ctx -> {
                     var problem = ArchitectNet.open(ctx.getSource().getPlayerOrException());
                     problem.ifPresent(ctx.getSource()::sendFailure);
@@ -353,7 +357,8 @@ public final class TardisCommand {
     private static int regenerate(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
             com.porcupinestudios.tardisrb.interior.Regenerator.Mode mode)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        var problem = com.porcupinestudios.tardisrb.net.RegenNet.run(ctx.getSource().getPlayerOrException(), mode);
+        var problem = com.porcupinestudios.tardisrb.net.RegenNet.run(ctx.getSource().getPlayerOrException(), mode,
+                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "version"));
         problem.ifPresent(ctx.getSource()::sendFailure);
         return problem.isPresent() ? 0 : 1;
     }
