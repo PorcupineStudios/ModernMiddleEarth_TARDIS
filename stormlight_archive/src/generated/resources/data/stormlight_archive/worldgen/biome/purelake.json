@@ -23,6 +23,12 @@
         "weight": 14,
         "minCount": 2,
         "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "water_ambient": [
@@ -31,14 +37,6 @@
         "weight": 25,
         "minCount": 8,
         "maxCount": 8
-      }
-    ],
-    "ambient": [
-      {
-        "type": "stormlight_archive:skyeel",
-        "weight": 4,
-        "minCount": 1,
-        "maxCount": 3
       }
     ]
   },
