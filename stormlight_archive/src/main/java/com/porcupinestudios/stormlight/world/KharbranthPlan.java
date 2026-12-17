@@ -17,9 +17,9 @@ public final class KharbranthPlan {
     /** Where and how big: the crack's size, the terraces (each about {@code tier_run} deep and rising about
      *  {@code step}), split across into shelves {@code shelf_min} to {@code shelf_max} wide, up to {@code shelf_rise} apart
      *  in height; the mountain's peak; how far the crack's walls bulge and notch ({@code rough}); stair alleys every
-     *  {@code alley_min} to {@code alley_max} across; a lamp every {@code road_lamp} along the Ralinsa. */
+     *  {@code alley_min} to {@code alley_max} across; a lamp every {@code road_lamp} along the Ralinsa; the harbour. */
     public record Layout(int x, int z, int baseY, int width, int length, int tierRun, int step, int peak, int shelfMin,
-                         int shelfMax, int shelfRise, int rough, int alleyMin, int alleyMax, int roadLamp) {
+                         int shelfMax, int shelfRise, int rough, int alleyMin, int alleyMax, int roadLamp, Port port) {
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Layout::x),
                 Codec.INT.fieldOf("z").forGetter(Layout::z),
@@ -35,7 +35,45 @@ public final class KharbranthPlan {
                 Codec.intRange(0, 4).fieldOf("rough").forGetter(Layout::rough),
                 Codec.intRange(8, 80).fieldOf("alley_min").forGetter(Layout::alleyMin),
                 Codec.intRange(8, 80).fieldOf("alley_max").forGetter(Layout::alleyMax),
-                Codec.intRange(4, 60).fieldOf("road_lamp").forGetter(Layout::roadLamp)).apply(i, Layout::new));
+                Codec.intRange(4, 60).fieldOf("road_lamp").forGetter(Layout::roadLamp),
+                Port.CODEC.fieldOf("harbour").forGetter(Layout::port)).apply(i, Layout::new));
+    }
+
+    /** A whole-number range, written [min, max] in data. */
+    public record Range(int min, int max) {
+        public static final Codec<Range> CODEC = Codec.INT.listOf().comapFlatMap(
+                l -> l.size() == 2 && l.get(0) <= l.get(1) ? com.mojang.serialization.DataResult.success(new Range(l.get(0), l.get(1)))
+                        : com.mojang.serialization.DataResult.error(() -> "a range is [min, max], got " + l),
+                r -> java.util.List.of(r.min(), r.max()));
+
+        /** min to max by h in [0, 1). */
+        int pick(double h) {
+            return min + Math.min(max - min, (int) Math.floor(h * (max - min + 1)));
+        }
+    }
+
+    /** The harbour: the wharf's depth out from the quay ({@code wharf}, its edge bending every five to seven blocks);
+     *  warehouses along its back ({@code store_deep} deep, {@code store_long} long); a crane every {@code crane} and
+     *  steps down to the water every {@code steps} along its edge; piers {@code pier_width} wide and {@code pier_len}
+     *  long, {@code pier_gap} apart; a breakwater {@code breakwater_width} wide curving round {@code breakwater_turn}
+     *  degrees to a light tower {@code light} high; a bollard every {@code bollard} along every edge; cargo on
+     *  {@code cargo} of the open wharf. */
+    public record Port(Range wharf, Range storeDeep, Range storeLong, Range crane, Range steps, Range pierWidth, Range pierLen,
+                       Range pierGap, Range breakwaterWidth, Range breakwaterTurn, Range light, int bollard, float cargo) {
+        public static final Codec<Port> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Range.CODEC.fieldOf("wharf").forGetter(Port::wharf),
+                Range.CODEC.fieldOf("store_deep").forGetter(Port::storeDeep),
+                Range.CODEC.fieldOf("store_long").forGetter(Port::storeLong),
+                Range.CODEC.fieldOf("crane").forGetter(Port::crane),
+                Range.CODEC.fieldOf("steps").forGetter(Port::steps),
+                Range.CODEC.fieldOf("pier_width").forGetter(Port::pierWidth),
+                Range.CODEC.fieldOf("pier_len").forGetter(Port::pierLen),
+                Range.CODEC.fieldOf("pier_gap").forGetter(Port::pierGap),
+                Range.CODEC.fieldOf("breakwater_width").forGetter(Port::breakwaterWidth),
+                Range.CODEC.fieldOf("breakwater_turn").forGetter(Port::breakwaterTurn),
+                Range.CODEC.fieldOf("light").forGetter(Port::light),
+                Codec.intRange(2, 40).fieldOf("bollard").forGetter(Port::bollard),
+                Codec.floatRange(0, 1).fieldOf("cargo").forGetter(Port::cargo)).apply(i, Port::new));
     }
 
     /** The city's frame: the mouth of the crack on the shore (world x, z) and the way inland, a compass direction. */
@@ -59,9 +97,9 @@ public final class KharbranthPlan {
      *  width; the Ralinsa's half width; the
      *  Conclave hall HALL_LEN deep, HALL_HALF half wide, HALL_H high, its front FRONT short of the crack's end; the
      *  Palanaeum's levels (LEVEL_H high, each ring LEDGE narrower than the one above, the top PIT in half size);
-     *  piers every PIER_GAP, PIER_LEN out; the gardens GARDEN deep in front of the Conclave. */
+     *  the quay QUAY deep in front of the city; the gardens GARDEN deep in front of the Conclave. */
     static final int CU = 9, CV = 9, STOREY = 4, STAIR = 2, ROAD = 2, HALL_LEN = 40, HALL_HALF = 17, HALL_H = 18, ALCOVE = 3, FRONT = 18,
-            LEVELS = 6, LEVEL_H = 5, PIT = 15, PIER_LEN = 16, GARDEN = 16, CLEAR = 14, QUAY = 6,
+            LEVELS = 6, LEVEL_H = 5, PIT = 15, GARDEN = 16, CLEAR = 14, QUAY = 6,
             SHORE_REACH = 80, HAIRPIN = 3;
     static final double LEDGE = 2.5;
 
@@ -616,30 +654,211 @@ public final class KharbranthPlan {
         return !belfry(i, j) && hash(i, j, 8) < 0.55;
     }
 
+    static final Map<Layout, int[]> WHARF = new ConcurrentHashMap<>();
+
+    /** The wharf's depth out from the quay at v: wharf min to max, the edge bending every five to seven blocks, rounding
+     *  off to nothing at the mouth's sides. */
+    static int wharf(Layout l, int v) {
+        int w = l.width();
+        if (Math.abs(v) > w) {
+            return 0;
+        }
+        int[] d = WHARF.computeIfAbsent(l, k -> {
+            int[] out = new int[2 * k.width() + 1];
+            int at = -k.width(), seg = 0;
+            while (at <= k.width()) {
+                int run = 5 + (int) (hash(seg, 0, 94) * 3), depth = k.port().wharf().pick(hash(seg, 0, 87));
+                for (int q = 0; q < run && at <= k.width(); q++, at++) {
+                    double t = Math.max(0, (Math.abs(at) - (k.width() - 15)) / 15.0);
+                    out[at + k.width()] = (int) Math.round(depth * Math.sqrt(Math.max(0, 1 - t * t)));
+                }
+                seg++;
+            }
+            return out;
+        });
+        return d[v + w];
+    }
+
+    /** The u of the wharf's outer row at v (the quay runs from there up to the city). */
+    static int edge(Layout l, int v) {
+        return -QUAY - wharf(l, v);
+    }
+
     static final Map<Layout, int[][]> PIERS = new ConcurrentHashMap<>();
 
-    /** The harbour's piers along the shore, each {v0, width, length, kind}: gaps, widths (two to four), lengths and
-     *  kinds all differ; kinds are a wooden pier on posts, one with a T-shaped head, one with an L-shaped head, and a
-     *  stone mole. No boats (Aaron: the dock and harbour only). */
+    /** The piers, {v0, width, length, kind} (kinds: wooden on posts, T-head, L-head, solid stone mole with a lamp, stone
+     *  on pillars): across the mouth, pier_gap apart, none where the breakwater runs. */
     static int[][] piers(Layout l) {
         return PIERS.computeIfAbsent(l, k -> {
+            Port p = k.port();
             java.util.List<int[]> out = new java.util.ArrayList<>();
-            int v = -k.width() + 4;
-            for (int i = 0; v < k.width() - 4; i++) {
-                int w = 2 + (int) (hash(i, 3, 81) * 3), len = 7 + (int) (hash(i, 4, 82) * (PIER_LEN - 7));
-                int kind = (int) (hash(i, 5, 83) * 4);
-                if (Math.abs(v + w / 2) > STAIR + 2 || hash(i, 7, 85) < 0.7) {
+            int v = -k.width() + 10;
+            for (int i = 0; v < k.width() - 10; i++) {
+                int w = p.pierWidth().pick(hash(i, 3, 81)), len = p.pierLen().pick(hash(i, 4, 82)), kind = (int) (hash(i, 5, 83) * 5);
+                int root = edge(k, v + w / 2);
+                boolean clear = Math.abs(v + w / 2) > 3;
+                for (int q = 0; q <= len && clear; q += 3) {
+                    clear = breakwater(k, root - q, v - 2) == 0 && breakwater(k, root - q, v + w + 1) == 0
+                            && (kind != 1 || breakwater(k, root - q, v - 4) == 0 && breakwater(k, root - q, v + w + 3) == 0)
+                            && (kind != 2 || breakwater(k, root - q, v + w + 6) == 0);
+                }
+                if (clear) {
                     out.add(new int[] {v, w, len, kind});
                 }
-                v += w + 9 + (int) (hash(i, 8, 86) * 16);
+                v += w + p.pierGap().pick(hash(i, 8, 86));
             }
             return out.toArray(new int[0][]);
         });
     }
 
-    /** The harbour platform's depth out from the shore at v: a stone wharf whose edge juts and recedes. */
-    static int wharf(int v) {
-        return 2 + (int) (hash(Math.floorDiv(v, 11), 0, 87) * 6);
+    /** The pier at (u, v): {index, 1 on the deck or 2 on its head} or null. */
+    static int[] pierAt(Layout l, int u, int v) {
+        int[][] ps = piers(l);
+        for (int i = 0; i < ps.length; i++) {
+            int[] p = ps[i];
+            int v0 = p[0], w = p[1], root = edge(l, v0 + w / 2), end = root - p[2];
+            if (u >= root || u < end) {
+                continue;
+            }
+            if (v >= v0 && v < v0 + w) {
+                return new int[] {i, 1};
+            }
+            boolean head = u < end + 3 && (p[3] == 1 ? v >= v0 - 3 && v < v0 + w + 3 : p[3] == 2 && v >= v0 && v < v0 + w + 5);
+            if (head) {
+                return new int[] {i, 2};
+            }
+        }
+        return null;
+    }
+
+    static final Map<Layout, int[][]> STORES = new ConcurrentHashMap<>();
+
+    /** The warehouses along the back of the wharf, {v0, v1, deep}: in runs between the piers' roots and the way up the
+     *  middle, each store_long long with a three-block passage between, store_deep deep but leaving at least four of
+     *  open wharf before them. */
+    static int[][] stores(Layout l) {
+        return STORES.computeIfAbsent(l, k -> {
+            Port p = k.port();
+            java.util.List<int[]> gaps = new java.util.ArrayList<>();
+            gaps.add(new int[] {-4, 4});
+            for (int[] pr : piers(k)) {
+                gaps.add(new int[] {pr[0] - 2, pr[0] + pr[1] + 1});
+            }
+            java.util.List<int[]> out = new java.util.ArrayList<>();
+            int v = -k.width() + 14, n = 0;
+            while (v < k.width() - 14) {
+                int len = p.storeLong().pick(hash(n, 1, 95)), deep = p.storeDeep().pick(hash(n, 2, 96));
+                int v1 = Math.min(v + len - 1, k.width() - 14), before = v;
+                boolean ok = v1 - v + 1 >= p.storeLong().min();
+                for (int[] g : gaps) {
+                    if (g[0] <= v1 && g[1] >= v) {
+                        ok = false;
+                        v = Math.max(v, g[1] + 1);
+                    }
+                }
+                if (ok) {
+                    for (int q = v; q <= v1; q++) {
+                        deep = Math.min(deep, wharf(k, q) - 5);
+                    }
+                    if (deep >= 5) {
+                        out.add(new int[] {v, v1, deep});
+                    }
+                    v = v1 + 4;
+                } else if (v == before) {
+                    v++;
+                }
+                n++;
+            }
+            return out.toArray(new int[0][]);
+        });
+    }
+
+    /** The warehouse at (u, v), or null. */
+    static int[] storeAt(Layout l, int u, int v) {
+        for (int[] s : stores(l)) {
+            if (v >= s[0] && v <= s[1] && u <= -QUAY - 1 && u >= -QUAY - s[2]) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    static final Map<Layout, int[][]> EDGE_WORKS = new ConcurrentHashMap<>();
+
+    /** Along the wharf's edge: {cranes' v}, {steps' first v (two wide)}: a crane every crane, steps every steps, none on
+     *  a pier's root, the steps clear of the cranes. */
+    static int[][] edgeWorks(Layout l) {
+        return EDGE_WORKS.computeIfAbsent(l, k -> {
+            Port p = k.port();
+            java.util.List<Integer> cranes = new java.util.ArrayList<>(), steps = new java.util.ArrayList<>();
+            int n = 0;
+            for (int v = -k.width() + 12; v < k.width() - 12; v += p.crane().pick(hash(n++, 3, 97))) {
+                int c = v;
+                while (pierAt(k, edge(k, c) - 1, c) != null || pierAt(k, edge(k, c) - 1, c - 1) != null || pierAt(k, edge(k, c) - 1, c + 1) != null) {
+                    c++;
+                }
+                cranes.add(c);
+            }
+            n = 0;
+            for (int v = -k.width() + 18; v < k.width() - 12; v += p.steps().pick(hash(n++, 4, 98))) {
+                int s = v;
+                boolean moved = true;
+                while (moved) {
+                    moved = false;
+                    for (int c : cranes) {
+                        if (Math.abs(c - s) <= 2 || Math.abs(c - s - 1) <= 2) {
+                            s++;
+                            moved = true;
+                        }
+                    }
+                    if (pierAt(k, edge(k, s) - 1, s) != null || pierAt(k, edge(k, s + 1) - 1, s + 1) != null) {
+                        s++;
+                        moved = true;
+                    }
+                }
+                steps.add(s);
+            }
+            return new int[][] {cranes.stream().mapToInt(Integer::intValue).toArray(), steps.stream().mapToInt(Integer::intValue).toArray()};
+        });
+    }
+
+    static boolean crane(Layout l, int v) {
+        for (int c : edgeWorks(l)[0]) {
+            if (c == v) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean steps(Layout l, int v) {
+        for (int s : edgeWorks(l)[1]) {
+            if (v == s || v == s + 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The breakwater at (u, v): 0 off it, 1 on the mole, 2 in its light tower. A stone mole from one side of the mouth
+     *  (which, by the city's place), out to sea and curving in toward the middle round breakwater_turn degrees on a
+     *  circle of 0.7 the crack's half width, leaving the harbour's mouth wide open. */
+    static int breakwater(Layout l, int u, int v) {
+        Port p = l.port();
+        int side = hash(l.x(), l.z(), 93) < 0.5 ? -1 : 1;
+        double r = 0.7 * l.width(), su = -QUAY - 2, sv = side * (l.width() - 8);
+        double cu = su, cv = sv - side * r;
+        double turn = Math.toRadians(p.breakwaterTurn().pick(hash(l.x(), l.z(), 99)));
+        double half = p.breakwaterWidth().pick(hash(l.z(), l.x(), 99)) / 2.0;
+        double eu = cu - r * Math.sin(turn), ev = cv + side * r * Math.cos(turn);
+        if (Math.hypot(u - eu, v - ev) <= 2.6) {
+            return 2;
+        }
+        double th = Math.atan2(cu - u, side * (v - cv));
+        if (th < 0 || th > turn) {
+            return 0;
+        }
+        return Math.abs(Math.hypot(u - cu, v - cv) - r) <= half ? 1 : 0;
     }
 
     static double hash(int a, int b, int salt) {

@@ -15,7 +15,55 @@
       "rough": 2,
       "alley_min": 18,
       "alley_max": 26,
-      "road_lamp": 12
+      "road_lamp": 12,
+      "harbour": {
+        "wharf": [
+          10,
+          16
+        ],
+        "store_deep": [
+          6,
+          8
+        ],
+        "store_long": [
+          8,
+          14
+        ],
+        "crane": [
+          25,
+          35
+        ],
+        "steps": [
+          20,
+          30
+        ],
+        "pier_width": [
+          3,
+          5
+        ],
+        "pier_len": [
+          12,
+          30
+        ],
+        "pier_gap": [
+          10,
+          20
+        ],
+        "breakwater_width": [
+          4,
+          6
+        ],
+        "breakwater_turn": [
+          60,
+          90
+        ],
+        "light": [
+          8,
+          10
+        ],
+        "bollard": 4,
+        "cargo": 0.067
+      }
     },
     "terrace": {
       "face": {
@@ -281,7 +329,14 @@
         35,
         12,
         13
-      ]
+      ],
+      "chain": {
+        "Name": "minecraft:chain",
+        "Properties": {
+          "axis": "y",
+          "waterlogged": "false"
+        }
+      }
     }
   }
 }

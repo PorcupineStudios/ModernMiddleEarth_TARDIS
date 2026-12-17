@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
  */
 final class KharbranthLayoutTest {
     /** The layout from tools/export_mod_data.py (a base given, so the frame needs no map). */
-    static final KharbranthPlan.Layout L = new KharbranthPlan.Layout(0, 0, 64, 70, 150, 11, 4, 105, 12, 30, 2, 2, 18, 26, 12);
+    static final KharbranthPlan.Layout L = new KharbranthPlan.Layout(0, 0, 64, 70, 150, 11, 4, 105, 12, 30, 2, 2, 18, 26, 12,
+            new KharbranthPlan.Port(new KharbranthPlan.Range(10, 16), new KharbranthPlan.Range(6, 8), new KharbranthPlan.Range(8, 14), new KharbranthPlan.Range(25, 35), new KharbranthPlan.Range(20, 30), new KharbranthPlan.Range(3, 5), new KharbranthPlan.Range(12, 30), new KharbranthPlan.Range(10, 20), new KharbranthPlan.Range(4, 6), new KharbranthPlan.Range(60, 90), new KharbranthPlan.Range(8, 10), 4, 1 / 15f));
 
     @Test
     void housesCoverMostOfTheCity() {

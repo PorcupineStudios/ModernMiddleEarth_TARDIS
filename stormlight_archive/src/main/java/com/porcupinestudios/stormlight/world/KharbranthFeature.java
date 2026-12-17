@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import com.porcupinestudios.stormlight.world.KharbranthPlan.Frame;
 import com.porcupinestudios.stormlight.world.KharbranthPlan.Kind;
 import com.porcupinestudios.stormlight.world.KharbranthPlan.Layout;
+import com.porcupinestudios.stormlight.world.KharbranthPlan.Port;
 
 import static com.porcupinestudios.stormlight.world.KharbranthPlan.*;
 
@@ -71,11 +72,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     /** The small things: window lintels, shutters, balcony and pier decks, odds and ends on roofs and quays; the
      *  houses' cornices (upside-down stairs, a top slab at the corners), window sills, roof awnings (cloth, one picked
-     *  per house), and their daub: colour families, each two or three shades (the first the main one), picked by
+     *  per house), the cranes' chains, and their daub: colour families, each two or three shades (the first the main one), picked by
      *  {@code shade_weights}. */
     public record Detail(BlockState beam, BlockState shutter, BlockState deck, List<BlockState> clutter,
                          List<BlockState> cargo, BlockState cornice, BlockState corniceCorner, BlockState sill,
-                         List<BlockState> awning, List<List<BlockState>> shades, List<Integer> shadeWeights) {
+                         List<BlockState> awning, List<List<BlockState>> shades, List<Integer> shadeWeights, BlockState chain) {
         public static final Codec<Detail> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("beam").forGetter(Detail::beam),
                 BlockState.CODEC.fieldOf("shutter").forGetter(Detail::shutter),
@@ -87,7 +88,8 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 BlockState.CODEC.fieldOf("sill").forGetter(Detail::sill),
                 BlockState.CODEC.listOf().fieldOf("awning").forGetter(Detail::awning),
                 BlockState.CODEC.listOf().listOf().fieldOf("shades").forGetter(Detail::shades),
-                Codec.intRange(0, 1000).listOf().fieldOf("shade_weights").forGetter(Detail::shadeWeights)).apply(i, Detail::new));
+                Codec.intRange(0, 1000).listOf().fieldOf("shade_weights").forGetter(Detail::shadeWeights),
+                BlockState.CODEC.fieldOf("chain").forGetter(Detail::chain)).apply(i, Detail::new));
 
         /** The colour family of house (i, j), by the weights. */
         List<BlockState> family(int i, int j) {
@@ -165,21 +167,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                     floor--;
                 }
                 switch (k) {
-                    case PIER -> {
-                        if (water) {
-                            int d = offshore(level, m, f, c, ctx.config().detail(), sea, x, z);
-                            if (d > 0) {
-                                any |= harbour(level, m, c, ctx.config().detail(), l, x, z, v, d, ground, floor);
-                            }
-                        } else if (u < -QUAY && Math.abs(v) > STAIR) {
-                            continue;                                            // the shore left as it is, but for the road down
-                        } else {
-                            fill(level, m, x, z, floor, base, c.rock());
-                            level.setBlock(m.set(x, base - 1, z), c.street(), 2);
-                            clear(level, m, x, z, base, Math.max(ground, base) + CLEAR);
-                            any = true;
-                        }
-                    }
+                    case PIER -> any |= harbourColumn(level, m, c, ctx.config().detail(), f, l, x, z, u, v, ground, floor, base);
                     case MOUNTAIN -> {
                         if (water && u < 0) {
                             continue;
@@ -746,68 +734,152 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     /** How far out from dry land open water at (x, z) lies, looking inland up to a pier's length (read from the world,
      *  never more than a chunk away), or -1 if no land is that near. */
-    static int offshore(WorldGenLevel level, BlockPos.MutableBlockPos m, Frame f, Palette c, Detail dt, int sea, int x, int z) {
-        for (int k = 1; k <= PIER_LEN; k++) {
-            BlockState b = level.getBlockState(m.set(x + k * f.ix(), sea - 1, z + k * f.iz()));
-            // land is ground standing at sea level: not water, and not the harbour's own wharf and piers
-            if (b.getFluidState().isEmpty() && !b.isAir() && !b.is(c.trim().getBlock()) && !b.is(c.pier().getBlock())
-                    && !b.is(dt.deck().getBlock()) && !b.is(c.street().getBlock())) {
-                return k;
+    /** The harbour (canon, TWoK 3: a natural harbour; its docks are free to every ship), column by column from the plan:
+     *  the wharf, walled in stone at its edge, with warehouses along its back, cranes and steps down to the water along
+     *  its edge, bollards and cargo; piers of five kinds out from it; and the breakwater with its light. No ships. */
+    private static boolean harbourColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Frame f, Layout l,
+                                         int x, int z, int u, int v, int ground, int floor, int base) {
+        Port p = l.port();
+        int eu = edge(l, v), deck = base - 1;
+        boolean any = false;
+        if (wharf(l, v) > 0 && u >= eu) {                                        // the wharf and the quay
+            fill(level, m, x, z, floor, base, u == eu ? c.trim() : c.rock());
+            level.setBlock(m.set(x, deck, z), u == eu ? c.trim() : c.street(), 2);
+            clear(level, m, x, z, base, Math.max(ground, base) + CLEAR);
+            any = true;
+            int[] store = storeAt(l, u, v);
+            if (store != null) {
+                storeColumn(level, m, c, dt, f, x, z, -QUAY - 1 - u, v - store[0], store[2], store[1] - store[0] + 1, base);
+            } else if (steps(l, v) && (u == eu || u == eu + 1)) {
+                level.setBlock(m.set(x, deck, z), u == eu ? Blocks.AIR.defaultBlockState() : stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f.inland()), 2);
+                if (u == eu) {
+                    level.setBlock(m.set(x, deck - 1, z), stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f.inland()), 2);
+                }
+            } else if (u == eu && Math.floorMod(v, p.bollard()) == 0 && pierAt(l, u - 1, v) == null && !crane(l, v)) {
+                level.setBlock(m.set(x, base, z), c.rail(), 2);
+            } else if (u < -QUAY && u > eu && !crane(l, v) && hash(x, z, 89) < p.cargo() && !dt.cargo().isEmpty()) {
+                level.setBlock(m.set(x, base, z), dt.cargo().get((int) (hash(x, z, 90) * dt.cargo().size())), 2);
+            }
+        } else {
+            int bw = breakwater(l, u, v);
+            int[] pa = pierAt(l, u, v);
+            if (bw > 0) {                                                        // the breakwater, and its light at the end
+                fill(level, m, x, z, floor, base, c.trim());
+                level.setBlock(m.set(x, deck, z), c.street(), 2);
+                clear(level, m, x, z, base, Math.max(ground, base) + CLEAR);
+                if (bw == 2) {
+                    int h = p.light().pick(hash(l.x(), l.z(), 100));
+                    fill(level, m, x, z, base, base + h, c.trim());
+                    if (breakwater(l, u + 1, v) == 2 && breakwater(l, u - 1, v) == 2 && breakwater(l, u, v + 1) == 2
+                            && breakwater(l, u, v - 1) == 2) {
+                        level.setBlock(m.set(x, base + h, z), c.lamp(), 2);
+                    } else {
+                        level.setBlock(m.set(x, base + h, z), c.rail(), 2);
+                    }
+                } else if (Math.floorMod(u + v, p.bollard() * 2) == 0 && breakwater(l, u, v + 1) * breakwater(l, u, v - 1) == 0) {
+                    level.setBlock(m.set(x, base, z), c.rail(), 2);
+                }
+                any = true;
+            } else if (pa != null) {
+                any = pier(level, m, c, dt, l, x, z, u, v, piers(l)[pa[0]], pa[1] == 2, ground, floor, base);
             }
         }
-        return -1;
+        // a crane: a timber mast two blocks in from the edge, its boom out over the water, a chain with a load
+        int cu = eu + 2;
+        if (crane(l, v) && u >= cu - 4 && u <= cu + 1 && wharf(l, v) > 4) {
+            BlockState boom = dt.beam().hasProperty(BlockStateProperties.AXIS)
+                    ? dt.beam().setValue(BlockStateProperties.AXIS, f.ix() != 0 ? Direction.Axis.X : Direction.Axis.Z) : dt.beam();
+            if (u == cu) {
+                fill(level, m, x, z, base, base + 8, dt.beam());
+            } else {
+                level.setBlock(m.set(x, base + 7, z), boom, 2);
+            }
+            if (u == cu - 4) {
+                for (int y = base + 3; y < base + 7; y++) {
+                    level.setBlock(m.set(x, y, z), dt.chain(), 2);
+                }
+                if (!dt.cargo().isEmpty()) {
+                    level.setBlock(m.set(x, base + 2, z), dt.cargo().get((int) (hash(x, z, 101) * dt.cargo().size())), 2);
+                }
+            }
+            any = true;
+        }
+        return any;
     }
 
-    /** The harbour (canon, TWoK 3: a natural harbour; its docks are free to every ship): a stone wharf along the shore
-     *  with cargo on it, and piers of different kinds and sizes out from it. */
-    private static boolean harbour(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Layout l, int x,
-                                   int z, int v, int d, int surface, int seabed) {
-        int wh = wharf(v);
-        if (d <= wh) {
-            for (int y = seabed - 1; y <= surface; y++) {
-                level.setBlock(m.set(x, y, z), c.trim(), 2);
-            }
-            level.setBlock(m.set(x, surface, z), c.street(), 2);
-            if (d == wh && hash(x, z, 88) < 0.5) {
-                level.setBlock(m.set(x, surface + 1, z), c.rail(), 2);              // bollards and a low wall at the edge
-            } else if (d < wh && hash(x, z, 89) < 0.06 && !dt.cargo().isEmpty()) {
-                level.setBlock(m.set(x, surface + 1, z), dt.cargo().get((int) (hash(x, z, 90) * dt.cargo().size())), 2);
+    /** A pier: wooden decks on posts every three (plain, T-head, L-head), a solid stone mole with lamps at its end, or a
+     *  stone deck on pillars every four or five; bollards every few blocks along its edges. */
+    private static boolean pier(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Layout l, int x, int z,
+                                int u, int v, int[] p, boolean head, int ground, int floor, int base) {
+        int v0 = p[0], w = p[1], kind = p[3], root = edge(l, v0 + w / 2), end = root - p[2], out = root - u, deck = base - 1;
+        boolean sideEdge = v == v0 || v == v0 + w - 1 || head;
+        if (kind == 3) {
+            fill(level, m, x, z, floor, base, c.trim());
+            level.setBlock(m.set(x, deck, z), c.street(), 2);
+            if (u == end && (v == v0 || v == v0 + w - 1)) {
+                level.setBlock(m.set(x, base, z), c.lamp(), 2);
+            } else if (sideEdge && out % l.port().bollard() == 0) {
+                level.setBlock(m.set(x, base, z), c.rail(), 2);
             }
             return true;
         }
-        for (int[] p : piers(l)) {
-            int v0 = p[0], w = p[1], end = wh + p[2], kind = p[3];
-            int out = d - wh;
-            boolean onPier = v >= v0 && v < v0 + w && d <= end;
-            boolean head = d > end - 3 && d <= end && (kind == 1 ? v >= v0 - 3 && v < v0 + w + 3
-                    : kind == 2 && v >= v0 && v < v0 + w + 5);
-            if (onPier || head) {
-                if (kind == 3) {                                                 // a stone mole
-                    for (int y = seabed - 1; y <= surface; y++) {
-                        level.setBlock(m.set(x, y, z), c.trim(), 2);
-                    }
-                    level.setBlock(m.set(x, surface, z), c.street(), 2);
-                    if (d == end && (v == v0 || v == v0 + w - 1)) {
-                        level.setBlock(m.set(x, surface + 1, z), c.lamp(), 2);
-                    }
-                    return true;
-                }
-                boolean edgeV = v == v0 || v == v0 + w - 1 || head && !onPier;
-                boolean post = edgeV && (out % 3 == 0 || d == end);
-                if (post) {
-                    for (int y = surface; y >= seabed - 1; y--) {
-                        level.setBlock(m.set(x, y, z), c.pier(), 2);
-                    }
-                } else {
-                    level.setBlock(m.set(x, surface, z), dt.deck(), 2);
-                    if (hash(x, z, 91) < 0.05 && !dt.cargo().isEmpty()) {
-                        level.setBlock(m.set(x, surface + 1, z), dt.cargo().get((int) (hash(x, z, 92) * dt.cargo().size())), 2);
-                    }
-                }
-                return true;
+        if (kind == 4) {
+            int span = 4 + (int) (hash(v0, w, 102) * 2);
+            boolean pillar = (v == v0 || v == v0 + w - 1) && (out % span == 0 || u == end);
+            if (pillar) {
+                fill(level, m, x, z, floor, base, c.trim());
+            }
+            level.setBlock(m.set(x, deck, z), c.trim(), 2);
+            if (sideEdge && out % l.port().bollard() == 0 && !pillar) {
+                level.setBlock(m.set(x, base, z), c.rail(), 2);
+            }
+            return true;
+        }
+        boolean post = sideEdge && (out % 3 == 0 || u == end);
+        if (post) {
+            for (int y = deck; y >= floor - 1; y--) {
+                level.setBlock(m.set(x, y, z), c.pier(), 2);
+            }
+            if (out % l.port().bollard() == 0 || u == end) {
+                level.setBlock(m.set(x, base, z), c.pier(), 2);                  // the post runs up as a bollard
+            }
+        } else {
+            level.setBlock(m.set(x, deck, z), dt.deck(), 2);
+            if (hash(x, z, 91) < l.port().cargo() && !dt.cargo().isEmpty()) {
+                level.setBlock(m.set(x, base, z), dt.cargo().get((int) (hash(x, z, 92) * dt.cargo().size())), 2);
             }
         }
-        return false;
+        return true;
+    }
+
+    /** A warehouse: two storeys, stone below and daub above, a wide door onto the wharf in its seaward face, windows in
+     *  the upper storey, a flat roof behind a parapet. hu runs from its back (0) to its front (deep - 1). */
+    private static void storeColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Frame f, int x, int z,
+                                    int hu, int hv, int deep, int len, int base) {
+        List<BlockState> fam = dt.family(hu - hv, deep * 31 + len);
+        boolean front = hu == deep - 1, back = hu == 0, side = hv == 0 || hv == len - 1, wall = front || back || side;
+        boolean corner = (front || back) && side;
+        for (int row = 0; row < 2 * STOREY; row++) {
+            int y = base + row;
+            BlockState b = Blocks.AIR.defaultBlockState();
+            if (wall) {
+                b = row < STOREY ? c.trim() : shade(fam, 0, x, y, z);
+                if (front && !corner && Math.abs(hv - (len - 1) / 2) <= 1 && row < 3) {
+                    b = Blocks.AIR.defaultBlockState();                          // the wide door
+                } else if (front && !corner && Math.abs(hv - (len - 1) / 2) <= 1 && row == 3) {
+                    b = dt.beam();
+                } else if (!corner && row == STOREY + 1 && (side ? hu % 2 == 1 : hv % 3 == 1)) {
+                    b = window(c, dt, f, side, 0);
+                }
+            } else if (row == STOREY - 1) {
+                b = c.floor();
+            }
+            level.setBlock(m.set(x, y, z), b, 2);
+        }
+        level.setBlock(m.set(x, base + 2 * STOREY, z), c.floor(), 2);
+        if (wall) {
+            level.setBlock(m.set(x, base + 2 * STOREY + 1, z), c.rail(), 2);
+        }
     }
 
     private static BlockState stairs(BlockState s, Direction facing) {
