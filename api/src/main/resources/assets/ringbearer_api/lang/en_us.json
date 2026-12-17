@@ -69,5 +69,21 @@
   "gui.ringbearer_api.quality.preset.ultra.desc": "For high-end computers (10 GB+ video memory, 10 GB+ for Minecraft): Distant Horizons to the horizon at its best quality, shaders on, everything at full.",
   "key.ringbearer_api.map": "Open the map",
   "key.categories.ringbearer_api": "Ring Bearer",
-  "message.ringbearer_api.no_map": "There is no map of this place"
+  "message.ringbearer_api.no_map": "There is no map of this place",
+  "key.ringbearer_api.map_teleport": "Map: teleport to the cursor",
+  "map.ringbearer_api.layer.labels": "Place names",
+  "map.ringbearer_api.layer.waypoints": "Waypoints",
+  "map.ringbearer_api.layer.deaths": "Death points",
+  "map.ringbearer_api.layer.player": "You",
+  "map.ringbearer_api.death": "You died here (%s, %s, %s)",
+  "map.ringbearer_api.coords": "x %s, z %s",
+  "map.ringbearer_api.coords_y": "x %s, y %s, z %s",
+  "map.ringbearer_api.tp": "Press '%s' to teleport here",
+  "map.ringbearer_api.waypoint_name": "Waypoint name",
+  "map.ringbearer_api.waypoint_hint": "Name, then Enter",
+  "map.ringbearer_api.widget.zoom_in": "Zoom in",
+  "map.ringbearer_api.widget.zoom_out": "Zoom out",
+  "map.ringbearer_api.widget.fullscreen": "Fullscreen",
+  "map.ringbearer_api.widget.style": "Change the map's style",
+  "map.ringbearer_api.widget.world": "Show another world's map"
 }

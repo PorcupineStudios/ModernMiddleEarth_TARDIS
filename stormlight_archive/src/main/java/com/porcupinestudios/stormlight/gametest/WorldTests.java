@@ -516,6 +516,33 @@ public final class WorldTests {
         };
     }
 
+    /**
+     * The ink map's server rules (API map/MapRules): the configured fog, operators' full view, and a gated layer
+     * hidden from one player only (the hook for a map earned later, a stormwarden's forecasts), sent intact.
+     */
+    @GameTest(template = "empty")
+    public static void inkMapRulesFollowTheConfigAndGates(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ResourceLocation forecast = StormlightArchive.id("test_forecast");
+        ResourceLocation open = StormlightArchive.id("test_open_layer");
+        java.util.UUID who = player.getUUID();
+        com.porcupinestudios.ringbearer.api.map.MapAccess.gate(forecast);
+        com.porcupinestudios.ringbearer.api.map.MapAccess.rule((p, layer) -> layer.equals(forecast)
+                ? java.util.Optional.of(!p.getUUID().equals(who)) : java.util.Optional.empty());
+        com.porcupinestudios.ringbearer.api.map.MapRules rules = com.porcupinestudios.ringbearer.api.map.MapRules.of(player);
+        helper.assertTrue(rules.fog() == com.porcupinestudios.ringbearer.api.ApiConfig.MAP_FOG.get(), "fog " + rules.fog());
+        helper.assertTrue(rules.seeAll() == (player.hasPermissions(2)
+                && com.porcupinestudios.ringbearer.api.ApiConfig.MAP_OP_FULL.get()), "see all " + rules.seeAll());
+        helper.assertFalse(rules.shows(forecast), "the gated layer is hidden from this player");
+        helper.assertTrue(rules.shows(open), "a layer nobody gates shows");
+        helper.assertTrue(rules.shows(com.porcupinestudios.ringbearer.api.map.MapAccess.MAP), "the map itself shows");
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        com.porcupinestudios.ringbearer.api.map.MapRules.CODEC.encode(buf, rules);
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.map.MapRules.CODEC.decode(buf).equals(rules),
+                "rules survive the trip to the client");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void mapDataTravelsAndTeleportNeedsRoshar(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();

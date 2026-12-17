@@ -3117,18 +3117,9 @@ write(os.path.join(ASSETS, "map", "labels.json"), {
                "rim": "ffb4a07c"},
     "zoom": {"min": -3, "max": 4, "start": -1, "pan_pixels_per_tick": 12, "zoom_millis": 300}})
 lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
-             "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
              "screen.stormlight_archive.map.roshar": "Roshar",
              "screen.stormlight_archive.map.shadesmar": "Shadesmar",
-             "screen.stormlight_archive.map.coords": "x: %s, z: %s",
-             "screen.stormlight_archive.map.tp": "Press '%s' to /tp",
-             "screen.stormlight_archive.map.elsewhere": "You are not on Roshar",
-             "screen.stormlight_archive.map.widget.zoom_in": "Zoom in",
-             "screen.stormlight_archive.map.widget.zoom_out": "Zoom out",
-             "screen.stormlight_archive.map.widget.fullscreen": "Fullscreen",
-             "screen.stormlight_archive.map.widget.labels": "Toggle labels",
-             "screen.stormlight_archive.map.widget.plains": "Toggle the Shattered Plains' chasms",
-             "screen.stormlight_archive.map.widget.realm": "Show the other realm",
+             "map.stormlight_archive.layer.plains": "Shattered Plains",
              "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})
 
 # ------------------------------------------------------------------ creatures (tools/chull.py: rig, skin, sounds)
