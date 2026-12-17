@@ -104,32 +104,6 @@
       "hospital": {
         "Name": "minecraft:white_terracotta"
       },
-      "daub": [
-        {
-          "Name": "minecraft:red_terracotta"
-        },
-        {
-          "Name": "minecraft:red_terracotta"
-        },
-        {
-          "Name": "minecraft:red_terracotta"
-        },
-        {
-          "Name": "minecraft:orange_terracotta"
-        },
-        {
-          "Name": "minecraft:orange_terracotta"
-        },
-        {
-          "Name": "minecraft:orange_terracotta"
-        },
-        {
-          "Name": "minecraft:blue_terracotta"
-        },
-        {
-          "Name": "minecraft:yellow_terracotta"
-        }
-      ],
       "garden": [
         {
           "Name": "stormlight_archive:shalebark_fan_rose"
@@ -227,6 +201,86 @@
             "waterlogged": "false"
           }
         }
+      ],
+      "cornice": {
+        "Name": "minecraft:stone_brick_stairs",
+        "Properties": {
+          "facing": "north",
+          "half": "top",
+          "shape": "straight",
+          "waterlogged": "false"
+        }
+      },
+      "cornice_corner": {
+        "Name": "minecraft:stone_brick_slab",
+        "Properties": {
+          "type": "top",
+          "waterlogged": "false"
+        }
+      },
+      "sill": {
+        "Name": "minecraft:spruce_slab",
+        "Properties": {
+          "type": "top",
+          "waterlogged": "false"
+        }
+      },
+      "awning": [
+        {
+          "Name": "minecraft:white_wool"
+        },
+        {
+          "Name": "minecraft:light_gray_wool"
+        },
+        {
+          "Name": "minecraft:red_wool"
+        },
+        {
+          "Name": "minecraft:yellow_wool"
+        }
+      ],
+      "shades": [
+        [
+          {
+            "Name": "minecraft:red_terracotta"
+          },
+          {
+            "Name": "minecraft:pink_terracotta"
+          },
+          {
+            "Name": "minecraft:brown_terracotta"
+          }
+        ],
+        [
+          {
+            "Name": "minecraft:orange_terracotta"
+          },
+          {
+            "Name": "minecraft:terracotta"
+          }
+        ],
+        [
+          {
+            "Name": "minecraft:light_blue_terracotta"
+          },
+          {
+            "Name": "minecraft:cyan_terracotta"
+          }
+        ],
+        [
+          {
+            "Name": "minecraft:yellow_terracotta"
+          },
+          {
+            "Name": "minecraft:white_terracotta"
+          }
+        ]
+      ],
+      "shade_weights": [
+        40,
+        35,
+        12,
+        13
       ]
     }
   }
