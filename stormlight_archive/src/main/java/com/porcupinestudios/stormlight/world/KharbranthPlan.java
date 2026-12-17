@@ -447,11 +447,26 @@ public final class KharbranthPlan {
         double h = 8 + city(l, u) + Math.min(dc, 30) * 1.6 + Math.max(0, u) * 0.12
                 + 4 * Math.sin(u * 0.13 + v * 0.07) + 3 * Math.sin(v * 0.21 - u * 0.05)
                 + 6 * Math.sin(u * 0.041 - v * 0.057) * Math.sin(v * 0.033 + u * 0.019) + 2.5 * (hash(u >> 2, v >> 2, 41) - 0.5);
+        // ridgelines running down the slopes (ridged noise round the massif, wavering), standing 15-25 over the mean
+        double r = Math.hypot(cu, cv);
+        double rn = 1 - Math.abs(Math.sin(th * 5 + 1.3 * Math.sin(r * 9 + th * 2)));
+        double ridgeline = (15 + 10 * hash((int) Math.floor(th * 5 / Math.PI + 10), 0, 43)) * rn * rn * rn - 5;
+        // two or three gullies down the outer slopes, never toward the harbour
+        double gully = 0;
+        int ng = 2 + (hash(l.x(), l.z(), 44) < 0.5 ? 1 : 0);
+        for (int g = 0; g < ng; g++) {
+            double ga = -Math.PI * 0.55 + (g + 0.3 + 0.4 * hash(g, l.x(), 45)) * (Math.PI * 1.1 / ng);   // round the back
+            double d = Math.abs(Math.atan2(Math.sin(th - ga), Math.cos(th - ga)));
+            if (d < 0.12) {
+                gully = Math.max(gully, 12 * (1 - d / 0.12) * (1 - d / 0.12) * Math.sin(Math.PI * Math.min(1, e / 0.8)));
+            }
+        }
         // rounded off on every side: foothills that swell into the massif over its outer half, not a cut edge
         double t = Math.min(1, e / 0.5);
         double envelope = t * t * (3 - 2 * t);
         double ridge = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(u * 0.045 + 0.8) * Math.cos(v * 0.06 - 0.3));
-        h = Math.min(h, l.peak() * ridge) * envelope + 3 * envelope * Math.sin(u * 0.19 - v * 0.11);
+        h = Math.min(h, l.peak() * ridge) + ridgeline * Math.min(1, dc / 12.0) - gully;
+        h = h * envelope + 3 * envelope * Math.sin(u * 0.19 - v * 0.11);
         return Math.max(0, (int) Math.round(h));
     }
 

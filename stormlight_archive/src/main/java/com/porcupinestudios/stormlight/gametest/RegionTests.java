@@ -1318,7 +1318,11 @@ public final class RegionTests {
                 java.util.List.of(1, 1), Blocks.CHAIN.defaultBlockState(), Blocks.IRON_DOOR.defaultBlockState());
         var terrace = new com.porcupinestudios.stormlight.world.KharbranthFeature.Terrace(Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
                 Blocks.TUFF_BRICKS.defaultBlockState(), 0.3f, Blocks.CALCITE.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(), 5, 7);
-        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace);
+        var rock = new com.porcupinestudios.stormlight.world.KharbranthFeature.Rock(java.util.List.of(Blocks.STONE.defaultBlockState()), 0.25f,
+                java.util.List.of(Blocks.TUFF.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState()), 25, 0.15f,
+                java.util.List.of(Blocks.CALCITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState()), 60, 0.1f,
+                Blocks.GRAVEL.defaultBlockState(), 60, 2);
+        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace, rock);
         var feature = new com.porcupinestudios.stormlight.world.KharbranthFeature();
         for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
             for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {

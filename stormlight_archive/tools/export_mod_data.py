@@ -1354,7 +1354,7 @@ F.update({
     # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
     # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
     "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
-        "layout": {"x": KHARBRANTH[0], "z": KHARBRANTH[1], "crack_width": 70, "crack_length": 150, "tier_run": 11, "step": 4, "peak": 105,
+        "layout": {"x": KHARBRANTH[0], "z": KHARBRANTH[1], "crack_width": 70, "crack_length": 150, "tier_run": 11, "step": 4, "peak": 95,
                    "shelf_min": 12, "shelf_max": 30, "shelf_rise": 2, "rough": 2,
                    "alley_min": 18, "alley_max": 26, "road_lamp": 12,
                    "harbour": {"wharf": [10, 16], "store_deep": [6, 8], "store_long": [8, 14], "crane": [25, 35], "steps": [20, 30],
@@ -1364,6 +1364,12 @@ F.update({
                     "cap": state("minecraft:polished_andesite"),
                     "buttress_top": state("minecraft:deepslate_brick_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
                     "buttress_min": 5, "buttress_max": 7},
+        # the mountain by height: andesite (the palette's rock) ~55%, stone ~25%, tuff and deepslate low, calcite and
+        # diorite streaks high; gravel scree round the foot; snow only on gentle tops over base + 60
+        "rock": {"second": [state("minecraft:stone")], "second_share": 0.3,
+                 "low": [state("minecraft:tuff"), state("minecraft:deepslate", {"axis": "y"})], "low_top": 30, "low_share": 0.15,
+                 "high": [state("minecraft:calcite"), state("minecraft:diorite")], "high_from": 55, "high_share": 0.12,
+                 "scree": state("minecraft:gravel"), "snow_line": 60, "snow_slope": 2},
         "palette": {"rock": state("minecraft:andesite"), "band": state("minecraft:tuff"), "snow": state("minecraft:snow_block"),
                     "trim": state("minecraft:stone_bricks"), "floor": state("minecraft:polished_andesite"),
                     "street": state("minecraft:smooth_stone"),

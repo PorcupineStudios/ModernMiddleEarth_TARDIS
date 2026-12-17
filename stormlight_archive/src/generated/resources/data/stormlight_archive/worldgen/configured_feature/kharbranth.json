@@ -8,7 +8,7 @@
       "crack_length": 150,
       "tier_run": 11,
       "step": 4,
-      "peak": 105,
+      "peak": 95,
       "shelf_min": 12,
       "shelf_max": 30,
       "shelf_rise": 2,
@@ -87,6 +87,42 @@
       },
       "buttress_min": 5,
       "buttress_max": 7
+    },
+    "rock": {
+      "second": [
+        {
+          "Name": "minecraft:stone"
+        }
+      ],
+      "second_share": 0.3,
+      "low": [
+        {
+          "Name": "minecraft:tuff"
+        },
+        {
+          "Name": "minecraft:deepslate",
+          "Properties": {
+            "axis": "y"
+          }
+        }
+      ],
+      "low_top": 30,
+      "low_share": 0.15,
+      "high": [
+        {
+          "Name": "minecraft:calcite"
+        },
+        {
+          "Name": "minecraft:diorite"
+        }
+      ],
+      "high_from": 55,
+      "high_share": 0.12,
+      "scree": {
+        "Name": "minecraft:gravel"
+      },
+      "snow_line": 60,
+      "snow_slope": 2
     },
     "palette": {
       "rock": {

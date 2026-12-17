@@ -125,12 +125,33 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 Codec.intRange(2, 40).fieldOf("buttress_max").forGetter(Terrace::buttressMax)).apply(i, Terrace::new));
     }
 
-    public record Config(Layout layout, Palette palette, Detail detail, Terrace terrace) implements FeatureConfiguration {
+    /** The mountain's rock: {@code rock} (the palette's) with {@code second} mixed in ({@code second_share}); low down
+     *  (under {@code low_top} over the base) patches of {@code low} ({@code low_share} at the foot, fading up); high
+     *  up (over {@code high_from}) streaks of {@code high} ({@code high_share}); {@code scree} in patches round the
+     *  foot; snow on tops over {@code snow_line} no steeper than {@code snow_slope}. */
+    public record Rock(List<BlockState> second, float secondShare, List<BlockState> low, int lowTop, float lowShare,
+                       List<BlockState> high, int highFrom, float highShare, BlockState scree, int snowLine, int snowSlope) {
+        public static final Codec<Rock> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.listOf().fieldOf("second").forGetter(Rock::second),
+                Codec.floatRange(0, 1).fieldOf("second_share").forGetter(Rock::secondShare),
+                BlockState.CODEC.listOf().fieldOf("low").forGetter(Rock::low),
+                Codec.intRange(0, 200).fieldOf("low_top").forGetter(Rock::lowTop),
+                Codec.floatRange(0, 1).fieldOf("low_share").forGetter(Rock::lowShare),
+                BlockState.CODEC.listOf().fieldOf("high").forGetter(Rock::high),
+                Codec.intRange(0, 300).fieldOf("high_from").forGetter(Rock::highFrom),
+                Codec.floatRange(0, 1).fieldOf("high_share").forGetter(Rock::highShare),
+                BlockState.CODEC.fieldOf("scree").forGetter(Rock::scree),
+                Codec.intRange(0, 300).fieldOf("snow_line").forGetter(Rock::snowLine),
+                Codec.intRange(0, 20).fieldOf("snow_slope").forGetter(Rock::snowSlope)).apply(i, Rock::new));
+    }
+
+    public record Config(Layout layout, Palette palette, Detail detail, Terrace terrace, Rock rock) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Layout.CODEC.fieldOf("layout").forGetter(Config::layout),
                 Palette.CODEC.fieldOf("palette").forGetter(Config::palette),
                 Detail.CODEC.fieldOf("detail").forGetter(Config::detail),
-                Terrace.CODEC.fieldOf("terrace").forGetter(Config::terrace)).apply(i, Config::new));
+                Terrace.CODEC.fieldOf("terrace").forGetter(Config::terrace),
+                Rock.CODEC.fieldOf("rock").forGetter(Config::rock)).apply(i, Config::new));
     }
 
     public KharbranthFeature() {
@@ -143,6 +164,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         Layout l = ctx.config().layout();
         Palette c = ctx.config().palette();
         Terrace tr = ctx.config().terrace();
+        Rock rk = ctx.config().rock();
         Frame f = frame(l);
         int x0 = (ctx.origin().getX() >> 4) << 4, z0 = (ctx.origin().getZ() >> 4) << 4;
         int reach = (int) (l.length() * 1.6 + l.width() + 60);
@@ -174,7 +196,10 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         if (water && u < 0) {
                             continue;
                         }
-                        int h = base + mountain(l, u, v);
+                        int mh = mountain(l, u, v), h = base + mh;
+                        int steep = Math.max(Math.max(Math.abs(mountain(l, u + 1, v) - mh), Math.abs(mountain(l, u - 1, v) - mh)),
+                                Math.max(Math.abs(mountain(l, u, v + 1) - mh), Math.abs(mountain(l, u, v - 1) - mh)));
+                        boolean snow = mh > rk.snowLine() && steep <= rk.snowSlope();
                         // the crack's walls notched in ledges, up to rough + 1 deep, above the city's ground
                         double into = u >= 0 && u <= l.length() ? Math.abs(v) - halfWidth(l, u, v) : 99;
                         int sideSalt = v < 0 ? 0 : 1;
@@ -182,7 +207,10 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                             boolean notch = into <= l.rough() + 1 && y > base + city(l, u) + 4 && y < h - 3
                                     && hash(Math.floorDiv(y, 3), Math.floorDiv(u, 4), 77 + sideSalt) < 0.22
                                     && into <= 1 + 2 * hash(Math.floorDiv(y, 3), Math.floorDiv(u, 4), 79);
-                            level.setBlock(m.set(x, y, z), notch ? Blocks.AIR.defaultBlockState() : rockAt(c, x, y, z, base, h), 2);
+                            level.setBlock(m.set(x, y, z), notch ? Blocks.AIR.defaultBlockState() : rockAt(c, rk, x, y, z, base, h, snow), 2);
+                        }
+                        if (mh <= 5 && hash(Math.floorDiv(u, 5), Math.floorDiv(v, 5), 46) < 0.35 && hash(x, z, 47) < 0.8) {
+                            level.setBlock(m.set(x, h - 1, z), rk.scree(), 2);        // scree round the foot
                         }
                         any = true;
                     }
@@ -228,7 +256,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         int tt = top(l, u, v), t = base + tt;
                         fill(level, m, x, z, floor, t, c.rock());
                         clear(level, m, x, z, t, Math.max(ground, t) + CLEAR + 40);
-                        overhang(level, m, c, l, x, z, u, v, t, base);
+                        overhang(level, m, c, rk, l, x, z, u, v, t, base);
                         int low = Math.min(Math.min(top(l, u + 1, v), top(l, u - 1, v)), Math.min(top(l, u, v + 1), top(l, u, v - 1)));
                         if (low < tt) {                                          // a retaining wall's face, capped
                             for (int y = base + low - 1; y < t - 1; y++) {
@@ -272,7 +300,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         }
                     }
                     case CONCLAVE -> {
-                        conclaveColumn(level, m, c, ctx.config().detail(), tr, f, l, x, z, u, v, floor, base);
+                        conclaveColumn(level, m, c, ctx.config().detail(), tr, rk, f, l, x, z, u, v, floor, base);
                         any = true;
                     }
                     default -> {
@@ -312,8 +340,8 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     /** The crack's walls lean in over the city here and there, high up: up to {@code rough} blocks of overhang, never
      *  lower than 16 over the street. */
-    private static void overhang(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Layout l, int x, int z, int u, int v,
-                                 int t, int base) {
+    private static void overhang(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Rock rk, Layout l, int x, int z, int u,
+                                 int v, int t, int base) {
         if (l.rough() <= 0 || u < 0 || u > l.length()) {
             return;
         }
@@ -326,17 +354,33 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         for (int y = t + 16; y < mh - 2; y++) {
             double bulge = l.rough() * (0.5 + 0.5 * Math.sin(y * 0.7 + u * 0.9 + side)) * Math.min(1, (y - t - 16) / 6.0);
             if (gap < bulge) {
-                level.setBlock(m.set(x, y, z), rockAt(c, x, y, z, base, mh), 2);
+                level.setBlock(m.set(x, y, z), rockAt(c, rk, x, y, z, base, mh, false), 2);
             }
         }
     }
 
-    private static BlockState rockAt(Palette c, int x, int y, int z, int base, int h) {
-        if (y == h - 1 && h - base > 60) {
+    /** The mountain's rock at y in a column h high: snow on top where it may lie, a strata band every nine; darker
+     *  patches low down, pale streaks high up, the second rock mixed through, in blocky lumps rather than speckle. */
+    private static BlockState rockAt(Palette c, Rock rk, int x, int y, int z, int base, int h, boolean snow) {
+        if (y == h - 1 && snow) {
             return c.snow();
         }
-        int band = Math.floorMod(y - base + (int) Math.round(2 * Math.sin(x * 0.05 + z * 0.03)), 9);
-        return band == 0 ? c.band() : c.rock();
+        int dy = y - base;
+        int band = Math.floorMod(dy + (int) Math.round(2 * Math.sin(x * 0.05 + z * 0.03)), 9);
+        if (band == 0) {
+            return c.band();
+        }
+        double n = hash(Math.floorDiv(x, 3) + Math.floorDiv(y, 2) * 7919, Math.floorDiv(z, 3), 110);
+        if (dy < rk.lowTop() && !rk.low().isEmpty() && n < rk.lowShare() * 2 * (1 - dy / (double) rk.lowTop())) {
+            return rk.low().get((int) (hash(x, y, 111) * rk.low().size()));
+        }
+        if (dy > rk.highFrom() && !rk.high().isEmpty() && hash(y, Math.floorDiv(x + z, 4), 112) < rk.highShare()) {
+            return rk.high().get((int) (hash(z, y, 113) * rk.high().size()));
+        }
+        if (!rk.second().isEmpty() && hash(Math.floorDiv(x, 4) + Math.floorDiv(y, 3) * 131, Math.floorDiv(z, 4), 114) < rk.secondShare()) {
+            return rk.second().get((int) (hash(x, z, 115) * rk.second().size()));
+        }
+        return c.rock();
     }
 
     private static void fill(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int z, int from, int to, BlockState s) {
@@ -626,8 +670,8 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
      *  side walls and lamps hanging from its ceiling. Under the hall the Palanaeum, a walled pit entered by a steel
      *  door: a walkway sloping down round its four walls, shelves along its back and a rail at its lip, a lift's chain
      *  down the middle. */
-    private static void conclaveColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Terrace tr, Frame f,
-                                       Layout l, int x, int z, int u, int v, int seabed, int base) {
+    private static void conclaveColumn(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Detail dt, Terrace tr, Rock rk,
+                                       Frame f, Layout l, int x, int z, int u, int v, int seabed, int base) {
         int du = u - front(l), tc = base + hallFloor(l), av = Math.abs(v);
         if (du < 0) {
             forecourtColumn(level, m, c, tr, x, z, du, av, seabed, tc);
@@ -638,7 +682,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         int rockTop = mtn > 0 ? base + mtn : tc + HALL_H + 1;
         int roof = Math.max(rockTop, tc + HALL_H + 1);
         for (int y = Math.min(seabed, tc - 1) - 1; y < roof; y++) {              // solid first, then carve
-            level.setBlock(m.set(x, y, z), mtn > 0 ? rockAt(c, x, y, z, base, roof) : c.trim(), 2);
+            level.setBlock(m.set(x, y, z), mtn > 0 ? rockAt(c, rk, x, y, z, base, roof, false) : c.trim(), 2);
         }
         if (av > HALL_HALF) {                                                    // the Veil's balconies, cut into the walls
             for (int row : BALCONIES) {
