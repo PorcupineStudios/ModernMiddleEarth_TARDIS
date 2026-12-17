@@ -78,6 +78,14 @@ public interface MapAtlas {
         return Optional.empty();
     }
 
+    /**
+     * This dimension as a planet, shown as a globe when zoomed out past the flat map. By default what a mod said with
+     * {@link MapSystems#globe} (the TARDIS mod for its planets), else none.
+     */
+    default Optional<MapGlobe> globe() {
+        return MapSystems.globeOf(dimension());
+    }
+
     /** Whether this player may teleport by the map here; {@link #teleport} does it. */
     default boolean canTeleport() {
         return false;

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.porcupinestudios.ringbearer.api.client.map.InkMapScreen;
 import com.porcupinestudios.ringbearer.api.client.map.MapAtlas;
+import com.porcupinestudios.ringbearer.api.client.map.MapGlobe;
 import com.porcupinestudios.ringbearer.api.client.map.MapAtlases;
 import com.porcupinestudios.ringbearer.api.client.map.MapContext;
 import com.porcupinestudios.ringbearer.api.client.map.MapLabel;
@@ -166,6 +167,16 @@ public final class RosharAtlas {
         @Override
         public boolean wrapX() {
             return true;
+        }
+
+        /** Roshar's painted map is the whole planet (equirectangular, pole to pole), so it wraps round a globe. */
+        @Override
+        public Optional<MapGlobe> globe() {
+            if (shadesmar()) {
+                return MapAtlas.super.globe();
+            }
+            return Optional.of(new MapGlobe(blockX(0), blockZ(0), width() * blocksPerUnit(), height() * blocksPerUnit(),
+                    texture()));
         }
 
         @Override

@@ -1,17 +1,55 @@
 {
   "_comment": "The base ink-on-parchment look every other style inherits from (\"parent\": \"ringbearer_api:ink\"). Every field is optional; see api/docs/ink-map.md.",
-  "paper": { "color": "#e5d4ac", "blend": 0.18, "grain": 0.035 },
-  "ink": { "line": "#3a2618", "outline_step": 2, "outline": 0.75, "grid": 0.06, "fog": "#000000" },
+  "paper": {
+    "color": "#e5d4ac",
+    "blend": 0.18,
+    "grain": 0.035
+  },
+  "ink": {
+    "line": "#3a2618",
+    "outline_step": 2,
+    "outline": 0.75,
+    "grid": 0.06,
+    "fog": "#000000"
+  },
   "shading": {
-    "light_base": 0.62, "light_3d": 0.45,
-    "slope_min": 0.2, "slope_max": 1.7,
-    "primary_down": 0.65, "primary_up": 1.2, "secondary_down": 0.95, "secondary_up": 1.05,
-    "height_depth": 0.012, "depth_reference": 63, "depth_min": 0.88, "depth_max": 1.1,
+    "light_base": 0.62,
+    "light_3d": 0.45,
+    "slope_min": 0.2,
+    "slope_max": 1.7,
+    "primary_down": 0.65,
+    "primary_up": 1.2,
+    "secondary_down": 0.95,
+    "secondary_up": 1.05,
+    "height_depth": 0.012,
+    "depth_reference": 63,
+    "depth_min": 0.88,
+    "depth_max": 1.1,
     "occlusion": 0.32
   },
-  "shadow": { "azimuth": 315, "elevation": 36, "strength": 0.32, "reach": 32 },
-  "water": { "tint": "#5e7e92", "alpha": 0.62, "darken": 0.035, "max_darken": 0.45 },
-  "detail": { "fade_from": -6, "fade_to": -4 },
+  "shadow": {
+    "azimuth": 315,
+    "elevation": 36,
+    "strength": 0.32,
+    "reach": 32
+  },
+  "water": {
+    "tint": "#5e7e92",
+    "alpha": 0.62,
+    "darken": 0.035,
+    "max_darken": 0.45
+  },
+  "detail": {
+    "fade_from": -6,
+    "fade_to": -4
+  },
+  "space": {
+    "sky": "#d8c59a",
+    "orbit": "#5a4030",
+    "ambient": 0.35,
+    "graticule": 0.18,
+    "min_body": 5
+  },
   "washes": {},
   "concepts": {
     "waypoint": "ringbearer_api:pin",
@@ -20,7 +58,11 @@
     "place": "ringbearer_api:dot"
   },
   "markings": {
-    "ringbearer_api:pin": { "size": 1 },
-    "ringbearer_api:cross": { "size": 1 }
+    "ringbearer_api:pin": {
+      "size": 1
+    },
+    "ringbearer_api:cross": {
+      "size": 1
+    }
   }
 }

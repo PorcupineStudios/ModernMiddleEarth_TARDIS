@@ -159,7 +159,7 @@ class InkMapTest {
         InkStyle d = InkStyle.DEFAULT;
         return new InkStyle(new InkStyle.Paper(d.paper().color(), d.paper().blend(), 0),
                 new InkStyle.Ink(d.ink().line(), d.ink().outlineStep(), d.ink().outline(), 0, d.ink().fog()),
-                d.shading(), d.shadow(), d.water(), d.detail(), d.washes(), d.concepts(), d.markings());
+                d.shading(), d.shadow(), d.water(), d.detail(), d.space(), d.washes(), d.concepts(), d.markings());
     }
 
     @Test

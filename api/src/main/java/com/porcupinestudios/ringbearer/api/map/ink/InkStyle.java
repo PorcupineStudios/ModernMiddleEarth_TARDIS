@@ -19,13 +19,14 @@ import net.minecraft.util.ExtraCodecs;
  * @param shadow   cast shadows from a low sun
  * @param water    water tint and how fast it darkens with depth
  * @param detail   at which zooms the block-by-block tiles fade in over a painted map
+ * @param space    globes and star systems: the sheet behind them, orbit lines, how globes are lit
  * @param washes   colour washes over the block colours, keyed by biome id ({@code "minecraft:plains"}) or biome tag
  *                 ({@code "#minecraft:is_forest"}): {@code "#rrggbb"} or {@code "#rrggbb@0.4"} (strength)
  * @param concepts which ink marking draws each concept ({@code "waypoint": "ringbearer_api:pin"})
  * @param markings each marking's settings in this style, free-form JSON the marking reads
  */
 public record InkStyle(Paper paper, Ink ink, Shading shading, Shadow shadow, Water water, Detail detail,
-        Map<String, String> washes,
+        Space space, Map<String, String> washes,
         Map<String, String> concepts, Map<String, JsonElement> markings) {
 
     public static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(InkStyle::parseColor,
@@ -164,8 +165,26 @@ public record InkStyle(Paper paper, Ink ink, Shading shading, Shadow shadow, Wat
         }
     }
 
+    /**
+     * @param sky        behind a globe or a star system
+     * @param orbit      orbit lines' colour
+     * @param ambient    a globe's light on its night side (0-1)
+     * @param graticule  how strong the lines of longitude and latitude are on a globe (0 none)
+     * @param minBody    smallest a body is drawn in a system, screen pixels
+     */
+    public record Space(int sky, int orbit, float ambient, float graticule, float minBody) {
+        public static final Space DEFAULT = new Space(0xFFD8C59A, 0xFF5A4030, 0.35f, 0.18f, 5);
+        public static final Codec<Space> CODEC = RecordCodecBuilder.create(i -> i.group(
+                COLOR.optionalFieldOf("sky", DEFAULT.sky).forGetter(Space::sky),
+                COLOR.optionalFieldOf("orbit", DEFAULT.orbit).forGetter(Space::orbit),
+                Codec.floatRange(0, 1).optionalFieldOf("ambient", DEFAULT.ambient).forGetter(Space::ambient),
+                Codec.floatRange(0, 1).optionalFieldOf("graticule", DEFAULT.graticule).forGetter(Space::graticule),
+                Codec.floatRange(1, 64).optionalFieldOf("min_body", DEFAULT.minBody).forGetter(Space::minBody))
+                .apply(i, Space::new));
+    }
+
     public static final InkStyle DEFAULT = new InkStyle(Paper.DEFAULT, Ink.DEFAULT, Shading.DEFAULT, Shadow.DEFAULT,
-            Water.DEFAULT, Detail.DEFAULT, Map.of(), Map.of(), Map.of());
+            Water.DEFAULT, Detail.DEFAULT, Space.DEFAULT, Map.of(), Map.of(), Map.of());
 
     public static final Codec<InkStyle> CODEC = RecordCodecBuilder.create(i -> i.group(
             Paper.CODEC.optionalFieldOf("paper", Paper.DEFAULT).forGetter(InkStyle::paper),
@@ -174,6 +193,7 @@ public record InkStyle(Paper paper, Ink ink, Shading shading, Shadow shadow, Wat
             Shadow.CODEC.optionalFieldOf("shadow", Shadow.DEFAULT).forGetter(InkStyle::shadow),
             Water.CODEC.optionalFieldOf("water", Water.DEFAULT).forGetter(InkStyle::water),
             Detail.CODEC.optionalFieldOf("detail", Detail.DEFAULT).forGetter(InkStyle::detail),
+            Space.CODEC.optionalFieldOf("space", Space.DEFAULT).forGetter(InkStyle::space),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("washes", Map.of()).forGetter(InkStyle::washes),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("concepts", Map.of()).forGetter(InkStyle::concepts),
             Codec.unboundedMap(Codec.STRING, ExtraCodecs.JSON).optionalFieldOf("markings", Map.of()).forGetter(InkStyle::markings))

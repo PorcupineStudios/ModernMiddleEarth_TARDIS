@@ -42,7 +42,10 @@ public final class MapClient {
 
     public static void register(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, MapClientConfig.SPEC, "ringbearer_api-map-client.toml");
-        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(MapStyles.INSTANCE));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> {
+            e.registerReloadListener(MapStyles.INSTANCE);
+            e.registerReloadListener(MapSystems.INSTANCE);
+        });
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(TELEPORT_KEY));
         MapKeyNet.rulesHandler = r -> rules = r;
         MapKeyNet.openInkHandler = InkMapScreen::openHere;

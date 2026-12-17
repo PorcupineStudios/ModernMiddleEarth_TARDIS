@@ -3118,6 +3118,7 @@ write(os.path.join(ASSETS, "map", "labels.json"), {
     "zoom": {"min": -3, "max": 4, "start": -1, "pan_pixels_per_tick": 12, "zoom_millis": 300}})
 lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
              "screen.stormlight_archive.map.roshar": "Roshar",
+             "map.stormlight_archive.system.rosharan": "The Rosharan system",
              "screen.stormlight_archive.map.shadesmar": "Shadesmar",
              "map.stormlight_archive.layer.plains": "Shattered Plains",
              "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})

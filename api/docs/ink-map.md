@@ -83,9 +83,48 @@ world's own (`MapAtlas.style()`), else `ringbearer_api:ink`.
   server sends `OpenInkMap`. A mod can open the ink map itself with `InkMapScreen.open(dimension)` (Roshar does, after
   its server packet).
 
+## Globes and star systems
+
+Zoom out past a dimension's widest flat map and, if the dimension is a planet, it turns into a **globe** you can drag
+round; zoom out again (or press the ▲ button) and you get its **star system** drawn as an orrery: the star, dotted
+orbits, each body a small lit globe with its name. Click a body that is a dimension to open its globe, then zoom in to
+its map. A space dimension that is a system (the TARDIS mod's) opens straight on the orrery.
+
+- **A planet**: either override `MapAtlas.globe()` (Roshar: its painted map is the whole planet, pole to pole) or call
+  `MapSystems.globe(dimension, () -> new MapGlobe(minX, minZ, width, height, Optional.of(texture)))` from client code.
+  `MapGlobe` is the surface rectangle that goes once round (x is longitude, z runs north pole to south pole) and an
+  equirectangular picture; without one the globe wears the dimension's painted map, else plain paper.
+- **A system from code**: `MapSystems.register(new MapSystem(id, name, Optional.of(spaceDim), stars, bodies))`;
+  `unregister` it on logout. The TARDIS mod does this for every system the server sends (`tardis/.../client/InkMapSpace`),
+  and registers each planet's globe with the same biome picture its sky draws.
+- **A system as data** (a mod with planets but no code for them, e.g. a Star Wars or Star Trek mod): a client resource
+  `assets/<ns>/map_systems/<name>.json`:
+
+```json
+{
+  "name": "map.mymod.system.tatoo",          // lang key or plain text
+  "space": "mymod:tatoo_space",              // optional: the dimension that IS the system
+  "stars": [{"name": "Tatoo I", "x": -300, "radius": 500, "color": "#ffe0a0"},
+            {"name": "Tatoo II", "x": 400, "radius": 380, "color": "#ffb070"}],
+  "bodies": [
+    {"id": "tatooine", "dimension": "mymod:tatooine", "x": 9000, "radius": 300, "orbit_days": 304, "phase": 40},
+    {"id": "ghomrassen", "name": "Ghomrassen", "around": "tatooine", "x": 900, "radius": 60, "orbit_days": 7},
+    {"id": "ohann", "name": "Ohann", "x": 14000, "radius": 500, "color": "#b0a080", "texture": "mymod:textures/map/ohann.png"}
+  ]
+}
+```
+
+  Positions are in the system's own units (the screen fits the whole system); `around` makes a moon (its `x`/`z` from
+  its planet); `orbit_days` turns a body round its parent as the world's days pass (0 keeps it still) and `phase` (degrees) is how far round it starts. A body without a
+  `texture` wears its dimension's globe picture, else its `color`. Roshar ships one:
+  `stormlight_archive/.../assets/stormlight_archive/map_systems/rosharan_system.json`.
+- **The look** comes from the style's `"space"` block: `sky` (the paper behind space), `orbit` (orbit ink), `ambient`
+  (how bright night sides stay), `graticule` (strength of the latitude and longitude lines) and `min_body` (the
+  smallest a body is drawn, in GUI pixels).
+
 ## Using it
 
-Drag or WASD to move, scroll to zoom (at the cursor), right-click to add a waypoint (type a name, Enter) or to remove
+Drag or WASD to move (or turn the globe), scroll to zoom (at the cursor; past the widest flat zoom to the globe and the star system), right-click to add a waypoint (type a name, Enter) or to remove
 the waypoint or death point under the cursor, the gear button (or O) opens the map's options (JourneyMap-style
 categories that open and close, each with Reset: layers on and off, style, the map screen, how fast the map fills in,
 and what the server allows; kept in `ringbearer_api-map-client.toml`), T (rebindable) teleports to

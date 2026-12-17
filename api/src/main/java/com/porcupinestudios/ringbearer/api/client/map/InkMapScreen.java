@@ -12,6 +12,7 @@ import com.porcupinestudios.ringbearer.api.map.MapRules;
 import com.porcupinestudios.ringbearer.api.map.ink.InkStyle;
 import com.porcupinestudios.ringbearer.api.map.ink.MapRegion;
 import com.porcupinestudios.ringbearer.api.map.ink.MapView;
+import com.porcupinestudios.ringbearer.api.map.ink.GlobeCamera;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -50,6 +51,13 @@ public class InkMapScreen extends Screen {
     private MapAtlas atlas;
     private MapView view;
     private boolean dragging;
+    /** What the map shows: the flat map, the dimension as a globe, or its star system. */
+    enum Mode { FLAT, GLOBE, SYSTEM }
+    private Mode mode = Mode.FLAT;
+    private GlobeCamera cam;
+    private double systemZoom = 1;
+    private double systemPanX;
+    private double systemPanY;
     private EditBox naming;
     private int namingX;
     private int namingZ;
@@ -91,6 +99,7 @@ public class InkMapScreen extends Screen {
         }
         shown = dimension;
         atlas = MapAtlases.of(dimension);
+        mode = Mode.FLAT;
         double[] last = LAST.get(dimension);
         view = new MapView(atlas.minZoom(), atlas.maxZoom(), last != null ? last[2] : atlas.startZoom());
         Minecraft mc = Minecraft.getInstance();
@@ -104,6 +113,9 @@ public class InkMapScreen extends Screen {
             view.centerX = atlas.blockX(atlas.width() / 2);
             view.centerZ = atlas.blockZ(atlas.height() / 2);
         }
+        if (MapSystems.of(dimension).flatMap(MapSystem::space).filter(dimension::equals).isPresent()) {
+            enterSystem();
+        }
         if (!first) {
             init();
         }
@@ -111,15 +123,23 @@ public class InkMapScreen extends Screen {
 
     @Override
     public Component getTitle() {
-        return atlas == null ? Component.empty() : atlas.title();
+        if (atlas == null) {
+            return Component.empty();
+        }
+        if (mode == Mode.SYSTEM) {
+            return MapSystems.of(shown).map(MapSystem::title).orElse(atlas.title());
+        }
+        Optional<MapSystem> sys = MapSystems.of(shown);
+        return sys.isPresent() ? sys.get().title().copy().append(" › ").append(atlas.title()) : atlas.title();
     }
 
     @Override
     protected void init() {
         layout();
         widgets.clear();
-        widgets.add(new Widget("zoom_in", 6, 6, "+", () -> view.zoomAt(1, view.midX(), view.midY())));
-        widgets.add(new Widget("zoom_out", 6, 20, "-", () -> view.zoomAt(-1, view.midX(), view.midY())));
+        widgets.add(new Widget("zoom_in", 6, 6, "+", () -> zoomBy(1, view.midX(), view.midY())));
+        widgets.add(new Widget("zoom_out", 6, 20, "-", () -> zoomBy(-1, view.midX(), view.midY())));
+        widgets.add(new Widget("up", 6, 34, "▲", this::up));
         widgets.add(new Widget("fullscreen", 20, 6, "□", () -> {
             fullscreen = !fullscreen;
             layout();
@@ -167,10 +187,16 @@ public class InkMapScreen extends Screen {
             }
         }
         g.enableScissor((int) view.left, (int) view.top, (int) view.right, (int) view.bottom);
-        drawBase(ctx);
-        for (MapLayer layer : MapLayers.all()) {
-            if (MapLayers.shown(layer) && ctx.rules().shows(layer.id()) && layer.appliesTo(ctx)) {
-                layer.draw(ctx);
+        if (mode == Mode.GLOBE) {
+            drawGlobe(ctx);
+        } else if (mode == Mode.SYSTEM) {
+            drawSystem(ctx);
+        } else {
+            drawBase(ctx);
+            for (MapLayer layer : MapLayers.all()) {
+                if (MapLayers.shown(layer) && ctx.rules().shows(layer.id()) && layer.appliesTo(ctx)) {
+                    layer.draw(ctx);
+                }
             }
         }
         g.disableScissor();
@@ -183,7 +209,11 @@ public class InkMapScreen extends Screen {
             g.renderTooltip(font, Component.translatableWithFallback("map.ringbearer_api.widget." + over.name(),
                     over.name()), mouseX, mouseY);
         } else if (view.inside(mouseX, mouseY) && naming == null && MapClientConfig.SHOW_CURSOR_INFO.get()) {
-            drawHover(ctx);
+            if (mode == Mode.FLAT) {
+                drawHover(ctx);
+            } else {
+                drawSpaceHover(ctx);
+            }
         }
         super.render(g, mouseX, mouseY, pt);
     }
@@ -343,6 +373,291 @@ public class InkMapScreen extends Screen {
     }
 
     /** Under the cursor: the biome, the block's coordinates, what layers have there, the teleport hint. */
+    // ------------------------------------------------------------------ globe and star system
+
+    /** The globe radius that fits the window. */
+    private double fitRadius() {
+        return 0.42 * Math.min(view.right - view.left, view.bottom - view.top);
+    }
+
+    /** Zooms the way the mode zooms: past the flat map's widest zoom to the globe, past the globe to the system. */
+    private void zoomBy(double by, double sx, double sy) {
+        if (mode == Mode.FLAT) {
+            if (by < 0 && view.zoom() <= view.minZoom + 1e-6 && atlas.globe().isPresent()) {
+                enterGlobe(view.centerX, view.centerZ, fitRadius() * 2.5);
+                return;
+            }
+            if (by < 0 && view.zoom() <= view.minZoom + 1e-6 && MapSystems.of(shown).isPresent()) {
+                enterSystem();
+                return;
+            }
+            view.zoomAt(by, sx, sy);
+        } else if (mode == Mode.GLOBE) {
+            double fit = fitRadius();
+            cam.radius *= Math.pow(2, by);
+            if (cam.radius > fit * 3) {
+                MapGlobe globe = atlas.globe().orElseThrow();
+                mode = Mode.FLAT;
+                view.zoom(view.minZoom);
+                view.centerX = globe.x(cam.lon);
+                view.centerZ = globe.z(cam.lat);
+            } else if (cam.radius < fit * 0.55) {
+                if (MapSystems.of(shown).isPresent()) {
+                    enterSystem();
+                } else {
+                    cam.radius = fit * 0.55;
+                }
+            }
+        } else {
+            double fit = systemFit();
+            double old = systemZoom();
+            systemZoom = Mth.clamp(systemZoom * Math.pow(2, by), fit * 0.5, fit * 256);
+            double k = systemZoom / old;
+            systemPanX = (systemPanX - (sx - view.midX())) * k + (sx - view.midX());
+            systemPanY = (systemPanY - (sy - view.midY())) * k + (sy - view.midY());
+        }
+    }
+
+    /** One level out: flat map to globe, globe to system. */
+    private void up() {
+        if (mode == Mode.FLAT && atlas.globe().isPresent()) {
+            enterGlobe(view.centerX, view.centerZ, fitRadius());
+        } else if (mode != Mode.SYSTEM && MapSystems.of(shown).isPresent()) {
+            enterSystem();
+        }
+    }
+
+    private void enterGlobe(double blockX, double blockZ, double radius) {
+        MapGlobe globe = atlas.globe().orElseThrow();
+        cam = new GlobeCamera(globe.lon(blockX), GlobeCamera.clampLat(globe.lat(blockZ)), radius);
+        mode = Mode.GLOBE;
+    }
+
+    private void enterSystem() {
+        mode = Mode.SYSTEM;
+        systemZoom = 0;
+        systemPanX = 0;
+        systemPanY = 0;
+    }
+
+    /** Opens a body of the system: its globe if it has one, else its map. */
+    private void enterBody(ResourceKey<Level> dimension) {
+        show(dimension, false);
+        Minecraft mc = Minecraft.getInstance();
+        boolean here = mc.player != null && mc.level != null && mc.level.dimension() == dimension;
+        if (atlas.globe().isPresent()) {
+            MapGlobe g = atlas.globe().get();
+            enterGlobe(here ? mc.player.getX() : g.x(0), here ? mc.player.getZ() : g.z(0), fitRadius());
+        }
+    }
+
+    private void panSpace(double dx, double dy) {
+        if (mode == Mode.GLOBE) {
+            cam.drag(dx, dy);
+        } else {
+            systemPanX += dx;
+            systemPanY += dy;
+        }
+    }
+
+    /** Pixels per system unit that fit the whole system in the window. */
+    private double systemFit() {
+        MapSystem sys = MapSystems.of(shown).orElse(null);
+        double extent = 1;
+        if (sys != null) {
+            for (MapSystem.Star s : sys.stars()) {
+                extent = Math.max(extent, Math.hypot(s.x(), s.z()) + s.radius());
+            }
+            for (MapSystem.Body b : sys.bodies()) {
+                double[] c = sys.orbitCenter(b, 0);
+                double[] p = sys.position(b, 0);
+                extent = Math.max(extent, Math.hypot(c[0], c[1]) + Math.hypot(p[0] - c[0], p[1] - c[1]) + b.radius());
+            }
+        }
+        return 0.45 * Math.min(view.right - view.left, view.bottom - view.top) / extent;
+    }
+
+    private static double day() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? 0 : mc.level.getDayTime() / 24000.0;
+    }
+
+    /** Pixels per system unit; 0 until the window is laid out means fit the system. */
+    private double systemZoom() {
+        if (systemZoom <= 0) {
+            systemZoom = systemFit();
+        }
+        return systemZoom;
+    }
+
+    private double sysX(double x) {
+        return view.midX() + systemPanX + x * systemZoom();
+    }
+
+    private double sysY(double z) {
+        return view.midY() + systemPanY + z * systemZoom();
+    }
+
+    /** The texture a globe wears: its own picture, else the dimension's painted map. */
+    private static ResourceLocation globeTexture(MapAtlas a, MapGlobe globe) {
+        return globe.texture().or(a::texture).orElse(null);
+    }
+
+    private void drawGlobe(MapContext ctx) {
+        GuiGraphics g = ctx.graphics();
+        InkStyle style = ctx.style();
+        InkStyle.Space space = style.space();
+        g.fill((int) view.left, (int) view.top, (int) view.right, (int) view.bottom, space.sky());
+        MapGlobe globe = atlas.globe().orElseThrow();
+        cam.centerX = view.midX();
+        cam.centerY = view.midY();
+        boolean fogged = ctx.rules().effectiveFog() == MapFog.FULL;
+        ResourceLocation tex = fogged ? null : globeTexture(atlas, globe);
+        double[] light = {-0.45, 0.5, 0.74};
+        SpaceDraw.globe(g, cam, tex, fogged ? style.ink().fog() : style.paper().color(), light, space.ambient());
+        SpaceDraw.graticule(g, cam, style.ink().line(), space.graticule());
+        SpaceDraw.rim(g, cam.centerX, cam.centerY, cam.radius, style.ink().line());
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null && mc.level.dimension() == shown) {
+            double[] p = cam.project(globe.lon(mc.player.getX()), globe.lat(mc.player.getZ()));
+            if (p[2] > 0) {
+                SpaceDraw.disc(g, p[0], p[1], 2.5, 0xFFB02020, 0.5f);
+            }
+        }
+    }
+
+    private void drawSystem(MapContext ctx) {
+        GuiGraphics g = ctx.graphics();
+        InkStyle style = ctx.style();
+        InkStyle.Space space = style.space();
+        g.fill((int) view.left, (int) view.top, (int) view.right, (int) view.bottom, space.sky());
+        MapSystem sys = MapSystems.of(shown).orElse(null);
+        if (sys == null) {
+            return;
+        }
+        double day = day();
+        for (MapSystem.Body b : sys.bodies()) {
+            double[] c = sys.orbitCenter(b, day);
+            double[] p = sys.position(b, day);
+            double r = Math.hypot(p[0] - c[0], p[1] - c[1]) * systemZoom();
+            if (r > 2) {
+                SpaceDraw.orbit(g, sysX(c[0]), sysY(c[1]), r, space.orbit());
+            }
+        }
+        double starX = 0;
+        double starZ = 0;
+        for (MapSystem.Star s : sys.stars()) {
+            SpaceDraw.disc(g, sysX(s.x()), sysY(s.z()), Math.max(s.radius() * systemZoom(), space.minBody() * 1.4),
+                    s.color(), 0.45f);
+            starX = s.x();
+            starZ = s.z();
+        }
+        if (!sys.stars().isEmpty()) {
+            starX = sys.stars().get(0).x();
+            starZ = sys.stars().get(0).z();
+        }
+        Minecraft mc = Minecraft.getInstance();
+        double spin = (System.nanoTime() / 1e9) * 0.15;
+        // labels after the bodies, the player's world first, each only where it has room (moons show as you zoom in)
+        List<Object[]> labels = new ArrayList<>();
+        for (MapSystem.Body b : sys.bodies()) {
+            double[] p = sys.position(b, day);
+            double sx = sysX(p[0]);
+            double sy = sysY(p[1]);
+            double r = Math.max(b.radius() * systemZoom(), space.minBody());
+            double lx = starX - p[0];
+            double lz = starZ - p[1];
+            double len = Math.max(1e-6, Math.hypot(lx, lz));
+            double[] light = {lx / len * 0.95, -lz / len * 0.95, 0.3};
+            GlobeCamera c = new GlobeCamera(spin, 0.35, r);
+            c.centerX = sx;
+            c.centerY = sy;
+            ResourceLocation tex = b.texture().orElse(null);
+            if (tex == null && b.dimension().isPresent()) {
+                MapAtlas a = MapAtlases.of(b.dimension().get());
+                tex = a.globe().map(gl -> globeTexture(a, gl)).orElse(null);
+            }
+            SpaceDraw.globe(g, c, tex, b.color(), light, space.ambient());
+            SpaceDraw.rim(g, sx, sy, r, style.ink().line());
+            boolean here = mc.level != null && b.dimension().filter(d -> d == mc.level.dimension()).isPresent();
+            if (here) {
+                SpaceDraw.orbit(g, sx, sy, r + 3, 0xFFB02020);
+            }
+            Object[] label = {b.title(), sx, sy + r + 3};
+            if (here) {
+                labels.add(0, label);
+            } else {
+                labels.add(label);
+            }
+        }
+        List<int[]> taken = new ArrayList<>();
+        for (Object[] l : labels) {
+            Component name = (Component) l[0];
+            int w = font.width(name);
+            int x = (int) ((double) l[1] - w / 2.0);
+            int y = (int) (double) l[2];
+            int[] box = {x - 2, y - 1, x + w + 2, y + font.lineHeight + 1};
+            if (taken.stream().anyMatch(t -> t[0] < box[2] && box[0] < t[2] && t[1] < box[3] && box[1] < t[3])) {
+                continue;
+            }
+            taken.add(box);
+            g.drawString(font, name, x, y, style.ink().line(), false);
+        }
+    }
+
+    /** The body under a screen point in the system view. */
+    private Optional<MapSystem.Body> bodyAt(double mx, double my) {
+        MapSystem sys = MapSystems.of(shown).orElse(null);
+        if (sys == null) {
+            return Optional.empty();
+        }
+        double minBody = MapStyles.get(MapStyles.chosen(atlas)).space().minBody();
+        double day = day();
+        MapSystem.Body best = null;
+        double bestD = Double.MAX_VALUE;
+        for (MapSystem.Body b : sys.bodies()) {
+            double[] p = sys.position(b, day);
+            double d = Math.hypot(mx - sysX(p[0]), my - sysY(p[1]));
+            double r = Math.max(b.radius() * systemZoom(), minBody) + 4;
+            if (d <= r && d < bestD) {
+                best = b;
+                bestD = d;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private void drawSpaceHover(MapContext ctx) {
+        List<Component> lines = new ArrayList<>();
+        if (mode == Mode.GLOBE) {
+            double[] ll = cam.unproject(ctx.mouseX(), ctx.mouseY());
+            if (ll == null) {
+                return;
+            }
+            MapGlobe globe = atlas.globe().orElseThrow();
+            int bx = Mth.floor(globe.x(ll[0]));
+            int bz = Mth.floor(globe.z(ll[1]));
+            if (ctx.rules().effectiveFog() != MapFog.FULL) {
+                atlas.describe(bx, bz).ifPresent(lines::add);
+            }
+            lines.add(Component.translatableWithFallback("map.ringbearer_api.coords", "x %s, z %s", bx, bz));
+        } else {
+            Optional<MapSystem.Body> b = bodyAt(ctx.mouseX(), ctx.mouseY());
+            if (b.isEmpty()) {
+                return;
+            }
+            lines.add(b.get().title());
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && b.get().dimension().filter(d -> d == mc.level.dimension()).isPresent()) {
+                lines.add(Component.translatableWithFallback("map.ringbearer_api.here", "(you are here)"));
+            }
+            if (b.get().dimension().isPresent()) {
+                lines.add(Component.translatableWithFallback("map.ringbearer_api.open_body", "Click to open its map"));
+            }
+        }
+        hoverBox(ctx, lines);
+    }
+
     private void drawHover(MapContext ctx) {
         int bx = Mth.floor(view.blockX(ctx.mouseX()));
         int bz = Mth.floor(view.blockZ(ctx.mouseY()));
@@ -370,6 +685,10 @@ public class InkMapScreen extends Screen {
             lines.add(Component.translatableWithFallback("map.ringbearer_api.tp", "Press '%s' to teleport here",
                     MapClient.TELEPORT_KEY.getTranslatedKeyMessage()));
         }
+        hoverBox(ctx, lines);
+    }
+
+    private void hoverBox(MapContext ctx, List<Component> lines) {
         int lh = font.lineHeight + 2;
         int top = fullscreen ? (int) view.bottom - 6 - lines.size() * lh : (int) view.bottom + 4;
         if (!fullscreen && lines.size() > 2) {
@@ -408,6 +727,14 @@ public class InkMapScreen extends Screen {
             return;
         }
         long win = Minecraft.getInstance().getWindow().getWindow();
+        if (mode != Mode.FLAT) {
+            double dx = (key(win, GLFW.GLFW_KEY_D) || key(win, GLFW.GLFW_KEY_RIGHT) ? 1 : 0)
+                    - (key(win, GLFW.GLFW_KEY_A) || key(win, GLFW.GLFW_KEY_LEFT) ? 1 : 0);
+            double dy = (key(win, GLFW.GLFW_KEY_S) || key(win, GLFW.GLFW_KEY_DOWN) ? 1 : 0)
+                    - (key(win, GLFW.GLFW_KEY_W) || key(win, GLFW.GLFW_KEY_UP) ? 1 : 0);
+            panSpace(-dx * PAN_PIXELS, -dy * PAN_PIXELS);
+            return;
+        }
         double step = PAN_PIXELS / view.scale();
         if (key(win, GLFW.GLFW_KEY_A) || key(win, GLFW.GLFW_KEY_LEFT)) {
             view.centerX -= step;
@@ -442,12 +769,20 @@ public class InkMapScreen extends Screen {
                     return true;
                 }
             }
+            if (mode == Mode.SYSTEM && view.inside(mx, my)) {
+                Optional<MapSystem.Body> b = bodyAt(mx, my);
+                if (b.isPresent() && b.get().dimension().isPresent()) {
+                    enterBody(b.get().dimension().get());
+                    click();
+                    return true;
+                }
+            }
             if (view.inside(mx, my)) {
                 dragging = true;
                 return true;
             }
         }
-        if (button == 1 && view.inside(mx, my)) {
+        if (button == 1 && view.inside(mx, my) && mode == Mode.FLAT) {
             MapContext ctx = context(null, (int) mx, (int) my, 0);
             Optional<Waypoints.Point> on = BuiltinLayers.near(ctx, Waypoints.Kind.WAYPOINT)
                     .or(() -> BuiltinLayers.near(ctx, Waypoints.Kind.DEATH));
@@ -506,6 +841,10 @@ public class InkMapScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging) {
+            if (mode != Mode.FLAT) {
+                panSpace(dx, dy);
+                return true;
+            }
             view.centerX -= dx / view.scale();
             view.centerZ -= dy / view.scale();
             return true;
@@ -516,7 +855,7 @@ public class InkMapScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         if (scrollY != 0 && naming == null) {
-            view.zoomAt(scrollY > 0 ? 0.5 : -0.5, view.inside(mx, my) ? mx : view.midX(), view.inside(mx, my) ? my : view.midY());
+            zoomBy(scrollY > 0 ? 0.5 : -0.5, view.inside(mx, my) ? mx : view.midX(), view.inside(mx, my) ? my : view.midY());
         }
         return true;
     }
@@ -537,7 +876,7 @@ public class InkMapScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         double mx = mc.mouseHandler.xpos() * width / mc.getWindow().getScreenWidth();
         double my = mc.mouseHandler.ypos() * height / mc.getWindow().getScreenHeight();
-        if (MapClient.TELEPORT_KEY.matches(keyCode, scanCode) && canTeleport() && view.inside(mx, my)) {
+        if (MapClient.TELEPORT_KEY.matches(keyCode, scanCode) && mode == Mode.FLAT && canTeleport() && view.inside(mx, my)) {
             atlas.teleport(Mth.floor(view.blockX(mx)), Mth.floor(view.blockZ(my)));
             onClose();
             return true;
