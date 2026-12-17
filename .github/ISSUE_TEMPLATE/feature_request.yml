@@ -1,0 +1,18 @@
+name: Idea or feature request
+description: Suggest something new or a change
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Which mod?
+      options: [TARDIS, LOTR Port, Ring Realms, Harness, API, The modpack as a whole]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should happen, and why would it make the game better?
+    validations:
+      required: true
