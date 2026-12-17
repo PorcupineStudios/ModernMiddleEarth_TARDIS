@@ -17,6 +17,14 @@
     "foliage_color": 6067790
   },
   "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:axehound",
+        "weight": 2,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
     "ambient": [
       {
         "type": "stormlight_archive:cremling",

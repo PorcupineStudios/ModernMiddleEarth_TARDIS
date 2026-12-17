@@ -25,6 +25,25 @@ public interface RigHost {
     /** Sets a synced number (server). */
     void setRigState(String key, float value);
 
+    /**
+     * Extra body pitch and roll, degrees, on top of what the feet give (a flier nosing into a dive and banking into a
+     * turn, a climber rearing up a wall), or null for none. Positive pitch lifts the nose; positive roll lifts the
+     * model's +x side (rig +x). Asked on both
+     * sides each tick and each frame; {@code partial} is how far into the tick.
+     */
+    @Nullable
+    default float[] rigTilt(float partial) {
+        return null;
+    }
+
+    /**
+     * Whether the driver hides it by itself when there is nothing to fight (a stone giant). False when the mob's own
+     * behaviour sets {@link RigDriver#HIDDEN} (a chasmfiend pupating on cue); the driver still eases it in and out.
+     */
+    default boolean rigAutoHide() {
+        return true;
+    }
+
     /** Whether a creature is on its side (a landing foot doesn't stomp it). */
     default boolean rigAlly(Entity other) {
         return false;

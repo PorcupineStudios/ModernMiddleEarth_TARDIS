@@ -1,0 +1,7 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/fauna.py.",
+  "max_health": 10.0,
+  "movement_speed": 0.18,
+  "flying_speed": 0.45,
+  "attack_damage": 6.0
+}

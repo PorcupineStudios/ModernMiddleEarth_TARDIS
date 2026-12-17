@@ -23,6 +23,12 @@
         "weight": 6,
         "minCount": 2,
         "maxCount": 5
+      },
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
       }
     ]
   },

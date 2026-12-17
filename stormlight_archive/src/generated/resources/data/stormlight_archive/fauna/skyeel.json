@@ -1,0 +1,17 @@
+{
+  "_comment": "Behaviour, reloads with /reload (entity/fauna/FaunaTuning). Written by tools/fauna.py.",
+  "scale_min": 0.6,
+  "scale_max": 1.0,
+  "dive_ticks": 60,
+  "eat_ticks": 100,
+  "crawl_speed": 0.6,
+  "crawl_give_up": 400,
+  "refill_ticks": 1500,
+  "range": 28,
+  "soar_min": 5,
+  "soar_max": 16,
+  "soar_speed": 1.0,
+  "storm_sense_ticks": 1800,
+  "shelter_radius": 32,
+  "points": {}
+}

@@ -32,6 +32,14 @@
         "minCount": 8,
         "maxCount": 8
       }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:skyeel",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
     ]
   },
   "spawn_costs": {},
