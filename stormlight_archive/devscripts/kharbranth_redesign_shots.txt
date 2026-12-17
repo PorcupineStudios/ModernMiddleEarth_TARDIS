@@ -1,0 +1,34 @@
+# Kharbranth redesign (docs/plans/roshar-regions/kharbranth-redesign.md): the city from all sides. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -18874 220 22650
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 1600
+/tp @s -18874 110 22830 180 10
+wait 600
+shot kr_harbour
+/tp @s -19060 210 22870 -145 32
+wait 500
+shot kr_above_west
+/tp @s -18690 205 22860 145 32
+wait 500
+shot kr_above_east
+/tp @s -18600 150 22580 90 12
+wait 500
+shot kr_east_side
+/tp @s -19150 150 22560 -90 12
+wait 500
+shot kr_west_side
+/tp @s -18874 160 22780 180 40
+wait 400
+shot kr_city
+/tp @s -18874 260 22380 0 35
+wait 500
+shot kr_behind
+/execute positioned -18880 100 22660 positioned over world_surface run tp @s ~ ~2 ~ 170 -4
+wait 300
+shot kr_street
+quit

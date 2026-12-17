@@ -42,7 +42,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * its place in the plan, so each chunk builds its own part.
  */
 public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
-    public record Layout(int x, int z, int baseY, int width, int length, int tierRun, int step, int peak) {
+    /** Where and how big: the crack's size, the terraces (each about {@code tier_run} deep and rising about
+     *  {@code step}), split across into shelves {@code shelf_min} to {@code shelf_max} wide, up to {@code shelf_rise} apart
+     *  in height; the mountain's peak; how far the crack's walls bulge and notch ({@code rough}). */
+    public record Layout(int x, int z, int baseY, int width, int length, int tierRun, int step, int peak, int shelfMin,
+                         int shelfMax, int shelfRise, int rough) {
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Layout::x),
                 Codec.INT.fieldOf("z").forGetter(Layout::z),
@@ -51,7 +55,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 Codec.intRange(50, 240).fieldOf("crack_length").forGetter(Layout::length),
                 Codec.intRange(6, 40).fieldOf("tier_run").forGetter(Layout::tierRun),
                 Codec.intRange(2, 8).fieldOf("step").forGetter(Layout::step),
-                Codec.intRange(16, 140).fieldOf("peak").forGetter(Layout::peak)).apply(i, Layout::new));
+                Codec.intRange(16, 200).fieldOf("peak").forGetter(Layout::peak),
+                Codec.intRange(4, 60).fieldOf("shelf_min").forGetter(Layout::shelfMin),
+                Codec.intRange(4, 80).fieldOf("shelf_max").forGetter(Layout::shelfMax),
+                Codec.intRange(0, 4).fieldOf("shelf_rise").forGetter(Layout::shelfRise),
+                Codec.intRange(0, 4).fieldOf("rough").forGetter(Layout::rough)).apply(i, Layout::new));
     }
 
     public record Palette(BlockState rock, BlockState band, BlockState snow, BlockState trim, BlockState floor,
@@ -88,11 +96,27 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 BlockState.CODEC.listOf().fieldOf("cargo").forGetter(Detail::cargo)).apply(i, Detail::new));
     }
 
-    public record Config(Layout layout, Palette palette, Detail detail) implements FeatureConfiguration {
+    /** The terrace walls: faced in {@code face} with {@code accent} mixed in ({@code accent_share} of the blocks), a
+     *  light {@code cap} along the top, and a buttress ({@code buttress_top} on top) every {@code buttress_min} to
+     *  {@code buttress_max} blocks along the foot of any wall at least three high. */
+    public record Terrace(BlockState face, BlockState accent, float accentShare, BlockState cap, BlockState buttressTop,
+                          int buttressMin, int buttressMax) {
+        public static final Codec<Terrace> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.fieldOf("face").forGetter(Terrace::face),
+                BlockState.CODEC.fieldOf("accent").forGetter(Terrace::accent),
+                Codec.floatRange(0, 1).fieldOf("accent_share").forGetter(Terrace::accentShare),
+                BlockState.CODEC.fieldOf("cap").forGetter(Terrace::cap),
+                BlockState.CODEC.fieldOf("buttress_top").forGetter(Terrace::buttressTop),
+                Codec.intRange(2, 40).fieldOf("buttress_min").forGetter(Terrace::buttressMin),
+                Codec.intRange(2, 40).fieldOf("buttress_max").forGetter(Terrace::buttressMax)).apply(i, Terrace::new));
+    }
+
+    public record Config(Layout layout, Palette palette, Detail detail, Terrace terrace) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Layout.CODEC.fieldOf("layout").forGetter(Config::layout),
                 Palette.CODEC.fieldOf("palette").forGetter(Config::palette),
-                Detail.CODEC.fieldOf("detail").forGetter(Config::detail)).apply(i, Config::new));
+                Detail.CODEC.fieldOf("detail").forGetter(Config::detail),
+                Terrace.CODEC.fieldOf("terrace").forGetter(Config::terrace)).apply(i, Config::new));
     }
 
     /** The city's frame: the mouth of the crack on the shore (world x, z) and the way inland, a compass direction. */
@@ -177,9 +201,13 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         if (u < 0) {
             return l.width();
         }
+        if (u >= l.length()) {
+            return 0;
+        }
         double side = v < 0 ? -1 : 1;
         double wobble = 1 + 0.16 * Math.sin(u * 0.047 + side * 2.1) + 0.07 * Math.sin(u * 0.15 + side * 0.7);
-        return l.width() * Math.max(0, 1 - u / l.length()) * wobble;
+        double rough = l.rough() * (0.6 * Math.sin(u * 0.9 + side * 1.3) + 0.4 * Math.sin(u * 0.7 + side * 4.1));   // ribs 7-9 apart
+        return Math.max(0, l.width() * Math.max(0, 1 - u / l.length()) * wobble + rough * Math.min(1, (l.length() - u) / 20.0));
     }
 
     /** How far up the city a point is: inland, the tiers curving back toward the sea at their ends, their edges wavy. */
@@ -194,17 +222,17 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
 
     private static final Map<Layout, int[][]> TIERS = new ConcurrentHashMap<>();
 
-    /** The terraces: where each begins (in {@link #up}) and its height above the base. Each is its own depth (about half
-     *  to one and a half {@code tier_run}) and rises its own height (half to nearly twice {@code step}) over the one
-     *  below; the last runs on to the Conclave. */
+    /** The terraces: where each begins (in {@link #up}) and its height above the base. Each is its own depth (0.6 to
+     *  1.3 {@code tier_run}) and rises its own height (one to 1.75 {@code step}, and always enough to stay above the
+     *  shelves of the one below) over the one below; the last runs on to the Conclave. */
     static int[][] tiers(Layout l) {
         return TIERS.computeIfAbsent(l, k -> {
             java.util.List<int[]> out = new java.util.ArrayList<>();
             int start = 0, h = 0;
             for (int i = 0; start < front(k) - GARDEN || out.size() < 2; i++) {
                 out.add(new int[] {start, h});
-                start += (int) Math.round(k.tierRun() * (0.55 + 0.95 * hash(i, 1, 71)));
-                h += Math.max(1, (int) Math.round(k.step() * (0.5 + 1.25 * hash(i, 2, 72))));
+                start += (int) Math.round(k.tierRun() * (0.6 + 0.7 * hash(i, 1, 71)));
+                h += Math.max(k.shelfRise() + 2, (int) Math.round(k.step() * (1 + 0.75 * hash(i, 2, 72))));
             }
             return out.toArray(new int[0][]);
         });
@@ -223,7 +251,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
     /** The direct stair (canon: there is a direct way from the docks to the Conclave, TWoK 3): a narrow flight that
      *  meanders up the crack rather than running straight. */
     static boolean stair(Layout l, int u, int v) {
-        return Math.abs(v - Math.round(6 * Math.sin(u * 0.06) * taper(l, u))) <= 1;
+        return Math.abs(v - stairLine(l, u)) <= 1;
     }
 
     private static final Map<Layout, double[][]> RALINSA = new ConcurrentHashMap<>();
@@ -298,15 +326,67 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         return false;
     }
 
-    /** The walking surface above the base: tier levels, the stair street climbing to the next tier in steps. */
+    private static final Map<Layout, int[][][]> SHELVES = new ConcurrentHashMap<>();
+
+    /** Each terrace's shelves across the crack: {v where it starts, its height over the terrace}, from the far left on.
+     *  Widths from {@code shelf_min} to {@code shelf_max}; each shelf one to {@code shelf_rise} off its neighbour. The
+     *  last terrace (the gardens before the Conclave) stays level. */
+    static int[][][] shelves(Layout l) {
+        return SHELVES.computeIfAbsent(l, k -> {
+            int n = tiers(k).length;
+            int[][][] out = new int[n][][];
+            for (int i = 0; i < n; i++) {
+                java.util.List<int[]> s = new java.util.ArrayList<>();
+                int v = -k.width() - 40, off = 0;
+                for (int j = 0; v < k.width() + 40; j++) {
+                    s.add(new int[] {v, i + 1 == n ? 0 : off});
+                    v += k.shelfMin() + (int) Math.round(hash(i, j, 73) * (k.shelfMax() - k.shelfMin()));
+                    if (k.shelfRise() > 0) {
+                        off = (off + 1 + (int) (hash(i, j, 74) * k.shelfRise())) % (k.shelfRise() + 1);
+                    }
+                }
+                out[i] = s.toArray(new int[0][]);
+            }
+            return out;
+        });
+    }
+
+    /** The shelf height at v on terrace lvl; the shelf edges kink (never straight for more than a few blocks). */
+    static int shelf(Layout l, int lvl, int u, int v) {
+        int[][] s = shelves(l)[lvl];
+        double w = v + 2.2 * Math.sin(u * 0.45 + lvl * 1.7) + 1.3 * Math.sin(u * 1.1 + lvl);
+        int h = s[0][1];
+        for (int[] e : s) {
+            if (e[0] > w) {
+                break;
+            }
+            h = e[1];
+        }
+        return h;
+    }
+
+    /** The middle of the direct stair at u. */
+    static int stairLine(Layout l, int u) {
+        return (int) Math.round(6 * Math.sin(u * 0.06) * taper(l, u));
+    }
+
+    /** The terrace's ground at (u, v): its tier and its shelf (the stair takes its middle's shelf, so it stays level
+     *  across). */
+    static int ground(Layout l, int u, int v) {
+        int lvl = level(l, u, v);
+        return tiers(l)[lvl][1] + shelf(l, lvl, u, stair(l, u, v) ? stairLine(l, u) : v);
+    }
+
+    /** The walking surface above the base: tier levels and shelves, the stair street climbing to the next tier in
+     *  steps. */
     static int top(Layout l, int u, int v) {
         int[][] t = tiers(l);
-        int lvl = level(l, u, v), h = t[lvl][1];
+        int lvl = level(l, u, v), h = ground(l, u, v);
         if (lvl + 1 < t.length && stair(l, u, v)) {
-            int dh = t[lvl + 1][1] - h;
-            for (int k = 1; k <= dh; k++) {
+            for (int k = 1; k <= 12; k++) {
                 if (level(l, u + k, v) > lvl) {
-                    h += dh - k + 1;
+                    int next = ground(l, u + k, v);
+                    h = Math.max(h, next - k + 1);
                     break;
                 }
             }
@@ -336,7 +416,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         if (dc <= 0) {
             return 0;
         }
-        double h = 6 + Math.min(dc, 30) * 1.6 + Math.max(0, u) * 0.22
+        double h = 8 + city(l, u) + Math.min(dc, 30) * 1.6 + Math.max(0, u) * 0.12
                 + 4 * Math.sin(u * 0.13 + v * 0.07) + 3 * Math.sin(v * 0.21 - u * 0.05)
                 + 6 * Math.sin(u * 0.041 - v * 0.057) * Math.sin(v * 0.033 + u * 0.019) + 2.5 * (hash(u >> 2, v >> 2, 41) - 0.5);
         // rounded off on every side: foothills that swell into the massif over its outer half, not a cut edge
@@ -345,6 +425,18 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         double ridge = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(u * 0.045 + 0.8) * Math.cos(v * 0.06 - 0.3));
         h = Math.min(h, l.peak() * ridge) * envelope + 3 * envelope * Math.sin(u * 0.19 - v * 0.11);
         return Math.max(0, (int) Math.round(h));
+    }
+
+    /** How high the city stands at u, on its middle line (the hall floor past the Conclave's front): the mountain
+     *  beside it always rises higher. */
+    static int city(Layout l, int u) {
+        if (u <= 0) {
+            return 0;
+        }
+        if (u >= front(l)) {
+            return hallFloor(l);
+        }
+        return tiers(l)[level(l, u, 0)][1];
     }
 
     /** The hospital (canon: Kharbranth's hospitals, paid for by the Palanaeum's fees, TWoK 7): one long building on the
@@ -413,7 +505,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         }
         int t = top(l, (u0 + u1) / 2, (v0 + v1) / 2);
         for (int[] p : pts) {
-            if (Math.abs(top(l, p[0], p[1]) - t) > l.step()) {
+            if (Math.abs(top(l, p[0], p[1]) - t) > l.step() + l.shelfRise()) {
                 return false;                                                    // at most one terrace step under it
             }
         }
@@ -428,6 +520,7 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         WorldGenLevel level = ctx.level();
         Layout l = ctx.config().layout();
         Palette c = ctx.config().palette();
+        Terrace tr = ctx.config().terrace();
         Frame f = frame(l);
         int x0 = (ctx.origin().getX() >> 4) << 4, z0 = (ctx.origin().getZ() >> 4) << 4;
         int reach = (int) (l.length() * 1.6 + l.width() + 60);
@@ -474,8 +567,14 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                             continue;
                         }
                         int h = base + mountain(l, u, v);
+                        // the crack's walls notched in ledges, up to rough + 1 deep, above the city's ground
+                        double into = u >= 0 && u <= l.length() ? Math.abs(v) - halfWidth(l, u, v) : 99;
+                        int sideSalt = v < 0 ? 0 : 1;
                         for (int y = floor - 1; y < h; y++) {
-                            level.setBlock(m.set(x, y, z), rockAt(c, x, y, z, base, h), 2);
+                            boolean notch = into <= l.rough() + 1 && y > base + city(l, u) + 4 && y < h - 3
+                                    && hash(Math.floorDiv(y, 3), Math.floorDiv(u, 4), 77 + sideSalt) < 0.22
+                                    && into <= 1 + 2 * hash(Math.floorDiv(y, 3), Math.floorDiv(u, 4), 79);
+                            level.setBlock(m.set(x, y, z), notch ? Blocks.AIR.defaultBlockState() : rockAt(c, x, y, z, base, h), 2);
                         }
                         any = true;
                     }
@@ -502,13 +601,23 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                             any = true;
                             continue;
                         }
-                        int t = base + top(l, u, v);
+                        int tt = top(l, u, v), t = base + tt;
                         fill(level, m, x, z, floor, t, c.rock());
                         clear(level, m, x, z, t, Math.max(ground, t) + CLEAR + 40);
-                        boolean edge = top(l, u + 1, v) < top(l, u, v) || top(l, u - 1, v) < top(l, u, v)
-                                || top(l, u, v + 1) < top(l, u, v) || top(l, u, v - 1) < top(l, u, v);
-                        level.setBlock(m.set(x, t - 1, z), edge ? c.trim() : c.street(), 2);
+                        overhang(level, m, c, l, x, z, u, v, t, base);
+                        int low = Math.min(Math.min(top(l, u + 1, v), top(l, u - 1, v)), Math.min(top(l, u, v + 1), top(l, u, v - 1)));
+                        if (low < tt) {                                          // a retaining wall's face, capped
+                            for (int y = base + low - 1; y < t - 1; y++) {
+                                level.setBlock(m.set(x, y, z), hash(x * 31 + y, z, 78) < tr.accentShare() ? tr.accent() : tr.face(), 2);
+                            }
+                            level.setBlock(m.set(x, t - 1, z), tr.cap(), 2);
+                        } else {
+                            level.setBlock(m.set(x, t - 1, z), c.street(), 2);
+                        }
                         any = true;
+                        if (!stair(l, u, v) && u < front(l) - GARDEN && !houseAt(l, u, v)) {
+                            buttress(level, m, tr, f, l, x, z, u, v, tt, base);
+                        }
                         if (stair(l, u, v)) {
                             if (top(l, u + 1, v) > top(l, u, v)) {
                                 level.setBlock(m.set(x, t, z), stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f.inland()), 2);
@@ -549,8 +658,63 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
         return any;
     }
 
+    /** Whether (u, v) is inside a house. */
+    static boolean houseAt(Layout l, int u, int v) {
+        int i = Math.floorDiv(u, CU), j = Math.floorDiv(v, CV);
+        int[] r = rect(i, j);
+        return u - r[0] >= 0 && u - r[0] < r[2] && v - r[1] >= 0 && v - r[1] < r[3] && lot(l, i, j);
+    }
+
+    /** A buttress against the terrace wall beside (u, v), if one stands here: where a neighbour rises three or more
+     *  over this column (and is not a house, the stair or the Ralinsa), one every buttress_min to buttress_max blocks
+     *  along the wall's foot, its spacing the terrace's own. */
+    private static void buttress(WorldGenLevel level, BlockPos.MutableBlockPos m, Terrace tr, Frame f, Layout l, int x, int z,
+                                 int u, int v, int tt, int base) {
+        int lvl = level(l, u, v);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int du = dir.getStepX() * f.ix() + dir.getStepZ() * f.iz(), dv = -dir.getStepX() * f.iz() + dir.getStepZ() * f.ix();
+            int nu = u + du, nv = v + dv, tn = top(l, nu, nv);
+            if (tn - tt < 3 || stair(l, nu, nv) || road(l, nu, nv) >= 0 || houseAt(l, nu, nv) || Math.abs(nv) > halfWidth(l, nu, nv)) {
+                continue;
+            }
+            int salt = du != 0 ? 0 : 1, s = du != 0 ? v : u;
+            int p = tr.buttressMin() + (int) (hash(lvl, salt, 75) * (Math.max(0, tr.buttressMax() - tr.buttressMin()) + 1));
+            if (Math.floorMod(s + (int) (hash(lvl, salt, 76) * p), p) != 0) {
+                continue;
+            }
+            for (int y = base + tt; y < base + tn - 2; y++) {
+                level.setBlock(m.set(x, y, z), tr.face(), 2);
+            }
+            BlockState top = tr.buttressTop().hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                    ? tr.buttressTop().setValue(BlockStateProperties.HORIZONTAL_FACING, dir) : tr.buttressTop();
+            level.setBlock(m.set(x, base + tn - 2, z), top, 2);
+            return;
+        }
+    }
+
+    /** The crack's walls lean in over the city here and there, high up: up to {@code rough} blocks of overhang, never
+     *  lower than 16 over the street. */
+    private static void overhang(WorldGenLevel level, BlockPos.MutableBlockPos m, Palette c, Layout l, int x, int z, int u, int v,
+                                 int t, int base) {
+        if (l.rough() <= 0 || u < 0 || u > l.length()) {
+            return;
+        }
+        double hw = halfWidth(l, u, v), gap = hw - Math.abs(v);
+        if (gap >= l.rough()) {
+            return;
+        }
+        int side = v < 0 ? -1 : 1;
+        int mh = base + mountain(l, u, (int) Math.round(side * (hw + 2)));
+        for (int y = t + 16; y < mh - 2; y++) {
+            double bulge = l.rough() * (0.5 + 0.5 * Math.sin(y * 0.7 + u * 0.9 + side)) * Math.min(1, (y - t - 16) / 6.0);
+            if (gap < bulge) {
+                level.setBlock(m.set(x, y, z), rockAt(c, x, y, z, base, mh), 2);
+            }
+        }
+    }
+
     private static BlockState rockAt(Palette c, int x, int y, int z, int base, int h) {
-        if (y == h - 1 && h - base > 40) {
+        if (y == h - 1 && h - base > 60) {
             return c.snow();
         }
         int band = Math.floorMod(y - base + (int) Math.round(2 * Math.sin(x * 0.05 + z * 0.03)), 9);

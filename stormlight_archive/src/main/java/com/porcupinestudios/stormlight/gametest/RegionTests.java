@@ -1295,14 +1295,14 @@ public final class RegionTests {
         BlockPos ground = meadow(helper);
         BlockPos mouth = new BlockPos((ground.getX() >> 4) * 16 + 8, ground.getY() + 8, (ground.getZ() >> 4) * 16 + 8);
         int W = 50, L = 100, SEA = 26;
-        BlockPos lo = mouth.offset(-W - 32, -32, -L - 46), hi = mouth.offset(W + 32, 40, SEA + 2);
+        BlockPos lo = mouth.offset(-W - 32, -32, -L - 46), hi = mouth.offset(W + 32, 90, SEA + 2);
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             boolean sea = p.getZ() - mouth.getZ() > 0;
             level.setBlock(p, p.getY() < mouth.getY() - (sea ? 5 : 0) ? Blocks.STONE.defaultBlockState()
                     : sea && p.getY() < mouth.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         var lamp = com.porcupinestudios.stormlight.SAContent.SPHERE_LAMP.get().defaultBlockState();
-        var layout = new com.porcupinestudios.stormlight.world.KharbranthFeature.Layout(mouth.getX(), mouth.getZ(), mouth.getY(), W, L, 8, 3, 30);
+        var layout = new com.porcupinestudios.stormlight.world.KharbranthFeature.Layout(mouth.getX(), mouth.getZ(), mouth.getY(), W, L, 8, 3, 70, 12, 24, 2, 2);
         var palette = new com.porcupinestudios.stormlight.world.KharbranthFeature.Palette(Blocks.ANDESITE.defaultBlockState(),
                 Blocks.TUFF.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(),
                 Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(),
@@ -1313,7 +1313,9 @@ public final class RegionTests {
         var detail = new com.porcupinestudios.stormlight.world.KharbranthFeature.Detail(Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(),
                 Blocks.SPRUCE_TRAPDOOR.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), java.util.List.of(Blocks.FLOWER_POT.defaultBlockState()),
                 java.util.List.of(Blocks.BARREL.defaultBlockState()));
-        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail);
+        var terrace = new com.porcupinestudios.stormlight.world.KharbranthFeature.Terrace(Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
+                Blocks.TUFF_BRICKS.defaultBlockState(), 0.3f, Blocks.CALCITE.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(), 5, 7);
+        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace);
         var feature = new com.porcupinestudios.stormlight.world.KharbranthFeature();
         for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
             for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
