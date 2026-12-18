@@ -102,6 +102,17 @@ public final class CyberTests {
                         + pig.position() + " alive=" + pig.isAlive() + " cyber=" + MobVariants.get(pig).is(CYBER)));
     }
 
+    /** TEMPORARY: copies of the hunting test, to catch its rare failure with details. */
+    @net.minecraft.gametest.framework.GameTestGenerator
+    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> huntCopies() {
+        var out = new java.util.ArrayList<net.minecraft.gametest.framework.TestFunction>();
+        for (int i = 0; i < 40; i++) {
+            out.add(new net.minecraft.gametest.framework.TestFunction("defaultBatch", "huntcopy" + i,
+                    TardisRB.MOD_ID + ":" + EMPTY, 100, 0L, false, CyberTests::huntsOthersNeverOwnKind));
+        }
+        return out;
+    }
+
     /** What a hunter is doing, for a failure message. */
     private static String describe(net.minecraft.world.entity.Mob m, Pig pig) {
         var t = m.getTarget();
