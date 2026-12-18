@@ -74,9 +74,6 @@ final class WorldCheck {
                 problem = everyBiomeGenerates(me);
             }
             if (problem == null) {
-                problem = oresGenerate(me);
-            }
-            if (problem == null) {
                 problem = roadsAreLaid(me);
             }
             if (problem == null) {
@@ -96,6 +93,9 @@ final class WorldCheck {
             }
             if (problem == null) {
                 problem = goblinTownIsBuilt(me);
+            }
+            if (problem == null) {
+                problem = oresGenerate(me);
             }
             if (problem == null) {
                 problem = TreeCheck.start(me);
