@@ -475,12 +475,17 @@ class Extra:
     # armour-dye recipe: items in #minecraft:dyeable take the dyed_color component; armour layers tint
     DYEABLE = ("party_hat", "small_pouch", "medium_pouch", "large_pouch", "dyed_feather", "leather_hat", "harad_robe",
                "harad_robe_leggings", "harad_robe_shoes", "harad_turban")
+    # the colour an undyed one shows (LOTRItemPouch.getPouchColor, LOTRItemLeatherHat.getHatColor); the rest are white
+    DYE_DEFAULT = {"small_pouch": 0xA56E4C, "medium_pouch": 0xA56E4C, "large_pouch": 0xA56E4C,
+                   "leather_hat": 0x684A36}
 
     def dyeable(self):
         n = 0
         for it in self.gen.items:
             if it["id"] in self.DYEABLE:
                 it["dyeable"] = True
+                if it["id"] in self.DYE_DEFAULT:
+                    it["dye_default"] = self.DYE_DEFAULT[it["id"]]
                 if it.get("armor"):
                     it["armor"]["dyeable"] = True
                 self.gen.tags["minecraft:item/dyeable"].add(it["id"])

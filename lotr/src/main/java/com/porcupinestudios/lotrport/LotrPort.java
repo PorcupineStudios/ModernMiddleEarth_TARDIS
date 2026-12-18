@@ -137,6 +137,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.tree.TreeRecords.register();
         com.porcupinestudios.lotrport.tree.TreeOverflow.register();
         Quests.register();
+        com.porcupinestudios.lotrport.quest.GreyWanderer.register(); // the Grey Wanderer's welcome quest
         FastTravel.register();
         com.porcupinestudios.lotrport.travel.CustomWaypoints.register(); // LOTR's player-made waypoints
         MapNet.register(modBus);

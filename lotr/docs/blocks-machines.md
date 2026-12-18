@@ -127,6 +127,9 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   (small only, `LSL / L`; no silk item); bigger pouches only by combining (`content/pouch/PouchCombineRecipe`,
   `own/pouch_combine`: pouches whose slots add up to a bigger one, contents kept; 2 small = medium, small + medium
   or 3 small = large).
+- Undyed pouches are LOTR's light brown (0xA56E4C, LOTRItemPouch.getPouchColor) and leather hats 0x684A36, from
+  `dye_default` in `content/items.json` (converter `extra.py` DYE_DEFAULT; `LotrItems.dyeDefault`, used by the item
+  colour in `LotrClient.itemColors`); other dyeables are white. Before 2026-12-18 pouches started white.
 - `PouchItem` keeps items in `DataComponents.CONTAINER`; `PouchMenu`/`client/PouchScreen` on LOTR's layout with the
   name field (`Pouches.Rename` payload). Pick-ups go into pouches when the inventory is full.
 - GameTests `FarmTests`. `GameTestHelper.destroyBlock` drops nothing: use `level.destroyBlock(pos, true)` to test loot.

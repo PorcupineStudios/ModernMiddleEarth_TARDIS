@@ -9,3 +9,8 @@ First release (0.1.0) in development. Nothing has been released yet.
 ### Added
 - Middle-earth as its own dimension, generated from the map, with weather, seasons and temperature.
 - Factions, NPCs, mounts, structures, Moria and Goblin Town, the map and quests, the One Ring and palantíri.
+- The Grey Wanderer comes to new players in Middle-earth (and again every 10 minutes until his quest is done); his
+  welcome quest gives the Red Book and three small pouches.
+
+### Fixed
+- Undyed pouches are light brown again, as in LOTR, instead of white.
