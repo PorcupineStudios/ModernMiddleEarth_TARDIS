@@ -29,6 +29,24 @@ final class WorldCheck {
 
     private WorldCheck() {}
 
+    /**
+     * CI runs the check as parts side by side on separate machines (-Dlotr_port.worldcheck.part=i/n, ci.sh): the biome
+     * chunks (about 6 minutes in one JVM) are shared out among every part but the last, and the last does the rest.
+     * Every part checks the spawn. Without the property the whole check runs.
+     */
+    private static final int[] PART = part(System.getProperty("lotr_port.worldcheck.part", "0/1"));
+
+    private static int[] part(String spec) {
+        String[] p = spec.split("/");
+        int n = Math.max(1, Integer.parseInt(p[1].trim()));
+        return new int[] {Math.floorMod(Integer.parseInt(p[0].trim()), n), n};
+    }
+
+    /** Whether this part generates the biome sample with this index. */
+    private static boolean myBiome(int index) {
+        return PART[1] == 1 || (PART[0] < PART[1] - 1 && index % (PART[1] - 1) == PART[0]);
+    }
+
     static void runIfAsked(MinecraftServer server) {
         if (!Boolean.getBoolean("lotr_port.worldcheck")) {
             return;
@@ -41,7 +59,7 @@ final class WorldCheck {
             }
             BlockPos spawn = Worlds.spawn(me);
             String biome = me.getBiome(spawn).unwrapKey().map(k -> k.location().toString()).orElse("?");
-            LotrPort.LOG.info("[worldcheck] seed {}", me.getSeed());
+            LotrPort.LOG.info("[worldcheck] seed {}, part {} of {}", me.getSeed(), PART[0] + 1, PART[1]);
             LotrPort.LOG.info("[worldcheck] start world: {}, Overworld vanilla: {}, Middle-earth spawn {} in {}",
                     Worlds.start(server).location(), !(server.overworld().getChunkSource().getGenerator()
                             .getBiomeSource() instanceof MapBiomeSource), spawn.toShortString(), biome);
@@ -70,7 +88,12 @@ final class WorldCheck {
                             + t.pos() + ", not at Middle-earth's spawn " + spawn.toShortString();
                 }
             }
-            if (problem == null) {
+            if (problem == null && PART[1] > 1 && PART[0] < PART[1] - 1) {
+                problem = everyBiomeGenerates(me);
+                finish(problem); // a biome part: the last part does the rest
+                return;
+            }
+            if (problem == null && PART[1] == 1) {
                 problem = everyBiomeGenerates(me);
             }
             if (problem == null) {
@@ -212,6 +235,9 @@ final class WorldCheck {
             if (samples[i] == null) {
                 LotrPort.LOG.info("[worldcheck] {} is not on the map", id);
                 continue;
+            }
+            if (!myBiome(i)) {
+                continue; // another part's
             }
             // the map pixel is 128 blocks wide; rivers and border wobble can cover its centre, so look for a
             // column inside it where the biome source itself answers this biome
