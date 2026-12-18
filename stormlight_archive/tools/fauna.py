@@ -586,13 +586,21 @@ def chasmfiend():
     r = Rig("chasmfiend", 2.0)
     # body: cephalothorax (the root) and the thorax behind it, then five abdominal segments and the tail fan
     r.bone("thorax", None, (0, -4, -26))
-    r.abox("thorax", (-20, -24, -52), (40, 30, 40), "shell")             # broad shoulders
-    r.abox("thorax", (-16, 5, -50), (32, 6, 36), "under")
-    r.abox("thorax", (-17, -29, -50), (34, 6, 34), "shell_top", 0.5)
+    # the fore-thorax (head, foreclaws, feeding claws, first legs) hinged to the thorax between the first and second
+    # legs, so the front bends into a chasm's curves as the abdomen follows them; the plates overlap at the hinge
+    r.bone("forebody", "thorax", (0, -4, -30))
+    r.abox("forebody", (-20, -24, -52), (40, 30, 23), "shell")           # broad shoulders
+    r.abox("thorax", (-19.5, -23.5, -31), (39, 29, 19), "shell")
+    r.abox("forebody", (-16, 5, -50), (32, 6, 21), "under")
+    r.abox("thorax", (-15.5, 5, -31), (31, 6, 17), "under")
+    r.abox("forebody", (-17, -29, -50), (34, 6, 21), "shell_top", 0.5)
+    r.abox("thorax", (-16.5, -28.5, -30), (33, 6, 14), "shell_top", 0.5)
     for k, z in enumerate((-52, -40, -28)):
-        r.abox("thorax", (-21.5, -20, z), (2, 18, 11), "plate", 0.3)     # flank plates
-        r.abox("thorax", (19.5, -20, z), (2, 18, 11), "plate", 0.3)
-    r.abox("thorax", (-3, -33, -46), (6, 5, 28), "ridge")                # dorsal keel
+        bone = "forebody" if z < -30 else "thorax"
+        r.abox(bone, (-21.5, -20, z), (2, 18, 11), "plate", 0.3)       # flank plates
+        r.abox(bone, (19.5, -20, z), (2, 18, 11), "plate", 0.3)
+    r.abox("forebody", (-3, -33, -46), (6, 5, 16), "ridge")              # dorsal keel
+    r.abox("thorax", (-3, -33, -31), (6, 5, 13), "ridge")
     r.bone("midbody", "thorax", (0, -4, -12))
     r.abox("midbody", (-17, -22, -14), (34, 27, 30), "shell")
     r.abox("midbody", (-14, 5, -13), (28, 5, 28), "under")
@@ -636,7 +644,7 @@ def chasmfiend():
         r.box(f"uropod_{side}", (-4, -1, 1), (8, 1, 14), "fan")
     # head: the arrowhead, twisted (its plates set a few degrees askew), green eyes, barbed mandibles
     hp = np.array([0, -8, -52])
-    r.bone("head", "thorax", hp)
+    r.bone("head", "forebody", hp)
     r.abox("head", hp + (-13, -12, -16), (26, 20, 16), "shell")
     r.abox("head", hp + (-9, -10, -28), (18, 15, 12), "shell")
     r.abox("head", hp + (-5, -8, -38), (10, 10, 10), "shell")
@@ -676,7 +684,7 @@ def chasmfiend():
             base = np.array([(5 + k * 1.2) * s, 4 + k * 0.8, -50 + k * 4.5])
             mid = base + np.array([3.5 * s, 5, -6])
             end = mid + np.array([-2 * s, -2.5, -7])
-            r.limb(f"feeder{k + 1}_{side}", "thorax", base, mid, 2.2, role="joint")
+            r.limb(f"feeder{k + 1}_{side}", "forebody", base, mid, 2.2, role="joint")
             r.limb(f"feederclaw{k + 1}_{side}", f"feeder{k + 1}_{side}", mid, end, 1.8, role="claw",
                    extra=[((-0.5, 5, -1.6), (1, 3, 1), "barb")])
     # four foreclaws in the shoulders, horse-sized: the upper pair higher and larger, the lower pair beneath
@@ -686,7 +694,7 @@ def chasmfiend():
             sh = np.array([out * s, y, -44 + tier * 6])
             el = sh + np.array([10 * s * sc, -10 * sc, -16 * sc])
             wr = el + np.array([-5 * s * sc, 4 * sc, -24 * sc])
-            r.limb(f"arm_{nm}", "thorax", sh, el, 9 * sc, 8 * sc, role="shell", extra=[
+            r.limb(f"arm_{nm}", "forebody", sh, el, 9 * sc, 8 * sc, role="shell", extra=[
                 ((-5 * sc, 1, -4.5 * sc), (10 * sc, 8, 1.5), "plate")])
             r.limb(f"forearm_{nm}", f"arm_{nm}", el, wr, 8 * sc, 7 * sc, role="shell", extra=[
                 ((-4.5 * sc, 2, -4 * sc), (9 * sc, 12 * sc, 1.5), "plate")])
@@ -707,7 +715,7 @@ def chasmfiend():
             hip = np.array([half * s, 0, z])
             knee = np.array([(half + 22) * s, -26, z + (i - 3) * 2])
             foot = np.array([(half + 30) * s, 24, z + (i - 3) * 4])
-            parent = "thorax" if z < -12 else "midbody"
+            parent = "forebody" if z < -30 else "thorax" if z < -12 else "midbody"
             r.limb(f"leg{i + 1}_{side}", parent, hip, knee, 7, 8, role="leg", extra=[
                 ((-3.2, 3, -4.6), (6.4, 16, 1.4), "plate"), ((-4, 0, -4.4), (8, 5, 8.8), "joint")])
             L = float(np.linalg.norm(foot - knee))
@@ -840,7 +848,9 @@ def chasmfiend_rig(r, legs):
          "damage": 1.3},
         {"name": "mouth", "bone": "head", "center": r.bb_point("head", (0, 7, -32)), "width": 0.9, "height": 0.8,
          "damage": 2.5},
-        {"name": "shell", "bone": "thorax", "center": r.bb_point("thorax", (0, -6, -6)), "width": 2.6, "height": 2.2,
+        {"name": "shoulders", "bone": "forebody", "center": r.bb_point("forebody", (0, -6, -12)), "width": 2.6,
+         "height": 2.2, "damage": 0.5, "solid": True},
+        {"name": "shell", "bone": "thorax", "center": r.bb_point("thorax", (0, -6, 4)), "width": 2.6, "height": 2.2,
          "damage": 0.5, "solid": True},
         {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, 2)), "width": 2.4, "height": 2.0,
          "damage": 0.5, "solid": True},
@@ -890,16 +900,18 @@ def chasmfiend_rig(r, legs):
         "chains": [{"bones": ["midbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5", "telson"],
                     "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35,
                     "follow": 0.85},  # the abdomen lies along the path it took, round a chasm's bends
-                   # the neck: leads into a turn (drag below 0) and bends to keep the head out of the rock
-                   {"bones": ["head"], "drag": -0.5, "stiffness": 0.3, "clear": 0.35},
+                   # the fore-thorax and neck: turn into a bend ahead of the body (a front chain's lag points it the
+                   # way the body turns, mirroring the abdomen on the arc), and bend to keep the head out of the rock
+                   {"bones": ["forebody", "head"], "drag": 0.8, "stiffness": 0.25, "clear": 0.35,
+                    "hug": 1.5},
                    {"bones": [f"antenna_left{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
                    {"bones": [f"antenna_right{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
-                   {"bones": ["arm_upper_left", "forearm_upper_left"], "drag": 0.25, "stiffness": 0.12,
-                    "wobble": 0.4, "bounce": 2},
-                   {"bones": ["arm_upper_right", "forearm_upper_right"], "drag": 0.25, "stiffness": 0.12,
-                    "wobble": 0.4, "bounce": 2}],
+                   # all four foreclaws: the same lag, and kept out of the rock as the neck and tail are
+                   *[{"bones": [f"arm_{nm}", f"forearm_{nm}"], "drag": 0.25, "stiffness": 0.12, "wobble": 0.4,
+                      "bounce": 2, "clear": 0.25}
+                     for nm in ("upper_left", "upper_right", "lower_left", "lower_right")]],
         "parts": parts, "hide": hide, "actions": actions,
         "flinch": {"degrees": 7, "ticks": 12, "body_bone": "thorax"}}
 

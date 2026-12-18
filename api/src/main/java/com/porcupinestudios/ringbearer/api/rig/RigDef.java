@@ -204,13 +204,15 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * {@code wobble} (0..1, default 0) makes it a real spring with momentum: it overshoots and swings back before it
      * settles, more the higher (a tail, antennae, an ent's branches). {@code bounce} (degrees per block a tick of the
      * body's rise or fall) pitches the chain against the body's up and down, on the same spring: a tail that lags each
-     * heavy step, a dragon's neck that dips as it lands.
+     * heavy step, a dragon's neck that dips as it lands. {@code clear} (blocks) bends it out of the rock, {@code follow}
+     * (0..1) lays it along the path it took, and {@code hug} (blocks, with {@code clear}) bends it back toward the
+     * ground when the ground falls away more than that below a joint: a front that curls over a cliff's top.
      */
     public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce,
-            float clear, float follow) {
+            float clear, float follow, float hug) {
         /** A chain that doesn't keep clear of rock nor follow the path. */
         public Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
-            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f);
+            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f);
         }
 
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -221,7 +223,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("wobble", 0f).forGetter(Chain::wobble),
                 Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce),
                 Codec.FLOAT.optionalFieldOf("clear", 0f).forGetter(Chain::clear),
-                Codec.FLOAT.optionalFieldOf("follow", 0f).forGetter(Chain::follow))
+                Codec.FLOAT.optionalFieldOf("follow", 0f).forGetter(Chain::follow),
+                Codec.FLOAT.optionalFieldOf("hug", 0f).forGetter(Chain::hug))
                 .apply(i, Chain::new));
     }
 

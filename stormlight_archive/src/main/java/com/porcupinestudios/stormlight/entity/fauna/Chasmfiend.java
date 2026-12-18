@@ -1040,8 +1040,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     /**
-     * Back down: to the nearest edge with the chasm below, turned to face back over the plateau, then tail first over
-     * the edge and down the wall, still facing up it ({@code climb_pitch} nose up) with its legs on the rock.
+     * Back down: to the nearest edge with the chasm below, then head first over it and down the wall, nose down
+     * ({@code climb_pitch} degrees) with its belly and legs on the rock behind it, following the face in under an
+     * overhang; near the floor it levels out as far as keeps its jaws off it and walks on.
      */
     private void climbDown() {
         climbTicks++;
@@ -1072,8 +1073,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             return;
         }
-        // over the edge the wall is toward the plateau: it faces that way and goes down tail first
-        Vec3 face = climbDir.reverse();
+        Vec3 face = climbDir; // toward the chasm: it goes over head first
+        float pitch = (float) T.num("climb_pitch", 85);
         if (!isNoGravity()) {
             Vec3 edge = Vec3.atBottomCenterOf(lifeGoal);
             if (position().multiply(1, 0, 1).distanceToSqr(edge.multiply(1, 0, 1)) > 4) {
@@ -1088,27 +1089,58 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             setNoGravity(true);
             entityData.set(ROLL, 0f);
-            entityData.set(TILT, (float) T.num("climb_pitch", 85));
         }
         turnToward(face, 8);
-        // backwards over the edge until the body hangs over the chasm, then down the wall
-        boolean overChasm = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(getX()),
-                Mth.floor(getZ())) < getY() - 3;
+        // over the edge once there is no rock under its middle (a block scan: under an overhang the heightmap is the
+        // rock above it)
+        double floor = floorBelow(getY() - 0.5, 80);
+        boolean over = Double.isNaN(floor) || floor < getY() - 1.5;
+        double half = getBbWidth() / 2;
+        double reach = rig.frontReach() * 1.15;
+        double up = Double.isNaN(floor) ? 99 : getY() - floor;
         double speed = T.num("climb_speed", 0.12);
-        if (!overChasm) {
-            setDeltaMovement(climbDir.x * 0.12, 0, climbDir.z * 0.12);
-        } else {
-            boolean blocked = horizontalCollision;
-            Vec3 push = blocked ? climbDir.scale(0.08) : climbDir.scale(-0.02);
-            setDeltaMovement(push.x, -speed, push.z);
-            if (onGround()) {
-                setNoGravity(false);
-                entityData.set(TILT, 0f);
-                entityData.set(ROLL, 0f);
-                life = Life.PROWL;
-                lifeGoal = null;
+        if (!over) { // to the edge, the front curling over it first (the rig's hug)
+            entityData.set(TILT, 0f);
+            setDeltaMovement(face.x * 0.1, 0, face.z * 0.1);
+            return;
+        }
+        float dipped = Mth.clamp(-tiltNow / pitch, 0, 1);
+        if (up > reach + 1) {
+            entityData.set(TILT, -pitch);
+            // the rock is behind it (its belly faces back up the cliff): it keeps its gap from it, in under an overhang
+            double wall = rig.wallDistance(getX(), getY() + 0.5, getZ(), -face.x, -face.z, 30);
+            double gap = Double.isNaN(wall) ? 0 : wall - (half + 0.3);
+            double back = Mth.clamp(gap, -0.15, 0.1 * dipped + 0.02);
+            setDeltaMovement(-face.x * back, -speed * dipped, -face.z * back);
+            return;
+        }
+        // near the floor: nose down only as far as keeps its jaws a block off it, walking out as it levels
+        double sin = Mth.clamp((up - 1) / reach, 0, Math.sin(Math.toRadians(pitch)));
+        entityData.set(TILT, (float) -Math.toDegrees(Math.asin(sin)));
+        double out = 0.02 + 0.08 * (1 - Math.abs(tiltNow) / pitch);
+        setDeltaMovement(face.x * out, -Math.min(up, 0.08), face.z * out);
+        if (up < 0.3 || onGround()) {
+            setNoGravity(false);
+            entityData.set(TILT, 0f);
+            entityData.set(ROLL, 0f);
+            life = Life.PROWL;
+            lifeGoal = null;
+        }
+    }
+
+    /** The top of the first solid block at or below {@code from} under its middle, or NaN within {@code depth}. */
+    private double floorBelow(double from, int depth) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int x = Mth.floor(getX());
+        int z = Mth.floor(getZ());
+        int y0 = Mth.floor(from);
+        for (int y = y0; y > y0 - depth && y >= level().getMinBuildHeight(); y--) {
+            p.set(x, y, z);
+            if (level().getBlockState(p).blocksMotion()) {
+                return y + 1;
             }
         }
+        return Double.NaN;
     }
 
     // ---- crawling along a chasm wall past what blocks the floor

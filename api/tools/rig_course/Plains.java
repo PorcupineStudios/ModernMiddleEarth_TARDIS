@@ -197,11 +197,13 @@ public class Plains {
 
     static List<float[]> worldFaces = new ArrayList<>();   // x,y,z,face,type
     static List<float[]> cutFaces = new ArrayList<>();
-    static boolean cutaway;
+    static List<float[]> sideFaces = new ArrayList<>(); // the cliff shot: the chasm's bends between it and the camera cut
+    static boolean cutaway, sideCut;
     interface Cut { boolean hide(int x, int y, int z); }
     static Cut cut = (x, y, z) -> false;
     static boolean shown(int x, int y, int z) { return solid(x, y, z) && !cut.hide(x, y, z); }
-    static void collectCut() {
+    static void collectCut() { collectCut(cutFaces); }
+    static void collectCut(List<float[]> cutFaces) {
         cutFaces.clear();
         int[][] dirs = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
         for (int x = 0; x < NX; x++) for (int y = 0; y < NY; y++) for (int z = 0; z < NZ; z++) {
@@ -217,7 +219,7 @@ public class Plains {
         }
     }
     static void drawWorld(Vector3f focus) {
-        for (float[] q : cutaway ? cutFaces : worldFaces) {
+        for (float[] q : sideCut ? sideFaces : cutaway ? cutFaces : worldFaces) {
             int x = (int) q[0], y = (int) q[1], z = (int) q[2], f = (int) q[3], t = (int) q[4];
             if (Math.abs(x + 0.5f - focus.x) > 110 || Math.abs(z + 0.5f - focus.z) > 110) continue;
             Vector3f a, b, c, d;
@@ -286,7 +288,9 @@ public class Plains {
     }
 
     // ---------------------------------------------------------------- the film
-    record Shot(String title, String sub, Step step, Vector3f camOffset, boolean cutaway) {}
+    record Shot(String title, String sub, Step step, Vector3f camOffset, boolean cutaway, boolean side) {
+        Shot(String title, String sub, Step step, Vector3f camOffset, boolean cutaway) { this(title, sub, step, camOffset, cutaway, false); }
+    }
 
     /** Climbs straight up a wall on its right (+x), keeping its belly a little off the rock as the wall goes in and out. */
     static Step climbWall(double speed, float roll, double untilY) {
@@ -335,6 +339,56 @@ public class Plains {
         return f -> { f.pitchTarget = 0; f.gravity = false; if (f.x >= 47) return true; f.x += 0.14; f.y += 0.02; return false; };
     }
 
+    /**
+     * Head first down the cliff ahead (+z), as Chasmfiend.climbDown does: to the edge, nose down (pitched -{@code pitch})
+     * once its middle is over it, then down the face with its belly on the rock behind it, following the face in
+     * under an overhang.
+     */
+    static Step headFirstDown(double speed, float pitch, double untilY) {
+        return f -> {
+            f.rollTarget = 0; f.gravity = false;
+            if (f.y <= untilY) return true;
+            int bx = (int) Math.floor(f.x), yy = (int) Math.floor(f.y - 0.5), zz = (int) Math.floor(f.z);
+            boolean over = !solid(bx, yy, zz);
+            f.pitchTarget = over ? -pitch : 0;
+            // the face behind it at its feet: back from where it is to the rock, or on top, forward to the edge
+            int face = zz;
+            if (over) { while (face > 0 && !solid(bx, yy, face - 1)) face--; } else { while (face < NZ && solid(bx, yy, face)) face++; }
+            double dipped = Math.max(0, Math.min(1, -f.pitch / pitch));
+            double want = face + WALL_GAP * f.scale;
+            double in = over ? 0.1 * dipped + 0.02 : 0.1;
+            f.z += Math.max(-in, Math.min(0.15, want - f.z));
+            f.y -= speed * dipped;
+            return false;
+        };
+    }
+    /**
+     * At the foot of the cliff, as climbDown's last part: walks out onto the floor head first, the pitch easing off as
+     * its middle comes down to the floor (at its front's length above the floor, still nose down; on it, level).
+     */
+    /** How far its jaws reach ahead of the tilt centre (blocks). */
+    static double headReach(Fiend f) { return (f.sk.front - f.sk.tiltCentre.z) * 1.15 * f.sk.def.scale() * f.scale; }
+    static Step levelOut(float pitch) {
+        return f -> {
+            double floor = GROUND.height(f.x, f.z, f.y, f.y - 40);
+            double reach = headReach(f);
+            double up = Double.isNaN(floor) ? 0 : f.y - floor;
+            // nose down only as far as keeps its jaws a block off the floor
+            double sin = Math.max(0, Math.min(Math.sin(Math.toRadians(pitch)), (up - 1) / reach));
+            f.pitchTarget = (float) -Math.toDegrees(Math.asin(sin));
+            f.gravity = up < 0.3;
+            // the chasm is narrower than it is long: it turns along it (west, yaw 90) as it comes level
+            float off = wrap(90 - f.yaw);
+            f.yaw += Math.max(-3, Math.min(3, off)) * (float) Math.max(0, Math.min(1, (88 - Math.abs(f.pitch)) / 25));
+            if (f.gravity && Math.abs(f.pitch) < 2 && Math.abs(off) < 5) return true;
+            double r = Math.toRadians(f.yaw);
+            double fwd = 0.02 + 0.08 * (1 - Math.abs(f.pitch) / 85); // steep, it comes down more than out
+            f.x += -Math.sin(r) * fwd; f.z += Math.cos(r) * fwd;
+            if (!f.gravity) f.y -= Math.min(up, 0.08);
+            return false;
+        };
+    }
+
     public static void main(String[] args) throws Exception {
         String rigPath = args[0], skinPath = args[1], out = args[2];
         load(args[3]);
@@ -346,6 +400,12 @@ public class Plains {
         boolean curve = "curve".equals(System.getenv("ROUTE")); // a bending chasm (patch at 11160, 11120), seen from above
         cut = curve ? (x, y, z) -> y > CURVE_CUT : (x, y, z) -> y > 16 && ((z < 66 && z >= 54 && x >= 45) || (x < 35 && x >= 20 && z < 66));
         collectCut();
+        if (!curve) { // the cliff shot, seen along the long chasm from the east: its bulges east of the cliff cut away
+            Cut main = cut;
+            cut = (x, y, z) -> y > 15 && x >= 76 && z >= 58 && z < 84;
+            collectCut(sideFaces);
+            cut = main;
+        }
         Files.createDirectories(Path.of(out));
         Fiend f = new Fiend(sk, 0.8f);
         if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else { f.x = 122; f.z = 70; f.yaw = 90; }
@@ -364,6 +424,10 @@ public class Plains {
         shots.add(new Shot("Over the lip onto the plateau", null, lip(), v(-12, 10, -12), false));
         shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-12, 10, -12), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
+        shots.add(new Shot("Head first down a cliff", "To the edge of the long chasm", walkTo(70, 60, walk), v(16, 8, 8), false));
+        String down = "Nose down, belly on the rock, in under the overhang";
+        shots.add(new Shot("Head first down a cliff", down, headFirstDown(0.15, 85, 14 + headReach(f)), CAMV != null ? CAMV : v(26, 3, 3), false, true));
+        shots.add(new Shot("Head first down a cliff", "Levelling out on the chasm floor", levelOut(85), v(24, 4, 6), false, true));
 
         if (curve) {
             shots.clear();
@@ -377,7 +441,7 @@ public class Plains {
         BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         if (System.getenv("LINEUP_AT") != null) { frame = Integer.parseInt(System.getenv("LINEUP_AT")); shots.clear(); }
         for (Shot s : shots) {
-            cutaway = s.cutaway;
+            cutaway = s.cutaway; sideCut = s.side;
             String sub0 = s.sub;
             int guard = 0;
             while (guard++ < 3000) {
@@ -392,7 +456,7 @@ public class Plains {
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
-                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
+                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (sideCut ? "   (chasm walls east of it cut away)" : cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
                     ImageIO.write(img, "png", new File(out, String.format("f%05d.png", frame++)));
                 }
                 if (done) break;
@@ -458,7 +522,7 @@ public class Plains {
                 if (fj > 0.6 * b.scale) { c[1]++; if (c[1] < 4) System.out.printf("  foot jump %s leg %d %.2f braced %b stepping %b%n", title, i, fj, f.state.legs[i].braced, f.state.legs[i].stepping); }
             }
         }
-        if (System.getenv("YAWLOG") != null && partial == 1f) { float sum = 0; for (float y : f.state.chainYaw[0]) sum += y; System.out.printf("  tailyaw %.1f %.1f %.2f%n", b.x, b.z, sum); }
+        if (System.getenv("YAWLOG") != null && partial == 1f) { float sum = 0; for (float y : f.state.chainYaw[0]) sum += y; float fore = 0; for (float y : f.state.chainYaw[1]) fore += y; System.out.printf("  tailyaw %.1f %.1f %.1f %.2f fore %.2f bend %.2f %.2f%n", b.x, b.y, b.z, sum, fore, f.state.chainClear[1][0], f.state.chainClear[1][1]); }
         if (TRACE >= 0 && title.startsWith(TRACE_SHOT)) { Vector3d ft = foot[TRACE]; float tt = 0, dd = 0; try { var fl = RigState.LegState.class.getDeclaredField("t"); fl.setAccessible(true); tt = fl.getFloat(f.state.legs[TRACE]); var fd = RigState.LegState.class.getDeclaredField("dt"); fd.setAccessible(true); dd = fd.getFloat(f.state.legs[TRACE]); } catch (Exception e) {} System.out.printf("  trace t %.2f dt %.2f %.2f %.2f %.2f braced %b stepping %b body %.2f %.2f %.2f%n", tt, dd, ft.x, ft.y, ft.z, f.state.legs[TRACE].braced, f.state.legs[TRACE].stepping, b.x, b.y, b.z); }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);
