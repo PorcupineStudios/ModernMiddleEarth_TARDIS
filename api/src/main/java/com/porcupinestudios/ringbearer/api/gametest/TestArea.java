@@ -1,8 +1,10 @@
 package com.porcupinestudios.ringbearer.api.gametest;
 
 import com.porcupinestudios.ringbearer.api.RingBearerApi;
+import java.lang.reflect.Field;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -14,12 +16,18 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
  * freshly forced chunk takes a few ticks, or many on a busy server, before its entities tick.
  * <p>
  * {@link #whenLoaded} forces the chunks under a box round the plot and runs the test's body once all of them tick
- * entities, or after {@link #MAX_WAIT} ticks whatever happens (so a test still fails, with its own message, rather than
+ * entities, or after most of its timeout whatever happens (so a test still fails, with its own message, rather than
  * timing out silent). The chunks stay forced: a later batch's plot can share them (see {@link TestCleanup}).
  */
 public final class TestArea {
-    /** The longest a test waits for its chunks, in ticks. */
-    public static final int MAX_WAIT = 40;
+    /**
+     * The least a test may wait for its chunks, in ticks; it may wait up to three quarters of its timeout. A GameTest
+     * server ticks as fast as it can while chunks load at their own pace, so on a busy run a forced chunk took over 40
+     * ticks to tick entities quite often (17 times in 24 test jobs, 2026-12-18). At most {@link #MAX_WAIT}.
+     */
+    public static final int MIN_WAIT = 40;
+    /** The most a test waits for its chunks, in ticks. */
+    public static final int MAX_WAIT = 600;
 
     private TestArea() {}
 
@@ -57,19 +65,35 @@ public final class TestArea {
     public static void whenLoaded(GameTestHelper helper, BlockPos a, BlockPos b, int minDelay, Runnable body) {
         load(helper, a, b);
         boolean[] ran = {false};
-        for (int d = Math.max(1, minDelay); d <= MAX_WAIT; d++) {
-            boolean last = d == MAX_WAIT;
+        int wait = Math.min(MAX_WAIT, Math.max(MIN_WAIT, timeout(helper) * 3 / 4));
+        for (int d = Math.max(1, minDelay); d <= wait; d++) {
+            boolean last = d == wait;
             helper.runAfterDelay(d, () -> {
                 if (!ran[0] && (last || ticking(helper, a, b))) {
                     ran[0] = true;
                     if (!ticking(helper, a, b)) {
                         RingBearerApi.LOG.warn("[gametest] the chunks round {} still don't tick entities after {} ticks",
-                                helper.absolutePos(a), MAX_WAIT);
+                                helper.absolutePos(a), wait);
                     }
                     body.run();
                 }
             });
         }
+    }
+
+    /** The test's timeout in ticks ({@link #MIN_WAIT} if it can't be read). */
+    private static int timeout(GameTestHelper helper) {
+        try {
+            for (Field f : GameTestHelper.class.getDeclaredFields()) {
+                if (f.getType() == GameTestInfo.class) {
+                    f.setAccessible(true);
+                    return ((GameTestInfo) f.get(helper)).getTimeoutTicks();
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            RingBearerApi.LOG.debug("[gametest] can't read a test's timeout", e);
+        }
+        return MIN_WAIT;
     }
 
     /** What a mob is doing, for a failure message: where, whether it ticks, its running goals and target. */
