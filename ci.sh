@@ -138,9 +138,11 @@ gametests() { # step (a mod, or <mod>.<k> for one part), Gradle arguments
   fresh_run "$mod" || return
   heap_watch "$step" &
   local watch=$!
+  stall_watch "$log" &
+  local stall=$!
   JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Xmx8g $(game_jvm "$step") $filter" \
     ./gradlew ":$mod:runGameTestServer" "$@" --stacktrace 2>&1 | tee "$log"
-  kill "$watch" 2>/dev/null
+  kill "$watch" "$stall" 2>/dev/null
   grep -E "gametest parts|harness-metrics" "$log"
   grep -E "All [0-9]+ required tests passed" "$log"
 }
@@ -167,6 +169,28 @@ world() { # step, mod, text that means it passed, JVM options, server.properties
   JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} $jvm $(game_jvm "$step")" ./gradlew ":$mod:runServer" --stacktrace 2>&1 | tee "$log"
   grep -E "\[worldcheck\]|WORLDCHECK|crash site" "$log"
   grep -q "$passed" "$log"
+}
+
+# When no new test batch has started for 3 minutes (a batch takes seconds), what the game is doing goes into the job's
+# own log, which GitHub shows without downloading anything: the server thread's stack and the heap's biggest classes,
+# again every 3 minutes while it stays stuck. (2026-12-18: one LOTR batch near road_works sometimes never ends, and the
+# heap fills until the JVM runs out of memory 6 to 25 minutes later.)
+stall_watch() { # log
+  command -v jcmd > /dev/null || return 0
+  local log=$1 seen=-1 n quiet=0 pid
+  while sleep 30; do
+    n=$(grep -c "Running test batch" "$log" 2>/dev/null); n=${n:-0}
+    if [ "$n" != "$seen" ]; then seen=$n quiet=0; continue; fi
+    [ "$n" -gt 0 ] || continue
+    quiet=$((quiet + 30))
+    [ $((quiet % 180)) -eq 0 ] || continue
+    for pid in $(jcmd -l 2> /dev/null | grep -vE "org\.gradle|sun\.tools|jdk\.jcmd" | grep -oE "^[0-9]+"); do
+      echo "[stall] no new test batch for ${quiet}s: $(tail -n 400 "$log" | grep "Running test batch" | tail -1)"
+      jcmd "$pid" Thread.print 2>&1 | awk '/^"Server thread"/{on=1} on&&/^$/{exit} on' | head -60 | sed 's/^/[stall] /'
+      jcmd "$pid" GC.heap_info 2>&1 | head -8 | sed 's/^/[stall] /'
+      jcmd "$pid" GC.class_histogram 2>&1 | head -25 | sed 's/^/[stall] /'
+    done
+  done
 }
 
 run_step() {

@@ -28,6 +28,10 @@ on:
         description: Log the biggest classes on the game's heap every 90 s (ci.sh heap_watch)
         type: boolean
         default: false
+      only:
+        description: Only these test steps, space-separated (e.g. lotr.2 middle-earth-world.2); empty for all
+        type: string
+        default: ''
 
 # a newer push to the same branch cancels the older run, except on main (its runs make the rolling test build)
 concurrency:
@@ -53,9 +57,12 @@ jobs:
         id: plan
         env:
           REPEAT: ${{ inputs.repeat || 1 }}
+          ONLY: ${{ inputs.only }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ -n "$ONLY" ]; then
+            steps=$(printf '%s\n' $ONLY | jq -Rsc 'split("\n") | map(select(length > 0))')
+          elif [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             steps=$(./ci.sh plan all)
           else
             [ -n "$BASE" ] && git branch -f main "$BASE" 2>/dev/null && git update-ref refs/remotes/origin/main "$BASE"
