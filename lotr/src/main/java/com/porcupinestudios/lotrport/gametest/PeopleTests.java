@@ -130,4 +130,15 @@ public final class PeopleTests {
                     + p.blockPosition() + " in " + p.level().dimension().location() + " alive " + p.isAlive()));
         });
     }
+
+    /** TEMPORARY: copies of the hobbit test, each in a batch of its own, to catch its rare failure with details. */
+    @net.minecraft.gametest.framework.GameTestGenerator
+    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> hobbitCopies() {
+        var out = new java.util.ArrayList<net.minecraft.gametest.framework.TestFunction>();
+        for (int i = 0; i < 30; i++) {
+            out.add(new net.minecraft.gametest.framework.TestFunction("hobbitcopy" + i, "hobbitcopy" + i,
+                    LotrPort.MOD_ID + ":" + EMPTY, 200, 0L, false, PeopleTests::hobbitFleesEvilPlayer));
+        }
+        return out;
+    }
 }
