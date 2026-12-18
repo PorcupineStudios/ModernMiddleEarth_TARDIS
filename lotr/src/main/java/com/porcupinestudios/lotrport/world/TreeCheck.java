@@ -102,6 +102,9 @@ final class TreeCheck {
                 boolean log = b.state().is(BlockTags.LOGS);
                 if (log && logOwner.put(b.pos(), trees) != null) {
                     overlaps++;
+                    if (examples.size() < 8) {
+                        examples.add("two trees' logs at " + b.pos().toShortString());
+                    }
                 }
                 if (log ? !here.is(BlockTags.LOGS) : here.isAir() || here.canBeReplaced() && !here.is(b.state().getBlock())) {
                     if (log) {
@@ -130,7 +133,7 @@ final class TreeCheck {
             return "trees missing " + missingLogs + " logs and " + missingLeaves + " leaves, e.g. " + examples;
         }
         if (overlaps > 0) {
-            return overlaps + " places where two trees' logs meet";
+            return overlaps + " places where two trees' logs meet, e.g. " + examples;
         }
         return decaying > 0 ? decaying + " tree leaves would decay" : null;
     }
