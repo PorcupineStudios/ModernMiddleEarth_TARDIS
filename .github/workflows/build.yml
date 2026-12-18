@@ -100,7 +100,8 @@ jobs:
           path: needed-mods.txt
 
   # GameTests (a mod, or one part of LOTR's) and the world checks (tardis-world, the Middle-earth world check's parts)
-  test:
+  # named gametests as before, so its Gradle cache (keyed by the job's name) carries on from main's runs
+  gametests:
     needs: plan
     if: needs.plan.outputs.steps != '[]' && needs.plan.outputs.steps != ''
     runs-on: ubuntu-latest
@@ -165,7 +166,7 @@ jobs:
           retention-days: 14
 
   release:
-    needs: [build, test]
+    needs: [build, gametests]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -193,7 +194,7 @@ jobs:
       # only a green build: every test job passed (the Middle-earth world check may be skipped)
       - name: Rolling test build (a pre-release with our jars; other mods are listed, not attached)
         # every test the plan picked passed (a branch that changed no mod's code runs none)
-        if: github.event_name == 'push' && contains(fromJSON('["success", "skipped"]'), needs.test.result)
+        if: github.event_name == 'push' && contains(fromJSON('["success", "skipped"]'), needs.gametests.result)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

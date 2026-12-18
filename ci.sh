@@ -28,9 +28,9 @@ ME_PARTS=3 # the Middle-earth world check: the biome chunks shared out over part
 CI_SEED=${CI_SEED:--7069649666042699937}
 
 # JVM options for every game run: stop at once on running out of memory (the server otherwise thrashes for up to 25
-# minutes first), and log the heap after each collection.
+# minutes first), and log the heap after each collection (a file per JVM: Gradle's own JVMs pick these up too).
 game_jvm() { # step
-  echo "-XX:+ExitOnOutOfMemoryError -Xlog:gc:file=$PWD/build/ci/$1-gc.log:uptime"
+  echo "-XX:+ExitOnOutOfMemoryError -Xlog:gc:file=$PWD/build/ci/$1-gc-%p.log:uptime"
 }
 
 # Changed file names in, steps out. lotr also runs harness, whose GameTests load it (-PwithLotr).
@@ -218,10 +218,23 @@ if [ $# -eq 0 ]; then
   esac
 fi
 
+# A download that the server refused or dropped (Maven Central answers 429 when a dozen jobs start at once) fails a
+# step before any test runs; that step is run again, up to twice, a minute apart. A test that fails is never rerun.
+download_failed() { # step
+  grep -qE "status code (429|5[0-9][0-9])|Could not (GET|HEAD|download|resolve) .*(https?://|Connection|timed out)|Connection reset|Read timed out|Remote host terminated the handshake" \
+    "build/ci/$1.log" 2>/dev/null && ! grep -qE "Running test|tests are now running|\[worldcheck\]" "build/ci/$1.log"
+}
+
 failed=""
 for step in "$@"; do
   echo "=== $step"
   run_step "$step" && continue
+  for wait in 60 60; do
+    download_failed "$step" || break
+    echo "=== $step: a download failed before any test ran, running it again in $wait s"
+    sleep "$wait"
+    run_step "$step" && continue 2
+  done
   failed="$failed $step"
   [ "$step" = build ] && break # nothing after it can pass
 done

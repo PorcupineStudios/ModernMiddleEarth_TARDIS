@@ -84,7 +84,9 @@ public final class ClimateTests {
         }
         WeatherSim base = WeatherTests.sim(helper);
         reportDone = false;
-        CompletableFuture.runAsync(() -> {
+        // The GameTest server ticks as fast as it can, so 72000 ticks can pass in seconds: waiting on the job itself,
+        // not on a tick count, keeps this from failing whenever the machine is slow (2026-12-18).
+        CompletableFuture<Void> job = CompletableFuture.runAsync(() -> {
             try {
                 report(base.t, Path.of(dir));
             } catch (Exception e) {
@@ -92,7 +94,10 @@ public final class ClimateTests {
             }
             reportDone = true;
         });
-        helper.succeedWhen(() -> helper.assertTrue(reportDone, "still running"));
+        helper.succeedWhen(() -> {
+            job.join();
+            helper.assertTrue(reportDone, "still running");
+        });
     }
 
     private static void report(Terrain t, Path dir) throws IOException {
@@ -487,7 +492,9 @@ public final class ClimateTests {
         helper.assertTrue(shire != null, "no Shire");
         sim.add(new Storm(Storm.CYCLONE, shire[0] - 12000, shire[1] - 1500, 14000, 26, 0, 0, 1, 0, 0));
         reportDone = false;
-        CompletableFuture.runAsync(() -> {
+        // waits on the job, not on ticks (see climateReport): this failed with "still running" when the forecast took
+        // longer than the server's 72000 fast ticks
+        CompletableFuture<Void> job = CompletableFuture.runAsync(() -> {
             try {
                 long t0 = System.nanoTime();
                 var r = com.porcupinestudios.ringbearer.api.weather.Forecast.make(sim, start, 2, 1);
@@ -508,6 +515,7 @@ public final class ClimateTests {
             reportDone = true;
         });
         helper.succeedWhen(() -> {
+            job.join();
             helper.assertTrue(reportDone, "still running");
             helper.assertTrue(forecastOk, "forecast: " + forecastWhy);
         });
