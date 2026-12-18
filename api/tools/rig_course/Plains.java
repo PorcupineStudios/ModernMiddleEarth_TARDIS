@@ -208,14 +208,17 @@ public class Plains {
         int[][] dirs = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
         for (int x = 0; x < NX; x++) for (int y = 0; y < NY; y++) for (int z = 0; z < NZ; z++) {
             if (!shown(x, y, z)) continue; int t = get(x, y, z);
-            for (int f = 0; f < 6; f++) { if (f == 3) continue; int[] d = dirs[f]; if (!shown(x + d[0], y + d[1], z + d[2])) cutFaces.add(new float[]{x, y, z, f, t}); }
+            for (int f = 0; f < 6; f++) { if (f == 3 && !BOTTOMS) continue; int[] d = dirs[f]; if (!shown(x + d[0], y + d[1], z + d[2])) cutFaces.add(new float[]{x, y, z, f, t}); }
         }
     }
+    /** Draw blocks' undersides too (a cave roof seen from below); the chasm shots never look up at one. */
+    static boolean BOTTOMS = false;
+    static String FOOTER = "Offline render: the real rig code and the real Shattered Plains generator; scripted route, not in-game footage";
     static void collectFaces() {
         int[][] dirs = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
         for (int x = 0; x < NX; x++) for (int y = 0; y < NY; y++) for (int z = 0; z < NZ; z++) {
             int t = get(x, y, z); if (t == 0) continue;
-            for (int f = 0; f < 6; f++) { if (f == 3) continue; int[] d = dirs[f]; if (!solid(x + d[0], y + d[1], z + d[2])) worldFaces.add(new float[]{x, y, z, f, t}); }
+            for (int f = 0; f < 6; f++) { if (f == 3 && !BOTTOMS) continue; int[] d = dirs[f]; if (!solid(x + d[0], y + d[1], z + d[2])) worldFaces.add(new float[]{x, y, z, f, t}); }
         }
     }
     static void drawWorld(Vector3f focus) {
@@ -227,11 +230,12 @@ public class Plains {
                 case 0 -> { a = v(x+1,y,z); b = v(x+1,y+1,z); c = v(x+1,y+1,z+1); d = v(x+1,y,z+1); }
                 case 1 -> { a = v(x,y,z); b = v(x,y,z+1); c = v(x,y+1,z+1); d = v(x,y+1,z); }
                 case 2 -> { a = v(x,y+1,z); b = v(x,y+1,z+1); c = v(x+1,y+1,z+1); d = v(x+1,y+1,z); }
+                case 3 -> { a = v(x,y,z); b = v(x+1,y,z); c = v(x+1,y,z+1); d = v(x,y,z+1); }
                 case 4 -> { a = v(x,y,z+1); b = v(x+1,y,z+1); c = v(x+1,y+1,z+1); d = v(x,y+1,z+1); }
                 default -> { a = v(x,y,z); b = v(x,y+1,z); c = v(x+1,y+1,z); d = v(x+1,y,z); }
             }
             Vector3f toCam = new Vector3f(camPos).sub(a.x * 0.5f + c.x * 0.5f, a.y * 0.5f + c.y * 0.5f, a.z * 0.5f + c.z * 0.5f);
-            float[] nn = {f == 0 ? 1 : f == 1 ? -1 : 0, f == 2 ? 1 : 0, f == 4 ? 1 : f == 5 ? -1 : 0};
+            float[] nn = {f == 0 ? 1 : f == 1 ? -1 : 0, f == 2 ? 1 : f == 3 ? -1 : 0, f == 4 ? 1 : f == 5 ? -1 : 0};
             if (toCam.x * nn[0] + toCam.y * nn[1] + toCam.z * nn[2] <= 0) continue;
             quad(a, b, c, d, null, blockColor(t, x, y, z, f), 1);
         }
@@ -283,7 +287,7 @@ public class Plains {
         if (sub != null) { g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.PLAIN, 18)); g.drawString(sub, 42, 86); }
         g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.PLAIN, 14));
         g.setColor(new java.awt.Color(255, 255, 255, 200));
-        g.drawString("Offline render: the real rig code and the real Shattered Plains generator; scripted route, not in-game footage", 24, HEIGHT - 18);
+        g.drawString(FOOTER, 24, HEIGHT - 18);
         g.dispose();
     }
 

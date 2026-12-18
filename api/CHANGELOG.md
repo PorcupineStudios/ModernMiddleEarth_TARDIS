@@ -26,5 +26,8 @@ First release (0.1.0) in development. Nothing has been released yet.
   can't get there; big creatures ease into and out of turns.
 - Big creatures' necks and tails bend to keep out of the rock (chain `clear`), and climbers hold their body off the
   wall (`wall_gap`).
+- Climbers crawl on any rock, whichever way up: on walls sideways, upside down under overhangs, over bumps, ledges
+  and big steps and round edges (`navigation/SurfaceWalker`), with feet that grip ceilings and slopes. Long bodies
+  flex to the rock they crawl over (chain `conform`).
 - Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
   part step with it.

@@ -1,7 +1,9 @@
 package com.porcupinestudios.stormlight.entity.fauna;
 
 import com.porcupinestudios.ringbearer.api.navigation.LargeNavigation;
+import com.porcupinestudios.ringbearer.api.navigation.LevelVoxels;
 import com.porcupinestudios.ringbearer.api.navigation.Steering;
+import com.porcupinestudios.ringbearer.api.navigation.SurfaceWalker;
 import com.porcupinestudios.ringbearer.api.rig.RigDriver;
 import com.porcupinestudios.ringbearer.api.rig.RigHost;
 import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
@@ -57,6 +59,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 /**
@@ -115,6 +118,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private Vec3 crawlAlong = Vec3.ZERO;
     private int crawlTicks;
     private int crawlCooldown;
+    /**
+     * The crawl's body on the rock: it follows the wall's bumps, ledges and steps, onto a ceiling or round an edge,
+     * whichever way up; null when not crawling. Whether it has reached the wall yet, and is coming off it.
+     */
+    @Nullable
+    private SurfaceWalker crawler;
+    private boolean crawlOnWall;
+    private boolean crawlOff;
     /** Whether its size was chosen (by the spawner, a command or a test), so a spawn egg's roll doesn't change it. */
     private boolean sized;
     /** A strike to land at the action's cue: ticks to go, which. */
@@ -1534,89 +1545,78 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         climbDir = bestWall;
         crawlAlong = g;
         crawlTicks = 0;
+        crawlOnWall = false;
+        crawlOff = false;
         life = Life.CRAWL;
         navigation.stop();
         setNoGravity(true);
-        // belly to the wall: negative roll faces its belly right (rig -x), positive left
-        Vec3 right = new Vec3(-g.z, 0, g.x);
-        float roll = (float) T.num("crawl_roll", 70);
-        entityData.set(ROLL, right.dot(bestWall) > 0 ? -roll : roll);
+        // its body on the rock from where it stands: it turns to the wall, goes up it head first, then along it
+        double cy = rig.centreHeight();
+        double cz = rig.centreAhead();
+        crawler = new SurfaceWalker(Math.max(cy, half + 0.2), Math.max(1, rig.reachFromCentre() * 0.5));
+        crawler.step = T.num("crawl_step", 2) * cy;
+        crawler.tiltRate = Math.toRadians(T.num("crawl_tilt_rate", 3));
+        crawler.turnRate = Math.toRadians(T.num("crawl_turn_rate", 4));
+        double yaw = Math.toRadians(getYRot());
+        Vector3d feet = new Vector3d(getX(), getY(), getZ());
+        crawler.place(new Vector3d(0, cy, cz).rotateY(-yaw).add(feet), new Vector3d(0, 1, 0),
+                new Vector3d(-Math.sin(yaw), 0, Math.cos(yaw)));
+        crawler.settle(new LevelVoxels(level()));
         RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
     }
 
-    /** The first solid ground under a point beside its middle, up to 24 blocks down (its top face's height). */
-    private double floorBelow(double dx, double dz) {
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        int x = Mth.floor(getX() + dx);
-        int z = Mth.floor(getZ() + dz);
-        int top = Mth.floor(getY());
-        for (int y = top; y > top - 24; y--) {
-            m.set(x, y - 1, z);
-            if (!level().getBlockState(m).getCollisionShape(level(), m).isEmpty()) {
-                return y;
-            }
-        }
-        return getY() - 24;
-    }
-
     /**
-     * The highest floor under its core and just ahead of it: it keeps its height over an obstacle until its whole core
-     * is past (going down at its middle alone, its front sank back behind the obstacle's top and it bobbed there).
-     */
-    private double floorUnder() {
-        double half = getBbWidth() / 2;
-        double best = Double.NEGATIVE_INFINITY;
-        for (double k : new double[] {-half - 0.3, 0, half + 0.6}) {
-            best = Math.max(best, floorBelow(crawlAlong.x * k, crawlAlong.z * k));
-        }
-        return best;
-    }
-
-    /**
-     * One tick of the crawl: along the wall toward the goal, pressed to it; up over what blocks the way ahead, then down
-     * to just over the floor again; off the wall once a path on the floor reaches the goal, or the wall ends, or at the
-     * goal, or after {@code crawl_timeout} ticks.
+     * One tick of the crawl, its body on the rock ({@link SurfaceWalker}): to the wall and up it head first, then along
+     * it toward the goal (sideways, over the wall's bumps and ledges, up steps, onto a ceiling or round an edge if that
+     * is the way), and down off it near the goal or once a path on the floor reaches the goal; off the rock if it loses
+     * it, or after {@code crawl_timeout} ticks.
      */
     private void crawl() {
         crawlTicks++;
-        if (crawlGoal == null || crawlTicks > T.num("crawl_timeout", 600)) {
+        SurfaceWalker w = crawler;
+        if (crawlGoal == null || w == null || crawlTicks > T.num("crawl_timeout", 600)) {
             endCrawl();
             return;
         }
-        turnToward(crawlAlong, 8);
-        double half = getBbWidth() / 2;
-        double wall = rig.wallDistance(getX(), getY() + 1, getZ(), climbDir.x, climbDir.z,
-                half + T.num("crawl_reach", 4) + 4 * scaleK());
-        if (Double.isNaN(wall)) {
-            endCrawl(); // the wall ended (a side chasm): back to the floor
-            return;
+        Vec3 g = Vec3.atBottomCenterOf(crawlGoal).subtract(position());
+        Vector3d wall = new Vector3d(-climbDir.x, 0, -climbDir.z);
+        crawlOnWall |= w.up.dot(wall) > 0.6;
+        if (g.horizontalDistanceSqr() < 16) {
+            crawlOff = true;
         }
-        // (not horizontalCollision: pressed to the side wall, that is always set)
-        boolean blockedAhead =
-                !Double.isNaN(rig.wallDistance(getX(), getY() + 0.3, getZ(), crawlAlong.x, crawlAlong.z, half + 0.6));
-        double over = getY() - floorUnder();
-        double clearance = T.num("crawl_clearance", 1.0);
-        double speed = T.num("crawl_speed", 0.14);
-        double along;
-        double vy;
-        if (blockedAhead) {
-            along = 0;
-            vy = speed;
+        Vector3d toward;
+        if (crawlOff) {
+            toward = new Vector3d(crawlAlong.x, -1, crawlAlong.z); // down the wall to the floor, head first
+        } else if (!crawlOnWall) {
+            toward = new Vector3d(climbDir.x, 1, climbDir.z); // to the wall and up it
         } else {
-            along = speed * 1.2;
-            vy = over > clearance + 0.3 ? -speed * 0.6 : over < clearance ? speed * 0.5 : 0;
+            toward = new Vector3d(g.x, g.y, g.z); // along it toward the goal, and toward its height
         }
-        double press = wall > half + 0.3 ? 0.12 : 0;
-        // moved here, not left to travel(): CI showed a crawler holding still at the rockfall's foot
-        setDeltaMovement(Vec3.ZERO);
-        move(net.minecraft.world.entity.MoverType.SELF,
-                new Vec3(crawlAlong.x * along + climbDir.x * press, vy, crawlAlong.z * along + climbDir.z * press));
-        Vec3 g = Vec3.atBottomCenterOf(crawlGoal).subtract(position()).multiply(1, 0, 1);
-        if (g.lengthSqr() < 16) {
+        LevelVoxels rock = new LevelVoxels(level());
+        if (!w.step(rock, toward, T.num("crawl_speed", 0.14) * (0.6 + 0.4 * scaleK()))) {
+            endCrawl(); // nothing to hold: it drops off
+            return;
+        }
+        Vector3d at = w.entity(rig.centreHeight(), rig.centreAhead());
+        Vec3 before = position();
+        drive(Mth.clamp(at.x - getX(), -0.5, 0.5), Mth.clamp(at.y - getY(), -0.5, 0.5), Mth.clamp(at.z - getZ(), -0.5, 0.5));
+        // blocked short of where the body wants to be (its box against the rock): the body stays with it
+        Vector3d shortBy = new Vector3d(at.x - getX(), at.y - getY(), at.z - getZ());
+        if (shortBy.lengthSquared() > 0.05 * 0.05) {
+            w.centre.sub(shortBy);
+        }
+        float yaw = Mth.wrapDegrees(w.yaw);
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+        entityData.set(TILT, w.pitch);
+        entityData.set(ROLL, w.roll);
+        boolean onFloor = w.up.y > 0.7;
+        if (crawlOff && onFloor && crawlTicks > 20) {
             endCrawl();
             return;
         }
-        if (crawlTicks % 20 == 0 && !blockedAhead && over < clearance + 2) {
+        if (crawlTicks % 20 == 0 && onFloor && crawlOnWall && position().distanceToSqr(before) > 1e-4) {
             var p = navigation.createPath(crawlGoal, 1);
             if (p != null && p.canReach()) {
                 endCrawl();
@@ -1626,7 +1626,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     private void endCrawl() {
+        crawler = null;
         setNoGravity(false);
+        entityData.set(TILT, 0f);
         entityData.set(ROLL, 0f);
         life = Life.PROWL;
         crawlGoal = null;

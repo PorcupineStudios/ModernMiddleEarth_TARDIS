@@ -24,6 +24,31 @@ public final class RigState {
         default double wall(double x, double y, double z, double dx, double dz, double max) {
             return Double.NaN;
         }
+
+        /**
+         * How far from (x, y, z) along any direction (dx, dy, dz) the first solid block is, up to {@code max}; NaN when
+         * there is none. Feet on a ceiling, a slope or a wall at any angle cast this way. By default a level ray asks
+         * {@link #wall} and any other steps along it, asking {@link #height} for one block at a time.
+         */
+        default double ray(double x, double y, double z, double dx, double dy, double dz, double max) {
+            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (len < 1e-9) {
+                return Double.NaN;
+            }
+            dx /= len;
+            dy /= len;
+            dz /= len;
+            if (Math.abs(dy) < 1e-3) {
+                return wall(x, y, z, dx, dz, max);
+            }
+            for (double d = 0.25; d <= max; d += 0.25) {
+                double py = y + dy * d;
+                if (!Double.isNaN(height(x + dx * d, z + dz * d, py, py))) {
+                    return Math.max(0, d - 0.2);
+                }
+            }
+            return Double.NaN;
+        }
     }
 
     /** Footfalls (sounds, dust, shake, stomp damage). */
@@ -256,10 +281,15 @@ public final class RigState {
             float keep = legs[i].braced ? 1.3f : 1f;
             if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
                 wallFoot = climb(world, body, leg, skeleton.tiltCentre, ground, g, s * keep);
-                into = new Vector3d(Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch) ? Math.signum(body.tiltRoll) : 0,
-                        0, Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch) ? 0 : Math.signum(body.tiltPitch));
-                if (wallFoot != null) {
-                    wallFoot.y += gait.vy * gait.lead; // up the wall, feet land ahead too
+                into = belly(world, body);
+                if (wallFoot != null) { // along the rock, feet land ahead too
+                    wallFoot.add(gait.vx * gait.lead, gait.vy * gait.lead, gait.vz * gait.lead);
+                } else if (into.y > 0.3) {
+                    // under a ceiling with no rock in reach: the foot hangs, reaching for it, rather than dropping
+                    // to the floor far below
+                    Matrix4d tilt = tilted(world, body, skeleton.tiltCentre);
+                    wallFoot = tilt.transformPosition(new Vector3d(leg.home().x, leg.hip().y, leg.home().z))
+                            .add(new Vector3d(into).mul(0.6 * (leg.l1() + leg.l2()) * s));
                 }
             } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
                 wallFoot = brace(world, body, leg, ground, g, s, keep);
@@ -267,9 +297,16 @@ public final class RigState {
             }
             onWall[i] = wallFoot != null;
             if (wallFoot != null) { // a wall foot lifts off away from the rock (and a little up), not up along it
-                world.transformDirection(into);
-                into.y = 0;
-                liftOff[i].set(into.normalize().negate()).add(0, 0.35, 0).normalize();
+                if (into.y == 0 && into.lengthSquared() > 0 && !climbing) { // a braced leg's side, rig space
+                    world.transformDirection(into);
+                    into.y = 0;
+                }
+                into.normalize();
+                liftOff[i].set(into).negate();
+                if (Math.abs(into.y) < 0.5) {
+                    liftOff[i].add(0, 0.35, 0);
+                }
+                liftOff[i].normalize();
             } else {
                 liftOff[i].set(0, 1, 0);
             }
@@ -469,26 +506,42 @@ public final class RigState {
      */
     static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, org.joml.Vector3f c, Ground ground,
             RigDef.Gait g, float s) {
-        boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
-        Matrix4d up = new Matrix4d(world).translate(c.x, c.y, c.z).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
-                .translate(-c.x, -c.y, -c.z); // as RigPose tilts it, about the tilt centre
+        Matrix4d up = tilted(world, body, c);
         RigDef.Motion m = g.motion();
         // cast from where the rest foot lies in the tilted body (out to the side as on the ground, at hip height
         // off the body's plane), not from the hip: a foot straight under the hip put the leg along its knee's pole
         // and the knee flipped from side to side (Spyder and PhilS94's spider anchor feet in the body's frame too)
         Vector3d hip = up.transformPosition(new Vector3d(leg.home().x * m.wallSplay(), leg.hip().y * m.wallHip(), c.z + (leg.home().z - c.z) * m.wallFan()));
-        // nose up the wall is ahead; nose down (head first down a cliff) it is behind, where the belly faces
-        Vector3d dir = sideways ? new Vector3d(Math.signum(body.tiltRoll), 0, 0)
-                : new Vector3d(0, 0, Math.signum(body.tiltPitch));
-        dir = world.transformDirection(dir);
-        dir.y = 0;
-        dir.normalize();
+        Vector3d dir = belly(world, body);
+        boolean sideways = Math.abs(dir.x * world.m00() + dir.z * world.m02()) > 0.7 * Math.sqrt(world.m00() * world.m00() + world.m02() * world.m02());
         double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.home().x) : 0) + Math.max(g.brace(), 1)) * s;
-        double d = ground.wall(hip.x, hip.y, hip.z, dir.x, dir.z, reach);
+        double d = ground.ray(hip.x, hip.y, hip.z, dir.x, dir.y, dir.z, reach);
         if (Double.isNaN(d)) {
             return null;
         }
-        return new Vector3d(hip.x + dir.x * d, hip.y, hip.z + dir.z * d);
+        return new Vector3d(hip.x + dir.x * d, hip.y + dir.y * d, hip.z + dir.z * d);
+    }
+
+    /** Rig space to world with the body's tilt, about the tilt centre {@code c}, as RigPose draws it. */
+    static Matrix4d tilted(Matrix4d world, Body body, org.joml.Vector3f c) {
+        return new Matrix4d(world).translate(c.x, c.y, c.z).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                .translate(-c.x, -c.y, -c.z);
+    }
+
+    /**
+     * Which way its belly faces, world, unit: down on level ground, at the wall it climbs (ahead nose up, behind nose
+     * down, to the side rolled), up hanging under a ceiling, and anything between on a slope or a twisted wall. Its
+     * feet hold the rock that way.
+     */
+    static Vector3d belly(Matrix4d world, Body body) {
+        Vector3d d = new Matrix4d(world).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                .transformDirection(new Vector3d(0, -1, 0));
+        // within 30 degrees of a wall (pitched or rolled 60 or more) the cast stays level, as it always has: a body
+        // rearing up a wall holds the wall, not the floor a little below its feet
+        if (Math.abs(d.y) < 0.5) {
+            d.y = 0;
+        }
+        return d.normalize();
     }
 
     /** Whether the body is pitched or rolled far enough that its legs hold the wall it climbs (the gait's climb_tilt). */
@@ -728,7 +781,8 @@ public final class RigState {
     /** The body's tilted frame (as RigPose draws it at rest), world blocks. */
     private Matrix4d bodyFrame(Body body) {
         Vector3f k = skeleton.tiltCentre;
-        return toWorld(body).translate(standoffDir.x * standoff, lift, standoffDir.z * standoff).translate(k.x, k.y, k.z)
+        return toWorld(body).translate(standoffDir.x * standoff, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+                .translate(k.x, k.y, k.z)
                 .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-k.x, -k.y, -k.z);
     }
 
@@ -745,15 +799,11 @@ public final class RigState {
         float tilt = Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll));
         if (gap > 0 && body.scale > 0 && g.climbTilt() > 0 && !body.airborne
                 && tilt >= Math.toRadians(g.climbTilt() / 3)) {
-            boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
-            Vector3f into = sideways ? new Vector3f(Math.signum(body.tiltRoll), 0, 0)
-                    : new Vector3f(0, 0, Math.signum(body.tiltPitch));
-            if (standoff == 0) {
-                standoffDir.set(into).negate();
-            }
-            Vector3d dir = toWorld(body).transformDirection(new Vector3d(into.x, 0, into.z));
-            dir.y = 0;
-            dir.normalize();
+            Matrix4d yawOnly = toWorld(body);
+            Vector3d dir = belly(yawOnly, body); // world, the way its belly faces (at the rock)
+            // the same in rig space (before its yaw), for the offset RigPose draws
+            Vector3d rig = new Matrix4d(yawOnly).invert().transformDirection(new Vector3d(dir)).normalize();
+            standoffDir.set((float) -rig.x, (float) -rig.y, (float) -rig.z); // turning onto a ceiling, it turns too
             float held = standoff;
             standoff = 0;
             Matrix4d frame = bodyFrame(body);
@@ -784,7 +834,8 @@ public final class RigState {
                 if (body.tiltPitch >= 0 && w.y < body.y + 0.5 * s) {
                     continue;
                 }
-                double d = ground.wall(w.x - dir.x * back, w.y, w.z - dir.z * back, dir.x, dir.z, back + gap * s);
+                double d = ground.ray(w.x - dir.x * back, w.y - dir.y * back, w.z - dir.z * back, dir.x, dir.y, dir.z,
+                        back + gap * s);
                 if (!Double.isNaN(d) && d > 0.3) { // (a ray that starts in rock, under the floor, says nothing)
                     most = Math.max(most, gap * s - (d - back));
                 }
@@ -837,7 +888,46 @@ public final class RigState {
                 float bp = ch.droop() * walk + chainPitch[c][i];
                 float by = chainYaw[c][i];
                 double now = depth(frame, bent(bent(pts, i, bp), i, by, true), i, ground, r);
-                if (now == 0 && ch.hug() > 0) {
+                if (now == 0 && ch.conform() > 0 && ch.hug() <= 0) {
+                    // flexing over the rock it crawls on, whichever way up: the bend, up or down, that puts the next
+                    // joint at its rest height off the nearest rock under it (a bump lifts that segment, a dip lowers
+                    // it, an edge it goes round curls it round), kept while it is near enough; rock much further off
+                    // than that (a drop beside it) is left alone
+                    Vector3d centre = new Vector3d(skeleton.tiltCentre);
+                    double sunk = clearance(frame, centre, ground, body.scale)
+                            - (skeleton.tiltCentre.y - restFootY()) * body.scale;
+                    double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
+                    double tol = 0.15 * body.scale;
+                    Vector3d[] held = bent(bent(pts, i, bp + cur[i]), i, by, true);
+                    double heldOff = depth(frame, held, i, ground, r) > 0 ? Double.MAX_VALUE
+                            : Math.abs(clearance(frame, held[i + 1], ground, body.scale) - want0);
+                    float best = cur[i];
+                    if (heldOff > tol) {
+                        double least = heldOff == Double.MAX_VALUE ? Double.MAX_VALUE : heldOff;
+                        double limit = want0 + 2 * body.scale;
+                        best = 0;
+                        double straight = clearance(frame, bent(bent(pts, i, bp), i, by, true)[i + 1], ground, body.scale);
+                        if (straight <= limit) {
+                            least = Math.min(least, Math.abs(straight - want0));
+                            for (float a = 0.05f; a <= CLEAR_MOST * 0.6f + 1e-4f; a += 0.05f) {
+                                for (float t : new float[] {a, -a}) {
+                                    Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
+                                    if (depth(frame, q, i, ground, r) > 0) {
+                                        continue;
+                                    }
+                                    double off = Math.abs(clearance(frame, q[i + 1], ground, body.scale) - want0);
+                                    if (off < least - 0.02 * r) {
+                                        least = off;
+                                        best = t;
+                                    }
+                                }
+                            }
+                        }
+                        best *= ch.conform();
+                    }
+                    want[i] = best;
+                    pts = bent(bent(pts, i, bp + best), i, by, true);
+                } else if (now == 0 && ch.hug() > 0) {
                     // out of the rock: if the ground has fallen away under the next joint (a cliff's top, the lip
                     // of the wall it climbs) it bends toward it, as far as keeps it clear, to its rest height
                     // its rest height, less what the body stands lower (or higher) than at rest just now
@@ -846,10 +936,13 @@ public final class RigState {
                             - (skeleton.tiltCentre.y - restFootY()) * body.scale : 0;
                     double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
                     Vector3d next = bent(bent(pts, i, bp), i, by, true)[i + 1];
-                    double far = above(frame, next, ground, body.scale);
+                    // upside down (under a roof) the rock it holds is over it: it curls up to that, measured the
+                    // same way as a flexing body is
+                    boolean hanging = frame.transformDirection(new Vector3d(0, -1, 0)).y > 0.3;
+                    double far = hanging ? clearance(frame, next, ground, body.scale) : above(frame, next, ground, body.scale);
                     // climbing, only the top of the wall counts (ground under the joint above the body's middle):
                     // the floor far below is not a cliff to curl over
-                    boolean lip = level || frame.transformPosition(new Vector3d(next)).y - far
+                    boolean lip = level || hanging || frame.transformPosition(new Vector3d(next)).y - far
                             > frame.transformPosition(new Vector3d(skeleton.tiltCentre)).y;
                     float best = 0;
                     if (!lip) {
@@ -862,7 +955,8 @@ public final class RigState {
                                 if (depth(frame, q, i, ground, r) > 0) {
                                     continue;
                                 }
-                                double off = Math.abs(above(frame, q[i + 1], ground, body.scale) - want0);
+                                double off = Math.abs((hanging ? clearance(frame, q[i + 1], ground, body.scale)
+                                        : above(frame, q[i + 1], ground, body.scale)) - want0);
                                 if (off < least - 0.05 * r) {
                                     least = off;
                                     best = t;
@@ -913,6 +1007,29 @@ public final class RigState {
     }
 
     /** How far the ground is below a rig point (blocks; 8 a scale where there is none that near). */
+    /**
+     * How far rig-space point {@code p} is off the nearest rock under the body's belly: rays straight out of the belly
+     * and fanned forward and back round it (so at an edge it finds the rock it goes round), at most 8 blocks a scale.
+     * Level, the first is the old straight-down distance.
+     */
+    private static double clearance(Matrix4d frame, Vector3d p, Ground ground, double scale) {
+        Vector3d w = frame.transformPosition(new Vector3d(p));
+        Vector3d belly = frame.transformDirection(new Vector3d(0, -1, 0)).normalize();
+        Vector3d ahead = frame.transformDirection(new Vector3d(0, 0, 1)).normalize();
+        double max = 8 * scale;
+        double best = max;
+        for (double a : FAN) {
+            Vector3d d = new Vector3d(belly).mul(Math.cos(a)).add(new Vector3d(ahead).mul(Math.sin(a)));
+            double hit = ground.ray(w.x, w.y, w.z, d.x, d.y, d.z, best);
+            if (!Double.isNaN(hit)) {
+                best = Math.min(best, hit);
+            }
+        }
+        return best;
+    }
+
+    private static final double[] FAN = {0, Math.toRadians(45), Math.toRadians(-45), Math.toRadians(80), Math.toRadians(-80)};
+
     private static double above(Matrix4d frame, Vector3d p, Ground ground, double scale) {
         Vector3d w = frame.transformPosition(new Vector3d(p));
         double top = ground.height(w.x, w.z, w.y, w.y - 8 * scale);

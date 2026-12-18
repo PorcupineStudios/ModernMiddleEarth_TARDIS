@@ -217,12 +217,14 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * heavy step, a dragon's neck that dips as it lands. {@code clear} (blocks) bends it out of the rock, {@code follow}
      * (0..1) lays it along the path it took, and {@code hug} (blocks, with {@code clear}) bends it back toward the
      * ground when the ground falls away more than that below a joint: a front that curls over a cliff's top.
+     * {@code conform} (0..1, with {@code clear}) bends each joint, up or down, so the joint after it keeps its rest
+     * height over the ground under it: a long body that flexes over the bumps and steps it walks across.
      */
     public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce,
-            float clear, float follow, float hug) {
+            float clear, float follow, float hug, float conform) {
         /** A chain that doesn't keep clear of rock nor follow the path. */
         public Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
-            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f);
+            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f, 0f);
         }
 
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -234,7 +236,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce),
                 Codec.FLOAT.optionalFieldOf("clear", 0f).forGetter(Chain::clear),
                 Codec.FLOAT.optionalFieldOf("follow", 0f).forGetter(Chain::follow),
-                Codec.FLOAT.optionalFieldOf("hug", 0f).forGetter(Chain::hug))
+                Codec.FLOAT.optionalFieldOf("hug", 0f).forGetter(Chain::hug),
+                Codec.FLOAT.optionalFieldOf("conform", 0f).forGetter(Chain::conform))
                 .apply(i, Chain::new));
     }
 

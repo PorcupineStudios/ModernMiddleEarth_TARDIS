@@ -205,6 +205,12 @@ public final class RigDriver {
         return sk == null ? 0 : sk.top * scale();
     }
 
+    /** How far ahead of its feet its tilt centre is, blocks; 0 without a rig. */
+    public double centreAhead() {
+        RigSkeleton sk = skeleton();
+        return sk == null ? 0 : sk.tiltCentre.z * scale();
+    }
+
     /** How high its tilt centre is over its feet standing level, blocks; 0 without a rig. */
     public double centreHeight() {
         RigSkeleton sk = skeleton();

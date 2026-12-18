@@ -73,7 +73,7 @@ groups).
 - Climbing (2026-12-18, nor: "typically it would climb up a wall facing up the wall"): it climbs up chasm walls head
   first, facing the rock, pitched nose up (`climb_pitch`) with its belly and legs on the wall, and comes down head
   first (nor: "face-first down a slope/cliff"), nose down with its belly on the rock behind it, following the face in
-  under an overhang, levelling out near the floor as far as keeps its jaws off it. (It used to come down tail first.) Rolled onto its side (`crawl_roll`) is only for crawling along a wall past a
+  under an overhang, levelling out near the floor as far as keeps its jaws off it. (It used to come down tail first.) Rolled onto its side is only for crawling along a wall past a
   blocked floor. (A first version climbed sideways, crab-wise.) It stops with its head short of the wall, rears,
   then closes in; its neck and tail bend out of the rock and its body keeps off the wall (rig chain `clear`, gait
   `wall_gap`), so the head no longer goes into the wall nor the tail through the floor.
@@ -111,6 +111,11 @@ groups).
   climb over) and it has walked as far as the path goes, it crawls along the nearest wall beside it, sideways, over what
   blocks the floor and back down once a floor path reaches its goal (`crawl_*`; Life `CRAWL`). GameTest
   `aChasmfiendCrawlsAlongTheWallPastARockfall`; sizes: `chasmfiendsComeInManySizes`.
+  Since 2026-12-18 (nor: "climb upside down and sideways too", "walk on a bumpy wall with slopes and large steps")
+  the crawl's body follows the rock (`SurfaceWalker`): to the wall and up it head first, along it toward the goal
+  sideways, over bumps and ledges, up big steps, under an overhang upside down and round its edge, then down head
+  first. Its spine has another joint (`hindbody`) and flexes to the rock it crawls over (chain `conform`).
+  Not yet: routes that plan a ceiling crossing on purpose (the planner's moves are walk, climb up, climb down).
 - Spawns by its own rule (rare, out of sight on chasm floors of the Plains, one in a wide area), not by the biome lists.
 - Highstorms: in the chasms it hunkers down, braced, until the storm (and the flood) passes.
 

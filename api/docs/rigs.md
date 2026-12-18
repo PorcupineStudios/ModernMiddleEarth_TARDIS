@@ -226,6 +226,15 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   bone plant their rest spot turned with it, yaw and pitch. Climbing nose down (`rigTilt` pitch below 0) the wall is
   behind, where the belly faces. `wall_gap` holds off the spine only (chains rooted on the midline), not the arms.
   `Plains.java` films the descent into the long chasm, in under its overhang.
+- Any way up, and a body that flexes (2026-12-18, nor: "climb upside down and sideways too", "walk on a bumpy wall
+  with slopes and large steps", "more joints to make the Chasmfiend flex more"): feet cast along the belly in 3D
+  (`Ground.ray`, default steps `height`), so they hold a ceiling, a slope or a wall at any angle; upside down with no
+  rock in reach they hang. A level-ish belly (|y| < 0.5) casts level, as before. `standoffDir` keeps its y so the body
+  holds off a ceiling. Chain `conform` (0 to 1): the chain bends, up or down, so each next joint sits at its rest
+  height off the nearest rock under it (rays fanned round the belly, so it curls round an edge too), searched up to
+  0.78 rad a joint and scaled by `conform`; rock more than 2 blocks a scale past that is left alone. Upside down a
+  `hug` chain curls up to the roof the same way. The chasmfiend's spine got a `hindbody` joint (legs 6 and 7 hang
+  from it) and its main chain (midbody to telson) has `conform` 0.9. `GaitTest.upsideDownTheFeetHoldTheCeiling`.
 - Hugging the wall (2026-12-18, nor: the legs stuck straight out at the rock "like comb teeth" with the body a leg's
   length off it): gait `wall_splay` (feet out to the side, times the rest spot's), `wall_hip` (each foot's hold
   sought that high off the body's plane, times the hip's height) and `wall_fan` (feet fanned along the body from the

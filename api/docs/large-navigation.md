@@ -46,5 +46,16 @@ Read when touching the API's `navigation/` (`SizeProfile`, `LargeNavigation`, `P
   `api/tools/rig_course/Roam.java` (random trips on real Shattered Plains terrain, each scored for reaching, getting
   stuck, knee snaps and head-in-rock) and in `RoutePlannerTest`. The chasmfiend follows one with
   `ChasmfiendRoute` (tuning `route_*` in `fauna/chasmfiend.json`; GameTest `aChasmfiendRoutesUpACliffToItsPrey`).
+- **Crawling on any rock** (`SurfaceWalker`, 2026-12-18): a surface follower for climbers (after PhilS94's
+  wall-walking spider and Sumo Digital's Spyder): each tick it casts a spread of rays round its belly (voxel DDA on
+  `Voxels`), turns its up toward the weighted mean of the faces it hits (at most `tiltRate` a tick) and holds
+  `height` off the plane through the hits. A face rising less than `step` with no rock a step up is read as a bump
+  and walked over flat. With no rock under its belly or just ahead (an edge, a roof's lip) it pivots round the edge.
+  Out comes Minecraft yaw, pitch and roll, continuous tick to tick, for `RigHost.rigTilt`. The chasmfiend's wall
+  crawl uses it (`crawl_step`, `crawl_tilt_rate`, `crawl_turn_rate`): to the wall, up it head first, along it toward
+  the goal (sideways, over bumps, up steps, under an overhang upside down), then down head first.
+  `SurfaceWalkerTest` (flat, up a wall and over, onto a ceiling, big steps, sideways) and
+  `api/tools/rig_course/Surface.java` (a made-up rough course: boulders, a rough cliff, ledges, big steps, a cave
+  roof) film it with the real rig. The route planner doesn't plan ceiling moves yet.
 - Not built yet (later phases of the plan): the coarse height field for huge creatures (over 6 blocks), flight, long
   trips on a worker thread.

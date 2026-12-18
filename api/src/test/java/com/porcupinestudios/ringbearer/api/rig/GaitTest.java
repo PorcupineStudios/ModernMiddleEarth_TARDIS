@@ -225,6 +225,42 @@ class GaitTest {
         };
     }
 
+    /**
+     * Upside down under a ceiling (rolled over, or pitched over its head), every foot holds the rock above its belly;
+     * with no ceiling in reach the feet hang rather than dropping to the floor.
+     */
+    @Test
+    void upsideDownTheFeetHoldTheCeiling() {
+        RigState.Ground ceiling = (x, z, top, bottom) -> top >= 1.5 && bottom <= 3 ? Math.min(top, 3)
+                : 0 <= top && 0 >= bottom ? 0 : Double.NaN;
+        for (boolean rolled : new boolean[] {true, false}) {
+            RigState state = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+            RigState.Body body = new RigState.Body();
+            if (rolled) {
+                body.tiltRoll = (float) Math.PI;
+            } else {
+                body.tiltPitch = (float) Math.PI;
+            }
+            for (int t = 0; t < 5; t++) {
+                state.tick(body, ceiling, null);
+            }
+            assertEquals(4, state.braced(), "all four feet on the ceiling (rolled " + rolled + ")");
+            for (RigState.LegState l : state.legs) {
+                assertEquals(1.5, l.foot.y, 0.3, "foot on the ceiling (rolled " + rolled + ")");
+            }
+        }
+        RigState hang = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+        RigState.Body body = new RigState.Body();
+        body.tiltRoll = (float) Math.PI;
+        RigState.Ground high = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
+        for (int t = 0; t < 5; t++) {
+            hang.tick(body, high, null);
+        }
+        for (RigState.LegState l : hang.legs) {
+            assertTrue(l.foot.y > 0.75, "a foot hangs above the hips, not on the floor: " + l.foot.y);
+        }
+    }
+
     /** Rolled onto its side (a sideways crawl), every foot holds the wall under its belly. */
     @Test
     void crawlingSidewaysTheFeetHoldTheWallBelowTheBelly() {

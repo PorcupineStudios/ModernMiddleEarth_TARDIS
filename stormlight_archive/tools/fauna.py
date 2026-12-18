@@ -601,16 +601,24 @@ def chasmfiend():
         r.abox(bone, (19.5, -20, z), (2, 18, 11), "plate", 0.3)
     r.abox("forebody", (-3, -33, -46), (6, 5, 16), "ridge")              # dorsal keel
     r.abox("thorax", (-3, -33, -31), (6, 5, 13), "ridge")
+    # the trunk behind it in two hinged segments (fourth and fifth legs, then sixth and seventh), so the whole body
+    # flexes over what it crawls across; the plates overlap at each hinge
     r.bone("midbody", "thorax", (0, -4, -12))
-    r.abox("midbody", (-17, -22, -14), (34, 27, 30), "shell")
-    r.abox("midbody", (-14, 5, -13), (28, 5, 28), "under")
-    r.abox("midbody", (-15, -27, -12), (30, 6, 27), "shell_top", 0.5)
-    r.abox("midbody", (-2.5, -31, -10), (5, 5, 22), "ridge")
+    r.bone("hindbody", "midbody", (0, -4, 3))
+    r.abox("midbody", (-17, -22, -14), (34, 27, 18), "shell")
+    r.abox("hindbody", (-16.5, -21.5, 2), (33, 26, 14), "shell")
+    r.abox("midbody", (-14, 5, -13), (28, 5, 15), "under")
+    r.abox("hindbody", (-13.5, 5, 1), (27, 5, 14), "under")
+    r.abox("midbody", (-15, -27, -12), (30, 6, 15), "shell_top", 0.5)
+    r.abox("hindbody", (-14.5, -26.5, 2), (29, 6, 13), "shell_top", 0.5)
+    r.abox("midbody", (-2.5, -31, -10), (5, 5, 12), "ridge")
+    r.abox("hindbody", (-2.5, -31, 2), (5, 5, 10), "ridge")
     for z in (-14, -4, 6):
-        r.abox("midbody", (-18.5, -18, z), (2, 15, 10), "plate", 0.3)
-        r.abox("midbody", (16.5, -18, z), (2, 15, 10), "plate", 0.3)
+        bone = "midbody" if z < 2 else "hindbody"
+        r.abox(bone, (-18.5, -18, z), (2, 15, 10), "plate", 0.3)
+        r.abox(bone, (16.5, -18, z), (2, 15, 10), "plate", 0.3)
     # abdomen: flattened, tapering, each segment a plate over the next
-    prev, z0, y0 = "midbody", 16.0, -6.0
+    prev, z0, y0 = "hindbody", 16.0, -6.0
     widths = (30, 27, 24, 20, 16)
     for k, w in enumerate(widths):
         L = 13
@@ -715,7 +723,7 @@ def chasmfiend():
             hip = np.array([half * s, 0, z])
             knee = np.array([(half + 22) * s, -26, z + (i - 3) * 2])
             foot = np.array([(half + 30) * s, 24, z + (i - 3) * 4])
-            parent = "forebody" if z < -30 else "thorax" if z < -12 else "midbody"
+            parent = "forebody" if z < -30 else "thorax" if z < -12 else "midbody" if z < 10 else "hindbody"
             r.limb(f"leg{i + 1}_{side}", parent, hip, knee, 7, 8, role="leg", extra=[
                 ((-3.2, 3, -4.6), (6.4, 16, 1.4), "plate"), ((-4, 0, -4.4), (8, 5, 8.8), "joint")])
             L = float(np.linalg.norm(foot - knee))
@@ -864,7 +872,9 @@ def chasmfiend_rig(r, legs):
          "height": 2.2, "damage": 0.5, "solid": True},
         {"name": "shell", "bone": "thorax", "center": r.bb_point("thorax", (0, -6, 4)), "width": 2.6, "height": 2.2,
          "damage": 0.5, "solid": True},
-        {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, 2)), "width": 2.4, "height": 2.0,
+        {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, -5)), "width": 2.4, "height": 2.0,
+         "damage": 0.5, "solid": True},
+        {"name": "hind", "bone": "hindbody", "center": r.bb_point("hindbody", (0, -6, 9)), "width": 2.3, "height": 1.9,
          "damage": 0.5, "solid": True},
         # the whole length (each segment) and every limb has a box, so a player beside any part of it can reach one
         {"name": "abdomen_front", "bone": "abdomen1", "center": r.bb_point("abdomen1", (0, -4, 6)), "width": 2.0,
@@ -909,9 +919,11 @@ def chasmfiend_rig(r, legs):
                  "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30,
                  "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5},
         "sways": sways,
-        "chains": [{"bones": ["midbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5", "telson"],
+        "chains": [{"bones": ["midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5",
+                              "telson"],
                     "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35,
-                    "follow": 0.85},  # the abdomen lies along the path it took, round a chasm's bends
+                    "follow": 0.85, "conform": 0.9},
+                   # the trunk and abdomen lie along the path it took, round a chasm's bends, and flex over its bumps
                    # the fore-thorax and neck: turn into a bend ahead of the body (a front chain's lag points it the
                    # way the body turns, mirroring the abdomen on the arc), and bend to keep the head out of the rock
                    {"bones": ["forebody", "head"], "drag": 0.8, "stiffness": 0.25, "clear": 0.35,
@@ -1286,9 +1298,11 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
                   {"name": "ancient", "weight": 5, "min": 2.0, "max": 2.6}],
         # its collision box is its core between the legs, so a big one fits a chasm narrower than its legs' span
         "core_width": 0.55, "core_height": 0.75,
-        # crawling sideways along a chasm wall past a blocked floor (it climbs head first: climb_pitch)
-        "crawl_roll": 70, "crawl_speed": 0.14, "crawl_reach": 4,
-        "crawl_clearance": 1.0, "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
+        # crawling along a chasm wall past a blocked floor, its body following the rock (SurfaceWalker): sideways,
+        # over bumps and ledges, up steps lower than crawl_step times its centre's height, under an overhang upside
+        # down; its tilt and turn, degrees a tick
+        "crawl_speed": 0.14, "crawl_reach": 4, "crawl_step": 2, "crawl_tilt_rate": 3, "crawl_turn_rate": 4,
+        "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
         "bait_radius": 24, "feed_ticks": 240, "feed_ignore": 7, "aggro_radius": 20, "reach_up": 10,
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
         # the fight takes a team (ChasmfiendFight): each limb's own health (a share of its max health); legs lost slow
