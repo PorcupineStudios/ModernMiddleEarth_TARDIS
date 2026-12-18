@@ -125,7 +125,9 @@ public final class PeopleTests {
             ServerPlayer p = player(helper, 4.5, 4.5);
             Alignment.set(p, LotrPort.id("hobbit"), -200);
             LotrNpc hobbit = spawn(helper, "hobbit", 6.5, 4.5);
-            helper.succeedWhen(() -> helper.assertTrue(hobbit.distanceTo(p) > 5, "the hobbit didn't run"));
+            helper.succeedWhen(() -> helper.assertTrue(hobbit.distanceTo(p) > 5, "the hobbit didn't run: "
+                    + com.porcupinestudios.ringbearer.api.gametest.TestArea.describe(hobbit) + ", player at "
+                    + p.blockPosition() + " in " + p.level().dimension().location() + " alive " + p.isAlive()));
         });
     }
 }

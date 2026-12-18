@@ -108,7 +108,7 @@ public final class CyberTests {
             helper.succeedWhen(() -> {
                 helper.assertFalse(a.getTarget() == b || b.getTarget() == a, "a Cyber cow targets the other");
                 helper.assertTrue(hunts(a) || hunts(b), "a Cyber cow hunts nothing: " + describe(a, pig) + "; "
-                        + describe(b, pig) + "; pig " + pig.position() + " alive=" + pig.isAlive()));
+                        + describe(b, pig) + "; pig " + pig.position() + " alive=" + pig.isAlive());
             });
         });
     }

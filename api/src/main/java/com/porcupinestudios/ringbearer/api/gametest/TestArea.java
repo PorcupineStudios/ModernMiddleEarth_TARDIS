@@ -1,8 +1,11 @@
 package com.porcupinestudios.ringbearer.api.gametest;
 
+import com.porcupinestudios.ringbearer.api.RingBearerApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 
 /**
  * Keeps the ground round a GameTest ticking. Vanilla forces only the chunks under a test's structure, so with a 1-block
@@ -59,9 +62,25 @@ public final class TestArea {
             helper.runAfterDelay(d, () -> {
                 if (!ran[0] && (last || ticking(helper, a, b))) {
                     ran[0] = true;
+                    if (!ticking(helper, a, b)) {
+                        RingBearerApi.LOG.warn("[gametest] the chunks round {} still don't tick entities after {} ticks",
+                                helper.absolutePos(a), MAX_WAIT);
+                    }
                     body.run();
                 }
             });
         }
+    }
+
+    /** What a mob is doing, for a failure message: where, whether it ticks, its running goals and target. */
+    public static String describe(Mob m) {
+        ServerLevel level = (ServerLevel) m.level();
+        var t = m.getTarget();
+        return m.getType().getDescriptionId() + " at " + m.blockPosition() + " alive " + m.isAlive() + " ticks "
+                + m.tickCount + " ticking " + level.isPositionEntityTicking(m.blockPosition()) + " noAi " + m.isNoAi()
+                + " goals " + m.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning)
+                        .map(g -> g.getGoal().getClass().getSimpleName()).toList()
+                + " target " + (t == null ? "none" : t.getType().getDescriptionId() + "@" + t.blockPosition())
+                + " path " + (m.getNavigation().isDone() ? "none" : String.valueOf(m.getNavigation().getTargetPos()));
     }
 }
