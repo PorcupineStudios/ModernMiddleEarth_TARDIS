@@ -110,6 +110,8 @@ public final class RigState {
     /** The body's motion, smoothed so the feet don't step on the client's uneven position updates. */
     private final SecondOrder velX = new SecondOrder(2.5f, 1f, 0f);
     private final SecondOrder velZ = new SecondOrder(2.5f, 1f, 0f);
+    private final SecondOrder velY = new SecondOrder(2.5f, 1f, 0f);
+    private double gaitY = Double.NaN;
     private final SecondOrder turnRate = new SecondOrder(2.5f, 1f, 0f);
     /** The body's height and tilt following the feet (second-order dynamics, {@link SecondOrder}). */
     private final SecondOrder liftSpring;
@@ -166,15 +168,15 @@ public final class RigState {
 
         Matrix4d world = toWorld(body);
         double stepDist = g.stepDistance() * s;
-        Gait gait = gait(body, s, g, stepDist);
+        boolean climbing = g.climbTilt() > 0 && (body.tiltPitch >= Math.toRadians(g.climbTilt())
+                || Math.abs(body.tiltRoll) >= Math.toRadians(g.climbTilt()));
+        this.climbing = climbing;
+        Gait gait = gait(body, s, g, stepDist, climbing);
         // where each foot should land: its rest spot under the body as it will be half a stance from now, so the
         // stance is centred on the rest spot (Raibert's foot placement); standing still, the rest spot itself
         Matrix4d ahead = new Matrix4d().translation(body.x + gait.vx * gait.lead, body.y, body.z + gait.vz * gait.lead)
                 .rotateY(Math.toRadians(-(body.yaw + gait.yawRate * gait.lead))).scale(s);
         Vector3d[] targets = new Vector3d[legs.length];
-        boolean climbing = g.climbTilt() > 0 && (body.tiltPitch >= Math.toRadians(g.climbTilt())
-                || Math.abs(body.tiltRoll) >= Math.toRadians(g.climbTilt()));
-        this.climbing = climbing;
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
             Vector3d home = ahead.transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
@@ -186,6 +188,7 @@ public final class RigState {
             if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
                 Vector3d wallFoot = climb(world, body, leg, ground, g, s);
                 if (wallFoot != null) {
+                    wallFoot.y += gait.vy * gait.lead; // up the wall, feet land ahead too
                     home = wallFoot;
                     legs[i].braced = true;
                 }
@@ -397,7 +400,7 @@ public final class RigState {
     }
 
     /** This tick's gait: the body's smoothed motion, how far the cycle moved, and how long a swing takes. */
-    private record Gait(double vx, double vz, float yawRate, boolean moving, double lead, double swingTicks) {}
+    private record Gait(double vx, double vy, double vz, float yawRate, boolean moving, double lead, double swingTicks) {}
 
     /**
      * Advances the gait cycle. The body's speed is smoothed first ({@link SecondOrder}): on the client the mob moves in
@@ -406,10 +409,16 @@ public final class RigState {
      * stride is the step distance over the duty (so a standing foot travels one step distance under the body),
      * lengthened when fast so a swing never takes under half {@code step_ticks}.
      */
-    private Gait gait(Body body, float s, RigDef.Gait g, double stepDist) {
+    private Gait gait(Body body, float s, RigDef.Gait g, double stepDist, boolean climbing) {
         if (Float.isNaN(gaitYaw)) {
             gaitYaw = body.yaw;
         }
+        if (Double.isNaN(gaitY)) {
+            gaitY = body.y;
+        }
+        // climbing, going up or down the wall is walking too (on the ground, height changes are the terrain's)
+        double vy = velY.tick(climbing ? (float) (body.y - gaitY) : 0);
+        gaitY = body.y;
         float dyaw = wrap(body.yaw - gaitYaw);
         gaitYaw = body.yaw;
         double vx = velX.tick((float) body.vx);
@@ -417,7 +426,7 @@ public final class RigState {
         float yawRate = turnRate.tick(dyaw);
         double speed = Math.sqrt(vx * vx + vz * vz);
         double feet = Math.abs(Math.toRadians(yawRate)) * skeleton.legReach * s; // how fast the outer feet swing round
-        double eff = Math.sqrt(speed * speed + feet * feet);
+        double eff = Math.sqrt(speed * speed + feet * feet + vy * vy);
         float duty = skeleton.duty;
         float swing = 1 - duty;
         double minSwing = Math.max(2, g.stepTicks() * 0.5);
@@ -425,14 +434,14 @@ public final class RigState {
         boolean moving = eff > 0.004 * s && !body.airborne;
         stillTicks = moving ? 0 : stillTicks + 1;
         if (!moving) {
-            return new Gait(vx, vz, yawRate, false, 0, g.stepTicks());
+            return new Gait(vx, vy, vz, yawRate, false, 0, g.stepTicks());
         }
         double stride = Math.max(stepDist / duty, eff * minSwing / swing);
         phase += eff / stride;
         double cycleTicks = stride / eff;
         double swingTicks = Math.max(2, Math.min(maxSwing, swing * cycleTicks * 0.9));
         double stance = cycleTicks - swingTicks;
-        return new Gait(vx, vz, yawRate, true, stance * 0.5, swingTicks);
+        return new Gait(vx, vy, vz, yawRate, true, stance * 0.5, swingTicks);
     }
 
     private static double horizontal(Vector3d a, Vector3d b) {
