@@ -39,19 +39,15 @@ public final class ThrownTests {
     }
 
     /**
-     * Force-loads the chunks under the test's first {@code dx} x {@code dz} blocks and runs {@code body} once they
-     * tick entities: the 1-block template only keeps its own chunk loaded, and a projectile that crosses into an
-     * unloaded neighbour stops in mid-air.
+     * Force-loads the chunks under the test's first {@code dx} x {@code dz} blocks (and 2 round them) and runs {@code
+     * body} once they tick entities: the 1-block template only keeps its own chunk loaded, and a projectile that crosses
+     * into an unloaded neighbour stops in mid-air. Waits for the chunks rather than a fixed 3 ticks: on a busy server a
+     * forced chunk can take longer, and the test's creatures then stood frozen until it timed out (hobbitFleesEvilPlayer,
+     * birdStealsSeeds, 2026-12).
      */
     static void inLoadedArea(GameTestHelper helper, int dx, int dz, Runnable body) {
-        BlockPos a = helper.absolutePos(new BlockPos(-2, 0, -2));
-        BlockPos b = helper.absolutePos(new BlockPos(dx + 2, 0, dz + 2));
-        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
-            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
-                helper.getLevel().setChunkForced(cx, cz, true);
-            }
-        }
-        helper.runAfterDelay(3, body);
+        com.porcupinestudios.ringbearer.api.gametest.TestArea.whenLoaded(helper, new BlockPos(-2, 0, -2),
+                new BlockPos(dx + 2, 0, dz + 2), 3, body);
     }
 
     private static Pig target(GameTestHelper helper, Vec3 at) {

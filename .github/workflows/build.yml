@@ -1,18 +1,41 @@
 name: Build
 
 # The build and test commands live in ci.sh, which Claude cloud sessions also run before they push.
-# One job builds; the GameTests and world checks then run side by side on their own runners (2026-11-28: one job in a
-# row took 16-20 min, the Middle-earth world check alone 10-13). Each test job compiles again from the Gradle cache
-# (about a minute), which is still far less than waiting for the others.
+# 2026-12-18: the plan job picks the tests a branch's changes need (all of them on main and when run by hand), and the
+# test jobs start at once beside the build instead of after it (each compiles from the Gradle cache anyway). LOTR's
+# GameTests and the Middle-earth world check run as parts on separate machines (ci.sh PARTS, ME_PARTS): before, a run
+# took 12 minutes (17 at the slow end), LOTR's tests ran out of memory one run in seven, and every branch ran every
+# mod's tests.
 on:
   push:
     branches: ['**']
   # only for pull requests from forks: a branch of this repo is already built by its push, and GitHub shows those
   # checks on the PR (both ran on every commit before 2026-11-28)
   pull_request:
-  # "Run workflow" in the Actions tab builds any branch by hand (GitHub creates no push events when more than three
-  # branches are pushed at once)
+  # "Run workflow" in the Actions tab builds any branch by hand, with every test (GitHub creates no push events when
+  # more than three branches are pushed at once). repeat runs each test that many times over, to find flaky ones.
   workflow_dispatch:
+    inputs:
+      repeat:
+        description: Run every test this many times (finds flaky tests)
+        type: number
+        default: 1
+      seed:
+        description: World seed for the world checks (random for a new one each run)
+        type: string
+        default: ''
+      heap_watch:
+        description: Log the biggest classes on the game's heap every 90 s (ci.sh heap_watch)
+        type: boolean
+        default: false
+      only:
+        description: Only these test steps, space-separated (e.g. lotr.2 middle-earth-world.2); empty for all
+        type: string
+        default: ''
+      game_jvm:
+        description: More JVM options for the game (e.g. -Dringbearer.gametest.keepMockPlayers=true)
+        type: string
+        default: ''
 
 # a newer push to the same branch cancels the older run, except on main (its runs make the rolling test build)
 concurrency:
@@ -20,33 +43,44 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
+  plan:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     outputs:
-      middle_earth: ${{ steps.changes.outputs.middle_earth }}
+      steps: ${{ steps.plan.outputs.steps }}
+      attempts: ${{ steps.plan.outputs.attempts }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: No LOTR files in git, and ci.sh picks the right steps
         run: ./ci.sh tracked selftest
-      - name: Does the Middle-earth world check need to run?
-        # Only what the Middle-earth world is made from: lotr, api, converter, the Gradle setup, this file. Always on
-        # main, by hand, on a new branch, and when the diff can't be read (a force push).
-        id: changes
+      - name: The tests this commit needs
+        # Every test on main and by hand; otherwise what changed since the branch left main (a pull request from a fork:
+        # since its base)
+        id: plan
         env:
-          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          REPEAT: ${{ inputs.repeat || 1 }}
+          ONLY: ${{ inputs.only }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          run=true
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ] \
-              && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
-              && changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null)"; then
-            echo "$changed"
-            echo "$changed" | grep -qE '^(lotr|api|converter|gradle)/|^[^/]*\.gradle$|^gradle\.properties$|^\.github/workflows/build\.yml$|^ci\.sh$' || run=false
+          if [ -n "$ONLY" ]; then
+            steps=$(printf '%s\n' $ONLY | jq -Rsc 'split("\n") | map(select(length > 0))')
+          elif [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            steps=$(./ci.sh plan all)
+          else
+            [ -n "$BASE" ] && git branch -f main "$BASE" 2>/dev/null && git update-ref refs/remotes/origin/main "$BASE"
+            steps=$(./ci.sh plan)
           fi
-          echo "Middle-earth world check: $run"
-          echo "middle_earth=$run" >> "$GITHUB_OUTPUT"
+          echo "Tests: $steps"
+          echo "steps=$steps" >> "$GITHUB_OUTPUT"
+          echo "attempts=$(seq 1 "$REPEAT" | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -76,14 +110,19 @@ jobs:
           name: needed-mods
           path: needed-mods.txt
 
+  # GameTests (a mod, or one part of LOTR's) and the world checks (tardis-world, the Middle-earth world check's parts)
+  # named gametests as before, so its Gradle cache (keyed by the job's name) carries on from main's runs
   gametests:
-    needs: build
+    needs: plan
+    if: needs.plan.outputs.steps != '[]' && needs.plan.outputs.steps != ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        mod: [lotr, tardis, harness, ringrealms, stormlight_archive]
-    name: GameTests (${{ matrix.mod }})
+        step: ${{ fromJSON(needs.plan.outputs.steps) }}
+        attempt: ${{ fromJSON(needs.plan.outputs.attempts) }}
+    name: ${{ matrix.step }}${{ matrix.attempt > 1 && format(' ({0})', matrix.attempt) || '' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -91,26 +130,15 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: GameTests
-        run: ./ci.sh ${{ matrix.mod }}
-
-  middle-earth-world:
-    needs: build
-    if: needs.build.outputs.middle_earth == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Middle-earth world
-        timeout-minutes: 15
-        run: ./ci.sh middle-earth-world
+      - name: ${{ matrix.step }}
+        env:
+          CI_SEED: ${{ inputs.seed }}
+          CI_HEAP_WATCH: ${{ inputs.heap_watch && '1' || '' }}
+          CI_GAME_JVM: ${{ inputs.game_jvm }}
+        run: ./ci.sh ${{ matrix.step }}
       - name: LOTR export from its private repo (plant census only)
         # The export is LOTR's data, so it lives in the private PorcupineStudios/LOTR_export (secret LOTR_EXPORT_TOKEN).
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[plant-census]') }}
+        if: ${{ !cancelled() && matrix.step == 'middle-earth-world.0' && contains(github.event.head_commit.message, '[plant-census]') }}
         continue-on-error: true
         uses: actions/checkout@v4
         with:
@@ -122,7 +150,7 @@ jobs:
         # against 1.7.10): world/PortPlantCensus counts the port's plants per biome on a fresh Middle-earth world
         # (2 spots per biome, 4x4 chunks each), converter/plant_compare.py sets that against LOTR's census
         # (converter/export/plants_census.json). Report only: never fails the build.
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[plant-census]') }}
+        if: ${{ !cancelled() && matrix.step == 'middle-earth-world.0' && contains(github.event.head_commit.message, '[plant-census]') }}
         continue-on-error: true
         timeout-minutes: 90
         run: |
@@ -133,7 +161,7 @@ jobs:
           pip install --quiet pillow
           python3 converter/plant_compare.py lotr/run/plant_census_port.json --json plant_compare.json | tee plant_compare.txt
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[plant-census]') }}
+        if: ${{ !cancelled() && matrix.step == 'middle-earth-world.0' && contains(github.event.head_commit.message, '[plant-census]') }}
         with:
           name: plant-census
           path: |
@@ -141,23 +169,16 @@ jobs:
             plant_compare.json
             plant_compare.txt
             plantcensus.log
-
-  tardis-world:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      # the logs (and the game's GC log) of a failed step, to read without rerunning it
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: TARDIS world
-        timeout-minutes: 10
-        run: ./ci.sh tardis-world
+          name: logs-${{ matrix.step }}-${{ matrix.attempt }}
+          path: build/ci/
+          retention-days: 14
 
   release:
-    needs: [build, gametests, middle-earth-world, tardis-world]
+    needs: [build, gametests]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -184,9 +205,8 @@ jobs:
             --title "Merge build 2026-11-25" --notes "Play-test build of claude/merged-2026-11-25 at ${GITHUB_SHA}. Known failing GameTests: RoadWorksTests.stretchPavesNaturalGroundOnly (from eager-curie), and the colony perf budget is flaky."
       # only a green build: every test job passed (the Middle-earth world check may be skipped)
       - name: Rolling test build (a pre-release with our jars; other mods are listed, not attached)
-        if: >-
-          github.event_name == 'push' && needs.gametests.result == 'success' && needs.tardis-world.result == 'success'
-          && contains(fromJSON('["success", "skipped"]'), needs.middle-earth-world.result)
+        # every test the plan picked passed; a branch that changed no mod's code runs none and makes no new build
+        if: github.event_name == 'push' && needs.gametests.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

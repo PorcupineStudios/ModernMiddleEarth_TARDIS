@@ -5,10 +5,13 @@ import com.porcupinestudios.stormlight.weather.shelter.StormShelter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -23,10 +26,45 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ShelterTests {
     private ShelterTests() {}
 
-    /** The ground's surface under the plot's middle, relative to the plot (read before anything is built). */
+    /**
+     * The ground's surface under the plot's middle, relative to the plot (read before anything is built). First clears
+     * the plot's surroundings ({@link #clearAround}).
+     */
     private static int ground(GameTestHelper helper) {
         BlockPos mid = helper.absolutePos(new BlockPos(8, 0, 8));
-        return (int) StormShelter.top(helper.getLevel(), mid.getX(), mid.getZ()) - helper.absolutePos(BlockPos.ZERO).getY();
+        int g = (int) StormShelter.top(helper.getLevel(), mid.getX(), mid.getZ()) - helper.absolutePos(BlockPos.ZERO).getY();
+        clearAround(helper, g);
+        return g;
+    }
+
+    /**
+     * Earlier tests' builds stay in the world, and the region tests build up to a few chunks round their own plots; one
+     * of those standing east of this plot (a 16-high one shelters 64 blocks west), or rims on both sides, cast a lee
+     * over it. aCellarIsSafe failed that way about one run in twenty, with the mound's top at 0, 0.4 or 0.65 (2026-12),
+     * depending on where the run's plots fell against chunk lines. So every shelter test first clears what stands over
+     * the ground round its plot (not the plot itself, and no block with a block entity, such as another test's
+     * structure block), then reads the map there afresh.
+     */
+    private static void clearAround(GameTestHelper helper, int g) {
+        ServerLevel level = helper.getLevel();
+        AABB plot = helper.getBounds().inflate(1);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = -32; x < 96; x++) {
+            for (int z = -32; z < 48; z++) {
+                for (int y = g; y < g + 48; y++) {
+                    p.set(helper.absolutePos(new BlockPos(x, y, z)));
+                    if (plot.contains(p.getCenter())) {
+                        continue;
+                    }
+                    BlockState state = level.getBlockState(p);
+                    if (!state.isAir() && !state.hasBlockEntity()) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                    }
+                }
+            }
+        }
+        BlockPos mid = helper.absolutePos(new BlockPos(8, 0, 8));
+        StormShelter.rebuild(level, mid.getX(), mid.getZ(), 7);
     }
 
     /** A place in the plot, y counted up from the ground's surface {@code g}. */

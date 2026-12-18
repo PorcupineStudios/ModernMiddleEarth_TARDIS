@@ -10,7 +10,8 @@
     "LevelChunkRecordMixin",
     "PlayerRespawnMixin",
     "NetherReturnMixin",
-    "EntityVariantNameMixin"
+    "EntityVariantNameMixin",
+    "GameTestPartsMixin"
   ],
   "client": [
     "SkyLayersMixin"
