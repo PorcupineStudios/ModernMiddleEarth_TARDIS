@@ -3,7 +3,7 @@ package com.porcupinestudios.lotrport.gametest;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.SnowCover;
 import com.porcupinestudios.lotrport.survival.BodyTemperature;
-import com.porcupinestudios.lotrport.survival.WindExposure;
+import com.porcupinestudios.ringbearer.api.exposure.Exposure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -84,13 +84,13 @@ public final class SurvivalTests {
         p.setGameMode(GameType.SURVIVAL);
         BlockPos at = helper.absolutePos(new BlockPos(8, 1, 8));
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        float open = WindExposure.of(helper.getLevel(), p, 15, 0, 3, 6); // a west wind: upwind is -x
+        float open = Exposure.wind(helper.getLevel(), p, 15, 0, 3, 6); // a west wind: upwind is -x
         for (int y = 1; y <= 3; y++) {
             for (int z = 5; z <= 11; z++) {
                 helper.setBlock(new BlockPos(6, y, z), Blocks.STONE);
             }
         }
-        float behind = WindExposure.of(helper.getLevel(), p, 15, 0, 3, 6);
+        float behind = Exposure.wind(helper.getLevel(), p, 15, 0, 3, 6);
         LotrPort.LOG.info("[survival] wind exposure: {} in the open, {} behind a wall", open, behind);
         helper.assertTrue(open > 0.9f, "the open isn't exposed: " + open);
         helper.assertTrue(behind < 0.4f, "a wall doesn't shelter: " + behind);
@@ -258,25 +258,25 @@ public final class SurvivalTests {
         };
         BlockPos inside = helper.absolutePos(new BlockPos(3, 3, 3));
         box.accept(Blocks.STONE.defaultBlockState());
-        var sealed = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        var sealed = com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside);
         helper.setBlock(new BlockPos(2, 3, 5), Blocks.OAK_FENCE.defaultBlockState());
-        var fence = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        var fence = com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside);
         helper.setBlock(new BlockPos(5, 6, 5), Blocks.AIR.defaultBlockState());
-        var hole = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        var hole = com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside);
         for (int x = 3; x <= 7; x++) {
             for (int z = 3; z <= 7; z++) {
                 helper.setBlock(new BlockPos(x, 6, z), Blocks.AIR.defaultBlockState());
             }
         }
-        var roofless = com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside);
+        var roofless = com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside);
         box.accept(Blocks.WHITE_WOOL.defaultBlockState());
-        double wool = com.porcupinestudios.lotrport.survival.Rooms.pull(com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside));
+        double wool = com.porcupinestudios.ringbearer.api.exposure.Rooms.pull(com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside));
         box.accept(Blocks.GLASS.defaultBlockState());
-        double glass = com.porcupinestudios.lotrport.survival.Rooms.pull(com.porcupinestudios.lotrport.survival.Rooms.scan(level, inside));
+        double glass = com.porcupinestudios.ringbearer.api.exposure.Rooms.pull(com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, inside));
         box.accept(Blocks.STONE.defaultBlockState());
         helper.setBlock(new BlockPos(3, 2, 3), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        var fire = com.porcupinestudios.lotrport.survival.Rooms.scan(level, helper.absolutePos(new BlockPos(7, 3, 7)));
-        double fireHeat = com.porcupinestudios.lotrport.survival.Rooms.heat(fire);
+        var fire = com.porcupinestudios.ringbearer.api.exposure.Rooms.scan(level, helper.absolutePos(new BlockPos(7, 3, 7)));
+        double fireHeat = com.porcupinestudios.ringbearer.api.exposure.Rooms.heat(fire);
         LotrPort.LOG.info("[survival] rooms: sealed {}; a fence {}; a roof hole {}; roofless {}; pull wool {} glass {};"
                 + " a campfire across the room +{} C", sealed, fence, hole, roofless, wool, glass, fireHeat);
         helper.assertTrue(!sealed.open() && sealed.shelter() == 1 && sealed.volume() == 5 * 4 * 5, "sealed: " + sealed);
@@ -305,7 +305,7 @@ public final class SurvivalTests {
                 }
             }
         }
-        double thickRoof = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(high));
+        double thickRoof = com.porcupinestudios.ringbearer.api.exposure.Rooms.underground(helper.getLevel(), helper.absolutePos(high));
         for (int y = 2; y <= 10; y++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -314,7 +314,7 @@ public final class SurvivalTests {
             }
         }
         helper.setBlock(head.above(2), Blocks.STONE);
-        double roof = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
+        double roof = com.porcupinestudios.ringbearer.api.exposure.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
         for (int y = 3; y <= 12; y++) {
             helper.setBlock(head.atY(y + 0), Blocks.STONE);
         }
@@ -329,7 +329,7 @@ public final class SurvivalTests {
                 }
             }
         }
-        double rock = com.porcupinestudios.lotrport.survival.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
+        double rock = com.porcupinestudios.ringbearer.api.exposure.Rooms.underground(helper.getLevel(), helper.absolutePos(head));
         LotrPort.LOG.info("[survival] underground: under a one-block roof {}, a nine-block roof on open ground {}, in a"
                 + " tunnel in the rock {}", roof, thickRoof, rock);
         helper.assertTrue(roof == 0 && thickRoof == 0 && rock == 1,

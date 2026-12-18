@@ -48,6 +48,9 @@ session couldn't open them; the index says how to bring them in):
 - **weather**: the simulated weather model (moved from the LOTR port 2026-12-10): a world registers a `WeatherWorld`
   (its map, settings file, save name) and gets storms, wind, rain shadows, local weather, time-travel replays and
   storm walls (Roshar's highstorms). How: `api/docs/weather.md`.
+- **exposure**: how open to the weather a body or a place is, in every world (moved from the LOTR port 2026-12-18):
+  wind exposure by rays upwind, roofs, rooms by flood fill (data `<ns>/ringbearer/exposure/rooms.json`, merged
+  across mods), underground; and the gale's push on the client (`client/WindPush`). How: `api/docs/exposure.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
   `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
@@ -64,7 +67,7 @@ session couldn't open them; the index says how to bring them in):
   Sodium, Iris, Immersive Portals), asked on the first launch with a Recommended button from the hardware; presets and
   detection rules are client resources (`assets/<ns>/quality/`). How: `api/docs/quality-presets.md`.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
-(`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
+(`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. The API's package map and how to move a system into it: `api/docs/README.md`. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).
 `stormlight_archive` (Roshar, the Stormlight Archive mod) depends on `api` only, like `ringrealms`.
 
