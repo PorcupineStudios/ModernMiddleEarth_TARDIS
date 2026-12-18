@@ -98,7 +98,21 @@ public final class CyberTests {
         helper.assertTrue(a.getTarget() == null, "Cyber never targets Cyber");
         Pig pig = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 3));
         helper.succeedWhen(() -> helper.assertTrue(a.getTarget() == pig || b.getTarget() == pig,
-                "a Cyber cow hunts the pig"));
+                "a Cyber cow hunts the pig: " + describe(a, pig) + "; " + describe(b, pig) + "; pig "
+                        + pig.position() + " alive=" + pig.isAlive() + " cyber=" + MobVariants.get(pig).is(CYBER)));
+    }
+
+    /** What a hunter is doing, for a failure message. */
+    private static String describe(net.minecraft.world.entity.Mob m, Pig pig) {
+        var t = m.getTarget();
+        return m.getUUID().toString().substring(0, 4) + " at " + m.blockPosition() + " target="
+                + (t == null ? "none" : t.getType().getDescriptionId() + "@" + t.blockPosition()) + " goals="
+                + VariantGoals.installed(m) + " noAi=" + m.isNoAi() + " ticks=" + m.tickCount + " sees="
+                + m.getSensing().hasLineOfSight(pig) + " ticking="
+                + ((net.minecraft.server.level.ServerLevel) m.level()).isPositionEntityTicking(m.blockPosition())
+                + " running=" + m.targetSelector.getAvailableGoals().stream()
+                        .filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning)
+                        .map(g -> g.getGoal().getClass().getSimpleName()).toList();
     }
 
     @GameTest(template = EMPTY)
