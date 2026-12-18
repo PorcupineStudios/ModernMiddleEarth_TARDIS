@@ -119,7 +119,9 @@ public final class PeopleTests {
         });
     }
 
-    @GameTest(template = EMPTY, batch = "people", timeoutTicks = 200)
+    // its own batch: in "people" it failed about once in 20 runs, never in 330 runs alone (the other plots' brutes,
+    // burning soldier and players stand a few blocks off)
+    @GameTest(template = EMPTY, batch = "people_hobbit", timeoutTicks = 200)
     public static void hobbitFleesEvilPlayer(GameTestHelper helper) {
         ThrownTests.inLoadedArea(helper, 8, 8, () -> {
             ServerPlayer p = player(helper, 4.5, 4.5);
@@ -129,16 +131,5 @@ public final class PeopleTests {
                     + com.porcupinestudios.ringbearer.api.gametest.TestArea.describe(hobbit) + ", player at "
                     + p.blockPosition() + " in " + p.level().dimension().location() + " alive " + p.isAlive()));
         });
-    }
-
-    /** TEMPORARY: copies of the hobbit test, each in a batch of its own, to catch its rare failure with details. */
-    @net.minecraft.gametest.framework.GameTestGenerator
-    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> hobbitCopies() {
-        var out = new java.util.ArrayList<net.minecraft.gametest.framework.TestFunction>();
-        for (int i = 0; i < 30; i++) {
-            out.add(new net.minecraft.gametest.framework.TestFunction("hobbitcopy" + i, "hobbitcopy" + i,
-                    LotrPort.MOD_ID + ":" + EMPTY, 200, 0L, false, PeopleTests::hobbitFleesEvilPlayer));
-        }
-        return out;
     }
 }
