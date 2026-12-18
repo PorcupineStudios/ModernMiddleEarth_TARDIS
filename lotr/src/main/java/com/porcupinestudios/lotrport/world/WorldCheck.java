@@ -74,6 +74,9 @@ final class WorldCheck {
                 problem = everyBiomeGenerates(me);
             }
             if (problem == null) {
+                problem = oresGenerate(me);
+            }
+            if (problem == null) {
                 problem = roadsAreLaid(me);
             }
             if (problem == null) {
@@ -198,6 +201,66 @@ final class WorldCheck {
         return straw > 0 ? null : "no straw at the chute's foot " + landing[0] + " " + landing[1] + " " + landing[2];
     }
 
+    /** The columns {@link #everyBiomeGenerates} generated a chunk at, one per biome. */
+    private static final List<int[]> BIOME_COLUMNS = new ArrayList<>();
+    /** An ore placed in at least this many of the biome chunks must turn up in them at least once. */
+    private static final int ORE_MIN_BIOMES = 20;
+
+    /**
+     * Counts every ore block the biomes' ore features place (rock salt, sulfur, niter, tin, silver, the gems...) in the
+     * biome chunks {@link #everyBiomeGenerates} made, logs the counts, and fails on an ore that at least
+     * {@link #ORE_MIN_BIOMES} of those biomes place but none of their chunks hold (LOTR's decorator gave every biome
+     * the same ores, so something that common going missing is a broken feature, target or height).
+     */
+    private static String oresGenerate(ServerLevel level) {
+        java.util.Map<net.minecraft.world.level.block.Block, Integer> placedBy = new java.util.HashMap<>();
+        for (int[] at : BIOME_COLUMNS) {
+            var biome = level.getChunk(at[0] >> 4, at[1] >> 4).getNoiseBiome(at[0] >> 2,
+                    LotrDimensions.surface(level, at[0], at[1]).getY() >> 2, at[1] >> 2);
+            java.util.Set<net.minecraft.world.level.block.Block> here = new java.util.HashSet<>();
+            for (var step : biome.value().getGenerationSettings().features()) {
+                for (var placed : step) {
+                    placed.value().getFeatures().forEach(cf -> {
+                        if (cf.config() instanceof net.minecraft.world.level.levelgen.feature.configurations
+                                .OreConfiguration ore) {
+                            ore.targetStates.forEach(t -> here.add(t.state.getBlock()));
+                        }
+                    });
+                }
+            }
+            here.forEach(b -> placedBy.merge(b, 1, Integer::sum));
+        }
+        java.util.Map<net.minecraft.world.level.block.Block, Long> found = new java.util.HashMap<>();
+        for (var b : placedBy.keySet()) {
+            found.put(b, 0L);
+        }
+        for (int[] at : BIOME_COLUMNS) {
+            var chunk = level.getChunk(at[0] >> 4, at[1] >> 4);
+            for (var section : chunk.getSections()) {
+                if (section.hasOnlyAir()) {
+                    continue;
+                }
+                section.getStates().count((state, n) -> found.computeIfPresent(state.getBlock(), (k, v) -> v + n));
+            }
+        }
+        List<String> missing = new ArrayList<>();
+        StringBuilder counts = new StringBuilder();
+        placedBy.entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByKey(java.util.Comparator.comparing(
+                        b -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).toString())))
+                .forEach(e -> {
+                    String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getKey()).toString();
+                    long n = found.get(e.getKey());
+                    counts.append(' ').append(id).append('=').append(n).append('/').append(e.getValue());
+                    if (n == 0 && e.getValue() >= ORE_MIN_BIOMES && !e.getKey().defaultBlockState().isAir()) {
+                        missing.add(id + " (placed in " + e.getValue() + " biomes)");
+                    }
+                });
+        LotrPort.LOG.info("[worldcheck] ores in {} biome chunks (blocks found / biomes placing it):{}",
+                BIOME_COLUMNS.size(), counts);
+        return missing.isEmpty() ? null : "ores placed by the biomes but missing from their chunks: " + missing;
+    }
+
     /** Generates one chunk inside every biome on the map and checks the biome is there. */
     private static String everyBiomeGenerates(ServerLevel level) {
         MapBiomeSource source = (MapBiomeSource) level.getChunkSource().getGenerator().getBiomeSource();
@@ -239,6 +302,8 @@ final class WorldCheck {
             var pos = new net.minecraft.world.level.ChunkPos(at[0] >> 4, at[1] >> 4);
             cache.addRegionTicket(CHECK, pos, 0, pos);
         }
+        BIOME_COLUMNS.clear();
+        BIOME_COLUMNS.addAll(columns);
         for (int c = 0; c < columns.size(); c++) {
             String id = ids.get(c);
             int x = columns.get(c)[0];

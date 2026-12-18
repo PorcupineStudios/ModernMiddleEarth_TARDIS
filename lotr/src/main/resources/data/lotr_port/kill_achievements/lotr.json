@@ -1,0 +1,1180 @@
+{
+  "_comment": "LOTR's kill achievements (each NPC class's getKillAchievement, plus Orc Slayer for orcs and Warg Slayer for wargs), by NPC type or entity type: killing one as a player grants these (progress/Achievements). Pack makers may add more files.",
+  "npcs": {
+    "lotr_port:angmar_banner_bearer": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_hillman": [
+      "killAngmarHillman"
+    ],
+    "lotr_port:angmar_hillman_axe_thrower": [
+      "killAngmarHillman"
+    ],
+    "lotr_port:angmar_hillman_banner_bearer": [
+      "killAngmarHillman"
+    ],
+    "lotr_port:angmar_hillman_chieftain": [
+      "killAngmarHillman"
+    ],
+    "lotr_port:angmar_hillman_warrior": [
+      "killAngmarHillman"
+    ],
+    "lotr_port:angmar_orc": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_orc_archer": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_orc_bombardier": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_orc_mercenary_captain": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_orc_trader": [
+      "killOrc",
+      "killAngmarOrc"
+    ],
+    "lotr_port:angmar_warg": [
+      "killWarg"
+    ],
+    "lotr_port:angmar_warg_bombardier": [
+      "killWarg"
+    ],
+    "lotr_port:balrog": [
+      "killBalrog"
+    ],
+    "lotr_port:barrow_wight": [
+      "killBarrowWight"
+    ],
+    "lotr_port:black_uruk": [
+      "killOrc",
+      "killBlackUruk"
+    ],
+    "lotr_port:black_uruk_archer": [
+      "killOrc",
+      "killBlackUruk"
+    ],
+    "lotr_port:black_uruk_banner_bearer": [
+      "killOrc",
+      "killBlackUruk"
+    ],
+    "lotr_port:black_uruk_captain": [
+      "killOrc",
+      "killBlackUruk"
+    ],
+    "lotr_port:blackroot_archer": [
+      "killGondorian"
+    ],
+    "lotr_port:blackroot_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:blackroot_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:blackroot_soldier": [
+      "killGondorian"
+    ],
+    "lotr_port:blue_dwarf": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_axe_thrower": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_banner_bearer": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_commander": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_merchant": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_miner": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_smith": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:blue_dwarf_warrior": [
+      "killBlueDwarf"
+    ],
+    "lotr_port:bree_baker": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_banner_bearer": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_blacksmith": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_brewer": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_butcher": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_captain": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_farmer": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_farmhand": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_florist": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_guard": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_hobbit": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_hobbit_baker": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_hobbit_brewer": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_hobbit_butcher": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_hobbit_florist": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_hobbit_innkeeper": [
+      "killBreeHobbit"
+    ],
+    "lotr_port:bree_innkeeper": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_lumberman": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_man": [
+      "killBreelander"
+    ],
+    "lotr_port:bree_mason": [
+      "killBreelander"
+    ],
+    "lotr_port:corsair": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:corsair_captain": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:corsair_slaver": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:dale_archer": [
+      "killDalish"
+    ],
+    "lotr_port:dale_baker": [
+      "killDalish"
+    ],
+    "lotr_port:dale_banner_bearer": [
+      "killDalish"
+    ],
+    "lotr_port:dale_blacksmith": [
+      "killDalish"
+    ],
+    "lotr_port:dale_captain": [
+      "killDalish"
+    ],
+    "lotr_port:dale_levyman": [
+      "killDalish"
+    ],
+    "lotr_port:dale_man": [
+      "killDalish"
+    ],
+    "lotr_port:dale_merchant": [
+      "killDalish"
+    ],
+    "lotr_port:dale_soldier": [
+      "killDalish"
+    ],
+    "lotr_port:dark_huorn": [
+      "killDarkHuorn"
+    ],
+    "lotr_port:dol_amroth_archer": [
+      "killGondorian"
+    ],
+    "lotr_port:dol_amroth_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:dol_amroth_captain": [
+      "killSwanKnight"
+    ],
+    "lotr_port:dol_amroth_soldier": [
+      "killGondorian"
+    ],
+    "lotr_port:dol_guldur_banner_bearer": [
+      "killOrc",
+      "killDolGuldurOrc"
+    ],
+    "lotr_port:dol_guldur_chieftain": [
+      "killOrc",
+      "killDolGuldurOrc"
+    ],
+    "lotr_port:dol_guldur_orc": [
+      "killOrc",
+      "killDolGuldurOrc"
+    ],
+    "lotr_port:dol_guldur_orc_archer": [
+      "killOrc",
+      "killDolGuldurOrc"
+    ],
+    "lotr_port:dol_guldur_orc_trader": [
+      "killOrc",
+      "killDolGuldurOrc"
+    ],
+    "lotr_port:dorwinion_banner_bearer": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_captain": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_crossbower": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_elf": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_elf_archer": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_elf_banner_bearer": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_elf_captain": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_elf_vintner": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_elf_warrior": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_guard": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_man": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_merchant": [
+      "killDorwinionElf"
+    ],
+    "lotr_port:dorwinion_merchant_man": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_vinehand": [
+      "killDorwinion"
+    ],
+    "lotr_port:dorwinion_vinekeeper": [
+      "killDorwinion"
+    ],
+    "lotr_port:dunedain": [
+      "killDunedain"
+    ],
+    "lotr_port:dunedain_blacksmith": [
+      "killDunedain"
+    ],
+    "lotr_port:dunlending": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_archer": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_axe_thrower": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_banner_bearer": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_bartender": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_berserker": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_warlord": [
+      "killDunlending"
+    ],
+    "lotr_port:dunlending_warrior": [
+      "killDunlending"
+    ],
+    "lotr_port:dwarf": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_axe_thrower": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_banner_bearer": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_commander": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_miner": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_smith": [
+      "killDwarf"
+    ],
+    "lotr_port:dwarf_warrior": [
+      "killDwarf"
+    ],
+    "lotr_port:easterling": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_archer": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_baker": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_banner_bearer": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_bartender": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_blacksmith": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_brewer": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_butcher": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_farmer": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_farmhand": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_fire_thrower": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_fishmonger": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_gold_warrior": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_goldsmith": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_hunter": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_levyman": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_lumberman": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_mason": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_warlord": [
+      "killEasterling"
+    ],
+    "lotr_port:easterling_warrior": [
+      "killEasterling"
+    ],
+    "lotr_port:ent": [
+      "killEnt"
+    ],
+    "lotr_port:esgaroth_banner_bearer": [
+      "killDalish"
+    ],
+    "lotr_port:galadhrim_banner_bearer": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_elf": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_lord": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_smith": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_trader": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_warden": [
+      "killElf"
+    ],
+    "lotr_port:galadhrim_warrior": [
+      "killElf"
+    ],
+    "lotr_port:gondor_archer": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_baker": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_bartender": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_blacksmith": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_brewer": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_butcher": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_farmer": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_farmhand": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_fishmonger": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_florist": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_greengrocer": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_levyman": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_lumberman": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_man": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_mason": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_renegade": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_soldier": [
+      "killGondorian"
+    ],
+    "lotr_port:gondor_tower_guard": [
+      "killGondorian"
+    ],
+    "lotr_port:gondorian_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:gulf_archer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_baker": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_banner_bearer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_bartender": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_blacksmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_brewer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_butcher": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_farmer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_fishmonger": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_goldsmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_haradrim": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_hunter": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_lumberman": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_mason": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_miner": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_warlord": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gulf_warrior": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:gundabad_banner_bearer": [
+      "killOrc",
+      "killGundabadOrc"
+    ],
+    "lotr_port:gundabad_orc": [
+      "killOrc",
+      "killGundabadOrc"
+    ],
+    "lotr_port:gundabad_orc_archer": [
+      "killOrc",
+      "killGundabadOrc"
+    ],
+    "lotr_port:gundabad_orc_mercenary_captain": [
+      "killOrc",
+      "killGundabadUruk"
+    ],
+    "lotr_port:gundabad_orc_trader": [
+      "killOrc",
+      "killGundabadOrc"
+    ],
+    "lotr_port:gundabad_uruk": [
+      "killOrc",
+      "killGundabadUruk"
+    ],
+    "lotr_port:gundabad_uruk_archer": [
+      "killOrc",
+      "killGundabadUruk"
+    ],
+    "lotr_port:gundabad_warg": [
+      "killWarg"
+    ],
+    "lotr_port:half_troll": [
+      "killHalfTroll"
+    ],
+    "lotr_port:half_troll_banner_bearer": [
+      "killHalfTroll"
+    ],
+    "lotr_port:half_troll_scavenger": [
+      "killHalfTroll"
+    ],
+    "lotr_port:half_troll_warlord": [
+      "killHalfTroll"
+    ],
+    "lotr_port:half_troll_warrior": [
+      "killHalfTroll"
+    ],
+    "lotr_port:harnedhrim": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_archer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_baker": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_banner_bearer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_bartender": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_blacksmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_brewer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_butcher": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_farmer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_farmhand": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_fishmonger": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_hunter": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_lumberman": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_mason": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_miner": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_warlord": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:harnedor_warrior": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:high_elf": [
+      "killHighElf"
+    ],
+    "lotr_port:high_elf_banner_bearer": [
+      "killHighElf"
+    ],
+    "lotr_port:high_elf_lord": [
+      "killHighElf"
+    ],
+    "lotr_port:high_elf_smith": [
+      "killHighElf"
+    ],
+    "lotr_port:high_elf_warrior": [
+      "killHighElf"
+    ],
+    "lotr_port:hobbit": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_bartender": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_farmer": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_farmhand": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_orcharder": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_shirriff": [
+      "killHobbit"
+    ],
+    "lotr_port:hobbit_shirriff_chief": [
+      "killHobbit"
+    ],
+    "lotr_port:huorn": [
+      "killHuorn"
+    ],
+    "lotr_port:iron_hills_merchant": [
+      "killDwarf"
+    ],
+    "lotr_port:isengard_snaga": [
+      "killOrc",
+      "killIsengardSnaga"
+    ],
+    "lotr_port:isengard_snaga_archer": [
+      "killOrc",
+      "killIsengardSnaga"
+    ],
+    "lotr_port:lamedon_archer": [
+      "killGondorian"
+    ],
+    "lotr_port:lamedon_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:lamedon_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:lamedon_hillman": [
+      "killGondorian"
+    ],
+    "lotr_port:lamedon_soldier": [
+      "killGondorian"
+    ],
+    "lotr_port:lebennin_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:lebennin_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:lebennin_levyman": [
+      "killGondorian"
+    ],
+    "lotr_port:lossarnach_axeman": [
+      "killGondorian"
+    ],
+    "lotr_port:lossarnach_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:lossarnach_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:mallorn_ent": [
+      "killEnt"
+    ],
+    "lotr_port:marsh_wraith": [
+      "killMarshWraith"
+    ],
+    "lotr_port:minas_morgul_banner_bearer": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mirk_troll": [
+      "killMirkTroll"
+    ],
+    "lotr_port:mirkwood_spider": [
+      "killMirkwoodSpider"
+    ],
+    "lotr_port:mordor_banner_bearer": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_archer": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_bombardier": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_mercenary_captain": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_slaver": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_spider_keeper": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_orc_trader": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:mordor_spider": [
+      "killMordorSpider"
+    ],
+    "lotr_port:mordor_warg": [
+      "killWarg"
+    ],
+    "lotr_port:mordor_warg_bombardier": [
+      "killWarg"
+    ],
+    "lotr_port:moredain": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_banner_bearer": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_chieftain": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_huntsman": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_hutmaker": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_mercenary": [
+      "killMoredain"
+    ],
+    "lotr_port:moredain_warrior": [
+      "killMoredain"
+    ],
+    "lotr_port:mountain_troll": [
+      "killMountainTroll"
+    ],
+    "lotr_port:mountain_troll_chieftain": [
+      "killMountainTroll"
+    ],
+    "lotr_port:nan_ungol_banner_bearer": [
+      "killOrc",
+      "killMordorOrc"
+    ],
+    "lotr_port:near_harad_banner_bearer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_blacksmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_drinks_trader": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_food_trader": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_merchant": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_minerals_trader": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_harad_plants_trader": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_haradrim": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_haradrim_archer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_haradrim_warlord": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:near_haradrim_warrior": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_archer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_armourer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_banner_bearer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_brewer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_chieftain": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_mason": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_merchant": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_miner": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:nomad_warrior": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:olog_hai": [
+      "killOlogHai"
+    ],
+    "lotr_port:pelargir_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:pelargir_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:pelargir_marine": [
+      "killGondorian"
+    ],
+    "lotr_port:pinnath_gelin_banner_bearer": [
+      "killGondorian"
+    ],
+    "lotr_port:pinnath_gelin_captain": [
+      "killGondorian"
+    ],
+    "lotr_port:pinnath_gelin_soldier": [
+      "killGondorian"
+    ],
+    "lotr_port:ranger_ithilien": [
+      "killRangerIthilien"
+    ],
+    "lotr_port:ranger_ithilien_banner_bearer": [
+      "killRangerIthilien"
+    ],
+    "lotr_port:ranger_ithilien_captain": [
+      "killRangerIthilien"
+    ],
+    "lotr_port:ranger_north": [
+      "killRangerNorth"
+    ],
+    "lotr_port:ranger_north_banner_bearer": [
+      "killRangerNorth"
+    ],
+    "lotr_port:ranger_north_captain": [
+      "killRangerNorth"
+    ],
+    "lotr_port:rivendell_banner_bearer": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rivendell_elf": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rivendell_lord": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rivendell_smith": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rivendell_trader": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rivendell_warrior": [
+      "killRivendellElf"
+    ],
+    "lotr_port:rohan_baker": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_banner_bearer": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_blacksmith": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_brewer": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_builder": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_butcher": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_farmer": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_farmhand": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_fishmonger": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_lumberman": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_man": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_meadhost": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_orcharder": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_shieldmaiden": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohan_stablemaster": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohirrim": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohirrim_archer": [
+      "killRohirrim"
+    ],
+    "lotr_port:rohirrim_marshal": [
+      "killRohirrim"
+    ],
+    "lotr_port:ruffian_brute": [
+      "killRuffianBrute"
+    ],
+    "lotr_port:ruffian_spy": [
+      "killRuffianSpy"
+    ],
+    "lotr_port:snow_troll": [
+      "killSnowTroll"
+    ],
+    "lotr_port:southron_baker": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_bartender": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_champion": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_farmer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_fishmonger": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_goldsmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_lumberman": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:southron_mason": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:swan_knight": [
+      "killSwanKnight"
+    ],
+    "lotr_port:tauredain": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_banner_bearer": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_blowgunner": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_chieftain": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_farmer": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_farmhand": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_shaman": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_smith": [
+      "killTauredain"
+    ],
+    "lotr_port:tauredain_warrior": [
+      "killTauredain"
+    ],
+    "lotr_port:tormented_elf": [
+      "killTormentedElf"
+    ],
+    "lotr_port:troll": [
+      "killTroll"
+    ],
+    "lotr_port:umbar_archer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_baker": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_banner_bearer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_bartender": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_blacksmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_brewer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_butcher": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_captain": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_farmer": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_fishmonger": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_florist": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_goldsmith": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_lumberman": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_mason": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_miner": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbar_warrior": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:umbarian": [
+      "killNearHaradrim"
+    ],
+    "lotr_port:uruk_hai": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_banner_bearer": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_berserker": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_crossbower": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_mercenary_captain": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_sapper": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_hai_trader": [
+      "killOrc",
+      "killUrukHai"
+    ],
+    "lotr_port:uruk_warg": [
+      "killWarg"
+    ],
+    "lotr_port:uruk_warg_bombardier": [
+      "killWarg"
+    ],
+    "lotr_port:utumno_fire_warg": [
+      "killWarg",
+      "killUtumnoWarg"
+    ],
+    "lotr_port:utumno_ice_warg": [
+      "killWarg",
+      "killUtumnoWarg"
+    ],
+    "lotr_port:utumno_obsidian_warg": [
+      "killWarg",
+      "killUtumnoWarg"
+    ],
+    "lotr_port:utumno_orc": [
+      "killOrc",
+      "killUtumnoOrc"
+    ],
+    "lotr_port:utumno_orc_archer": [
+      "killOrc",
+      "killUtumnoOrc"
+    ],
+    "lotr_port:utumno_snow_troll": [
+      "killUtumnoTroll"
+    ],
+    "lotr_port:utumno_troll": [
+      "killUtumnoTroll"
+    ],
+    "lotr_port:utumno_warg": [
+      "killWarg",
+      "killUtumnoWarg"
+    ],
+    "lotr_port:wicked_dwarf": [
+      "killWickedDwarf"
+    ],
+    "lotr_port:wood_elf": [
+      "killWoodElf"
+    ],
+    "lotr_port:wood_elf_banner_bearer": [
+      "killWoodElf"
+    ],
+    "lotr_port:wood_elf_captain": [
+      "killWoodElf"
+    ],
+    "lotr_port:wood_elf_scout": [
+      "killWoodElf"
+    ],
+    "lotr_port:wood_elf_smith": [
+      "killWoodElf"
+    ],
+    "lotr_port:wood_elf_warrior": [
+      "killWoodElf"
+    ]
+  }
+}

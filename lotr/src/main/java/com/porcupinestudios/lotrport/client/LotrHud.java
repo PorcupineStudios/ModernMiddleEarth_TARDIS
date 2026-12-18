@@ -134,12 +134,13 @@ public final class LotrHud {
         if (drainTick > 0 && --drainTick == 0) {
             drainFactions = 0;
         }
-        // LOTR slides the bar in when nothing covers the game and away under screens and the player list
+        // LOTR slides the bar in when nothing covers the game and away under screens, the player list and the debug
+        // screen, a tenth of the way each tick
         prevSlideY = slideY;
         boolean visible = mc.player != null && mc.screen == null && !mc.options.keyPlayerList.isDown()
-                && !mc.options.hideGui;
+                && !mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen();
         float target = visible ? restY : HIDDEN_Y;
-        float step = (restY - HIDDEN_Y) / 4f;
+        float step = Math.max(1, (restY - HIDDEN_Y) / 10);
         slideY = slideY < target ? Math.min(target, slideY + step) : Math.max(target, slideY - step);
     }
 
