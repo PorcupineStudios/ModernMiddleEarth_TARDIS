@@ -16,16 +16,18 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * GameTest runs only: logs how much the test server keeps loaded, so a run that slows down until it runs out of memory
- * shows what grew (2026-12-18: a LOTR test part ended with a million chunk holders). Every 1200 ticks one line per
- * level with chunks, players, forced chunks and entities ({@code [gametest load]}); each time a level's chunk count
+ * shows what grew (2026-12-18: a LOTR test part ended with a million chunk holders). Every 30 seconds one line per
+ * level with chunks, players, forced chunks and entities ({@code [gametest load]}; by the clock, since a test server
+ * with nothing to wait for runs thousands of ticks a second); each time a level's chunk count
  * passes a new power of four above 16384, its chunk tickets counted by type, with where the biggest groups sit.
  */
 public final class TestLoadReport {
-    private static final int EVERY = 1200;
+    private static final long EVERY_MS = 30_000;
     private static final Map<ServerLevel, Integer> NEXT_ALARM = new java.util.WeakHashMap<>();
     private static Field distance;
     private static Field tickets;
     private static boolean looked;
+    private static long nextLine;
 
     private TestLoadReport() {}
 
@@ -37,7 +39,11 @@ public final class TestLoadReport {
         if (!(server instanceof GameTestServer)) {
             return;
         }
-        boolean line = server.getTickCount() % EVERY == 0;
+        long now = System.currentTimeMillis();
+        boolean line = now >= nextLine;
+        if (line) {
+            nextLine = now + EVERY_MS;
+        }
         for (ServerLevel level : server.getAllLevels()) {
             int chunks = level.getChunkSource().getLoadedChunksCount();
             if (line && chunks > 0) {

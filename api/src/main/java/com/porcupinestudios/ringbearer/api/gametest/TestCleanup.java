@@ -26,7 +26,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Tidies up after GameTests, so a long test run doesn't fill up with what finished tests left behind (2026-12-18: one
  * LOTR test part kept slowing down until it ran out of memory). Vanilla never takes a mock player
  * ({@code makeMockServerPlayerInLevel}) off the player list, so every test that made one left a player standing, loading
- * the chunks around it and ticking, for the rest of the run; tests that force chunks to load left them loaded too.
+ * the chunks around it and ticking, for the rest of the run. (Forced chunks are left alone: a later batch's plot can
+ * share a chunk with an earlier test's, and vanilla forces plot chunks itself; letting one go stalled that plot's test.)
  * <ul>
  * <li>{@link #whenDone}: runs something once every test running now has finished (a test calling it is one of them).
  * <li>Mock players (only GameTest players sit on an in-memory {@link EmbeddedChannel}) leave the player list once
