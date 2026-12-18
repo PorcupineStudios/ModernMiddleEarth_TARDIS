@@ -63,6 +63,21 @@ class RoutePlannerTest {
     }
 
     @Test
+    void startsPressedToTheWallItClimbs() {
+        int[][] h = flat(40, 10);
+        for (int x = 0; x < 40; x++) {
+            for (int z = 20; z < 40; z++) {
+                h[x][z] = 30;
+            }
+        }
+        Terrain t = new Terrain(h, i -> false);
+        Route r = plan(t, 20, 10, 19, 20, 30, 32); // its middle in the last column before the face: too close to stand
+        assertNotNull(r);
+        assertTrue(r.reached(), r.toString());
+        assertTrue(r.climbs(), r.toString());
+    }
+
+    @Test
     void walksRoundWhenARampIsNear() {
         int[][] h = flat(40, 10);
         for (int x = 0; x < 40; x++) {

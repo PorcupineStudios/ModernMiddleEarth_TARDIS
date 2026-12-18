@@ -1251,7 +1251,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         boolean blocked = verticalCollision && getDeltaMovement().y <= 0.01;
         float reared = Mth.clamp(tiltNow / (float) T.num("climb_pitch", 85), 0, 1);
         double speed = T.num("climb_speed", 0.12) * reared;
-        double in = !Double.isNaN(wall) && wall > half + 0.3 ? 0.1 * reared : 0.03;
+        // never flush to it: a box touching the rock to a hair counts as in it, and the game then stops it rising
+        double in = Double.isNaN(wall) ? 0 : Mth.clamp(wall - (half + 0.15), -0.1, 0.1 * reared);
         Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(in);
         if (Double.isNaN(overU)) {
             drive(push.x, speed, push.z);
@@ -1270,7 +1271,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             overFace = position().add(climbDir.scale(wall));
             overLip = p.getY();
-            overGap = wall;
+            overGap = Math.max(wall, half + 0.15);
             overU = getY() + centre - overLip;
         }
         if (!Double.isNaN(overU)) {

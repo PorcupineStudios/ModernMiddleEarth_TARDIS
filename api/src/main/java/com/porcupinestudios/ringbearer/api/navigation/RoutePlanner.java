@@ -151,13 +151,26 @@ public final class RoutePlanner {
         }
 
         /** The spot it stands on nearest (x, y, z): a few blocks up or down. */
+        /**
+         * The spot it stands on: its own column, a few blocks down or up, or failing that the nearest column round it
+         * (a body pressed to a wall has its middle less than its half-width from the rock).
+         */
         int[] standNear(int x, int y, int z) {
-            for (int d = 0; d <= 4; d++) {
-                if (stand(x, y - d, z)) {
-                    return new int[] {x, y - d, z};
-                }
-                if (d > 0 && stand(x, y + d, z)) {
-                    return new int[] {x, y + d, z};
+            for (int ring = 0; ring <= r + 1; ring++) {
+                for (int d = 0; d <= 4; d++) {
+                    for (int i = -ring; i <= ring; i++) {
+                        for (int j = -ring; j <= ring; j++) {
+                            if (Math.max(Math.abs(i), Math.abs(j)) != ring) {
+                                continue;
+                            }
+                            if (stand(x + i, y - d, z + j)) {
+                                return new int[] {x + i, y - d, z + j};
+                            }
+                            if (d > 0 && stand(x + i, y + d, z + j)) {
+                                return new int[] {x + i, y + d, z + j};
+                            }
+                        }
+                    }
                 }
             }
             return null;
