@@ -389,6 +389,17 @@ public class Plains {
         };
     }
 
+    /** Cuts limbs off (as Chasmfiend's fight does, through the rig's cut bones), then walks on: one tick. */
+    static Step sever(String... bones) {
+        return f -> {
+            for (String b : bones) f.state.setCut(f.sk.bone(b), true);
+            int lost = 0;
+            for (int i = 0; i < f.sk.legs.length; i++) lost += f.state.legLost(i) ? (f.sk.legs[i].home().x > 0 ? -1 : 1) : 0;
+            f.rollTarget = Math.max(-14, Math.min(14, lost * 5)); // it lists toward the side that lost more (+x is its left)
+            return true;
+        };
+    }
+
     public static void main(String[] args) throws Exception {
         String rigPath = args[0], skinPath = args[1], out = args[2];
         load(args[3]);
@@ -400,9 +411,9 @@ public class Plains {
         boolean curve = "curve".equals(System.getenv("ROUTE")); // a bending chasm (patch at 11160, 11120), seen from above
         cut = curve ? (x, y, z) -> y > CURVE_CUT : (x, y, z) -> y > 16 && ((z < 66 && z >= 54 && x >= 45) || (x < 35 && x >= 20 && z < 66));
         collectCut();
-        if (!curve) { // the cliff shot, seen along the long chasm from the east: its bulges east of the cliff cut away
+        if (!curve) { // the cliff shot, seen along the long chasm from the east (its bulges east of the cliff cut away), and the walk after it from the south (the south wall cut)
             Cut main = cut;
-            cut = (x, y, z) -> y > 15 && x >= 76 && z >= 58 && z < 84;
+            cut = (x, y, z) -> y > 15 && ((x >= 76 && z >= 58 && z < 84) || (x >= 36 && x < 76 && z >= 74 && z < 90));
             collectCut(sideFaces);
             cut = main;
         }
@@ -428,6 +439,13 @@ public class Plains {
         String down = "Nose down, belly on the rock, in under the overhang";
         shots.add(new Shot("Head first down a cliff", down, headFirstDown(0.15, 85, 14 + headReach(f)), CAMV != null ? CAMV : v(26, 3, 3), false, true));
         shots.add(new Shot("Head first down a cliff", "Levelling out on the chasm floor", levelOut(85), v(24, 4, 6), false, true));
+        if (System.getenv("NO_CUTS") == null) {
+            String cutSub = "Two left legs and its left great claw cut off: stumps tucked, it lists and walks on slower";
+            shots.add(new Shot("Limbs cut off", cutSub, sever("shin2_left", "shin3_left", "forearm_upper_left"), v(-2, 10, 21), false, true));
+            shots.add(new Shot("Limbs cut off", cutSub, move(0, 0, 0.05, -10, false, q -> { if (q.z < 69.5) return false; q.gravity = true; return true; }), v(-2, 10, 21), false, true)); // off the cliff's foot first
+            shots.add(new Shot("Limbs cut off", cutSub, walkTo(58, 69.5, walk * 0.75f), v(-2, 10, 21), false, true));
+            shots.add(new Shot("Limbs cut off", cutSub, walkTo(47, 69.5, walk * 0.75f), v(-2, 10, 21), false, true));
+        }
 
         if (curve) {
             shots.clear();
@@ -456,7 +474,7 @@ public class Plains {
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
-                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (sideCut ? "   (chasm walls east of it cut away)" : cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
+                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (sideCut ? "   (chasm walls cut away)" : cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
                     ImageIO.write(img, "png", new File(out, String.format("f%05d.png", frame++)));
                 }
                 if (done) break;
