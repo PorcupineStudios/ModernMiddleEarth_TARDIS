@@ -1523,14 +1523,13 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         LivingEntity prey = getTarget();
         BlockPos goal = prey != null && prey.isAlive() ? prey.blockPosition()
                 : seeking != null ? BlockPos.containing(seeking) : null;
-        // no path at all (the navigator found nothing toward it) counts as one that ends here
-        if (goal == null || path != null && path.canReach()) {
+        if (path == null || goal == null || path.canReach()) {
             return;
         }
         Vec3 g = Vec3.atBottomCenterOf(goal).subtract(position()).multiply(1, 0, 1);
         double far = g.length();
-        var end = path == null ? null : path.getEndNode();
-        boolean walkedIt = path == null || path.isDone() || end == null
+        var end = path.getEndNode();
+        boolean walkedIt = path.isDone() || end == null
                 || position().distanceToSqr(Vec3.atBottomCenterOf(end.asBlockPos())) < sq(getBbWidth() + 2);
         if (far < T.num("crawl_min_distance", 6) || !walkedIt) {
             return;
