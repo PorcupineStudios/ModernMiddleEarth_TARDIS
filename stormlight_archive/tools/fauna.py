@@ -1303,7 +1303,10 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
         "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 85,
-        "over_feet": 0.55, "over_speed": 0.1, "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25,
+        "over_feet": 0.55, "over_speed": 0.1,
+        "route_range": 96, "route_nodes": 60000, "route_cooldown": 60, "route_speed": 1.1, "route_stuck_ticks": 100,
+        "route_drop": 3, "route_climb_cost": 2.5, "route_down_cost": 1.5, "route_replan_distance": 8,
+        "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25,
         "spawn_spacing": 160, "spawn_min": 48,
         "spawn_max": 112},
     "skyeel": {

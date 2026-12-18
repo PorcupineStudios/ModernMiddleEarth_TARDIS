@@ -214,6 +214,44 @@ public final class FaunaTests {
     }
 
     /**
+     * Prey up on a plateau ten blocks over a closed chasm floor, where no walking path reaches: the chasmfiend works out
+     * a route that climbs (the api's {@code RoutePlanner}), goes up the face head first and over the top to it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 1600)
+    public static void aChasmfiendRoutesUpACliffToItsPrey(GameTestHelper helper) {
+        int top = 11;
+        for (int x = -1; x <= 17; x++) {
+            for (int z = -2; z <= 30; z++) {
+                boolean rim = x == -1 || x == 17 || z == -2 || z == 30;
+                boolean plateau = z >= 14;
+                int h = rim ? top + 4 : plateau ? top : 1;
+                for (int y = 1; y <= h; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 4));
+        f.setSize(0.5);
+        var prey = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(8, top + 1, 24));
+        prey.setNoAi(true);
+        prey.setInvulnerable(true);
+        boolean[] climbed = new boolean[1];
+        helper.onEachTick(() -> {
+            if (f.getTarget() != prey) {
+                f.setTarget(prey);
+            }
+            climbed[0] |= f.life() == Chasmfiend.Life.CLIMB_UP;
+        });
+        helper.succeedWhen(() -> {
+            double y = f.getY() - helper.absolutePos(BlockPos.ZERO).getY();
+            double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            helper.assertTrue(climbed[0], "it never climbed (y " + y + ", z " + z + ", " + f.life() + ")");
+            helper.assertTrue(y > top && z > 15 && f.life() == Chasmfiend.Life.PROWL,
+                    "up on the plateau: y " + y + ", z " + z + ", " + f.life());
+        });
+    }
+
+    /**
      * Cutting a chasmfiend's legs topples it; a grown one drops a great gemheart, a young one a large one.
      */
     @GameTest(template = "empty", timeoutTicks = 200)

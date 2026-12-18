@@ -27,6 +27,19 @@ public class SteeringMoveControl extends MoveControl {
         super(mob);
     }
 
+    /** How fast it turns now, degrees a tick: eased, so a long body doesn't jerk from full left to full right. */
+    private float rate;
+
+    /**
+     * The turn toward a heading {@code off} degrees away, at most {@code most} a tick: in proportion to how far off it
+     * is, and changing by at most a quarter of {@code most} a tick (a big body's legs can't follow a turn that starts and
+     * stops at once; turning flat out one tick and not at all the next made its far legs snap).
+     */
+    public static float ease(float rate, float off, float most) {
+        float want = Mth.clamp(off * 0.25f, -most, most);
+        return rate + Mth.clamp(want - rate, -most * 0.25f, most * 0.25f);
+    }
+
     @Override
     public void tick() {
         SizeProfile p = mob.level().isClientSide ? null : SizeProfile.of(mob);
@@ -48,7 +61,8 @@ public class SteeringMoveControl extends MoveControl {
         }
         float want = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
         float off = Mth.wrapDegrees(want - mob.getYRot());
-        float yaw = mob.getYRot() + Mth.clamp(off, -p.turn(), p.turn());
+        rate = ease(rate, off, p.turn());
+        float yaw = mob.getYRot() + rate;
         mob.setYRot(yaw);
         mob.setYBodyRot(yaw);
         mob.setYHeadRot(Mth.approachDegrees(mob.getYHeadRot(), yaw, p.turn() * 2));

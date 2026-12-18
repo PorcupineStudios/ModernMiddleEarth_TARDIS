@@ -36,5 +36,15 @@ Read when touching the API's `navigation/` (`SizeProfile`, `LargeNavigation`, `P
   `#stormlight_archive:chull_crushes`).
 - Tests: Stormlight's `bigChullCrossesBouldersAndCrushesAHedge` (a 2.1-block chull steps over boulders and crushes a
   hedge of leaves to reach the far side) and `bigChullPathsStayCheap` (100 paths within 2 s).
-- Not built yet (later phases of the plan): the coarse height field for huge creatures (over 6 blocks), climbing walls
-  (chasmfiends), flight, long trips on a worker thread.
+- **Routes that climb** (`RoutePlanner`, `LevelVoxels`): for climbers, when the walking path can't get there. A* over
+  the spots its body fits (footprint `width`, `height`), with three kinds of move: walk (8 ways, steps up to `step`,
+  drops up to `drop`), climb up a face head first (to the first top within `climb` with room to come over: `landing`
+  blocks of floor, and the face clear of overhangs a body's height out, leaning out up to 3 blocks over ledges), and
+  go down a cliff head first (to a floor within `climb`, with room straight ahead to level out). Costs per block of
+  climb (`climbCost`, `downCost`) make it walk round when a ramp is near. If the goal can't be reached it returns the
+  nearest spot. Pure Java (`Voxels` is any solid-block lookup), so the same code runs in the game, in
+  `api/tools/rig_course/Roam.java` (random trips on real Shattered Plains terrain, each scored for reaching, getting
+  stuck, knee snaps and head-in-rock) and in `RoutePlannerTest`. The chasmfiend follows one with
+  `ChasmfiendRoute` (tuning `route_*` in `fauna/chasmfiend.json`; GameTest `aChasmfiendRoutesUpACliffToItsPrey`).
+- Not built yet (later phases of the plan): the coarse height field for huge creatures (over 6 blocks), flight, long
+  trips on a worker thread.

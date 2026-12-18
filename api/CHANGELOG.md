@@ -21,6 +21,9 @@ First release (0.1.0) in development. Nothing has been released yet.
   down a cliff head first.
 - Big creatures' legs are steadier: feet are drawn smoothly between ticks, lift off and land gently, step away from a
   wall rather than along it, and knees no longer flip when climbing.
+- Climbers find their way: a route planner (`navigation/RoutePlanner`) that knows what a body can do (walk, step,
+  climb a face head first, go down a cliff head first, walk round when that is cheaper) for when the walking path
+  can't get there; big creatures ease into and out of turns.
 - Big creatures' necks and tails bend to keep out of the rock (chain `clear`), and climbers hold their body off the
   wall (`wall_gap`).
 - Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent

@@ -122,6 +122,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private String strikeKind = "";
     /** Its limbs' health and its grip (ChasmfiendFight). */
     private final ChasmfiendFight fight = new ChasmfiendFight(this);
+    /** Its way to where walking can't reach (climbing and going down included): {@link ChasmfiendRoute}. */
+    private final ChasmfiendRoute route = new ChasmfiendRoute(this);
+    /** Whether the climb under way is part of a route (it goes on with the route after), and a route descent's floor. */
+    private boolean routed;
+    private double routeFloor = Double.NaN;
 
     public Chasmfiend(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -578,7 +583,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (crawlCooldown > 0) {
             crawlCooldown--;
         }
-        if (life == Life.PROWL && toppled <= 0 && busy <= 0 && crawlCooldown <= 0 && tickCount % 20 == 0) {
+        if (!route.active() && life == Life.PROWL) {
+            route.tick(); // counts its cooldown down
+        }
+        if (life == Life.PROWL && toppled <= 0 && busy <= 0 && crawlCooldown <= 0 && !route.active() && tickCount % 20 == 0) {
             maybeCrawl();
         }
     }
@@ -812,9 +820,23 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                     return;
                 }
             }
+            if (route.active()) { // on a route that climbs or goes down to it; a fresh one if it moved far
+                Vec3 g = route.goal();
+                if (g != null && g.distanceToSqr(t.position()) > sq(T.num("route_replan_distance", 8))) {
+                    route.clear();
+                } else {
+                    route.tick();
+                    return;
+                }
+            }
             if (--repath <= 0) {
                 repath = 10;
                 navigation.moveTo(t, T.num("charge_speed", 1.25));
+                var path = navigation.getPath();
+                // the walking path doesn't get there (up on a plateau, down in a chasm): work out a route that climbs
+                if ((path == null || !path.canReach()) && route.plan(t.position(), true)) {
+                    route.tick();
+                }
             }
         }
 
@@ -1047,6 +1069,45 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     // ---- climbing: up a chasm wall to a plateau, and back down
 
+    /** What it can do now, for {@link ChasmfiendRoute}'s planner: its box, step, and how far it climbs (none on too few legs). */
+    com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Ability ability() {
+        double step = maxUpStep();
+        return new com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Ability(getBbWidth(), getBbHeight(), step,
+                Math.max(step, T.num("route_drop", 3) * scaleK()), fight.canClimb() ? T.num("max_climb", 60) : 0,
+                2 * rig.reachFromCentre(), T.num("route_climb_cost", 2.5), T.num("route_down_cost", 1.5));
+    }
+
+    /** A route's climb: up the wall along {@code dir} from where it stands, head first, then on with the route. */
+    void routeClimbUp(Vec3 dir) {
+        climbDir = dir;
+        routed = true;
+        life = Life.CLIMB_UP;
+        climbTicks = 0;
+        overU = Double.NaN;
+        navigation.stop();
+    }
+
+    /** A route's descent: over the edge along {@code dir}, head first down to the floor at {@code floor}, then on. */
+    void routeClimbDown(Vec3 dir, double floor) {
+        climbDir = dir;
+        routed = true;
+        routeFloor = floor;
+        life = Life.CLIMB_DOWN;
+        lifeGoal = blockPosition(); // the edge is where it stands: the route walked it there
+        climbTicks = 0;
+        navigation.stop();
+    }
+
+    /** A routed climb is done: back to prowling, on with the route. */
+    private void routeClimbDone() {
+        routed = false;
+        routeFloor = Double.NaN;
+        life = Life.PROWL;
+        lifeGoal = null;
+        climbTicks = 0;
+        route.climbed();
+    }
+
     /** Looks round for a wall it can climb to a plateau wide enough to pupate on; starts the climb if it finds one. */
     boolean beginClimbUp() {
         if (!fight.canClimb()) { // too few legs left to hold a wall
@@ -1194,6 +1255,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             entityData.set(ROLL, 0f);
             entityData.set(TILT, 0f);
             setNoGravity(false);
+            if (routed) {
+                routeClimbDone();
+                return;
+            }
             life = Life.WALK_IN;
             lifeGoal = BlockPos.containing(position().add(climbDir.scale(T.num("walk_in", 12) * scaleK())));
             climbTicks = 0;
@@ -1286,6 +1351,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         // rock above it)
         double floor = floorBelow(getY() - 0.5, 80);
         boolean over = Double.isNaN(floor) || floor < getY() - 1.5;
+        if (over && routed && !Double.isNaN(routeFloor)) {
+            floor = routeFloor; // the floor the route goes down to (a scan down meets the strata ledges on the way)
+        }
         double half = getBbWidth() / 2;
         double reach = rig.frontReach() * 1.15;
         double up = Double.isNaN(floor) ? 99 : getY() - floor;
@@ -1314,6 +1382,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             setNoGravity(false);
             entityData.set(TILT, 0f);
             entityData.set(ROLL, 0f);
+            if (routed) {
+                routeClimbDone();
+                return;
+            }
             life = Life.PROWL;
             lifeGoal = null;
         }
@@ -1492,6 +1564,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         entityData.set(ROLL, 0f);
         life = Life.PROWL;
         lifeGoal = null;
+        if (routed) {
+            routed = false;
+            routeFloor = Double.NaN;
+            route.climbFailed();
+            return;
+        }
         grown = Math.max(0, grown - 12000); // tries again later
     }
 
