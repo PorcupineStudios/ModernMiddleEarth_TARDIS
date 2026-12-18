@@ -353,12 +353,15 @@ about a place or a person.
 
 ## Suggested order
 
-1. The survival way in and the playthrough's data fixes (Town Hall recipe, prestige that can be earned through R4).
-2. U1, U2, U6, U7: the cheapest changes that make the colony controllable and readable.
-3. R1 life cycle (the turnover problem gets worse the longer anyone plays).
-4. R2 seasons and R4 requests, with U3 alerts.
-5. R3 threats with defence, then U4, U5, U8 to U10.
-6. R5 designs and upgrades, R6 to R9.
+Aaron is playing in creative for now (2026-12-11: no recipes or research costs yet), so the survival way in (a
+Town Hall recipe, earnable prestige) waits; everything below works in creative.
+
+1. U1, U2, U6, U7: the cheapest changes that make the colony controllable and readable.
+2. R1 life cycle (the turnover problem gets worse the longer anyone plays).
+3. R2 seasons and R4 requests, with U3 alerts.
+4. R3 threats with defence, then U4, U5, U8 to U10.
+5. R5 designs and upgrades, R6 to R9.
+6. When survival play starts: the Town Hall recipe, and prestige earned through R4.
 
 ## For Aaron to decide
 - Births and families (R1), or slower ageing, or both.
