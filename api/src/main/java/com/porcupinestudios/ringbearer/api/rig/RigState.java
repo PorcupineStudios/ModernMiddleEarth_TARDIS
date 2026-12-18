@@ -178,37 +178,50 @@ public final class RigState {
         // stance is centred on the rest spot (Raibert's foot placement); standing still, the rest spot itself
         Matrix4d ahead = new Matrix4d().translation(body.x + gait.vx * gait.lead, body.y, body.z + gait.vz * gait.lead)
                 .rotateY(Math.toRadians(-(body.yaw + gait.yawRate * gait.lead))).scale(s);
-        Vector3d[] targets = new Vector3d[legs.length];
+        Vector3d[] targets = new Vector3d[legs.length]; // where a new step would go (the wall if one is in reach)
+        Vector3d[] floorTargets = new Vector3d[legs.length];
+        Vector3d[] held = new Vector3d[legs.length]; // where the foot's present hold wants it, or null (wall lost)
+        boolean[] onWall = new boolean[legs.length];
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
             Vector3d home = ahead.transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
             double top = body.y + (leg.hip().y + g.reachUp()) * s;
             double bottom = body.y - g.reachDown() * s;
-            double h = body.airborne ? Double.NaN : ground.height(home.x, home.z, top, bottom);
+            double h = ground.height(home.x, home.z, top, bottom); // falling too: feet reach for the ground below
             home.y = Double.isNaN(h) ? body.y : h;
-            legs[i].braced = false;
+            // A foot's hold (wall or ground) is kept while it is planted and while it swings: it only changes when a
+            // new step starts. Before, the hold was re-chosen every tick, so a foot at the edge of its reach flicked
+            // between the wall and the floor, jumping metres in a tick, mid-step or planted. A foot on the wall also
+            // keeps it a little past the reach that found it (hysteresis), so an uneven wall doesn't shake it off.
+            Vector3d wallFoot = null;
+            float keep = legs[i].braced ? 1.3f : 1f;
             if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
-                Vector3d wallFoot = climb(world, body, leg, ground, g, s);
+                wallFoot = climb(world, body, leg, ground, g, s * keep);
                 if (wallFoot != null) {
                     wallFoot.y += gait.vy * gait.lead; // up the wall, feet land ahead too
-                    home = wallFoot;
-                    legs[i].braced = true;
                 }
             } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
-                Vector3d wallFoot = brace(world, body, leg, ground, g, s);
-                if (wallFoot != null) {
-                    home = wallFoot;
-                    legs[i].braced = true;
-                }
+                wallFoot = brace(world, body, leg, ground, g, s, keep);
             }
-            targets[i] = home;
+            onWall[i] = wallFoot != null;
+            targets[i] = wallFoot != null ? wallFoot : home;
+            floorTargets[i] = home;
+        }
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (!l.placed || body.airborne) {
+                l.braced = onWall[i];
+            }
+            // the target of the hold it has now: a wall foot whose wall is gone keeps where it is until it steps
+            held[i] = l.braced ? (onWall[i] ? targets[i] : null) : floorTargets[i];
         }
 
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
             Vector3d t = targets[i];
-            if (!l.placed || horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6
-                    || body.airborne) {
+            // (not on every fall: a short drop off a ledge kept snapping every foot to the body and back)
+            if (!l.placed || horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6) {
+                l.braced = onWall[i];
                 l.foot.set(t);
                 l.stepping = false;
                 l.placed = true;
@@ -222,6 +235,15 @@ public final class RigState {
             return;
         }
 
+        // a planted foot whose wall is gone steps to its new hold now
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (!l.stepping && held[i] == null) {
+                l.braced = onWall[i];
+                start(l, targets[i], g.stepTicks());
+            }
+        }
+
         // feet mid-step move on; landing ones plant
         int active = -1;
         float least = 1;
@@ -230,7 +252,9 @@ public final class RigState {
             if (!l.stepping) {
                 continue;
             }
-            l.to.set(targets[i]);
+            if (held[i] != null) {
+                l.to.set(held[i]);
+            }
             l.t += l.dt;
             if (l.t >= 1) {
                 l.stepping = false;
@@ -261,6 +285,7 @@ public final class RigState {
                 if (due || far) {
                     l.cycle = c;
                     if (need(i, targets[i], stepDist) > 0.08) {
+                        l.braced = onWall[i];
                         start(l, targets[i], gait.swingTicks);
                     }
                 }
@@ -286,6 +311,7 @@ public final class RigState {
                 for (int i = 0; i < legs.length; i++) {
                     if (skeleton.legs[i].group() == bestGroup && need(i, targets[i], stepDist) > 0.35) {
                         double d = horizontal(legs[i].foot, targets[i]);
+                        legs[i].braced = onWall[i];
                         start(legs[i], targets[i], g.stepTicks() * Math.min(1.5, Math.max(0.5, d / stepDist)));
                     }
                 }
@@ -303,7 +329,8 @@ public final class RigState {
      * (the way its rest foot lies from the body's middle) up to {@code brace} blocks, planted {@code brace_rise} of that
      * distance above the hip, and as far along as its rest foot (plus the step's lead), so the leg spans the gap.
      */
-    private static Vector3d brace(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s) {
+    private static Vector3d brace(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s,
+            float keep) {
         Vector3d hip = world.transformPosition(new Vector3d(leg.hip()));
         hip.add(body.vx * g.lead(), 0, body.vz * g.lead());
         double side = Math.signum(leg.home().x);
@@ -314,7 +341,7 @@ public final class RigState {
         Vector3d along = world.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z)).sub(
                 world.transformPosition(new Vector3d(leg.hip())));
         hip.add(along);
-        double d = ground.wall(hip.x, hip.y, hip.z, out.x, out.z, g.brace() * s);
+        double d = ground.wall(hip.x, hip.y, hip.z, out.x, out.z, g.brace() * s * keep);
         if (Double.isNaN(d) || d < 0.3 * s) {
             return null;
         }
@@ -495,9 +522,16 @@ public final class RigState {
         // or falling (the body goes with the entity then), nor for a teleport.
         double jump = Double.isNaN(settleY) ? 0 : body.y - settleY;
         settleY = body.y;
-        if (jump != 0 && !climbing && !body.airborne && body.scale > 0
-                && Math.abs(jump) < (g.reachUp() + g.reachDown()) * body.scale * 1.5) {
-            liftSpring.shift((float) (-jump / body.scale));
+        // Falling off a ledge counts too (the first ticks of a fall are "airborne"): the body may lag the entity by up
+        // to its legs' reach, then it goes with it, so a long fall still drops the body.
+        if (jump != 0 && !climbing && body.scale > 0) {
+            float shifted = liftSpring.value() - (float) (jump / body.scale);
+            float most = g.reachUp() + g.reachDown();
+            if (Math.abs(shifted) <= most) {
+                liftSpring.shift((float) (-jump / body.scale));
+            } else if (Math.abs(liftSpring.value()) < most) {
+                liftSpring.shift(Math.copySign(most, shifted) - liftSpring.value());
+            }
         }
         Matrix4d inv = new Matrix4d(world).invert();
         float sum = 0;
@@ -564,7 +598,8 @@ public final class RigState {
         lastYaw = body.yaw;
         // the body's vertical speed change this tick (its bounce), blocks a tick per tick
         double vy = Double.isNaN(lastY) ? 0 : body.y + lift * body.scale - lastY;
-        double accel = vy - lastVy;
+        // clamped: a hard landing must nudge the tail, not fling it (the chains' bounce is a spring on this)
+        double accel = Math.max(-0.02 * body.scale, Math.min(0.02 * body.scale, vy - lastVy));
         lastY = body.y + lift * body.scale;
         lastVy = vy;
         for (int c = 0; c < chainYaw.length; c++) {

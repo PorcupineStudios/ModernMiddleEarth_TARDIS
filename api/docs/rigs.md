@@ -167,3 +167,13 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   rigged NPCs move with the large navigation and steering. Unit-tested; not yet seen in game.
 - Not yet: wall climbing for spiders (legs keep looking for ground below), FABRIK for 3+ bone legs, riding seats,
   players carried on solid parts, dragon flight, spawn lists for the new creatures.
+
+- Footholds (2026-12-18, nor: "legs are choppy and seem like they slip off the wall, flickering between the ground and
+  wall"): a foot's hold (wall or floor) is kept while it is planted and while it swings, and only changes when a new
+  step starts; a foot on a wall keeps it to 1.3x the reach that found it. A planted foot whose wall is gone steps off.
+  Before, the hold was chosen every tick and a foot at the edge of its reach jumped between wall and floor (44 switches
+  on a 70-block chasm walk, several mid-step jumps of 4-5 blocks; now only the first bracing). Short falls no longer
+  snap every foot under the body. Measured with `api/tools/rig_course/Flicker.java`.
+- Ledge drops and the tail (2026-12-18): a fall's first ticks count as a jump to absorb (up to the legs' reach), and
+  the chains' bounce input is clamped, so a 1-block drop swings the tail a few degrees, not -62 then +31
+  (`api/tools/rig_course/Tail.java`).
