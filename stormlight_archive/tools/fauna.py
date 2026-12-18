@@ -1248,14 +1248,24 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "tame_chance_adult": 0.1, "guard_radius": 6, "guard_alert_radius": 14, "alarm_glow_ticks": 100,
         "storm_sense_ticks": 2400, "shelter_radius": 24, "shelter_speed": 1.3},
     "chasmfiend": {
-        "adult_scale": 0.8, "max_scale": 1.3, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
+        "adult_scale": 0.8, "max_scale": 2.6,
+        # size classes: weight (how often), min..max scale; elders and ancients are bigger than the old cap of 1.3
+        "sizes": [{"name": "young", "weight": 30, "min": 0.45, "max": 0.7},
+                  {"name": "grown", "weight": 50, "min": 0.85, "max": 1.1},
+                  {"name": "elder", "weight": 15, "min": 1.3, "max": 1.7},
+                  {"name": "ancient", "weight": 5, "min": 2.0, "max": 2.6}],
+        # its collision box is its core between the legs, so a big one fits a chasm narrower than its legs' span
+        "core_width": 0.55, "core_height": 0.75,
+        # climbing sideways, and crawling along a chasm wall past a blocked floor
+        "climb_roll": 75, "climb_drift": 0.02, "crawl_roll": 70, "crawl_speed": 0.14, "crawl_reach": 4,
+        "crawl_clearance": 1.0, "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
         "bait_radius": 24, "feed_ticks": 240, "feed_ignore": 7, "aggro_radius": 20, "reach_up": 10,
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
         "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 62,
         "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25, "spawn_spacing": 160, "spawn_min": 48,
-        "spawn_max": 112, "spawn_young_share": 0.3},
+        "spawn_max": 112},
     "skyeel": {
         "scale_min": 0.6, "scale_max": 1.0,  # canon: most 4-5 ft, some 7 (the rig is ~7 ft at 1) "hunger_ticks": 3600, "hunt_radius": 20, "dive_speed": 0.85,
         "dive_ticks": 60, "eat_ticks": 100, "crawl_speed": 0.6, "crawl_give_up": 400, "refill_ticks": 1500,

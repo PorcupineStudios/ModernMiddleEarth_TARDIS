@@ -85,6 +85,92 @@ public final class FaunaTests {
     }
 
     /**
+     * Chasmfiends come in size classes (young, grown, elder, ancient: fauna/chasmfiend.json), the biggest well past the
+     * old cap; one from an egg gets a size from the table; and its collision box is its core, so even an ancient fits
+     * the narrowest chasm (8 blocks) while its legs and parts span far wider.
+     */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void chasmfiendsComeInManySizes(GameTestHelper helper) {
+        floor(helper, -4, -4, 20, 20);
+        var rnd = net.minecraft.util.RandomSource.create(7);
+        int young = 0;
+        int elder = 0;
+        int ancient = 0;
+        for (int i = 0; i < 2000; i++) {
+            double s = Chasmfiend.rollSize(rnd);
+            helper.assertTrue(s >= 0.45 && s <= 2.6, "size in the table: " + s);
+            young += s < 0.75 ? 1 : 0;
+            elder += s >= 1.3 && s <= 1.7 ? 1 : 0;
+            ancient += s >= 2.0 ? 1 : 0;
+        }
+        helper.assertTrue(young > 400 && elder > 150 && ancient > 40 && ancient < 200,
+                "young " + young + ", elder " + elder + ", ancient " + ancient);
+        Chasmfiend egg = Fauna.CHASMFIEND.get().spawn(helper.getLevel(), helper.absolutePos(new BlockPos(4, 2, 4)),
+                net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
+        helper.assertTrue(egg != null && egg.getScale() >= 0.45 && egg.getScale() <= 2.6 && egg.getScale() != 1,
+                "an egg's chasmfiend gets a size: " + (egg == null ? "none" : egg.getScale()));
+        egg.setNoAi(true);
+        Chasmfiend ancientOne = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(14, 2, 14));
+        ancientOne.setNoAi(true);
+        ancientOne.setSize(2.5);
+        helper.assertTrue(ancientOne.getBbWidth() < 7, "an ancient's core fits a narrow chasm: " + ancientOne.getBbWidth());
+        helper.assertTrue(ancientOne.getMaxHealth() > 600 * 6, "an ancient's health grows: " + ancientOne.getMaxHealth());
+        helper.runAfterDelay(5, () -> {
+            float span = 0;
+            for (PartEntity<?> p : ancientOne.rig().parts()) {
+                if (p instanceof RigPart r && r.active()) {
+                    span = (float) Math.max(span, Math.abs(r.getX() - ancientOne.getX()) + r.getBbWidth() / 2);
+                    span = (float) Math.max(span, Math.abs(r.getZ() - ancientOne.getZ()) + r.getBbWidth() / 2);
+                }
+            }
+            helper.assertTrue(span * 2 > ancientOne.getBbWidth() * 1.5, "its parts span past its core: " + span);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A chasm floor blocked by a rockfall too high to step: a chasmfiend going for bait beyond it crawls along the
+     * chasm wall sideways (rolled, its legs on the rock), over the rockfall, and back down to the floor past it.
+     */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void aChasmfiendCrawlsAlongTheWallPastARockfall(GameTestHelper helper) {
+        int cx = 8;
+        int half = 4;
+        for (int z = -2; z <= 28; z++) {
+            for (int x = cx - half - 1; x <= cx + half + 1; x++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+            for (int y = 2; y <= 12; y++) {
+                helper.setBlock(new BlockPos(cx - half - 1, y, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(cx + half + 1, y, z), Blocks.STONE);
+            }
+        }
+        for (int z = 12; z <= 13; z++) { // the rockfall: wall to wall, five blocks high
+            for (int x = cx - half; x <= cx + half; x++) {
+                for (int y = 2; y <= 6; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(cx, 2, 3));
+        f.setSize(0.5);
+        BlockPos baitAt = new BlockPos(cx, 2, 24);
+        ItemEntity bait = new ItemEntity(helper.getLevel(), helper.absolutePos(baitAt).getX() + 0.5,
+                helper.absolutePos(baitAt).getY(), helper.absolutePos(baitAt).getZ() + 0.5, new ItemStack(Items.BEEF, 16));
+        bait.setNeverPickUp();
+        bait.setUnlimitedLifetime();
+        helper.getLevel().addFreshEntity(bait);
+        boolean[] crawled = new boolean[1];
+        helper.onEachTick(() -> crawled[0] |= f.life() == Chasmfiend.Life.CRAWL);
+        helper.succeedWhen(() -> {
+            double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            helper.assertTrue(crawled[0], "it never crawled (at z " + z + ", " + f.life() + ")");
+            helper.assertTrue(z > 15 && f.life() == Chasmfiend.Life.PROWL && f.onGround(),
+                    "past the rockfall and down: z " + z + ", " + f.life());
+        });
+    }
+
+    /**
      * Cutting a chasmfiend's legs topples it; a grown one drops a great gemheart, a young one a large one.
      */
     @GameTest(template = "empty", timeoutTicks = 200)

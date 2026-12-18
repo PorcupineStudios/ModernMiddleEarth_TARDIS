@@ -21,6 +21,10 @@ class GaitTest {
 
     /** Four legs, hips at y 12, a 6 px thigh and a 6 px shin straight down; groups LH 0, LF 1, RH 2, RF 3. */
     static RigDef quadruped(float duty) {
+        return quadruped(duty, 0);
+    }
+
+    static RigDef quadruped(float duty, float climbTilt) {
         Map<String, RigDef.Bone> bones = new LinkedHashMap<>();
         List<RigDef.Leg> legs = new ArrayList<>();
         bones.put("body", new RigDef.Bone(Optional.empty(), List.of(0f, 12f, 0f), List.of(0f, 0f, 0f), List.of()));
@@ -37,7 +41,7 @@ class GaitTest {
         }
         RigDef.Gait d = RigDef.Gait.DEFAULT;
         RigDef.Gait gait = new RigDef.Gait(0.5f, 8, 0.15f, d.lead(), d.reachUp(), d.reachDown(), d.maxTilt(),
-                d.bodySpring(), 0, 0, 1, 0, 0.3f, 0, 0, new RigDef.Motion(duty, 0, 0.75f, 0));
+                d.bodySpring(), 0, 0, 1, 2, 0.3f, 0, climbTilt, new RigDef.Motion(duty, 0, 0.75f, 0));
         return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("body"), Optional.empty(),
                 legs, gait, List.of(), List.of(), List.of(), Optional.empty(), Optional.empty(), Map.of(),
                 Optional.empty());
@@ -198,5 +202,74 @@ class GaitTest {
         for (int t = 0; t < 50; t++) {
             assertTrue(Float.isFinite(fast.update(1, 0.5f)));
         }
+    }
+
+    /** A wall: the plane {@code x = at} (axis 0) or {@code z = at} (axis 2), solid beyond it. */
+    static RigState.Ground wall(int axis, double at) {
+        return new RigState.Ground() {
+            @Override
+            public double height(double x, double z, double top, double bottom) {
+                return 0 <= top && 0 >= bottom ? 0 : Double.NaN;
+            }
+
+            @Override
+            public double wall(double x, double y, double z, double dx, double dz, double max) {
+                double p = axis == 0 ? x : z;
+                double v = axis == 0 ? dx : dz;
+                if (Math.abs(v) < 1e-6) {
+                    return Double.NaN;
+                }
+                double d = (at - p) / v;
+                return d >= 0 && d <= max ? d : Double.NaN;
+            }
+        };
+    }
+
+    /** Rolled onto its side (a sideways crawl), every foot holds the wall under its belly. */
+    @Test
+    void crawlingSidewaysTheFeetHoldTheWallBelowTheBelly() {
+        RigState state = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+        RigState.Body body = new RigState.Body();
+        body.y = 2;
+        body.tiltRoll = (float) Math.toRadians(80); // +x side up: the belly faces -x, where the wall is
+        RigState.Ground g = wall(0, -1.2);
+        for (int t = 0; t < 5; t++) {
+            state.tick(body, g, null);
+        }
+        assertEquals(4, state.braced(), "all four feet on the wall");
+        for (RigState.LegState l : state.legs) {
+            assertEquals(-1.2, l.foot.x, 1e-6, "a foot on the wall's face");
+        }
+        // the other way round: rolled the other way, a wall at +x
+        RigState other = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+        body.tiltRoll = (float) Math.toRadians(-80);
+        for (int t = 0; t < 5; t++) {
+            other.tick(body, wall(0, 1.2), null);
+        }
+        assertEquals(4, other.braced());
+    }
+
+    /** Pitched up (head first up a wall), the feet hold the wall ahead: in front, where it faces. */
+    @Test
+    void climbingHeadFirstTheFeetHoldTheWallAhead() {
+        RigState state = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+        RigState.Body body = new RigState.Body();
+        body.y = 2;
+        body.tiltPitch = (float) Math.toRadians(70);
+        for (int t = 0; t < 5; t++) {
+            state.tick(body, wall(2, 1.5), null);
+        }
+        assertTrue(state.braced() >= 2, "feet on the wall ahead: " + state.braced());
+        for (RigState.LegState l : state.legs) {
+            if (l.braced) {
+                assertEquals(1.5, l.foot.z, 1e-6);
+            }
+        }
+        // and leaning back at a wall behind it holds nothing
+        RigState back = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
+        for (int t = 0; t < 5; t++) {
+            back.tick(body, wall(2, -1.5), null);
+        }
+        assertEquals(0, back.braced(), "nothing ahead");
     }
 }

@@ -81,7 +81,10 @@ the size, e.g. `getSpiderScaleAmount`), `hide` (below).
 - Braced legs: a leg with `"brace": true` plants on a wall beside the body when one is within `gait.brace` blocks of
   its hip (`RigDriver.wallDistance`), `brace_rise` up per block out; braced legs don't steer body height or tilt, and
   `brace_lift` raises (or, negative, sinks) the body by the share braced. `RigState.braced()` counts them.
-- `gait.climb_tilt` (degrees, 0 = never): pitched up past it, every leg reaches ahead for the wall being climbed.
+- `gait.climb_tilt` (degrees, 0 = never): pitched up past it, every leg reaches ahead for the wall being climbed;
+  rolled past it (2026-12-18, the chasmfiend's sideways climb), every leg reaches for the wall under its belly, on the
+  low side (positive roll lifts rig +x, the creature's left, so the wall is on its right). Head-first climbs used to cast
+  backwards (rig -z) and found no wall; fixed. Unit tests in `GaitTest`.
 - `RigHost.rigTilt(partial)`: extra body pitch and roll in degrees (positive pitch lifts the nose), e.g. a flier
   banking or a climber on a wall.
 - `RigHost.rigAutoHide()` false + `RigDriver.setHidden(bool)`: hide on cue instead of when idle. `hide.palette`: block

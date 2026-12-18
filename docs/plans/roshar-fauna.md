@@ -52,7 +52,11 @@ wide plateau and pupates in a chrysalis like a huge oblong rockbud stuck down wi
 highstorm, very vulnerable then; schools of small glowing arrow-like spren round it; silver smoke-like spren leave its
 body when it dies; violet ichor smelling of mould; a great emerald gemheart; gutted with a blade through the roof of its mouth; a
 chrysalis about 15 ft high.
-Ours: about 24 blocks nose to tail fan at scale 1 (adults 0.8 to 1.3); canon's "fifty feet" may mean height, which we
+Ours: about 24 blocks nose to tail fan at scale 1. Sizes come in classes from `fauna/chasmfiend.json` `sizes`
+(2026-12-18, nor: more sizes, some bigger than before): young 0.45-0.7, grown 0.85-1.1, elder 1.3-1.7, ancient 2.0-2.6
+(rare; pupating can grow one up to `max_scale` 2.6). Health grows with its area, blows with its size. Its collision
+box is its core between the legs (`core_width` 0.55, `core_height` 0.75 of the rig's), so an ancient's core (about
+5.5 blocks) fits the narrowest chasm (8) while its legs brace on the walls; canon's "fifty feet" may mean height, which we
 read as length (a guess); the chrysalis is 5 blocks high; 7 pairs of IK legs (the middle five pairs brace on walls in reach), 4
 foreclaws, 6 pairs of feeding claws, 2 pairs of barbed mandibles, a twisted brow, green eyes with a faint sheen (the sheen is ours); actions trumpet,
 slam, sweep, bite, feed, topple, hunker; 12 hitboxes (head, mouth x2.5, shell, back, abdomen, tail, claws, four leg
@@ -66,6 +70,12 @@ groups).
 - Pupation: a grown one, with a highstorm due, finds a climb near a wide plateau, climbs the wall, walks in and
   pupates (the rig hides as a chrysalis of blocks); armour drops; after the storm passes it emerges larger and goes
   back down. Killed in the chrysalis it still gives its gemheart. Guess: what comes out (canon never lets one finish).
+- Climbing (2026-12-18): it climbs up and down chasm walls sideways, crab-wise: turned along the wall and rolled onto
+  its side (`climb_roll`), legs on the rock (the rig's sideways climb), drifting along a little as it goes.
+- Wall crawling: when its path along a chasm floor can't reach where it is going (a rockfall, a ledge too high to
+  step) and it has walked as far as the path goes, it crawls along the nearest wall beside it, sideways, over what
+  blocks the floor and back down once a floor path reaches its goal (`crawl_*`; Life `CRAWL`). GameTest
+  `aChasmfiendCrawlsAlongTheWallPastARockfall`; sizes: `chasmfiendsComeInManySizes`.
 - Spawns by its own rule (rare, out of sight on chasm floors of the Plains, one in a wide area), not by the biome lists.
 - Highstorms: in the chasms it hunkers down, braced, until the storm (and the flood) passes.
 

@@ -81,9 +81,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     /** Its body pitch now (climbing), degrees, synced so the clients tilt it too. */
     private static final EntityDataAccessor<Float> TILT =
             SynchedEntityData.defineId(Chasmfiend.class, EntityDataSerializers.FLOAT);
+    /** Its body roll now (crawling sideways on a wall; positive lifts its left side), degrees, synced. */
+    private static final EntityDataAccessor<Float> ROLL =
+            SynchedEntityData.defineId(Chasmfiend.class, EntityDataSerializers.FLOAT);
 
     /** Where it is in its life: prowling the chasms, climbing out, walking in, a pupa, climbing back down. */
-    public enum Life { PROWL, CLIMB_UP, WALK_IN, PUPA, CLIMB_DOWN }
+    public enum Life { PROWL, CLIMB_UP, WALK_IN, PUPA, CLIMB_DOWN, CRAWL }
 
     private final RigDriver rig;
     private Life life = Life.PROWL;
@@ -102,6 +105,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private BlockPos lifeGoal;
     private float tiltNow;
     private float tiltPrev;
+    private float rollNow;
+    private float rollPrev;
+    /** Crawling along a wall past a blocked chasm floor: where it was going, which way along, how long, when next. */
+    @Nullable
+    private BlockPos crawlGoal;
+    private Vec3 crawlAlong = Vec3.ZERO;
+    private int crawlTicks;
+    private int crawlCooldown;
+    /** Whether its size was chosen (by the spawner, a command or a test), so a spawn egg's roll doesn't change it. */
+    private boolean sized;
     /** A strike to land at the action's cue: ticks to go, which. */
     private int strikeIn = -1;
     private String strikeKind = "";
@@ -111,6 +124,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         rig = new RigDriver(this);
         setId(ENTITY_COUNTER.getAndAdd(RigDriver.MAX_PARTS + 1) + 1);
         xpReward = 80;
+        moveControl = new com.porcupinestudios.ringbearer.api.navigation.SteeringMoveControl(this);
     }
 
     static CreatureStats stats() {
@@ -139,6 +153,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         super.defineSynchedData(builder);
         builder.define(RIG_STATE, new CompoundTag());
         builder.define(TILT, 0f);
+        builder.define(ROLL, 0f);
     }
 
     public Life life() {
@@ -188,7 +203,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     @Override
     public float[] rigTilt(float partial) {
         float t = Mth.lerp(partial, tiltPrev, tiltNow);
-        return t == 0 ? null : new float[] {t, 0};
+        float r = Mth.lerp(partial, rollPrev, rollNow);
+        return t == 0 && r == 0 ? null : new float[] {t, r};
     }
 
     @Override
@@ -224,9 +240,22 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         return rig.cullingBox(super.getBoundingBoxForCulling());
     }
 
+    /**
+     * Its collision box is its core, not its whole span: the body between the legs ({@code core_width} of the rig's
+     * width, {@code core_height} of its height). The legs reach out over the rest and brace on the chasm walls, so a big
+     * one walks (and paths) along a chasm narrower than its legs' span; its parts are still hit where they are.
+     */
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return rig.dimensions(super.getDefaultDimensions(pose));
+        if (rig == null) { // still constructing
+            return super.getDefaultDimensions(pose);
+        }
+        EntityDimensions d = rig.dimensions(super.getDefaultDimensions(pose));
+        if (rig.hidden()) {
+            return d;
+        }
+        return EntityDimensions.scalable(d.width() * (float) T.num("core_width", 0.55),
+                d.height() * (float) T.num("core_height", 0.75)).withEyeHeight(d.eyeHeight());
     }
 
     @Override
@@ -255,7 +284,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     @Override
     public void aiStep() {
-        if (level().isClientSide && life == Life.PROWL && tiltNow == 0) {
+        if (level().isClientSide && life == Life.PROWL && tiltNow == 0 && rollNow == 0) {
             Steering.step(this);
         }
         super.aiStep();
@@ -276,12 +305,59 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                         .orElse(false);
     }
 
-    /** Its size: a young one about half grown, a grown one near its full length (the scale attribute). */
+    /**
+     * Its size (the scale attribute): a young one about half grown, a grown one near its full length, elders and the
+     * rare ancients well past it. Health grows with its area, its blows with its size.
+     */
     public void setSize(double scale) {
+        sized = true;
         getAttribute(Attributes.SCALE).setBaseValue(scale);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats().get("max_health") * scale * scale);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(stats().get("attack_damage") * Math.max(0.5, scale));
         setHealth(getMaxHealth());
         refreshDimensions();
+    }
+
+    /**
+     * A size picked from {@code sizes} in {@code fauna/chasmfiend.json}: size classes, each a {@code weight} (how
+     * often) and a {@code min}..{@code max} scale. The defaults: young 0.45-0.7 (30), grown 0.85-1.1 (50), elder
+     * 1.3-1.7 (15), ancient 2.0-2.6 (5).
+     */
+    public static double rollSize(RandomSource rnd) {
+        com.google.gson.JsonArray sizes = T.array("sizes");
+        double[][] table = { {30, 0.45, 0.7}, {50, 0.85, 1.1}, {15, 1.3, 1.7}, {5, 2.0, 2.6} };
+        if (sizes != null && !sizes.isEmpty()) {
+            table = new double[sizes.size()][];
+            for (int i = 0; i < sizes.size(); i++) {
+                var o = sizes.get(i).getAsJsonObject();
+                double min = o.has("min") ? o.get("min").getAsDouble() : 1;
+                table[i] = new double[] {o.has("weight") ? o.get("weight").getAsDouble() : 1, min,
+                        o.has("max") ? o.get("max").getAsDouble() : min};
+            }
+        }
+        double total = 0;
+        for (double[] c : table) {
+            total += Math.max(0, c[0]);
+        }
+        double pick = rnd.nextDouble() * total;
+        for (double[] c : table) {
+            pick -= Math.max(0, c[0]);
+            if (pick <= 0) {
+                return c[1] + rnd.nextDouble() * (c[2] - c[1]);
+            }
+        }
+        return 1;
+    }
+
+    /** Spawned without a size (an egg, /summon): it gets one from the size table. */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, MobSpawnType reason,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        if (!sized) {
+            setSize(rollSize(random));
+        }
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     public boolean grownUp() {
@@ -412,6 +488,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         tiltPrev = tiltNow;
         float want = entityData.get(TILT);
         tiltNow += Mth.clamp(want - tiltNow, -3f, 3f);
+        rollPrev = rollNow;
+        rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -4f, 4f);
         rig.tick();
         if (level().isClientSide) {
             if (isAlive() && !pupa() && tickCount % 3 == 0) {
@@ -442,6 +520,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         }
         if (getTarget() == null) {
             trumpeted = false;
+        }
+        if (crawlCooldown > 0) {
+            crawlCooldown--;
+        }
+        if (life == Life.PROWL && toppled <= 0 && busy <= 0 && crawlCooldown <= 0 && tickCount % 20 == 0) {
+            maybeCrawl();
         }
     }
 
@@ -769,6 +853,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 case WALK_IN -> walkIn();
                 case PUPA -> pupaTick();
                 case CLIMB_DOWN -> climbDown();
+                case CRAWL -> crawl();
                 default -> { }
             }
         }
@@ -780,6 +865,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         navigation.stop();
         setNoGravity(false);
         entityData.set(TILT, 0f);
+        entityData.set(ROLL, 0f);
         rig.setHidden(true);
         pupaSince = level().getGameTime();
         pupaStormSeen = false;
@@ -793,10 +879,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     public void emerge() {
         rig.setHidden(false);
         getAttribute(Attributes.ARMOR).removeModifier(PUPA_ARMOR);
-        double next = Math.min(T.num("max_scale", 1.3), getScale() * T.num("pupa_growth", 1.12));
+        double next = Math.max(getScale(), Math.min(T.num("max_scale", 2.6), getScale() * T.num("pupa_growth", 1.12)));
         float share = getHealth() / getMaxHealth();
         getAttribute(Attributes.SCALE).setBaseValue(next);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats().get("max_health") * next * next);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(stats().get("attack_damage") * Math.max(0.5, next));
         setHealth(getMaxHealth() * Math.max(share, 0.8f));
         refreshDimensions();
         grown = 0;
@@ -872,16 +959,25 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         return true;
     }
 
-    private void faceDir(Vec3 d) {
-        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+    /** The way it faces to crawl along a wall with the wall on its right (its belly to the wall, rolled onto its side). */
+    private static Vec3 alongWithWallOnRight(Vec3 wall) {
+        return new Vec3(wall.z, 0, -wall.x);
+    }
+
+    /** Turns toward {@code d} at most {@code rate} degrees; whether it now faces it (within 15 degrees). */
+    private boolean turnToward(Vec3 d, float rate) {
+        float want = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+        float yaw = Mth.approachDegrees(getYRot(), want, rate);
         setYRot(yaw);
         setYBodyRot(yaw);
         setYHeadRot(yaw);
+        return Math.abs(Mth.wrapDegrees(want - yaw)) < 15;
     }
 
     /**
-     * The climb: to the wall's foot, then straight up it, nose up with its legs on the rock; over the lip at the top
-     * it walks on.
+     * The climb: to the wall's foot, then up it sideways, crab-wise: turned along the wall, rolled onto its side with its
+     * belly and legs on the rock ({@code climb_roll} degrees), drifting a little along as it goes; over the lip at the
+     * top it walks on.
      */
     private void climbUp() {
         climbTicks++;
@@ -891,6 +987,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             abortClimb();
             return;
         }
+        Vec3 along = alongWithWallOnRight(climbDir);
         if (!isNoGravity()) { // walking to the foot of the wall
             if (!Double.isNaN(wall) && wall > half + 0.8) {
                 Vec3 to = position().add(climbDir.scale(wall - half - 0.5));
@@ -900,20 +997,25 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             navigation.stop();
+            if (!turnToward(along, 8)) { // side on to the wall first
+                return;
+            }
             setNoGravity(true);
-            entityData.set(TILT, (float) T.num("climb_pitch", 62));
+            entityData.set(ROLL, (float) T.num("climb_roll", 75));
             RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
         }
-        faceDir(climbDir);
+        turnToward(along, 8);
         // up, pressing into the wall; away from an overhang that stops it
         boolean blocked = verticalCollision && getDeltaMovement().y <= 0.01;
         double speed = T.num("climb_speed", 0.12);
+        double drift = T.num("climb_drift", 0.02);
         Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(0.03);
-        setDeltaMovement(push.x, speed, push.z);
-        // at the top: nothing ahead at the feet any more, so over the lip
+        setDeltaMovement(push.x + along.x * drift, speed, push.z + along.z * drift);
+        // at the top: nothing beside it at the feet any more, so over the lip
         boolean clear = Double.isNaN(rig.wallDistance(getX(), getY() + 0.2, getZ(), climbDir.x, climbDir.z, half + 1.5));
         if (clear) {
             setDeltaMovement(climbDir.x * 0.25, 0.15, climbDir.z * 0.25);
+            entityData.set(ROLL, 0f);
             entityData.set(TILT, 0f);
             setNoGravity(false);
             life = Life.WALK_IN;
@@ -934,7 +1036,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         }
     }
 
-    /** Back down: to the nearest edge with the chasm below, turn to face the plateau, and climb down backwards. */
+    /**
+     * Back down: to the nearest edge with the chasm below, side on to it, then sideways over the edge and down the wall
+     * crab-wise, rolled onto its side with its legs on the rock.
+     */
     private void climbDown() {
         climbTicks++;
         if (climbTicks > T.num("climb_timeout", 1200) * 2) {
@@ -964,6 +1069,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             return;
         }
+        // over the edge the wall is behind it (toward the plateau): keep that wall on its right
+        Vec3 along = alongWithWallOnRight(climbDir.reverse());
         if (!isNoGravity()) {
             Vec3 edge = Vec3.atBottomCenterOf(lifeGoal);
             if (position().multiply(1, 0, 1).distanceToSqr(edge.multiply(1, 0, 1)) > 4) {
@@ -973,11 +1080,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             navigation.stop();
+            if (!turnToward(along, 8)) {
+                return;
+            }
             setNoGravity(true);
-            entityData.set(TILT, (float) T.num("climb_pitch", 62));
+            entityData.set(ROLL, (float) T.num("climb_roll", 75));
         }
-        faceDir(climbDir.reverse());
-        // backwards over the edge until the feet hang over the chasm, then down along the wall
+        turnToward(along, 8);
+        // sideways over the edge until the body hangs over the chasm, then down along the wall
         boolean overChasm = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(getX()),
                 Mth.floor(getZ())) < getY() - 3;
         double speed = T.num("climb_speed", 0.12);
@@ -986,19 +1096,146 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         } else {
             boolean blocked = horizontalCollision;
             Vec3 push = blocked ? climbDir.scale(0.08) : climbDir.scale(-0.02);
-            setDeltaMovement(push.x, -speed, push.z);
+            double drift = T.num("climb_drift", 0.02);
+            setDeltaMovement(push.x + along.x * drift, -speed, push.z + along.z * drift);
             if (onGround()) {
                 setNoGravity(false);
                 entityData.set(TILT, 0f);
+                entityData.set(ROLL, 0f);
                 life = Life.PROWL;
                 lifeGoal = null;
             }
         }
     }
 
+    // ---- crawling along a chasm wall past what blocks the floor
+
+    /**
+     * While prowling: if its path can't reach where it is going (a rockfall, a ledge too high to step, a gap its core
+     * can't pass) and it has walked as far as the path goes, it crawls along the nearest chasm wall beside it toward its
+     * goal, sideways like a crab, over whatever blocks the floor.
+     */
+    private void maybeCrawl() {
+        var path = navigation.getPath();
+        BlockPos goal = navigation.getTargetPos();
+        if (path == null || goal == null || path.canReach()) {
+            return;
+        }
+        Vec3 g = Vec3.atBottomCenterOf(goal).subtract(position()).multiply(1, 0, 1);
+        double far = g.length();
+        var end = path.getEndNode();
+        boolean walkedIt = path.isDone() || end == null
+                || position().distanceToSqr(Vec3.atBottomCenterOf(end.asBlockPos())) < sq(getBbWidth() + 2);
+        if (far < T.num("crawl_min_distance", 6) || !walkedIt) {
+            return;
+        }
+        g = g.normalize();
+        double half = getBbWidth() / 2;
+        double reach = half + T.num("crawl_reach", 4) + 4 * scaleK();
+        Vec3 bestWall = null;
+        double best = Double.MAX_VALUE;
+        for (Vec3 side : new Vec3[] {new Vec3(-g.z, 0, g.x), new Vec3(g.z, 0, -g.x)}) {
+            double d = rig.wallDistance(getX(), getY() + 1, getZ(), side.x, side.z, reach);
+            if (!Double.isNaN(d) && d < best) {
+                best = d;
+                bestWall = side;
+            }
+        }
+        if (bestWall == null) {
+            crawlCooldown = 100;
+            return;
+        }
+        crawlGoal = goal;
+        climbDir = bestWall;
+        crawlAlong = g;
+        crawlTicks = 0;
+        life = Life.CRAWL;
+        navigation.stop();
+        setNoGravity(true);
+        // the wall on its right rolls it one way, on its left the other
+        Vec3 right = new Vec3(-g.z, 0, g.x);
+        float roll = (float) T.num("crawl_roll", 70);
+        entityData.set(ROLL, right.dot(bestWall) > 0 ? roll : -roll);
+        RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
+    }
+
+    /** The first solid ground under its middle, up to 24 blocks down (its top face's height). */
+    private double floorBelow() {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        int x = Mth.floor(getX());
+        int z = Mth.floor(getZ());
+        int top = Mth.floor(getY());
+        for (int y = top; y > top - 24; y--) {
+            m.set(x, y - 1, z);
+            if (!level().getBlockState(m).getCollisionShape(level(), m).isEmpty()) {
+                return y;
+            }
+        }
+        return getY() - 24;
+    }
+
+    /**
+     * One tick of the crawl: along the wall toward the goal, pressed to it; up over what blocks the way ahead, then down
+     * to just over the floor again; off the wall once a path on the floor reaches the goal, or the wall ends, or at the
+     * goal, or after {@code crawl_timeout} ticks.
+     */
+    private void crawl() {
+        crawlTicks++;
+        if (crawlGoal == null || crawlTicks > T.num("crawl_timeout", 600)) {
+            endCrawl();
+            return;
+        }
+        turnToward(crawlAlong, 8);
+        double half = getBbWidth() / 2;
+        double wall = rig.wallDistance(getX(), getY() + 1, getZ(), climbDir.x, climbDir.z,
+                half + T.num("crawl_reach", 4) + 4 * scaleK());
+        if (Double.isNaN(wall)) {
+            endCrawl(); // the wall ended (a side chasm): back to the floor
+            return;
+        }
+        // (not horizontalCollision: pressed to the side wall, that is always set)
+        boolean blockedAhead =
+                !Double.isNaN(rig.wallDistance(getX(), getY() + 0.3, getZ(), crawlAlong.x, crawlAlong.z, half + 0.6));
+        double over = getY() - floorBelow();
+        double clearance = T.num("crawl_clearance", 1.0);
+        double speed = T.num("crawl_speed", 0.14);
+        double along;
+        double vy;
+        if (blockedAhead) {
+            along = 0;
+            vy = speed;
+        } else {
+            along = speed * 1.2;
+            vy = over > clearance + 0.3 ? -speed * 0.6 : over < clearance ? speed * 0.5 : 0;
+        }
+        double press = wall > half + 0.3 ? 0.12 : 0;
+        setDeltaMovement(crawlAlong.x * along + climbDir.x * press, vy, crawlAlong.z * along + climbDir.z * press);
+        Vec3 g = Vec3.atBottomCenterOf(crawlGoal).subtract(position()).multiply(1, 0, 1);
+        if (g.lengthSqr() < 16) {
+            endCrawl();
+            return;
+        }
+        if (crawlTicks % 20 == 0 && !blockedAhead && over < clearance + 2) {
+            var p = navigation.createPath(crawlGoal, 1);
+            if (p != null && p.canReach()) {
+                endCrawl();
+                navigation.moveTo(p, 1.0);
+            }
+        }
+    }
+
+    private void endCrawl() {
+        setNoGravity(false);
+        entityData.set(ROLL, 0f);
+        life = Life.PROWL;
+        crawlGoal = null;
+        crawlCooldown = T.ticks("crawl_cooldown", 100);
+    }
+
     private void abortClimb() {
         setNoGravity(false);
         entityData.set(TILT, 0f);
+        entityData.set(ROLL, 0f);
         life = Life.PROWL;
         lifeGoal = null;
         grown = Math.max(0, grown - 12000); // tries again later
@@ -1017,6 +1254,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         tag.putBoolean("PupaStormSeen", pupaStormSeen);
         tag.putDouble("ClimbX", climbDir.x);
         tag.putDouble("ClimbZ", climbDir.z);
+        tag.putBoolean("Sized", sized);
     }
 
     @Override
@@ -1033,7 +1271,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         pupaSince = tag.getLong("PupaSince");
         pupaStormSeen = tag.getBoolean("PupaStormSeen");
         climbDir = new Vec3(tag.getDouble("ClimbX"), 0, tag.getDouble("ClimbZ"));
-        if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN) {
+        sized = tag.getBoolean("Sized") || getScale() != 1;
+        if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN || life == Life.CRAWL) {
             setNoGravity(false); // a climb broken off by a reload starts again from the ground
             life = Life.PROWL;
         }

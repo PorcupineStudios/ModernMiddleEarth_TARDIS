@@ -65,8 +65,7 @@ public final class ChasmfiendSpawner {
         if (fiend == null) {
             return false;
         }
-        boolean young = rnd.nextDouble() < t.num("spawn_young_share", 0.3);
-        double scale = young ? 0.45 + rnd.nextDouble() * 0.25 : 0.85 + rnd.nextDouble() * 0.25;
+        double scale = Chasmfiend.rollSize(rnd); // young, grown, elder or a rare ancient (fauna/chasmfiend.json sizes)
         fiend.moveTo(x + 0.5, y, z + 0.5, rnd.nextFloat() * 360, 0);
         fiend.setSize(scale);
         if (!level.noCollision(fiend) || level.containsAnyLiquid(fiend.getBoundingBox())) {

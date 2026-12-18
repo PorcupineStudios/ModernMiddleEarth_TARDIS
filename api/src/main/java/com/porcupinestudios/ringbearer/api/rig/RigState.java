@@ -172,7 +172,8 @@ public final class RigState {
         Matrix4d ahead = new Matrix4d().translation(body.x + gait.vx * gait.lead, body.y, body.z + gait.vz * gait.lead)
                 .rotateY(Math.toRadians(-(body.yaw + gait.yawRate * gait.lead))).scale(s);
         Vector3d[] targets = new Vector3d[legs.length];
-        boolean climbing = g.climbTilt() > 0 && body.tiltPitch >= Math.toRadians(g.climbTilt());
+        boolean climbing = g.climbTilt() > 0 && (body.tiltPitch >= Math.toRadians(g.climbTilt())
+                || Math.abs(body.tiltRoll) >= Math.toRadians(g.climbTilt()));
         this.climbing = climbing;
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
@@ -316,24 +317,29 @@ public final class RigState {
     }
 
     /**
-     * A leg's foot on the wall the body is climbing, or null when none is in reach: the hip turned up with the body's
-     * pitch, then straight ahead (the body's facing) to the wall, up to the hip's own height plus the gait's
-     * {@code brace} reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
+     * A leg's foot on the wall the body is climbing, or null when none is in reach. Which wall is from the body's tilt
+     * ({@link RigHost#rigTilt}): pitched nose up it climbs head first and the wall is ahead; rolled (positive lifts its
+     * +x side) it crawls sideways and the wall is under its belly, to the low side. The hip is turned with the tilt, then
+     * cast straight at the wall, up to its own height (and, sideways, across the body) plus the gait's {@code brace}
+     * reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
      */
-    private static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g,
-            float s) {
-        Matrix4d up = new Matrix4d(world).rotateX(body.tiltPitch);
+    static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s) {
+        boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
+        Matrix4d up = new Matrix4d(world).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll); // as RigPose tilts it
         Vector3d hip = up.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z));
-        Vector3d ahead = world.transformDirection(new Vector3d(0, 0, -1)).normalize();
-        double reach = (Math.abs(leg.hip().y) + Math.max(g.brace(), 1)) * s;
-        double d = ground.wall(hip.x, hip.y, hip.z, ahead.x, ahead.z, reach);
+        Vector3d dir = sideways ? new Vector3d(-Math.signum(body.tiltRoll), 0, 0) : new Vector3d(0, 0, 1);
+        dir = world.transformDirection(dir);
+        dir.y = 0;
+        dir.normalize();
+        double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.hip().x) : 0) + Math.max(g.brace(), 1)) * s;
+        double d = ground.wall(hip.x, hip.y, hip.z, dir.x, dir.z, reach);
         if (Double.isNaN(d)) {
             return null;
         }
-        return new Vector3d(hip.x + ahead.x * d, hip.y, hip.z + ahead.z * d);
+        return new Vector3d(hip.x + dir.x * d, hip.y, hip.z + dir.z * d);
     }
 
-    /** Whether the body is pitched up far enough that its legs hold the wall ahead (the gait's climb_tilt). */
+    /** Whether the body is pitched or rolled far enough that its legs hold the wall it climbs (the gait's climb_tilt). */
     private boolean climbing;
 
     /** How many legs are on the walls now. */
