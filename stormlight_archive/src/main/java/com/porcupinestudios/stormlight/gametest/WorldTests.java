@@ -628,13 +628,18 @@ public final class WorldTests {
 
     /**
      * Marat's grain cycle (canon): a disc creature walks to Marat grain and eats it, then leaves a polyp where it stands;
-     * the polyp creeps west.
+     * the polyp creeps west. The floor is walled round two blocks high: open, a wander could take the disc over the
+     * edge onto the ground two blocks down, out of its search for the grain, and it can't climb back.
      */
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void maratDiscsEatGrainAndPolypsCreepWest(GameTestHelper helper) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                if (x == 0 || x == 7 || z == 0 || z == 7) {
+                    helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.STONE);
+                    helper.setBlock(new BlockPos(x, 3, z), net.minecraft.world.level.block.Blocks.STONE);
+                }
             }
         }
         BlockPos grain = new BlockPos(5, 2, 4);

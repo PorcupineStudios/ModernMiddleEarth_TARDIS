@@ -103,11 +103,16 @@ public class MaratDisc extends PathfinderMob {
         return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
-    /** Walk to Marat grain within reach and eat it. */
+    /**
+     * Walk to Marat grain within reach and eat it. A hungry disc looks round at once (new, or done digesting), then
+     * again every hunger_interval ticks while it finds none or can't get to it: a timer, not a random roll, so a disc
+     * beside grain goes for it before it wanders off (it outranks the stroll).
+     */
     static class EatGrainGoal extends Goal {
         private final MaratDisc disc;
         private BlockPos target;
         private int timeout;
+        private long nextSearch;
 
         EatGrainGoal(MaratDisc disc) {
             this.disc = disc;
@@ -116,12 +121,15 @@ public class MaratDisc extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (disc.digesting() || disc.getRandom().nextInt((int) STATS.get("hunger_interval")) != 0) {
+            long now = disc.level().getGameTime();
+            if (disc.digesting() || now < nextSearch) {
                 return false;
             }
+            nextSearch = now + (long) STATS.get("hunger_interval");
             int r = (int) STATS.get("search_radius");
             BlockPos base = disc.blockPosition();
             double best = Double.MAX_VALUE;
+            target = null;
             for (BlockPos p : BlockPos.betweenClosed(base.offset(-r, -1, -r), base.offset(r, 1, r))) {
                 if (disc.level().getBlockState(p).is(SAContent.MARAT_GRAIN.get())) {
                     double d = p.distSqr(base);
@@ -163,6 +171,7 @@ public class MaratDisc extends PathfinderMob {
         public void stop() {
             target = null;
             disc.getNavigation().stop();
+            nextSearch = disc.level().getGameTime() + (long) STATS.get("hunger_interval");
         }
     }
 
