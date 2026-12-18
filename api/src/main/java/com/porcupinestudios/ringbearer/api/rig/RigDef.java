@@ -219,12 +219,15 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * ground when the ground falls away more than that below a joint: a front that curls over a cliff's top.
      * {@code conform} (0..1, with {@code clear}) bends each joint, up or down, so the joint after it keeps its rest
      * height over the ground under it: a long body that flexes over the bumps and steps it walks across.
+     * {@code anticipate} (blocks at scale 1, with {@code clear}) is how far ahead of itself a chain that leads (a neck,
+     * a forebody) looks while it walks: it rears back before the rock that rises ahead and curls forward before the top
+     * it is about to go over, instead of reacting once it is there.
      */
     public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce,
-            float clear, float follow, float hug, float conform) {
+            float clear, float follow, float hug, float conform, float anticipate) {
         /** A chain that doesn't keep clear of rock nor follow the path. */
         public Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
-            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f, 0f);
+            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f, 0f, 0f);
         }
 
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -237,7 +240,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("clear", 0f).forGetter(Chain::clear),
                 Codec.FLOAT.optionalFieldOf("follow", 0f).forGetter(Chain::follow),
                 Codec.FLOAT.optionalFieldOf("hug", 0f).forGetter(Chain::hug),
-                Codec.FLOAT.optionalFieldOf("conform", 0f).forGetter(Chain::conform))
+                Codec.FLOAT.optionalFieldOf("conform", 0f).forGetter(Chain::conform),
+                Codec.FLOAT.optionalFieldOf("anticipate", 0f).forGetter(Chain::anticipate))
                 .apply(i, Chain::new));
     }
 

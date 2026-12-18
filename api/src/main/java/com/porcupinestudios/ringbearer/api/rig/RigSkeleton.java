@@ -89,7 +89,7 @@ public final class RigSkeleton {
      * and tip off the ground and out of walls; {@code points}: its joints then its tip in rig space at rest.
      */
     public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce, float clear,
-            float follow, float hug, float conform, Vector3f[] points) {}
+            float follow, float hug, float conform, float anticipate, Vector3f[] points) {}
 
     /**
      * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
@@ -232,7 +232,7 @@ public final class RigSkeleton {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
             if (ids.length > 0) {
                 chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop()), c.wobble(),
-                        (float) Math.toRadians(c.bounce()), c.clear(), c.follow(), c.hug(), c.conform(), chainPoints(ids, c.follow() > 0)));
+                        (float) Math.toRadians(c.bounce()), c.clear(), c.follow(), c.hug(), c.conform(), c.anticipate(), chainPoints(ids, c.follow() > 0)));
             }
         }
         chains = chainList.toArray(new Chain[0]);

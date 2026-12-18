@@ -29,5 +29,7 @@ First release (0.1.0) in development. Nothing has been released yet.
 - Climbers crawl on any rock, whichever way up: on walls sideways, upside down under overhangs, over bumps, ledges
   and big steps and round edges (`navigation/SurfaceWalker`), with feet that grip ceilings and slopes. Long bodies
   flex to the rock they crawl over (chain `conform`).
+- Fronts look ahead (chain `anticipate`): they rear back before rock rising ahead and curl forward before a top,
+  and all of a front's joints share the bend round an edge.
 - Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
   part step with it.

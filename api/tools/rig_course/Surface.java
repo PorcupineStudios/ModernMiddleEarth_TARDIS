@@ -72,7 +72,7 @@ public class Surface {
         f.gravity = false;
         double s = sk.def.scale() * scale, cy = sk.tiltCentre.y * s, cz = sk.tiltCentre.z * s;
         SurfaceWalker w = new SurfaceWalker(cy, Plains.headReach(f) * 0.5);
-        w.step = 2 * cy;
+        w.step = Double.parseDouble(System.getProperty("stepk", "2")) * cy;
         System.out.printf("centre height %.2f, reach %.2f, step %.2f%n", w.height, w.reach, w.step);
         w.place(new Vector3d(32.5, FLOOR + cy, 6), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1));
         RoutePlannerVoxels v = new RoutePlannerVoxels();
@@ -130,7 +130,7 @@ public class Surface {
         System.out.printf("ticks %d, frames %d, sharpest turn of its up in a tick %.1f degrees%n", tick, frame, maxTurn);
         Plains.bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee snaps %4d foot snaps %4d head in rock %4d tail in rock %4d%n", t, c[2],
                 Plains.snaps.getOrDefault(t, new int[2])[0], Plains.snaps.getOrDefault(t, new int[2])[1], Plains.clips.getOrDefault(t, new int[2])[0], Plains.clips.getOrDefault(t, new int[2])[1]));
-        Plains.jerks.forEach((t, c) -> System.out.printf("%-40s head jerks %4d tail jerks %4d%n", t, c[0], c[1]));
+        Plains.jerks.forEach((t, c) -> System.out.printf("%-40s head jerks %4d tail jerks %4d legs crossing %4d%n", t, c[0], c[1], Plains.crossings.getOrDefault(t, new int[1])[0]));
     }
 
     static final class RoutePlannerVoxels implements com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Voxels {

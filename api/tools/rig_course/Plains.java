@@ -576,6 +576,23 @@ public class Plains {
     static java.util.Map<String, int[]> bad = new java.util.LinkedHashMap<>();
     /** Per drawn frame: how far each knee and foot moved beyond the body's own motion; counts jumps over 0.35 x scale. */
     static final java.util.Map<String, int[]> jerks = new java.util.LinkedHashMap<>();
+    static final java.util.Map<String, int[]> crossings = new java.util.LinkedHashMap<>();
+    static final boolean CROSSLOG = System.getenv("CROSSLOG") != null;
+    /** The closest distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection, 5.1.9). */
+    static double segDist(Vector3d p1, Vector3d q1, Vector3d p2, Vector3d q2) {
+        Vector3d d1 = new Vector3d(q1).sub(p1), d2 = new Vector3d(q2).sub(p2), r = new Vector3d(p1).sub(p2);
+        double a = d1.dot(d1), e = d2.dot(d2), f2 = d2.dot(r), s, t;
+        if (a < 1e-9 && e < 1e-9) return p1.distance(p2);
+        if (a < 1e-9) { s = 0; t = Math.max(0, Math.min(1, f2 / e)); }
+        else { double c = d1.dot(r);
+            if (e < 1e-9) { t = 0; s = Math.max(0, Math.min(1, -c / a)); }
+            else { double bq = d1.dot(d2), den = a * e - bq * bq;
+                s = den > 1e-12 ? Math.max(0, Math.min(1, (bq * f2 - c * e) / den)) : 0;
+                t = (bq * s + f2) / e;
+                if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)); } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (bq - c) / a)); } } }
+        Vector3d c1 = new Vector3d(d1).mul(s).add(p1), c2 = new Vector3d(d2).mul(t).add(p2);
+        return c1.distance(c2);
+    }
     static final Vector3d[][] jerkHist = new Vector3d[2][2];
     static void metrics(Fiend f, float partial, String title) {
         RigState.Body b = f.bodyAt(partial);
@@ -630,6 +647,27 @@ public class Plains {
                 float hc = f.state.chainClear[1][0] + f.state.chainClear[1][1];
                 System.out.printf("  J %s clear %.3f pitch %.3f yaw %.3f headclear %.3f y %.2f%n", title.substring(0, 6), cl, pi, ya, hc, b.y);
             }
+        }
+        { // legs through legs: the closest approach of two legs' segments (hip-knee, knee-foot), any pair, under a
+            // leg's own thickness (0.25 blocks a scale) counts as one leg passing through another
+            int[] c = crossings.computeIfAbsent(title, t -> new int[1]);
+            Vector3d[] hip = new Vector3d[n];
+            for (int i = 0; i < n; i++) {
+                Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f());
+                hip[i] = w.transformPosition(new Vector3d(h.x, h.y, h.z));
+            }
+            boolean any = false;
+            for (int i = 0; i < n && !any; i++) for (int j = i + 1; j < n && !any; j++) {
+                if (f.state.legLost(i) || f.state.legLost(j)) continue;
+                Vector3d[][] si = {{hip[i], knee[i]}, {knee[i], foot[i]}}, sj = {{hip[j], knee[j]}, {knee[j], foot[j]}};
+                for (Vector3d[] a : si) for (Vector3d[] bb : sj) {
+                    if (a == si[0] && bb == sj[0]) continue; // hip to knee of two legs side by side meet at the body
+                    double sd = segDist(a[0], a[1], bb[0], bb[1]);
+                    if (CROSSLOG && f.body.age < 3) System.out.printf("  rest dist legs %d %d %.2f (scale %.2f)%n", i, j, sd, b.scale);
+                    if (sd < 0.25 * b.scale) { any = true; if (CROSSLOG) { Matrix4d iw = new Matrix4d(w).invert(); Vector3d[] q = {hip[i], knee[i], foot[i], hip[j], knee[j], foot[j]}; StringBuilder sb = new StringBuilder(); for (Vector3d v : q) { Vector3d r = iw.transformPosition(new Vector3d(v)); sb.append(String.format(" (%.2f %.2f %.2f)", r.x, r.y, r.z)); } System.out.printf("  cross %s legs %d %d %s %s d %.2f step %b %b%s%n", title.substring(0, 6).replace(' ', '_'), i, j, a == si[0] ? "U" : "L", bb == sj[0] ? "U" : "L", sd, f.state.legs[i].stepping, f.state.legs[j].stepping, sb); } }
+                }
+            }
+            if (any) c[0]++;
         }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);

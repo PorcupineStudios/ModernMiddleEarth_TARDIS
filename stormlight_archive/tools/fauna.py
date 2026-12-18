@@ -721,8 +721,10 @@ def chasmfiend():
         for side, s in (("left", 1), ("right", -1)):
             half = 18 if i < 4 else 16
             hip = np.array([half * s, 0, z])
-            knee = np.array([(half + 22) * s, -26, z + (i - 3) * 2])
-            foot = np.array([(half + 30) * s, 24, z + (i - 3) * 4])
+            # fanned: front legs reach forward, back legs back, so the feet stand twice the hips' spacing apart and
+            # a stride doesn't carry one leg through the next (nor: "the legs phase through each other")
+            knee = np.array([(half + 22) * s, -26, z + (i - 3) * 5])
+            foot = np.array([(half + 30) * s, 24, z + (i - 3) * 10])
             parent = "forebody" if z < -30 else "thorax" if z < -12 else "midbody" if z < 10 else "hindbody"
             r.limb(f"leg{i + 1}_{side}", parent, hip, knee, 7, 8, role="leg", extra=[
                 ((-3.2, 3, -4.6), (6.4, 16, 1.4), "plate"), ((-4, 0, -4.4), (8, 5, 8.8), "joint")])
@@ -914,7 +916,9 @@ def chasmfiend_rig(r, legs):
     return {
         "_comment": "Written by stormlight_archive/tools/fauna.py: the chasmfiend (8 model pixels a block).",
         "scale": r.scale, "bones": r.bone_json(), "body": "thorax", "look": "head", "legs": legs,
-        "gait": {"step_distance": 1.0, "step_ticks": 10, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
+        # shorter, quicker steps than its size suggests: a long stride swung each foot past its neighbours' (nor: "the
+        # legs phase through each other"); 0.75 halved those crossings without the knee flicker shorter ones brought
+        "gait": {"step_distance": 0.75, "step_ticks": 8, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
                  "reach_down": 2.4, "max_tilt": 16, "body_spring": 0.18, "heavy": 0.8, "stomp": 8, "overlap": 0.5,
                  "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30,
                  "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5},
@@ -927,7 +931,7 @@ def chasmfiend_rig(r, legs):
                    # the fore-thorax and neck: turn into a bend ahead of the body (a front chain's lag points it the
                    # way the body turns, mirroring the abdomen on the arc), and bend to keep the head out of the rock
                    {"bones": ["forebody", "head"], "drag": 0.8, "stiffness": 0.25, "clear": 0.35,
-                    "hug": 1.5},
+                    "hug": 1.5, "anticipate": 1.5},
                    {"bones": [f"antenna_left{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
                    {"bones": [f"antenna_right{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,

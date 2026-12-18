@@ -244,6 +244,17 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   tip off the midline is tested on both sides (two jaws). On the rough course: jaws in rock 211 to 83 frames, tail
   jolts (a tail point's speed changing by over 0.12 blocks a frame, `Surface.java` metrics) 652 to 195. A look-ahead
   for necks was tried and dropped (it made the head clip more in turns).
+- A front that sees what is coming and wraps round corners (2026-12-18, nor: "the spine needs to curve back in
+  preparation to climbing or walking over bumps and it needs to curl forward ... when it reaches the top", "the
+  frontmost joint bends 90 degrees and yet the 2nd joint doesn't bend at all"; method after Cymaera's procedural
+  spider, github.com/TheCymaera/minecraft-spider, which plans from where the feet and body will be): a chain's
+  `anticipate` (blocks at scale 1) tests its joints that far ahead along the body while it walks. Rock rising there
+  rears it back (eased, as long as it stays clear where it is now); a top falling away there starts the `hug` curl.
+  A `hug` chain's bend is then shared evenly over its joints (or half way to that) wherever that keeps them all out
+  of the rock, so the forebody and head bend round an edge together. The chasmfiend uses `anticipate` 1.5. Its
+  legs are fanned (knees and feet spread along the body) and its stride is 0.75 in 8 ticks (was 1.0 in 10): legs
+  passing within 0.25 blocks a scale of each other (`Surface.java` "legs crossing") fell from 1122 to 761 frames on
+  the rough course, jaws in rock 83 to 76. Shorter strides still cut crossings (0.6: 604) but doubled knee snaps.
 - Hugging the wall (2026-12-18, nor: the legs stuck straight out at the rock "like comb teeth" with the body a leg's
   length off it): gait `wall_splay` (feet out to the side, times the rest spot's), `wall_hip` (each foot's hold
   sought that high off the body's plane, times the hip's height) and `wall_fan` (feet fanned along the body from the

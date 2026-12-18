@@ -894,12 +894,40 @@ public final class RigState {
             float[] want = new float[n];
             float[] wantYaw = new float[n];
             boolean[] inRock = new boolean[n];
+            // a chain that leads looks ahead of itself while it walks (rig blocks along the body's forward)
+            double lead = ch.anticipate() * Math.min(1, Math.max(0, walk));
             for (int i = 0; i < n; i++) {
                 // as the chain is posed now (its droop, bounce and lag), with this joint's bend on top
                 float bp = ch.droop() * walk + chainPitch[c][i];
                 float by = chainYaw[c][i];
                 double now = depth(fr, bent(bent(pts, i, bp), i, by, true), i, ground, r);
                 inRock[i] = now > 0;
+                double soon = lead > 0 && now == 0
+                        ? depth(fr, ahead(bent(bent(pts, i, bp), i, by, true), lead), i, ground, r) : 0;
+                if (soon > 0) {
+                    // rock rising ahead (a bump, a step, the foot of a wall): it rears back now, the smallest bend
+                    // that would take the joint out of it where it will be, as far as keeps it clear where it is;
+                    // eased in, not snapped, since it is not in the rock yet
+                    float best = 0;
+                    double least = soon;
+                    float first = cur[i] != 0 ? Math.signum(cur[i]) : -1;
+                    for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f && least > 0; a += 0.1f) {
+                        for (float t : new float[] {first * a, -first * a}) {
+                            Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
+                            if (depth(fr, q, i, ground, r) > 0) {
+                                continue;
+                            }
+                            double d = depth(fr, ahead(q, lead), i, ground, r);
+                            if (d < least - 0.05 * r) {
+                                least = d;
+                                best = t;
+                            }
+                        }
+                    }
+                    want[i] = best;
+                    pts = bent(bent(pts, i, bp + best), i, by, true);
+                    continue;
+                }
                 if (now == 0 && ch.conform() > 0 && ch.hug() <= 0) {
                     // flexing over the rock it crawls on, whichever way up: the bend, up or down, that puts the next
                     // joint at its rest height off the nearest rock under it (a bump lifts that segment, a dip lowers
@@ -947,7 +975,8 @@ public final class RigState {
                     double sunk = level ? above(fr, centre, ground, body.scale)
                             - (skeleton.tiltCentre.y - restFootY()) * body.scale : 0;
                     double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
-                    Vector3d next = bent(bent(pts, i, bp), i, by, true)[i + 1];
+                    // looking ahead, the joint where it will be: it starts to curl over a top before it gets there
+                    Vector3d next = ahead(bent(bent(pts, i, bp), i, by, true), lead)[i + 1];
                     // upside down (under a roof) the rock it holds is over it: it curls up to that, measured the
                     // same way as a flexing body is
                     boolean hanging = fr.transformDirection(new Vector3d(0, -1, 0)).y > 0.3;
@@ -967,8 +996,9 @@ public final class RigState {
                                 if (depth(fr, q, i, ground, r) > 0) {
                                     continue;
                                 }
-                                double off = Math.abs((hanging ? clearance(fr, q[i + 1], ground, body.scale)
-                                        : above(fr, q[i + 1], ground, body.scale)) - want0);
+                                Vector3d qa = ahead(q, lead)[i + 1];
+                                double off = Math.abs((hanging ? clearance(fr, qa, ground, body.scale)
+                                        : above(fr, qa, ground, body.scale)) - want0);
                                 if (off < least - 0.05 * r) {
                                     least = off;
                                     best = t;
@@ -1012,6 +1042,9 @@ public final class RigState {
                     pts = bent(bent(pts, i, bp + best), i, by + bestYaw, true);
                 }
             }
+            if (ch.hug() > 0 && n > 1) {
+                spread(fr, ch, c, want, wantYaw, inRock, ground, r);
+            }
             // eased toward the bend it wants on a critically damped spring, not at a set rate: a bend starts and
             // stops gently, so a body slithers over a bump instead of kinking at each tick's new answer (still at
             // most CLEAR_RATE a tick, so it gets out of the rock in time)
@@ -1031,6 +1064,68 @@ public final class RigState {
                 curYaw[i] += vy[i];
             }
         }
+    }
+
+    /**
+     * A front going round a corner (over a wall's top, a ridge) wraps round it with all its joints, not one kinked
+     * joint and the rest straight: the bend the joints found one by one (only the last could reach over the edge) is
+     * shared out evenly among them (or half way to that), wherever that keeps every joint out of the rock. Only while
+     * the bends all go one way, up or down.
+     */
+    private void spread(Matrix4d fr, RigSkeleton.Chain ch, int c, float[] want, float[] wantYaw, boolean[] inRock,
+            Ground ground, double r) {
+        int n = want.length;
+        float sum = 0;
+        float sign = 0;
+        for (int i = 0; i < n; i++) {
+            if (wantYaw[i] != 0) {
+                return;
+            }
+            if (want[i] != 0) {
+                if (sign != 0 && Math.signum(want[i]) != sign) {
+                    return;
+                }
+                sign = Math.signum(want[i]);
+                sum += want[i];
+            }
+        }
+        if (sum == 0) {
+            return;
+        }
+        float[] even = new float[n];
+        for (int i = 0; i < n; i++) {
+            even[i] = sum / n;
+        }
+        // as even as stays out of the rock: halfway back toward the joint-by-joint bends, then all the way
+        for (float mix : new float[] {1f, 0.5f}) {
+            float[] t = new float[n];
+            Vector3d[] pts = new Vector3d[n + 1];
+            for (int i = 0; i <= n; i++) {
+                pts[i] = new Vector3d(ch.points()[i]);
+            }
+            boolean clear = true;
+            for (int i = 0; i < n && clear; i++) {
+                t[i] = mix * even[i] + (1 - mix) * want[i];
+                pts = bent(bent(pts, i, ch.droop() * walk + chainPitch[c][i] + t[i]), i, chainYaw[c][i], true);
+                clear = depth(fr, pts, i, ground, r) == 0;
+            }
+            if (clear) {
+                System.arraycopy(t, 0, want, 0, n);
+                return;
+            }
+        }
+    }
+
+    /** The points moved {@code lead} rig blocks along the body's forward: where they will be a little later. */
+    private static Vector3d[] ahead(Vector3d[] pts, double lead) {
+        if (lead == 0) {
+            return pts;
+        }
+        Vector3d[] out = new Vector3d[pts.length];
+        for (int j = 0; j < pts.length; j++) {
+            out[j] = new Vector3d(pts[j]).add(0, 0, lead);
+        }
+        return out;
     }
 
     /** The bends' spring: stiffness and damping a tick (critically damped: D = 2 sqrt K), and its most change a tick. */
