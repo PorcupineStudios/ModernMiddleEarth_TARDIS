@@ -25,6 +25,9 @@ Weathers.register(new WeatherWorld(MY_DIMENSION, MyMod.id("my_world"), "mymod_we
 - Reading it: `Weathers.at(level, x, y, z)`, `rainingAt`, `stormWall(s)`, `Providers.wind` (the API answers for
   every simulated world). Client: `ClientWeather` (rain, thunder, wind, cloud, fog, wall, wallAhead).
 
+How exposed a player is to it (rays upwind, roofs, rooms, underground) and the push of a gale in every simulated
+world: `api/docs/exposure.md`.
+
 Time travel and replays work as in Middle-earth: runs (`WeatherRuns`), commands logged in the history log
 (`ringbearer_api:weather_command`; the old `lotr_port:weather_command` entries are still read).
 

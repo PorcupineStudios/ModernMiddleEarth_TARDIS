@@ -162,33 +162,17 @@ public final class Emitters {
     }
 
     /**
-     * Whether the camera has a roof over it: no sky above, and a block over the head within {@code shelter.scan}
-     * blocks ({@code storm_style.json}) that isn't leaves (a forest doesn't keep a storm off), solid enough to stop
-     * movement: a house's roof or the rock over a cave.
+     * Whether the camera has a roof over it, looking {@code shelter.scan} blocks up ({@code storm_style.json}): the
+     * API's {@code exposure/Exposure.roofed}.
      */
     public static boolean sheltered(ClientLevel level, net.minecraft.world.phys.Vec3 eye) {
-        BlockPos at = BlockPos.containing(eye);
-        if (level.canSeeSky(at)) {
-            return false;
-        }
-        if (covered(level, at)) {
-            return true; // rock higher than the scan reaches (a great hall like Goblin Town, issue #175)
-        }
-        int scan = (int) StormStyle.num("shelter", "scan", 32);
-        BlockPos.MutableBlockPos p = at.mutable();
-        for (int i = 0; i < scan && p.getY() < level.getMaxBuildHeight(); i++) {
-            p.move(0, 1, 0);
-            BlockState s = level.getBlockState(p);
-            if (s.blocksMotion() && !s.is(BlockTags.LEAVES)) {
-                return true;
-            }
-        }
-        return false;
+        return com.porcupinestudios.ringbearer.api.exposure.Exposure.roofed(level, eye,
+                (int) StormStyle.num("shelter", "scan", 32));
     }
 
     /** Whether something solid (leaves aside) lies over {@code at}, however high: the column's heightmap. */
     static boolean covered(ClientLevel level, BlockPos at) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) > at.getY() + 1;
+        return com.porcupinestudios.ringbearer.api.exposure.Exposure.covered(level, at);
     }
 
     /** 0 at night, 1 by day, between at dawn and dusk. */

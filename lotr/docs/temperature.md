@@ -22,7 +22,7 @@ handle temperature. I want a living dynamic middle-earth".
   (`season/Seasons.temperature`; outside Middle-earth the biome's, x22 - 3, with a day/night swing); +`sun` in full
   sun (less under cloud); under a roof pulled toward `shelter_temp` (`shelter_pull`), in caves toward `cave_temp` by
   depth; wind chill by the index (`windChill`, Environment Canada / NWS) on the wind times **exposure**
-  (`WindExposure`: three short rays upwind from body and head, the share that reach open air); wet clothes
+  (the API's `exposure/Exposure.wind`: three short rays upwind from body and head, the share that reach open air); wet clothes
   (`wet_chill` x wetness: rain on an exposed player wets, water soaks, it dries over `wet_dry_seconds`, faster by a
   fire); in water, the water's temperature drawing heat `water_chill` times faster; plus **heat sources** near
   (`heat_sources.json`: campfire, fire, lava, magma, lit furnaces, smokers and blast furnaces, torches, lanterns,
@@ -40,10 +40,11 @@ handle temperature. I want a living dynamic middle-earth".
   severe (slowness II, weakness, vanilla's frost creeping over the screen); under 31.5 freezing damage. Over 37.8
   sweating; over 38.6 heat exhaustion (weakness, hunger); over 39.5 heat stroke (nausea, slowness); over 40.6 damage.
 - **Deep snow** slows walking (`deep_snow_layers` layers at the feet, more on a full block of snow).
-- **The wind's push** (`client/WindPush`, client config `survival.windPush`): above `from` (12) m/s the wind where you
-  stand (the model's, with the ground's crests and passes: `weather/TerrainWind`) pushes you downwind by `k` x the
-  excess squared (wind force goes with speed squared), times exposure and gusts; sneaking braces (`sneak`), in the
-  air you are pushed more (`air`). Data `wind_push` in `storm_style.json`.
+- **The wind's push** (moved to the API 2026-12-18, so every simulated world has it: `api/.../client/WindPush`,
+  `api/docs/exposure.md`, client config `weather.windPush` in `ringbearer_api-weather-client.toml`): above `from`
+  (12) m/s the wind where you stand (the model's, with the ground's crests and passes: `weather/TerrainWind`) pushes
+  you downwind by `k` x the excess squared (wind force goes with speed squared), times exposure and gusts; sneaking
+  braces (`sneak`), in the air you are pushed more (`air`). Data `assets/<ns>/ringbearer/weather/wind_push.json`.
 - **HUD** (`client/TemperatureHud`): a thermometer left of the hotbar (31-41 C, blue-white-red, a mark at 37, an arrow
   while the felt temperature is outside the comfort band, a blue bar for wetness), frost creeping in at the screen's
   edges as the body cools, a red haze as it overheats.
@@ -94,7 +95,11 @@ on the Misty Mountains' highest peak (the shots faced uphill, so the run isn't s
 - Heat sources by pattern (`*` anywhere: `lotr_port:*_chandelier`); Morgul's lights chill. GameTest
   `lotrLightsWarmOrChill`.
 
-## Rooms (2026-12-02, `survival/Rooms`, `temperature/rooms.json`)
+## Rooms (2026-12-02, `survival/Rooms`, `temperature/rooms.json`; in the API since 2026-12-18)
+Now the API's `exposure/Rooms` (`api/docs/exposure.md`), data `data/<ns>/ringbearer/exposure/rooms.json`: the API's
+file has the vanilla blocks, `data/lotr_port/ringbearer/exposure/rooms.json` adds LOTR's thatch, reed, wattle and bars
+and `open_roof_pull`, and `BodyTemperature` gives rooms their fires (`Rooms.heatPower`). The design below is unchanged.
+
 Nora: "Research how other mods handle room insulation ... flood fill a room and do leak detection". Research: Cold
 Sweat's hearth spreads its air through every non-solid block and fills the room, only indoors (a room is an area with a
 roof), up to 12,000 blocks and 96 blocks out ([Cold Sweat wiki](https://github-wiki-see.page/m/Momo-Softworks/Cold-Sweat/wiki/Hearth));

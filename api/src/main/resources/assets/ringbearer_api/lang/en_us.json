@@ -14,6 +14,8 @@
   "gui.ringbearer_api.bug_report.failed": "Could not send: %s",
   "gui.ringbearer_api.bug_report.sent": "Bug report sent (link copied)",
   "ringbearer_api.configuration.bugReport": "Bug reporter",
+  "ringbearer_api.configuration.weather": "Weather",
+  "ringbearer_api.configuration.windPush": "Gales push you",
   "ringbearer_api.configuration.relayUrl": "Relay address",
   "ringbearer_api.configuration.logLines": "Log lines sent",
   "ringbearer_api.configuration.crashReportMaxAgeHours": "Crash report max age (hours)",
