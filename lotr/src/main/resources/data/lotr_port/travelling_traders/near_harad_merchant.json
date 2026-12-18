@@ -1,0 +1,23 @@
+{
+  "npc": "lotr_port:near_harad_merchant",
+  "escort": "lotr_port:near_haradrim",
+  "biomes": [
+    "lotr_port:anduin_hills",
+    "lotr_port:anduin_vale",
+    "lotr_port:celebrant",
+    "lotr_port:dorwinion",
+    "lotr_port:dorwinion_hills",
+    "lotr_port:erebor",
+    "lotr_port:gladden_fields",
+    "lotr_port:gladden_iris_fens",
+    "lotr_port:rhun",
+    "lotr_port:rhun_dry_steppe",
+    "lotr_port:rhun_forest",
+    "lotr_port:rhun_land",
+    "lotr_port:rhun_land_hills",
+    "lotr_port:rhun_land_steppe",
+    "lotr_port:rhun_red_forest",
+    "lotr_port:wilderland",
+    "lotr_port:wilderland_long_grass"
+  ]
+}

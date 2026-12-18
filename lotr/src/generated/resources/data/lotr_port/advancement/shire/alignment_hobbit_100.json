@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:shire/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.hobbit.rank.friend.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.hobbit.achieveRank",
+      "with": [
+        "+100"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
