@@ -308,7 +308,7 @@ public class Plains {
         skin = ImageIO.read(new File(skinPath));
         collectFaces();
         // the near wall of each chasm left out of the chasm shots: the north wall of the long chasm, the west wall of the side one
-        cut = (x, y, z) -> y > 16 && ((z < 66 && x >= 45) || (x < 35 && z < 66));
+        cut = (x, y, z) -> y > 16 && ((z < 66 && z >= 54 && x >= 45) || (x < 35 && x >= 20 && z < 66));
         collectCut();
         Files.createDirectories(Path.of(out));
         Fiend f = new Fiend(sk, 0.8f);
@@ -330,6 +330,7 @@ public class Plains {
         Vector3f cam = null, look = null;
         int frame = 0;
         BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+        if (System.getenv("LINEUP_AT") != null) { frame = Integer.parseInt(System.getenv("LINEUP_AT")); shots.clear(); }
         for (Shot s : shots) {
             cutaway = s.cutaway;
             String sub0 = s.sub;
@@ -362,13 +363,13 @@ public class Plains {
             g.begin(); g.end(); line.add(g);
         }
         cutaway = false;
-        Vector3f lineLook = v((float) ((line.get(0).x + line.get(3).x) / 2) + 6, 64, 0);
+        Vector3f lineLook = v((float) ((line.get(0).x + line.get(3).x) / 2) + 4, 64, 0);
         for (int t = 0; t < 160; t++) {
             for (Fiend g : line) { g.begin(); walkTo(g.x, 200, 0.05 * g.scale + 0.04).tick(g); g.end(); }
             for (int sub = 0; sub < 2; sub++) {
                 float partial = sub * 0.5f + 0.5f;
                 Vector3f lk = new Vector3f(lineLook).add(0, 0, (float) line.get(0).z);
-                Vector3f cm = new Vector3f(lk).add(-4, 30, 100);
+                Vector3f cm = new Vector3f(lk).add(-4, 20, 46);
                 renderFrame(img, cm, lk, "Sizes: young, grown, elder, ancient", String.join("   ", names), () -> {
                     drawWorld(lk);
                     for (Fiend g : line) drawFiend(g, partial);
