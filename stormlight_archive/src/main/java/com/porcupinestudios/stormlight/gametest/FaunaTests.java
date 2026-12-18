@@ -245,9 +245,9 @@ public final class FaunaTests {
         helper.succeedWhen(() -> {
             double y = f.getY() - helper.absolutePos(BlockPos.ZERO).getY();
             double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
-            helper.assertTrue(climbed[0], "it never climbed (y " + y + ", z " + z + ", " + f.life() + ")");
+            helper.assertTrue(climbed[0], "it never climbed (y " + y + ", z " + z + "; " + f.routeDebug() + "; " + f.crawlDebug() + ")");
             helper.assertTrue(y > top && z > 15 && f.life() == Chasmfiend.Life.PROWL,
-                    "up on the plateau: y " + y + ", z " + z + ", " + f.life());
+                    "up on the plateau: y " + y + ", z " + z + "; " + f.routeDebug());
         });
     }
 

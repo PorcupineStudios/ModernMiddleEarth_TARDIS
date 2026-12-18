@@ -87,7 +87,8 @@ public class Roam {
     static RoutePlanner.Ability ability(Plains.Fiend f) {
         double k = f.scale; // the entity's scale (its box is 2 x 3 at 1, it steps 5 at 1)
         double len = 2 * Plains.headReach(f);
-        return new RoutePlanner.Ability(2.0 * k, 3.0 * k, 5.0 * k, 5.0 * k, 60, len, 2.5, 1.5);
+        double tall = Math.max(3.0 * k, f.sk.top * f.sk.def.scale() * f.scale + 0.5); // its raised head, not just its box
+        return new RoutePlanner.Ability(2.0 * k, tall, 5.0 * k, 5.0 * k, 60, len, 2.5, 1.5);
     }
 
     /** A random spot it can stand on: a random column, a random one of its floors. */
@@ -248,9 +249,15 @@ public class Roam {
                 f.rollTarget = 0;
                 float off = Plains.wrap(yaw - f.yaw);
                 if (st[0] == 0) { // turn to the wall and walk up to it, its head short of the rock
-                    f.gravity = true; f.pitchTarget = 0;
+                    f.gravity = true;
+                    // too little room to swing its head round (a narrow chasm): it rears as it turns, head up the rock
+                    float need = rearToTurn(f, cy);
+                    if (need < 0) { double r = Math.toRadians(f.yaw); tryMove(f, Math.sin(r) * 0.08, -Math.cos(r) * 0.08); f.pitchTarget = 0; return false; }
+                    f.pitchTarget = need;
+                    if (f.pitch < need - 5) return false;
                     f.yaw += Math.max(-8, Math.min(8, off));
                     if (Math.abs(off) > 3) return false;
+                    if (need > 5) { st[0] = 1; phase = "climb up"; return false; }
                     double wall = Plains.GROUND.wall(f.x, f.y + 1, f.z, ux, uz, 30);
                     double head = Math.max(f.half(), Plains.headReach(f) * 0.5);
                     if (!Double.isNaN(wall) && wall > head + 0.8) { tryMove(f, ux * SPEED * 0.6, uz * SPEED * 0.6); return false; }
@@ -260,6 +267,9 @@ public class Roam {
                 if (st[0] == 1) { // up the face, nose up, closing on the rock as it rears
                     f.gravity = false; f.pitchTarget = 85;
                     double reared = Math.max(0, Math.min(1, f.pitch / 85));
+                    if (reared < 0.95 && (headHits(f, cy, ux, uz, f.pitch) || headHits(f, cy, ux, uz, Math.min(85, f.pitch + 12)))) { // rock over it: back off, then rear
+                        f.pitchTarget = f.pitch; tryMove(f, -ux * 0.08, -uz * 0.08); return false;
+                    }
                     double wall = Plains.GROUND.wall(f.x, f.y + 0.5 * f.scale, f.z, ux, uz, 30);
                     double want = Plains.WALL_GAP * f.scale;
                     if (!Double.isNaN(wall)) { double in = wall - want > 0.3 ? 0.1 * reared : 0.03; double mv = Math.max(-0.15, Math.min(in, wall - want)); f.x += ux * mv; f.z += uz * mv; }
@@ -299,6 +309,33 @@ public class Roam {
         float rate;
         int jumpsY;
         static double[] rock(double lip, double u) { return u < 0 ? new double[] {0, lip + u} : new double[] {u, lip}; }
+
+        /**
+         * Whether its jaws (head, brow, mandibles at rest, turned about its tilt centre), reared to {@code pitch} facing
+         * (ux, uz), would be in the rock (Chasmfiend.headHits).
+         */
+        static boolean headHits(Plains.Fiend f, double cy, double ux, double uz, double pitch) {
+            double s = f.sk.def.scale() * f.scale, p = Math.toRadians(pitch), cos = Math.cos(p), sin = Math.sin(p);
+            org.joml.Vector3f c = f.sk.tiltCentre;
+            for (String nm : new String[] {"head", "brow", "mandible_left", "mandible_right"}) {
+                org.joml.Vector3f q = f.sk.pivot[f.sk.bone(nm)];
+                double fz = (q.z - c.z) * s, fy = (q.y - c.y) * s, side = q.x * s;
+                double ahead = fz * cos - fy * sin, up = c.y * s + fz * sin + fy * cos;
+                double hx = f.x + ux * ahead + uz * side, hz = f.z + uz * ahead - ux * side;
+                if (Plains.solid((int) Math.floor(hx), (int) Math.floor(f.y + up), (int) Math.floor(hz))) return true;
+            }
+            return false;
+        }
+
+        /**
+         * How far it must rear (degrees) to keep its jaws out of the rock ahead as it faces now, or -1 if even reared
+         * right up they would be in it (Chasmfiend.rearToTurn).
+         */
+        static float rearToTurn(Plains.Fiend f, double cy) {
+            double r = Math.toRadians(f.yaw);
+            for (int p = 0; p <= 85; p += 5) if (!headHits(f, cy, -Math.sin(r), Math.cos(r), p)) return p;
+            return -1;
+        }
 
         /**
          * Head first down (Chasmfiend.climbDown): turn to the drop, on to the edge till its middle is over it, nose down

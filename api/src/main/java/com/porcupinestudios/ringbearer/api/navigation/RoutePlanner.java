@@ -204,11 +204,13 @@ public final class RoutePlanner {
         }
 
         /**
-         * Whether there is room to come level beyond (x, y, z) along (dx, dz): about half its {@code landing} of nearly
-         * flat ground (a block up or down a column), so its jaws, still nose down or up, meet no rubble.
+         * Whether there is room to come level beyond (x, y, z) along (dx, dz): {@code share} of its {@code landing} of
+         * nearly flat ground (a block up or down a column) it fits on, so its jaws, still nose down or up, meet no rubble
+         * or far wall. Over a top it needs half; at the foot of a cliff all of it, as it levels out straight ahead (in a
+         * chasm narrower than that its head would go into the far wall).
          */
-        boolean room(int x, int y, int z, int dx, int dz) {
-            int need = (int) Math.ceil(a.landing() * 0.5);
+        boolean room(int x, int y, int z, int dx, int dz, double share) {
+            int need = (int) Math.ceil(a.landing() * share);
             for (int k = 1; k <= need; k++) {
                 if (floorIn(x + dx * k, z + dz * k, y + 1, y - 1) == Integer.MIN_VALUE) {
                     return false;
@@ -303,7 +305,7 @@ public final class RoutePlanner {
                 if (!clear(n.x, n.z, n.y, top + tall, dx, dz)) {
                     return;
                 }
-                if (!room(x, top, z, dx, dz)) {
+                if (!room(x, top, z, dx, dz, 0.5)) {
                     return;
                 }
                 push(open, best, n, x, top, z, 4 + (top - n.y) * a.climbCost(), Kind.CLIMB_UP, dx, dz, gx, gy, gz);
@@ -329,7 +331,7 @@ public final class RoutePlanner {
                 if (!clear(x, z, foot, n.y + tall, -dx, -dz)) {
                     return;
                 }
-                if (!room(fx, foot, fz, dx, dz)) { // it levels out straight ahead: turning while nose down twists it off the rock
+                if (!room(fx, foot, fz, dx, dz, 1)) { // it levels out straight ahead: turning while nose down twists it off the rock
                     return;
                 }
                 push(open, best, n, fx, foot, fz, 4 + (n.y - foot) * a.downCost(), Kind.CLIMB_DOWN, dx, dz, gx, gy, gz);

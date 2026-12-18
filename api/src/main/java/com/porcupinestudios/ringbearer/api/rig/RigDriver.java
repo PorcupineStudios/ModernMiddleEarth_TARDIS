@@ -177,6 +177,34 @@ public final class RigDriver {
         return sk == null ? 0 : (sk.front - sk.tiltCentre.z) * scale();
     }
 
+    /**
+     * Where its front-most part (its jaws) would be reared {@code pitch} degrees nose up about its tilt centre:
+     * {blocks ahead of its feet, blocks over them}; {0, 0} without a rig. For checking there is room to rear or turn.
+     */
+    public double[] jawsAt(double pitch) {
+        RigSkeleton sk = skeleton();
+        if (sk == null) {
+            return new double[2];
+        }
+        Vector3f front = sk.pivot[0];
+        for (Vector3f p : sk.pivot) {
+            if (p.z > front.z) {
+                front = p;
+            }
+        }
+        double s = scale();
+        double fz = (front.z - sk.tiltCentre.z) * s;
+        double fy = (front.y - sk.tiltCentre.y) * s;
+        double r = Math.toRadians(pitch);
+        return new double[] {fz * Math.cos(r) - fy * Math.sin(r), sk.tiltCentre.y * s + fz * Math.sin(r) + fy * Math.cos(r)};
+    }
+
+    /** How high its highest part (the head, usually) stands over its feet at rest, blocks; 0 without a rig. */
+    public double headroom() {
+        RigSkeleton sk = skeleton();
+        return sk == null ? 0 : sk.top * scale();
+    }
+
     /** How high its tilt centre is over its feet standing level, blocks; 0 without a rig. */
     public double centreHeight() {
         RigSkeleton sk = skeleton();

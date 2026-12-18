@@ -74,6 +74,8 @@ public final class RigSkeleton {
     public final float legReach;
     /** How far ahead of the middle its farthest bone pivot reaches at rest (rig blocks): where its head ends. */
     public final float front;
+    /** How high its highest bone pivot stands at rest (rig blocks): the head's height, for the headroom it needs. */
+    public final float top;
 
     public record Leg(int upper, int lower, Vector3f hip, Vector3f knee, Vector3f foot, Vector3f footLocal, float l1,
             float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home,
@@ -184,10 +186,13 @@ public final class RigSkeleton {
         }
         legReach = far;
         float ahead = 0;
+        float high = 0;
         for (int i = 0; i < count; i++) {
             ahead = Math.max(ahead, pivot[i].z);
+            high = Math.max(high, pivot[i].y);
         }
         front = ahead;
+        top = high;
         RigDef.Gait gait = def.gait();
         duty = gait.motion().duty() > 0 ? Math.min(0.95f, gait.motion().duty())
                 : 1 - Math.min(0.5f, 1 / (groupCount * Math.max(0.1f, gait.overlap())));

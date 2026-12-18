@@ -833,8 +833,13 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 repath = 10;
                 navigation.moveTo(t, T.num("charge_speed", 1.25));
                 var path = navigation.getPath();
-                // the walking path doesn't get there (up on a plateau, down in a chasm): work out a route that climbs
-                if ((path == null || !path.canReach()) && route.plan(t.position(), true)) {
+                // the walking path doesn't get there (up on a plateau, down in a chasm): work out a route that climbs.
+                // Its end is checked too, since a path "reaches" a target within its accuracy, ten blocks up a cliff
+                var end = path == null ? null : path.getEndNode();
+                boolean short_ = path == null || !path.canReach() || end == null
+                        || Math.abs(end.y - t.getY()) > maxUpStep() + 1
+                        || sq(end.x + 0.5 - t.getX()) + sq(end.z + 0.5 - t.getZ()) > sq(getBbWidth() + 3);
+                if (short_ && route.plan(t.position(), true)) {
                     route.tick();
                 }
             }
@@ -1069,10 +1074,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     // ---- climbing: up a chasm wall to a plateau, and back down
 
-    /** What it can do now, for {@link ChasmfiendRoute}'s planner: its box, step, and how far it climbs (none on too few legs). */
+    /**
+     * What it can do now, for {@link ChasmfiendRoute}'s planner: its box (as tall as its raised head), step, and how far
+     * it climbs (none on too few legs).
+     */
     com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Ability ability() {
         double step = maxUpStep();
-        return new com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Ability(getBbWidth(), getBbHeight(), step,
+        return new com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Ability(getBbWidth(),
+                Math.max(getBbHeight(), rig.headroom() + 0.5), step,
                 Math.max(step, T.num("route_drop", 3) * scaleK()), fight.canClimb() ? T.num("max_climb", 60) : 0,
                 2 * rig.reachFromCentre(), T.num("route_climb_cost", 2.5), T.num("route_down_cost", 1.5));
     }
@@ -1161,6 +1170,24 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     /** Turns toward {@code d} at most {@code rate} degrees; whether it now faces it (within 15 degrees). */
+    /**
+     * How far it must rear (degrees) to keep its jaws out of the rock ahead as it faces now, or -1 if even reared right
+     * up they would be in it.
+     */
+    private float rearToTurn() {
+        float yr = getYRot() * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(yr);
+        double fz = Mth.cos(yr);
+        for (int p = 0; p <= 85; p += 5) {
+            double[] j = rig.jawsAt(p);
+            BlockPos at = BlockPos.containing(getX() + fx * j[0], getY() + j[1], getZ() + fz * j[0]);
+            if (!level().getBlockState(at).blocksMotion() && !level().getBlockState(at.above()).blocksMotion()) {
+                return p;
+            }
+        }
+        return -1;
+    }
+
     private boolean turnToward(Vec3 d, float rate) {
         float want = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
         float yaw = Mth.approachDegrees(getYRot(), want, rate);
@@ -1195,7 +1222,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             navigation.stop();
-            if (!turnToward(climbDir, 8)) { // face the wall first
+            // too little room to swing its head round (a narrow chasm): it rears as it turns, its jaws up the rock
+            float need = rearToTurn();
+            if (need < 0) { // even reared right up its jaws would be in the rock: back off a little
+                float yr = getYRot() * Mth.DEG_TO_RAD;
+                setDeltaMovement(Mth.sin(yr) * 0.08, getDeltaMovement().y, -Mth.cos(yr) * 0.08);
+                entityData.set(TILT, 0f);
+                return;
+            }
+            entityData.set(TILT, need);
+            if (tiltNow < need - 5 || !turnToward(climbDir, 8)) { // face the wall first
                 return;
             }
             setNoGravity(true);
@@ -1414,6 +1450,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
      * goal, sideways like a crab, over whatever blocks the floor.
      */
     /** For tests: what its path and crawl state are. */
+    /** The route it is on, for tests' failure messages. */
+    public String routeDebug() {
+        return route.debug() + ", life " + life + ", ability " + ability();
+    }
+
     public String crawlDebug() {
         var path = navigation.getPath();
         return "path " + (path == null ? "none" : (path.canReach() ? "reaches" : "short") + " end "

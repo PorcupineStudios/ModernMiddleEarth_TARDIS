@@ -29,6 +29,7 @@ final class ChasmfiendRoute {
     private int replans;
     /** Ticks before it may plan again after giving up. */
     private int cooldown;
+    private String lastPlan = "none";
 
     ChasmfiendRoute(Chasmfiend fiend) {
         this.fiend = fiend;
@@ -60,6 +61,8 @@ final class ChasmfiendRoute {
         RoutePlanner.Route r = RoutePlanner.plan(new LevelVoxels(fiend.level()), fiend.ability(), fiend.getX(),
                 fiend.getY(), fiend.getZ(), to.x, to.y, to.z, Math.max(2, fiend.getBbWidth()),
                 (int) t.num("route_range", 96), (int) t.num("route_nodes", 60000));
+        lastPlan = r == null ? "can't stand" : (r.reached() ? "reaches" : "short") + (r.climbs() ? ", climbs" : ", walks") + " ("
+                + r.visited() + " spots)";
         if (r == null || r.moves().isEmpty() || !r.climbs() || !r.reached() && !partial) {
             cooldown = (int) t.num("route_cooldown", 60);
             return false;
@@ -125,6 +128,12 @@ final class ChasmfiendRoute {
                 cooldown = (int) Chasmfiend.T.num("route_cooldown", 60) * 4;
             }
         }
+    }
+
+    /** What it is doing, for tests' failure messages. */
+    String debug() {
+        return "route " + (moves == null ? "none" : "move " + at + " of " + moves) + ", cooldown " + cooldown + ", replans "
+                + replans + ", last plan " + lastPlan;
     }
 
     /** A climb finished: on with the route, measuring progress afresh. */
