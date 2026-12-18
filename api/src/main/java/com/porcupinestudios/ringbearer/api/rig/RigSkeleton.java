@@ -212,6 +212,21 @@ public final class RigSkeleton {
         }
         sways = swayList.toArray(new Sway[0]);
 
+        // a chain's tip is found among what hangs off its last bone, but not legs or other chains (a head's front legs
+        // or antennae): those move on their own, and a foot below the head made the neck test the ground at its feet
+        notTip = new boolean[count];
+        for (Leg l : legs) {
+            notTip[l.upper()] = true;
+            notTip[l.lower()] = true;
+        }
+        for (RigDef.Chain c : def.chains()) {
+            for (String n : c.bones()) {
+                int b = bone(n);
+                if (b >= 0) {
+                    notTip[b] = true;
+                }
+            }
+        }
         List<Chain> chainList = new ArrayList<>();
         for (RigDef.Chain c : def.chains()) {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
@@ -364,6 +379,8 @@ public final class RigSkeleton {
      * farthest along its last segment (from the last bone's parent for a one-bone chain) and moved onto the segment's
      * line side to side (a tail fan's corner off to one side made it bend its tip); with none, one more segment on.
      */
+    private boolean[] notTip;
+
     private Vector3f[] chainPoints(int[] ids, boolean onLine) {
         Vector3f[] pts = new Vector3f[ids.length + 1];
         for (int i = 0; i < ids.length; i++) {
@@ -382,6 +399,13 @@ public final class RigSkeleton {
         float far = 0;
         Vector3f tip = null;
         for (int b = 0; b < count; b++) {
+            boolean own = true; // not on a leg or another chain on the way up to the last bone
+            for (int p = b; p >= 0 && p != last; p = parent[p]) {
+                own &= !notTip[p];
+            }
+            if (!own) {
+                continue;
+            }
             for (int p = parent[b]; p >= 0; p = parent[p]) {
                 if (p == last) {
                     // a following chain's tip is the pivot farthest along it, any other's the farthest away (a

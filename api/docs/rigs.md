@@ -235,6 +235,15 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   0.78 rad a joint and scaled by `conform`; rock more than 2 blocks a scale past that is left alone. Upside down a
   `hug` chain curls up to the roof the same way. The chasmfiend's spine got a `hindbody` joint (legs 6 and 7 hang
   from it) and its main chain (midbody to telson) has `conform` 0.9. `GaitTest.upsideDownTheFeetHoldTheCeiling`.
+- Smoother bends and a head that keeps out of the rock (2026-12-18, nor: "the head is phasing into blocks", "very
+  jerky on bumps when it really should just slither over smoothly"): chain bends (`clear`, `conform`, `hug`) now
+  ease toward what they want on a critically damped spring (`CLEAR_K`, `CLEAR_D`, at most `CLEAR_ACCEL` change and
+  `CLEAR_RATE` a tick), except a joint in the rock, which still bends out at the full rate. A chain's tip is no
+  longer taken from a leg or another chain hanging off its last bone: the chasmfiend's neck was testing a point at
+  its front feet, so its jaws went into the ground; the last segment is also tested half again past its tip, and a
+  tip off the midline is tested on both sides (two jaws). On the rough course: jaws in rock 211 to 83 frames, tail
+  jolts (a tail point's speed changing by over 0.12 blocks a frame, `Surface.java` metrics) 652 to 195. A look-ahead
+  for necks was tried and dropped (it made the head clip more in turns).
 - Hugging the wall (2026-12-18, nor: the legs stuck straight out at the rock "like comb teeth" with the body a leg's
   length off it): gait `wall_splay` (feet out to the side, times the rest spot's), `wall_hip` (each foot's hold
   sought that high off the body's plane, times the hip's height) and `wall_fan` (feet fanned along the body from the

@@ -575,6 +575,8 @@ public class Plains {
     static Vector3d[] lastKnee, lastFoot; static double lastBx, lastBy, lastBz;
     static java.util.Map<String, int[]> bad = new java.util.LinkedHashMap<>();
     /** Per drawn frame: how far each knee and foot moved beyond the body's own motion; counts jumps over 0.35 x scale. */
+    static final java.util.Map<String, int[]> jerks = new java.util.LinkedHashMap<>();
+    static final Vector3d[][] jerkHist = new Vector3d[2][2];
     static void metrics(Fiend f, float partial, String title) {
         RigState.Body b = f.bodyAt(partial);
         f.pose.pose(f.state, b, partial, true);
@@ -608,6 +610,26 @@ public class Plains {
             if (System.getenv("LEGLOG") != null) for (int i = 4; i < 6; i++) { Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f()); Vector3f kk = f.pose.point(f.sk.legs[i].lower(), new Vector3f()); Vector3d hw = w.transformPosition(new Vector3d(h.x, h.y, h.z)); Vector3d kw = w.transformPosition(new Vector3d(kk.x, kk.y, kk.z));
                 System.out.printf("    leg %d hip %.2f %.2f %.2f knee %.2f %.2f %.2f foot %.2f %.2f %.2f L %.2f%n", i, hw.x, hw.y, hw.z, kw.x, kw.y, kw.z, foot[i].x, foot[i].y, foot[i].z, (f.sk.legs[i].l1() + f.sk.legs[i].l2()) * b.scale); }
             System.out.printf("  wall %s y %.1f pitch %.0f stretch %.2f centre %.2f %.2f %.2f toWall %.2f hipY %.2f s %.2f standoff %.2f braced %d%n", title, b.y, Math.toDegrees(b.tiltPitch), str / m, cw.x, cw.y, cw.z, gapc, f.sk.legs[2].hip().y * b.scale, b.scale, f.state.standoff, f.state.braced());
+        }
+        { // jerks: a head or tail point (in the body's own frame) whose speed changes by more than 0.12 blocks a frame
+            // a frame, scaled: a sudden start or stop of a bend, which reads as a jolt on screen
+            int[] c = jerks.computeIfAbsent(title, t -> new int[2]);
+            String[] pts = {"head", "telson"};
+            for (int k = 0; k < 2; k++) {
+                Vector3f p = f.pose.point(f.sk.bone(pts[k]), new Vector3f());
+                Vector3d now = new Vector3d(p.x, p.y, p.z).mul(b.scale);
+                Vector3d[] h = jerkHist[k];
+                if (h[0] != null && h[1] != null) {
+                    double acc = new Vector3d(now).sub(new Vector3d(h[0]).mul(2)).add(h[1]).length();
+                    if (acc > 0.12 * b.scale) c[k]++;
+                }
+                h[1] = h[0]; h[0] = now;
+            }
+            if (System.getenv("JERKLOG") != null) {
+                float cl = 0, pi = 0, ya = 0; for (int i = 0; i < f.state.chainClear[0].length; i++) { cl += Math.abs(f.state.chainClear[0][i]); pi += f.state.chainPitch[0][i]; ya += f.state.chainYaw[0][i]; }
+                float hc = f.state.chainClear[1][0] + f.state.chainClear[1][1];
+                System.out.printf("  J %s clear %.3f pitch %.3f yaw %.3f headclear %.3f y %.2f%n", title.substring(0, 6), cl, pi, ya, hc, b.y);
+            }
         }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);

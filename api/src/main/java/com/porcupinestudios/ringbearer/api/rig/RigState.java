@@ -128,6 +128,9 @@ public final class RigState {
     public final float[][] prevChainPitch;
     /** Per chain, per bone: pitch bend that keeps the chain off the ground and out of walls (radians, chain {@code clear}). */
     public final float[][] chainClear;
+    /** How fast each chain bend is changing, radians a tick. */
+    private final float[][] chainClearV;
+    private final float[][] chainClearYawV;
     public final float[][] prevChainClear;
     /** The same, side to side (a tail turning past a chasm wall). */
     public final float[][] chainClearYaw;
@@ -211,6 +214,8 @@ public final class RigState {
         prevChainClear = new float[nc][];
         chainClearYaw = new float[nc][];
         prevChainClearYaw = new float[nc][];
+        chainClearV = new float[nc][];
+        chainClearYawV = new float[nc][];
         for (int i = 0; i < nc; i++) {
             int n = skeleton.chains[i].bones().length;
             chainYaw[i] = new float[n];
@@ -223,6 +228,8 @@ public final class RigState {
             prevChainClear[i] = new float[n];
             chainClearYaw[i] = new float[n];
             prevChainClearYaw[i] = new float[n];
+            chainClearV[i] = new float[n];
+            chainClearYawV[i] = new float[n];
         }
     }
 
@@ -866,6 +873,8 @@ public final class RigState {
             float[] curYaw = chainClearYaw[c];
             if (ch.clear() <= 0 || body.hide > 0 || body.sit > 0) {
                 for (int i = 0; i < cur.length; i++) {
+                    chainClearV[c][i] = 0;
+                    chainClearYawV[c][i] = 0;
                     cur[i] += clamp(-cur[i], CLEAR_RATE);
                     curYaw[i] += clamp(-curYaw[i], CLEAR_RATE);
                 }
@@ -875,6 +884,7 @@ public final class RigState {
                 frame = bodyFrame(body);
             }
             double r = ch.clear() * body.scale;
+            Matrix4d fr = frame;
             boolean level = Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll)) < Math.toRadians(10);
             int n = cur.length;
             Vector3d[] pts = new Vector3d[n + 1];
@@ -883,39 +893,41 @@ public final class RigState {
             }
             float[] want = new float[n];
             float[] wantYaw = new float[n];
+            boolean[] inRock = new boolean[n];
             for (int i = 0; i < n; i++) {
                 // as the chain is posed now (its droop, bounce and lag), with this joint's bend on top
                 float bp = ch.droop() * walk + chainPitch[c][i];
                 float by = chainYaw[c][i];
-                double now = depth(frame, bent(bent(pts, i, bp), i, by, true), i, ground, r);
+                double now = depth(fr, bent(bent(pts, i, bp), i, by, true), i, ground, r);
+                inRock[i] = now > 0;
                 if (now == 0 && ch.conform() > 0 && ch.hug() <= 0) {
                     // flexing over the rock it crawls on, whichever way up: the bend, up or down, that puts the next
                     // joint at its rest height off the nearest rock under it (a bump lifts that segment, a dip lowers
                     // it, an edge it goes round curls it round), kept while it is near enough; rock much further off
                     // than that (a drop beside it) is left alone
                     Vector3d centre = new Vector3d(skeleton.tiltCentre);
-                    double sunk = clearance(frame, centre, ground, body.scale)
+                    double sunk = clearance(fr, centre, ground, body.scale)
                             - (skeleton.tiltCentre.y - restFootY()) * body.scale;
                     double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
                     double tol = 0.15 * body.scale;
                     Vector3d[] held = bent(bent(pts, i, bp + cur[i]), i, by, true);
-                    double heldOff = depth(frame, held, i, ground, r) > 0 ? Double.MAX_VALUE
-                            : Math.abs(clearance(frame, held[i + 1], ground, body.scale) - want0);
+                    double heldOff = depth(fr, held, i, ground, r) > 0 ? Double.MAX_VALUE
+                            : Math.abs(clearance(fr, held[i + 1], ground, body.scale) - want0);
                     float best = cur[i];
                     if (heldOff > tol) {
                         double least = heldOff == Double.MAX_VALUE ? Double.MAX_VALUE : heldOff;
                         double limit = want0 + 2 * body.scale;
                         best = 0;
-                        double straight = clearance(frame, bent(bent(pts, i, bp), i, by, true)[i + 1], ground, body.scale);
+                        double straight = clearance(fr, bent(bent(pts, i, bp), i, by, true)[i + 1], ground, body.scale);
                         if (straight <= limit) {
                             least = Math.min(least, Math.abs(straight - want0));
                             for (float a = 0.05f; a <= CLEAR_MOST * 0.6f + 1e-4f; a += 0.05f) {
                                 for (float t : new float[] {a, -a}) {
                                     Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
-                                    if (depth(frame, q, i, ground, r) > 0) {
+                                    if (depth(fr, q, i, ground, r) > 0) {
                                         continue;
                                     }
-                                    double off = Math.abs(clearance(frame, q[i + 1], ground, body.scale) - want0);
+                                    double off = Math.abs(clearance(fr, q[i + 1], ground, body.scale) - want0);
                                     if (off < least - 0.02 * r) {
                                         least = off;
                                         best = t;
@@ -932,18 +944,18 @@ public final class RigState {
                     // of the wall it climbs) it bends toward it, as far as keeps it clear, to its rest height
                     // its rest height, less what the body stands lower (or higher) than at rest just now
                     Vector3d centre = new Vector3d(skeleton.tiltCentre);
-                    double sunk = level ? above(frame, centre, ground, body.scale)
+                    double sunk = level ? above(fr, centre, ground, body.scale)
                             - (skeleton.tiltCentre.y - restFootY()) * body.scale : 0;
                     double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
                     Vector3d next = bent(bent(pts, i, bp), i, by, true)[i + 1];
                     // upside down (under a roof) the rock it holds is over it: it curls up to that, measured the
                     // same way as a flexing body is
-                    boolean hanging = frame.transformDirection(new Vector3d(0, -1, 0)).y > 0.3;
-                    double far = hanging ? clearance(frame, next, ground, body.scale) : above(frame, next, ground, body.scale);
+                    boolean hanging = fr.transformDirection(new Vector3d(0, -1, 0)).y > 0.3;
+                    double far = hanging ? clearance(fr, next, ground, body.scale) : above(fr, next, ground, body.scale);
                     // climbing, only the top of the wall counts (ground under the joint above the body's middle):
                     // the floor far below is not a cliff to curl over
-                    boolean lip = level || hanging || frame.transformPosition(new Vector3d(next)).y - far
-                            > frame.transformPosition(new Vector3d(skeleton.tiltCentre)).y;
+                    boolean lip = level || hanging || fr.transformPosition(new Vector3d(next)).y - far
+                            > fr.transformPosition(new Vector3d(skeleton.tiltCentre)).y;
                     float best = 0;
                     if (!lip) {
                         best = 0;
@@ -952,18 +964,19 @@ public final class RigState {
                         for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f; a += 0.1f) {
                             for (float t : new float[] {a, -a}) {
                                 Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
-                                if (depth(frame, q, i, ground, r) > 0) {
+                                if (depth(fr, q, i, ground, r) > 0) {
                                     continue;
                                 }
-                                double off = Math.abs((hanging ? clearance(frame, q[i + 1], ground, body.scale)
-                                        : above(frame, q[i + 1], ground, body.scale)) - want0);
+                                double off = Math.abs((hanging ? clearance(fr, q[i + 1], ground, body.scale)
+                                        : above(fr, q[i + 1], ground, body.scale)) - want0);
                                 if (off < least - 0.05 * r) {
                                     least = off;
                                     best = t;
                                 }
                             }
                         }
-                    } else if (cur[i] != 0 && far > want0 + 0.5 * ch.hug() * body.scale) {
+                    } else if (cur[i] != 0 && far > want0 + 0.5 * ch.hug() * body.scale
+                            && depth(fr, bent(bent(pts, i, bp + cur[i]), i, by, true), i, ground, r) == 0) {
                         best = cur[i]; // half the margin back before it lets go, so it doesn't flicker at the edge
                     }
                     want[i] = best;
@@ -986,7 +999,7 @@ public final class RigState {
                                 ? new float[][] {{0, side * a}, {0, -side * a}, {first * a, 0}, {-first * a, 0}}
                                 : new float[][] {{first * a, 0}, {-first * a, 0}, {0, side * a}, {0, -side * a}};
                         for (float[] t : tries) {
-                            double d = depth(frame, bent(bent(pts, i, bp + t[0]), i, by + t[1], true), i, ground, r);
+                            double d = depth(fr, bent(bent(pts, i, bp + t[0]), i, by + t[1], true), i, ground, r);
                             if (d < least - 0.05 * r) {
                                 least = d;
                                 best = t[0];
@@ -999,12 +1012,31 @@ public final class RigState {
                     pts = bent(bent(pts, i, bp + best), i, by + bestYaw, true);
                 }
             }
+            // eased toward the bend it wants on a critically damped spring, not at a set rate: a bend starts and
+            // stops gently, so a body slithers over a bump instead of kinking at each tick's new answer (still at
+            // most CLEAR_RATE a tick, so it gets out of the rock in time)
+            float[] v = chainClearV[c];
+            float[] vy = chainClearYawV[c];
             for (int i = 0; i < n; i++) {
-                cur[i] += clamp(want[i] - cur[i], CLEAR_RATE);
-                curYaw[i] += clamp(wantYaw[i] - curYaw[i], CLEAR_RATE);
+                if (inRock[i]) { // in the rock (or about to be): out at once, at the full rate
+                    v[i] = clamp(want[i] - cur[i], CLEAR_RATE);
+                    vy[i] = clamp(wantYaw[i] - curYaw[i], CLEAR_RATE);
+                    cur[i] += v[i];
+                    curYaw[i] += vy[i];
+                    continue;
+                }
+                v[i] = clamp(v[i] + clamp(CLEAR_K * (want[i] - cur[i]) - CLEAR_D * v[i], CLEAR_ACCEL), CLEAR_RATE);
+                cur[i] += v[i];
+                vy[i] = clamp(vy[i] + clamp(CLEAR_K * (wantYaw[i] - curYaw[i]) - CLEAR_D * vy[i], CLEAR_ACCEL), CLEAR_RATE);
+                curYaw[i] += vy[i];
             }
         }
     }
+
+    /** The bends' spring: stiffness and damping a tick (critically damped: D = 2 sqrt K), and its most change a tick. */
+    private static final float CLEAR_K = 0.15f;
+    private static final float CLEAR_D = 0.77f;
+    private static final float CLEAR_ACCEL = 0.08f;
 
     /** How far the ground is below a rig point (blocks; 8 a scale where there is none that near). */
     /**
@@ -1096,8 +1128,16 @@ public final class RigState {
      */
     private static double depth(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
         Vector3d mid = new Vector3d(pts[i]).add(pts[i + 1]).mul(0.5);
+        // the last segment a half again past its tip: what hangs off the tip bone (a jaw's blades) reaches on past it
+        Vector3d past = i + 2 == pts.length ? new Vector3d(pts[i + 1]).mul(1.5).sub(new Vector3d(pts[i]).mul(0.5)) : mid;
+        // and its mirror image across the midline: a tip off to one side is one of a pair (two jaws)
+        Vector3d[] test = new Vector3d[] {pts[i + 1], mid, past};
+        if (i + 2 == pts.length && Math.abs(pts[i + 1].x) > 0.05) {
+            test = new Vector3d[] {pts[i + 1], mid, past, new Vector3d(pts[i + 1]).mul(-1, 1, 1),
+                    new Vector3d(past).mul(-1, 1, 1)};
+        }
         double sum = 0;
-        for (Vector3d p : new Vector3d[] {pts[i + 1], mid}) {
+        for (Vector3d p : test) {
             Vector3d w = frame.transformPosition(new Vector3d(p));
             double top = ground.height(w.x, w.z, w.y + 2 * r, w.y - r);
             if (!Double.isNaN(top)) {

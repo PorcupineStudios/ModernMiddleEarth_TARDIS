@@ -130,6 +130,7 @@ public class Surface {
         System.out.printf("ticks %d, frames %d, sharpest turn of its up in a tick %.1f degrees%n", tick, frame, maxTurn);
         Plains.bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee snaps %4d foot snaps %4d head in rock %4d tail in rock %4d%n", t, c[2],
                 Plains.snaps.getOrDefault(t, new int[2])[0], Plains.snaps.getOrDefault(t, new int[2])[1], Plains.clips.getOrDefault(t, new int[2])[0], Plains.clips.getOrDefault(t, new int[2])[1]));
+        Plains.jerks.forEach((t, c) -> System.out.printf("%-40s head jerks %4d tail jerks %4d%n", t, c[0], c[1]));
     }
 
     static final class RoutePlannerVoxels implements com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Voxels {
