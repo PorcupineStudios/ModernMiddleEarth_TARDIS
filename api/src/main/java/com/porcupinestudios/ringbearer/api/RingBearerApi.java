@@ -46,6 +46,8 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.age.Ages.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.age.AgeCommand.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.gametest.TestParts.register(NeoForge.EVENT_BUS); // CI only
+        com.porcupinestudios.ringbearer.api.gametest.TestCleanup.register(NeoForge.EVENT_BUS); // test runs only
+        com.porcupinestudios.ringbearer.api.gametest.TestLoadReport.register(NeoForge.EVENT_BUS); // test runs only
     }
 
     public static ResourceLocation id(String path) {

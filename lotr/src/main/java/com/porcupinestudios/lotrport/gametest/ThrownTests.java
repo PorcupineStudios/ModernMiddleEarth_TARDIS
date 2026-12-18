@@ -51,6 +51,17 @@ public final class ThrownTests {
                 helper.getLevel().setChunkForced(cx, cz, true);
             }
         }
+        var level = helper.getLevel();
+        int x0 = Math.min(a.getX(), b.getX()) >> 4, x1 = Math.max(a.getX(), b.getX()) >> 4;
+        int z0 = Math.min(a.getZ(), b.getZ()) >> 4, z1 = Math.max(a.getZ(), b.getZ()) >> 4;
+        // let the chunks go once this batch is over, so the rest of the run doesn't keep ticking them
+        com.porcupinestudios.ringbearer.api.gametest.TestCleanup.whenDone(() -> {
+            for (int cx = x0; cx <= x1; cx++) {
+                for (int cz = z0; cz <= z1; cz++) {
+                    level.setChunkForced(cx, cz, false);
+                }
+            }
+        });
         helper.runAfterDelay(3, body);
     }
 

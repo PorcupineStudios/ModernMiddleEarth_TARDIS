@@ -185,7 +185,7 @@ stall_watch() { # log
     quiet=$((quiet + 30))
     [ $((quiet % 180)) -eq 0 ] || continue
     for pid in $(jcmd -l 2> /dev/null | grep -vE "org\.gradle|sun\.tools|jdk\.jcmd" | grep -oE "^[0-9]+"); do
-      echo "[stall] no new test batch for ${quiet}s: $(tail -n 400 "$log" | grep "Running test batch" | tail -1)"
+      echo "[stall] no new test batch for ${quiet}s: $(grep "Running test batch" "$log" | tail -1 | grep -o "batch .*")"
       jcmd "$pid" Thread.print 2>&1 | awk '/^"Server thread"/{on=1} on&&/^$/{exit} on' | head -60 | sed 's/^/[stall] /'
       jcmd "$pid" GC.heap_info 2>&1 | head -8 | sed 's/^/[stall] /'
       jcmd "$pid" GC.class_histogram 2>&1 | head -25 | sed 's/^/[stall] /'

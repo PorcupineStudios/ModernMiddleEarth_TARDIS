@@ -200,8 +200,8 @@ jobs:
             --title "Merge build 2026-11-25" --notes "Play-test build of claude/merged-2026-11-25 at ${GITHUB_SHA}. Known failing GameTests: RoadWorksTests.stretchPavesNaturalGroundOnly (from eager-curie), and the colony perf budget is flaky."
       # only a green build: every test job passed (the Middle-earth world check may be skipped)
       - name: Rolling test build (a pre-release with our jars; other mods are listed, not attached)
-        # every test the plan picked passed (a branch that changed no mod's code runs none)
-        if: github.event_name == 'push' && contains(fromJSON('["success", "skipped"]'), needs.gametests.result)
+        # every test the plan picked passed; a branch that changed no mod's code runs none and makes no new build
+        if: github.event_name == 'push' && needs.gametests.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
