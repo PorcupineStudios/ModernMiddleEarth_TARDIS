@@ -208,22 +208,32 @@ final class WorldCheck {
 
     /**
      * Counts every ore block the biomes' ore features place (rock salt, sulfur, niter, tin, silver, the gems...) in the
-     * biome chunks {@link #everyBiomeGenerates} made, logs the counts, and fails on an ore that at least
+     * biome chunks {@link #everyBiomeGenerates} made, logs the counts, and fails on a LOTR or vanilla ore that at least
      * {@link #ORE_MIN_BIOMES} of those biomes place but none of their chunks hold (LOTR's decorator gave every biome
      * the same ores, so something that common going missing is a broken feature, target or height).
      */
     private static String oresGenerate(ServerLevel level) {
         java.util.Map<net.minecraft.world.level.block.Block, Integer> placedBy = new java.util.HashMap<>();
+        // LOTR's ores (converter's ore/* features) and vanilla's must turn up; others (the half-life ores, rare by
+        // design) are only logged
+        java.util.Set<net.minecraft.world.level.block.Block> checked = new java.util.HashSet<>();
         for (int[] at : BIOME_COLUMNS) {
             var biome = level.getChunk(at[0] >> 4, at[1] >> 4).getNoiseBiome(at[0] >> 2,
                     LotrDimensions.surface(level, at[0], at[1]).getY() >> 2, at[1] >> 2);
             java.util.Set<net.minecraft.world.level.block.Block> here = new java.util.HashSet<>();
             for (var step : biome.value().getGenerationSettings().features()) {
                 for (var placed : step) {
+                    boolean lotrOrVanilla = placed.unwrapKey().map(k -> k.location().getNamespace().equals("minecraft")
+                            || k.location().getPath().startsWith("ore/")).orElse(false);
                     placed.value().getFeatures().forEach(cf -> {
                         if (cf.config() instanceof net.minecraft.world.level.levelgen.feature.configurations
                                 .OreConfiguration ore) {
-                            ore.targetStates.forEach(t -> here.add(t.state.getBlock()));
+                            ore.targetStates.forEach(t -> {
+                                here.add(t.state.getBlock());
+                                if (lotrOrVanilla) {
+                                    checked.add(t.state.getBlock());
+                                }
+                            });
                         }
                     });
                 }
@@ -252,7 +262,7 @@ final class WorldCheck {
                     String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getKey()).toString();
                     long n = found.get(e.getKey());
                     counts.append(' ').append(id).append('=').append(n).append('/').append(e.getValue());
-                    if (n == 0 && e.getValue() >= ORE_MIN_BIOMES && !e.getKey().defaultBlockState().isAir()) {
+                    if (n == 0 && e.getValue() >= ORE_MIN_BIOMES && checked.contains(e.getKey())) {
                         missing.add(id + " (placed in " + e.getValue() + " biomes)");
                     }
                 });
