@@ -1452,7 +1452,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     /** For tests: what its path and crawl state are. */
     /** The route it is on, for tests' failure messages. */
     public String routeDebug() {
-        return route.debug() + ", life " + life + ", ability " + ability();
+        return route.debug() + ", life " + life + ", climb ticks " + climbTicks + ", tilt " + tiltNow + "/" + entityData.get(TILT)
+                + ", rear " + rearToTurn() + ", no gravity " + isNoGravity() + ", wall "
+                + (climbDir == null ? "?" : rig.wallDistance(getX(), getY() + 1, getZ(), climbDir.x, climbDir.z, 30))
+                + ", jaws at 0/45/85 " + java.util.Arrays.toString(rig.jawsAt(0)) + java.util.Arrays.toString(rig.jawsAt(45))
+                + java.util.Arrays.toString(rig.jawsAt(85)) + ", blocked " + verticalCollision + "/" + horizontalCollision
+                + ", motion " + getDeltaMovement() + ", ability " + ability();
     }
 
     public String crawlDebug() {

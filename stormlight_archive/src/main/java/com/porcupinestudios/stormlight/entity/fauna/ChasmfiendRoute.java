@@ -132,7 +132,8 @@ final class ChasmfiendRoute {
 
     /** What it is doing, for tests' failure messages. */
     String debug() {
-        return "route " + (moves == null ? "none" : "move " + at + " of " + moves) + ", cooldown " + cooldown + ", replans "
+        return "route " + (moves == null ? "none" : "move " + at + " of " + moves.size()
+                + (at < moves.size() ? " (" + moves.get(at).kind() + ")" : "")) + ", cooldown " + cooldown + ", replans "
                 + replans + ", last plan " + lastPlan;
     }
 
