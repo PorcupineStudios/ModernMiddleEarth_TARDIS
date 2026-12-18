@@ -8517,6 +8517,208 @@
     }
    ]
   },
+  "grab_left": {
+   "ticks": 110,
+   "lock": false,
+   "keys": [
+    {
+     "t": 6,
+     "pose": {
+      "arm_upper_left": [
+       -50,
+       0,
+       20
+      ],
+      "forearm_upper_left": [
+       -35,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -45,
+       0,
+       0
+      ],
+      "head": [
+       -6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 12,
+     "pose": {
+      "arm_upper_left": [
+       -15,
+       0,
+       8
+      ],
+      "forearm_upper_left": [
+       -5,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       22,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 26,
+     "pose": {
+      "arm_upper_left": [
+       -62,
+       0,
+       24
+      ],
+      "forearm_upper_left": [
+       -48,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       22,
+       0,
+       0
+      ],
+      "head": [
+       -8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 100,
+     "pose": {
+      "arm_upper_left": [
+       -58,
+       0,
+       22
+      ],
+      "forearm_upper_left": [
+       -44,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       22,
+       0,
+       0
+      ],
+      "head": [
+       -8,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "grab_right": {
+   "ticks": 110,
+   "lock": false,
+   "keys": [
+    {
+     "t": 6,
+     "pose": {
+      "arm_upper_right": [
+       -50,
+       0,
+       -20
+      ],
+      "forearm_upper_right": [
+       -35,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -45,
+       0,
+       0
+      ],
+      "head": [
+       -6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 12,
+     "pose": {
+      "arm_upper_right": [
+       -15,
+       0,
+       -8
+      ],
+      "forearm_upper_right": [
+       -5,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       22,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 26,
+     "pose": {
+      "arm_upper_right": [
+       -62,
+       0,
+       -24
+      ],
+      "forearm_upper_right": [
+       -48,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       22,
+       0,
+       0
+      ],
+      "head": [
+       -8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 100,
+     "pose": {
+      "arm_upper_right": [
+       -58,
+       0,
+       -22
+      ],
+      "forearm_upper_right": [
+       -44,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       22,
+       0,
+       0
+      ],
+      "head": [
+       -8,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
   "slam": {
    "ticks": 30,
    "lock": true,

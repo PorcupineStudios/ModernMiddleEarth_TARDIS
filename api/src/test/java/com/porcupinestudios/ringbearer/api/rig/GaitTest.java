@@ -324,4 +324,23 @@ class GaitTest {
         assertTrue(highest <= seen[seen.length - 1] + 0.05, "rose past where it settled: " + highest);
         assertEquals(1, seen[seen.length - 1], 0.15, "settled on the step");
     }
+
+    /** A severed leg never steps again: its stump stays tucked under its hip while the others carry the body on. */
+    @Test
+    void aLostLegStopsWalkingAndTucks() {
+        RigSkeleton sk = new RigSkeleton(quadruped(0.7f));
+        RigState state = new RigState(sk);
+        state.setCut(sk.legs[0].lower(), true);
+        assertTrue(state.legLost(0));
+        assertTrue(!state.legLost(1));
+        int[] lands = new int[4];
+        walk(state, t -> 0.05, lands, new ArrayList<>());
+        assertEquals(0, lands[0], "the lost leg lands no steps");
+        for (int i = 1; i < 4; i++) {
+            assertTrue(lands[i] > 5, "leg " + i + " walks on: " + lands[i]);
+        }
+        // tucked: above the ground, near its hip
+        RigState.LegState l = state.legs[0];
+        assertTrue(l.foot.y > 0.1, "the stump is off the ground: " + l.foot.y);
+    }
 }

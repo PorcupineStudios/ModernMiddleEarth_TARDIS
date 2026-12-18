@@ -295,6 +295,81 @@ public final class RigDriver {
         }
     }
 
+    // ---------------------------------------------------------------- severed limbs
+
+    /** How many limbs can be cut (synced slots in the host's rig state). */
+    public static final int MAX_CUTS = 24;
+
+    /**
+     * Cuts a bone off, with everything that hangs from it (server; synced): it is no longer drawn, its parts' boxes
+     * go, and a leg that loses its upper or lower bone stops walking (its stump tucks under the hip). False if the
+     * rig has no such bone, it is cut already or every slot is used.
+     */
+    public boolean sever(String bone) {
+        RigSkeleton sk = skeleton();
+        int b = sk == null ? -1 : sk.bone(bone);
+        if (b < 0 || mob.level().isClientSide) {
+            return false;
+        }
+        for (int k = 0; k < MAX_CUTS; k++) {
+            int at = (int) host.rigState("cut" + k) - 1;
+            if (at == b) {
+                return false;
+            }
+            if (at < 0) {
+                host.setRigState("cut" + k, b + 1);
+                cutTick(sk);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a bone is cut off (it or a bone it hangs from was severed). */
+    public boolean severed(String bone) {
+        RigSkeleton sk = skeleton();
+        int b = sk == null ? -1 : sk.bone(bone);
+        return b >= 0 && state != null && state.cut[b];
+    }
+
+    /** The bones severed, by name, in the order they were cut. */
+    public java.util.List<String> severedBones() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        RigSkeleton sk = skeleton();
+        for (int k = 0; sk != null && k < MAX_CUTS; k++) {
+            int at = (int) host.rigState("cut" + k) - 1;
+            if (at < 0 || at >= sk.count) {
+                break;
+            }
+            out.add(sk.names[at]);
+        }
+        return out;
+    }
+
+    /** Every limb grows back (server; synced). */
+    public void mendAll() {
+        for (int k = 0; k < MAX_CUTS; k++) {
+            host.setRigState("cut" + k, 0);
+        }
+    }
+
+    /** The state's cut bones from the synced slots (both sides). */
+    private void cutTick(RigSkeleton sk) {
+        if (state == null) {
+            return;
+        }
+        java.util.Arrays.fill(state.cut, false);
+        for (int k = 0; k < MAX_CUTS; k++) {
+            int at = (int) host.rigState("cut" + k) - 1;
+            if (at < 0) {
+                break;
+            }
+            if (at < sk.count) {
+                state.setCut(at, true);
+            }
+        }
+    }
+
     /** Where a point of a bone is in the world now (model pixels, absolute at rest), from the last posed tick. */
     public Vec3 bonePoint(String bone, float x, float y, float z) {
         RigSkeleton sk = skeleton();
@@ -321,6 +396,7 @@ public final class RigDriver {
         }
         seatTick(sk.def.seat().orElse(null));
         actionTick(sk);
+        cutTick(sk);
         RigState.Body b = body(1f);
         RigDef.Gait gait = sk.def.gait();
         state.tick(b, ground, (leg, x, y, z) -> landed(gait, leg, x, y, z, b.scale));
@@ -340,7 +416,9 @@ public final class RigDriver {
             RigSkeleton.Part p = sk.parts[i];
             Vector3f c = pose.point(p.bone(), p.local());
             Vector3d w = world.transformPosition(new Vector3d(c.x, c.y, c.z));
-            parts[i].configure(true, p.name(), p.width() * b.scale, p.height() * b.scale, p.damage(), p.solid());
+            // a severed limb's box goes with it
+            parts[i].configure(!state.cut[p.bone()], p.name(), p.width() * b.scale, p.height() * b.scale, p.damage(),
+                    p.solid());
             parts[i].follow(w.x, w.y, w.z);
         }
     }

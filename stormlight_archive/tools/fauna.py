@@ -781,6 +781,18 @@ def chasmfiend_rig(r, legs):
                                **both("mandible", (0, -36, 0)), **both("palp", (-30, 0, 0)),
                                **both("arm_lower", (-20, 0, 15))}, "move": [0, -7, 4]}],
             "cues": [{"t": 14, "shake": 0.4, "at": [0, 24, -30]}]},
+        # grab: one great claw reaches out, its pincer opening, snaps shut, and holds what it caught up before the
+        # mouth until the hold ends (ChasmfiendFight; a miss stops the action)
+        **{f"grab_{side}": {"ticks": 110, "lock": False, "keys": [
+            {"t": 6, "pose": {f"arm_upper_{side}": [-50, 0, 20 * m], f"forearm_upper_{side}": [-35, 0, 0],
+                              f"finger_upper_{side}": [-45, 0, 0], "head": [-6, 0, 0]}},
+            {"t": 12, "pose": {f"arm_upper_{side}": [-15, 0, 8 * m], f"forearm_upper_{side}": [-5, 0, 0],
+                               f"finger_upper_{side}": [22, 0, 0]}},
+            {"t": 26, "pose": {f"arm_upper_{side}": [-62, 0, 24 * m], f"forearm_upper_{side}": [-48, 0, 0],
+                               f"finger_upper_{side}": [22, 0, 0], "head": [-8, 0, 0]}},
+            {"t": 100, "pose": {f"arm_upper_{side}": [-58, 0, 22 * m], f"forearm_upper_{side}": [-44, 0, 0],
+                                f"finger_upper_{side}": [22, 0, 0], "head": [-8, 0, 0]}}]}
+           for side, m in (("left", 1), ("right", -1))},
         # slam: both upper foreclaws raised and brought down before it (the blow that met Shardplate)
         "slam": {"ticks": 30, "lock": True, "keys": [
             {"t": 10, "pose": {"thorax": [-10, 0, 0], **claws_up}, "move": [0, -3, 3]},
@@ -1279,6 +1291,15 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "crawl_clearance": 1.0, "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
         "bait_radius": 24, "feed_ticks": 240, "feed_ignore": 7, "aggro_radius": 20, "reach_up": 10,
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
+        # the fight takes a team (ChasmfiendFight): each limb's own health (a share of its max health); legs lost slow
+        # it and list it, past climb_max_lost_legs it can't climb, topple_lost_legs off one side topple it; no blow
+        # kills a player outright (max_hit_share of their health); its claw seizes (grab_reach, grab_radius), squeezes
+        # (squeeze_share of its attack every squeeze_ticks), and after hold_ticks bites (held_bite x attack); others free
+        # the held by doing grip_break of that claw's health to it (the held one's own blows count held_self_factor)
+        "leg_health": 0.06, "claw_health": 0.1, "arm_health": 0.07, "leg_loss_slow": 0.06, "limp_roll": 5,
+        "limp_roll_max": 14, "climb_max_lost_legs": 3, "topple_lost_legs": 3, "max_hit_share": 0.6,
+        "grab_reach": 9, "grab_radius": 2.5, "grab_every": 3, "squeeze_share": 0.15, "squeeze_ticks": 20,
+        "hold_ticks": 100, "held_bite": 2.0, "grip_break": 0.25, "held_self_factor": 0.4,
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
         "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 85,
@@ -1301,6 +1322,7 @@ def points(name, rig):
             # the claw bone's box runs down its +y; its length is the far box's end
             L = max(x["origin"][1] + x["size"][1] for x in b["boxes"])
             out[f"claw_{nm}_tip"] = rig.bb_point(f"claw_{nm}", (0, L, 0))
+            out[f"claw_{nm}_grip"] = rig.bb_point(f"claw_{nm}", (0, L * 0.55, 0))  # in the pincer: who it holds
         out["jaws"] = rig.bb_point("head", (0, 2, -40))
         return out
     return {}

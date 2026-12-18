@@ -50,6 +50,24 @@
   "sweep_reach": 11,
   "attack_cooldown": 20,
   "charge_speed": 1.25,
+  "leg_health": 0.06,
+  "claw_health": 0.1,
+  "arm_health": 0.07,
+  "leg_loss_slow": 0.06,
+  "limp_roll": 5,
+  "limp_roll_max": 14,
+  "climb_max_lost_legs": 3,
+  "topple_lost_legs": 3,
+  "max_hit_share": 0.6,
+  "grab_reach": 9,
+  "grab_radius": 2.5,
+  "grab_every": 3,
+  "squeeze_share": 0.15,
+  "squeeze_ticks": 20,
+  "hold_ticks": 100,
+  "held_bite": 2.0,
+  "grip_break": 0.25,
+  "held_self_factor": 0.4,
   "topple_share": 0.1,
   "topple_ticks": 120,
   "toppled_mouth_damage": 3.0,
@@ -77,9 +95,19 @@
       66.996,
       -44.0
     ],
+    "claw_upper_left_grip": [
+      20.0,
+      52.235,
+      -44.0
+    ],
     "claw_upper_right_tip": [
       -20.0,
       66.996,
+      -44.0
+    ],
+    "claw_upper_right_grip": [
+      -20.0,
+      52.235,
       -44.0
     ],
     "claw_lower_left_tip": [
@@ -87,9 +115,19 @@
       66.777,
       -38.0
     ],
+    "claw_lower_left_grip": [
+      17.0,
+      54.673,
+      -38.0
+    ],
     "claw_lower_right_tip": [
       -17.0,
       66.777,
+      -38.0
+    ],
+    "claw_lower_right_grip": [
+      -17.0,
+      54.673,
       -38.0
     ],
     "jaws": [

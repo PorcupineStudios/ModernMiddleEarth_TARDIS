@@ -135,8 +135,34 @@ public final class RigState {
     private final SecondOrder pitchSpring;
     private final SecondOrder rollSpring;
 
+    /**
+     * Per bone: cut off, with all that hangs from it (a severed limb): not drawn, no hitbox. A leg with a cut bone no
+     * longer walks: its stump is held tucked under the hip and the other legs carry the body. Set by the driver.
+     */
+    public final boolean[] cut;
+
+    /** Whether leg {@code i} has lost its upper or lower bone. */
+    public boolean legLost(int i) {
+        RigSkeleton.Leg leg = skeleton.legs[i];
+        return cut[leg.upper()] || cut[leg.lower()];
+    }
+
+    /** Cuts bone {@code b} and every bone below it, or mends them. */
+    public void setCut(int b, boolean off) {
+        cut[b] = off;
+        for (int c = 0; c < skeleton.count; c++) {
+            for (int p = skeleton.parent[c]; p >= 0; p = skeleton.parent[p]) {
+                if (p == b) {
+                    cut[c] = off;
+                    break;
+                }
+            }
+        }
+    }
+
     public RigState(RigSkeleton skeleton) {
         this.skeleton = skeleton;
+        cut = new boolean[skeleton.count];
         RigDef.Gait g = skeleton.def.gait();
         RigDef.Motion m = g.motion();
         float f = m.bodyFrequency() > 0 ? m.bodyFrequency() : Math.max(0.3f, g.bodySpring() * 6);
@@ -249,6 +275,14 @@ public final class RigState {
             }
             targets[i] = wallFoot != null ? wallFoot : home;
             floorTargets[i] = home;
+            if (legLost(i)) { // a stump: tucked under its hip, a third of the way to where its foot was
+                Vector3d hip = world.transformPosition(new Vector3d(leg.hip()));
+                Vector3d tuck = world.transformPosition(new Vector3d(leg.foot())).sub(hip).mul(0.35).add(hip);
+                tuck.y = Math.max(tuck.y, hip.y - 0.3 * (leg.l1() + leg.l2()) * s);
+                onWall[i] = false;
+                targets[i] = tuck;
+                floorTargets[i] = tuck;
+            }
         }
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
@@ -277,7 +311,7 @@ public final class RigState {
         // a planted foot whose wall is gone steps to its new hold now
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
-            if (!body.airborne && !l.stepping && held[i] == null) {
+            if (!body.airborne && !l.stepping && held[i] == null && !legLost(i)) {
                 l.braced = onWall[i];
                 start(l, targets[i], g.stepTicks());
             }
@@ -321,6 +355,7 @@ public final class RigState {
 
         // in the air no new steps start, but those under way go on (they froze before, and drawn frames, which ran
         // a tick ahead of the step, rocked the foot back and forth every tick of a fall)
+        tuck(targets);
         if (body.airborne) {
             settleBody(body, world, g);
             standOff(body, ground, g);
@@ -336,7 +371,7 @@ public final class RigState {
             for (int i = 0; i < legs.length; i++) {
                 LegState l = legs[i];
                 int c = cycleOf(i);
-                if (l.stepping) {
+                if (l.stepping || legLost(i)) {
                     l.cycle = c;
                     continue;
                 }
@@ -357,7 +392,7 @@ public final class RigState {
             for (int i = 0; i < legs.length; i++) {
                 double need = need(i, targets[i], stepDist);
                 int grp = skeleton.legs[i].group();
-                if (grp == active) {
+                if (grp == active || legLost(i)) {
                     continue;
                 }
                 double score = need + (grp == lastGroup ? -0.25 : 0);
@@ -369,7 +404,7 @@ public final class RigState {
             if (bestGroup >= 0) {
                 lastGroup = bestGroup;
                 for (int i = 0; i < legs.length; i++) {
-                    if (skeleton.legs[i].group() == bestGroup && need(i, targets[i], stepDist) > 0.35) {
+                    if (skeleton.legs[i].group() == bestGroup && !legLost(i) && need(i, targets[i], stepDist) > 0.35) {
                         double d = horizontal(legs[i].foot, targets[i]);
                         legs[i].braced = onWall[i];
                         start(legs[i], targets[i], g.stepTicks() * Math.min(1.5, Math.max(0.5, d / stepDist)));
@@ -380,11 +415,25 @@ public final class RigState {
                 legs[i].cycle = cycleOf(i);
             }
         }
+        tuck(targets);
         settleBody(body, world, g);
         standOff(body, ground, g);
         keepClear(body, ground);
         chains(body);
         follow(body);
+    }
+
+    /** Lost legs' stumps ease to their tucked spot and never step. */
+    private void tuck(Vector3d[] targets) {
+        for (int i = 0; i < legs.length; i++) {
+            if (legLost(i)) {
+                LegState l = legs[i];
+                l.stepping = false;
+                l.braced = false;
+                l.prev.set(l.foot);
+                l.foot.lerp(targets[i], 0.3);
+            }
+        }
     }
 
     /**
@@ -626,7 +675,7 @@ public final class RigState {
         RigSkeleton sk = skeleton;
         int braced = 0;
         for (int i = 0; i < n; i++) {
-            if (legs[i].braced) { // a foot on the wall holds the body up; it doesn't tell where the ground is
+            if (legs[i].braced || legLost(i)) { // a foot on the wall (or a stump) doesn't tell where the ground is
                 braced++;
                 continue;
             }

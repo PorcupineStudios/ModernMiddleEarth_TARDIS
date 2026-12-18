@@ -95,6 +95,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private long grown;
     private float legDamage;
     private int toppled;
+    /** The most legs lost on one side when it last toppled from it (each further loss topples it again). */
+    private int toppledAt;
     private boolean trumpeted;
     private int busy;
     private long pupaSince;
@@ -118,6 +120,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     /** A strike to land at the action's cue: ticks to go, which. */
     private int strikeIn = -1;
     private String strikeKind = "";
+    /** Its limbs' health and its grip (ChasmfiendFight). */
+    private final ChasmfiendFight fight = new ChasmfiendFight(this);
 
     public Chasmfiend(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -158,6 +162,36 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     public Life life() {
         return life;
+    }
+
+    ChasmfiendFight fight() {
+        return fight;
+    }
+
+    /** Its attack damage now (its size's). */
+    double attackDamage() {
+        return getAttributeValue(Attributes.ATTACK_DAMAGE);
+    }
+
+    /** Whether a limb (a part name: legs_3_left, claw_right, arm_left) has been cut off. */
+    public boolean limbLost(String part) {
+        return fight.lost(part);
+    }
+
+    /** The most one of its blows does to {@code e} (a player is never killed outright by one). */
+    public static float cappedHit(LivingEntity e, float damage) {
+        return ChasmfiendFight.capped(e, damage);
+    }
+
+    /** Who its claw holds, or null. */
+    @Nullable
+    public Entity held() {
+        return fight.held();
+    }
+
+    /** Its claw ("left", "right") closes on {@code e} now, if it can (commands and tests; the fight does it itself). */
+    public boolean seize(LivingEntity e, String side) {
+        return fight.seize(e, side);
     }
 
     public boolean toppled() {
@@ -374,6 +408,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            // each limb has its own health: cut through, it comes off; legs enough off one side topple it
+            if (part != null && fight.hit(part, source, amount)) {
+                updateLegSlow();
+                int most = Math.max(fight.lostLegs(1), fight.lostLegs(-1));
+                if (part.startsWith("legs_") && toppled <= 0 && life == Life.PROWL
+                        && most >= T.num("topple_lost_legs", 3) && most > toppledAt) {
+                    toppledAt = most;
+                    topple();
+                }
+            }
             if (part != null && part.startsWith("legs_") && toppled <= 0 && life == Life.PROWL) {
                 legDamage += amount;
                 if (legDamage >= getMaxHealth() * T.num("topple_share", 0.1)) {
@@ -404,7 +448,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private void updateLegSlow() {
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         speed.removeModifier(LEG_SLOW);
-        double k = Math.min(0.6, legDamage / getMaxHealth() * 2);
+        // wounds, and every leg lost (the rest carry it)
+        double k = Math.min(0.75, Math.min(0.6, legDamage / getMaxHealth() * 2)
+                + fight.lostLegs(0) * T.num("leg_loss_slow", 0.06));
         if (k > 0.02) {
             speed.addTransientModifier(new AttributeModifier(LEG_SLOW, -k,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -438,6 +484,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private static final Map<ResourceKey<Level>, ArrayDeque<Carrion>> CARRION = new HashMap<>();
 
     static void registerEvents() {
+        NeoForge.EVENT_BUS.addListener(ChasmfiendFight::onMount);
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             LivingEntity dead = e.getEntity();
             if (dead.level() instanceof ServerLevel level && Realms.isRoshar(level) && !(dead instanceof Chasmfiend)
@@ -513,6 +560,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (strikeIn >= 0 && strikeIn-- == 0) {
             landStrike(strikeKind);
         }
+        fight.tick();
+        if (life == Life.PROWL && isAlive()) { // it lists toward the side that lost more legs
+            entityData.set(ROLL, fight.list());
+        }
         hunger++;
         if (life == Life.PROWL) {
             grown++;
@@ -546,6 +597,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         strikeIn = switch (kind) {
             case "slam" -> 15;
             case "sweep" -> 13;
+            case "grab_left", "grab_right" -> 12;
+            case "bite_held" -> 12;
             default -> 10;
         };
         navigation.stop();
@@ -558,24 +611,59 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         float base = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
         float s = scaleK();
         java.util.function.Predicate<LivingEntity> spare = e -> e instanceof Chasmfiend;
+        // no one blow kills a player outright (max_hit_share): the grip and the jaws do
+        java.util.function.ToDoubleFunction<LivingEntity> hit = e -> ChasmfiendFight.capped(e, base);
         switch (kind) {
             case "slam" -> {
                 float[] l = T.point("claw_upper_left_tip", -30, 20, -120);
                 float[] r = T.point("claw_upper_right_tip", 30, 20, -120);
-                RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.0 * s, base * 1.5f, 1.2, spare);
-                RigBits.strike(this, "claw_upper_right", r[0], r[1], r[2], 3.0 * s, base * 1.5f, 1.2, spare);
+                java.util.function.ToDoubleFunction<LivingEntity> slam = e -> ChasmfiendFight.capped(e, base * 1.5f);
+                if (fight.hasClaw("left")) {
+                    RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.0 * s, slam, 1.2, spare);
+                }
+                if (fight.hasClaw("right")) {
+                    RigBits.strike(this, "claw_upper_right", r[0], r[1], r[2], 3.0 * s, slam, 1.2, spare);
+                }
                 RigBits.sound(this, Fauna.CHASMFIEND_SLAM.get(), 3f, 0.9f);
             }
             case "sweep" -> {
                 float[] l = T.point("claw_upper_left_tip", -30, 20, -120);
                 float[] m = T.point("claw_lower_left_tip", -26, 30, -110);
-                RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.5 * s, base, 2.0, spare);
-                RigBits.strike(this, "claw_lower_left", m[0], m[1], m[2], 3.0 * s, base * 0.8f, 1.6, spare);
+                if (fight.hasClaw("left")) {
+                    RigBits.strike(this, "claw_upper_left", l[0], l[1], l[2], 3.5 * s, hit, 2.0, spare);
+                }
+                if (!fight.lost("arm_left")) {
+                    RigBits.strike(this, "claw_lower_left", m[0], m[1], m[2], 3.0 * s,
+                            e -> ChasmfiendFight.capped(e, base * 0.8f), 1.6, spare);
+                }
                 RigBits.sound(this, Fauna.CHASMFIEND_SLAM.get(), 2f, 1.2f);
+            }
+            case "grab_left", "grab_right" -> { // the claw closes on the nearest in its pincer's reach
+                String side = kind.substring(5);
+                float[] g = T.point("claw_upper_" + side + "_grip", side.equals("left") ? 26 : -26, 26, -104);
+                Vec3 at = rig.bonePoint("claw_upper_" + side, g[0], g[1], g[2]);
+                double r = T.num("grab_radius", 2.5) * s;
+                LivingEntity best = null;
+                for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r),
+                        e -> e != this && e.isAlive() && !spare.test(e) && !rig.ownPart(e) && !e.isPassenger())) {
+                    if (best == null || e.distanceToSqr(at) < best.distanceToSqr(at)) {
+                        best = e;
+                    }
+                }
+                if (best == null || !fight.seize(best, side)) {
+                    RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 1.3f); // snapped shut on nothing
+                    rig.stopAction();
+                    busy = 0;
+                }
+            }
+            case "bite_held" -> {
+                fight.biteHeld();
+                RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 3f, 0.8f);
             }
             default -> {
                 float[] j = T.point("jaws", 0, 8, -96);
-                RigBits.strike(this, "head", j[0], j[1], j[2], 2.4 * s, base * 1.2f, 0.6, spare);
+                RigBits.strike(this, "head", j[0], j[1], j[2], 2.4 * s,
+                        e -> ChasmfiendFight.capped(e, base * 1.2f), 0.6, spare);
                 RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 1.1f);
             }
         }
@@ -585,6 +673,35 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     public Vec3 jaws() {
         float[] j = T.point("jaws", 0, 8, -96);
         return rig.bonePoint("head", j[0], j[1], j[2]);
+    }
+
+    /** A hold's end: the claw brings them to its jaws, and the bite lands at the action's cue. */
+    void biteHeld() {
+        int len = rig.playAction("bite", getYRot());
+        busy = Math.max(busy, len);
+        strikeKind = "bite_held";
+        strikeIn = 10;
+        navigation.stop();
+    }
+
+    // ---- the one held rides its claw (so it moves with it smoothly on every client)
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return fight.mayHold(passenger);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        if (hasPassenger(passenger)) {
+            Vec3 at = fight.holdPoint(passenger);
+            move.accept(passenger, at.x, at.y, at.z);
+        }
+    }
+
+    @Override
+    public boolean shouldRiderSit() {
+        return false;
     }
 
     public void trumpet() {
@@ -630,6 +747,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     final class FightGoal extends Goal {
         private int cooldown;
         private int repath;
+        /** Attacks to go before it tries its grip again. */
+        private int grabWait;
 
         FightGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -664,12 +783,25 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 cooldown--;
             }
             if (cooldown <= 0) {
+                // a great claw free and the target in its reach ahead: it seizes them
+                double yr = Math.toRadians(getYRot()); // its left is (cos, sin) of its yaw
+                String side = rel.x * Math.cos(yr) + rel.z * Math.sin(yr) > 0 ? "left" : "right";
+                if (!fight.hasClaw(side)) {
+                    side = side.equals("left") ? "right" : "left";
+                }
+                if (!fight.holding() && fight.hasClaw(side) && angle < 50 && flat < T.num("grab_reach", 9) * s
+                        && --grabWait <= 0 && t.getBbWidth() < getBbWidth() * 0.8f) {
+                    attack("grab_" + side);
+                    grabWait = T.ticks("grab_every", 3);
+                    cooldown = T.ticks("attack_cooldown", 20) + 10;
+                    return;
+                }
                 if (toJaws < T.num("bite_reach", 4.5) * s) {
                     attack("bite");
                     cooldown = T.ticks("attack_cooldown", 20);
                     return;
                 }
-                if (angle < 30 && flat < T.num("slam_reach", 13) * s) {
+                if (angle < 30 && flat < T.num("slam_reach", 13) * s && (fight.hasClaw("left") || fight.hasClaw("right"))) {
                     attack("slam");
                     cooldown = T.ticks("attack_cooldown", 20) + 10;
                     return;
@@ -881,6 +1013,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     /** Comes out of the chrysalis, larger, and heads back down into the chasms. */
     public void emerge() {
         rig.setHidden(false);
+        fight.mend(); // its lost limbs grow back in the chrysalis
+        toppledAt = 0;
         getAttribute(Attributes.ARMOR).removeModifier(PUPA_ARMOR);
         double next = Math.max(getScale(), Math.min(T.num("max_scale", 2.6), getScale() * T.num("pupa_growth", 1.12)));
         float share = getHealth() / getMaxHealth();
@@ -915,6 +1049,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     /** Looks round for a wall it can climb to a plateau wide enough to pupate on; starts the climb if it finds one. */
     boolean beginClimbUp() {
+        if (!fight.canClimb()) { // too few legs left to hold a wall
+            return false;
+        }
         float s = scaleK();
         double best = Double.MAX_VALUE;
         Vec3 bestDir = null;
@@ -1159,6 +1296,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     private void maybeCrawl() {
+        if (!fight.canClimb()) {
+            return;
+        }
         var path = navigation.getPath();
         BlockPos goal = navigation.getTargetPos();
         if (path == null || goal == null || path.canReach()) {
@@ -1314,6 +1454,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         tag.putDouble("ClimbX", climbDir.x);
         tag.putDouble("ClimbZ", climbDir.z);
         tag.putBoolean("Sized", sized);
+        fight.save(tag);
     }
 
     @Override
@@ -1331,6 +1472,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         pupaStormSeen = tag.getBoolean("PupaStormSeen");
         climbDir = new Vec3(tag.getDouble("ClimbX"), 0, tag.getDouble("ClimbZ"));
         sized = tag.getBoolean("Sized") || getScale() != 1;
+        fight.load(tag);
         if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN || life == Life.CRAWL) {
             setNoGravity(false); // a climb broken off by a reload starts again from the ground
             life = Life.PROWL;

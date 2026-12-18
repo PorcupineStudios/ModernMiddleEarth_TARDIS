@@ -273,4 +273,83 @@ public final class FaunaTests {
         helper.succeedWhen(() -> helper.assertTrue(eel.gas() > 0.03f && eel.mode() == Skyeel.Mode.NEST,
                 "gas " + eel.gas() + ", " + eel.mode()));
     }
+
+    /** The part of a chasmfiend by name (its box must be active). */
+    private static RigPart part(Chasmfiend f, String name) {
+        for (PartEntity<?> p : f.rig().parts()) {
+            if (p instanceof RigPart r && r.active() && name.equals(r.partName())) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Each limb has its own health: a leg cut through comes off (no box, its stump tucked, the rest walk on) and slows
+     * it; a great claw cut off can't hold anyone.
+     */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aChasmfiendLosesLimbsCutThrough(GameTestHelper helper) {
+        floor(helper, -4, -4, 20, 20);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 8));
+        f.setNoAi(true);
+        f.setSize(1.0);
+        double speed = f.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.runAfterDelay(5, () -> {
+            RigPart leg = part(f, "legs_2_left");
+            helper.assertTrue(leg != null, "the leg has a box");
+            for (int i = 0; i < 4 && !f.limbLost("legs_2_left"); i++) {
+                f.invulnerableTime = 0;
+                leg.hurt(helper.getLevel().damageSources().generic(), f.getMaxHealth() * 0.05f);
+            }
+            helper.assertTrue(f.limbLost("legs_2_left"), "the leg came off");
+            helper.assertTrue(f.isAlive(), "it lives on without it");
+            helper.assertTrue(f.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed, "it is slower");
+            RigPart claw = part(f, "claw_left");
+            for (int i = 0; i < 6 && !f.limbLost("claw_left"); i++) {
+                f.invulnerableTime = 0;
+                claw.hurt(helper.getLevel().damageSources().generic(), f.getMaxHealth() * 0.05f);
+            }
+            helper.assertTrue(f.limbLost("claw_left"), "the claw came off");
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            player.moveTo(f.position().add(3, 0, 0));
+            helper.assertFalse(f.seize(player, "left"), "a lost claw holds no one");
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(part(f, "legs_2_left") == null, "the lost leg's box is gone");
+                helper.assertTrue(f.rig().rigState().legLost(2), "the rig's leg no longer walks");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Its claw seizes a player and holds them: they can't step off, and their own blows on the claw barely loosen it;
+     * another's blows on that claw free them. No single blow of its kills a player outright.
+     */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aChasmfiendsGripTakesATeamToBreak(GameTestHelper helper) {
+        floor(helper, -4, -4, 20, 20);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 8));
+        f.setNoAi(true);
+        f.setSize(1.0);
+        var held = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        held.moveTo(f.position().add(3, 0, 0));
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(f.seize(held, "right"), "the claw closes on them");
+            helper.assertTrue(held.getVehicle() == f && f.held() == held, "held in its claw");
+            held.stopRiding();
+            helper.assertTrue(held.getVehicle() == f, "they can't step off");
+            RigPart claw = part(f, "claw_right");
+            f.invulnerableTime = 0;
+            claw.hurt(helper.getLevel().damageSources().playerAttack(held), f.getMaxHealth() * 0.02f);
+            helper.assertTrue(held.getVehicle() == f, "their own blow doesn't free them");
+            f.invulnerableTime = 0;
+            claw.hurt(helper.getLevel().damageSources().generic(), f.getMaxHealth() * 0.08f);
+            helper.assertTrue(held.getVehicle() == null && f.held() == null, "another's blows on the claw free them");
+            helper.assertTrue(!f.limbLost("claw_right"), "freed before the claw came off");
+            float most = Chasmfiend.cappedHit(held, 1000);
+            helper.assertTrue(most < held.getMaxHealth(), "no one blow kills a player outright: " + most);
+            helper.succeed();
+        });
+    }
 }

@@ -218,3 +218,15 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   with `drag` below 0 leads into a turn. The old lag swung the tail outward on a turn (-0.37 rad at the bend); now it
   curves inward along the path (+0.32), and the tail no longer touches the bend's walls (11 frames to 0).
   `Plains.java ROUTE=curve` films it in a bending chasm (patch `plains/Carve` at 11160, 11120, 140 x 180).
+- A bending front, cliff tops and head-first descents (2026-12-18, nor: "add in a joint", "bend around the tops of
+  cliffs better", "face-first down a slope/cliff", "handle overhangs"): a front chain's lag points it the way the
+  body turns when its `drag` is above 0 (it mirrors a following tail on the arc; below 0 swings it outward). Chain
+  `hug` (blocks, with `clear`) bends a chain back down when the ground falls away more than that under a joint, to
+  its rest height (a front curling over a cliff's top; climbing, only once over the wall's lip). Legs on any chain
+  bone plant their rest spot turned with it, yaw and pitch. Climbing nose down (`rigTilt` pitch below 0) the wall is
+  behind, where the belly faces. `wall_gap` holds off the spine only (chains rooted on the midline), not the arms.
+  `Plains.java` films the descent into the long chasm, in under its overhang.
+- Severed limbs (2026-12-18): `RigDriver.sever(bone)` cuts a bone and all that hangs from it (synced through the
+  host's rig state, `MAX_CUTS` slots): not drawn, its parts' boxes gone; a leg that loses its upper or lower bone
+  stops walking, its stump held tucked under the hip, and the others carry the body (`RigState.cut`, `legLost`).
+  `severed`, `severedBones` (for saving), `mendAll`.
