@@ -1,0 +1,67 @@
+package com.porcupinestudios.ringbearer.api.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+
+/**
+ * Keeps the ground round a GameTest ticking. Vanilla forces only the chunks under a test's structure, so with a 1-block
+ * template a mob spawned two blocks away can stand in a chunk that never ticks entities: it never moves, never picks a
+ * target (2026-12-18: the Cyber cow hunting test failed so about one run in thirty, one cow never having ticked). And a
+ * freshly forced chunk takes a few ticks, or many on a busy server, before its entities tick.
+ * <p>
+ * {@link #whenLoaded} forces the chunks under a box round the plot and runs the test's body once all of them tick
+ * entities, or after {@link #MAX_WAIT} ticks whatever happens (so a test still fails, with its own message, rather than
+ * timing out silent). The chunks stay forced: a later batch's plot can share them (see {@link TestCleanup}).
+ */
+public final class TestArea {
+    /** The longest a test waits for its chunks, in ticks. */
+    public static final int MAX_WAIT = 40;
+
+    private TestArea() {}
+
+    /** Forces the chunks under the box from {@code a} to {@code b} (relative to the test, corners included). */
+    public static void load(GameTestHelper helper, BlockPos a, BlockPos b) {
+        ServerLevel level = helper.getLevel();
+        BlockPos p = helper.absolutePos(a), q = helper.absolutePos(b);
+        for (int cx = Math.min(p.getX(), q.getX()) >> 4; cx <= Math.max(p.getX(), q.getX()) >> 4; cx++) {
+            for (int cz = Math.min(p.getZ(), q.getZ()) >> 4; cz <= Math.max(p.getZ(), q.getZ()) >> 4; cz++) {
+                level.setChunkForced(cx, cz, true);
+            }
+        }
+    }
+
+    /** Whether every chunk under the box ticks entities now. */
+    public static boolean ticking(GameTestHelper helper, BlockPos a, BlockPos b) {
+        ServerLevel level = helper.getLevel();
+        BlockPos p = helper.absolutePos(a), q = helper.absolutePos(b);
+        int y = p.getY();
+        for (int cx = Math.min(p.getX(), q.getX()) >> 4; cx <= Math.max(p.getX(), q.getX()) >> 4; cx++) {
+            for (int cz = Math.min(p.getZ(), q.getZ()) >> 4; cz <= Math.max(p.getZ(), q.getZ()) >> 4; cz++) {
+                if (!level.isPositionEntityTicking(new BlockPos((cx << 4) + 8, y, (cz << 4) + 8))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Forces the box's chunks and runs {@code body} once they tick entities (at the earliest {@code minDelay} ticks
+     * from now). Call it from the test function itself: every check is put in the test's schedule now, since the
+     * schedule can't take new entries while it runs.
+     */
+    public static void whenLoaded(GameTestHelper helper, BlockPos a, BlockPos b, int minDelay, Runnable body) {
+        load(helper, a, b);
+        boolean[] ran = {false};
+        for (int d = Math.max(1, minDelay); d <= MAX_WAIT; d++) {
+            boolean last = d == MAX_WAIT;
+            helper.runAfterDelay(d, () -> {
+                if (!ran[0] && (last || ticking(helper, a, b))) {
+                    ran[0] = true;
+                    body.run();
+                }
+            });
+        }
+    }
+}
