@@ -166,9 +166,9 @@ public final class FaunaTests {
         helper.onEachTick(() -> crawled[0] |= f.life() == Chasmfiend.Life.CRAWL);
         helper.succeedWhen(() -> {
             double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
-            helper.assertTrue(crawled[0], "it never crawled (at z " + z + ", " + f.life() + ")");
+            helper.assertTrue(crawled[0], "it never crawled (at z " + z + ", " + f.life() + "; " + f.crawlDebug() + ")");
             helper.assertTrue(z > 15 && f.life() == Chasmfiend.Life.PROWL && f.onGround(),
-                    "past the rockfall and down: z " + z + ", " + f.life());
+                    "past the rockfall and down: z " + z + ", " + f.life() + "; " + f.crawlDebug());
         });
     }
 
@@ -208,7 +208,7 @@ public final class FaunaTests {
         helper.onEachTick(() -> crawled[0] |= f.life() == Chasmfiend.Life.CRAWL);
         helper.succeedWhen(() -> {
             double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
-            helper.assertFalse(crawled[0], "it crawled along the wall instead of climbing over a two-block bump");
+            helper.assertFalse(crawled[0], "it crawled along the wall instead of climbing over a two-block bump (z " + z + "; " + f.crawlDebug() + ")");
             helper.assertTrue(z > 15 && f.onGround(), "over the bump: z " + z + ", " + f.life());
         });
     }

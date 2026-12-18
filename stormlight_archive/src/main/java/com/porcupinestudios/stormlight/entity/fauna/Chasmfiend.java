@@ -1115,6 +1115,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
      * can't pass) and it has walked as far as the path goes, it crawls along the nearest chasm wall beside it toward its
      * goal, sideways like a crab, over whatever blocks the floor.
      */
+    /** For tests: what its path and crawl state are. */
+    public String crawlDebug() {
+        var path = navigation.getPath();
+        return "path " + (path == null ? "none" : (path.canReach() ? "reaches" : "short") + " end "
+                + path.getEndNode() + " done " + path.isDone()) + ", target " + navigation.getTargetPos()
+                + ", step " + maxUpStep() + ", cooldown " + crawlCooldown + ", busy " + busy + ", y " + getY();
+    }
+
     private void maybeCrawl() {
         var path = navigation.getPath();
         BlockPos goal = navigation.getTargetPos();

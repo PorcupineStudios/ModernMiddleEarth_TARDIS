@@ -73,6 +73,17 @@ public class LargeNavigation extends GroundPathNavigation {
         return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
+    /** The step height is set before a path is planned, so the first path already climbs what the mob can climb. */
+    @Nullable
+    @Override
+    protected Path createPath(java.util.Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy,
+            float followRange) {
+        if (!level.isClientSide) {
+            stepHeight(active());
+        }
+        return super.createPath(targets, regionOffset, offsetUpward, accuracy, followRange);
+    }
+
     @Override
     public void tick() {
         super.tick();
