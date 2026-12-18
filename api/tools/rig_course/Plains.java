@@ -485,7 +485,7 @@ public class Plains {
         shots.add(new Shot("Over the top, bending round the edge", "Front feet on top, back feet on the face: it curls over a little at a time", overTop(0.12), v(-4, 8, 18), true));
         shots.add(new Shot("Over the top, bending round the edge", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-4, 8, 18), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
-        shots.add(new Shot("Head first down a cliff", "To the edge of the long chasm", walkTo(70, 60, walk), v(16, 8, 8), false));
+        shots.add(new Shot("Head first down a cliff", "To the edge of the long chasm", walkTo(70, 60, walk), v(20, 10, 4), false));
         String down = "Nose down, belly on the rock, in under the overhang";
         shots.add(new Shot("Head first down a cliff", down, headFirstDown(0.15, 85, 14 + headReach(f)), CAMV != null ? CAMV : v(26, 3, 3), false, true));
         shots.add(new Shot("Head first down a cliff", "Levelling out on the chasm floor", levelOut(85), v(24, 4, 6), false, true));
@@ -520,7 +520,8 @@ public class Plains {
                     float partial = sub * 0.5f + 0.5f;
                     Vector3f at = v((float) (f.px + (f.x - f.px) * partial), (float) (f.py + (f.y - f.py) * partial) + 1.5f, (float) (f.pz + (f.z - f.pz) * partial));
                     Vector3f wantCam = new Vector3f(at).add(s.camOffset);
-                    if (cam == null) { cam = new Vector3f(wantCam); look = new Vector3f(at); }
+                    // a new title is a cut: the camera jumps there (eased from the last shot's spot, the creature walked into it)
+                    if (cam == null || !s.title.equals(lastTitle)) { cam = new Vector3f(wantCam); look = new Vector3f(at); lastTitle = s.title; }
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
@@ -643,6 +644,7 @@ public class Plains {
     static final boolean SNAPLOG = System.getenv("SNAPLOG") != null;
     static final boolean WALLLOG = System.getenv("WALLLOG") != null;
     static Vector3f lookAt;
+    static String lastTitle;
     static Vector3f look() { return lookAt; }
 
     static void renderFrame(BufferedImage img, Vector3f cam, Vector3f look, String title, String sub, Runnable draw) {
