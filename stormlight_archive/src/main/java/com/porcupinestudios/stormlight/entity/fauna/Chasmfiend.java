@@ -497,6 +497,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             return;
         }
+        if (life == Life.CRAWL && isAlive()) {
+            crawl();
+        }
         if (busy > 0) {
             busy--;
         }
@@ -853,7 +856,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 case WALK_IN -> walkIn();
                 case PUPA -> pupaTick();
                 case CLIMB_DOWN -> climbDown();
-                case CRAWL -> crawl();
+                case CRAWL -> { } // ticked every tick from the entity's tick (goals tick every other one)
                 default -> { }
             }
         }
@@ -1230,7 +1233,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             vy = over > clearance + 0.3 ? -speed * 0.6 : over < clearance ? speed * 0.5 : 0;
         }
         double press = wall > half + 0.3 ? 0.12 : 0;
-        setDeltaMovement(crawlAlong.x * along + climbDir.x * press, vy, crawlAlong.z * along + climbDir.z * press);
+        // moved here, not left to travel(): CI showed a crawler holding still at the rockfall's foot
+        setDeltaMovement(Vec3.ZERO);
+        move(net.minecraft.world.entity.MoverType.SELF,
+                new Vec3(crawlAlong.x * along + climbDir.x * press, vy, crawlAlong.z * along + climbDir.z * press));
         Vec3 g = Vec3.atBottomCenterOf(crawlGoal).subtract(position()).multiply(1, 0, 1);
         if (g.lengthSqr() < 16) {
             endCrawl();

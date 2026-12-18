@@ -196,9 +196,9 @@ public final class FaunaTests {
                 }
             }
         }
-        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(cx, 2, 3));
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(cx, 2, 8));
         f.setSize(0.5);
-        BlockPos baitAt = new BlockPos(cx, 2, 24);
+        BlockPos baitAt = new BlockPos(cx, 2, 18); // near, so it isn't drawn to a neighbouring test's items
         ItemEntity bait = new ItemEntity(helper.getLevel(), helper.absolutePos(baitAt).getX() + 0.5,
                 helper.absolutePos(baitAt).getY(), helper.absolutePos(baitAt).getZ() + 0.5, new ItemStack(Items.BEEF, 16));
         bait.setNeverPickUp();
