@@ -21,6 +21,36 @@ rig unit test stays in LOTR (`lotr/src/test/.../api/rig/RigTest`, the rig's pack
   (`data/stormlight_archive/rig/chull.json`, written by `stormlight_archive/tools/chull.py`).
 - Moving big creatures (pathfinding, crushing, the client steering along the path): `large-navigation.md`.
 
+## How the legs walk (remade 2026-12-18 on published methods)
+The old foot planner stepped whichever group lagged most, on the raw speed a tick. On the client a remote mob moves
+in uneven hops between the server's position updates, so feet stepped on that noise, in no set order, and landed
+anywhere ahead: big creatures looked wrong. It is now three published methods, written from their papers and talks
+(no code copied, so no licence terms; credited here and in the classes):
+- **Gait cycle**, David Rosen, "An Indie Approach to Procedural Animation" (GDC 2014,
+  https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach): one cycle (`RigState.phase`) driven by
+  the distance walked, not time, so feet never slide; each leg lifts once a cycle as the cycle passes its phase
+  (`legs[].phase`, default its group's turn: groups evenly spaced in number order) and stands for `gait.duty` of it.
+  The stride is `step_distance / duty` (a standing foot travels one step distance under the body), longer when fast so
+  a swing never takes under half `step_ticks`. Turning on the spot drives it by how fast the outer feet swing round.
+  Standing still, feet left out of place shuffle back a group at a time (the old planner, kept for that); a foot
+  knocked over 2.5 step distances out steps at once.
+- **Foot placement**, Marc Raibert, "Legged Robots That Balance" (MIT Press, 1986): a foot lands half a stance ahead of
+  its rest spot under the body as it will be (moving and turning), so each stance is centred on the rest spot. This
+  replaces `lead` for walking (braced legs still use it).
+- **Second-order dynamics**, t3ssel8r, "Giving Personality to Procedural Animations using Math" (2022,
+  https://www.youtube.com/watch?v=KPoeNZZ6H4s), `rig/SecondOrder`: the body's height, pitch and roll follow the feet
+  as a spring set by frequency (`body_frequency` Hz, default `body_spring` x 6), damping (`body_damping`, 0.75: a
+  heavy body dips a little past and settles) and response (`body_response`, 0). The body's speed and turn rate are
+  smoothed the same way before the gait reads them, which is what stops the client's hops reaching the feet.
+- A swinging foot lifts before it moves across and plants after (toes clear ledges), rises to a higher step in the
+  first half and keeps its height going down until the second half.
+- New gait fields (all optional): `duty` (0 = 1 - min(0.5, 1 / (groups x overlap)), the old timing), `body_frequency`,
+  `body_damping`, `body_response`; per leg `phase` (0..1). The mûmak walks at duty 0.7 (a lateral-sequence walk: its
+  groups already number the legs in that order), the stone giant and Goblin King at 0.6 (both feet down a moment).
+- Tests: `api/src/test/.../rig/GaitTest` (legs lift in phase order and a planted foot never moves; hopping motion gives
+  the same steps as smooth; the stance is centred on the rest spot; the spring overshoots only when under-damped). The
+  old planner fails the first three.
+
 ## How it fits
 - A rig file `data/<ns>/rig/<name>.json` (`RigDef`, reloads with /reload, synced to clients by `Rigs.Sync` on join and
   reload) names the NPC types that use it (`npc_types`). `LotrNpc.spawn` and `bodyFor` make those types a
@@ -129,5 +159,7 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
 - 2026-12-02: the Goblin King (Aaron's film references: huge, pale, a goitre, a crown of bone spikes, a horned
   skull staff), scale 1.1, about 4.7 blocks to the top of his head; sits on his throne (`seat`). Not yet seen in game
   when written: the screenshot script `devscripts/goblin_king.txt` shows him.
+- 2026-12-18: legs walk on a gait cycle with Raibert foot placement and a second-order body spring (above); LOTR's
+  rigged NPCs move with the large navigation and steering. Unit-tested; not yet seen in game.
 - Not yet: wall climbing for spiders (legs keep looking for ground below), FABRIK for 3+ bone legs, riding seats,
   players carried on solid parts, dragon flight, spawn lists for the new creatures.

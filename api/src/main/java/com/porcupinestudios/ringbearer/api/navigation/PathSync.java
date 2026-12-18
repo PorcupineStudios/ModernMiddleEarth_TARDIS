@@ -11,7 +11,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -36,8 +35,8 @@ public final class PathSync {
         List<Vec3> points = new ArrayList<>();
         if (path != null) {
             for (int i = path.getNextNodeIndex(); i < path.getNodeCount() && points.size() < MAX_POINTS; i++) {
-                Node n = path.getNode(i);
-                points.add(new Vec3(n.x + 0.5, n.y, n.z + 0.5));
+                // where the body's middle walks to at that node (a wide mob's isn't the node's block centre)
+                points.add(path.getEntityPosAtNode(mob, i));
             }
         }
         PacketDistributor.sendToPlayersTrackingEntity(mob, new PathPayload(mob.getId(), points, turn));

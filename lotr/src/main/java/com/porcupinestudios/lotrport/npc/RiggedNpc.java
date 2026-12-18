@@ -1,5 +1,9 @@
 package com.porcupinestudios.lotrport.npc;
 
+import com.porcupinestudios.ringbearer.api.navigation.LargeNavigation;
+import com.porcupinestudios.ringbearer.api.navigation.SizeProfile;
+import com.porcupinestudios.ringbearer.api.navigation.Steering;
+import com.porcupinestudios.ringbearer.api.navigation.SteeringMoveControl;
 import com.porcupinestudios.ringbearer.api.rig.RigDef;
 import com.porcupinestudios.ringbearer.api.rig.RigDriver;
 import com.porcupinestudios.ringbearer.api.rig.RigHost;
@@ -9,9 +13,11 @@ import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
 import com.porcupinestudios.ringbearer.api.rig.RigState;
 import com.porcupinestudios.ringbearer.api.rig.Rigs;
 import javax.annotation.Nullable;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -24,7 +30,7 @@ import net.neoforged.neoforge.entity.PartEntity;
  * by a rig file become this entity ({@link LotrNpc#entityTypeFor}). The rig itself is the shared API's
  * ({@code ringbearer_api} {@link RigDriver}, since 2026-12-05); this class keeps LOTR's names for it.
  */
-public class RiggedNpc extends LotrNpc implements RigHost {
+public class RiggedNpc extends LotrNpc implements RigHost, SizeProfile.Named {
     public static final int MAX_PARTS = RigDriver.MAX_PARTS;
     public static final float CROUCH = RigDriver.CROUCH;
     public static final String ACTION = RigDriver.ACTION;
@@ -41,6 +47,35 @@ public class RiggedNpc extends LotrNpc implements RigHost {
         super(type, level);
         rig = new RigDriver(this);
         setId(ENTITY_COUNTER.getAndAdd(MAX_PARTS + 1) + 1);
+        moveControl = new SteeringMoveControl(this);
+    }
+
+    // ---- moving a big body: the API's large navigation (api/docs/large-navigation.md), its profile named after the
+    // NPC type (data/lotr_port/ringbearer/navigation/<type>.json), since every rigged NPC is one entity type
+
+    @Override
+    public ResourceLocation navigationProfile() {
+        return typeId();
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new LargeNavigation(this, level);
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (!level().isClientSide || !Steering.lerpTo(this, x, y, z, yRot)) {
+            super.lerpTo(x, y, z, yRot, xRot, steps);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        if (level().isClientSide) {
+            Steering.step(this);
+        }
+        super.aiStep();
     }
 
     // ---- RigHost

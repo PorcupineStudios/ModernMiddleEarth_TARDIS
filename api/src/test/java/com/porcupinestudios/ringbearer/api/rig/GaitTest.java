@@ -1,0 +1,202 @@
+package com.porcupinestudios.ringbearer.api.rig;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.joml.Matrix4d;
+import org.joml.Vector3d;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The gait cycle (Rosen), foot placement (Raibert) and second-order body spring (t3ssel8r) in {@link RigState}: pure
+ * maths, no game. Built on a four-legged test body with four groups (a lateral-sequence walk, like the mûmak).
+ */
+class GaitTest {
+    static final RigState.Ground FLAT = (x, z, top, bottom) -> 0 <= top && 0 >= bottom ? 0 : Double.NaN;
+
+    /** Four legs, hips at y 12, a 6 px thigh and a 6 px shin straight down; groups LH 0, LF 1, RH 2, RF 3. */
+    static RigDef quadruped(float duty) {
+        Map<String, RigDef.Bone> bones = new LinkedHashMap<>();
+        List<RigDef.Leg> legs = new ArrayList<>();
+        bones.put("body", new RigDef.Bone(Optional.empty(), List.of(0f, 12f, 0f), List.of(0f, 0f, 0f), List.of()));
+        String[] names = { "lf", "rf", "lh", "rh" };
+        int[] group = { 1, 3, 0, 2 };
+        for (int i = 0; i < 4; i++) {
+            float x = i % 2 == 0 ? 5 : -5;
+            float z = i < 2 ? -10 : 10;
+            bones.put(names[i], new RigDef.Bone(Optional.of("body"), List.of(x, 12f, z), List.of(0f, 0f, 0f), List.of()));
+            bones.put(names[i] + "_lo", new RigDef.Bone(Optional.of(names[i]), List.of(x, 18f, z), List.of(0f, 0f, 0f),
+                    List.of()));
+            legs.add(new RigDef.Leg(names[i], names[i] + "_lo", List.of(x, 24f, z), group[i],
+                    Optional.of(List.of(0f, 0f, -1f)), 1f, false, Optional.empty()));
+        }
+        RigDef.Gait d = RigDef.Gait.DEFAULT;
+        RigDef.Gait gait = new RigDef.Gait(0.5f, 8, 0.15f, d.lead(), d.reachUp(), d.reachDown(), d.maxTilt(),
+                d.bodySpring(), 0, 0, 1, 0, 0.3f, 0, 0, new RigDef.Motion(duty, 0, 0.75f, 0));
+        return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("body"), Optional.empty(),
+                legs, gait, List.of(), List.of(), List.of(), Optional.empty(), Optional.empty(), Map.of(),
+                Optional.empty());
+    }
+
+    @Test
+    void groupsGetEvenPhasesAndDuty() {
+        RigSkeleton sk = new RigSkeleton(quadruped(0.7f));
+        assertEquals(4, sk.groupCount);
+        assertEquals(0.7f, sk.duty, 1e-6);
+        // LF group 1 -> 0.25, RF 3 -> 0.75, LH 0 -> 0, RH 2 -> 0.5
+        assertEquals(0.25f, sk.legs[0].phase(), 1e-6);
+        assertEquals(0.75f, sk.legs[1].phase(), 1e-6);
+        assertEquals(0f, sk.legs[2].phase(), 1e-6);
+        assertEquals(0.5f, sk.legs[3].phase(), 1e-6);
+        // no duty given: from the groups and overlap (four groups, overlap 1: a quarter of the cycle each)
+        assertEquals(0.75f, new RigSkeleton(quadruped(0)).duty, 1e-6);
+    }
+
+    /** Walks 400 ticks with the given speed per tick; returns the order legs lifted in and their landing counts. */
+    private static List<Integer> walk(RigState state, java.util.function.IntToDoubleFunction speed, int[] lands,
+            List<double[]> planted) {
+        RigState.Body body = new RigState.Body();
+        body.walk = 1;
+        List<Integer> lifts = new ArrayList<>();
+        boolean[] was = new boolean[state.legs.length];
+        double[][] last = new double[state.legs.length][];
+        for (int t = 0; t < 400; t++) {
+            body.vz = speed.applyAsDouble(t);
+            body.z += body.vz;
+            body.age = t;
+            state.tick(body, FLAT, (leg, x, y, z) -> lands[leg]++);
+            for (int i = 0; i < state.legs.length; i++) {
+                RigState.LegState l = state.legs[i];
+                if (l.stepping && !was[i]) {
+                    lifts.add(i);
+                }
+                if (!l.stepping && was[i] == false && last[i] != null && planted != null) {
+                    planted.add(new double[] { l.foot.x - last[i][0], l.foot.z - last[i][1] });
+                }
+                was[i] = l.stepping;
+                last[i] = l.stepping ? null : new double[] { l.foot.x, l.foot.z };
+            }
+        }
+        return lifts;
+    }
+
+    @Test
+    void legsLiftInTheirPhaseOrderAndFeetNeverSlide() {
+        RigState state = new RigState(new RigSkeleton(quadruped(0.7f)));
+        int[] lands = new int[4];
+        List<double[]> slides = new ArrayList<>();
+        List<Integer> lifts = walk(state, t -> 0.08, lands, slides);
+        // lateral sequence: LH (2), LF (0), RH (3), RF (1), over and over
+        int[] order = { 2, 0, 3, 1 };
+        List<Integer> steady = lifts.subList(8, lifts.size());
+        int start = -1;
+        for (int k = 0; k < 4; k++) {
+            if (order[k] == steady.get(0)) {
+                start = k;
+            }
+        }
+        for (int k = 0; k < steady.size(); k++) {
+            assertEquals(order[(start + k) % 4], steady.get(k), "lift " + k + " in order: " + steady);
+        }
+        for (double[] d : slides) {
+            assertEquals(0, Math.hypot(d[0], d[1]), 1e-9, "a planted foot stays put");
+        }
+        int min = Integer.MAX_VALUE;
+        int max = 0;
+        for (int n : lands) {
+            min = Math.min(min, n);
+            max = Math.max(max, n);
+        }
+        assertTrue(min > 5 && max - min <= 1, "every leg steps as often: " + java.util.Arrays.toString(lands));
+    }
+
+    /**
+     * The client sees a remote mob move in hops (the server's position every few ticks, eased over three), so its speed
+     * a tick jumps about. Stepping must not follow that noise: the same distance gives the same steps, in order.
+     */
+    @Test
+    void unevenClientMotionStepsLikeEvenMotion() {
+        int[] even = new int[4];
+        walk(new RigState(new RigSkeleton(quadruped(0.7f))), t -> 0.08, even, null);
+        int[] hops = new int[4];
+        // 0.32 blocks every four ticks, eased over three of them, nothing on the fourth
+        List<Integer> lifts = walk(new RigState(new RigSkeleton(quadruped(0.7f))),
+                t -> t % 4 == 3 ? 0 : 0.32 / 3, hops, null);
+        int a = java.util.Arrays.stream(even).sum();
+        int b = java.util.Arrays.stream(hops).sum();
+        assertTrue(Math.abs(a - b) <= 4, "as many steps: even " + a + ", hopping " + b);
+        int[] order = { 2, 0, 3, 1 };
+        List<Integer> steady = lifts.subList(8, lifts.size());
+        int start = java.util.Arrays.stream(new int[] { 0, 1, 2, 3 }).filter(k -> order[k] == steady.get(0)).findFirst()
+                .getAsInt();
+        for (int k = 0; k < steady.size(); k++) {
+            assertEquals(order[(start + k) % 4], steady.get(k), "still in order: " + steady);
+        }
+    }
+
+    /** Raibert: at a steady walk the foot lands as far ahead of its rest spot as it lifts behind it. */
+    @Test
+    void stanceIsCentredOnTheRestSpot() {
+        RigSkeleton sk = new RigSkeleton(quadruped(0.7f));
+        RigState state = new RigState(sk);
+        RigState.Body body = new RigState.Body();
+        body.walk = 1;
+        boolean[] was = new boolean[4];
+        double landSum = 0;
+        double liftSum = 0;
+        int landN = 0;
+        int liftN = 0;
+        for (int t = 0; t < 400; t++) {
+            body.vz = 0.08;
+            body.z += body.vz;
+            state.tick(body, FLAT, null);
+            Matrix4d world = RigState.toWorld(body);
+            for (int i = 0; i < 4; i++) {
+                RigState.LegState l = state.legs[i];
+                if (t > 100 && l.stepping != was[i]) {
+                    Vector3d home = world.transformPosition(new Vector3d(sk.legs[i].home().x, 0, sk.legs[i].home().z));
+                    double ahead = l.foot.z - home.z;
+                    if (l.stepping) { // just lifted (the foot moved one tick of its swing)
+                        liftSum += ahead;
+                        liftN++;
+                    } else {
+                        landSum += ahead;
+                        landN++;
+                    }
+                }
+                was[i] = l.stepping;
+            }
+        }
+        double land = landSum / landN;
+        double lift = liftSum / liftN;
+        assertTrue(land > 0.05 && lift < -0.05, "lands ahead (" + land + "), lifts behind (" + lift + ")");
+        assertEquals(land, -lift, 0.4 * land, "about as far each way");
+    }
+
+    @Test
+    void secondOrderSettlesOvershootsByDamping() {
+        SecondOrder bouncy = new SecondOrder(2, 0.4f, 0);
+        SecondOrder firm = new SecondOrder(2, 1, 0);
+        float peakB = 0;
+        float peakF = 0;
+        for (int t = 0; t < 200; t++) {
+            peakB = Math.max(peakB, bouncy.tick(t == 0 ? 0 : 1));
+            peakF = Math.max(peakF, firm.tick(t == 0 ? 0 : 1));
+        }
+        assertTrue(peakB > 1.05f, "under-damped overshoots: " + peakB);
+        assertTrue(peakF <= 1.0001f, "critically damped doesn't: " + peakF);
+        assertEquals(1, bouncy.value(), 1e-3);
+        assertEquals(1, firm.value(), 1e-3);
+        // a huge step stays stable
+        SecondOrder fast = new SecondOrder(30, 0.2f, 2);
+        fast.reset(0);
+        for (int t = 0; t < 50; t++) {
+            assertTrue(Float.isFinite(fast.update(1, 0.5f)));
+        }
+    }
+}

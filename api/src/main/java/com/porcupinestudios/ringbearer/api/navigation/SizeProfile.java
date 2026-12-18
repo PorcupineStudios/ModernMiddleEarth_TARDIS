@@ -41,16 +41,32 @@ public record SizeProfile(float minHeight, float step, Optional<String> crush, f
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(LOADER));
     }
 
-    /** The profile for a mob's type (server), or null; whether it applies now: {@link #applies}. */
+    /**
+     * A mob whose profile isn't named after its entity type: one entity type that is many creatures (LOTR's rigged NPCs
+     * are all {@code lotr_port:rigged_npc}; the mûmak's profile is {@code lotr_port:mumak}, its NPC type).
+     */
+    public interface Named {
+        @Nullable
+        ResourceLocation navigationProfile();
+    }
+
+    /** The profile for a mob (its {@link Named} id, else its type's; server), or null; whether it applies: {@link #applies}. */
     @Nullable
     public static SizeProfile of(Mob mob) {
+        if (mob instanceof Named n) {
+            ResourceLocation own = n.navigationProfile();
+            SizeProfile p = own == null ? null : LOADER.entries().get(own);
+            if (p != null) {
+                return p;
+            }
+        }
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         return LOADER.entries().get(id);
     }
 
-    /** Whether the mob is big enough now. */
+    /** Whether the mob is big enough now (its real height, so a rig's or a scale state's size counts). */
     public boolean applies(Mob mob) {
-        return mob.getType().getDimensions().height() * mob.getScale() > minHeight;
+        return mob.getBbHeight() > minHeight;
     }
 
     @Nullable

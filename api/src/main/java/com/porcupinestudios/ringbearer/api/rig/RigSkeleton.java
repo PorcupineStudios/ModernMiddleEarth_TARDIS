@@ -67,9 +67,15 @@ public final class RigSkeleton {
     public final float reach;
 
     /** A compiled leg; rest points in rig space. {@code home} is where the foot plants at rest (on the ground). */
+    /** How many leg groups take turns, and the share of the gait cycle each foot stands ({@code RigDef.Motion}). */
+    public final int groupCount;
+    public final float duty;
+    /** The farthest rest foot from the middle across the ground, blocks at scale 1 (how fast feet swing in a turn). */
+    public final float legReach;
+
     public record Leg(int upper, int lower, Vector3f hip, Vector3f knee, Vector3f foot, Vector3f footLocal, float l1,
             float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home,
-            boolean brace) {}
+            boolean brace, float phase) {}
 
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
@@ -114,6 +120,7 @@ public final class RigSkeleton {
         look = def.look().map(this::bone).orElse(-1);
 
         List<Leg> legList = new ArrayList<>();
+        List<Float> phaseList = new ArrayList<>();
         float reachMax = 0;
         for (RigDef.Leg l : def.legs()) {
             int u = bone(l.upper());
@@ -142,9 +149,35 @@ public final class RigSkeleton {
             Vector3f home = new Vector3f(hip.x + (foot.x - hip.x) * l.spread(), 0,
                     hip.z + (foot.z - hip.z) * l.spread());
             legList.add(new Leg(u, lo, hip, knee, foot, footLocal, hip.distance(knee), knee.distance(foot), pole, ur,
-                    lr, l.group(), home, l.brace()));
+                    lr, l.group(), home, l.brace(), 0));
+            phaseList.add(l.phase().orElse(Float.NaN));
             reachMax = Math.max(reachMax, Math.max(foot.length(), home.length()));
         }
+        // the gait cycle: each leg lifts at its phase; unset, its group's turn, groups evenly spaced in number order
+        java.util.TreeSet<Integer> groups = new java.util.TreeSet<>();
+        for (Leg l : legList) {
+            groups.add(l.group());
+        }
+        List<Integer> groupOrder = new ArrayList<>(groups);
+        for (int i = 0; i < legList.size(); i++) {
+            Leg l = legList.get(i);
+            float ph = phaseList.get(i);
+            if (Float.isNaN(ph)) {
+                ph = groupOrder.indexOf(l.group()) / (float) Math.max(1, groupOrder.size());
+            }
+            ph -= (float) Math.floor(ph);
+            legList.set(i, new Leg(l.upper(), l.lower(), l.hip(), l.knee(), l.foot(), l.footLocal(), l.l1(), l.l2(),
+                    l.pole(), l.upperRest(), l.lowerRest(), l.group(), l.home(), l.brace(), ph));
+        }
+        groupCount = Math.max(1, groupOrder.size());
+        float far = 0;
+        for (Leg l : legList) {
+            far = Math.max(far, (float) Math.hypot(l.home().x, l.home().z));
+        }
+        legReach = far;
+        RigDef.Gait gait = def.gait();
+        duty = gait.motion().duty() > 0 ? Math.min(0.95f, gait.motion().duty())
+                : 1 - Math.min(0.5f, 1 / (groupCount * Math.max(0.1f, gait.overlap())));
         legs = legList.toArray(new Leg[0]);
 
         List<Sway> swayList = new ArrayList<>();

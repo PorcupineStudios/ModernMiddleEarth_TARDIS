@@ -11,3 +11,6 @@ First release (0.1.0) in development. Nothing has been released yet.
   providers and worlds.
 - Graphics quality presets: a screen on the first launch (Potato to Ultra, and Recommended from the computer's
   hardware) that sets every mod in the pack to match; Options > Quality Presets to choose again.
+- Big creatures walk on a gait cycle (legs lift in a set order, feet never slide, each stance centred under the body)
+  with a springy body, and steer smoothly along their paths, turning at their own pace; wide creatures' paths start
+  and end under their body and they recover when stuck.
