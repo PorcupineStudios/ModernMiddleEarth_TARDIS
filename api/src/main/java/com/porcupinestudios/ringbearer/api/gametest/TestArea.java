@@ -96,6 +96,15 @@ public final class TestArea {
         return MIN_WAIT;
     }
 
+    private static String path(Mob m) {
+        var path = m.getNavigation().getPath();
+        if (path == null || m.getNavigation().isDone()) {
+            return "none";
+        }
+        return "to " + m.getNavigation().getTargetPos() + " node " + path.getNextNodeIndex() + "/" + path.getNodeCount()
+                + " next " + (path.isDone() ? "-" : path.getNextNodePos()) + " reaches " + path.canReach();
+    }
+
     /** What a mob is doing, for a failure message: where, whether it ticks, its running goals and target. */
     public static String describe(Mob m) {
         ServerLevel level = (ServerLevel) m.level();
@@ -105,6 +114,9 @@ public final class TestArea {
                 + " goals " + m.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning)
                         .map(g -> g.getGoal().getClass().getSimpleName()).toList()
                 + " target " + (t == null ? "none" : t.getType().getDescriptionId() + "@" + t.blockPosition())
-                + " path " + (m.getNavigation().isDone() ? "none" : String.valueOf(m.getNavigation().getTargetPos()));
+                + " path " + path(m) + " motion " + m.getDeltaMovement() + " onGround " + m.onGround() + " speed "
+                + m.getSpeed() + " wants " + (m.getMoveControl().hasWanted() ? m.getMoveControl().getWantedX() + ","
+                        + m.getMoveControl().getWantedZ() : "nothing")
+                + (m.isPassenger() ? " riding " + m.getVehicle() : "") + (m.isLeashed() ? " leashed" : "");
     }
 }
