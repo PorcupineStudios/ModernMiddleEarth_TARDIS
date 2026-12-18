@@ -1470,7 +1470,24 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 + (climbDir == null ? "?" : rig.wallDistance(getX(), getY() + 1, getZ(), climbDir.x, climbDir.z, 30))
                 + ", jaws at 0/45/85 " + java.util.Arrays.toString(rig.jawsAt(0)) + java.util.Arrays.toString(rig.jawsAt(45))
                 + java.util.Arrays.toString(rig.jawsAt(85)) + ", blocked " + verticalCollision + "/" + horizontalCollision
-                + ", motion " + getDeltaMovement() + ", ability " + ability();
+                + ", motion " + getDeltaMovement() + ", box " + getBoundingBox() + ", over it " + overhead()
+                + ", ability " + ability();
+    }
+
+    /** What is just over its box (blocks with a shape, entities it collides with), for tests' failure messages. */
+    private String overhead() {
+        var up = getBoundingBox().expandTowards(0, 0.2, 0);
+        StringBuilder sb = new StringBuilder();
+        BlockPos.betweenClosedStream(up).forEach(p -> {
+            var st = level().getBlockState(p);
+            if (!st.getCollisionShape(level(), p).isEmpty() && sb.length() < 300) {
+                sb.append(st.getBlock()).append('@').append(p.subtract(blockPosition())).append(' ');
+            }
+        });
+        for (var e : level().getEntities(this, up, this::canCollideWith)) {
+            sb.append(e.getType().toShortString()).append(' ');
+        }
+        return sb.length() == 0 ? "nothing" : sb.toString();
     }
 
     public String crawlDebug() {
