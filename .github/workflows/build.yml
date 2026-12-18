@@ -32,6 +32,10 @@ on:
         description: Only these test steps, space-separated (e.g. lotr.2 middle-earth-world.2); empty for all
         type: string
         default: ''
+      game_jvm:
+        description: More JVM options for the game (e.g. -Dringbearer.gametest.keepMockPlayers=true)
+        type: string
+        default: ''
 
 # a newer push to the same branch cancels the older run, except on main (its runs make the rolling test build)
 concurrency:
@@ -130,6 +134,7 @@ jobs:
         env:
           CI_SEED: ${{ inputs.seed }}
           CI_HEAP_WATCH: ${{ inputs.heap_watch && '1' || '' }}
+          CI_GAME_JVM: ${{ inputs.game_jvm }}
         run: ./ci.sh ${{ matrix.step }}
       - name: LOTR export from its private repo (plant census only)
         # The export is LOTR's data, so it lives in the private PorcupineStudios/LOTR_export (secret LOTR_EXPORT_TOKEN).

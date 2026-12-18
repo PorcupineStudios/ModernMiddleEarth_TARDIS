@@ -29,8 +29,8 @@ CI_SEED=${CI_SEED:--7069649666042699937}
 
 # JVM options for every game run: stop at once on running out of memory (the server otherwise thrashes for up to 25
 # minutes first), and log the heap after each collection (a file per JVM: Gradle's own JVMs pick these up too).
-game_jvm() { # step
-  echo "-XX:+ExitOnOutOfMemoryError -Xlog:gc:file=$PWD/build/ci/$1-gc-%p.log:uptime"
+game_jvm() { # step (CI_GAME_JVM: more options for the game, e.g. a -D switch, from the Run workflow form)
+  echo "-XX:+ExitOnOutOfMemoryError -Xlog:gc:file=$PWD/build/ci/$1-gc-%p.log:uptime ${CI_GAME_JVM:-}"
 }
 
 # Changed file names in, steps out. lotr also runs harness, whose GameTests load it (-PwithLotr).

@@ -33,7 +33,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <li>Mock players (only GameTest players sit on an in-memory {@link EmbeddedChannel}) leave the player list once
  * every test that was running when they joined has finished. Real players are never touched.
  * </ul>
- * Does nothing outside a GameTest run, and nothing if it can't see the running tests.
+ * Does nothing outside a GameTest run, and nothing if it can't see the running tests. With
+ * {@code -Dringbearer.gametest.keepMockPlayers=true} mock players stay, as in vanilla (to compare runs).
  */
 public final class TestCleanup {
     private static final List<Pending> PENDING = new CopyOnWriteArrayList<>();
@@ -47,6 +48,10 @@ public final class TestCleanup {
     private record Pending(List<GameTestInfo> tests, Runnable then) {}
 
     public static void register(IEventBus gameBus) {
+        gameBus.addListener((ServerTickEvent.Post e) -> sweep());
+        if (Boolean.getBoolean("ringbearer.gametest.keepMockPlayers")) {
+            return;
+        }
         gameBus.addListener(EventPriority.LOWEST, (EntityJoinLevelEvent e) -> {
             if (!e.getLevel().isClientSide() && e.getEntity() instanceof ServerPlayer p && mock(p)
                     && MOCKS.putIfAbsent(p, Boolean.TRUE) == null) {
@@ -59,7 +64,6 @@ public final class TestCleanup {
                 });
             }
         });
-        gameBus.addListener((ServerTickEvent.Post e) -> sweep());
     }
 
     /**
