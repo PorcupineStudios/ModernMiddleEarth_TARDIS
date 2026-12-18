@@ -343,11 +343,13 @@ public class Plains {
         skin = ImageIO.read(new File(skinPath));
         collectFaces();
         // the near wall of each chasm left out of the chasm shots: the north wall of the long chasm, the west wall of the side one
-        cut = (x, y, z) -> y > 16 && ((z < 66 && z >= 54 && x >= 45) || (x < 35 && x >= 20 && z < 66));
+        boolean curve = "curve".equals(System.getenv("ROUTE")); // a bending chasm (patch at 11160, 11120), seen from above
+        cut = curve ? (x, y, z) -> y > CURVE_CUT : (x, y, z) -> y > 16 && ((z < 66 && z >= 54 && x >= 45) || (x < 35 && x >= 20 && z < 66));
         collectCut();
         Files.createDirectories(Path.of(out));
         Fiend f = new Fiend(sk, 0.8f);
-        f.x = 122; f.z = 70; f.yaw = 90; f.y = f.groundUnder();
+        if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else { f.x = 122; f.z = 70; f.yaw = 90; }
+        f.y = f.groundUnder();
         f.begin(); f.end(); f.begin(); f.end();
         float walk = 0.2f;
         List<Shot> shots = new ArrayList<>();
@@ -363,6 +365,13 @@ public class Plains {
         shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-12, 10, -12), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
 
+        if (curve) {
+            shots.clear();
+            String what = System.getenv().getOrDefault("CURVE_TITLE", "Round a bend in a narrow chasm");
+            String sub = System.getenv().getOrDefault("CURVE_SUB", "The body follows the path its head took");
+            double[][] way = {{45, 36}, {57, 46}, {71, 54}, {80, 62}, {92, 70}, {98, 80}, {98, 92}, {96, 108}, {92, 126}, {88, 140}};
+            for (double[] w : way) shots.add(new Shot(what, sub, walkTo(w[0], w[1], walk), CAMV != null ? CAMV : v(0, 38, -3), true));
+        }
         Vector3f cam = null, look = null;
         int frame = 0;
         BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
@@ -383,7 +392,7 @@ public class Plains {
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
-                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (cutaway ? "   (near wall cut away)" : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
+                    renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
                     ImageIO.write(img, "png", new File(out, String.format("f%05d.png", frame++)));
                 }
                 if (done) break;
@@ -391,6 +400,7 @@ public class Plains {
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
         if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); return; }
+        if (curve) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
         float[] sizes = {0.5f, 1.0f, 1.5f, 2.4f};
         String[] names = {"young 0.5x", "grown 1.0x", "elder 1.5x", "ancient 2.4x"};
@@ -419,6 +429,7 @@ public class Plains {
         System.out.println("frames " + frame);
     }
     static final boolean METRICS = System.getenv("METRICS") != null;
+    static final int CURVE_CUT = Integer.parseInt(System.getenv().getOrDefault("CURVE_CUT", "21"));
     static final Vector3f CAMV = System.getenv("CAMV") == null ? null : parseV(System.getenv("CAMV"));
     static Vector3f parseV(String s) { String[] a = s.split(","); return new Vector3f(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2])); }
     static final int FROM = Integer.parseInt(System.getenv().getOrDefault("FROM", "0")), UPTO = Integer.parseInt(System.getenv().getOrDefault("UPTO", "999999"));
@@ -447,6 +458,7 @@ public class Plains {
                 if (fj > 0.6 * b.scale) { c[1]++; if (c[1] < 4) System.out.printf("  foot jump %s leg %d %.2f braced %b stepping %b%n", title, i, fj, f.state.legs[i].braced, f.state.legs[i].stepping); }
             }
         }
+        if (System.getenv("YAWLOG") != null && partial == 1f) { float sum = 0; for (float y : f.state.chainYaw[0]) sum += y; System.out.printf("  tailyaw %.1f %.1f %.2f%n", b.x, b.z, sum); }
         if (TRACE >= 0 && title.startsWith(TRACE_SHOT)) { Vector3d ft = foot[TRACE]; float tt = 0, dd = 0; try { var fl = RigState.LegState.class.getDeclaredField("t"); fl.setAccessible(true); tt = fl.getFloat(f.state.legs[TRACE]); var fd = RigState.LegState.class.getDeclaredField("dt"); fd.setAccessible(true); dd = fd.getFloat(f.state.legs[TRACE]); } catch (Exception e) {} System.out.printf("  trace t %.2f dt %.2f %.2f %.2f %.2f braced %b stepping %b body %.2f %.2f %.2f%n", tt, dd, ft.x, ft.y, ft.z, f.state.legs[TRACE].braced, f.state.legs[TRACE].stepping, b.x, b.y, b.z); }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);
@@ -454,7 +466,7 @@ public class Plains {
             for (String nm : new String[] {"head", "mandible_left", "mandible_right", "brow"}) {
                 Vector3f p = f.pose.point(f.sk.bone(nm), new Vector3f()); Vector3d q = w.transformPosition(new Vector3d(p.x, p.y, p.z));
                 boolean in = solid((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z)); headIn |= in;
-                if (in && SNAPLOG) System.out.printf("  in rock %s %s y %.1f pitch %.0f clear %.2f off %.2f x %.2f q %.2f %.2f %.2f%n", title, nm, b.y, Math.toDegrees(b.tiltPitch), f.state.chainClear[1][0], f.state.standoff, f.x, q.x, q.y, q.z);
+                if (in && SNAPLOG) System.out.printf("  in rock %s %s y %.1f pitch %.0f clear %.2f aside %.2f lag %.2f off %.2f x %.2f q %.2f %.2f %.2f%n", title, nm, b.y, Math.toDegrees(b.tiltPitch), f.state.chainClear[1][0], f.state.chainClearYaw[1][0], f.state.chainYaw[1][0], f.state.standoff, f.x, q.x, q.y, q.z);
             }
             for (String nm : new String[] {"abdomen3", "abdomen4", "abdomen5", "telson", "uropod_left", "uropod_right"}) {
                 Vector3f p = f.pose.point(f.sk.bone(nm), new Vector3f()); Vector3d q = w.transformPosition(new Vector3d(p.x, p.y, p.z));

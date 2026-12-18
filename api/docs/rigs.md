@@ -208,3 +208,13 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   - `Plains.java METRICS=1` counts frames with the head or tail inside a block: the head-first climb went from 340
     and 212 to 0 and about 85 (the tail lying on the chasm floor behind it, and through the far wall of a chasm
     narrower than the creature is long).
+- Bodies that bend round a chasm's curves (2026-12-18, nor: "curves its whole body to fit around curves in the
+  chasm"): chain `follow` (0 to 1) lays the chain along the path its root took, follow the leader: each joint keeps
+  its length from the one before, pulled toward where it was last tick (the distance constraint of FABRIK's
+  backward pass, the same idea as Rain World's chained body chunks and the usual snake and centipede rigs), level in
+  the body's frame, at most 0.7 rad a joint; that share replaces the chain's lag (`RigState.follow`). It lets go as
+  the body tilts to climb. Legs whose bone hangs from a following chain plant their rest spot turned with their
+  segment (`RigState.bend`), so the chasmfiend's back four leg pairs walk round the bend with its midbody. A neck
+  with `drag` below 0 leads into a turn. The old lag swung the tail outward on a turn (-0.37 rad at the bend); now it
+  curves inward along the path (+0.32), and the tail no longer touches the bend's walls (11 frames to 0).
+  `Plains.java ROUTE=curve` films it in a bending chasm (patch `plains/Carve` at 11160, 11120, 140 x 180).

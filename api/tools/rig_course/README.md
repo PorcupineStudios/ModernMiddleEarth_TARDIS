@@ -31,3 +31,5 @@ against small stand-ins in `plains/stub/` for the Minecraft classes it uses (`Mt
 `METRICS=1` prints, per shot, knee and foot jumps and snaps (changes of speed between drawn frames, in the body's frame)
 instead of drawing; `SNAPLOG=1` lists each snap; `TRACE=<leg>` with `TRACE_SHOT=<title start>` prints one foot's path;
 `FROM`/`UPTO` draw only those frames; METRICS also counts frames with the head or tail inside a block; `CAMV=x,y,z` moves the climbing shot's camera.
+`ROUTE=curve` walks a bending chasm instead, seen from above (`Carve <map> 11160 11120 140 180 76 64 curve.bin`;
+`CURVE_CUT` is the height the rock above is cut at, `CURVE_TITLE`/`CURVE_SUB` the captions).

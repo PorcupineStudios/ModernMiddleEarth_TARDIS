@@ -214,7 +214,9 @@ public final class RigState {
         boolean[] onWall = new boolean[legs.length];
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
-            Vector3d home = ahead.transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
+            // on a body that bends (a following chain carries the leg), the rest spot turns with its segment
+            Vector3d rest = bend(i).transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
+            Vector3d home = ahead.transformPosition(rest);
             double top = body.y + (leg.hip().y + g.reachUp()) * s;
             double bottom = body.y - g.reachDown() * s;
             double h = ground.height(home.x, home.z, top, bottom); // falling too: feet reach for the ground below
@@ -324,6 +326,7 @@ public final class RigState {
             standOff(body, ground, g);
             keepClear(body, ground);
             chains(body);
+            follow(body);
             return;
         }
 
@@ -381,6 +384,7 @@ public final class RigState {
         standOff(body, ground, g);
         keepClear(body, ground);
         chains(body);
+        follow(body);
     }
 
     /**
@@ -864,6 +868,142 @@ public final class RigState {
             }
         }
         return sum;
+    }
+
+    /** Per following chain: its joints and tip where they lay last tick, world blocks (null until placed). */
+    private Vector3d[][] trail;
+
+    /**
+     * Chains with {@code follow} lie along the path their root took, like a centipede's or a snake's body: each joint
+     * keeps its distance from the one before it, pulled toward it from where it was (follow the leader, the distance
+     * constraint of FABRIK's backward pass and of Rain World's body chunks), level in the body's frame. The yaw that
+     * puts each segment there replaces that share of the chain's lag, at most 0.7 radians a joint. A long body then
+     * curves through a bending chasm instead of swinging its tail across it.
+     */
+    private void follow(Body body) {
+        if (trail == null) {
+            trail = new Vector3d[skeleton.chains.length][];
+        }
+        Matrix4d frame = null;
+        Matrix4d inv = null;
+        // on a wall the path it took is up the rock, not round a bend: it lets go as it tilts to climb
+        float climbTilt = skeleton.def.gait().climbTilt();
+        float tilt = (float) Math.toDegrees(Math.max(body.tiltPitch, Math.abs(body.tiltRoll)));
+        float level = climbTilt > 0 ? 1 - Math.min(1, tilt / climbTilt) : 1;
+        for (int c = 0; c < skeleton.chains.length; c++) {
+            RigSkeleton.Chain ch = skeleton.chains[c];
+            float share = ch.follow() * level;
+            if (share <= 0) {
+                trail[c] = null;
+                continue;
+            }
+            if (frame == null) {
+                frame = bodyFrame(body);
+                inv = new Matrix4d(frame).invert();
+            }
+            Vector3f[] rest = ch.points();
+            int n = rest.length - 1;
+            Vector3d[] t = trail[c];
+            if (t == null || t[0].distance(frame.transformPosition(new Vector3d(rest[0]))) > 4 * body.scale) {
+                t = new Vector3d[n + 1]; // placed, or teleported: lay it out at rest
+                for (int j = 0; j <= n; j++) {
+                    t[j] = frame.transformPosition(new Vector3d(rest[j]));
+                }
+                trail[c] = t;
+            }
+            // in the body's frame: the root where the body has it, each joint after pulled to its length from the one
+            // before, toward where it was, at its rest height
+            Vector3d[] local = new Vector3d[n + 1];
+            local[0] = new Vector3d(rest[0]);
+            for (int j = 1; j <= n; j++) {
+                Vector3d was = inv.transformPosition(new Vector3d(t[j]));
+                double len = Math.hypot(rest[j].x - rest[j - 1].x, rest[j].z - rest[j - 1].z);
+                double dx = was.x - local[j - 1].x;
+                double dz = was.z - local[j - 1].z;
+                double d = Math.hypot(dx, dz);
+                if (d < 1e-6) {
+                    dx = rest[j].x - rest[j - 1].x;
+                    dz = rest[j].z - rest[j - 1].z;
+                    d = Math.max(1e-6, Math.hypot(dx, dz));
+                }
+                local[j] = new Vector3d(local[j - 1].x + dx / d * len, rest[j].y, local[j - 1].z + dz / d * len);
+            }
+            // the yaw of each joint, relative to the one before (a joint turns all after it), from its segment's
+            // angle now against its angle at rest; JOML's rotateY adds to atan2(x, z)
+            float[] a = chainYaw[c];
+            float sum = 0;
+            for (int i = 0; i < n; i++) {
+                double now = Math.atan2(local[i + 1].x - local[i].x, local[i + 1].z - local[i].z);
+                double was = Math.atan2(rest[i + 1].x - rest[i].x, rest[i + 1].z - rest[i].z);
+                float rel = clamp((float) wrapRad(now - was) - sum, 0.7f);
+                sum += rel;
+                a[i] = a[i] * (1 - share) + rel * share;
+                chainYawV[c][i] *= 1 - share;
+            }
+            // where the joints are drawn now (the clamp may have pulled them in), for next tick
+            Vector3d[] laid = new Vector3d[n + 1];
+            laid[0] = new Vector3d(rest[0]);
+            float turned = 0;
+            for (int i = 0; i < n; i++) {
+                turned += a[i];
+                double rx = rest[i + 1].x - rest[i].x;
+                double rz = rest[i + 1].z - rest[i].z;
+                double cos = Math.cos(turned);
+                double sin = Math.sin(turned);
+                laid[i + 1] = new Vector3d(laid[i].x + rx * cos + rz * sin, rest[i + 1].y, laid[i].z - rx * sin + rz * cos);
+            }
+            for (int j = 0; j <= n; j++) {
+                t[j] = frame.transformPosition(laid[j]);
+            }
+        }
+    }
+
+    /**
+     * Rig space at rest to rig space with leg {@code i}'s segment turned as its chain is now (yaw only), for legs on a
+     * chain with {@code follow}: the chasmfiend's back legs ride its midbody, which bends round a chasm's curves.
+     */
+    private Matrix4d bend(int i) {
+        if (legChain == null) {
+            legChain = new int[skeleton.legs.length][];
+            for (int l = 0; l < legChain.length; l++) {
+                int b = skeleton.parent[skeleton.legs[l].upper()];
+                for (; b >= 0 && legChain[l] == null; b = skeleton.parent[b]) {
+                    for (int c = 0; c < skeleton.chains.length && legChain[l] == null; c++) {
+                        int[] bones = skeleton.chains[c].bones();
+                        for (int k = 0; k < bones.length; k++) {
+                            if (bones[k] == b && skeleton.chains[c].follow() > 0) {
+                                legChain[l] = new int[] {c, k};
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Matrix4d m = new Matrix4d();
+        int[] ck = legChain[i];
+        if (ck == null) {
+            return m;
+        }
+        Vector3f[] pts = skeleton.chains[ck[0]].points();
+        for (int k = 0; k <= ck[1]; k++) {
+            float a = chainYaw[ck[0]][k] + chainClearYaw[ck[0]][k];
+            m.translate(pts[k].x, pts[k].y, pts[k].z).rotateY(a).translate(-pts[k].x, -pts[k].y, -pts[k].z);
+        }
+        return m;
+    }
+
+    /** Per leg: the following chain and joint that carry it, or null. */
+    private int[][] legChain;
+
+    private static double wrapRad(double a) {
+        while (a > Math.PI) {
+            a -= 2 * Math.PI;
+        }
+        while (a < -Math.PI) {
+            a += 2 * Math.PI;
+        }
+        return a;
     }
 
     private void chains(Body body) {

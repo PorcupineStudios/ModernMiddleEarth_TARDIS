@@ -76,6 +76,8 @@ groups).
   blocked floor. (A first version climbed sideways, crab-wise.) It stops with its head short of the wall, rears,
   then closes in; its neck and tail bend out of the rock and its body keeps off the wall (rig chain `clear`, gait
   `wall_gap`), so the head no longer goes into the wall nor the tail through the floor.
+- Round chasm bends (2026-12-18, nor: "curves its whole body to fit around curves in the chasm"): its midbody, back
+  four leg pairs and tail follow the path its head took (rig chain `follow` 0.85), and its head leads into a turn.
 - Climbing over (2026-12-18, nor: "if it can climb a wall it can climb over a bump"): it climbs straight over anything
   up to 5 blocks x its size (navigation `step` 5, base `step_height` 1): a grown one over 5, a young one 2.5, an
   ancient 13. GameTest `aChasmfiendClimbsStraightOverALowWall`.

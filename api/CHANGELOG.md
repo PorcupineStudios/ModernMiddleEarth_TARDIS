@@ -18,3 +18,5 @@ First release (0.1.0) in development. Nothing has been released yet.
   wall rather than along it, and knees no longer flip when climbing.
 - Big creatures' necks and tails bend to keep out of the rock (chain `clear`), and climbers hold their body off the
   wall (`wall_gap`).
+- Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
+  part step with it.

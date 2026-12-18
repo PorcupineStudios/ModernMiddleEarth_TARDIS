@@ -82,11 +82,12 @@ public final class RigSkeleton {
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
     /**
-     * {@code clear}: how far (blocks at scale 1, 0 = never) the chain bends to keep its joints and tip off the ground and
-     * out of walls; {@code points}: its joints then its tip in rig space at rest.
+     * {@code follow}: 0 to 1, how much the chain lies along the path its root took (follow the leader) rather than
+     * lagging behind turns; {@code clear}: how far (blocks at scale 1, 0 = never) the chain bends to keep its joints
+     * and tip off the ground and out of walls; {@code points}: its joints then its tip in rig space at rest.
      */
     public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce, float clear,
-            Vector3f[] points) {}
+            float follow, Vector3f[] points) {}
 
     /**
      * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
@@ -211,7 +212,7 @@ public final class RigSkeleton {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
             if (ids.length > 0) {
                 chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop()), c.wobble(),
-                        (float) Math.toRadians(c.bounce()), c.clear(), chainPoints(ids)));
+                        (float) Math.toRadians(c.bounce()), c.clear(), c.follow(), chainPoints(ids, c.follow() > 0)));
             }
         }
         chains = chainList.toArray(new Chain[0]);
@@ -353,29 +354,51 @@ public final class RigSkeleton {
     }
 
     /** Model pixels (absolute) to rig space. */
-    /** A chain's joints, then its tip: the farthest pivot below its last bone, or one more segment on. */
-    private Vector3f[] chainPoints(int[] ids) {
+    /**
+     * A chain's joints, then its tip: the bone pivot below its last bone farthest from it, or for a following chain
+     * farthest along its last segment (from the last bone's parent for a one-bone chain) and moved onto the segment's
+     * line side to side (a tail fan's corner off to one side made it bend its tip); with none, one more segment on.
+     */
+    private Vector3f[] chainPoints(int[] ids, boolean onLine) {
         Vector3f[] pts = new Vector3f[ids.length + 1];
         for (int i = 0; i < ids.length; i++) {
             pts[i] = new Vector3f(pivot[ids[i]]);
         }
         int last = ids[ids.length - 1];
+        Vector3f from = ids.length > 1 ? pts[ids.length - 2] : parent[last] >= 0 ? pivot[parent[last]] : new Vector3f();
+        Vector3f dir = new Vector3f(pivot[last]).sub(from);
+        float len = dir.length();
+        if (len < 1e-4f) {
+            dir.set(0, 0, 1);
+            len = 1;
+        } else {
+            dir.div(len);
+        }
+        float far = 0;
         Vector3f tip = null;
         for (int b = 0; b < count; b++) {
             for (int p = parent[b]; p >= 0; p = parent[p]) {
                 if (p == last) {
-                    if (tip == null || pivot[b].distance(pivot[last]) > tip.distance(pivot[last])) {
+                    // a following chain's tip is the pivot farthest along it, any other's the farthest away (a
+                    // head's lowest-hanging jaw, which keeps the whole head clear)
+                    float along = onLine ? new Vector3f(pivot[b]).sub(pivot[last]).dot(dir)
+                            : pivot[b].distance(pivot[last]);
+                    if (along > far) {
+                        far = along;
                         tip = new Vector3f(pivot[b]);
                     }
                     break;
                 }
             }
         }
-        if (tip == null) {
-            tip = ids.length > 1 ? new Vector3f(pts[ids.length - 1]).mul(2).sub(pts[ids.length - 2])
-                    : new Vector3f(pts[0]);
+        if (tip == null || far < 0.3f * len) {
+            pts[ids.length] = new Vector3f(dir).mul(len).add(pivot[last]);
+        } else {
+            if (onLine) {
+                tip.x = pivot[last].x + dir.x * far;
+            }
+            pts[ids.length] = tip;
         }
-        pts[ids.length] = tip;
         return pts;
     }
 

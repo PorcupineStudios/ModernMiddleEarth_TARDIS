@@ -6319,13 +6319,14 @@
    "droop": 1.5,
    "wobble": 0.35,
    "bounce": 2,
-   "clear": 0.35
+   "clear": 0.35,
+   "follow": 0.85
   },
   {
    "bones": [
     "head"
    ],
-   "drag": 0,
+   "drag": -0.5,
    "stiffness": 0.3,
    "clear": 0.35
   },

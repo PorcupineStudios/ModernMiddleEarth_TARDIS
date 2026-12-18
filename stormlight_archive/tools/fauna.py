@@ -888,9 +888,10 @@ def chasmfiend_rig(r, legs):
                  "wall_gap": 1.0},
         "sways": sways,
         "chains": [{"bones": ["midbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5", "telson"],
-                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35},
-                   # the neck: only bends to keep the head out of the rock (rearing up a wall)
-                   {"bones": ["head"], "drag": 0, "stiffness": 0.3, "clear": 0.35},
+                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35,
+                    "follow": 0.85},  # the abdomen lies along the path it took, round a chasm's bends
+                   # the neck: leads into a turn (drag below 0) and bends to keep the head out of the rock
+                   {"bones": ["head"], "drag": -0.5, "stiffness": 0.3, "clear": 0.35},
                    {"bones": [f"antenna_left{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
                    {"bones": [f"antenna_right{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
