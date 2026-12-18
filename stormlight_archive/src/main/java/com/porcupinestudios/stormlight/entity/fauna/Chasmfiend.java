@@ -1159,11 +1159,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
     }
 
-    /** The first solid ground under its middle, up to 24 blocks down (its top face's height). */
-    private double floorBelow() {
+    /** The first solid ground under a point beside its middle, up to 24 blocks down (its top face's height). */
+    private double floorBelow(double dx, double dz) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        int x = Mth.floor(getX());
-        int z = Mth.floor(getZ());
+        int x = Mth.floor(getX() + dx);
+        int z = Mth.floor(getZ() + dz);
         int top = Mth.floor(getY());
         for (int y = top; y > top - 24; y--) {
             m.set(x, y - 1, z);
@@ -1172,6 +1172,19 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
         }
         return getY() - 24;
+    }
+
+    /**
+     * The highest floor under its core and just ahead of it: it keeps its height over an obstacle until its whole core
+     * is past (going down at its middle alone, its front sank back behind the obstacle's top and it bobbed there).
+     */
+    private double floorUnder() {
+        double half = getBbWidth() / 2;
+        double best = Double.NEGATIVE_INFINITY;
+        for (double k : new double[] {-half - 0.3, 0, half + 0.6}) {
+            best = Math.max(best, floorBelow(crawlAlong.x * k, crawlAlong.z * k));
+        }
+        return best;
     }
 
     /**
@@ -1196,7 +1209,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         // (not horizontalCollision: pressed to the side wall, that is always set)
         boolean blockedAhead =
                 !Double.isNaN(rig.wallDistance(getX(), getY() + 0.3, getZ(), crawlAlong.x, crawlAlong.z, half + 0.6));
-        double over = getY() - floorBelow();
+        double over = getY() - floorUnder();
         double clearance = T.num("crawl_clearance", 1.0);
         double speed = T.num("crawl_speed", 0.14);
         double along;

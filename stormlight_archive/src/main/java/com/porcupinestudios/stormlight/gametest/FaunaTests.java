@@ -114,7 +114,8 @@ public final class FaunaTests {
         ancientOne.setNoAi(true);
         ancientOne.setSize(2.5);
         helper.assertTrue(ancientOne.getBbWidth() < 7, "an ancient's core fits a narrow chasm: " + ancientOne.getBbWidth());
-        helper.assertTrue(ancientOne.getMaxHealth() > 600 * 6, "an ancient's health grows: " + ancientOne.getMaxHealth());
+        // health grows with its area, up to Minecraft's limit for max health (1024)
+        helper.assertTrue(ancientOne.getMaxHealth() >= 1000, "an ancient's health grows: " + ancientOne.getMaxHealth());
         helper.runAfterDelay(5, () -> {
             float span = 0;
             for (PartEntity<?> p : ancientOne.rig().parts()) {
