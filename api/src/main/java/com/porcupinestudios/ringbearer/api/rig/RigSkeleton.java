@@ -72,6 +72,8 @@ public final class RigSkeleton {
     public final float duty;
     /** The farthest rest foot from the middle across the ground, blocks at scale 1 (how fast feet swing in a turn). */
     public final float legReach;
+    /** How far ahead of the middle its farthest bone pivot reaches at rest (rig blocks): where its head ends. */
+    public final float front;
 
     public record Leg(int upper, int lower, Vector3f hip, Vector3f knee, Vector3f foot, Vector3f footLocal, float l1,
             float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home,
@@ -79,7 +81,12 @@ public final class RigSkeleton {
 
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
-    public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce) {}
+    /**
+     * {@code clear}: how far (blocks at scale 1, 0 = never) the chain bends to keep its joints and tip off the ground and
+     * out of walls; {@code points}: its joints then its tip in rig space at rest.
+     */
+    public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce, float clear,
+            Vector3f[] points) {}
 
     /**
      * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
@@ -175,6 +182,11 @@ public final class RigSkeleton {
             far = Math.max(far, (float) Math.hypot(l.home().x, l.home().z));
         }
         legReach = far;
+        float ahead = 0;
+        for (int i = 0; i < count; i++) {
+            ahead = Math.max(ahead, pivot[i].z);
+        }
+        front = ahead;
         RigDef.Gait gait = def.gait();
         duty = gait.motion().duty() > 0 ? Math.min(0.95f, gait.motion().duty())
                 : 1 - Math.min(0.5f, 1 / (groupCount * Math.max(0.1f, gait.overlap())));
@@ -199,7 +211,7 @@ public final class RigSkeleton {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
             if (ids.length > 0) {
                 chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop()), c.wobble(),
-                        (float) Math.toRadians(c.bounce())));
+                        (float) Math.toRadians(c.bounce()), c.clear(), chainPoints(ids)));
             }
         }
         chains = chainList.toArray(new Chain[0]);
@@ -341,6 +353,32 @@ public final class RigSkeleton {
     }
 
     /** Model pixels (absolute) to rig space. */
+    /** A chain's joints, then its tip: the farthest pivot below its last bone, or one more segment on. */
+    private Vector3f[] chainPoints(int[] ids) {
+        Vector3f[] pts = new Vector3f[ids.length + 1];
+        for (int i = 0; i < ids.length; i++) {
+            pts[i] = new Vector3f(pivot[ids[i]]);
+        }
+        int last = ids[ids.length - 1];
+        Vector3f tip = null;
+        for (int b = 0; b < count; b++) {
+            for (int p = parent[b]; p >= 0; p = parent[p]) {
+                if (p == last) {
+                    if (tip == null || pivot[b].distance(pivot[last]) > tip.distance(pivot[last])) {
+                        tip = new Vector3f(pivot[b]);
+                    }
+                    break;
+                }
+            }
+        }
+        if (tip == null) {
+            tip = ids.length > 1 ? new Vector3f(pts[ids.length - 1]).mul(2).sub(pts[ids.length - 2])
+                    : new Vector3f(pts[0]);
+        }
+        pts[ids.length] = tip;
+        return pts;
+    }
+
     public static Vector3f point(List<Float> p) {
         return new Vector3f(p.get(0) / 16f, (24f - p.get(1)) / 16f, -p.get(2) / 16f);
     }

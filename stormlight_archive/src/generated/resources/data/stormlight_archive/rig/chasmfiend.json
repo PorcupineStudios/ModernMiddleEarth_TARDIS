@@ -6135,7 +6135,8 @@
   "brace": 3.6,
   "brace_rise": 0.35,
   "brace_lift": -1.0,
-  "climb_tilt": 30
+  "climb_tilt": 30,
+  "wall_gap": 1.0
  },
  "sways": [
   {
@@ -6317,7 +6318,16 @@
    "stiffness": 0.08,
    "droop": 1.5,
    "wobble": 0.35,
-   "bounce": 2
+   "bounce": 2,
+   "clear": 0.35
+  },
+  {
+   "bones": [
+    "head"
+   ],
+   "drag": 0,
+   "stiffness": 0.3,
+   "clear": 0.35
   },
   {
    "bones": [

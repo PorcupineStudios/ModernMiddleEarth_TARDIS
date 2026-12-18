@@ -318,12 +318,14 @@ public class Plains {
         return f -> {
             f.pitchTarget = pitch; f.rollTarget = 0; f.gravity = false;
             if (f.y >= untilY) return true;
-            if (f.pitch > pitch - 10) f.y += speed; // rears up first, then climbs
+            double reared = Math.max(0, Math.min(1, f.pitch / pitch)); // as climbUp: up as it rears, closing on the wall
+            f.y += speed * reared;
             int yy = (int) Math.floor(f.y + 0.5 * f.scale), zz = (int) Math.floor(f.z);
             int face = (int) Math.floor(f.x);
             while (face < NX && !solid(face, yy, zz)) face++;
             double want = face - WALL_GAP * f.scale;
-            f.x += Math.max(-0.15, Math.min(0.15, want - f.x));
+            double in = want - f.x > 0.3 ? 0.1 * reared : 0.03;
+            f.x += Math.max(-0.15, Math.min(in, want - f.x)); // off a ledge at once
             return false;
         };
     }
@@ -353,7 +355,7 @@ public class Plains {
         shots.add(new Shot("Down a chasm on the Shattered Plains", gen, walkTo(96, 70, walk), v(4, 13, -15), true));
         shots.add(new Shot("Legs braced on both walls", "The chasm is narrower than its legs' span", walkTo(52, 69.5, walk), v(4, 13, -15), true));
         shots.add(new Shot("Turning into a side chasm", null, walkTo(39, 58, walk), v(-12, 13, 8), true));
-        shots.add(new Shot("Up the side chasm", null, walkTo(39, 22, walk), v(-14, 12, 4), true));
+        shots.add(new Shot("Up the side chasm", null, walkTo(36, 22, walk), v(-14, 12, 4), true));
         shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", faceWall(), v(-8, 6, 15), true));
         shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", climbHeadFirst(0.12, 85, 24), v(-8, 6, 15), true));
         shots.add(new Shot("Climbing the chasm wall, head first", "45 blocks up, past the strata ledges", climbHeadFirst(0.2, 85, 60.3), CAMV != null ? CAMV : v(-13, 3, 12), true));
@@ -388,7 +390,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
-        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); return; }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
         float[] sizes = {0.5f, 1.0f, 1.5f, 2.4f};
         String[] names = {"young 0.5x", "grown 1.0x", "elder 1.5x", "ancient 2.4x"};
@@ -446,6 +448,22 @@ public class Plains {
             }
         }
         if (TRACE >= 0 && title.startsWith(TRACE_SHOT)) { Vector3d ft = foot[TRACE]; float tt = 0, dd = 0; try { var fl = RigState.LegState.class.getDeclaredField("t"); fl.setAccessible(true); tt = fl.getFloat(f.state.legs[TRACE]); var fd = RigState.LegState.class.getDeclaredField("dt"); fd.setAccessible(true); dd = fd.getFloat(f.state.legs[TRACE]); } catch (Exception e) {} System.out.printf("  trace t %.2f dt %.2f %.2f %.2f %.2f braced %b stepping %b body %.2f %.2f %.2f%n", tt, dd, ft.x, ft.y, ft.z, f.state.legs[TRACE].braced, f.state.legs[TRACE].stepping, b.x, b.y, b.z); }
+        { // head and tail in the rock: posed points that are inside a solid block
+            int[] c = clips.computeIfAbsent(title, t -> new int[2]);
+            boolean headIn = false, tailIn = false;
+            for (String nm : new String[] {"head", "mandible_left", "mandible_right", "brow"}) {
+                Vector3f p = f.pose.point(f.sk.bone(nm), new Vector3f()); Vector3d q = w.transformPosition(new Vector3d(p.x, p.y, p.z));
+                boolean in = solid((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z)); headIn |= in;
+                if (in && SNAPLOG) System.out.printf("  in rock %s %s y %.1f pitch %.0f clear %.2f off %.2f x %.2f q %.2f %.2f %.2f%n", title, nm, b.y, Math.toDegrees(b.tiltPitch), f.state.chainClear[1][0], f.state.standoff, f.x, q.x, q.y, q.z);
+            }
+            for (String nm : new String[] {"abdomen3", "abdomen4", "abdomen5", "telson", "uropod_left", "uropod_right"}) {
+                Vector3f p = f.pose.point(f.sk.bone(nm), new Vector3f()); Vector3d q = w.transformPosition(new Vector3d(p.x, p.y, p.z));
+                boolean tin = solid((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z)); tailIn |= tin;
+                if (tin && SNAPLOG) System.out.printf("  tail rock %s %s y %.1f pitch %.0f clear %s off %.2f%n", title, nm, b.y, Math.toDegrees(b.tiltPitch), java.util.Arrays.toString(f.state.chainClear[0]), f.state.standoff);
+            }
+            if (headIn) c[0]++;
+            if (tailIn) c[1]++;
+        }
         // snaps: a change of velocity (second difference) in the body's frame, so fast but smooth swings don't count
         Vector3d bp = new Vector3d(b.x, b.y + (f.state.prevLift + (f.state.lift - f.state.prevLift) * partial) * b.scale, b.z); // the drawn body, lift included
         if (prevKnee2 != null) {
@@ -463,6 +481,7 @@ public class Plains {
         lastKnee = knee; lastFoot = foot; lastBx = b.x; lastBy = b.y; lastBz = b.z;
     }
     static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2; static Vector3d prevB1, prevB2;
+    static java.util.Map<String, int[]> clips = new java.util.LinkedHashMap<>();
     static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
     static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");
     static final boolean SNAPLOG = System.getenv("SNAPLOG") != null;

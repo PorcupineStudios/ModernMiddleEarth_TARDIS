@@ -193,3 +193,18 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
     knee flipped. `RigPose.steadyPole` keeps the knee on the side it bent last when the pole and leg line up.
   - Measured with `Plains.java` `METRICS=1` (knee or foot jumps and changes of speed per drawn frame): the head-first
     climb went from 3030 knee and 749 foot snaps to about 170 and 100.
+- Neck and tail keep out of the rock (2026-12-18, nor: "its head goes into the wall then ... its tail clips through
+  the ground, can you make it actually bend its neck and tail"):
+  - Chain `clear` (blocks at scale 1, 0 = off): joint by joint from the body out, the chain bends (up or down, or
+    aside) by the smallest angle that takes the next joint and the segment's middle out of the rock and `clear` over
+    it, on top of its droop, bounce and lag; eased 0.2 rad a tick, at most 1.3 rad a joint
+    (`RigState.keepClear`, drawn by `RigPose` as `chainClear`/`chainClearYaw`). Climbing it tries up or down first,
+    level aside first (a tail curled over its back looked like a scorpion's). No bend helps: it stays straight.
+  - Gait `wall_gap` (rig blocks, 0 = off): climbing (from a third of `climb_tilt`), the body is held off the wall so
+    its spine (the tilt centre and the joints of chains with `clear`) keeps that far from the rock
+    (`RigState.standoff`, eased); the mob's box is only its core, so a pitched body sank into the wall.
+  - `RigSkeleton.front`/`RigDriver.frontReach()`: how far its head reaches ahead, so a climber stops its head, not
+    its middle, short of the wall before it rears.
+  - `Plains.java METRICS=1` counts frames with the head or tail inside a block: the head-first climb went from 340
+    and 212 to 0 and about 85 (the tail lying on the chasm floor behind it, and through the far wall of a chasm
+    narrower than the creature is long).

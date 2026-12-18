@@ -1,7 +1,10 @@
 package com.porcupinestudios.ringbearer.api.rig;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.joml.Matrix4d;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 
 /**
  * One creature's moving rig: where each foot stands, which feet are mid-step, and the body's height and tilt. Ticked
@@ -98,6 +101,12 @@ public final class RigState {
     /** Per chain, per bone: pitch bend from the body's bounce (radians), this tick and the last. */
     public final float[][] chainPitch;
     public final float[][] prevChainPitch;
+    /** Per chain, per bone: pitch bend that keeps the chain off the ground and out of walls (radians, chain {@code clear}). */
+    public final float[][] chainClear;
+    public final float[][] prevChainClear;
+    /** The same, side to side (a tail turning past a chasm wall). */
+    public final float[][] chainClearYaw;
+    public final float[][] prevChainClearYaw;
     /** Spring speeds (radians a tick), for chains with wobble or bounce. */
     private final float[][] chainYawV;
     private final float[][] chainPitchV;
@@ -147,6 +156,10 @@ public final class RigState {
         prevChainPitch = new float[nc][];
         chainYawV = new float[nc][];
         chainPitchV = new float[nc][];
+        chainClear = new float[nc][];
+        prevChainClear = new float[nc][];
+        chainClearYaw = new float[nc][];
+        prevChainClearYaw = new float[nc][];
         for (int i = 0; i < nc; i++) {
             int n = skeleton.chains[i].bones().length;
             chainYaw[i] = new float[n];
@@ -155,6 +168,10 @@ public final class RigState {
             prevChainPitch[i] = new float[n];
             chainYawV[i] = new float[n];
             chainPitchV[i] = new float[n];
+            chainClear[i] = new float[n];
+            prevChainClear[i] = new float[n];
+            chainClearYaw[i] = new float[n];
+            prevChainClearYaw[i] = new float[n];
         }
     }
 
@@ -176,6 +193,8 @@ public final class RigState {
         for (int c = 0; c < chainYaw.length; c++) {
             System.arraycopy(chainYaw[c], 0, prevChainYaw[c], 0, chainYaw[c].length);
             System.arraycopy(chainPitch[c], 0, prevChainPitch[c], 0, chainPitch[c].length);
+            System.arraycopy(chainClear[c], 0, prevChainClear[c], 0, chainClear[c].length);
+            System.arraycopy(chainClearYaw[c], 0, prevChainClearYaw[c], 0, chainClearYaw[c].length);
         }
         walk += (body.walk - walk) * 0.3f;
 
@@ -302,6 +321,8 @@ public final class RigState {
         // a tick ahead of the step, rocked the foot back and forth every tick of a fall)
         if (body.airborne) {
             settleBody(body, world, g);
+            standOff(body, ground, g);
+            keepClear(body, ground);
             chains(body);
             return;
         }
@@ -357,6 +378,8 @@ public final class RigState {
             }
         }
         settleBody(body, world, g);
+        standOff(body, ground, g);
+        keepClear(body, ground);
         chains(body);
     }
 
@@ -639,6 +662,208 @@ public final class RigState {
         lift = liftSpring.tick(wantLift - thump);
         pitch = clamp(pitchSpring.tick(clamp(wantPitch, max)), max * 1.25f);
         roll = clamp(rollSpring.tick(clamp(wantRoll, max)), max * 1.25f);
+    }
+
+    /** Held off the wall it climbs: how far (rig blocks), last tick, and which way (rig space). */
+    public float standoff;
+    public float prevStandoff;
+    public final Vector3f standoffDir = new Vector3f(0, 0, -1);
+
+    /** The body's tilted frame (as RigPose draws it at rest), world blocks. */
+    private Matrix4d bodyFrame(Body body) {
+        Vector3f k = skeleton.tiltCentre;
+        return toWorld(body).translate(standoffDir.x * standoff, lift, standoffDir.z * standoff).translate(k.x, k.y, k.z)
+                .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-k.x, -k.y, -k.z);
+    }
+
+    /**
+     * Climbing, holds the body off the wall so its spine (the tilt centre and the joints of chains with {@code clear})
+     * keeps the gait's {@code wall_gap} from the rock: the entity's box is only the body's core, so a pitched body
+     * otherwise sank into the wall it climbed. Eased; gone again off the wall.
+     */
+    private void standOff(Body body, Ground ground, RigDef.Gait g) {
+        prevStandoff = standoff;
+        float gap = g.motion().wallGap();
+        float want = 0;
+        // from a third of the climbing tilt: rearing up to a wall, the head reaches it before the feet do
+        float tilt = Math.max(body.tiltPitch, Math.abs(body.tiltRoll));
+        if (gap > 0 && body.scale > 0 && g.climbTilt() > 0 && !body.airborne
+                && tilt >= Math.toRadians(g.climbTilt() / 3)) {
+            boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
+            Vector3f into = sideways ? new Vector3f(Math.signum(body.tiltRoll), 0, 0) : new Vector3f(0, 0, 1);
+            if (standoff == 0) {
+                standoffDir.set(into).negate();
+            }
+            Vector3d dir = toWorld(body).transformDirection(new Vector3d(into.x, 0, into.z));
+            dir.y = 0;
+            dir.normalize();
+            float held = standoff;
+            standoff = 0;
+            Matrix4d frame = bodyFrame(body);
+            standoff = held;
+            double s = body.scale;
+            double back = (gap + 2) * s; // look from behind the point, so one already in the rock still finds the face
+            double most = 0;
+            List<Vector3d> spine = new ArrayList<>();
+            spine.add(new Vector3d(skeleton.tiltCentre));
+            for (RigSkeleton.Chain ch : skeleton.chains) {
+                if (ch.clear() > 0) {
+                    for (Vector3f p : ch.points()) {
+                        spine.add(new Vector3d(p));
+                    }
+                }
+            }
+            for (Vector3d p : spine) {
+                Vector3d w = frame.transformPosition(p);
+                if (w.y < body.y + 0.5 * s) { // down by its feet the "wall" is the floor's bumps
+                    continue;
+                }
+                double d = ground.wall(w.x - dir.x * back, w.y, w.z - dir.z * back, dir.x, dir.z, back + gap * s);
+                if (!Double.isNaN(d) && d > 0.3) { // (a ray that starts in rock, under the floor, says nothing)
+                    most = Math.max(most, gap * s - (d - back));
+                }
+            }
+            want = (float) (most / s);
+        }
+        standoff += clamp(want - standoff, 0.08f);
+        if (standoff < 1e-3f && want == 0) {
+            standoff = 0;
+        }
+    }
+
+    /** The most a chain joint bends to keep clear, and how fast it bends (radians, radians a tick). */
+    private static final float CLEAR_MOST = 1.3f;
+    private static final float CLEAR_RATE = 0.2f;
+
+    /**
+     * Bends chains with {@code clear} set (a neck, a tail) so their joints and tip stay out of the rock: rearing up a wall
+     * the head would go into it, and standing on end the tail into the floor. Joint by joint from the body out, the
+     * bend about the body's side-to-side axis is the smallest that takes the next joint (and the tip) clear, either
+     * way; the chain eases toward it. The pose is the body's tilted frame at rest (the chain's wobble ignored).
+     */
+    private void keepClear(Body body, Ground ground) {
+        Matrix4d frame = null;
+        for (int c = 0; c < chainClear.length; c++) {
+            RigSkeleton.Chain ch = skeleton.chains[c];
+            float[] cur = chainClear[c];
+            float[] curYaw = chainClearYaw[c];
+            if (ch.clear() <= 0 || body.hide > 0 || body.sit > 0) {
+                for (int i = 0; i < cur.length; i++) {
+                    cur[i] += clamp(-cur[i], CLEAR_RATE);
+                    curYaw[i] += clamp(-curYaw[i], CLEAR_RATE);
+                }
+                continue;
+            }
+            if (frame == null) {
+                frame = bodyFrame(body);
+            }
+            double r = ch.clear() * body.scale;
+            boolean level = Math.max(body.tiltPitch, Math.abs(body.tiltRoll)) < Math.toRadians(10);
+            int n = cur.length;
+            Vector3d[] pts = new Vector3d[n + 1];
+            for (int i = 0; i <= n; i++) {
+                pts[i] = new Vector3d(ch.points()[i]);
+            }
+            float[] want = new float[n];
+            float[] wantYaw = new float[n];
+            for (int i = 0; i < n; i++) {
+                // as the chain is posed now (its droop, bounce and lag), with this joint's bend on top
+                float bp = ch.droop() * walk + chainPitch[c][i];
+                float by = chainYaw[c][i];
+                double now = depth(frame, bent(bent(pts, i, bp), i, by, true), i, ground, r);
+                if (now == 0) {
+                    pts = bent(bent(pts, i, bp), i, by, true);
+                } else {
+                    // the bend, either way, that takes the next joint deepest out of the rock (the smallest one
+                    // that clears it); none helps (a wall beside it, not ahead or below): it stays straight
+                    // up or down first (up over its back unless it bent the other way already), then aside
+                    float best = 0;
+                    float bestYaw = 0;
+                    double least = now;
+                    float first = cur[i] != 0 ? Math.signum(cur[i]) : pts[n].z > pts[i].z ? -1 : 1;
+                    float side = curYaw[i] < 0 ? -1 : 1;
+                    for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f && least > 0; a += 0.1f) {
+                        // level, a wall beside it is likelier than one ahead: aside first (a tail curled up over
+                        // its back looked like a scorpion's); climbing, up or down first
+                        float[][] tries = level
+                                ? new float[][] {{0, side * a}, {0, -side * a}, {first * a, 0}, {-first * a, 0}}
+                                : new float[][] {{first * a, 0}, {-first * a, 0}, {0, side * a}, {0, -side * a}};
+                        for (float[] t : tries) {
+                            double d = depth(frame, bent(bent(pts, i, bp + t[0]), i, by + t[1], true), i, ground, r);
+                            if (d < least - 0.05 * r) {
+                                least = d;
+                                best = t[0];
+                                bestYaw = t[1];
+                            }
+                        }
+                    }
+                    want[i] = best;
+                    wantYaw[i] = bestYaw;
+                    pts = bent(bent(pts, i, bp + best), i, by + bestYaw, true);
+                }
+            }
+            for (int i = 0; i < n; i++) {
+                cur[i] += clamp(want[i] - cur[i], CLEAR_RATE);
+                curYaw[i] += clamp(wantYaw[i] - curYaw[i], CLEAR_RATE);
+            }
+        }
+    }
+
+    /** The points after joint {@code i}, turned about the rig's x axis at joint {@code i} by {@code a} radians. */
+    private static Vector3d[] bent(Vector3d[] pts, int i, float a) {
+        return bent(pts, i, a, false);
+    }
+
+    /** The same about the rig's y axis when {@code yaw}, as Quaternionf.rotateY. */
+    private static Vector3d[] bent(Vector3d[] pts, int i, float a, boolean yaw) {
+        if (a == 0) {
+            return pts;
+        }
+        if (yaw) {
+            Vector3d[] out = new Vector3d[pts.length];
+            double cos = Math.cos(a);
+            double sin = Math.sin(a);
+            for (int j = 0; j < pts.length; j++) {
+                out[j] = new Vector3d(pts[j]);
+                if (j > i) { // x' = x cos + z sin, z' = -x sin + z cos
+                    double x = pts[j].x - pts[i].x;
+                    double z = pts[j].z - pts[i].z;
+                    out[j].x = pts[i].x + x * cos + z * sin;
+                    out[j].z = pts[i].z - x * sin + z * cos;
+                }
+            }
+            return out;
+        }
+        Vector3d[] out = new Vector3d[pts.length];
+        double cos = Math.cos(a);
+        double sin = Math.sin(a);
+        for (int j = 0; j < pts.length; j++) {
+            out[j] = new Vector3d(pts[j]);
+            if (j > i) { // as Quaternionf.rotateX: y' = y cos - z sin, z' = y sin + z cos
+                double y = pts[j].y - pts[i].y;
+                double z = pts[j].z - pts[i].z;
+                out[j].y = pts[i].y + y * cos - z * sin;
+                out[j].z = pts[i].z + y * sin + z * cos;
+            }
+        }
+        return out;
+    }
+
+    /**
+     * How deep the joint after {@code i} (the tip after the last) and the segment's middle are in the rock or within
+     * {@code r} over it: blocks under the surface, at most 3r each, so inside a wall reads the same however it bends.
+     */
+    private static double depth(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
+        Vector3d mid = new Vector3d(pts[i]).add(pts[i + 1]).mul(0.5);
+        double sum = 0;
+        for (Vector3d p : new Vector3d[] {pts[i + 1], mid}) {
+            Vector3d w = frame.transformPosition(new Vector3d(p));
+            double top = ground.height(w.x, w.z, w.y + 2 * r, w.y - r);
+            if (!Double.isNaN(top)) {
+                sum += Math.min(3 * r, top - (w.y - r));
+            }
+        }
+        return sum;
     }
 
     private void chains(Body body) {

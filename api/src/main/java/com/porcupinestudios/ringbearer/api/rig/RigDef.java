@@ -163,14 +163,23 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param bodyDamping the body's damping: under 1 it overshoots a little and settles (a heavy body), 1 or more it
      *        never overshoots
      * @param bodyResponse how it starts: 0 eases in, over 1 anticipates, under 0 sags the wrong way first
+     * @param wallGap climbing ({@code climb_tilt}), how far its spine (the tilt centre and the joints of chains with
+     *        {@code clear}) keeps from the wall, rig blocks: the body is held off the rock by as much as it takes, so it
+     *        doesn't sink into the wall it climbs (0 = not held off)
      */
-    public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f);
+    public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f);
+
+        public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f);
+        }
+
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("duty", DEFAULT.duty).forGetter(Motion::duty),
                 Codec.FLOAT.optionalFieldOf("body_frequency", DEFAULT.bodyFrequency).forGetter(Motion::bodyFrequency),
                 Codec.FLOAT.optionalFieldOf("body_damping", DEFAULT.bodyDamping).forGetter(Motion::bodyDamping),
-                Codec.FLOAT.optionalFieldOf("body_response", DEFAULT.bodyResponse).forGetter(Motion::bodyResponse))
+                Codec.FLOAT.optionalFieldOf("body_response", DEFAULT.bodyResponse).forGetter(Motion::bodyResponse),
+                Codec.FLOAT.optionalFieldOf("wall_gap", DEFAULT.wallGap).forGetter(Motion::wallGap))
                 .apply(i, Motion::new));
     }
 
@@ -197,14 +206,21 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * body's rise or fall) pitches the chain against the body's up and down, on the same spring: a tail that lags each
      * heavy step, a dragon's neck that dips as it lands.
      */
-    public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
+    public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce,
+            float clear) {
+        /** A chain that doesn't keep clear of rock. */
+        public Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
+            this(bones, drag, stiffness, droop, wobble, bounce, 0f);
+        }
+
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().fieldOf("bones").forGetter(Chain::bones),
                 Codec.FLOAT.optionalFieldOf("drag", 0.4f).forGetter(Chain::drag),
                 Codec.FLOAT.optionalFieldOf("stiffness", 0.15f).forGetter(Chain::stiffness),
                 Codec.FLOAT.optionalFieldOf("droop", 0f).forGetter(Chain::droop),
                 Codec.FLOAT.optionalFieldOf("wobble", 0f).forGetter(Chain::wobble),
-                Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce))
+                Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce),
+                Codec.FLOAT.optionalFieldOf("clear", 0f).forGetter(Chain::clear))
                 .apply(i, Chain::new));
     }
 

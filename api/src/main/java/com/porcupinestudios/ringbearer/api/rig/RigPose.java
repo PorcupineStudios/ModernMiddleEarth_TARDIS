@@ -81,8 +81,10 @@ public final class RigPose {
             new Vector3f(ma).lerp(mb, kf, move);
         }
         Vector3f c = sk.tiltCentre;
+        float off = RigState.lerp(partial, state.prevStandoff, state.standoff); // held off a wall it climbs
         Matrix4f bodyFrame = new Matrix4f()
-                .translation(move.x, lift - sk.hideDrop * h - sk.seatDrop * sink + move.y, -sk.seatBack * back + move.z)
+                .translation(move.x + state.standoffDir.x * off, lift - sk.hideDrop * h - sk.seatDrop * sink + move.y,
+                        -sk.seatBack * back + move.z + state.standoffDir.z * off)
                 .translate(c)
                 .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-c.x, -c.y, -c.z);
         Quaternionf bodyTurn = bodyFrame.getNormalizedRotation(new Quaternionf());
@@ -107,7 +109,9 @@ public final class RigPose {
             for (int i = 0; i < chain.bones().length; i++) {
                 float yaw = RigState.lerp(partial, state.prevChainYaw[ch][i], state.chainYaw[ch][i]) * awake;
                 float bob = RigState.lerp(partial, state.prevChainPitch[ch][i], state.chainPitch[ch][i]) * awake;
-                Quaternionf q = new Quaternionf().rotationY(yaw).rotateX(chain.droop() * walk + bob);
+                float clear = RigState.lerp(partial, state.prevChainClear[ch][i], state.chainClear[ch][i]);
+                float aside = RigState.lerp(partial, state.prevChainClearYaw[ch][i], state.chainClearYaw[ch][i]);
+                Quaternionf q = new Quaternionf().rotationY(yaw + aside).rotateX(chain.droop() * walk + bob + clear);
                 int b = chain.bones()[i];
                 anim[b] = anim[b] == null ? q : anim[b].mul(q);
             }

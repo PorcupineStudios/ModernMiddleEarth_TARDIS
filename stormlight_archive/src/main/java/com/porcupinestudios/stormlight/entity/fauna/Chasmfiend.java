@@ -985,9 +985,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             abortClimb();
             return;
         }
+        // it stops with its head, not its middle, short of the rock, so it turns to the wall and rears without
+        // putting its head in it; rearing, it closes in
+        double head = Math.max(half, rig.frontReach());
         if (!isNoGravity()) { // walking to the foot of the wall
-            if (!Double.isNaN(wall) && wall > half + 0.8) {
-                Vec3 to = position().add(climbDir.scale(wall - half - 0.5));
+            if (!Double.isNaN(wall) && wall > head + 0.8) {
+                Vec3 to = position().add(climbDir.scale(wall - head - 0.5));
                 if (navigation.isDone() || climbTicks % 20 == 0) {
                     navigation.moveTo(to.x, to.y, to.z, 1.0);
                 }
@@ -1003,10 +1006,13 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
         }
         turnToward(climbDir, 8);
-        // up, pressing into the wall; away from an overhang that stops it
+        // up as it rears (none while still level), closing on the wall, then pressing into it; away from an overhang
+        // that stops it
         boolean blocked = verticalCollision && getDeltaMovement().y <= 0.01;
-        double speed = T.num("climb_speed", 0.12);
-        Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(0.03);
+        float reared = Mth.clamp(tiltNow / (float) T.num("climb_pitch", 85), 0, 1);
+        double speed = T.num("climb_speed", 0.12) * reared;
+        double in = !Double.isNaN(wall) && wall > half + 0.3 ? 0.1 * reared : 0.03;
+        Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(in);
         setDeltaMovement(push.x, speed, push.z);
         // at the top: nothing beside it at the feet any more, so over the lip
         boolean clear = Double.isNaN(rig.wallDistance(getX(), getY() + 0.2, getZ(), climbDir.x, climbDir.z, half + 1.5));

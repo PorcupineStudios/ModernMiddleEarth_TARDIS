@@ -16,3 +16,5 @@ First release (0.1.0) in development. Nothing has been released yet.
   and end under their body and they recover when stuck.
 - Big creatures' legs are steadier: feet are drawn smoothly between ticks, lift off and land gently, step away from a
   wall rather than along it, and knees no longer flip when climbing.
+- Big creatures' necks and tails bend to keep out of the rock (chain `clear`), and climbers hold their body off the
+  wall (`wall_gap`).

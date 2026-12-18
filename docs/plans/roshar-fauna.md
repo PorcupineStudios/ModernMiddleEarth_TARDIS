@@ -73,7 +73,9 @@ groups).
 - Climbing (2026-12-18, nor: "typically it would climb up a wall facing up the wall"): it climbs up chasm walls head
   first, facing the rock, pitched nose up (`climb_pitch`) with its belly and legs on the wall, and comes down tail
   first, still facing up the wall. Rolled onto its side (`crawl_roll`) is only for crawling along a wall past a
-  blocked floor. (A first version climbed sideways, crab-wise.)
+  blocked floor. (A first version climbed sideways, crab-wise.) It stops with its head short of the wall, rears,
+  then closes in; its neck and tail bend out of the rock and its body keeps off the wall (rig chain `clear`, gait
+  `wall_gap`), so the head no longer goes into the wall nor the tail through the floor.
 - Climbing over (2026-12-18, nor: "if it can climb a wall it can climb over a bump"): it climbs straight over anything
   up to 5 blocks x its size (navigation `step` 5, base `step_height` 1): a grown one over 5, a young one 2.5, an
   ancient 13. GameTest `aChasmfiendClimbsStraightOverALowWall`.

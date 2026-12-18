@@ -162,6 +162,12 @@ public final class RigDriver {
         return renderPose;
     }
 
+    /** How far ahead of the mob's middle its head reaches at rest, blocks (0 before the rig loads). */
+    public double frontReach() {
+        RigSkeleton sk = skeleton();
+        return sk == null ? 0 : sk.front * scale();
+    }
+
     /** The creature's size on its rig: the rig's scale, times its scale state, times the mob's own scale. */
     public float scale() {
         RigSkeleton sk = skeleton;
