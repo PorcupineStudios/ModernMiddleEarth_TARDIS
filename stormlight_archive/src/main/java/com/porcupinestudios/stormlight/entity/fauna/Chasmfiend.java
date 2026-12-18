@@ -1001,7 +1001,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             setNoGravity(true);
-            entityData.set(ROLL, (float) T.num("climb_roll", 75));
+            entityData.set(ROLL, -(float) T.num("climb_roll", 75)); // wall on its right: belly to the right
             RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
         }
         turnToward(along, 8);
@@ -1084,7 +1084,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             setNoGravity(true);
-            entityData.set(ROLL, (float) T.num("climb_roll", 75));
+            entityData.set(ROLL, -(float) T.num("climb_roll", 75)); // wall on its right: belly to the right
         }
         turnToward(along, 8);
         // sideways over the edge until the body hangs over the chasm, then down along the wall
@@ -1152,10 +1152,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         life = Life.CRAWL;
         navigation.stop();
         setNoGravity(true);
-        // the wall on its right rolls it one way, on its left the other
+        // belly to the wall: negative roll faces its belly right (rig -x), positive left
         Vec3 right = new Vec3(-g.z, 0, g.x);
         float roll = (float) T.num("crawl_roll", 70);
-        entityData.set(ROLL, right.dot(bestWall) > 0 ? roll : -roll);
+        entityData.set(ROLL, right.dot(bestWall) > 0 ? -roll : roll);
         RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
     }
 

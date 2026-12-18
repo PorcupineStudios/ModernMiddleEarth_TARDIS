@@ -54,7 +54,7 @@ anywhere ahead: big creatures looked wrong. It is now three published methods, w
 ## How it fits
 - A rig file `data/<ns>/rig/<name>.json` (`RigDef`, reloads with /reload, synced to clients by `Rigs.Sync` on join and
   reload) names the NPC types that use it (`npc_types`). `LotrNpc.spawn` and `bodyFor` make those types a
-  `lotr_port:rigged_npc` (`RiggedNpc`, a `LotrNpc` with 12 reserved hitbox part ids); every other type stays
+  `lotr_port:rigged_npc` (`RiggedNpc`, a `LotrNpc` with 32 reserved hitbox part ids); every other type stays
   `lotr_port:npc`. Structure templates still place `lotr_port:npc`, so their spiders are the old kind.
 - Both sides tick `RigState` from the same inputs (position, body yaw, movement, walk speed): foot planner, body lift and
   tilt, chain lag. The server poses the skeleton (`RigPose`) only for hitboxes; the client poses it per frame with the
@@ -82,8 +82,9 @@ the size, e.g. `getSpiderScaleAmount`), `hide` (below).
   its hip (`RigDriver.wallDistance`), `brace_rise` up per block out; braced legs don't steer body height or tilt, and
   `brace_lift` raises (or, negative, sinks) the body by the share braced. `RigState.braced()` counts them.
 - `gait.climb_tilt` (degrees, 0 = never): pitched up past it, every leg reaches ahead for the wall being climbed;
-  rolled past it (2026-12-18, the chasmfiend's sideways climb), every leg reaches for the wall under its belly, on the
-  low side (positive roll lifts rig +x, the creature's left, so the wall is on its right). Head-first climbs used to cast
+  rolled past it (2026-12-18, the chasmfiend's sideways climb), every leg reaches for the wall its belly faces (positive roll
+  turns the belly to rig +x, the creature's left; negative to its right). The first version had this backwards, so
+  the belly faced away from the wall; fixed the same day. Head-first climbs used to cast
   backwards (rig -z) and found no wall; fixed. Unit tests in `GaitTest`.
 - `RigHost.rigTilt(partial)`: extra body pitch and roll in degrees (positive pitch lifts the nose), e.g. a flier
   banking or a climber on a wall.

@@ -165,7 +165,7 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param bodyResponse how it starts: 0 eases in, over 1 anticipates, under 0 sags the wrong way first
      */
     public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 0.75f, 0f);
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f);
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("duty", DEFAULT.duty).forGetter(Motion::duty),
                 Codec.FLOAT.optionalFieldOf("body_frequency", DEFAULT.bodyFrequency).forGetter(Motion::bodyFrequency),

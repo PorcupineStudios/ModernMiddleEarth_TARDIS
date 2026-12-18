@@ -53,6 +53,14 @@ public final class SecondOrder {
         return y;
     }
 
+    /**
+     * Moves the value by {@code d} without changing its speed or the target: for a value kept relative to something
+     * that just jumped (the body's height over an entity that stepped up a ledge), so what is seen doesn't jump.
+     */
+    public void shift(float d) {
+        y += d;
+    }
+
     /** One tick toward {@code x}. */
     public float tick(float x) {
         return update(x, TICK);

@@ -1,6 +1,6 @@
 {
   "min_height": 0.0,
-  "step": 2.0,
+  "step": 5.0,
   "crush": "#stormlight_archive:chasmfiend_crushes",
   "turn": 4.0,
   "sync_path": true

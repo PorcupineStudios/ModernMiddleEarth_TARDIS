@@ -96,6 +96,8 @@ public final class RigState {
     private final float[][] chainYawV;
     private final float[][] chainPitchV;
     private double lastY = Double.NaN;
+    /** The entity's height last tick, so a sudden step up or down moves the body smoothly (see settleBody). */
+    private double settleY = Double.NaN;
     private double lastVy;
     public float walk;
     public float prevWalk;
@@ -321,8 +323,8 @@ public final class RigState {
 
     /**
      * A leg's foot on the wall the body is climbing, or null when none is in reach. Which wall is from the body's tilt
-     * ({@link RigHost#rigTilt}): pitched nose up it climbs head first and the wall is ahead; rolled (positive lifts its
-     * +x side) it crawls sideways and the wall is under its belly, to the low side. The hip is turned with the tilt, then
+     * ({@link RigHost#rigTilt}): pitched nose up it climbs head first and the wall is ahead; rolled it crawls sideways and the wall is
+     * where its belly faces: positive roll lifts its +x side over, so the belly faces +x (its left), negative faces -x. The hip is turned with the tilt, then
      * cast straight at the wall, up to its own height (and, sideways, across the body) plus the gait's {@code brace}
      * reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
      */
@@ -330,7 +332,7 @@ public final class RigState {
         boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
         Matrix4d up = new Matrix4d(world).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll); // as RigPose tilts it
         Vector3d hip = up.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z));
-        Vector3d dir = sideways ? new Vector3d(-Math.signum(body.tiltRoll), 0, 0) : new Vector3d(0, 0, 1);
+        Vector3d dir = sideways ? new Vector3d(Math.signum(body.tiltRoll), 0, 0) : new Vector3d(0, 0, 1);
         dir = world.transformDirection(dir);
         dir.y = 0;
         dir.normalize();
@@ -485,6 +487,17 @@ public final class RigState {
         int n = legs.length;
         if (n == 0) {
             return;
+        }
+        // The body's height is the entity's plus lift. When the entity steps up a ledge or drops off one, its height jumps
+        // in a tick while the feet are still where they were; move lift the other way so the body stays put and rises
+        // or sinks on the spring as the feet follow. Without this the body jumped with the entity, then the spring
+        // pulled it back toward the feet, then away again as they stepped: a bounce on every ledge. Not while climbing
+        // or falling (the body goes with the entity then), nor for a teleport.
+        double jump = Double.isNaN(settleY) ? 0 : body.y - settleY;
+        settleY = body.y;
+        if (jump != 0 && !climbing && !body.airborne && body.scale > 0
+                && Math.abs(jump) < (g.reachUp() + g.reachDown()) * body.scale * 1.5) {
+            liftSpring.shift((float) (-jump / body.scale));
         }
         Matrix4d inv = new Matrix4d(world).invert();
         float sum = 0;

@@ -37,7 +37,7 @@ import org.joml.Vector3f;
  */
 public final class RigDriver {
     /** Hitbox slots every rigged mob has. */
-    public static final int MAX_PARTS = 12;
+    public static final int MAX_PARTS = 32;
     /** The share of the hide that is the crouch (the rest is the settle into blocks). */
     public static final float CROUCH = 0.8f;
     /** Synced state: which action plays (index + 1, 0 none), a counter that restarts it, the yaw it holds. */

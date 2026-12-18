@@ -41,7 +41,7 @@ class GaitTest {
         }
         RigDef.Gait d = RigDef.Gait.DEFAULT;
         RigDef.Gait gait = new RigDef.Gait(0.5f, 8, 0.15f, d.lead(), d.reachUp(), d.reachDown(), d.maxTilt(),
-                d.bodySpring(), 0, 0, 1, 2, 0.3f, 0, climbTilt, new RigDef.Motion(duty, 0, 0.75f, 0));
+                d.bodySpring(), 0, 0, 1, 2, 0.3f, 0, climbTilt, new RigDef.Motion(duty, 0, d.motion().bodyDamping(), 0));
         return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("body"), Optional.empty(),
                 legs, gait, List.of(), List.of(), List.of(), Optional.empty(), Optional.empty(), Map.of(),
                 Optional.empty());
@@ -231,20 +231,20 @@ class GaitTest {
         RigState state = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
         RigState.Body body = new RigState.Body();
         body.y = 2;
-        body.tiltRoll = (float) Math.toRadians(80); // +x side up: the belly faces -x, where the wall is
-        RigState.Ground g = wall(0, -1.2);
+        body.tiltRoll = (float) Math.toRadians(80); // +x side rolled over: the belly faces +x, where the wall is
+        RigState.Ground g = wall(0, 1.2);
         for (int t = 0; t < 5; t++) {
             state.tick(body, g, null);
         }
         assertEquals(4, state.braced(), "all four feet on the wall");
         for (RigState.LegState l : state.legs) {
-            assertEquals(-1.2, l.foot.x, 1e-6, "a foot on the wall's face");
+            assertEquals(1.2, l.foot.x, 1e-6, "a foot on the wall's face");
         }
-        // the other way round: rolled the other way, a wall at +x
+        // the other way round: rolled the other way, a wall at -x
         RigState other = new RigState(new RigSkeleton(quadruped(0.7f, 30)));
         body.tiltRoll = (float) Math.toRadians(-80);
         for (int t = 0; t < 5; t++) {
-            other.tick(body, wall(0, 1.2), null);
+            other.tick(body, wall(0, -1.2), null);
         }
         assertEquals(4, other.braced());
     }
@@ -271,5 +271,57 @@ class GaitTest {
             back.tick(body, wall(2, -1.5), null);
         }
         assertEquals(0, back.braced(), "nothing ahead");
+    }
+
+    /**
+     * Walking off a one-block drop and up a two-block step (the entity's height jumps in a tick, as Minecraft's step-up
+     * does), the body eases down and up without bouncing: it never goes back the other way by more than a hair, and it
+     * never sinks past where it settles. The bounce the video showed came from the body jumping with the entity and
+     * then springing back toward the feet.
+     */
+    @Test
+    void aLedgeMovesTheBodyWithoutABounce() {
+        RigState state = new RigState(new RigSkeleton(quadruped(0.7f)));
+        RigState.Body body = new RigState.Body();
+        body.scale = 1;
+        // ground 0 before z 6, -1 from 6 to 14, +1 from 14 on
+        RigState.Ground g = (x, z, top, bottom) -> {
+            double h = z < 6 ? 0 : z < 14 ? -1 : 1;
+            return h <= top && h >= bottom ? h : Double.NaN;
+        };
+        double[] seen = new double[260];
+        for (int t = 0; t < seen.length; t++) {
+            if (t < 200) {
+                body.z += 0.1;
+                body.vz = 0.1;
+            } else {
+                body.vz = 0;
+            }
+            body.y = body.z < 6 ? 0 : body.z < 14 ? -1 : 1; // the entity snaps, as a step-up or a short fall does
+            body.walk = t < 200 ? 1 : 0;
+            body.age = t;
+            state.tick(body, g, null);
+            seen[t] = body.y + state.lift * body.scale;
+        }
+        // the drop: from where the entity drops until just before the step, the body only goes down
+        int drop = 60; // z passes 6 at tick 59
+        int step = 140;
+        double lowest = Double.MAX_VALUE;
+        for (int t = drop; t < step; t++) {
+            assertTrue(seen[t] <= seen[t - 1] + 0.03, "after the drop the body went back up at tick " + t + ": "
+                    + seen[t - 1] + " -> " + seen[t]);
+            lowest = Math.min(lowest, seen[t]);
+        }
+        assertTrue(lowest >= seen[step - 1] - 0.05, "sank past where it settled: " + lowest + " vs " + seen[step - 1]);
+        assertTrue(seen[drop] > -0.5, "the body didn't drop with the entity in one tick: " + seen[drop]);
+        // the step up: only up, and no higher than where it settles
+        double highest = -Double.MAX_VALUE;
+        for (int t = step + 1; t < seen.length; t++) {
+            assertTrue(seen[t] >= seen[t - 1] - 0.03, "after the step the body went back down at tick " + t + ": "
+                    + seen[t - 1] + " -> " + seen[t]);
+            highest = Math.max(highest, seen[t]);
+        }
+        assertTrue(highest <= seen[seen.length - 1] + 0.05, "rose past where it settled: " + highest);
+        assertEquals(1, seen[seen.length - 1], 0.15, "settled on the step");
     }
 }

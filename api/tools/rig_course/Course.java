@@ -46,27 +46,29 @@ public class Course {
         fill(-6, 0, 30, 6, 0, 35, 2);
         fill(14, 0, 28, 99, 9, 62, 3);                    // a plateau, top at y 10 ...
         fill(14, 0, 41, 99, 9, 47, 0);                    // ... cut by a chasm 7 wide (z 41-47)
-        fill(34, 0, 41, 35, 2, 47, 4);                    // a rockfall across the chasm floor, 3 high
+        fill(34, 0, 41, 35, 4, 47, 4);                    // a rockfall across the chasm floor, 5 high (too high to climb over)
+        fill(61, 10, 48, 62, 11, 58, 4);                  // a wall 2 high on the plateau (low enough to climb straight over)
     }
 
     // ---------------------------------------------------------------- the creature's motion (scripted, as the AI does it)
     static class Fiend {
         final RigSkeleton sk; final RigState state; final RigPose pose; final RigState.Body body = new RigState.Body();
-        double x, y, z, px, py, pz; float yaw, pyaw, roll, rollTarget, proll; float scale; double speedNow;
+        double x, y, z, px, py, pz, vy; float yaw, pyaw, roll, rollTarget, proll; float scale; double speedNow;
         boolean gravity = true;
         Fiend(RigSkeleton sk, float scale) { this.sk = sk; state = new RigState(sk); pose = new RigPose(sk); this.scale = scale; }
         double half() { return 2 * 0.55 * scale * sk.def.scale() / 2 / 2 * 2; }   // core half width: 2 (type) x rig 2 x 0.55 x scale / 2
         double groundUnder() {
             double h = 0.55 * 4 * scale / 2, best = Double.NEGATIVE_INFINITY;
             for (double dx = -h; dx <= h; dx += h) for (double dz = -h; dz <= h; dz += h) {
-                double g = GROUND.height(x + dx, z + dz, y + 1.3, y - 30);
+                double g = GROUND.height(x + dx, z + dz, y + 5 * scale, y - 30);
                 if (!Double.isNaN(g)) best = Math.max(best, g);
             }
             return best;
         }
         void begin() { px = x; py = y; pz = z; pyaw = yaw; proll = roll; }
         void end() {
-            if (gravity) { double g = groundUnder(); y = y < g ? Math.min(g, y + 0.35) : Math.max(g, y - 0.5); }
+            body.airborne = false;
+            if (gravity) { double g = groundUnder(); if (y <= g) { y = g; vy = 0; } else { vy = (vy - 0.08) * 0.98; y = Math.max(g, y + vy); if (y <= g) vy = 0; body.airborne = vy < -0.2; } } else vy = 0; // as Minecraft: steps up at once, falls under gravity
             roll += Math.max(-4, Math.min(4, rollTarget - roll));
             double sp = Math.hypot(x - px, z - pz);
             speedNow = sp;
@@ -304,21 +306,21 @@ public class Course {
         float heading = -90f; // facing +x
         List<Shot> shots = new ArrayList<>();
         shots.add(new Shot("Walking: gait cycle", "Legs lift in a fixed order, planted feet never slide", walkTo(0.5, 16, walk), v(-14, 9, -12)));
-        shots.add(new Shot("Stepping up and down ledges", "Body height and tilt follow the feet on a spring", walkTo(0.5, 40, walk * 0.8f), v(-15, 8, 0)));
+        shots.add(new Shot("Stepping up and down ledges", "Body eases up and down with the feet, no bounce", walkTo(0.5, 40, walk * 0.8f), v(-15, 8, 0)));
         shots.add(new Shot("Turning", "Steering: no faster than its turn rate, slowing for the corner", walkTo(12, 44.5, walk), v(-10, 14, -14)));
         shots.add(new Shot("A narrow chasm", "Middle legs brace on the walls either side", walkTo(27, 44.5, walk), v(-8, 7, -15)));
-        shots.add(new Shot("Crawling along the wall, sideways", "The floor is blocked by a rockfall: rolled onto its side, legs on the wall",
-                move(0, 0, 0.09, 70, false, q -> q.z >= 46.3 && q.roll > 60), v(-2, 8, -16)));
-        shots.add(new Shot("Crawling along the wall, sideways", "Up over the rockfall...", move(0, 0.12, 0, 70, false, q -> q.y >= 4.2), v(-2, 8, -16)));
-        shots.add(new Shot("Crawling along the wall, sideways", "...along...", move(0.16, 0, 0, 70, false, q -> q.x >= 40), v(-2, 8, -16)));
-        shots.add(new Shot("Crawling along the wall, sideways", "...and back down to the floor past it", move(0.16, -0.09, 0, 70, false, q -> q.y <= 0.02), v(-2, 8, -16)));
+        shots.add(new Shot("Crawling along the wall, sideways", "A rockfall too high to climb over: belly and legs to the wall",
+                move(0, 0, 0.09, -70, false, q -> q.z >= 46.3 && q.roll < -60), v(-2, 8, -16)));
+        shots.add(new Shot("Crawling along the wall, sideways", "Up over the rockfall...", move(0, 0.12, 0, -70, false, q -> q.y >= 6.2), v(-2, 8, -16)));
+        shots.add(new Shot("Crawling along the wall, sideways", "...along...", move(0.16, 0, 0, -70, false, q -> q.x >= 40), v(-2, 8, -16)));
+        shots.add(new Shot("Crawling along the wall, sideways", "...and back down to the floor past it", move(0.16, -0.09, 0, -70, false, q -> q.y <= 0.02), v(-2, 8, -16)));
         shots.add(new Shot("Crawling along the wall, sideways", "...and back down to the floor past it", move(0, 0, -0.09, 0, true, q -> q.z <= 44.6 && Math.abs(q.roll) < 2), v(-2, 8, -16)));
         shots.add(new Shot("Walking on through the chasm", null, walkTo(52, 44.5, walk), v(-8, 7, -15)));
-        shots.add(new Shot("Climbing a wall, sideways", "Turned along the wall, rolled onto its side, crab-wise up", move(0, 0, 0.09, 75, false, q -> q.z >= 46.3 && q.roll > 65), v(-6, 9, -18)));
-        shots.add(new Shot("Climbing a wall, sideways", "Turned along the wall, rolled onto its side, crab-wise up", move(0.02, 0.11, 0, 75, false, q -> q.y >= 10.3), v(-4, 12, -19)));
+        shots.add(new Shot("Climbing a wall, sideways", "Turned along the wall, belly and legs on the rock, crab-wise up", move(0, 0, 0.09, -75, false, q -> q.z >= 46.3 && q.roll < -65), v(-6, 9, -18)));
+        shots.add(new Shot("Climbing a wall, sideways", "Turned along the wall, belly and legs on the rock, crab-wise up", move(0.02, 0.11, 0, -75, false, q -> q.y >= 10.3), v(-4, 12, -19)));
         shots.add(new Shot("Over the lip onto the plateau", null, move(0.02, 0.03, 0.14, 0, false, q -> q.z >= 51.5), v(-12, 14, -14)));
         shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.roll) < 2), v(-12, 14, -14)));
-        shots.add(new Shot("Walking on across the plateau", null, walkTo(70, 52.5, walk), v(-14, 10, -10)));
+        shots.add(new Shot("Over a low wall", "Two blocks high: it climbs straight over, no crawling", walkTo(70, 52.5, walk), v(-14, 10, -10)));
         shots.add(new Shot("Walking on across the plateau", null, idle(30, 0), v(-14, 10, -10)));
 
         Vector3f cam = null, look = null;

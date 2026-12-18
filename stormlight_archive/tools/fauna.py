@@ -844,22 +844,24 @@ def chasmfiend_rig(r, legs):
          "damage": 0.5, "solid": True},
         {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, 2)), "width": 2.4, "height": 2.0,
          "damage": 0.5, "solid": True},
+        # the whole length (each segment) and every limb has a box, so a player beside any part of it can reach one
+        {"name": "abdomen_front", "bone": "abdomen1", "center": r.bb_point("abdomen1", (0, -4, 6)), "width": 2.0,
+         "height": 1.4, "damage": 0.7, "solid": True},
         {"name": "abdomen", "bone": "abdomen2", "center": r.bb_point("abdomen2", (0, -4, 6)), "width": 1.8,
          "height": 1.2, "damage": 0.7, "solid": True},
-        {"name": "tail", "bone": "abdomen4", "center": r.bb_point("abdomen4", (0, -2, 6)), "width": 1.3,
-         "height": 0.9, "damage": 0.7},
-        {"name": "claw_left", "bone": "claw_upper_left", "center": r.bb_point("claw_upper_left", (0, 12, 0)),
-         "width": 1.2, "height": 1.0, "damage": 0.4},
-        {"name": "claw_right", "bone": "claw_upper_right", "center": r.bb_point("claw_upper_right", (0, 12, 0)),
-         "width": 1.2, "height": 1.0, "damage": 0.4},
-        {"name": "legs_front_left", "bone": "shin2_left", "center": r.bb_point("shin2_left", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_front_right", "bone": "shin2_right", "center": r.bb_point("shin2_right", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_back_left", "bone": "shin5_left", "center": r.bb_point("shin5_left", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_back_right", "bone": "shin5_right", "center": r.bb_point("shin5_right", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
+        {"name": "abdomen_back", "bone": "abdomen3", "center": r.bb_point("abdomen3", (0, -3, 6)), "width": 1.6,
+         "height": 1.1, "damage": 0.7, "solid": True},
+        {"name": "tail", "bone": "abdomen4", "center": r.bb_point("abdomen4", (0, -2, 6)), "width": 1.4,
+         "height": 1.0, "damage": 0.7},
+        {"name": "tail_tip", "bone": "telson", "center": r.bb_point("telson", (0, -2, 9)), "width": 1.2,
+         "height": 0.6, "damage": 0.7},
+        *[{"name": f"claw_{s}", "bone": f"claw_upper_{s}", "center": r.bb_point(f"claw_upper_{s}", (0, 12, 0)),
+           "width": 1.2, "height": 1.4, "damage": 0.4} for s in ("left", "right")],
+        *[{"name": f"arm_{s}", "bone": f"forearm_lower_{s}", "center": r.bb_point(f"forearm_lower_{s}", (0, 12, 0)),
+           "width": 1.0, "height": 1.6, "damage": 0.4} for s in ("left", "right")],
+        # every leg (legs_ parts: cutting them topples it)
+        *[{"name": f"legs_{i}_{s}", "bone": f"shin{i}_{s}", "center": r.bb_point(f"shin{i}_{s}", (0, 20, 0)),
+           "width": 1.0, "height": 2.8, "damage": 0.8} for i in range(1, 8) for s in ("left", "right")],
     ]
     sways = [{"bone": "thorax", "axis": "x", "amount": 0.6, "speed": 0.03, "walk": 0},
              {"bone": "head", "axis": "y", "amount": 2, "speed": 0.025},
@@ -1237,7 +1239,7 @@ STATS = {  # attributes, read at startup (entity/CreatureStats)
     "axehound": {"max_health": 22.0, "movement_speed": 0.32, "attack_damage": 5.0, "armor": 3.0, "follow_range": 32.0,
                  "step_height": 1.0},
     "chasmfiend": {"max_health": 600.0, "movement_speed": 0.2, "attack_damage": 24.0, "armor": 18.0,
-                   "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 3.0},
+                   "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 1.0},
     "skyeel": {"max_health": 10.0, "movement_speed": 0.18, "flying_speed": 0.45, "attack_damage": 6.0},
 }
 TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game ticks (20 a second, 1000 an hour)
@@ -1346,8 +1348,10 @@ def export_data(res, write, lang):
         "minecraft:endermite"]})
     write(os.path.join(data, "tags", "item", "skyeel_prey_items.json"), {"values": [
         "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish"]})
+    # it climbs straight over anything up to "step" x its scale (a grown one over 5 blocks, a young one 2.5): a wall it
+    # can climb is a bump to scramble over; only higher than that it crawls along the chasm wall instead
     write(os.path.join(data, "ringbearer", "navigation", "chasmfiend.json"), {
-        "min_height": 0.0, "step": 2.0, "crush": f"#{NS}:chasmfiend_crushes", "turn": 4.0, "sync_path": True})
+        "min_height": 0.0, "step": 5.0, "crush": f"#{NS}:chasmfiend_crushes", "turn": 4.0, "sync_path": True})
     write(os.path.join(data, "tags", "block", "chasmfiend_crushes.json"), {"values": [
         f"#{NS}:chull_crushes", "minecraft:vine", "minecraft:glow_lichen", f"{NS}:chasmvine"]})
     # axehounds: lean meat (Lift thinks them good eating; mutton stands in) and now and then a tiny gemheart (canon)

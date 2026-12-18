@@ -6416,6 +6416,19 @@
    "solid": true
   },
   {
+   "name": "abdomen_front",
+   "bone": "abdomen1",
+   "center": [
+    0.0,
+    -10.0,
+    22.0
+   ],
+   "width": 2.0,
+   "height": 1.4,
+   "damage": 0.7,
+   "solid": true
+  },
+  {
    "name": "abdomen",
    "bone": "abdomen2",
    "center": [
@@ -6429,6 +6442,19 @@
    "solid": true
   },
   {
+   "name": "abdomen_back",
+   "bone": "abdomen3",
+   "center": [
+    0.0,
+    -6.6,
+    48.0
+   ],
+   "width": 1.6,
+   "height": 1.1,
+   "damage": 0.7,
+   "solid": true
+  },
+  {
    "name": "tail",
    "bone": "abdomen4",
    "center": [
@@ -6436,8 +6462,20 @@
     -4.4,
     61.0
    ],
-   "width": 1.3,
-   "height": 0.9,
+   "width": 1.4,
+   "height": 1.0,
+   "damage": 0.7
+  },
+  {
+   "name": "tail_tip",
+   "bone": "telson",
+   "center": [
+    0.0,
+    -2.0,
+    90.0
+   ],
+   "width": 1.2,
+   "height": 0.6,
    "damage": 0.7
   },
   {
@@ -6449,7 +6487,7 @@
     -44.0
    ],
    "width": 1.2,
-   "height": 1.0,
+   "height": 1.4,
    "damage": 0.4
   },
   {
@@ -6461,55 +6499,199 @@
     -44.0
    ],
    "width": 1.2,
-   "height": 1.0,
+   "height": 1.4,
    "damage": 0.4
   },
   {
-   "name": "legs_front_left",
+   "name": "arm_left",
+   "bone": "forearm_lower_left",
+   "center": [
+    17.0,
+    31.51,
+    -38.0
+   ],
+   "width": 1.0,
+   "height": 1.6,
+   "damage": 0.4
+  },
+  {
+   "name": "arm_right",
+   "bone": "forearm_lower_right",
+   "center": [
+    -17.0,
+    31.51,
+    -38.0
+   ],
+   "width": 1.0,
+   "height": 1.6,
+   "damage": 0.4
+  },
+  {
+   "name": "legs_1_left",
+   "bone": "shin1_left",
+   "center": [
+    18.0,
+    54.583,
+    -34.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_1_right",
+   "bone": "shin1_right",
+   "center": [
+    -18.0,
+    54.583,
+    -34.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_2_left",
    "bone": "shin2_left",
    "center": [
     18.0,
-    50.293,
+    54.293,
     -24.0
    ],
    "width": 1.0,
-   "height": 2.4,
+   "height": 2.8,
    "damage": 0.8
   },
   {
-   "name": "legs_front_right",
+   "name": "legs_2_right",
    "bone": "shin2_right",
    "center": [
     -18.0,
-    50.293,
+    54.293,
     -24.0
    ],
    "width": 1.0,
-   "height": 2.4,
+   "height": 2.8,
    "damage": 0.8
   },
   {
-   "name": "legs_back_left",
+   "name": "legs_3_left",
+   "bone": "shin3_left",
+   "center": [
+    18.0,
+    54.117,
+    -14.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_3_right",
+   "bone": "shin3_right",
+   "center": [
+    -18.0,
+    54.117,
+    -14.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_4_left",
+   "bone": "shin4_left",
+   "center": [
+    18.0,
+    54.059,
+    -4.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_4_right",
+   "bone": "shin4_right",
+   "center": [
+    -18.0,
+    54.059,
+    -4.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_5_left",
    "bone": "shin5_left",
    "center": [
     16.0,
-    50.117,
+    54.117,
     6.0
    ],
    "width": 1.0,
-   "height": 2.4,
+   "height": 2.8,
    "damage": 0.8
   },
   {
-   "name": "legs_back_right",
+   "name": "legs_5_right",
    "bone": "shin5_right",
    "center": [
     -16.0,
-    50.117,
+    54.117,
     6.0
    ],
    "width": 1.0,
-   "height": 2.4,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_6_left",
+   "bone": "shin6_left",
+   "center": [
+    16.0,
+    54.293,
+    16.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_6_right",
+   "bone": "shin6_right",
+   "center": [
+    -16.0,
+    54.293,
+    16.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_7_left",
+   "bone": "shin7_left",
+   "center": [
+    16.0,
+    54.583,
+    25.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
+   "damage": 0.8
+  },
+  {
+   "name": "legs_7_right",
+   "bone": "shin7_right",
+   "center": [
+    -16.0,
+    54.583,
+    25.0
+   ],
+   "width": 1.0,
+   "height": 2.8,
    "damage": 0.8
   }
  ],

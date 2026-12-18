@@ -13,3 +13,16 @@ Build and run (needs JOML and DataFixerUpper on the classpath; outside Gradle):
 
 (`RigDriver`, `RigHost`, `RigPart` and `Rigs` need Minecraft; compile only the pure classes: `RigDef`, `RigSkeleton`,
 `RigState`, `RigPose`, `Ik`, `RigVoxels`, `SecondOrder`.)
+
+## A real Shattered Plains chasm (`Plains.java`)
+
+`plains/Carve.java` voxelises a patch of the Shattered Plains with the Stormlight mod's own `ShatteredPlains` (its
+`sample` and `density`, interpolated over 4 x 4 x 4 cells as the `roshar` noise settings do, loose rock removed as
+`LooseRock` does), from the bundled map (`data/stormlight_archive/map/`). It compiles the real `ShatteredPlains.java`
+against small stand-ins in `plains/stub/` for the Minecraft classes it uses (`Mth`, `RandomSource`, `SimplexNoise`,
+`ResourceLocation`) and for `RosharMap` (the map JSON and height image only; the map's small hill noise is left out).
+`Overview.java` draws a top view to pick a spot.
+
+    javac -d sp -cp <jars> plains/stub/**/*.java stormlight_archive/.../world/ShatteredPlains.java plains/*.java
+    java -cp sp:<jars> Carve <map dir> 11240 11300 160 120 76 64 patch.bin   # x z width depth ymin height
+    java -Djava.awt.headless=true -cp out:<jars> Plains <rig json> <skin png> frames/ patch.bin

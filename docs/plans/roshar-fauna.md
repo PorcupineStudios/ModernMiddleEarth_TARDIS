@@ -71,9 +71,15 @@ groups).
   pupates (the rig hides as a chrysalis of blocks); armour drops; after the storm passes it emerges larger and goes
   back down. Killed in the chrysalis it still gives its gemheart. Guess: what comes out (canon never lets one finish).
 - Climbing (2026-12-18): it climbs up and down chasm walls sideways, crab-wise: turned along the wall and rolled onto
-  its side (`climb_roll`), legs on the rock (the rig's sideways climb), drifting along a little as it goes.
+  its side (`climb_roll`) with its belly and legs to the rock (the rig's sideways climb), drifting along a little as it
+  goes. (The first version rolled it the wrong way, belly away from the wall; fixed the same day.)
+- Climbing over (2026-12-18, nor: "if it can climb a wall it can climb over a bump"): it climbs straight over anything
+  up to 5 blocks x its size (navigation `step` 5, base `step_height` 1): a grown one over 5, a young one 2.5, an
+  ancient 13. GameTest `aChasmfiendClimbsStraightOverALowWall`.
+- Hitboxes (2026-12-18): 27 parts, every leg, both claws and arms, head, mouth and each body segment, so a player
+  beside any part of it can hit it (`RigDriver.MAX_PARTS` is 32 now). Any `legs_` part counts toward toppling.
 - Wall crawling: when its path along a chasm floor can't reach where it is going (a rockfall, a ledge too high to
-  step) and it has walked as far as the path goes, it crawls along the nearest wall beside it, sideways, over what
+  climb over) and it has walked as far as the path goes, it crawls along the nearest wall beside it, sideways, over what
   blocks the floor and back down once a floor path reaches its goal (`crawl_*`; Life `CRAWL`). GameTest
   `aChasmfiendCrawlsAlongTheWallPastARockfall`; sizes: `chasmfiendsComeInManySizes`.
 - Spawns by its own rule (rare, out of sight on chasm floors of the Plains, one in a wide area), not by the biome lists.

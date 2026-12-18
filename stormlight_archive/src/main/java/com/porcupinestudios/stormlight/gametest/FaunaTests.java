@@ -130,7 +130,8 @@ public final class FaunaTests {
     }
 
     /**
-     * A chasm floor blocked by a rockfall too high to step: a chasmfiend going for bait beyond it crawls along the
+     * A chasm floor blocked by a rockfall too high to climb straight over (five blocks, for a young one that
+     * climbs 2.5): a chasmfiend going for bait beyond it crawls along the
      * chasm wall sideways (rolled, its legs on the rock), over the rockfall, and back down to the floor past it.
      */
     @GameTest(template = "empty", timeoutTicks = 900)
@@ -168,6 +169,47 @@ public final class FaunaTests {
             helper.assertTrue(crawled[0], "it never crawled (at z " + z + ", " + f.life() + ")");
             helper.assertTrue(z > 15 && f.life() == Chasmfiend.Life.PROWL && f.onGround(),
                     "past the rockfall and down: z " + z + ", " + f.life());
+        });
+    }
+
+    /**
+     * A wall across the chasm floor lower than it can climb over (two blocks, for a young one that steps 2.5): it goes
+     * straight over, walking, without crawling along the chasm wall.
+     */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void aChasmfiendClimbsStraightOverALowWall(GameTestHelper helper) {
+        int cx = 8;
+        int half = 4;
+        for (int z = -2; z <= 28; z++) {
+            for (int x = cx - half - 1; x <= cx + half + 1; x++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+            for (int y = 2; y <= 12; y++) {
+                helper.setBlock(new BlockPos(cx - half - 1, y, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(cx + half + 1, y, z), Blocks.STONE);
+            }
+        }
+        for (int z = 12; z <= 13; z++) { // the bump: wall to wall, two blocks high
+            for (int x = cx - half; x <= cx + half; x++) {
+                for (int y = 2; y <= 3; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(cx, 2, 3));
+        f.setSize(0.5);
+        BlockPos baitAt = new BlockPos(cx, 2, 24);
+        ItemEntity bait = new ItemEntity(helper.getLevel(), helper.absolutePos(baitAt).getX() + 0.5,
+                helper.absolutePos(baitAt).getY(), helper.absolutePos(baitAt).getZ() + 0.5, new ItemStack(Items.BEEF, 16));
+        bait.setNeverPickUp();
+        bait.setUnlimitedLifetime();
+        helper.getLevel().addFreshEntity(bait);
+        boolean[] crawled = new boolean[1];
+        helper.onEachTick(() -> crawled[0] |= f.life() == Chasmfiend.Life.CRAWL);
+        helper.succeedWhen(() -> {
+            double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            helper.assertFalse(crawled[0], "it crawled along the wall instead of climbing over a two-block bump");
+            helper.assertTrue(z > 15 && f.onGround(), "over the bump: z " + z + ", " + f.life());
         });
     }
 
