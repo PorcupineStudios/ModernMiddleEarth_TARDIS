@@ -47,7 +47,7 @@ public class Plains {
     // ---------------------------------------------------------------- the creature's motion (scripted, as the AI does it)
     static class Fiend {
         final RigSkeleton sk; final RigState state; final RigPose pose; final RigState.Body body = new RigState.Body();
-        double x, y, z, px, py, pz, vy; float yaw, pyaw, roll, rollTarget, proll; float scale; double speedNow;
+        double x, y, z, px, py, pz, vy; float yaw, pyaw, roll, rollTarget, proll, pitch, pitchTarget, ppitch; float scale; double speedNow;
         boolean gravity = true;
         Fiend(RigSkeleton sk, float scale) { this.sk = sk; state = new RigState(sk); pose = new RigPose(sk); this.scale = scale; }
         double half() { return 2 * 0.55 * scale * sk.def.scale() / 2 / 2 * 2; }   // core half width: 2 (type) x rig 2 x 0.55 x scale / 2
@@ -59,16 +59,18 @@ public class Plains {
             }
             return best;
         }
-        void begin() { px = x; py = y; pz = z; pyaw = yaw; proll = roll; }
+        void begin() { px = x; py = y; pz = z; pyaw = yaw; proll = roll; ppitch = pitch; }
         void end() {
             body.airborne = false;
             if (gravity) { double g = groundUnder(); if (y <= g) { y = g; vy = 0; } else { vy = (vy - 0.08) * 0.98; y = Math.max(g, y + vy); if (y <= g) vy = 0; body.airborne = vy < -0.2; } } else vy = 0; // as Minecraft: steps up at once, falls under gravity
             roll += Math.max(-4, Math.min(4, rollTarget - roll));
+            pitch += Math.max(-3, Math.min(3, pitchTarget - pitch)); // as Chasmfiend.tick eases TILT
             double sp = Math.hypot(x - px, z - pz);
             speedNow = sp;
             body.x = x; body.y = y; body.z = z; body.yaw = yaw; body.vx = x - px; body.vz = z - pz; body.scale = sk.def.scale() * scale;
             body.walk = (float) Math.min(1, (sp + Math.abs(y - py) * (gravity ? 0 : 1)) / (0.12 * scale + 0.02));
             body.tiltRoll = (float) Math.toRadians(roll);
+            body.tiltPitch = (float) Math.toRadians(pitch);
             body.age++;
             state.tick(body, GROUND, null);
         }
@@ -78,6 +80,7 @@ public class Plains {
             float dy = yaw - pyaw; b.yaw = pyaw + dy * partial;
             b.scale = body.scale; b.walk = body.walk; b.age = body.age - 1 + partial;
             b.tiltRoll = (float) Math.toRadians(proll + (roll - proll) * partial);
+            b.tiltPitch = (float) Math.toRadians(ppitch + (pitch - ppitch) * partial);
             b.vx = body.vx; b.vz = body.vz;
             return b;
         }
@@ -300,6 +303,36 @@ public class Plains {
         };
     }
 
+
+    /** Turns to face +x (the wall) at 8 degrees a tick, as Chasmfiend.turnToward, inching to the wall's foot. */
+    static Step faceWall() {
+        return f -> {
+            f.gravity = true; f.rollTarget = 0;
+            float off = wrap(-90 - f.yaw);
+            f.yaw += Math.max(-8, Math.min(8, off));
+            return Math.abs(off) < 1;
+        };
+    }
+    /** Head first up a wall ahead (+x): pitched nose up, pressing into the rock as Chasmfiend.climbUp does. */
+    static Step climbHeadFirst(double speed, float pitch, double untilY) {
+        return f -> {
+            f.pitchTarget = pitch; f.rollTarget = 0; f.gravity = false;
+            if (f.y >= untilY) return true;
+            if (f.pitch > pitch - 10) f.y += speed; // rears up first, then climbs
+            int yy = (int) Math.floor(f.y + 0.5 * f.scale), zz = (int) Math.floor(f.z);
+            int face = (int) Math.floor(f.x);
+            while (face < NX && !solid(face, yy, zz)) face++;
+            double want = face - WALL_GAP * f.scale;
+            f.x += Math.max(-0.15, Math.min(0.15, want - f.x));
+            return false;
+        };
+    }
+    static final double WALL_GAP = Double.parseDouble(System.getenv().getOrDefault("WALL_GAP", "1.1"));
+    /** Over the lip, as climbUp's last tick: forward and up, nose coming down. */
+    static Step lip() {
+        return f -> { f.pitchTarget = 0; f.gravity = false; if (f.x >= 47) return true; f.x += 0.14; f.y += 0.02; return false; };
+    }
+
     public static void main(String[] args) throws Exception {
         String rigPath = args[0], skinPath = args[1], out = args[2];
         load(args[3]);
@@ -321,10 +354,11 @@ public class Plains {
         shots.add(new Shot("Legs braced on both walls", "The chasm is narrower than its legs' span", walkTo(52, 69.5, walk), v(4, 13, -15), true));
         shots.add(new Shot("Turning into a side chasm", null, walkTo(39, 58, walk), v(-12, 13, 8), true));
         shots.add(new Shot("Up the side chasm", null, walkTo(39, 22, walk), v(-14, 12, 4), true));
-        shots.add(new Shot("Climbing the chasm wall, sideways", "Turned along the wall, belly and legs on the rock", move(0.03, 0, 0, -75, false, q -> q.roll < -65), v(-13, 5, 0), true));
-        shots.add(new Shot("Climbing the chasm wall, sideways", "45 blocks up, past the strata ledges", climbWall(0.2, -75, 60.3), v(-14, 4, 2), true));
-        shots.add(new Shot("Over the lip onto the plateau", null, move(0.14, 0.02, 0, 0, false, q -> q.x >= 47), v(-12, 10, -10), false));
-        shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.roll) < 2), v(-12, 10, -10), false));
+        shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", faceWall(), v(-8, 6, 15), true));
+        shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", climbHeadFirst(0.12, 85, 24), v(-8, 6, 15), true));
+        shots.add(new Shot("Climbing the chasm wall, head first", "45 blocks up, past the strata ledges", climbHeadFirst(0.2, 85, 60.3), CAMV != null ? CAMV : v(-13, 3, 12), true));
+        shots.add(new Shot("Over the lip onto the plateau", null, lip(), v(-12, 10, -12), false));
+        shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-12, 10, -12), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
 
         Vector3f cam = null, look = null;
@@ -345,6 +379,8 @@ public class Plains {
                     Vector3f wantCam = new Vector3f(at).add(s.camOffset);
                     if (cam == null) { cam = new Vector3f(wantCam); look = new Vector3f(at); }
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
+                    if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
+                    if (frame < FROM || frame > UPTO) { frame++; continue; }
                     renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (cutaway ? "   (near wall cut away)" : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
                     ImageIO.write(img, "png", new File(out, String.format("f%05d.png", frame++)));
                 }
@@ -352,6 +388,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
         float[] sizes = {0.5f, 1.0f, 1.5f, 2.4f};
         String[] names = {"young 0.5x", "grown 1.0x", "elder 1.5x", "ancient 2.4x"};
@@ -379,6 +416,56 @@ public class Plains {
         }
         System.out.println("frames " + frame);
     }
+    static final boolean METRICS = System.getenv("METRICS") != null;
+    static final Vector3f CAMV = System.getenv("CAMV") == null ? null : parseV(System.getenv("CAMV"));
+    static Vector3f parseV(String s) { String[] a = s.split(","); return new Vector3f(Float.parseFloat(a[0]), Float.parseFloat(a[1]), Float.parseFloat(a[2])); }
+    static final int FROM = Integer.parseInt(System.getenv().getOrDefault("FROM", "0")), UPTO = Integer.parseInt(System.getenv().getOrDefault("UPTO", "999999"));
+    static Vector3d[] lastKnee, lastFoot; static double lastBx, lastBy, lastBz;
+    static java.util.Map<String, int[]> bad = new java.util.LinkedHashMap<>();
+    /** Per drawn frame: how far each knee and foot moved beyond the body's own motion; counts jumps over 0.35 x scale. */
+    static void metrics(Fiend f, float partial, String title) {
+        RigState.Body b = f.bodyAt(partial);
+        f.pose.pose(f.state, b, partial, true);
+        Matrix4d w = RigState.toWorld(b);
+        int n = f.sk.legs.length;
+        Vector3d[] knee = new Vector3d[n], foot = new Vector3d[n];
+        for (int i = 0; i < n; i++) {
+            Vector3f k = f.pose.point(f.sk.legs[i].lower(), new Vector3f());
+            knee[i] = w.transformPosition(new Vector3d(k.x, k.y, k.z));
+            foot[i] = f.state.foot(i, partial, b.scale);
+        }
+        if (lastKnee != null) {
+            double dx = b.x - lastBx, dy = b.y - lastBy, dz = b.z - lastBz;
+            int[] c = bad.computeIfAbsent(title, t -> new int[3]);
+            c[2]++;
+            for (int i = 0; i < n; i++) {
+                double kj = knee[i].distance(lastKnee[i].x + dx, lastKnee[i].y + dy, lastKnee[i].z + dz);
+                double fj = foot[i].distance(lastFoot[i]);
+                if (kj > 0.35 * b.scale) { c[0]++; if (title.startsWith("Climbing") && c[0] % 100 == 5 || c[0] < 2) System.out.printf("  knee jump %s leg %d %.2f braced %b stepping %b foot moved %.2f hipToFoot %.2f%n", title, i, kj, f.state.legs[i].braced, f.state.legs[i].stepping, fj, foot[i].distance(knee[i])); }
+                if (fj > 0.6 * b.scale) { c[1]++; if (c[1] < 4) System.out.printf("  foot jump %s leg %d %.2f braced %b stepping %b%n", title, i, fj, f.state.legs[i].braced, f.state.legs[i].stepping); }
+            }
+        }
+        if (TRACE >= 0 && title.startsWith(TRACE_SHOT)) { Vector3d ft = foot[TRACE]; float tt = 0, dd = 0; try { var fl = RigState.LegState.class.getDeclaredField("t"); fl.setAccessible(true); tt = fl.getFloat(f.state.legs[TRACE]); var fd = RigState.LegState.class.getDeclaredField("dt"); fd.setAccessible(true); dd = fd.getFloat(f.state.legs[TRACE]); } catch (Exception e) {} System.out.printf("  trace t %.2f dt %.2f %.2f %.2f %.2f braced %b stepping %b body %.2f %.2f %.2f%n", tt, dd, ft.x, ft.y, ft.z, f.state.legs[TRACE].braced, f.state.legs[TRACE].stepping, b.x, b.y, b.z); }
+        // snaps: a change of velocity (second difference) in the body's frame, so fast but smooth swings don't count
+        Vector3d bp = new Vector3d(b.x, b.y + (f.state.prevLift + (f.state.lift - f.state.prevLift) * partial) * b.scale, b.z); // the drawn body, lift included
+        if (prevKnee2 != null) {
+            int[] c = snaps.computeIfAbsent(title, t -> new int[2]);
+            for (int i = 0; i < n; i++) {
+                Vector3d k0 = new Vector3d(knee[i]).sub(bp), k1 = new Vector3d(prevKnee1[i]).sub(prevB1), k2 = new Vector3d(prevKnee2[i]).sub(prevB2);
+                Vector3d f0 = new Vector3d(foot[i]), f1 = new Vector3d(prevFoot1[i]), f2 = new Vector3d(prevFoot2[i]);
+                double ks = new Vector3d(k0).sub(k1).sub(new Vector3d(k1).sub(k2)).length();
+                double fs = new Vector3d(f0).sub(f1).sub(new Vector3d(f1).sub(f2)).length();
+                if (ks > 0.25 * b.scale) { c[0]++; if (SNAPLOG) System.out.printf("  knee snap %s leg %d %.2f braced %b stepping %b footsnap %.2f%n", title, i, ks, f.state.legs[i].braced, f.state.legs[i].stepping, fs); }
+                if (fs > 0.25 * b.scale) { c[1]++; if (SNAPLOG) System.out.printf("  foot snap %s leg %d %.2f braced %b stepping %b t %.2f y %.1f%n", title, i, fs, f.state.legs[i].braced, f.state.legs[i].stepping, 0f, b.y); }
+            }
+        }
+        prevKnee2 = prevKnee1; prevFoot2 = prevFoot1; prevB2 = prevB1; prevKnee1 = knee; prevFoot1 = foot; prevB1 = bp;
+        lastKnee = knee; lastFoot = foot; lastBx = b.x; lastBy = b.y; lastBz = b.z;
+    }
+    static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2; static Vector3d prevB1, prevB2;
+    static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
+    static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");
+    static final boolean SNAPLOG = System.getenv("SNAPLOG") != null;
     static Vector3f lookAt;
     static Vector3f look() { return lookAt; }
 

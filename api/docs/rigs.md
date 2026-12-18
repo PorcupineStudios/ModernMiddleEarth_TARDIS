@@ -177,3 +177,19 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
 - Ledge drops and the tail (2026-12-18): a fall's first ticks count as a jump to absorb (up to the legs' reach), and
   the chains' bounce input is clamped, so a 1-block drop swings the tail a few degrees, not -62 then +31
   (`api/tools/rig_course/Tail.java`).
+- Stable legs for gameplay (2026-12-18, nor: "the limbs still look a little glitchy ... research how to make it
+  stable"), after Sumo Digital's Spyder (UE tech blog: feet traced from the body's frame, surface kept while still,
+  traces that change between frames flick legs), PhilS94's wall-walking spider (targets anchored in the body's frame,
+  then cast onto the surface) and Ubisoft's GDC 2016 foot IK talk (predict, don't react):
+  - Feet are drawn between last tick's place and this tick's (`LegState.prev`), as Minecraft draws entities. Drawing
+    a step a tick ahead along its curve made the foot rock back and forth whenever its landing spot moved, and froze
+    it mid-air while the body fell (steps under way now go on in the air).
+  - A step's landing spot moves at most as fast as the body carries it plus 0.12 step lengths a tick; a trace that
+    jumps (a block edge) no longer drags the foot mid-swing.
+  - Lift-off and landing use sin squared, so a foot leaves and meets its hold with no speed. A foot on a wall lifts
+    away from the rock (and a little up), not up along it, and goes up or down the wall with the step.
+  - Wall feet (`climb`) are cast from where the rest foot lies in the tilted body, about the tilt centre as
+    `RigPose` tilts it, not from under the hip; a foot straight under the hip lay along the knee's pole and the
+    knee flipped. `RigPose.steadyPole` keeps the knee on the side it bent last when the pole and leg line up.
+  - Measured with `Plains.java` `METRICS=1` (knee or foot jumps and changes of speed per drawn frame): the head-first
+    climb went from 3030 knee and 749 foot snaps to about 170 and 100.

@@ -26,3 +26,8 @@ against small stand-ins in `plains/stub/` for the Minecraft classes it uses (`Mt
     javac -d sp -cp <jars> plains/stub/**/*.java stormlight_archive/.../world/ShatteredPlains.java plains/*.java
     java -cp sp:<jars> Carve <map dir> 11240 11300 160 120 76 64 patch.bin   # x z width depth ymin height
     java -Djava.awt.headless=true -cp out:<jars> Plains <rig json> <skin png> frames/ patch.bin
+
+`Plains.java` climbs the chasm wall head first (pitched 85 degrees, as `Chasmfiend.climbUp`). Settings by environment:
+`METRICS=1` prints, per shot, knee and foot jumps and snaps (changes of speed between drawn frames, in the body's frame)
+instead of drawing; `SNAPLOG=1` lists each snap; `TRACE=<leg>` with `TRACE_SHOT=<title start>` prints one foot's path;
+`FROM`/`UPTO` draw only those frames; `CAMV=x,y,z` moves the climbing shot's camera.

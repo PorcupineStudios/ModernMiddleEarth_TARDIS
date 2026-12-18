@@ -15,6 +15,8 @@ public final class RigPose {
     public final Matrix4f[] bones;
     private final RigSkeleton skeleton;
     private final Ik.Result solved = new Ik.Result();
+    /** Each leg's knee direction last pose (rig space, across the hip-foot line), so a knee never flips over. */
+    private Vector3f[] lastBend;
 
     public RigPose(RigSkeleton skeleton) {
         this.skeleton = skeleton;
@@ -208,9 +210,18 @@ public final class RigPose {
             if (li >= 0) {
                 RigSkeleton.Leg leg = sk.legs[li];
                 Vector3f hip = m.getTranslation(new Vector3f());
-                Vector3f pole = bodyTurn.transform(new Vector3f(leg.pole()));
+                Vector3f pole = steadyPole(li, hip, feet[li], bodyTurn.transform(new Vector3f(leg.pole())));
                 Ik.solve(hip, feet[li], leg.l1(), leg.l2(), pole, leg.hip(), leg.knee(), leg.foot(), leg.pole(),
                         solved);
+                Vector3f bent = new Vector3f(solved.knee).sub(hip);
+                Vector3f along = new Vector3f(feet[li]).sub(hip);
+                if (along.lengthSquared() > 1e-8f) {
+                    along.normalize();
+                    bent.sub(new Vector3f(along).mul(bent.dot(along)));
+                }
+                if (bent.lengthSquared() > 1e-8f) {
+                    lastBend[li] = bent.normalize();
+                }
                 // the upper bone's rest orientation is its rest-world rotation; IK turns it from there
                 m.translation(hip).rotate(new Quaternionf(solved.upper)).rotate(leg.upperRest());
                 knees[li] = new Vector3f(solved.knee);
@@ -218,6 +229,42 @@ public final class RigPose {
             }
         }
         return this;
+    }
+
+    /**
+     * The knee's pole, kept from flipping. A two-bone IK puts the knee on the pole's side of the hip-foot line; when the
+     * foot swings to where that line runs nearly along the pole (a leg reaching up a wall, or out to the side, with the
+     * pole pointing that way) the side the pole falls on is decided by a hair and the knee flips from frame to frame.
+     * As the pole's part across the line gets small, this hands over to the side the knee was on last time (a standard
+     * pole-vector fix: keep the bend plane continuous rather than recompute it from scratch).
+     */
+    private Vector3f steadyPole(int li, Vector3f hip, Vector3f foot, Vector3f pole) {
+        if (lastBend == null || lastBend.length != skeleton.legs.length) {
+            lastBend = new Vector3f[skeleton.legs.length];
+        }
+        Vector3f u = new Vector3f(foot).sub(hip);
+        Vector3f last = lastBend[li];
+        if (u.lengthSquared() < 1e-8f || last == null) {
+            return pole;
+        }
+        u.normalize();
+        float len = pole.length();
+        Vector3f across = new Vector3f(pole).sub(new Vector3f(u).mul(pole.dot(u)));
+        float share = len < 1e-6f ? 0 : across.length() / len; // 1: pole square to the leg, 0: along it
+        Vector3f keep = new Vector3f(last).sub(new Vector3f(u).mul(last.dot(u)));
+        if (keep.lengthSquared() < 1e-8f) {
+            return pole;
+        }
+        keep.normalize();
+        if (across.lengthSquared() > 1e-8f) {
+            across.normalize();
+        }
+        float w = Math.max(0, Math.min(1, (share - 0.25f) / 0.45f)); // under 0.25 all memory, over 0.7 all pole
+        if (w > 0 && across.dot(keep) < 0) {
+            w *= 0.35f; // the pole would swing the knee over to the other side: go there slowly
+        }
+        Vector3f out = new Vector3f(keep).mul(1 - w).add(across.mul(w));
+        return out.lengthSquared() < 1e-8f ? keep : out;
     }
 
     /** The lean over the feet while sitting down or getting up: 0 standing and seated, 1 at {@code sit} 0.65. */

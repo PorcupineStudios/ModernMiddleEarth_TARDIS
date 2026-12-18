@@ -70,9 +70,10 @@ groups).
 - Pupation: a grown one, with a highstorm due, finds a climb near a wide plateau, climbs the wall, walks in and
   pupates (the rig hides as a chrysalis of blocks); armour drops; after the storm passes it emerges larger and goes
   back down. Killed in the chrysalis it still gives its gemheart. Guess: what comes out (canon never lets one finish).
-- Climbing (2026-12-18): it climbs up and down chasm walls sideways, crab-wise: turned along the wall and rolled onto
-  its side (`climb_roll`) with its belly and legs to the rock (the rig's sideways climb), drifting along a little as it
-  goes. (The first version rolled it the wrong way, belly away from the wall; fixed the same day.)
+- Climbing (2026-12-18, nor: "typically it would climb up a wall facing up the wall"): it climbs up chasm walls head
+  first, facing the rock, pitched nose up (`climb_pitch`) with its belly and legs on the wall, and comes down tail
+  first, still facing up the wall. Rolled onto its side (`crawl_roll`) is only for crawling along a wall past a
+  blocked floor. (A first version climbed sideways, crab-wise.)
 - Climbing over (2026-12-18, nor: "if it can climb a wall it can climb over a bump"): it climbs straight over anything
   up to 5 blocks x its size (navigation `step` 5, base `step_height` 1): a grown one over 5, a young one 2.5, an
   ancient 13. GameTest `aChasmfiendClimbsStraightOverALowWall`.

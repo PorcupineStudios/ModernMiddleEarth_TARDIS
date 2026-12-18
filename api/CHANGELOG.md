@@ -14,3 +14,5 @@ First release (0.1.0) in development. Nothing has been released yet.
 - Big creatures walk on a gait cycle (legs lift in a set order, feet never slide, each stance centred under the body)
   with a body that eases up and down with the feet (no bounce on ledges or step-ups), and steer smoothly along their paths, turning at their own pace; wide creatures' paths start
   and end under their body and they recover when stuck.
+- Big creatures' legs are steadier: feet are drawn smoothly between ticks, lift off and land gently, step away from a
+  wall rather than along it, and knees no longer flip when climbing.

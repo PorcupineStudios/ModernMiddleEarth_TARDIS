@@ -66,6 +66,10 @@ public final class RigState {
         public final Vector3d foot = new Vector3d();
         final Vector3d from = new Vector3d();
         final Vector3d to = new Vector3d();
+        /** Where the foot was last tick: frames are drawn between that and now. */
+        final Vector3d prev = new Vector3d();
+        /** Which way the foot lifts off its hold as it swings: up off the ground, out from a wall. */
+        final Vector3d lift = new Vector3d(0, 1, 0);
         public boolean stepping;
         /** Where the foot goes while seated (on the floor in front of the seat); valid while {@code seated}. */
         public final Vector3d seat = new Vector3d();
@@ -80,6 +84,8 @@ public final class RigState {
 
     public final RigSkeleton skeleton;
     public final LegState[] legs;
+    /** Per leg this tick: which way a step from its hold lifts off. */
+    private final Vector3d[] liftOff;
     public float lift;
     public float prevLift;
     public float pitch;
@@ -129,8 +135,10 @@ public final class RigState {
         pitchSpring = new SecondOrder(f, m.bodyDamping(), m.bodyResponse());
         rollSpring = new SecondOrder(f, m.bodyDamping(), m.bodyResponse());
         legs = new LegState[skeleton.legs.length];
+        liftOff = new Vector3d[legs.length];
         for (int i = 0; i < legs.length; i++) {
             legs[i] = new LegState();
+            liftOff[i] = new Vector3d(0, 1, 0);
         }
         int nc = skeleton.chains.length;
         chainYaw = new float[nc][];
@@ -162,6 +170,9 @@ public final class RigState {
         prevPitch = pitch;
         prevRoll = roll;
         prevWalk = walk;
+        for (LegState l : legs) {
+            l.prev.set(l.foot);
+        }
         for (int c = 0; c < chainYaw.length; c++) {
             System.arraycopy(chainYaw[c], 0, prevChainYaw[c], 0, chainYaw[c].length);
             System.arraycopy(chainPitch[c], 0, prevChainPitch[c], 0, chainPitch[c].length);
@@ -194,16 +205,27 @@ public final class RigState {
             // between the wall and the floor, jumping metres in a tick, mid-step or planted. A foot on the wall also
             // keeps it a little past the reach that found it (hysteresis), so an uneven wall doesn't shake it off.
             Vector3d wallFoot = null;
+            Vector3d into = null; // which way the wall lies from the foot, level
             float keep = legs[i].braced ? 1.3f : 1f;
             if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
-                wallFoot = climb(world, body, leg, ground, g, s * keep);
+                wallFoot = climb(world, body, leg, skeleton.tiltCentre, ground, g, s * keep);
+                into = new Vector3d(Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch) ? Math.signum(body.tiltRoll) : 0,
+                        0, Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch) ? 0 : 1);
                 if (wallFoot != null) {
                     wallFoot.y += gait.vy * gait.lead; // up the wall, feet land ahead too
                 }
             } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
                 wallFoot = brace(world, body, leg, ground, g, s, keep);
+                into = new Vector3d(Math.signum(leg.home().x), 0, 0);
             }
             onWall[i] = wallFoot != null;
+            if (wallFoot != null) { // a wall foot lifts off away from the rock (and a little up), not up along it
+                world.transformDirection(into);
+                into.y = 0;
+                liftOff[i].set(into.normalize().negate()).add(0, 0.35, 0).normalize();
+            } else {
+                liftOff[i].set(0, 1, 0);
+            }
             targets[i] = wallFoot != null ? wallFoot : home;
             floorTargets[i] = home;
         }
@@ -223,22 +245,18 @@ public final class RigState {
             if (!l.placed || horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6) {
                 l.braced = onWall[i];
                 l.foot.set(t);
+                l.prev.set(t);
                 l.stepping = false;
                 l.placed = true;
                 l.cycle = cycleOf(i);
             }
         }
         seatFeet(body, ground, world, s);
-        if (body.airborne) {
-            settleBody(body, world, g);
-            chains(body);
-            return;
-        }
 
         // a planted foot whose wall is gone steps to its new hold now
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
-            if (!l.stepping && held[i] == null) {
+            if (!body.airborne && !l.stepping && held[i] == null) {
                 l.braced = onWall[i];
                 start(l, targets[i], g.stepTicks());
             }
@@ -253,7 +271,17 @@ public final class RigState {
                 continue;
             }
             if (held[i] != null) {
-                l.to.set(held[i]);
+                // the landing spot is fixed at lift-off and only nudged after: the ground or wall found under a
+                // moving target changes in jumps (a block edge, a ledge), and following it at once made the foot
+                // leap mid-swing (Sumo Digital's Spyder: traces that differ between frames flick the feet)
+                Vector3d want = new Vector3d(held[i]).sub(l.to);
+                // as fast as the body carries it (walking, turning), plus a little: only the jumps are held back
+                double most = 0.12 * stepDist + Math.sqrt(gait.vx * gait.vx + gait.vy * gait.vy + gait.vz * gait.vz)
+                        + Math.abs(Math.toRadians(gait.yawRate)) * skeleton.legReach * s;
+                if (want.length() > most) {
+                    want.normalize(most);
+                }
+                l.to.add(want);
             }
             l.t += l.dt;
             if (l.t >= 1) {
@@ -268,6 +296,14 @@ public final class RigState {
                 active = skeleton.legs[i].group();
                 least = Math.min(least, l.t);
             }
+        }
+
+        // in the air no new steps start, but those under way go on (they froze before, and drawn frames, which ran
+        // a tick ahead of the step, rocked the foot back and forth every tick of a fall)
+        if (body.airborne) {
+            settleBody(body, world, g);
+            chains(body);
+            return;
         }
 
         if (gait.moving) {
@@ -355,15 +391,20 @@ public final class RigState {
      * cast straight at the wall, up to its own height (and, sideways, across the body) plus the gait's {@code brace}
      * reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
      */
-    static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s) {
+    static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, org.joml.Vector3f c, Ground ground,
+            RigDef.Gait g, float s) {
         boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
-        Matrix4d up = new Matrix4d(world).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll); // as RigPose tilts it
-        Vector3d hip = up.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z));
+        Matrix4d up = new Matrix4d(world).translate(c.x, c.y, c.z).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                .translate(-c.x, -c.y, -c.z); // as RigPose tilts it, about the tilt centre
+        // cast from where the rest foot lies in the tilted body (out to the side as on the ground, at hip height
+        // off the body's plane), not from the hip: a foot straight under the hip put the leg along its knee's pole
+        // and the knee flipped from side to side (Spyder and PhilS94's spider anchor feet in the body's frame too)
+        Vector3d hip = up.transformPosition(new Vector3d(leg.home().x, leg.hip().y, leg.home().z));
         Vector3d dir = sideways ? new Vector3d(Math.signum(body.tiltRoll), 0, 0) : new Vector3d(0, 0, 1);
         dir = world.transformDirection(dir);
         dir.y = 0;
         dir.normalize();
-        double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.hip().x) : 0) + Math.max(g.brace(), 1)) * s;
+        double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.home().x) : 0) + Math.max(g.brace(), 1)) * s;
         double d = ground.wall(hip.x, hip.y, hip.z, dir.x, dir.z, reach);
         if (Double.isNaN(d)) {
             return null;
@@ -415,7 +456,12 @@ public final class RigState {
         return d / bar;
     }
 
-    private static void start(LegState l, Vector3d target, double ticks) {
+    private void start(LegState l, Vector3d target, double ticks) {
+        for (int i = 0; i < legs.length; i++) {
+            if (legs[i] == l) {
+                l.lift.set(l.braced ? liftOff[i] : new Vector3d(0, 1, 0));
+            }
+        }
         l.from.set(l.foot);
         l.to.set(target);
         l.dt = (float) (1.0 / Math.max(2, ticks));
@@ -490,8 +536,14 @@ public final class RigState {
         double e = smooth((t - 0.1) / 0.8);
         Vector3d p = new Vector3d(l.from).lerp(l.to, e);
         double rise = l.to.y - l.from.y;
-        p.y = l.from.y + rise * (rise > 0 ? smooth(t * 2) : smooth(t * 2 - 1));
-        p.y += Math.sin(Math.PI * t) * (height + Math.abs(rise) * 0.35);
+        boolean level = l.lift.y > 0.99; // off the ground; on a wall the foot goes up or down it with the step
+        if (level) { // up a ledge early in the step, down one late, and higher over it
+            p.y = l.from.y + rise * (rise > 0 ? smooth(t * 2) : smooth(t * 2 - 1));
+        }
+        // sin squared, not sin: the foot leaves and meets its hold with no speed (sin started and stopped it at full
+        // speed, a jolt every lift-off and landing)
+        double arc = Math.sin(Math.PI * t);
+        p.fma(arc * arc * (height + (level ? Math.abs(rise) * 0.35 : 0)), l.lift);
         return p;
     }
 
@@ -502,11 +554,10 @@ public final class RigState {
 
     /** Where a foot is drawn this frame. */
     public Vector3d foot(int i, float partial, float scale) {
+        // between last tick's place and this tick's, as Minecraft draws everything: drawing a step ahead along its
+        // curve jolted the foot whenever its landing spot moved or it landed
         LegState l = legs[i];
-        if (!l.stepping) {
-            return new Vector3d(l.foot);
-        }
-        return position(l, l.dt * partial, skeleton.def.gait().stepHeight() * scale);
+        return new Vector3d(l.prev).lerp(l.foot, partial);
     }
 
     /** Body height and tilt follow the planted feet, on a spring. */

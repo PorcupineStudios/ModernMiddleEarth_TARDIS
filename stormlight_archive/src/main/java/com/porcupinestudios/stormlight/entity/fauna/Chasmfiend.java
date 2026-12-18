@@ -962,11 +962,6 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         return true;
     }
 
-    /** The way it faces to crawl along a wall with the wall on its right (its belly to the wall, rolled onto its side). */
-    private static Vec3 alongWithWallOnRight(Vec3 wall) {
-        return new Vec3(wall.z, 0, -wall.x);
-    }
-
     /** Turns toward {@code d} at most {@code rate} degrees; whether it now faces it (within 15 degrees). */
     private boolean turnToward(Vec3 d, float rate) {
         float want = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
@@ -978,9 +973,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     /**
-     * The climb: to the wall's foot, then up it sideways, crab-wise: turned along the wall, rolled onto its side with its
-     * belly and legs on the rock ({@code climb_roll} degrees), drifting a little along as it goes; over the lip at the
-     * top it walks on.
+     * The climb: to the wall's foot, then up it head first, facing the rock: pitched nose up ({@code climb_pitch} degrees)
+     * with its belly and legs on the wall; over the lip at the top it walks on. (Sideways, rolled onto its side, is only
+     * for crawling along a wall past a blocked floor.)
      */
     private void climbUp() {
         climbTicks++;
@@ -990,7 +985,6 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             abortClimb();
             return;
         }
-        Vec3 along = alongWithWallOnRight(climbDir);
         if (!isNoGravity()) { // walking to the foot of the wall
             if (!Double.isNaN(wall) && wall > half + 0.8) {
                 Vec3 to = position().add(climbDir.scale(wall - half - 0.5));
@@ -1000,20 +994,20 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             navigation.stop();
-            if (!turnToward(along, 8)) { // side on to the wall first
+            if (!turnToward(climbDir, 8)) { // face the wall first
                 return;
             }
             setNoGravity(true);
-            entityData.set(ROLL, -(float) T.num("climb_roll", 75)); // wall on its right: belly to the right
+            entityData.set(ROLL, 0f);
+            entityData.set(TILT, (float) T.num("climb_pitch", 85)); // nose up the wall, belly on the rock
             RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
         }
-        turnToward(along, 8);
+        turnToward(climbDir, 8);
         // up, pressing into the wall; away from an overhang that stops it
         boolean blocked = verticalCollision && getDeltaMovement().y <= 0.01;
         double speed = T.num("climb_speed", 0.12);
-        double drift = T.num("climb_drift", 0.02);
         Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(0.03);
-        setDeltaMovement(push.x + along.x * drift, speed, push.z + along.z * drift);
+        setDeltaMovement(push.x, speed, push.z);
         // at the top: nothing beside it at the feet any more, so over the lip
         boolean clear = Double.isNaN(rig.wallDistance(getX(), getY() + 0.2, getZ(), climbDir.x, climbDir.z, half + 1.5));
         if (clear) {
@@ -1040,8 +1034,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     /**
-     * Back down: to the nearest edge with the chasm below, side on to it, then sideways over the edge and down the wall
-     * crab-wise, rolled onto its side with its legs on the rock.
+     * Back down: to the nearest edge with the chasm below, turned to face back over the plateau, then tail first over
+     * the edge and down the wall, still facing up it ({@code climb_pitch} nose up) with its legs on the rock.
      */
     private void climbDown() {
         climbTicks++;
@@ -1072,8 +1066,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             return;
         }
-        // over the edge the wall is behind it (toward the plateau): keep that wall on its right
-        Vec3 along = alongWithWallOnRight(climbDir.reverse());
+        // over the edge the wall is toward the plateau: it faces that way and goes down tail first
+        Vec3 face = climbDir.reverse();
         if (!isNoGravity()) {
             Vec3 edge = Vec3.atBottomCenterOf(lifeGoal);
             if (position().multiply(1, 0, 1).distanceToSqr(edge.multiply(1, 0, 1)) > 4) {
@@ -1083,14 +1077,15 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return;
             }
             navigation.stop();
-            if (!turnToward(along, 8)) {
+            if (!turnToward(face, 8)) {
                 return;
             }
             setNoGravity(true);
-            entityData.set(ROLL, -(float) T.num("climb_roll", 75)); // wall on its right: belly to the right
+            entityData.set(ROLL, 0f);
+            entityData.set(TILT, (float) T.num("climb_pitch", 85));
         }
-        turnToward(along, 8);
-        // sideways over the edge until the body hangs over the chasm, then down along the wall
+        turnToward(face, 8);
+        // backwards over the edge until the body hangs over the chasm, then down the wall
         boolean overChasm = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(getX()),
                 Mth.floor(getZ())) < getY() - 3;
         double speed = T.num("climb_speed", 0.12);
@@ -1099,8 +1094,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         } else {
             boolean blocked = horizontalCollision;
             Vec3 push = blocked ? climbDir.scale(0.08) : climbDir.scale(-0.02);
-            double drift = T.num("climb_drift", 0.02);
-            setDeltaMovement(push.x + along.x * drift, -speed, push.z + along.z * drift);
+            setDeltaMovement(push.x, -speed, push.z);
             if (onGround()) {
                 setNoGravity(false);
                 entityData.set(TILT, 0f);
