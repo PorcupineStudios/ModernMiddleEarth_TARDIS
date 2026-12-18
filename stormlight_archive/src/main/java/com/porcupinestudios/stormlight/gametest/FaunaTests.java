@@ -129,12 +129,17 @@ public final class FaunaTests {
         });
     }
 
+    /*
+     * Climbing tests use the "chasm" template (22 x 28 x 36, empty): the runner roofs every test with barriers at its
+     * template's height, and "empty" is only 4 high, so a chasmfiend there hit the roof as soon as it rose.
+     */
+
     /**
      * A chasm floor blocked by a rockfall too high to climb straight over (five blocks, for a young one that
      * climbs 2.5): a chasmfiend going for bait beyond it crawls along the
      * chasm wall sideways (rolled, its legs on the rock), over the rockfall, and back down to the floor past it.
      */
-    @GameTest(template = "empty", timeoutTicks = 900)
+    @GameTest(template = "chasm", timeoutTicks = 900)
     public static void aChasmfiendCrawlsAlongTheWallPastARockfall(GameTestHelper helper) {
         int cx = 8;
         int half = 4;
@@ -176,7 +181,7 @@ public final class FaunaTests {
      * A wall across the chasm floor lower than it can climb over (two blocks, for a young one that steps 2.5): it goes
      * straight over, walking, without crawling along the chasm wall.
      */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "chasm", timeoutTicks = 600)
     public static void aChasmfiendClimbsStraightOverALowWall(GameTestHelper helper) {
         int cx = 8;
         int half = 4;
@@ -217,7 +222,7 @@ public final class FaunaTests {
      * Prey up on a plateau ten blocks over a closed chasm floor, where no walking path reaches: the chasmfiend works out
      * a route that climbs (the api's {@code RoutePlanner}), goes up the face head first and over the top to it.
      */
-    @GameTest(template = "empty", timeoutTicks = 1600)
+    @GameTest(template = "chasm", timeoutTicks = 1600)
     public static void aChasmfiendRoutesUpACliffToItsPrey(GameTestHelper helper) {
         int top = 11;
         for (int x = -1; x <= 17; x++) {
