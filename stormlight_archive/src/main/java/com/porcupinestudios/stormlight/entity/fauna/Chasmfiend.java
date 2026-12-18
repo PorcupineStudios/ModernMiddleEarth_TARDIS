@@ -126,6 +126,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private SurfaceWalker crawler;
     private boolean crawlOnWall;
     private boolean crawlOff;
+    /** Food it is making for (bait or carrion): what a crawl may head for, never a wander's random spot. */
+    @Nullable
+    private Vec3 seeking;
     /** Whether its size was chosen (by the spawner, a command or a test), so a spawn egg's roll doesn't change it. */
     private boolean sized;
     /** A strike to land at the action's cue: ticks to go, which. */
@@ -931,6 +934,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             }
             getLookControl().setLookAt(food.x, food.y, food.z);
             if (jaws().distanceToSqr(food) > sq(3 * scaleK()) && eating == 0) {
+                seeking = food;
                 if (navigation.isDone() || tickCount % 20 == 0) {
                     navigation.moveTo(food.x, food.y, food.z, 1.0);
                 }
@@ -958,6 +962,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         @Override
         public void stop() {
             feeding = false;
+            seeking = null;
             food = null;
             bait = null;
         }
@@ -1513,7 +1518,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             return;
         }
         var path = navigation.getPath();
-        BlockPos goal = navigation.getTargetPos();
+        // only toward what it wants (its prey, or food), not a wander's spot that may be on a wall top or outside
+        // the chasm
+        LivingEntity prey = getTarget();
+        BlockPos goal = prey != null && prey.isAlive() ? prey.blockPosition()
+                : seeking != null ? BlockPos.containing(seeking) : null;
         if (path == null || goal == null || path.canReach()) {
             return;
         }
