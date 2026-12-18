@@ -552,6 +552,13 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (life == Life.CRAWL && isAlive()) {
             crawl();
         }
+        // climbs move themselves every tick, like crawling (goals tick every other one, and CI showed a climber left to
+        // travel() holding still at the foot of its wall)
+        if (isAlive() && life == Life.CLIMB_UP) {
+            climbUp();
+        } else if (isAlive() && life == Life.CLIMB_DOWN) {
+            climbDown();
+        }
         if (busy > 0) {
             busy--;
         }
@@ -1011,10 +1018,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         @Override
         public void tick() {
             switch (life) {
-                case CLIMB_UP -> climbUp();
                 case WALK_IN -> walkIn();
                 case PUPA -> pupaTick();
-                case CLIMB_DOWN -> climbDown();
+                case CLIMB_UP, CLIMB_DOWN -> { } // ticked every tick from the entity's tick
                 case CRAWL -> { } // ticked every tick from the entity's tick (goals tick every other one)
                 default -> { }
             }
@@ -1248,7 +1254,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         double in = !Double.isNaN(wall) && wall > half + 0.3 ? 0.1 * reared : 0.03;
         Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(in);
         if (Double.isNaN(overU)) {
-            setDeltaMovement(push.x, speed, push.z);
+            drive(push.x, speed, push.z);
         }
         // near the top: no rock ahead at its front feet' height any more, so it starts over the edge
         double centre = rig.centreHeight();
@@ -1311,7 +1317,13 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         double out = on[0] - Math.sin(r) * gap, up = on[1] + Math.cos(r) * gap - centre; // along climbDir from the face; feet y
         Vec3 want = new Vec3(overFace.x + climbDir.x * out, up, overFace.z + climbDir.z * out);
         Vec3 d = want.subtract(position());
-        setDeltaMovement(Mth.clamp(d.x, -0.3, 0.3), Mth.clamp(d.y, -0.3, 0.3), Mth.clamp(d.z, -0.3, 0.3));
+        drive(Mth.clamp(d.x, -0.3, 0.3), Mth.clamp(d.y, -0.3, 0.3), Mth.clamp(d.z, -0.3, 0.3));
+    }
+
+    /** Moves it now by (x, y, z), colliding, rather than leaving it to travel(). */
+    private void drive(double x, double y, double z) {
+        setDeltaMovement(Vec3.ZERO);
+        move(net.minecraft.world.entity.MoverType.SELF, new Vec3(x, y, z));
     }
 
     /** The point {@code u} along the rock from the edge, as (along climbDir from the face, height): up the face below it, on the top past it. */
@@ -1396,7 +1408,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         double speed = T.num("climb_speed", 0.12);
         if (!over) { // to the edge, the front curling over it first (the rig's hug)
             entityData.set(TILT, 0f);
-            setDeltaMovement(face.x * 0.1, 0, face.z * 0.1);
+            drive(face.x * 0.1, 0, face.z * 0.1);
             return;
         }
         float dipped = Mth.clamp(-tiltNow / pitch, 0, 1);
@@ -1406,14 +1418,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             double wall = rig.wallDistance(getX(), getY() + 0.5, getZ(), -face.x, -face.z, 30);
             double gap = Double.isNaN(wall) ? 0 : wall - (half + 0.3);
             double back = Mth.clamp(gap, -0.15, 0.1 * dipped + 0.02);
-            setDeltaMovement(-face.x * back, -speed * dipped, -face.z * back);
+            drive(-face.x * back, -speed * dipped, -face.z * back);
             return;
         }
         // near the floor: nose down only as far as keeps its jaws a block off it, walking out as it levels
         double sin = Mth.clamp((up - 1) / reach, 0, Math.sin(Math.toRadians(pitch)));
         entityData.set(TILT, (float) -Math.toDegrees(Math.asin(sin)));
         double out = 0.02 + 0.08 * (1 - Math.abs(tiltNow) / pitch);
-        setDeltaMovement(face.x * out, -Math.min(up, 0.08), face.z * out);
+        drive(face.x * out, -Math.min(up, 0.08), face.z * out);
         if (up < 0.3 || onGround()) {
             setNoGravity(false);
             entityData.set(TILT, 0f);
