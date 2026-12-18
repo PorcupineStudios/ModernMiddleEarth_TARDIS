@@ -14,6 +14,8 @@ First release (0.1.0) in development. Nothing has been released yet.
 - Big creatures walk on a gait cycle (legs lift in a set order, feet never slide, each stance centred under the body)
   with a body that eases up and down with the feet (no bounce on ledges or step-ups), and steer smoothly along their paths, turning at their own pace; wide creatures' paths start
   and end under their body and they recover when stuck.
+- Climbers hug the wall: legs splay out and fan up and down the rock with the knees up, and the body stays close to
+  it (gait `wall_splay`, `wall_hip`, `wall_fan`).
 - Big creatures can lose limbs: a severed leg stops walking and tucks up while the others carry the body, and a cut
   limb's hitbox goes with it. A long body's front bends into turns and curls over cliff tops, and climbers can go
   down a cliff head first.

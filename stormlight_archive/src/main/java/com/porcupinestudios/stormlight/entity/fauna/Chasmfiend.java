@@ -1150,18 +1150,72 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         double speed = T.num("climb_speed", 0.12) * reared;
         double in = !Double.isNaN(wall) && wall > half + 0.3 ? 0.1 * reared : 0.03;
         Vec3 push = blocked ? climbDir.scale(-0.1) : climbDir.scale(in);
-        setDeltaMovement(push.x, speed, push.z);
-        // at the top: nothing beside it at the feet any more, so over the lip
-        boolean clear = Double.isNaN(rig.wallDistance(getX(), getY() + 0.2, getZ(), climbDir.x, climbDir.z, half + 1.5));
-        if (clear) {
-            setDeltaMovement(climbDir.x * 0.25, 0.15, climbDir.z * 0.25);
+        if (Double.isNaN(overU)) {
+            setDeltaMovement(push.x, speed, push.z);
+        }
+        // near the top: no rock ahead at its front feet' height any more, so it starts over the edge
+        double centre = rig.centreHeight();
+        double feet = T.num("over_feet", 0.55) * rig.reachFromCentre();
+        if (Double.isNaN(overU) && reared >= 0.95
+                && Double.isNaN(rig.wallDistance(getX(), getY() + centre + feet, getZ(), climbDir.x, climbDir.z, half + 3))
+                && !Double.isNaN(wall)) {
+            // the edge: the face ahead at its middle's height, and the top of the rock there
+            Vec3 at = position().add(climbDir.scale(wall + 0.5));
+            BlockPos.MutableBlockPos p = BlockPos.containing(at.x, getY() + centre, at.z).mutable();
+            for (int i = 0; i < 16 && level().getBlockState(p).blocksMotion(); i++) {
+                p.move(0, 1, 0);
+            }
+            overFace = position().add(climbDir.scale(wall));
+            overLip = p.getY();
+            overGap = wall;
+            overU = getY() + centre - overLip;
+        }
+        if (!Double.isNaN(overU)) {
+            overTop(centre, feet);
+        }
+    }
+
+    /** Where the over-the-edge part of a climb is: how far along the rock from the edge its middle is (NaN: not there). */
+    private double overU = Double.NaN;
+    private Vec3 overFace = Vec3.ZERO;
+    private double overLip;
+    private double overGap;
+
+    /**
+     * Over the top of the wall it climbed: its middle goes on round the edge (up the face, then on along the top), and
+     * its pitch is the slope from its back feet to its front feet as they follow the rock (the back ones still on the
+     * face while the front ones are on top), so it bends over the edge a little at a time instead of tipping over at the
+     * top; its middle keeps its height off the rock, the climb's gap turning into its standing height as it comes level.
+     */
+    private void overTop(double centre, double feet) {
+        if (overU >= feet + 0.5 && Math.abs(tiltNow) < 2) {
+            overU = Double.NaN;
+            setDeltaMovement(climbDir.x * 0.1, 0, climbDir.z * 0.1);
             entityData.set(ROLL, 0f);
             entityData.set(TILT, 0f);
             setNoGravity(false);
             life = Life.WALK_IN;
             lifeGoal = BlockPos.containing(position().add(climbDir.scale(T.num("walk_in", 12) * scaleK())));
             climbTicks = 0;
+            return;
         }
+        double speed = T.num("over_speed", 0.1) * scaleK();
+        // on as fast as the pitch can follow (it eases 3 degrees a tick)
+        overU += Math.abs(tiltNow - entityData.get(TILT)) > 6 ? speed * 0.3 : speed;
+        double[] front = rockAt(overU + feet), back = rockAt(overU - feet);
+        double pitch = Math.toDegrees(Math.atan2(front[1] - back[1], front[0] - back[0]));
+        entityData.set(TILT, (float) Math.min(T.num("climb_pitch", 85), pitch));
+        double t = Mth.clamp(pitch / 90, 0, 1), gap = overGap * t + centre * (1 - t), r = Math.toRadians(pitch);
+        double[] on = rockAt(overU);
+        double out = on[0] - Math.sin(r) * gap, up = on[1] + Math.cos(r) * gap - centre; // along climbDir from the face; feet y
+        Vec3 want = new Vec3(overFace.x + climbDir.x * out, up, overFace.z + climbDir.z * out);
+        Vec3 d = want.subtract(position());
+        setDeltaMovement(Mth.clamp(d.x, -0.3, 0.3), Mth.clamp(d.y, -0.3, 0.3), Mth.clamp(d.z, -0.3, 0.3));
+    }
+
+    /** The point {@code u} along the rock from the edge, as (along climbDir from the face, height): up the face below it, on the top past it. */
+    private double[] rockAt(double u) {
+        return u < 0 ? new double[] {0, overLip + u} : new double[] {u, overLip};
     }
 
     private void walkIn() {
@@ -1432,6 +1486,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     }
 
     private void abortClimb() {
+        overU = Double.NaN;
         setNoGravity(false);
         entityData.set(TILT, 0f);
         entityData.set(ROLL, 0f);

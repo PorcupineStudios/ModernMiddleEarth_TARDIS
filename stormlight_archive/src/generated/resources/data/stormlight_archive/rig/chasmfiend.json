@@ -6216,7 +6216,10 @@
   "brace_rise": 0.35,
   "brace_lift": -1.0,
   "climb_tilt": 30,
-  "wall_gap": 1.0
+  "wall_gap": 0.5,
+  "wall_splay": 1.2,
+  "wall_hip": 0.6,
+  "wall_fan": 1.5
  },
  "sways": [
   {

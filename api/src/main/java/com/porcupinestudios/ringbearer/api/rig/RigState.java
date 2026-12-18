@@ -472,10 +472,11 @@ public final class RigState {
         boolean sideways = Math.abs(body.tiltRoll) > Math.abs(body.tiltPitch);
         Matrix4d up = new Matrix4d(world).translate(c.x, c.y, c.z).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
                 .translate(-c.x, -c.y, -c.z); // as RigPose tilts it, about the tilt centre
+        RigDef.Motion m = g.motion();
         // cast from where the rest foot lies in the tilted body (out to the side as on the ground, at hip height
         // off the body's plane), not from the hip: a foot straight under the hip put the leg along its knee's pole
         // and the knee flipped from side to side (Spyder and PhilS94's spider anchor feet in the body's frame too)
-        Vector3d hip = up.transformPosition(new Vector3d(leg.home().x, leg.hip().y, leg.home().z));
+        Vector3d hip = up.transformPosition(new Vector3d(leg.home().x * m.wallSplay(), leg.hip().y * m.wallHip(), c.z + (leg.home().z - c.z) * m.wallFan()));
         // nose up the wall is ahead; nose down (head first down a cliff) it is behind, where the belly faces
         Vector3d dir = sideways ? new Vector3d(Math.signum(body.tiltRoll), 0, 0)
                 : new Vector3d(0, 0, Math.signum(body.tiltPitch));
@@ -762,12 +763,18 @@ public final class RigState {
             double most = 0;
             List<Vector3d> spine = new ArrayList<>();
             spine.add(new Vector3d(skeleton.tiltCentre));
+            boolean onWall = tilt >= Math.toRadians(2 * g.climbTilt());
             for (RigSkeleton.Chain ch : skeleton.chains) {
                 // the spine's chains (neck, tail) start on the midline; limbs off to the side (arms) bend clear of
                 // the rock themselves and don't hold the body off it
                 if (ch.clear() > 0 && Math.abs(ch.points()[0].x) < 1e-3f) {
+                    // on the wall proper only the chains' roots: the neck and tail bend clear of the ledges themselves,
+                    // and holding the whole body off for every bump left it hanging a leg's length off the rock
                     for (Vector3f p : ch.points()) {
                         spine.add(new Vector3d(p));
+                        if (onWall) {
+                            break;
+                        }
                     }
                 }
             }

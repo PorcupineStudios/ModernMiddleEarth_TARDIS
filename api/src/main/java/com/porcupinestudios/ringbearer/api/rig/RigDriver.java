@@ -168,6 +168,21 @@ public final class RigDriver {
         return sk == null ? 0 : sk.front * scale();
     }
 
+    /**
+     * How far its jaws reach ahead of its tilt centre (the point its pitch and roll turn about), blocks; 0 without a
+     * rig.
+     */
+    public double reachFromCentre() {
+        RigSkeleton sk = skeleton();
+        return sk == null ? 0 : (sk.front - sk.tiltCentre.z) * scale();
+    }
+
+    /** How high its tilt centre is over its feet standing level, blocks; 0 without a rig. */
+    public double centreHeight() {
+        RigSkeleton sk = skeleton();
+        return sk == null ? 0 : sk.tiltCentre.y * scale();
+    }
+
     /** The creature's size on its rig: the rig's scale, times its scale state, times the mob's own scale. */
     public float scale() {
         RigSkeleton sk = skeleton;

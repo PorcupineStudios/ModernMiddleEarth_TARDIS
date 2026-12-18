@@ -83,6 +83,8 @@
   "walk_in": 12,
   "climb_speed": 0.12,
   "climb_pitch": 85,
+  "over_feet": 0.55,
+  "over_speed": 0.1,
   "climb_timeout": 1200,
   "spawn_interval": 1200,
   "spawn_chance": 0.25,

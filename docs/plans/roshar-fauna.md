@@ -77,6 +77,11 @@ groups).
   blocked floor. (A first version climbed sideways, crab-wise.) It stops with its head short of the wall, rears,
   then closes in; its neck and tail bend out of the rock and its body keeps off the wall (rig chain `clear`, gait
   `wall_gap`), so the head no longer goes into the wall nor the tail through the floor.
+  On the wall it hugs the rock (nor: the legs stuck out "like comb teeth" with the body hanging off): its feet
+  splay out and fan up and down the face with the knees up (gait `wall_splay`, `wall_hip`, `wall_fan`), and at the
+  top it goes over the edge a little at a time (nor: "gradually go over the top edge rather than looking like its
+  falling over"): its pitch is the slope from its back feet, still on the face, to its front feet on top
+  (`over_feet`, `over_speed`).
 - Round chasm bends (2026-12-18, nor: "curves its whole body to fit around curves in the chasm"): its midbody, back
   four leg pairs and tail follow the path its head took (rig chain `follow` 0.85), and its head leads into a turn.
 - A front joint (2026-12-18, nor: "add in a joint, and make sure the arms use the same logic"): a fore-thorax bone,

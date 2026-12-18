@@ -907,7 +907,7 @@ def chasmfiend_rig(r, legs):
         "gait": {"step_distance": 1.0, "step_ticks": 10, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
                  "reach_down": 2.4, "max_tilt": 16, "body_spring": 0.18, "heavy": 0.8, "stomp": 8, "overlap": 0.5,
                  "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30,
-                 "wall_gap": 1.0},
+                 "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5},
         "sways": sways,
         "chains": [{"bones": ["midbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5", "telson"],
                     "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35,
@@ -1303,7 +1303,8 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
         "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 85,
-        "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25, "spawn_spacing": 160, "spawn_min": 48,
+        "over_feet": 0.55, "over_speed": 0.1, "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25,
+        "spawn_spacing": 160, "spawn_min": 48,
         "spawn_max": 112},
     "skyeel": {
         "scale_min": 0.6, "scale_max": 1.0,  # canon: most 4-5 ft, some 7 (the rig is ~7 ft at 1) "hunger_ticks": 3600, "hunt_radius": 20, "dive_speed": 0.85,

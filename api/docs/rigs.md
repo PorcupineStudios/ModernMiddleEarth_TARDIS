@@ -226,6 +226,17 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   bone plant their rest spot turned with it, yaw and pitch. Climbing nose down (`rigTilt` pitch below 0) the wall is
   behind, where the belly faces. `wall_gap` holds off the spine only (chains rooted on the midline), not the arms.
   `Plains.java` films the descent into the long chasm, in under its overhang.
+- Hugging the wall (2026-12-18, nor: the legs stuck straight out at the rock "like comb teeth" with the body a leg's
+  length off it): gait `wall_splay` (feet out to the side, times the rest spot's), `wall_hip` (each foot's hold
+  sought that high off the body's plane, times the hip's height) and `wall_fan` (feet fanned along the body from the
+  tilt centre: front ones up the wall, back ones below), all 1 = as on the ground. Once fully on the wall (tilt at
+  least twice `climb_tilt`) `wall_gap` counts only the roots of the spine's chains: the neck and tail bend clear of
+  the ledges themselves, and holding the whole body off for every bump left it hanging off the rock. The chasmfiend:
+  gap 0.5, splay 1.2, hip 0.6, fan 1.5 (`Plains.java WALLLOG=1` prints the legs' stretch and the spine's gap).
+- Over the top of a wall (2026-12-18, nor: "it needs to gradually go over the top edge rather than looking like its
+  falling over"): the climber's pitch is the slope from its back feet to its front feet as they follow the rock
+  round the edge (`Chasmfiend.overTop`, `Plains.overTop`), so it bends over a little at a time; its middle keeps its
+  height off the rock along the way.
 - Severed limbs (2026-12-18): `RigDriver.sever(bone)` cuts a bone and all that hangs from it (synced through the
   host's rig state, `MAX_CUTS` slots): not drawn, its parts' boxes gone; a leg that loses its upper or lower bone
   stops walking, its stump held tucked under the hip, and the others carry the body (`RigState.cut`, `legLost`).

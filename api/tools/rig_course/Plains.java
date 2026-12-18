@@ -334,6 +334,49 @@ public class Plains {
         };
     }
     static final double WALL_GAP = Double.parseDouble(System.getenv().getOrDefault("WALL_GAP", "1.1"));
+    /**
+     * Over the top of the wall ahead (+x), as Chasmfiend.climbUp's last part: its middle goes on round the edge (up the
+     * face, then on along the top), and its pitch is the slope from its back feet to its front feet as they follow the
+     * rock (the back ones still on the face while the front ones are on top), so it bends over the edge a little at a
+     * time instead of tipping over at the top. Its middle keeps its height off the rock, the wall's gap turning into its
+     * standing height as it comes level.
+     */
+    static Step overTop(double speed) {
+        double[] st = new double[5]; // face x, lip y, gap off the face at the start, whether set, how far along
+        return f -> {
+            f.rollTarget = 0; f.gravity = false;
+            double s = f.sk.def.scale() * f.scale, cy = f.sk.tiltCentre.y * s;
+            double cx = f.x, cyW = f.y + cy; // the tilt centre (the pivot the tilt turns about)
+            int zz = (int) Math.floor(f.z);
+            if (st[3] == 0) {
+                int face = (int) Math.floor(f.x);
+                while (face < NX && !solid(face, (int) Math.floor(cyW), zz)) face++;
+                int top = (int) Math.floor(cyW);
+                while (top < NY && solid(face, top, zz)) top++;
+                st[0] = face; st[1] = top; st[2] = face - cx; st[3] = 1; st[4] = cyW - top;
+            }
+            double face = st[0], lip = st[1];
+            double reach = 0.55 * headReach(f); // its front and back feet either side of its middle
+            // where along the rock its middle is: under the lip (negative, up the face) or past it (on top)
+            double u = st[4];
+            if (u >= reach + 0.5 && Math.abs(f.pitch) < 2) return true;
+            // on as fast as the pitch can follow (it eases 3 degrees a tick)
+            u = st[4] = u + (Math.abs(f.pitch - f.pitchTarget) > 6 ? speed * 0.3 : speed);
+            double[] fr = rock(face, lip, u + reach), bk = rock(face, lip, u - reach);
+            double pitch = Math.toDegrees(Math.atan2(fr[1] - bk[1], fr[0] - bk[0]));
+            f.pitchTarget = (float) Math.min(85, pitch);
+            // off the rock: the wall's gap on the face, its standing height on top, along the body's own up
+            double t = Math.max(0, Math.min(1, pitch / 90)), gap = st[2] * t + cy * (1 - t);
+            double r = Math.toRadians(pitch);
+            double[] at = rock(face, lip, u);
+            double wantX = at[0] - Math.sin(r) * gap, wantY = at[1] + Math.cos(r) * gap;
+            f.x += Math.max(-0.2, Math.min(0.2, wantX - cx));
+            f.y += Math.max(-0.2, Math.min(0.2, wantY - cyW));
+            return false;
+        };
+    }
+    /** The point {@code u} along the rock from the edge: up the face below it (negative), along the top past it. */
+    static double[] rock(double face, double lip, double u) { return u < 0 ? new double[] {face, lip + u} : new double[] {face + u, lip}; }
     /** Over the lip, as climbUp's last tick: forward and up, nose coming down. */
     static Step lip() {
         return f -> { f.pitchTarget = 0; f.gravity = false; if (f.x >= 47) return true; f.x += 0.14; f.y += 0.02; return false; };
@@ -384,6 +427,13 @@ public class Plains {
             double r = Math.toRadians(f.yaw);
             double fwd = 0.02 + 0.08 * (1 - Math.abs(f.pitch) / 85); // steep, it comes down more than out
             f.x += -Math.sin(r) * fwd; f.z += Math.cos(r) * fwd;
+            // off the foot of the cliff toward the middle of the chasm, so the long body has room to turn along it
+            int yy = (int) Math.floor((Double.isNaN(floor) ? f.y : floor) + 2), bx = (int) Math.floor(f.x), zz = (int) Math.floor(f.z);
+            int lo = zz, hi = zz;
+            while (lo > 0 && !solid(bx, yy, lo - 1)) lo--;
+            while (hi < NZ - 1 && !solid(bx, yy, hi + 1)) hi++;
+            double mid = (lo + hi + 1) / 2.0;
+            f.z += Math.max(-0.08, Math.min(0.08, mid - f.z));
             if (!f.gravity) f.y -= Math.min(up, 0.08);
             return false;
         };
@@ -431,9 +481,9 @@ public class Plains {
         shots.add(new Shot("Up the side chasm", null, walkTo(36, 22, walk), v(-14, 12, 4), true));
         shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", faceWall(), v(-8, 6, 15), true));
         shots.add(new Shot("Climbing the chasm wall, head first", "Facing the rock, nose up, belly and legs on the wall", climbHeadFirst(0.12, 85, 24), v(-8, 6, 15), true));
-        shots.add(new Shot("Climbing the chasm wall, head first", "45 blocks up, past the strata ledges", climbHeadFirst(0.2, 85, 60.3), CAMV != null ? CAMV : v(-13, 3, 12), true));
-        shots.add(new Shot("Over the lip onto the plateau", null, lip(), v(-12, 10, -12), false));
-        shots.add(new Shot("Over the lip onto the plateau", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-12, 10, -12), false));
+        shots.add(new Shot("Climbing the chasm wall, head first", "45 blocks up, past the strata ledges", climbHeadFirst(0.2, 85, 60.3 - 0.55 * headReach(f) - 4), CAMV != null ? CAMV : v(-13, 3, 12), true));
+        shots.add(new Shot("Over the top, bending round the edge", "Front feet on top, back feet on the face: it curls over a little at a time", overTop(0.12), v(-4, 8, 18), true));
+        shots.add(new Shot("Over the top, bending round the edge", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-4, 8, 18), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
         shots.add(new Shot("Head first down a cliff", "To the edge of the long chasm", walkTo(70, 60, walk), v(16, 8, 8), false));
         String down = "Nose down, belly on the rock, in under the overhang";
@@ -483,24 +533,26 @@ public class Plains {
         }
         if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); return; }
         if (curve) { System.out.println("frames " + frame); return; }
+        if (frame > UPTO && System.getenv("SIZES") == null) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
         float[] sizes = {0.5f, 1.0f, 1.5f, 2.4f};
         String[] names = {"young 0.5x", "grown 1.0x", "elder 1.5x", "ancient 2.4x"};
         List<Fiend> line = new ArrayList<>();
-        double xx = 52;
+        double xx = 42;
         for (int i = 0; i < 4; i++) {
             Fiend g = new Fiend(sk, sizes[i]);
-            xx += 4 + 5 * sizes[i]; g.x = xx; xx += 5 * sizes[i]; g.z = 14; g.y = g.groundUnder();
+            xx += 3 + 8 * sizes[i]; g.x = xx; xx += 8 * sizes[i]; g.z = 22; g.y = NY; g.y = g.groundUnder(); // (from the top: from 0 it found the rock under the plateau)
             g.begin(); g.end(); line.add(g);
+            System.out.printf("size %.1f at %.1f %.1f %.1f%n", sizes[i], g.x, g.y, g.z);
         }
         cutaway = false;
-        Vector3f lineLook = v((float) ((line.get(0).x + line.get(3).x) / 2) + 4, 64, 0);
+        Vector3f lineLook = v((float) ((line.get(0).x - 4 + line.get(3).x + 10) / 2), 64, 0);
         for (int t = 0; t < 160; t++) {
-            for (Fiend g : line) { g.begin(); walkTo(g.x, 200, 0.05 * g.scale + 0.04).tick(g); g.end(); }
+            for (Fiend g : line) { g.begin(); walkTo(g.x, 200, 0.02 * g.scale + 0.03).tick(g); g.end(); }
             for (int sub = 0; sub < 2; sub++) {
                 float partial = sub * 0.5f + 0.5f;
                 Vector3f lk = new Vector3f(lineLook).add(0, 0, (float) line.get(0).z);
-                Vector3f cm = new Vector3f(lk).add(-4, 20, 46);
+                Vector3f cm = new Vector3f(lk).add(0, 34, 92);
                 renderFrame(img, cm, lk, "Sizes: young, grown, elder, ancient", String.join("   ", names), () -> {
                     drawWorld(lk);
                     for (Fiend g : line) drawFiend(g, partial);
@@ -542,6 +594,16 @@ public class Plains {
         }
         if (System.getenv("YAWLOG") != null && partial == 1f) { float sum = 0; for (float y : f.state.chainYaw[0]) sum += y; float fore = 0; for (float y : f.state.chainYaw[1]) fore += y; System.out.printf("  tailyaw %.1f %.1f %.1f %.2f fore %.2f bend %.2f %.2f%n", b.x, b.y, b.z, sum, fore, f.state.chainClear[1][0], f.state.chainClear[1][1]); }
         if (TRACE >= 0 && title.startsWith(TRACE_SHOT)) { Vector3d ft = foot[TRACE]; float tt = 0, dd = 0; try { var fl = RigState.LegState.class.getDeclaredField("t"); fl.setAccessible(true); tt = fl.getFloat(f.state.legs[TRACE]); var fd = RigState.LegState.class.getDeclaredField("dt"); fd.setAccessible(true); dd = fd.getFloat(f.state.legs[TRACE]); } catch (Exception e) {} System.out.printf("  trace t %.2f dt %.2f %.2f %.2f %.2f braced %b stepping %b body %.2f %.2f %.2f%n", tt, dd, ft.x, ft.y, ft.z, f.state.legs[TRACE].braced, f.state.legs[TRACE].stepping, b.x, b.y, b.z); }
+        if (WALLLOG && partial == 1f && f.body.age % 10 == 0) { // how stretched the legs are and how far the spine is off the rock
+            double str = 0; int m = 0; double kneeOut = 0;
+            for (int i = 0; i < n; i++) { if (f.state.legLost(i)) continue; Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f()); Vector3d hw = w.transformPosition(new Vector3d(h.x, h.y, h.z));
+                str += hw.distance(foot[i]) / ((f.sk.legs[i].l1() + f.sk.legs[i].l2()) * b.scale); m++; }
+            Vector3f c = f.sk.tiltCentre; Vector3d cw = w.transformPosition(new Vector3d(c.x, c.y, c.z));
+            Vector3d dd = w.transformDirection(new Vector3d(0, 0, Math.signum(b.tiltPitch))); dd.y = 0; double gapc = dd.lengthSquared() < 1e-6 ? Double.NaN : GROUND.wall(cw.x, cw.y, cw.z, dd.normalize().x, dd.z, 20);
+            if (System.getenv("LEGLOG") != null) for (int i = 4; i < 6; i++) { Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f()); Vector3f kk = f.pose.point(f.sk.legs[i].lower(), new Vector3f()); Vector3d hw = w.transformPosition(new Vector3d(h.x, h.y, h.z)); Vector3d kw = w.transformPosition(new Vector3d(kk.x, kk.y, kk.z));
+                System.out.printf("    leg %d hip %.2f %.2f %.2f knee %.2f %.2f %.2f foot %.2f %.2f %.2f L %.2f%n", i, hw.x, hw.y, hw.z, kw.x, kw.y, kw.z, foot[i].x, foot[i].y, foot[i].z, (f.sk.legs[i].l1() + f.sk.legs[i].l2()) * b.scale); }
+            System.out.printf("  wall %s y %.1f pitch %.0f stretch %.2f centre %.2f %.2f %.2f toWall %.2f hipY %.2f s %.2f standoff %.2f braced %d%n", title, b.y, Math.toDegrees(b.tiltPitch), str / m, cw.x, cw.y, cw.z, gapc, f.sk.legs[2].hip().y * b.scale, b.scale, f.state.standoff, f.state.braced());
+        }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);
             boolean headIn = false, tailIn = false;
@@ -579,6 +641,7 @@ public class Plains {
     static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
     static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");
     static final boolean SNAPLOG = System.getenv("SNAPLOG") != null;
+    static final boolean WALLLOG = System.getenv("WALLLOG") != null;
     static Vector3f lookAt;
     static Vector3f look() { return lookAt; }
 

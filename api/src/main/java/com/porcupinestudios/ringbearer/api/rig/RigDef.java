@@ -166,12 +166,19 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param wallGap climbing ({@code climb_tilt}), how far its spine (the tilt centre and the joints of chains with
      *        {@code clear}) keeps from the wall, rig blocks: the body is held off the rock by as much as it takes, so it
      *        doesn't sink into the wall it climbs (0 = not held off)
+     * @param wallSplay climbing, how far out to the side each foot grips the wall, times its rest spot's distance from
+     *        the midline (1 = as on the ground; over 1 the legs splay out like a climbing insect's)
+     * @param wallHip climbing, how high off the body's plane each foot's hold is sought, times the hip's height (1 = as
+     *        on the ground; under 1 the body hugs the rock with its knees up)
+     * @param wallFan climbing, how far the feet fan out along the body from its tilt centre, times the rest spots'
+     *        (1 = as on the ground; over 1 the front feet reach ahead up the wall and the back ones push from behind)
      */
-    public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f);
+    public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap,
+            float wallSplay, float wallHip, float wallFan) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f);
 
         public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f);
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f);
         }
 
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -179,7 +186,10 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("body_frequency", DEFAULT.bodyFrequency).forGetter(Motion::bodyFrequency),
                 Codec.FLOAT.optionalFieldOf("body_damping", DEFAULT.bodyDamping).forGetter(Motion::bodyDamping),
                 Codec.FLOAT.optionalFieldOf("body_response", DEFAULT.bodyResponse).forGetter(Motion::bodyResponse),
-                Codec.FLOAT.optionalFieldOf("wall_gap", DEFAULT.wallGap).forGetter(Motion::wallGap))
+                Codec.FLOAT.optionalFieldOf("wall_gap", DEFAULT.wallGap).forGetter(Motion::wallGap),
+                Codec.FLOAT.optionalFieldOf("wall_splay", DEFAULT.wallSplay).forGetter(Motion::wallSplay),
+                Codec.FLOAT.optionalFieldOf("wall_hip", DEFAULT.wallHip).forGetter(Motion::wallHip),
+                Codec.FLOAT.optionalFieldOf("wall_fan", DEFAULT.wallFan).forGetter(Motion::wallFan))
                 .apply(i, Motion::new));
     }
 
