@@ -51,3 +51,25 @@ neoForge {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete file('run/world') }
 }
+
+// Sable spike (scratch, claude/sable-ship-spike): -Psable drops Sable and the Sable Pathfinder add-on from Modrinth into
+// run/mods before a dev run, so ships (Sable sub-levels) can be tried on Shadesmar's beads. Both are mod jars with
+// jar-in-jar libraries (Rapier natives, Veil), so they go in the mods folder rather than on the classpath.
+configurations { sableMods { transitive = false } }
+dependencies {
+    sableMods "maven.modrinth:sable:${sable_version}"
+    if (!project.hasProperty("noPathfinder")) sableMods "maven.modrinth:sable-pathfinder:${sable_pathfinder_version}"
+}
+def syncSableMods = tasks.register('syncSableMods', Sync) {
+    from configurations.sableMods
+    into file('run/mods')
+    preserve { include '**/*' }
+}
+if (project.hasProperty('sable')) {
+    tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach { dependsOn syncSableMods }
+} else {
+    // a run without -Psable must not pick up jars an earlier spike run left behind
+    tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach {
+        doFirst { delete fileTree('run/mods') { include 'sable-*.jar', 'sable_pathfinder-*.jar' } }
+    }
+}

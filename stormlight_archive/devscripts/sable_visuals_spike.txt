@@ -1,0 +1,53 @@
+# Sable spike (claude/sable-ship-spike, run with -Psable): one ship on Shadesmar's bead sea at a pier. Floats? Blocks on
+# board usable? A husk walks the pier onto the deck (Sable Pathfinder)? A player on deck carried along; one in the open
+# beads sinks? Coordinates: a sea_of_lost_lights column, bead surface at y 63.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+/time set 6000
+/effect give @s minecraft:night_vision infinite 0 true
+/execute in stormlight_archive:shadesmar run tp @s -3888 76 3950 0 30
+wait 200
+/forceload add -3920 3936 -3856 4000
+wait 100
+# the pier (obsidian, top at 64) and the hull: oak deck at 63, fence rail with a gap toward the pier, door, chest, etc.
+/fill -3906 63 3967 -3895 63 3969 obsidian
+/fill -3894 63 3964 -3882 63 3972 oak_planks
+/fill -3894 64 3964 -3882 64 3972 oak_fence
+/fill -3893 64 3965 -3883 64 3971 air
+/fill -3894 64 3967 -3894 64 3969 air
+/setblock -3886 64 3968 chest{Items:[{Slot:13b,id:"minecraft:spyglass",count:1}]}
+/setblock -3887 64 3968 crafting_table
+/setblock -3888 64 3971 furnace
+/setblock -3890 64 3968 lever[face=floor]
+/setblock -3883 64 3966 oak_door[half=lower]
+/setblock -3883 65 3966 oak_door[half=upper]
+/sable assemble area -3894 63 3964 -3882 65 3972
+wait 100
+/sable info @n
+report floating
+/setblock -3876 69 3954 barrier
+# looks: near, mid, far (beyond the 8-chunk view: Distant Horizons' range), then the ship pushed while seen
+/summon minecraft:husk -3886.5 64 3966.5 {PersistenceRequired:1b,Silent:1b,NoAI:1b}
+hud off
+/setblock -3876 69 3954 barrier
+/tp @s -3875.5 70 3954.5 40 25
+wait 200
+shot vis_near
+/setblock -3850 84 3920 barrier
+/tp @s -3849.5 85 3920.5 45 25
+wait 200
+shot vis_mid
+/setblock -3760 104 3840 barrier
+/tp @s -3759.5 105 3840.5 50 12
+wait 400
+shot vis_far
+/tp @s -3875.5 70 3954.5 40 25
+wait 200
+/sable physics impulse @n linear 0 0 300
+wait 10
+shot vis_moving
+wait 60
+shot vis_moved
+quit

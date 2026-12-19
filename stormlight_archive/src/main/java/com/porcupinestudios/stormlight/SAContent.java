@@ -83,7 +83,11 @@ public final class SAContent {
     public static final DeferredBlock<BeadsBlock> BEADS = BLOCKS.registerBlock("beads", BeadsBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.2f).sound(SoundType.AMETHYST)
                     .noCollission().noOcclusion().isViewBlocking((s, l, p) -> false)
-                    .isSuffocating((s, l, p) -> false).replaceable());
+                    .isSuffocating((s, l, p) -> false).replaceable()
+                    // Sable spike: liquid() is what Sable reads as "fluid" for buoyancy, so its ships float on beads;
+                    // bodies still sink through BeadsBlock.entityInside (vanilla only uses liquid() to keep spawns,
+                    // falling blocks and spreadplayers off it)
+                    .liquid());
 
     // ---- blocks with textures from free texture packs (Minetest Game, Pixel Perfection CE), recoloured for Roshar by
     // tools/export_mod_data.py; credits in assets/stormlight_archive/credits.md

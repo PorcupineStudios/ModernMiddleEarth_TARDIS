@@ -21,6 +21,7 @@ final class DevScript {
     private static List<String> steps;
     private static int next;
     private static int waiting;
+    private static net.minecraft.client.KeyMapping held;
 
     private DevScript() {
     }
@@ -41,6 +42,10 @@ final class DevScript {
         if (waiting > 0) {
             waiting--;
             return;
+        }
+        if (held != null) {
+            held.setDown(false);
+            held = null;
         }
         while (next < steps.size()) {
             String line = steps.get(next++).trim();
@@ -79,6 +84,25 @@ final class DevScript {
                         Math.round(mc.player.getZ()), com.porcupinestudios.ringbearer.api.client.ClientWeather.wall());
                 case "bolt" -> HighstormSky.devStrike(); // a flash and bolt in the highstorm's wall now
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
+                // Sable spike: press use / attack as the keys would (the next tick's keybind handling picks them up,
+                // so a block on a ship is reached through the game's own ray), hold a movement key, and log state
+                case "use" -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                case "attack" -> net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+                case "hold" -> {
+                    var key = switch (w[1]) {
+                        case "forward" -> mc.options.keyUp;
+                        case "back" -> mc.options.keyDown;
+                        case "left" -> mc.options.keyLeft;
+                        case "right" -> mc.options.keyRight;
+                        default -> mc.options.keyJump;
+                    };
+                    key.setDown(true);
+                    held = key;
+                    waiting = Integer.parseInt(w[2]);
+                    return;
+                }
+                case "report" -> report(mc, line.length() > 7 ? line.substring(7) : "");
+                case "navigate" -> navigate(mc, w);
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
                 case "click" -> {
                     if (mc.screen != null) {
@@ -139,6 +163,64 @@ final class DevScript {
                     pos.getX(), pos.getZ());
             sp.teleportTo(level, pos.getX() + 0.5, y + 1, pos.getZ() + 0.5, sp.getYRot(), 20f);
             StormlightArchive.LOG.info("[devscript] {} at {} {} {}", id, pos.getX(), y, pos.getZ());
+        });
+    }
+
+    /** Sable spike: where the player is, what they look at, which screen is open, and the mobs near them. */
+    private static void report(Minecraft mc, String label) {
+        var p = mc.player;
+        String hit = "none";
+        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b
+                && b.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+            hit = mc.level.getBlockState(b.getBlockPos()) + " at " + b.getBlockPos().toShortString();
+        }
+        StormlightArchive.LOG.info("[devscript] report {}: player {} {} {} onGround={} inBlock={} screen={} looking at {}",
+                label, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()),
+                p.onGround(), mc.level.getBlockState(p.blockPosition()).getBlock(),
+                mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(), hit);
+        var server = mc.getSingleplayerServer();
+        java.util.UUID who = p.getUUID();
+        if (server != null) {
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(who);
+                if (sp == null) {
+                    return;
+                }
+                for (var m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                        sp.getBoundingBox().inflate(48))) {
+                    var nav = m.getNavigation();
+                    StormlightArchive.LOG.info("[devscript] report {}: mob {} {} {} {} onGround={} path={} target={}",
+                            label, m.getType().getDescriptionId(), String.format("%.2f", m.getX()),
+                            String.format("%.2f", m.getY()), String.format("%.2f", m.getZ()), m.onGround(),
+                            nav.isDone() ? "done" : "walking", nav.getTargetPos());
+                }
+            });
+        }
+    }
+
+    /** Sable spike: {@code navigate <x> <y> <z>}: every mob near the player paths to that block. */
+    private static void navigate(Minecraft mc, String[] w) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        double x = Double.parseDouble(w[1]);
+        double y = Double.parseDouble(w[2]);
+        double z = Double.parseDouble(w[3]);
+        java.util.UUID who = mc.player.getUUID();
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayer(who);
+            if (sp == null) {
+                return;
+            }
+            for (var m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                    sp.getBoundingBox().inflate(48))) {
+                boolean ok = m.getNavigation().moveTo(x, y, z, 1.0);
+                var path = m.getNavigation().getPath();
+                StormlightArchive.LOG.info("[devscript] navigate {} to {} {} {}: started={} nodes={} reaches={}",
+                        m.getType().getDescriptionId(), x, y, z, ok, path == null ? 0 : path.getNodeCount(),
+                        path != null && path.canReach());
+            }
         });
     }
 
