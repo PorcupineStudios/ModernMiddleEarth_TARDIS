@@ -929,7 +929,7 @@ def chasmfiend_rig(r, legs):
         "sways": sways,
         "chains": [{"bones": ["midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5",
                               "telson"],
-                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.35,
+                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.6,
                     "follow": 0.85, "conform": 0.9},
                    # the trunk and abdomen lie along the path it took, round a chasm's bends, and flex over its bumps
                    # the fore-thorax and neck: turn into a bend ahead of the body (a front chain's lag points it the

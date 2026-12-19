@@ -684,7 +684,7 @@ public class Plains {
                     if (a == si[0] && bb == sj[0]) continue; // hip to knee of two legs side by side meet at the body
                     double sd = segDist(a[0], a[1], bb[0], bb[1]);
                     if (CROSSLOG && f.body.age < 3) System.out.printf("  rest dist legs %d %d %.2f (scale %.2f)%n", i, j, sd, b.scale);
-                    if (sd < 0.25 * b.scale) { any = true; if (CROSSLOG) { Matrix4d iw = new Matrix4d(w).invert(); Vector3d[] q = {hip[i], knee[i], foot[i], hip[j], knee[j], foot[j]}; StringBuilder sb = new StringBuilder(); for (Vector3d v : q) { Vector3d r = iw.transformPosition(new Vector3d(v)); sb.append(String.format(" (%.2f %.2f %.2f)", r.x, r.y, r.z)); } System.out.printf("  cross %s legs %d %d %s %s d %.2f step %b %b%s%n", title.substring(0, 6).replace(' ', '_'), i, j, a == si[0] ? "U" : "L", bb == sj[0] ? "U" : "L", sd, f.state.legs[i].stepping, f.state.legs[j].stepping, sb); } }
+                    if (sd < 0.25 * b.scale) { any = true; if (CROSSLOG) { Matrix4d iw = new Matrix4d(w).invert(); Vector3d[] q = {hip[i], knee[i], foot[i], hip[j], knee[j], foot[j]}; StringBuilder sb = new StringBuilder(); for (Vector3d v : q) { Vector3d r = iw.transformPosition(new Vector3d(v)); sb.append(String.format(" (%.2f %.2f %.2f)", r.x, r.y, r.z)); } System.out.printf("  cross %s legs %d %d %s %s d %.2f step %b %b%s%n", title.substring(0, Math.min(6, title.length())).replace(' ', '_'), i, j, a == si[0] ? "U" : "L", bb == sj[0] ? "U" : "L", sd, f.state.legs[i].stepping, f.state.legs[j].stepping, sb); } }
                 }
             }
             if (any) c[0]++;
@@ -703,7 +703,7 @@ public class Plains {
                 Vector3d q2 = new Vector3d(q).add(up);
                 if (solid((int) Math.floor(q2.x), (int) Math.floor(q2.y), (int) Math.floor(q2.z))) c[1]++;
                 Vector3d q3 = new Vector3d(q).add(new Vector3d(up).mul(3)); // three quarters of a block up the shin
-                if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) { c[3]++; if (FEETLOG) { boolean fin = solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z)); boolean kin = solid((int) Math.floor(knee[i].x), (int) Math.floor(knee[i].y), (int) Math.floor(knee[i].z)); Vector3d target = f.state.legs[i].stepping ? null : null; System.out.printf("  sunk %s leg %d braced %b stepping %b footIn %b kneeIn %b foot %.2f %.2f %.2f knee %.2f %.2f %.2f%n", title.substring(0, 8), i, f.state.legs[i].braced, f.state.legs[i].stepping, fin, kin, q.x, q.y, q.z, knee[i].x, knee[i].y, knee[i].z); } }
+                if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) { c[3]++; if (FEETLOG) { boolean fin = solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z)); boolean kin = solid((int) Math.floor(knee[i].x), (int) Math.floor(knee[i].y), (int) Math.floor(knee[i].z)); Vector3d target = f.state.legs[i].stepping ? null : null; System.out.printf("  sunk %s leg %d braced %b stepping %b footIn %b kneeIn %b foot %.2f %.2f %.2f knee %.2f %.2f %.2f%n", title.substring(0, Math.min(8, title.length())), i, f.state.legs[i].braced, f.state.legs[i].stepping, fin, kin, q.x, q.y, q.z, knee[i].x, knee[i].y, knee[i].z); } }
                 if (solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z))) c[4]++;
                 c[2]++;
             }
@@ -754,7 +754,7 @@ public class Plains {
             double ks = new Vector3d(knee[i]).sub(prevKnee1[i]).sub(new Vector3d(prevKnee1[i]).sub(prevKnee2[i])).length();
             double fs = new Vector3d(foot[i]).sub(prevFoot1[i]).sub(new Vector3d(prevFoot1[i]).sub(prevFoot2[i])).length();
             double reach = hipNow[i].distance(foot[i]) / (f.sk.legs[i].l1() + f.sk.legs[i].l2()) / b.scale;
-            if (ks > 0.5 * b.scale) System.out.printf("  KK %s leg %d knee %.2f hip %.2f foot %.2f reach %.2f stepping %b%n", title.substring(0, 6), i, ks, hs, fs, reach, f.state.legs[i].stepping);
+            if (ks > 0.5 * b.scale) System.out.printf("  KK %s leg %d knee %.2f hip %.2f foot %.2f reach %.2f stepping %b%n", title.substring(0, Math.min(6, title.length())), i, ks, hs, fs, reach, f.state.legs[i].stepping);
             if (ks > 0.5 * b.scale && System.getenv("KKV") != null) { for (Vector3d[] tr : new Vector3d[][] {{prevHip2[i], prevKnee2[i], prevFoot2[i]}, {prevHip1[i], prevKnee1[i], prevFoot1[i]}, {hipNow[i], knee[i], foot[i]}}) System.out.printf("     hip %6.2f %6.2f %6.2f knee-hip %6.2f %6.2f %6.2f foot-hip %6.2f %6.2f %6.2f%n", tr[0].x, tr[0].y, tr[0].z, tr[1].x - tr[0].x, tr[1].y - tr[0].y, tr[1].z - tr[0].z, tr[2].x - tr[0].x, tr[2].y - tr[0].y, tr[2].z - tr[0].z); }
         }
         prevHip2 = prevHip1; prevHip1 = hipNow;

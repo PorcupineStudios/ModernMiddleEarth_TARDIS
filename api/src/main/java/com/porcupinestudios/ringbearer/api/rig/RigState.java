@@ -1534,11 +1534,17 @@ public final class RigState {
                     new Vector3d(past).mul(-1, 1, 1)};
         }
         double sum = 0;
+        Vector3d down = frame.transformDirection(new Vector3d(0, -1, 0)).normalize(r);
         for (Vector3d p : test) {
             Vector3d w = frame.transformPosition(new Vector3d(p));
             double top = ground.height(w.x, w.z, w.y + 2 * r, w.y - r);
             if (!Double.isNaN(top)) {
                 sum += Math.min(3 * r, top - (w.y - r));
+            } else if (ground.solid(w.x, w.y, w.z) || ground.solid(w.x + down.x, w.y + down.y, w.z + down.z)) {
+                // in a wall (the column is rock right through, so it has no top here) or within r of it toward the
+                // belly: on a wall the tail lay in the rock, unseen by the column test (random climbs: tail in the
+                // rock a fifth of the way up)
+                sum += r;
             }
         }
         return sum;

@@ -6497,7 +6497,7 @@
    "droop": 1.5,
    "wobble": 0.35,
    "bounce": 2,
-   "clear": 0.35,
+   "clear": 0.6,
    "follow": 0.85,
    "conform": 0.9
   },
