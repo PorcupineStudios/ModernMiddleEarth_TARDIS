@@ -583,6 +583,7 @@ public class Plains {
     static final java.util.Map<String, int[]> feet = new java.util.LinkedHashMap<>();
     static final java.util.Map<String, int[]> trunk = new java.util.LinkedHashMap<>();
     static final boolean FEETLOG = System.getenv("FEETLOG") != null;
+    static int brCount;
     static final boolean CROSSLOG = System.getenv("CROSSLOG") != null;
     /** The closest distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection, 5.1.9). */
     static double segDist(Vector3d p1, Vector3d q1, Vector3d p2, Vector3d q2) {
@@ -653,6 +654,12 @@ public class Plains {
                 float hc = f.state.chainClear[1][0] + f.state.chainClear[1][1];
                 System.out.printf("  J %s clear %.3f pitch %.3f yaw %.3f headclear %.3f y %.2f%n", title.substring(0, 6), cl, pi, ya, hc, b.y);
             }
+        }
+        if (System.getenv("BRLOG") != null && title.startsWith(System.getenv("BRLOG")) && (brCount++ % 20) == 0) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < n; i++) { Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f()); Vector3d hw = w.transformPosition(new Vector3d(h.x, h.y, h.z));
+                sb.append(String.format(" %d:%s%s d%.1f dy%.1f", i, f.state.legs[i].braced ? "B" : "-", f.state.legs[i].stepping ? "s" : "p", foot[i].distance(hw), foot[i].y - hw.y)); }
+            System.out.printf("  BR age %.0f roll %.0f%s%n", f.body.age, Math.toDegrees(b.tiltRoll), sb);
         }
         if (System.getenv("SIDELOG") != null) { // feet on the wrong side of the body from their hips
             Matrix4d iw = new Matrix4d(w).invert(); StringBuilder sb = new StringBuilder();

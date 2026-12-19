@@ -35,3 +35,6 @@ First release (0.1.0) in development. Nothing has been released yet.
   `neighbour_wait` holds a leg while the one beside it is in the air.
 - Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
   part step with it.
+- Big creatures' feet stay on the rock's face, not in it (`Ground.solid`), never fold shut under their hips, reach
+  round edges for the rock's other face, and stay on their own sides after going over a roof's edge; knees ease
+  near full reach and don't jump sides; long catch-up steps take longer; necks and tails keep out of walls too.

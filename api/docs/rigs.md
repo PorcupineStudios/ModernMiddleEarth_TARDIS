@@ -283,3 +283,28 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   host's rig state, `MAX_CUTS` slots): not drawn, its parts' boxes gone; a leg that loses its upper or lower bone
   stops walking, its stump held tucked under the hip, and the others carry the body (`RigState.cut`, `legLost`).
   `severed`, `severedBones` (for saving), `mendAll`.
+- The refinement cycle (2026-12-19, nor: "Use the audit to go into a refinement cycle where you fix, check, fix until
+  it comes out flawless"). Each fix was measured on the rough course (`Surface.java`), the chasm course
+  (`Plains.java`) and 30 random trips (`Roam.java`) before it was kept; several that didn't help were dropped.
+  - Feet out of the rock: `Ground.solid(x, y, z)` (default false; `RigDriver` asks the block's collision shape) lets
+    the rig tell a foot inside the rock from one on its face. Wall holds found inside it step back toward the hip
+    until on the face, a climbing cast that starts in the rock starts further back, floor spots skip surfaces buried
+    under rock (`open`), and a rest spot inside a cliff is drawn toward the body until it is on open ground.
+  - Room for the leg: no foot spot nearer its hip than `MIN_SPREAD` (half the leg); a wall hold that close slides
+    along the face. A step's arc is lowered, once for the whole step, where it would fold the leg against its hip
+    (`MIN_SWING`). These hips are the tilted body's (`bodyM`): on a wall the unturned hip was nowhere near.
+  - Knees: soft IK past 96% of the leg's reach (`Ik.SOFT`), a knee's side turns at most 12 degrees a pose
+    (`RigPose.KNEE_TURN`), and a folded leg keeps the side it had.
+  - Steps longer than the stride (catching up) take longer in proportion, up to twice.
+  - Feet on the right sides: a body pitched and rolled 180 (upright again after going over a roof's edge) had its
+    floor spots worked out unturned, ahead of it and on the wrong sides; they now turn with the tilt, and a foot on
+    a rolled-over wall with no rock in reach hangs toward the rock rather than taking the floor spot.
+  - Round edges: a wall foot whose cast runs past the rock's end casts back toward the body's middle for the rock's
+    other face (`WRAP_DEPTH`, `WRAP_REACH`).
+  - Spines see walls: a chain's rock test also asks `Ground.solid` (the column test found nothing inside a wall).
+    The chasmfiend's tail `clear` is 0.6.
+  - Tried and dropped: knees pushed apart by their neighbours (snaps tripled), feet bowing out while they swing,
+    alternate spreads, a reversed ripple and shorter strides (none cut legs crossing), feet higher up a near wall.
+  - Still open: neighbouring legs brush in 31% of frames over boulders; the side chasm narrower than the body folds
+    its legs (knee jumps 451 there); `Plains.java KKV=1`, `SIDELOG=1`, `BRLOG=<shot>` and `CROSSLOG=1` print the
+    detail.
