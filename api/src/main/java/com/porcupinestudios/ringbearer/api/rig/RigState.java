@@ -272,6 +272,8 @@ public final class RigState {
         walk += (body.walk - walk) * 0.3f;
 
         Matrix4d world = toWorld(body);
+        // the body as drawn, tilted (on a wall, under a roof): where its hips really are
+        Matrix4d bodyM = tilted(world, body, skeleton.tiltCentre);
         double stepDist = g.stepDistance() * s;
         boolean climbing = g.climbTilt() > 0 && (Math.abs(body.tiltPitch) >= Math.toRadians(g.climbTilt())
                 || Math.abs(body.tiltRoll) >= Math.toRadians(g.climbTilt()));
@@ -321,7 +323,7 @@ public final class RigState {
             {
                 // never right under its own hip: a foot drawn in that close (a narrow chasm, a pulled-back spot)
                 // folds the leg shut, and a folded leg's knee swings wildly with every small move of the foot
-                Vector3d hipW = world.transformPosition(new Vector3d(leg.hip()));
+                Vector3d hipW = bodyM.transformPosition(new Vector3d(leg.hip()));
                 double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
                 Vector3d flat = new Vector3d(home.x - hipW.x, 0, home.z - hipW.z);
                 double drop = hipW.y - home.y;
@@ -365,7 +367,7 @@ public final class RigState {
                 into = new Vector3d(Math.signum(leg.home().x), 0, 0);
             }
             Vector3d toHip = wallFoot == null ? null
-                    : world.transformPosition(new Vector3d(leg.hip())).sub(wallFoot);
+                    : bodyM.transformPosition(new Vector3d(leg.hip())).sub(wallFoot);
             double len = toHip == null ? 0 : toHip.length();
             if (len > 1e-6) {
                 toHip.div(len);
@@ -393,7 +395,7 @@ public final class RigState {
                 into.normalize();
                 // never folded shut against its hip (a wall close beside it in a narrow chasm): the hold slides along
                 // the rock's face, away from the hip, until the leg is at least MIN_SPREAD of its length long
-                Vector3d hipW = world.transformPosition(new Vector3d(leg.hip()));
+                Vector3d hipW = bodyM.transformPosition(new Vector3d(leg.hip()));
                 double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
                 Vector3d off = new Vector3d(wallFoot).sub(hipW);
                 if (off.length() < least) {
@@ -509,7 +511,7 @@ public final class RigState {
                     footfall.landed(i, l.foot.x, l.foot.y, l.foot.z);
                 }
             } else {
-                Vector3d hipNow = world.transformPosition(new Vector3d(skeleton.legs[i].hip()));
+                Vector3d hipNow = bodyM.transformPosition(new Vector3d(skeleton.legs[i].hip()));
                 double reachAll = (skeleton.legs[i].l1() + skeleton.legs[i].l2()) * s;
                 if (l.t <= l.dt + 1e-6) { // the step's first tick: how high its arc may go, once for the whole step
                     l.arcK = 1;
