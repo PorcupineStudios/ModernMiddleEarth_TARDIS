@@ -30,6 +30,14 @@ public final class RigState {
          * there is none. Feet on a ceiling, a slope or a wall at any angle cast this way. By default a level ray asks
          * {@link #wall} and any other steps along it, asking {@link #height} for one block at a time.
          */
+        /**
+         * Whether the point is inside something solid. Feet found inside the rock (a cliff right ahead, a rough wall)
+         * are moved out onto its face with this. By default nothing is (a ground that only knows surfaces).
+         */
+        default boolean solid(double x, double y, double z) {
+            return false;
+        }
+
         default double ray(double x, double y, double z, double dx, double dy, double dz, double max) {
             double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (len < 1e-9) {
@@ -110,6 +118,8 @@ public final class RigState {
         float dt;
         boolean placed;
         int cycle;
+        /** The share of its arc this step lifts (lowered where the arc would fold the leg against its hip). */
+        double arcK = 1;
     }
 
     public final RigSkeleton skeleton;
@@ -282,8 +292,45 @@ public final class RigState {
             Vector3d home = ahead.transformPosition(rest);
             double top = body.y + (leg.hip().y + g.reachUp()) * s;
             double bottom = body.y - g.reachDown() * s;
-            double h = ground.height(home.x, home.z, top, bottom); // falling too: feet reach for the ground below
+            double h = open(ground, home.x, home.z, top, bottom); // falling too: feet reach for the ground below
+            if (Double.isNaN(h) || solidAt(ground, home.x, h + 0.05, home.z)) {
+                // its rest spot is inside the rock (a cliff right ahead, a boulder beside it): it is drawn back
+                // toward the body until it lies on open ground, not planted inside the cliff
+                Vector3d centre = new Vector3d(body.x, home.y, body.z);
+                for (double k = 0.95; k > 0.15; k -= 0.05) {
+                    Vector3d p = new Vector3d(centre).lerp(home, k);
+                    double hp = open(ground, p.x, p.z, top, bottom);
+                    if (!Double.isNaN(hp)) {
+                        home.x = p.x;
+                        home.z = p.z;
+                        h = hp;
+                        break;
+                    }
+                }
+            }
             home.y = Double.isNaN(h) ? body.y : h;
+            {
+                // never right under its own hip: a foot drawn in that close (a narrow chasm, a pulled-back spot)
+                // folds the leg shut, and a folded leg's knee swings wildly with every small move of the foot
+                Vector3d hipW = world.transformPosition(new Vector3d(leg.hip()));
+                double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
+                Vector3d flat = new Vector3d(home.x - hipW.x, 0, home.z - hipW.z);
+                double drop = hipW.y - home.y;
+                double needFlat = Math.sqrt(Math.max(0, least * least - drop * drop));
+                if (flat.length() < needFlat) {
+                    if (flat.lengthSquared() < 1e-8) {
+                        flat = world.transformDirection(new Vector3d(Math.signum(leg.home().x), 0, 0));
+                        flat.y = 0;
+                    }
+                    flat.normalize(needFlat);
+                    double hx = hipW.x + flat.x;
+                    double hz = hipW.z + flat.z;
+                    double h2 = open(ground, hx, hz, top, bottom);
+                    if (!Double.isNaN(h2)) {
+                        home.set(hx, h2, hz);
+                    }
+                }
+            }
             // A foot's hold (wall or ground) is kept while it is planted and while it swings: it only changes when a
             // new step starts. Before, the hold was re-chosen every tick, so a foot at the edge of its reach flicked
             // between the wall and the floor, jumping metres in a tick, mid-step or planted. A foot on the wall also
@@ -307,6 +354,26 @@ public final class RigState {
                 wallFoot = brace(world, body, leg, ground, g, s, keep);
                 into = new Vector3d(Math.signum(leg.home().x), 0, 0);
             }
+            Vector3d toHip = wallFoot == null ? null
+                    : world.transformPosition(new Vector3d(leg.hip())).sub(wallFoot);
+            double len = toHip == null ? 0 : toHip.length();
+            if (len > 1e-6) {
+                toHip.div(len);
+            }
+            if (len > 1e-6 && solidAt(ground, wallFoot.x + toHip.x * 0.05, wallFoot.y + toHip.y * 0.05,
+                    wallFoot.z + toHip.z * 0.05)) {
+                // a hold found inside the rock (a braced foot raised after its cast, a rough face), not just on its
+                // face: back along the way to its hip until it is on the rock's face, in the open
+                {
+                    for (double k = 0.1; k < len; k += 0.1) {
+                        Vector3d p = new Vector3d(wallFoot).fma(k, toHip);
+                        if (!solidAt(ground, p.x, p.y, p.z)) {
+                            wallFoot = p.fma(-0.05, toHip);
+                            break;
+                        }
+                    }
+                }
+            }
             onWall[i] = wallFoot != null;
             if (wallFoot != null) { // a wall foot lifts off away from the rock (and a little up), not up along it
                 if (into.y == 0 && into.lengthSquared() > 0 && !climbing) { // a braced leg's side, rig space
@@ -314,6 +381,29 @@ public final class RigState {
                     into.y = 0;
                 }
                 into.normalize();
+                // never folded shut against its hip (a wall close beside it in a narrow chasm): the hold slides along
+                // the rock's face, away from the hip, until the leg is at least MIN_SPREAD of its length long
+                Vector3d hipW = world.transformPosition(new Vector3d(leg.hip()));
+                double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
+                Vector3d off = new Vector3d(wallFoot).sub(hipW);
+                if (off.length() < least) {
+                    double depth = off.dot(into);
+                    Vector3d planar = new Vector3d(off).fma(-depth, into);
+                    if (planar.lengthSquared() < 1e-6) {
+                        planar.set(0, 1, 0).fma(-into.y, into);
+                    }
+                    if (planar.lengthSquared() > 1e-6) {
+                        planar.normalize(Math.sqrt(Math.max(0, least * least - depth * depth)));
+                        Vector3d from = new Vector3d(hipW).fma(depth, into).add(planar).fma(-0.6 * s, into);
+                        if (!solidAt(ground, from.x, from.y, from.z)) {
+                            double hit = ground.ray(from.x, from.y, from.z, into.x, into.y, into.z, 1.5 * s);
+                            if (!Double.isNaN(hit)) {
+                                wallFoot = from.fma(hit, into);
+                                targets[i] = wallFoot;
+                            }
+                        }
+                    }
+                }
                 liftOff[i].set(into).negate();
                 if (Math.abs(into.y) < 0.5) {
                     liftOff[i].add(0, 0.35, 0);
@@ -409,6 +499,14 @@ public final class RigState {
                     footfall.landed(i, l.foot.x, l.foot.y, l.foot.z);
                 }
             } else {
+                Vector3d hipNow = world.transformPosition(new Vector3d(skeleton.legs[i].hip()));
+                double reachAll = (skeleton.legs[i].l1() + skeleton.legs[i].l2()) * s;
+                if (l.t <= l.dt + 1e-6) { // the step's first tick: how high its arc may go, once for the whole step
+                    l.arcK = 1;
+                    for (float st = 0.1f; st < 0.95f; st += 0.1f) {
+                        l.arcK = Math.min(l.arcK, arcRoom(l, st, g.stepHeight() * s + l.over, hipNow, MIN_SWING * reachAll));
+                    }
+                }
                 l.foot.set(position(l, 0, g.stepHeight() * s + l.over));
                 active = skeleton.legs[i].group();
                 least = Math.min(least, l.t);
@@ -446,7 +544,10 @@ public final class RigState {
                     l.cycle = c;
                     if (need(i, targets[i], stepDist) > 0.08) {
                         l.braced = onWall[i];
-                        start(l, targets[i], gait.swingTicks);
+                        // a step longer than the stride (catching up after a ledge, a turn, a new wall) takes longer
+                        // in proportion, up to twice: in the usual swing time a foot crossing three strides leapt
+                        double span = l.foot.distance(targets[i]) / Math.max(1e-3, gait.stride);
+                        start(l, targets[i], gait.swingTicks * Math.max(1, Math.min(2, span)));
                     }
                 }
             }
@@ -543,11 +644,51 @@ public final class RigState {
         Vector3d dir = belly(world, body);
         boolean sideways = Math.abs(dir.x * world.m00() + dir.z * world.m02()) > 0.7 * Math.sqrt(world.m00() * world.m00() + world.m02() * world.m02());
         double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.home().x) : 0) + Math.max(g.brace(), 1)) * s;
-        double d = ground.ray(hip.x, hip.y, hip.z, dir.x, dir.y, dir.z, reach);
+        // where the cast starts is in the rock already (the body close to a rough wall, a boulder in the way): it
+        // starts further back, from the open air, so the foot lands on the rock's face, not inside the rock
+        double back = 0;
+        while (back < reach && solidAt(ground, hip.x - dir.x * back, hip.y - dir.y * back, hip.z - dir.z * back)) {
+            back += 0.25;
+        }
+        if (back >= reach) {
+            return null;
+        }
+        double d = ground.ray(hip.x - dir.x * back, hip.y - dir.y * back, hip.z - dir.z * back, dir.x, dir.y, dir.z,
+                reach + back);
         if (Double.isNaN(d)) {
             return null;
         }
+        d -= back;
         return new Vector3d(hip.x + dir.x * d, hip.y + dir.y * d, hip.z + dir.z * d);
+    }
+
+    /** Whether a point is inside a solid block ({@link Ground#solid}). */
+    static boolean solidAt(Ground ground, double x, double y, double z) {
+        return ground.solid(x, y, z);
+    }
+
+    /**
+     * The highest ground in the span with open air on it: a surface under rock (inside a cliff, under an overhang) is
+     * passed over for the next one down with air above it. NaN when there is none.
+     */
+    static double open(Ground ground, double x, double z, double top, double bottom) {
+        double t = top;
+        for (int n = 0; n < 8; n++) {
+            double h = ground.height(x, z, t, bottom);
+            if (Double.isNaN(h) || !solidAt(ground, x, h + 0.05, z)) {
+                return h;
+            }
+            // buried: down through the rock to the next air, then the ground under that
+            double y = h;
+            while (y > bottom && solidAt(ground, x, y + 0.05, z)) {
+                y -= 1;
+            }
+            if (y <= bottom) {
+                return Double.NaN;
+            }
+            t = y;
+        }
+        return Double.NaN;
     }
 
     /** Rig space to world with the body's tilt, about the tilt centre {@code c}, as RigPose draws it. */
@@ -696,7 +837,8 @@ public final class RigState {
     }
 
     /** This tick's gait: the body's smoothed motion, how far the cycle moved, and how long a swing takes. */
-    private record Gait(double vx, double vy, double vz, float yawRate, boolean moving, double lead, double swingTicks) {}
+    private record Gait(double vx, double vy, double vz, float yawRate, boolean moving, double lead, double swingTicks,
+            double stride) {}
 
     /**
      * Advances the gait cycle. The body's speed is smoothed first ({@link SecondOrder}): on the client the mob moves in
@@ -730,14 +872,14 @@ public final class RigState {
         boolean moving = eff > 0.004 * s && !body.airborne;
         stillTicks = moving ? 0 : stillTicks + 1;
         if (!moving) {
-            return new Gait(vx, vy, vz, yawRate, false, 0, g.stepTicks());
+            return new Gait(vx, vy, vz, yawRate, false, 0, g.stepTicks(), stepDist);
         }
         double stride = Math.max(stepDist / duty, eff * minSwing / swing);
         phase += eff / stride;
         double cycleTicks = stride / eff;
         double swingTicks = Math.max(2, Math.min(maxSwing, swing * cycleTicks * 0.9));
         double stance = cycleTicks - swingTicks;
-        return new Gait(vx, vy, vz, yawRate, true, stance * 0.5, swingTicks);
+        return new Gait(vx, vy, vz, yawRate, true, stance * 0.5, swingTicks, stride);
     }
 
     private static double horizontal(Vector3d a, Vector3d b) {
@@ -753,6 +895,12 @@ public final class RigState {
      * of {@code height} on top, higher when climbing.
      */
     private static Vector3d position(LegState l, float extra, double height) {
+        Vector3d p = base(l, extra);
+        return p.fma(l.arcK, arc(l, extra, height));
+    }
+
+    /** The step's path without its arc. */
+    private static Vector3d base(LegState l, float extra) {
         float t = Math.min(1, l.t + extra);
         double e = smooth((t - 0.1) / 0.8);
         Vector3d p = new Vector3d(l.from).lerp(l.to, e);
@@ -761,11 +909,43 @@ public final class RigState {
         if (level) { // up a ledge early in the step, down one late, and higher over it
             p.y = l.from.y + rise * (rise > 0 ? smooth(t * 2) : smooth(t * 2 - 1));
         }
+        return p;
+    }
+
+    /** The arc lifting the foot off its path, at full height. */
+    private static Vector3d arc(LegState l, float extra, double height) {
+        float t = Math.min(1, l.t + extra);
+        double rise = l.to.y - l.from.y;
+        boolean level = l.lift.y > 0.99;
         // sin squared, not sin: the foot leaves and meets its hold with no speed (sin started and stopped it at full
         // speed, a jolt every lift-off and landing)
-        double arc = Math.sin(Math.PI * t);
-        p.fma(arc * arc * (height + (level ? Math.abs(rise) * 0.35 : 0)), l.lift);
-        return p;
+        double a = Math.sin(Math.PI * t);
+        return new Vector3d(l.lift).mul(a * a * (height + (level ? Math.abs(rise) * 0.35 : 0)));
+    }
+
+    /**
+     * How much of its arc a step at {@code t} has room for. A foot lifting off a wall lifts toward the body; in a
+     * narrow chasm that folded the leg shut against its hip, and a folded leg's knee swings wildly for the least move
+     * of its foot. So the arc is lowered where it would bring the foot nearer the hip than {@code nearest}; the lowest
+     * share along the step is used for all of it (cut tick by tick, the arc kinked where the cut began).
+     */
+    private static double arcRoom(LegState l, float t, double height, Vector3d hip, double nearest) {
+        float save = l.t;
+        l.t = t;
+        Vector3d q = base(l, 0).sub(hip);
+        Vector3d up = arc(l, 0, height);
+        l.t = save;
+        double a2 = up.lengthSquared();
+        if (a2 < 1e-12 || new Vector3d(q).add(up).length() >= nearest) {
+            return 1;
+        }
+        double b = q.dot(up);
+        double c = q.lengthSquared() - nearest * nearest;
+        if (c <= 0) {
+            return 0;
+        }
+        double disc = b * b - a2 * c;
+        return disc < 0 ? 1 : Math.max(0, Math.min(1, (-b - Math.sqrt(disc)) / a2));
     }
 
     private static double smooth(double x) {
@@ -1211,6 +1391,10 @@ public final class RigState {
     }
 
     /** The bends' spring: stiffness and damping a tick (critically damped: D = 2 sqrt K), and its most change a tick. */
+    /** The least distance from hip to a floor foot, times the leg's length. */
+    private static final double MIN_SPREAD = 0.5;
+    /** The nearest a swinging foot comes to its hip, a share of the leg's length. */
+    private static final double MIN_SWING = 0.45;
     private static final float CLEAR_K = 0.15f;
     private static final float CLEAR_D = 0.77f;
     private static final float CLEAR_ACCEL = 0.08f;

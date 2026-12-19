@@ -99,6 +99,17 @@ public final class RigDriver {
         public double wall(double x, double y, double z, double dx, double dz, double max) {
             return wallDistance(x, y, z, dx, dz, max);
         }
+
+        @Override
+        public boolean solid(double x, double y, double z) {
+            BlockPos pos = BlockPos.containing(x, y, z);
+            BlockState s = mob.level().getBlockState(pos);
+            if (s.isAir()) {
+                return false;
+            }
+            VoxelShape shape = s.getCollisionShape(mob.level(), pos);
+            return !shape.isEmpty() && shape.bounds().move(pos).contains(x, y, z);
+        }
     };
 
     public <T extends Mob & RigHost> RigDriver(T mob) {

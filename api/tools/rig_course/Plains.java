@@ -35,6 +35,9 @@ public class Plains {
             for (int y = (int) Math.floor(top); y >= (int) Math.floor(bottom); y--) if (solid(bx, y, bz)) return y + 1;
             return Double.NaN;
         }
+        public boolean solid(double x, double y, double z) {
+            return Plains.solid((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+        }
         public double wall(double x, double y, double z, double dx, double dz, double max) {
             double len = Math.sqrt(dx * dx + dz * dz);
             dx /= len; dz /= len;
@@ -686,7 +689,7 @@ public class Plains {
                 Vector3d q2 = new Vector3d(q).add(up);
                 if (solid((int) Math.floor(q2.x), (int) Math.floor(q2.y), (int) Math.floor(q2.z))) c[1]++;
                 Vector3d q3 = new Vector3d(q).add(new Vector3d(up).mul(3)); // three quarters of a block up the shin
-                if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) c[3]++;
+                if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) { c[3]++; if (FEETLOG) { boolean fin = solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z)); boolean kin = solid((int) Math.floor(knee[i].x), (int) Math.floor(knee[i].y), (int) Math.floor(knee[i].z)); Vector3d target = f.state.legs[i].stepping ? null : null; System.out.printf("  sunk %s leg %d braced %b stepping %b footIn %b kneeIn %b foot %.2f %.2f %.2f knee %.2f %.2f %.2f%n", title.substring(0, 8), i, f.state.legs[i].braced, f.state.legs[i].stepping, fin, kin, q.x, q.y, q.z, knee[i].x, knee[i].y, knee[i].z); } }
                 if (solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z))) c[4]++;
                 c[2]++;
             }
@@ -730,10 +733,21 @@ public class Plains {
                 if (fs > 0.25 * b.scale) { c[1]++; if (SNAPLOG) System.out.printf("  foot snap %s leg %d %.2f braced %b stepping %b t %.2f y %.1f%n", title, i, fs, f.state.legs[i].braced, f.state.legs[i].stepping, 0f, b.y); }
             }
         }
+        Vector3d[] hipNow = new Vector3d[n];
+        for (int i = 0; i < n; i++) { Vector3f h = f.pose.point(f.sk.legs[i].upper(), new Vector3f()); hipNow[i] = w.transformPosition(new Vector3d(h.x, h.y, h.z)); }
+        if (SNAPLOG && prevHip2 != null) for (int i = 0; i < n; i++) {
+            double hs = new Vector3d(hipNow[i]).sub(prevHip1[i]).sub(new Vector3d(prevHip1[i]).sub(prevHip2[i])).length();
+            double ks = new Vector3d(knee[i]).sub(prevKnee1[i]).sub(new Vector3d(prevKnee1[i]).sub(prevKnee2[i])).length();
+            double fs = new Vector3d(foot[i]).sub(prevFoot1[i]).sub(new Vector3d(prevFoot1[i]).sub(prevFoot2[i])).length();
+            double reach = hipNow[i].distance(foot[i]) / (f.sk.legs[i].l1() + f.sk.legs[i].l2()) / b.scale;
+            if (ks > 0.5 * b.scale) System.out.printf("  KK %s leg %d knee %.2f hip %.2f foot %.2f reach %.2f stepping %b%n", title.substring(0, 6), i, ks, hs, fs, reach, f.state.legs[i].stepping);
+            if (ks > 0.5 * b.scale && System.getenv("KKV") != null) { for (Vector3d[] tr : new Vector3d[][] {{prevHip2[i], prevKnee2[i], prevFoot2[i]}, {prevHip1[i], prevKnee1[i], prevFoot1[i]}, {hipNow[i], knee[i], foot[i]}}) System.out.printf("     hip %6.2f %6.2f %6.2f knee-hip %6.2f %6.2f %6.2f foot-hip %6.2f %6.2f %6.2f%n", tr[0].x, tr[0].y, tr[0].z, tr[1].x - tr[0].x, tr[1].y - tr[0].y, tr[1].z - tr[0].z, tr[2].x - tr[0].x, tr[2].y - tr[0].y, tr[2].z - tr[0].z); }
+        }
+        prevHip2 = prevHip1; prevHip1 = hipNow;
         prevKnee2 = prevKnee1; prevFoot2 = prevFoot1; prevB2 = prevB1; prevKnee1 = knee; prevFoot1 = foot; prevB1 = bp;
         lastKnee = knee; lastFoot = foot; lastBx = b.x; lastBy = b.y; lastBz = b.z;
     }
-    static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2; static Vector3d prevB1, prevB2;
+    static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2, prevHip1, prevHip2; static Vector3d prevB1, prevB2;
     static java.util.Map<String, int[]> clips = new java.util.LinkedHashMap<>();
     static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
     static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");

@@ -264,12 +264,38 @@ public final class RigPose {
             across.normalize();
         }
         float w = Math.max(0, Math.min(1, (share - 0.25f) / 0.45f)); // under 0.25 all memory, over 0.7 all pole
-        if (w > 0 && across.dot(keep) < 0) {
-            w *= 0.35f; // the pole would swing the knee over to the other side: go there slowly
+        // a folded leg (foot near its hip) turns its hip-foot line fast for the least move of the foot, and a pole
+        // projected square to that line swings the knee round with it; folded, the knee keeps the side it had
+        float reach = new Vector3f(foot).sub(hip).length() / reachOf(li);
+        w *= smooth(Math.max(0, Math.min(1, (reach - FOLDED) / 0.3f)));
+        Vector3f want = new Vector3f(keep).mul(1 - w).add(across.mul(w));
+        if (want.lengthSquared() < 1e-8f) {
+            return keep;
         }
-        Vector3f out = new Vector3f(keep).mul(1 - w).add(across.mul(w));
-        return out.lengthSquared() < 1e-8f ? keep : out;
+        want.normalize();
+        // the knee's side turns about the hip-foot line at most KNEE_TURN a pose, however the pole moved: a knee
+        // crossing to the leg's other side sweeps round it over several frames instead of snapping there (231 of the
+        // rough course's 381 big knee jolts were the knee jumping sides while its foot moved smoothly)
+        float cos = Math.max(-1, Math.min(1, keep.dot(want)));
+        float angle = (float) Math.acos(cos);
+        if (angle <= KNEE_TURN) {
+            return want;
+        }
+        Vector3f side = new Vector3f(u).cross(keep); // keep turned a quarter turn about the leg line
+        float sign = side.dot(want) >= 0 ? 1 : -1;
+        return new Vector3f(keep).mul((float) Math.cos(KNEE_TURN)).add(side.mul(sign * (float) Math.sin(KNEE_TURN)));
     }
+
+    /** Under this share of its length a leg counts as folded and its knee keeps its side. */
+    private static final float FOLDED = 0.3f;
+
+    private float reachOf(int li) {
+        RigSkeleton.Leg leg = skeleton.legs[li];
+        return Math.max(1e-4f, leg.l1() + leg.l2()); // rig space: the scale is in the body frame
+    }
+
+    /** How far a knee's side may turn about its leg in one pose, radians. */
+    private static final float KNEE_TURN = (float) Math.toRadians(12);
 
     /** The lean over the feet while sitting down or getting up: 0 standing and seated, 1 at {@code sit} 0.65. */
     static float seatLean(float sit) {
