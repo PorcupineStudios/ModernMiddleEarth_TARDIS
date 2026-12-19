@@ -536,7 +536,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
-        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); return; }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
         if (curve) { System.out.println("frames " + frame); return; }
         if (frame > UPTO && System.getenv("SIZES") == null) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
@@ -577,6 +577,9 @@ public class Plains {
     /** Per drawn frame: how far each knee and foot moved beyond the body's own motion; counts jumps over 0.35 x scale. */
     static final java.util.Map<String, int[]> jerks = new java.util.LinkedHashMap<>();
     static final java.util.Map<String, int[]> crossings = new java.util.LinkedHashMap<>();
+    static final java.util.Map<String, int[]> feet = new java.util.LinkedHashMap<>();
+    static final java.util.Map<String, int[]> trunk = new java.util.LinkedHashMap<>();
+    static final boolean FEETLOG = System.getenv("FEETLOG") != null;
     static final boolean CROSSLOG = System.getenv("CROSSLOG") != null;
     /** The closest distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection, 5.1.9). */
     static double segDist(Vector3d p1, Vector3d q1, Vector3d p2, Vector3d q2) {
@@ -668,6 +671,35 @@ public class Plains {
                 }
             }
             if (any) c[0]++;
+        }
+        { // feet: a planted foot further than half a block from any rock is holding air; a foot point inside a
+            // solid block is sunk in it (the foot, and a point a quarter block up its shin)
+            int[] c = feet.computeIfAbsent(title, t -> new int[5]);
+            for (int i = 0; i < n; i++) {
+                if (f.state.legLost(i)) continue;
+                Vector3d q = foot[i];
+                boolean near = false;
+                for (int dx = -1; dx <= 1 && !near; dx++) for (int dy = -1; dy <= 1 && !near; dy++) for (int dz = -1; dz <= 1 && !near; dz++)
+                    near = solid((int) Math.floor(q.x + dx * 0.5 * b.scale), (int) Math.floor(q.y + dy * 0.5 * b.scale), (int) Math.floor(q.z + dz * 0.5 * b.scale));
+                if (!f.state.legs[i].stepping && !near) { c[0]++; if (FEETLOG) System.out.printf("  air foot %s leg %d braced %b at %.1f %.1f %.1f%n", title, i, f.state.legs[i].braced, q.x, q.y, q.z); }
+                Vector3d up = new Vector3d(knee[i]).sub(q); if (up.length() > 1e-6) up.normalize(0.25 * b.scale);
+                Vector3d q2 = new Vector3d(q).add(up);
+                if (solid((int) Math.floor(q2.x), (int) Math.floor(q2.y), (int) Math.floor(q2.z))) c[1]++;
+                Vector3d q3 = new Vector3d(q).add(new Vector3d(up).mul(3)); // three quarters of a block up the shin
+                if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) c[3]++;
+                if (solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z))) c[4]++;
+                c[2]++;
+            }
+        }
+        { // the body's own trunk (not head or tail) inside a solid block
+            int[] c = trunk.computeIfAbsent(title, t -> new int[1]);
+            boolean in = false;
+            for (String nm : new String[] {"thorax", "forebody", "midbody", "hindbody", "abdomen1", "abdomen2"}) {
+                int bi = f.sk.bone(nm); if (bi < 0) continue;
+                Vector3f p = f.pose.point(bi, new Vector3f()); Vector3d q = w.transformPosition(new Vector3d(p.x, p.y, p.z));
+                in |= solid((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z));
+            }
+            if (in) c[0]++;
         }
         { // head and tail in the rock: posed points that are inside a solid block
             int[] c = clips.computeIfAbsent(title, t -> new int[2]);

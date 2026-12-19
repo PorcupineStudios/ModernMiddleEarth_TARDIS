@@ -131,6 +131,7 @@ public class Surface {
         Plains.bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee snaps %4d foot snaps %4d head in rock %4d tail in rock %4d%n", t, c[2],
                 Plains.snaps.getOrDefault(t, new int[2])[0], Plains.snaps.getOrDefault(t, new int[2])[1], Plains.clips.getOrDefault(t, new int[2])[0], Plains.clips.getOrDefault(t, new int[2])[1]));
         Plains.jerks.forEach((t, c) -> System.out.printf("%-40s head jerks %4d tail jerks %4d legs crossing %4d%n", t, c[0], c[1], Plains.crossings.getOrDefault(t, new int[1])[0]));
+        Plains.feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[2], Plains.trunk.getOrDefault(t, new int[1])[0]));
     }
 
     static final class RoutePlannerVoxels implements com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Voxels {
