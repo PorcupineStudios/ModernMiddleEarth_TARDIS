@@ -289,6 +289,15 @@ public final class RigState {
             RigSkeleton.Leg leg = skeleton.legs[i];
             // on a body that bends (a following chain carries the leg), the rest spot turns with its segment
             Vector3d rest = bend(i).transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
+            // turned with the body's tilt and laid flat: a body pitched and rolled over (180 and 180 after going over
+            // a roof's edge, which is upright but facing back along its yaw) had its feet's spots worked out unturned,
+            // in front of it and on the wrong sides, and its legs reached across under it
+            if (body.tiltPitch != 0 || body.tiltRoll != 0) {
+                org.joml.Vector3f c = skeleton.tiltCentre;
+                Vector3d t = new Matrix4d().rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                        .transformDirection(new Vector3d(rest.x - c.x, 0, rest.z - c.z));
+                rest.set(c.x + t.x, 0, c.z + t.z);
+            }
             Vector3d home = ahead.transformPosition(rest);
             double top = body.y + (leg.hip().y + g.reachUp()) * s;
             double bottom = body.y - g.reachDown() * s;
@@ -343,9 +352,10 @@ public final class RigState {
                 into = belly(world, body);
                 if (wallFoot != null) { // along the rock, feet land ahead too
                     wallFoot.add(gait.vx * gait.lead, gait.vy * gait.lead, gait.vz * gait.lead);
-                } else if (into.y > 0.3) {
+                } else if (into.y > 0.3 || into.y > -0.5 && Math.cos(body.tiltRoll) < 0) {
                     // under a ceiling with no rock in reach: the foot hangs, reaching for it, rather than dropping
-                    // to the floor far below
+                    // to the floor far below; and so on a wall rolled over (round a roof's edge), where the floor
+                    // under it is no hold for a foot on its upturned side
                     Matrix4d tilt = tilted(world, body, skeleton.tiltCentre);
                     wallFoot = tilt.transformPosition(new Vector3d(leg.home().x, leg.hip().y, leg.home().z))
                             .add(new Vector3d(into).mul(0.6 * (leg.l1() + leg.l2()) * s));

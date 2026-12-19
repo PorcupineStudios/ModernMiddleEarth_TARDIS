@@ -654,6 +654,20 @@ public class Plains {
                 System.out.printf("  J %s clear %.3f pitch %.3f yaw %.3f headclear %.3f y %.2f%n", title.substring(0, 6), cl, pi, ya, hc, b.y);
             }
         }
+        if (System.getenv("SIDELOG") != null) { // feet on the wrong side of the body from their hips
+            Matrix4d iw = new Matrix4d(w).invert(); StringBuilder sb = new StringBuilder();
+            for (int i = 0; i + 1 < n; i += 2) { Vector3f hl = f.pose.point(f.sk.legs[i].upper(), new Vector3f()), hr = f.pose.point(f.sk.legs[i + 1].upper(), new Vector3f());
+                Vector3f lat = new Vector3f(hl).sub(hr); Vector3f mid = new Vector3f(hl).add(hr).mul(0.5f); lat.normalize();
+                for (int k = i; k <= i + 1; k++) { Vector3d fr = iw.transformPosition(new Vector3d(foot[k])); float side = new Vector3f((float) fr.x, (float) fr.y, (float) fr.z).sub(mid).dot(lat);
+                    if ((k == i ? side : -side) < -0.3f) sb.append(String.format(" %d(%.1f st %b br %b)", k, side, f.state.legs[k].stepping, f.state.legs[k].braced)); } }
+            { Vector3f c = f.sk.tiltCentre; Matrix4d tl = new Matrix4d(w).translate(c.x, c.y, c.z).rotateX(-b.tiltPitch).rotateZ(b.tiltRoll).translate(-c.x, -c.y, -c.z);
+              Vector3f h = f.pose.point(f.sk.legs[0].upper(), new Vector3f()); Vector3d hw = w.transformPosition(new Vector3d(h.x, h.y, h.z)); Vector3d tw = tl.transformPosition(new Vector3d(f.sk.legs[0].hip()));
+              Vector3d bel = tl.transformDirection(new Vector3d(0, -1, 0)).normalize(); Vector3d ctr = tl.transformPosition(new Vector3d(c.x, c.y, c.z)); int hitB = -1, hitA = -1;
+              for (int k = 1; k <= 24; k++) { double t = k * 0.5; if (hitB < 0 && solid((int) Math.floor(ctr.x + bel.x * t), (int) Math.floor(ctr.y + bel.y * t), (int) Math.floor(ctr.z + bel.z * t))) hitB = k; if (hitA < 0 && solid((int) Math.floor(ctr.x - bel.x * t), (int) Math.floor(ctr.y - bel.y * t), (int) Math.floor(ctr.z - bel.z * t))) hitA = k; }
+              if (sb.length() > 0) sb.append(String.format(" | belly %.2f %.2f %.2f rock at belly %.1f at back %.1f", bel.x, bel.y, bel.z, hitB * 0.5, hitA * 0.5));
+              if (sb.length() > 0) sb.append(String.format(" | hip0 pose %.1f %.1f %.1f state %.1f %.1f %.1f statePitch %.0f roll %.0f", hw.x, hw.y, hw.z, tw.x, tw.y, tw.z, Math.toDegrees(f.state.pitch), Math.toDegrees(f.state.roll))); }
+            if (sb.length() > 0) System.out.printf("  SIDE %s age %.0f pitch %.0f roll %.0f:%s%n", title.substring(0, 6), f.body.age, Math.toDegrees(b.tiltPitch), Math.toDegrees(b.tiltRoll), sb);
+        }
         { // legs through legs: the closest approach of two legs' segments (hip-knee, knee-foot), any pair, under a
             // leg's own thickness (0.25 blocks a scale) counts as one leg passing through another
             int[] c = crossings.computeIfAbsent(title, t -> new int[1]);
