@@ -86,9 +86,12 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      *        feet set wider than the model's rest pose, knees rising higher)
      * @param brace whether it plants on a wall beside the body when one is within the gait's {@code brace} reach
      *        (a chasmfiend's legs up on the chasm sides), instead of on the ground
+     * @param phase where in the gait cycle (0..1) this leg starts its swing; empty = its group's turn (groups in number
+     *        order, evenly spaced: with four groups 0, 0.25, 0.5, 0.75, so number a quadruped's legs in the order they
+     *        lift, e.g. a lateral-sequence walk left hind, left fore, right hind, right fore)
      */
     public record Leg(String upper, String lower, List<Float> foot, int group, Optional<List<Float>> bend,
-            float spread, boolean brace) {
+            float spread, boolean brace, Optional<Float> phase) {
         public static final Codec<Leg> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("upper").forGetter(Leg::upper),
                 Codec.STRING.fieldOf("lower").forGetter(Leg::lower),
@@ -96,7 +99,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.INT.optionalFieldOf("group", 0).forGetter(Leg::group),
                 V.VEC.optionalFieldOf("bend").forGetter(Leg::bend),
                 Codec.FLOAT.optionalFieldOf("spread", 1f).forGetter(Leg::spread),
-                Codec.BOOL.optionalFieldOf("brace", false).forGetter(Leg::brace))
+                Codec.BOOL.optionalFieldOf("brace", false).forGetter(Leg::brace),
+                Codec.FLOAT.optionalFieldOf("phase").forGetter(Leg::phase))
                 .apply(i, Leg::new));
     }
 
@@ -124,9 +128,9 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      */
     public record Gait(float stepDistance, int stepTicks, float stepHeight, float lead, float reachUp,
             float reachDown, float maxTilt, float bodySpring, float heavy, float stomp, float overlap, float brace,
-            float braceRise, float braceLift, float climbTilt) {
+            float braceRise, float braceLift, float climbTilt, Motion motion) {
         public static final Gait DEFAULT = new Gait(0.6f, 5, 0.25f, 3f, 0.6f, 1.2f, 20f, 0.35f, 0f, 0f, 1f, 0f, 0.3f,
-                0f, 0f);
+                0f, 0f, Motion.DEFAULT);
         public static final Codec<Gait> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("step_distance", DEFAULT.stepDistance).forGetter(Gait::stepDistance),
                 Codec.INT.optionalFieldOf("step_ticks", DEFAULT.stepTicks).forGetter(Gait::stepTicks),
@@ -142,8 +146,55 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("brace", DEFAULT.brace).forGetter(Gait::brace),
                 Codec.FLOAT.optionalFieldOf("brace_rise", DEFAULT.braceRise).forGetter(Gait::braceRise),
                 Codec.FLOAT.optionalFieldOf("brace_lift", DEFAULT.braceLift).forGetter(Gait::braceLift),
-                Codec.FLOAT.optionalFieldOf("climb_tilt", DEFAULT.climbTilt).forGetter(Gait::climbTilt))
+                Codec.FLOAT.optionalFieldOf("climb_tilt", DEFAULT.climbTilt).forGetter(Gait::climbTilt),
+                Motion.MAP_CODEC.forGetter(Gait::motion))
                 .apply(i, Gait::new));
+    }
+
+    /**
+     * The gait cycle and the body's spring (2026-12-18), read from the same {@code gait} object as {@link Gait}. The legs
+     * follow one cycle driven by the distance walked (David Rosen's procedural gait, GDC 2014), each leg's swing
+     * starting at its phase; each foot lands half a stance ahead of its rest spot (Raibert's foot placement); the body's
+     * height and tilt follow the planted feet by second-order dynamics ({@link SecondOrder}). See {@code api/docs/rigs.md}.
+     *
+     * @param duty the share of the cycle each foot stands on the ground (0.5 a trot or a biped's walk, 0.65 to 0.75 a
+     *        heavy walk with three feet down); 0 = from the groups and {@code overlap}: 1 - min(0.5, 1 / (groups x overlap))
+     * @param bodyFrequency how fast the body follows its feet, Hz (0 = from {@code body_spring})
+     * @param bodyDamping the body's damping: under 1 it overshoots a little and settles (a heavy body), 1 or more it
+     *        never overshoots
+     * @param bodyResponse how it starts: 0 eases in, over 1 anticipates, under 0 sags the wrong way first
+     * @param wallGap climbing ({@code climb_tilt}), how far its spine (the tilt centre and the joints of chains with
+     *        {@code clear}) keeps from the wall, rig blocks: the body is held off the rock by as much as it takes, so it
+     *        doesn't sink into the wall it climbs (0 = not held off)
+     * @param wallSplay climbing, how far out to the side each foot grips the wall, times its rest spot's distance from
+     *        the midline (1 = as on the ground; over 1 the legs splay out like a climbing insect's)
+     * @param wallHip climbing, how high off the body's plane each foot's hold is sought, times the hip's height (1 = as
+     *        on the ground; under 1 the body hugs the rock with its knees up)
+     * @param wallFan climbing, how far the feet fan out along the body from its tilt centre, times the rest spots'
+     *        (1 = as on the ground; over 1 the front feet reach ahead up the wall and the back ones push from behind)
+     * @param neighbourWait walking, a leg that is due to lift waits while the leg in front of or behind it on the same
+     *        side is in the air (as Cymaera's procedural spider does), unless it has been left this many steps behind
+     *        (0 = never waits); for many-legged bodies whose neighbouring legs otherwise swing through each other
+     */
+    public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap,
+            float wallSplay, float wallHip, float wallFan, float neighbourWait) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f);
+
+        public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f);
+        }
+
+        public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("duty", DEFAULT.duty).forGetter(Motion::duty),
+                Codec.FLOAT.optionalFieldOf("body_frequency", DEFAULT.bodyFrequency).forGetter(Motion::bodyFrequency),
+                Codec.FLOAT.optionalFieldOf("body_damping", DEFAULT.bodyDamping).forGetter(Motion::bodyDamping),
+                Codec.FLOAT.optionalFieldOf("body_response", DEFAULT.bodyResponse).forGetter(Motion::bodyResponse),
+                Codec.FLOAT.optionalFieldOf("wall_gap", DEFAULT.wallGap).forGetter(Motion::wallGap),
+                Codec.FLOAT.optionalFieldOf("wall_splay", DEFAULT.wallSplay).forGetter(Motion::wallSplay),
+                Codec.FLOAT.optionalFieldOf("wall_hip", DEFAULT.wallHip).forGetter(Motion::wallHip),
+                Codec.FLOAT.optionalFieldOf("wall_fan", DEFAULT.wallFan).forGetter(Motion::wallFan),
+                Codec.FLOAT.optionalFieldOf("neighbour_wait", DEFAULT.neighbourWait).forGetter(Motion::neighbourWait))
+                .apply(i, Motion::new));
     }
 
     /**
@@ -167,16 +218,34 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * {@code wobble} (0..1, default 0) makes it a real spring with momentum: it overshoots and swings back before it
      * settles, more the higher (a tail, antennae, an ent's branches). {@code bounce} (degrees per block a tick of the
      * body's rise or fall) pitches the chain against the body's up and down, on the same spring: a tail that lags each
-     * heavy step, a dragon's neck that dips as it lands.
+     * heavy step, a dragon's neck that dips as it lands. {@code clear} (blocks) bends it out of the rock, {@code follow}
+     * (0..1) lays it along the path it took, and {@code hug} (blocks, with {@code clear}) bends it back toward the
+     * ground when the ground falls away more than that below a joint: a front that curls over a cliff's top.
+     * {@code conform} (0..1, with {@code clear}) bends each joint, up or down, so the joint after it keeps its rest
+     * height over the ground under it: a long body that flexes over the bumps and steps it walks across.
+     * {@code anticipate} (blocks at scale 1, with {@code clear}) is how far ahead of itself a chain that leads (a neck,
+     * a forebody) looks while it walks: it rears back before the rock that rises ahead and curls forward before the top
+     * it is about to go over, instead of reacting once it is there.
      */
-    public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
+    public record Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce,
+            float clear, float follow, float hug, float conform, float anticipate) {
+        /** A chain that doesn't keep clear of rock nor follow the path. */
+        public Chain(List<String> bones, float drag, float stiffness, float droop, float wobble, float bounce) {
+            this(bones, drag, stiffness, droop, wobble, bounce, 0f, 0f, 0f, 0f, 0f);
+        }
+
         public static final Codec<Chain> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().fieldOf("bones").forGetter(Chain::bones),
                 Codec.FLOAT.optionalFieldOf("drag", 0.4f).forGetter(Chain::drag),
                 Codec.FLOAT.optionalFieldOf("stiffness", 0.15f).forGetter(Chain::stiffness),
                 Codec.FLOAT.optionalFieldOf("droop", 0f).forGetter(Chain::droop),
                 Codec.FLOAT.optionalFieldOf("wobble", 0f).forGetter(Chain::wobble),
-                Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce))
+                Codec.FLOAT.optionalFieldOf("bounce", 0f).forGetter(Chain::bounce),
+                Codec.FLOAT.optionalFieldOf("clear", 0f).forGetter(Chain::clear),
+                Codec.FLOAT.optionalFieldOf("follow", 0f).forGetter(Chain::follow),
+                Codec.FLOAT.optionalFieldOf("hug", 0f).forGetter(Chain::hug),
+                Codec.FLOAT.optionalFieldOf("conform", 0f).forGetter(Chain::conform),
+                Codec.FLOAT.optionalFieldOf("anticipate", 0f).forGetter(Chain::anticipate))
                 .apply(i, Chain::new));
     }
 

@@ -1,7 +1,10 @@
 package com.porcupinestudios.ringbearer.api.rig;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.joml.Matrix4d;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 
 /**
  * One creature's moving rig: where each foot stands, which feet are mid-step, and the body's height and tilt. Ticked
@@ -19,6 +22,39 @@ public final class RigState {
          * NaN when there is none. Used by braced legs (a chasmfiend's legs up on the chasm walls).
          */
         default double wall(double x, double y, double z, double dx, double dz, double max) {
+            return Double.NaN;
+        }
+
+        /**
+         * How far from (x, y, z) along any direction (dx, dy, dz) the first solid block is, up to {@code max}; NaN when
+         * there is none. Feet on a ceiling, a slope or a wall at any angle cast this way. By default a level ray asks
+         * {@link #wall} and any other steps along it, asking {@link #height} for one block at a time.
+         */
+        /**
+         * Whether the point is inside something solid. Feet found inside the rock (a cliff right ahead, a rough wall)
+         * are moved out onto its face with this. By default nothing is (a ground that only knows surfaces).
+         */
+        default boolean solid(double x, double y, double z) {
+            return false;
+        }
+
+        default double ray(double x, double y, double z, double dx, double dy, double dz, double max) {
+            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (len < 1e-9) {
+                return Double.NaN;
+            }
+            dx /= len;
+            dy /= len;
+            dz /= len;
+            if (Math.abs(dy) < 1e-3) {
+                return wall(x, y, z, dx, dz, max);
+            }
+            for (double d = 0.25; d <= max; d += 0.25) {
+                double py = y + dy * d;
+                if (!Double.isNaN(height(x + dx * d, z + dz * d, py, py))) {
+                    return Math.max(0, d - 0.2);
+                }
+            }
             return Double.NaN;
         }
     }
@@ -66,6 +102,12 @@ public final class RigState {
         public final Vector3d foot = new Vector3d();
         final Vector3d from = new Vector3d();
         final Vector3d to = new Vector3d();
+        /** Where the foot was last tick: frames are drawn between that and now. */
+        final Vector3d prev = new Vector3d();
+        /** Which way the foot lifts off its hold as it swings: up off the ground, out from a wall. */
+        final Vector3d lift = new Vector3d(0, 1, 0);
+        /** Extra height of this swing (blocks): a step from one surface to another arcs out over the edge between. */
+        double over;
         public boolean stepping;
         /** Where the foot goes while seated (on the floor in front of the seat); valid while {@code seated}. */
         public final Vector3d seat = new Vector3d();
@@ -75,10 +117,15 @@ public final class RigState {
         float t;
         float dt;
         boolean placed;
+        int cycle;
+        /** The share of its arc this step lifts (lowered where the arc would fold the leg against its hip). */
+        double arcK = 1;
     }
 
     public final RigSkeleton skeleton;
     public final LegState[] legs;
+    /** Per leg this tick: which way a step from its hold lifts off. */
+    private final Vector3d[] liftOff;
     public float lift;
     public float prevLift;
     public float pitch;
@@ -91,10 +138,24 @@ public final class RigState {
     /** Per chain, per bone: pitch bend from the body's bounce (radians), this tick and the last. */
     public final float[][] chainPitch;
     public final float[][] prevChainPitch;
+    /** Per chain, per bone: pitch bend that keeps the chain off the ground and out of walls (radians, chain {@code clear}). */
+    public final float[][] chainClear;
+    /** How fast each chain bend is changing, radians a tick. */
+    private final float[][] chainClearV;
+    private final float[][] chainClearYawV;
+    public final float[][] prevChainClear;
+    /** The same, side to side (a tail turning past a chasm wall). */
+    public final float[][] chainClearYaw;
+    public final float[][] prevChainClearYaw;
     /** Spring speeds (radians a tick), for chains with wobble or bounce. */
     private final float[][] chainYawV;
     private final float[][] chainPitchV;
     private double lastY = Double.NaN;
+    private double lastX = Double.NaN;
+    private double lastY2 = Double.NaN;
+    private double lastZ = Double.NaN;
+    /** The entity's height last tick, so a sudden step up or down moves the body smoothly (see settleBody). */
+    private double settleY = Double.NaN;
     private double lastVy;
     public float walk;
     public float prevWalk;
@@ -103,12 +164,59 @@ public final class RigState {
     private float thump;
     private int lastGroup = -1;
     private int stillTicks;
+    /** The gait cycle: whole turns since it started; each leg lifts as it passes the leg's phase. */
+    public double phase;
+    private float gaitYaw = Float.NaN;
+    /** The body's motion, smoothed so the feet don't step on the client's uneven position updates. */
+    private final SecondOrder velX = new SecondOrder(2.5f, 1f, 0f);
+    private final SecondOrder velZ = new SecondOrder(2.5f, 1f, 0f);
+    private final SecondOrder velY = new SecondOrder(2.5f, 1f, 0f);
+    private double gaitY = Double.NaN;
+    private final SecondOrder turnRate = new SecondOrder(2.5f, 1f, 0f);
+    /** The body's height and tilt following the feet (second-order dynamics, {@link SecondOrder}). */
+    private final SecondOrder liftSpring;
+    private final SecondOrder pitchSpring;
+    private final SecondOrder rollSpring;
+
+    /**
+     * Per bone: cut off, with all that hangs from it (a severed limb): not drawn, no hitbox. A leg with a cut bone no
+     * longer walks: its stump is held tucked under the hip and the other legs carry the body. Set by the driver.
+     */
+    public final boolean[] cut;
+
+    /** Whether leg {@code i} has lost its upper or lower bone. */
+    public boolean legLost(int i) {
+        RigSkeleton.Leg leg = skeleton.legs[i];
+        return cut[leg.upper()] || cut[leg.lower()];
+    }
+
+    /** Cuts bone {@code b} and every bone below it, or mends them. */
+    public void setCut(int b, boolean off) {
+        cut[b] = off;
+        for (int c = 0; c < skeleton.count; c++) {
+            for (int p = skeleton.parent[c]; p >= 0; p = skeleton.parent[p]) {
+                if (p == b) {
+                    cut[c] = off;
+                    break;
+                }
+            }
+        }
+    }
 
     public RigState(RigSkeleton skeleton) {
         this.skeleton = skeleton;
+        cut = new boolean[skeleton.count];
+        RigDef.Gait g = skeleton.def.gait();
+        RigDef.Motion m = g.motion();
+        float f = m.bodyFrequency() > 0 ? m.bodyFrequency() : Math.max(0.3f, g.bodySpring() * 6);
+        liftSpring = new SecondOrder(f, m.bodyDamping(), m.bodyResponse());
+        pitchSpring = new SecondOrder(f, m.bodyDamping(), m.bodyResponse());
+        rollSpring = new SecondOrder(f, m.bodyDamping(), m.bodyResponse());
         legs = new LegState[skeleton.legs.length];
+        liftOff = new Vector3d[legs.length];
         for (int i = 0; i < legs.length; i++) {
             legs[i] = new LegState();
+            liftOff[i] = new Vector3d(0, 1, 0);
         }
         int nc = skeleton.chains.length;
         chainYaw = new float[nc][];
@@ -117,6 +225,12 @@ public final class RigState {
         prevChainPitch = new float[nc][];
         chainYawV = new float[nc][];
         chainPitchV = new float[nc][];
+        chainClear = new float[nc][];
+        prevChainClear = new float[nc][];
+        chainClearYaw = new float[nc][];
+        prevChainClearYaw = new float[nc][];
+        chainClearV = new float[nc][];
+        chainClearYawV = new float[nc][];
         for (int i = 0; i < nc; i++) {
             int n = skeleton.chains[i].bones().length;
             chainYaw[i] = new float[n];
@@ -125,6 +239,12 @@ public final class RigState {
             prevChainPitch[i] = new float[n];
             chainYawV[i] = new float[n];
             chainPitchV[i] = new float[n];
+            chainClear[i] = new float[n];
+            prevChainClear[i] = new float[n];
+            chainClearYaw[i] = new float[n];
+            prevChainClearYaw[i] = new float[n];
+            chainClearV[i] = new float[n];
+            chainClearYawV[i] = new float[n];
         }
     }
 
@@ -140,59 +260,225 @@ public final class RigState {
         prevPitch = pitch;
         prevRoll = roll;
         prevWalk = walk;
+        for (LegState l : legs) {
+            l.prev.set(l.foot);
+        }
         for (int c = 0; c < chainYaw.length; c++) {
             System.arraycopy(chainYaw[c], 0, prevChainYaw[c], 0, chainYaw[c].length);
             System.arraycopy(chainPitch[c], 0, prevChainPitch[c], 0, chainPitch[c].length);
+            System.arraycopy(chainClear[c], 0, prevChainClear[c], 0, chainClear[c].length);
+            System.arraycopy(chainClearYaw[c], 0, prevChainClearYaw[c], 0, chainClearYaw[c].length);
         }
         walk += (body.walk - walk) * 0.3f;
-        stillTicks = body.walk < 0.05f ? stillTicks + 1 : 0;
 
         Matrix4d world = toWorld(body);
-        Vector3d[] targets = new Vector3d[legs.length];
+        // the body as drawn, tilted (on a wall, under a roof): where its hips really are
+        Matrix4d bodyM = tilted(world, body, skeleton.tiltCentre);
         double stepDist = g.stepDistance() * s;
-        boolean climbing = g.climbTilt() > 0 && body.tiltPitch >= Math.toRadians(g.climbTilt());
+        boolean climbing = g.climbTilt() > 0 && (Math.abs(body.tiltPitch) >= Math.toRadians(g.climbTilt())
+                || Math.abs(body.tiltRoll) >= Math.toRadians(g.climbTilt()));
         this.climbing = climbing;
+        Gait gait = gait(body, s, g, stepDist, climbing);
+        // where each foot should land: its rest spot under the body as it will be half a stance from now, so the
+        // stance is centred on the rest spot (Raibert's foot placement); standing still, the rest spot itself
+        Matrix4d ahead = new Matrix4d().translation(body.x + gait.vx * gait.lead, body.y, body.z + gait.vz * gait.lead)
+                .rotateY(Math.toRadians(-(body.yaw + gait.yawRate * gait.lead))).scale(s);
+        Vector3d[] targets = new Vector3d[legs.length]; // where a new step would go (the wall if one is in reach)
+        Vector3d[] floorTargets = new Vector3d[legs.length];
+        Vector3d[] held = new Vector3d[legs.length]; // where the foot's present hold wants it, or null (wall lost)
+        boolean[] onWall = new boolean[legs.length];
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
-            Vector3d home = world.transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
-            home.x += body.vx * g.lead();
-            home.z += body.vz * g.lead();
+            // on a body that bends (a following chain carries the leg), the rest spot turns with its segment
+            Vector3d rest = bend(i).transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
+            // turned with the body's tilt and laid flat: a body pitched and rolled over (180 and 180 after going over
+            // a roof's edge, which is upright but facing back along its yaw) had its feet's spots worked out unturned,
+            // in front of it and on the wrong sides, and its legs reached across under it
+            if (body.tiltPitch != 0 || body.tiltRoll != 0) {
+                org.joml.Vector3f c = skeleton.tiltCentre;
+                Vector3d t = new Matrix4d().rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                        .transformDirection(new Vector3d(rest.x - c.x, 0, rest.z - c.z));
+                rest.set(c.x + t.x, 0, c.z + t.z);
+            }
+            Vector3d home = ahead.transformPosition(rest);
             double top = body.y + (leg.hip().y + g.reachUp()) * s;
             double bottom = body.y - g.reachDown() * s;
-            double h = body.airborne ? Double.NaN : ground.height(home.x, home.z, top, bottom);
-            home.y = Double.isNaN(h) ? body.y : h;
-            legs[i].braced = false;
-            if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
-                Vector3d wallFoot = climb(world, body, leg, ground, g, s);
-                if (wallFoot != null) {
-                    home = wallFoot;
-                    legs[i].braced = true;
-                }
-            } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
-                Vector3d wallFoot = brace(world, body, leg, ground, g, s);
-                if (wallFoot != null) {
-                    home = wallFoot;
-                    legs[i].braced = true;
+            double h = open(ground, home.x, home.z, top, bottom); // falling too: feet reach for the ground below
+            if (Double.isNaN(h) || solidAt(ground, home.x, h + 0.05, home.z)) {
+                // its rest spot is inside the rock (a cliff right ahead, a boulder beside it): it is drawn back
+                // toward the body until it lies on open ground, not planted inside the cliff
+                Vector3d centre = new Vector3d(body.x, home.y, body.z);
+                for (double k = 0.95; k > 0.15; k -= 0.05) {
+                    Vector3d p = new Vector3d(centre).lerp(home, k);
+                    double hp = open(ground, p.x, p.z, top, bottom);
+                    if (!Double.isNaN(hp)) {
+                        home.x = p.x;
+                        home.z = p.z;
+                        h = hp;
+                        break;
+                    }
                 }
             }
-            targets[i] = home;
+            home.y = Double.isNaN(h) ? body.y : h;
+            {
+                // never right under its own hip: a foot drawn in that close (a narrow chasm, a pulled-back spot)
+                // folds the leg shut, and a folded leg's knee swings wildly with every small move of the foot
+                Vector3d hipW = bodyM.transformPosition(new Vector3d(leg.hip()));
+                double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
+                Vector3d flat = new Vector3d(home.x - hipW.x, 0, home.z - hipW.z);
+                double drop = hipW.y - home.y;
+                double needFlat = Math.sqrt(Math.max(0, least * least - drop * drop));
+                if (flat.length() < needFlat) {
+                    if (flat.lengthSquared() < 1e-8) {
+                        flat = world.transformDirection(new Vector3d(Math.signum(leg.home().x), 0, 0));
+                        flat.y = 0;
+                    }
+                    flat.normalize(needFlat);
+                    double hx = hipW.x + flat.x;
+                    double hz = hipW.z + flat.z;
+                    double h2 = open(ground, hx, hz, top, bottom);
+                    if (!Double.isNaN(h2)) {
+                        home.set(hx, h2, hz);
+                    }
+                }
+            }
+            // A foot's hold (wall or ground) is kept while it is planted and while it swings: it only changes when a
+            // new step starts. Before, the hold was re-chosen every tick, so a foot at the edge of its reach flicked
+            // between the wall and the floor, jumping metres in a tick, mid-step or planted. A foot on the wall also
+            // keeps it a little past the reach that found it (hysteresis), so an uneven wall doesn't shake it off.
+            Vector3d wallFoot = null;
+            Vector3d into = null; // which way the wall lies from the foot, level
+            float keep = legs[i].braced ? 1.3f : 1f;
+            if (climbing && !body.airborne && body.hide <= 0 && body.sit <= 0) {
+                wallFoot = climb(world, body, leg, skeleton.tiltCentre, ground, g, s * keep);
+                into = belly(world, body);
+                if (wallFoot != null) { // along the rock, feet land ahead too
+                    wallFoot.add(gait.vx * gait.lead, gait.vy * gait.lead, gait.vz * gait.lead);
+                } else if (into.y > 0.3 || into.y > -0.5 && Math.cos(body.tiltRoll) < 0) {
+                    // under a ceiling with no rock in reach: the foot hangs, reaching for it, rather than dropping
+                    // to the floor far below; and so on a wall rolled over (round a roof's edge), where the floor
+                    // under it is no hold for a foot on its upturned side
+                    Matrix4d tilt = tilted(world, body, skeleton.tiltCentre);
+                    wallFoot = tilt.transformPosition(new Vector3d(leg.home().x, leg.hip().y, leg.home().z))
+                            .add(new Vector3d(into).mul(0.6 * (leg.l1() + leg.l2()) * s));
+                }
+            } else if (leg.brace() && g.brace() > 0 && !body.airborne && body.hide <= 0 && body.sit <= 0) {
+                wallFoot = brace(world, body, leg, ground, g, s, keep);
+                into = new Vector3d(Math.signum(leg.home().x), 0, 0);
+            }
+            Vector3d toHip = wallFoot == null ? null
+                    : bodyM.transformPosition(new Vector3d(leg.hip())).sub(wallFoot);
+            double len = toHip == null ? 0 : toHip.length();
+            if (len > 1e-6) {
+                toHip.div(len);
+            }
+            if (len > 1e-6 && solidAt(ground, wallFoot.x + toHip.x * 0.05, wallFoot.y + toHip.y * 0.05,
+                    wallFoot.z + toHip.z * 0.05)) {
+                // a hold found inside the rock (a braced foot raised after its cast, a rough face), not just on its
+                // face: back along the way to its hip until it is on the rock's face, in the open
+                {
+                    for (double k = 0.1; k < len; k += 0.1) {
+                        Vector3d p = new Vector3d(wallFoot).fma(k, toHip);
+                        if (!solidAt(ground, p.x, p.y, p.z)) {
+                            wallFoot = p.fma(-0.05, toHip);
+                            break;
+                        }
+                    }
+                }
+            }
+            onWall[i] = wallFoot != null;
+            if (wallFoot != null) { // a wall foot lifts off away from the rock (and a little up), not up along it
+                if (into.y == 0 && into.lengthSquared() > 0 && !climbing) { // a braced leg's side, rig space
+                    world.transformDirection(into);
+                    into.y = 0;
+                }
+                into.normalize();
+                // never folded shut against its hip (a wall close beside it in a narrow chasm): the hold slides along
+                // the rock's face, away from the hip, until the leg is at least MIN_SPREAD of its length long
+                Vector3d hipW = bodyM.transformPosition(new Vector3d(leg.hip()));
+                double least = MIN_SPREAD * (leg.l1() + leg.l2()) * s;
+                Vector3d off = new Vector3d(wallFoot).sub(hipW);
+                if (off.length() < least) {
+                    double depth = off.dot(into);
+                    Vector3d planar = new Vector3d(off).fma(-depth, into);
+                    if (planar.lengthSquared() < 1e-6) {
+                        planar.set(0, 1, 0).fma(-into.y, into);
+                    }
+                    if (planar.lengthSquared() > 1e-6) {
+                        planar.normalize(Math.sqrt(Math.max(0, least * least - depth * depth)));
+                        Vector3d from = new Vector3d(hipW).fma(depth, into).add(planar).fma(-0.6 * s, into);
+                        if (!solidAt(ground, from.x, from.y, from.z)) {
+                            double hit = ground.ray(from.x, from.y, from.z, into.x, into.y, into.z, 1.5 * s);
+                            if (!Double.isNaN(hit)) {
+                                wallFoot = from.fma(hit, into);
+                                targets[i] = wallFoot;
+                            }
+                        }
+                    }
+                }
+                liftOff[i].set(into).negate();
+                if (Math.abs(into.y) < 0.5) {
+                    liftOff[i].add(0, 0.35, 0);
+                }
+                liftOff[i].normalize();
+            } else {
+                liftOff[i].set(0, 1, 0);
+            }
+            targets[i] = wallFoot != null ? wallFoot : home;
+            floorTargets[i] = home;
+            if (legLost(i)) { // a stump: tucked under its hip, a third of the way to where its foot was
+                Vector3d hip = world.transformPosition(new Vector3d(leg.hip()));
+                Vector3d tuck = world.transformPosition(new Vector3d(leg.foot())).sub(hip).mul(0.35).add(hip);
+                tuck.y = Math.max(tuck.y, hip.y - 0.3 * (leg.l1() + leg.l2()) * s);
+                onWall[i] = false;
+                targets[i] = tuck;
+                floorTargets[i] = tuck;
+            }
+        }
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (!l.placed || body.airborne) {
+                l.braced = onWall[i];
+            }
+            // the target of the hold it has now: a wall foot whose wall is gone keeps where it is until it steps
+            held[i] = l.braced ? (onWall[i] ? targets[i] : null) : floorTargets[i];
         }
 
+        // the body itself jumped (spawned, teleported, a big fall caught up): its feet go with it at once
+        boolean jumped = Double.isNaN(lastX) || Math.abs(body.x - lastX) > stepDist * 6
+                || Math.abs(body.y - lastY2) > stepDist * 6 || Math.abs(body.z - lastZ) > stepDist * 6;
+        lastX = body.x;
+        lastY2 = body.y;
+        lastZ = body.z;
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
             Vector3d t = targets[i];
-            if (!l.placed || horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6
-                    || body.airborne) {
+            // (not on every fall: a short drop off a ledge kept snapping every foot to the body and back)
+            boolean far = horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6;
+            if (!l.placed || far && (jumped || body.airborne)) {
+                l.braced = onWall[i];
                 l.foot.set(t);
+                l.prev.set(t);
                 l.stepping = false;
                 l.placed = true;
+                l.cycle = cycleOf(i);
+            } else if (far && !l.stepping && !legLost(i)) {
+                // the body only turned onto a wall or over an edge, and its hold is now far off: the foot steps
+                // there, not teleports (it jumped metres in a tick, up the cliff and back, at every floor-to-wall
+                // and wall-to-top change), a slower step the further it goes
+                l.braced = onWall[i];
+                start(l, t, g.stepTicks() * Math.min(2.5, Math.max(1, l.foot.distance(t) / (stepDist * 4))));
             }
         }
         seatFeet(body, ground, world, s);
-        if (body.airborne) {
-            settleBody(body, world, g);
-            chains(body);
-            return;
+
+        // a planted foot whose wall is gone steps to its new hold now
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (!body.airborne && !l.stepping && held[i] == null && !legLost(i)) {
+                l.braced = onWall[i];
+                start(l, targets[i], g.stepTicks());
+            }
         }
 
         // feet mid-step move on; landing ones plant
@@ -203,7 +489,19 @@ public final class RigState {
             if (!l.stepping) {
                 continue;
             }
-            l.to.set(targets[i]);
+            if (held[i] != null) {
+                // the landing spot is fixed at lift-off and only nudged after: the ground or wall found under a
+                // moving target changes in jumps (a block edge, a ledge), and following it at once made the foot
+                // leap mid-swing (Sumo Digital's Spyder: traces that differ between frames flick the feet)
+                Vector3d want = new Vector3d(held[i]).sub(l.to);
+                // as fast as the body carries it (walking, turning), plus a little: only the jumps are held back
+                double most = 0.12 * stepDist + Math.sqrt(gait.vx * gait.vx + gait.vy * gait.vy + gait.vz * gait.vz)
+                        + Math.abs(Math.toRadians(gait.yawRate)) * skeleton.legReach * s;
+                if (want.length() > most) {
+                    want.normalize(most);
+                }
+                l.to.add(want);
+            }
             l.t += l.dt;
             if (l.t >= 1) {
                 l.stepping = false;
@@ -213,21 +511,66 @@ public final class RigState {
                     footfall.landed(i, l.foot.x, l.foot.y, l.foot.z);
                 }
             } else {
-                l.foot.set(position(l, 0, g.stepHeight() * s));
+                Vector3d hipNow = bodyM.transformPosition(new Vector3d(skeleton.legs[i].hip()));
+                double reachAll = (skeleton.legs[i].l1() + skeleton.legs[i].l2()) * s;
+                if (l.t <= l.dt + 1e-6) { // the step's first tick: how high its arc may go, once for the whole step
+                    l.arcK = 1;
+                    for (float st = 0.1f; st < 0.95f; st += 0.1f) {
+                        l.arcK = Math.min(l.arcK, arcRoom(l, st, g.stepHeight() * s + l.over, hipNow, MIN_SWING * reachAll));
+                    }
+                }
+                l.foot.set(position(l, 0, g.stepHeight() * s + l.over));
                 active = skeleton.legs[i].group();
                 least = Math.min(least, l.t);
             }
         }
 
-        // which group steps next: the one whose feet lag most, taking turns; with overlap, before the last one lands
-        double speed = Math.sqrt(body.vx * body.vx + body.vz * body.vz);
-        if (active < 0 || least >= g.overlap()) {
+        // in the air no new steps start, but those under way go on (they froze before, and drawn frames, which ran
+        // a tick ahead of the step, rocked the foot back and forth every tick of a fall)
+        tuck(targets);
+        if (body.airborne) {
+            settleBody(body, world, g);
+            standOff(body, ground, g);
+            keepClear(body, ground);
+            chains(body);
+            follow(body);
+            return;
+        }
+
+        if (gait.moving) {
+            // walking: one cycle for all legs, driven by the distance covered (Rosen, GDC 2014), so the feet never
+            // slide and always lift in the same order; each leg lifts once a cycle, when the cycle passes its phase
+            for (int i = 0; i < legs.length; i++) {
+                LegState l = legs[i];
+                int c = cycleOf(i);
+                if (l.stepping || legLost(i)) {
+                    l.cycle = c;
+                    continue;
+                }
+                boolean due = c != l.cycle;
+                boolean far = need(i, targets[i], stepDist) > 2.5; // knocked well out of place: catch up now
+                if (due && !far && waitsForNeighbour(i, targets[i], stepDist, g.motion().neighbourWait())) {
+                    continue; // its turn, but a neighbour is in the air: it lifts once that one is down
+                }
+                if (due || far) {
+                    l.cycle = c;
+                    if (need(i, targets[i], stepDist) > 0.08) {
+                        l.braced = onWall[i];
+                        // a step longer than the stride (catching up after a ledge, a turn, a new wall) takes longer
+                        // in proportion, up to twice: in the usual swing time a foot crossing three strides leapt
+                        double span = l.foot.distance(targets[i]) / Math.max(1e-3, gait.stride);
+                        start(l, targets[i], gait.swingTicks * Math.max(1, Math.min(2, span)));
+                    }
+                }
+            }
+        } else if (active < 0 || least >= g.overlap()) {
+            // standing: feet left out of place shuffle back, a group at a time, the one that lags most first
             double best = 0;
             int bestGroup = -1;
             for (int i = 0; i < legs.length; i++) {
                 double need = need(i, targets[i], stepDist);
                 int grp = skeleton.legs[i].group();
-                if (grp == active) {
+                if (grp == active || legLost(i)) {
                     continue;
                 }
                 double score = need + (grp == lastGroup ? -0.25 : 0);
@@ -239,14 +582,36 @@ public final class RigState {
             if (bestGroup >= 0) {
                 lastGroup = bestGroup;
                 for (int i = 0; i < legs.length; i++) {
-                    if (skeleton.legs[i].group() == bestGroup && need(i, targets[i], stepDist) > 0.35) {
-                        start(legs[i], targets[i], stepDist, speed, g);
+                    if (skeleton.legs[i].group() == bestGroup && !legLost(i) && need(i, targets[i], stepDist) > 0.35) {
+                        double d = horizontal(legs[i].foot, targets[i]);
+                        legs[i].braced = onWall[i];
+                        start(legs[i], targets[i], g.stepTicks() * Math.min(1.5, Math.max(0.5, d / stepDist)));
                     }
                 }
             }
+            for (int i = 0; i < legs.length; i++) {
+                legs[i].cycle = cycleOf(i);
+            }
         }
+        tuck(targets);
         settleBody(body, world, g);
+        standOff(body, ground, g);
+        keepClear(body, ground);
         chains(body);
+        follow(body);
+    }
+
+    /** Lost legs' stumps ease to their tucked spot and never step. */
+    private void tuck(Vector3d[] targets) {
+        for (int i = 0; i < legs.length; i++) {
+            if (legLost(i)) {
+                LegState l = legs[i];
+                l.stepping = false;
+                l.braced = false;
+                l.prev.set(l.foot);
+                l.foot.lerp(targets[i], 0.3);
+            }
+        }
     }
 
     /**
@@ -254,7 +619,8 @@ public final class RigState {
      * (the way its rest foot lies from the body's middle) up to {@code brace} blocks, planted {@code brace_rise} of that
      * distance above the hip, and as far along as its rest foot (plus the step's lead), so the leg spans the gap.
      */
-    private static Vector3d brace(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s) {
+    private static Vector3d brace(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g, float s,
+            float keep) {
         Vector3d hip = world.transformPosition(new Vector3d(leg.hip()));
         hip.add(body.vx * g.lead(), 0, body.vz * g.lead());
         double side = Math.signum(leg.home().x);
@@ -265,7 +631,7 @@ public final class RigState {
         Vector3d along = world.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z)).sub(
                 world.transformPosition(new Vector3d(leg.hip())));
         hip.add(along);
-        double d = ground.wall(hip.x, hip.y, hip.z, out.x, out.z, g.brace() * s);
+        double d = ground.wall(hip.x, hip.y, hip.z, out.x, out.z, g.brace() * s * keep);
         if (Double.isNaN(d) || d < 0.3 * s) {
             return null;
         }
@@ -273,24 +639,117 @@ public final class RigState {
     }
 
     /**
-     * A leg's foot on the wall the body is climbing, or null when none is in reach: the hip turned up with the body's
-     * pitch, then straight ahead (the body's facing) to the wall, up to the hip's own height plus the gait's
-     * {@code brace} reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
+     * A leg's foot on the wall the body is climbing, or null when none is in reach. Which wall is from the body's tilt
+     * ({@link RigHost#rigTilt}): pitched nose up it climbs head first and the wall is ahead; nose down it goes head first down a cliff and the wall is behind; rolled it crawls sideways and the wall is
+     * where its belly faces: positive roll lifts its +x side over, so the belly faces +x (its left), negative faces -x. The hip is turned with the tilt, then
+     * cast straight at the wall, up to its own height (and, sideways, across the body) plus the gait's {@code brace}
+     * reach. The foot plants where its rest foot would lie along the body, so the legs keep their spread.
      */
-    private static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, Ground ground, RigDef.Gait g,
-            float s) {
-        Matrix4d up = new Matrix4d(world).rotateX(body.tiltPitch);
-        Vector3d hip = up.transformPosition(new Vector3d(leg.hip().x, leg.hip().y, leg.home().z));
-        Vector3d ahead = world.transformDirection(new Vector3d(0, 0, -1)).normalize();
-        double reach = (Math.abs(leg.hip().y) + Math.max(g.brace(), 1)) * s;
-        double d = ground.wall(hip.x, hip.y, hip.z, ahead.x, ahead.z, reach);
-        if (Double.isNaN(d)) {
+    static Vector3d climb(Matrix4d world, Body body, RigSkeleton.Leg leg, org.joml.Vector3f c, Ground ground,
+            RigDef.Gait g, float s) {
+        Matrix4d up = tilted(world, body, c);
+        RigDef.Motion m = g.motion();
+        // cast from where the rest foot lies in the tilted body (out to the side as on the ground, at hip height
+        // off the body's plane), not from the hip: a foot straight under the hip put the leg along its knee's pole
+        // and the knee flipped from side to side (Spyder and PhilS94's spider anchor feet in the body's frame too)
+        Vector3d hip = up.transformPosition(new Vector3d(leg.home().x * m.wallSplay(), leg.hip().y * m.wallHip(), c.z + (leg.home().z - c.z) * m.wallFan()));
+        Vector3d dir = belly(world, body);
+        boolean sideways = Math.abs(dir.x * world.m00() + dir.z * world.m02()) > 0.7 * Math.sqrt(world.m00() * world.m00() + world.m02() * world.m02());
+        double reach = (Math.abs(leg.hip().y) + (sideways ? 2 * Math.abs(leg.home().x) : 0) + Math.max(g.brace(), 1)) * s;
+        // where the cast starts is in the rock already (the body close to a rough wall, a boulder in the way): it
+        // starts further back, from the open air, so the foot lands on the rock's face, not inside the rock
+        double back = 0;
+        while (back < reach && solidAt(ground, hip.x - dir.x * back, hip.y - dir.y * back, hip.z - dir.z * back)) {
+            back += 0.25;
+        }
+        if (back >= reach) {
             return null;
         }
-        return new Vector3d(hip.x + ahead.x * d, hip.y, hip.z + ahead.z * d);
+        double d = ground.ray(hip.x - dir.x * back, hip.y - dir.y * back, hip.z - dir.z * back, dir.x, dir.y, dir.z,
+                reach + back);
+        if (Double.isNaN(d)) {
+            // past the rock's end (the top of a wall, a slab's edge): the foot reaches round the edge for the rock's
+            // other face, cast back toward the body's middle from where the first cast ran out, as a limb pulls
+            // itself up round a ledge (Spyder wraps a step onto both surfaces), instead of hanging in the air
+            Vector3d end = new Vector3d(hip).fma(reach * WRAP_DEPTH, dir);
+            Vector3d mid = up.transformPosition(new Vector3d(c.x, c.y, c.z));
+            Vector3d along = up.transformDirection(new Vector3d(0, 0, 1)).normalize();
+            double side = new Vector3d(end).sub(mid).dot(along);
+            if (dir.y < -0.5 || Math.abs(side) < 1e-3 || solidAt(ground, end.x, end.y, end.z)) {
+                // (standing on top, belly down, a foot past the edge steps down to the ground instead)
+                return null;
+            }
+            Vector3d back2 = new Vector3d(along).mul(-Math.signum(side));
+            // only a foot just past the edge reaches round it: from further out every foot found the same face at
+            // the same place, and the legs bunched and crossed
+            double w = ground.ray(end.x, end.y, end.z, back2.x, back2.y, back2.z,
+                    Math.min(Math.abs(side), WRAP_REACH * (leg.l1() + leg.l2()) * s));
+            if (Double.isNaN(w)) {
+                return null;
+            }
+            return new Vector3d(end).fma(w, back2);
+        }
+        d -= back;
+        return new Vector3d(hip.x + dir.x * d, hip.y + dir.y * d, hip.z + dir.z * d);
     }
 
-    /** Whether the body is pitched up far enough that its legs hold the wall ahead (the gait's climb_tilt). */
+    /** How deep past the hip (a share of its cast) a foot reaching round an edge looks for the rock's other face. */
+    private static final double WRAP_DEPTH = 0.5;
+    /** How far round an edge (a share of the leg's length) a foot reaches for the rock's other face. */
+    private static final double WRAP_REACH = 0.6;
+
+    /** Whether a point is inside a solid block ({@link Ground#solid}). */
+    static boolean solidAt(Ground ground, double x, double y, double z) {
+        return ground.solid(x, y, z);
+    }
+
+    /**
+     * The highest ground in the span with open air on it: a surface under rock (inside a cliff, under an overhang) is
+     * passed over for the next one down with air above it. NaN when there is none.
+     */
+    static double open(Ground ground, double x, double z, double top, double bottom) {
+        double t = top;
+        for (int n = 0; n < 8; n++) {
+            double h = ground.height(x, z, t, bottom);
+            if (Double.isNaN(h) || !solidAt(ground, x, h + 0.05, z)) {
+                return h;
+            }
+            // buried: down through the rock to the next air, then the ground under that
+            double y = h;
+            while (y > bottom && solidAt(ground, x, y + 0.05, z)) {
+                y -= 1;
+            }
+            if (y <= bottom) {
+                return Double.NaN;
+            }
+            t = y;
+        }
+        return Double.NaN;
+    }
+
+    /** Rig space to world with the body's tilt, about the tilt centre {@code c}, as RigPose draws it. */
+    static Matrix4d tilted(Matrix4d world, Body body, org.joml.Vector3f c) {
+        return new Matrix4d(world).translate(c.x, c.y, c.z).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                .translate(-c.x, -c.y, -c.z);
+    }
+
+    /**
+     * Which way its belly faces, world, unit: down on level ground, at the wall it climbs (ahead nose up, behind nose
+     * down, to the side rolled), up hanging under a ceiling, and anything between on a slope or a twisted wall. Its
+     * feet hold the rock that way.
+     */
+    static Vector3d belly(Matrix4d world, Body body) {
+        Vector3d d = new Matrix4d(world).rotateX(-body.tiltPitch).rotateZ(body.tiltRoll)
+                .transformDirection(new Vector3d(0, -1, 0));
+        // within 30 degrees of a wall (pitched or rolled 60 or more) the cast stays level, as it always has: a body
+        // rearing up a wall holds the wall, not the floor a little below its feet
+        if (Math.abs(d.y) < 0.5) {
+            d.y = 0;
+        }
+        return d.normalize();
+    }
+
+    /** Whether the body is pitched or rolled far enough that its legs hold the wall it climbs (the gait's climb_tilt). */
     private boolean climbing;
 
     /** How many legs are on the walls now. */
@@ -334,20 +793,129 @@ public final class RigState {
         return d / bar;
     }
 
-    private void start(LegState l, Vector3d target, double stepDist, double speed, RigDef.Gait g) {
+    private void start(LegState l, Vector3d target, double ticks) {
+        for (int i = 0; i < legs.length; i++) {
+            if (legs[i] == l) {
+                Vector3d next = l.braced ? new Vector3d(liftOff[i]) : new Vector3d(0, 1, 0);
+                // from one surface to another (the floor to a wall, a wall to the top of it, round an edge): it lifts
+                // away from both (their normals' middle) and higher the further it goes, so the foot's path bends
+                // round the edge like a real limb reaching over it (Sumo Digital's Spyder warps each step onto both
+                // surfaces), instead of cutting straight through the rock of the corner
+                double turn = l.lift.dot(next);
+                l.over = 0;
+                if (l.placed && turn < 0.8) {
+                    Vector3d mid = new Vector3d(l.lift).add(next);
+                    if (mid.lengthSquared() > 1e-4) {
+                        next = mid.normalize();
+                    }
+                    l.over = 0.35 * l.foot.distance(target) * Math.min(1, (0.8 - turn) / 0.8 + 0.25);
+                }
+                l.lift.set(next);
+            }
+        }
         l.from.set(l.foot);
         l.to.set(target);
-        double d = horizontal(l.foot, target);
-        // long strides take a little longer, short shuffles are quick; moving fast, every step is quicker so the
-        // feet keep up (a foot may be off the ground while the body covers at most half a step)
-        double ticks = g.stepTicks() * Math.min(1.5, Math.max(0.5, d / stepDist));
-        if (speed > 1e-3) {
-            ticks = Math.min(ticks, 0.5 * stepDist / speed);
-        }
-        ticks = Math.max(2, ticks);
-        l.dt = (float) (1.0 / ticks);
+        l.dt = (float) (1.0 / Math.max(2, ticks));
         l.t = 0;
         l.stepping = true;
+    }
+
+    /**
+     * Whether leg {@code i} holds its step back because the leg in front of or behind it on the same side is in the air
+     * (Cymaera's spider: a leg can't lift while its neighbour is lifted, so neighbouring feet never swing through each
+     * other), unless it has fallen {@code most} steps behind (0: never waits).
+     */
+    private boolean waitsForNeighbour(int i, Vector3d target, double stepDist, float most) {
+        if (most <= 0 || need(i, target, stepDist) > most) {
+            return false;
+        }
+        if (neighbours == null) {
+            neighbours = neighbours(skeleton.legs);
+        }
+        for (int j : neighbours[i]) {
+            if (j >= 0 && legs[j].stepping && !legLost(j)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int[][] neighbours;
+
+    /** Per leg, the nearest leg in front of it and behind it on the same side (by rest spot), -1 where none. */
+    static int[][] neighbours(RigSkeleton.Leg[] ls) {
+        int[][] out = new int[ls.length][];
+        for (int i = 0; i < ls.length; i++) {
+            int ahead = -1;
+            int behind = -1;
+            float x = ls[i].home().x;
+            float z = ls[i].home().z;
+            for (int j = 0; j < ls.length; j++) {
+                float xj = ls[j].home().x;
+                if (j == i || Math.abs(x) < 0.01f || Math.abs(xj) < 0.01f || Math.signum(xj) != Math.signum(x)) {
+                    continue;
+                }
+                float zj = ls[j].home().z;
+                if (zj > z && (ahead < 0 || zj < ls[ahead].home().z)) {
+                    ahead = j;
+                } else if (zj < z && (behind < 0 || zj > ls[behind].home().z)) {
+                    behind = j;
+                }
+            }
+            out[i] = new int[] {ahead, behind};
+        }
+        return out;
+    }
+
+    /** Which turn of the gait cycle leg {@code i} is in (it lifts when this changes). */
+    private int cycleOf(int i) {
+        return (int) Math.floor(phase - skeleton.legs[i].phase());
+    }
+
+    /** This tick's gait: the body's smoothed motion, how far the cycle moved, and how long a swing takes. */
+    private record Gait(double vx, double vy, double vz, float yawRate, boolean moving, double lead, double swingTicks,
+            double stride) {}
+
+    /**
+     * Advances the gait cycle. The body's speed is smoothed first ({@link SecondOrder}): on the client the mob moves in
+     * uneven hops between the server's updates, and feet stepping on that noise is what made big creatures look wrong.
+     * The cycle moves by the distance covered, the feet's own speed when turning on the spot, over the stride; the
+     * stride is the step distance over the duty (so a standing foot travels one step distance under the body),
+     * lengthened when fast so a swing never takes under half {@code step_ticks}.
+     */
+    private Gait gait(Body body, float s, RigDef.Gait g, double stepDist, boolean climbing) {
+        if (Float.isNaN(gaitYaw)) {
+            gaitYaw = body.yaw;
+        }
+        if (Double.isNaN(gaitY)) {
+            gaitY = body.y;
+        }
+        // climbing, going up or down the wall is walking too (on the ground, height changes are the terrain's)
+        double vy = velY.tick(climbing ? (float) (body.y - gaitY) : 0);
+        gaitY = body.y;
+        float dyaw = wrap(body.yaw - gaitYaw);
+        gaitYaw = body.yaw;
+        double vx = velX.tick((float) body.vx);
+        double vz = velZ.tick((float) body.vz);
+        float yawRate = turnRate.tick(dyaw);
+        double speed = Math.sqrt(vx * vx + vz * vz);
+        double feet = Math.abs(Math.toRadians(yawRate)) * skeleton.legReach * s; // how fast the outer feet swing round
+        double eff = Math.sqrt(speed * speed + feet * feet + vy * vy);
+        float duty = skeleton.duty;
+        float swing = 1 - duty;
+        double minSwing = Math.max(2, g.stepTicks() * 0.5);
+        double maxSwing = Math.max(minSwing, g.stepTicks() * 1.5);
+        boolean moving = eff > 0.004 * s && !body.airborne;
+        stillTicks = moving ? 0 : stillTicks + 1;
+        if (!moving) {
+            return new Gait(vx, vy, vz, yawRate, false, 0, g.stepTicks(), stepDist);
+        }
+        double stride = Math.max(stepDist / duty, eff * minSwing / swing);
+        phase += eff / stride;
+        double cycleTicks = stride / eff;
+        double swingTicks = Math.max(2, Math.min(maxSwing, swing * cycleTicks * 0.9));
+        double stance = cycleTicks - swingTicks;
+        return new Gait(vx, vy, vz, yawRate, true, stance * 0.5, swingTicks, stride);
     }
 
     private static double horizontal(Vector3d a, Vector3d b) {
@@ -356,23 +924,77 @@ public final class RigState {
         return Math.sqrt(dx * dx + dz * dz);
     }
 
-    /** A stepping foot part way: eased along, lifted in an arc (higher when climbing). */
+    /**
+     * A stepping foot part way. It lifts before it swings and swings before it plants (the across-the-ground part is
+     * eased over the middle 80% of the step), so toes clear the ground and ledges instead of scraping through them; going
+     * up it rises to the new height in the first half, going down it keeps its height until the second half; and an arc
+     * of {@code height} on top, higher when climbing.
+     */
     private static Vector3d position(LegState l, float extra, double height) {
+        Vector3d p = base(l, extra);
+        return p.fma(l.arcK, arc(l, extra, height));
+    }
+
+    /** The step's path without its arc. */
+    private static Vector3d base(LegState l, float extra) {
         float t = Math.min(1, l.t + extra);
-        double e = t * t * (3 - 2 * t);
+        double e = smooth((t - 0.1) / 0.8);
         Vector3d p = new Vector3d(l.from).lerp(l.to, e);
-        double climb = Math.max(0, l.to.y - l.from.y);
-        p.y += Math.sin(Math.PI * t) * (height + climb * 0.5);
+        double rise = l.to.y - l.from.y;
+        boolean level = l.lift.y > 0.99; // off the ground; on a wall the foot goes up or down it with the step
+        if (level) { // up a ledge early in the step, down one late, and higher over it
+            p.y = l.from.y + rise * (rise > 0 ? smooth(t * 2) : smooth(t * 2 - 1));
+        }
         return p;
+    }
+
+    /** The arc lifting the foot off its path, at full height. */
+    private static Vector3d arc(LegState l, float extra, double height) {
+        float t = Math.min(1, l.t + extra);
+        double rise = l.to.y - l.from.y;
+        boolean level = l.lift.y > 0.99;
+        // sin squared, not sin: the foot leaves and meets its hold with no speed (sin started and stopped it at full
+        // speed, a jolt every lift-off and landing)
+        double a = Math.sin(Math.PI * t);
+        return new Vector3d(l.lift).mul(a * a * (height + (level ? Math.abs(rise) * 0.35 : 0)));
+    }
+
+    /**
+     * How much of its arc a step at {@code t} has room for. A foot lifting off a wall lifts toward the body; in a
+     * narrow chasm that folded the leg shut against its hip, and a folded leg's knee swings wildly for the least move
+     * of its foot. So the arc is lowered where it would bring the foot nearer the hip than {@code nearest}; the lowest
+     * share along the step is used for all of it (cut tick by tick, the arc kinked where the cut began).
+     */
+    private static double arcRoom(LegState l, float t, double height, Vector3d hip, double nearest) {
+        float save = l.t;
+        l.t = t;
+        Vector3d q = base(l, 0).sub(hip);
+        Vector3d up = arc(l, 0, height);
+        l.t = save;
+        double a2 = up.lengthSquared();
+        if (a2 < 1e-12 || new Vector3d(q).add(up).length() >= nearest) {
+            return 1;
+        }
+        double b = q.dot(up);
+        double c = q.lengthSquared() - nearest * nearest;
+        if (c <= 0) {
+            return 0;
+        }
+        double disc = b * b - a2 * c;
+        return disc < 0 ? 1 : Math.max(0, Math.min(1, (-b - Math.sqrt(disc)) / a2));
+    }
+
+    private static double smooth(double x) {
+        double c = Math.max(0, Math.min(1, x));
+        return c * c * (3 - 2 * c);
     }
 
     /** Where a foot is drawn this frame. */
     public Vector3d foot(int i, float partial, float scale) {
+        // between last tick's place and this tick's, as Minecraft draws everything: drawing a step ahead along its
+        // curve jolted the foot whenever its landing spot moved or it landed
         LegState l = legs[i];
-        if (!l.stepping) {
-            return new Vector3d(l.foot);
-        }
-        return position(l, l.dt * partial, skeleton.def.gait().stepHeight() * scale);
+        return new Vector3d(l.prev).lerp(l.foot, partial);
     }
 
     /** Body height and tilt follow the planted feet, on a spring. */
@@ -380,6 +1002,24 @@ public final class RigState {
         int n = legs.length;
         if (n == 0) {
             return;
+        }
+        // The body's height is the entity's plus lift. When the entity steps up a ledge or drops off one, its height jumps
+        // in a tick while the feet are still where they were; move lift the other way so the body stays put and rises
+        // or sinks on the spring as the feet follow. Without this the body jumped with the entity, then the spring
+        // pulled it back toward the feet, then away again as they stepped: a bounce on every ledge. Not while climbing
+        // or falling (the body goes with the entity then), nor for a teleport.
+        double jump = Double.isNaN(settleY) ? 0 : body.y - settleY;
+        settleY = body.y;
+        // Falling off a ledge counts too (the first ticks of a fall are "airborne"): the body may lag the entity by up
+        // to its legs' reach, then it goes with it, so a long fall still drops the body.
+        if (jump != 0 && !climbing && body.scale > 0) {
+            float shifted = liftSpring.value() - (float) (jump / body.scale);
+            float most = g.reachUp() + g.reachDown();
+            if (Math.abs(shifted) <= most) {
+                liftSpring.shift((float) (-jump / body.scale));
+            } else if (Math.abs(liftSpring.value()) < most) {
+                liftSpring.shift(Math.copySign(most, shifted) - liftSpring.value());
+            }
         }
         Matrix4d inv = new Matrix4d(world).invert();
         float sum = 0;
@@ -394,7 +1034,7 @@ public final class RigState {
         RigSkeleton sk = skeleton;
         int braced = 0;
         for (int i = 0; i < n; i++) {
-            if (legs[i].braced) { // a foot on the wall holds the body up; it doesn't tell where the ground is
+            if (legs[i].braced || legLost(i)) { // a foot on the wall (or a stump) doesn't tell where the ground is
                 braced++;
                 continue;
             }
@@ -432,11 +1072,622 @@ public final class RigState {
         if (nl > 0 && nr > 0 && sk.leftRightX > 0.1f) {
             wantRoll = (float) Math.atan2(left / nl - right / nr, sk.leftRightX);
         }
-        float k = g.bodySpring();
         thump *= 0.55f;
-        lift += (wantLift - thump - lift) * k;
-        pitch += (clamp(wantPitch, max) - pitch) * k;
-        roll += (clamp(wantRoll, max) - roll) * k;
+        lift = liftSpring.tick(wantLift - thump);
+        pitch = clamp(pitchSpring.tick(clamp(wantPitch, max)), max * 1.25f);
+        roll = clamp(rollSpring.tick(clamp(wantRoll, max)), max * 1.25f);
+    }
+
+    /** Held off the wall it climbs: how far (rig blocks), last tick, and which way (rig space). */
+    public float standoff;
+    public float prevStandoff;
+    public final Vector3f standoffDir = new Vector3f(0, 0, -1);
+
+    /** The body's tilted frame (as RigPose draws it at rest), world blocks. */
+    private Matrix4d bodyFrame(Body body) {
+        Vector3f k = skeleton.tiltCentre;
+        return toWorld(body).translate(standoffDir.x * standoff, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+                .translate(k.x, k.y, k.z)
+                .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-k.x, -k.y, -k.z);
+    }
+
+    /**
+     * Climbing, holds the body off the wall so its spine (the tilt centre and the joints of chains with {@code clear})
+     * keeps the gait's {@code wall_gap} from the rock (chains off the midline, arms, left out): the entity's box is only the body's core, so a pitched body
+     * otherwise sank into the wall it climbed. Eased; gone again off the wall.
+     */
+    private void standOff(Body body, Ground ground, RigDef.Gait g) {
+        prevStandoff = standoff;
+        float gap = g.motion().wallGap();
+        float want = 0;
+        // from a third of the climbing tilt: rearing up to a wall, the head reaches it before the feet do
+        float tilt = Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll));
+        if (gap > 0 && body.scale > 0 && g.climbTilt() > 0 && !body.airborne
+                && tilt >= Math.toRadians(g.climbTilt() / 3)) {
+            Matrix4d yawOnly = toWorld(body);
+            Vector3d dir = belly(yawOnly, body); // world, the way its belly faces (at the rock)
+            // the same in rig space (before its yaw), for the offset RigPose draws
+            Vector3d rig = new Matrix4d(yawOnly).invert().transformDirection(new Vector3d(dir)).normalize();
+            standoffDir.set((float) -rig.x, (float) -rig.y, (float) -rig.z); // turning onto a ceiling, it turns too
+            float held = standoff;
+            standoff = 0;
+            Matrix4d frame = bodyFrame(body);
+            standoff = held;
+            double s = body.scale;
+            double back = (gap + 2) * s; // look from behind the point, so one already in the rock still finds the face
+            double most = 0;
+            List<Vector3d> spine = new ArrayList<>();
+            spine.add(new Vector3d(skeleton.tiltCentre));
+            boolean onWall = tilt >= Math.toRadians(2 * g.climbTilt());
+            for (RigSkeleton.Chain ch : skeleton.chains) {
+                // the spine's chains (neck, tail) start on the midline; limbs off to the side (arms) bend clear of
+                // the rock themselves and don't hold the body off it
+                if (ch.clear() > 0 && Math.abs(ch.points()[0].x) < 1e-3f) {
+                    // on the wall proper only the chains' roots: the neck and tail bend clear of the ledges themselves,
+                    // and holding the whole body off for every bump left it hanging a leg's length off the rock
+                    for (Vector3f p : ch.points()) {
+                        spine.add(new Vector3d(p));
+                        if (onWall) {
+                            break;
+                        }
+                    }
+                }
+            }
+            for (Vector3d p : spine) {
+                Vector3d w = frame.transformPosition(p);
+                // down by its feet the "wall" is the floor's bumps (nose down a cliff, its head is below them)
+                if (body.tiltPitch >= 0 && w.y < body.y + 0.5 * s) {
+                    continue;
+                }
+                double d = ground.ray(w.x - dir.x * back, w.y - dir.y * back, w.z - dir.z * back, dir.x, dir.y, dir.z,
+                        back + gap * s);
+                if (!Double.isNaN(d) && d > 0.3) { // (a ray that starts in rock, under the floor, says nothing)
+                    most = Math.max(most, gap * s - (d - back));
+                }
+            }
+            want = (float) (most / s);
+        }
+        standoff += clamp(want - standoff, 0.08f);
+        if (standoff < 1e-3f && want == 0) {
+            standoff = 0;
+        }
+    }
+
+    /** The most a chain joint bends to keep clear, and how fast it bends (radians, radians a tick). */
+    private static final float CLEAR_MOST = 1.3f;
+    private static final float CLEAR_RATE = 0.2f;
+
+    /**
+     * Bends chains with {@code clear} set (a neck, a tail) so their joints and tip stay out of the rock: rearing up a wall
+     * the head would go into it, and standing on end the tail into the floor. Joint by joint from the body out, the
+     * bend about the body's side-to-side axis is the smallest that takes the next joint (and the tip) clear, either
+     * way; the chain eases toward it. The pose is the body's tilted frame at rest (the chain's wobble ignored).
+     */
+    private void keepClear(Body body, Ground ground) {
+        Matrix4d frame = null;
+        for (int c = 0; c < chainClear.length; c++) {
+            RigSkeleton.Chain ch = skeleton.chains[c];
+            float[] cur = chainClear[c];
+            float[] curYaw = chainClearYaw[c];
+            if (ch.clear() <= 0 || body.hide > 0 || body.sit > 0) {
+                for (int i = 0; i < cur.length; i++) {
+                    chainClearV[c][i] = 0;
+                    chainClearYawV[c][i] = 0;
+                    cur[i] += clamp(-cur[i], CLEAR_RATE);
+                    curYaw[i] += clamp(-curYaw[i], CLEAR_RATE);
+                }
+                continue;
+            }
+            if (frame == null) {
+                frame = bodyFrame(body);
+            }
+            double r = ch.clear() * body.scale;
+            Matrix4d fr = frame;
+            boolean level = Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll)) < Math.toRadians(10);
+            int n = cur.length;
+            Vector3d[] pts = new Vector3d[n + 1];
+            for (int i = 0; i <= n; i++) {
+                pts[i] = new Vector3d(ch.points()[i]);
+            }
+            float[] want = new float[n];
+            float[] wantYaw = new float[n];
+            boolean[] inRock = new boolean[n];
+            // a chain that leads looks ahead of itself while it walks (rig blocks along the body's forward)
+            double lead = ch.anticipate() * Math.min(1, Math.max(0, walk));
+            for (int i = 0; i < n; i++) {
+                // as the chain is posed now (its droop, bounce and lag), with this joint's bend on top
+                float bp = ch.droop() * walk + chainPitch[c][i];
+                float by = chainYaw[c][i];
+                double now = depth(fr, bent(bent(pts, i, bp), i, by, true), i, ground, r);
+                inRock[i] = now > 0;
+                double soon = lead > 0 && now == 0
+                        ? depth(fr, ahead(bent(bent(pts, i, bp), i, by, true), lead), i, ground, r) : 0;
+                if (soon > 0) {
+                    // rock rising ahead (a bump, a step, the foot of a wall): it rears back now, the smallest bend
+                    // that would take the joint out of it where it will be, as far as keeps it clear where it is;
+                    // eased in, not snapped, since it is not in the rock yet
+                    float best = 0;
+                    double least = soon;
+                    float first = cur[i] != 0 ? Math.signum(cur[i]) : -1;
+                    for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f && least > 0; a += 0.1f) {
+                        for (float t : new float[] {first * a, -first * a}) {
+                            Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
+                            if (depth(fr, q, i, ground, r) > 0) {
+                                continue;
+                            }
+                            double d = depth(fr, ahead(q, lead), i, ground, r);
+                            if (d < least - 0.05 * r) {
+                                least = d;
+                                best = t;
+                            }
+                        }
+                    }
+                    want[i] = best;
+                    pts = bent(bent(pts, i, bp + best), i, by, true);
+                    continue;
+                }
+                if (now == 0 && ch.conform() > 0 && ch.hug() <= 0) {
+                    // flexing over the rock it crawls on, whichever way up: the bend, up or down, that puts the next
+                    // joint at its rest height off the nearest rock under it (a bump lifts that segment, a dip lowers
+                    // it, an edge it goes round curls it round), kept while it is near enough; rock much further off
+                    // than that (a drop beside it) is left alone
+                    Vector3d centre = new Vector3d(skeleton.tiltCentre);
+                    double sunk = clearance(fr, centre, ground, body.scale)
+                            - (skeleton.tiltCentre.y - restFootY()) * body.scale;
+                    double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
+                    double tol = 0.15 * body.scale;
+                    Vector3d[] held = bent(bent(pts, i, bp + cur[i]), i, by, true);
+                    double heldOff = depth(fr, held, i, ground, r) > 0 ? Double.MAX_VALUE
+                            : Math.abs(clearance(fr, held[i + 1], ground, body.scale) - want0);
+                    float best = cur[i];
+                    if (heldOff > tol) {
+                        double least = heldOff == Double.MAX_VALUE ? Double.MAX_VALUE : heldOff;
+                        double limit = want0 + 2 * body.scale;
+                        best = 0;
+                        double straight = clearance(fr, bent(bent(pts, i, bp), i, by, true)[i + 1], ground, body.scale);
+                        if (straight <= limit) {
+                            least = Math.min(least, Math.abs(straight - want0));
+                            for (float a = 0.05f; a <= CLEAR_MOST * 0.6f + 1e-4f; a += 0.05f) {
+                                for (float t : new float[] {a, -a}) {
+                                    Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
+                                    if (depth(fr, q, i, ground, r) > 0) {
+                                        continue;
+                                    }
+                                    double off = Math.abs(clearance(fr, q[i + 1], ground, body.scale) - want0);
+                                    if (off < least - 0.02 * r) {
+                                        least = off;
+                                        best = t;
+                                    }
+                                }
+                            }
+                        }
+                        best *= ch.conform();
+                    }
+                    want[i] = best;
+                    pts = bent(bent(pts, i, bp + best), i, by, true);
+                } else if (now == 0 && ch.hug() > 0) {
+                    // out of the rock: if the ground has fallen away under the next joint (a cliff's top, the lip
+                    // of the wall it climbs) it bends toward it, as far as keeps it clear, to its rest height
+                    // its rest height, less what the body stands lower (or higher) than at rest just now
+                    Vector3d centre = new Vector3d(skeleton.tiltCentre);
+                    double sunk = level ? above(fr, centre, ground, body.scale)
+                            - (skeleton.tiltCentre.y - restFootY()) * body.scale : 0;
+                    double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
+                    // looking ahead, the joint where it will be: it starts to curl over a top before it gets there
+                    Vector3d next = ahead(bent(bent(pts, i, bp), i, by, true), lead)[i + 1];
+                    // upside down (under a roof) the rock it holds is over it: it curls up to that, measured the
+                    // same way as a flexing body is
+                    boolean hanging = fr.transformDirection(new Vector3d(0, -1, 0)).y > 0.3;
+                    double far = hanging ? clearance(fr, next, ground, body.scale) : above(fr, next, ground, body.scale);
+                    // climbing, only the top of the wall counts (ground under the joint above the body's middle):
+                    // the floor far below is not a cliff to curl over
+                    boolean lip = level || hanging || fr.transformPosition(new Vector3d(next)).y - far
+                            > fr.transformPosition(new Vector3d(skeleton.tiltCentre)).y;
+                    float best = 0;
+                    if (!lip) {
+                        best = 0;
+                    } else if (far > want0 + ch.hug() * body.scale) {
+                        double least = far - want0;
+                        for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f; a += 0.1f) {
+                            for (float t : new float[] {a, -a}) {
+                                Vector3d[] q = bent(bent(pts, i, bp + t), i, by, true);
+                                if (depth(fr, q, i, ground, r) > 0) {
+                                    continue;
+                                }
+                                Vector3d qa = ahead(q, lead)[i + 1];
+                                double off = Math.abs((hanging ? clearance(fr, qa, ground, body.scale)
+                                        : above(fr, qa, ground, body.scale)) - want0);
+                                if (off < least - 0.05 * r) {
+                                    least = off;
+                                    best = t;
+                                }
+                            }
+                        }
+                    } else if (cur[i] != 0 && far > want0 + 0.5 * ch.hug() * body.scale
+                            && depth(fr, bent(bent(pts, i, bp + cur[i]), i, by, true), i, ground, r) == 0) {
+                        best = cur[i]; // half the margin back before it lets go, so it doesn't flicker at the edge
+                    }
+                    want[i] = best;
+                    pts = bent(bent(pts, i, bp + best), i, by, true);
+                } else if (now == 0) {
+                    pts = bent(bent(pts, i, bp), i, by, true);
+                } else {
+                    // the bend, either way, that takes the next joint deepest out of the rock (the smallest one
+                    // that clears it); none helps (a wall beside it, not ahead or below): it stays straight
+                    // up or down first (up over its back unless it bent the other way already), then aside
+                    float best = 0;
+                    float bestYaw = 0;
+                    double least = now;
+                    float first = cur[i] != 0 ? Math.signum(cur[i]) : pts[n].z > pts[i].z ? -1 : 1;
+                    float side = curYaw[i] < 0 ? -1 : 1;
+                    for (float a = 0.1f; a <= CLEAR_MOST + 1e-4f && least > 0; a += 0.1f) {
+                        // level, a wall beside it is likelier than one ahead: aside first (a tail curled up over
+                        // its back looked like a scorpion's); climbing, up or down first
+                        float[][] tries = level && pts[n].z <= pts[0].z // a tail; a neck ahead bends up or down first
+                                ? new float[][] {{0, side * a}, {0, -side * a}, {first * a, 0}, {-first * a, 0}}
+                                : new float[][] {{first * a, 0}, {-first * a, 0}, {0, side * a}, {0, -side * a}};
+                        for (float[] t : tries) {
+                            double d = depth(fr, bent(bent(pts, i, bp + t[0]), i, by + t[1], true), i, ground, r);
+                            if (d < least - 0.05 * r) {
+                                least = d;
+                                best = t[0];
+                                bestYaw = t[1];
+                            }
+                        }
+                    }
+                    want[i] = best;
+                    wantYaw[i] = bestYaw;
+                    pts = bent(bent(pts, i, bp + best), i, by + bestYaw, true);
+                }
+            }
+            if (ch.hug() > 0 && n > 1) {
+                spread(fr, ch, c, want, wantYaw, inRock, ground, r);
+            }
+            // eased toward the bend it wants on a critically damped spring, not at a set rate: a bend starts and
+            // stops gently, so a body slithers over a bump instead of kinking at each tick's new answer (still at
+            // most CLEAR_RATE a tick, so it gets out of the rock in time)
+            float[] v = chainClearV[c];
+            float[] vy = chainClearYawV[c];
+            for (int i = 0; i < n; i++) {
+                if (inRock[i]) { // in the rock (or about to be): out at once, at the full rate
+                    v[i] = clamp(want[i] - cur[i], CLEAR_RATE);
+                    vy[i] = clamp(wantYaw[i] - curYaw[i], CLEAR_RATE);
+                    cur[i] += v[i];
+                    curYaw[i] += vy[i];
+                    continue;
+                }
+                v[i] = clamp(v[i] + clamp(CLEAR_K * (want[i] - cur[i]) - CLEAR_D * v[i], CLEAR_ACCEL), CLEAR_RATE);
+                cur[i] += v[i];
+                vy[i] = clamp(vy[i] + clamp(CLEAR_K * (wantYaw[i] - curYaw[i]) - CLEAR_D * vy[i], CLEAR_ACCEL), CLEAR_RATE);
+                curYaw[i] += vy[i];
+            }
+        }
+    }
+
+    /**
+     * A front going round a corner (over a wall's top, a ridge) wraps round it with all its joints, not one kinked
+     * joint and the rest straight: the bend the joints found one by one (only the last could reach over the edge) is
+     * shared out evenly among them (or half way to that), wherever that keeps every joint out of the rock. Only while
+     * the bends all go one way, up or down.
+     */
+    private void spread(Matrix4d fr, RigSkeleton.Chain ch, int c, float[] want, float[] wantYaw, boolean[] inRock,
+            Ground ground, double r) {
+        int n = want.length;
+        float sum = 0;
+        float sign = 0;
+        for (int i = 0; i < n; i++) {
+            if (wantYaw[i] != 0) {
+                return;
+            }
+            if (want[i] != 0) {
+                if (sign != 0 && Math.signum(want[i]) != sign) {
+                    return;
+                }
+                sign = Math.signum(want[i]);
+                sum += want[i];
+            }
+        }
+        if (sum == 0) {
+            return;
+        }
+        float[] even = new float[n];
+        for (int i = 0; i < n; i++) {
+            even[i] = sum / n;
+        }
+        // as even as stays out of the rock: halfway back toward the joint-by-joint bends, then all the way
+        for (float mix : new float[] {1f, 0.5f}) {
+            float[] t = new float[n];
+            Vector3d[] pts = new Vector3d[n + 1];
+            for (int i = 0; i <= n; i++) {
+                pts[i] = new Vector3d(ch.points()[i]);
+            }
+            boolean clear = true;
+            for (int i = 0; i < n && clear; i++) {
+                t[i] = mix * even[i] + (1 - mix) * want[i];
+                pts = bent(bent(pts, i, ch.droop() * walk + chainPitch[c][i] + t[i]), i, chainYaw[c][i], true);
+                clear = depth(fr, pts, i, ground, r) == 0;
+            }
+            if (clear) {
+                System.arraycopy(t, 0, want, 0, n);
+                return;
+            }
+        }
+    }
+
+    /** The points moved {@code lead} rig blocks along the body's forward: where they will be a little later. */
+    private static Vector3d[] ahead(Vector3d[] pts, double lead) {
+        if (lead == 0) {
+            return pts;
+        }
+        Vector3d[] out = new Vector3d[pts.length];
+        for (int j = 0; j < pts.length; j++) {
+            out[j] = new Vector3d(pts[j]).add(0, 0, lead);
+        }
+        return out;
+    }
+
+    /** The bends' spring: stiffness and damping a tick (critically damped: D = 2 sqrt K), and its most change a tick. */
+    /** The least distance from hip to a floor foot, times the leg's length. */
+    private static final double MIN_SPREAD = 0.5;
+    /** The nearest a swinging foot comes to its hip, a share of the leg's length. */
+    private static final double MIN_SWING = 0.45;
+    private static final float CLEAR_K = 0.15f;
+    private static final float CLEAR_D = 0.77f;
+    private static final float CLEAR_ACCEL = 0.08f;
+
+    /** How far the ground is below a rig point (blocks; 8 a scale where there is none that near). */
+    /**
+     * How far rig-space point {@code p} is off the nearest rock under the body's belly: rays straight out of the belly
+     * and fanned forward and back round it (so at an edge it finds the rock it goes round), at most 8 blocks a scale.
+     * Level, the first is the old straight-down distance.
+     */
+    private static double clearance(Matrix4d frame, Vector3d p, Ground ground, double scale) {
+        Vector3d w = frame.transformPosition(new Vector3d(p));
+        Vector3d belly = frame.transformDirection(new Vector3d(0, -1, 0)).normalize();
+        Vector3d ahead = frame.transformDirection(new Vector3d(0, 0, 1)).normalize();
+        double max = 8 * scale;
+        double best = max;
+        for (double a : FAN) {
+            Vector3d d = new Vector3d(belly).mul(Math.cos(a)).add(new Vector3d(ahead).mul(Math.sin(a)));
+            double hit = ground.ray(w.x, w.y, w.z, d.x, d.y, d.z, best);
+            if (!Double.isNaN(hit)) {
+                best = Math.min(best, hit);
+            }
+        }
+        return best;
+    }
+
+    private static final double[] FAN = {0, Math.toRadians(45), Math.toRadians(-45), Math.toRadians(80), Math.toRadians(-80)};
+
+    private static double above(Matrix4d frame, Vector3d p, Ground ground, double scale) {
+        Vector3d w = frame.transformPosition(new Vector3d(p));
+        double top = ground.height(w.x, w.z, w.y, w.y - 8 * scale);
+        return Double.isNaN(top) ? 8 * scale : w.y - top;
+    }
+
+    /** The lowest rest foot's height in rig space (the ground under the rig at rest). */
+    private float restFootY() {
+        if (Float.isNaN(restFootY)) {
+            float y = 0;
+            for (RigSkeleton.Leg l : skeleton.legs) {
+                y = Math.min(y, l.foot().y);
+            }
+            restFootY = y;
+        }
+        return restFootY;
+    }
+
+    private float restFootY = Float.NaN;
+
+    /** The points after joint {@code i}, turned about the rig's x axis at joint {@code i} by {@code a} radians. */
+    private static Vector3d[] bent(Vector3d[] pts, int i, float a) {
+        return bent(pts, i, a, false);
+    }
+
+    /** The same about the rig's y axis when {@code yaw}, as Quaternionf.rotateY. */
+    private static Vector3d[] bent(Vector3d[] pts, int i, float a, boolean yaw) {
+        if (a == 0) {
+            return pts;
+        }
+        if (yaw) {
+            Vector3d[] out = new Vector3d[pts.length];
+            double cos = Math.cos(a);
+            double sin = Math.sin(a);
+            for (int j = 0; j < pts.length; j++) {
+                out[j] = new Vector3d(pts[j]);
+                if (j > i) { // x' = x cos + z sin, z' = -x sin + z cos
+                    double x = pts[j].x - pts[i].x;
+                    double z = pts[j].z - pts[i].z;
+                    out[j].x = pts[i].x + x * cos + z * sin;
+                    out[j].z = pts[i].z - x * sin + z * cos;
+                }
+            }
+            return out;
+        }
+        Vector3d[] out = new Vector3d[pts.length];
+        double cos = Math.cos(a);
+        double sin = Math.sin(a);
+        for (int j = 0; j < pts.length; j++) {
+            out[j] = new Vector3d(pts[j]);
+            if (j > i) { // as Quaternionf.rotateX: y' = y cos - z sin, z' = y sin + z cos
+                double y = pts[j].y - pts[i].y;
+                double z = pts[j].z - pts[i].z;
+                out[j].y = pts[i].y + y * cos - z * sin;
+                out[j].z = pts[i].z + y * sin + z * cos;
+            }
+        }
+        return out;
+    }
+
+    /**
+     * How deep the joint after {@code i} (the tip after the last) and the segment's middle are in the rock or within
+     * {@code r} over it: blocks under the surface, at most 3r each, so inside a wall reads the same however it bends.
+     */
+    private static double depth(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
+        Vector3d mid = new Vector3d(pts[i]).add(pts[i + 1]).mul(0.5);
+        // the last segment a half again past its tip: what hangs off the tip bone (a jaw's blades) reaches on past it
+        Vector3d past = i + 2 == pts.length ? new Vector3d(pts[i + 1]).mul(1.5).sub(new Vector3d(pts[i]).mul(0.5)) : mid;
+        // and its mirror image across the midline: a tip off to one side is one of a pair (two jaws)
+        Vector3d[] test = new Vector3d[] {pts[i + 1], mid, past};
+        if (i + 2 == pts.length && Math.abs(pts[i + 1].x) > 0.05) {
+            test = new Vector3d[] {pts[i + 1], mid, past, new Vector3d(pts[i + 1]).mul(-1, 1, 1),
+                    new Vector3d(past).mul(-1, 1, 1)};
+        }
+        double sum = 0;
+        Vector3d down = frame.transformDirection(new Vector3d(0, -1, 0)).normalize(r);
+        for (Vector3d p : test) {
+            Vector3d w = frame.transformPosition(new Vector3d(p));
+            double top = ground.height(w.x, w.z, w.y + 2 * r, w.y - r);
+            if (!Double.isNaN(top)) {
+                sum += Math.min(3 * r, top - (w.y - r));
+            } else if (ground.solid(w.x, w.y, w.z) || ground.solid(w.x + down.x, w.y + down.y, w.z + down.z)) {
+                // in a wall (the column is rock right through, so it has no top here) or within r of it toward the
+                // belly: on a wall the tail lay in the rock, unseen by the column test (random climbs: tail in the
+                // rock a fifth of the way up)
+                sum += r;
+            }
+        }
+        return sum;
+    }
+
+    /** Per following chain: its joints and tip where they lay last tick, world blocks (null until placed). */
+    private Vector3d[][] trail;
+
+    /**
+     * Chains with {@code follow} lie along the path their root took, like a centipede's or a snake's body: each joint
+     * keeps its distance from the one before it, pulled toward it from where it was (follow the leader, the distance
+     * constraint of FABRIK's backward pass and of Rain World's body chunks), level in the body's frame. The yaw that
+     * puts each segment there replaces that share of the chain's lag, at most 0.7 radians a joint. A long body then
+     * curves through a bending chasm instead of swinging its tail across it.
+     */
+    private void follow(Body body) {
+        if (trail == null) {
+            trail = new Vector3d[skeleton.chains.length][];
+        }
+        Matrix4d frame = null;
+        Matrix4d inv = null;
+        // on a wall the path it took is up the rock, not round a bend: it lets go as it tilts to climb
+        float climbTilt = skeleton.def.gait().climbTilt();
+        float tilt = (float) Math.toDegrees(Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll)));
+        float level = climbTilt > 0 ? 1 - Math.min(1, tilt / climbTilt) : 1;
+        for (int c = 0; c < skeleton.chains.length; c++) {
+            RigSkeleton.Chain ch = skeleton.chains[c];
+            float share = ch.follow() * level;
+            if (share <= 0) {
+                trail[c] = null;
+                continue;
+            }
+            if (frame == null) {
+                frame = bodyFrame(body);
+                inv = new Matrix4d(frame).invert();
+            }
+            Vector3f[] rest = ch.points();
+            int n = rest.length - 1;
+            Vector3d[] t = trail[c];
+            if (t == null || t[0].distance(frame.transformPosition(new Vector3d(rest[0]))) > 4 * body.scale) {
+                t = new Vector3d[n + 1]; // placed, or teleported: lay it out at rest
+                for (int j = 0; j <= n; j++) {
+                    t[j] = frame.transformPosition(new Vector3d(rest[j]));
+                }
+                trail[c] = t;
+            }
+            // in the body's frame: the root where the body has it, each joint after pulled to its length from the one
+            // before, toward where it was, at its rest height
+            Vector3d[] local = new Vector3d[n + 1];
+            local[0] = new Vector3d(rest[0]);
+            for (int j = 1; j <= n; j++) {
+                Vector3d was = inv.transformPosition(new Vector3d(t[j]));
+                double len = Math.hypot(rest[j].x - rest[j - 1].x, rest[j].z - rest[j - 1].z);
+                double dx = was.x - local[j - 1].x;
+                double dz = was.z - local[j - 1].z;
+                double d = Math.hypot(dx, dz);
+                if (d < 1e-6) {
+                    dx = rest[j].x - rest[j - 1].x;
+                    dz = rest[j].z - rest[j - 1].z;
+                    d = Math.max(1e-6, Math.hypot(dx, dz));
+                }
+                local[j] = new Vector3d(local[j - 1].x + dx / d * len, rest[j].y, local[j - 1].z + dz / d * len);
+            }
+            // the yaw of each joint, relative to the one before (a joint turns all after it), from its segment's
+            // angle now against its angle at rest; JOML's rotateY adds to atan2(x, z)
+            float[] a = chainYaw[c];
+            float sum = 0;
+            for (int i = 0; i < n; i++) {
+                double now = Math.atan2(local[i + 1].x - local[i].x, local[i + 1].z - local[i].z);
+                double was = Math.atan2(rest[i + 1].x - rest[i].x, rest[i + 1].z - rest[i].z);
+                float rel = clamp((float) wrapRad(now - was) - sum, 0.7f);
+                sum += rel;
+                a[i] = a[i] * (1 - share) + rel * share;
+                chainYawV[c][i] *= 1 - share;
+            }
+            // where the joints are drawn now (the clamp may have pulled them in), for next tick
+            Vector3d[] laid = new Vector3d[n + 1];
+            laid[0] = new Vector3d(rest[0]);
+            float turned = 0;
+            for (int i = 0; i < n; i++) {
+                turned += a[i];
+                double rx = rest[i + 1].x - rest[i].x;
+                double rz = rest[i + 1].z - rest[i].z;
+                double cos = Math.cos(turned);
+                double sin = Math.sin(turned);
+                laid[i + 1] = new Vector3d(laid[i].x + rx * cos + rz * sin, rest[i + 1].y, laid[i].z - rx * sin + rz * cos);
+            }
+            for (int j = 0; j <= n; j++) {
+                t[j] = frame.transformPosition(laid[j]);
+            }
+        }
+    }
+
+    /**
+     * Rig space at rest to rig space with leg {@code i}'s segment turned as its chain is now, for legs on a
+     * chain's bone: the chasmfiend's back legs ride its midbody, which bends round a chasm's curves, and its first legs
+     * its fore-thorax, which leads into them.
+     */
+    private Matrix4d bend(int i) {
+        if (legChain == null) {
+            legChain = new int[skeleton.legs.length][];
+            for (int l = 0; l < legChain.length; l++) {
+                int b = skeleton.parent[skeleton.legs[l].upper()];
+                for (; b >= 0 && legChain[l] == null; b = skeleton.parent[b]) {
+                    for (int c = 0; c < skeleton.chains.length && legChain[l] == null; c++) {
+                        int[] bones = skeleton.chains[c].bones();
+                        for (int k = 0; k < bones.length; k++) {
+                            if (bones[k] == b) {
+                                legChain[l] = new int[] {c, k};
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Matrix4d m = new Matrix4d();
+        int[] ck = legChain[i];
+        if (ck == null) {
+            return m;
+        }
+        RigSkeleton.Chain ch = skeleton.chains[ck[0]];
+        Vector3f[] pts = ch.points();
+        for (int k = 0; k <= ck[1]; k++) {
+            // as the pose turns the bone: its yaw, then its pitch (droop, bounce, and the bend that keeps it clear)
+            float a = chainYaw[ck[0]][k] + chainClearYaw[ck[0]][k];
+            float p = ch.droop() * walk + chainPitch[ck[0]][k] + chainClear[ck[0]][k];
+            m.translate(pts[k].x, pts[k].y, pts[k].z).rotateY(a).rotateX(p).translate(-pts[k].x, -pts[k].y, -pts[k].z);
+        }
+        return m;
+    }
+
+    /** Per leg: the chain and joint that carry it, or null. */
+    private int[][] legChain;
+
+    private static double wrapRad(double a) {
+        while (a > Math.PI) {
+            a -= 2 * Math.PI;
+        }
+        while (a < -Math.PI) {
+            a += 2 * Math.PI;
+        }
+        return a;
     }
 
     private void chains(Body body) {
@@ -447,7 +1698,8 @@ public final class RigState {
         lastYaw = body.yaw;
         // the body's vertical speed change this tick (its bounce), blocks a tick per tick
         double vy = Double.isNaN(lastY) ? 0 : body.y + lift * body.scale - lastY;
-        double accel = vy - lastVy;
+        // clamped: a hard landing must nudge the tail, not fling it (the chains' bounce is a spring on this)
+        double accel = Math.max(-0.02 * body.scale, Math.min(0.02 * body.scale, vy - lastVy));
         lastY = body.y + lift * body.scale;
         lastVy = vy;
         for (int c = 0; c < chainYaw.length; c++) {

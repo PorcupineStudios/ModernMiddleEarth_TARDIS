@@ -11,3 +11,27 @@ First release (0.1.0) in development. Nothing has been released yet.
   providers and worlds.
 - Graphics quality presets: a screen on the first launch (Potato to Ultra, and Recommended from the computer's
   hardware) that sets every mod in the pack to match; Options > Quality Presets to choose again.
+- Big creatures walk on a gait cycle (legs lift in a set order, feet never slide, each stance centred under the body)
+  with a body that eases up and down with the feet (no bounce on ledges or step-ups), and steer smoothly along their paths, turning at their own pace; wide creatures' paths start
+  and end under their body and they recover when stuck.
+- Climbers hug the wall: legs splay out and fan up and down the rock with the knees up, and the body stays close to
+  it (gait `wall_splay`, `wall_hip`, `wall_fan`).
+- Big creatures can lose limbs: a severed leg stops walking and tucks up while the others carry the body, and a cut
+  limb's hitbox goes with it. A long body's front bends into turns and curls over cliff tops, and climbers can go
+  down a cliff head first.
+- Big creatures' legs are steadier: feet are drawn smoothly between ticks, lift off and land gently, step away from a
+  wall rather than along it, and knees no longer flip when climbing.
+- Climbers find their way: a route planner (`navigation/RoutePlanner`) that knows what a body can do (walk, step,
+  climb a face head first, go down a cliff head first, walk round when that is cheaper) for when the walking path
+  can't get there; big creatures ease into and out of turns.
+- Big creatures' necks and tails bend to keep out of the rock (chain `clear`), and climbers hold their body off the
+  wall (`wall_gap`).
+- Climbers crawl on any rock, whichever way up: on walls sideways, upside down under overhangs, over bumps, ledges
+  and big steps and round edges (`navigation/SurfaceWalker`), with feet that grip ceilings and slopes. Long bodies
+  flex to the rock they crawl over (chain `conform`).
+- Fronts look ahead (chain `anticipate`): they rear back before rock rising ahead and curl forward before a top,
+  and all of a front's joints share the bend round an edge.
+- Feet step round an edge from one surface to another instead of teleporting to the new hold; gait
+  `neighbour_wait` holds a leg while the one beside it is in the air.
+- Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
+  part step with it.

@@ -6,5 +6,5 @@
   "armor": 18.0,
   "armor_toughness": 8.0,
   "follow_range": 48.0,
-  "step_height": 3.0
+  "step_height": 1.0
 }

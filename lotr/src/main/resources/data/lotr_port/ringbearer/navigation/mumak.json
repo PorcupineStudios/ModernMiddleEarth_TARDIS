@@ -1,0 +1,7 @@
+{
+  "min_height": 2.0,
+  "step": 2.0,
+  "crush": "#lotr_port:large_creature_crushes",
+  "turn": 4.0,
+  "sync_path": true
+}

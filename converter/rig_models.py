@@ -291,7 +291,7 @@ def mumak():
         "legs": legs,
         "gait": {"step_distance": 0.75, "step_ticks": 12, "step_height": 0.12, "lead": 6, "reach_up": 0.5,
                  "reach_down": 0.6, "max_tilt": 10, "body_spring": 0.15, "heavy": 1.0, "stomp": 8,
-                 "overlap": 0.5},
+                 "overlap": 0.5, "duty": 0.7},
         "sways": [{"bone": "ear_l", "axis": "y", "amount": 10, "speed": 0.05, "walk": 2},
                   {"bone": "ear_r", "axis": "y", "amount": -10, "speed": 0.05, "walk": 2},
                   {"bone": "trunk1", "axis": "x", "amount": 6, "speed": 0.04, "walk": 2.5},
@@ -380,7 +380,8 @@ def stone_giant():
         "look": "head",
         "legs": legs,
         "gait": {"step_distance": 0.5, "step_ticks": 14, "step_height": 0.1, "lead": 5, "reach_up": 0.3,
-                 "reach_down": 0.45, "max_tilt": 8, "body_spring": 0.18, "heavy": 1.5, "stomp": 12},
+                 "reach_down": 0.45, "max_tilt": 8, "body_spring": 0.18, "heavy": 1.5, "stomp": 12,
+                 "duty": 0.6},
         "sways": [{"bone": "arm_l", "axis": "x", "amount": 3, "speed": 0.05, "walk": 4},
                   {"bone": "arm_r", "axis": "x", "amount": -3, "speed": 0.05, "walk": 4},
                   {"bone": "chest", "axis": "z", "amount": 1.5, "speed": 0.1, "walk": 2.5},
@@ -687,7 +688,8 @@ def goblin_king():
         "legs": legs,
         # a slow, heavy waddle: short steps, the body rolling side to side over the planted foot
         "gait": {"step_distance": 0.6, "step_ticks": 11, "step_height": 0.12, "lead": 4, "reach_up": 0.5,
-                 "reach_down": 0.6, "max_tilt": 6, "body_spring": 0.25, "heavy": 0.5, "stomp": 0},
+                 "reach_down": 0.6, "max_tilt": 6, "body_spring": 0.25, "heavy": 0.5, "stomp": 0,
+                 "duty": 0.6},
         "sways": [{"bone": "chest", "axis": "x", "amount": 1.2, "speed": 0.06, "walk": 1},      # breathing
                   {"bone": "belly", "axis": "x", "amount": 0.8, "speed": 0.06, "phase": 0.4, "walk": 3},
                   {"bone": "hips", "axis": "z", "amount": 0.5, "speed": 0.29, "walk": 9},       # the waddle

@@ -50,6 +50,14 @@ public final class FaunaTuning {
         return new float[] {a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
     }
 
+    /** A list from the creature's file (a table of size classes), or null. */
+    @javax.annotation.Nullable
+    public com.google.gson.JsonArray array(String key) {
+        JsonObject o = files.get(creature);
+        JsonElement e = o == null ? null : o.get(key);
+        return e != null && e.isJsonArray() ? e.getAsJsonArray() : null;
+    }
+
     public int ticks(String key, int fallback) {
         return (int) Math.round(num(key, fallback));
     }
