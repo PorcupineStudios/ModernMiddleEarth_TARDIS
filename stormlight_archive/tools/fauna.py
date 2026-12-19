@@ -733,8 +733,12 @@ def chasmfiend():
                 ((-3.6, 0, -3.6), (7.2, 5, 7.2), "joint"), ((-2.8, 8, -3.8), (5.6, L * 0.35, 1.4), "plate"),
                 ((-3.6, L - 5, -3.6), (7.2, 5, 7.2), "foot"), ((-1.5, L - 2, -5.5), (3, 2, 2.5), "barb")])
             front_back = i in (0, 6)
+            # a ripple from the back legs forward, the two sides half a cycle apart, as many-legged animals walk:
+            # neighbouring legs on a side lift nearly together, so their feet never swing through each other (nor:
+            # "the legs phase through each other"; alternating neighbours, the old two groups, crossed every stride)
             legs.append({"upper": f"leg{i + 1}_{side}", "lower": f"shin{i + 1}_{side}",
                          "foot": r.foot(f"shin{i + 1}_{side}", L), "group": (i + (0 if side == "left" else 1)) % 2,
+                         "phase": round(((len(zs) - 1 - i) * 0.08 + (0 if side == "left" else 0.5)) % 1, 4),
                          "spread": 1.05, "brace": not front_back})
     return r, legs
 

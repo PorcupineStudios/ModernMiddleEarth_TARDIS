@@ -31,5 +31,7 @@ First release (0.1.0) in development. Nothing has been released yet.
   flex to the rock they crawl over (chain `conform`).
 - Fronts look ahead (chain `anticipate`): they rear back before rock rising ahead and curl forward before a top,
   and all of a front's joints share the bend round an edge.
+- Feet step round an edge from one surface to another instead of teleporting to the new hold; gait
+  `neighbour_wait` holds a leg while the one beside it is in the air.
 - Long bodies follow their path (chain `follow`): the back half and tail curve round bends, and legs on the bent
   part step with it.

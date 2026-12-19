@@ -255,6 +255,19 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   legs are fanned (knees and feet spread along the body) and its stride is 0.75 in 8 ticks (was 1.0 in 10): legs
   passing within 0.25 blocks a scale of each other (`Surface.java` "legs crossing") fell from 1122 to 761 frames on
   the rough course, jaws in rock 83 to 76. Shorter strides still cut crossings (0.6: 604) but doubled knee snaps.
+- Ledges without spasms, and legs that ripple (2026-12-18, nor: "the legs glitch out and spasm when they transition
+  from horizontal to vertical. study how limbs actually pull themselves up around ledges"). The spasm was a reset: a
+  foot more than six step distances from its new hold was teleported there, and turning onto a wall or over a top
+  moved the holds that far, so feet jumped metres up the cliff and back in a tick. Now only a body that itself jumped
+  (spawned, teleported) or is in the air resets its feet; otherwise the foot steps there, slower the further it goes.
+  A step from one surface to another lifts away from both (the middle of the two holds' normals) and arcs higher with
+  its length, so it reaches round the edge instead of cutting through the corner (after Sumo Digital's Spyder, which
+  warps each step onto both surfaces). Feet moving over a block in a frame on the rough course: 237 to about 45.
+  Gait `neighbour_wait` (steps, 0 = off) holds a due leg while the leg in front of or behind it on its side is in
+  the air (Cymaera's rule); it cut the chasmfiend's crossings only a little (761 to 711), because its neighbours
+  alternated, so instead its legs now ripple from back to front (leg `phase`, 0.08 a leg, the sides half a cycle
+  apart) and neighbours move nearly together: 761 to 590. The rule and the ripple fight each other, so it uses
+  only the ripple.
 - Hugging the wall (2026-12-18, nor: the legs stuck straight out at the rock "like comb teeth" with the body a leg's
   length off it): gait `wall_splay` (feet out to the side, times the rest spot's), `wall_hip` (each foot's hold
   sought that high off the body's plane, times the hip's height) and `wall_fan` (feet fanned along the body from the

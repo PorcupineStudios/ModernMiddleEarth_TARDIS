@@ -98,6 +98,8 @@ public final class RigState {
         final Vector3d prev = new Vector3d();
         /** Which way the foot lifts off its hold as it swings: up off the ground, out from a wall. */
         final Vector3d lift = new Vector3d(0, 1, 0);
+        /** Extra height of this swing (blocks): a step from one surface to another arcs out over the edge between. */
+        double over;
         public boolean stepping;
         /** Where the foot goes while seated (on the floor in front of the seat); valid while {@code seated}. */
         public final Vector3d seat = new Vector3d();
@@ -139,6 +141,9 @@ public final class RigState {
     private final float[][] chainYawV;
     private final float[][] chainPitchV;
     private double lastY = Double.NaN;
+    private double lastX = Double.NaN;
+    private double lastY2 = Double.NaN;
+    private double lastZ = Double.NaN;
     /** The entity's height last tick, so a sudden step up or down moves the body smoothly (see settleBody). */
     private double settleY = Double.NaN;
     private double lastVy;
@@ -337,17 +342,30 @@ public final class RigState {
             held[i] = l.braced ? (onWall[i] ? targets[i] : null) : floorTargets[i];
         }
 
+        // the body itself jumped (spawned, teleported, a big fall caught up): its feet go with it at once
+        boolean jumped = Double.isNaN(lastX) || Math.abs(body.x - lastX) > stepDist * 6
+                || Math.abs(body.y - lastY2) > stepDist * 6 || Math.abs(body.z - lastZ) > stepDist * 6;
+        lastX = body.x;
+        lastY2 = body.y;
+        lastZ = body.z;
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
             Vector3d t = targets[i];
             // (not on every fall: a short drop off a ledge kept snapping every foot to the body and back)
-            if (!l.placed || horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6) {
+            boolean far = horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6;
+            if (!l.placed || far && (jumped || body.airborne)) {
                 l.braced = onWall[i];
                 l.foot.set(t);
                 l.prev.set(t);
                 l.stepping = false;
                 l.placed = true;
                 l.cycle = cycleOf(i);
+            } else if (far && !l.stepping && !legLost(i)) {
+                // the body only turned onto a wall or over an edge, and its hold is now far off: the foot steps
+                // there, not teleports (it jumped metres in a tick, up the cliff and back, at every floor-to-wall
+                // and wall-to-top change), a slower step the further it goes
+                l.braced = onWall[i];
+                start(l, t, g.stepTicks() * Math.min(2.5, Math.max(1, l.foot.distance(t) / (stepDist * 4))));
             }
         }
         seatFeet(body, ground, world, s);
@@ -391,7 +409,7 @@ public final class RigState {
                     footfall.landed(i, l.foot.x, l.foot.y, l.foot.z);
                 }
             } else {
-                l.foot.set(position(l, 0, g.stepHeight() * s));
+                l.foot.set(position(l, 0, g.stepHeight() * s + l.over));
                 active = skeleton.legs[i].group();
                 least = Math.min(least, l.t);
             }
@@ -421,6 +439,9 @@ public final class RigState {
                 }
                 boolean due = c != l.cycle;
                 boolean far = need(i, targets[i], stepDist) > 2.5; // knocked well out of place: catch up now
+                if (due && !far && waitsForNeighbour(i, targets[i], stepDist, g.motion().neighbourWait())) {
+                    continue; // its turn, but a neighbour is in the air: it lifts once that one is down
+                }
                 if (due || far) {
                     l.cycle = c;
                     if (need(i, targets[i], stepDist) > 0.08) {
@@ -598,7 +619,21 @@ public final class RigState {
     private void start(LegState l, Vector3d target, double ticks) {
         for (int i = 0; i < legs.length; i++) {
             if (legs[i] == l) {
-                l.lift.set(l.braced ? liftOff[i] : new Vector3d(0, 1, 0));
+                Vector3d next = l.braced ? new Vector3d(liftOff[i]) : new Vector3d(0, 1, 0);
+                // from one surface to another (the floor to a wall, a wall to the top of it, round an edge): it lifts
+                // away from both (their normals' middle) and higher the further it goes, so the foot's path bends
+                // round the edge like a real limb reaching over it (Sumo Digital's Spyder warps each step onto both
+                // surfaces), instead of cutting straight through the rock of the corner
+                double turn = l.lift.dot(next);
+                l.over = 0;
+                if (l.placed && turn < 0.8) {
+                    Vector3d mid = new Vector3d(l.lift).add(next);
+                    if (mid.lengthSquared() > 1e-4) {
+                        next = mid.normalize();
+                    }
+                    l.over = 0.35 * l.foot.distance(target) * Math.min(1, (0.8 - turn) / 0.8 + 0.25);
+                }
+                l.lift.set(next);
             }
         }
         l.from.set(l.foot);
@@ -606,6 +641,53 @@ public final class RigState {
         l.dt = (float) (1.0 / Math.max(2, ticks));
         l.t = 0;
         l.stepping = true;
+    }
+
+    /**
+     * Whether leg {@code i} holds its step back because the leg in front of or behind it on the same side is in the air
+     * (Cymaera's spider: a leg can't lift while its neighbour is lifted, so neighbouring feet never swing through each
+     * other), unless it has fallen {@code most} steps behind (0: never waits).
+     */
+    private boolean waitsForNeighbour(int i, Vector3d target, double stepDist, float most) {
+        if (most <= 0 || need(i, target, stepDist) > most) {
+            return false;
+        }
+        if (neighbours == null) {
+            neighbours = neighbours(skeleton.legs);
+        }
+        for (int j : neighbours[i]) {
+            if (j >= 0 && legs[j].stepping && !legLost(j)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int[][] neighbours;
+
+    /** Per leg, the nearest leg in front of it and behind it on the same side (by rest spot), -1 where none. */
+    static int[][] neighbours(RigSkeleton.Leg[] ls) {
+        int[][] out = new int[ls.length][];
+        for (int i = 0; i < ls.length; i++) {
+            int ahead = -1;
+            int behind = -1;
+            float x = ls[i].home().x;
+            float z = ls[i].home().z;
+            for (int j = 0; j < ls.length; j++) {
+                float xj = ls[j].home().x;
+                if (j == i || Math.abs(x) < 0.01f || Math.abs(xj) < 0.01f || Math.signum(xj) != Math.signum(x)) {
+                    continue;
+                }
+                float zj = ls[j].home().z;
+                if (zj > z && (ahead < 0 || zj < ls[ahead].home().z)) {
+                    ahead = j;
+                } else if (zj < z && (behind < 0 || zj > ls[behind].home().z)) {
+                    behind = j;
+                }
+            }
+            out[i] = new int[] {ahead, behind};
+        }
+        return out;
     }
 
     /** Which turn of the gait cycle leg {@code i} is in (it lifts when this changes). */

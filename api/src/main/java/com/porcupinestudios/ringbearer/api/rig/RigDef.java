@@ -172,13 +172,16 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      *        on the ground; under 1 the body hugs the rock with its knees up)
      * @param wallFan climbing, how far the feet fan out along the body from its tilt centre, times the rest spots'
      *        (1 = as on the ground; over 1 the front feet reach ahead up the wall and the back ones push from behind)
+     * @param neighbourWait walking, a leg that is due to lift waits while the leg in front of or behind it on the same
+     *        side is in the air (as Cymaera's procedural spider does), unless it has been left this many steps behind
+     *        (0 = never waits); for many-legged bodies whose neighbouring legs otherwise swing through each other
      */
     public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap,
-            float wallSplay, float wallHip, float wallFan) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f);
+            float wallSplay, float wallHip, float wallFan, float neighbourWait) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f);
 
         public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f);
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f);
         }
 
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -189,7 +192,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("wall_gap", DEFAULT.wallGap).forGetter(Motion::wallGap),
                 Codec.FLOAT.optionalFieldOf("wall_splay", DEFAULT.wallSplay).forGetter(Motion::wallSplay),
                 Codec.FLOAT.optionalFieldOf("wall_hip", DEFAULT.wallHip).forGetter(Motion::wallHip),
-                Codec.FLOAT.optionalFieldOf("wall_fan", DEFAULT.wallFan).forGetter(Motion::wallFan))
+                Codec.FLOAT.optionalFieldOf("wall_fan", DEFAULT.wallFan).forGetter(Motion::wallFan),
+                Codec.FLOAT.optionalFieldOf("neighbour_wait", DEFAULT.neighbourWait).forGetter(Motion::neighbourWait))
                 .apply(i, Motion::new));
     }
 
