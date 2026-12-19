@@ -203,7 +203,10 @@ public final class FaunaTests {
         }
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(cx, 2, 8));
         f.setSize(0.5);
-        BlockPos baitAt = new BlockPos(cx, 2, 18); // near, so it isn't drawn to a neighbouring test's items
+        // near, so it isn't drawn to a neighbouring test's items, but far enough past the bump that its jaws don't
+        // reach the bait (and it stops to feed) while it is still on top of the bump: its neck curls forward over the
+        // bump's far side now, so at 18 its jaws were already at the bait with its body at z 12
+        BlockPos baitAt = new BlockPos(cx, 2, 24);
         ItemEntity bait = new ItemEntity(helper.getLevel(), helper.absolutePos(baitAt).getX() + 0.5,
                 helper.absolutePos(baitAt).getY(), helper.absolutePos(baitAt).getZ() + 0.5, new ItemStack(Items.BEEF, 16));
         bait.setNeverPickUp();
