@@ -666,11 +666,35 @@ public final class RigState {
         double d = ground.ray(hip.x - dir.x * back, hip.y - dir.y * back, hip.z - dir.z * back, dir.x, dir.y, dir.z,
                 reach + back);
         if (Double.isNaN(d)) {
-            return null;
+            // past the rock's end (the top of a wall, a slab's edge): the foot reaches round the edge for the rock's
+            // other face, cast back toward the body's middle from where the first cast ran out, as a limb pulls
+            // itself up round a ledge (Spyder wraps a step onto both surfaces), instead of hanging in the air
+            Vector3d end = new Vector3d(hip).fma(reach * WRAP_DEPTH, dir);
+            Vector3d mid = up.transformPosition(new Vector3d(c.x, c.y, c.z));
+            Vector3d along = up.transformDirection(new Vector3d(0, 0, 1)).normalize();
+            double side = new Vector3d(end).sub(mid).dot(along);
+            if (dir.y < -0.5 || Math.abs(side) < 1e-3 || solidAt(ground, end.x, end.y, end.z)) {
+                // (standing on top, belly down, a foot past the edge steps down to the ground instead)
+                return null;
+            }
+            Vector3d back2 = new Vector3d(along).mul(-Math.signum(side));
+            // only a foot just past the edge reaches round it: from further out every foot found the same face at
+            // the same place, and the legs bunched and crossed
+            double w = ground.ray(end.x, end.y, end.z, back2.x, back2.y, back2.z,
+                    Math.min(Math.abs(side), WRAP_REACH * (leg.l1() + leg.l2()) * s));
+            if (Double.isNaN(w)) {
+                return null;
+            }
+            return new Vector3d(end).fma(w, back2);
         }
         d -= back;
         return new Vector3d(hip.x + dir.x * d, hip.y + dir.y * d, hip.z + dir.z * d);
     }
+
+    /** How deep past the hip (a share of its cast) a foot reaching round an edge looks for the rock's other face. */
+    private static final double WRAP_DEPTH = 0.5;
+    /** How far round an edge (a share of the leg's length) a foot reaches for the rock's other face. */
+    private static final double WRAP_REACH = 0.6;
 
     /** Whether a point is inside a solid block ({@link Ground#solid}). */
     static boolean solidAt(Ground ground, double x, double y, double z) {
