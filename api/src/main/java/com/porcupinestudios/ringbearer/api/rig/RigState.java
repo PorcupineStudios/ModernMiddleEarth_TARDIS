@@ -1398,6 +1398,12 @@ public final class RigState {
         }
     }
 
+    /** Per chain joint: the bend it is easing toward (the bend it wants, smoothed). */
+    private float[][] chainAim = new float[0][];
+    private float[][] chainAimYaw = new float[0][];
+    /** How much of the way to a new wanted bend the aim moves a tick. */
+    private static final float AIM_EASE = 0.45f;
+
     /** The most a chain joint bends to keep clear, and how fast it bends (radians, radians a tick). */
     private static final float CLEAR_MOST = 1.3f;
     private static final float CLEAR_RATE = 0.2f;
@@ -1409,6 +1415,10 @@ public final class RigState {
      * way; the chain eases toward it. The pose is the body's tilted frame at rest (the chain's wobble ignored).
      */
     private void keepClear(Body body, Ground ground) {
+        if (chainAim.length != chainClear.length) {
+            chainAim = new float[chainClear.length][];
+            chainAimYaw = new float[chainClear.length][];
+        }
         Matrix4d frame = null;
         for (int c = 0; c < chainClear.length; c++) {
             RigSkeleton.Chain ch = skeleton.chains[c];
@@ -1593,6 +1603,31 @@ public final class RigState {
             // most CLEAR_RATE a tick, so it gets out of the rock in time)
             float[] v = chainClearV[c];
             float[] vy = chainClearYawV[c];
+            // the bend it aims for is itself eased: the answer, found anew each tick from the rock under each joint,
+            // hops between neighbouring bends as the joints pass over the rock's blocks, and the spine aimed at every
+            // hop flicked back and forth (its tail turned back on itself about once a frame)
+            if (chainAim[c] == null) {
+                chainAim[c] = want.clone();
+                chainAimYaw[c] = wantYaw.clone();
+            }
+            float[] aim = chainAim[c];
+            float[] aimYaw = chainAimYaw[c];
+            // each joint's bend was found with the joints before it at their wanted bends: once one is in the rock,
+            // it and every joint after it take theirs at once (a joint eased while the one before it jumped was left
+            // in the rock, bent harder, and the tail reared up over its back)
+            boolean snap = false;
+            for (int i = 0; i < n; i++) {
+                snap |= inRock[i];
+                if (snap) {
+                    aim[i] = want[i];
+                    aimYaw[i] = wantYaw[i];
+                } else {
+                    aim[i] += (want[i] - aim[i]) * AIM_EASE;
+                    aimYaw[i] += (wantYaw[i] - aimYaw[i]) * AIM_EASE;
+                    want[i] = aim[i];
+                    wantYaw[i] = aimYaw[i];
+                }
+            }
             for (int i = 0; i < n; i++) {
                 if (inRock[i]) { // in the rock (or about to be): out at once, at the full rate
                     v[i] = clamp(want[i] - cur[i], CLEAR_RATE);
@@ -1935,6 +1970,10 @@ public final class RigState {
         return a;
     }
 
+    private double bounceIn;
+    /** How much of the body's new vertical jolt reaches the chains' bounce each tick. */
+    private static final double BOUNCE_EASE = 0.3;
+
     private void chains(Body body) {
         if (Float.isNaN(lastYaw)) {
             lastYaw = body.yaw;
@@ -1947,6 +1986,10 @@ public final class RigState {
         double accel = Math.max(-0.02 * body.scale, Math.min(0.02 * body.scale, vy - lastVy));
         lastY = body.y + lift * body.scale;
         lastVy = vy;
+        // smoothed over a few ticks: every footfall's small sink (fourteen feet landing in turn) kicked the springs
+        // each tick and the whips (antennae, a tail) never settled; a real jolt (a drop, a landing) still comes through
+        bounceIn += (accel - bounceIn) * BOUNCE_EASE;
+        accel = bounceIn;
         for (int c = 0; c < chainYaw.length; c++) {
             RigSkeleton.Chain ch = skeleton.chains[c];
             float[] a = chainYaw[c];

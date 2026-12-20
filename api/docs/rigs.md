@@ -326,3 +326,19 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
     (`leg through rock`: any point of the leg in a block) fell 35 to 45% on the rough course at every size, with knee
     snaps about as before; on random trips 20 to 40% by phase. Still open: most of what is left is mid-swing; legs
     cross about 15% more often, and levelling out on random trips snaps knees more (2% to 8% of frames).
+- Smooth on fine noise (2026-12-20, nor: "Its very jittery and oscillates way too much. We need smoothing"). Measured
+  first: `Surface.java`/`Roam.java` print `wobble` (body bobs and sways turning back, short and to-and-fro steps,
+  spine joints turning back at over half a degree a frame; `WOBSPLIT=1` splits the spine's by chain and by lag or
+  clearance). The body barely bobbed; the spine flicked, its tail joints turning back about once a frame, mostly
+  its rock clearance chasing each tick's answer, and the whips kicked by every footfall.
+  - The bend each spine joint aims for eases toward each tick's answer (`AIM_EASE` 0.45); a joint in the rock, and
+    every joint after it, takes its bend at once (easing a joint after one that jumped left it in the rock).
+  - The chains' bounce takes the body's jolt smoothed over a few ticks (`BOUNCE_EASE`).
+  - Tried and dropped: the rock smoothed over a "grain" for the spine (heights averaged over five points; it made
+    the ancient's tail rear straight up crossing a ridge, for little gain), easing the body's height and tilt from
+    its feet (more knee snaps, the tail in rock more), easing at 0.2 (the tail sank into rock more), straightening
+    slower than bending (worse again).
+  - Measured on single-block noise against the code before (grown, ancient): spine turn-backs 20% and 27% fewer,
+    tail jerks 17% and 32% fewer; random trips 12 to 44% fewer turn-backs by phase, tail in rock about as before.
+    Still open: knee snaps on noise (ancient about 550, grown 325 to 377) and the body's sway, which follows the
+    tilt the crawler takes from the rock under it.

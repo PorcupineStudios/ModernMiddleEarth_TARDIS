@@ -582,6 +582,10 @@ public class Plains {
     static final java.util.Map<String, int[]> crossings = new java.util.LinkedHashMap<>();
     static final java.util.Map<String, int[]> feet = new java.util.LinkedHashMap<>();
     static final java.util.Map<String, int[]> trunk = new java.util.LinkedHashMap<>();
+    /** Per shot: frames, body bobs (its height turning back), body pitch/roll wobbles (turning back), steps, short steps, steps back to where the foot just was. */
+    static final java.util.Map<String, int[]> wobble = new java.util.LinkedHashMap<>();
+    static double wobH = Double.NaN, wobVH, wobP = Double.NaN, wobVP, wobR = Double.NaN, wobVR;
+    static boolean[] wobStep; static Vector3d[] wobFrom, wobPrevFrom; static double[][] wobA, wobV; static java.util.Map<String, double[]> wobSplit; static int[][] wobChain = new int[16][2];
     static final boolean FEETLOG = System.getenv("FEETLOG") != null;
     static int brCount;
     /** Fog starts this many times further off (a course scaled up for a big body). */
@@ -697,6 +701,64 @@ public class Plains {
                 }
             }
             if (any) c[0]++;
+        }
+        { // wobble: the drawn body's height, pitch and roll turning back and forth, and legs stepping to and fro
+            int[] c = wobble.computeIfAbsent(title, t -> new int[10]);
+            c[0]++;
+            double hh = b.y + RigState.lerp(partial, f.state.prevLift, f.state.lift) * b.scale;
+            double pp = Math.toDegrees(RigState.lerp(partial, f.state.prevPitch, f.state.pitch) + b.tiltPitch);
+            double rr = Math.toDegrees(RigState.lerp(partial, f.state.prevRoll, f.state.roll) + b.tiltRoll);
+            if (!Double.isNaN(wobH)) {
+                double vh = hh - wobH, vp = pp - wobP, vr = rr - wobR;
+                if (Math.abs(vh) > 0.01 * b.scale && Math.abs(wobVH) > 0.01 * b.scale && Math.signum(vh) != Math.signum(wobVH)) c[1]++;
+                if (Math.abs(vp) > 0.3 && Math.abs(wobVP) > 0.3 && Math.signum(vp) != Math.signum(wobVP) || Math.abs(vr) > 0.3 && Math.abs(wobVR) > 0.3 && Math.signum(vr) != Math.signum(wobVR)) c[2]++;
+                if (Math.abs(vh) > 0.01 * b.scale) wobVH = vh;
+                if (Math.abs(vp) > 0.3) wobVP = vp;
+                if (Math.abs(vr) > 0.3) wobVR = vr;
+            }
+            wobH = hh; wobP = pp; wobR = rr;
+            { // the spine: a joint's bend (pitch and clearance; yaw and its clearance) turning back at more than half a degree a frame
+                int nc = f.state.chainPitch.length;
+                if (wobA == null || wobA.length != nc * 2) { wobA = new double[nc * 2][]; wobV = new double[nc * 2][]; }
+                for (int ch = 0; ch < nc; ch++) for (int ax = 0; ax < 2; ax++) {
+                    int m = f.state.chainPitch[ch].length, key = ch * 2 + ax;
+                    if (wobA[key] == null || wobA[key].length != m) { wobA[key] = new double[m]; wobV[key] = new double[m]; java.util.Arrays.fill(wobA[key], Double.NaN); }
+                    for (int j = 0; j < m; j++) {
+                        double a = Math.toDegrees(ax == 0 ? RigState.lerp(partial, f.state.prevChainPitch[ch][j], f.state.chainPitch[ch][j]) + RigState.lerp(partial, f.state.prevChainClear[ch][j], f.state.chainClear[ch][j])
+                                : RigState.lerp(partial, f.state.prevChainYaw[ch][j], f.state.chainYaw[ch][j]) + RigState.lerp(partial, f.state.prevChainClearYaw[ch][j], f.state.chainClearYaw[ch][j]));
+                        if (ax == 0 && System.getenv("WOBSPLIT") != null) { // which part flips: the lag (chainPitch) or the clearance
+                            double[] parts = {Math.toDegrees(RigState.lerp(partial, f.state.prevChainPitch[ch][j], f.state.chainPitch[ch][j])), Math.toDegrees(RigState.lerp(partial, f.state.prevChainClear[ch][j], f.state.chainClear[ch][j]))};
+                            if (wobSplit == null) wobSplit = new java.util.HashMap<>();
+                            for (int q = 0; q < 2; q++) {
+                                String kk = ch + ":" + j + ":" + q; double[] st = wobSplit.computeIfAbsent(kk, z -> new double[] {Double.NaN, 0});
+                                if (!Double.isNaN(st[0])) { double v = parts[q] - st[0]; if (Math.abs(v) > 0.5 && Math.abs(st[1]) > 0.5 && Math.signum(v) != Math.signum(st[1])) { c[8 + q]++; wobChain[ch][q]++; } if (Math.abs(v) > 0.5) st[1] = v; }
+                                st[0] = parts[q];
+                            }
+                        }
+                        if (!Double.isNaN(wobA[key][j])) {
+                            double v = a - wobA[key][j];
+                            if (Math.abs(v) > 0.5 && Math.abs(wobV[key][j]) > 0.5 && Math.signum(v) != Math.signum(wobV[key][j])) c[6 + ax]++;
+                            if (Math.abs(v) > 0.5) wobV[key][j] = v;
+                        }
+                        wobA[key][j] = a;
+                    }
+                }
+            }
+            if (wobStep == null || wobStep.length != n) { wobStep = new boolean[n]; wobFrom = new Vector3d[n]; wobPrevFrom = new Vector3d[n]; }
+            for (int i = 0; i < n; i++) {
+                boolean st = f.state.legs[i].stepping;
+                if (st && !wobStep[i]) {
+                    Vector3d at = new Vector3d(f.state.legs[i].foot);
+                    c[3]++;
+                    wobPrevFrom[i] = wobFrom[i];
+                    wobFrom[i] = at;
+                } else if (!st && wobStep[i] && wobFrom[i] != null) {
+                    double len = wobFrom[i].distance(f.state.legs[i].foot);
+                    if (len < 0.35 * b.scale) c[4]++;
+                    if (wobPrevFrom[i] != null && wobPrevFrom[i].distance(f.state.legs[i].foot) < 0.3 * b.scale && len > 0.3 * b.scale) c[5]++;
+                }
+                wobStep[i] = st;
+            }
         }
         { // feet: a planted foot further than half a block from any rock is holding air; a foot point inside a
             // solid block is sunk in it (the foot, and a point a quarter block up its shin)
