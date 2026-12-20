@@ -17,7 +17,8 @@ import javax.imageio.ImageIO;
  *
  * <pre>
  *   java ... Surface rig.json skin.png out_dir [scale]
- *   env: METRICS=1 (counts, no frames), HALF=1 (one frame a tick), FROM/UPTO (frame range), SEED
+ *   env: METRICS=1 (counts, no frames), HALF=1 (one frame a tick), FROM/UPTO (frame range), SEED,
+ *   NOISE=p (single-block stones and pits on a share p of the rock's faces)
  * </pre>
  */
 public class Surface {
@@ -60,6 +61,38 @@ public class Surface {
         // the cave roof: a slab over the floor from the cliff out to BROOF_FRONT, 4 thick, its underside at BROOF
         for (int x = 0; x < BX; x++) for (int z = BROOF_FRONT; z < BCLIFF + 2; z++) for (int y = BROOF; y < BROOF + 4; y++) set(x, y, z, 2);
         for (int x = 0; x < BX; x++) for (int z = BCLIFF; z < BZ; z++) for (int y = BROOF; y < BROOF + 4; y++) set(x, y, z, 2);
+        noise(Double.parseDouble(System.getenv().getOrDefault("NOISE", "0")), seed);
+    }
+
+    /**
+     * Single-block noise on every rock face, at the world's own block size whatever the course's scale (real terrain
+     * is rough a block at a time, not in the course's k-sided cubes): of the open cells against the rock, a share
+     * {@code p} gets a stone (a second on top, half the time), and a share {@code p/2} of the rock's face blocks is
+     * dug out as a pit.
+     */
+    static void noise(double p, long seed) {
+        if (p <= 0) return;
+        java.util.Random rnd = new java.util.Random(seed * 31 + 7);
+        byte[] was = Plains.W.clone();
+        int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int x = 1; x < NX - 1; x++) for (int y = 1; y < NY - 1; y++) for (int z = 1; z < NZ - 1; z++) {
+            boolean rock = was[Plains.idx(x, y, z)] != 0;
+            int open = -1;
+            for (int k = 0; k < 6 && open < 0; k++) {
+                boolean o = was[Plains.idx(x + d[k][0], y + d[k][1], z + d[k][2])] == 0;
+                if (rock == o) open = k;
+            }
+            if (open < 0) continue;
+            if (!rock && rnd.nextDouble() < p) { // a stone stuck on the rock, out from it
+                Plains.W[Plains.idx(x, y, z)] = 3;
+                int[] o = d[open]; // (from this open cell, which way the rock is; the second stone goes away from it)
+                int ax = x - o[0], ay = y - o[1], az = z - o[2];
+                if (rnd.nextBoolean() && ax > 0 && ay > 0 && az > 0 && ax < NX - 1 && ay < NY - 1 && az < NZ - 1
+                        && was[Plains.idx(ax, ay, az)] == 0) Plains.W[Plains.idx(ax, ay, az)] = 3;
+            } else if (rock && rnd.nextDouble() < p / 2) {
+                Plains.W[Plains.idx(x, y, z)] = 0; // a pit
+            }
+        }
     }
 
     static void set(int x, int y, int z, int t) {
@@ -146,7 +179,7 @@ public class Surface {
         Plains.bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee snaps %4d foot snaps %4d head in rock %4d tail in rock %4d%n", t, c[2],
                 Plains.snaps.getOrDefault(t, new int[2])[0], Plains.snaps.getOrDefault(t, new int[2])[1], Plains.clips.getOrDefault(t, new int[2])[0], Plains.clips.getOrDefault(t, new int[2])[1]));
         Plains.jerks.forEach((t, c) -> System.out.printf("%-40s head jerks %4d tail jerks %4d legs crossing %4d%n", t, c[0], c[1], Plains.crossings.getOrDefault(t, new int[1])[0]));
-        Plains.feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[2], Plains.trunk.getOrDefault(t, new int[1])[0]));
+        Plains.feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], Plains.trunk.getOrDefault(t, new int[1])[0]));
     }
 
     static final class RoutePlannerVoxels implements com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Voxels {

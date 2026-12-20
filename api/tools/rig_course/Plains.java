@@ -539,7 +539,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
-        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
         if (curve) { System.out.println("frames " + frame); return; }
         if (frame > UPTO && System.getenv("SIZES") == null) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
@@ -700,7 +700,7 @@ public class Plains {
         }
         { // feet: a planted foot further than half a block from any rock is holding air; a foot point inside a
             // solid block is sunk in it (the foot, and a point a quarter block up its shin)
-            int[] c = feet.computeIfAbsent(title, t -> new int[5]);
+            int[] c = feet.computeIfAbsent(title, t -> new int[7]);
             for (int i = 0; i < n; i++) {
                 if (f.state.legLost(i)) continue;
                 Vector3d q = foot[i];
@@ -714,6 +714,22 @@ public class Plains {
                 Vector3d q3 = new Vector3d(q).add(new Vector3d(up).mul(3)); // three quarters of a block up the shin
                 if (solid((int) Math.floor(q3.x), (int) Math.floor(q3.y), (int) Math.floor(q3.z))) { c[3]++; if (FEETLOG) { boolean fin = solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z)); boolean kin = solid((int) Math.floor(knee[i].x), (int) Math.floor(knee[i].y), (int) Math.floor(knee[i].z)); Vector3d target = f.state.legs[i].stepping ? null : null; System.out.printf("  sunk %s leg %d braced %b stepping %b footIn %b kneeIn %b foot %.2f %.2f %.2f knee %.2f %.2f %.2f%n", title.substring(0, Math.min(8, title.length())), i, f.state.legs[i].braced, f.state.legs[i].stepping, fin, kin, q.x, q.y, q.z, knee[i].x, knee[i].y, knee[i].z); } }
                 if (solid((int) Math.floor(q.x), (int) Math.floor(q.y + 0.05), (int) Math.floor(q.z))) c[4]++;
+                { // the leg through rock: any point along the thigh, or the shin above its last third of a block a scale
+                    Vector3f hp = f.pose.point(f.sk.legs[i].upper(), new Vector3f());
+                    Vector3d hw = w.transformPosition(new Vector3d(hp.x, hp.y, hp.z));
+                    double shin = knee[i].distance(q), keep = shin < 1e-6 ? 0 : Math.max(0, 1 - 0.35 * b.scale / shin);
+                    boolean thigh = false, shinIn = false;
+                    for (int k = 2; k <= 10 && !thigh; k++) { Vector3d p = new Vector3d(hw).lerp(knee[i], k / 10.0); thigh = solid((int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z)); }
+                    for (int k = 0; k <= 10 && !shinIn; k++) { Vector3d p = new Vector3d(knee[i]).lerp(q, keep * k / 10.0); shinIn = solid((int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z)); }
+                    boolean thru = thigh || shinIn;
+                    { // deep: a block's length or more of the leg inside rock (not a corner grazed)
+                        double lenAll = hw.distance(knee[i]) + shin * keep; int inside = 0, all = 0;
+                        for (int k = 1; k <= 20; k++) { Vector3d p = new Vector3d(hw).lerp(knee[i], 0.2 + 0.8 * k / 20.0); all++; if (solid((int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z))) inside++; }
+                        for (int k = 0; k <= 20; k++) { Vector3d p = new Vector3d(knee[i]).lerp(q, keep * k / 20.0); all++; if (solid((int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z))) inside++; }
+                        if (lenAll * inside / all >= 1.0) c[6]++;
+                    }
+                    if (thru) { c[5]++; if (System.getenv("THRULOG") != null) { boolean hipIn = solid((int) Math.floor(hw.x), (int) Math.floor(hw.y), (int) Math.floor(hw.z)); System.out.printf("  thru %s leg=%d step=%b thigh=%b shin=%b hipIn=%b pred=%d%n", title.substring(0, Math.min(8, title.length())).replace(' ', '_'), i, f.state.legs[i].stepping, thigh, shinIn, hipIn, f.state.blocked(i, q) > 0 ? 1 : 0); } }
+                }
                 c[2]++;
             }
         }

@@ -7,6 +7,8 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Big creatures' legs keep out of the rock: a step picks a hold the whole leg reaches without passing through a
+  block, a leg with nowhere clear to go stays put and braces, and a swing lifts over a stone in its way.
 - History log, world clock and time layers, block and entity recorders, paradox, ages, mob variants, conditions,
   providers and worlds.
 - Graphics quality presets: a screen on the first launch (Potato to Ultra, and Recommended from the computer's

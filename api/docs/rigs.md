@@ -308,3 +308,21 @@ lag, and every shipped rig file parses and walks without NaNs. They also run out
   - Still open: neighbouring legs brush in 31% of frames over boulders; the side chasm narrower than the body folds
     its legs (knee jumps 451 there); `Plains.java KKV=1`, `SIDELOG=1`, `BRLOG=<shot>` and `CROSSLOG=1` print the
     detail.
+- Clear footholds (2026-12-20, nor: "make the feet better at finding what blocks to go on, and create fallbacks that
+  are realistic, there's no reason why a foot couldn't stay behind bracing"; and test on single-block noise, as real
+  terrain has). `RigState.blocked(leg, foot)` solves the leg as it will be drawn (the body lifted, pitched, rolled and
+  bent along its chain) and counts the points along the thigh and shin, about every half block, that are inside the
+  rock: a few dozen block lookups, asked only when a step is planned and once a tick for each planted leg.
+  - A step whose hold would put the leg through rock tries holds round it (`HOLD_RINGS`, `HOLD_SPOTS`) on the same
+    face, never across under the body or within `HOLD_APART` of another foot, and takes the clear one with most room.
+    The moved hold is found on the rock again each tick as its target moves, so it isn't left in the air.
+  - No clear hold in reach: the foot stays where it is if that is clear and in reach, bracing the body, and looks
+    again in `HOLD_RETRY` ticks; else it steps to the hold that goes least through the rock. A step that can't wait
+    (its hold gone, or far behind) never stays.
+  - A planted leg the body has carried into the rock steps to a clear hold.
+  - A swing whose leg would pass through a stone lifts higher (`SWING_LIFTS`, checked at `SWING_CHECKS`), and takes
+    longer for it (`SWING_SLOW`): in the same time the higher swing whipped the knee.
+  - Measured (`Surface.java`, all four sizes, clean and with `NOISE=0.15`; `Roam.java`): legs through rock
+    (`leg through rock`: any point of the leg in a block) fell 35 to 45% on the rough course at every size, with knee
+    snaps about as before; on random trips 20 to 40% by phase. Still open: most of what is left is mid-swing; legs
+    cross about 15% more often, and levelling out on random trips snaps knees more (2% to 8% of frames).
