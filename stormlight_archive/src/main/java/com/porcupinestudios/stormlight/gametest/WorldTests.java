@@ -102,12 +102,15 @@ public final class WorldTests {
         helper.assertTrue(WorldWrap.wrapShift(map.seamX() - 5, map.seamX(), c) == c, "crossing west is not moved east");
         helper.assertTrue(WorldWrap.wrapShift(map.seamX() + c + 5, map.seamX(), c) == -c, "crossing east is not moved west");
         helper.assertTrue(WorldWrap.wrapShift(0, map.seamX(), c) == 0, "the middle of the world is moved");
+        // checked here rather than as tests of their own: more tests shift the test grid, and ShelterTests' plots
+        // then land in the lee of other tests' leftover builds (the server never clears earlier batches)
+        rosharsPolesHoldPlayersBack(helper);
+        shadesmarIsFlatWithExpansesPastItsEdges(helper);
         helper.succeed();
     }
 
     /** Roshar's poles can't be crossed (Aaron 2026-12-19): a player past either barrier is held at it. */
-    @GameTest(template = "empty")
-    public static void rosharsPolesHoldPlayersBack(GameTestHelper helper) {
+    private static void rosharsPolesHoldPlayersBack(GameTestHelper helper) {
         RosharMap map = RosharMap.get();
         double north = map.northLimitZ();
         double south = map.southLimitZ();
@@ -116,15 +119,13 @@ public final class WorldTests {
         helper.assertTrue(WorldWrap.poleHold(0, north, south) == 0, "the middle of the world is held");
         helper.assertTrue(WorldWrap.poleHold(north - 40, north, south) > north, "a player north of the pole is not held");
         helper.assertTrue(WorldWrap.poleHold(south + 40, north, south) < south, "a player south of the pole is not held");
-        helper.succeed();
     }
 
     /**
      * Shadesmar is flat (Aaron 2026-12-19): it doesn't repeat; past its edges the Expanses' band carries the edge's land
      * on without beads, then the dark plain between worlds goes on; nothing there crosses to Roshar.
      */
-    @GameTest(template = "empty")
-    public static void shadesmarIsFlatWithExpansesPastItsEdges(GameTestHelper helper) {
+    private static void shadesmarIsFlatWithExpansesPastItsEdges(GameTestHelper helper) {
         ShadesmarMap sm = ShadesmarMap.get();
         int span = sm.span();
         double west = sm.westEdgeX();
@@ -158,7 +159,6 @@ public final class WorldTests {
                 helper.assertTrue(!sm.entries().get(sm.biomeIndexAt(x, z)).beads(), "beads past Shadesmar's edge at " + x + ", " + z);
             }
         }
-        helper.succeed();
     }
 
     @GameTest(template = "empty")

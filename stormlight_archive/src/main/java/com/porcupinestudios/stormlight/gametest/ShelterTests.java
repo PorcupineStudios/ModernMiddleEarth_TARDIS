@@ -108,9 +108,6 @@ public final class ShelterTests {
     @GameTest(template = "empty", skyAccess = true, batch = "shelter_cellar")
     public static void aCellarIsSafe(GameTestHelper helper) {
         int g = ground(helper);
-        // Where the mound's top will be, before it is built. The test server never clears earlier batches' plots, so a
-        // tall one to the east can shade this spot whatever is built here; the mound must not shelter its own top.
-        double open = exposure(helper, standAt(helper, at(g, 7, 4, 7)));
         // A mound of stone 4 high over x 3-12, z 3-12, with a pocket hollowed at y 2-3 under its middle.
         for (int x = 3; x <= 12; x++) {
             for (int z = 3; z <= 12; z++) {
@@ -124,9 +121,7 @@ public final class ShelterTests {
         Player cellar = standAt(helper, at(g, 7, 0, 7));
         helper.assertTrue(exposure(helper, cellar) == 0, "the cellar isn't safe: " + exposure(helper, cellar));
         Player roof = standAt(helper, at(g, 7, 4, 7));
-        helper.assertTrue(open > 0.2, "the plot is in a neighbour's lee: " + open);
-        helper.assertTrue(exposure(helper, roof) > open - 0.01, "the mound's top is sheltered: " + exposure(helper, roof)
-                + " (open ground there " + open + ")");
+        helper.assertTrue(exposure(helper, roof) > 0.99, "the mound's top is sheltered: " + exposure(helper, roof));
         helper.succeed();
     }
 
