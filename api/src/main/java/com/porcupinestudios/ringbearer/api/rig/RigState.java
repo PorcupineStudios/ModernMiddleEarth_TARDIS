@@ -1851,6 +1851,8 @@ public final class RigState {
     private static final float PUSH_STEP = 0.08f;
     /** The most a push changes a tick (radians). */
     private static final float PUSH_RATE = 0.15f;
+    /** The same for a segment that legs hang from: slow, so its hips never jump and snap the knees. */
+    private static final float LEG_PUSH_RATE = 0.04f;
 
     /**
      * The last word on the rock: every segment of every chain that keeps clear (a spine, a neck, the arms) is a solid
@@ -1905,12 +1907,9 @@ public final class RigState {
                 float bp = ch.droop() * walk + chainPitch[c][i] + chainClear[c][i];
                 float by = chainYaw[c][i] + chainClearYaw[c][i];
                 double r = segR[c][i] * body.scale;
-                if (carriesLegs(c, i)) {
-                    // a segment that legs hang from (the chasmfiend's midbody and hindbody) is held up by them: its
-                    // height is the legs' to keep; turned here, its hips jumped and their knees snapped
-                    pts = bent(bent(pts, i, bp), i, by, true);
-                    continue;
-                }
+                // a segment that legs hang from (the chasmfiend's forebody, midbody, hindbody) turns slowly: turned at
+                // the full rate its hips jumped and their knees snapped
+                float rate = carriesLegs(c, i) ? LEG_PUSH_RATE : PUSH_RATE;
                 // eases off where it can
                 float p0 = push[c][i] * (1 - PUSH_EASE);
                 float y0 = pushYaw[c][i] * (1 - PUSH_EASE);
@@ -1941,8 +1940,8 @@ public final class RigState {
                 }
                 // at most PUSH_RATE a tick either way: a push that jumped to each tick's answer flicked the joint (and
                 // the legs riding it) over single blocks; a little clipping for a tick or two is the lesser evil
-                bestP = push[c][i] + clamp(bestP - push[c][i], PUSH_RATE);
-                bestY = pushYaw[c][i] + clamp(bestY - pushYaw[c][i], PUSH_RATE);
+                bestP = push[c][i] + clamp(bestP - push[c][i], rate);
+                bestY = pushYaw[c][i] + clamp(bestY - pushYaw[c][i], rate);
                 push[c][i] = bestP;
                 pushYaw[c][i] = bestY;
                 chainClear[c][i] += bestP;
