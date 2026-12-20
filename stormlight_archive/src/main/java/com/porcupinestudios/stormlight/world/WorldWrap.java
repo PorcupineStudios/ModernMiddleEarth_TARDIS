@@ -2,7 +2,6 @@ package com.porcupinestudios.stormlight.world;
 
 import com.porcupinestudios.stormlight.SAConfig;
 import java.util.Set;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -15,9 +14,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * circumference back onto the first copy, onto ground generated exactly the same. What players build near the seam is
  * not copied: it lies in open sea far from Roshar (map x 0 is 180 degrees from Kholinar).
  *
- * <p>North and south it does not loop: the poles are impassable (Aaron 2026-12-19). A player who reaches
- * {@link RosharMap#northLimitZ()} or {@link RosharMap#southLimitZ()} is held there, with a line on the action bar. What
- * the barrier looks like is still open (the Shadesmar design notes).
+ * <p>Over a pole it works as a globe does (Aaron 2026-12-20, in place of a barrier): a player who passes
+ * {@link RosharMap#northPoleZ()} or {@link RosharMap#southPoleZ()} comes out on the far side of the pole, half a
+ * circumference round, as far back from the pole as they went past it, turned round (so heading away from the pole).
+ * The two sides of the pole line are the same ice (the map's edge row is one point on a globe).
  *
  * <p>Shadesmar has no edges to handle here: it is flat and doesn't wrap, and its edges open onto the Expanses
  * ({@link ShadesmarMap}).
@@ -35,20 +35,22 @@ public final class WorldWrap {
             return;
         }
         RosharMap map = RosharMap.get();
-        double shift = SAConfig.WRAP_WORLD.get() ? wrapShift(player.getX(), map.seamX(), map.circumference()) : 0;
-        double z = player.getZ();
-        double held = poleHold(z, map.northLimitZ(), map.southLimitZ());
-        if (shift == 0 && held == z) {
+        Entity root = player.getRootVehicle();
+        double[] over = overPole(root.getX(), root.getZ(), map.northPoleZ(), map.southPoleZ(), map.circumference());
+        if (over != null) {
+            // round the pole: half a world on, facing back the way you came
+            float yaw = root.getYRot() + 180;
+            Vec3 v = root.getDeltaMovement();
+            root.teleportTo(level, over[0], root.getY(), over[1], Set.of(), yaw, root.getXRot());
+            root.setDeltaMovement(-v.x, v.y, -v.z);
+            if (root != player) {
+                player.setYRot(player.getYRot() + 180);
+            }
             return;
         }
-        Entity root = player.getRootVehicle();
-        double dz = held - z;
-        root.teleportTo(level, root.getX() + shift, root.getY(), root.getZ() + dz, Set.of(), root.getYRot(), root.getXRot());
-        if (dz != 0) {
-            Vec3 v = root.getDeltaMovement();
-            root.setDeltaMovement(v.x, v.y, 0);
-            player.displayClientMessage(Component.translatableWithFallback("message.stormlight_archive.pole_barrier",
-                    "The ice goes on past any end, and the cold drives you back."), true);
+        double shift = SAConfig.WRAP_WORLD.get() ? wrapShift(root.getX(), map.seamX(), map.circumference()) : 0;
+        if (shift != 0) {
+            root.teleportTo(level, root.getX() + shift, root.getY(), root.getZ(), Set.of(), root.getYRot(), root.getXRot());
         }
     }
 
@@ -63,14 +65,17 @@ public final class WorldWrap {
         return 0;
     }
 
-    /** A z held between the pole barriers: unchanged between them, else the barrier it passed (a little inside). */
-    public static double poleHold(double z, double north, double south) {
+    /**
+     * Where a position past a pole comes out: half a circumference round, mirrored back over the pole line ({x, z}), or
+     * null between the poles. The x isn't wrapped here; the seam's own move does that on a later tick.
+     */
+    public static double[] overPole(double x, double z, double north, double south, int circumference) {
         if (z < north) {
-            return north + 0.5;
+            return new double[] {x + circumference / 2.0, 2 * north - z};
         }
         if (z > south) {
-            return south - 0.5;
+            return new double[] {x + circumference / 2.0, 2 * south - z};
         }
-        return z;
+        return null;
     }
 }

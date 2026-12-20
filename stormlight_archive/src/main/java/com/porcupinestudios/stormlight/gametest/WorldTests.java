@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * Phase 1's done-when (docs/plans/stormlight-archive.md): the map loads and every biome in it is registered; Kholinar
  * is at world 0, 0 in Alethkar; Roshar repeats exactly once round east to west, players crossing the seam are moved
- * round, and its poles hold players back; Shadesmar is flat (no repeat), with the Expanses and the plain between worlds
+ * round, and walking over a pole brings you out on its far side; Shadesmar is flat (no repeat), with the Expanses and the plain between worlds
  * past its edges; heights and positions cross between the realms and back; Shadesmar shrinks the empty lands more than
  * the settled ones; both dimensions' terrain generates from the maps; the Shattered Plains are deep chasms between
  * plateaus of every kind, with the Stormseat at Narak; crem layers stack, rockbuds need rock.
@@ -104,21 +104,35 @@ public final class WorldTests {
         helper.assertTrue(WorldWrap.wrapShift(0, map.seamX(), c) == 0, "the middle of the world is moved");
         // checked here rather than as tests of their own: more tests shift the test grid, and ShelterTests' plots
         // then land in the lee of other tests' leftover builds (the server never clears earlier batches)
-        rosharsPolesHoldPlayersBack(helper);
+        rosharsPolesCanBeWalkedOver(helper);
         shadesmarIsFlatWithExpansesPastItsEdges(helper);
         helper.succeed();
     }
 
-    /** Roshar's poles can't be crossed (Aaron 2026-12-19): a player past either barrier is held at it. */
-    private static void rosharsPolesHoldPlayersBack(GameTestHelper helper) {
+    /** Over a pole, as on a globe: half a world round, as far back from the pole as you went past it. */
+    private static void rosharsPolesCanBeWalkedOver(GameTestHelper helper) {
         RosharMap map = RosharMap.get();
-        double north = map.northLimitZ();
-        double south = map.southLimitZ();
-        helper.assertTrue(north < 0 && south > 0 && south - north > map.height() * map.blocksPerPixel() * 0.9,
-                "the pole barriers are not near the map's edges: " + north + " / " + south);
-        helper.assertTrue(WorldWrap.poleHold(0, north, south) == 0, "the middle of the world is held");
-        helper.assertTrue(WorldWrap.poleHold(north - 40, north, south) > north, "a player north of the pole is not held");
-        helper.assertTrue(WorldWrap.poleHold(south + 40, north, south) < south, "a player south of the pole is not held");
+        double north = map.northPoleZ();
+        double south = map.southPoleZ();
+        int c = map.circumference();
+        helper.assertTrue(north < 0 && south > 0 && south - north > map.height() * map.blocksPerPixel() * 0.98,
+                "the poles are not at the map's edges: " + north + " / " + south);
+        helper.assertTrue(WorldWrap.overPole(100, 0, north, south, c) == null, "the middle of the world is sent over a pole");
+        double[] n = WorldWrap.overPole(100, north - 40, north, south, c);
+        helper.assertTrue(n != null && Math.abs(n[1] - (north + 40)) < 1e-6 && Math.abs(n[0] - (100 + c / 2.0)) < 1e-6,
+                "40 blocks past the north pole doesn't come out 40 back, half a world round: " + java.util.Arrays.toString(n));
+        double[] s = WorldWrap.overPole(100, south + 40, north, south, c);
+        helper.assertTrue(s != null && Math.abs(s[1] - (south - 40)) < 1e-6, "the south pole doesn't send you back over it");
+        // the ground on either side of the pole line is the same place: same biome at the pole's two meeting columns
+        int z = (int) Math.ceil(north) + 1;
+        int same = 0;
+        for (int i = 0; i < 50; i++) {
+            int x = (int) (map.seamX() + (long) i * 4057 % c);
+            if (map.biomeIndexAt(x, z) == map.biomeIndexAt(x + c / 2, z)) {
+                same++;
+            }
+        }
+        helper.assertTrue(same >= 40, "the two sides of the north pole differ (" + same + " of 50 alike)");
     }
 
     /**

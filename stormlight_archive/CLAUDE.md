@@ -14,7 +14,7 @@ there). Never add a texture without its licence and author.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (Roshar's seam and pole barriers), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (Roshar's seam and walking over the poles), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
@@ -31,11 +31,12 @@ there). Never add a texture without its licence and author.
 - **The map.** `data/stormlight_archive/map/roshar_map.json` holds the numbers: 64 blocks per map pixel, the origin
   (Kholinar is world 0, 0), sea level 63, the hills' noise and each biome's relief. One biome per map pixel; ground
   height from `roshar_height.png` (16-bit, `(y + 64) * 64`, half the biome map's size, bilinear).
-- **Roshar loops east to west only.** Map x wraps, and the hills' noise is read on a cylinder (`PeriodicNoise`), so
+- **Roshar is a globe.** Map x wraps, and the hills' noise is read on a cylinder (`PeriodicNoise`), so
   terrain repeats exactly every circumference (262,144 blocks). `WorldWrap` moves a player who crosses the seam one
-  circumference back; the seam is in open sea opposite Kholinar. Builds near the seam are not copied. The poles are
-  impassable (Aaron 2026-12-19): `WorldWrap` holds players at `RosharMap.northLimitZ`/`southLimitZ`
-  (`poles.barrier_margin_pixels` inside the map's edges); what the barrier looks like is still open.
+  circumference back; the seam is in open sea opposite Kholinar. Builds near the seam are not copied. Over a pole
+  (Aaron 2026-12-20, instead of a barrier): past `RosharMap.northPoleZ`/`southPoleZ` (`poles.flip_margin_pixels`
+  inside the map's edges) `WorldWrap` brings you out on the far side of the pole, half a circumference round, turned
+  round. A cube-sphere world was raised as the alternative and is not built.
 - **Ground is stone, not soil.** Surface rules pick the floor per biome from two noises: stonegrass and crem shares
   (the field guide's targets, in `export_mod_data.py` `GROUND`), the biome's rock otherwise. Grass block and dirt
   only in Shinovar.
@@ -142,4 +143,4 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
-more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, the pole barrier's look, other worlds on the plain between worlds, spren, Surgebinding.
+more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.

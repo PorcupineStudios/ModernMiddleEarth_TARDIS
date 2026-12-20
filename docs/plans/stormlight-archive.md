@@ -12,9 +12,10 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 - **The world loops.** A globe players can walk and sail round. Equidistant cylindrical map with its standard
   parallel at 28.8 S (the atlas's centre), so blocks are square at Roshar's latitudes. Terrain repeats every
   circumference; players crossing the seam are moved round (`WorldWrap`). Seam in open sea opposite Kholinar.
-- **Poles.** Pack ice, then a walkable ice sheet, then a barrier: the poles are impassable (Aaron 2026-12-19; this
-  replaces the pole crossing once planned for phase 6). Roshar wraps east to west only. Built: `WorldWrap` holds players
-  `poles.barrier_margin_pixels` (8) inside the map's edges. Open: what the barrier looks like.
+- **Poles.** Pack ice, then a walkable ice sheet. Over a pole, as on a real globe, you come out on the far side at
+  x + W/2, heading away from the pole (Aaron 2026-12-20 chose this over a barrier, decided the day before). Built:
+  `WorldWrap`, at `poles.flip_margin_pixels` (0.5) inside the map's edges. A cube-sphere world was raised as the other
+  way and is not built.
 - **Shadesmar is flat** (Aaron 2026-12-19; Sanderson: the Cognitive Realm is flat but distorted, you can walk from
   planet to planet). It doesn't wrap: one patch cut at its map x 0, in Roshar's far ocean. Past its four edges the
   Expanses (a band of the edge's land, no beads), then the dark obsidian plain between worlds, forever; Braize, Ashyn
@@ -48,12 +49,12 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 ## Phases
 | Phase | What | Done when | Status |
 |---|---|---|---|
-| 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves (Roshar), pole barriers, Shadesmar flat with the plain between worlds past its edges, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
+| 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves (Roshar), walking over the poles, Shadesmar flat with the plain between worlds past its edges, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
 | 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; navigable rivers (built 2026-12-10: see Rivers below). (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates; rivers are still deep water at their reaches' levels (GameTest `riversAreStillDeepWater`) | Rivers built; rest planned |
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Slice 1 built 2026-12-10 (on the API's weather model, moved there from the LOTR port; GameTests `HighstormTests`; the wall as seen reworked 2026-12-10 after Aaron found it blurry: towering hard-edged cloud, blue lightning, works under shader packs and Distant Horizons); the Weeping and crem from storms to come; how it all should play: `docs/plans/highstorm-gameplay.md` |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
 | 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
-| 6 | Spren and Surgebinding (pole crossing dropped 2026-12-19: the poles are impassable); links to the TARDIS through the API's providers | | Later |
+| 6 | Spren and Surgebinding (pole crossing built early, 2026-12-20); links to the TARDIS through the API's providers | | Later |
 
 ## Field guide
 Biomes by country with block palettes and wildlife, and the ground-mix chart:

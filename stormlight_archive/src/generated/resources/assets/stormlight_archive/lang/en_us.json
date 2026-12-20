@@ -241,7 +241,6 @@
   "key.stormlight_archive.map_teleport": "Map: teleport to the cursor",
   "message.stormlight_archive.axehound.guard": "Your axehound guards this place",
   "message.stormlight_archive.axehound.unguard": "Your axehound stops guarding",
-  "message.stormlight_archive.pole_barrier": "The ice goes on past any end, and the cold drives you back.",
   "screen.stormlight_archive.map.coords": "x: %s, z: %s",
   "screen.stormlight_archive.map.elsewhere": "You are not on Roshar",
   "screen.stormlight_archive.map.roshar": "Roshar",

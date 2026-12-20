@@ -371,8 +371,8 @@
     }
   },
   "poles": {
-    "_comment": "Roshar's poles are impassable (world/WorldWrap): players are held this many map pixels inside the map's north and south edges.",
-    "barrier_margin_pixels": 8
+    "_comment": "Over a pole, as on a globe (world/WorldWrap): past this many map pixels inside the map's north or south edge you come out on the far side of the pole, half a world round.",
+    "flip_margin_pixels": 0.5
   },
   "shadesmar": {
     "biomes": "shadesmar_biomes.png",
