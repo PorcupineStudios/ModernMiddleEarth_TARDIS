@@ -598,6 +598,7 @@ public final class RigState {
             keepClear(body, ground);
             chains(body);
             follow(body);
+            collide(body, ground);
             return;
         }
 
@@ -661,6 +662,7 @@ public final class RigState {
         keepClear(body, ground);
         chains(body);
         follow(body);
+        collide(body, ground);
     }
 
     /** Lost legs' stumps ease to their tucked spot and never step. */
@@ -1415,6 +1417,14 @@ public final class RigState {
      * way; the chain eases toward it. The pose is the body's tilted frame at rest (the chain's wobble ignored).
      */
     private void keepClear(Body body, Ground ground) {
+        if (push != null) { // last tick's push out of the rock comes off: this works on the bends it chose itself
+            for (int c = 0; c < push.length; c++) {
+                for (int i = 0; i < push[c].length; i++) {
+                    chainClear[c][i] -= push[c][i];
+                    chainClearYaw[c][i] -= pushYaw[c][i];
+                }
+            }
+        }
         if (chainAim.length != chainClear.length) {
             chainAim = new float[chainClear.length][];
             chainAimYaw = new float[chainClear.length][];
@@ -1828,6 +1838,144 @@ public final class RigState {
             }
         }
         return sum;
+    }
+
+    /** Per chain joint: how far it is turned, on top of its own bends, to keep its segment out of the rock. */
+    private float[][] push;
+    private float[][] pushYaw;
+    /** Per chain joint: its segment's radius (rig blocks), from the hitbox on its bone, or the chain's clear. */
+    private float[][] segR;
+    /** How far a push eases off a tick (a share), where its segment stays out of the rock without it. */
+    private static final float PUSH_EASE = 0.12f;
+    /** The steps tried, out from the joint's bend, for the smallest turn that takes its segment out of the rock. */
+    private static final float PUSH_STEP = 0.08f;
+    /** The most a push changes a tick (radians). */
+    private static final float PUSH_RATE = 0.15f;
+
+    /**
+     * The last word on the rock: every segment of every chain that keeps clear (a spine, a neck, the arms) is a solid
+     * body as big as the hitbox on its bone, and none goes into a block. Joint by joint from the body out, as posed,
+     * a segment whose end or middle is in the rock (its centre, or its radius out along the body's up and side) turns
+     * the least it must, up or down, aside, or both, within the chain's bend limit; the turn stays while it is needed
+     * and eases off once it is not. The bends found before (clearance, flexing, wrapping) are answers about rock under
+     * and ahead; this is the hard rule that nothing passes through it, so the hitboxes that follow the bones (struck,
+     * striking, and others standing on them) are never in the rock either.
+     */
+    private void collide(Body body, Ground ground) {
+        int nc = skeleton.chains.length;
+        if (push == null) {
+            push = new float[nc][];
+            pushYaw = new float[nc][];
+            segR = new float[nc][];
+            for (int c = 0; c < nc; c++) {
+                int n = skeleton.chains[c].bones().length;
+                push[c] = new float[n];
+                pushYaw[c] = new float[n];
+                segR[c] = new float[n];
+                for (int i = 0; i < n; i++) {
+                    float r = skeleton.chains[c].clear();
+                    for (RigSkeleton.Part p : skeleton.parts) {
+                        if (p.bone() == skeleton.chains[c].bones()[i]) {
+                            r = Math.max(r, 0.5f * Math.min(p.width(), p.height()));
+                        }
+                    }
+                    segR[c][i] = r;
+                }
+            }
+        }
+        if (body.hide > 0 || body.sit > 0) {
+            for (int c = 0; c < nc; c++) {
+                java.util.Arrays.fill(push[c], 0);
+                java.util.Arrays.fill(pushYaw[c], 0);
+            }
+            return;
+        }
+        Matrix4d frame = bodyFrame(body);
+        for (int c = 0; c < nc; c++) {
+            RigSkeleton.Chain ch = skeleton.chains[c];
+            if (ch.clear() <= 0) {
+                continue;
+            }
+            int n = ch.bones().length;
+            Vector3d[] pts = new Vector3d[n + 1];
+            for (int i = 0; i <= n; i++) {
+                pts[i] = new Vector3d(ch.points()[i]);
+            }
+            for (int i = 0; i < n; i++) {
+                float bp = ch.droop() * walk + chainPitch[c][i] + chainClear[c][i];
+                float by = chainYaw[c][i] + chainClearYaw[c][i];
+                double r = segR[c][i] * body.scale;
+                if (carriesLegs(c, i)) {
+                    // a segment that legs hang from (the chasmfiend's midbody and hindbody) is held up by them: its
+                    // height is the legs' to keep; turned here, its hips jumped and their knees snapped
+                    pts = bent(bent(pts, i, bp), i, by, true);
+                    continue;
+                }
+                // eases off where it can
+                float p0 = push[c][i] * (1 - PUSH_EASE);
+                float y0 = pushYaw[c][i] * (1 - PUSH_EASE);
+                if (inRock(frame, bent(bent(pts, i, bp + p0), i, by + y0, true), i, ground, r)) {
+                    p0 = push[c][i];
+                    y0 = pushYaw[c][i];
+                }
+                float bestP = p0;
+                float bestY = y0;
+                if (inRock(frame, bent(bent(pts, i, bp + p0), i, by + y0, true), i, ground, r)) {
+                    float most = CLEAR_MOST - Math.abs(chainClear[c][i]);
+                    float up = push[c][i] != 0 ? Math.signum(push[c][i]) : chainClear[c][i] != 0 ? Math.signum(chainClear[c][i]) : -1;
+                    float side = pushYaw[c][i] < 0 ? -1 : 1;
+                    boolean found = false;
+                    for (float a = PUSH_STEP; a <= Math.max(PUSH_STEP, most) + 1e-4f && !found; a += PUSH_STEP) {
+                        float d = a * 0.7071f;
+                        float[][] tries = {{up * a, 0}, {-up * a, 0}, {0, side * a}, {0, -side * a},
+                                {up * d, side * d}, {up * d, -side * d}, {-up * d, side * d}, {-up * d, -side * d}};
+                        for (float[] t : tries) {
+                            if (!inRock(frame, bent(bent(pts, i, bp + p0 + t[0]), i, by + y0 + t[1], true), i, ground, r)) {
+                                bestP = p0 + t[0];
+                                bestY = y0 + t[1];
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                // at most PUSH_RATE a tick either way: a push that jumped to each tick's answer flicked the joint (and
+                // the legs riding it) over single blocks; a little clipping for a tick or two is the lesser evil
+                bestP = push[c][i] + clamp(bestP - push[c][i], PUSH_RATE);
+                bestY = pushYaw[c][i] + clamp(bestY - pushYaw[c][i], PUSH_RATE);
+                push[c][i] = bestP;
+                pushYaw[c][i] = bestY;
+                chainClear[c][i] += bestP;
+                chainClearYaw[c][i] += bestY;
+                pts = bent(bent(pts, i, bp + bestP), i, by + bestY, true);
+            }
+        }
+    }
+
+    private boolean carriesLegs(int c, int i) {
+        for (int l = 0; l < skeleton.legs.length; l++) {
+            bend(l); // (fills legChain)
+            int[] ck = legChain[l];
+            if (ck != null && ck[0] == c && ck[1] >= i) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether segment {@code i} (its end, its middle) is in the rock, within its radius along the body's up and side. */
+    private static boolean inRock(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
+        Vector3d up = frame.transformDirection(new Vector3d(0, 1, 0)).normalize(r);
+        Vector3d side = frame.transformDirection(new Vector3d(1, 0, 0)).normalize(r);
+        for (Vector3d p : new Vector3d[] {pts[i + 1], new Vector3d(pts[i]).add(pts[i + 1]).mul(0.5)}) {
+            Vector3d w = frame.transformPosition(new Vector3d(p));
+            if (ground.solid(w.x, w.y, w.z) || ground.solid(w.x - up.x, w.y - up.y, w.z - up.z)
+                    || ground.solid(w.x + up.x, w.y + up.y, w.z + up.z) || ground.solid(w.x + side.x, w.y + side.y, w.z + side.z)
+                    || ground.solid(w.x - side.x, w.y - side.y, w.z - side.z)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Per following chain: its joints and tip where they lay last tick, world blocks (null until placed). */
