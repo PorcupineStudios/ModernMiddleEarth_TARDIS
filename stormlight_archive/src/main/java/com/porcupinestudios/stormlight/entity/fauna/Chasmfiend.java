@@ -118,6 +118,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private Vec3 crawlAlong = Vec3.ZERO;
     private int crawlTicks;
     private int crawlCooldown;
+    /** Where it was at the last crawl check, and how many checks in a row it has hardly moved: a short path whose end
+     * it can't get to (beyond the blockage) still counts as walked once it is stuck in front of it. */
+    private Vec3 crawlCheckAt;
+    private int crawlStuck;
     /**
      * The crawl's body on the rock: it follows the wall's bumps, ledges and steps, onto a ceiling or round an edge,
      * whichever way up; null when not crawling. Whether it has reached the wall yet, and is coming off it.
@@ -1529,8 +1533,12 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         Vec3 g = Vec3.atBottomCenterOf(goal).subtract(position()).multiply(1, 0, 1);
         double far = g.length();
         var end = path.getEndNode();
+        crawlStuck = crawlCheckAt != null && position().distanceToSqr(crawlCheckAt) < sq(T.num("crawl_stuck_move", 0.5))
+                ? crawlStuck + 1 : 0;
+        crawlCheckAt = position();
         boolean walkedIt = path.isDone() || end == null
-                || position().distanceToSqr(Vec3.atBottomCenterOf(end.asBlockPos())) < sq(getBbWidth() + 2);
+                || position().distanceToSqr(Vec3.atBottomCenterOf(end.asBlockPos())) < sq(getBbWidth() + 2)
+                || crawlStuck >= T.num("crawl_stuck_checks", 2);
         if (far < T.num("crawl_min_distance", 6) || !walkedIt) {
             return;
         }
