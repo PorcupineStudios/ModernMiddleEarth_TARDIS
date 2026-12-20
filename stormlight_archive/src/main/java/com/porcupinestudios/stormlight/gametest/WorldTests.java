@@ -131,7 +131,7 @@ public final class WorldTests {
         int differ = 0;
         for (int i = 0; i < 400; i++) {
             int x = (int) (west + (long) i * 331 % span);
-            int z = (i * 613 % 2000 - 1000) * 16;
+            int z = (int) sm.blockZ(sm.height() * (0.05 + 0.9 * ((i * 0.618) % 1)));
             helper.assertTrue(sm.onPatch(x, z), "a column on the patch is off it: " + x + ", " + z);
             helper.assertTrue(!sm.onPatch(x + span, z) && !sm.onPatch(x - span, z), "Shadesmar repeats east or west");
             if (sm.biomeIndexAt(x, z) != sm.biomeIndexAt(x + span, z)) {
