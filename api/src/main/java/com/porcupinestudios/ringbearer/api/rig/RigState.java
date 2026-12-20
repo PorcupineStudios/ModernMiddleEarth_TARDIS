@@ -1523,7 +1523,7 @@ public final class RigState {
      * How deep the joint after {@code i} (the tip after the last) and the segment's middle are in the rock or within
      * {@code r} over it: blocks under the surface, at most 3r each, so inside a wall reads the same however it bends.
      */
-    private static double depth(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
+    private double depth(Matrix4d frame, Vector3d[] pts, int i, Ground ground, double r) {
         Vector3d mid = new Vector3d(pts[i]).add(pts[i + 1]).mul(0.5);
         // the last segment a half again past its tip: what hangs off the tip bone (a jaw's blades) reaches on past it
         Vector3d past = i + 2 == pts.length ? new Vector3d(pts[i + 1]).mul(1.5).sub(new Vector3d(pts[i]).mul(0.5)) : mid;
@@ -1540,8 +1540,8 @@ public final class RigState {
             double top = ground.height(w.x, w.z, w.y + 2 * r, w.y - r);
             if (!Double.isNaN(top)) {
                 sum += Math.min(3 * r, top - (w.y - r));
-            } else if (ground.solid(w.x, w.y, w.z) || ground.solid(w.x + down.x, w.y + down.y, w.z + down.z)) {
-                // in a wall (the column is rock right through, so it has no top here) or within r of it toward the
+            } else if (climbing && (ground.solid(w.x, w.y, w.z) || ground.solid(w.x + down.x, w.y + down.y, w.z + down.z))) {
+                // on a wall (climbing): in the wall (the column is rock right through, so it has no top here) or within r of it toward the
                 // belly: on a wall the tail lay in the rock, unseen by the column test (random climbs: tail in the
                 // rock a fifth of the way up)
                 sum += r;
