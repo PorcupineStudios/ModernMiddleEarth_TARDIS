@@ -370,6 +370,10 @@
       "bump": 5
     }
   },
+  "poles": {
+    "_comment": "Roshar's poles are impassable (world/WorldWrap): players are held this many map pixels inside the map's north and south edges.",
+    "barrier_margin_pixels": 8
+  },
   "shadesmar": {
     "biomes": "shadesmar_biomes.png",
     "warp": "shadesmar_warp.bin",
@@ -502,6 +506,12 @@
         "biome": "stormlight_archive:shadesmar/obsidian_wastes",
         "beads": false
       }
-    ]
+    ],
+    "beyond": {
+      "_comment": "Shadesmar doesn't wrap: band_pixels past its edges the edge's land carries on (beads become shore_biome), then biome goes on forever.",
+      "band_pixels": 8,
+      "shore_biome": "stormlight_archive:shadesmar/obsidian_shore",
+      "biome": "stormlight_archive:shadesmar/between_worlds"
+    }
   }
 }

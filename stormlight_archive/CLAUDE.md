@@ -14,7 +14,7 @@ there). Never add a texture without its licence and author.
 ## Where things are
 | Package / folder | What |
 |---|---|
-| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (the seam), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
+| `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (Roshar's seam and pole barriers), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
@@ -31,10 +31,11 @@ there). Never add a texture without its licence and author.
 - **The map.** `data/stormlight_archive/map/roshar_map.json` holds the numbers: 64 blocks per map pixel, the origin
   (Kholinar is world 0, 0), sea level 63, the hills' noise and each biome's relief. One biome per map pixel; ground
   height from `roshar_height.png` (16-bit, `(y + 64) * 64`, half the biome map's size, bilinear).
-- **It loops.** Map x wraps, and the hills' noise is read on a cylinder (`PeriodicNoise`), so terrain repeats exactly
-  every circumference (262,144 blocks). `WorldWrap` moves a player who crosses the seam one circumference back; the
-  seam is in open sea opposite Kholinar. Builds near the seam are not copied. North and south the polar ice carries on;
-  crossing over a pole is not built yet.
+- **Roshar loops east to west only.** Map x wraps, and the hills' noise is read on a cylinder (`PeriodicNoise`), so
+  terrain repeats exactly every circumference (262,144 blocks). `WorldWrap` moves a player who crosses the seam one
+  circumference back; the seam is in open sea opposite Kholinar. Builds near the seam are not copied. The poles are
+  impassable (Aaron 2026-12-19): `WorldWrap` holds players at `RosharMap.northLimitZ`/`southLimitZ`
+  (`poles.barrier_margin_pixels` inside the map's edges); what the barrier looks like is still open.
 - **Ground is stone, not soil.** Surface rules pick the floor per biome from two noises: stonegrass and crem shares
   (the field guide's targets, in `export_mod_data.py` `GROUND`), the biome's rock otherwise. Grass block and dirt
   only in Shinovar.
@@ -61,14 +62,19 @@ there). Never add a texture without its licence and author.
   final density) clears any rock the walls leave hanging loose, checked by `FloatingRockTest` and a GameTest. Keep
   new shapes held up by the walls rather than leaning on it. Design and numbers: the roadmap's Shattered Plains section.
 - **Shadesmar** is a separate, smaller map: a cartogram of attention (`tools/shadesmar_warp.py`): settled lands near
-  1:1, wilds and open sea shrunk, about 23% as far round. `shadesmar_warp.bin` maps positions both ways; heights cross
-  with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
+  1:1, wilds and open sea shrunk, about 23% as wide. It is **flat and doesn't wrap** (Aaron 2026-12-19, canon: the
+  Cognitive Realm is flat, you walk between planets): one patch cut at its map x 0 in Roshar's far ocean; past its
+  edges `beyond.band_pixels` of the edge's land (beads become shore), then the dark plain `shadesmar/between_worlds`
+  forever (later: Braize, Ashyn, other systems on it). **The one mapping between the realms** is
+  `ShadesmarMap.toShadesmar`/`toRoshar` (block positions and heights; null off the patch): everything that crosses
+  calls only those, never the warp tables or `HeightMapping` itself. `shadesmar_warp.bin` holds the tables; heights
+  cross with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
   the dimension's default fluid, climbable, no collision); physical sea is obsidian. Its floor under the beads is as
   deep as the land above it was high. Build height -32 to 160.
 - **The map screen** works like the LOTR port's (`lotr/.../client/MapScreen`): framed or fullscreen, zoom in powers
   of two, drag or WASD, labels fading by zoom, biome and block x, z under the cursor, T to teleport there (permission
-  level `map_teleport_level` in the COMMON config, or creative). It loops east and west with the world, shows Roshar
-  or Shadesmar (widget), and draws this world's Shattered Plains from `PlainsOverlay`, which the server works out from
+  level `map_teleport_level` in the COMMON config, or creative). Roshar's loops east and west with the world, Shadesmar's
+  stops at its edges; it shows Roshar or Shadesmar (widget), and draws this world's Shattered Plains from `PlainsOverlay`, which the server works out from
   the seed at start (under a second) and sends deflated, once per world; the seed never leaves the server. Textures
   and labels: `assets/stormlight_archive/{textures/gui/map,map/labels.json}`, from `export_mod_data.py`.
 - **Creatures** are made by a tool each (`tools/chull.py`): the rig as bones and boxes (texture offsets packed by the
@@ -136,4 +142,4 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
-more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, pole crossing, spren, Surgebinding.
+more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, the pole barrier's look, other worlds on the plain between worlds, spren, Surgebinding.

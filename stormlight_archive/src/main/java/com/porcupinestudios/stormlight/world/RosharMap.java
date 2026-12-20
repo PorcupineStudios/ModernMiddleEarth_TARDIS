@@ -23,8 +23,10 @@ import net.minecraft.util.Mth;
  * Roshar's map, bundled in {@code data/stormlight_archive/map/} (made by {@code stormlight_archive/tools/}): one biome
  * per map pixel and a ground height, on a globe that wraps east to west. World x runs round the planet: a column's map
  * x is {@code x / blocks_per_pixel + origin} modulo the map's width, so terrain repeats every {@link #circumference()}
- * blocks and {@link WorldWrap} moves players across the seam without a visible join. North and south of the map the
- * edge rows (polar ice) carry on.
+ * blocks and {@link WorldWrap} moves players across the seam without a visible join. It wraps east to west only: the
+ * poles can't be crossed (Aaron 2026-12-19), and {@link WorldWrap} holds players back at {@link #northLimitZ()} and
+ * {@link #southLimitZ()} ({@code poles.barrier_margin_pixels} inside the map's edges). Past them the edge rows (polar
+ * ice) carry on, out of reach.
  */
 public final class RosharMap {
     public record Entry(ResourceLocation biome, double variation) {
@@ -37,6 +39,7 @@ public final class RosharMap {
     private final double originX;
     private final double originZ;
     private final int seaLevel;
+    private final double poleMargin;
     private final int width;
     private final int height;
     private final byte[] biomes;
@@ -107,6 +110,7 @@ public final class RosharMap {
         this.originX = origin.get(0).getAsDouble();
         this.originZ = origin.get(1).getAsDouble();
         this.seaLevel = json.get("sea_level").getAsInt();
+        this.poleMargin = json.has("poles") ? json.getAsJsonObject("poles").get("barrier_margin_pixels").getAsDouble() : 0;
         JsonObject roshar = json.getAsJsonObject("roshar");
 
         List<Entry> list = new ArrayList<>();
@@ -262,6 +266,16 @@ public final class RosharMap {
     /** World x where map x is 0: players who cross it, or its copy one circumference east, are moved round. */
     public double seamX() {
         return -originX * bpp;
+    }
+
+    /** World z of the north pole barrier: nobody goes further north (smaller z) than this. */
+    public double northLimitZ() {
+        return blockZ(poleMargin);
+    }
+
+    /** World z of the south pole barrier: nobody goes further south (larger z) than this. */
+    public double southLimitZ() {
+        return blockZ(height - poleMargin);
     }
 
     /** Map x (unwrapped, in map pixels) of a world x. */

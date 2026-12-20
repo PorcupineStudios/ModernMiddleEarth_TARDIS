@@ -46,7 +46,13 @@ public final class StormlightCommand {
         if (player == null) {
             return 0;
         }
-        if (!Realms.cross(player)) {
+        Realms.CrossResult result = Realms.cross(player);
+        if (result == Realms.CrossResult.NOTHING_MATCHES) {
+            ctx.getSource().sendFailure(Component.translatableWithFallback("commands.stormlight_archive.realm.beyond",
+                    "Could not cross: nothing in the Physical Realm matches this place, past Roshar's Shadesmar"));
+            return 0;
+        }
+        if (result != Realms.CrossResult.CROSSED) {
             ctx.getSource().sendFailure(Component.translatable("commands.stormlight_archive.realm.failed"));
             return 0;
         }
@@ -106,8 +112,8 @@ public final class StormlightCommand {
         if (Realms.isShadesmar(src.getLevel())) {
             ShadesmarMap sm = ShadesmarMap.get();
             int i = sm.biomeIndexAt(Mth.floor(x), Mth.floor(z));
-            text = String.format("Shadesmar map %.1f, %.1f · %s", sm.mapX(x) % sm.width(), sm.mapZ(z),
-                    sm.entries().get(i).biome());
+            text = String.format("Shadesmar map %.1f, %.1f · %s%s", sm.mapX(x), sm.mapZ(z),
+                    sm.entries().get(i).biome(), sm.onPatch(x, z) ? "" : " · past Roshar's Shadesmar");
         } else if (Realms.isRoshar(src.getLevel())) {
             RosharMap m = RosharMap.get();
             text = String.format("Roshar map %.1f, %.1f · %s · ground %.0f", Math.floorMod((long) m.mapX(x), m.width())

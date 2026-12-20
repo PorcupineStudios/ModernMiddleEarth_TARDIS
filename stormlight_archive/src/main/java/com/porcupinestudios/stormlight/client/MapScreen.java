@@ -36,7 +36,8 @@ import org.lwjgl.glfw.GLFW;
  * fading in and out over their zoom range, the player's head kept inside the window, and under the map the biome and
  * the block x, z under the cursor. Players allowed to (operators, creative) press the Map Teleport key (T) to go to
  * the column under the cursor. Unlike Middle-earth, Roshar loops: the map repeats east and west, and panning goes on
- * round the world. The Shattered Plains are drawn from this world's own chasms, which the server sends.
+ * round the world. Shadesmar doesn't loop (it is flat, world/ShadesmarMap): its map is drawn once, with the dark
+ * between worlds past its edges. The Shattered Plains are drawn from this world's own chasms, which the server sends.
  * <p>
  * Numbers (zoom range, label sizes and zooms, overlay colours) are in {@code assets/stormlight_archive/map/labels.json},
  * written by {@code tools/export_mod_data.py}.
@@ -214,13 +215,25 @@ public final class MapScreen extends Screen {
         return mx >= x0 && mx < x1 && my >= y0 && my < y1;
     }
 
+    /** Whether the shown map loops east and west: Roshar does, Shadesmar doesn't. */
+    private boolean loops() {
+        return shown != MapNet.REALM_SHADESMAR;
+    }
+
+    /** A map x brought into the map's one turn (Roshar); Shadesmar's as it is, past its edges included. */
     private float wrapX(float x) {
+        if (!loops()) {
+            return x;
+        }
         int w = info().width();
         return ((x % w) + w) % w;
     }
 
-    /** A map x moved by whole turns of the world to the copy nearest the view's centre. */
+    /** A map x moved by whole turns of the world to the copy nearest the view's centre (Roshar only). */
     private float nearest(float x, float vx) {
+        if (!loops()) {
+            return x;
+        }
         int w = info().width();
         return x + w * Math.round((vx - x) / w);
     }
@@ -301,15 +314,15 @@ public final class MapScreen extends Screen {
         return al << 24 | r << 16 | gr << 8 | bl;
     }
 
-    /** The painted map, repeated east and west so the world loops; beyond the poles, black. */
+    /** The painted map, repeated east and west when the world loops (Roshar); beyond its edges, black. */
     private void drawMap(GuiGraphics g, float vx, float vz) {
         MapInfo m = info();
         ResourceLocation tex = m.texture();
         Minecraft.getInstance().getTextureManager().getTexture(tex).setFilter(true, false);
         float left = vx - (x1 - x0) / 2f / zoomScale;
         float right = vx + (x1 - x0) / 2f / zoomScale;
-        int first = (int) Math.floor(left / m.width());
-        int last = (int) Math.floor(right / m.width());
+        int first = loops() ? (int) Math.floor(left / m.width()) : 0;
+        int last = loops() ? (int) Math.floor(right / m.width()) : 0;
         for (int k = first; k <= last; k++) {
             float ox = k * m.width();
             quad(g, tex, cx() + (ox - vx) * zoomScale, cy() - vz * zoomScale,
@@ -564,10 +577,17 @@ public final class MapScreen extends Screen {
         return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
     }
 
-    /** Pans; x goes on round the world (kept within one turn, moving prev with it so nothing jumps). */
+    /**
+     * Pans; on Roshar x goes on round the world (kept within one turn, moving prev with it so nothing jumps), in
+     * Shadesmar it stops at the edges.
+     */
     private void move(float dx, float dz) {
         posX += dx;
         posZ = Mth.clamp(posZ + dz, 0, info().height());
+        if (!loops()) {
+            posX = Mth.clamp(posX, 0, info().width());
+            prevPosX = Mth.clamp(prevPosX, 0, info().width());
+        }
         float wrapped = wrapX(posX);
         prevPosX += wrapped - posX;
         posX = wrapped;

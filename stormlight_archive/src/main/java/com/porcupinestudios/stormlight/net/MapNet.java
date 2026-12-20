@@ -112,6 +112,12 @@ public final class MapNet {
             return false;
         }
         ServerLevel level = player.serverLevel();
+        if (realm(player) == REALM_ROSHAR) {
+            // not past the pole barriers (world/WorldWrap)
+            RosharMap map = RosharMap.get();
+            z = (int) Math.floor(com.porcupinestudios.stormlight.world.WorldWrap.poleHold(z + 0.5, map.northLimitZ(),
+                    map.southLimitZ()));
+        }
         level.getChunk(x >> 4, z >> 4); // generated if it isn't yet
         Heightmap.Types type = realm(player) == REALM_SHADESMAR ? Heightmap.Types.WORLD_SURFACE
                 : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
