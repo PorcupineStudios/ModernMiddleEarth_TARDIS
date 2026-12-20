@@ -169,7 +169,7 @@ public class Plains {
                 if ((argb >>> 24) < 128) continue;
                 col = argb & 0xFFFFFF;
             }
-            float f = Math.min(1, Math.max(0, (depth - 40) / 140)) * fog;
+            float f = Math.min(1, Math.max(0, (depth - 40 * FOG_K) / (140 * FOG_K))) * fog;
             int r = (int) (((col >> 16) & 255) * shade), g = (int) (((col >> 8) & 255) * shade), bl = (int) ((col & 255) * shade);
             r = (int) (r * (1 - f) + 185 * f); g = (int) (g * (1 - f) + 200 * f); bl = (int) (bl * (1 - f) + 225 * f);
             px[i] = (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, bl);
@@ -584,6 +584,8 @@ public class Plains {
     static final java.util.Map<String, int[]> trunk = new java.util.LinkedHashMap<>();
     static final boolean FEETLOG = System.getenv("FEETLOG") != null;
     static int brCount;
+    /** Fog starts this many times further off (a course scaled up for a big body). */
+    static float FOG_K = 1;
     static final boolean CROSSLOG = System.getenv("CROSSLOG") != null;
     /** The closest distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection, 5.1.9). */
     static double segDist(Vector3d p1, Vector3d q1, Vector3d p2, Vector3d q2) {
