@@ -217,7 +217,9 @@ public final class FaunaTests {
         helper.succeedWhen(() -> {
             double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
             helper.assertFalse(crawled[0], "it crawled along the wall instead of climbing over a two-block bump (z " + z + "; " + f.crawlDebug() + ")");
-            helper.assertTrue(z > 15 && f.onGround(), "over the bump: z " + z + ", " + f.life());
+            helper.assertTrue(z > 15 && f.onGround(), "over the bump: z " + z + ", " + f.life() + ", jaws " + f.jaws()
+                    + " (" + String.format("%.1f", f.jaws().distanceTo(bait.position())) + " from the bait), path done "
+                    + f.getNavigation().isDone() + ", " + f.crawlDebug());
         });
     }
 
