@@ -71,6 +71,49 @@ GROUND = {
     "shattered_plains_shalebark": (f"{NS}:hardened_crem", 0.02, 0.3, None),
     "shattered_plains_stormseat": ("stone", 0.02, 0.3, None),
 }
+# ------------------------------------------------------------------ biome variants (docs/plans/roshar-regions/variants.md)
+# Patches of a painted biome that read as another of its kind, like the Overworld's forest and flower forest: the map
+# keeps its borders, and inside them RosharMap picks a variant per warped cell (about VARIANT_CELL blocks across).
+# Each variant keeps its parent's climate, look, settlements and cities; it changes ground, plants and colour.
+#   parent, weight (the parent itself weighs VARIANT_PARENT_WEIGHT), ground (as GROUND), tint (colour shift),
+#   swap {parent feature key: variant feature key, or None to drop}, add [feature keys, put before the parent's
+#   settlements], creatures (else the parent's)
+VARIANT_CELL, VARIANT_WARP, VARIANT_PARENT_WEIGHT = 320, 96, 50
+VARIANTS = {
+    # Alethkar: farm country round towns like Hearthstone (canon: lavis polyp fields feed the town and
+    # the army, TWoK 16; the town has a breakwall, the fields don't): lavis farms close together, crem-rich ground, few wild trees
+    "alethkar_farmland": {"parent": "alethkar", "weight": 22, "ground": ("stone", 0.25, 0.4, None), "tint": (14, 10, -8),
+                          "swap": {"lavis_farms": "lavis_farms_dense", "markel_trees": "markel_trees_scattered"}},
+    # Alethkar's open stonegrass downs (canon: Roshar's grass pulls into the ground when
+    # touched and Alethkar's plants are storm-adapted; "stonegrass" is our name for it): rolling
+    # grass, little rock showing, no thickets
+    "alethkar_stonegrass_downs": {"parent": "alethkar", "weight": 18, "ground": ("stone", 0.6, 0.15, None), "tint": (-6, 12, -4),
+                                  "swap": {"snarlbrush_thickets": None, "prickletac_stone": None, "markel_trees": "markel_trees_scattered"}},
+    # markel groves (canon: markel trees have stone-coated bark, TWoK 16, and snarlbrush grows thick round them for
+    # shelter; groves of them are our guess): close stands of markel in snarlbrush
+    "alethkar_markel_groves": {"parent": "alethkar", "weight": 14, "ground": ("stone", 0.35, 0.2, None), "tint": (-10, -2, -10),
+                               "swap": {"markel_trees": "markel_groves", "lavis_farms": None}},
+    # the Unclaimed Hills' brushlands (canon: rocky hills of retracting grass, spiny plants and scrub, TWoK 2; thick
+    # brush is our guess, and prickletac is canon on the Plains next door, TWoK 17): snarlbrush scrub and prickletac in thickets
+    "unclaimed_hills_brushland": {"parent": "unclaimed_hills", "weight": 30, "ground": ("tuff", 0.3, 0.2, None), "tint": (-8, 6, -6),
+                                  "swap": {"snarlbrush_scrub": "snarlbrush_brush", "prickletac_tuff": "prickletac_tuff_thick"}},
+    # the Frostlands' rime flats (canon: cold, barren land; the flats, the rime and frostleaf are our guess, and
+    # the snow stays light: canon never mentions much): bare shale
+    # crusted with rime, drifted snow, no frostleaf
+    "frostlands_rime_flats": {"parent": "frostlands", "weight": 30, "ground": (f"{NS}:frostland_shale", 0.01, 0.1, None), "tint": (16, 18, 22),
+                              "swap": {"frostleaf_stands": None, "frostleaf_litter": None, "frost_snow": "frost_snow_drifts",
+                                       "rimefrost": "rimefrost_thick"}},
+    # crustspine brakes (canon: crustspine seen on the Frostlands caravan route, WoR 15; brakes are our guess)
+    "frostlands_crustspine_brakes": {"parent": "frostlands", "weight": 20, "ground": (f"{NS}:frostland_shale", 0.05, 0.25, None), "tint": (-4, -8, -12),
+                                     "swap": {"crustspine": "crustspine_brakes", "frostleaf_stands": None}},
+    # Natanatan's thickets (canon: desolate plains and overgrown forests, TWoK 58;
+    # "stormbent" is our name): the stormbent
+    # stands close up with thick undergrowth
+    "natanatan_stormbent_thickets": {"parent": "natanatan", "weight": 30, "ground": ("tuff", 0.2, 0.25, None), "tint": (-14, 6, -10),
+                                     "swap": {"stormbent_forest": "stormbent_thicket", "stormbent_undergrowth": "stormbent_undergrowth_thick",
+                                              "prickletac_tuff": None}},
+}
+VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
           "shattered_plains_crem_crust", "shattered_plains_shalebark", "shattered_plains_stormseat"]
 # the plains' palette (muted to match Nick van Kleef's painting, 2026-12-08). The plains are crem through and through, and
@@ -92,6 +135,7 @@ PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_roc
                   "shattered_plains_crem_crust": (150, 124, 92), "shattered_plains_shalebark": (116, 100, 96),
                   "shattered_plains_stormseat": (132, 126, 120)}
 # hills: blocks of relief from the noise (the biome's "roughness" in the globe generator, scaled)
+GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
 ROUGH.update({"misted_mountains": 14, "urithiru_peaks": 12, "horneater_peaks": 12, "thaylen_peaks": 10,
               "misted_foothills": 8, "horneater_foothills": 8, "urithiru_foothills": 8, "emul_rocklands": 8,
@@ -273,6 +317,7 @@ CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_cha
                     "natanatan": 10, "babatharnam_jungle": 10, "reshi_isles": 8, "reshi_coast": 8}
 CREMLING_NONE = ("shinovar", "pack_ice", "polar_ice_sheet", "ocean", "shallow_sea")
 def cremlings(b):
+    b = VARIANT_PARENT.get(b, b)
     return None if b in CREMLING_NONE else [(f"{NS}:cremling", CREMLING_WEIGHTS.get(b, 6), 2, 5)]
 
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
@@ -318,7 +363,11 @@ write(os.path.join(mapdir, "roshar_map.json"), {
     "noise": {"seed": meta["seed"], "scale_blocks": 160, "octaves": 3, "blend_pixels": 3},
     "height_compression": {"hv": HV},
     "roshar": {"biomes": "roshar_biomes.png", "height": "roshar_height.png", "height_units_per_block": 64,
-               "height_offset": -64, "legend": legend},
+               "height_offset": -64, "legend": legend,
+               "variants": {"cell": VARIANT_CELL, "warp": VARIANT_WARP, "parents": {
+                   f"{NS}:{p}": [{"biome": f"{NS}:{p}", "weight": VARIANT_PARENT_WEIGHT}]
+                                + [{"biome": f"{NS}:{v}", "weight": d["weight"]} for v, d in VARIANTS.items() if d["parent"] == p]
+                   for p in dict.fromkeys(VARIANT_PARENT.values())}}},
     "shattered_plains": {
         "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",
         "center": [round(narak["x"], 2), round(narak["z"], 2)], "radius_blocks": round(plains_radius),
@@ -1704,6 +1753,31 @@ SM_FEATURES = {
     "nexus_of_transition": steps(veg=[F["glassferns_sparse"]]),
     "frosted_obsidian": steps(veg=[F["crystal_trees"]]),
 }
+# the variants' own plants: denser placings of features the regions already have (a placed feature on an existing
+# configured one)
+def placed(name, configured, placement):
+    write(os.path.join(DATA, "worldgen", "placed_feature", f"{name}.json"), {"feature": f"{NS}:{configured}", "placement": placement})
+    return f"{NS}:{name}"
+dense = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
+                   {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]
+F.update({
+    "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},
+        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "markel_trees_scattered": placed("markel_trees_scattered", "markel_trees", rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "markel_groves": placed("markel_groves", "markel_trees", on_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "snarlbrush_brush": placed("snarlbrush_brush", "snarlbrush_scrub", on_surface(6)),
+    "prickletac_tuff_thick": placed("prickletac_tuff_thick", "prickletac_tuff", on_surface(1)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "frost_snow_drifts": placed("frost_snow_drifts", "frost_snow", on_surface(1)),
+    "rimefrost_thick": placed("rimefrost_thick", "rimefrost",
+        [{"type": "minecraft:count", "count": 48}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
+         {"type": "minecraft:biome"}]),
+    "crustspine_brakes": placed("crustspine_brakes", "crustspine", on_surface(3)),
+    "stormbent_thicket": placed("stormbent_thicket", "stormbent_forest", [
+        {"type": "minecraft:noise_threshold_count", "noise_level": -0.2, "below_noise": 4, "above_noise": 14},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
+    "stormbent_undergrowth_thick": placed("stormbent_undergrowth_thick", "stormbent_undergrowth", dense(7)),
+})
 PLAINS_FEATURES = {
     "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["crem_drifts"], F["shalebark_sparse"],
                                                           F["vinebuds_sparse"], F["prickletac_crem"]]),
@@ -1780,6 +1854,17 @@ COLD = {"pack_ice": steps(local=["minecraft:iceberg_packed", "minecraft:iceberg_
 for _b, _st in COLD.items():
     _st[10] = ["minecraft:freeze_top_layer"]
 PLAINS_FEATURES.update(COLD)
+def variant_features(d):
+    """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
+    and any additions put before the parent's settlements."""
+    swap = {F[k]: (F[v] if v else None) for k, v in d.get("swap", {}).items()}
+    out = [[swap.get(f, f) for f in st if swap.get(f, f)] for st in (PLAINS_FEATURES.get(d["parent"]) or steps())]
+    out[9] += [F[k] for k in d.get("add", [])]
+    return out
+for _v, _d in VARIANTS.items():
+    for _k in _d.get("swap", {}):
+        assert F[_k] in sum(PLAINS_FEATURES[_d["parent"]], []), f"{_v}: {_k} isn't one of {_d['parent']}'s features"
+    PLAINS_FEATURES[_v] = variant_features(_d)
 def with_stonegrass(b):
     """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
     out = [list(x) for x in (PLAINS_FEATURES.get(b) or steps())]
@@ -1808,18 +1893,22 @@ for b, c in PLAINS_COLOURS.items():
           biome_json(t, dwn, c, PLAINS_SKY, PLAINS_FOG, water=PLAINS_WATER, water_fog=PLAINS_WATER_FOG, grass=grass, features=with_stonegrass(b), creatures=CREATURES.get(b),
                      ambient=cremlings(b)))
     lang[f"biome.{NS}.{b}"] = {"shattered_plains_stormseat": "Stormseat"}.get(b, title(b))
-for c, b in meta["biomes"].items():
-    rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
-    t, dwn = CLIMATE.get(b, (0.6, 0.4))
+PARENT_COLOUR = {b: c for c, b in meta["biomes"].items()}
+for c, b in list(meta["biomes"].items()) + [(None, v) for v in VARIANTS]:
+    p = VARIANT_PARENT.get(b, b)
+    rgb = tuple(int(PARENT_COLOUR[p][i:i + 2], 16) for i in (1, 3, 5))
+    if b in VARIANTS:
+        rgb = tuple(max(0, min(255, v + d)) for v, d in zip(rgb, VARIANTS[b].get("tint", (0, 0, 0))))
+    t, dwn = CLIMATE.get(p, (0.6, 0.4))
     grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
     plains = b in PLAINS        # the painted plains biome takes the plains' palette, like the kinds placed on it
-    look = REGION_LOOK.get(b, {})
+    look = REGION_LOOK.get(p, {})
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
           biome_json(t, dwn, rgb, look.get("sky", PLAINS_SKY if plains else SKY_R), look.get("fog", PLAINS_FOG if plains else FOG_R),
                      water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
                      water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
                      precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
-                     creatures=CREATURES.get(b), water_creatures=WATER_CREATURES.get(b), ambient=cremlings(b)))
+                     creatures=VARIANTS.get(b, {}).get("creatures", CREATURES.get(p)), water_creatures=WATER_CREATURES.get(p), ambient=cremlings(b)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))

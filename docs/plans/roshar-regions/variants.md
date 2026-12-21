@@ -1,0 +1,48 @@
+# Biome variants and the refinement loop
+
+Aaron, 2026-12-21: refine Roshar's biomes in a loop until they have the Overworld's and the LOTR map's variety, with
+canon, in-theme content. Animals are mostly arthropods (shelled, many-legged), and plants survive highstorms
+(pulling in, folding, rooting in crem, growing in the lee). Flesh out the biomes and add new ones that fit. The land
+stays flat (memory: no terrain height variation for now).
+
+## Where Roshar stood (2026-12-21)
+- 45 painted biomes plus 5 Shattered Plains kinds. The Overworld has about 50 surface biomes, but many come in
+  families (forest, birch forest, flower forest, old growth), and a family's members sit side by side inside one
+  climate. Roshar had one biome per region, so a 3000-block walk across Alethkar looked the same all the way.
+- The painted map decides borders at 64 blocks a pixel. Repainting it to add biomes would move borders that the
+  regions' features, cities and Shadesmar's cartogram rely on.
+
+## The variant layer (pass 1)
+- The export writes `roshar.variants` into `map/roshar_map.json`: a cell size (320 blocks), a warp (96 blocks) and,
+  per parent biome, the weighted biomes that may stand in for it (the parent included).
+- `RosharMap.biomeIndexAt` keeps the painted biome's borders. Inside a parent it warps the position, takes the nearest
+  jittered cell of a grid and picks a biome for that cell by weight. So variants come as rounded patches about
+  300 blocks across, never outside their parent. They wrap with the world (x is unwrapped first).
+- A variant keeps its parent's climate, sky, settlements and cities. It changes the ground (stonegrass and crem
+  shares), swaps or drops features (in place, so every biome keeps one feature order) and tints its colour.
+  `RosharMap.parentOf` maps a variant back, and `biome_to_west` placements match a parent's variants too.
+- Tuning: `VARIANTS` in `tools/export_mod_data.py`.
+- GameTest `biomeVariantsMakePatchesInsideTheirParent`: variants stay inside their parent, all of Alethkar's show
+  within 12000 blocks of Kholinar, and over 90% of neighbours 16 blocks apart agree.
+
+| Variant | Parent | What changes | Canon basis |
+|---|---|---|---|
+| Alethkar Farmland | Alethkar | lavis farms close together, crem-rich ground, few markel | lavis polyp fields feed Hearthstone and the army (TWoK 16); the town, not the fields, has a breakwall (TWoK 37) |
+| Alethkar Stonegrass Downs | Alethkar | thick stonegrass, no thickets or prickletac | Roshar's grass pulls in when touched (Flora of Roshar); "stonegrass" is our name |
+| Alethkar Markel Groves | Alethkar | close stands of markel in snarlbrush, no farms | stone-barked markel (TWoK 16) with snarlbrush clustered round them; groves are our guess |
+| Unclaimed Hills Brushland | Unclaimed Hills | thick snarlbrush scrub and prickletac | rocky hills of retracting grass, spiny plants and scrub (TWoK 2); density is our guess |
+| Frostlands Rime Flats | Frostlands | bare shale, thick rime, snow drifts, no frostleaf | cold, barren land; flats, rime and frostleaf are ours; snow kept light |
+| Frostlands Crustspine Brakes | Frostlands | crustspine in brakes | crustspine on the Frostlands caravan route (WoR 15); brakes are our guess |
+| Natanatan Stormbent Thickets | Natanatan | close stormbent stands, thick undergrowth | desolate plains and overgrown forests (TWoK 58); "stormbent" is our name |
+
+## Next passes (the loop)
+1. Variants for the rest: Jah Keved (vineyards? canon: Veden wine and hills), Azir (scrub vs. rockland), Iri
+   (goldgrass vs. pond meadows), Marat (grain vs. tor steppe), Herdaz, Thaylen highlands, Steen, Shinovar (canon: soil
+   and grass, so meadows, orchards, Shin farm valleys), Purelake shores (crem marsh), Reshi coast.
+2. New storm-surviving plants for the variants that need their own look (each with a highstorm strategy).
+3. Arthropod creatures per region (the fauna thread owns axehounds, chasmfiends and skyeels; santhids are unassigned).
+4. New biomes where canon names a place the map paints over (to be listed per region doc).
+Canon-check ideas (2026-12-21) for later passes: Purelake shallows with gnarled trees gripping lakebed holes
+(OB 92); Reshi greatshell isles (WoR Interlude 3); Shinovar meadows and orchards; brittle-stone scrub in Azir/Tashikk
+(Edgedancer 11); frillbloom lee gardens; longroot in storm-water cracks (TWoK 37); kurls and haspers as fauna.
+Each pass: canon check by a separate agent, GameTests, shots, own branch.

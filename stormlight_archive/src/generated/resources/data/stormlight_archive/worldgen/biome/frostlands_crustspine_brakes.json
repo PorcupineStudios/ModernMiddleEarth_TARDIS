@@ -1,0 +1,57 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.1,
+  "downfall": 0.3,
+  "effects": {
+    "fog_color": 13555424,
+    "sky_color": 9876178,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 8426104,
+    "foliage_color": 8426104
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:shale_boulders",
+      "stormlight_archive:lait_outcrops"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:lait_growth",
+      "stormlight_archive:frost_lee_stonegrass",
+      "stormlight_archive:rimefrost",
+      "stormlight_archive:frostleaf_litter",
+      "stormlight_archive:crustspine_brakes",
+      "stormlight_archive:frost_snow",
+      "stormlight_archive:lait_hollows"
+    ],
+    []
+  ]
+}

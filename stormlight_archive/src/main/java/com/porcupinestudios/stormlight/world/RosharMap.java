@@ -45,6 +45,12 @@ public final class RosharMap {
     /** The map index of the Shattered Plains biome (-1 if the map has none). */
     private final int plainsIndex;
     private final Map<ResourceLocation, Integer> indexById = new HashMap<>();
+    /** Variants: per painted entry index, the entries that may stand in for it (null: none) and their running weights. */
+    private final int[][] variantPick;
+    private final int[][] variantWeight;
+    private final double variantCell;
+    private final double variantWarp;
+    private final Map<ResourceLocation, ResourceLocation> parents = new HashMap<>();
     private final int hw;
     private final int hh;
     private final float[] ground;
@@ -142,6 +148,67 @@ public final class RosharMap {
                 if (list.stream().noneMatch(en -> en.biome().equals(rl))) {
                     list.add(new Entry(rl, 1));
                 }
+            }
+        }
+        // variants: patches of a painted biome that read as another of its kind (farmland in Alethkar, rime flats in
+        // the Frostlands), picked per warped cell so the painted map's borders stay where they are
+        Map<Integer, List<int[]>> picks = new HashMap<>();
+        double cell = 320, warp = 96;
+        if (roshar.has("variants")) {
+            JsonObject v = roshar.getAsJsonObject("variants");
+            cell = v.get("cell").getAsDouble();
+            warp = v.get("warp").getAsDouble();
+            for (Map.Entry<String, JsonElement> p : v.getAsJsonObject("parents").entrySet()) {
+                ResourceLocation parent = ResourceLocation.parse(p.getKey());
+                int parentIndex = -1;
+                for (int i = 0; i < list.size(); i++) {
+                    if (list.get(i).biome().equals(parent)) {
+                        parentIndex = i;
+                    }
+                }
+                if (parentIndex < 0) {
+                    StormlightArchive.LOG.warn("Roshar map: variants of {}, which the map doesn't paint", parent);
+                    continue;
+                }
+                List<int[]> options = new ArrayList<>();
+                for (JsonElement e : p.getValue().getAsJsonArray()) {
+                    JsonObject o = e.getAsJsonObject();
+                    ResourceLocation rl = ResourceLocation.parse(o.get("biome").getAsString());
+                    int at = -1;
+                    for (int i = 0; i < list.size(); i++) {
+                        if (list.get(i).biome().equals(rl)) {
+                            at = i;
+                        }
+                    }
+                    if (at < 0) {
+                        at = list.size();
+                        list.add(new Entry(rl, list.get(parentIndex).variation()));
+                    }
+                    if (at != parentIndex) {
+                        parents.put(rl, parent);
+                    }
+                    options.add(new int[] {at, o.get("weight").getAsInt()});
+                }
+                picks.put(parentIndex, options);
+            }
+        }
+        this.variantCell = cell;
+        this.variantWarp = warp;
+        this.variantPick = new int[list.size()][];
+        this.variantWeight = new int[list.size()][];
+        for (Map.Entry<Integer, List<int[]>> p : picks.entrySet()) {
+            List<int[]> options = p.getValue();
+            int[] pick = new int[options.size()];
+            int[] weight = new int[options.size()];
+            int total = 0;
+            for (int i = 0; i < options.size(); i++) {
+                pick[i] = options.get(i)[0];
+                total += options.get(i)[1];
+                weight[i] = total;
+            }
+            if (total > 0) {
+                variantPick[p.getKey()] = pick;
+                variantWeight[p.getKey()] = weight;
             }
         }
         this.plainsIndex = plains;
@@ -303,7 +370,69 @@ public final class RosharMap {
                 return i == null ? index : i;
             }
         }
+        if (index < variantPick.length && variantPick[index] != null) {
+            return variantAt(index, blockX, blockZ);
+        }
         return index;
+    }
+
+    /** The biome a painted entry's variants put at a block: the nearest jittered cell of a warped grid, picked by weight. */
+    private int variantAt(int index, int blockX, int blockZ) {
+        double x = unwrapX(blockX);
+        double z = blockZ;
+        double wx = x + variantWarp * (valueNoise(x / variantCell, z / variantCell, 0x51A7) * 2 - 1);
+        double wz = z + variantWarp * (valueNoise(x / variantCell, z / variantCell, 0x2C3B) * 2 - 1);
+        long gx = (long) Math.floor(wx / variantCell);
+        long gz = (long) Math.floor(wz / variantCell);
+        long bestX = gx, bestZ = gz;
+        double best = Double.MAX_VALUE;
+        for (long i = gx - 1; i <= gx + 1; i++) {
+            for (long j = gz - 1; j <= gz + 1; j++) {
+                double px = (i + 0.15 + 0.7 * unit(i, j, 1)) * variantCell;
+                double pz = (j + 0.15 + 0.7 * unit(i, j, 2)) * variantCell;
+                double d = (px - wx) * (px - wx) + (pz - wz) * (pz - wz);
+                if (d < best) {
+                    best = d;
+                    bestX = i;
+                    bestZ = j;
+                }
+            }
+        }
+        int[] weight = variantWeight[index];
+        long r = Math.floorMod(mix(bestX, bestZ, 3 + index), (long) weight[weight.length - 1]);
+        for (int i = 0; i < weight.length; i++) {
+            if (r < weight[i]) {
+                return variantPick[index][i];
+            }
+        }
+        return index;
+    }
+
+    /** The painted biome a variant stands in for (the biome itself when it is no variant). */
+    public ResourceLocation parentOf(ResourceLocation biome) {
+        return parents.getOrDefault(biome, biome);
+    }
+
+    private static long mix(long x, long z, long salt) {
+        long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return h & Long.MAX_VALUE;
+    }
+
+    private static double unit(long x, long z, long salt) {
+        return (mix(x, z, salt) >>> 11) / (double) (1L << 52);
+    }
+
+    private static double valueNoise(double x, double z, long salt) {
+        long x0 = (long) Math.floor(x), z0 = (long) Math.floor(z);
+        double fx = x - x0, fz = z - z0;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        double a = unit(x0, z0, salt), b = unit(x0 + 1, z0, salt);
+        double c = unit(x0, z0 + 1, salt), d = unit(x0 + 1, z0 + 1, salt);
+        return Mth.lerp(fz, Mth.lerp(fx, a, b), Mth.lerp(fx, c, d));
     }
 
     /** A world x moved into the first copy of the world east of the seam (where the plains' centre is). */

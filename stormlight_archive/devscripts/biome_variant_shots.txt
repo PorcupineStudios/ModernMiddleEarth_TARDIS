@@ -1,0 +1,66 @@
+# Biome variants (pass 3): one look at each new variant. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -960 220 2112
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 400
+/tp @s -960 220 2112
+wait 550
+/execute positioned -1000 100 2072 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_alethkar_farmland
+/execute positioned -960 100 2112 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_alethkar_farmland_air
+/tp @s 2368 220 -832
+wait 550
+/execute positioned 2328 100 -872 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_alethkar_markel_groves
+/execute positioned 2368 100 -832 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_alethkar_markel_groves_air
+/tp @s 1088 220 -1984
+wait 550
+/execute positioned 1048 100 -2024 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_alethkar_stonegrass_downs
+/execute positioned 1088 100 -1984 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_alethkar_stonegrass_downs_air
+/tp @s 1728 220 11712
+wait 550
+/execute positioned 1688 100 11672 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_frostlands_crustspine_brakes
+/execute positioned 1728 100 11712 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_frostlands_crustspine_brakes_air
+/tp @s 1216 220 12224
+wait 550
+/execute positioned 1176 100 12184 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_frostlands_rime_flats
+/execute positioned 1216 100 12224 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_frostlands_rime_flats_air
+/tp @s 19520 220 3008
+wait 550
+/execute positioned 19480 100 2968 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_natanatan_stormbent_thickets
+/execute positioned 19520 100 3008 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_natanatan_stormbent_thickets_air
+/tp @s 4416 220 -3392
+wait 550
+/execute positioned 4376 100 -3432 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 160
+shot kr_unclaimed_hills_brushland
+/execute positioned 4416 100 -3392 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 120
+shot kr_unclaimed_hills_brushland_air
+quit

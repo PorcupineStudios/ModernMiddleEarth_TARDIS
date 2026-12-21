@@ -216,7 +216,65 @@
         "biome": "stormlight_archive:uncharted_isles",
         "variation": 6
       }
-    ]
+    ],
+    "variants": {
+      "cell": 320,
+      "warp": 96,
+      "parents": {
+        "stormlight_archive:alethkar": [
+          {
+            "biome": "stormlight_archive:alethkar",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:alethkar_farmland",
+            "weight": 22
+          },
+          {
+            "biome": "stormlight_archive:alethkar_stonegrass_downs",
+            "weight": 18
+          },
+          {
+            "biome": "stormlight_archive:alethkar_markel_groves",
+            "weight": 14
+          }
+        ],
+        "stormlight_archive:unclaimed_hills": [
+          {
+            "biome": "stormlight_archive:unclaimed_hills",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:unclaimed_hills_brushland",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:frostlands": [
+          {
+            "biome": "stormlight_archive:frostlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:frostlands_rime_flats",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:frostlands_crustspine_brakes",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:natanatan": [
+          {
+            "biome": "stormlight_archive:natanatan",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:natanatan_stormbent_thickets",
+            "weight": 30
+          }
+        ]
+      }
+    }
   },
   "shattered_plains": {
     "_comment": "world/ShatteredPlains.java: chasms from the world seed. Blocks unless noted; cell in radians.",

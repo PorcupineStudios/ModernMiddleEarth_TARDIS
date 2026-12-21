@@ -78,8 +78,39 @@ public final class WorldTests {
     @GameTest(template = "empty")
     public static void kholinarIsAtTheOriginInAlethkar(GameTestHelper helper) {
         RosharMap map = RosharMap.get();
-        helper.assertTrue(map.biomeAt(0, 0).getPath().equals("alethkar"), "world 0, 0 is " + map.biomeAt(0, 0));
+        ResourceLocation origin = map.parentOf(map.biomeAt(0, 0));
+        helper.assertTrue(origin.getPath().equals("alethkar"), "world 0, 0 is " + origin);
         helper.assertTrue(map.groundAt(0, 0) > map.seaLevel(), "Kholinar is under the sea: " + map.groundAt(0, 0));
+        helper.succeed();
+    }
+
+    /** Variants only stand inside their painted parent, every one of Alethkar's shows round Kholinar, and they come in
+     *  patches (neighbours 16 blocks apart mostly agree), not speckles. */
+    @GameTest(template = "empty")
+    public static void biomeVariantsMakePatchesInsideTheirParent(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        int same = 0, pairs = 0;
+        for (int x = -12000; x <= 12000; x += 96) {
+            for (int z = -12000; z <= 12000; z += 96) {
+                ResourceLocation b = map.biomeAt(x, z);
+                ResourceLocation painted = map.entries().get(map.mapBiomeIndexAt(x, z)).biome();
+                if (!map.paintedPlains(x, z)) {
+                    helper.assertTrue(map.parentOf(b).equals(painted), b + " at " + x + ", " + z + " inside " + painted);
+                }
+                if (painted.getPath().equals("alethkar")) {
+                    seen.add(b.getPath());
+                    pairs++;
+                    if (map.biomeAt(x + 16, z).equals(b)) {
+                        same++;
+                    }
+                }
+            }
+        }
+        for (String v : new String[] {"alethkar", "alethkar_farmland", "alethkar_stonegrass_downs", "alethkar_markel_groves"}) {
+            helper.assertTrue(seen.contains(v), v + " never shows within 12000 blocks of Kholinar: " + seen);
+        }
+        helper.assertTrue(same > pairs * 0.9, "variants speckle: " + same + " of " + pairs + " neighbours agree");
         helper.succeed();
     }
 

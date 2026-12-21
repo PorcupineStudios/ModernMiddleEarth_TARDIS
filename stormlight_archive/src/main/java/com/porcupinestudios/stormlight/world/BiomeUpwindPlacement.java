@@ -48,7 +48,7 @@ public class BiomeUpwindPlacement extends PlacementModifier {
         for (int d = step; d <= distance; d += step) {
             Holder<Biome> b = source.getNoiseBiome(QuartPos.fromBlock(pos.getX() + (east ? d : -d)), QuartPos.fromBlock(pos.getY()),
                     QuartPos.fromBlock(pos.getZ()), sampler);
-            if (b.is(biome)) {
+            if (b.is(biome) || b.unwrapKey().map(k -> RosharMap.get().parentOf(k.location()).equals(biome.location())).orElse(false)) {
                 return Stream.of(pos);
             }
         }
