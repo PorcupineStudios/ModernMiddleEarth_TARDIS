@@ -59,6 +59,7 @@
         "Name": "minecraft:flower_pot"
       }
     ],
-    "style": "domed"
+    "style": "domed",
+    "stagger": 8
   }
 }

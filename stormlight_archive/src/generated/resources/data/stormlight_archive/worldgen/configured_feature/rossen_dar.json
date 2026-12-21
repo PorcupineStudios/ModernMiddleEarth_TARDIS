@@ -71,6 +71,7 @@
       {
         "Name": "minecraft:cyan_carpet"
       }
-    ]
+    ],
+    "stagger": 4
   }
 }

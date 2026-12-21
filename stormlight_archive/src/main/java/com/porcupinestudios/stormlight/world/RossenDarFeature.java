@@ -29,7 +29,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  */
 public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
     public record Config(int x, int z, int radius, int baseY, BlockState dried, BlockState hard, BlockState fresh,
-                         BlockState street, BlockState garden, List<BlockState> canopies, List<BlockState> wares, String style)
+                         BlockState street, BlockState garden, List<BlockState> canopies, List<BlockState> wares, String style,
+                         int stagger)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
@@ -43,7 +44,8 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
                 BlockState.CODEC.fieldOf("garden").forGetter(Config::garden),
                 BlockState.CODEC.listOf().fieldOf("canopies").forGetter(Config::canopies),
                 BlockState.CODEC.listOf().fieldOf("wares").forGetter(Config::wares),
-                Codec.STRING.optionalFieldOf("style", "courtyard").forGetter(Config::style)).apply(i, Config::new));
+                Codec.STRING.optionalFieldOf("style", "courtyard").forGetter(Config::style),
+                Codec.intRange(0, 9).optionalFieldOf("stagger", 0).forGetter(Config::stagger)).apply(i, Config::new));
     }
 
     /** Town cells CELL square (a 2-wide street on the north and west of each); villa cells twice that; the bazaar's
@@ -149,12 +151,17 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
                     }
                     continue;
                 }
-                int lx = Math.floorMod(rx, CELL), lz = Math.floorMod(rz, CELL);
-                int i = Math.floorDiv(rx, CELL), j = Math.floorDiv(rz, CELL);
+                // each row of cells slides along by its own amount, so lanes jog and meet in T-junctions instead of
+                // running straight across the town (config "stagger": the most a row slides)
+                int row = Math.floorDiv(rz, CELL);
+                int shift = c.stagger() == 0 ? 0 : (int) (hash(row, 7, 15) * (c.stagger() + 1));
+                int sx = rx + shift;
+                int lx = Math.floorMod(sx, CELL), lz = Math.floorMod(rz, CELL);
+                int i = Math.floorDiv(sx, CELL), j = row;
                 boolean avenue = Math.abs(rx) <= 2 || Math.abs(rz) <= 2;
-                if (!avenue && lx >= 2 && lz >= 2 && insideAll(c, i * CELL, j * CELL, CELL) && hash(i, j, 3) > 0.18
-                        && Math.hypot(i * CELL + 5 - baz[0], j * CELL + 5 - baz[1]) > BAZAAR + 6) {
-                    int floor = base(c, c.x() + i * CELL + 5, c.z() + j * CELL + 5) + 1;
+                if (!avenue && lx >= 2 && lz >= 2 && insideAll(c, i * CELL - shift, j * CELL, CELL) && hash(i, j, 3) > 0.18
+                        && Math.hypot(i * CELL - shift + 5 - baz[0], j * CELL + 5 - baz[1]) > BAZAAR + 6) {
+                    int floor = base(c, c.x() + i * CELL - shift + 5, c.z() + j * CELL + 5) + 1;
                     level(level, c, m, x, z, ground, floor);
                     house(level, c, m, x, z, lx - 2, lz - 2, floor, i, j);
                 } else if (avenue || lx < 2 || lz < 2) {

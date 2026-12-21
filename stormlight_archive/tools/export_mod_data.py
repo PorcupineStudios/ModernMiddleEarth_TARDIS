@@ -1690,7 +1690,7 @@ F.update({
         "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
                   state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:flower_pot"),
                   state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
-                  state("minecraft:white_carpet"), state("minecraft:cyan_carpet")]}},
+                  state("minecraft:white_carpet"), state("minecraft:cyan_carpet")], "stagger": 4}},
         [{"type": f"{NS}:near_point", "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 155}]),
     # Jabom and Ja Dran: Rossen Dar's plan at a smaller size, each tribe with its own colours and wares (ours)
     "jabom": feature("jabom", {"type": f"{NS}:rossen_dar", "config": {
@@ -1699,7 +1699,7 @@ F.update({
         "street": state("minecraft:packed_mud"), "garden": state(f"{NS}:marat_grain"),
         "canopies": [state(f"minecraft:{c}_wool") for c in ("red", "magenta", "purple", "pink", "white")],
         "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
-                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:red_carpet"), state("minecraft:magenta_carpet"), state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered"}},
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:red_carpet"), state("minecraft:magenta_carpet"), state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered", "stagger": 6}},
         [{"type": f"{NS}:near_point", "x": JABOM[0], "z": JABOM[1], "radius": 118}]),
     "ja_dran": feature("ja_dran", {"type": f"{NS}:rossen_dar", "config": {
         "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 65,
@@ -1707,7 +1707,7 @@ F.update({
         "street": state("minecraft:coarse_dirt"), "garden": state(f"{NS}:marat_grain"),
         "canopies": [state(f"minecraft:{c}_wool") for c in ("blue", "light_blue", "white", "cyan")],
         "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
-                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:blue_carpet"), state("minecraft:white_carpet"), state("minecraft:flower_pot")], "style": "domed"}},
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:blue_carpet"), state("minecraft:white_carpet"), state("minecraft:flower_pot")], "style": "domed", "stagger": 8}},
         [{"type": f"{NS}:near_point", "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 91}]),
     # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
     # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it

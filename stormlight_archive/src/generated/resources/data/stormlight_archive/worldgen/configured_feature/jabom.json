@@ -66,6 +66,7 @@
         }
       }
     ],
-    "style": "towered"
+    "style": "towered",
+    "stagger": 6
   }
 }

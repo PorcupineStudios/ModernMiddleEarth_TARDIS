@@ -50,5 +50,7 @@ the same depth. It suggested Marat's burrowing grain as a signature plant, which
   - Both reuse `RossenDarFeature` at a smaller radius (85 and 65). A new config `style` gives each tribe its own
     houses: Jabom (`towered`) has a corner tower on half its courtyard houses, with red and purple awnings. Ja Dran
     (`domed`) has round houses under hardened-crem domes, some with a flag, and blue and white awnings.
-  - Shots kr_jabom_b.jpg and kr_ja_dran_b.jpg (devscripts/marat_cities_shots.txt). Open: the street grid is still as
-    regular as Rossen Dar's, and from above Jabom's towers read only faintly.
+  - Shots kr_jabom_b.jpg and kr_ja_dran_b.jpg (devscripts/marat_cities_shots.txt). Open: from above, Jabom's towers read only faintly.
+- Pass 45 (claude/roshar-pass45-marat-lanes): the Marat cities' lanes jog. A new config `stagger` slides each row of
+  house cells along by its own amount (up to 4 in Rossen Dar, 6 in Jabom, 8 in Ja Dran), so lanes meet in T-junctions
+  instead of crossing the town in straight lines. The two avenues stay straight. Shot kr_ja_dran_c.jpg.
