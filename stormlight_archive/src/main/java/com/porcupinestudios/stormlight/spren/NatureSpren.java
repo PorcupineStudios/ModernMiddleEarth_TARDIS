@@ -47,18 +47,28 @@ public final class NatureSpren {
 
     public enum Kind { LIFE, WIND, RAIN }
 
-    /** What the spot is like: sky over it, its sky light (0-15), the wind's speed there (m/s), rain falling on it. */
-    public record Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining) {
+    /**
+     * What the spot is like: sky over it, its sky light (0-15), the wind's speed there (m/s), rain falling on it, and
+     * where a highstorm is: ticks since its front passed (negative while it is still coming), NaN when none is known.
+     */
+    public record Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining, double stormTicks) {
+        public Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining) {
+            this(openSky, skyLight, windSpeed, raining, Double.NaN);
+        }
     }
 
     /**
      * How often each spren shows (chance per sampled spot), how many spots the client samples round the player each
      * tick and how far out, the sky light lifespren need (0 by default: canon ties them to living things, not to the
-     * day; a pack can raise it), and the wind windspren need.
+     * day; a pack can raise it), and the wind windspren need. Highstorms: windspren crowd the front (canon: they gather
+     * most at a highstorm's leading edge), from {@code frontLeadTicks} before it arrives until the wall has passed, so
+     * many more and in any wind; lifespren gather on the plants after a storm (canon), {@code afterStormLifeBoost} times
+     * as often for {@code afterStormTicks} once the storm itself ({@code riddensTicks} after the front) is over.
      */
     public record Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
-            double windMinSpeed, double rainChance) {
-        public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03);
+            double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
+            int riddensTicks, int afterStormTicks, double afterStormLifeBoost) {
+        public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3);
 
         public static Settings of(JsonObject o) {
             Settings d = DEFAULT;
@@ -68,7 +78,13 @@ public final class NatureSpren {
                     GsonHelper.getAsInt(o, "lifespren_min_sky_light", d.lifeMinSkyLight()),
                     GsonHelper.getAsDouble(o, "windspren_chance", d.windChance()),
                     GsonHelper.getAsDouble(o, "windspren_min_wind", d.windMinSpeed()),
-                    GsonHelper.getAsDouble(o, "rainspren_chance", d.rainChance()));
+                    GsonHelper.getAsDouble(o, "rainspren_chance", d.rainChance()),
+                    Math.max(0, GsonHelper.getAsInt(o, "storm_front_lead_ticks", d.frontLeadTicks())),
+                    Math.max(0, GsonHelper.getAsInt(o, "storm_wall_ticks", d.wallTicks())),
+                    GsonHelper.getAsDouble(o, "storm_front_windspren_boost", d.frontWindBoost()),
+                    Math.max(0, GsonHelper.getAsInt(o, "storm_riddens_ticks", d.riddensTicks())),
+                    Math.max(0, GsonHelper.getAsInt(o, "after_storm_ticks", d.afterStormTicks())),
+                    GsonHelper.getAsDouble(o, "after_storm_lifespren_boost", d.afterStormLifeBoost()));
         }
     }
 
@@ -89,7 +105,14 @@ public final class NatureSpren {
             }
             return null;
         }
-        if (c.skyLight() >= s.lifeMinSkyLight() && nearPlant(level, p) && roll < s.lifeChance()) {
+        boolean front = !Double.isNaN(c.stormTicks()) && c.stormTicks() >= -s.frontLeadTicks() && c.stormTicks() <= s.wallTicks();
+        boolean after = !Double.isNaN(c.stormTicks()) && c.stormTicks() >= s.riddensTicks()
+                && c.stormTicks() <= s.riddensTicks() + s.afterStormTicks();
+        if (front && c.openSky()) {
+            return roll < s.windChance() * s.frontWindBoost() ? Kind.WIND : null;
+        }
+        if (c.skyLight() >= s.lifeMinSkyLight() && nearPlant(level, p)
+                && roll < s.lifeChance() * (after ? s.afterStormLifeBoost() : 1)) {
             return Kind.LIFE;
         }
         if (c.openSky() && c.windSpeed() >= s.windMinSpeed()

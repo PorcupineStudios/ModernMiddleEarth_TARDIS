@@ -6,5 +6,12 @@
   "lifespren_min_sky_light": 0,
   "windspren_chance": 0.004,
   "windspren_min_wind": 6,
-  "rainspren_chance": 0.03
+  "rainspren_chance": 0.03,
+  "_comment_storms": "Highstorms: windspren crowd the front (canon) from storm_front_lead_ticks before it arrives until storm_wall_ticks after, windspren_chance x storm_front_windspren_boost in any wind; lifespren gather on plants after the storm (canon): x after_storm_lifespren_boost for after_storm_ticks, starting storm_riddens_ticks after the front.",
+  "storm_front_lead_ticks": 600,
+  "storm_wall_ticks": 100,
+  "storm_front_windspren_boost": 40,
+  "storm_riddens_ticks": 3100,
+  "after_storm_ticks": 2400,
+  "after_storm_lifespren_boost": 3
 }

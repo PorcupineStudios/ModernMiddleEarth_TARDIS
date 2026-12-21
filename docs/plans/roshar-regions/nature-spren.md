@@ -12,6 +12,11 @@ Code: `spren/NatureSpren` (particle types, the pure `pick` rule), `client/Nature
 `assets/stormlight_archive/spren/nature.json` (client resource pack, so `F3+T` reloads it). GameTest
 natureSprenChooseTheirPlaces. Shots: devscripts/nature_spren_shots.txt.
 
-Not built yet: windspren crowding a highstorm's front and other shapes (leaves, small figures); rainspren preferring puddles
-and their melting look; lifespren gathering after a highstorm and thinning in towns; other nature spren (flamespren in
+Highstorms (pass 22, claude/roshar-pass22-storm-spren): windspren crowd the front, from half a minute before it arrives until the wall has
+passed, forty times as often and in any wind (flying west with the storm in still air); lifespren gather on the plants
+for two minutes once the storm is over, three times as often (both canon, Coppermind). The client works out the
+storm's timing from the front it already draws (client/HighstormSky). Not seen in a shot yet (needs a forced storm).
+
+Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren preferring
+puddles and their melting look; lifespren thinning in towns; other nature spren (flamespren in
 fires, rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.

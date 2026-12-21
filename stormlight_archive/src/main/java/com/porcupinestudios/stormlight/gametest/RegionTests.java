@@ -472,7 +472,8 @@ public final class RegionTests {
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, 0, S, day) == null,
                     "no lifespren over bare rock");
             var lit = new com.porcupinestudios.stormlight.spren.NatureSpren.Settings(S.samples(), S.radius(),
-                    S.lifeChance(), 10, S.windChance(), S.windMinSpeed(), S.rainChance());
+                    S.lifeChance(), 10, S.windChance(), S.windMinSpeed(), S.rainChance(), S.frontLeadTicks(),
+                    S.wallTicks(), S.frontWindBoost(), S.riddensTicks(), S.afterStormTicks(), S.afterStormLifeBoost());
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, night)
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren at night too");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, lit, night) == null,
@@ -487,6 +488,21 @@ public final class RegionTests {
                     "no spren inside rock");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0.99, S, day) == null,
                     "spren are uncommon");
+            // highstorms: windspren crowd the coming front even in still air; lifespren gather after the storm
+            double r = S.windChance() * 10;                  // far above the usual windspren chance, under the front's
+            var coming = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 1, false, -300);
+            var calm = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 1, false, Double.NaN);
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, r, S, coming)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.WIND, "windspren crowd a storm's front");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, r, S, calm) == null,
+                    "no windspren in still air without a storm");
+            double l = S.lifeChance() * 1.5;
+            var after = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 1, false,
+                    S.riddensTicks() + 100);
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, l, S, after)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren gather after a storm");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, l, S, day) == null,
+                    "fewer lifespren on an ordinary day");
         });
     }
 

@@ -101,6 +101,11 @@ public final class HighstormSky {
         return heardFront + rate * (level.getGameTime() - heardAt + partialTick);
     }
 
+    /** How fast the front moves (blocks per tick along x; negative westward), as last heard. */
+    public static double rate() {
+        return rate;
+    }
+
     /** Flicker of a flash or bolt by its age in ticks: a stroke, a dark gap, return strokes, a fading glow. */
     private static float flicker(double age) {
         if (age < 0) {

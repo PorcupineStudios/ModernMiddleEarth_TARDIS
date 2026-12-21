@@ -3626,7 +3626,12 @@ write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren r
     "(client/NatureSprenFx): spots sampled per tick within radius; chance per spot for each spren; lifespren need at "
     "least lifespren_min_sky_light (0: day and night, as in canon), windspren a wind of at least windspren_min_wind m/s (more in stronger wind, up to x4).",
     "samples_per_tick": 16, "radius": 12, "lifespren_chance": 0.25, "lifespren_min_sky_light": 0,
-    "windspren_chance": 0.004, "windspren_min_wind": 6, "rainspren_chance": 0.03})
+    "windspren_chance": 0.004, "windspren_min_wind": 6, "rainspren_chance": 0.03,
+    "_comment_storms": "Highstorms: windspren crowd the front (canon) from storm_front_lead_ticks before it arrives until "
+    "storm_wall_ticks after, windspren_chance x storm_front_windspren_boost in any wind; lifespren gather on plants after "
+    "the storm (canon): x after_storm_lifespren_boost for after_storm_ticks, starting storm_riddens_ticks after the front.",
+    "storm_front_lead_ticks": 600, "storm_wall_ticks": 100, "storm_front_windspren_boost": 40,
+    "storm_riddens_ticks": 3100, "after_storm_ticks": 2400, "after_storm_lifespren_boost": 3})
 write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
     [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
     + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})

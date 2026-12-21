@@ -74,6 +74,13 @@ public final class NatureSprenFx {
             south = wind.south();
         }
         double speed = Math.sqrt(east * east + south * south);
+        // the highstorm: ticks since its front passed the player (negative while it comes; NaN if none is in sight)
+        double stormTicks = Double.NaN;
+        double front = HighstormSky.front(0);
+        double rate = HighstormSky.rate();
+        if (!Double.isNaN(front) && rate < -1e-6) {
+            stormTicks = (player.getX() - front) / -rate;
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 0; i < s.samples(); i++) {
             p.set(player.getBlockX() + RANDOM.nextInt(2 * s.radius() + 1) - s.radius(),
@@ -84,7 +91,7 @@ public final class NatureSprenFx {
             }
             boolean sky = level.canSeeSky(p);
             var c = new NatureSpren.Conditions(sky, level.getBrightness(LightLayer.SKY, p) - level.getSkyDarken(),
-                    speed, level.isRainingAt(p));
+                    speed, level.isRainingAt(p), stormTicks);
             NatureSpren.Kind k = NatureSpren.pick(level, p, RANDOM.nextDouble(), s, c);
             if (k == null) {
                 continue;
@@ -94,10 +101,16 @@ public final class NatureSprenFx {
             switch (k) {
                 case LIFE -> level.addParticle(NatureSpren.LIFESPREN.get(), x, y, z, 0, 0.004, 0);
                 case WIND -> {
-                    double n = Math.max(0.001, speed);
+                    double ex = east, sz = south, n = Math.max(0.001, speed);
                     double v = Math.min(0.6, 0.05 + speed * 0.03);
+                    if (n < 0.5) {                     // at a storm front in still air: fly with the storm, west
+                        ex = -1;
+                        sz = 0;
+                        n = 1;
+                        v = 0.4;
+                    }
                     level.addParticle(NatureSpren.WINDSPREN.get(), x, y + 1 + RANDOM.nextDouble() * 2, z,
-                            east / n * v, 0, south / n * v);
+                            ex / n * v, 0, sz / n * v);
                 }
                 case RAIN -> level.addParticle(NatureSpren.RAINSPREN.get(), x, p.getY(), z, 0, 0, 0);
             }
