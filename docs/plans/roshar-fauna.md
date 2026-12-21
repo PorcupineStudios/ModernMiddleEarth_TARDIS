@@ -1,4 +1,4 @@
-# Roshar fauna, detail pass: axehounds, chasmfiends, skyeels
+# Roshar fauna, detail pass: axehounds, chasmfiends, skyeels, whitespines
 
 Aaron, 2026-12-16: "a detail oriented fauna pass. Focus on detailed models with high quality animations and rigs. And
 a complex AI behavior." Branch `claude/roshar-fauna` (off `claude/roshar-pass2-windblades`).
@@ -134,6 +134,56 @@ under them; actions dive (pouches emptied and drawn up), pounce, curl, chew, cal
 - Luckspren swarm round one in flight; only a few stay with it on the ground.
 - Spawns over the coasts; the Purelake and Makabak are our guess (canon names no inland waters), at a lower weight.
 
+## Whitespine (2026-12-21)
+Aaron: whitespines on procedural physics like the chasmfiend's, with pack tactics, more aggressive and dangerous the
+larger the pack, kept together roaming and in their dens; "a very mechanically in-depth whitespine system".
+Canon (paraphrased): a reptilian beast as big as a horse, carapace over its back, stark white spines from the head
+along a sinuous back; a square face, sharpened mandibles, two pairs of tusks on the upper jaw pointing down; two
+powerful hind legs and four smaller forelimbs; tiny recessed eyes (good side vision, poor focus far off) and large
+nasal cavities, so it hunts by smell. Dens of them attack travellers in Alethkar (Hearthstone); one can kill several
+armed men; lighteyes hunt them for sport and prize the tusks, which break off in wounds (shards cut from Roshone's
+leg). Captive, it lies still, eyes shut, and goes dormant in a crystal shell unless doused with water. Isaac
+Stewart's brief: a landshark with spikes.
+Ours (`tools/fauna.py` `whitespine()`, `entity/fauna/Whitespine`, every number in `fauna/whitespine.json`):
+- **Body**: about 2.7 to 3.6 blocks nose to tail (rig scale 0.5 x mob scale 0.75 to 1.0); 42 bones: carapace plates,
+  a crest of spines on the brow and neck and ten more down the back and tail (each a springy chain that bristles),
+  four tusks (rig bones, so one broken off is gone from the model), mandibles, jaw, a tapering tail with an upright
+  fin (ours, from the landshark brief), six IK legs. Actions: sniff, bristle, roar, lunge, gore, snap, lash, eat,
+  shake; a ring pose lying at the den; a calcite-and-quartz shell as blocks when dormant. Sounds synthesised.
+- **Pack and den**: a group spawn shares one den and one leader (`DenGroup`); the strongest leads, and when it dies
+  the strongest left takes over and roars; a lone one joins a pack near with room (`pack_max`).
+- **Together**: the leader roams waypoint to waypoint round the den (`roam_radius`) and stops to wait while any are
+  more than `straggle_distance` behind; the rest keep a column two abreast behind it and run to catch up. At night
+  (not starving) they lie in a ring round the den, one standing watch by turns (`watch_ticks`), the sleepers' noses
+  dulled (`asleep_factor`). A highstorm coming sends them to the den to huddle tails to the wind.
+- **Senses** (`ScentTrails`): players leave marks every `scent_drop_ticks` (less crouching, less in rain, none in
+  water) that fade over `scent_mark_ticks`; a mark carries further to a sniffer downwind of it and less upwind (the
+  API's wind); the leader follows the freshest trail it can smell, nose down. Eyes see only `sight_range`. A hit on
+  the snout bloodies it: no nose for `scent_blind_ticks`.
+- **Daring**: the pack's strength (each one's health share x scale squared x tusks) over the target's threat (health,
+  armour, weapon, players beside it; beasts count half), times the den near (1.6), hunger, night, a wounded target, a
+  blow taken from it, a coming storm (0.6) and a bloodied snout. Bands: under 0.25 flee, then stalk, harass from 0.7,
+  assault from 1.3. Against a player in iron with a sword one stalks, two or three harass, four attack; one alone
+  harasses an unarmed player. A mood must hold 2 s before it changes; a pack that has lost half its number (or whose
+  leader is badly hurt) routs to the den.
+- **Tactics**: stalk = shadow at 11 blocks, bristling and rattling, a warning snap if crowded; harass = circle at 7,
+  the leader sending in one at a time, the one most behind the target when its back is turned, which strikes and
+  falls back; assault = the leader pins in front while the rest take places round it, then all close once the ring
+  is made (or after 5 s). Strikes by where the target is: mandibles or tusks ahead, a leaping lunge from further out,
+  the tail behind; from behind the target x1.5.
+- **Tusks**: a gore or lunge that lands may break a tusk off into the wound (`TuskWound`: bleeding, deeper with each
+  tusk; when it ends or milk clears it, the tusks drop out). The dead drop the tusks they still have.
+- **Dormancy**: kept within `pen_radius` for `pen_ticks` (leashed counts double) it lies down, then the shell grows
+  (armour, little damage gets through); rain, water or a water bucket washes it off and it wakes hungry.
+- Hungry, they hunt `#whitespine_prey` they can smell or see and eat meat lying about.
+- Spawns: Alethkar (canon) weight 3, the Unclaimed Hills 2 and Natanatan 1 (our guess), dens of 1 to 4.
+- Tests: `gametest/WhitespineTests` (one pack per den, daring by pack size, scent downwind, a blow brings the pack,
+  roaming together, the den ring with a watcher, dormancy and water, tusks in wounds). Film: `devscripts/whitespine_shots.txt`.
+- Canon review (separate agent, 2026-12-21): applied the head crest, horse size, more danger and less fleeing,
+  Alethkar-weighted spawns, lying still before the shell. Left for later: dens near roads to prey on travellers
+  (`Providers.road`), bones strewn at the den, lying in ambush by a carcass for the scavengers it draws, a sinuous
+  back, a tusk shard item cut out by a surgeon.
+
 ## Canon review (separate agents, 2026-12-16)
 Applied: axehound plates and bulk cut back, waist tucked, muzzle shortened, loot (meat, rare tiny gemhearts); skyeels
 no longer axehound prey; chasmfiend chrysalis lowered to canon's height, eye glow dimmed and marked as ours, ichor on
@@ -147,3 +197,4 @@ it through; strikes on the chrysalis killing the pupa; plateau-run events; spawn
   guard; sitting on the haunches; fetch; fighting pits.
 - Chasmfiend hunts with bridge crews and bait on plateaus as events; the Parshendi side; ecology of over-hunting.
 - Skyeel nests and young; docks with crabs and rats (no such mobs yet).
+- Whitespine dens by roads, bones at dens, carcass ambushes, hunting parties of NPCs, young.

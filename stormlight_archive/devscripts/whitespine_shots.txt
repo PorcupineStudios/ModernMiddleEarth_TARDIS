@@ -1,0 +1,78 @@
+# Whitespines (docs/plans/roshar-fauna.md, Whitespines): close-ups, the dormant shell, a pack roaming together, the
+# night ring at the den, and the pack's mood against an armoured player and an unarmed one. Stone stage over Kholinar.
+wait 100
+/execute in stormlight_archive:roshar run tp @s 20 205 20
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamerule doWeatherCycle false
+/weather clear
+/time set 3000
+wait 60
+/fill -10 199 -10 70 199 70 minecraft:stone
+/fill -10 200 -10 70 210 70 minecraft:air
+/kill @e[type=!player]
+wait 20
+hud off
+# close-ups, posed
+/summon stormlight_archive:whitespine 12 200 12 {Rotation:[160f,0f],NoAI:1b,attributes:[{id:"minecraft:generic.scale",base:1.0d}]}
+/tp @s 9 201.8 7.5 -30 12
+wait 80
+shot whitespine_front
+/tp @s 18 202.5 12 90 15
+wait 30
+shot whitespine_side
+/tp @s 15.5 205 6 40 35
+wait 30
+shot whitespine_above
+# dormant in its shell
+/summon stormlight_archive:whitespine 20 200 12 {Rotation:[0f,0f],NoAI:1b,Dormant:1b}
+/tp @s 20 202.5 6 0 15
+wait 100
+shot whitespine_dormant
+/kill @e[type=stormlight_archive:whitespine]
+wait 20
+/kill @e[type=item]
+# a pack of four, alive, round a den: they find each other, then roam
+/summon stormlight_archive:whitespine 40 200 40
+/summon stormlight_archive:whitespine 43 200 40
+/summon stormlight_archive:whitespine 40 200 43
+/summon stormlight_archive:whitespine 43 200 43
+/gamemode spectator
+/tp @s 41.5 228 30 0 55
+wait 600
+shot whitespine_pack_roaming
+wait 200
+shot whitespine_pack_roaming2
+# night: to the den, a ring, one on watch
+/time set 18000
+wait 500
+shot whitespine_den_night
+/time set 3000
+wait 60
+# an armoured player close: they shadow it, spines up
+/gamemode survival
+/effect give @s minecraft:resistance 600 4 true
+/item replace entity @s armor.head with minecraft:netherite_helmet
+/item replace entity @s armor.chest with minecraft:netherite_chestplate
+/item replace entity @s armor.legs with minecraft:netherite_leggings
+/item replace entity @s armor.feet with minecraft:netherite_boots
+/item replace entity @s weapon.mainhand with minecraft:netherite_sword
+/execute as @e[type=stormlight_archive:whitespine,limit=1,sort=nearest] at @s run tp @p ~ 200 ~8
+wait 120
+shot whitespine_stalk
+/execute at @p run tp @p ~ ~8 ~ facing entity @e[type=stormlight_archive:whitespine,limit=1,sort=nearest]
+wait 20
+shot whitespine_stalk_above
+# unarmed: four dare the assault
+/tp @p ~ 200 ~
+/item replace entity @s armor.head with minecraft:air
+/item replace entity @s armor.chest with minecraft:air
+/item replace entity @s armor.legs with minecraft:air
+/item replace entity @s armor.feet with minecraft:air
+/item replace entity @s weapon.mainhand with minecraft:air
+wait 80
+shot whitespine_assault
+wait 40
+shot whitespine_assault2
+quit
