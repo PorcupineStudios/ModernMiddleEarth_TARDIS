@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.gametest;
 
+import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.ringbearer.api.variant.MobVariants;
 import com.porcupinestudios.ringbearer.api.variant.VariantGoals;
 import com.porcupinestudios.tardisrb.TardisRB;
@@ -88,17 +89,47 @@ public final class CyberTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY)
+    /**
+     * Two Cyber cows never target each other, and hunt what isn't Cyber. Not only this test's pig: with a 1-block
+     * template the next plots are a few blocks off, and their mobs (another test's pig) can be the nearer prey
+     * (2026-12-18: failed so about one run in thirty, a cow hunting a pig on the next plot). Waits for the ground round
+     * the plot to tick: vanilla forces only the template's chunk, and a cow standing in the next chunk never moved.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void huntsOthersNeverOwnKind(GameTestHelper helper) {
-        Cow a = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
-        Cow b = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
-        MobVariants.apply(a, CYBER, 1);
-        MobVariants.apply(b, CYBER, 2);
-        a.setTarget(b);
-        helper.assertTrue(a.getTarget() == null, "Cyber never targets Cyber");
-        Pig pig = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 3));
-        helper.succeedWhen(() -> helper.assertTrue(a.getTarget() == pig || b.getTarget() == pig,
-                "a Cyber cow hunts the pig"));
+        TestArea.whenLoaded(helper, new BlockPos(-1, 0, -1), new BlockPos(5, 0, 5), 1, () -> {
+            Cow a = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+            Cow b = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
+            MobVariants.apply(a, CYBER, 1);
+            MobVariants.apply(b, CYBER, 2);
+            a.setTarget(b);
+            helper.assertTrue(a.getTarget() == null, "Cyber never targets Cyber");
+            Pig pig = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 3));
+            helper.succeedWhen(() -> {
+                helper.assertFalse(a.getTarget() == b || b.getTarget() == a, "a Cyber cow targets the other");
+                helper.assertTrue(hunts(a) || hunts(b), "a Cyber cow hunts nothing: " + describe(a, pig) + "; "
+                        + describe(b, pig) + "; pig " + pig.position() + " alive=" + pig.isAlive());
+            });
+        });
+    }
+
+    /** Whether a Cyber mob has a living target outside its variant. */
+    private static boolean hunts(net.minecraft.world.entity.Mob m) {
+        var t = m.getTarget();
+        return t != null && t.isAlive() && !MobVariants.sameVariant(m, t);
+    }
+
+    /** What a hunter is doing, for a failure message. */
+    private static String describe(net.minecraft.world.entity.Mob m, Pig pig) {
+        var t = m.getTarget();
+        return m.getUUID().toString().substring(0, 4) + " at " + m.blockPosition() + " target="
+                + (t == null ? "none" : t.getType().getDescriptionId() + "@" + t.blockPosition()) + " goals="
+                + VariantGoals.installed(m) + " noAi=" + m.isNoAi() + " ticks=" + m.tickCount + " sees="
+                + m.getSensing().hasLineOfSight(pig) + " ticking="
+                + ((net.minecraft.server.level.ServerLevel) m.level()).isPositionEntityTicking(m.blockPosition())
+                + " running=" + m.targetSelector.getAvailableGoals().stream()
+                        .filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning)
+                        .map(g -> g.getGoal().getClass().getSimpleName()).toList();
     }
 
     @GameTest(template = EMPTY)

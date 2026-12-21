@@ -214,7 +214,18 @@ public final class TemplateTreeFeature extends Feature<TemplateTreeFeature.Confi
         double tx = origin.getX() + shift.getX() + (width - 1) / 2.0;
         double tz = origin.getZ() + shift.getZ() + (width - 1) / 2.0;
         for (Placed b : tree) {
-            if (!writable.isInside(b.pos()) || !b.state().is(BlockTags.LOGS)) {
+            if (!b.state().is(BlockTags.LOGS)) {
+                continue;
+            }
+            // nor into a log of another tree's that is still waiting beyond that tree's reach (TreeOverflow)
+            if (com.porcupinestudios.lotrport.tree.TreeOverflow.logPending(level.getLevel(), b.pos())) {
+                java.util.function.Consumer<List<Placed>> watcher = audit;
+                if (watcher != null) {
+                    watcher.accept(List.of()); // refused
+                }
+                return false;
+            }
+            if (!writable.isInside(b.pos())) {
                 continue;
             }
             BlockState here = level.getBlockState(b.pos());
