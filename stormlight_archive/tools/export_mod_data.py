@@ -702,6 +702,10 @@ for _b in ("alethkar", "unclaimed_hills", "jah_keved", "herdaz_crags", "natanata
     CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
 for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags", "frostlands"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
+# larkins (canon: rare and endangered, thought gone with Aimia's scouring; the Reshi had one to give Rysn): seldom, one
+# at a time, on the Reshi Isles and in Aimia
+for _b in ("reshi_isles", "reshi_coast", "aimia"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:larkin", 1, 1, 1)]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -2332,6 +2336,7 @@ RAMPS = {
     "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
     "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
     "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "larkin": [(30, 28, 36), (78, 72, 88), (150, 140, 160)],          # larkins' dark violet-grey shell (a guess)
     "santhid": [(40, 48, 60), (98, 112, 128), (170, 184, 196)],       # santhids' knotted grey-blue body (canon)
     "santhid_shell": [(62, 58, 52), (118, 112, 100), (176, 170, 154)],  # their gnarled shell, weathered grey (a guess)
     "santhid_tendril": [(18, 40, 90), (50, 100, 180), (130, 180, 236)],  # their drooping blue tendrils (canon)
@@ -2784,6 +2789,22 @@ _sp_rgb[14:30, 0:16][::2] = _sp_rgb[14:30, 0:16][::2] * 0.7 + np.array([200, 170
 Image.fromarray(np.concatenate([np.clip(_sp_rgb, 0, 255), np.full(_sp.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "sarpenthyn.png"))
 credits.append(f"| `{NS}:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# larkins (client/LarkinModel, 32x32): Pixel Perfection CE's tube coral block, pixels shuffled, softened, ramped to a
+# dark violet-grey shell; wings (v 12-22) pale and half-clear, eyes solid silver (canon)
+_lk = np.array(Image.open(os.path.join(TP, PPCE, "tube_coral_block.png")).convert("RGBA"))
+_lk = np.tile(_lk, (2, 2, 1))[:32, :32]
+_lk = np.random.default_rng(41).permutation(_lk.reshape(-1, 4)).reshape(_lk.shape)
+_lk_l = np.array(Image.fromarray(_lk[..., :3]).filter(ImageFilter.BoxBlur(1))).astype(float)
+_lk_rgb = _ramp(_lk_l, np.full(_lk.shape[:2], 255.0), "larkin", 0.9)
+_lk_a = np.full(_lk.shape[:2] + (1,), 255.0)
+_lk_rgb[12:22, 0:16] = _lk_rgb[12:22, 0:16] * 0.3 + np.array([210, 214, 226]) * 0.7      # wings
+_lk_a[12:22, 0:16] = 150
+_lk_rgb[4:6, 20:24] = (214, 220, 228)                                                    # silver eyes
+_lk_rgb[4:6, 14:20] = _lk_rgb[4:6, 14:20] * 0.8                                          # snout
+Image.fromarray(np.concatenate([np.clip(_lk_rgb, 0, 255), _lk_a], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "larkin.png"))
+credits.append(f"| `{NS}:larkin` (entity) | Pixel Perfection CE `tube_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # santhids (client/SanthidModel, 128x128): Pixel Perfection CE's basalt top, pixels shuffled, ramped to the knotted
 # grey-blue body; the shell and crown (v 30-82) darker and gnarled with weed-green flecks and small pale crystals, the
@@ -3646,6 +3667,13 @@ write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small 
       "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
       "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "larkin.json"), {"_comment": _small + " Larkins sense infused spheres (loose, or "
+      "carried by anyone but their owner) within sense_range and drink one dun at a time, then rest drink_ticks; each "
+      "heals drink_heal. A wild larkin handed an infused sphere drinks it and takes to the giver with tame_chance.",
+      "max_health": 6.0, "movement_speed": 0.25, "flying_speed": 0.5, "sense_range": 16.0, "drink_ticks": 600,
+      "drink_heal": 2.0, "tame_chance": 0.33})
+lang.update({f"entity.{NS}.larkin": "Larkin", f"item.{NS}.larkin_spawn_egg": "Larkin Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "larkin_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(DATA, "creature", "santhid.json"), {"_comment": _small + " Santhids keep follow_distance beside the "
       "nearest boat with a player in it within follow_range, and linger within linger_radius of where it left the water for "
       "linger_ticks; a player under water within rescue_range with less than rescue_air_share of their air is taken on "

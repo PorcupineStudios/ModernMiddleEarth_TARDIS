@@ -48,6 +48,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Santhid>> SANTHID = TYPES.register("santhid",
             () -> EntityType.Builder.of(Santhid::new, MobCategory.WATER_CREATURE).sized(4.5f, 3.0f).eyeHeight(1.4f)
                     .passengerAttachments(2.9f).clientTrackingRange(16).build("santhid"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Larkin>> LARKIN = TYPES.register("larkin",
+            () -> EntityType.Builder.of(Larkin::new, MobCategory.CREATURE).sized(0.35f, 0.25f).eyeHeight(0.18f)
+                    .clientTrackingRange(8).build("larkin"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -85,6 +88,9 @@ public final class SAEntities {
     public static final DeferredItem<Item> SANTHID_SPAWN_EGG = SAContent.ITEMS.register("santhid_spawn_egg",
             () -> new DeferredSpawnEggItem(SANTHID, 0x5A6470, 0x4A8AD0, new Item.Properties()));
 
+    public static final DeferredItem<Item> LARKIN_SPAWN_EGG = SAContent.ITEMS.register("larkin_spawn_egg",
+            () -> new DeferredSpawnEggItem(LARKIN, 0x3E3A48, 0xC8D0DC, new Item.Properties()));
+
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
 
@@ -115,6 +121,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(PURELAKE_FISH.get(), PurelakeFish.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SARPENTHYN.get(), Sarpenthyn.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SANTHID.get(), Santhid.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LARKIN.get(), Larkin.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -134,6 +141,8 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Sarpenthyn::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(SANTHID.get(), SpawnPlacementTypes.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Santhid::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(LARKIN.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Larkin::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }

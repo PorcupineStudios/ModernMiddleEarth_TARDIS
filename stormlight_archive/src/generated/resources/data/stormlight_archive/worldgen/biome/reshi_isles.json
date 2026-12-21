@@ -17,6 +17,14 @@
     "foliage_color": 4821584
   },
   "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:larkin",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
     "ambient": [
       {
         "type": "stormlight_archive:cremling",

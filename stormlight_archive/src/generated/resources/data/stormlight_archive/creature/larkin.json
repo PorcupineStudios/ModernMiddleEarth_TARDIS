@@ -1,0 +1,10 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Larkins sense infused spheres (loose, or carried by anyone but their owner) within sense_range and drink one dun at a time, then rest drink_ticks; each heals drink_heal. A wild larkin handed an infused sphere drinks it and takes to the giver with tame_chance.",
+  "max_health": 6.0,
+  "movement_speed": 0.25,
+  "flying_speed": 0.5,
+  "sense_range": 16.0,
+  "drink_ticks": 600,
+  "drink_heal": 2.0,
+  "tame_chance": 0.33
+}

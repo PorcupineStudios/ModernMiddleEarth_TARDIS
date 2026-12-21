@@ -752,6 +752,41 @@ public final class WorldTests {
         });
     }
 
+    /** Larkins: drink loose and carried infused spheres dun one at a time, never their owner's. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void larkinsDrinkStormlight(GameTestHelper helper) {
+        var level = helper.getLevel();
+        long now = level.getGameTime();
+        var larkin = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.LARKIN.get(), new BlockPos(3, 2, 3));
+        var sphere = com.porcupinestudios.stormlight.weather.Highstorms.SPHERE.get();
+        net.minecraft.world.item.ItemStack loose = new net.minecraft.world.item.ItemStack(sphere);
+        com.porcupinestudios.stormlight.weather.Highstorms.infuse(loose, now);
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, larkin.getX() + 1, larkin.getY(), larkin.getZ(), loose);
+        level.addFreshEntity(item);
+        helper.assertTrue(larkin.drinkFrom(item), "the larkin didn't drink the loose sphere");
+        helper.assertTrue(!com.porcupinestudios.stormlight.weather.Highstorms.infused(item.getItem(), now), "the loose sphere should be dun");
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        net.minecraft.world.item.ItemStack purse = new net.minecraft.world.item.ItemStack(sphere, 3);
+        com.porcupinestudios.stormlight.weather.Highstorms.infuse(purse, now);
+        player.getInventory().setItem(0, purse);
+        helper.assertTrue(larkin.drinkFrom(player), "the larkin didn't drink from the player's purse");
+        int lit = 0, dun = 0;
+        for (var st : player.getInventory().items) {
+            if (st.is(sphere)) {
+                if (com.porcupinestudios.stormlight.weather.Highstorms.infused(st, now)) {
+                    lit += st.getCount();
+                } else {
+                    dun += st.getCount();
+                }
+            }
+        }
+        helper.assertTrue(lit == 2 && dun == 1, "one sphere of three should go dun: lit " + lit + ", dun " + dun);
+        larkin.tame(player);
+        helper.assertTrue(!larkin.drinkFrom(player), "a tame larkin shouldn't drink its owner's spheres");
+        item.discard();
+        helper.succeed();
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

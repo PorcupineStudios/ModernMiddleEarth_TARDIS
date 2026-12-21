@@ -1,0 +1,24 @@
+# Larkins close up (entity/Larkin): one resting by a sphere, one in flight.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 stormlight_archive:lakebed_stone
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/summon stormlight_archive:larkin 40.5 201 42.5 {Rotation:[160f,0f],NoAI:1b,OnGround:1b}
+/summon stormlight_archive:larkin 41.8 202.2 41.8 {Rotation:[120f,0f],NoAI:1b,OnGround:0b}
+/summon minecraft:item 39.6 201 41.8 {Item:{id:"stormlight_archive:diamond_mark",count:1},PickupDelay:32767,Age:-32768}
+/tp @s 40.9 202.0 40.0 10 30
+wait 80
+shot kr_larkin
+/tp @s 41.2 201.6 40.8 20 25
+wait 40
+shot kr_larkin_close
+quit
