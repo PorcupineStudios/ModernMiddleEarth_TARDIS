@@ -1,0 +1,19 @@
+# Pass 37: prickleshells close up (summoned without AI). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2600
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2600
+wait 400
+/execute positioned -903 100 2598 positioned over world_surface run summon stormlight_archive:prickleshell ~ ~ ~ {NoAI:1b,Rotation:[200f,0f]}
+/execute positioned -902 100 2599 positioned over world_surface run summon stormlight_archive:prickleshell ~ ~ ~ {NoAI:1b,Rotation:[140f,0f]}
+/execute positioned -904 100 2599 positioned over world_surface run summon stormlight_archive:prickleshell ~ ~ ~ {NoAI:1b,Rotation:[250f,0f],Tucked:1b}
+wait 40
+/execute positioned -903 100 2601 positioned over world_surface run tp @s ~ ~0.6 ~ 180 25
+wait 60
+shot kr_prickleshell
+quit

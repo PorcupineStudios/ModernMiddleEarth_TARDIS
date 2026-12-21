@@ -1,0 +1,10 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. A prickleshell pulls in under its spines for a coming highstorm or a person within tuck_distance (and when struck); tucked it takes shell_damage_reduction less harm. Whoever strikes it from within prick_reach takes spine_damage.",
+  "max_health": 10.0,
+  "movement_speed": 0.14,
+  "armor": 4.0,
+  "tuck_distance": 3.0,
+  "shell_damage_reduction": 0.6,
+  "prick_reach": 3.0,
+  "spine_damage": 1.5
+}

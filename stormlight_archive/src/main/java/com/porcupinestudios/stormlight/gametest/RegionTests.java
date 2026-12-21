@@ -2701,4 +2701,20 @@ public final class RegionTests {
             helper.assertTrue(sh && shell >= 10, "a ringed shell on the shore (" + shell + " ring blocks)");
         });
     }
+
+    /** Jah Keved: a prickleshell pricks whoever strikes it up close, and pulls in under its spines when struck. */
+    @GameTest(template = "empty", batch = "regions_prickleshell", timeoutTicks = 60)
+    public static void prickleshellsPrickTheirAttackers(GameTestHelper helper) {
+        BlockPos ground = meadow(helper);
+        BlockPos rel = helper.relativePos(ground.above());
+        var shell = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.PRICKLESHELL.get(), rel);
+        var zombie = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, rel.east());
+        zombie.setNoAi(true);
+        float before = zombie.getHealth();
+        shell.hurt(helper.getLevel().damageSources().mobAttack(zombie), 2);
+        helper.succeedIf(() -> {
+            helper.assertTrue(zombie.getHealth() < before, "the spines prick the attacker (" + zombie.getHealth() + ")");
+            helper.assertTrue(shell.tucked(), "struck, it pulls in");
+        });
+    }
 }

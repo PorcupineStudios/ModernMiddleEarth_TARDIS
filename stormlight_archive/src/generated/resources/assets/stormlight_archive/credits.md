@@ -124,6 +124,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:larkin` (entity) | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:santhid` (entity) | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mink` (entity) | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:prickleshell` (entity) | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:bellbloom` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:blackbane` | drawn by tools/export_mod_data.py | this project |

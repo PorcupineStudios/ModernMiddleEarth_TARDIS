@@ -42,7 +42,7 @@ emberblooms.
 
 ## Not built yet
 The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi (built in a second pass below)
-and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, prickleshells; Vedenar on the Tarat coast; the Davar
+and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, (prickleshells: built in pass 37 below); Vedenar on the Tarat coast; the Davar
 estate and its walled gardens.
 
 ## Canon review (2026-12-15)
@@ -67,3 +67,11 @@ the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later
 - Second pass (claude/roshar-pass2-vedenar): Vedenar, Jah Keved's capital, as it stands after the war of succession (feature `vedenar`, `VedenarFeature`, at its map label on the south coast, world about -14874, 15987; 280 blocks across). Canon (Words of Radiance Interlude 14; Fandom: Vedenar): on the southern coast over the Tarat Sea; the city had enormous terraced formations like plates or shelves of shalebark; every highprince converged on it in the war of succession, it caught fire and was mostly destroyed, and now it is black, its buildings and palace gone, a heap of rubble and ash. Ours: 26 rounded plates of Veden marble stacked in terraces one to four steps (two blocks each) high, lower outward, the biggest and highest in the middle for the palace (the land stays flat); soot (blackstone) over them in broad patches with the pale marble showing through in streaks; the stumps of burned houses in their outlines (cracked blackstone bricks, broken to uneven heights), ash (grey carpet), rubble and charred beams inside them. The city stops at the shore. Not built: its Oathgate (Oathgates aren't built in the mod yet), the river from the Horneater Peaks, the city before the fire. Shots: `devscripts/vedenar_shots.txt`.
 
 - Bavland's mines (pass 25, claude/roshar-pass25-bavland-mines). Canon (Fandom: Bavland; TWoK Interlude 3): a small land bordering Jah Keved south-west of the Horneater Peaks, nominally part of the princedom, with many small mines and villages and transient miners (Ironsway, Bornwater, Staplind, Kneespike). Ours: mine heads (feature `bavland_mines`, world/MineHeadFeature, about 1 in 4 chunks within 2.2 km of world -15300, 9400, fading over 1.5 km; the spot is Jah Keved ground 4-6 km south-west of the Peaks' centre, found with RosharMap). Each is a timber-lined shaft 8-14 deep with a ladder, a short timbered drift at the foot, a headframe with a windlass log, a fence round the mouth, and a spoil heap of gravel, tuff and rubble with iron, copper and coal ore in it. Not built: the towns themselves. GameTest bavlandMinesSinkShafts. Shot: devscripts/bavland_shots.txt.
+
+- Pass 37 (claude/roshar-pass37-prickleshells): prickleshells (entity `prickleshell`, client/PrickleshellModel). Canon
+  (Coppermind, from a picture of a Veden garden) gives a six-legged, turtle-shaped animal with a spiked shell.
+  - Ours is a slow grazer: a low domed shell with a crown and three rows of spines, a small head and three legs a side.
+  - It pulls in under its spines when a person comes within 3 blocks, when a highstorm is due, or when struck.
+  - Whoever strikes it from close by is pricked for 1.5 damage. Arrows don't trigger the spines.
+  - It spawns in Jah Keved in ones to threes (weight 4). Its numbers are in `creature/prickleshell.json`.
+  - GameTest prickleshellsPrickTheirAttackers. Shot: devscripts/prickleshell_shots.txt.

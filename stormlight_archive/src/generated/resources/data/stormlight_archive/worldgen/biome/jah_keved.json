@@ -43,6 +43,12 @@
         "maxCount": 2
       },
       {
+        "type": "stormlight_archive:prickleshell",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
         "type": "stormlight_archive:gumfrem",
         "weight": 2,
         "minCount": 2,

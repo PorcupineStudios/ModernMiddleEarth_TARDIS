@@ -90,6 +90,8 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(KurlModel.LAYER, KurlModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(PrickleshellModel.LAYER, PrickleshellModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MinkModel.LAYER, MinkModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(PurelakeFishModel.LAYER, PurelakeFishModel::createLayer));
@@ -123,6 +125,8 @@ public final class SAClient {
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.LURG.get(), LurgRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.KURL.get(), KurlRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.PRICKLESHELL.get(), PrickleshellRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.MINK.get(), MinkRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->

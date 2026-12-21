@@ -33,6 +33,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Kurl>> KURL = TYPES.register("kurl",
             () -> EntityType.Builder.of(Kurl::new, MobCategory.CREATURE).sized(0.9f, 0.55f).eyeHeight(0.4f)
                     .clientTrackingRange(8).build("kurl"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Prickleshell>> PRICKLESHELL = TYPES.register("prickleshell",
+            () -> EntityType.Builder.of(Prickleshell::new, MobCategory.CREATURE).sized(0.7f, 0.45f).eyeHeight(0.3f)
+                    .clientTrackingRange(8).build("prickleshell"));
     public static final DeferredHolder<EntityType<?>, EntityType<Mink>> MINK = TYPES.register("mink",
             () -> EntityType.Builder.of(Mink::new, MobCategory.CREATURE).sized(0.45f, 0.35f).eyeHeight(0.28f)
                     .clientTrackingRange(8).build("mink"));
@@ -73,6 +76,8 @@ public final class SAEntities {
     public static final DeferredItem<Item> LURG_SPAWN_EGG = SAContent.ITEMS.register("lurg_spawn_egg",
             () -> new DeferredSpawnEggItem(LURG, 0x5A5434, 0x6E8A4A, new Item.Properties()));
 
+    public static final DeferredItem<Item> PRICKLESHELL_SPAWN_EGG = SAContent.ITEMS.register("prickleshell_spawn_egg",
+            () -> new DeferredSpawnEggItem(PRICKLESHELL, 0x5C5446, 0xC9B98A, new Item.Properties()));
     public static final DeferredItem<Item> KURL_SPAWN_EGG = SAContent.ITEMS.register("kurl_spawn_egg",
             () -> new DeferredSpawnEggItem(KURL, 0x6A6458, 0xB0905C, new Item.Properties()));
 
@@ -128,6 +133,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CREMLING.get(), Cremling.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LURG.get(), Lurg.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(KURL.get(), Kurl.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(PRICKLESHELL.get(), Prickleshell.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MINK.get(), Mink.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(WHITESPINE.get(), Whitespine.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(PURELAKE_FISH.get(), PurelakeFish.createAttributes().build()));
@@ -145,6 +151,8 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Lurg::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(KURL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Kurl::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(PRICKLESHELL.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Prickleshell::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MINK.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mink::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(WHITESPINE.get(), SpawnPlacementTypes.ON_GROUND,

@@ -818,6 +818,9 @@ for _b in ("alethkar", "unclaimed_hills", "jah_keved", "herdaz_crags", "natanata
     CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
 for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags", "frostlands"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
+# prickleshells (canon, Coppermind: a six-legged, turtle-shaped animal with a spiked shell, from a picture of a Veden
+# garden): Jah Keved's gardens and hills, one to three
+CREATURES["jah_keved"] = CREATURES["jah_keved"] + [(f"{NS}:prickleshell", 4, 1, 3)]
 # larkins (canon: very rare, thought gone with Aimia's scouring; their ancestral home is Akinah, on Aimia): seldom, one
 # at a time, in Aimia only
 CREATURES["aimia"] = (CREATURES.get("aimia") or []) + [(f"{NS}:larkin", 1, 1, 1)]
@@ -3115,6 +3118,30 @@ Image.fromarray(np.concatenate([np.clip(_mk_rgb, 0, 255), np.full(_mk.shape[:2] 
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "mink.png"))
 credits.append(f"| `{NS}:mink` (entity) | Pixel Perfection CE `dark_oak_log.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# prickleshells (client/PrickleshellModel, 64x64), drawn here: an olive-brown dome with dark seams between its
+# scutes, a paler rim, bone-white spines darkening to the base, a grey-brown head and legs
+_pk_rnd = np.random.default_rng(9400)
+_pk = np.zeros((64, 64, 4), np.uint8)
+def _pk_fill(u0, v0, u1, v1, col, seam=None):
+    for v in range(v0, v1):
+        for u in range(u0, u1):
+            k = 0.88 + 0.24 * _pk_rnd.random()
+            c = [min(255, int(x * k)) for x in col]
+            if seam and ((u - u0) % seam[0] == 0 or (v - v0) % seam[1] == 0):
+                c = [int(x * 0.6) for x in c]
+            _pk[v, u] = (*c, 255)
+_pk_fill(0, 0, 36, 13, (98, 90, 62), seam=(4, 3))      # the dome
+_pk_fill(0, 13, 44, 26, (136, 124, 92))               # the rim
+for _v in range(0, 4):                                # spines: pale tips (top rows) to a darker base
+    for _u in range(40, 44):
+        _t = 1 - _v / 4
+        _pk[_v, _u] = (int(150 + 90 * _t), int(140 + 90 * _t), int(110 + 90 * _t), 255)
+_pk_fill(0, 32, 28, 41, (90, 82, 58), seam=(3, 3))    # the crown
+_pk_fill(44, 0, 56, 5, (110, 98, 84))                 # the head
+_pk[2, 45] = _pk[2, 47] = (14, 12, 10, 255)           # eyes
+_pk_fill(0, 26, 8, 28, (96, 86, 72))                  # legs
+Image.fromarray(_pk, "RGBA").save(os.path.join(ASSETS, "textures", "entity", "prickleshell.png"))
+credits.append(f"| `{NS}:prickleshell` (entity) | drawn by tools/export_mod_data.py | this project |")
 # kurls (client/KurlModel, 64x64): Pixel Perfection CE's tube coral block, pixels shuffled, ramped to a weathered
 # slate-and-ochre shell; the dome and crown get darker seams between plates (a tortoise's scutes), the rim is paler,
 # head, pincers and legs a darker reddish brown
@@ -4670,6 +4697,13 @@ write(os.path.join(DATA, "creature", "hasper.json"), {"_comment": _small + " Has
       "random tick in the rain a cluster spreads with spread_chance until crowd_max clusters stand within crowd_radius; "
       "in the dry one dies with dry_die_chance while more than dry_keep are near.",
       "spread_chance": 0.35, "crowd_radius": 3, "crowd_max": 10, "dry_die_chance": 0.05, "dry_keep": 2})
+write(os.path.join(DATA, "creature", "prickleshell.json"), {"_comment": _small + " A prickleshell pulls in under its "
+      "spines for a coming highstorm or a person within tuck_distance (and when struck); tucked it takes "
+      "shell_damage_reduction less harm. Whoever strikes it from within prick_reach takes spine_damage.",
+      "max_health": 10.0, "movement_speed": 0.14, "armor": 4.0, "tuck_distance": 3.0, "shell_damage_reduction": 0.6,
+      "prick_reach": 3.0, "spine_damage": 1.5})
+lang.update({f"entity.{NS}.prickleshell": "Prickleshell", f"item.{NS}.prickleshell_spawn_egg": "Prickleshell Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "prickleshell_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(DATA, "creature", "kurl.json"), {"_comment": _small + " A kurl tucks into its shell for a coming "
       "highstorm or a person within tuck_distance (fathers by their clutch fight instead); tucked it takes "
       "shell_damage_reduction less harm. father_chance of natural spawns lay a clutch and guard it (guard_radius); a "
