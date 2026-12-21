@@ -33,6 +33,7 @@ public final class SAWorldgen {
         FEATURES.register("ripple_field", RippleFieldFeature::new);
         FEATURES.register("hunched_tree", HunchedTreeFeature::new);
         FEATURES.register("lee_tree", LeeTreeFeature::new);
+        FEATURES.register("storm_tree", StormTreeFeature::new);
         FEATURES.register("spire_colony", SpireColonyFeature::new);
         FEATURES.register("woven_tree", WovenTreeFeature::new);
         FEATURES.register("drain_crack", DrainCrackFeature::new);

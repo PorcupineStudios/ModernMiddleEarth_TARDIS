@@ -1,0 +1,39 @@
+# Rosharan trees close up (world/StormTreeFeature): markel, jella, mastwood, valaplume, on a stone pad. Camera looks north.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 215 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 20 197 20 64 200 60 minecraft:stone
+/fill 20 201 20 64 220 60 minecraft:air
+/kill @e[type=!player]
+/place feature stormlight_archive:markel_trees 28 201 46
+/place feature stormlight_archive:markel_trees 31 201 52
+/place feature stormlight_archive:jella_trees 38 201 46
+/place feature stormlight_archive:jella_trees 41 201 52
+/place feature stormlight_archive:mastwood_lone 48 201 46
+/place feature stormlight_archive:mastwood_lone 51 201 53
+/place feature stormlight_archive:valaplumes 58 201 46
+/place feature stormlight_archive:valaplumes 60 201 52
+wait 60
+/tp @s 43 209 31 0 22
+wait 80
+shot kr_storm_trees
+/tp @s 30 205 37 0 20
+wait 40
+shot kr_storm_trees_markel
+/tp @s 40 205 37 0 20
+wait 40
+shot kr_storm_trees_jella
+/tp @s 50 206 36 0 20
+wait 40
+shot kr_storm_trees_mastwood
+/tp @s 59 205 37 0 20
+wait 40
+shot kr_storm_trees_valaplume
+quit

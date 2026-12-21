@@ -856,6 +856,47 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(west > 0 && east == 0, "cocoons in the lee (" + west + " west, " + east + " east)"));
     }
 
+    /**
+     * Rosharan trees (Aaron 2026-12-21: short, stubby, sturdy and stone-like): markel, jella, mastwood and valaplume
+     * grow no taller than 9 above the ground, carry more leaves to the lee (west) than the windward side, and send roots
+     * down into the rock.
+     */
+    @GameTest(template = "empty", batch = "regions_storm_trees", timeoutTicks = 200)
+    public static void stormTreesAreSquatAndLeanToTheLee(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, -3, -8), ground.offset(8, 0, 8))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        StringBuilder bad = new StringBuilder();
+        String[] kinds = {"markel_trees", "jella_trees", "mastwood_lone", "valaplumes"};
+        for (int k = 0; k < kinds.length; k++) {
+            for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, 1, -8), ground.offset(8, 16, 8))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+            boolean grew = false;
+            for (int i = 0; i < 10 && !grew; i++) {
+                grew = place(level, kinds[k], ground.above(), 8100 + k * 10 + i);
+            }
+            int top = 0, west = 0, east = 0, roots = 0;
+            for (BlockPos p : BlockPos.betweenClosed(ground.offset(-8, -3, -8), ground.offset(8, 16, 8))) {
+                var st = level.getBlockState(p);
+                if (st.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                    top = Math.max(top, p.getY() - ground.getY());
+                    west += p.getX() < ground.getX() ? 1 : 0;
+                    east += p.getX() > ground.getX() ? 1 : 0;
+                } else if (p.getY() <= ground.getY() && st.is(net.minecraft.tags.BlockTags.LOGS)) {
+                    roots++;
+                }
+            }
+            if (!grew || top > 9 || west <= east || roots == 0) {
+                bad.append(kinds[k]).append(": grew ").append(grew).append(", top ").append(top).append(", leaves west ")
+                        .append(west).append(" east ").append(east).append(", roots ").append(roots).append("; ");
+            }
+        }
+        helper.succeedIf(() -> helper.assertTrue(bad.isEmpty(), bad.toString()));
+    }
+
     /** Jah Keved: valaplumes, narrow trees of red needles, and Eyes of Ishi bushes. */
     @GameTest(template = "empty", batch = "regions_valaplume", timeoutTicks = 200)
     public static void valaplumesAndEyesOfIshiGrow(GameTestHelper helper) {

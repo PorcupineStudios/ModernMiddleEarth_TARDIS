@@ -764,17 +764,26 @@ F.update({
         rare_surface(6)[:-1] + [{"type": f"{NS}:near_point", "x": 3060, "z": 18240, "radius": 3200, "fade": 4000}, {"type": "minecraft:biome"}]),
     "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
 })
+# Rosharan trees (Aaron 2026-12-21: wood comes from very sturdy, stone-like plants that are short and stubby): the
+# storm_tree feature (world/StormTreeFeature) grows a squat trunk patched with stone crust, roots that flare out and
+# grip the rock, thick limbs reaching out to the lee and flat pads of leaves shorn off on the windward side
+def storm_tree(trunk, leaves, height, limbs, limb_len, pad, girth=1, crust=None, crust_chance=0.0, lean=0.1,
+               roots=(2, 4), root_len=(1, 3), rise=0.3, lee_bias=0.6, start=0.5, lee_shift=1, cut=1, domed=True):
+    rng = lambda lo, hi: lo if lo == hi else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}
+    cfg = {"trunk": state(trunk, {"axis": "y"}), "leaves": leaves, "height": rng(*height), "girth": girth, "lean": lean,
+           "roots": {"count": rng(*roots), "length": rng(*root_len)},
+           "limbs": {"count": rng(*limbs), "length": rng(*limb_len), "rise": rise, "lee_bias": lee_bias, "start": start},
+           "pads": {"radius": rng(*pad), "lee_shift": lee_shift, "windward_cut": cut, "domed": domed}}
+    if crust:
+        cfg["crust"] = state(crust); cfg["crust_chance"] = crust_chance
+    return {"type": f"{NS}:storm_tree", "config": cfg}
 # ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
 # Markel trees: bark coated with stone, branches thick as a man's leg, broad clam-shaped leaves that open and close,
 # up to about 16 feet (so about five blocks); snarlbrush in dense thickets round their bases. The thicket is its own feature after the trees: snarlbrush only where a markel trunk stands within two.
-MARKEL = {"type": "minecraft:tree", "config": {
-    "trunk_provider": simple(state(f"{NS}:markel_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1},
-    "foliage_provider": simple(state(f"{NS}:markel_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
-    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
-    "dirt_provider": simple(state("minecraft:stone")),
-    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
-    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+MARKEL = storm_tree(f"{NS}:markel_log", simple(state(f"{NS}:markel_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"})),
+    height=(3, 4), limbs=(2, 4), limb_len=(1, 3), pad=(1, 2), girth=2, crust="minecraft:tuff", crust_chance=0.2,
+    roots=(3, 5), root_len=(2, 3), rise=0.25, lee_bias=0.6, lean=0.0)
+# (canon: stone-coated bark, branches as thick as a man's leg, broad clam-shaped leaves: thick low limbs, stony crust)
 NEAR_MARKEL = {"type": "minecraft:any_of", "predicates": [
     {"type": "minecraft:matching_blocks", "offset": [dx, 0, dz], "blocks": f"{NS}:markel_log"}
     for dx in range(-2, 3) for dz in range(-2, 3) if (dx, dz) != (0, 0) and abs(dx) + abs(dz) <= 3]}
@@ -870,16 +879,10 @@ HORNEATER_LOOK = {"water": (40, 186, 120), "water_fog": (12, 70, 50)}
 # andesite highlands and as the peaks' own rock; tall straight mastwood (guess: the timber of a wooden city and a
 # shipbuilding people), and the soft growth a gentle storm allows: fingermoss waving on the rock, frillbloom fans.
 MARBLE = f"{NS}:thaylen_marble"
-MASTWOOD = {"type": "minecraft:tree", "config": {
-    "trunk_provider": simple(state(f"{NS}:mastwood_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 9, "height_rand_a": 3, "height_rand_b": 2},
-    "foliage_provider": simple(state(f"{NS}:mastwood_needles", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
-    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
-                       "offset": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
-                       "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6}},
-    "dirt_provider": simple(state("minecraft:stone")),
-    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
-    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+MASTWOOD = storm_tree(f"{NS}:mastwood_log", simple(state(f"{NS}:mastwood_needles", {"persistent": "true", "distance": "7", "waterlogged": "false"})),
+    height=(4, 6), limbs=(3, 5), limb_len=(1, 3), pad=(1, 2), girth=2, crust="minecraft:andesite", crust_chance=0.12,
+    roots=(3, 5), root_len=(2, 3), rise=0.2, lee_bias=0.85, start=0.4, lean=0.05, cut=1)
+# (ours: a thick, squat bole for the shipwrights' timber, its limbs and pads combed out to the lee like a banner)
 FINGERMOSS, FRILLBLOOM = state(f"{NS}:fingermoss"), state(f"{NS}:frillbloom")
 GROVE = [{"type": "minecraft:noise_threshold_count", "noise_level": 0.5, "below_noise": 0, "above_noise": 2}]
 F.update({
@@ -894,26 +897,18 @@ F.update({
 # pink), markels (canon: they grow in Jah Keved too), and rose-cream veden marble breaking the ground where the
 # princedoms quarry it (House Davar's wealth came from marble deposits).
 VEDEN_MARBLE = f"{NS}:veden_marble"
-JELLA = {"type": "minecraft:tree", "config": {
-    "trunk_provider": simple(state(f"{NS}:jella_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
-    "foliage_provider": weighted([(state(f"{NS}:jella_leaves_gold", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 3),
-                                  (state(f"{NS}:jella_leaves_rose", {"persistent": "false", "distance": "1", "waterlogged": "false"}), 2)]),
-    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 1, "height": 3},
-    "dirt_provider": simple(state("minecraft:stone")),
-    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
-    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+JELLA = storm_tree(f"{NS}:jella_log", weighted([(state(f"{NS}:jella_leaves_gold", {"persistent": "true", "distance": "7", "waterlogged": "false"}), 3),
+                                    (state(f"{NS}:jella_leaves_rose", {"persistent": "true", "distance": "7", "waterlogged": "false"}), 2)]),
+    height=(3, 4), limbs=(4, 6), limb_len=(1, 2), pad=(1, 1), girth=1, crust=f"{NS}:dried_crem", crust_chance=0.3,
+    roots=(2, 3), root_len=(1, 2), rise=0.6, lee_bias=0.5, lee_shift=0, domed=False)
+# (canon: crem-crusted trunks and bursts of long needle leaves: many short limbs, each with a small burst)
 # valaplumes (Coppermind: a Jah Keved tree with thin red leaves) and Eyes of Ishi (a spiky bush with large yellow
 # flowers); both known only from a Vedeny garden picture, so where they grow is our guess: valaplumes as narrow
 # plumes of red needles scattered through the country, Eyes of Ishi in loose clumps on open rock
-VALAPLUME = {"type": "minecraft:tree", "config": {
-    "trunk_provider": simple(state(f"{NS}:valaplume_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
-    "foliage_provider": simple(state(f"{NS}:valaplume_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
-    "foliage_placer": {"type": "minecraft:spruce_foliage_placer", "radius": 2, "offset": 0, "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2}},
-    "dirt_provider": simple(state("minecraft:stone")),
-    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2},
-    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+VALAPLUME = storm_tree(f"{NS}:valaplume_log", simple(state(f"{NS}:valaplume_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"})),
+    height=(3, 4), limbs=(3, 4), limb_len=(1, 2), pad=(1, 2), girth=1, crust=None, roots=(2, 3), root_len=(1, 2),
+    rise=0.7, lee_bias=0.7, start=0.4, cut=1)
+# (Coppermind: thin red leaves; a plume of them on short climbing limbs, swept to the lee)
 F.update({
     "valaplumes": feature("valaplumes", VALAPLUME, [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:in_square"},
                           {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
