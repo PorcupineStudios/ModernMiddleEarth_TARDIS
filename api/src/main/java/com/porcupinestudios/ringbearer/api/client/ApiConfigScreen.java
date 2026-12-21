@@ -14,6 +14,8 @@ public final class ApiConfigScreen {
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
         com.porcupinestudios.ringbearer.api.client.variant.VariantClient.register(modBus);
         MapKey.register(modBus);
+        // the ink map: chunk tiles, styles, waypoints, the map of places no mod has a map of (client/map)
+        com.porcupinestudios.ringbearer.api.client.map.MapClient.register(modBus, container);
         // the simulated weather where the player stands (weather/Weathers, client/ClientWeather)
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.ringbearer.api.weather.Weathers.clientWind = ClientWeather::wind;

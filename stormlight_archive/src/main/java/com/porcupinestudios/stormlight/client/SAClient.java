@@ -2,21 +2,16 @@ package com.porcupinestudios.stormlight.client;
 
 import net.minecraft.client.Minecraft;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.net.MapNet;
-import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Client entry: the config screen (Mods > Config) and the map's teleport key. The map itself opens on the shared map
@@ -24,11 +19,6 @@ import org.lwjgl.glfw.GLFW;
  */
 @Mod(value = StormlightArchive.MOD_ID, dist = Dist.CLIENT)
 public final class SAClient {
-    private static final String CATEGORY = "key.categories.stormlight_archive";
-
-    /** On the map screen: teleport to the block under the cursor (operators and creative players), as LOTR's. */
-    public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.stormlight_archive.map_teleport",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORY);
 
     /** Stonegrass in the hand and in menus: the Shattered Plains' grass colour (opaque ARGB). */
     private static final int STONEGRASS_ITEM_TINT = 0xFF96A26C;
@@ -49,14 +39,13 @@ public final class SAClient {
 
     public SAClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        modBus.addListener((RegisterKeyMappingsEvent e) -> {
-            e.register(MAP_TELEPORT_KEY);
-        });
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CLIENT_SPEC);
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::tick);
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DevScript::tick); // dev only: off unless -Dstormlight_archive.devscript is set
-        MapNet.clientHandler = MapScreen::open;
+        // Roshar's and Shadesmar's painted maps in the API's ink map (the map key, teleport: client/RosharAtlas)
+        MapNet.clientHandler = RosharAtlas::open;
+        RosharAtlas.register();
         // highstorms: the wall coming, the storm's fog (client/HighstormSky); spheres glow when infused
         NeoForge.EVENT_BUS.addListener(HighstormSky::fog);
         NeoForge.EVENT_BUS.addListener(HighstormSky::fogColor);
