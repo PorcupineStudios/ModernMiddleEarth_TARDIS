@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:far_harad_savannah/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.morwaith.rank.friend.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.morwaith.achieveRank",
+      "with": [
+        "+50"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

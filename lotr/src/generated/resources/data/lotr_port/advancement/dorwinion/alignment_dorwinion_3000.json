@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:dorwinion/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.dorwinion.rank.lord.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.dorwinion.achieveRankPledge",
+      "with": [
+        "+3000"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

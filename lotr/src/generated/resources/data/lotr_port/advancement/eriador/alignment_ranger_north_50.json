@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:eriador/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.ranger_north.rank.warden.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.ranger_north.achieveRank",
+      "with": [
+        "+50"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

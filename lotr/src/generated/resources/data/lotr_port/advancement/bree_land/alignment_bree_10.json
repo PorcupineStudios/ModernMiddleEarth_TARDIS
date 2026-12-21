@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:bree_land/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.bree.rank.guest.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.bree.achieveRank",
+      "with": [
+        "+10"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
