@@ -61,6 +61,11 @@ public final class SecondOrder {
         y += d;
     }
 
+    /** Adds {@code d} units a second to its speed: a push (a landing's weight) it then settles from. */
+    public void kick(float d) {
+        yd += d;
+    }
+
     /** One tick toward {@code x}. */
     public float tick(float x) {
         return update(x, TICK);

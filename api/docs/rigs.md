@@ -151,6 +151,13 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
   way; without it the knees snapped three times as often after a cut), `loss_limp` drops the weak side by up to that
   many degrees a leg of difference as one of its legs swings (a sine over the step; 4 degrees doubled the knee snaps,
   1 is used). The chasmfiend's game-side list (`limp_roll`) still tilts the whole entity on top.
+- Falling (2026-12-21): gait `fall_reach` (share of a leg's length) lets the feet go once the body has dropped
+  further than `reach_down` and eases each toward a spot that far under its hip (over its searched ground spot, so not
+  inside a cliff beside it; never below ground or a ledge it finds), falling with the body. On landing every free foot
+  steps at once (0.6 of `step_ticks`), and `land_give` (share) of the fall speed, up to a block a tick, is pushed
+  into the body's height spring, so it sinks onto its legs and rises. A step under way when it falls is given up.
+  Following chains fall with the body. Plains.java `FALL=1` walks the chasmfiend off a 27-block cliff: knee snaps
+  over the fall and walk after it 387 to 187, against more leg-through-rock (62 to 110 leg-frames of 3360).
 - Hitboxes along limbs (2026-12-20): a part box can't turn, so a slanted limb gets a stair of small boxes along it, all
   named for the limb they belong to (`fauna.py` `Rig.limb_boxes`; the Ender Dragon's way). The chasmfiend has 83: every
   leg's thigh (`thigh_N_side`) and shin (`legs_N_side`), each claw's upper arm, forearm and pincer. `ChasmfiendFight`

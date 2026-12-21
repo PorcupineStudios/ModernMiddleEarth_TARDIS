@@ -173,6 +173,13 @@ public final class RigState {
     private float thump;
     private int lastGroup = -1;
     private int stillTicks;
+    /** Ticks in the air this fall (0 on the ground), the entity's height last tick of it, and its fastest drop (blocks a tick). */
+    private int airTicks;
+    private double fallY = Double.NaN;
+    private double fallSpeed;
+    /** How far this fall has dropped so far (blocks), and whether the feet have let go (a fall past the legs' reach). */
+    private double fallen;
+    private boolean hung;
     /** The gait cycle: whole turns since it started; each leg lifts as it passes the leg's phase. */
     public double phase;
     private float gaitYaw = Float.NaN;
@@ -193,7 +200,6 @@ public final class RigState {
      */
     public final boolean[] cut;
 
-    /** Whether leg {@code i} has lost its upper or lower bone. */
     /** How many more legs are lost on its left (+x) than on its right: the side that lost more sags. */
     private int lossImbalance() {
         int n = 0;
@@ -238,6 +244,7 @@ public final class RigState {
         return d;
     }
 
+    /** Whether leg {@code i} has lost its upper or lower bone. */
     public boolean legLost(int i) {
         RigSkeleton.Leg leg = skeleton.legs[i];
         return cut[leg.upper()] || cut[leg.lower()];
@@ -348,6 +355,7 @@ public final class RigState {
                 .rotateY(Math.toRadians(-(body.yaw + gait.yawRate * gait.lead))).scale(s);
         Vector3d[] targets = new Vector3d[legs.length]; // where a new step would go (the wall if one is in reach)
         Vector3d[] floorTargets = new Vector3d[legs.length];
+        boolean[] floorFound = new boolean[legs.length]; // ground within reach under its spot (not just the body's height)
         Vector3d[] held = new Vector3d[legs.length]; // where the foot's present hold wants it, or null (wall lost)
         boolean[] onWall = new boolean[legs.length];
         for (int i = 0; i < legs.length; i++) {
@@ -384,6 +392,7 @@ public final class RigState {
                 }
             }
             home.y = Double.isNaN(h) ? body.y : h;
+            floorFound[i] = !Double.isNaN(h);
             {
                 // never right under its own hip: a foot drawn in that close (a narrow chasm, a pulled-back spot)
                 // folds the leg shut, and a folded leg's knee swings wildly with every small move of the foot
@@ -519,7 +528,7 @@ public final class RigState {
             Vector3d t = targets[i];
             // (not on every fall: a short drop off a ledge kept snapping every foot to the body and back)
             boolean far = horizontal(l.foot, t) > stepDist * 6 || Math.abs(l.foot.y - t.y) > stepDist * 6;
-            if (!l.placed || far && (jumped || body.airborne)) {
+            if (!l.placed || far && (jumped || body.airborne && g.motion().fallReach() <= 0)) {
                 l.braced = onWall[i];
                 l.foot.set(t);
                 l.prev.set(t);
@@ -643,6 +652,17 @@ public final class RigState {
         // a tick ahead of the step, rocked the foot back and forth every tick of a fall)
         tuck(targets);
         if (body.airborne) {
+            airTicks++;
+            double drop = Double.isNaN(fallY) ? 0 : body.y - fallY;
+            fallSpeed = Math.max(fallSpeed, -drop);
+            fallY = body.y;
+            fallen -= drop;
+            // a drop the legs can step down (a ledge a little lower) is walked, not fallen: its feet let go only once
+            // it has dropped further than they reach down
+            hung |= fallen > g.reachDown() * s;
+            if (hung) {
+                hang(body, world, g, floorTargets, floorFound, drop);
+            }
             settleBody(body, world, g);
             standOff(body, ground, g);
             keepClear(body, ground);
@@ -650,6 +670,9 @@ public final class RigState {
             follow(body);
             collide(body, ground);
             return;
+        }
+        if (airTicks > 0) {
+            land(body, targets, onWall, g);
         }
 
         if (gait.moving) {
@@ -713,6 +736,78 @@ public final class RigState {
         chains(body);
         follow(body);
         collide(body, ground);
+    }
+
+    /** The most a foot moves a tick toward where it hangs in a fall, a share of the way. */
+    private static final double HANG_EASE = 0.2;
+    /** Landing steps take this share of a stand step's time: the legs are already reaching for the ground. */
+    private static final double LAND_STEP = 0.6;
+
+    /**
+     * Falling ({@code fall_reach} over 0): the feet let go of where they stood and reach down under their hips, spread
+     * a little, so the body meets the ground on its legs rather than with its feet still back on the ledge it left. A
+     * foot whose ground comes up within that reach stops on it.
+     */
+    private void hang(Body body, Matrix4d world, RigDef.Gait g, Vector3d[] floor, boolean[] found, double drop) {
+        float reach = g.motion().fallReach();
+        if (reach <= 0) {
+            return;
+        }
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (legLost(i)) {
+                continue;
+            }
+            l.stepping = false; // a step under way when it fell is given up: that foot reaches down with the rest
+            RigSkeleton.Leg leg = skeleton.legs[i];
+            Vector3d hang = world.transformPosition(new Vector3d(leg.home().x, leg.hip().y - reach * (leg.l1() + leg.l2()),
+                    leg.home().z));
+            if (floor[i] != null) { // over its spot as the ground search found it: drawn in from a cliff beside it
+                hang.x = floor[i].x;
+                hang.z = floor[i].z;
+            }
+            // ledges of a cliff it falls past too: its feet scrape down them rather than through them
+            boolean under = found[i];
+            if (under && hang.y < floor[i].y) {
+                hang.y = floor[i].y; // the ground came up to meet it: the foot stands on it, not in it
+            }
+            l.prev.set(l.foot);
+            l.foot.y += drop; // falling with the body, and easing to where it hangs from it
+            l.foot.lerp(hang, HANG_EASE);
+            if (under && l.foot.y < floor[i].y) {
+                l.foot.y = floor[i].y;
+            }
+            l.braced = false;
+        }
+    }
+
+    /**
+     * The first tick back on the ground after a fall: every free foot steps at once to its spot (a short step, the
+     * legs were reaching for it), and with {@code land_give} the body keeps some of its fall at the hips and springs
+     * back up, the weight landing on bent legs.
+     */
+    private void land(Body body, Vector3d[] targets, boolean[] onWall, RigDef.Gait g) {
+        double speed = fallSpeed;
+        boolean fell = hung;
+        airTicks = 0;
+        fallSpeed = 0;
+        fallen = 0;
+        hung = false;
+        fallY = Double.NaN;
+        if (g.motion().fallReach() <= 0 || !fell) {
+            return;
+        }
+        for (int i = 0; i < legs.length; i++) {
+            LegState l = legs[i];
+            if (!legLost(i) && !l.stepping) {
+                step(i, targets[i], onWall[i], g.stepTicks() * LAND_STEP, true);
+            }
+        }
+        float give = g.motion().landGive();
+        if (give > 0 && body.scale > 0) {
+            // blocks a tick to rig blocks a second (lift is in rig blocks), counted up to a block a tick
+            liftSpring.kick((float) (-Math.min(speed, 1) * 20 * give / body.scale));
+        }
     }
 
     /** Lost legs' stumps ease to their tucked spot and never step. */
@@ -2054,6 +2149,8 @@ public final class RigState {
 
     /** Per following chain: its joints and tip where they lay last tick, world blocks (null until placed). */
     private Vector3d[][] trail;
+    /** The body's height when the trails were last laid. */
+    private double trailY = Double.NaN;
 
     /**
      * Chains with {@code follow} lie along the path their root took, like a centipede's or a snake's body: each joint
@@ -2068,6 +2165,10 @@ public final class RigState {
         }
         Matrix4d frame = null;
         Matrix4d inv = null;
+        // falling, a following chain falls with the body (a fall is not a path the body took): left behind, even a
+        // tenth of the drop a tick, the tail reared straight up over a long fall
+        double drop = Double.isNaN(trailY) || !body.airborne ? 0 : body.y - trailY;
+        trailY = body.y;
         // on a wall too: the tail trails back down the rock it came up and round onto the floor
         for (int c = 0; c < skeleton.chains.length; c++) {
             RigSkeleton.Chain ch = skeleton.chains[c];
@@ -2089,6 +2190,10 @@ public final class RigState {
                     t[j] = frame.transformPosition(new Vector3d(rest[j]));
                 }
                 trail[c] = t;
+            } else if (drop != 0) {
+                for (Vector3d p : t) {
+                    p.y += drop;
+                }
             }
             // in the body's frame: the root where the body has it, each joint after pulled to its length from the one
             // before, toward where it was (up and down too: over a boulder it passed, down the wall it came up), then

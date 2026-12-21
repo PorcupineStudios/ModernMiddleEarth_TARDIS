@@ -7,6 +7,9 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Falling (gait `fall_reach`, `land_give`): once a rig has dropped further than its legs reach, its feet let go and
+  reach down under its hips (stopping on ground or ledges they meet), every foot steps onto the ground as it lands, and
+  the body sinks into the landing and springs back. Its tail falls with it instead of rearing up behind.
 - Losing legs changes how a rig stands and walks (gait `loss_shift`, `loss_spread`, `loss_limp`): its body moves over
   the side that still has legs, the legs beside a gap reach into it, and the weak side dips as a leg on it swings.
 - A rig may have up to 96 parts (was 32), for hitboxes along every limb.

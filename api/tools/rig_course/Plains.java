@@ -495,6 +495,10 @@ public class Plains {
         shots.add(new Shot("Over the top, bending round the edge", null, move(0, 0, 0, 0, true, q -> Math.abs(q.pitch) < 2), v(-4, 8, 18), false));
         shots.add(new Shot("Across the plateau", null, walkTo(66, 34, walk), v(-14, 10, -10), false));
         shots.add(new Shot("Head first down a cliff", "To the edge of the long chasm", walkTo(70, 60, walk), v(20, 10, 4), false));
+        if (System.getenv("FALL") != null) { // walks off the cliff edge instead of climbing down it, and lands on the chasm floor
+            shots.add(new Shot("Off the edge", "Walking off the cliff: legs reach down, then take the landing", walkTo(70, 72, walk), CAMV != null ? CAMV : v(22, 4, 4), false, true));
+            shots.add(new Shot("After the landing", "Walking on along the chasm floor", walkTo(62, 70, walk), CAMV != null ? CAMV : v(22, 4, 4), false, true));
+        } else {
         String down = "Nose down, belly on the rock, in under the overhang";
         shots.add(new Shot("Head first down a cliff", down, headFirstDown(0.15, 85, 14 + headReach(f)), CAMV != null ? CAMV : v(26, 3, 3), false, true));
         shots.add(new Shot("Head first down a cliff", "Levelling out on the chasm floor", levelOut(85), v(24, 4, 6), false, true));
@@ -504,6 +508,7 @@ public class Plains {
             shots.add(new Shot("Limbs cut off", cutSub, move(0, 0, 0.05, -10, false, q -> { if (q.z < 69.5) return false; q.gravity = true; return true; }), CAMV != null ? CAMV : v(-2, 10, 21), false, true)); // off the cliff's foot first
             shots.add(new Shot("Limbs cut off", cutSub, walkTo(58, 69.5, walk * 0.75f), CAMV != null ? CAMV : v(-2, 10, 21), false, true));
             shots.add(new Shot("Limbs cut off", cutSub, walkTo(47, 69.5, walk * 0.75f), CAMV != null ? CAMV : v(-2, 10, 21), false, true));
+        }
         }
 
         if (curve) {
@@ -532,6 +537,7 @@ public class Plains {
                     // a new title is a cut: the camera jumps there (eased from the last shot's spot, the creature walked into it)
                     if (cam == null || !s.title.equals(lastTitle)) { cam = new Vector3f(wantCam); look = new Vector3f(at); lastTitle = s.title; }
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
+                    if (System.getenv("FALLDBG") != null && (s.title.startsWith("Off") || s.title.startsWith("After"))) { StringBuilder fy = new StringBuilder(); for (var l : f.state.legs) fy.append(String.format(" %.1f", l.foot.y - f.y)); System.out.printf("fall frame %d y %.2f air %b lift %.2f pitch %.0f roll %.0f tilt %.0f/%.0f feet%s%n", frame, f.y, f.body.airborne, f.state.lift, Math.toDegrees(f.state.pitch), Math.toDegrees(f.state.roll), Math.toDegrees(f.body.tiltPitch), Math.toDegrees(f.body.tiltRoll), fy); }
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
                     renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (sideCut ? "   (chasm walls cut away)" : cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });

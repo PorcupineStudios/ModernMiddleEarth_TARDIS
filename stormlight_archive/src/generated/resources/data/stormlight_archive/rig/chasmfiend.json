@@ -6396,7 +6396,9 @@
   "wall_fan": 1.5,
   "loss_shift": 0.12,
   "loss_spread": 0.35,
-  "loss_limp": 1
+  "loss_limp": 1,
+  "fall_reach": 0.75,
+  "land_give": 0.5
  },
  "sways": [
   {

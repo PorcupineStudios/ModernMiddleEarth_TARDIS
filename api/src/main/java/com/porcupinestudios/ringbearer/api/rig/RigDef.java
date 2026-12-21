@@ -190,14 +190,18 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      *        the way to its rest spot: they share its load
      * @param lossLimp with legs lost, how far the weak side drops (degrees of roll) while a leg on it is in the air,
      *        for each leg more lost on that side: the limp
+     * @param fallReach falling, how far each free foot reaches down under its hip, times the leg's length (0 = the
+     *        feet stay where they last stood until the body lands): legs out for the ground, as a falling animal's
+     * @param landGive landing from a fall, how much of its speed the body gives at the hips before it stops, a share:
+     *        the legs bend and take the weight, then push it back up (0 = it stops dead)
      */
     public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap,
             float wallSplay, float wallHip, float wallFan, float neighbourWait, float lossShift, float lossSpread,
-            float lossLimp) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f);
+            float lossLimp, float fallReach, float landGive) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f);
 
         public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f);
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f);
         }
 
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -212,7 +216,9 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("neighbour_wait", DEFAULT.neighbourWait).forGetter(Motion::neighbourWait),
                 Codec.FLOAT.optionalFieldOf("loss_shift", DEFAULT.lossShift).forGetter(Motion::lossShift),
                 Codec.FLOAT.optionalFieldOf("loss_spread", DEFAULT.lossSpread).forGetter(Motion::lossSpread),
-                Codec.FLOAT.optionalFieldOf("loss_limp", DEFAULT.lossLimp).forGetter(Motion::lossLimp))
+                Codec.FLOAT.optionalFieldOf("loss_limp", DEFAULT.lossLimp).forGetter(Motion::lossLimp),
+                Codec.FLOAT.optionalFieldOf("fall_reach", DEFAULT.fallReach).forGetter(Motion::fallReach),
+                Codec.FLOAT.optionalFieldOf("land_give", DEFAULT.landGive).forGetter(Motion::landGive))
                 .apply(i, Motion::new));
     }
 
