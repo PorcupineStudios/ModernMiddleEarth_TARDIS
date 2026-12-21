@@ -1,10 +1,13 @@
 {
-  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Purelake fish swim in schools of up to school_max; one startled by a player wading (not sneaking) within startle_radius bolts for scatter_ticks at up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Purelake fish swim in schools of up to school_max; one startled by a player wading (not sneaking) within startle_radius bolts for scatter_ticks at up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius. A school is of kolgril (canon: lucky; the catch gives luck and eases aches) at kolgril_chance, of stumpy cort (canon: elusive) at stumpy_cort_chance; cort flee from stumpy_cort_wariness times as far, and from sneaking waders too.",
   "max_health": 2.0,
   "school_max": 10,
   "startle_radius": 4.0,
   "alarm_radius": 5.0,
   "scatter_ticks": 16,
   "scatter_speed": 0.12,
-  "spray_degrees": 120.0
+  "spray_degrees": 120.0,
+  "kolgril_chance": 0.05,
+  "stumpy_cort_chance": 0.03,
+  "stumpy_cort_wariness": 2.5
 }

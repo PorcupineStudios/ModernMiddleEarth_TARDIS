@@ -468,6 +468,17 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> COOKED_PURELAKE_FISH = ITEMS.register("cooked_purelake_fish",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.5f).build())));
+    /** Kolgril (canon, TWoK Interlude 1): a lucky Purelake fish said to ease aching joints. Eaten: luck, and a short ease. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> KOLGRIL = ITEMS.register("kolgril",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.3f)
+                            .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 3600), 1f)
+                            .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100), 1f)
+                            .build())));
+    /** Stumpy cort (canon, TWoK Interlude 1): an elusive Purelake fish, a fine catch. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> STUMPY_CORT = ITEMS.register("stumpy_cort",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.8f).build())));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PURELAKE_FISH_BUCKET = ITEMS.register("purelake_fish_bucket",
             () -> new net.minecraft.world.item.MobBucketItem(com.porcupinestudios.stormlight.entity.SAEntities.PURELAKE_FISH.get(),
                     net.minecraft.world.level.material.Fluids.WATER, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_FISH,

@@ -36,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
 public class PurelakeFish extends AbstractSchoolingFish {
     private static final CreatureStats STATS = CreatureStats.load("purelake_fish");
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(PurelakeFish.class, EntityDataSerializers.INT);
-    public static final int VARIANTS = 4;
+    /** The common school colours (0-3), then the two named fish: kolgril (4) and stumpy cort (5). */
+    public static final int COLOURS = 4, KOLGRIL = 4, STUMPY_CORT = 5, VARIANTS = 6;
     private int scatterTicks;
     private Vec3 scatterDir = Vec3.ZERO;
 
@@ -70,7 +71,10 @@ public class PurelakeFish extends AbstractSchoolingFish {
         if (data instanceof Group g) {
             setVariant(g.variant);
         } else {
-            setVariant(random.nextInt(VARIANTS));
+            // now and then a school is of the named fish (canon, TWoK Interlude 1: kolgril, lucky; stumpy cort, elusive)
+            double r = random.nextDouble();
+            setVariant(r < STATS.get("stumpy_cort_chance") ? STUMPY_CORT
+                    : r < STATS.get("stumpy_cort_chance") + STATS.get("kolgril_chance") ? KOLGRIL : random.nextInt(COLOURS));
             data = new Group(variant());
         }
         return super.finalizeSpawn(level, difficulty, reason, data);
@@ -166,12 +170,27 @@ public class PurelakeFish extends AbstractSchoolingFish {
                 yBodyRot = getYRot();
             }
         } else if ((tickCount >> 1) % 3 == 0) {
-            // footsteps: someone wading (not sneaking) within reach
-            Player wader = level().getNearestPlayer(getX(), getY(), getZ(), STATS.get("startle_radius"),
-                    p -> !p.isSpectator() && p.isInWater() && !p.isShiftKeyDown());
+            // footsteps: someone wading (not sneaking) within reach; the elusive stumpy cort flees from farther, and from
+            // a sneaking wader too
+            boolean cort = variant() == STUMPY_CORT;
+            Player wader = level().getNearestPlayer(getX(), getY(), getZ(),
+                    STATS.get("startle_radius") * (cort ? STATS.get("stumpy_cort_wariness") : 1),
+                    p -> !p.isSpectator() && p.isInWater() && (cort || !p.isShiftKeyDown()));
             if (wader != null) {
                 startle(wader.position(), true);
             }
+        }
+    }
+
+    /** The named fish give their own catch besides the common one. */
+    @Override
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (variant() == KOLGRIL) {
+            spawnAtLocation(SAContent.KOLGRIL.get());
+        } else if (variant() == STUMPY_CORT) {
+            spawnAtLocation(SAContent.STUMPY_CORT.get());
         }
     }
 

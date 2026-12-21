@@ -688,6 +688,34 @@ public final class WorldTests {
         });
     }
 
+    /** The Purelake's named fish: a kolgril gives a kolgril, a stumpy cort a stumpy cort; both keep their kind in a bucket. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void kolgrilAndStumpyCortGiveTheirCatch(GameTestHelper helper) {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 7; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.WATER);
+            }
+        }
+        var type = com.porcupinestudios.stormlight.entity.SAEntities.PURELAKE_FISH.get();
+        var kol = helper.spawn(type, new BlockPos(2, 2, 2));
+        kol.setVariant(com.porcupinestudios.stormlight.entity.PurelakeFish.KOLGRIL);
+        var cort = helper.spawn(type, new BlockPos(5, 2, 5));
+        cort.setVariant(com.porcupinestudios.stormlight.entity.PurelakeFish.STUMPY_CORT);
+        var bucket = new net.minecraft.world.item.ItemStack(com.porcupinestudios.stormlight.SAContent.PURELAKE_FISH_BUCKET.get());
+        cort.saveToBucketTag(bucket);
+        var back = helper.spawn(type, new BlockPos(3, 2, 5));
+        back.loadFromBucketTag(bucket.get(net.minecraft.core.component.DataComponents.BUCKET_ENTITY_DATA).copyTag());
+        helper.assertTrue(back.variant() == com.porcupinestudios.stormlight.entity.PurelakeFish.STUMPY_CORT,
+                "a bucketed stumpy cort stays a stumpy cort");
+        kol.kill();
+        cort.kill();
+        helper.succeedWhen(() -> {
+            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.SAContent.KOLGRIL.get(), new BlockPos(2, 2, 2), 3);
+            helper.assertItemEntityPresent(com.porcupinestudios.stormlight.SAContent.STUMPY_CORT.get(), new BlockPos(5, 2, 5), 3);
+        });
+    }
+
     /** Sarpenthyn: anchored for a storm it is unmoved and hard to hurt; let go, it takes the full blow. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void sarpenthynGripTheBedInStorms(GameTestHelper helper) {

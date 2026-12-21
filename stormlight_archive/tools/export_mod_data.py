@@ -2530,6 +2530,8 @@ RAMPS = {
     "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
     "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
     "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "purelake_fish_4": [(40, 70, 20), (130, 160, 40), (236, 222, 110)],    # kolgril: green-gold (lucky; colours ours)
+    "purelake_fish_5": [(46, 34, 24), (104, 82, 58), (176, 156, 120)],     # stumpy cort: drab brown (elusive; ours)
     "rat": [(34, 30, 30), (84, 76, 72), (150, 138, 128)],             # rats' grey-brown fur
     "gumfrem": [(54, 50, 36), (120, 112, 80), (190, 178, 136)],      # gumfrem: dull olive-tan plates (a guess)
     "larkin": [(30, 28, 36), (78, 72, 88), (150, 140, 160)],          # larkins' dark violet-grey shell (a guess)
@@ -2969,7 +2971,7 @@ credits.append(f"| `{NS}:whitespine` (entity) | Pixel Perfection CE `basalt_top.
 _pf = np.array(Image.open(os.path.join(TP, PPCE, "horn_coral_block.png")).convert("RGBA"))
 _pf = np.tile(_pf, (2, 2, 1))[:16, :32]
 _pf = np.random.default_rng(23).permutation(_pf.reshape(-1, 4)).reshape(_pf.shape)
-for _v in range(4):
+for _v in range(6):
     _pf_rgb = _ramp(_pf[..., :3].astype(float), np.full(_pf.shape[:2], 255.0), f"purelake_fish_{_v}", 1.1)
     _pf_rgb[6:9, 0:16] = _pf_rgb[6:9, 0:16] * 0.6 + np.array([236, 230, 214]) * 0.4    # belly
     _pf_rgb[0:16, 16:32] = _pf_rgb[0:16, 16:32] * 0.75                                  # fins
@@ -2977,7 +2979,7 @@ for _v in range(4):
     _pf_rgb[7, 6] = _pf_rgb[7, 14] = (8, 8, 10)                                        # eyes (sides of the head)
     Image.fromarray(np.concatenate([np.clip(_pf_rgb, 0, 255), np.full(_pf.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                     "RGBA").save(os.path.join(ASSETS, "textures", "entity", f"purelake_fish_{_v}.png"))
-credits.append(f"| `{NS}:purelake_fish` (entity, 4 colours) | Pixel Perfection CE `horn_coral_block.png` | "
+credits.append(f"| `{NS}:purelake_fish` (entity, 4 colours, kolgril, stumpy cort) | Pixel Perfection CE `horn_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # sarpenthyn (client/SarpenthynModel, 64x32): Pixel Perfection CE's slime block, pixels shuffled, ramped to mottled
 # purple-grey flesh; bulging pale eyes with dark pupils, tentacles paler underneath in bands
@@ -3930,6 +3932,8 @@ def paint_items():
         return img
     Image.fromarray(fish((250, 200, 100), (150, 80, 20)), "RGBA").save(os.path.join(out, "purelake_fish.png"))
     Image.fromarray(fish((214, 160, 100), (120, 70, 40), False), "RGBA").save(os.path.join(out, "cooked_purelake_fish.png"))
+    Image.fromarray(fish((200, 210, 90), (70, 110, 30)), "RGBA").save(os.path.join(out, "kolgril.png"))
+    Image.fromarray(fish((150, 122, 88), (70, 52, 36)), "RGBA").save(os.path.join(out, "stumpy_cort.png"))
     # the bucket: a plain iron pail drawn here, water in it, a fish leaping out
     img = np.zeros((16, 16, 4), np.uint8)
     pail = (yy > 7) & (yy < 15) & (np.abs(xx - 8) < 4 + (15 - yy) * 0.25)
@@ -4030,9 +4034,12 @@ write(os.path.join(DATA, "loot_table", "entities", "whitespine.json"), {"type": 
         {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]}]})
 write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small + " Purelake fish swim in schools of "
       "up to school_max; one startled by a player wading (not sneaking) within startle_radius bolts for scatter_ticks at "
-      "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
+      "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius. A school is of kolgril "
+      "(canon: lucky; the catch gives luck and eases aches) at kolgril_chance, of stumpy cort (canon: elusive) at "
+      "stumpy_cort_chance; cort flee from stumpy_cort_wariness times as far, and from sneaking waders too.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
-      "scatter_speed": 0.12, "spray_degrees": 120.0})
+      "scatter_speed": 0.12, "spray_degrees": 120.0, "kolgril_chance": 0.05, "stumpy_cort_chance": 0.03,
+      "stumpy_cort_wariness": 2.5})
 write(os.path.join(DATA, "creature", "cremling_swarm.json"), {"_comment": _small + " Cremling swarms (entity/CremlingSwarms): "
       "in a highstorm's riddens, every check_ticks*2 ticks round each player in cremling country up to batch cremlings come up "
       "between min_distance and radius blocks away, until swarm_cap are about.",
@@ -4079,10 +4086,11 @@ for _kind, _t in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)
 lang.update({f"entity.{NS}.purelake_fish": "Purelake Fish", f"item.{NS}.purelake_fish_spawn_egg": "Purelake Fish Spawn Egg",
              f"item.{NS}.purelake_fish": "Purelake Fish", f"item.{NS}.cooked_purelake_fish": "Cooked Purelake Fish",
              f"item.{NS}.purelake_fish_bucket": "Bucket of Purelake Fish",
+             f"item.{NS}.kolgril": "Kolgril", f"item.{NS}.stumpy_cort": "Stumpy Cort",
              f"entity.{NS}.sarpenthyn": "Sarpenthyn", f"item.{NS}.sarpenthyn_spawn_egg": "Sarpenthyn Spawn Egg"})
 for _n in ("purelake_fish_spawn_egg", "sarpenthyn_spawn_egg"):
     write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/template_spawn_egg"})
-for _n in ("purelake_fish", "cooked_purelake_fish", "purelake_fish_bucket"):
+for _n in ("purelake_fish", "cooked_purelake_fish", "purelake_fish_bucket", "kolgril", "stumpy_cort"):
     write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{_n}"}})
 write(os.path.join(DATA, "creature", "mink.json"), {"_comment": _small + " Minks hunt cremlings and lurgs, pick hasper "
       "clusters within forage_radius (one look every forage_interval ticks), bolt from players within flee_distance, and "
