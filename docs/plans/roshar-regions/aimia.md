@@ -61,3 +61,5 @@ near a fixed point on the main island's northern shore (the map has no separate 
     greatshell remains.
   - GameTest fakeGemheartsShatterToNothing. Shot: devscripts/fake_gemheart_shots.txt.
   - The same shot showed the shellfood bed's cross model reading as crossed sticks. It needs a better model.
+- Pass 40 (claude/roshar-pass40-shellfood-model): the shellfood bed is now a low knot of six box clams in two shell
+  tints, drawn ribbed from the hinge, in place of the cross that read as sticks (shot kr_fake_gemheart_b.jpg).

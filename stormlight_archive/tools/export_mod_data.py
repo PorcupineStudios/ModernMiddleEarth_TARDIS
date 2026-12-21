@@ -3471,6 +3471,23 @@ for _cx, _cy, _w, _h, _col in ((4, 15, 3, 3, (88, 96, 112)), (11, 15, 3, 4, (112
                                 (3, 10, 2, 2, (120, 100, 78)), (12, 9, 2, 3, (84, 92, 108)), (7, 7, 2, 2, (130, 110, 84))):
     _clam(_sf, _cx, _cy, _w, _h, _col, _sf_rnd)
 Image.fromarray(_sf, "RGBA").save(os.path.join(tex, "shellfood_bed.png"))
+# one fan shell seen from above: ribs spreading from the hinge (bottom), a pale lip, the band at the bottom rows reads as
+# the shell's edge on the box sides
+for _n, _col in (("shellfood_shell", (92, 100, 118)), ("shellfood_shell_brown", (122, 98, 74))):
+    _sh = np.zeros((16, 16, 4), np.uint8)
+    for _y in range(16):
+        for _x in range(16):
+            _ang = math.atan2(_x - 7.5, 16 - _y)
+            _rib = 0.75 if int((_ang + 1.6) * 6) % 2 else 1.0
+            _d = math.hypot(_x - 7.5, 16 - _y)
+            _lip = 1.25 if _d > 13 else 1.0
+            _k = _rib * _lip * (0.9 + 0.2 * _sf_rnd.random())
+            _sh[_y, _x] = (*[min(255, int(c * _k)) for c in _col], 255)
+    for _y in range(13, 16):
+        for _x in range(16):
+            _k = (1.2 if _y == 13 else 0.8) * (0.9 + 0.2 * _sf_rnd.random()) * (0.8 if _x % 3 == 0 else 1.0)
+            _sh[_y, _x] = (*[min(255, int(c * _k)) for c in _col], 255)
+    Image.fromarray(_sh, "RGBA").save(os.path.join(tex, f"{_n}.png"))
 os.makedirs(os.path.join(ASSETS, "textures", "item"), exist_ok=True)
 for _n, _meat in (("shellfood", (226, 196, 176)), ("cooked_shellfood", (214, 150, 96))):
     _it = np.zeros((16, 16, 4), np.uint8)
@@ -3481,7 +3498,7 @@ for _n, _meat in (("shellfood", (226, 196, 176)), ("cooked_shellfood", (214, 150
             if ((_x - 8) / 4.5) ** 2 + ((_y - 12) / 2) ** 2 <= 1:
                 _it[_y, _x] = (*_meat, 255)
     Image.fromarray(_it, "RGBA").save(os.path.join(ASSETS, "textures", "item", f"{_n}.png"))
-credits.append(f"| `{NS}:shellfood_bed`, `shellfood`, `cooked_shellfood` | drawn by tools/export_mod_data.py | this project |")
+credits.append(f"| `{NS}:shellfood_bed` (and its shells), `shellfood`, `cooked_shellfood` | drawn by tools/export_mod_data.py | this project |")
 # crystal flecks (shell beds): a few pale shards of different tints, bright on one face
 _sc = np.zeros((16, 16, 4), np.uint8)
 for _bx, _tx, _ty, _col in ((7, 3, 6, (214, 236, 250)), (8, 8, 2, (236, 244, 252)), (9, 12, 5, (232, 206, 236)),
@@ -3903,8 +3920,22 @@ write(os.path.join(DATA, "loot_table", "blocks", "fake_gemheart.json"), {"type":
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:fake_gemheart", "conditions": [{"condition": "minecraft:match_tool", "predicate": {
         "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]}]})
 lang[f"block.{NS}.fake_gemheart"] = "Fake Gemheart"
-# shellfood beds: a cross like the crystals; drops 1-3 shellfood (itself with silk touch)
-model("shellfood_bed", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/shellfood_bed"}})
+# shellfood beds: a low knot of clams; drops 1-3 shellfood (itself with silk touch)
+# a low knot of fan shells: each clam is a flat box with a smaller hump on it, turned a little, two tints of shell
+_SF_CLAMS = ((3.5, 4, 3, 2.0, 0, "s"), (10, 3.5, 3.5, 2.5, 22.5, "t"), (7, 9.5, 3, 2.0, -22.5, "t"), (12, 11, 2.5, 1.5, 45, "s"),
+             (3.5, 11.5, 2.5, 1.5, 22.5, "s"), (8, 6, 2.5, 3.0, -45, "s"))
+def _sf_elements():
+    els = []
+    for cx, cz, r, h, ang, tex in _SF_CLAMS:
+        for lo, hi, rr in ((0, h * 0.6, r), (h * 0.6, h, r * 0.6)):
+            els.append({"from": [cx - rr, lo, cz - rr * 0.8], "to": [cx + rr, hi, cz + rr * 0.8],
+                        "rotation": {"origin": [cx, 0, cz], "axis": "y", "angle": ang},
+                        "faces": {f: {"uv": [0, 0, 16, 16] if f in ("up", "down") else [0, 13, 16, 16], "texture": "#" + tex}
+                                  for f in ("north", "south", "east", "west", "up", "down")}})
+    return els
+model("shellfood_bed", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+      "textures": {"particle": f"{NS}:block/shellfood_bed", "s": f"{NS}:block/shellfood_shell", "t": f"{NS}:block/shellfood_shell_brown"},
+      "elements": _sf_elements()})
 write(os.path.join(ASSETS, "models", "item", "shellfood_bed.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shellfood_bed"}})
 state("shellfood_bed", {f"facing={f}": {"model": f"{NS}:block/shellfood_bed", **r} for f, r in (
     ("up", {}), ("down", {"x": 180}), ("north", {"x": 90}), ("south", {"x": 90, "y": 180}), ("west", {"x": 90, "y": 270}), ("east", {"x": 90, "y": 90}))})
