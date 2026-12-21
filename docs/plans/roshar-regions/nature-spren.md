@@ -22,7 +22,7 @@ passed, forty times as often and in any wind (flying west with the storm in stil
 for two minutes once the storm is over, three times as often (both canon, Coppermind). The client works out the
 storm's timing from the front it already draws (client/HighstormSky). Not seen in a shot yet (needs a forced storm).
 
-Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren's melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.
+Not built yet: windspren's trail behind a storm; rainspren's melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.
 
 ## Luckspren (pass 26)
 Canon (Coppermind, Mandra): luckspren are mandras seen in the Physical Realm. They bond creatures far lighter than
@@ -40,3 +40,9 @@ blocks of the player, more for bigger bodies, carried along with the host's moti
 - Rainspren gather where water lies. On ground with water at or beside it, their chance is multiplied by
   `rainspren_puddle_boost` (4), and they can stand on the water too.
 - GameTest natureSprenChooseTheirPlaces covers both. Shot: devscripts/flamespren_shots.txt.
+
+## Windspren shapes (pass 33)
+In canon, windspren show as ribbons of light but also take other forms, such as leaves and small people (Coppermind).
+Ours: `windspren_leaf_share` (0.3) of them show as a pale leaf turning over as it tumbles along, and
+`windspren_figure_share` (0.1) as a tiny figure with its arms flung out, skipping. The rest are ribbons. Each shape
+has four frames. Not shot yet: it needs a strong wind in the devscript world.

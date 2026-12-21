@@ -21,5 +21,8 @@
   "flamespren_chance": 0.6,
   "rainspren_puddle_boost": 4,
   "flamespren_samples_per_tick": 48,
-  "flamespren_radius": 6
+  "flamespren_radius": 6,
+  "_comment_wind_shapes": "share of windspren that show as a tumbling leaf and as a little skipping figure; the rest are ribbons",
+  "windspren_leaf_share": 0.3,
+  "windspren_figure_share": 0.1
 }

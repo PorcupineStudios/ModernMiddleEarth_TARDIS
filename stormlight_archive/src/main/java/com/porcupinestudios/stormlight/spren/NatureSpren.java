@@ -105,16 +105,18 @@ public final class NatureSpren {
     public record Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
             double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
             int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance,
-            double flameChance, double puddleBoost, int flameSamples, int flameRadius) {
+            double flameChance, double puddleBoost, int flameSamples, int flameRadius, double windLeafShare,
+            double windFigureShare) {
         public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3,
-                0.08, 0.2, 0.6, 4, 48, 6);
+                0.08, 0.2, 0.6, 4, 48, 6, 0.3, 0.1);
 
         public Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
                 double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
                 int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance) {
             this(samples, radius, lifeChance, lifeMinSkyLight, windChance, windMinSpeed, rainChance, frontLeadTicks,
                     wallTicks, frontWindBoost, riddensTicks, afterStormTicks, afterStormLifeBoost, riverChance,
-                    steamChance, DEFAULT.flameChance(), DEFAULT.puddleBoost(), DEFAULT.flameSamples(), DEFAULT.flameRadius());
+                    steamChance, DEFAULT.flameChance(), DEFAULT.puddleBoost(), DEFAULT.flameSamples(), DEFAULT.flameRadius(),
+                    DEFAULT.windLeafShare(), DEFAULT.windFigureShare());
         }
 
         public static Settings of(JsonObject o) {
@@ -137,7 +139,9 @@ public final class NatureSpren {
                     GsonHelper.getAsDouble(o, "flamespren_chance", d.flameChance()),
                     GsonHelper.getAsDouble(o, "rainspren_puddle_boost", d.puddleBoost()),
                     Math.max(0, GsonHelper.getAsInt(o, "flamespren_samples_per_tick", d.flameSamples())),
-                    Math.max(1, GsonHelper.getAsInt(o, "flamespren_radius", d.flameRadius())));
+                    Math.max(1, GsonHelper.getAsInt(o, "flamespren_radius", d.flameRadius())),
+                    GsonHelper.getAsDouble(o, "windspren_leaf_share", d.windLeafShare()),
+                    GsonHelper.getAsDouble(o, "windspren_figure_share", d.windFigureShare()));
         }
     }
 

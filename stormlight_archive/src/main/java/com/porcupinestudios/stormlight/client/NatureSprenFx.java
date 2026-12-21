@@ -174,12 +174,17 @@ public final class NatureSprenFx {
         private final int kind;
         private final float phase;
         private final SpriteSet sprites;
+        /** Windspren only: 0 a ribbon of light, 1 a leaf, 2 a little figure (canon: they take many shapes). */
+        private final int shape;
 
         Spren(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, int kind) {
             super(level, x, y, z);
             this.kind = kind;
             this.sprites = sprites;
             this.phase = random.nextFloat() * Mth.TWO_PI;
+            double r = random.nextDouble();
+            NatureSpren.Settings st = settings;
+            this.shape = kind != 1 ? 0 : r < st.windFigureShare() ? 2 : r < st.windFigureShare() + st.windLeafShare() ? 1 : 0;
             this.xd = dx;
             this.yd = dy;
             this.zd = dz;
@@ -220,7 +225,14 @@ public final class NatureSprenFx {
                 }
                 default -> { xd = 0; yd = 0; zd = 0; }
             }
-            if (kind == 1 || kind == 3) {
+            if (kind == 1) {                        // four frames of its shape, twelve frames in all
+                setSprite(sprites.get(shape * 4 + (age / 3) % 4, 11));
+                if (shape == 1) {
+                    yd += Mth.sin(phase + age * 0.5f) * 0.02;   // a leaf tumbles
+                } else if (shape == 2) {
+                    yd = Math.abs(Mth.sin(phase + age * 0.3f)) * 0.06; // a figure skips along
+                }
+            } else if (kind == 3) {
                 setSpriteFromAge(sprites);
             }
         }

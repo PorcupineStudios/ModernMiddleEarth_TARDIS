@@ -4113,7 +4113,36 @@ write(os.path.join(DATA, "tags", "worldgen", "biome", "warm_water.json"), {"repl
     [f"{NS}:{b}" for b in ("horneater_foothills", "horneater_peaks")]
     + [f"{NS}:{v}" for v, d in VARIANTS.items() if d["parent"] in ("horneater_foothills", "horneater_peaks")]})
 write(os.path.join(ASSETS, "particles", "lifespren.json"), {"textures": [f"{NS}:lifespren"]})
-write(os.path.join(ASSETS, "particles", "windspren.json"), {"textures": [f"{NS}:windspren_{f}" for f in range(4)]})
+# windspren's other shapes (canon: ribbons of light, but also leaves, little people and other forms, Coppermind):
+# frames 4-7 a pale leaf turning over, 8-11 a tiny figure with its arms flung out, skipping
+for _f in range(4):
+    _w = max(1, [3, 2, 1, 2][_f])                        # the leaf's width as it turns
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for _y in range(3, 13):
+        _half = _w * math.sin(math.pi * (_y - 3) / 9)
+        for _x in range(16):
+            if abs(_x - 7.5) <= _half + 0.4:
+                im.putpixel((_x, _y), (226, 238, 255, 220 if abs(_x - 7.5) > _half - 0.6 else 160))
+    for _y in range(13, 15):
+        im.putpixel((7 + (_f % 2), _y), (226, 238, 255, 200))
+    im.save(os.path.join(ASSETS, "textures", "particle", f"windspren_{4 + _f}.png"))
+_WF = (  # the figure, 8x8 poses drawn into 16x16 at 2x
+    ["...o....", "..ooo...", "++.#.++.", "...#....", "..###...", "..#.#...", ".#...#..", "........"],
+    ["...o....", "..ooo..+", ".+.#.++.", "+..#....", "..##....", "..#.#...", "..#..#..", "........"],
+    ["...o....", "+.ooo.+.", ".+.#.+..", "...#....", "..###...", ".#...#..", "#.....#.", "........"],
+    ["...o....", "..ooo...", ".++#.+..", "...#..+.", "...##...", "..#.#...", "..#.#...", "........"],
+)
+for _f, _rows in enumerate(_WF):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for _y, _row in enumerate(_rows):
+        for _x, _ch in enumerate(_row):
+            if _ch != ".":
+                _a = 240 if _ch == "o" else 210
+                for _dy in (0, 1):
+                    for _dx in (0, 1):
+                        im.putpixel((2 * _x + _dx, 2 * _y + _dy), (230, 242, 255, _a))
+    im.save(os.path.join(ASSETS, "textures", "particle", f"windspren_{8 + _f}.png"))
+write(os.path.join(ASSETS, "particles", "windspren.json"), {"textures": [f"{NS}:windspren_{f}" for f in range(12)]})
 write(os.path.join(ASSETS, "particles", "rainspren.json"), {"textures": [f"{NS}:rainspren"]})
 write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren round the player on Roshar "
     "(client/NatureSprenFx): spots sampled per tick within radius; chance per spot for each spren; lifespren need at "
@@ -4130,7 +4159,9 @@ write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren r
     "riverspren_chance": 0.08, "warm_steam_chance": 0.2,
     "_comment_flame": "flamespren get their own close sampling (flamespren_samples_per_tick within flamespren_radius); flamespren_chance: per sampled spot in a fire or over a lit campfire, candle or lava (block tag "
     "flamespren_fires); rainspren_puddle_boost: rainspren_chance is multiplied by this where water lies at or beside the ground",
-    "flamespren_chance": 0.6, "rainspren_puddle_boost": 4, "flamespren_samples_per_tick": 48, "flamespren_radius": 6})
+    "flamespren_chance": 0.6, "rainspren_puddle_boost": 4, "flamespren_samples_per_tick": 48, "flamespren_radius": 6,
+    "_comment_wind_shapes": "share of windspren that show as a tumbling leaf and as a little skipping figure; the rest are ribbons",
+    "windspren_leaf_share": 0.3, "windspren_figure_share": 0.1})
 write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
     [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
     + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})
