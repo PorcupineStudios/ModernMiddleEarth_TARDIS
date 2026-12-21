@@ -65,12 +65,16 @@
         "max_inclusive": 2
       },
       "rise": 0.6,
-      "lee_bias": 0.5,
+      "lee_bias": 0.7,
       "start": 0.5
     },
     "pads": {
-      "radius": 1,
-      "lee_shift": 0,
+      "radius": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      },
+      "lee_shift": 1,
       "windward_cut": 1,
       "domed": false
     },

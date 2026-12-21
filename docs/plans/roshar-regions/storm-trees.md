@@ -18,4 +18,4 @@ stone-like plants that are short and stubby". Shinovar keeps Earth's trees (cano
 
 GameTest `stormTreesAreSquatAndLeanToTheLee`: each kind grows, leaves stay within 9 of the ground, more leaves west
 than east, roots in the rock. Shots: `devscripts/storm_tree_shots.txt`.
-Next: scalespray, breachtree, stormbent, frondtree and the Misted trees onto the same shape language.
+Also on storm_tree: breachtree (Steen, diorite crust) and frondtree (Reshi, carapace crust, limbs on every side: gentler storms). Scalespray stays a vanilla trunk (its crown-pulling block needs a straight trunk) but is now 4-5 tall. Stormbent keeps its leaning shape; the Misted trees are Earth trees by Shinovar. Shots: devscripts/storm_tree_shots_2.txt.

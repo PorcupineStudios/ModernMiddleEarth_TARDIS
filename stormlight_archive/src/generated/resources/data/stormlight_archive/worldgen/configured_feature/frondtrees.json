@@ -1,51 +1,70 @@
 {
-  "type": "minecraft:tree",
+  "type": "stormlight_archive:storm_tree",
   "config": {
-    "trunk_provider": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "stormlight_archive:frondtree_log",
-        "Properties": {
-          "axis": "y"
-        }
+    "trunk": {
+      "Name": "stormlight_archive:frondtree_log",
+      "Properties": {
+        "axis": "y"
       }
     },
-    "trunk_placer": {
-      "type": "minecraft:straight_trunk_placer",
-      "base_height": 6,
-      "height_rand_a": 3,
-      "height_rand_b": 2
-    },
-    "foliage_provider": {
+    "leaves": {
       "type": "minecraft:simple_state_provider",
       "state": {
         "Name": "stormlight_archive:frondtree_fronds",
         "Properties": {
-          "persistent": "false",
-          "distance": "1",
+          "persistent": "true",
+          "distance": "7",
           "waterlogged": "false"
         }
       }
     },
-    "foliage_placer": {
-      "type": "minecraft:acacia_foliage_placer",
-      "radius": 2,
-      "offset": 0
+    "height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 5
     },
-    "dirt_provider": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "stormlight_archive:greatshell_carapace"
+    "girth": 1,
+    "lean": 0.1,
+    "roots": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "length": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
       }
     },
-    "minimum_size": {
-      "type": "minecraft:two_layers_feature_size",
-      "limit": 1,
-      "lower_size": 0,
-      "upper_size": 2
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 5
+      },
+      "length": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "rise": 0.35,
+      "lee_bias": 0.4,
+      "start": 0.5
     },
-    "decorators": [],
-    "ignore_vines": true,
-    "force_dirt": false
+    "pads": {
+      "radius": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      },
+      "lee_shift": 1,
+      "windward_cut": 2,
+      "domed": false
+    },
+    "crust": {
+      "Name": "stormlight_archive:greatshell_carapace"
+    },
+    "crust_chance": 0.15
   }
 }
