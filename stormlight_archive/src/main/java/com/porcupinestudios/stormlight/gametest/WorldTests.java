@@ -606,6 +606,29 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Minks: one denned up for a storm is hidden and takes no harm; out again, it picks haspers off the rock. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void minksDenForStormsAndEatHaspers(GameTestHelper helper) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var mink = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.MINK.get(), new BlockPos(4, 2, 4));
+        mink.setDenned(true);
+        float before = mink.getHealth();
+        mink.hurt(helper.getLevel().damageSources().generic(), 4);
+        helper.assertTrue(mink.getHealth() == before && mink.isInvisible(), "a denned mink should be hidden and unharmed");
+        mink.setDenned(false);
+        helper.assertTrue(!mink.isInvisible(), "a mink out of its den should show");
+        BlockPos at = new BlockPos(5, 2, 4);
+        helper.setBlock(at, SAContent.HASPER_CLUSTER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.DOWN), true));
+        helper.assertTrue(mink.eat(helper.absolutePos(at)), "the mink found no haspers");
+        helper.assertBlockNotPresent(SAContent.HASPER_CLUSTER.get(), at);
+        helper.succeed();
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

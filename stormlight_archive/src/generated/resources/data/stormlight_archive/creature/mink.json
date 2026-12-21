@@ -1,0 +1,11 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Minks hunt cremlings and lurgs, pick hasper clusters within forage_radius (one look every forage_interval ticks), bolt from players within flee_distance, and den up (hidden, unharmed) while a highstorm is near.",
+  "max_health": 6.0,
+  "movement_speed": 0.34,
+  "attack_damage": 2.0,
+  "panic_speed": 1.6,
+  "chase_speed": 1.4,
+  "flee_distance": 7.0,
+  "forage_radius": 8,
+  "forage_interval": 100
+}

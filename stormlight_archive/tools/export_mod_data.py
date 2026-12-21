@@ -687,6 +687,12 @@ CREATURES["marat_steppe"] = CREATURES["marat_steppe"] + [(f"{NS}:marat_disc", 10
 # kurls (canon, WoR 41: crab-tortoise crustaceans the size of a small axehound, none round the Shattered Plains; where
 # else they live is our guess): rocky hill country west of the Plains, singly or in pairs
 KURL_SPAWN = (f"{NS}:kurl", 5, 1, 2)
+# minks (canon: one of the few mammals that took hold on Roshar; where they live is our guess): rocky, rainy country
+# with prey (cremlings, lurgs, haspers)
+MINK_SPAWN = (f"{NS}:mink", 3, 1, 2)
+for _b in ("alethkar", "unclaimed_hills", "jah_keved", "herdaz_crags", "natanatan", "steen_coast", "thaylen_highlands",
+           "kharbranth_cliffs", "purelake_shores"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
 for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags", "frostlands"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
 
@@ -2301,6 +2307,7 @@ RAMPS = {
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "mink": [(38, 26, 20), (92, 62, 44), (150, 116, 86)],            # minks' dark brown fur (a guess)
     "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
     "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
     "kurl": [(46, 42, 38), (104, 96, 82), (168, 150, 112)],          # kurls' weathered slate-and-ochre shell (a guess)
@@ -2703,6 +2710,19 @@ _md_rgb[24:28, 20:32] = _md_rgb[24:28, 20:32] * 0.55        # claws and legs
 Image.fromarray(np.concatenate([np.clip(_md_rgb, 0, 255), np.full(_md.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "marat_disc.png"))
 credits.append(f"| `{NS}:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# minks (client/MinkModel, 32x32): Pixel Perfection CE's dark oak log, pixels shuffled, ramped to dark brown fur;
+# the belly (body bottom, u 11-14 v 0-3 area) and chin paler, the tail darker, black eyes
+_mk = np.array(Image.open(os.path.join(TP, PPCE, "dark_oak_log.png")).convert("RGBA"))
+_mk = np.tile(_mk, (2, 2, 1))[:32, :32]
+_mk = np.random.default_rng(17).permutation(_mk.reshape(-1, 4)).reshape(_mk.shape)
+_mk_rgb = _ramp(_mk[..., :3].astype(float), np.full(_mk.shape[:2], 255.0), "mink", 1.1)
+_mk_rgb[0:8, 11:14] = _mk_rgb[0:8, 11:14] * 0.6 + np.array([200, 176, 140]) * 0.4       # belly
+_mk_rgb[17:25, 0:16] = _mk_rgb[17:25, 0:16] * 0.7                                         # tail
+_mk_rgb[14, 3] = _mk_rgb[14, 5] = (10, 8, 6)                                              # eyes
+Image.fromarray(np.concatenate([np.clip(_mk_rgb, 0, 255), np.full(_mk.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "mink.png"))
+credits.append(f"| `{NS}:mink` (entity) | Pixel Perfection CE `dark_oak_log.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # kurls (client/KurlModel, 64x64): Pixel Perfection CE's tube coral block, pixels shuffled, ramped to a weathered
 # slate-and-ochre shell; the dome and crown get darker seams between plates (a tortoise's scutes), the rim is paler,
@@ -3473,6 +3493,11 @@ write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + "
       "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
       "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
       "east_bias": 0.6})
+write(os.path.join(DATA, "creature", "mink.json"), {"_comment": _small + " Minks hunt cremlings and lurgs, pick hasper "
+      "clusters within forage_radius (one look every forage_interval ticks), bolt from players within flee_distance, and "
+      "den up (hidden, unharmed) while a highstorm is near.",
+      "max_health": 6.0, "movement_speed": 0.34, "attack_damage": 2.0, "panic_speed": 1.6, "chase_speed": 1.4,
+      "flee_distance": 7.0, "forage_radius": 8, "forage_interval": 100})
 write(os.path.join(DATA, "creature", "songling.json"), {"_comment": _small + " Songlings (block/SonglingBlock): a beat "
       "every beat_ticks while a player is within hear_radius (else they check every idle_ticks), each its own 8-beat "
       "rhythm and pitches between pitch_low and pitch_high; quiet with anyone within quiet_radius.",
@@ -3508,6 +3533,8 @@ lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.mink": "Mink", f"item.{NS}.mink_spawn_egg": "Mink Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "mink_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.kurl": "Kurl", f"item.{NS}.kurl_spawn_egg": "Kurl Spawn Egg", f"block.{NS}.kurl_eggs": "Kurl Eggs"})
 write(os.path.join(ASSETS, "models", "item", "kurl_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.marat_disc": "Marat Disc", f"item.{NS}.marat_disc_spawn_egg": "Marat Disc Spawn Egg"})

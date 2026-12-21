@@ -1,0 +1,25 @@
+# Minks close up (entity/Mink).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:andesite
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/setblock 41 202 43 stormlight_archive:songling[east=true]
+/summon stormlight_archive:mink 40.5 201 42.5 {Rotation:[200f,0f],NoAI:1b}
+/summon stormlight_archive:mink 42 201 43.6 {Rotation:[110f,0f],NoAI:1b}
+/summon stormlight_archive:cremling 39.3 201 41.6 {Rotation:[30f,0f],NoAI:1b}
+/tp @s 41 202.8 39.5 0 30
+wait 80
+shot kr_minks
+/tp @s 40.6 201.8 40.6 0 25
+wait 40
+shot kr_minks_close
+quit
