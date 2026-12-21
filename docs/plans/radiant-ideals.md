@@ -2,7 +2,8 @@
 
 How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
 `docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
-first (nor, 2026-12-21); the other nine orders follow the same frame and get their own sections later.
+first (nor, 2026-12-21), then the Dustbringers' Surges; the other orders follow the same frame and get their own
+sections later.
 
 ## The rules for every order
 - **A bond is a spren, not a class.** The player meets a spren of one order and earns its interest before any oath.
@@ -46,6 +47,12 @@ Honorspren; Adhesion and Gravitation. Their theme is protection.
 | 4 | "I accept that there will be those I cannot protect" | Fail to save someone despite trying, and carry on rather than give up (a scripted loss the player can't prevent) | **Living Shardplate**, made of windspren, forms round the player when summoned; regrows cracked sections from Stormlight |
 | 5 | Kaladin's Ideal in *Wind and Truth*: protecting himself too, so he can keep protecting others | Stop and look after yourself: walk away from a fight you can't win, rest, let others carry the load | **The Fifth Ideal rule** (below): the spren stops policing so strictly |
 
+### Windrunner Adhesion: sticky Stormlight (Full Lashing)
+- nor: use on a block to coat it in Stormlight; an enemy that steps on it is stuck there until the Stormlight runs out.
+  It must not hold everything: a chasmfiend can't be stuck fast.
+- Proposal (not yet agreed): a strength rating per mob, in data. Small mobs are stuck; medium ones are slowed; big ones
+  (chasmfiends, greatshells) rip free with a stagger; bosses break free, and faster each time they're caught.
+
 Canon notes:
 - In the books Kaladin uses Lashings before he says the Second Ideal; the game holds them to the Second so the First
   has a clear reward of its own.
@@ -53,6 +60,23 @@ Canon notes:
   and the game follows the books.
 - Squires drew Stormlight once Kaladin had sworn the Third Ideal (*Oathbringer*).
 - The Fifth Ideal's exact words should be checked against *Wind and Truth* (chapter 139) before they go in game text.
+
+## Dustbringers (Surges designed; Ideals to come)
+Ashspren; Division and Abrasion. Ideals and quests are still to be designed; these are the Surges (nor, 2026-12-21).
+
+**Abrasion: sliding.** Movement like an elytra, but on the ground: the player slides fluidly over any surface.
+- They keep their momentum, slopes speed them up, they carve turns and can launch off ramps.
+- It can make the ground frictionless for others too, so enemies slip and fall.
+- It drains Stormlight steadily but cheaply while sliding. A boost, or freezing the ground under enemies, costs more.
+
+**Division: unmaking.** Melts matter apart, quickly.
+- Blocks broken by Division are destroyed fast and drop nothing.
+- It smelts by touch: ore into ingots, wood into charcoal, like a furnace in the hand.
+- Breaking armour needs creatures with real layered armour and weak points. The chasmfiend's carapace and per-part
+  hitboxes are being built in the chasmfiend work (PRs 269 and 278; `docs/plans/roshar-fauna.md`); Division hooks
+  into those, so a Dustbringer can burn through a plate or a limb rather than lower a health number.
+- Candidates (suggested, not chosen by nor): collapsing a floor under enemies, a burning trail behind a slide,
+  breaching doors and walls, clearing land for building.
 
 ## The Fifth Ideal rule (all orders)
 Swearing the Fifth Ideal means the Radiant has become what the oaths describe, so the spren stops judging them to the
@@ -94,7 +118,7 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The other nine orders, Skybreakers next (nor's likely pick), in the same table shape.
+- The Dustbringers' Ideals and moral quests; then the other eight orders in the same table shape.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
