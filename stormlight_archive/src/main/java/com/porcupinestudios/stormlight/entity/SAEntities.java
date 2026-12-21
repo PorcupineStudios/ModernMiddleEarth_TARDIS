@@ -36,6 +36,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Mink>> MINK = TYPES.register("mink",
             () -> EntityType.Builder.of(Mink::new, MobCategory.CREATURE).sized(0.45f, 0.35f).eyeHeight(0.28f)
                     .clientTrackingRange(8).build("mink"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Whitespine>> WHITESPINE = TYPES.register("whitespine",
+            () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(1.4f, 1.2f).eyeHeight(0.9f)
+                    .clientTrackingRange(10).build("whitespine"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -57,6 +60,12 @@ public final class SAEntities {
 
     public static final DeferredItem<Item> MINK_SPAWN_EGG = SAContent.ITEMS.register("mink_spawn_egg",
             () -> new DeferredSpawnEggItem(MINK, 0x4A3426, 0xB89878, new Item.Properties()));
+
+    public static final DeferredItem<Item> WHITESPINE_SPAWN_EGG = SAContent.ITEMS.register("whitespine_spawn_egg",
+            () -> new DeferredSpawnEggItem(WHITESPINE, 0x5E5648, 0xEDEAE0, new Item.Properties()));
+    /** A whitespine's tusk (canon: prized trophies, engraved or carved by artisans). */
+    public static final DeferredItem<Item> WHITESPINE_TUSK = SAContent.ITEMS.register("whitespine_tusk",
+            () -> new Item(new Item.Properties()));
 
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
@@ -84,6 +93,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LURG.get(), Lurg.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(KURL.get(), Kurl.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MINK.get(), Mink.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(WHITESPINE.get(), Whitespine.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -95,6 +105,8 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Kurl::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MINK.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mink::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(WHITESPINE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Whitespine::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }

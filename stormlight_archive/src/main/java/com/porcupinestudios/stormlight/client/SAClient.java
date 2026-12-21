@@ -87,6 +87,8 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MinkModel.LAYER, MinkModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(WhitespineModel.LAYER, WhitespineModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MaratDiscModel.LAYER, MaratDiscModel::createLayer));
         // stonegrass takes the biome's grass colour, as vanilla grass does (in the hand: the Shattered Plains' sage)
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) ->
@@ -106,6 +108,8 @@ public final class SAClient {
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.KURL.get(), KurlRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.MINK.get(), MinkRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.WHITESPINE.get(), WhitespineRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.MARAT_DISC.get(), MaratDiscRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->

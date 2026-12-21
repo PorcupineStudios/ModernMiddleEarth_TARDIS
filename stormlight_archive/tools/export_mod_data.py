@@ -690,6 +690,11 @@ KURL_SPAWN = (f"{NS}:kurl", 5, 1, 2)
 # minks (canon: one of the few mammals that took hold on Roshar; where they live is our guess): rocky, rainy country
 # with prey (cremlings, lurgs, haspers)
 MINK_SPAWN = (f"{NS}:mink", 3, 1, 2)
+# whitespines (canon: a den near Hearthstone in Alethkar attacked travellers, TWoK 31; elsewhere our guess): wild hill
+# and forest country, a den of one to three
+WHITESPINE_SPAWN = (f"{NS}:whitespine", 1, 1, 3)
+for _b in ("alethkar", "unclaimed_hills", "natanatan", "northern_highlands", "jah_keved"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [WHITESPINE_SPAWN]
 for _b in ("alethkar", "unclaimed_hills", "jah_keved", "herdaz_crags", "natanatan", "steen_coast", "thaylen_highlands",
            "kharbranth_cliffs", "purelake_shores"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
@@ -2307,6 +2312,7 @@ RAMPS = {
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "whitespine": [(40, 38, 34), (98, 92, 80), (158, 150, 130)],      # whitespines' grey-brown hide (a guess)
     "mink": [(38, 26, 20), (92, 62, 44), (150, 116, 86)],            # minks' dark brown fur (a guess)
     "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
     "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
@@ -2710,6 +2716,24 @@ _md_rgb[24:28, 20:32] = _md_rgb[24:28, 20:32] * 0.55        # claws and legs
 Image.fromarray(np.concatenate([np.clip(_md_rgb, 0, 255), np.full(_md.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "marat_disc.png"))
 credits.append(f"| `{NS}:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# whitespines (client/WhitespineModel, 128x64): Pixel Perfection CE's basalt top, pixels shuffled, ramped to a grey-brown
+# hide; the carapace (v 25-43) darker and plated, the spines, tusks and mandibles (u 86-96 v 0-5, u 56-78 v 13-20) stark white
+_ws = np.array(Image.open(os.path.join(TP, PPCE, "basalt_top.png")).convert("RGBA"))
+_ws = np.tile(_ws, (4, 8, 1))[:64, :128]
+_ws = np.random.default_rng(19).permutation(_ws.reshape(-1, 4)).reshape(_ws.shape)
+_ws_rgb = _ramp(_ws[..., :3].astype(float), np.full(_ws.shape[:2], 255.0), "whitespine", 1.1)
+_ws_rgb[25:43, 0:56] = _ws_rgb[25:43, 0:56] * 0.7
+for _v in range(25, 43):
+    for _u in range(0, 56):
+        if _u % 6 == 0 or (_v - 25) % 5 == 0:
+            _ws_rgb[_v, _u] = _ws_rgb[_v, _u] * 0.6
+_ws_rgb[0:5, 86:96] = _ws_rgb[0:5, 86:96] * 0.15 + np.array([236, 232, 220]) * 0.85
+_ws_rgb[13:20, 56:78] = _ws_rgb[13:20, 56:78] * 0.4 + np.array([220, 214, 196]) * 0.6
+_ws_rgb[7:9, 58:60] = _ws_rgb[7:9, 64:66] = (12, 10, 8)                                    # tiny recessed eyes
+Image.fromarray(np.concatenate([np.clip(_ws_rgb, 0, 255), np.full(_ws.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "whitespine.png"))
+credits.append(f"| `{NS}:whitespine` (entity) | Pixel Perfection CE `basalt_top.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # minks (client/MinkModel, 32x32): Pixel Perfection CE's dark oak log, pixels shuffled, ramped to dark brown fur;
 # the belly (body bottom, u 11-14 v 0-3 area) and chin paler, the tail darker, black eyes
@@ -3413,6 +3437,17 @@ def paint_items():
             img[meat] = (232, 186, 150, 255)
         Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
     hasper("hasper", (150, 118, 118), (70, 46, 52), 0)
+    # a whitespine tusk: a curved white fang, its root darker, engraved bands (canon: artisans engrave them)
+    img = np.zeros((16, 16, 4), np.uint8)
+    for t in np.linspace(0, 1, 200):
+        cx, cy = 3 + 9 * t, 13 - 10 * t + 4 * t * t
+        w = 2.2 * (1 - t) + 0.4
+        m = (xx - cx) ** 2 + (yy - cy) ** 2 < w * w
+        shade = 236 - 40 * (1 - t)
+        img[m] = (int(shade), int(shade * 0.97), int(shade * 0.9), 255)
+    band = (img[..., 3] > 0) & (((xx + yy).astype(int) % 5) == 0)
+    img[band, :3] = (img[band, :3] * 0.7).astype(np.uint8)
+    Image.fromarray(img, "RGBA").save(os.path.join(out, "whitespine_tusk.png"))
     hasper("steamed_hasper", (196, 140, 110), (110, 66, 52), 1.0)
     gem("tiny_gemheart", 3.4, (150, 230, 170), (20, 90, 50))
     gem("small_gemheart", 5.0, (130, 245, 165), (10, 100, 45))
@@ -3493,6 +3528,14 @@ write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + "
       "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
       "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
       "east_bias": 0.6})
+write(os.path.join(DATA, "creature", "whitespine.json"), {"_comment": _small + " Whitespines hunt by scent (follow "
+      "range scent_range, no sight needed): players within player_range, minks, and kurls out of their shells; hit, "
+      "they call the den in; they hunker still while a highstorm is near.",
+      "max_health": 34.0, "movement_speed": 0.25, "armor": 6.0, "attack_damage": 7.0, "charge_speed": 1.35,
+      "wander_speed": 0.8, "scent_range": 24.0, "player_range": 14.0})
+write(os.path.join(DATA, "loot_table", "entities", "whitespine.json"), {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:whitespine_tusk", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]}]})
 write(os.path.join(DATA, "creature", "mink.json"), {"_comment": _small + " Minks hunt cremlings and lurgs, pick hasper "
       "clusters within forage_radius (one look every forage_interval ticks), bolt from players within flee_distance, and "
       "den up (hidden, unharmed) while a highstorm is near.",
@@ -3533,6 +3576,10 @@ lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.whitespine": "Whitespine", f"item.{NS}.whitespine_spawn_egg": "Whitespine Spawn Egg",
+             f"item.{NS}.whitespine_tusk": "Whitespine Tusk"})
+write(os.path.join(ASSETS, "models", "item", "whitespine_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+write(os.path.join(ASSETS, "models", "item", "whitespine_tusk.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/whitespine_tusk"}})
 lang.update({f"entity.{NS}.mink": "Mink", f"item.{NS}.mink_spawn_egg": "Mink Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "mink_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.kurl": "Kurl", f"item.{NS}.kurl_spawn_egg": "Kurl Spawn Egg", f"block.{NS}.kurl_eggs": "Kurl Eggs"})

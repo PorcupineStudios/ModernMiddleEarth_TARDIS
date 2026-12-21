@@ -1,0 +1,11 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Whitespines hunt by scent (follow range scent_range, no sight needed): players within player_range, minks, and kurls out of their shells; hit, they call the den in; they hunker still while a highstorm is near.",
+  "max_health": 34.0,
+  "movement_speed": 0.25,
+  "armor": 6.0,
+  "attack_damage": 7.0,
+  "charge_speed": 1.35,
+  "wander_speed": 0.8,
+  "scent_range": 24.0,
+  "player_range": 14.0
+}

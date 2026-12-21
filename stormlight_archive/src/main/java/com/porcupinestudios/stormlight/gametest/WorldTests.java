@@ -606,6 +606,36 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /**
+     * Whitespines hunt by smell: one finds a mink behind a wall it can't see through; hunkered down for a storm, it
+     * lets the prey go.
+     */
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void whitespinesHuntBySmell(GameTestHelper helper) {
+        for (int x = 0; x < 12; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        for (int z = 0; z < 9; z++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new BlockPos(6, y, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var ws = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.WHITESPINE.get(), new BlockPos(2, 2, 4));
+        var mink = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.MINK.get(), new BlockPos(9, 2, 4));
+        mink.setNoAi(true);
+        helper.assertTrue(!ws.hasLineOfSight(mink), "the wall should hide the mink");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ws.getTarget() == mink, "the whitespine hasn't scented the mink");
+            ws.setHunkered(true);
+            helper.assertTrue(ws.getTarget() == null, "a hunkered whitespine should let its prey go");
+            ws.setHunkered(false);
+            mink.discard();
+            ws.discard();
+        });
+    }
+
     /** Minks: one denned up for a storm is hidden and takes no harm; out again, it picks haspers off the rock. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void minksDenForStormsAndEatHaspers(GameTestHelper helper) {

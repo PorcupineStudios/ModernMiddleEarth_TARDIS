@@ -1,0 +1,25 @@
+# Whitespines close up (entity/Whitespine), one with a mink.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:andesite
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/setblock 41 202 43 stormlight_archive:songling[east=true]
+/summon stormlight_archive:whitespine 40.5 201 44 {Rotation:[160f,0f],NoAI:1b}
+/summon stormlight_archive:whitespine 44 201 46 {Rotation:[100f,0f],NoAI:1b}
+/summon stormlight_archive:mink 38.5 201 41.5 {Rotation:[30f,0f],NoAI:1b}
+/tp @s 41 203 40 10 20
+wait 80
+shot kr_whitespines
+/tp @s 37.6 202 45.5 -100 10
+wait 40
+shot kr_whitespines_side
+quit
