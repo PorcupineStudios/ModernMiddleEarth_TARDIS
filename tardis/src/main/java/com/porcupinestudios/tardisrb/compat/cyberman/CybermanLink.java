@@ -44,6 +44,9 @@ public final class CybermanLink {
     static void register() {
         Interiors.addLocator(CybermanLink::at);
         Interiors.addHome(CybermanLink::home);
+        Interiors.addForeign((server, tardis) -> linked(tardis));
+        Interiors.addEntrance(CybermanLink::entrance);
+        TardisManager.addSource(CybermanLink::adopt);
         com.porcupinestudios.tardisrb.door.Doors.addHost(new DoorHost());
         TimeTravel.addConsoleLocator(CybermanLink::console);
         PastWorlds.addTimeless(TardisDimensions::isInterior); // their interiors have no past, like ours
@@ -51,6 +54,7 @@ public final class CybermanLink {
             MinecraftServer server = e.getServer();
             guarded(server, "vortex", () -> CybermanVortex.tick(server));
             if (server.getTickCount() % 20 == 0) {
+                guarded(server, "adopt", () -> adopt(server));
                 guarded(server, "sync", () -> sync(server));
                 guarded(server, "crash site", () -> CybermanCrashSite.claim(server));
             }
@@ -105,6 +109,43 @@ public final class CybermanLink {
         made.setModuleData(MODULE, tag);
         landed(machine).ifPresent(at -> made.setLocation(Optional.of(at)));
         return made;
+    }
+
+    /**
+     * Gives every player's box of theirs one of our records (made on first use otherwise), so commands, crews and
+     * time travel know a TARDIS grown from their seed before anyone has stood in it. Wrecks nobody owns get theirs
+     * from the crash site or the first time someone stands inside.
+     */
+    static void adopt(MinecraftServer server) {
+        TardisManager manager = TardisManager.get(server);
+        java.util.Set<UUID> linked = new java.util.HashSet<>();
+        for (TardisRecord r : manager.all()) {
+            if (linked(r)) {
+                linked.add(machineId(r));
+            }
+        }
+        for (TardisSavedData.Machine m : List.copyOf(TardisSavedData.get(server).machines.values())) {
+            if (m.id != null && !linked.contains(m.id) && m.owner != null
+                    && !m.owner.equals(CybermanCrashSite.NOBODY)) {
+                record(server, m);
+            }
+        }
+    }
+
+    /** Where a player steps into a linked TARDIS: their arrival spot inside the door, whichever interior it has. */
+    static Optional<Interiors.Entrance> entrance(MinecraftServer server, TardisRecord tardis) {
+        Optional<TardisSavedData.Machine> m = machine(server, tardis).filter(x -> x.ready);
+        if (m.isEmpty()) {
+            return Optional.empty();
+        }
+        ServerLevel level;
+        try {
+            level = TardisDimensions.load(server, m.get());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        return Optional.of(new Interiors.Entrance(level, TardisPortals.arrival(level, m.get()),
+                m.get().interiorYaw.orElse(m.get().heading)));
     }
 
     /**

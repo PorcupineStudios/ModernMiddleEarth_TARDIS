@@ -59,7 +59,7 @@ public final class TimeTools {
         TimeTravel.Visit visit = TimeTravel.get(server).visits().get(player.getUUID());
         Optional<UUID> id = visit == null ? Optional.empty() : visit.tardis();
         return id.flatMap(t -> TardisManager.get(server).get(t))
-                .or(() -> TardisManager.get(server).of(player.getUUID()));
+                .or(() -> TardisManager.forPlayer(server, player.getUUID()));
     }
 
     public static boolean safe(TardisRecord tardis) {

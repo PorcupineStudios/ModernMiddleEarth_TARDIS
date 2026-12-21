@@ -57,7 +57,7 @@ public final class Repairs {
                     "Repair %s to level %s first", r.subsystem().toString(), r.level() - 1));
         }
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands
+            return Optional.empty();                                             // creative players and commands
         }
         if (r.level() > Unlocks.cap(tardis, r.subsystem())) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.repair.capped",
@@ -101,7 +101,7 @@ public final class Repairs {
      */
     public static Optional<Component> pay(TardisRecord tardis, Cost cost, Optional<ServerPlayer> player) {
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands pay nothing
+            return Optional.empty();                                             // creative players and commands pay nothing
         }
         Optional<Component> short_ = shortOf(tardis, cost);
         if (short_.isPresent()) {

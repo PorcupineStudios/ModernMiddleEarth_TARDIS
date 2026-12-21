@@ -22,15 +22,14 @@ public final class Config {
             .comment("Feature ids switched off for every TARDIS. Wins over forcedOnFeatures.")
             .defineListAllowEmpty("forcedOffFeatures", List.of(), () -> "", o -> o instanceof String);
 
-    /** Operators skip every requirement and cost (features, repairs, research, rooms, energy, items). */
-    public static final ModConfigSpec.BooleanValue OPS_OVERRIDE = BUILDER
-            .comment("Whether operators (and anything run from a command) skip every TARDIS requirement and cost.")
-            .define("opsOverrideRequirements", true);
-
-    /** The permission level that counts as an operator for OPS_OVERRIDE. */
-    public static final ModConfigSpec.IntValue OPS_OVERRIDE_LEVEL = BUILDER
-            .comment("Permission level a player needs to skip requirements (2 = ordinary op).")
-            .defineInRange("opsOverrideLevel", 2, 0, 4);
+    /**
+     * Players in creative mode skip every requirement and cost (features, repairs, research, rooms, energy, items).
+     * Kayla 2026-12-17: creative rather than operators, so a server's admins can play normally in survival.
+     */
+    public static final ModConfigSpec.BooleanValue CREATIVE_OVERRIDE = BUILDER
+            .comment("Whether players in creative mode (and anything run from a command) skip every TARDIS requirement"
+                    + " and cost. Operators in survival play by the normal rules.")
+            .define("creativeOverridesRequirements", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

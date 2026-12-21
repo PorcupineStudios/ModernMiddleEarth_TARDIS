@@ -22,7 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
  * Our console's chameleon circuit ({@link Chameleon}) for one of The Cyberman Mod's TARDISes: the disguises are their
  * exteriors (their data registry, so a datapack's exteriors join in), each unlocked per player for their XP cost the
  * first time it is worn, exactly as their chameleon module and monitor do (their {@code TardisCustomization.choose}).
- * Operators and commands skip the cost (Kayla 2026-12-10: ops and commands override all requirements).
+ * Creative players and commands skip the cost (Overrides).
  */
 final class CybermanChameleon implements Chameleon.Circuit {
 
