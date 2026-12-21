@@ -105,7 +105,26 @@ class Rig:
             boxes = [((-w / 2, 0, -d / 2), (w, length * 0.55, d), role),
                      ((-taper / 2, length * 0.5, -taper / 2), (taper, length * 0.5, taper), role)]
         self.bone(name, parent, start, facing(end - start, roll), boxes + list(extra))
+        self.bones[name]["end"] = end
+        self.bones[name]["thick"] = max(w, d)
         return end
+
+    def limb_boxes(self, name, bone, n, damage, scale=1.0):
+        """Hitboxes along a limb bone (from limb()): {@code n} pieces, each an upright box round its stretch of the
+        limb at rest, so a slanted limb is covered by a stair of small boxes instead of one big one that is mostly air
+        (the Ender Dragon's way: a box can't turn). Sizes in rig units (16 model pixels)."""
+        b = self.bones[bone]
+        start, end, w = b["pos"], b["end"], b["thick"] * scale
+        length = float(np.linalg.norm(end - start))
+        d = (end - start) / length
+        piece = length / n
+        out = []
+        for k in range(n):
+            ext = np.abs(d) * piece + w
+            out.append({"name": name, "bone": bone, "center": self.bb_point(bone, (0, piece * (k + 0.5), 0)),
+                        "width": round(float(max(ext[0], ext[2])) / 16, 3), "height": round(float(ext[1]) / 16, 3),
+                        "damage": damage})
+        return out
 
     def carry(self, dirs):
         """How bones are carried while the creature goes about: the direction (absolute, model space) each named bone
@@ -926,13 +945,19 @@ def chasmfiend_rig(r, legs):
          "height": 1.0, "damage": 0.7},
         {"name": "tail_tip", "bone": "telson", "center": r.bb_point("telson", (0, -2, 9)), "width": 1.2,
          "height": 0.6, "damage": 0.7},
-        *[{"name": f"claw_{s}", "bone": f"claw_upper_{s}", "center": r.bb_point(f"claw_upper_{s}", (0, 12, 0)),
-           "width": 1.2, "height": 1.4, "damage": 0.4} for s in ("left", "right")],
-        *[{"name": f"arm_{s}", "bone": f"forearm_lower_{s}", "center": r.bb_point(f"forearm_lower_{s}", (0, 12, 0)),
-           "width": 1.0, "height": 1.6, "damage": 0.4} for s in ("left", "right")],
-        # every leg (legs_ parts: cutting them topples it)
-        *[{"name": f"legs_{i}_{s}", "bone": f"shin{i}_{s}", "center": r.bb_point(f"shin{i}_{s}", (0, 20, 0)),
-           "width": 1.0, "height": 2.8, "damage": 0.8} for i in range(1, 8) for s in ("left", "right")],
+        # every limb, bone by bone, in small boxes along it (nor: hitboxes like the Ender Dragon's, each known by
+        # name, so a leg can be broken off): the great claws (claw_: forearm and pincer come off together; the upper
+        # arm is upper_claw_), the lower claws (arm_, upper_arm_), every leg (legs_: the shin, which comes off and
+        # topples it; the thigh is thigh_, its blows counted to the same leg)
+        *[x for s in ("left", "right") for x in (
+            r.limb_boxes(f"upper_claw_{s}", f"arm_upper_{s}", 1, 0.4)
+            + r.limb_boxes(f"claw_{s}", f"forearm_upper_{s}", 1, 0.4)
+            + r.limb_boxes(f"claw_{s}", f"claw_upper_{s}", 2, 0.4)
+            + r.limb_boxes(f"upper_arm_{s}", f"arm_lower_{s}", 1, 0.4)
+            + r.limb_boxes(f"arm_{s}", f"forearm_lower_{s}", 1, 0.4)
+            + r.limb_boxes(f"arm_{s}", f"claw_lower_{s}", 2, 0.4))],
+        *[x for i in range(1, 8) for s in ("left", "right") for x in (
+            r.limb_boxes(f"thigh_{i}_{s}", f"leg{i}_{s}", 2, 0.8) + r.limb_boxes(f"legs_{i}_{s}", f"shin{i}_{s}", 2, 0.8))],
     ]
     sways = [{"bone": "thorax", "axis": "x", "amount": 0.6, "speed": 0.03, "walk": 0},
              {"bone": "head", "axis": "y", "amount": 2, "speed": 0.025},

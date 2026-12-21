@@ -826,6 +826,54 @@ public class Plains {
             }
             v[3 * R]++;
         }
+        if (PARTFIT && (fitFrame++ % 10) == 0) { // how well the hitboxes (part boxes, as the server places them) fit the drawn body
+            Matrix4f world = new Matrix4f(w);
+            int np = f.sk.parts.length;
+            double[][] box = new double[np][6];
+            for (int i = 0; i < np; i++) {
+                RigSkeleton.Part pt = f.sk.parts[i];
+                Vector3f c = f.pose.point(pt.bone(), pt.local());
+                Vector3d q = w.transformPosition(new Vector3d(c.x, c.y, c.z));
+                double hw = pt.width() * b.scale / 2, hh = pt.height() * b.scale / 2;
+                box[i] = new double[] {q.x - hw, q.y - hh, q.z - hw, q.x + hw, q.y + hh, q.z + hw};
+            }
+            java.util.List<Matrix4f> inv = new java.util.ArrayList<>();
+            java.util.List<float[]> cub = new java.util.ArrayList<>();
+            double[] cov = fitCov.computeIfAbsent(title, t -> new double[REGIONS.length * 2]);
+            Vector3f q = new Vector3f();
+            for (int bi = 0; bi < f.sk.count; bi++) {
+                int r = region(f.sk.names[bi]);
+                Matrix4f m = new Matrix4f(world).mul(f.pose.bones[bi]).scale(1 / 16f, -1 / 16f, -1 / 16f);
+                for (RigDef.Cube c : f.sk.bones[bi].cubes()) {
+                    float g = c.inflate();
+                    float x0 = c.origin().get(0) - g, y0 = c.origin().get(1) - g, z0 = c.origin().get(2) - g;
+                    float sx = c.size().get(0) + 2 * g, sy = c.size().get(1) + 2 * g, sz = c.size().get(2) + 2 * g;
+                    if (sx * sy * sz <= 0) continue;
+                    inv.add(new Matrix4f(m).invert()); cub.add(new float[] {x0, y0, z0, x0 + sx, y0 + sy, z0 + sz});
+                    if (r < 0) continue;
+                    double cell = sx * sy * sz / (VG * VG * VG);
+                    for (int ix = 0; ix < VG; ix++) for (int iy = 0; iy < VG; iy++) for (int iz = 0; iz < VG; iz++) {
+                        m.transformPosition(x0 + sx * (ix + 0.5f) / VG, y0 + sy * (iy + 0.5f) / VG, z0 + sz * (iz + 0.5f) / VG, q);
+                        boolean hit = false;
+                        for (double[] bx : box) if (q.x >= bx[0] && q.x <= bx[3] && q.y >= bx[1] && q.y <= bx[4] && q.z >= bx[2] && q.z <= bx[5]) { hit = true; break; }
+                        cov[REGIONS.length + r] += cell; if (hit) cov[r] += cell;
+                    }
+                }
+            }
+            for (int i = 0; i < np; i++) { // how much of each box is empty air, not body
+                double[] bx = box[i]; int inside = 0, all = 0;
+                for (int ix = 0; ix < VG; ix++) for (int iy = 0; iy < VG; iy++) for (int iz = 0; iz < VG; iz++) {
+                    Vector3f pq = new Vector3f((float) (bx[0] + (bx[3] - bx[0]) * (ix + 0.5) / VG), (float) (bx[1] + (bx[4] - bx[1]) * (iy + 0.5) / VG), (float) (bx[2] + (bx[5] - bx[2]) * (iz + 0.5) / VG));
+                    all++;
+                    for (int k = 0; k < inv.size(); k++) {
+                        Vector3f l = inv.get(k).transformPosition(new Vector3f(pq)); float[] cb = cub.get(k);
+                        if (l.x >= cb[0] && l.x <= cb[3] && l.y >= cb[1] && l.y <= cb[4] && l.z >= cb[2] && l.z <= cb[5]) { inside++; break; }
+                    }
+                }
+                double[] e = fitFill.computeIfAbsent(f.sk.parts[i].name(), t -> new double[2]);
+                e[0] += inside / (double) all; e[1]++;
+            }
+        }
         { // the body's own trunk (not head or tail) inside a solid block
             int[] c = trunk.computeIfAbsent(title, t -> new int[1]);
             boolean in = false;
@@ -882,6 +930,17 @@ public class Plains {
     static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2, prevHip1, prevHip2; static Vector3d prevB1, prevB2;
     /** Volume in rock by body region: per title, inside volume, all volume (block^3 summed over frames), frames over VOL_OVER, frames. */
     static java.util.Map<String, double[]> vol = new java.util.LinkedHashMap<>();
+    static final boolean PARTFIT = System.getenv("PARTFIT") != null; static int fitFrame;
+    static java.util.Map<String, double[]> fitCov = new java.util.LinkedHashMap<>(), fitFill = new java.util.TreeMap<>();
+    static void printFit() {
+        if (!PARTFIT) return;
+        double[] t = new double[REGIONS.length * 2];
+        fitCov.values().forEach(v -> { for (int k = 0; k < t.length; k++) t[k] += v[k]; });
+        StringBuilder sb = new StringBuilder("hitbox coverage of the drawn body:");
+        for (int r = 0; r < REGIONS.length; r++) sb.append(String.format("  %s %.0f%%", REGIONS[r], 100 * t[r] / Math.max(1e-9, t[REGIONS.length + r])));
+        System.out.println(sb);
+        fitFill.forEach((n, e) -> System.out.printf("  box %-16s %3.0f%% body%n", n, 100 * e[0] / Math.max(1, e[1])));
+    }
     static final String[] REGIONS = {"head", "trunk", "tail", "arms", "claws", "legs"};
     static final int VG = 4;
     static final double VOL_OVER = 0.05;

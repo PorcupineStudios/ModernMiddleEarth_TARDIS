@@ -146,6 +146,11 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
 - `flinch`: a hit on one of the rig's parts jerks that part's bone back (and `body_bone` a little), on top of
   anything else. `RiggedNpc.lastPartHit(within)` says which part was hit (a boss's weak spots).
 - `RiggedNpc.bonePoint(bone, x, y, z)`: where a point of a bone is in the world now (the grab's hand).
+- Hitboxes along limbs (2026-12-20): a part box can't turn, so a slanted limb gets a stair of small boxes along it, all
+  named for the limb they belong to (`fauna.py` `Rig.limb_boxes`; the Ender Dragon's way). The chasmfiend has 83: every
+  leg's thigh (`thigh_N_side`) and shin (`legs_N_side`), each claw's upper arm, forearm and pincer. `ChasmfiendFight`
+  counts a thigh's or upper arm's blows to the same limb. `Plains.java` `PARTFIT=1` prints how much of the drawn body
+  the boxes cover and how much of each box is body: arms 51% to 97% covered, claws 71% to 97%, legs 48% to 92%.
 - The goblin king's moves (`converter/rig_models.py`, `goblin_king_actions`) were posed by solving for where the
   hands and the staff should be (a scratch solver over the preview renderer); `RigTest` checks every named bone exists,
   poses stay finite and each move ends standing. The fight itself: `boss-fights.md`.

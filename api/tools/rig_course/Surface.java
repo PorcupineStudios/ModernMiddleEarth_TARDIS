@@ -183,6 +183,7 @@ public class Surface {
         Plains.wobble.forEach((t, c) -> System.out.printf("%-40s wobble frames %5d bobs %4d sways %4d steps %4d short %4d back %4d spine pitch flips %5d yaw flips %5d (lag %5d clear %5d)%n", t, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]));
         Plains.feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], Plains.trunk.getOrDefault(t, new int[1])[0]));
         Plains.printVolume(40);
+        Plains.printFit();
     }
 
     static final class RoutePlannerVoxels implements com.porcupinestudios.ringbearer.api.navigation.RoutePlanner.Voxels {

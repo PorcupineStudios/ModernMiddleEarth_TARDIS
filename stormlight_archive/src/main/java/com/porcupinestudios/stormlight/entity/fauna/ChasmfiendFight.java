@@ -43,10 +43,16 @@ final class ChasmfiendFight {
         for (String s : new String[] {"left", "right"}) {
             int side = s.equals("left") ? 1 : -1;
             for (int i = 1; i <= 7; i++) {
-                LIMBS.put("legs_" + i + "_" + s, new Limb("legs_" + i + "_" + s, "shin" + i + "_" + s, "leg", side));
+                Limb leg = new Limb("legs_" + i + "_" + s, "shin" + i + "_" + s, "leg", side);
+                LIMBS.put(leg.part(), leg);
+                LIMBS.put("thigh_" + i + "_" + s, leg); // blows on the thigh's boxes count to the same leg
             }
-            LIMBS.put("claw_" + s, new Limb("claw_" + s, "forearm_upper_" + s, "claw", side));
-            LIMBS.put("arm_" + s, new Limb("arm_" + s, "forearm_lower_" + s, "arm", side));
+            Limb claw = new Limb("claw_" + s, "forearm_upper_" + s, "claw", side);
+            LIMBS.put(claw.part(), claw);
+            LIMBS.put("upper_claw_" + s, claw);
+            Limb arm = new Limb("arm_" + s, "forearm_lower_" + s, "arm", side);
+            LIMBS.put(arm.part(), arm);
+            LIMBS.put("upper_arm_" + s, arm);
         }
     }
 
@@ -124,15 +130,15 @@ final class ChasmfiendFight {
         if (l == null || fiend.rig().severed(l.bone())) {
             return false;
         }
-        if (heldId != null && part.equals("claw_" + heldSide)) {
+        if (heldId != null && l.part().equals("claw_" + heldSide)) {
             Entity by = source.getEntity();
             gripDamage += by != null && by.getUUID().equals(heldId) ? amount * (float) num("held_self_factor", 0.4) : amount;
             if (gripDamage >= limbHealth(l) * num("grip_break", 0.25)) {
                 release(false);
             }
         }
-        float now = damage.getOrDefault(part, 0f) + amount;
-        damage.put(part, now);
+        float now = damage.getOrDefault(l.part(), 0f) + amount;
+        damage.put(l.part(), now);
         if (now < limbHealth(l)) {
             return false;
         }

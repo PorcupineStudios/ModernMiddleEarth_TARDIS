@@ -435,7 +435,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             if (part != null && fight.hit(part, source, amount)) {
                 updateLegSlow();
                 int most = Math.max(fight.lostLegs(1), fight.lostLegs(-1));
-                if (part.startsWith("legs_") && toppled <= 0 && life == Life.PROWL
+                if ((part.startsWith("legs_") || part.startsWith("thigh_")) && toppled <= 0 && life == Life.PROWL
                         && most >= T.num("topple_lost_legs", 3) && most > toppledAt) {
                     toppledAt = most;
                     topple();
