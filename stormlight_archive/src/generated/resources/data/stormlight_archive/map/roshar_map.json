@@ -354,6 +354,84 @@
             "biome": "stormlight_archive:azir_brittle_flats",
             "weight": 25
           }
+        ],
+        "stormlight_archive:herdaz_crags": [
+          {
+            "biome": "stormlight_archive:herdaz_crags",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:herdaz_boulder_fields",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:herdaz_lavis_terraces",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:steen_coast": [
+          {
+            "biome": "stormlight_archive:steen_coast",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:steen_breachtree_woods",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:steen_winterwort_downs",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:horneater_foothills": [
+          {
+            "biome": "stormlight_archive:horneater_foothills",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:horneater_moss_meadows",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:reshi_isles": [
+          {
+            "biome": "stormlight_archive:reshi_isles",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:reshi_tidecup_flats",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:babatharnam_jungle": [
+          {
+            "biome": "stormlight_archive:babatharnam_jungle",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:babatharnam_hinge_thickets",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:aimia": [
+          {
+            "biome": "stormlight_archive:aimia",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:aimia_spire_fields",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:hexi_highlands": [
+          {
+            "biome": "stormlight_archive:hexi_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:hexi_open_ripples",
+            "weight": 25
+          }
         ]
       }
     }

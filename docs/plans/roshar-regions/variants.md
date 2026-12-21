@@ -48,6 +48,19 @@ stays flat (memory: no terrain height variation for now).
 | Thaylen Mastwood Forest | Thaylen highlands | mastwood woods | ours |
 | Jah Keved Jella Woods | Jah Keved | closed jella woods | jella native to Jah Keved, dense on sheltered basin slopes (Coppermind) |
 | Azir Brittle Flats | Azir | brittles over the scrub, few truthberries | brittles (Edgedancer 11, Tashikk); in Azir ours |
+| Herdaz Boulder Fields | Herdaz | granite boulders thick, no farms | Herdaz rocky (ours otherwise) |
+| Herdaz Lavis Terraces | Herdaz | lavis farm after farm | lavis is Roshar's staple grain; Herdazian farms ours |
+| Steen Breachtree Woods | Steen | squat breachtrees close together | breachtree canon; woods here ours |
+| Steen Winterwort Downs | Steen | open, winterwort and fourleaf thick | ours |
+| Horneater Moss Meadows | Horneater foothills | moss carpets over the slate, no boulders | moss by the warm pools; meadows ours |
+| Reshi Tidecup Flats | Reshi Isles | tidecups thick, no frondtrees | tidecups ours |
+| Babatharnam Hinge Thickets | Babatharnam | hinge trees close together | hingetrees in Babatharnam; thickets ours |
+| Aimia Spire Fields | Aimia | dark spires thick on the crem | ours |
+| Hexi Open Ripples | Hexi highlands | ripple country, no trees | ours |
+
+Pass 3 (branch `claude/roshar-pass12-variants-3`, 2026-12-21) also made hinge trees squat (3-5 long, Aaron's
+short-and-stubby rule) and fixed kurl fathers laying clutches during chunk generation (the spawn step can't write
+blocks: "setBlock in a far chunk"); the clutch is laid on the father's first tick now.
 
 ## Next passes (the loop)
 1. Variants for the rest: Jah Keved (vineyards? canon: Veden wine and hills), Azir (scrub vs. rockland), Iri

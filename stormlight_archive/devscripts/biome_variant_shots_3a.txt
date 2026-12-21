@@ -1,0 +1,50 @@
+# Biome variants, pass 3 (part 1): one look at each. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -75648 220 -96
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -75648 220 -96
+wait 450
+/execute positioned -75688 100 -136 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_aimia_spire_fields
+/execute positioned -75648 100 -96 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_aimia_spire_fields_air
+/tp @s -47232 220 -1632
+wait 450
+/execute positioned -47272 100 -1672 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_babatharnam_hinge_thickets
+/execute positioned -47232 100 -1632 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_babatharnam_hinge_thickets_air
+/tp @s -11776 220 -15712
+wait 450
+/execute positioned -11816 100 -15752 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_herdaz_boulder_fields
+/execute positioned -11776 100 -15712 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_herdaz_boulder_fields_air
+/tp @s -11392 220 -15456
+wait 450
+/execute positioned -11432 100 -15496 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_herdaz_lavis_terraces
+/execute positioned -11392 100 -15456 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_herdaz_lavis_terraces_air
+/tp @s -29696 220 13344
+wait 450
+/execute positioned -29736 100 13304 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_hexi_open_ripples
+/execute positioned -29696 100 13344 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_hexi_open_ripples_air
+quit

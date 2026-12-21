@@ -1,0 +1,60 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 11186878,
+    "sky_color": 8689330,
+    "water_color": 2643064,
+    "water_fog_color": 1189948,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 7766126,
+    "foliage_color": 7766126
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:larkin",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:greatshell_remains",
+      "stormlight_archive:dark_spire_fields",
+      "stormlight_archive:shell_shards"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:crem_drifts_thick",
+      "stormlight_archive:akinah"
+    ],
+    []
+  ]
+}

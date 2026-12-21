@@ -146,6 +146,30 @@ VARIANTS = {
     # Tashikk; their spread into Azir is our guess): brittles over the scrub, few truthberries
     "azir_brittle_flats": {"parent": "azir_scrubland", "weight": 25, "ground": (f"{NS}:azish_stone", 0.05, 0.2, None), "tint": (10, 6, 6),
                            "swap": {"truthberries": None}, "add": ["brittles"]},
+    # --- pass 3 (2026-12-21): the west and the isles
+    # Herdaz's boulder fields (canon: Herdaz is rocky, poor country; the fields are our guess): granite boulders thick on
+    # bare rock, no farms
+    "herdaz_boulder_fields": {"parent": "herdaz_crags", "weight": 25, "ground": ("granite", 0.15, 0.1, None), "tint": (-6, -8, -6),
+                              "swap": {"granite_boulders": "granite_boulders_thick", "lavis_farms": None, "lavis_clusters": None}},
+    # Herdaz's lavis terraces (lavis is Roshar's staple grain, canon; Herdazian farms here are our guess): farm after farm
+    "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
+    # Steen's breachtree woods (breachtree is canon, its woods here our guess): the squat breachtrees close together
+    "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_groves": "breachtree_woods"}},
+    # Steen's winterwort downs (our guess): open, no trees, winterwort and fourleaf thick
+    "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
+                               "swap": {"breachtree_groves": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
+    # the Horneater foothills' moss meadows (warm-pool moss is canon round the crater lakes; spread over the foothills
+    # is our guess): moss everywhere, fewer boulders
+    "horneater_moss_meadows": {"parent": "horneater_foothills", "weight": 25, "tint": (-10, 8, -8), "swap": {"slate_boulders": None},
+                               "add": ["slate_moss"]},
+    # Reshi tidecup flats (tidecups are ours): low greatshell backs covered in tidecups, few frondtrees
+    "reshi_tidecup_flats": {"parent": "reshi_isles", "weight": 25, "tint": (6, 8, -4), "swap": {"tidecups": "tidecups_thick", "frondtrees": None}},
+    # Babatharnam's hinge thickets (hingetrees are canon, from Babatharnam; thickets are our guess)
+    "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
+    # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
+    "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
+    # the Hexi ripples (our guess): open ripple country with no trees
+    "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None}},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
@@ -1709,7 +1733,7 @@ def hinge_tree(lying):
     return {"type": f"{NS}:hinge_tree", "config": {
         "trunk": state(f"{NS}:hingetree_log", {"axis": "y"}),
         "crown": state(f"{NS}:hingetree_fronds", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
-        "min_length": 5, "max_length": 9, "lying_chance": lying,
+        "min_length": 3, "max_length": 5, "lying_chance": lying,     # squat (Aaron: short, stubby wood plants)
         "foot": state(f"{NS}:hingetree_foot", {"lying": "false", "facing": "west"})}}
 SNAIL = state(f"{NS}:babath_snail", {"waterlogged": "false"})
 F.update({
@@ -1833,7 +1857,22 @@ def placed(name, configured, placement):
     return f"{NS}:{name}"
 dense = lambda n: [{"type": "minecraft:count", "count": n}, {"type": "minecraft:in_square"},
                    {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]
+def retuned(name, base, **change):
+    """A placed copy of `base` with its first placement step's numbers changed (count, chance, above_noise...)."""
+    with open(os.path.join(DATA, "worldgen", "placed_feature", f"{base}.json")) as fh:
+        pl = json.load(fh)["placement"]
+    pl[0] = {**pl[0], **change}
+    return placed(name, base, pl)
 F.update({
+    "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
+    "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
+    "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),
+    "fourleaf_thick": retuned("fourleaf_thick", "fourleaf", chance=1),
+    # moss over the slate away from the pools too (the moss meadows' own)
+    "slate_moss": feature("slate_moss", patch(simple(state("minecraft:moss_carpet")), 48, 6, state("minecraft:moss_carpet"), sturdy_below=True), on_surface(5)),
+    "tidecups_thick": retuned("tidecups_thick", "tidecups", count=7),
+    "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
+    "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},
         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "markel_trees_scattered": placed("markel_trees_scattered", "markel_trees", rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),

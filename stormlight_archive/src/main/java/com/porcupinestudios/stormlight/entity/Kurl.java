@@ -51,6 +51,8 @@ public class Kurl extends Animal {
     private static final EntityDataAccessor<Boolean> TUCKED = SynchedEntityData.defineId(Kurl.class, EntityDataSerializers.BOOLEAN);
     @Nullable
     private BlockPos clutch;
+    /** Spawned with the world as a father: the clutch is laid on his first tick (world generation can't write blocks then). */
+    private boolean clutchPending;
     private int scaredTicks;
 
     public Kurl(EntityType<? extends Kurl> type, Level level) {
@@ -98,6 +100,10 @@ public class Kurl extends Animal {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (clutchPending) {
+            clutchPending = false;
+            layClutch(level());
+        }
         if (scaredTicks > 0) {
             scaredTicks--;
         }
@@ -191,7 +197,11 @@ public class Kurl extends Animal {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
         if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
                 && level.getRandom().nextDouble() < STATS.get("father_chance")) {
-            layClutch(level);
+            if (reason == MobSpawnType.CHUNK_GENERATION) {
+                clutchPending = true;
+            } else {
+                layClutch(level);
+            }
         }
         return out;
     }
@@ -216,6 +226,7 @@ public class Kurl extends Animal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Tucked", tucked());
+        tag.putBoolean("ClutchPending", clutchPending);
         if (clutch != null) {
             tag.put("Clutch", NbtUtils.writeBlockPos(clutch));
         }
@@ -225,6 +236,7 @@ public class Kurl extends Animal {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(TUCKED, tag.getBoolean("Tucked"));
+        clutchPending = tag.getBoolean("ClutchPending");
         clutch = NbtUtils.readBlockPos(tag, "Clutch").orElse(null);
         if (clutch != null) {
             restrictTo(clutch, (int) STATS.get("guard_radius"));

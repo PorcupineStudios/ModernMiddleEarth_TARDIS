@@ -1,0 +1,42 @@
+# Biome variants, pass 3 (part 2): one look at each. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -13696 220 416
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -13696 220 416
+wait 450
+/execute positioned -13736 100 376 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_horneater_moss_meadows
+/execute positioned -13696 100 416 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_horneater_moss_meadows_air
+/tp @s -34432 220 -14048
+wait 450
+/execute positioned -34472 100 -14088 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_reshi_tidecup_flats
+/execute positioned -34432 100 -14048 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_reshi_tidecup_flats_air
+/tp @s -67456 220 10784
+wait 450
+/execute positioned -67496 100 10744 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_steen_breachtree_woods
+/execute positioned -67456 100 10784 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_steen_breachtree_woods_air
+/tp @s -66176 220 11296
+wait 450
+/execute positioned -66216 100 11256 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_steen_winterwort_downs
+/execute positioned -66176 100 11296 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_steen_winterwort_downs_air
+quit

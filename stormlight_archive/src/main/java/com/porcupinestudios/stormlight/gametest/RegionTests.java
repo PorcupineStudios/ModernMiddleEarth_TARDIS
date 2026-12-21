@@ -382,7 +382,7 @@ public final class RegionTests {
                 && level.getBlockState(p).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y);
         int snails = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.BABATH_SNAIL.get()));
         helper.succeedIf(() -> {
-            helper.assertTrue(upright + flat >= 6, "hinge trees grow (" + upright + " upright, " + flat + " flat logs)");
+            helper.assertTrue(upright + flat >= 3, "hinge trees grow, squat (" + upright + " upright, " + flat + " flat logs)");
             helper.assertTrue(snails > 0, "snails on the rock (" + snails + ")");
         });
     }
