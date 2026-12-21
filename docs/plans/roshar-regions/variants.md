@@ -35,6 +35,20 @@ stays flat (memory: no terrain height variation for now).
 | Frostlands Crustspine Brakes | Frostlands | crustspine in brakes | crustspine on the Frostlands caravan route (WoR 15); brakes are our guess |
 | Natanatan Stormbent Thickets | Natanatan | close stormbent stands, thick undergrowth | desolate plains and overgrown forests (TWoK 58); "stormbent" is our name |
 
+## Pass 2 (2026-12-21, branch claude/roshar-pass3-variants-2)
+| Variant | Parent | What changes | Canon basis |
+|---|---|---|---|
+| Shinovar Meadows | Shinovar | grass and meadow flowers, almost no trees | abundant grass that doesn't pull in (TWoK Interlude 4); open meadows ours |
+| Shinovar Woodland | Shinovar | stands of Shin trees | Shin trees keep their leaves out (TWoK Interlude 4) |
+| Purelake Gnarled Shallows | Purelake | gnarlroot trees close together | gnarled trees in the shallows, roots in the bed (OB 92) |
+| Iri Goldgrass Prairie | Iri | wide goldgrass, no ponds | goldgrass is ours |
+| Iri Dripgrass Fens | Iri | pond after pond of dripgrass | dripgrass from Lake Iri (RPG sourcebook); fens ours |
+| Marat Grain Sea | Marat | grain field after grain field | ours (canon says little of Marat) |
+| Marat Tor Fields | Marat | tuff tors, short brushgrass, no grain | ours |
+| Thaylen Mastwood Forest | Thaylen highlands | mastwood woods | ours |
+| Jah Keved Jella Woods | Jah Keved | closed jella woods | jella native to Jah Keved, dense on sheltered basin slopes (Coppermind) |
+| Azir Brittle Flats | Azir | brittles over the scrub, few truthberries | brittles (Edgedancer 11, Tashikk); in Azir ours |
+
 ## Next passes (the loop)
 1. Variants for the rest: Jah Keved (vineyards? canon: Veden wine and hills), Azir (scrub vs. rockland), Iri
    (goldgrass vs. pond meadows), Marat (grain vs. tor steppe), Herdaz, Thaylen highlands, Steen, Shinovar (canon: soil

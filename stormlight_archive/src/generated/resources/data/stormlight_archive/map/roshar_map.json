@@ -272,6 +272,88 @@
             "biome": "stormlight_archive:natanatan_stormbent_thickets",
             "weight": 30
           }
+        ],
+        "stormlight_archive:shinovar": [
+          {
+            "biome": "stormlight_archive:shinovar",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:shinovar_meadows",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:shinovar_woodland",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:purelake": [
+          {
+            "biome": "stormlight_archive:purelake",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:purelake_gnarled_shallows",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:iri_plains": [
+          {
+            "biome": "stormlight_archive:iri_plains",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:iri_goldgrass_prairie",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:iri_dripgrass_fens",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:marat_steppe": [
+          {
+            "biome": "stormlight_archive:marat_steppe",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:marat_grain_sea",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:marat_tor_fields",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:thaylen_highlands": [
+          {
+            "biome": "stormlight_archive:thaylen_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:thaylen_mastwood_forest",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:jah_keved": [
+          {
+            "biome": "stormlight_archive:jah_keved",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_jella_woods",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:azir_scrubland": [
+          {
+            "biome": "stormlight_archive:azir_scrubland",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:azir_brittle_flats",
+            "weight": 25
+          }
         ]
       }
     }

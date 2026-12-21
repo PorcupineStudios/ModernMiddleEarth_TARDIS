@@ -1,0 +1,90 @@
+# Biome variants, pass 2: one look at each. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -45388 220 8768
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -45388 220 8768
+wait 450
+/execute positioned -45428 100 8728 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_azir_brittle_flats
+/execute positioned -45388 100 8768 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_azir_brittle_flats_air
+/tp @s -47820 220 -1856
+wait 450
+/execute positioned -47860 100 -1896 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_iri_dripgrass_fens
+/execute positioned -47820 100 -1856 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_iri_dripgrass_fens_air
+/tp @s -47436 220 -2112
+wait 450
+/execute positioned -47476 100 -2152 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_iri_goldgrass_prairie
+/execute positioned -47436 100 -2112 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_iri_goldgrass_prairie_air
+/tp @s 52 220 13120
+wait 450
+/execute positioned 12 100 13080 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_jah_keved_jella_woods
+/execute positioned 52 100 13120 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_jah_keved_jella_woods_air
+/tp @s -37580 220 18752
+wait 450
+/execute positioned -37620 100 18712 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_marat_grain_sea
+/execute positioned -37580 100 18752 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_marat_grain_sea_air
+/tp @s -32588 220 23488
+wait 450
+/execute positioned -32628 100 23448 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_marat_tor_fields
+/execute positioned -32588 100 23488 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_marat_tor_fields_air
+/tp @s -36300 220 3648
+wait 450
+/execute positioned -36340 100 3608 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_purelake_gnarled_shallows
+/execute positioned -36300 100 3648 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_purelake_gnarled_shallows_air
+/tp @s -58316 220 -448
+wait 450
+/execute positioned -58356 100 -488 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_shinovar_meadows
+/execute positioned -58316 100 -448 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_shinovar_meadows_air
+/tp @s -57932 220 -960
+wait 450
+/execute positioned -57972 100 -1000 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_shinovar_woodland
+/execute positioned -57932 100 -960 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_shinovar_woodland_air
+/tp @s -2124 220 25920
+wait 450
+/execute positioned -2164 100 25880 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_thaylen_mastwood_forest
+/execute positioned -2124 100 25920 positioned over world_surface run tp @s ~ ~70 ~ -45 50
+wait 100
+shot kr_thaylen_mastwood_forest_air
+quit

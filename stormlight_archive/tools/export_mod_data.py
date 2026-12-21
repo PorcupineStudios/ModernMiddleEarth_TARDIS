@@ -112,6 +112,40 @@ VARIANTS = {
     "natanatan_stormbent_thickets": {"parent": "natanatan", "weight": 30, "ground": ("tuff", 0.2, 0.25, None), "tint": (-14, 6, -10),
                                      "swap": {"stormbent_forest": "stormbent_thicket", "stormbent_undergrowth": "stormbent_undergrowth_thick",
                                               "prickletac_tuff": None}},
+    # --- pass 2 (2026-12-21)
+    # Shinovar's open meadows (canon: abundant grass that doesn't pull in, TWoK Interlude 4; open meadows
+    # are our guess): grass and flowers, almost no trees
+    "shinovar_meadows": {"parent": "shinovar", "weight": 30, "tint": (10, 14, -4),
+                         "swap": {"shin_trees": None, "shin_forest": None, "shin_forest_ferns": None,
+                                  "minecraft:flower_plains": "minecraft:flower_meadow"}},
+    # Shin woodland (canon: Shin trees keep their leaves out in the wind, TWoK Interlude 4; where they gather
+    # is our guess): stands of Shin trees out in the grass
+    "shinovar_woodland": {"parent": "shinovar", "weight": 25, "tint": (-14, -6, -10), "swap": {"shin_trees": "shin_woods"}},
+    # the Purelake's gnarled shallows (canon: gnarled trees stand in the shallows, roots gripping holes in the bed,
+    # OB 92): gnarlroot trees close together
+    "purelake_gnarled_shallows": {"parent": "purelake", "weight": 30, "tint": (-10, 4, -12),
+                                  "swap": {"gnarlroot_shallows": "gnarlroot_stands"}},
+    # Iri's goldgrass prairie (goldgrass is our Iriali plant, after their golden hair): wide swathes, no ponds
+    "iri_goldgrass_prairie": {"parent": "iri_plains", "weight": 30, "tint": (16, 10, -10),
+                              "swap": {"goldgrass_swathes": "goldgrass_prairie", "iri_ponds": None}},
+    # Iri's dripgrass fens (Stormlight RPG sourcebook: Lake Iri, on the Rira border, is harvested for
+    # dripgrass; fens across Iri's plains are our guess): pond after pond
+    "iri_dripgrass_fens": {"parent": "iri_plains", "weight": 20, "tint": (-16, 0, 8), "swap": {"iri_ponds": "iri_fens"}},
+    # Marat's grain sea (the grain and the steppe are both our guesses: canon says little of Marat): grain field after grain field
+    "marat_grain_sea": {"parent": "marat_steppe", "weight": 30, "tint": (14, 10, -6), "swap": {"grain_fields": "grain_sea"}},
+    # Marat's tor fields (our guess): bare tuff tors on short brushgrass, no grain
+    "marat_tor_fields": {"parent": "marat_steppe", "weight": 20, "ground": ("tuff", 0.3, 0.1, None), "tint": (-12, -10, -6),
+                         "swap": {"marat_tors": "marat_tor_clusters", "grain_fields": None}},
+    # Thaylen mastwood forest (mastwood is ours, for the Thaylen shipwrights; Thaylenah's woods are our guess)
+    "thaylen_mastwood_forest": {"parent": "thaylen_highlands", "weight": 30, "tint": (-14, -4, -10),
+                                "swap": {"mastwood_groves": "mastwood_forest"}},
+    # Jah Keved's jella woods (canon: jella is native to Jah Keved and grows densely on basin slopes
+    # sheltered from the storms): jella closed up
+    "jah_keved_jella_woods": {"parent": "jah_keved", "weight": 30, "tint": (-12, 4, -12), "swap": {"jella_trees": "jella_woods"}},
+    # Azir's brittle flats (canon: brittles, flat stone-like plants with creeping stems, Edgedancer 11, seen in
+    # Tashikk; their spread into Azir is our guess): brittles over the scrub, few truthberries
+    "azir_brittle_flats": {"parent": "azir_scrubland", "weight": 25, "ground": (f"{NS}:azish_stone", 0.05, 0.2, None), "tint": (10, 6, 6),
+                           "swap": {"truthberries": None}, "add": ["brittles"]},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
@@ -1777,6 +1811,18 @@ F.update({
         {"type": "minecraft:noise_threshold_count", "noise_level": -0.2, "below_noise": 4, "above_noise": 14},
         {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "stormbent_undergrowth_thick": placed("stormbent_undergrowth_thick", "stormbent_undergrowth", dense(7)),
+    "shin_woods": placed("shin_woods", "shin_trees", [{"type": "minecraft:count", "count": 4}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]),
+    "gnarlroot_stands": placed("gnarlroot_stands", "gnarlroot_shallows", on_floor(1) + [WATER_HERE]),
+    "goldgrass_prairie": placed("goldgrass_prairie", "goldgrass_swathes", on_surface(6)[:2] + [{"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),
+    "iri_fens": placed("iri_fens", "iri_ponds", on_surface(2)),
+    "grain_sea": placed("grain_sea", "grain_fields", on_surface(2)),
+    "marat_tor_clusters": placed("marat_tor_clusters", "marat_tors", on_surface(3)),
+    "mastwood_forest": placed("mastwood_forest", "mastwood_groves", [{"type": "minecraft:noise_threshold_count", "noise_level": -0.2, "below_noise": 1, "above_noise": 4}]
+                              + on_surface(1)[1:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
+    "jella_woods": placed("jella_woods", "jella_trees", [{"type": "minecraft:noise_threshold_count", "noise_level": -0.3, "below_noise": 4, "above_noise": 9},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, SOLID_BELOW, {"type": "minecraft:biome"}]),
 })
 PLAINS_FEATURES = {
     "shattered_plains": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["crem_drifts"], F["shalebark_sparse"],
@@ -1857,13 +1903,14 @@ PLAINS_FEATURES.update(COLD)
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
-    swap = {F[k]: (F[v] if v else None) for k, v in d.get("swap", {}).items()}
+    key = lambda k: k if ":" in k else F[k]
+    swap = {key(k): (key(v) if v else None) for k, v in d.get("swap", {}).items()}
     out = [[swap.get(f, f) for f in st if swap.get(f, f)] for st in (PLAINS_FEATURES.get(d["parent"]) or steps())]
-    out[9] += [F[k] for k in d.get("add", [])]
+    out[9] += [key(k) for k in d.get("add", [])]
     return out
 for _v, _d in VARIANTS.items():
     for _k in _d.get("swap", {}):
-        assert F[_k] in sum(PLAINS_FEATURES[_d["parent"]], []), f"{_v}: {_k} isn't one of {_d['parent']}'s features"
+        assert (_k if ":" in _k else F[_k]) in sum(PLAINS_FEATURES[_d["parent"]], []), f"{_v}: {_k} isn't one of {_d['parent']}'s features"
     PLAINS_FEATURES[_v] = variant_features(_d)
 def with_stonegrass(b):
     """A biome's features with its stonegrass tufts first (one place in every list, so no ordering cycle)."""
@@ -1900,7 +1947,7 @@ for c, b in list(meta["biomes"].items()) + [(None, v) for v in VARIANTS]:
     if b in VARIANTS:
         rgb = tuple(max(0, min(255, v + d)) for v, d in zip(rgb, VARIANTS[b].get("tint", (0, 0, 0))))
     t, dwn = CLIMATE.get(p, (0.6, 0.4))
-    grass = None if b == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
+    grass = None if p == "shinovar" else tuple(int(v * 0.6 + g * 0.4) for v, g in zip(rgb, (96, 140, 70)))
     plains = b in PLAINS        # the painted plains biome takes the plains' palette, like the kinds placed on it
     look = REGION_LOOK.get(p, {})
     write(os.path.join(DATA, "worldgen", "biome", f"{b}.json"),
