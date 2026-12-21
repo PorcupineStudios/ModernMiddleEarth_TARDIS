@@ -82,6 +82,14 @@ public final class RigPose {
             Vector3f mb = kb >= 0 ? act.moves()[kb] : new Vector3f();
             new Vector3f(ma).lerp(mb, kf, move);
         }
+        if (body.stanceBlend != null) { // a stance's body shift (a crouch), eased with its pose
+            for (int st = 0; st < body.stanceBlend.length && st < sk.stanceMove.length; st++) {
+                float w = smooth(body.stanceBlend[st] * (1 - seated));
+                if (w > 0) {
+                    move.fma(w, sk.stanceMove[st]);
+                }
+            }
+        }
         Vector3f c = sk.tiltCentre;
         float off = RigState.lerp(partial, state.prevStandoff, state.standoff); // held off a wall it climbs
         float surge = RigState.lerp(partial, state.prevSurge, state.surge); // its weight on its grips, climbing
@@ -149,6 +157,21 @@ public final class RigPose {
                 if (sk.risePose[b] != null && lean > 0) {
                     Quaternionf q = new Quaternionf().slerp(sk.risePose[b], lean);
                     anim[b] = anim[b] == null ? q : anim[b].mul(q);
+                }
+            }
+        }
+
+        if (body.stanceBlend != null) {
+            for (int st = 0; st < body.stanceBlend.length && st < sk.stancePose.length; st++) {
+                float w = body.stanceBlend[st] * (1 - seated);
+                if (w <= 0) {
+                    continue;
+                }
+                for (int b = 0; b < sk.count; b++) {
+                    if (sk.stancePose[st][b] != null) {
+                        Quaternionf q = new Quaternionf().slerp(sk.stancePose[st][b], smooth(w));
+                        anim[b] = anim[b] == null ? q : anim[b].mul(q);
+                    }
                 }
             }
         }

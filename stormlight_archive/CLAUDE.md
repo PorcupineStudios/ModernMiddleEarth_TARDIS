@@ -101,7 +101,9 @@ there). Never add a texture without its licence and author.
   and smokespren are particles. Tests: `gametest/FaunaTests`, `FaunaRigTest`. Film: `devscripts/fauna_shots.txt`.
   Whitespines (2026-12-21): dens under the strongest, roaming in a column and lying in a ring at the den, hunting by
   wind-borne scent (`ScentTrails`), daring reckoned from pack strength against the threat (flee, stalk, harass,
-  assault with encircling), tusks breaking off in wounds (`TuskWound`), dormant in a crystal shell when penned. Tests:
+  assault with encircling), tusks breaking off in wounds (`TuskWound`), upright on two legs and down on all six to
+  charge or run (rig stances `upright` and `six`), dormant in a crystal shell when penned (mob variant
+  `stormlight_archive:crystal`, frozen: no AI, pose held). Tests:
   `gametest/WhitespineTests`; film: `devscripts/whitespine_shots.txt`.
 - **Weather and highstorms** (2026-12-10): Roshar runs on the shared weather model (`api/docs/weather.md`) with its
   own settings (`weather/roshar.json`: 133.6 m a block, as the map is a whole globe; Kholinar at 21.45 S; trade winds

@@ -48,7 +48,7 @@ public final class Fauna {
             () -> EntityType.Builder.of(Skyeel::new, MobCategory.AMBIENT).sized(1.8f, 0.8f).eyeHeight(0.5f)
                     .clientTrackingRange(10).build("skyeel"));
     public static final DeferredHolder<EntityType<?>, EntityType<Whitespine>> WHITESPINE = TYPES.register("whitespine",
-            () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(2.6f, 2.6f).eyeHeight(1.6f)
+            () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(2.2f, 2.8f).eyeHeight(1.85f)
                     .clientTrackingRange(10).build("whitespine"));
 
     public static final DeferredItem<Item> AXEHOUND_SPAWN_EGG = SAContent.ITEMS.register("axehound_spawn_egg",

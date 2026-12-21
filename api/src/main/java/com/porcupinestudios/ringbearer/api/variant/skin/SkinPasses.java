@@ -20,6 +20,7 @@ public final class SkinPasses {
         register(BevelPass.TYPE, BevelPass.CODEC);
         register(RivetsPass.TYPE, RivetsPass.CODEC);
         register(FacePass.TYPE, FacePass.CODEC);
+        register(FacetsPass.TYPE, FacetsPass.CODEC);
     }
 
     private SkinPasses() {}

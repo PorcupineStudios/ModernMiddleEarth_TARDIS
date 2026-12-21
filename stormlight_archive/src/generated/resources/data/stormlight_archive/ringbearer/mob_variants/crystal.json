@@ -1,0 +1,17 @@
+{
+  "_comment": "Written by tools/fauna.py. A shell of crystal: frozen still (no AI, pose held). api/docs/mob-variants.md",
+  "stats": [
+    {
+      "attribute": "minecraft:generic.armor",
+      "amount": 14
+    },
+    {
+      "attribute": "minecraft:generic.knockback_resistance",
+      "amount": 1
+    }
+  ],
+  "behaviour": {
+    "frozen": true
+  },
+  "natural_chance": 0
+}

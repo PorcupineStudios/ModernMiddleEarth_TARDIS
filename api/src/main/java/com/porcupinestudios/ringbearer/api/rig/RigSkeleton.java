@@ -51,6 +51,15 @@ public final class RigSkeleton {
      * far under the seat they look for the floor.
      */
     public final Quaternionf[] seatPose;
+    /** Per leg: where its foot is held when a stance lifts it (rig space), or null to tuck it as a stump. */
+    public final Vector3f[] legTuck;
+    /** The stances ({@link RigDef.Stance}) by index: names, the legs each lifts, its pose per bone, its ease ticks. */
+    public final String[] stanceNames;
+    public final boolean[][] stanceLifted;
+    public final Quaternionf[][] stancePose;
+    public final int[] stanceTicks;
+    /** Per stance: the body's shift (rig blocks). */
+    public final Vector3f[] stanceMove;
     public final Quaternionf[] risePose;
     public final float seatDrop;
     public final float seatBack;
@@ -133,6 +142,7 @@ public final class RigSkeleton {
 
         List<Leg> legList = new ArrayList<>();
         List<Float> phaseList = new ArrayList<>();
+        List<Vector3f> tuckList = new ArrayList<>();
         float reachMax = 0;
         for (RigDef.Leg l : def.legs()) {
             int u = bone(l.upper());
@@ -163,6 +173,7 @@ public final class RigSkeleton {
             legList.add(new Leg(u, lo, hip, knee, foot, footLocal, hip.distance(knee), knee.distance(foot), pole, ur,
                     lr, l.group(), home, l.brace(), 0));
             phaseList.add(l.phase().orElse(Float.NaN));
+            tuckList.add(l.tuck().map(RigSkeleton::point).orElse(null));
             reachMax = Math.max(reachMax, Math.max(foot.length(), home.length()));
         }
         // the gait cycle: each leg lifts at its phase; unset, its group's turn, groups evenly spaced in number order
@@ -182,6 +193,32 @@ public final class RigSkeleton {
                     l.pole(), l.upperRest(), l.lowerRest(), l.group(), l.home(), l.brace(), ph));
         }
         groupCount = Math.max(1, groupOrder.size());
+        legTuck = tuckList.toArray(new Vector3f[0]);
+        List<String> stances = new ArrayList<>(new java.util.TreeSet<>(def.stances().keySet()));
+        stanceNames = stances.toArray(new String[0]);
+        stanceLifted = new boolean[stanceNames.length][legList.size()];
+        stancePose = new Quaternionf[stanceNames.length][count];
+        stanceTicks = new int[stanceNames.length];
+        stanceMove = new Vector3f[stanceNames.length];
+        for (int s = 0; s < stanceNames.length; s++) {
+            RigDef.Stance st = def.stances().get(stanceNames[s]);
+            stanceTicks[s] = Math.max(1, st.ticks());
+            stanceMove[s] = new Vector3f(st.move().get(0) / 16f, -st.move().get(1) / 16f, -st.move().get(2) / 16f);
+            for (String up : st.lifted()) {
+                int b = bone(up);
+                for (int k = 0; k < legList.size(); k++) {
+                    if (legList.get(k).upper() == b) {
+                        stanceLifted[s][k] = true;
+                    }
+                }
+            }
+            for (var e : st.pose().entrySet()) {
+                int b = bone(e.getKey());
+                if (b >= 0) {
+                    stancePose[s][b] = rotation(e.getValue());
+                }
+            }
+        }
         float far = 0;
         for (Leg l : legList) {
             far = Math.max(far, (float) Math.hypot(l.home().x, l.home().z));
@@ -374,6 +411,16 @@ public final class RigSkeleton {
             voxels = RigVoxels.of(this);
         }
         return voxels;
+    }
+
+    /** A stance's index by name, or -1. */
+    public int stance(String name) {
+        for (int i = 0; i < stanceNames.length; i++) {
+            if (stanceNames[i].equals(name)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** A bone's index, -1 if there is none of that name. */

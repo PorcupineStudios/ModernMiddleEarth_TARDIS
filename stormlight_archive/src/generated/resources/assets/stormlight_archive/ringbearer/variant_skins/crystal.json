@@ -1,0 +1,27 @@
+{
+  "_comment": "Written by tools/fauna.py: pale, milky crystal over the creature's own markings, cut in facets.",
+  "passes": [
+    {
+      "type": "tint",
+      "dark": "#6E7A82",
+      "mid": "#B9C6CC",
+      "light": "#EEF4F5",
+      "keep_hue": 0.12,
+      "contrast": 0.7
+    },
+    {
+      "type": "facets",
+      "size": 4,
+      "spread": 0.2,
+      "edge": 0.38,
+      "glint": 0.1
+    },
+    {
+      "type": "bevel",
+      "light": 0.3,
+      "shadow": 0.22,
+      "per": 8,
+      "max": 2
+    }
+  ]
+}

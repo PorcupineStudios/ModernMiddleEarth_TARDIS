@@ -1,6 +1,6 @@
-# Whitespines (docs/plans/roshar-fauna.md, Whitespines): close-ups, the dormant shell, a pack roaming together, the
-# night ring at the den, and the pack's mood against an armoured player and an unarmed one. Stone stage over Kholinar.
-wait 100
+# Whitespines (docs/plans/roshar-fauna.md, Whitespines): upright close-ups, the crystal variant (a dormant one and a
+# cow wearing it), a pack roaming upright, and the pack down on all six charging an unarmed player. Stage over Kholinar.
+wait 300
 /execute in stormlight_archive:roshar run tp @s 20 205 20
 /gamerule doDaylightCycle false
 /gamerule doMobSpawning false
@@ -14,65 +14,51 @@ wait 60
 /kill @e[type=!player]
 wait 20
 hud off
-# close-ups, posed
+# close-ups: upright on its hind legs, the forelimbs held in
 /summon stormlight_archive:whitespine 12 200 12 {Rotation:[160f,0f],NoAI:1b,attributes:[{id:"minecraft:generic.scale",base:1.0d}]}
-/tp @s 9 201.8 7.5 -30 12
+/tp @s 8 202 5.5 -30 10
 wait 80
 shot whitespine_front
-/tp @s 18 202.5 12 90 15
+/tp @s 19.5 202.5 11 90 10
 wait 30
 shot whitespine_side
-/tp @s 15.5 205 6 40 35
+/tp @s 16 205.5 5 40 30
 wait 30
 shot whitespine_above
-# dormant in its shell
-/summon stormlight_archive:whitespine 20 200 12 {Rotation:[0f,0f],NoAI:1b,Dormant:1b}
-/tp @s 20 202.5 6 0 15
-wait 100
-shot whitespine_dormant
-/kill @e[type=stormlight_archive:whitespine]
+# the crystal variant: a dormant whitespine, and a cow wearing the same variant
+/summon stormlight_archive:whitespine 24 200 12 {Rotation:[200f,0f],Dormant:1b,attributes:[{id:"minecraft:generic.scale",base:1.0d}]}
+/summon minecraft:cow 28 200 9 {Rotation:[150f,0f]}
+wait 10
+/variant apply @e[type=minecraft:cow] stormlight_archive:crystal
+/tp @s 24 202.5 4 10 15
+wait 120
+shot whitespine_crystal
+/tp @s 21 201.6 8.5 -60 8
+wait 30
+shot whitespine_crystal_close
+/kill @e[type=!player]
 wait 20
 /kill @e[type=item]
-# a pack of four, alive, round a den: they find each other, then roam
+# a pack of four, alive: they roam together, upright
 /summon stormlight_archive:whitespine 40 200 40
 /summon stormlight_archive:whitespine 43 200 40
 /summon stormlight_archive:whitespine 40 200 43
 /summon stormlight_archive:whitespine 43 200 43
 /gamemode spectator
-/tp @s 41.5 228 30 0 55
-wait 600
+/tp @s 41.5 222 26 0 40
+wait 400
 shot whitespine_pack_roaming
-wait 200
-shot whitespine_pack_roaming2
-# night: to the den, a ring, one on watch
-/time set 18000
-wait 500
-shot whitespine_den_night
-/time set 3000
-wait 60
-# an armoured player close: they shadow it, spines up
+# unarmed and close: four dare the assault, down on all six
 /gamemode survival
 /effect give @s minecraft:resistance 600 4 true
-/item replace entity @s armor.head with minecraft:netherite_helmet
-/item replace entity @s armor.chest with minecraft:netherite_chestplate
-/item replace entity @s armor.legs with minecraft:netherite_leggings
-/item replace entity @s armor.feet with minecraft:netherite_boots
-/item replace entity @s weapon.mainhand with minecraft:netherite_sword
-/execute as @e[type=stormlight_archive:whitespine,limit=1,sort=nearest] at @s run tp @p ~ 200 ~8
-wait 120
-shot whitespine_stalk
-/execute at @p run tp @p ~ ~8 ~ facing entity @e[type=stormlight_archive:whitespine,limit=1,sort=nearest]
-wait 20
-shot whitespine_stalk_above
-# unarmed: four dare the assault
-/tp @p ~ 200 ~
-/item replace entity @s armor.head with minecraft:air
-/item replace entity @s armor.chest with minecraft:air
-/item replace entity @s armor.legs with minecraft:air
-/item replace entity @s armor.feet with minecraft:air
-/item replace entity @s weapon.mainhand with minecraft:air
-wait 80
-shot whitespine_assault
+/execute as @e[type=stormlight_archive:whitespine,limit=1,sort=nearest] at @s run tp @p ~ 200 ~10
+/execute at @p run tp @p ~ ~ ~ facing entity @e[type=stormlight_archive:whitespine,limit=1,sort=nearest]
 wait 40
-shot whitespine_assault2
+shot whitespine_charge
+wait 20
+shot whitespine_charge2
+/gamemode spectator
+/execute at @p run tp @p ~ ~6 ~ facing entity @e[type=stormlight_archive:whitespine,limit=1,sort=nearest]
+wait 10
+shot whitespine_charge_above
 quit

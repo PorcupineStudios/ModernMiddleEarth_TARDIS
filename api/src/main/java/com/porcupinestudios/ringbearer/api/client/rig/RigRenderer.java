@@ -84,6 +84,9 @@ public final class RigRenderer {
         if (sk == null || state == null || pose == null) {
             return false;
         }
+        if (rig.frozen()) {
+            partial = 1; // frozen: the same pose every frame (RigDriver.frozen)
+        }
         RigState.Body body = rig.body(partial);
         float u = sk.def.hide().isPresent() ? rig.hideProgress(partial) : 0;
         if (u > RigDriver.CROUCH) { // settling into (or breaking out of) its blocks

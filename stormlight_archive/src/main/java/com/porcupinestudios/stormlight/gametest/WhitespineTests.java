@@ -1,5 +1,6 @@
 package com.porcupinestudios.stormlight.gametest;
 
+import com.porcupinestudios.ringbearer.api.variant.MobVariants;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.entity.fauna.Fauna;
 import com.porcupinestudios.stormlight.entity.fauna.ScentTrails;
@@ -12,7 +13,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
@@ -237,6 +240,8 @@ public final class WhitespineTests {
                 slept[0] = true;
                 when[0] = helper.getTick();
                 helper.assertTrue(w.getAttributeValue(Attributes.ARMOR) > armour, "no shell's armour");
+                helper.assertTrue(w.isNoAi() && MobVariants.get(w).frozen() && w.rig().frozen(),
+                        "the crystal shell didn't freeze it");
                 BlockPos at = w.blockPosition();
                 where[0] = at;
                 for (int dx = -1; dx <= 1; dx++) {
@@ -252,6 +257,44 @@ public final class WhitespineTests {
                     + w.isInWater() + ", block " + helper.getLevel().getBlockState(w.blockPosition()) + ", water put at " + where[0] + ", it's at "
                     + w.blockPosition() + ")");
             helper.assertTrue(w.getAttributeValue(Attributes.ARMOR) == armour, "the shell's armour stayed");
+            helper.assertTrue(!w.isNoAi() && !w.rig().frozen(), "still frozen after waking");
+        });
+    }
+
+    /** Calm, it stands upright on its hind legs; with prey close it drops onto all six to charge. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void itWalksUprightAndDropsToSixToCharge(GameTestHelper helper) {
+        floor(helper, 0, 0, 12, 12);
+        Whitespine w = den(helper, 1, new BlockPos(6, 2, 6), false).get(0);
+        w.tune("rest_at_night", 0);
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(Whitespine.UPRIGHT.equals(w.rig().stance()), "not upright when calm: " + w.rig().stance());
+            helper.assertTrue(!w.wantsAllSix(), "calm, yet it wants all six");
+            Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new BlockPos(9, 2, 6));
+            w.setTarget(sheep);
+        });
+        helper.runAtTickTime(40, () -> {
+            helper.assertTrue(w.onAllSix(), "it didn't drop onto all six with prey close");
+            helper.succeed();
+        });
+    }
+
+    /** The crystal variant holds any mob still: no AI, no movement, until it is cleared. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void theCrystalVariantFreezesAnyMob(GameTestHelper helper) {
+        floor(helper, 0, 0, 6, 6);
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
+        helper.runAtTickTime(5, () -> {
+            helper.assertTrue(MobVariants.apply(cow, Whitespine.CRYSTAL, 7), "crystal didn't apply to a cow");
+            helper.assertTrue(cow.isNoAi() && MobVariants.get(cow).frozen(), "the cow isn't frozen");
+        });
+        Vec3[] at = {null};
+        helper.runAtTickTime(10, () -> at[0] = cow.position());
+        helper.runAtTickTime(50, () -> {
+            helper.assertTrue(cow.position().distanceTo(at[0]) < 0.01, "a frozen cow moved");
+            MobVariants.clear(cow);
+            helper.assertTrue(!cow.isNoAi() && !MobVariants.get(cow).frozen(), "clearing didn't free it");
+            helper.succeed();
         });
     }
 

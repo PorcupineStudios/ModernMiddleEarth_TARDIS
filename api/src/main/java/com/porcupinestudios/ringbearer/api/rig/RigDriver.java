@@ -52,6 +52,8 @@ public final class RigDriver {
     /** Synced state names for the seat. */
     public static final String SEATED = "rig_seated";
     public static final String SEAT_YAW = "rig_seat_yaw";
+    /** Synced state: the stance it stands in (index + 1, 0 none: every leg walks). */
+    public static final String STANCE = "rig_stance";
 
     /** Client hook for footfalls and action cues (sound, dust, camera shake); set by {@code RigRenderer}. */
     public static Consumer<Footfall> clientFootfall = f -> { };
@@ -80,6 +82,11 @@ public final class RigDriver {
     private float sitPrev;
     private int actionIdx = -1;
     private int actionStart;
+    /** Stance poses eased in, last tick and this (by stance index). */
+    private float[] stancePrev;
+    private float[] stanceNow;
+    /** The tick it froze at (-1 not frozen): its sways and actions stop there. */
+    private int frozenAt = -1;
     private float actionSeq;
     private int flinchBone = -1;
     private int flinchStart;
@@ -242,8 +249,67 @@ public final class RigDriver {
         return s * mob.getScale();
     }
 
+    // ---------------------------------------------------------------- stances
+
+    /** Stands in the rig's stance {@code name} ({@link RigDef.Stance}), or with every leg walking for null (server). */
+    public void setStance(@Nullable String name) {
+        RigSkeleton sk = skeleton();
+        int s = sk == null || name == null ? -1 : sk.stance(name);
+        host.setRigState(STANCE, s + 1);
+    }
+
+    /** The stance it stands in, or null. */
+    @Nullable
+    public String stance() {
+        RigSkeleton sk = skeleton();
+        int s = (int) host.rigState(STANCE) - 1;
+        return sk == null || s < 0 || s >= sk.stanceNames.length ? null : sk.stanceNames[s];
+    }
+
+    /** Each stance's pose eased toward in (1) or out (0), a tick at a time. */
+    private void stanceTick(RigSkeleton sk) {
+        int n = sk.stanceNames.length;
+        if (n == 0) {
+            return;
+        }
+        if (stanceNow == null || stanceNow.length != n) {
+            stanceNow = new float[n];
+            stancePrev = new float[n];
+            body.stanceBlend = new float[n];
+        }
+        int cur = (int) host.rigState(STANCE) - 1;
+        for (int s = 0; s < n; s++) {
+            stancePrev[s] = stanceNow[s];
+            float step = 1f / sk.stanceTicks[s];
+            stanceNow[s] = s == cur ? Math.min(1, stanceNow[s] + step) : Math.max(0, stanceNow[s] - step);
+            if (mob.tickCount <= 1) {
+                stancePrev[s] = stanceNow[s] = s == cur ? 1 : 0;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- frozen
+
+    /**
+     * Frozen (a variant that freezes the mob, {@code MobVariant.Behaviour.frozen}: a crystal shell): its rig stops
+     * where it is: no steps, sways, actions or chains, the same pose every frame.
+     */
+    public boolean frozen() {
+        return com.porcupinestudios.ringbearer.api.variant.MobVariants.get(mob).frozen();
+    }
+
     /** Fills the rig's inputs from the mob, positions and turns interpolated by {@code partial}. */
     public RigState.Body body(float partial) {
+        boolean frozen = frozen();
+        if (frozen) {
+            if (frozenAt < 0) {
+                frozenAt = mob.tickCount;
+            }
+            partial = 1; // the last tick's pose, every frame: no flicker between it and the one before
+        } else {
+            frozenAt = -1;
+        }
+        int now = frozen ? frozenAt : mob.tickCount;
         RigState.Body b = body;
         b.x = Mth.lerp(partial, mob.xo, mob.getX());
         b.y = Mth.lerp(partial, mob.yo, mob.getY());
@@ -255,7 +321,7 @@ public final class RigDriver {
         b.walk = Math.min(1, mob.walkAnimation.speed(partial));
         b.headYaw = Mth.wrapDegrees(Mth.rotLerp(partial, mob.yHeadRotO, mob.yHeadRot) - b.yaw);
         b.headPitch = mob.getViewXRot(partial);
-        b.age = mob.tickCount + partial;
+        b.age = now + partial;
         float[] tilt = host.rigTilt(partial);
         b.tiltPitch = tilt == null ? 0 : (float) Math.toRadians(tilt[0]);
         b.tiltRoll = tilt == null || tilt.length < 2 ? 0 : (float) Math.toRadians(tilt[1]);
@@ -267,9 +333,16 @@ public final class RigDriver {
             b.airborne = false;
         }
         b.action = actionIdx;
-        b.actionTime = Math.max(0, mob.tickCount - actionStart + partial);
+        b.actionTime = Math.max(0, now - actionStart + partial);
         b.flinchBone = flinchBone;
-        b.flinchTime = Math.max(0, mob.tickCount - flinchStart + partial);
+        b.flinchTime = Math.max(0, now - flinchStart + partial);
+        RigSkeleton sk = skeleton;
+        b.stance = sk == null ? -1 : (int) host.rigState(STANCE) - 1;
+        if (b.stanceBlend != null && stanceNow != null) {
+            for (int s = 0; s < b.stanceBlend.length; s++) {
+                b.stanceBlend[s] = Mth.lerp(partial, stancePrev[s], stanceNow[s]);
+            }
+        }
         return b;
     }
 
@@ -451,10 +524,17 @@ public final class RigDriver {
         if (sk == null || state == null) {
             return;
         }
+        if (frozen()) {
+            // held as it was: the parts keep their places, nothing else moves
+            mob.getNavigation().stop();
+            mob.setDeltaMovement(new Vec3(0, Math.min(0, mob.getDeltaMovement().y), 0));
+            return;
+        }
         if (sk.def.hide().isPresent()) {
             hideTick(sk.def.hide().get());
         }
         seatTick(sk.def.seat().orElse(null));
+        stanceTick(sk);
         actionTick(sk);
         cutTick(sk);
         RigState.Body b = body(1f);

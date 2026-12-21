@@ -114,10 +114,13 @@ public final class MobVariants {
         if (!before.isNone()) {
             definition(before.variant()).ifPresent(v -> removeStats(entity, before.variant(), v));
         }
-        VariantMark mark = new VariantMark(id, seed);
+        MobVariant variant = definition(id).orElseThrow();
+        VariantMark mark = new VariantMark(id, seed, variant.behaviour().frozen());
         entity.setData(MARK, mark);
         entity.syncData(MARK);
-        MobVariant variant = definition(id).orElseThrow();
+        if (entity instanceof Mob mob) {
+            freeze(mob, before.frozen(), mark.frozen());
+        }
         applyStats(entity, id, variant);
         entity.setHealth(entity.getMaxHealth());
         if (variant.behaviour().shedsArmour() || variant.behaviour().shedsHeld()) {
@@ -158,6 +161,22 @@ public final class MobVariants {
         }
     }
 
+    /**
+     * A frozen variant stops the mob's AI (and so its walking, turning and goals) and its motion; thawed, it gets them
+     * back. (A mob that had NoAI before it froze gets it back too: the mark can't tell.)
+     */
+    private static void freeze(Mob mob, boolean was, boolean now) {
+        if (was == now) {
+            return;
+        }
+        mob.setNoAi(now);
+        if (now) {
+            mob.getNavigation().stop();
+            mob.setTarget(null);
+            mob.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        }
+    }
+
     /** Takes the mark off (server side). Goals removed by "fearless" come back when the mob is next loaded. */
     public static void clear(LivingEntity entity) {
         VariantMark before = get(entity);
@@ -169,6 +188,7 @@ public final class MobVariants {
         entity.syncData(MARK);
         if (entity instanceof Mob mob) {
             VariantGoals.uninstall(mob);
+            freeze(mob, before.frozen(), false);
         }
         entity.setHealth(Math.min(entity.getHealth(), entity.getMaxHealth()));
         NeoForge.EVENT_BUS.post(new MobVariantChangedEvent(entity, before, VariantMark.NONE));

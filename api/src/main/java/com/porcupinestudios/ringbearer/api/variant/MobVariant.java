@@ -55,10 +55,12 @@ public record MobVariant(Optional<TagKey<EntityType<?>>> appliesTo, List<StatCha
      * @param convertsOnKill a mob it kills gets back up marked with the same variant (never players)
      * @param shedsArmour    worn armour (and horse or wolf armour) falls off when the mob is marked
      * @param shedsHeld      whatever is in its hands (weapons, tools, shields) falls when the mob is marked
+     * @param frozen         it stops where it is, in the pose it had: no AI, no movement, no animation (a crystal
+     *                       shell); the mark carries it to clients ({@link VariantMark#frozen})
      */
     public record Behaviour(boolean fearless, boolean hostile, float attackDamage, float attackPerHealth,
-                            boolean convertsOnKill, boolean shedsArmour, boolean shedsHeld) {
-        public static final Behaviour NONE = new Behaviour(false, false, 0, 0, false, false, false);
+                            boolean convertsOnKill, boolean shedsArmour, boolean shedsHeld, boolean frozen) {
+        public static final Behaviour NONE = new Behaviour(false, false, 0, 0, false, false, false, false);
         public static final Codec<Behaviour> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("fearless", false).forGetter(Behaviour::fearless),
                 Codec.BOOL.optionalFieldOf("hostile", false).forGetter(Behaviour::hostile),
@@ -67,7 +69,8 @@ public record MobVariant(Optional<TagKey<EntityType<?>>> appliesTo, List<StatCha
                         .forGetter(Behaviour::attackPerHealth),
                 Codec.BOOL.optionalFieldOf("converts_on_kill", false).forGetter(Behaviour::convertsOnKill),
                 Codec.BOOL.optionalFieldOf("sheds_armour", false).forGetter(Behaviour::shedsArmour),
-                Codec.BOOL.optionalFieldOf("sheds_held", false).forGetter(Behaviour::shedsHeld))
+                Codec.BOOL.optionalFieldOf("sheds_held", false).forGetter(Behaviour::shedsHeld),
+                Codec.BOOL.optionalFieldOf("frozen", false).forGetter(Behaviour::frozen))
                 .apply(i, Behaviour::new));
     }
 

@@ -104,22 +104,25 @@
   "pen_radius": 5,
   "pen_ticks": 6000,
   "pen_lie_share": 0.5,
-  "dormant_armor": 14,
   "dormant_damage": 0.25,
+  "six_charge_range": 7,
+  "six_speed": 0.24,
+  "six_low_health": 0.3,
+  "six_hold_ticks": 40,
   "points": {
     "head_tip": [
       0.0,
-      3.0,
-      -48.0
+      -23.0,
+      -56.0
     ],
     "tusk_tip": [
       0.0,
-      14.0,
-      -47.0
+      4.0,
+      -53.0
     ],
     "tail_tip": [
       0.0,
-      34.202,
+      3.5,
       22.0
     ]
   }

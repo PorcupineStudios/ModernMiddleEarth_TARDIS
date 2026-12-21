@@ -4,6 +4,7 @@ import com.porcupinestudios.ringbearer.api.rig.RigDriver;
 import com.porcupinestudios.ringbearer.api.rig.RigHost;
 import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
 import com.porcupinestudios.ringbearer.api.rig.Rigs;
+import com.porcupinestudios.ringbearer.api.variant.MobVariants;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.entity.CreatureStats;
 import java.util.ArrayList;
@@ -87,7 +88,12 @@ import net.neoforged.neoforge.entity.PartEntity;
 public class Whitespine extends PathfinderMob implements RigHost {
     private static final ResourceLocation RIG = StormlightArchive.id("whitespine");
     private static final FaunaTuning T = FaunaTuning.of("whitespine");
-    private static final ResourceLocation DORMANT_ARMOR = StormlightArchive.id("whitespine_dormant");
+    /** The crystal shell of a dormant one: a mob variant (data/stormlight_archive/ringbearer/mob_variants). */
+    public static final ResourceLocation CRYSTAL = StormlightArchive.id("crystal");
+    /** Its usual stance, up on the two hind legs with the four forelimbs held in. */
+    public static final String UPRIGHT = "upright";
+    /** Down on all six, lower and pitched forward, to charge, climb or run. */
+    public static final String SIX = "six";
     public static final String[] TUSKS = {"tusk_front_left", "tusk_front_right", "tusk_back_left", "tusk_back_right"};
     private static CreatureStats stats;
 
@@ -670,25 +676,68 @@ public class Whitespine extends PathfinderMob implements RigHost {
         return best;
     }
 
+    // ---------------------------------------------------------------- stance
+
+    private int sixHeld;
+
+    /**
+     * It goes about upright on its hind legs and drops onto all six when it needs them: to charge home or run, to
+     * climb or scramble up, in water, or hurt badly; it stays down a while after, then rises again.
+     */
+    private void stanceTick() {
+        if (sixHeld > 0) {
+            sixHeld--;
+        }
+        if (wantsAllSix()) {
+            sixHeld = ticks("six_hold_ticks", 40);
+        }
+        String want = sixHeld > 0 ? SIX : UPRIGHT;
+        if (!java.util.Objects.equals(want, rig.stance())) {
+            rig.setStance(want);
+        }
+    }
+
+    /** True while something calls for all six legs (see {@link #stanceTick}). */
+    public boolean wantsAllSix() {
+        if (isInWater() || horizontalCollision || getHealth() < getMaxHealth() * num("six_low_health", 0.3)) {
+            return true;
+        }
+        Mood m = mood();
+        if (routed > 0 || m == Mood.FLEE && getTarget() != null) {
+            return true;
+        }
+        LivingEntity t = getTarget();
+        if (t != null && (m == Mood.ASSAULT || distanceTo(t) < num("six_charge_range", 7))) {
+            return true; // charging home
+        }
+        return getDeltaMovement().horizontalDistance() > num("six_speed", 0.24);
+    }
+
+    /** Down on all six rather than upright. */
+    public boolean onAllSix() {
+        return SIX.equals(rig.stance());
+    }
+
     // ---------------------------------------------------------------- dormancy
 
     public boolean dormant() {
-        return rig.hidden();
+        return CRYSTAL.equals(MobVariants.get(this).variant());
     }
 
-    /** Lying still too long (penned, or tied up), it goes dormant: a crystal shell grows over it. */
+    /**
+     * Lying still too long (penned, or tied up), it goes dormant: a crystal shell grows over it. The shell is the
+     * {@code stormlight_archive:crystal} mob variant (any mob can wear it): its skin painted as crystal, its pose held
+     * as it lay, no AI, its armour from the variant's data.
+     */
     public void goDormant() {
         if (dormant()) {
             return;
         }
         setTarget(null);
         navigation.stop();
-        rig.setSeated(false, getYRot());
-        rig.setHidden(true);
-        var armor = getAttribute(Attributes.ARMOR);
-        if (armor != null && !armor.hasModifier(DORMANT_ARMOR)) {
-            armor.addTransientModifier(new AttributeModifier(DORMANT_ARMOR, num("dormant_armor", 14),
-                    AttributeModifier.Operation.ADD_VALUE));
+        MobVariants.apply(this, CRYSTAL, getId());
+        if (level() instanceof ServerLevel sl) {
+            sl.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, getSoundSource(), 1f, 0.7f);
         }
     }
 
@@ -697,11 +746,8 @@ public class Whitespine extends PathfinderMob implements RigHost {
         if (!dormant()) {
             return;
         }
-        rig.setHidden(false);
-        var armor = getAttribute(Attributes.ARMOR);
-        if (armor != null) {
-            armor.removeModifier(DORMANT_ARMOR);
-        }
+        MobVariants.clear(this);
+        rig.setSeated(false, getYRot());
         penTicks = 0;
         penAnchor = position();
         hunger = Math.max(hunger, ticks("hunger_ticks", 18000));
@@ -1013,6 +1059,7 @@ public class Whitespine extends PathfinderMob implements RigHost {
         if (dormant()) {
             return;
         }
+        stanceTick();
         hunger++;
         if (den == null) {
             den = blockPosition();
@@ -1799,8 +1846,8 @@ public class Whitespine extends PathfinderMob implements RigHost {
         for (int i = 0; i < cut.size(); i++) {
             rig.sever(cut.getString(i));
         }
-        if (tag.getBoolean("Dormant")) {
-            goDormant();
+        if (tag.getBoolean("Dormant") && !dormant()) {
+            goDormant(); // saves from before the shell was a variant (the variant mark saves itself)
         }
     }
 

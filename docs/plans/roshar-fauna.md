@@ -145,11 +145,18 @@ armed men; lighteyes hunt them for sport and prize the tusks, which break off in
 leg). Captive, it lies still, eyes shut, and goes dormant in a crystal shell unless doused with water. Isaac
 Stewart's brief: a landshark with spikes.
 Ours (`tools/fauna.py` `whitespine()`, `entity/fauna/Whitespine`, every number in `fauna/whitespine.json`):
-- **Body**: about 2.7 to 3.6 blocks nose to tail (rig scale 0.5 x mob scale 0.75 to 1.0); 42 bones: carapace plates,
-  a crest of spines on the brow and neck and ten more down the back and tail (each a springy chain that bristles),
-  four tusks (rig bones, so one broken off is gone from the model), mandibles, jaw, a tapering tail with an upright
-  fin (ours, from the landshark brief), six IK legs. Actions: sniff, bristle, roar, lunge, gore, snap, lash, eat,
-  shake; a ring pose lying at the den; a calcite-and-quartz shell as blocks when dormant. Sounds synthesised.
+- **Body** (rebuilt 2026-12-21 after Aaron's reference painting and Shallan's sketch page; the references are not in
+  the repo): it stands upright on two digitigrade hind legs (thigh forward to the knee, shin back, a long foot down to
+  three big claws), the back held level; four smaller forelimbs with long curved claws hang forward. A long back of
+  banded segments with small side spikes; tall ivory spines curving back (each a base and a tip bone), a crest on the
+  head, biggest mid-back, dwindling down a long tail that curls up to a hooked, forked fin. A low square skull: brow
+  ridges, tiny sunken eyes, big nasal cavities, mandibles, and four tusks curving down then back, the front pair much
+  longer. Steel blue-grey with ivory spines and tusks. About 4.5 to 6 blocks nose to tail (rig scale 0.5 x mob scale
+  0.75 to 1.0), its hitbox 2.2 wide and 2.8 tall with part hitboxes along it. Actions: sniff, bristle, roar, lunge,
+  gore, snap, lash, eat, shake; a lying pose at the den. Sounds synthesised.
+- **Stance**: upright by default (rig stance `upright`: the four forelimbs lifted to tuck points under the chest);
+  down on all six (stance `six`: body 9 px lower, pitched forward) to charge (assault, or within `six_charge_range` of its target), flee, run (faster than
+  `six_speed`), climb, swim, or below `six_low_health`; it stays down `six_hold_ticks` after.
 - **Pack and den**: a group spawn shares one den and one leader (`DenGroup`); the strongest leads, and when it dies
   the strongest left takes over and roars; a lone one joins a pack near with room (`pack_max`).
 - **Together**: the leader roams waypoint to waypoint round the den (`roam_radius`) and stops to wait while any are
@@ -173,8 +180,10 @@ Ours (`tools/fauna.py` `whitespine()`, `entity/fauna/Whitespine`, every number i
   the tail behind; from behind the target x1.5.
 - **Tusks**: a gore or lunge that lands may break a tusk off into the wound (`TuskWound`: bleeding, deeper with each
   tusk; when it ends or milk clears it, the tusks drop out). The dead drop the tusks they still have.
-- **Dormancy**: kept within `pen_radius` for `pen_ticks` (leashed counts double) it lies down, then the shell grows
-  (armour, little damage gets through); rain, water or a water bucket washes it off and it wakes hungry.
+- **Dormancy**: kept within `pen_radius` for `pen_ticks` (leashed counts double) it lies down, then the shell grows:
+  the mob variant `stormlight_archive:crystal` (like the TARDIS mod's Cyber, any mob can wear it): a faceted crystal
+  skin over its own, its pose frozen as it lay, no AI, armour from the variant's data, little damage gets through;
+  rain, water or a water bucket clears the variant and it wakes hungry.
 - Hungry, they hunt `#whitespine_prey` they can smell or see and eat meat lying about.
 - Spawns: Alethkar (canon) weight 3, the Unclaimed Hills 2 and Natanatan 1 (our guess), dens of 1 to 4.
 - Tests: `gametest/WhitespineTests` (one pack per den, daring by pack size, scent downwind, a blow brings the pack,

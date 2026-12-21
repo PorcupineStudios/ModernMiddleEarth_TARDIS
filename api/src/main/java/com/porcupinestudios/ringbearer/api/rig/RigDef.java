@@ -32,7 +32,7 @@ import java.util.Optional;
 public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, Optional<String> scaleState,
         Map<String, Bone> bones, Optional<String> body, Optional<String> look, List<Leg> legs, Gait gait,
         List<Sway> sways, List<Chain> chains, List<Part> parts, Optional<Hide> hide, Optional<Seat> seat,
-        Map<String, Action> actions, Optional<Flinch> flinch) {
+        Map<String, Action> actions, Optional<Flinch> flinch, Map<String, Stance> stances) {
 
     /** Three numbers. In its own holder so the nested codecs never wait on this record's class init. */
     private static final class V {
@@ -100,7 +100,7 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      *        lift, e.g. a lateral-sequence walk left hind, left fore, right hind, right fore)
      */
     public record Leg(String upper, String lower, List<Float> foot, int group, Optional<List<Float>> bend,
-            float spread, boolean brace, Optional<Float> phase) {
+            float spread, boolean brace, Optional<Float> phase, Optional<List<Float>> tuck) {
         public static final Codec<Leg> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("upper").forGetter(Leg::upper),
                 Codec.STRING.fieldOf("lower").forGetter(Leg::lower),
@@ -109,8 +109,50 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 V.VEC.optionalFieldOf("bend").forGetter(Leg::bend),
                 Codec.FLOAT.optionalFieldOf("spread", 1f).forGetter(Leg::spread),
                 Codec.BOOL.optionalFieldOf("brace", false).forGetter(Leg::brace),
-                Codec.FLOAT.optionalFieldOf("phase").forGetter(Leg::phase))
+                Codec.FLOAT.optionalFieldOf("phase").forGetter(Leg::phase),
+                V.VEC.optionalFieldOf("tuck").forGetter(Leg::tuck))
                 .apply(i, Leg::new));
+
+        /** A leg with no tuck spot (it tucks as a stump does when a stance lifts it). */
+        public Leg(String upper, String lower, List<Float> foot, int group, Optional<List<Float>> bend, float spread,
+                boolean brace, Optional<Float> phase) {
+            this(upper, lower, foot, group, bend, spread, brace, phase, Optional.empty());
+        }
+    }
+
+    /**
+     * A way of standing ({@link RigDriver#setStance}): the legs it lifts off the ground (by their upper bone) stop
+     * walking and hold their foot at the leg's {@code tuck} spot (model pixels, absolute at rest; without one, tucked
+     * as a stump is), and {@code pose} turns bones on top of everything else, eased in and out over {@code ticks}. A
+     * whitespine walks upright on its hind legs with its four forelimbs held up (a stance) and drops onto all six
+     * (another stance, {@code move}d lower) to run. {@code move} shifts the body (model pixels, y down, like an action
+     * key's), the planted feet staying put.
+     */
+    public record Stance(List<String> lifted, Map<String, List<Float>> pose, int ticks, List<Float> move) {
+        public static final Codec<Stance> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.listOf().optionalFieldOf("lifted", List.of()).forGetter(Stance::lifted),
+                Codec.unboundedMap(Codec.STRING, V.VEC).optionalFieldOf("pose", Map.of()).forGetter(Stance::pose),
+                Codec.INT.optionalFieldOf("ticks", 10).forGetter(Stance::ticks),
+                V.VEC.optionalFieldOf("move", List.of(0f, 0f, 0f)).forGetter(Stance::move))
+                .apply(i, Stance::new));
+    }
+
+    /** The fields past the sixteen one record codec can take. */
+    private record Tail(Optional<Flinch> flinch, Map<String, Stance> stances) {
+        static final com.mojang.serialization.MapCodec<Tail> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Flinch.CODEC.optionalFieldOf("flinch").forGetter(Tail::flinch),
+                Codec.unboundedMap(Codec.STRING, Stance.CODEC).optionalFieldOf("stances", Map.of())
+                        .forGetter(Tail::stances))
+                .apply(i, Tail::new));
+    }
+
+    /** A rig with no stances. */
+    public RigDef(List<String> npcTypes, List<Integer> texture, float scale, Optional<String> scaleState,
+            Map<String, Bone> bones, Optional<String> body, Optional<String> look, List<Leg> legs, Gait gait,
+            List<Sway> sways, List<Chain> chains, List<Part> parts, Optional<Hide> hide, Optional<Seat> seat,
+            Map<String, Action> actions, Optional<Flinch> flinch) {
+        this(npcTypes, texture, scale, scaleState, bones, body, look, legs, gait, sways, chains, parts, hide, seat,
+                actions, flinch, Map.of());
     }
 
     /**
@@ -404,6 +446,8 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
             Hide.CODEC.optionalFieldOf("hide").forGetter(RigDef::hide),
             Seat.CODEC.optionalFieldOf("seat").forGetter(RigDef::seat),
             Codec.unboundedMap(Codec.STRING, Action.CODEC).optionalFieldOf("actions", Map.of()).forGetter(RigDef::actions),
-            Flinch.CODEC.optionalFieldOf("flinch").forGetter(RigDef::flinch))
-            .apply(i, RigDef::new));
+            Tail.MAP_CODEC.forGetter(d -> new Tail(d.flinch(), d.stances())))
+            .apply(i, (npc, tex, sc, ss, bones, body, look, legs, gait, sways, chains, parts, hide, seat, actions, tail)
+                    -> new RigDef(npc, tex, sc, ss, bones, body, look, legs, gait, sways, chains, parts, hide, seat,
+                    actions, tail.flinch(), tail.stances())));
 }

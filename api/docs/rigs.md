@@ -130,6 +130,15 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
 - JUnit `RigTest.goblinKingSitsOnHisSeat` (hips only go down, by `drop`, and back by `back`; feet stay planted on the
   floor; a lean half way).
 
+## Stances (2026-12-21, Roshar's whitespine)
+- `stances` in a rig file: named ways of standing. `lifted` lists legs (by `upper` bone) that stop walking and hold
+  their foot at the leg's `tuck` point (model pixels, absolute at rest; without one a lifted leg tucks like a stump);
+  `pose` turns bones on top of everything else, `move` shifts the body (model px); all ease in and out over `ticks`. `RigDriver.setStance(name)` (null:
+  every leg walks) is synced and saved through the host's rig state. Lifted legs don't count for balance or steps.
+- The whitespine walks upright on its two hind legs with its four forelimbs lifted (`upright`) and drops to all six
+  (stance `six`, its body `move`d lower and pitched forward) to charge, climb or run.
+- A frozen mob variant (`mob-variants.md`) stops the rig's clock: its pose holds and it doesn't move.
+
 ## Actions and flinches (fight moves, 2026-12-02)
 - `actions` in a rig file: named keyframed moves (`ticks`, `keys` of `t` + `pose` degrees per bone + body `move` in
   px, `cues`, `lock`). Between keys the pose eases (smoothstep), so it rests on each key; repeat a key to hold it.

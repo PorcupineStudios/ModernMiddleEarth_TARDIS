@@ -292,5 +292,6 @@
   "subtitles.stormlight_archive.entity.whitespine.rattle": "Whitespine spines rattle",
   "subtitles.stormlight_archive.entity.whitespine.roar": "Whitespine roars",
   "subtitles.stormlight_archive.entity.whitespine.sniff": "Whitespine scents",
-  "subtitles.stormlight_archive.entity.whitespine.step": "Whitespine treads"
+  "subtitles.stormlight_archive.entity.whitespine.step": "Whitespine treads",
+  "variant.stormlight_archive.crystal": "Crystal-Shelled %s"
 }
