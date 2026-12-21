@@ -268,7 +268,8 @@ public final class LotrClient {
                         .filter(i -> i != net.minecraft.world.item.Items.AIR)
                         .toArray(net.minecraft.world.level.ItemLike[]::new));
         event.register((stack, layer) -> layer == 0
-                ? net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, -1) : -1,
+                ? net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack,
+                        com.porcupinestudios.lotrport.content.LotrItems.dyeDefault(stack.getItem())) : -1,
                 com.porcupinestudios.lotrport.content.LotrItems.dyeable().toArray(new net.minecraft.world.item.Item[0]));
     }
 

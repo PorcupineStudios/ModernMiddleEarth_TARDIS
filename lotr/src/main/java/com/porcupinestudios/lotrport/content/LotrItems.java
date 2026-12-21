@@ -277,6 +277,27 @@ public final class LotrItems {
         return out;
     }
 
+    /**
+     * The colour an undyed dyeable item shows, as opaque ARGB: its {@code dye_default} in the content data (LOTR's
+     * light brown pouches and leather hats), else white.
+     */
+    public static int dyeDefault(Item item) {
+        java.util.Map<Item, Integer> map = dyeDefaults;
+        if (map == null) {
+            map = new java.util.HashMap<>();
+            for (JsonObject e : ContentData.read("items.json")) {
+                if (ContentData.bool(e, "dyeable", false)) {
+                    map.put(BY_ID.get(e.get("id").getAsString()).get(),
+                            0xFF000000 | ContentData.integer(e, "dye_default", 0xFFFFFF));
+                }
+            }
+            dyeDefaults = map;
+        }
+        return map.getOrDefault(item, -1);
+    }
+
+    private static volatile java.util.Map<Item, Integer> dyeDefaults;
+
     static Holder<ArmorMaterial> material(String name) {
         return MATERIALS.get(name);
     }

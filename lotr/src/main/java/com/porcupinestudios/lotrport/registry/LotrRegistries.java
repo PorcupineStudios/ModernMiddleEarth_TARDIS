@@ -31,6 +31,12 @@ public final class LotrRegistries {
     public static final Supplier<AttachmentType<QuestLog>> QUEST_LOG = ATTACHMENTS.register("quests",
             () -> AttachmentType.builder(() -> QuestLog.EMPTY).serialize(QuestLog.CODEC).copyOnDeath().build());
 
+    /** Per-player progress in the Grey Wanderer's welcome quest; saved with the player and kept on death. */
+    public static final Supplier<AttachmentType<com.porcupinestudios.lotrport.quest.WelcomeQuest>> WELCOME_QUEST =
+            ATTACHMENTS.register("welcome_quest", () -> AttachmentType.builder(
+                    () -> com.porcupinestudios.lotrport.quest.WelcomeQuest.EMPTY)
+                    .serialize(com.porcupinestudios.lotrport.quest.WelcomeQuest.CODEC).copyOnDeath().build());
+
     /** Per-player fast travel state (unlocked regions, last travel); saved with the player and kept on death. */
     public static final Supplier<AttachmentType<TravelData>> TRAVEL = ATTACHMENTS.register("travel",
             () -> AttachmentType.builder(() -> TravelData.EMPTY).serialize(TravelData.CODEC).copyOnDeath().build());
