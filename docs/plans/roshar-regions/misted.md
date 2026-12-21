@@ -28,10 +28,20 @@ Foothills: soil pockets and Shin trees (Shinovar side only), grass, sparse rockb
 boulders, deep snow.
 
 ## Not built yet
-The passes and the guarded northern border; the Stoneward monastery; the storms' harsher weather on the eastern side.
+The passes; (the guarded northern border: built in pass 38 below); (the Stoneward monastery: one of the shin monasteries); the storms' harsher weather on the eastern side.
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Misted Mountains, Shinovar, Fauna of Roshar, Szeth) and Coppermind snippets.
 Conflict, fixed: Earth life was on every foothill, but canon says it can't survive outside Shinovar, so it now grows
 only on the side facing Shinovar (the new placement rule); ferns and spruces, not canon Shin species, were swapped for
 Shinovar's own trees. Mist, snow and moss are labelled guesses.
+
+## Pass 38: the guarded northern border
+Shin watch posts (feature `shin_watch_posts`, `WatchPostFeature`). In canon, Shinovar's northern border is guarded and
+Shin archers shoot at anyone who comes near (Wind and Truth 19-20); the Shin hold stone sacred. Ours:
+- A timber tower 6-9 high on four stripped spruce posts, with a railed platform and a slab roof. A ladder climbs the
+  north face on a backing post, and a signal fire burns in one corner. It has no stone in it.
+- Towers stand on the foothills facing Shinovar (`biome_to_west` shinovar within 1,600 blocks), near Shinovar's
+  northern end (`near_point` at map pixel 1580, 1300, radius 5,000 and fade 2,500), about 1 in 5 chunks before those
+  filters.
+- GameTest shinWatchPostsStandOnTimber. Shot: devscripts/watch_post_shots.txt, placed by hand away from the border.

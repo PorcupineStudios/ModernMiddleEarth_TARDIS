@@ -1,0 +1,49 @@
+{
+  "type": "stormlight_archive:watch_post",
+  "config": {
+    "post": {
+      "Name": "minecraft:stripped_spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "floor": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "rail": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "false",
+        "waterlogged": "false"
+      }
+    },
+    "roof": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "ladder": {
+      "Name": "minecraft:ladder",
+      "Properties": {
+        "facing": "north",
+        "waterlogged": "false"
+      }
+    },
+    "fire": {
+      "Name": "minecraft:campfire",
+      "Properties": {
+        "facing": "north",
+        "lit": "true",
+        "signal_fire": "false",
+        "waterlogged": "false"
+      }
+    },
+    "min_height": 6,
+    "max_height": 9
+  }
+}

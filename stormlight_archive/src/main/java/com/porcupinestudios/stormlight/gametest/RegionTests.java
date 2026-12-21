@@ -2717,4 +2717,20 @@ public final class RegionTests {
             helper.assertTrue(shell.tucked(), "struck, it pulls in");
         });
     }
+
+    /** The Misted Mountains: a Shin watch post stands all of timber, with a ladder up and a signal fire on top. */
+    @GameTest(template = "empty", batch = "regions_watch_post", timeoutTicks = 60)
+    public static void shinWatchPostsStandOnTimber(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        boolean placed = place(level, "shin_watch_posts", ground.above(), 4800);
+        int fires = count(level, ground, 8, p -> level.getBlockState(p).is(Blocks.CAMPFIRE));
+        int ladders = count(level, ground, 8, p -> level.getBlockState(p).is(Blocks.LADDER));
+        int stone = count(level, ground, 8, p -> p.getY() > ground.getY() && level.getBlockState(p).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD));
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed && fires == 1, "a watch post with its signal fire (" + fires + ")");
+            helper.assertTrue(ladders >= 6, "a ladder up (" + ladders + ")");
+            helper.assertTrue(stone == 0, "no stone in it (" + stone + ")");
+        });
+    }
 }

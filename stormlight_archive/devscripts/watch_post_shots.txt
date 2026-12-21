@@ -1,0 +1,17 @@
+# Pass 38: a Shin border watch post (placed by hand). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2700
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2700
+wait 400
+/execute positioned -900 100 2700 positioned over world_surface run place feature stormlight_archive:shin_watch_posts ~ ~ ~
+wait 40
+/execute positioned -910 100 2712 positioned over world_surface run tp @s ~ ~4 ~ -140 12
+wait 60
+shot kr_watch_post
+quit

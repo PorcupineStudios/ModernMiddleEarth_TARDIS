@@ -1,0 +1,32 @@
+{
+  "feature": "stormlight_archive:shin_watch_posts",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 5
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "stormlight_archive:biome_to_west",
+      "biome": "stormlight_archive:shinovar",
+      "distance": 1600,
+      "step": 64
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -60108,
+      "z": -9408,
+      "radius": 5000,
+      "fade": 2500
+    }
+  ]
+}

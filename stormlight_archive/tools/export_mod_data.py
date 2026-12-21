@@ -1127,6 +1127,18 @@ F.update({
 # pockets of real soil with grass and Shinovar's straight-trunked leafy trees creeping out of the west among the
 # stonegrass and rockbuds (a guess), and mossy boulders in the damp.
 SHIN_SIDE = {"type": f"{NS}:biome_to_west", "biome": f"{NS}:shinovar", "distance": 1600, "step": 64}
+# Shinovar's guarded northern border (canon, Wind and Truth 19-20: Shin archers shoot at anyone who comes near; the
+# Shin hold stone sacred): wooden watch posts on the foothills facing Shinovar, near its northern end
+F["shin_watch_posts"] = feature("shin_watch_posts", {"type": f"{NS}:watch_post", "config": {
+    "post": state("minecraft:stripped_spruce_log", {"axis": "y"}), "floor": state("minecraft:spruce_planks"),
+    "rail": state("minecraft:spruce_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}),
+    "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+    "ladder": state("minecraft:ladder", {"facing": "north", "waterlogged": "false"}),
+    "fire": state("minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"}),
+    "min_height": 6, "max_height": 9}},
+    rare_surface(5)[:-1] + [{"type": "minecraft:biome"}, SHIN_SIDE,
+                            {"type": f"{NS}:near_point", "x": int((1580 - 2519.2) * 64), "z": int((1300 - 1447) * 64),
+                             "radius": 5000, "fade": 2500}])
 F.update({
     "soil_pockets": feature("soil_pockets", {"type": "minecraft:disk", "config": {
         "state_provider": {"fallback": simple(state("minecraft:grass_block", {"snowy": "false"})), "rules": []},
@@ -2104,7 +2116,7 @@ PLAINS_FEATURES = {
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"], F["shin_monasteries"]],
-                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain"]),
+                              veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain", F["shin_watch_posts"]]),
     "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"]]),
