@@ -1791,13 +1791,14 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
                "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK, "shallow_sea": SEA_LOOK, "ocean": SEA_LOOK}
-# the Purelake's tiny fish (canon, TWoK Interlude 1: they flit round a wader's feet and scatter at each step), in schools
+# the Purelake's tiny fish (canon: the lake teems with them, TWoK Interlude 1; schools scatter at footsteps, OB 92), in schools
 # of one colour (entity/PurelakeFish); they replace vanilla's tropical fish
 WATER_CREATURES = {"purelake": [(f"{NS}:purelake_fish", 25, 6, 10)], "purelake_shores": [(f"{NS}:purelake_fish", 15, 4, 8)]}
 # small sarpenthyn (canon, WoR 55: commoner in the west where storms are weaker, small ones in Jah Keved): in the rivers
 # and pools of the western lands (where exactly is our guess); entity/Sarpenthyn
-WATER_BIG = {b: [(f"{NS}:sarpenthyn", 4, 1, 2)] for b in ("jah_keved", "rira_woods", "babatharnam_jungle", "iri_plains",
-                                                          "shinovar", "herdaz_crags", "kharbranth_cliffs")}
+# (not Shinovar: its life is Earth's; rarer east in Herdaz and Kharbranth, where storms are stronger)
+WATER_BIG = {b: [(f"{NS}:sarpenthyn", 4, 1, 2)] for b in ("jah_keved", "rira_woods", "babatharnam_jungle", "iri_plains")}
+WATER_BIG.update({b: [(f"{NS}:sarpenthyn", 1, 1, 1)] for b in ("herdaz_crags", "kharbranth_cliffs")})
 
 def steps(lakes=(), local=(), veg=()):
     out = [[] for _ in range(11)]

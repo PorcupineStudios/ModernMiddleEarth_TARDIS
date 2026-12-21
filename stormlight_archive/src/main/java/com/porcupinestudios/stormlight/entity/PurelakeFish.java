@@ -27,8 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Purelake's tiny fish (canon, TWoK Interlude 1: the warm, shin-deep lake teems with little fish that flit around a
- * wader's feet and scatter at each step; Purelakers net them). Their colours and the way a scare runs through a
+ * The Purelake's tiny fish (canon: the warm, shallow lake teems with them, TWoK Interlude 1, and Purelakers fish them;
+ * schools scatter at a walker's steps, OB 92). Their colours and the way a scare runs through a
  * school are our guesses: four colours, and a fish startled by someone wading near alarms the rest of its school, which
  * bolts in a spray of directions and comes back together after. Sneaking through the water startles nothing.
  * Numbers: creature/purelake_fish.json.
