@@ -36,10 +36,19 @@ public final class DoorLock {
         return State.CREW;
     }
 
+    /** Sets the lock (game tests, commands). */
+    public static void cycleTo(TardisRecord tardis, State state) {
+        set(tardis, state);
+    }
+
     static void set(TardisRecord tardis, State state) {
         CompoundTag tag = tardis.moduleData(MODULE);
         tag.putString("state", state.key());
         tardis.setModuleData(MODULE, tag);
+    }
+
+    private static boolean creative(ServerPlayer player) {
+        return com.porcupinestudios.tardisrb.progression.Overrides.creative(java.util.Optional.of(player));
     }
 
     private static boolean isOwner(TardisRecord tardis, UUID player) {
@@ -48,6 +57,9 @@ public final class DoorLock {
 
     /** May this player open or close the doors? Inside, anyone may unless it is locked; outside, by the lock. */
     public static boolean mayUse(TardisRecord tardis, ServerPlayer player, boolean inside) {
+        if (creative(player)) {
+            return true; // creative players override every lock (Overrides)
+        }
         State state = state(tardis);
         if (inside) {
             return state != State.LOCKED;
@@ -67,8 +79,8 @@ public final class DoorLock {
      */
     public static boolean cycle(TardisRecord tardis, ServerPlayer player, boolean inside) {
         State state = state(tardis);
-        boolean owner = isOwner(tardis, player.getUUID());
-        boolean allowed = tardis.isCrew(player.getUUID()) && (inside || state != State.LOCKED)
+        boolean owner = isOwner(tardis, player.getUUID()) || creative(player);
+        boolean allowed = creative(player) || tardis.isCrew(player.getUUID()) && (inside || state != State.LOCKED)
                 && (inside || owner || state != State.OWNER);
         if (!allowed) {
             player.displayClientMessage(Component.translatableWithFallback("tardis_rb.lock.denied",

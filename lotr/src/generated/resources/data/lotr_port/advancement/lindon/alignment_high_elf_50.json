@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:lindon/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.high_elf.rank.friend.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.high_elf.achieveRank",
+      "with": [
+        "+50"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

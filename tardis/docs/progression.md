@@ -33,11 +33,21 @@ Read when: touching `core/`, `progression/`, `repair/`, `event/`, `/tardis`, or 
   `second` while flying. The first wreck repairs and Materialised Flight cost kinetic (nothing flies yet to make
   artron). Tests: `gametest/EnergyTests`.
 
-## Operators and commands skip everything (2026-12-10)
-Kayla: "please make commands and OPs override ALL requirements". `progression/Overrides.free(player)`: true for a
-player at permission level `opsOverrideLevel` (config, 2) while `opsOverrideRequirements` is on, and for anything run
-during a command (`time/mixin/CommandsMixin` marks `Commands.performCommand`). Checked by `Unlocks.check`, repair
+## Creative players and commands skip everything (2026-12-10, creative since 2026-12-17)
+Kayla: "please make commands and OPs override ALL requirements", then (2026-12-17) "make it for creative rather than
+OPs so admins on a server can play normally in survival". `progression/Overrides.free(player)`: true for a player in
+creative mode while `creativeOverridesRequirements` is on (config; operators in survival play by the rules), and for
+anything run during a command (`time/mixin/CommandsMixin` marks `Commands.performCommand`). Checked by `Unlocks.check`, repair
 caps/requirements, research parents/requirements, room cap/requirements, destinations, `Repairs.pay` (all energy and
 item costs: repairs, research, rooms, Architect), the Regenerator's energy, hop range and charge, vortex trip and
 piloting burn. Order rules stay (repairs one level at a time, one research at once). GameTest
-`aCommandRegeneratesWithNoEnergy`.
+`aCommandRegeneratesWithNoEnergy`. Screens and shared displays ask with the viewer too (2026-12-17): the Architect's
+view (`free` flag: no charge check, every room buyable), research state in the workshop, the monitor's destination
+and schema lines (a creative player aboard: `ConsoleControls.creativeAboard`), time-travel locks (one aboard), door locks. GameTest
+`creativePlayersSkipTheArchitectsLimits`. Not done: controls a station's tier hides stay hidden (the console is shared).
+
+## `/tardis` on The Cyberman Mod's boxes (2026-12-17)
+Commands act on the TARDIS you stand in, else the one you own or crew (`TardisManager.forPlayer`: their seed boxes get
+records via `addSource`, and each second). `Interiors.addForeign`: a linked box never gets one of our plots;
+`addEntrance`: `enter` goes to their arrival spot, whichever interior. `rebuild_interior` there = forced Regenerator in
+place (our rooms) or a refusal (their own interior). GameTest `oldCommandsWorkOnTheirSeedBox`.

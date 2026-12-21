@@ -979,7 +979,9 @@ public final class RegionTests {
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, -2, -12), centre.offset(12, 0, 12))) {
             level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
         }
-        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 1, -12), centre.offset(12, 5, 12))) {
+        // cleared high: the camp is a chunk off this test's plot, where an earlier test's build can still stand, and a
+        // wall stone set on top of one lands above the count (it read 0 east about one run in thirty, 2026-12)
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-12, 1, -12), centre.offset(12, 40, 12))) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
         place(level, "nomad_camps", centre.above(), 8500);

@@ -167,7 +167,8 @@ public final class CreatureTests {
             seeds.setNeverPickUp();
             helper.getLevel().addFreshEntity(seeds);
             helper.succeedWhen(() -> helper.assertTrue(!seeds.isAlive() || seeds.getItem().getCount() < 8,
-                    "the bird hasn't stolen any seeds"));
+                    "the bird hasn't stolen any seeds: " + com.porcupinestudios.ringbearer.api.gametest.TestArea.describe(bird)
+                            + ", seeds at " + seeds.blockPosition()));
         });
     }
 

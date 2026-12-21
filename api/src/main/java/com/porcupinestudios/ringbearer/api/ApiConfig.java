@@ -131,6 +131,21 @@ public final class ApiConfig {
                     "Read once, when a world is created: changing it later never moves an existing world.")
             .define("worlds.startWorld", "");
 
+    public static final ModConfigSpec.EnumValue<com.porcupinestudios.ringbearer.api.map.MapFog> MAP_FOG = BUILDER
+            .comment("The ink map's fog of war (api/docs/ink-map.md). FULL: land a player hasn't explored is black.",
+                    "SEMI: the painted world map shows everywhere, but the block-by-block view only where the player has been.",
+                    "NONE: the block-by-block view of every chunk the player's client has seen, and the painted map everywhere.")
+            .defineEnum("map.fog", com.porcupinestudios.ringbearer.api.map.MapFog.SEMI);
+
+    public static final ModConfigSpec.BooleanValue MAP_OP_FULL = BUILDER
+            .comment("Operators see the whole map with no fog: the painted map everywhere and every chunk they have",
+                    "explored. (Showing chunks the server generated that the operator never visited comes in a later version.)")
+            .define("map.operatorsSeeAll", true);
+
+    public static final ModConfigSpec.IntValue MAP_DEATH_POINTS = BUILDER
+            .comment("How many of a player's latest deaths the map keeps as death points (0 keeps none).")
+            .defineInRange("map.deathPoints", 5, 0, 100);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ApiConfig() {}

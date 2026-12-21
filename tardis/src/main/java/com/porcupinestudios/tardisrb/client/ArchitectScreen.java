@@ -126,10 +126,13 @@ public final class ArchitectScreen extends Screen {
                 b -> turn()).bounds(x, 62, w / 2 - 2, 18).build()).active = picked >= 0;
         addRenderableWidget(Button.builder(Component.translatableWithFallback("tardis_rb.architect.reset", "Reset"),
                 b -> take(view)).bounds(x + w / 2 + 2, 62, w / 2 - 2, 18).build());
-        Button apply = addRenderableWidget(Button.builder(Component.translatableWithFallback(
-                "tardis_rb.architect.apply", "Apply (%s %s)", cost(), view.energy()), b -> apply())
+        Button apply = addRenderableWidget(Button.builder(view.free()
+                ? Component.translatableWithFallback("tardis_rb.architect.apply_free", "Apply (free)")
+                : Component.translatableWithFallback("tardis_rb.architect.apply", "Apply (%s %s)", cost(),
+                        view.energy()), b -> apply())
                 .bounds(x, 84, w, 20).build());
-        apply.active = changed() && bad.isEmpty() && loose.isEmpty() && cost() <= view.charge();
+        // creative players pay nothing (Overrides), so their charge never holds a change back
+        apply.active = changed() && bad.isEmpty() && loose.isEmpty() && (view.free() || cost() <= view.charge());
         int y = buyTop();
         int shown = 0;
         for (int i = buyScroll; i < view.buy().size() && y + 34 <= height - 40; i++, shown++) {
@@ -582,7 +585,8 @@ public final class ArchitectScreen extends Screen {
             g.fill(x + 6, y, width - 6, y + 32, 0x40FFFFFF);
             g.drawString(font, b.name(), x + 10, y + 3, b.blocked().isEmpty() ? INK : 0xFF8090A0, false);
             g.drawString(font, b.w() + " x " + b.d() + " cells", x + 10, y + 13, 0xFF9CC3E8, false);
-            g.drawString(font, font.plainSubstrByWidth(b.cost(), PANEL - 20), x + 10, y + 22, 0xFFB0B8C0, false);
+            g.drawString(font, font.plainSubstrByWidth(view.free() ? "Free (creative)" : b.cost(), PANEL - 20), x + 10,
+                    y + 22, 0xFFB0B8C0, false);
             y += 36;
         }
         List<String> lines = new ArrayList<>();

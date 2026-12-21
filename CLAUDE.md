@@ -48,6 +48,9 @@ session couldn't open them; the index says how to bring them in):
 - **weather**: the simulated weather model (moved from the LOTR port 2026-12-10): a world registers a `WeatherWorld`
   (its map, settings file, save name) and gets storms, wind, rain shadows, local weather, time-travel replays and
   storm walls (Roshar's highstorms). How: `api/docs/weather.md`.
+- **exposure**: how open to the weather a body or a place is, in every world (moved from the LOTR port 2026-12-18):
+  wind exposure by rays upwind, roofs, rooms by flood fill (data `<ns>/ringbearer/exposure/rooms.json`, merged
+  across mods), underground; and the gale's push on the client (`client/WindPush`). How: `api/docs/exposure.md`.
 - **condition**: one registry of condition types used by TARDIS unlocks, quests, the story engine and colony research.
 - **world**: which world is which (`world/Worlds`). Every world is its own dimension with a fixed id (vanilla
   `minecraft:overworld`, `lotr_port:middle_earth`, `stormlight_archive:roshar`); no mod replaces the Overworld, so
@@ -60,11 +63,16 @@ session couldn't open them; the index says how to bring them in):
   roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
   `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
   player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.
+- **map**: the ink map, the pack's one world map (replaces JourneyMap and Xaero's): explored chunks drawn block by
+  block over each dimension's painted map (`client/map/MapAtlas`), styles (`assets/<ns>/map_styles/*.json` with
+  parents), layers and ink markings any mod adds, fog of war and hidden layers from the server (`map/MapRules`,
+  `MapAccess`), waypoints and death points, planets as globes, star systems as tilted orreries and galaxies as flat
+  charts (`MapSystems`, `MapGalaxies`, data `assets/<ns>/map_{systems,galaxies}/*.json`; the TARDIS mod feeds its own). How: `api/docs/ink-map.md`.
 - **client/quality**: graphics quality presets for every mod in the pack (vanilla, NeoForge configs, Distant Horizons,
   Sodium, Iris, Immersive Portals), asked on the first launch with a Recommended button from the hardware; presets and
   detection rules are client resources (`assets/<ns>/quality/`). How: `api/docs/quality-presets.md`.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data
-(`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
+(`data/lotr_port/ringrealms/...`), and `lotr` never depends on it. `api` depends on nothing in either mod. The API's package map and how to move a system into it: `api/docs/README.md`. `harness` (animals in harness pulling Create: Aeronautics vehicles) requires Curios, Aeronautics
 and Sable and depends on none of the others; which animals pull is data (`draught/*.json` by entity type id).
 `stormlight_archive` (Roshar, the Stormlight Archive mod) depends on `api` only, like `ringrealms`.
 

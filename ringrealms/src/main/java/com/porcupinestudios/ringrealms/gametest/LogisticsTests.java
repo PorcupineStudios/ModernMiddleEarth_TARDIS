@@ -225,6 +225,8 @@ public final class LogisticsTests {
         c.stock.add(COAL, 10);
         BodyTests.hour(level, 2);
         Bodies.sync(level, c);
+        // the courier's body was made past the plot's edge, behind its barrier, about one run in twenty-five (2026-12)
+        BodyTests.inside(h, c, new BlockPos(2, 1, 4));
         // no unwatched step: it would carry the goods by the numbers before the body gets there
         c.lastStep = level.getGameTime() + 1_000_000;
         h.succeedWhen(() -> {

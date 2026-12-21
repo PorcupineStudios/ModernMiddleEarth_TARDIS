@@ -62,7 +62,17 @@ public final class QuestNet {
             entries.add(new Entry(q.giverName(), Quests.factionName(q.faction()), Quests.describe(q),
                     Quests.progress(player, q), q.count(), q.coins(), q.alignment()));
         }
+        // the Grey Wanderer's welcome quest, last so the book's abandon button (by index) never reaches it
+        var welcome = com.porcupinestudios.lotrport.quest.GreyWanderer.state(player);
+        if (welcome.stage() > 0 && !welcome.done()) {
+            entries.add(new Entry("Grey Wanderer", Quests.factionName(LotrPort.id("unaligned")),
+                    com.porcupinestudios.lotrport.quest.GreyWanderer.objective(welcome.stage()), welcome.stage(),
+                    com.porcupinestudios.lotrport.quest.GreyWanderer.stages(), 0, 0f));
+        }
         PacketDistributor.sendToPlayer(player, new Book(entries, log.completed(), open));
+        if (open) {
+            com.porcupinestudios.lotrport.quest.GreyWanderer.openedBook(player);
+        }
     }
 
     /** One open quest as the book shows it. */

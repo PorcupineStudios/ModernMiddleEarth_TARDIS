@@ -1,0 +1,11 @@
+{
+  "npc": "lotr_port:gandalf",
+  "dimensions": ["lotr_port:middle_earth"],
+  "first_delay_ticks": 100,
+  "return_ticks": 12000,
+  "min_distance": 4,
+  "max_distance": 16,
+  "speech": "lotr_port:char/gandalf",
+  "book_gifts": ["lotr_port:red_book"],
+  "pouch_gifts": ["lotr_port:small_pouch", "lotr_port:small_pouch", "lotr_port:small_pouch"]
+}

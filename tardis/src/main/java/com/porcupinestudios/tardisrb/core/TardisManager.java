@@ -44,6 +44,24 @@ public final class TardisManager extends SavedData {
         return records.values().stream().filter(r -> r.owner().map(player::equals).orElse(false)).toList();
     }
 
+    private static final List<java.util.function.Consumer<MinecraftServer>> SOURCES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Lets another mod's TARDISes have their records made before a player's TARDIS is looked up (The Cyberman Mod's
+     * boxes get ours the first time anything asks, compat/cyberman/CybermanLink), so a box grown from their seed is
+     * "your TARDIS" to commands before you've ever stepped inside it.
+     */
+    public static void addSource(java.util.function.Consumer<MinecraftServer> source) {
+        SOURCES.add(source);
+    }
+
+    /** {@link #of}, counting other mods' TARDISes the player owns or crews that have no record yet ({@link #addSource}). */
+    public static Optional<TardisRecord> forPlayer(MinecraftServer server, UUID player) {
+        SOURCES.forEach(s -> s.accept(server));
+        return get(server).of(player);
+    }
+
     /** The TARDIS a player flies: the first they own, else the first they crew. */
     public Optional<TardisRecord> of(UUID player) {
         return ownedBy(player).stream().findFirst()

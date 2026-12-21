@@ -586,6 +586,33 @@ public final class WorldTests {
         };
     }
 
+    /**
+     * The ink map's server rules (API map/MapRules): the configured fog, operators' full view, and a gated layer
+     * hidden from one player only (the hook for a map earned later, a stormwarden's forecasts), sent intact.
+     */
+    @GameTest(template = "empty")
+    public static void inkMapRulesFollowTheConfigAndGates(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ResourceLocation forecast = StormlightArchive.id("test_forecast");
+        ResourceLocation open = StormlightArchive.id("test_open_layer");
+        java.util.UUID who = player.getUUID();
+        com.porcupinestudios.ringbearer.api.map.MapAccess.gate(forecast);
+        com.porcupinestudios.ringbearer.api.map.MapAccess.rule((p, layer) -> layer.equals(forecast)
+                ? java.util.Optional.of(!p.getUUID().equals(who)) : java.util.Optional.empty());
+        com.porcupinestudios.ringbearer.api.map.MapRules rules = com.porcupinestudios.ringbearer.api.map.MapRules.of(player);
+        helper.assertTrue(rules.fog() == com.porcupinestudios.ringbearer.api.ApiConfig.MAP_FOG.get(), "fog " + rules.fog());
+        helper.assertTrue(rules.seeAll() == (player.hasPermissions(2)
+                && com.porcupinestudios.ringbearer.api.ApiConfig.MAP_OP_FULL.get()), "see all " + rules.seeAll());
+        helper.assertFalse(rules.shows(forecast), "the gated layer is hidden from this player");
+        helper.assertTrue(rules.shows(open), "a layer nobody gates shows");
+        helper.assertTrue(rules.shows(com.porcupinestudios.ringbearer.api.map.MapAccess.MAP), "the map itself shows");
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        com.porcupinestudios.ringbearer.api.map.MapRules.CODEC.encode(buf, rules);
+        helper.assertTrue(com.porcupinestudios.ringbearer.api.map.MapRules.CODEC.decode(buf).equals(rules),
+                "rules survive the trip to the client");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void mapDataTravelsAndTeleportNeedsRoshar(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -698,13 +725,18 @@ public final class WorldTests {
 
     /**
      * Marat's grain cycle (canon): a disc creature walks to Marat grain and eats it, then leaves a polyp where it stands;
-     * the polyp creeps west.
+     * the polyp creeps west. The floor is walled round two blocks high: open, a wander could take the disc over the
+     * edge onto the ground two blocks down, out of its search for the grain, and it can't climb back.
      */
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void maratDiscsEatGrainAndPolypsCreepWest(GameTestHelper helper) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                if (x == 0 || x == 7 || z == 0 || z == 7) {
+                    helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.STONE);
+                    helper.setBlock(new BlockPos(x, 3, z), net.minecraft.world.level.block.Blocks.STONE);
+                }
             }
         }
         BlockPos grain = new BlockPos(5, 2, 4);

@@ -6,7 +6,7 @@ import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.block.CatwalkBlock;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.event.RoomEvent;
-import com.porcupinestudios.tardisrb.progression.Hull;
+import com.porcupinestudios.tardisrb.progression.HullBlocks;
 import com.porcupinestudios.tardisrb.progression.Room;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -70,7 +69,7 @@ public final class Rooms {
             return Optional.of(feature.reason());
         }
         if (com.porcupinestudios.tardisrb.progression.Overrides.free(player)) {
-            return Optional.empty();                                             // operators and commands
+            return Optional.empty();                                             // creative players and commands
         }
         if (tardis.roomCount() >= cap(tardis)) {
             return Optional.of(Component.translatableWithFallback("tardis_rb.room.cap",
@@ -138,17 +137,20 @@ public final class Rooms {
         if (unpaid.isPresent()) {
             return new Repairs.Outcome(unpaid);
         }
-        TardisRecord.PlacedRoom placed = spot.isPresent()
+        // what stands first comes to the theme it should be in, so the new room and its corridor match it
+        Themes.restyle(level, origin, tardis);
+        Themes.Applied theme = Themes.applied(Themes.wanted(tardis, Themes.room(id)));
+        TardisRecord.PlacedRoom placed = (spot.isPresent()
                 ? new TardisRecord.PlacedRoom(id, slot).on(spot.get().spot())
-                : new TardisRecord.PlacedRoom(id, slot, layout);
+                : new TardisRecord.PlacedRoom(id, slot, layout)).in(theme.id());
         Placement at = placement(server, origin, placed).orElseThrow();
         if (spot.isPresent()) {
-            Grid.buildRoom(level, room, at);
+            Grid.buildRoom(level, id, room, at, theme);
             tardis.addRoom(placed);
             tardis.addCorridors(spot.get().tiles());
             Architect.join(level, scene.get(), tardis);
         } else {
-            build(level, room, at);
+            build(level, id, room, at, theme);
             tardis.addRoom(placed);
         }
         CompoundTag tag = new CompoundTag();
@@ -170,10 +172,11 @@ public final class Rooms {
                 TardisRB.LOG.error("[rooms] can't rebuild room {}: it or its template is gone", placed.room());
                 continue;
             }
+            Themes.Applied theme = Themes.applied(Themes.built(placed));
             if (placed.grid().isPresent()) {
-                Grid.buildRoom(level, room.get(), at.get());
+                Grid.buildRoom(level, placed.room(), room.get(), at.get(), theme);
             } else {
-                build(level, room.get(), at.get());
+                build(level, placed.room(), room.get(), at.get(), theme);
             }
         }
         Architect.rebuildCorridors(level, origin, tardis);
@@ -202,7 +205,8 @@ public final class Rooms {
                     "There is no space along the hallways for a room this big"));
         }
         TardisRecord.PlacedRoom placed = new TardisRecord.PlacedRoom(id, slot, layout);
-        build(level, room.get(), placement(level.getServer(), origin, placed).orElseThrow());
+        build(level, id, room.get(), placement(level.getServer(), origin, placed).orElseThrow(),
+                Themes.applied(Themes.base()));
         rooms.add(placed);
         return Optional.empty();
     }
@@ -279,9 +283,9 @@ public final class Rooms {
         return out;
     }
 
-    /** What a room's shell, corridor and duct are built from. */
-    public static Hull hull(Room room) {
-        return room.shell().flatMap(Room.Shell::hull).orElse(TardisContent.tuning().interior().hull());
+    /** What a room's shell, corridor and duct are built from in {@code theme}. */
+    public static HullBlocks hull(Room room, Themes.Applied theme) {
+        return theme.hull(room);
     }
 
     /**
@@ -471,19 +475,16 @@ public final class Rooms {
     }
 
     /** Builds a room where {@code at} says: its template or shell, its corridor, the openings and the duct. */
-    static void build(ServerLevel level, Room room, Placement at) {
-        Hull hull = hull(room);
+    static void build(ServerLevel level, ResourceLocation id, Room room, Placement at, Themes.Applied theme) {
+        HullBlocks hull = hull(room, theme);
         if (room.shell().isPresent()) {
             shell(level, at, hull);
         } else {
-            room.template().flatMap(t -> level.getServer().getStructureManager().get(t)).ifPresent(t ->
-                    t.placeInWorld(level, at.corner(), at.corner(),
-                            new StructurePlaceSettings().setRotation(at.rotation()), level.getRandom(),
-                            Block.UPDATE_CLIENTS));
+            theme.place(level, id, room, at, Block.UPDATE_CLIENTS);
         }
-        BlockState wall = Hull.state(hull.wall());
-        BlockState floor = Hull.state(hull.floor());
-        BlockState ceiling = Hull.state(hull.ceiling());
+        BlockState wall = hull.wall();
+        BlockState floor = hull.floor();
+        BlockState ceiling = hull.ceiling();
         for (int z = -at.spur(); z < 0; z++) {                  // the spur corridor, open at both ends
             for (int x = at.openX() - 1; x <= at.openX() + at.width(); x++) {
                 for (int y = 0; y <= at.height() + 1; y++) {
@@ -505,13 +506,13 @@ public final class Rooms {
     }
 
     /** An empty shell: floor, walls and ceiling one block thick, lit every {@code light_spacing} blocks. */
-    static void shell(ServerLevel level, Placement at, Hull hull) {
+    static void shell(ServerLevel level, Placement at, HullBlocks hull) {
         Vec3i s = at.size();
         int sp = hull.lightSpacing();
-        BlockState wall = Hull.state(hull.wall());
-        BlockState floor = Hull.state(hull.floor());
-        BlockState ceiling = Hull.state(hull.ceiling());
-        BlockState light = Hull.state(hull.light());
+        BlockState wall = hull.wall();
+        BlockState floor = hull.floor();
+        BlockState ceiling = hull.ceiling();
+        BlockState light = hull.light();
         int mx = s.getX() / 2;
         int mz = s.getZ() / 2;
         for (int x = 0; x < s.getX(); x++) {
@@ -540,10 +541,10 @@ public final class Rooms {
      * under a grating at floor level, walls and a floor of {@code duct_wall}; open at both ends so it carries on into
      * the hallway's duct before it and the next room's after it.
      */
-    private static void duct(ServerLevel level, Placement at, Hull hull) {
+    private static void duct(ServerLevel level, Placement at, HullBlocks hull) {
         int d = at.ductX();
-        BlockState wall = Hull.state(hull.ductWall());
-        BlockState grating = Hull.state(hull.grating());
+        BlockState wall = hull.ductWall();
+        BlockState grating = hull.grating();
         Direction across = at.facing().getClockWise();
         for (int z = -at.spur(); z < at.size().getZ(); z++) {
             for (int x = d - 1; x <= d + 2; x++) {

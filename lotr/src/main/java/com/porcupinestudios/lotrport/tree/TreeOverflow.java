@@ -45,6 +45,8 @@ public final class TreeOverflow extends SavedData {
     private static final Map<ResourceKey<Level>, TreeOverflow> OPEN = new ConcurrentHashMap<>();
 
     private final Map<Long, List<Entry>> byChunk = new ConcurrentHashMap<>();
+    /** Where a log waits to be placed, so a tree grown there meanwhile can grow elsewhere ({@link #logPending}). */
+    private final java.util.Set<Long> logs = ConcurrentHashMap.newKeySet();
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load event) -> {
@@ -77,14 +79,27 @@ public final class TreeOverflow extends SavedData {
         return true;
     }
 
+    /**
+     * Whether another tree's log waits to be placed here: a tree that would put its own log in the same place grows
+     * elsewhere, as it does where a log already stands (the world check found two trees' logs in one place, 2026-12-18).
+     */
+    public static boolean logPending(ServerLevel level, BlockPos pos) {
+        TreeOverflow store = OPEN.get(level.dimension());
+        return store != null && store.logs.contains(pos.asLong());
+    }
+
     private synchronized void put(BlockPos pos, BlockState state) {
         byChunk.computeIfAbsent(ChunkPos.asLong(pos), k -> new ArrayList<>()).add(new Entry(pos, state));
+        if (state.is(BlockTags.LOGS)) {
+            logs.add(pos.asLong());
+        }
         setDirty();
     }
 
     private synchronized List<Entry> take(long chunk) {
         List<Entry> out = byChunk.remove(chunk);
         if (out != null) {
+            out.forEach(e -> logs.remove(e.pos().asLong()));
             setDirty();
         }
         return out;
@@ -126,7 +141,10 @@ public final class TreeOverflow extends SavedData {
         for (String k : chunks.getAllKeys()) {
             Entry.CODEC.listOf().parse(NbtOps.INSTANCE, chunks.get(k))
                     .resultOrPartial(e -> LotrPort.LOG.error("[tree overflow] {}", e))
-                    .ifPresent(v -> out.byChunk.put(Long.parseLong(k), new ArrayList<>(v)));
+                    .ifPresent(v -> {
+                        out.byChunk.put(Long.parseLong(k), new ArrayList<>(v));
+                        v.stream().filter(e -> e.state().is(BlockTags.LOGS)).forEach(e -> out.logs.add(e.pos().asLong()));
+                    });
         }
         return out;
     }

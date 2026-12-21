@@ -1,0 +1,13 @@
+{
+  "comment": "The LOTR port's additions to the API's rooms (api/docs/exposure.md; merged after data/ringbearer_api/ringbearer/exposure/rooms.json): its thatch, reed and wattle walls and its bars. open_roof_pull: how far a roofless enclosure still draws the air toward shelter (survival/BodyTemperature).",
+  "open_roof_pull": 0.25,
+  "leaky": [
+    "lotr_port:*_bars",
+    "lotr_port:reed_bars"
+  ],
+  "walls": {
+    "lotr_port:thatch*": 2.5,
+    "lotr_port:reed_block": 2,
+    "lotr_port:wattle_and_daub": 1.8
+  }
+}

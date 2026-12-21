@@ -13,8 +13,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
- * Shared API of the Ring Bearer pack. TARDIS: Ring Bearer and the LOTR port both depend on it and never on each other.
- * It holds the world history log, the world clock and time layers (time travel), condition types, and providers. It depends on nothing in either mod.
+ * Shared API of the Ring Bearer pack: what more than one mod needs (time and history, the recorder and paradoxes,
+ * weather and exposure, worlds, maps, rigs and large navigation, mob variants, conditions and providers). Every mod
+ * depends on it, and it depends on none of them. The package map: api/docs/README.md.
  */
 @Mod(RingBearerApi.MOD_ID)
 public final class RingBearerApi {
@@ -28,6 +29,7 @@ public final class RingBearerApi {
         Conditions.register(modBus);
         Providers.register(modBus);
         com.porcupinestudios.ringbearer.api.weather.Weathers.init(modBus); // the simulated weather (api/docs/weather.md)
+        com.porcupinestudios.ringbearer.api.exposure.Rooms.register(); // rooms and shelter (api/docs/exposure.md)
         com.porcupinestudios.ringbearer.api.map.MapKeyNet.register(modBus);
         com.porcupinestudios.ringbearer.api.rig.Rigs.register(modBus);
         com.porcupinestudios.ringbearer.api.navigation.SizeProfile.register();
@@ -45,6 +47,9 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.paradox.Paradox.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.age.Ages.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.age.AgeCommand.register(NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.gametest.TestParts.register(NeoForge.EVENT_BUS); // CI only
+        com.porcupinestudios.ringbearer.api.gametest.TestCleanup.register(NeoForge.EVENT_BUS); // test runs only
+        com.porcupinestudios.ringbearer.api.gametest.TestLoadReport.register(NeoForge.EVENT_BUS); // test runs only
     }
 
     public static ResourceLocation id(String path) {

@@ -1,0 +1,37 @@
+# The API's ink map on Roshar round Kholinar (world 0, 0): the painted map, then the explored chunks block by block.
+# Needs a save with Kholinar generated in run/saves/kholinar; GUI scale 2 in run/options.txt.
+# xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX" env JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/ink_map_shots.txt \
+#   ./gradlew :stormlight_archive:runClient -PquickPlay=kholinar -PwindowSize=1600x900
+wait 100
+/gamemode creative
+/execute in stormlight_archive:roshar positioned 40 0 30 positioned over world_surface run tp @s ~ ~ ~
+wait 400
+shot ink_world
+map
+wait 40
+shot ink_continent
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+wait 60
+shot ink_region
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+wait 60
+shot ink_city
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+scroll 1
+wait 60
+shot ink_blocks
+key 256
+wait 10
+quit

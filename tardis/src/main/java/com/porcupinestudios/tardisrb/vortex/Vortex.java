@@ -505,7 +505,7 @@ public final class Vortex {
         if (wormhole) {
             Health.set(tardis, Math.max(Math.min(1, Health.get(tardis)),
                     Health.get(tardis) - TardisContent.tuning().vortex().wormholes().exitDamage()));
-        } else if (!com.porcupinestudios.tardisrb.progression.Overrides.op(java.util.Optional.ofNullable(pilot))) {
+        } else if (!com.porcupinestudios.tardisrb.progression.Overrides.creative(java.util.Optional.ofNullable(pilot))) {
             FlightEnergy.burn(tardis, tripCharge(server, tardis, trip), true);
         }
         old.ejectPassengers();

@@ -260,14 +260,15 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
      */
     public record Interior(int plotSpacing, int floorY, ResourceLocation room, BlockPos roomOffset, BlockPos console,
             BlockPos spawn, int roomStep, List<Anchor> roomAnchors, boolean consoleShell, boolean protectBuilt,
-            Hull hull, RegenTuning regenerator, List<InteriorVersion> versions) {
+            Hull hull, RegenTuning regenerator, List<InteriorVersion> versions, ResourceLocation baseTheme) {
         static final Interior DEFAULT = new Interior(1024, 64,
                 ResourceLocation.fromNamespaceAndPath("tardis_rb", "interior/console_room_capaldi"),
                 new BlockPos(-15, -4, -15), BlockPos.ZERO, new BlockPos(0, 0, 6), 9,
                 List.of(new Anchor(new BlockPos(-1, -3, -15), new BlockPos(2, -1, -15), Direction.NORTH),
                         new Anchor(new BlockPos(15, -3, -3), new BlockPos(15, -1, 0), Direction.EAST),
                         new Anchor(new BlockPos(-15, -3, -3), new BlockPos(-15, -1, 0), Direction.WEST)), true, false,
-                Hull.DEFAULT, RegenTuning.DEFAULT, InteriorVersion.DEFAULTS);
+                Hull.DEFAULT, RegenTuning.DEFAULT, InteriorVersion.DEFAULTS,
+                ResourceLocation.fromNamespaceAndPath("tardis_rb", "standard"));
         static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(64, 1 << 16).optionalFieldOf("plot_spacing", DEFAULT.plotSpacing)
                         .forGetter(Interior::plotSpacing),
@@ -292,7 +293,11 @@ public record Tuning(CrashSite crashSite, Hop hop, Winder winder, Interior inter
                         .forGetter(Interior::regenerator),
                 // the console room versions the Regenerator rebuilds into (Kayla 2026-12-10: original, broken, create)
                 InteriorVersion.CODEC.listOf().optionalFieldOf("versions", DEFAULT.versions)
-                        .forGetter(Interior::versions))
+                        .forGetter(Interior::versions),
+                // the room theme templates and the hull are built in: its block slots are what other themes swap
+                // (Kayla 2026-12-17, tardis/theme, interior/Themes)
+                ResourceLocation.CODEC.optionalFieldOf("base_theme", DEFAULT.baseTheme)
+                        .forGetter(Interior::baseTheme))
                 .apply(i, Interior::new));
 
         /**

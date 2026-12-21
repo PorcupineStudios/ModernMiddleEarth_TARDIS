@@ -14,9 +14,15 @@ public final class ApiConfigScreen {
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
         com.porcupinestudios.ringbearer.api.client.variant.VariantClient.register(modBus);
         MapKey.register(modBus);
+        // the ink map: chunk tiles, styles, waypoints, the map of places no mod has a map of (client/map)
+        com.porcupinestudios.ringbearer.api.client.map.MapClient.register(modBus, container);
         // the simulated weather where the player stands (weather/Weathers, client/ClientWeather)
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.handler = ClientWeather::receive;
         com.porcupinestudios.ringbearer.api.weather.Weathers.clientWind = ClientWeather::wind;
+        // a gale pushes exposed players in every simulated world (client/WindPush)
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, WeatherClientConfig.SPEC,
+                "ringbearer_api-weather-client.toml");
+        WindPush.register(modBus);
         com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.init();
         // the world's depth, kept for drawing over a shader pack's frame only where the sky shows (client/SkyMask)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,

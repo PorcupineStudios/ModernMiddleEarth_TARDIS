@@ -1,0 +1,10 @@
+{
+  "_comment": "Rooms and corridors of the dead TARDIS (the Broken version): the standard hull, its stonework cracked and its wood left raw. A placeholder until the wreck gets its own room art.",
+  "name": "Wreck",
+  "parent": "tardis_rb:standard",
+  "blocks": {
+    "stone_wall": "minecraft:cracked_stone_bricks",
+    "stone_floor": "minecraft:andesite",
+    "wood_beam": "minecraft:dark_oak_log"
+  }
+}

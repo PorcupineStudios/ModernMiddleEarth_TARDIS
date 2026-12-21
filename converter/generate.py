@@ -1698,6 +1698,8 @@ class Gen:
         print(json.dumps({"create_extra": create_extra.run(OUT)}))
         import create_crafters
         print(json.dumps({"create_crafters": create_crafters.run(OUT)}))
+        import rank_achievements  # LOTR made these at run time from the faction ranks: not in the dump
+        print(json.dumps({"rank_achievements": rank_achievements.run(OUT)}))
 
 
 if __name__ == "__main__":

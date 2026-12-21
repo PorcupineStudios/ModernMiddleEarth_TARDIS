@@ -42,6 +42,8 @@ public final class RigSkeleton {
     public final float leftRightX;
     /** Hide pose: each bone's extra turn when fully hidden (null = none), and how far it sinks (rig blocks). */
     public final Quaternionf[] hidePose;
+    /** Per bone, how it is carried on top of its rest rotation ({@code RigDef.Bone.carry}); null where it isn't. */
+    public final Quaternionf[] carryPose;
     public final float hideDrop;
     /**
      * Seat pose (null = none): each bone's extra turn seated and half way up (the lean), how far the body sinks
@@ -67,13 +69,29 @@ public final class RigSkeleton {
     public final float reach;
 
     /** A compiled leg; rest points in rig space. {@code home} is where the foot plants at rest (on the ground). */
+    /** How many leg groups take turns, and the share of the gait cycle each foot stands ({@code RigDef.Motion}). */
+    public final int groupCount;
+    public final float duty;
+    /** The farthest rest foot from the middle across the ground, blocks at scale 1 (how fast feet swing in a turn). */
+    public final float legReach;
+    /** How far ahead of the middle its farthest bone pivot reaches at rest (rig blocks): where its head ends. */
+    public final float front;
+    /** How high its highest bone pivot stands at rest (rig blocks): the head's height, for the headroom it needs. */
+    public final float top;
+
     public record Leg(int upper, int lower, Vector3f hip, Vector3f knee, Vector3f foot, Vector3f footLocal, float l1,
             float l2, Vector3f pole, Quaternionf upperRest, Quaternionf lowerRest, int group, Vector3f home,
-            boolean brace) {}
+            boolean brace, float phase) {}
 
     public record Sway(int bone, int axis, float amount, float speed, float phase, float walk) {}
 
-    public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce) {}
+    /**
+     * {@code follow}: 0 to 1, how much the chain lies along the path its root took (follow the leader) rather than
+     * lagging behind turns; {@code clear}: how far (blocks at scale 1, 0 = never) the chain bends to keep its joints
+     * and tip off the ground and out of walls; {@code points}: its joints then its tip in rig space at rest.
+     */
+    public record Chain(int[] bones, float drag, float stiffness, float droop, float wobble, float bounce, float clear,
+            float follow, float hug, float conform, float anticipate, Vector3f[] points) {}
 
     /**
      * A compiled action: key times, each key's turn per bone (null = none), its body offset (rig blocks), cues with
@@ -114,6 +132,7 @@ public final class RigSkeleton {
         look = def.look().map(this::bone).orElse(-1);
 
         List<Leg> legList = new ArrayList<>();
+        List<Float> phaseList = new ArrayList<>();
         float reachMax = 0;
         for (RigDef.Leg l : def.legs()) {
             int u = bone(l.upper());
@@ -142,9 +161,43 @@ public final class RigSkeleton {
             Vector3f home = new Vector3f(hip.x + (foot.x - hip.x) * l.spread(), 0,
                     hip.z + (foot.z - hip.z) * l.spread());
             legList.add(new Leg(u, lo, hip, knee, foot, footLocal, hip.distance(knee), knee.distance(foot), pole, ur,
-                    lr, l.group(), home, l.brace()));
+                    lr, l.group(), home, l.brace(), 0));
+            phaseList.add(l.phase().orElse(Float.NaN));
             reachMax = Math.max(reachMax, Math.max(foot.length(), home.length()));
         }
+        // the gait cycle: each leg lifts at its phase; unset, its group's turn, groups evenly spaced in number order
+        java.util.TreeSet<Integer> groups = new java.util.TreeSet<>();
+        for (Leg l : legList) {
+            groups.add(l.group());
+        }
+        List<Integer> groupOrder = new ArrayList<>(groups);
+        for (int i = 0; i < legList.size(); i++) {
+            Leg l = legList.get(i);
+            float ph = phaseList.get(i);
+            if (Float.isNaN(ph)) {
+                ph = groupOrder.indexOf(l.group()) / (float) Math.max(1, groupOrder.size());
+            }
+            ph -= (float) Math.floor(ph);
+            legList.set(i, new Leg(l.upper(), l.lower(), l.hip(), l.knee(), l.foot(), l.footLocal(), l.l1(), l.l2(),
+                    l.pole(), l.upperRest(), l.lowerRest(), l.group(), l.home(), l.brace(), ph));
+        }
+        groupCount = Math.max(1, groupOrder.size());
+        float far = 0;
+        for (Leg l : legList) {
+            far = Math.max(far, (float) Math.hypot(l.home().x, l.home().z));
+        }
+        legReach = far;
+        float ahead = 0;
+        float high = 0;
+        for (int i = 0; i < count; i++) {
+            ahead = Math.max(ahead, pivot[i].z);
+            high = Math.max(high, pivot[i].y);
+        }
+        front = ahead;
+        top = high;
+        RigDef.Gait gait = def.gait();
+        duty = gait.motion().duty() > 0 ? Math.min(0.95f, gait.motion().duty())
+                : 1 - Math.min(0.5f, 1 / (groupCount * Math.max(0.1f, gait.overlap())));
         legs = legList.toArray(new Leg[0]);
 
         List<Sway> swayList = new ArrayList<>();
@@ -161,12 +214,27 @@ public final class RigSkeleton {
         }
         sways = swayList.toArray(new Sway[0]);
 
+        // a chain's tip is found among what hangs off its last bone, but not legs or other chains (a head's front legs
+        // or antennae): those move on their own, and a foot below the head made the neck test the ground at its feet
+        notTip = new boolean[count];
+        for (Leg l : legs) {
+            notTip[l.upper()] = true;
+            notTip[l.lower()] = true;
+        }
+        for (RigDef.Chain c : def.chains()) {
+            for (String n : c.bones()) {
+                int b = bone(n);
+                if (b >= 0) {
+                    notTip[b] = true;
+                }
+            }
+        }
         List<Chain> chainList = new ArrayList<>();
         for (RigDef.Chain c : def.chains()) {
             int[] ids = c.bones().stream().mapToInt(this::bone).filter(b -> b >= 0).toArray();
             if (ids.length > 0) {
                 chainList.add(new Chain(ids, c.drag(), c.stiffness(), (float) Math.toRadians(c.droop()), c.wobble(),
-                        (float) Math.toRadians(c.bounce())));
+                        (float) Math.toRadians(c.bounce()), c.clear(), c.follow(), c.hug(), c.conform(), c.anticipate(), chainPoints(ids, c.follow() > 0)));
             }
         }
         chains = chainList.toArray(new Chain[0]);
@@ -211,6 +279,13 @@ public final class RigSkeleton {
             reachMax = Math.max(reachMax, restWorld[i].getTranslation(new Vector3f()).length() + 1);
         }
         reach = reachMax;
+        carryPose = new Quaternionf[count];
+        for (int i = 0; i < count; i++) {
+            List<Float> cr = bones[i].carry();
+            if (cr.get(0) != 0 || cr.get(1) != 0 || cr.get(2) != 0) {
+                carryPose[i] = rotation(cr);
+            }
+        }
         hidePose = new Quaternionf[count];
         float drop = 0;
         if (def.hide().isPresent()) {
@@ -308,6 +383,63 @@ public final class RigSkeleton {
     }
 
     /** Model pixels (absolute) to rig space. */
+    /**
+     * A chain's joints, then its tip: the bone pivot below its last bone farthest from it, or for a following chain
+     * farthest along its last segment (from the last bone's parent for a one-bone chain) and moved onto the segment's
+     * line side to side (a tail fan's corner off to one side made it bend its tip); with none, one more segment on.
+     */
+    private boolean[] notTip;
+
+    private Vector3f[] chainPoints(int[] ids, boolean onLine) {
+        Vector3f[] pts = new Vector3f[ids.length + 1];
+        for (int i = 0; i < ids.length; i++) {
+            pts[i] = new Vector3f(pivot[ids[i]]);
+        }
+        int last = ids[ids.length - 1];
+        Vector3f from = ids.length > 1 ? pts[ids.length - 2] : parent[last] >= 0 ? pivot[parent[last]] : new Vector3f();
+        Vector3f dir = new Vector3f(pivot[last]).sub(from);
+        float len = dir.length();
+        if (len < 1e-4f) {
+            dir.set(0, 0, 1);
+            len = 1;
+        } else {
+            dir.div(len);
+        }
+        float far = 0;
+        Vector3f tip = null;
+        for (int b = 0; b < count; b++) {
+            boolean own = true; // not on a leg or another chain on the way up to the last bone
+            for (int p = b; p >= 0 && p != last; p = parent[p]) {
+                own &= !notTip[p];
+            }
+            if (!own) {
+                continue;
+            }
+            for (int p = parent[b]; p >= 0; p = parent[p]) {
+                if (p == last) {
+                    // a following chain's tip is the pivot farthest along it, any other's the farthest away (a
+                    // head's lowest-hanging jaw, which keeps the whole head clear)
+                    float along = onLine ? new Vector3f(pivot[b]).sub(pivot[last]).dot(dir)
+                            : pivot[b].distance(pivot[last]);
+                    if (along > far) {
+                        far = along;
+                        tip = new Vector3f(pivot[b]);
+                    }
+                    break;
+                }
+            }
+        }
+        if (tip == null || far < 0.3f * len) {
+            pts[ids.length] = new Vector3f(dir).mul(len).add(pivot[last]);
+        } else {
+            if (onLine) {
+                tip.x = pivot[last].x + dir.x * far;
+            }
+            pts[ids.length] = tip;
+        }
+        return pts;
+    }
+
     public static Vector3f point(List<Float> p) {
         return new Vector3f(p.get(0) / 16f, (24f - p.get(1)) / 16f, -p.get(2) / 16f);
     }

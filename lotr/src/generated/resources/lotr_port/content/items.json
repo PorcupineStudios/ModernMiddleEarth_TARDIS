@@ -6640,7 +6640,8 @@
       "texture": "leather_hat",
       "dyeable": true
     },
-    "dyeable": true
+    "dyeable": true,
+    "dye_default": 6834742
   },
   {
     "id": "leek",
@@ -9643,7 +9644,8 @@
     "level": 2,
     "speed": 6.0,
     "slots": 9,
-    "dyeable": true
+    "dyeable": true,
+    "dye_default": 10841676
   },
   {
     "id": "medium_pouch",
@@ -9652,7 +9654,8 @@
     "level": 2,
     "speed": 6.0,
     "slots": 18,
-    "dyeable": true
+    "dyeable": true,
+    "dye_default": 10841676
   },
   {
     "id": "large_pouch",
@@ -9661,7 +9664,8 @@
     "level": 2,
     "speed": 6.0,
     "slots": 27,
-    "dyeable": true
+    "dyeable": true,
+    "dye_default": 10841676
   },
   {
     "id": "edhelvir",

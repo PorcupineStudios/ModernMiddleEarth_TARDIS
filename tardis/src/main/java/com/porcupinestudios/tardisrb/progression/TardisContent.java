@@ -51,9 +51,10 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
     public static final String WORMHOLE = "wormhole";
     public static final String STATION = "station";
     public static final String ENERGY = "energy";
+    public static final String THEME = "theme";
     public static final List<String> FOLDERS =
             List.of(SUBSYSTEM, STAGE, MILESTONE, REPAIR, RESEARCH, FEATURE, COST, TUNING, LOOK, ROOM,
-            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE, STATION, ENERGY);
+            DESTINATION, CONTROL, SKY, SYSTEM, WORMHOLE, STATION, ENERGY, THEME);
     /** The look file for the police box. */
     public static final ResourceLocation EXTERIOR_LOOK = ResourceLocation.fromNamespaceAndPath("tardis_rb", "exterior");
     /** The tuning file that counts; others in the folder are ignored. */
@@ -72,10 +73,10 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             Map<ResourceLocation, Control> controls, Map<ResourceLocation, SkyLink> skies,
             Map<ResourceLocation, SystemFile> systems, Map<ResourceLocation, WormholeExit> wormholes,
             Map<ResourceLocation, Station> stations, Map<ResourceLocation, Energy> energies,
-            List<String> problems, int generation) {
+            Map<ResourceLocation, RoomTheme> themes, List<String> problems, int generation) {
         static final Snapshot EMPTY = new Snapshot(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
                 Map.of(), Tuning.DEFAULT, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-                Map.of(), List.of(), 0);
+                Map.of(), Map.of(), List.of(), 0);
 
         public Look exteriorLook() {
             return looks.getOrDefault(EXTERIOR_LOOK, Look.NONE);
@@ -274,6 +275,8 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
             }
             return bad != null;
         });
+        Map<ResourceLocation, RoomTheme> themes = parse(files, THEME, RoomTheme.CODEC, problems);
+        themeProblems(themes, tuning.interior().baseTheme(), problems);
         rooms.entrySet().removeIf(e -> {
             String bad = missingCost(e.getValue().cost(), costs, energies);
             if (bad != null) {
@@ -285,8 +288,38 @@ public final class TardisContent extends SimplePreparableReloadListener<Map<Stri
         return new Snapshot(Map.copyOf(subsystems), Map.copyOf(stages), Map.copyOf(milestones), Map.copyOf(repairs),
                 Map.copyOf(research), Map.copyOf(features), Map.copyOf(costs), tuning, Map.copyOf(looks), Map.copyOf(rooms),
                 Map.copyOf(destinations), Map.copyOf(controls), Map.copyOf(skies), Map.copyOf(systems), Map.copyOf(wormholes),
-                Map.copyOf(stations), Map.copyOf(energies), List.copyOf(problems),
+                Map.copyOf(stations), Map.copyOf(energies), Map.copyOf(themes), List.copyOf(problems),
                 generation);
+    }
+
+    /**
+     * Room themes (interior/Themes): the base theme must exist and give each block one slot only (a block in two
+     * slots couldn't be told apart when swapping); a theme's slots must be the base theme's, its parent must exist.
+     * Block ids are checked when the theme is first used (blocks may not be registered yet).
+     */
+    private static void themeProblems(Map<ResourceLocation, RoomTheme> themes, ResourceLocation base,
+            List<String> problems) {
+        if (themes.isEmpty()) {
+            return;
+        }
+        RoomTheme b = themes.get(base);
+        if (b == null) {
+            problems.add("theme: the base theme " + base + " (tuning interior.base_theme) is missing");
+            return;
+        }
+        Map<String, String> seen = new HashMap<>();
+        b.blocks().forEach((slot, block) -> {
+            String other = seen.put(block, slot);
+            if (other != null) {
+                problems.add("theme " + base + ": " + block + " fills two slots (" + other + ", " + slot + ")");
+            }
+        });
+        themes.forEach((id, t) -> {
+            t.parent().filter(p -> !themes.containsKey(p))
+                    .ifPresent(p -> problems.add("theme " + id + ": unknown parent " + p));
+            t.blocks().keySet().stream().filter(slot -> !b.blocks().containsKey(slot))
+                    .forEach(slot -> problems.add("theme " + id + ": " + slot + " is not a slot of " + base));
+        });
     }
 
     /** What is wrong with a station: a tier naming an unknown socket or control, or a control of another kind. */

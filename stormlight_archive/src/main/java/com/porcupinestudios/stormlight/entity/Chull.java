@@ -61,6 +61,8 @@ public class Chull extends Animal implements com.porcupinestudios.ringbearer.api
         super(type, level);
         rig = new com.porcupinestudios.ringbearer.api.rig.RigDriver(this);
         setId(ENTITY_COUNTER.getAndAdd(com.porcupinestudios.ringbearer.api.rig.RigDriver.MAX_PARTS + 1) + 1);
+        // big chulls steer along their paths (pure pursuit at their profile's turn rate); small ones as vanilla
+        moveControl = new com.porcupinestudios.ringbearer.api.navigation.SteeringMoveControl(this);
     }
 
     // ---- the rig, for chulls over two blocks tall

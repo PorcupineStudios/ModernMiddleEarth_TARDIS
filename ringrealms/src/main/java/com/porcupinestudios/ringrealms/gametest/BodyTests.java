@@ -97,6 +97,23 @@ public final class BodyTests {
         return out.toString();
     }
 
+    /**
+     * Puts every body of the colony that stands outside the test's plot at {@code at} (relative). A body is made where
+     * its colonist would be, which can be up to 4 blocks round the Hall at (1, 1, 1): outside the plot, behind the
+     * barrier round it, where it can never get in.
+     */
+    static void inside(GameTestHelper h, Colony c, BlockPos at) {
+        ServerLevel level = h.getLevel();
+        var plot = h.getBounds();
+        BlockPos to = h.absolutePos(at);
+        for (ColonistEntity b : level.getEntitiesOfClass(ColonistEntity.class, plot.inflate(16),
+                b -> c.id().equals(b.colonyId()))) {
+            if (!plot.contains(b.position())) {
+                b.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+            }
+        }
+    }
+
     static ColonistEntity body(ServerLevel level, Colony c, BlockPos near) {
         List<ColonistEntity> bodies = level.getEntitiesOfClass(ColonistEntity.class, new AABB(near).inflate(40),
                 b -> c.id().equals(b.colonyId()));
@@ -280,7 +297,11 @@ public final class BodyTests {
             var st = Routes.stats(c);
             until(st.learned >= 1, "no trunk yet");
             if (!walled[0]) {
-                until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5, "first walk");
+                // there and stopped: built while the body still walks, the wall can make it search a path of its own
+                // (no trunk left to drop), and put back at the start it then follows that, never the trunk (failed
+                // so about one run in forty, 2026-12)
+                until(b.distanceToSqr(stove.getX(), stove.getY(), stove.getZ()) < 5 * 5 && b.getNavigation().isDone(),
+                        "first walk");
                 // a glass wall across the whole field between the Hall and the kitchen, then back to the Hall
                 for (int x = 0; x < 40; x++) {
                     for (int y = 1; y <= 3; y++) {

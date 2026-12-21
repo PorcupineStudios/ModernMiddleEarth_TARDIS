@@ -76,11 +76,22 @@ public final class TardisCommand {
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> create(ctx, StringArgumentType.getString(ctx, "name")))))
                 .then(Commands.literal("info").executes(TardisCommand::info))
-                .then(Commands.literal("enter").executes(ctx -> Interiors.enter(ctx.getSource().getPlayerOrException(),
-                        mine(ctx)) ? 1 : 0))
-                // a fresh plot with the console room and rooms built on the current layout (old interiors)
+                .then(Commands.literal("enter").executes(ctx -> {
+                    if (Interiors.enter(ctx.getSource().getPlayerOrException(), mine(ctx))) {
+                        return 1;
+                    }
+                    ctx.getSource().sendFailure(Component.translatableWithFallback("tardis_rb.command.no_interior",
+                            "Its interior isn't ready yet"));
+                    return 0;
+                }))
+                // a fresh plot with the console room and rooms built on the current layout (old interiors); in another
+                // mod's interior (The Cyberman Mod's) our rooms are rebuilt in place by the Regenerator instead
                 .then(Commands.literal("rebuild_interior").executes(ctx -> {
-                    boolean ok = Interiors.rebuild(ctx.getSource().getServer(), mine(ctx));
+                    TardisRecord t = mine(ctx);
+                    if (Interiors.foreign(ctx.getSource().getServer(), t)) {
+                        return rebuildInPlace(ctx, t);
+                    }
+                    boolean ok = Interiors.rebuild(ctx.getSource().getServer(), t);
                     if (ok) {
                         ctx.getSource().sendSuccess(() -> Component.literal("Interior rebuilt"), true);
                     } else {
@@ -128,7 +139,7 @@ public final class TardisCommand {
                         .suggests((ctx, builder) -> {
                             var server = ctx.getSource().getServer();
                             var t = ctx.getSource().getPlayer() == null ? Optional.<TardisRecord>empty()
-                                    : TardisManager.get(server).of(ctx.getSource().getPlayer().getUUID());
+                                    : TardisManager.forPlayer(server, ctx.getSource().getPlayer().getUUID());
                             return SharedSuggestionProvider.suggestResource(t.flatMap(r -> Chameleon.circuit(server, r)
                                     .map(c -> c.disguises(server, r, Optional.empty()).stream()
                                             .map(Chameleon.Disguise::id).toList())).orElse(List.of()), builder);
@@ -341,9 +352,15 @@ public final class TardisCommand {
         return now;
     }
 
+    /**
+     * The TARDIS a command acts on: the one whose interior the player stands in (any TARDIS: commands are for
+     * operators), else the one they own or crew, The Cyberman Mod's boxes included before anyone has stepped inside.
+     */
     private static TardisRecord mine(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        return TardisManager.get(ctx.getSource().getServer()).of(player.getUUID()).orElseThrow(NO_TARDIS::create);
+        Optional<TardisRecord> inside = Interiors.at(player.serverLevel(), player.blockPosition());
+        return inside.or(() -> TardisManager.forPlayer(ctx.getSource().getServer(), player.getUUID()))
+                .orElseThrow(NO_TARDIS::create);
     }
 
     private static int create(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
@@ -380,6 +397,27 @@ public final class TardisCommand {
             src.sendSuccess(() -> Component.literal("  milestones: " + t.milestones()), false);
         }
         return 1;
+    }
+
+    /** {@code rebuild_interior} for a TARDIS in another mod's interior: the Regenerator, forced, to its own version. */
+    private static int rebuildInPlace(CommandContext<CommandSourceStack> ctx, TardisRecord t) {
+        var server = ctx.getSource().getServer();
+        Optional<Interiors.Home> home = Interiors.home(server, t);
+        var version = Interiors.version(t);
+        if (home.isEmpty() || version.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatableWithFallback("tardis_rb.command.not_our_interior",
+                    "This TARDIS has one of The Cyberman Mod's own interiors (or isn't grown yet); our rooms can't be"
+                            + " rebuilt in it"));
+            return 0;
+        }
+        CommandSourceStack src = ctx.getSource();
+        Optional<Component> problem = com.porcupinestudios.tardisrb.interior.Regenerator.start(home.get().level(),
+                home.get().origin(), t, com.porcupinestudios.tardisrb.interior.Regenerator.Mode.FORCE, version.get(),
+                report -> src.sendSuccess(() -> Component.literal(report.applied()
+                        ? "Interior rebuilt in place (" + report.changes() + " blocks)"
+                        : "The interior wasn't rebuilt"), true));
+        problem.ifPresent(src::sendFailure);
+        return problem.isPresent() ? 0 : 1;
     }
 
     private static int regenerate(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,

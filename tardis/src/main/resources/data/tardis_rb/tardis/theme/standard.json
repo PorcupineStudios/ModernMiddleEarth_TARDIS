@@ -1,0 +1,21 @@
+{
+  "_comment": "The base room theme (tuning interior.base_theme): room templates and the hull are built in these blocks, and each slot is what other themes swap 1 for 1 (interior/Themes, docs/themes.md). A block may fill one slot only.",
+  "name": "Standard",
+  "blocks": {
+    "wall": "tardis_rb:wall_panel",
+    "floor": "tardis_rb:floor_plate",
+    "floor_stairs": "tardis_rb:floor_plate_stairs",
+    "frame": "tardis_rb:frame",
+    "frame_slab": "tardis_rb:frame_slab",
+    "frame_stairs": "tardis_rb:frame_stairs",
+    "light": "tardis_rb:light_strip",
+    "grating": "tardis_rb:duct_grating",
+    "grille": "tardis_rb:grille_plate",
+    "bars": "minecraft:iron_bars",
+    "lamp": "minecraft:sea_lantern",
+    "wood_floor": "minecraft:dark_oak_planks",
+    "wood_beam": "minecraft:stripped_dark_oak_log",
+    "stone_floor": "minecraft:polished_andesite",
+    "stone_wall": "minecraft:stone_bricks"
+  }
+}

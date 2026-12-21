@@ -1966,5 +1966,1237 @@
   "leaveUtumno": {
     "id": "lotr_port:utumno/leave_utumno",
     "biome": false
+  },
+  "alignment_ANGMAR_10": {
+    "id": "lotr_port:angmar/alignment_angmar_10",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_ANGMAR_50": {
+    "id": "lotr_port:angmar/alignment_angmar_50",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_ANGMAR_100": {
+    "id": "lotr_port:angmar/alignment_angmar_100",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_ANGMAR_200": {
+    "id": "lotr_port:angmar/alignment_angmar_200",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_ANGMAR_500": {
+    "id": "lotr_port:angmar/alignment_angmar_500",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_ANGMAR_1000": {
+    "id": "lotr_port:angmar/alignment_angmar_1000",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_ANGMAR_2000": {
+    "id": "lotr_port:angmar/alignment_angmar_2000",
+    "biome": false,
+    "faction": "lotr_port:angmar",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_BLUE_MOUNTAINS_10": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_10",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_BLUE_MOUNTAINS_50": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_50",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_BLUE_MOUNTAINS_100": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_100",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_BLUE_MOUNTAINS_200": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_200",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_BLUE_MOUNTAINS_500": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_500",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_BLUE_MOUNTAINS_1000": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_1000",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_BLUE_MOUNTAINS_1500": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_1500",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_BLUE_MOUNTAINS_3000": {
+    "id": "lotr_port:blue_mountains/alignment_blue_mountains_3000",
+    "biome": false,
+    "faction": "lotr_port:blue_mountains",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_BREE_10": {
+    "id": "lotr_port:bree_land/alignment_bree_10",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_BREE_50": {
+    "id": "lotr_port:bree_land/alignment_bree_50",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_BREE_100": {
+    "id": "lotr_port:bree_land/alignment_bree_100",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_BREE_200": {
+    "id": "lotr_port:bree_land/alignment_bree_200",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_BREE_500": {
+    "id": "lotr_port:bree_land/alignment_bree_500",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_BREE_1000": {
+    "id": "lotr_port:bree_land/alignment_bree_1000",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_BREE_2000": {
+    "id": "lotr_port:bree_land/alignment_bree_2000",
+    "biome": false,
+    "faction": "lotr_port:bree",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_DALE_10": {
+    "id": "lotr_port:dale/alignment_dale_10",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_DALE_50": {
+    "id": "lotr_port:dale/alignment_dale_50",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_DALE_100": {
+    "id": "lotr_port:dale/alignment_dale_100",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_DALE_200": {
+    "id": "lotr_port:dale/alignment_dale_200",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_DALE_500": {
+    "id": "lotr_port:dale/alignment_dale_500",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_DALE_1000": {
+    "id": "lotr_port:dale/alignment_dale_1000",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_DALE_2000": {
+    "id": "lotr_port:dale/alignment_dale_2000",
+    "biome": false,
+    "faction": "lotr_port:dale",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_DOL_GULDUR_10": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_10",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_DOL_GULDUR_50": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_50",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_DOL_GULDUR_100": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_100",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_DOL_GULDUR_200": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_200",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_DOL_GULDUR_500": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_500",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_DOL_GULDUR_1000": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_1000",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_DOL_GULDUR_2000": {
+    "id": "lotr_port:mirkwood/alignment_dol_guldur_2000",
+    "biome": false,
+    "faction": "lotr_port:dol_guldur",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_DORWINION_10": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_10",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_DORWINION_50": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_50",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_DORWINION_100": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_100",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_DORWINION_200": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_200",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_DORWINION_500": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_500",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_DORWINION_1000": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_1000",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_DORWINION_1500": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_1500",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_DORWINION_3000": {
+    "id": "lotr_port:dorwinion/alignment_dorwinion_3000",
+    "biome": false,
+    "faction": "lotr_port:dorwinion",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_DUNLAND_10": {
+    "id": "lotr_port:dunland/alignment_dunland_10",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_DUNLAND_50": {
+    "id": "lotr_port:dunland/alignment_dunland_50",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_DUNLAND_100": {
+    "id": "lotr_port:dunland/alignment_dunland_100",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_DUNLAND_200": {
+    "id": "lotr_port:dunland/alignment_dunland_200",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_DUNLAND_500": {
+    "id": "lotr_port:dunland/alignment_dunland_500",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_DUNLAND_1000": {
+    "id": "lotr_port:dunland/alignment_dunland_1000",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_DUNLAND_2000": {
+    "id": "lotr_port:dunland/alignment_dunland_2000",
+    "biome": false,
+    "faction": "lotr_port:dunland",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_DURINS_FOLK_10": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_10",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_DURINS_FOLK_50": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_50",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_DURINS_FOLK_100": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_100",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_DURINS_FOLK_200": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_200",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_DURINS_FOLK_500": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_500",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_DURINS_FOLK_1000": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_1000",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_DURINS_FOLK_1500": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_1500",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_DURINS_FOLK_3000": {
+    "id": "lotr_port:iron_hills/alignment_durins_folk_3000",
+    "biome": false,
+    "faction": "lotr_port:durins_folk",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_FANGORN_10": {
+    "id": "lotr_port:fangorn/alignment_fangorn_10",
+    "biome": false,
+    "faction": "lotr_port:fangorn",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_FANGORN_50": {
+    "id": "lotr_port:fangorn/alignment_fangorn_50",
+    "biome": false,
+    "faction": "lotr_port:fangorn",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_FANGORN_100": {
+    "id": "lotr_port:fangorn/alignment_fangorn_100",
+    "biome": false,
+    "faction": "lotr_port:fangorn",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_FANGORN_250": {
+    "id": "lotr_port:fangorn/alignment_fangorn_250",
+    "biome": false,
+    "faction": "lotr_port:fangorn",
+    "alignment": 250.0,
+    "pledge": true
+  },
+  "alignment_FANGORN_500": {
+    "id": "lotr_port:fangorn/alignment_fangorn_500",
+    "biome": false,
+    "faction": "lotr_port:fangorn",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_GONDOR_10": {
+    "id": "lotr_port:gondor/alignment_gondor_10",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_GONDOR_50": {
+    "id": "lotr_port:gondor/alignment_gondor_50",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_GONDOR_100": {
+    "id": "lotr_port:gondor/alignment_gondor_100",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_GONDOR_200": {
+    "id": "lotr_port:gondor/alignment_gondor_200",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_GONDOR_500": {
+    "id": "lotr_port:gondor/alignment_gondor_500",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_GONDOR_1000": {
+    "id": "lotr_port:gondor/alignment_gondor_1000",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_GONDOR_1500": {
+    "id": "lotr_port:gondor/alignment_gondor_1500",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_GONDOR_3000": {
+    "id": "lotr_port:gondor/alignment_gondor_3000",
+    "biome": false,
+    "faction": "lotr_port:gondor",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_GUNDABAD_10": {
+    "id": "lotr_port:eriador/alignment_gundabad_10",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_GUNDABAD_50": {
+    "id": "lotr_port:eriador/alignment_gundabad_50",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_GUNDABAD_100": {
+    "id": "lotr_port:eriador/alignment_gundabad_100",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_GUNDABAD_200": {
+    "id": "lotr_port:eriador/alignment_gundabad_200",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_GUNDABAD_500": {
+    "id": "lotr_port:eriador/alignment_gundabad_500",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_GUNDABAD_1000": {
+    "id": "lotr_port:eriador/alignment_gundabad_1000",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_GUNDABAD_2000": {
+    "id": "lotr_port:eriador/alignment_gundabad_2000",
+    "biome": false,
+    "faction": "lotr_port:gundabad",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_HALF_TROLL_10": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_10",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_HALF_TROLL_50": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_50",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_HALF_TROLL_100": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_100",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_HALF_TROLL_200": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_200",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_HALF_TROLL_500": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_500",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_HALF_TROLL_1000": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_1000",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_HALF_TROLL_2000": {
+    "id": "lotr_port:perdorogwaith/alignment_half_troll_2000",
+    "biome": false,
+    "faction": "lotr_port:half_troll",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_HIGH_ELF_10": {
+    "id": "lotr_port:lindon/alignment_high_elf_10",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_HIGH_ELF_50": {
+    "id": "lotr_port:lindon/alignment_high_elf_50",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_HIGH_ELF_100": {
+    "id": "lotr_port:lindon/alignment_high_elf_100",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_HIGH_ELF_200": {
+    "id": "lotr_port:lindon/alignment_high_elf_200",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_HIGH_ELF_500": {
+    "id": "lotr_port:lindon/alignment_high_elf_500",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_HIGH_ELF_1000": {
+    "id": "lotr_port:lindon/alignment_high_elf_1000",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_HIGH_ELF_2000": {
+    "id": "lotr_port:lindon/alignment_high_elf_2000",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_HIGH_ELF_3000": {
+    "id": "lotr_port:lindon/alignment_high_elf_3000",
+    "biome": false,
+    "faction": "lotr_port:high_elf",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_HOBBIT_10": {
+    "id": "lotr_port:shire/alignment_hobbit_10",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_HOBBIT_100": {
+    "id": "lotr_port:shire/alignment_hobbit_100",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_HOBBIT_250": {
+    "id": "lotr_port:shire/alignment_hobbit_250",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 250.0,
+    "pledge": true
+  },
+  "alignment_HOBBIT_500": {
+    "id": "lotr_port:shire/alignment_hobbit_500",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_HOBBIT_1000": {
+    "id": "lotr_port:shire/alignment_hobbit_1000",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_HOBBIT_2000": {
+    "id": "lotr_port:shire/alignment_hobbit_2000",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_HOBBIT_3000": {
+    "id": "lotr_port:shire/alignment_hobbit_3000",
+    "biome": false,
+    "faction": "lotr_port:hobbit",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_ISENGARD_10": {
+    "id": "lotr_port:rohan/alignment_isengard_10",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_ISENGARD_50": {
+    "id": "lotr_port:rohan/alignment_isengard_50",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_ISENGARD_100": {
+    "id": "lotr_port:rohan/alignment_isengard_100",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_ISENGARD_200": {
+    "id": "lotr_port:rohan/alignment_isengard_200",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_ISENGARD_500": {
+    "id": "lotr_port:rohan/alignment_isengard_500",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_ISENGARD_1000": {
+    "id": "lotr_port:rohan/alignment_isengard_1000",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_ISENGARD_1500": {
+    "id": "lotr_port:rohan/alignment_isengard_1500",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_ISENGARD_3000": {
+    "id": "lotr_port:rohan/alignment_isengard_3000",
+    "biome": false,
+    "faction": "lotr_port:isengard",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_LOTHLORIEN_10": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_10",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_LOTHLORIEN_50": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_50",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_LOTHLORIEN_100": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_100",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_LOTHLORIEN_200": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_200",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_LOTHLORIEN_500": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_500",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_LOTHLORIEN_1000": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_1000",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_LOTHLORIEN_2000": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_2000",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_LOTHLORIEN_3000": {
+    "id": "lotr_port:lothlorien/alignment_lothlorien_3000",
+    "biome": false,
+    "faction": "lotr_port:lothlorien",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_MORDOR_10": {
+    "id": "lotr_port:mordor/alignment_mordor_10",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_MORDOR_50": {
+    "id": "lotr_port:mordor/alignment_mordor_50",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_MORDOR_100": {
+    "id": "lotr_port:mordor/alignment_mordor_100",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_MORDOR_200": {
+    "id": "lotr_port:mordor/alignment_mordor_200",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_MORDOR_500": {
+    "id": "lotr_port:mordor/alignment_mordor_500",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_MORDOR_1000": {
+    "id": "lotr_port:mordor/alignment_mordor_1000",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_MORDOR_1500": {
+    "id": "lotr_port:mordor/alignment_mordor_1500",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_MORDOR_3000": {
+    "id": "lotr_port:mordor/alignment_mordor_3000",
+    "biome": false,
+    "faction": "lotr_port:mordor",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_MORWAITH_10": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_10",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_MORWAITH_50": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_50",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_MORWAITH_100": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_100",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_MORWAITH_250": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_250",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 250.0,
+    "pledge": true
+  },
+  "alignment_MORWAITH_500": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_500",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_MORWAITH_1000": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_1000",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_MORWAITH_3000": {
+    "id": "lotr_port:far_harad_savannah/alignment_morwaith_3000",
+    "biome": false,
+    "faction": "lotr_port:morwaith",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_NEAR_HARAD_10": {
+    "id": "lotr_port:near_harad/alignment_near_harad_10",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_NEAR_HARAD_50": {
+    "id": "lotr_port:near_harad/alignment_near_harad_50",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_NEAR_HARAD_100": {
+    "id": "lotr_port:near_harad/alignment_near_harad_100",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_NEAR_HARAD_200": {
+    "id": "lotr_port:near_harad/alignment_near_harad_200",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_NEAR_HARAD_500": {
+    "id": "lotr_port:near_harad/alignment_near_harad_500",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_NEAR_HARAD_1000": {
+    "id": "lotr_port:near_harad/alignment_near_harad_1000",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_NEAR_HARAD_1500": {
+    "id": "lotr_port:near_harad/alignment_near_harad_1500",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_NEAR_HARAD_3000": {
+    "id": "lotr_port:near_harad/alignment_near_harad_3000",
+    "biome": false,
+    "faction": "lotr_port:near_harad",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_RANGER_NORTH_10": {
+    "id": "lotr_port:eriador/alignment_ranger_north_10",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_RANGER_NORTH_50": {
+    "id": "lotr_port:eriador/alignment_ranger_north_50",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_RANGER_NORTH_100": {
+    "id": "lotr_port:eriador/alignment_ranger_north_100",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_RANGER_NORTH_200": {
+    "id": "lotr_port:eriador/alignment_ranger_north_200",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_RANGER_NORTH_500": {
+    "id": "lotr_port:eriador/alignment_ranger_north_500",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_RANGER_NORTH_1000": {
+    "id": "lotr_port:eriador/alignment_ranger_north_1000",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_RANGER_NORTH_2000": {
+    "id": "lotr_port:eriador/alignment_ranger_north_2000",
+    "biome": false,
+    "faction": "lotr_port:ranger_north",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_RHUDEL_10": {
+    "id": "lotr_port:rhun/alignment_rhudel_10",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_RHUDEL_50": {
+    "id": "lotr_port:rhun/alignment_rhudel_50",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_RHUDEL_100": {
+    "id": "lotr_port:rhun/alignment_rhudel_100",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_RHUDEL_200": {
+    "id": "lotr_port:rhun/alignment_rhudel_200",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_RHUDEL_500": {
+    "id": "lotr_port:rhun/alignment_rhudel_500",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_RHUDEL_1000": {
+    "id": "lotr_port:rhun/alignment_rhudel_1000",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_RHUDEL_1500": {
+    "id": "lotr_port:rhun/alignment_rhudel_1500",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 1500.0,
+    "pledge": true
+  },
+  "alignment_RHUDEL_3000": {
+    "id": "lotr_port:rhun/alignment_rhudel_3000",
+    "biome": false,
+    "faction": "lotr_port:rhudel",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_ROHAN_10": {
+    "id": "lotr_port:rohan/alignment_rohan_10",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_ROHAN_50": {
+    "id": "lotr_port:rohan/alignment_rohan_50",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_ROHAN_100": {
+    "id": "lotr_port:rohan/alignment_rohan_100",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_ROHAN_250": {
+    "id": "lotr_port:rohan/alignment_rohan_250",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 250.0,
+    "pledge": true
+  },
+  "alignment_ROHAN_500": {
+    "id": "lotr_port:rohan/alignment_rohan_500",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_ROHAN_1000": {
+    "id": "lotr_port:rohan/alignment_rohan_1000",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_ROHAN_2000": {
+    "id": "lotr_port:rohan/alignment_rohan_2000",
+    "biome": false,
+    "faction": "lotr_port:rohan",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_TAURETHRIM_10": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_10",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 10.0,
+    "pledge": false
+  },
+  "alignment_TAURETHRIM_50": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_50",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_TAURETHRIM_100": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_100",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_TAURETHRIM_200": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_200",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_TAURETHRIM_500": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_500",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_TAURETHRIM_1000": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_1000",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_TAURETHRIM_3000": {
+    "id": "lotr_port:far_harad_jungle/alignment_taurethrim_3000",
+    "biome": false,
+    "faction": "lotr_port:taurethrim",
+    "alignment": 3000.0,
+    "pledge": true
+  },
+  "alignment_WOOD_ELF_50": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_50",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 50.0,
+    "pledge": false
+  },
+  "alignment_WOOD_ELF_100": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_100",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 100.0,
+    "pledge": false
+  },
+  "alignment_WOOD_ELF_200": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_200",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 200.0,
+    "pledge": true
+  },
+  "alignment_WOOD_ELF_500": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_500",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 500.0,
+    "pledge": true
+  },
+  "alignment_WOOD_ELF_1000": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_1000",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 1000.0,
+    "pledge": true
+  },
+  "alignment_WOOD_ELF_2000": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_2000",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 2000.0,
+    "pledge": true
+  },
+  "alignment_WOOD_ELF_3000": {
+    "id": "lotr_port:mirkwood/alignment_wood_elf_3000",
+    "biome": false,
+    "faction": "lotr_port:wood_elf",
+    "alignment": 3000.0,
+    "pledge": true
   }
 }

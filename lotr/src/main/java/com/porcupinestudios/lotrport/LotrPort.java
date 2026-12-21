@@ -97,6 +97,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.effect.RegionEffects.register();
         com.porcupinestudios.lotrport.lair.EggSacBlock.register(modBus);
         com.porcupinestudios.lotrport.lair.LairLife.register();
+        com.porcupinestudios.lotrport.npc.TravellingTraders.register();
         LotrEntities.register(modBus);
         com.porcupinestudios.lotrport.npc.SpawnEggs.register(modBus);
         SharedApiHooks.register(modBus);
@@ -137,6 +138,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.tree.TreeRecords.register();
         com.porcupinestudios.lotrport.tree.TreeOverflow.register();
         Quests.register();
+        com.porcupinestudios.lotrport.quest.GreyWanderer.register(); // the Grey Wanderer's welcome quest
         FastTravel.register();
         com.porcupinestudios.lotrport.travel.CustomWaypoints.register(); // LOTR's player-made waypoints
         MapNet.register(modBus);
@@ -217,6 +219,7 @@ public final class LotrPort {
             com.porcupinestudios.lotrport.social.Fellowships.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.progress.Calendar.registerCommands(event.getDispatcher());
             AlignmentHud.registerCommands(event.getDispatcher());
+            com.porcupinestudios.lotrport.npc.TravellingTraders.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.world.Pregen.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.world.delve.DelveCommand.register(event.getDispatcher());
             com.porcupinestudios.lotrport.world.delve.ThroneCommand.register(event.getDispatcher());

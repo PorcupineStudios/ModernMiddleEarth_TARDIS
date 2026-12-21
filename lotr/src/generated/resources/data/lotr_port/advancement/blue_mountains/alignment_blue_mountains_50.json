@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:blue_mountains/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.blue_mountains.rank.friend.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.blue_mountains.achieveRank",
+      "with": [
+        "+50"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

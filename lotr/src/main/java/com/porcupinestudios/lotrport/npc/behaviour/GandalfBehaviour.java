@@ -16,7 +16,8 @@ import net.minecraft.world.entity.player.Player;
 /**
  * LOTR's Grey Wanderer (LOTREntityGandalf, LOTRGreyWandererTracker): only a creative player can hurt him; he stays
  * while players talk to him, and {@code wander_ticks} (3600) after the last talk, when he isn't fighting, he departs:
- * players within 64 get his {@code depart} line in chat, and he vanishes in a puff of smoke.
+ * players within 64 get his {@code depart} line in chat, and he vanishes in a puff of smoke. Talking to him walks a
+ * player through his welcome quest ({@link com.porcupinestudios.lotrport.quest.GreyWanderer}).
  */
 public class GandalfBehaviour implements CreatureBehaviour {
     private static final String LEFT = "lotr_port.wanderer_ticks";
@@ -29,7 +30,10 @@ public class GandalfBehaviour implements CreatureBehaviour {
     @Override
     public InteractionResult interact(LotrNpc npc, ServerPlayer player, InteractionHand hand) {
         npc.getPersistentData().putInt(LEFT, (int) CreatureBehaviour.data(npc, "wander_ticks", 3600));
-        return null;
+        // the welcome quest (quest/GreyWanderer) while the player hasn't finished it; then he just talks
+        return hand == InteractionHand.MAIN_HAND && npc.getTarget() != player
+                && com.porcupinestudios.lotrport.quest.GreyWanderer.talk(npc, player) ? InteractionResult.SUCCESS
+                : null;
     }
 
     @Override

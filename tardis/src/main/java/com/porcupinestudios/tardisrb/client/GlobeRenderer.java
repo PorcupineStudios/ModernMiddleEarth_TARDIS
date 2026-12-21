@@ -59,6 +59,7 @@ public final class GlobeRenderer {
             }
         }
         systems = List.copyOf(list);
+        InkMapSpace.set(planets, systems);
     }
 
     /** The solar system nearest a point, if this level is a system dimension. */
@@ -78,6 +79,7 @@ public final class GlobeRenderer {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         planets = List.of();
         systems = List.of();
+        InkMapSpace.clear();
         RenderSystem.recordRenderCall(() -> {
             GlobeTextures.clear();
             GlobeMesh.clear();

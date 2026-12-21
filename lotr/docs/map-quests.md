@@ -31,6 +31,16 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   Player attachment `quests` (`quest/QuestLog`); history `quest_completed`. `/lotr_quests [abandon <n>]`.
   LOTR's per-quest lines (`speech/miniquest/<group>/<quest>_start|progress|complete`) need the exporter to record each
   quest's speech key first.
+- The Grey Wanderer's welcome quest (2026-12-18, LOTRGreyWandererTracker + LOTRMiniQuestWelcome; `quest/GreyWanderer`,
+  player attachment `welcome_quest` = `quest/WelcomeQuest`). He comes to each player `first_delay_ticks` (100) after
+  their first spawn, 4 to 16 blocks away on open ground, and while the quest isn't done he comes again `return_ticks`
+  (12000, 10 min) after he was last seen; only in `dimensions` (Middle-earth; empty = any). Tuning:
+  `data/lotr_port/grey_wanderer/settings.json`. Right-clicking him (`GandalfBehaviour.interact`) walks through LOTR's
+  `speech/char/gandalf/quest` lines (numbered from 1 as `getSpeechAtLine`): offer, then the Red Book (`book_gifts`),
+  wait until the book is opened (`QuestNet.sendBook` with open), the book/map/peoples/alignment/faction-guide lines,
+  three small pouches (`pouch_gifts`), farewell = done and achievement `doGreyQuest`. The quest shows last in the
+  Red Book's list while open. Not ported: Legacy's steps that waited for the map key and the alignment-cycle keys
+  (they are talks here), and his arrival not counting as a quest offer page. GameTests `GreyWandererTests`.
 - Offers (2026-11-04, LOTR's `LOTREntityQuestInfo`): a giver offers a quest only now and then. Each tick a giver not
   offering starts with chance 1 in the pool's `offer_chance` (20000, about once in 17 min; LOTR's renegades and
   shieldmaidens 4000) and the offer lasts `offer_ticks` (24000, a day). Traders, captains and hired units never offer.

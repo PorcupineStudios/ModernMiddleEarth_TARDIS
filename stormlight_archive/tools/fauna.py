@@ -105,7 +105,48 @@ class Rig:
             boxes = [((-w / 2, 0, -d / 2), (w, length * 0.55, d), role),
                      ((-taper / 2, length * 0.5, -taper / 2), (taper, length * 0.5, taper), role)]
         self.bone(name, parent, start, facing(end - start, roll), boxes + list(extra))
+        self.bones[name]["end"] = end
+        self.bones[name]["thick"] = max(w, d)
         return end
+
+    def limb_boxes(self, name, bone, n, damage, scale=1.0):
+        """Hitboxes along a limb bone (from limb()): {@code n} pieces, each an upright box round its stretch of the
+        limb at rest, so a slanted limb is covered by a stair of small boxes instead of one big one that is mostly air
+        (the Ender Dragon's way: a box can't turn). Sizes in rig units (16 model pixels)."""
+        b = self.bones[bone]
+        start, end, w = b["pos"], b["end"], b["thick"] * scale
+        length = float(np.linalg.norm(end - start))
+        d = (end - start) / length
+        piece = length / n
+        out = []
+        for k in range(n):
+            ext = np.abs(d) * piece + w
+            out.append({"name": name, "bone": bone, "center": self.bb_point(bone, (0, piece * (k + 0.5), 0)),
+                        "width": round(float(max(ext[0], ext[2])) / 16, 3), "height": round(float(ext[1]) / 16, 3),
+                        "damage": damage})
+        return out
+
+    def carry(self, dirs):
+        """How bones are carried while the creature goes about: the direction (absolute, model space) each named bone
+        then points along, reached by the smallest turn from its rest facing (no twist about itself); written as each
+        bone's turn on top of its rest rotation (RigDef.Bone.carry), its parent carried too."""
+        facings = {}
+        for n, d in dirs.items():
+            r0 = self.bones[n]["r"]
+            a = r0 @ np.array([0.0, 1.0, 0.0])
+            b = np.asarray(d, float) / np.linalg.norm(d)
+            v = np.cross(a, b)
+            c = float(np.dot(a, b))
+            k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+            facings[n] = (np.eye(3) + k + k @ k / (1 + c)) @ r0
+        for n, rc in facings.items():
+            b = self.bones[n]
+            p = b["parent"]
+            pr = self.bones[p]["r"] if p else np.eye(3)
+            prc = facings.get(p, pr)
+            rest = pr.T @ b["r"]
+            held = prc.T @ np.asarray(rc, float)
+            b["carry"] = euler(rest.T @ held)
 
     def tip(self, name, local):
         """Where a point given in a bone's own frame (relative to its pivot) is, absolute at rest."""
@@ -137,7 +178,8 @@ class Rig:
                       "cubes": [{"uv": x.get("uv", [0, 0]), "origin": [round(v, 3) for v in x["origin"]],
                                  "size": [round(v, 3) for v in x["size"]],
                                  **({"inflate": x["inflate"]} if x["inflate"] else {}),
-                                 **({"mirror": True} if x["mirror"] else {})} for x in b["boxes"]]}
+                                 **({"mirror": True} if x["mirror"] else {})} for x in b["boxes"]],
+                      **({"carry": b["carry"]} if "carry" in b else {})}
         return out
 
     def foot(self, lower, length):
@@ -586,23 +628,39 @@ def chasmfiend():
     r = Rig("chasmfiend", 2.0)
     # body: cephalothorax (the root) and the thorax behind it, then five abdominal segments and the tail fan
     r.bone("thorax", None, (0, -4, -26))
-    r.abox("thorax", (-20, -24, -52), (40, 30, 40), "shell")             # broad shoulders
-    r.abox("thorax", (-16, 5, -50), (32, 6, 36), "under")
-    r.abox("thorax", (-17, -29, -50), (34, 6, 34), "shell_top", 0.5)
+    # the fore-thorax (head, foreclaws, feeding claws, first legs) hinged to the thorax between the first and second
+    # legs, so the front bends into a chasm's curves as the abdomen follows them; the plates overlap at the hinge
+    r.bone("forebody", "thorax", (0, -4, -30))
+    r.abox("forebody", (-20, -24, -52), (40, 30, 23), "shell")           # broad shoulders
+    r.abox("thorax", (-19.5, -23.5, -31), (39, 29, 19), "shell")
+    r.abox("forebody", (-16, 5, -50), (32, 6, 21), "under")
+    r.abox("thorax", (-15.5, 5, -31), (31, 6, 17), "under")
+    r.abox("forebody", (-17, -29, -50), (34, 6, 21), "shell_top", 0.5)
+    r.abox("thorax", (-16.5, -28.5, -30), (33, 6, 14), "shell_top", 0.5)
     for k, z in enumerate((-52, -40, -28)):
-        r.abox("thorax", (-21.5, -20, z), (2, 18, 11), "plate", 0.3)     # flank plates
-        r.abox("thorax", (19.5, -20, z), (2, 18, 11), "plate", 0.3)
-    r.abox("thorax", (-3, -33, -46), (6, 5, 28), "ridge")                # dorsal keel
+        bone = "forebody" if z < -30 else "thorax"
+        r.abox(bone, (-21.5, -20, z), (2, 18, 11), "plate", 0.3)       # flank plates
+        r.abox(bone, (19.5, -20, z), (2, 18, 11), "plate", 0.3)
+    r.abox("forebody", (-3, -33, -46), (6, 5, 16), "ridge")              # dorsal keel
+    r.abox("thorax", (-3, -33, -31), (6, 5, 13), "ridge")
+    # the trunk behind it in two hinged segments (fourth and fifth legs, then sixth and seventh), so the whole body
+    # flexes over what it crawls across; the plates overlap at each hinge
     r.bone("midbody", "thorax", (0, -4, -12))
-    r.abox("midbody", (-17, -22, -14), (34, 27, 30), "shell")
-    r.abox("midbody", (-14, 5, -13), (28, 5, 28), "under")
-    r.abox("midbody", (-15, -27, -12), (30, 6, 27), "shell_top", 0.5)
-    r.abox("midbody", (-2.5, -31, -10), (5, 5, 22), "ridge")
+    r.bone("hindbody", "midbody", (0, -4, 3))
+    r.abox("midbody", (-17, -22, -14), (34, 27, 18), "shell")
+    r.abox("hindbody", (-16.5, -21.5, 2), (33, 26, 14), "shell")
+    r.abox("midbody", (-14, 5, -13), (28, 5, 15), "under")
+    r.abox("hindbody", (-13.5, 5, 1), (27, 5, 14), "under")
+    r.abox("midbody", (-15, -27, -12), (30, 6, 15), "shell_top", 0.5)
+    r.abox("hindbody", (-14.5, -26.5, 2), (29, 6, 13), "shell_top", 0.5)
+    r.abox("midbody", (-2.5, -31, -10), (5, 5, 12), "ridge")
+    r.abox("hindbody", (-2.5, -31, 2), (5, 5, 10), "ridge")
     for z in (-14, -4, 6):
-        r.abox("midbody", (-18.5, -18, z), (2, 15, 10), "plate", 0.3)
-        r.abox("midbody", (16.5, -18, z), (2, 15, 10), "plate", 0.3)
+        bone = "midbody" if z < 2 else "hindbody"
+        r.abox(bone, (-18.5, -18, z), (2, 15, 10), "plate", 0.3)
+        r.abox(bone, (16.5, -18, z), (2, 15, 10), "plate", 0.3)
     # abdomen: flattened, tapering, each segment a plate over the next
-    prev, z0, y0 = "midbody", 16.0, -6.0
+    prev, z0, y0 = "hindbody", 16.0, -6.0
     widths = (30, 27, 24, 20, 16)
     for k, w in enumerate(widths):
         L = 13
@@ -636,7 +694,7 @@ def chasmfiend():
         r.box(f"uropod_{side}", (-4, -1, 1), (8, 1, 14), "fan")
     # head: the arrowhead, twisted (its plates set a few degrees askew), green eyes, barbed mandibles
     hp = np.array([0, -8, -52])
-    r.bone("head", "thorax", hp)
+    r.bone("head", "forebody", hp)
     r.abox("head", hp + (-13, -12, -16), (26, 20, 16), "shell")
     r.abox("head", hp + (-9, -10, -28), (18, 15, 12), "shell")
     r.abox("head", hp + (-5, -8, -38), (10, 10, 10), "shell")
@@ -676,7 +734,7 @@ def chasmfiend():
             base = np.array([(5 + k * 1.2) * s, 4 + k * 0.8, -50 + k * 4.5])
             mid = base + np.array([3.5 * s, 5, -6])
             end = mid + np.array([-2 * s, -2.5, -7])
-            r.limb(f"feeder{k + 1}_{side}", "thorax", base, mid, 2.2, role="joint")
+            r.limb(f"feeder{k + 1}_{side}", "forebody", base, mid, 2.2, role="joint")
             r.limb(f"feederclaw{k + 1}_{side}", f"feeder{k + 1}_{side}", mid, end, 1.8, role="claw",
                    extra=[((-0.5, 5, -1.6), (1, 3, 1), "barb")])
     # four foreclaws in the shoulders, horse-sized: the upper pair higher and larger, the lower pair beneath
@@ -686,7 +744,7 @@ def chasmfiend():
             sh = np.array([out * s, y, -44 + tier * 6])
             el = sh + np.array([10 * s * sc, -10 * sc, -16 * sc])
             wr = el + np.array([-5 * s * sc, 4 * sc, -24 * sc])
-            r.limb(f"arm_{nm}", "thorax", sh, el, 9 * sc, 8 * sc, role="shell", extra=[
+            r.limb(f"arm_{nm}", "forebody", sh, el, 9 * sc, 8 * sc, role="shell", extra=[
                 ((-5 * sc, 1, -4.5 * sc), (10 * sc, 8, 1.5), "plate")])
             r.limb(f"forearm_{nm}", f"arm_{nm}", el, wr, 8 * sc, 7 * sc, role="shell", extra=[
                 ((-4.5 * sc, 2, -4 * sc), (9 * sc, 12 * sc, 1.5), "plate")])
@@ -698,6 +756,16 @@ def chasmfiend():
             fin = wr + np.array([2 * s * sc, 2 * sc, 0])
             ftip = fin + np.array([1 * s * sc, -6 * sc, -28 * sc])
             r.limb(f"finger_{nm}", f"forearm_{nm}", fin, ftip, 6 * sc, 5 * sc, role="claw", taper=3.5 * sc)
+            # carried high while it goes about, like a mantis's (nor: claws "typically in the air"): the elbow up and
+            # out, the forearm rising, the claw held forward over the ground; the attacks still play from the rest
+            # pose above (the rig eases the carry out as one starts)
+            el_c = sh + np.array([10 * s * sc, -14 * sc, -14 * sc])
+            wr_c = el_c + np.array([-5 * s * sc, -12 * sc, -18 * sc])
+            tip_c = wr_c + np.array([-4 * s * sc, -2 * sc, -30 * sc])
+            fin_c = wr_c + np.array([2 * s * sc, 2 * sc, 0])
+            ftip_c = fin_c + np.array([1 * s * sc, -10 * sc, -26 * sc])
+            r.carry({f"arm_{nm}": el_c - sh, f"forearm_{nm}": wr_c - el_c, f"claw_{nm}": tip_c - wr_c,
+                     f"finger_{nm}": ftip_c - fin_c})
     # fourteen trunk-like legs: seven pairs splayed out like a crayfish's, thick as columns
     legs = []
     zs = [-34, -24, -14, -4, 6, 16, 25]
@@ -705,9 +773,11 @@ def chasmfiend():
         for side, s in (("left", 1), ("right", -1)):
             half = 18 if i < 4 else 16
             hip = np.array([half * s, 0, z])
-            knee = np.array([(half + 22) * s, -26, z + (i - 3) * 2])
-            foot = np.array([(half + 30) * s, 24, z + (i - 3) * 4])
-            parent = "thorax" if z < -12 else "midbody"
+            # fanned: front legs reach forward, back legs back, so the feet stand twice the hips' spacing apart and
+            # a stride doesn't carry one leg through the next (nor: "the legs phase through each other")
+            knee = np.array([(half + 22) * s, -26, z + (i - 3) * 5])
+            foot = np.array([(half + 30) * s, 24, z + (i - 3) * 10])
+            parent = "forebody" if z < -30 else "thorax" if z < -12 else "midbody" if z < 10 else "hindbody"
             r.limb(f"leg{i + 1}_{side}", parent, hip, knee, 7, 8, role="leg", extra=[
                 ((-3.2, 3, -4.6), (6.4, 16, 1.4), "plate"), ((-4, 0, -4.4), (8, 5, 8.8), "joint")])
             L = float(np.linalg.norm(foot - knee))
@@ -715,8 +785,12 @@ def chasmfiend():
                 ((-3.6, 0, -3.6), (7.2, 5, 7.2), "joint"), ((-2.8, 8, -3.8), (5.6, L * 0.35, 1.4), "plate"),
                 ((-3.6, L - 5, -3.6), (7.2, 5, 7.2), "foot"), ((-1.5, L - 2, -5.5), (3, 2, 2.5), "barb")])
             front_back = i in (0, 6)
+            # a ripple from the back legs forward, the two sides half a cycle apart, as many-legged animals walk:
+            # neighbouring legs on a side lift nearly together, so their feet never swing through each other (nor:
+            # "the legs phase through each other"; alternating neighbours, the old two groups, crossed every stride)
             legs.append({"upper": f"leg{i + 1}_{side}", "lower": f"shin{i + 1}_{side}",
                          "foot": r.foot(f"shin{i + 1}_{side}", L), "group": (i + (0 if side == "left" else 1)) % 2,
+                         "phase": round(((len(zs) - 1 - i) * 0.08 + (0 if side == "left" else 0.5)) % 1, 4),
                          "spread": 1.05, "brace": not front_back})
     return r, legs
 
@@ -773,6 +847,18 @@ def chasmfiend_rig(r, legs):
                                **both("mandible", (0, -36, 0)), **both("palp", (-30, 0, 0)),
                                **both("arm_lower", (-20, 0, 15))}, "move": [0, -7, 4]}],
             "cues": [{"t": 14, "shake": 0.4, "at": [0, 24, -30]}]},
+        # grab: one great claw reaches out, its pincer opening, snaps shut, and holds what it caught up before the
+        # mouth until the hold ends (ChasmfiendFight; a miss stops the action)
+        **{f"grab_{side}": {"ticks": 110, "lock": False, "keys": [
+            {"t": 6, "pose": {f"arm_upper_{side}": [-50, 0, 20 * m], f"forearm_upper_{side}": [-35, 0, 0],
+                              f"finger_upper_{side}": [-45, 0, 0], "head": [-6, 0, 0]}},
+            {"t": 12, "pose": {f"arm_upper_{side}": [-15, 0, 8 * m], f"forearm_upper_{side}": [-5, 0, 0],
+                               f"finger_upper_{side}": [22, 0, 0]}},
+            {"t": 26, "pose": {f"arm_upper_{side}": [-62, 0, 24 * m], f"forearm_upper_{side}": [-48, 0, 0],
+                               f"finger_upper_{side}": [22, 0, 0], "head": [-8, 0, 0]}},
+            {"t": 100, "pose": {f"arm_upper_{side}": [-58, 0, 22 * m], f"forearm_upper_{side}": [-44, 0, 0],
+                                f"finger_upper_{side}": [22, 0, 0], "head": [-8, 0, 0]}}]}
+           for side, m in (("left", 1), ("right", -1))},
         # slam: both upper foreclaws raised and brought down before it (the blow that met Shardplate)
         "slam": {"ticks": 30, "lock": True, "keys": [
             {"t": 10, "pose": {"thorax": [-10, 0, 0], **claws_up}, "move": [0, -3, 3]},
@@ -840,26 +926,38 @@ def chasmfiend_rig(r, legs):
          "damage": 1.3},
         {"name": "mouth", "bone": "head", "center": r.bb_point("head", (0, 7, -32)), "width": 0.9, "height": 0.8,
          "damage": 2.5},
-        {"name": "shell", "bone": "thorax", "center": r.bb_point("thorax", (0, -6, -6)), "width": 2.6, "height": 2.2,
+        {"name": "shoulders", "bone": "forebody", "center": r.bb_point("forebody", (0, -6, -12)), "width": 2.6,
+         "height": 2.2, "damage": 0.5, "solid": True},
+        {"name": "shell", "bone": "thorax", "center": r.bb_point("thorax", (0, -6, 4)), "width": 2.6, "height": 2.2,
          "damage": 0.5, "solid": True},
-        {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, 2)), "width": 2.4, "height": 2.0,
+        {"name": "back", "bone": "midbody", "center": r.bb_point("midbody", (0, -6, -5)), "width": 2.4, "height": 2.0,
          "damage": 0.5, "solid": True},
+        {"name": "hind", "bone": "hindbody", "center": r.bb_point("hindbody", (0, -6, 9)), "width": 2.3, "height": 1.9,
+         "damage": 0.5, "solid": True},
+        # the whole length (each segment) and every limb has a box, so a player beside any part of it can reach one
+        {"name": "abdomen_front", "bone": "abdomen1", "center": r.bb_point("abdomen1", (0, -4, 6)), "width": 2.0,
+         "height": 1.4, "damage": 0.7, "solid": True},
         {"name": "abdomen", "bone": "abdomen2", "center": r.bb_point("abdomen2", (0, -4, 6)), "width": 1.8,
          "height": 1.2, "damage": 0.7, "solid": True},
-        {"name": "tail", "bone": "abdomen4", "center": r.bb_point("abdomen4", (0, -2, 6)), "width": 1.3,
-         "height": 0.9, "damage": 0.7},
-        {"name": "claw_left", "bone": "claw_upper_left", "center": r.bb_point("claw_upper_left", (0, 12, 0)),
-         "width": 1.2, "height": 1.0, "damage": 0.4},
-        {"name": "claw_right", "bone": "claw_upper_right", "center": r.bb_point("claw_upper_right", (0, 12, 0)),
-         "width": 1.2, "height": 1.0, "damage": 0.4},
-        {"name": "legs_front_left", "bone": "shin2_left", "center": r.bb_point("shin2_left", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_front_right", "bone": "shin2_right", "center": r.bb_point("shin2_right", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_back_left", "bone": "shin5_left", "center": r.bb_point("shin5_left", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
-        {"name": "legs_back_right", "bone": "shin5_right", "center": r.bb_point("shin5_right", (0, 16, 0)),
-         "width": 1.0, "height": 2.4, "damage": 0.8},
+        {"name": "abdomen_back", "bone": "abdomen3", "center": r.bb_point("abdomen3", (0, -3, 6)), "width": 1.6,
+         "height": 1.1, "damage": 0.7, "solid": True},
+        {"name": "tail", "bone": "abdomen4", "center": r.bb_point("abdomen4", (0, -2, 6)), "width": 1.4,
+         "height": 1.0, "damage": 0.7},
+        {"name": "tail_tip", "bone": "telson", "center": r.bb_point("telson", (0, -2, 9)), "width": 1.2,
+         "height": 0.6, "damage": 0.7},
+        # every limb, bone by bone, in small boxes along it (nor: hitboxes like the Ender Dragon's, each known by
+        # name, so a leg can be broken off): the great claws (claw_: forearm and pincer come off together; the upper
+        # arm is upper_claw_), the lower claws (arm_, upper_arm_), every leg (legs_: the shin, which comes off and
+        # topples it; the thigh is thigh_, its blows counted to the same leg)
+        *[x for s in ("left", "right") for x in (
+            r.limb_boxes(f"upper_claw_{s}", f"arm_upper_{s}", 1, 0.4)
+            + r.limb_boxes(f"claw_{s}", f"forearm_upper_{s}", 1, 0.4)
+            + r.limb_boxes(f"claw_{s}", f"claw_upper_{s}", 2, 0.4)
+            + r.limb_boxes(f"upper_arm_{s}", f"arm_lower_{s}", 1, 0.4)
+            + r.limb_boxes(f"arm_{s}", f"forearm_lower_{s}", 1, 0.4)
+            + r.limb_boxes(f"arm_{s}", f"claw_lower_{s}", 2, 0.4))],
+        *[x for i in range(1, 8) for s in ("left", "right") for x in (
+            r.limb_boxes(f"thigh_{i}_{s}", f"leg{i}_{s}", 2, 0.8) + r.limb_boxes(f"legs_{i}_{s}", f"shin{i}_{s}", 2, 0.8))],
     ]
     sways = [{"bone": "thorax", "axis": "x", "amount": 0.6, "speed": 0.03, "walk": 0},
              {"bone": "head", "axis": "y", "amount": 2, "speed": 0.025},
@@ -880,20 +978,36 @@ def chasmfiend_rig(r, legs):
     return {
         "_comment": "Written by stormlight_archive/tools/fauna.py: the chasmfiend (8 model pixels a block).",
         "scale": r.scale, "bones": r.bone_json(), "body": "thorax", "look": "head", "legs": legs,
-        "gait": {"step_distance": 1.0, "step_ticks": 10, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
+        # shorter, quicker steps than its size suggests: a long stride swung each foot past its neighbours' (nor: "the
+        # legs phase through each other"); 0.75 halved those crossings without the knee flicker shorter ones brought
+        "gait": {"step_distance": 0.75, "step_ticks": 8, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
                  "reach_down": 2.4, "max_tilt": 16, "body_spring": 0.18, "heavy": 0.8, "stomp": 8, "overlap": 0.5,
-                 "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30},
+                 "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30,
+                 "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5,
+                 # legs cut off: its weight goes over the side that has them, the neighbours of a gap reach into it,
+                 # and the weak side dips a little as a leg on it swings (more dip snapped the knees)
+                 "loss_shift": 0.12, "loss_spread": 0.35, "loss_limp": 1,
+                 # falling: feet reach down past their reach and take the landing; climbing: the body sags while
+                 # more feet than usual are off the rock and pulls up once they grip
+                 "fall_reach": 0.75, "land_give": 0.5, "climb_surge": 4},
         "sways": sways,
-        "chains": [{"bones": ["midbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5", "telson"],
-                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2},
+        "chains": [{"bones": ["midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5",
+                              "telson"],
+                    "drag": 0.55, "stiffness": 0.08, "droop": 1.5, "wobble": 0.35, "bounce": 2, "clear": 0.6,
+                    "follow": 0.85, "conform": 0.9},
+                   # the trunk and abdomen lie along the path it took, round a chasm's bends, and flex over its bumps
+                   # the fore-thorax and neck: turn into a bend ahead of the body (a front chain's lag points it the
+                   # way the body turns, mirroring the abdomen on the arc), and bend to keep the head out of the rock
+                   {"bones": ["forebody", "head"], "drag": 0.8, "stiffness": 0.25, "clear": 0.35,
+                    "hug": 1.5, "anticipate": 1.5},
                    {"bones": [f"antenna_left{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
                    {"bones": [f"antenna_right{k}" for k in range(1, 5)], "drag": 0.9, "stiffness": 0.06,
                     "wobble": 0.85, "bounce": 6},
-                   {"bones": ["arm_upper_left", "forearm_upper_left"], "drag": 0.25, "stiffness": 0.12,
-                    "wobble": 0.4, "bounce": 2},
-                   {"bones": ["arm_upper_right", "forearm_upper_right"], "drag": 0.25, "stiffness": 0.12,
-                    "wobble": 0.4, "bounce": 2}],
+                   # all four foreclaws: the same lag, and kept out of the rock as the neck and tail are
+                   *[{"bones": [f"arm_{nm}", f"forearm_{nm}"], "drag": 0.25, "stiffness": 0.12, "wobble": 0.4,
+                      "bounce": 2, "clear": 0.25}
+                     for nm in ("upper_left", "upper_right", "lower_left", "lower_right")]],
         "parts": parts, "hide": hide, "actions": actions,
         "flinch": {"degrees": 7, "ticks": 12, "body_bone": "thorax"}}
 
@@ -1237,7 +1351,7 @@ STATS = {  # attributes, read at startup (entity/CreatureStats)
     "axehound": {"max_health": 22.0, "movement_speed": 0.32, "attack_damage": 5.0, "armor": 3.0, "follow_range": 32.0,
                  "step_height": 1.0},
     "chasmfiend": {"max_health": 600.0, "movement_speed": 0.2, "attack_damage": 24.0, "armor": 18.0,
-                   "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 3.0},
+                   "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 1.0},
     "skyeel": {"max_health": 10.0, "movement_speed": 0.18, "flying_speed": 0.45, "attack_damage": 6.0},
 }
 TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game ticks (20 a second, 1000 an hour)
@@ -1248,14 +1362,39 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "tame_chance_adult": 0.1, "guard_radius": 6, "guard_alert_radius": 14, "alarm_glow_ticks": 100,
         "storm_sense_ticks": 2400, "shelter_radius": 24, "shelter_speed": 1.3},
     "chasmfiend": {
-        "adult_scale": 0.8, "max_scale": 1.3, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
+        "adult_scale": 0.8, "max_scale": 2.6,
+        # size classes: weight (how often), min..max scale; elders and ancients are bigger than the old cap of 1.3
+        "sizes": [{"name": "young", "weight": 30, "min": 0.45, "max": 0.7},
+                  {"name": "grown", "weight": 50, "min": 0.85, "max": 1.1},
+                  {"name": "elder", "weight": 15, "min": 1.3, "max": 1.7},
+                  {"name": "ancient", "weight": 5, "min": 2.0, "max": 2.6}],
+        # its collision box is its core between the legs, so a big one fits a chasm narrower than its legs' span
+        "core_width": 0.55, "core_height": 0.75,
+        # crawling along a chasm wall past a blocked floor, its body following the rock (SurfaceWalker): sideways,
+        # over bumps and ledges, up steps lower than crawl_step times its centre's height, under an overhang upside
+        # down; its tilt and turn, degrees a tick
+        "crawl_speed": 0.14, "crawl_reach": 4, "crawl_step": 2, "crawl_tilt_rate": 3, "crawl_turn_rate": 4,
+        "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
         "bait_radius": 24, "feed_ticks": 240, "feed_ignore": 7, "aggro_radius": 20, "reach_up": 10,
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
+        # the fight takes a team (ChasmfiendFight): each limb's own health (a share of its max health); legs lost slow
+        # it and list it, past climb_max_lost_legs it can't climb, topple_lost_legs off one side topple it; no blow
+        # kills a player outright (max_hit_share of their health); its claw seizes (grab_reach, grab_radius), squeezes
+        # (squeeze_share of its attack every squeeze_ticks), and after hold_ticks bites (held_bite x attack); others free
+        # the held by doing grip_break of that claw's health to it (the held one's own blows count held_self_factor)
+        "leg_health": 0.06, "claw_health": 0.1, "arm_health": 0.07, "leg_loss_slow": 0.06, "limp_roll": 5,
+        "limp_roll_max": 14, "climb_max_lost_legs": 3, "topple_lost_legs": 3, "max_hit_share": 0.6,
+        "grab_reach": 9, "grab_radius": 2.5, "grab_every": 3, "squeeze_share": 0.15, "squeeze_ticks": 20,
+        "hold_ticks": 100, "held_bite": 2.0, "grip_break": 0.25, "held_self_factor": 0.4,
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
-        "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 62,
-        "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25, "spawn_spacing": 160, "spawn_min": 48,
-        "spawn_max": 112, "spawn_young_share": 0.3},
+        "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 85,
+        "over_feet": 0.55, "over_speed": 0.1,
+        "route_range": 96, "route_nodes": 60000, "route_cooldown": 60, "route_speed": 1.1, "route_stuck_ticks": 100,
+        "route_drop": 3, "route_climb_cost": 2.5, "route_down_cost": 1.5, "route_replan_distance": 8,
+        "climb_timeout": 1200, "spawn_interval": 1200, "spawn_chance": 0.25,
+        "spawn_spacing": 160, "spawn_min": 48,
+        "spawn_max": 112},
     "skyeel": {
         "scale_min": 0.6, "scale_max": 1.0,  # canon: most 4-5 ft, some 7 (the rig is ~7 ft at 1) "hunger_ticks": 3600, "hunt_radius": 20, "dive_speed": 0.85,
         "dive_ticks": 60, "eat_ticks": 100, "crawl_speed": 0.6, "crawl_give_up": 400, "refill_ticks": 1500,
@@ -1273,6 +1412,7 @@ def points(name, rig):
             # the claw bone's box runs down its +y; its length is the far box's end
             L = max(x["origin"][1] + x["size"][1] for x in b["boxes"])
             out[f"claw_{nm}_tip"] = rig.bb_point(f"claw_{nm}", (0, L, 0))
+            out[f"claw_{nm}_grip"] = rig.bb_point(f"claw_{nm}", (0, L * 0.55, 0))  # in the pincer: who it holds
         out["jaws"] = rig.bb_point("head", (0, 2, -40))
         return out
     return {}
@@ -1336,8 +1476,10 @@ def export_data(res, write, lang):
         "minecraft:endermite"]})
     write(os.path.join(data, "tags", "item", "skyeel_prey_items.json"), {"values": [
         "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish"]})
+    # it climbs straight over anything up to "step" x its scale (a grown one over 5 blocks, a young one 2.5): a wall it
+    # can climb is a bump to scramble over; only higher than that it crawls along the chasm wall instead
     write(os.path.join(data, "ringbearer", "navigation", "chasmfiend.json"), {
-        "min_height": 0.0, "step": 2.0, "crush": f"#{NS}:chasmfiend_crushes", "turn": 4.0, "sync_path": True})
+        "min_height": 0.0, "step": 5.0, "crush": f"#{NS}:chasmfiend_crushes", "turn": 4.0, "sync_path": True})
     write(os.path.join(data, "tags", "block", "chasmfiend_crushes.json"), {"values": [
         f"#{NS}:chull_crushes", "minecraft:vine", "minecraft:glow_lichen", f"{NS}:chasmvine"]})
     # axehounds: lean meat (Lift thinks them good eating; mutton stands in) and now and then a tiny gemheart (canon)

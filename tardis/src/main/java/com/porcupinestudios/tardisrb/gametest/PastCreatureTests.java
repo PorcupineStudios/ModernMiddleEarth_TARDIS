@@ -50,7 +50,9 @@ public final class PastCreatureTests {
         Vec3 a = sheep.position();
         UUID id = sheep.getUUID();
         helper.runAfterDelay(2, () -> {
-            long t1 = TimeTravel.now(server);
+            // the tick before the move: on a sample tick (one in 20) the recorder samples after this runs, so "now"
+            // already has the sheep at B (failed so twice in 200 runs, 2026-12)
+            long t1 = TimeTravel.now(server) - 1;
             Vec3 b = a.add(5, 0, 0);
             sheep.moveTo(b.x, b.y, b.z);
             helper.runAfterDelay(25, () -> { // one sample (recorder.entitySampleTicks, 20) later

@@ -1,0 +1,17 @@
+{
+  "_comment": "Rooms and corridors of the Create console room: its palette (weathered iron walls, industrial iron frames, cut andesite floors, brass bars, copper bulbs). Slots left out stay as the base theme has them.",
+  "name": "Create",
+  "blocks": {
+    "wall": "create:weathered_iron_block",
+    "floor": "create:polished_cut_andesite",
+    "floor_stairs": "create:polished_cut_andesite_stairs",
+    "frame": "create:industrial_iron_block",
+    "light": "minecraft:waxed_copper_bulb[lit=true]",
+    "bars": "create:brass_bars",
+    "lamp": "minecraft:waxed_copper_bulb[lit=true]",
+    "wood_floor": "minecraft:spruce_planks",
+    "wood_beam": "minecraft:stripped_spruce_log",
+    "stone_floor": "create:polished_cut_andesite",
+    "stone_wall": "create:andesite_casing"
+  }
+}

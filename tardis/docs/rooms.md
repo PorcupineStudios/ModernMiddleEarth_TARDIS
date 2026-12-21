@@ -19,6 +19,7 @@ Read when: adding rooms to the interior, the room cap, room templates (`interior
 - `/tardis rebuild_interior`: a fresh plot with the console room and recorded rooms built on the current layout
   (for interiors made before 2026-11-04); the old plot is left; players inside are moved.
 - The record's codec group is full (16 fields), so `rooms` sits beside them through `Codec.mapPair`; the save stays flat.
+- Rooms are built in their TARDIS's room theme (base blocks swapped per slot, or a theme's own room): `docs/themes.md`.
 - Built from the Repairs & research screen (kind ROOM, "Build") or `/tardis room <id>`.
 - Tests: `gametest/RoomTests` (builds 20 blocks above a test platform), and the CI "TARDIS world" check adds a library
   in the real interior dimension.

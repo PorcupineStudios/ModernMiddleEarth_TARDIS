@@ -119,13 +119,17 @@ public final class PeopleTests {
         });
     }
 
-    @GameTest(template = EMPTY, batch = "people", timeoutTicks = 200)
+    // its own batch: in "people" it failed about once in 20 runs, never in 330 runs alone (the other plots' brutes,
+    // burning soldier and players stand a few blocks off)
+    @GameTest(template = EMPTY, batch = "people_hobbit", timeoutTicks = 200)
     public static void hobbitFleesEvilPlayer(GameTestHelper helper) {
         ThrownTests.inLoadedArea(helper, 8, 8, () -> {
             ServerPlayer p = player(helper, 4.5, 4.5);
             Alignment.set(p, LotrPort.id("hobbit"), -200);
             LotrNpc hobbit = spawn(helper, "hobbit", 6.5, 4.5);
-            helper.succeedWhen(() -> helper.assertTrue(hobbit.distanceTo(p) > 5, "the hobbit didn't run"));
+            helper.succeedWhen(() -> helper.assertTrue(hobbit.distanceTo(p) > 5, "the hobbit didn't run: "
+                    + com.porcupinestudios.ringbearer.api.gametest.TestArea.describe(hobbit) + ", player at "
+                    + p.blockPosition() + " in " + p.level().dimension().location() + " alive " + p.isAlive()));
         });
     }
 }

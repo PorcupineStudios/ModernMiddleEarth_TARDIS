@@ -35,7 +35,7 @@ class RigTest {
                 bones.put(lo, new RigDef.Bone(Optional.of(up), List.of(14 * sx, 17f, z[i]), List.of(0f, 0f, 0f),
                         List.of()));
                 // alternating tetrapods: L1 R2 L3 R4 / R1 L2 R3 L4
-                legs.add(new RigDef.Leg(up, lo, List.of(14 * sx, 24f, z[i]), (i + side) % 2, Optional.empty(), 1f, false));
+                legs.add(new RigDef.Leg(up, lo, List.of(14 * sx, 24f, z[i]), (i + side) % 2, Optional.empty(), 1f, false, Optional.empty()));
             }
         }
         return new RigDef(List.of(), List.of(64, 32), 1f, Optional.empty(), bones, Optional.of("thorax"),

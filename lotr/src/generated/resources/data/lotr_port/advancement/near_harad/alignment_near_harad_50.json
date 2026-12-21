@@ -1,0 +1,23 @@
+{
+  "parent": "lotr_port:near_harad/root",
+  "display": {
+    "icon": {
+      "id": "lotr_port:gold_ring"
+    },
+    "title": {
+      "translate": "faction.lotr_port.near_harad.rank.friend.f"
+    },
+    "description": {
+      "translate": "faction.lotr_port.near_harad.achieveRank",
+      "with": [
+        "+50"
+      ]
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "lotr": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
