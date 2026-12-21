@@ -97,7 +97,10 @@ system to open it. A space dimension that is a system (the TARDIS mod's) opens s
 - **A planet**: either override `MapAtlas.globe()` (Roshar: its painted map is the whole planet, pole to pole) or call
   `MapSystems.globe(dimension, () -> new MapGlobe(minX, minZ, width, height, Optional.of(texture)))` from client code.
   `MapGlobe` is the surface rectangle that goes once round (x is longitude, z runs north pole to south pole) and an
-  equirectangular picture; without one the globe wears the dimension's painted map, else plain paper.
+  equirectangular picture; without one the globe wears the dimension's painted map, else plain paper. A world that
+  isn't laid out as that rectangle (Roshar as a cube-sphere) passes a `MapGlobe.Projection` instead
+  (`MapGlobe.of(projection, texture)`: block x, z to longitude/latitude and back); the map only uses `lonLat` and
+  `block`.
 - **A system from code**: `MapSystems.register(new MapSystem(id, name, Optional.of(spaceDim), stars, bodies))`;
   `unregister` it on logout. The TARDIS mod does this for every system the server sends (`tardis/.../client/InkMapSpace`),
   and registers each planet's globe with the same biome picture its sky draws.

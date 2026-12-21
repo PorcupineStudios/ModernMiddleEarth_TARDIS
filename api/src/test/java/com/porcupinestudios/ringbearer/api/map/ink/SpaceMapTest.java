@@ -146,4 +146,26 @@ class SpaceMapTest {
         assertEquals(3, g.allLanes().size(), g.allLanes().toString());
         assertTrue(g.allLanes().stream().anyMatch(l -> l.from().equals("b") && l.to().equals("c")));
     }
+
+    @Test
+    void aProjectedGlobeGoesThroughItsProjection() {
+        MapGlobe.Projection swap = new MapGlobe.Projection() {
+            @Override
+            public double[] lonLat(double x, double z) {
+                return new double[] {z / 1000, x / 1000}; // any layout: here x and z swapped
+            }
+
+            @Override
+            public double[] block(double lon, double lat) {
+                return new double[] {lat * 1000, lon * 1000};
+            }
+        };
+        MapGlobe g = MapGlobe.of(swap, Optional.empty());
+        assertEquals(0.3, g.lonLat(200, 300)[0], 1e-9);
+        assertEquals(200, g.block(0.3, 0.2)[0], 1e-9);
+        assertTrue(g.withTexture(null).projection().isPresent(), "a copy keeps its projection");
+        MapGlobe rect = new MapGlobe(-1000, -500, 2000, 1000, Optional.empty());
+        assertEquals(rect.lon(250), rect.lonLat(250, 0)[0], 1e-9);
+        assertEquals(rect.z(0.4), rect.block(0, 0.4)[1], 1e-9);
+    }
 }

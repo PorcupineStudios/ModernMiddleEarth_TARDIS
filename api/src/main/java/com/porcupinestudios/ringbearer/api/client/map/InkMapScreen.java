@@ -397,8 +397,9 @@ public class InkMapScreen extends Screen {
                 MapGlobe globe = atlas.globe().orElseThrow();
                 mode = Mode.FLAT;
                 view.zoom(view.minZoom);
-                view.centerX = globe.x(cam.lon);
-                view.centerZ = globe.z(cam.lat);
+                double[] b = globe.block(cam.lon, cam.lat);
+                view.centerX = b[0];
+                view.centerZ = b[1];
             } else if (cam.radius < fit * 0.55) {
                 if (MapSystems.of(shown).isPresent()) {
                     enterSystem();
@@ -424,7 +425,8 @@ public class InkMapScreen extends Screen {
 
     private void enterGlobe(double blockX, double blockZ, double radius) {
         MapGlobe globe = atlas.globe().orElseThrow();
-        cam = new GlobeCamera(globe.lon(blockX), GlobeCamera.clampLat(globe.lat(blockZ)), radius);
+        double[] ll = globe.lonLat(blockX, blockZ);
+        cam = new GlobeCamera(ll[0], GlobeCamera.clampLat(ll[1]), radius);
         mode = Mode.GLOBE;
     }
 
@@ -440,8 +442,8 @@ public class InkMapScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         boolean here = mc.player != null && mc.level != null && mc.level.dimension() == dimension;
         if (atlas.globe().isPresent()) {
-            MapGlobe g = atlas.globe().get();
-            enterGlobe(here ? mc.player.getX() : g.x(0), here ? mc.player.getZ() : g.z(0), fitRadius());
+            double[] mid = atlas.globe().get().block(0, 0);
+            enterGlobe(here ? mc.player.getX() : mid[0], here ? mc.player.getZ() : mid[1], fitRadius());
         }
     }
 
@@ -474,7 +476,8 @@ public class InkMapScreen extends Screen {
         SpaceDraw.rim(g, cam.centerX, cam.centerY, cam.radius, style.ink().line());
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null && mc.level.dimension() == shown) {
-            double[] p = cam.project(globe.lon(mc.player.getX()), globe.lat(mc.player.getZ()));
+            double[] ll = globe.lonLat(mc.player.getX(), mc.player.getZ());
+            double[] p = cam.project(ll[0], ll[1]);
             if (p[2] > 0) {
                 SpaceDraw.disc(g, p[0], p[1], 2.5, 0xFFB02020, 0.5f);
             }
@@ -489,8 +492,9 @@ public class InkMapScreen extends Screen {
                 return;
             }
             MapGlobe globe = atlas.globe().orElseThrow();
-            int bx = Mth.floor(globe.x(ll[0]));
-            int bz = Mth.floor(globe.z(ll[1]));
+            double[] b = globe.block(ll[0], ll[1]);
+            int bx = Mth.floor(b[0]);
+            int bz = Mth.floor(b[1]);
             if (ctx.rules().effectiveFog() != MapFog.FULL) {
                 atlas.describe(bx, bz).ifPresent(lines::add);
             }
