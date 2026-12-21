@@ -48,13 +48,13 @@ stays flat (memory: no terrain height variation for now).
 | Thaylen Mastwood Forest | Thaylen highlands | mastwood woods | ours |
 | Jah Keved Jella Woods | Jah Keved | closed jella woods | jella native to Jah Keved, dense on sheltered basin slopes (Coppermind) |
 | Azir Brittle Flats | Azir | brittles over the scrub, few truthberries | brittles (Edgedancer 11, Tashikk); in Azir ours |
-| Herdaz Boulder Fields | Herdaz | granite boulders thick, no farms | Herdaz rocky (ours otherwise) |
-| Herdaz Lavis Terraces | Herdaz | lavis farm after farm | lavis is Roshar's staple grain; Herdazian farms ours |
+| Herdaz Boulder Fields | Herdaz | granite boulders thick, no farms | ours (canon says little of Herdaz's land) |
+| Herdaz Lavis Terraces | Herdaz | lavis farm after farm | lavis a common grain crop (canon); Herdazian farms ours |
 | Steen Breachtree Woods | Steen | squat breachtrees close together | breachtree canon; woods here ours |
 | Steen Winterwort Downs | Steen | open, winterwort and fourleaf thick | ours |
-| Horneater Moss Meadows | Horneater foothills | moss carpets over the slate, no boulders | moss by the warm pools; meadows ours |
+| Horneater Snowfields | Horneater foothills | drifted snow over the slate, no boulders | slopes away from the warm lakes are freezing, with ice fields (canon) |
 | Reshi Tidecup Flats | Reshi Isles | tidecups thick, no frondtrees | tidecups ours |
-| Babatharnam Hinge Thickets | Babatharnam | hinge trees close together | hingetrees in Babatharnam; thickets ours |
+| Babatharnam Hinge Thickets | Babatharnam | hinge trees close together | Babatharnam's trees lie down on hinges in storms (canon); name and thickets ours |
 | Aimia Spire Fields | Aimia | dark spires thick on the crem | ours |
 | Hexi Open Ripples | Hexi highlands | ripple country, no trees | ours |
 
@@ -73,3 +73,6 @@ Canon-check ideas (2026-12-21) for later passes: Purelake shallows with gnarled 
 (OB 92); Reshi greatshell isles (WoR Interlude 3); Shinovar meadows and orchards; brittle-stone scrub in Azir/Tashikk
 (Edgedancer 11); frillbloom lee gardens; longroot in storm-water cracks (TWoK 37); kurls and haspers as fauna.
 Each pass: canon check by a separate agent, GameTests, shots, own branch.
+
+Canon check of pass 3 (2026-12-21, Fandom): no contradictions; moss meadows replaced by snowfields (the foothills
+away from the warm lakes are freezing); claims about Herdaz's land and lavis as "the staple" relabelled as ours.

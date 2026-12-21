@@ -4508,7 +4508,7 @@
               "if_true": {
                 "type": "minecraft:biome",
                 "biome_is": [
-                  "stormlight_archive:horneater_moss_meadows"
+                  "stormlight_archive:horneater_snowfields"
                 ]
               },
               "then_run": {

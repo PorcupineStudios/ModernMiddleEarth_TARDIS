@@ -13,8 +13,8 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "grass_color": 7637343,
-    "foliage_color": 7637343
+    "grass_color": 8358508,
+    "foliage_color": 8358508
   },
   "spawners": {
     "ambient": [
@@ -42,7 +42,7 @@
       "stormlight_archive:stonegrass_common",
       "stormlight_archive:rockbuds_sparse",
       "stormlight_archive:pool_moss",
-      "stormlight_archive:slate_moss"
+      "stormlight_archive:frost_snow_drifts"
     ],
     []
   ]

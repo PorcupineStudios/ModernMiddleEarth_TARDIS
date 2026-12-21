@@ -147,24 +147,25 @@ VARIANTS = {
     "azir_brittle_flats": {"parent": "azir_scrubland", "weight": 25, "ground": (f"{NS}:azish_stone", 0.05, 0.2, None), "tint": (10, 6, 6),
                            "swap": {"truthberries": None}, "add": ["brittles"]},
     # --- pass 3 (2026-12-21): the west and the isles
-    # Herdaz's boulder fields (canon: Herdaz is rocky, poor country; the fields are our guess): granite boulders thick on
+    # Herdaz's boulder fields (our guess: canon says little of Herdaz's land): granite boulders thick on
     # bare rock, no farms
     "herdaz_boulder_fields": {"parent": "herdaz_crags", "weight": 25, "ground": ("granite", 0.15, 0.1, None), "tint": (-6, -8, -6),
                               "swap": {"granite_boulders": "granite_boulders_thick", "lavis_farms": None, "lavis_clusters": None}},
-    # Herdaz's lavis terraces (lavis is Roshar's staple grain, canon; Herdazian farms here are our guess): farm after farm
+    # Herdaz's lavis terraces (lavis is a common, hard-worked grain crop, canon; Herdazian farms are our guess): farm after farm
     "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
-    # Steen's breachtree woods (breachtree is canon, its woods here our guess): the squat breachtrees close together
+    # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
     "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_groves": "breachtree_woods"}},
     # Steen's winterwort downs (our guess): open, no trees, winterwort and fourleaf thick
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
                                "swap": {"breachtree_groves": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
-    # the Horneater foothills' moss meadows (warm-pool moss is canon round the crater lakes; spread over the foothills
-    # is our guess): moss everywhere, fewer boulders
-    "horneater_moss_meadows": {"parent": "horneater_foothills", "weight": 25, "tint": (-10, 8, -8), "swap": {"slate_boulders": None},
-                               "add": ["slate_moss"]},
+    # the Horneater foothills' snowfields (canon: away from the warm crater lakes the slopes are freezing, with ice
+    # fields): drifted snow over the slate, no boulders
+    "horneater_snowfields": {"parent": "horneater_foothills", "weight": 25, "tint": (8, 10, 14), "swap": {"slate_boulders": None},
+                             "add": ["frost_snow_drifts"]},
     # Reshi tidecup flats (tidecups are ours): low greatshell backs covered in tidecups, few frondtrees
     "reshi_tidecup_flats": {"parent": "reshi_isles", "weight": 25, "tint": (6, 8, -4), "swap": {"tidecups": "tidecups_thick", "frondtrees": None}},
-    # Babatharnam's hinge thickets (hingetrees are canon, from Babatharnam; thickets are our guess)
+    # Babatharnam's hinge thickets (canon: Babatharnam's trees lie down on hinges for a highstorm; "hingetree" and the
+    # thickets are ours)
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
@@ -1868,8 +1869,6 @@ F.update({
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),
     "fourleaf_thick": retuned("fourleaf_thick", "fourleaf", chance=1),
-    # moss over the slate away from the pools too (the moss meadows' own)
-    "slate_moss": feature("slate_moss", patch(simple(state("minecraft:moss_carpet")), 48, 6, state("minecraft:moss_carpet"), sturdy_below=True), on_surface(5)),
     "tidecups_thick": retuned("tidecups_thick", "tidecups", count=7),
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
