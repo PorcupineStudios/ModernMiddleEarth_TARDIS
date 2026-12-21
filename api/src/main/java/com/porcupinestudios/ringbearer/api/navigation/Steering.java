@@ -88,7 +88,7 @@ public final class Steering {
         Vec3 pos = mob.position();
         // the server's position, carried forward by its speed for the ticks since its update (at most a few)
         Vec3 serverNow = s.server.add(s.serverVel.scale(Math.min(s.sinceUpdate, 4)));
-        while (s.next < s.path.size() && flat(s.path.get(s.next), pos) < 0.7) {
+        while (s.next < s.path.size() && flat(s.path.get(s.next), pos) < Math.max(0.7, mob.getBbWidth() * 0.5)) {
             s.next++;
         }
         if (s.next >= s.path.size()) { // the end of the path: settle onto the server's position
@@ -96,7 +96,7 @@ public final class Steering {
             mob.setPos(pos.add(serverNow.subtract(pos).scale(0.4)));
             return;
         }
-        Vec3 target = lookAhead(s, pos, 1.5);
+        Vec3 target = lookAhead(s, pos, Math.max(1.5, mob.getBbWidth() * 0.9)); // as SteeringMoveControl
         double dx = target.x - pos.x;
         double dz = target.z - pos.z;
         double len = Math.sqrt(dx * dx + dz * dz);

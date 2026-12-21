@@ -121,7 +121,7 @@ public final class RigRenderer {
         int overlay = LivingEntityRenderer.getOverlayCoords(npc, 0f);
         float tile = 16f / body.scale; // model pixels a block's texture covers, so it tiles at real block size
         for (int b = 0; b < sk.count; b++) {
-            if (parts[b] == null && tiles[b] == null) {
+            if (parts[b] == null && tiles[b] == null || state.cut[b]) { // a severed limb isn't drawn
                 continue;
             }
             stack.pushPose();
@@ -148,7 +148,7 @@ public final class RigRenderer {
         if (glow != null && !npc.isInvisible()) { // a second pass, so the skin's buffer is never left mid-batch
             VertexConsumer gv = buffers.getBuffer(RenderType.eyes(glow));
             for (int b = 0; b < sk.count; b++) {
-                if (parts[b] == null) {
+                if (parts[b] == null || state.cut[b]) {
                     continue;
                 }
                 stack.pushPose();

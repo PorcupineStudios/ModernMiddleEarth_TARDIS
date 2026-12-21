@@ -52,7 +52,11 @@ wide plateau and pupates in a chrysalis like a huge oblong rockbud stuck down wi
 highstorm, very vulnerable then; schools of small glowing arrow-like spren round it; silver smoke-like spren leave its
 body when it dies; violet ichor smelling of mould; a great emerald gemheart; gutted with a blade through the roof of its mouth; a
 chrysalis about 15 ft high.
-Ours: about 24 blocks nose to tail fan at scale 1 (adults 0.8 to 1.3); canon's "fifty feet" may mean height, which we
+Ours: about 24 blocks nose to tail fan at scale 1. Sizes come in classes from `fauna/chasmfiend.json` `sizes`
+(2026-12-18, nor: more sizes, some bigger than before): young 0.45-0.7, grown 0.85-1.1, elder 1.3-1.7, ancient 2.0-2.6
+(rare; pupating can grow one up to `max_scale` 2.6). Health grows with its area, blows with its size. Its collision
+box is its core between the legs (`core_width` 0.55, `core_height` 0.75 of the rig's), so an ancient's core (about
+5.5 blocks) fits the narrowest chasm (8) while its legs brace on the walls; canon's "fifty feet" may mean height, which we
 read as length (a guess); the chrysalis is 5 blocks high; 7 pairs of IK legs (the middle five pairs brace on walls in reach), 4
 foreclaws, 6 pairs of feeding claws, 2 pairs of barbed mandibles, a twisted brow, green eyes with a faint sheen (the sheen is ours); actions trumpet,
 slam, sweep, bite, feed, topple, hunker; 12 hitboxes (head, mouth x2.5, shell, back, abdomen, tail, claws, four leg
@@ -66,6 +70,52 @@ groups).
 - Pupation: a grown one, with a highstorm due, finds a climb near a wide plateau, climbs the wall, walks in and
   pupates (the rig hides as a chrysalis of blocks); armour drops; after the storm passes it emerges larger and goes
   back down. Killed in the chrysalis it still gives its gemheart. Guess: what comes out (canon never lets one finish).
+- Climbing (2026-12-18, nor: "typically it would climb up a wall facing up the wall"): it climbs up chasm walls head
+  first, facing the rock, pitched nose up (`climb_pitch`) with its belly and legs on the wall, and comes down head
+  first (nor: "face-first down a slope/cliff"), nose down with its belly on the rock behind it, following the face in
+  under an overhang, levelling out near the floor as far as keeps its jaws off it. (It used to come down tail first.) Rolled onto its side is only for crawling along a wall past a
+  blocked floor. (A first version climbed sideways, crab-wise.) It stops with its head short of the wall, rears,
+  then closes in; its neck and tail bend out of the rock and its body keeps off the wall (rig chain `clear`, gait
+  `wall_gap`), so the head no longer goes into the wall nor the tail through the floor.
+  On the wall it hugs the rock (nor: the legs stuck out "like comb teeth" with the body hanging off): its feet
+  splay out and fan up and down the face with the knees up (gait `wall_splay`, `wall_hip`, `wall_fan`), and at the
+  top it goes over the edge a little at a time (nor: "gradually go over the top edge rather than looking like its
+  falling over"): its pitch is the slope from its back feet, still on the face, to its front feet on top
+  (`over_feet`, `over_speed`).
+- Round chasm bends (2026-12-18, nor: "curves its whole body to fit around curves in the chasm"): its midbody, back
+  four leg pairs and tail follow the path its head took (rig chain `follow` 0.85), and its head leads into a turn.
+- A front joint (2026-12-18, nor: "add in a joint, and make sure the arms use the same logic"): a fore-thorax bone,
+  hinged between the first and second leg pairs, carries the head, the four foreclaws, the feeding claws and the
+  first legs; it turns into a bend ahead of the body and curls over a cliff's top (chain `hug`). All four foreclaws
+  share the arm chains and bend out of the rock. A `shoulders` hitbox on it (28 parts).
+- The fight takes a team (2026-12-18, nor: "more terrifying than just one-hitting you ... real teamwork in the
+  takedown, limb-by-limb health and the ability ... to lose limbs affecting how it walks and its ability to grab";
+  `entity/fauna/ChasmfiendFight`, numbers in `fauna/chasmfiend.json`):
+  - Each leg, great claw and lesser arm has its own health (`leg_health` 6%, `claw_health` 10%, `arm_health` 7% of
+    its max health). Cut through, the limb comes off (the rig's `sever`): a leg stops walking, the rest carry it,
+    each one lost slows it (`leg_loss_slow`) and it lists toward the side that lost more; past `climb_max_lost_legs`
+    (3) it can't climb or crawl walls; `topple_lost_legs` (3) off one side topples it (mouth open to the killing
+    blow). A lost great claw can't slam or grab, a lost lesser arm can't sweep. Limbs grow back in the chrysalis.
+  - Its great claws seize whoever is in reach ahead (`grab_reach`): held up in the pincer, they can't step off;
+    squeezed every second (`squeeze_share` of its attack), then after `hold_ticks` (5 s) carried to the jaws and bitten
+    (`held_bite` x attack) and flung. Their own blows on the claw count `held_self_factor` (40%): it takes the others
+    to hack at that claw (`grip_break`, a quarter of the claw's health, frees them), cut it off, or topple it.
+  - No single blow kills a player outright (`max_hit_share`, 60% of their health): the grip and the jaws do.
+  - GameTests `aChasmfiendLosesLimbsCutThrough`, `aChasmfiendsGripTakesATeamToBreak`.
+- Climbing over (2026-12-18, nor: "if it can climb a wall it can climb over a bump"): it climbs straight over anything
+  up to 5 blocks x its size (navigation `step` 5, base `step_height` 1): a grown one over 5, a young one 2.5, an
+  ancient 13. GameTest `aChasmfiendClimbsStraightOverALowWall`.
+- Hitboxes (2026-12-18): 27 parts, every leg, both claws and arms, head, mouth and each body segment, so a player
+  beside any part of it can hit it (`RigDriver.MAX_PARTS` is 32 now). Any `legs_` part counts toward toppling.
+- Wall crawling: when its path along a chasm floor can't reach where it is going (a rockfall, a ledge too high to
+  climb over) and it has walked as far as the path goes, it crawls along the nearest wall beside it, sideways, over what
+  blocks the floor and back down once a floor path reaches its goal (`crawl_*`; Life `CRAWL`). GameTest
+  `aChasmfiendCrawlsAlongTheWallPastARockfall`; sizes: `chasmfiendsComeInManySizes`.
+  Since 2026-12-18 (nor: "climb upside down and sideways too", "walk on a bumpy wall with slopes and large steps")
+  the crawl's body follows the rock (`SurfaceWalker`): to the wall and up it head first, along it toward the goal
+  sideways, over bumps and ledges, up big steps, under an overhang upside down and round its edge, then down head
+  first. Its spine has another joint (`hindbody`) and flexes to the rock it crawls over (chain `conform`).
+  Not yet: routes that plan a ceiling crossing on purpose (the planner's moves are walk, climb up, climb down).
 - Spawns by its own rule (rare, out of sight on chasm floors of the Plains, one in a wide area), not by the biome lists.
 - Highstorms: in the chasms it hunkers down, braced, until the storm (and the flood) passes.
 

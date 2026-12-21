@@ -7,6 +7,8 @@ import org.joml.Vector3f;
 /** Inverse kinematics for two-bone limbs (hip, knee, foot). Pure maths, no game classes; unit-tested. */
 public final class Ik {
     private static final float EPS = 1e-4f;
+    /** The share of a limb's length past which it reaches softly. */
+    static final float SOFT = 0.96f;
 
     private Ik() {}
 
@@ -41,6 +43,13 @@ public final class Ik {
         Vector3f u = dist < EPS ? new Vector3f(0, -1, 0) : new Vector3f(d).div(dist);
         float lo = Math.abs(l1 - l2) + 1e-3f;
         float hi = l1 + l2 - 1e-3f;
+        // soft near full reach (Andy Harris's soft IK): past SOFT of the leg's length the foot eases toward the full
+        // reach instead of meeting it, so the knee doesn't pop straight and back as the target crosses it
+        float soft = (l1 + l2) * SOFT;
+        if (dist > soft) {
+            float span = hi - soft;
+            dist = soft + span * (1 - (float) Math.exp(-(dist - soft) / span));
+        }
         dist = Math.max(lo, Math.min(hi, dist));
         Vector3f v = new Vector3f(pole).sub(new Vector3f(u).mul(pole.dot(u)));
         if (v.lengthSquared() < EPS * EPS) {
