@@ -169,6 +169,33 @@ VARIANTS = {
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
+    # --- pass 4 (2026-12-21): the rest of the mainland
+    # central highlands' stumpweight groves (stumpweight is canon; groves here ours): stumpweights close, no scalespray
+    "central_stumpweight_groves": {"parent": "central_highlands", "weight": 25, "tint": (-10, 2, -8),
+                                   "swap": {"stumpweight_groves": "stumpweight_thick", "scalespray_trees": None}},
+    # central highlands' dendrolith fields (dendrolith is canon; fields ours)
+    "central_dendrolith_fields": {"parent": "central_highlands", "weight": 20, "tint": (6, 4, 8),
+                                  "swap": {"dendroliths": "dendrolith_fields", "stumpweight_groves": None}},
+    # northern highlands' ridgebark scrub (ridgebark is canon; scrub country ours)
+    "northern_ridgebark_scrub": {"parent": "northern_highlands", "weight": 25, "tint": (-6, -4, -8),
+                                 "swap": {"ridgebark_scrub": "ridgebark_thick", "blackbane": None}},
+    # northern highlands' firemoss flats (firemoss is canon; flats ours): firemoss thick on bare rock, no boulders
+    "northern_firemoss_flats": {"parent": "northern_highlands", "weight": 20, "tint": (14, 4, -6),
+                                "swap": {"firemoss": "firemoss_thick", "north_boulders": None}},
+    # Emul's redrock badlands (our guess): boulders and drain cracks, no scrub
+    "emul_redrock_badlands": {"parent": "emul_rocklands", "weight": 25, "tint": (12, 0, -6),
+                              "swap": {"redrock_boulders": "redrock_boulders_thick", "azish_scrub": None}},
+    # Makabak dropdead stands (drop-deads are canon in Tashikk, a Makabaki land (Edgedancer 1); they grow in small patches,
+    # each plant apart: a small loose patch in every chunk, never a thicket; the stands are ours), little scrub
+    "makabak_dropdead_stands": {"parent": "makabak_plains", "weight": 25, "tint": (-8, -6, -4),
+                                "swap": {"dropdeads": "dropdeads_thick", "brushgrass_swathes": None}},
+    # the Storm Barrens' pillar fields (our guess: the land nearest the Origin, scoured to bare pillars)
+    "storm_barrens_pillar_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-6, -6, -2),
+                                    "swap": {"storm_pillars": "storm_pillars_thick", "stonebiters": None}},
+    # Purelake shores' stagm beds (stagm is canon, a brownish tuber that grows in puddles (TWOK 54); the Purelake placement
+    # and the beds are ours; the lake is shallow, so it fits)
+    "purelake_stagm_beds": {"parent": "purelake_shores", "weight": 25, "tint": (-6, 8, -6),
+                            "swap": {"stagm_shore": "stagm_beds", "gnarlroot_shore": None}},
     # the Hexi ripples (our guess): open ripple country with no trees
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None}},
 }
@@ -744,6 +771,16 @@ for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
     VARIANTS[_v]["creatures"] = VARIANTS[_v]["creatures"] + [RAT_SPAWN]
 for _b in ("alethkar", "jah_keved", "kharbranth_cliffs", "shattered_plains", "thaylen_highlands", "azir_scrubland"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
+# Aaron 2026-12-21: "Optionally add the LOTR boars if lotr is installed." Wild boars (lotr_port:wild_boar) join the pigs
+# in the farm country, through a biome modifier that loads only when the LOTR port is present (stormlight never depends
+# on lotr). Numbers: (weight, min, max)
+LOTR_BOARS = {"biomes": ["alethkar_farmland", "herdaz_lavis_terraces", "jah_keved"], "weight": 3, "min": 1, "max": 3}
+write(os.path.join(DATA, "neoforge", "biome_modifier", "lotr_boars.json"), {
+    "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "lotr_port"}],
+    "type": "neoforge:add_spawns",
+    "biomes": [f"{NS}:{b}" for b in LOTR_BOARS["biomes"]],
+    "spawners": {"type": "lotr_port:wild_boar", "weight": LOTR_BOARS["weight"],
+                 "minCount": LOTR_BOARS["min"], "maxCount": LOTR_BOARS["max"]}})
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -1876,9 +1913,17 @@ def retuned(name, base, **change):
     """A placed copy of `base` with its first placement step's numbers changed (count, chance, above_noise...)."""
     with open(os.path.join(DATA, "worldgen", "placed_feature", f"{base}.json")) as fh:
         pl = json.load(fh)["placement"]
-    pl[0] = {**pl[0], **change}
+    pl[0] = change if "type" in change else {**pl[0], **change}     # a new type replaces the step whole
     return placed(name, base, pl)
 F.update({
+    "stumpweight_thick": retuned("stumpweight_thick", "stumpweight_groves", noise_level=-0.3, below_noise=3, above_noise=9),
+    "dendrolith_fields": retuned("dendrolith_fields", "dendroliths", type="minecraft:count", count=2),
+    "ridgebark_thick": retuned("ridgebark_thick", "ridgebark_scrub", count=4),
+    "firemoss_thick": retuned("firemoss_thick", "firemoss", type="minecraft:count", count=3),
+    "redrock_boulders_thick": retuned("redrock_boulders_thick", "redrock_boulders", chance=1),
+    "dropdeads_thick": retuned("dropdeads_thick", "dropdeads", chance=1),
+    "storm_pillars_thick": retuned("storm_pillars_thick", "storm_pillars", chance=1),
+    "stagm_beds": retuned("stagm_beds", "stagm_shore", chance=1),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),

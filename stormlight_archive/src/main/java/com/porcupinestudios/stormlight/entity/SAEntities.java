@@ -164,11 +164,26 @@ public final class SAEntities {
                         && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
                         && level.getRawBrightness(pos, 0) > 8,
                 RegisterSpawnPlacementsEvent.Operation.OR));
+        // the LOTR port's wild boars (spawned in the farm country by biome modifier lotr_boars, only with lotr_port
+        // loaded) get the same rule; looked up by id so this mod never needs lotr
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lotr_port", "wild_boar"))
+                .ifPresent(type -> registerFarmGround(e, type)));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(RAT.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Rat::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(GUMFREM.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Gumfrem::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.entity.Entity> void registerFarmGround(RegisterSpawnPlacementsEvent e,
+            net.minecraft.world.entity.EntityType<T> type) {
+        e.register(type, (net.minecraft.world.entity.SpawnPlacementType) null, null,
+                (t, level, reason, pos, random) -> level.getLevel().dimension().location().getNamespace().equals("stormlight_archive")
+                        && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+                        && level.getRawBrightness(pos, 0) > 8,
+                RegisterSpawnPlacementsEvent.Operation.OR);
     }
 }

@@ -1,0 +1,30 @@
+# Biome variants, pass 4 (part 2). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -12416 220 -16096
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -12416 220 -16096
+wait 450
+/execute positioned -12456 100 -16136 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_northern_firemoss_flats
+/tp @s -13952 220 -16352
+wait 450
+/execute positioned -13992 100 -16392 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_northern_ridgebark_scrub
+/tp @s -41472 220 5024
+wait 450
+/execute positioned -41512 100 4984 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_purelake_stagm_beds
+/tp @s 8960 220 -9440
+wait 450
+/execute positioned 8920 100 -9480 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_storm_barrens_pillar_fields
+quit

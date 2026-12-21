@@ -57,6 +57,14 @@ stays flat (memory: no terrain height variation for now).
 | Babatharnam Hinge Thickets | Babatharnam | hinge trees close together | Babatharnam's trees lie down on hinges in storms (canon); name and thickets ours |
 | Aimia Spire Fields | Aimia | dark spires thick on the crem | ours |
 | Hexi Open Ripples | Hexi highlands | ripple country, no trees | ours |
+| Central Stumpweight Groves | central highlands | squat stumpweights close together | stumpweights canon (knobby, man-high, leaves only on the lee side, TWOK 37); region ours |
+| Central Dendrolith Fields | central highlands | dendroliths thick | dendrolith canon (gnarled, sturdy bark, WoR 63); fields ours |
+| Northern Ridgebark Scrub | Jah Keved/Herdaz border | ridgebark thick | ridgebark canon only as a chewed stimulant (WoR I-2); form and place ours |
+| Northern Firemoss Flats | Jah Keved/Herdaz border | firemoss thick | firemoss canon as a narcotic moss; wild growth ours |
+| Emul Redrock Badlands | Emul | red boulders thick | ours |
+| Makabak Dropdead Stands | Makabak | small loose drop-dead patches, no brushgrass | drop-deads canon in Tashikk, small patches with each plant apart (Edgedancer 1) |
+| Storm Barrens Pillar Fields | Storm Barrens | scoured pillars thick | storms strip the east coast to rough rock (canon); name ours |
+| Purelake Stagm Beds | Purelake shores | stagm thick, no gnarlroot | stagm a tuber that grows in puddles (TWOK 54); Purelake placement ours |
 
 Pass 3 (branch `claude/roshar-pass12-variants-3`, 2026-12-21) also made hinge trees squat (3-5 long, Aaron's
 short-and-stubby rule) and fixed kurl fathers laying clutches during chunk generation (the spawn step can't write

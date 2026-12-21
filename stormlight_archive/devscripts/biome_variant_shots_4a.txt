@@ -1,0 +1,30 @@
+# Biome variants, pass 4 (part 1). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -25984 220 -608
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -25984 220 -608
+wait 450
+/execute positioned -26024 100 -648 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_central_dendrolith_fields
+/tp @s -27136 220 -1760
+wait 450
+/execute positioned -27176 100 -1800 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_central_stumpweight_groves
+/tp @s -43264 220 16800
+wait 450
+/execute positioned -43304 100 16760 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_emul_redrock_badlands
+/tp @s -55808 220 5024
+wait 450
+/execute positioned -55848 100 4984 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_makabak_dropdead_stands
+quit

@@ -423,6 +423,74 @@
             "weight": 25
           }
         ],
+        "stormlight_archive:central_highlands": [
+          {
+            "biome": "stormlight_archive:central_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:central_stumpweight_groves",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:central_dendrolith_fields",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:northern_highlands": [
+          {
+            "biome": "stormlight_archive:northern_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:northern_ridgebark_scrub",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:northern_firemoss_flats",
+            "weight": 20
+          }
+        ],
+        "stormlight_archive:emul_rocklands": [
+          {
+            "biome": "stormlight_archive:emul_rocklands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:emul_redrock_badlands",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:makabak_plains": [
+          {
+            "biome": "stormlight_archive:makabak_plains",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:makabak_dropdead_stands",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:storm_barrens": [
+          {
+            "biome": "stormlight_archive:storm_barrens",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:storm_barrens_pillar_fields",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:purelake_shores": [
+          {
+            "biome": "stormlight_archive:purelake_shores",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:purelake_stagm_beds",
+            "weight": 25
+          }
+        ],
         "stormlight_archive:hexi_highlands": [
           {
             "biome": "stormlight_archive:hexi_highlands",
