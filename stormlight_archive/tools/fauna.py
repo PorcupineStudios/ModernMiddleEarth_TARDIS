@@ -1626,8 +1626,9 @@ def whitespine_rig(r, legs, spines, tusks):
                                                  ("mid", "right")))],
                   *[{"bone": n, "axis": "x", "amount": 1.5, "speed": 0.09, "phase": k * 0.5}
                     for k, n in enumerate(spines)]],
-        "chains": [{"bones": [f"tail{k}" for k in range(1, 8)], "drag": 0.55, "stiffness": 0.14,
-                    "droop": 1, "wobble": 0.5, "bounce": 2, "clear": 0.3, "follow": 0.6},
+        # the tail swings and lags, but keeps its upward curl (no "follow": that lays a chain flat along the path)
+        "chains": [{"bones": [f"tail{k}" for k in range(1, 6)], "drag": 0.5, "stiffness": 0.18,
+                    "wobble": 0.5, "bounce": 2, "clear": 0.3},
                    {"bones": ["neck", "head"], "drag": 0.6, "stiffness": 0.25, "clear": 0.3, "anticipate": 1.0},
                    *[{"bones": [n, n + "_tip"], "drag": 0.3, "stiffness": 0.22, "wobble": 0.9, "bounce": 6}
                      for n in spines]],

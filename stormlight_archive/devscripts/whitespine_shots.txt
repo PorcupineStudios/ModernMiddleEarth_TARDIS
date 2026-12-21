@@ -16,13 +16,13 @@ wait 20
 hud off
 # close-ups: upright on its hind legs, the forelimbs held in
 /summon stormlight_archive:whitespine 12 200 12 {Rotation:[160f,0f],NoAI:1b,attributes:[{id:"minecraft:generic.scale",base:1.0d}]}
-/tp @s 8 202 5.5 -30 10
+/tp @s 10 201.8 7.5 -25 8
 wait 80
 shot whitespine_front
-/tp @s 19.5 202.5 11 90 10
+/tp @s 17.5 202 11.5 90 8
 wait 30
 shot whitespine_side
-/tp @s 16 205.5 5 40 30
+/tp @s 15.5 204.5 7 40 30
 wait 30
 shot whitespine_above
 # the crystal variant: a dormant whitespine, and a cow wearing the same variant

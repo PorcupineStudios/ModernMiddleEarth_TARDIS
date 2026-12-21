@@ -4760,17 +4760,13 @@
     "tail2",
     "tail3",
     "tail4",
-    "tail5",
-    "tail6",
-    "tail7"
+    "tail5"
    ],
-   "drag": 0.55,
-   "stiffness": 0.14,
-   "droop": 1,
+   "drag": 0.5,
+   "stiffness": 0.18,
    "wobble": 0.5,
    "bounce": 2,
-   "clear": 0.3,
-   "follow": 0.6
+   "clear": 0.3
   },
   {
    "bones": [
