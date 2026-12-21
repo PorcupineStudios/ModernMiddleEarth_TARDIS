@@ -1,0 +1,35 @@
+# Biome variants, pass 6 (part 1). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -76032 220 800
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -76032 220 800
+wait 450
+/execute positioned -76072 100 760 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_aimia_shell_graveyard
+/tp @s -47488 220 7968
+wait 450
+/execute positioned -47528 100 7928 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_azir_truthberry_scrub
+/tp @s -43776 220 16672
+wait 450
+/execute positioned -43816 100 16632 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_emul_runoff_flats
+/tp @s -28288 220 12960
+wait 450
+/execute positioned -28328 100 12920 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_hexi_grove_hollows
+/tp @s -14592 220 1056
+wait 450
+/execute positioned -14632 100 1016 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_horneater_slate_ridges
+quit

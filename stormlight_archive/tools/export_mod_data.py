@@ -228,6 +228,38 @@ VARIANTS = {
     # Jah Keved's emberbloom meadows (emberblooms ours, see jahkeved.md): open, emberblooms and valaplumes thick
     "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
                                      "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
+    # --- pass 6 (2026-12-21): second variants for the biomes that had one
+    # Aimia's shell graveyards (canon: Aimia was Scoured, likely in the fighting over its gemhearted lanceryn, now extinct;
+    # their bones here are our guess): bleached remains and
+    # shards close together, no spires
+    "aimia_shell_graveyard": {"parent": "aimia", "weight": 20, "tint": (8, 6, 2),
+                              "swap": {"greatshell_remains": "greatshell_graveyard", "shell_shards": "shell_shards_thick", "dark_spires": None}},
+    # Azir's truthberry scrub (truthberries canon, TWoK 42: legend says eating them makes one speak only truth, and their
+    # burnt stalks give an intoxicating smoke; thick here is ours)
+    "azir_truthberry_scrub": {"parent": "azir_scrubland", "weight": 20, "tint": (-6, 6, -4),
+                              "swap": {"truthberries": "truthberries_thick", "azish_scrub": "azish_scrub_thick"}},
+    # Emul's runoff flats (after Sesemalex Dar's troughs and drainage cracks, canon TWoK 55; the flats are ours): drain
+    # cracks close together, little scrub
+    "emul_runoff_flats": {"parent": "emul_rocklands", "weight": 25, "tint": (-4, -2, 4),
+                          "swap": {"drain_cracks": "drain_cracks_thick", "azish_scrub": None}},
+    # Makabak's brushgrass seas (brushgrass ours): grass thick, no drop-deads
+    "makabak_brushgrass_sea": {"parent": "makabak_plains", "weight": 20, "tint": (6, 12, -4),
+                               "swap": {"brushgrass_swathes": "brushgrass_sea", "dropdeads": None}},
+    # Natanatan's hunting grounds (canon: greatshells were hunted in Natanatan; the open grounds are ours): more bones,
+    # no closed stormbent forest
+    "natanatan_hunting_grounds": {"parent": "natanatan", "weight": 20, "tint": (6, 2, -4),
+                                  "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None}},
+    # Hexi's grove hollows (ours): the squat Hexi trees close together between the ripples
+    "hexi_grove_hollows": {"parent": "hexi_highlands", "weight": 20, "tint": (-8, 4, -6), "swap": {"hexi_trees": "hexi_groves"}},
+    # the Horneater foothills' slate ridges (ours): broken slate boulders thick
+    "horneater_slate_ridges": {"parent": "horneater_foothills", "weight": 20, "tint": (-4, -4, 0), "swap": {"slate_boulders": "slate_ridges"}},
+    # the Storm Barrens' ridge fields (our guess for the land nearest the Origin): storm ridge after storm ridge, no pillars
+    "storm_barrens_ridge_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-2, -4, 0),
+                                   "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None}},
+    # the Thaylen moss downs (fingermoss and frillbloom canon rockbud kinds; the downs ours): no mastwood groves,
+    # fingermoss and frillbloom thick
+    "thaylen_moss_downs": {"parent": "thaylen_highlands", "weight": 20, "tint": (4, 10, 2),
+                           "swap": {"mastwood_groves": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     # the Hexi ripples (our guess): open ripple country with no trees
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None}},
 }
@@ -1970,6 +2002,18 @@ F.update({
     "spirebud_ochre_thick": retuned("spirebud_ochre_thick", "spirebud_ochre", type="minecraft:count", count=2),
     "rockbuds_scree": retuned("rockbuds_scree", "rockbuds_sparse", type="minecraft:count", count=2),
     "emberblooms_thick": retuned("emberblooms_thick", "emberblooms", type="minecraft:count", count=1),
+    "greatshell_graveyard": retuned("greatshell_graveyard", "greatshell_remains", chance=6),
+    "shell_shards_thick": retuned("shell_shards_thick", "shell_shards", chance=4),
+    "truthberries_thick": retuned("truthberries_thick", "truthberries", type="minecraft:count", count=1),
+    "azish_scrub_thick": retuned("azish_scrub_thick", "azish_scrub", count=4),
+    "drain_cracks_thick": retuned("drain_cracks_thick", "drain_cracks", count=3),
+    "brushgrass_sea": retuned("brushgrass_sea", "brushgrass_swathes", count=7),
+    "hunted_greatshells_thick": retuned("hunted_greatshells_thick", "hunted_greatshells", chance=8),
+    "hexi_groves": retuned("hexi_groves", "hexi_trees", type="minecraft:count", count=2),
+    "slate_ridges": retuned("slate_ridges", "slate_boulders", type="minecraft:count", count=2),
+    "storm_ridges_thick": retuned("storm_ridges_thick", "storm_ridges", type="minecraft:count", count=1),
+    "fingermoss_thick": retuned("fingermoss_thick", "fingermoss", type="minecraft:count", count=2),
+    "frillbloom_thick": retuned("frillbloom_thick", "frillbloom", type="minecraft:count", count=2),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),

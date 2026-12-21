@@ -275,6 +275,10 @@
           {
             "biome": "stormlight_archive:natanatan_stormbent_thickets",
             "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:natanatan_hunting_grounds",
+            "weight": 20
           }
         ],
         "stormlight_archive:shinovar": [
@@ -337,6 +341,10 @@
           {
             "biome": "stormlight_archive:thaylen_mastwood_forest",
             "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:thaylen_moss_downs",
+            "weight": 20
           }
         ],
         "stormlight_archive:jah_keved": [
@@ -361,6 +369,10 @@
           {
             "biome": "stormlight_archive:azir_brittle_flats",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:azir_truthberry_scrub",
+            "weight": 20
           }
         ],
         "stormlight_archive:herdaz_crags": [
@@ -399,6 +411,10 @@
           {
             "biome": "stormlight_archive:horneater_snowfields",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:horneater_slate_ridges",
+            "weight": 20
           }
         ],
         "stormlight_archive:reshi_isles": [
@@ -429,6 +445,10 @@
           {
             "biome": "stormlight_archive:aimia_spire_fields",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:aimia_shell_graveyard",
+            "weight": 20
           }
         ],
         "stormlight_archive:central_highlands": [
@@ -467,6 +487,10 @@
           {
             "biome": "stormlight_archive:emul_redrock_badlands",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:emul_runoff_flats",
+            "weight": 25
           }
         ],
         "stormlight_archive:makabak_plains": [
@@ -477,6 +501,10 @@
           {
             "biome": "stormlight_archive:makabak_dropdead_stands",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:makabak_brushgrass_sea",
+            "weight": 20
           }
         ],
         "stormlight_archive:storm_barrens": [
@@ -486,6 +514,10 @@
           },
           {
             "biome": "stormlight_archive:storm_barrens_pillar_fields",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:storm_barrens_ridge_fields",
             "weight": 25
           }
         ],
@@ -563,6 +595,10 @@
           {
             "biome": "stormlight_archive:hexi_highlands",
             "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:hexi_grove_hollows",
+            "weight": 20
           },
           {
             "biome": "stormlight_archive:hexi_open_ripples",

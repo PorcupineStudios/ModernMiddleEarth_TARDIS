@@ -73,6 +73,15 @@ stays flat (memory: no terrain height variation for now).
 | Uncharted Ochre Reefs | Uncharted isles | ochre spirebuds thick | no one has come back from the Origin's ocean (canon, TWoK 12); reefs ours |
 | Urithiru Scree | Urithiru foothills | bare rock and rockbuds, snow in patches | the tower stands high in the mountains of Ur (canon); scree ours |
 | Jah Keved Emberbloom Meadows | Jah Keved | open, emberblooms thick, no jella or markel | emberblooms ours |
+| Aimia Shell Graveyard | Aimia | greatshell bones and shards close together, no spires | Aimia was Scoured (canon); bones ours |
+| Azir Truthberry Scrub | Azir | truthberries and scrub thick | truthberries canon (TWoK 42); thick here ours |
+| Emul Runoff Flats | Emul | drain cracks close together, little scrub | after Sesemalex Dar's drainage cracks (canon, TWoK 55); flats ours |
+| Makabak Brushgrass Sea | Makabak | brushgrass thick, no drop-deads | ours |
+| Natanatan Hunting Grounds | Natanatan | more greatshell bones, no closed stormbent forest | greatshell hunting grounds in Natanatan (canon, TWoK 36) |
+| Hexi Grove Hollows | Hexi highlands | Hexi trees close together | ours |
+| Horneater Slate Ridges | Horneater foothills | slate boulders thick | ours |
+| Storm Barrens Ridge Fields | Storm Barrens | storm ridge after ridge, no pillars | ours |
+| Thaylen Moss Downs | Thaylenah | no mastwood groves, fingermoss and frillbloom thick | both canon rockbud kinds; downs ours |
 
 Pass 3 (branch `claude/roshar-pass12-variants-3`, 2026-12-21) also made hinge trees squat (3-5 long, Aaron's
 short-and-stubby rule) and fixed kurl fathers laying clutches during chunk generation (the spawn step can't write
