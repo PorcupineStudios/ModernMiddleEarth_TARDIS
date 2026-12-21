@@ -36,6 +36,7 @@ public final class NatureSprenFx {
 
     private static volatile NatureSpren.Settings settings = NatureSpren.Settings.DEFAULT;
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final double LUCK_RANGE = 40;
 
     public static final ResourceManagerReloadListener RELOAD = NatureSprenFx::reload;
 
@@ -80,6 +81,22 @@ public final class NatureSprenFx {
         double rate = HighstormSky.rate();
         if (!Double.isNaN(front) && rate < -1e-6) {
             stormTicks = (player.getX() - front) / -rate;
+        }
+        // luckspren dart round the great beasts in the way they travel
+        if (level.getGameTime() % 3 == 0) {
+            for (var host : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class,
+                    player.getBoundingBox().inflate(LUCK_RANGE), NatureSpren::lucksprenHost)) {
+                var box = host.getBoundingBox();
+                int n = Math.max(1, Math.min(6, (int) (box.getXsize() * box.getZsize() / 4)));
+                var v = host.getDeltaMovement();
+                for (int i = 0; i < n; i++) {
+                    double x = box.minX - 0.5 + RANDOM.nextDouble() * (box.getXsize() + 1);
+                    double y = box.minY + RANDOM.nextDouble() * (box.getYsize() + 0.5);
+                    double z = box.minZ - 0.5 + RANDOM.nextDouble() * (box.getZsize() + 1);
+                    level.addParticle(NatureSpren.LUCKSPREN.get(), x, y, z, v.x * 1.3 + (RANDOM.nextDouble() - 0.5) * 0.06,
+                            (RANDOM.nextDouble() - 0.5) * 0.03, v.z * 1.3 + (RANDOM.nextDouble() - 0.5) * 0.06);
+                }
+            }
         }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 0; i < s.samples(); i++) {
@@ -133,11 +150,13 @@ public final class NatureSprenFx {
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 2));
         e.registerSpriteSet(NatureSpren.RIVERSPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 3));
+        e.registerSpriteSet(NatureSpren.LUCKSPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
+                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 5));
         e.registerSpriteSet(NatureSpren.STEAM.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 4));
     }
 
-    /** One spren: kind 0 life, 1 wind, 2 rain, 3 river; 4 is warm steam (not a spren: lit by the world, grows, fades). */
+    /** One spren: kind 0 life, 1 wind, 2 rain, 3 river, 5 luck; 4 is warm steam (not a spren: lit by the world, grows, fades). */
     static final class Spren extends TextureSheetParticle {
         private final int kind;
         private final float phase;
@@ -159,6 +178,7 @@ public final class NatureSprenFx {
                 case 1 -> { lifetime = 30 + random.nextInt(30); quadSize = 0.12f + random.nextFloat() * 0.08f; }
                 case 3 -> { lifetime = 60 + random.nextInt(60); quadSize = 0.3f + random.nextFloat() * 0.15f; }
                 case 4 -> { lifetime = 60 + random.nextInt(50); quadSize = 0.25f + random.nextFloat() * 0.15f; }
+                case 5 -> { lifetime = 20 + random.nextInt(25); quadSize = 0.07f + random.nextFloat() * 0.04f; }
                 default -> { lifetime = 80 + random.nextInt(120); quadSize = 0.18f; }
             }
             this.alpha = 0;
@@ -175,6 +195,7 @@ public final class NatureSprenFx {
                 case 1 -> yd = Mth.sin(phase + age * 0.35f) * 0.05;
                 case 3 -> yd = 0;
                 case 4 -> quadSize += 0.006f;
+                case 5 -> { }                       // keeps the darting velocity it was given
                 default -> { xd = 0; yd = 0; zd = 0; }
             }
             if (kind == 1 || kind == 3) {

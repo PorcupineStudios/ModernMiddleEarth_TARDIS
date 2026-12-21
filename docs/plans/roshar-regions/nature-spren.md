@@ -25,3 +25,10 @@ storm's timing from the front it already draws (client/HighstormSky). Not seen i
 Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren preferring
 puddles and their melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (flamespren in
 fires, rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.
+
+## Luckspren (pass 26)
+Canon (Coppermind, Mandra): luckspren are mandras seen in the Physical Realm. They bond creatures far lighter than
+their size suggests (greatshells, chasmfiends, skyeels, larkins), and look like small blue arrowhead fish darting round
+the creature the way it moves, vanishing like a puff of smoke. Ours: particles round every living member of the entity
+tag `luckspren_hosts` (santhid, larkin, and the fauna branch's chasmfiend and skyeel as optional entries), within 40
+blocks of the player, more for bigger bodies, carried along with the host's motion.

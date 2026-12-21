@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "stormlight_archive:santhid",
+    "stormlight_archive:larkin",
+    {
+      "id": "stormlight_archive:chasmfiend",
+      "required": false
+    },
+    {
+      "id": "stormlight_archive:skyeel",
+      "required": false
+    }
+  ]
+}

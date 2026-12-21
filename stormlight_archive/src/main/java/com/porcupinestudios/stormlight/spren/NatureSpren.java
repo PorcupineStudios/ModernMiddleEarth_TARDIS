@@ -40,6 +40,9 @@ public final class NatureSpren {
             PARTICLES.register("rainspren", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIVERSPREN =
             PARTICLES.register("riverspren", () -> new SimpleParticleType(false));
+    /** Luckspren: the mandras that bond great beasts, seen as tiny blue arrowhead fish darting round them. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUCKSPREN =
+            PARTICLES.register("luckspren", () -> new SimpleParticleType(false));
     /** Not a spren: steam off the Horneater Peaks' warm crater lakes. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
             PARTICLES.register("warm_steam", () -> new SimpleParticleType(false));
@@ -47,6 +50,19 @@ public final class NatureSpren {
     /** Biomes whose water is warm and steams (the Horneater Peaks' crater lakes; data tag written by the export). */
     public static final TagKey<net.minecraft.world.level.biome.Biome> WARM_WATER =
             TagKey.create(Registries.BIOME, StormlightArchive.id("warm_water"));
+
+    /**
+     * Beasts luckspren swarm round (data tag): canon (Coppermind: Mandra), mandras bond greatshells and other creatures
+     * lighter than they look (chasmfiends, skyeels, larkins) so they don't crush themselves, and are seen in the
+     * Physical Realm as luckspren.
+     */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> LUCKSPREN_HOSTS =
+            TagKey.create(Registries.ENTITY_TYPE, StormlightArchive.id("luckspren_hosts"));
+
+    /** Whether luckspren swarm round this creature. */
+    public static boolean lucksprenHost(net.minecraft.world.entity.Entity e) {
+        return e.getType().is(LUCKSPREN_HOSTS) && e.isAlive();
+    }
 
     /** Plants lifespren gather round (data tag, written by the export: Roshar's plants and every leaf block). */
     public static final TagKey<Block> LIFESPREN_PLANTS = TagKey.create(Registries.BLOCK, StormlightArchive.id("lifespren_plants"));

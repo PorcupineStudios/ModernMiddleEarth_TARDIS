@@ -3652,6 +3652,21 @@ for y in range(16):
         d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
         _st.putpixel((x, y), (240, 244, 248, int(255 * max(0.0, 1 - d) ** 1.4)))
 _st.save(os.path.join(ASSETS, "textures", "particle", "warm_steam.png"))
+# luckspren (canon, Coppermind: Mandra: tiny blue arrowhead-like fish darting round a great beast the way it travels):
+# a small blue arrowhead, paler at its point
+_ls = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+for y in range(8):
+    half = (7 - y) * 0.45
+    for x in range(8):
+        a = max(0.0, 1 - max(0.0, abs(x - 3.5) - half) / 0.8)
+        if a > 0.05 and y < 7:
+            light = 1 - y / 9
+            _ls.putpixel((x, y), (int(90 + 120 * light), int(150 + 80 * light), 255, int(240 * a)))
+_ls.save(os.path.join(ASSETS, "textures", "particle", "luckspren.png"))
+write(os.path.join(ASSETS, "particles", "luckspren.json"), {"textures": [f"{NS}:luckspren"]})
+# who they swarm round: our santhids and larkins; the fauna branch's chasmfiends and skyeels when that branch is in
+write(os.path.join(DATA, "tags", "entity_type", "luckspren_hosts.json"), {"replace": False, "values": [
+    f"{NS}:santhid", f"{NS}:larkin", {"id": f"{NS}:chasmfiend", "required": False}, {"id": f"{NS}:skyeel", "required": False}]})
 write(os.path.join(ASSETS, "particles", "riverspren.json"), {"textures": [f"{NS}:riverspren_{f}" for f in range(4)]})
 write(os.path.join(ASSETS, "particles", "warm_steam.json"), {"textures": [f"{NS}:warm_steam"]})
 write(os.path.join(DATA, "tags", "worldgen", "biome", "warm_water.json"), {"replace": False, "values":

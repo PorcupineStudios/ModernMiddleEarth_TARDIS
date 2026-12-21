@@ -514,6 +514,13 @@ public final class RegionTests {
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "steam over warm water");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), 0, S, day)
                     != com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "no steam over cold water");
+            // luckspren swarm round santhids (great shelled beasts), not round a pig
+            var santhid = com.porcupinestudios.stormlight.entity.SAEntities.SANTHID.get().create(level);
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+            helper.assertTrue(santhid != null && com.porcupinestudios.stormlight.spren.NatureSpren.lucksprenHost(santhid),
+                    "luckspren round a santhid");
+            helper.assertTrue(pig != null && !com.porcupinestudios.stormlight.spren.NatureSpren.lucksprenHost(pig),
+                    "no luckspren round a pig");
         });
     }
 
