@@ -1936,6 +1936,11 @@ F.update({
 KHARBRANTH_LOOK = {"grass": (118, 150, 104), "fog": (200, 210, 214), "water": (56, 104, 140), "water_fog": (26, 52, 74)}
 
 # ------------------------------------------------------------------ Herdaz (docs/plans/roshar-regions/herdaz.md)
+# yu-nerig (canon, Coppermind: sea greatshells that come ashore at Herdaz's peninsula tips to pupate): long ringed
+# shells lying near the sea, pointing at it, crem on their backs; some split open and hollow (world/YuNerigPupaFeature)
+F["yu_nerig_pupae"] = feature("yu_nerig_pupae", {"type": f"{NS}:yu_nerig_pupa", "config": {
+    "shell": state(CARAPACE), "ring": state(f"{NS}:dead_carapace"), "crem": state(f"{NS}:hardened_crem"),
+    "min_length": 7, "max_length": 12, "shore_reach": 10, "hatched_chance": 0.35, "crem_chance": 0.3}}, rare_surface(2))
 # Humid and temperate, greener than its neighbours, an agrarian land: thick stonegrass on granite, moss in the damp, wild
 # lavis polyps (the grainbud Roshar's farms grow) in clusters, rockbuds and vinebuds.
 LAVIS = state(f"{NS}:lavis_polyp", {"waterlogged": "false"})
@@ -2136,7 +2141,7 @@ PLAINS_FEATURES = {
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"], F["shalebark_snails"], F["kharbranth"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
-                                                               F["herdaz_ruins"], F["occupation_camps"]]),
+                                                               F["herdaz_ruins"], F["occupation_camps"], F["yu_nerig_pupae"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"],
                                                                   F["thaylen_city"]]),

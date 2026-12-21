@@ -1,0 +1,19 @@
+{
+  "type": "stormlight_archive:yu_nerig_pupa",
+  "config": {
+    "shell": {
+      "Name": "stormlight_archive:greatshell_carapace"
+    },
+    "ring": {
+      "Name": "stormlight_archive:dead_carapace"
+    },
+    "crem": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "min_length": 7,
+    "max_length": 12,
+    "shore_reach": 10,
+    "hatched_chance": 0.35,
+    "crem_chance": 0.3
+  }
+}

@@ -30,7 +30,7 @@ granite with a little stonegrass.
 Granite boulders; rockbud fields, vinebuds, feral lavis patches, moss on granite.
 
 ## Not built yet
-Peninsulas, beaches and rivers (the map decides them); yu-nerig; shellfood creatures; (lavis farms in rows: built in a second pass below); (ruins: built in a second pass below)
+Peninsulas, beaches and rivers (the map decides them); (yu-nerig: built in pass 34 below); shellfood creatures; (lavis farms in rows: built in a second pass below); (ruins: built in a second pass below)
 and occupation camps (built in a second pass below).
 
 ## Canon review (2026-12-15)
@@ -43,3 +43,13 @@ rivers and yu-nerig noted for later.
 - Canon check (2026-12-16): Herdaz farms are a guess; Hearthstone in Alethkar is the canon lavis farm.
 - Second pass (claude/roshar-pass2-herdaz-ruins): abandoned farmsteads (feature `herdaz_ruins`, `HerdazRuinFeature`, about 1 in 30 chunks). Canon: Herdaz was fought over for years, and the Fused had decided to crush it (RoW 1). That it is farming country is our guess, as is the rest, in keeping with the feral lavis: two or three roofless houses of polished granite with walls broken down to stumps and rubble fallen beside them. Moss, wild lavis and rockbuds grow inside, and a knee-high broken field wall runs off from them. Not built: the occupiers' camps, yu-nerig, the coasts. Shot: pass2_herdaz_ruin.jpg (the broken walls on the right and left).
 - Second pass (claude/roshar-pass2-occupation-camps): occupiers' camps (feature `occupation_camps`, `OccupationCampFeature`, about 1 in 90 Herdaz chunks). Canon (Rhythm of War; Coppermind summaries via search): Herdaz held out against Odium's armies after Alethkar fell and the Fused set out to crush it (RoW 1); singer soldiers and Fused garrison what they hold (Hearthstone, in Alethkar, under Abiajan), and Herdazian refugees fled west into Alethkar. No canon describes a camp in Herdaz, so all of it is our guess, made square and orderly to differ from Hexi's low round nomad camps: a one-block ditch with a line of dark stakes inside it, open to the west; two rows of three grey canvas tents facing a lane with two cookfires; a red officers' pavilion on the east with banners on poles (no canon colour for singer armies: red echoes their eyes); a fenced pen with two chulls for the supply carts (singers using chulls is a guess); stacked barrels, hay and planks; a lookout pole with a platform. GameTest `occupationCampsHoldHerdaz`; shots: pass2_occupation_camp.jpg, pass2_occupation_camp_lane.jpg (devscripts/occupation_camp_shots.txt). Not built: Alethi/Herdazian refugee camps by Hearthstone, yu-nerig, the coasts. Canon check 2026-12-16: nothing contradicts canon; wording fixed (Hearthstone is in Alethkar; Herdaz's fall softened; red and chulls marked as guesses).
+
+- Pass 34 (claude/roshar-pass34-yu-nerig): yu-nerig pupae (feature `yu_nerig_pupae`, `YuNerigPupaFeature`, about 1 in 2
+  Herdaz chunks tried, kept only within 10 blocks of the sea). Canon (Coppermind, via search): yu-nerig are sea
+  greatshells that come ashore at the tips of Herdaz's peninsulas to pupate.
+  - Ours: a long low shell, 7-12 blocks long, lying on the shore with its length pointing at the sea. It is ringed in
+    greatshell carapace and broken carapace, with crem on its back.
+  - About a third have split along the back and stand hollow, the creature gone.
+  - GameTest yuNerigPupateByTheSea checks it forms on a shore and never inland.
+  - The first shot (devscripts/yu_nerig_shots.txt) aimed at a Herdaz-to-sea biome edge from RosharMap and landed in
+    open water, so there's no shot yet. Point it at real shoreline.

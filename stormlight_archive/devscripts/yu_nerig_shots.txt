@@ -1,0 +1,34 @@
+# Pass 34: yu-nerig pupae on the Herdaz shore. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -11140 220 -15936
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -11140 220 -15936
+wait 450
+/execute positioned -11152 100 -15950 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11152 100 -15936 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11152 100 -15922 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11146 100 -15950 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11146 100 -15936 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11146 100 -15922 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11140 100 -15950 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11140 100 -15936 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11140 100 -15922 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11134 100 -15950 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11134 100 -15936 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11134 100 -15922 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11128 100 -15950 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11128 100 -15936 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+/execute positioned -11128 100 -15922 positioned over world_surface run place feature stormlight_archive:yu_nerig_pupae ~ ~ ~
+wait 60
+/execute positioned -11166 100 -15950 positioned over world_surface run tp @s ~ ~8 ~ -60 25
+wait 100
+shot kr_yu_nerig
+/execute positioned -11152 100 -15944 positioned over world_surface run tp @s ~ ~4 ~ -60 20
+wait 80
+shot kr_yu_nerig_close
+quit

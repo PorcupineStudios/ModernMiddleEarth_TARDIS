@@ -2661,4 +2661,29 @@ public final class RegionTests {
         helper.assertTrue(count >= 18, "all our leaves were checked (" + count + ")");
         helper.succeed();
     }
+
+    /** Herdaz: a yu-nerig pupates on the shore (a long carapace shell near the sea), never inland. */
+    @GameTest(template = "empty", batch = "regions_yu_nerig", timeoutTicks = 100)
+    public static void yuNerigPupateByTheSea(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = 6; dz <= 10; dz++) {
+                level.setBlock(ground.offset(dx, 0, dz), Blocks.WATER.defaultBlockState(), 2);
+                level.setBlock(ground.offset(dx, -1, dz), Blocks.WATER.defaultBlockState(), 2);
+            }
+        }
+        boolean inland = place(level, "yu_nerig_pupae", ground.offset(0, 1, -9), 4700);
+        boolean shore = false;
+        for (int i = 0; i < 4 && !shore; i++) {
+            shore = place(level, "yu_nerig_pupae", ground.offset(0, 1, 0), 4701 + i);
+        }
+        Block carapace = SAContent.STONES.stream().filter(b -> b.getId().getPath().equals("dead_carapace")).findFirst().orElseThrow().get();
+        int shell = count(level, ground, 10, p -> p.getY() > ground.getY() && level.getBlockState(p).is(carapace));
+        boolean sh = shore;
+        helper.succeedIf(() -> {
+            helper.assertTrue(!inland, "no pupa far from the sea");
+            helper.assertTrue(sh && shell >= 10, "a ringed shell on the shore (" + shell + " ring blocks)");
+        });
+    }
 }
