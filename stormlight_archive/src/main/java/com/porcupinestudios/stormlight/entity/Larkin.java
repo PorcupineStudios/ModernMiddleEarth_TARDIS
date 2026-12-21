@@ -36,12 +36,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 
 /**
- * A larkin (canon, WoR Interludes 3 and 9, TWoK Interlude 8: rare, thought wiped out with Aimia, worth a fortune even
+ * A larkin (canon, WoR Interludes 3 and 9, TWoK Interlude 8, Dawnshard: very rare, thought wiped out with Aimia, their
+ * ancestral home Akinah; worth a fortune even
  * dead; about palm-sized, like a cremling with wings that fold out of its back, eyes of solid silver and a snout like an
  * axehound's; it feeds on Stormlight, even drawing it out of people; the Reshi gave one to Rysn). How it lives here is
  * our guess: it scents infused spheres, loose or carried, flies to them and drinks one dun at a time; a wild one handed
- * an infused sphere may take to the giver, and a tame larkin follows its owner, sits when told, and never drinks its
- * owner's spheres. Numbers: creature/larkin.json.
+ * an infused sphere may take to the giver, and a tame larkin follows its owner, sits when told, and drinks its owner's
+ * spheres only when it is hurt (canon: gemstones are its food; this restraint is ours, so a purse isn't emptied). Numbers: creature/larkin.json.
  */
 public class Larkin extends TamableAnimal implements FlyingAnimal {
     private static final CreatureStats STATS = CreatureStats.load("larkin");
@@ -124,9 +125,9 @@ public class Larkin extends TamableAnimal implements FlyingAnimal {
         return isTame() && player.getUUID().equals(getOwnerUUID());
     }
 
-    /** Drinks one infused sphere a player carries (never its owner's); whether there was one. */
+    /** Drinks one infused sphere a player carries (its owner's only when it is hurt and needs it); whether there was one. */
     public boolean drinkFrom(Player player) {
-        if (ownedBy(player)) {
+        if (ownedBy(player) && getHealth() >= getMaxHealth()) {
             return false;
         }
         var inv = player.getInventory();
@@ -161,7 +162,7 @@ public class Larkin extends TamableAnimal implements FlyingAnimal {
             }
         }
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range),
-                p -> !p.isSpectator() && !ownedBy(p) && p.getInventory().items.stream().anyMatch(this::infused))) {
+                p -> !p.isSpectator() && (!ownedBy(p) || getHealth() < getMaxHealth()) && p.getInventory().items.stream().anyMatch(this::infused))) {
             double d = p.distanceToSqr(this);
             if (d < bestD) {
                 bestD = d;

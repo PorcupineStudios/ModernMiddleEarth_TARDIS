@@ -782,7 +782,9 @@ public final class WorldTests {
         }
         helper.assertTrue(lit == 2 && dun == 1, "one sphere of three should go dun: lit " + lit + ", dun " + dun);
         larkin.tame(player);
-        helper.assertTrue(!larkin.drinkFrom(player), "a tame larkin shouldn't drink its owner's spheres");
+        helper.assertTrue(!larkin.drinkFrom(player), "a tame, unhurt larkin shouldn't drink its owner's spheres");
+        larkin.setHealth(larkin.getMaxHealth() - 3);
+        helper.assertTrue(larkin.drinkFrom(player), "a hurt tame larkin should drink from its owner's purse");
         item.discard();
         helper.succeed();
     }

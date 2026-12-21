@@ -702,10 +702,9 @@ for _b in ("alethkar", "unclaimed_hills", "jah_keved", "herdaz_crags", "natanata
     CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
 for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags", "frostlands"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
-# larkins (canon: rare and endangered, thought gone with Aimia's scouring; the Reshi had one to give Rysn): seldom, one
-# at a time, on the Reshi Isles and in Aimia
-for _b in ("reshi_isles", "reshi_coast", "aimia"):
-    CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:larkin", 1, 1, 1)]
+# larkins (canon: very rare, thought gone with Aimia's scouring; their ancestral home is Akinah, on Aimia): seldom, one
+# at a time, in Aimia only
+CREATURES["aimia"] = (CREATURES.get("aimia") or []) + [(f"{NS}:larkin", 1, 1, 1)]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
