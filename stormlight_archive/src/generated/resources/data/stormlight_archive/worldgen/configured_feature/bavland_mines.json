@@ -1,0 +1,59 @@
+{
+  "type": "stormlight_archive:mine_head",
+  "config": {
+    "post": {
+      "Name": "minecraft:spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lining": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "fence": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "false",
+        "waterlogged": "false"
+      }
+    },
+    "ladder": {
+      "Name": "minecraft:ladder",
+      "Properties": {
+        "facing": "south",
+        "waterlogged": "false"
+      }
+    },
+    "spoil": [
+      {
+        "Name": "minecraft:gravel"
+      },
+      {
+        "Name": "minecraft:tuff"
+      },
+      {
+        "Name": "minecraft:coarse_dirt"
+      },
+      {
+        "Name": "minecraft:cobblestone"
+      }
+    ],
+    "ore": [
+      {
+        "Name": "minecraft:iron_ore"
+      },
+      {
+        "Name": "minecraft:copper_ore"
+      },
+      {
+        "Name": "minecraft:coal_ore"
+      }
+    ],
+    "min_depth": 8,
+    "max_depth": 14,
+    "ore_chance": 0.12
+  }
+}

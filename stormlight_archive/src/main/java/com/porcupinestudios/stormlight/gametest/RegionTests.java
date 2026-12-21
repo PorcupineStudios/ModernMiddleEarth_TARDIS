@@ -517,6 +517,44 @@ public final class RegionTests {
         });
     }
 
+    /** Bavland: a mine head: a laddered shaft going down, a headframe over it, a spoil heap with ore in it. */
+    @GameTest(template = "empty", batch = "regions_bavland", timeoutTicks = 100)
+    public static void bavlandMinesSinkShafts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -16, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        boolean placed = place(level, "bavland_mines", ground.above(), 5100);
+        int ladders = count(level, ground, 10, p -> level.getBlockState(p).is(Blocks.LADDER));
+        int posts = count(level, ground, 10, p -> level.getBlockState(p).is(Blocks.SPRUCE_LOG) && p.getY() > ground.getY());
+        int ore = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -16, -10), ground.offset(10, 8, 10))) {
+            var st = level.getBlockState(p);
+            if (st.is(Blocks.IRON_ORE) || st.is(Blocks.COPPER_ORE) || st.is(Blocks.COAL_ORE)) {
+                ore++;
+            }
+        }
+        int deepest = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-3, -16, -3), ground.offset(3, 0, 3))) {
+            if (level.getBlockState(p).is(Blocks.LADDER)) {
+                deepest = Math.max(deepest, ground.getY() - p.getY());
+            }
+        }
+        final int o = ore, d = deepest;
+        // clean up the shaft so it can't reach other tests' plots
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed, "the mine head is placed");
+            helper.assertTrue(d >= 7, "the shaft goes down (" + d + " deep)");
+            helper.assertTrue(ladders >= 8, "a ladder down the shaft (" + ladders + ")");
+            helper.assertTrue(posts >= 6, "a headframe stands over it (" + posts + " post blocks)");
+            helper.assertTrue(o > 0, "ore shows in the spoil and the drift (" + o + ")");
+        });
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -16, -10), ground.offset(10, 8, 10))) {
+            level.setBlock(p, p.getY() <= ground.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     /** Iri: goldgrass grows in a swathe on the sandstone. */
     @GameTest(template = "empty", batch = "regions_iri", timeoutTicks = 200)
     public static void iriFeaturesGrow(GameTestHelper helper) {

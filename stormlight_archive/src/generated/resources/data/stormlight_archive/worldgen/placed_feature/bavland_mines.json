@@ -1,0 +1,26 @@
+{
+  "feature": "stormlight_archive:bavland_mines",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -15300,
+      "z": 9400,
+      "radius": 2200,
+      "fade": 1500
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

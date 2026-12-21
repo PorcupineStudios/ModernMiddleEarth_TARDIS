@@ -973,6 +973,17 @@ F.update({
     # vivim forest in a valley Kaladin flies over leaving Hearthstone, in Alethkar). Canon calls them trees; ours are
     # kept to low tangled hedges across the storms' path by the no-tall-trees-outside-Shinovar rule (world/
     # VivimThicketFeature; the hedge shape, the lee leaves and the colours are ours)
+    # Bavland's mines (canon, TWoK Interlude 3: a small land bordering Jah Keved south-west of the Horneater Peaks, with
+    # many small mines and villages; the shaft heads are ours: world/MineHeadFeature). Round its middle (found with
+    # RosharMap: Jah Keved ground 4-6 km south-west of the Peaks' centre)
+    "bavland_mines": feature("bavland_mines", {"type": f"{NS}:mine_head", "config": {
+        "post": state("minecraft:spruce_log", {"axis": "y"}), "lining": state("minecraft:spruce_planks"),
+        "fence": state("minecraft:spruce_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}),
+        "ladder": state("minecraft:ladder", {"facing": "south", "waterlogged": "false"}),
+        "spoil": [state("minecraft:gravel"), state("minecraft:tuff"), state("minecraft:coarse_dirt"), state("minecraft:cobblestone")],
+        "ore": [state("minecraft:iron_ore"), state("minecraft:copper_ore"), state("minecraft:coal_ore")],
+        "min_depth": 8, "max_depth": 14, "ore_chance": 0.12}},
+        rare_surface(4)[:-1] + [{"type": f"{NS}:near_point", "x": -15300, "z": 9400, "radius": 2200, "fade": 1500}, {"type": "minecraft:biome"}]),
     "vivim_thickets": feature("vivim_thickets", {"type": f"{NS}:vivim_thicket", "config": {
         "branch": state(f"{NS}:vivim"), "leaves": state(f"{NS}:vivim_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
         "min_length": 6, "max_length": 14, "min_height": 2, "max_height": 3, "max_thickness": 3, "fill": 0.6, "leaf_chance": 0.25}},
@@ -2103,7 +2114,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
-                            F["veden_estates"], F["vedenar"]]),
+                            F["veden_estates"], F["vedenar"], F["bavland_mines"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),

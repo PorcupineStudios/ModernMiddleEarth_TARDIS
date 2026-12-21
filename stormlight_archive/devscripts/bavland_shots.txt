@@ -1,0 +1,15 @@
+# Bavland's mines round -15300, 9400. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -15300 220 9400
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 4000
+/weather clear
+wait 300
+/tp @s -15300 220 9400
+wait 450
+/execute positioned -15330 100 9370 positioned over world_surface run tp @s ~ ~22 ~ -45 35
+wait 160
+shot kr_bavland_mines
+quit
