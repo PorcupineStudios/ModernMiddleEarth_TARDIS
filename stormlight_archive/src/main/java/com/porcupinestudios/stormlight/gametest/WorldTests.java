@@ -815,6 +815,32 @@ public final class WorldTests {
         });
     }
 
+    /** Gumfrem: a grown one yields a tiny gemheart when killed, a calf none; they breed on the chulls' food. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void gumfremGrowGemhearts(GameTestHelper helper) {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 7; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var type = com.porcupinestudios.stormlight.entity.SAEntities.GUMFREM.get();
+        var adult = helper.spawn(type, new BlockPos(2, 2, 2));
+        var calf = helper.spawn(type, new BlockPos(5, 2, 5));
+        calf.setBaby(true);
+        helper.assertTrue(adult.isFood(new net.minecraft.world.item.ItemStack(SAContent.ROCKBUD.get())),
+                "gumfrem should eat the chulls' food");
+        adult.kill();
+        calf.kill();
+        helper.runAfterDelay(5, () -> {
+            var gem = com.porcupinestudios.stormlight.entity.SAEntities.TINY_GEMHEART.get();
+            var items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(10), i -> i.getItem().is(gem));
+            helper.assertTrue(items.size() == 1, "one gemheart (from the grown gumfrem only), got " + items.size());
+            items.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
+        });
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

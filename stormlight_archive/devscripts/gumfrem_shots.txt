@@ -1,0 +1,22 @@
+# Gumfrem close up (entity/Gumfrem): a small herd with a calf.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 stormlight_archive:dried_crem
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/summon stormlight_archive:gumfrem 40.5 201 43.5 {Rotation:[160f,0f],NoAI:1b}
+/summon stormlight_archive:gumfrem 43 201 44.5 {Rotation:[220f,0f],NoAI:1b}
+/summon stormlight_archive:gumfrem 41.8 201 41.6 {Rotation:[120f,0f],NoAI:1b,Age:-24000}
+/summon minecraft:pig 37.5 201 44 {Rotation:[100f,0f],NoAI:1b}
+/tp @s 41.5 203.4 38.0 10 28
+wait 80
+shot kr_gumfrem
+quit

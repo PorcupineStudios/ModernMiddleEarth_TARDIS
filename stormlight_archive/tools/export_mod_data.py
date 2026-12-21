@@ -730,6 +730,13 @@ for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags",
 # larkins (canon: very rare, thought gone with Aimia's scouring; their ancestral home is Akinah, on Aimia): seldom, one
 # at a time, in Aimia only
 CREATURES["aimia"] = (CREATURES.get("aimia") or []) + [(f"{NS}:larkin", 1, 1, 1)]
+# livestock in farm country: gumfrem (canon, OB 10: a chull-like pasture animal kept for its small gemheart; our herds) and
+# pigs (canon: Roshar has pigs, hogshide is common leather) on the farmland variants, a few gumfrem wild in Jah Keved
+GUMFREM_SPAWN = (f"{NS}:gumfrem", 6, 2, 4)
+for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
+    VARIANTS[_v]["creatures"] = (VARIANTS[_v].get("creatures") or CREATURES.get(VARIANTS[_v]["parent"]) or []) + [
+        GUMFREM_SPAWN, ("minecraft:pig", 5, 2, 4)]
+CREATURES["jah_keved"] = CREATURES["jah_keved"] + [(f"{NS}:gumfrem", 2, 2, 3)]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -2381,6 +2388,7 @@ RAMPS = {
     "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
     "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
     "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "gumfrem": [(54, 50, 36), (120, 112, 80), (190, 178, 136)],      # gumfrem: dull olive-tan plates (a guess)
     "larkin": [(30, 28, 36), (78, 72, 88), (150, 140, 160)],          # larkins' dark violet-grey shell (a guess)
     "santhid": [(40, 48, 60), (98, 112, 128), (170, 184, 196)],       # santhids' knotted grey-blue body (canon)
     "santhid_shell": [(62, 58, 52), (118, 112, 100), (176, 170, 154)],  # their gnarled shell, weathered grey (a guess)
@@ -2836,6 +2844,21 @@ _sp_rgb[14:30, 0:16][::2] = _sp_rgb[14:30, 0:16][::2] * 0.7 + np.array([200, 170
 Image.fromarray(np.concatenate([np.clip(_sp_rgb, 0, 255), np.full(_sp.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "sarpenthyn.png"))
 credits.append(f"| `{NS}:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# gumfrem (client/GumfremModel, 64x64): Pixel Perfection CE's horn coral block, softened, ramped to olive-tan plates;
+# the plates (v 20-36) with darker seams, the head and legs darker, small black eyes
+_gf = np.array(Image.open(os.path.join(TP, PPCE, "horn_coral_block.png")).convert("RGBA"))
+_gf = np.tile(_gf, (4, 4, 1))[:64, :64]
+_gf = np.random.default_rng(43).permutation(_gf.reshape(-1, 4)).reshape(_gf.shape)
+_gf_l = np.array(Image.fromarray(_gf[..., :3]).filter(ImageFilter.BoxBlur(1))).astype(float)
+_gf_rgb = _ramp(_gf_l, np.full(_gf.shape[:2], 255.0), "gumfrem", 0.9)
+_gf_rgb[20:36, :][::4] = _gf_rgb[20:36, :][::4] * 0.6                                   # plate seams
+_gf_rgb[28:42, 32:54] = _gf_rgb[28:42, 32:54] * 0.8                                     # head
+_gf_rgb[36:42, 0:20] = _gf_rgb[36:42, 0:20] * 0.65                                      # feelers, legs
+_gf_rgb[33, 35] = _gf_rgb[33, 42] = (10, 10, 8)                                         # eyes
+Image.fromarray(np.concatenate([np.clip(_gf_rgb, 0, 255), np.full(_gf.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "gumfrem.png"))
+credits.append(f"| `{NS}:gumfrem` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # larkins (client/LarkinModel, 32x32): Pixel Perfection CE's tube coral block, pixels shuffled, softened, ramped to a
 # dark violet-grey shell; wings (v 12-22) pale and half-clear, eyes solid silver (canon)
@@ -3745,6 +3768,11 @@ write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small 
       "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
       "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "gumfrem.json"), {"_comment": _small + " Gumfrem graze in herds, follow and breed "
+      "on the chulls' food (tag chull_food), and a grown one drops a tiny gemheart when killed.",
+      "max_health": 16.0, "movement_speed": 0.16, "armor": 4.0, "wander_speed": 0.8})
+lang.update({f"entity.{NS}.gumfrem": "Gumfrem", f"item.{NS}.gumfrem_spawn_egg": "Gumfrem Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "gumfrem_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(DATA, "creature", "larkin.json"), {"_comment": _small + " Larkins sense infused spheres (loose, or "
       "carried by anyone but their owner) within sense_range and drink one dun at a time, then rest drink_ticks; each "
       "heals drink_heal. A wild larkin handed an infused sphere drinks it and takes to the giver with tame_chance.",

@@ -51,6 +51,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Larkin>> LARKIN = TYPES.register("larkin",
             () -> EntityType.Builder.of(Larkin::new, MobCategory.CREATURE).sized(0.35f, 0.25f).eyeHeight(0.18f)
                     .clientTrackingRange(8).build("larkin"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Gumfrem>> GUMFREM = TYPES.register("gumfrem",
+            () -> EntityType.Builder.of(Gumfrem::new, MobCategory.CREATURE).sized(1.0f, 0.8f).eyeHeight(0.5f)
+                    .clientTrackingRange(10).build("gumfrem"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -91,6 +94,9 @@ public final class SAEntities {
     public static final DeferredItem<Item> LARKIN_SPAWN_EGG = SAContent.ITEMS.register("larkin_spawn_egg",
             () -> new DeferredSpawnEggItem(LARKIN, 0x3E3A48, 0xC8D0DC, new Item.Properties()));
 
+    public static final DeferredItem<Item> GUMFREM_SPAWN_EGG = SAContent.ITEMS.register("gumfrem_spawn_egg",
+            () -> new DeferredSpawnEggItem(GUMFREM, 0x7A7454, 0xC4B48A, new Item.Properties()));
+
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
 
@@ -122,6 +128,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SARPENTHYN.get(), Sarpenthyn.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SANTHID.get(), Santhid.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LARKIN.get(), Larkin.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(GUMFREM.get(), Gumfrem.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -143,6 +150,15 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Santhid::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(LARKIN.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Larkin::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        // pigs in Roshar's farm country stand on stone and crem, not grass: let them spawn on any sturdy ground there
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(net.minecraft.world.entity.EntityType.PIG,
+                (net.minecraft.world.entity.SpawnPlacementType) null, null,
+                (type, level, reason, pos, random) -> level.getLevel().dimension().location().getNamespace().equals("stormlight_archive")
+                        && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+                        && level.getRawBrightness(pos, 0) > 8,
+                RegisterSpawnPlacementsEvent.Operation.OR));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(GUMFREM.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Gumfrem::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }

@@ -1,0 +1,7 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Gumfrem graze in herds, follow and breed on the chulls' food (tag chull_food), and a grown one drops a tiny gemheart when killed.",
+  "max_health": 16.0,
+  "movement_speed": 0.16,
+  "armor": 4.0,
+  "wander_speed": 0.8
+}
