@@ -265,6 +265,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:moss_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -463,6 +478,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:brown_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
@@ -525,6 +555,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.084,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:moss_block"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -793,6 +838,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.223,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:yellow_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -1011,6 +1071,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -1073,6 +1148,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.127,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:white_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1211,6 +1301,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.543,
                             "max_threshold": 1000000000.0
@@ -1273,6 +1378,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1411,6 +1531,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:horneater_slate"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -1477,6 +1612,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:brown_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -1539,6 +1689,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.278,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1675,6 +1840,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -1737,6 +1917,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.127,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -1954,6 +2149,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -2082,6 +2292,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:thaylen_marble"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -2348,6 +2573,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:cyan_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -3153,6 +3393,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.084,
                             "max_threshold": 1000000000.0
@@ -3215,6 +3470,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -3285,6 +3555,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -3351,6 +3636,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -3413,6 +3713,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.127,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -3611,6 +3926,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -4002,6 +4332,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.223,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:yellow_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -4064,6 +4409,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.223,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:yellow_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -4134,6 +4494,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:thaylen_marble"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
@@ -4196,6 +4571,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -4596,6 +4986,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:horneater_slate"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -4724,6 +5129,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.084,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:moss_block"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -4860,6 +5280,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -4922,6 +5357,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -4992,6 +5442,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:brown_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -5054,6 +5519,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:brown_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -5388,6 +5868,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:brown_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
@@ -5450,6 +5945,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.278,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -5606,6 +6116,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:moss_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
@@ -5668,6 +6193,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:cyan_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -5738,6 +6278,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.543,
                             "max_threshold": 1000000000.0
@@ -5800,6 +6355,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -6134,6 +6704,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
@@ -6200,6 +6785,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.127,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:white_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
@@ -6262,6 +6862,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:horneater_slate"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {
@@ -6398,6 +7013,21 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:thaylen_marble"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
                             "noise": "minecraft:surface_secondary",
                             "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
@@ -6460,6 +7090,21 @@
                     "then_run": {
                       "type": "minecraft:sequence",
                       "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.127,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:white_terracotta"
+                            }
+                          }
+                        },
                         {
                           "type": "minecraft:condition",
                           "if_true": {

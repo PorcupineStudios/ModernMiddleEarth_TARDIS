@@ -101,3 +101,13 @@ Each pass: canon check by a separate agent, GameTests, shots, own branch.
 
 Canon check of pass 3 (2026-12-21, Fandom): no contradictions; moss meadows replaced by snowfields (the foothills
 away from the warm lakes are freezing); claims about Herdaz's land and lavis as "the staple" relabelled as ours.
+
+## Pass 42: ground colour (claude/roshar-pass42-ground-contrast)
+The screenshot of every biome (devscripts/biome_portraits_0..7, shots in /mnt/project-files/stormlight/biomes/) showed
+most of Roshar as the same grey from above. `GROUND_PATCH` in the export now gives 16 regions a second ground rock,
+laid by the patch noise over a share of the floor (variants take their parent's, or name their own `patch`). Canon
+behind some picks: Natanatan is granite, after the Granite Kingdom; Thaylenah is marble; Urithiru is pale stone. The
+rest are guesses, chosen so each region is a different colour: brown earth in Alethkar, moss in Babatharnam and the
+Misted foothills, tan in the central highlands and the Unclaimed Hills, rust in Jah Keved, white in Hexi, slate in the
+Horneater foothills, yellow in Marat, teal-grey on the Uncharted Isles. Before and after:
+/mnt/project-files/stormlight/biomes/_ground_before_after.jpg.

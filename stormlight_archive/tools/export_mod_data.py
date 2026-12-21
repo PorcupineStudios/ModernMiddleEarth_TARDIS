@@ -272,6 +272,28 @@ PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbu
 PLAINS_DRY_CREM = f"{NS}:dried_crem"       # the plains' "crem share" (the chasms keep fresh crem: storms rewet them)
 PLAINS_PATCH = {"shattered_plains": (f"{NS}:crem", 0.12), "shattered_plains_rockbud_fields": (f"{NS}:crem", 0.1),
                 "shattered_plains_crem_crust": (f"{NS}:crem", 0.2), "shattered_plains_shalebark": (f"{NS}:crem", 0.1)}
+# Second ground for the grey biomes (pass 42, after the biome portraits showed most of Roshar as the same grey from
+# above): a patch rock laid by the "patch" noise over a share of the floor, so each region reads by its colour at a
+# distance, as the Overworld's do. Variants take their parent's unless they name their own. Canon behind the picks:
+# Natanatan was the Granite Kingdom; Thaylenah's marble; Urithiru's pale stone; the rest are guesses kept apart in hue.
+GROUND_PATCH = {
+    "alethkar": ("packed_mud", 0.22),              # brown lavis-field earth between the stone
+    "rira_woods": ("brown_terracotta", 0.3),
+    "babatharnam_jungle": ("moss_block", 0.4),     # the damp jungle floor
+    "misted_foothills": ("moss_block", 0.28),      # the mist keeps the slopes green
+    "central_highlands": ("dripstone_block", 0.3), # tan
+    "hexi_highlands": ("white_terracotta", 0.35),
+    "jah_keved": ("terracotta", 0.3),              # rust under the red plants
+    "northern_highlands": ("brown_terracotta", 0.22),
+    "horneater_foothills": (f"{NS}:horneater_slate", 0.3),
+    "kharbranth_cliffs": ("calcite", 0.2),
+    "unclaimed_hills": ("dripstone_block", 0.35),
+    "natanatan": ("granite", 0.3),
+    "thaylen_highlands": (f"{NS}:thaylen_marble", 0.3),
+    "uncharted_isles": ("cyan_terracotta", 0.3),   # teal-grey, apart from the pale stone of its neighbours
+    "urithiru_foothills": ("calcite", 0.3),
+    "marat_steppe": ("yellow_terracotta", 0.25),   # sun-dried grass country
+}
 PLAINS_SKY, PLAINS_FOG = (164, 172, 188), (180, 174, 176)
 PLAINS_WATER, PLAINS_WATER_FOG = (94, 132, 134), (20, 40, 42)
 # the grass tint: what stonegrass (and vanilla plants) take. Sage on the plateaus, alive but muted beside the crem;
@@ -346,8 +368,11 @@ def surface_rules(stone_ns, ground, crem_block, stonegrass, beads=None):
                          {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}]
             under = {"type": "minecraft:block", "result_state": {"Name": "minecraft:sandstone"}}
         if special not in ("soil", "ice", "sea", "chasm", "lakebed"):
-            if biome in PLAINS_PATCH:
-                patch_rock, share = PLAINS_PATCH[biome]
+            patch = PLAINS_PATCH.get(biome) or GROUND_PATCH.get(biome) or GROUND_PATCH.get(VARIANTS.get(biome, {}).get("parent"))
+            if biome in VARIANTS and "patch" in VARIANTS[biome]:
+                patch = VARIANTS[biome]["patch"]
+            if patch:
+                patch_rock, share = patch
                 floor_seq.append({"type": "minecraft:condition",
                                   "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:patch",
                                               "min_threshold": round(norm.inv_cdf(1 - share), 3), "max_threshold": 1e9},
