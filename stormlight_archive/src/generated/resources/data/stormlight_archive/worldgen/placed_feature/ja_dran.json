@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:ja_dran",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -33000,
+      "z": 25440,
+      "radius": 91
+    }
+  ]
+}

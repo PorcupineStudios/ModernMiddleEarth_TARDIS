@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:jabom",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -36000,
+      "z": 25560,
+      "radius": 118
+    }
+  ]
+}

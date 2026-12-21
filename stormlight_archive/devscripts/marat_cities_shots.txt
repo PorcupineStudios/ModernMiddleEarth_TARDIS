@@ -1,0 +1,24 @@
+# Pass 44: Jabom and Ja Dran, Marat's tribal cities east of Rossen Dar. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -36000 220 25560
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -36000 220 25560
+wait 500
+/execute positioned -35920 100 25670 positioned over world_surface run tp @s ~ ~40 ~ 145 28
+wait 100
+shot kr_jabom
+/execute positioned -35990 100 25520 positioned over world_surface run tp @s ~ ~8 ~ 160 15
+wait 100
+shot kr_jabom_street
+/tp @s -33000 220 25440
+/weather clear
+wait 500
+/execute positioned -32940 100 25530 positioned over world_surface run tp @s ~ ~35 ~ 145 28
+wait 100
+shot kr_ja_dran
+quit

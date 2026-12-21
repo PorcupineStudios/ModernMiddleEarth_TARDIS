@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  */
 public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
     public record Config(int x, int z, int radius, int baseY, BlockState dried, BlockState hard, BlockState fresh,
-                         BlockState street, BlockState garden, List<BlockState> canopies, List<BlockState> wares)
+                         BlockState street, BlockState garden, List<BlockState> canopies, List<BlockState> wares, String style)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("x").forGetter(Config::x),
@@ -42,7 +42,8 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
                 BlockState.CODEC.fieldOf("street").forGetter(Config::street),
                 BlockState.CODEC.fieldOf("garden").forGetter(Config::garden),
                 BlockState.CODEC.listOf().fieldOf("canopies").forGetter(Config::canopies),
-                BlockState.CODEC.listOf().fieldOf("wares").forGetter(Config::wares)).apply(i, Config::new));
+                BlockState.CODEC.listOf().fieldOf("wares").forGetter(Config::wares),
+                Codec.STRING.optionalFieldOf("style", "courtyard").forGetter(Config::style)).apply(i, Config::new));
     }
 
     /** Town cells CELL square (a 2-wide street on the north and west of each); villa cells twice that; the bazaar's
@@ -184,7 +185,30 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
      *  flat roof with a parapet of hardened crem, a door on the west, small windows; some roofs carry a cloth awning. */
     private static void house(WorldGenLevel level, Config c, BlockPos.MutableBlockPos m, int x, int z, int hx, int hz,
                               int floor, int i, int j) {
+        if (c.style().equals("domed")) {
+            domed(level, c, m, x, z, hx, hz, floor, i, j);
+            return;
+        }
         int last = 7, h = hash(i, j, 4) < 0.33 ? 7 : 4;
+        if (c.style().equals("towered")) {
+            // a corner tower on half the houses, rising four over the roof (the tribe's look, ours)
+            int corner = (int) (hash(i, j, 11) * 4);
+            int tx = (corner & 1) == 0 ? 0 : last - 2, tz = (corner & 2) == 0 ? 0 : last - 2;
+            if (hash(i, j, 12) < 0.5 && hx >= tx && hx <= tx + 2 && hz >= tz && hz <= tz + 2) {
+                int top = floor + h + 4;
+                boolean rim = hx == tx || hx == tx + 2 || hz == tz || hz == tz + 2;
+                for (int y = floor; y <= top; y++) {
+                    boolean slit = rim && y == top - 2 && (hx == tx + 1 || hz == tz + 1);
+                    if ((rim || y == floor + h || y == top) && !slit) {
+                        level.setBlock(m.set(x, y, z), y == top ? c.hard() : c.dried(), 2);
+                    }
+                }
+                if (rim && ((hx + hz) & 1) == 0) {
+                    level.setBlock(m.set(x, top + 1, z), c.hard(), 2);
+                }
+                return;
+            }
+        }
         boolean outer = hx == 0 || hx == last || hz == 0 || hz == last;
         boolean court = hx >= 3 && hx <= 4 && hz >= 3 && hz <= 4;
         boolean courtWall = !court && hx >= 2 && hx <= 5 && hz >= 2 && hz <= 5;
@@ -211,6 +235,34 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
                 level.setBlock(m.set(x, floor + h + 1, z), c.hard(), 2);
             }
             level.setBlock(m.set(x, floor + h + 2, z), c.canopies().get((int) (hash(i, j, 9) * c.canopies().size()) % c.canopies().size()), 2);
+        }
+    }
+
+    /** A round house under a crem dome (style "domed", ours): walls 3 or 4 high on a circle in the 8-square cell, a door
+     *  on the west, a hardened-crem dome over it, some with a cloth flag on a pole. */
+    private static void domed(WorldGenLevel level, Config c, BlockPos.MutableBlockPos m, int x, int z, int hx, int hz,
+                              int floor, int i, int j) {
+        double dx = hx - 3.5, dz = hz - 3.5, d = Math.sqrt(dx * dx + dz * dz), r = hash(i, j, 13) < 0.4 ? 4.0 : 3.3;
+        if (d > r) {
+            return;
+        }
+        int wall = hash(i, j, 4) < 0.5 ? 4 : 3;
+        boolean rim = d > r - 1;
+        for (int y = floor; y < floor + wall; y++) {
+            boolean door = rim && hx == 0 + (r < 4 ? 1 : 0) && (hz == 3 || hz == 4) && y < floor + 2;
+            boolean window = rim && y == floor + 2 && (hz == 0 || hz == 7 || hx == 7) && ((hx + hz) & 1) == 0;
+            if (rim && !door && !window) {
+                level.setBlock(m.set(x, y, z), c.dried(), 2);
+            }
+        }
+        int dome = (int) Math.round(Math.sqrt(Math.max(0, r * r - d * d)) * 0.8);
+        for (int y = 0; y <= dome; y++) {
+            level.setBlock(m.set(x, floor + wall + y, z), y == dome ? c.hard() : (rim || y == dome - 1 ? c.hard() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()), 2);
+        }
+        if (hx == 3 && hz == 3 && hash(i, j, 14) < 0.3 && !c.canopies().isEmpty()) {
+            int top = floor + wall + dome + 1;
+            level.setBlock(m.set(x, top, z), c.hard(), 2);
+            level.setBlock(m.set(x, top + 1, z), c.canopies().get((int) (hash(i, j, 9) * c.canopies().size()) % c.canopies().size()), 2);
         }
     }
 

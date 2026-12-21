@@ -1,0 +1,64 @@
+{
+  "type": "stormlight_archive:rossen_dar",
+  "config": {
+    "x": -33000,
+    "z": 25440,
+    "radius": 65,
+    "dried": {
+      "Name": "stormlight_archive:dried_crem"
+    },
+    "hard": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "fresh": {
+      "Name": "stormlight_archive:crem"
+    },
+    "street": {
+      "Name": "minecraft:coarse_dirt"
+    },
+    "garden": {
+      "Name": "stormlight_archive:marat_grain"
+    },
+    "canopies": [
+      {
+        "Name": "minecraft:blue_wool"
+      },
+      {
+        "Name": "minecraft:light_blue_wool"
+      },
+      {
+        "Name": "minecraft:white_wool"
+      },
+      {
+        "Name": "minecraft:cyan_wool"
+      }
+    ],
+    "wares": [
+      {
+        "Name": "minecraft:decorated_pot",
+        "Properties": {
+          "facing": "north",
+          "cracked": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:blue_carpet"
+      },
+      {
+        "Name": "minecraft:white_carpet"
+      },
+      {
+        "Name": "minecraft:flower_pot"
+      }
+    ],
+    "style": "domed"
+  }
+}

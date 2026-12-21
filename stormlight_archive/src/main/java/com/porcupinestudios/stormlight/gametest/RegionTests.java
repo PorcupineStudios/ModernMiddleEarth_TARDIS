@@ -1422,7 +1422,7 @@ public final class RegionTests {
         var fresh = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("crem")).defaultBlockState();
         var config = new com.porcupinestudios.stormlight.world.RossenDarFeature.Config(centre.getX(), centre.getZ(), R, centre.getY(),
                 dried, hard, fresh, Blocks.PACKED_MUD.defaultBlockState(), Blocks.WHEAT.defaultBlockState(),
-                java.util.List.of(Blocks.ORANGE_WOOL.defaultBlockState()), java.util.List.of(Blocks.BARREL.defaultBlockState()));
+                java.util.List.of(Blocks.ORANGE_WOOL.defaultBlockState()), java.util.List.of(Blocks.BARREL.defaultBlockState()), "courtyard");
         var feature = new com.porcupinestudios.stormlight.world.RossenDarFeature();
         for (int cx = (centre.getX() - R - 2) >> 4; cx <= (centre.getX() + R + 2) >> 4; cx++) {
             for (int cz = (centre.getZ() - R - 2) >> 4; cz <= (centre.getZ() + R + 32) >> 4; cz++) {

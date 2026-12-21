@@ -501,6 +501,10 @@ PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
 # Rossen Dar, Marat's port on the Southern Depths near the Tukari border (no map label: our place, on Marat's south
 # coast towards its western end, pixel 1866, 1843)
 ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
+# Marat's other tribal cities on the Southern Depths (canon: loosely joined, tribally run cities, Oathbringer 106; Rossen
+# Dar lies west of Jabom). Neither has a map label: ours stand east along the same coast, each tribe in its own colours.
+JABOM = (-36000, 25560)
+JA_DRAN = (-33000, 25440)
 KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
@@ -1688,6 +1692,23 @@ F.update({
                   state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}),
                   state("minecraft:white_carpet"), state("minecraft:cyan_carpet")]}},
         [{"type": f"{NS}:near_point", "x": ROSSEN_DAR[0], "z": ROSSEN_DAR[1], "radius": 155}]),
+    # Jabom and Ja Dran: Rossen Dar's plan at a smaller size, each tribe with its own colours and wares (ours)
+    "jabom": feature("jabom", {"type": f"{NS}:rossen_dar", "config": {
+        "x": JABOM[0], "z": JABOM[1], "radius": 85,
+        "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
+        "street": state("minecraft:packed_mud"), "garden": state(f"{NS}:marat_grain"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("red", "magenta", "purple", "pink", "white")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:red_carpet"), state("minecraft:magenta_carpet"), state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered"}},
+        [{"type": f"{NS}:near_point", "x": JABOM[0], "z": JABOM[1], "radius": 118}]),
+    "ja_dran": feature("ja_dran", {"type": f"{NS}:rossen_dar", "config": {
+        "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 65,
+        "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
+        "street": state("minecraft:coarse_dirt"), "garden": state(f"{NS}:marat_grain"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("blue", "light_blue", "white", "cyan")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:blue_carpet"), state("minecraft:white_carpet"), state("minecraft:flower_pot")], "style": "domed"}},
+        [{"type": f"{NS}:near_point", "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 91}]),
     # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
     # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
     "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
@@ -2176,13 +2197,13 @@ PLAINS_FEATURES = {
                               veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain", F["shin_watch_posts"]]),
     "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),
-    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"]]),
+    "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"], F["jabom"], F["ja_dran"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),

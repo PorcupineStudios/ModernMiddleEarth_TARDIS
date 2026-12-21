@@ -1,0 +1,71 @@
+{
+  "type": "stormlight_archive:rossen_dar",
+  "config": {
+    "x": -36000,
+    "z": 25560,
+    "radius": 85,
+    "dried": {
+      "Name": "stormlight_archive:dried_crem"
+    },
+    "hard": {
+      "Name": "stormlight_archive:hardened_crem"
+    },
+    "fresh": {
+      "Name": "stormlight_archive:crem"
+    },
+    "street": {
+      "Name": "minecraft:packed_mud"
+    },
+    "garden": {
+      "Name": "stormlight_archive:marat_grain"
+    },
+    "canopies": [
+      {
+        "Name": "minecraft:red_wool"
+      },
+      {
+        "Name": "minecraft:magenta_wool"
+      },
+      {
+        "Name": "minecraft:purple_wool"
+      },
+      {
+        "Name": "minecraft:pink_wool"
+      },
+      {
+        "Name": "minecraft:white_wool"
+      }
+    ],
+    "wares": [
+      {
+        "Name": "minecraft:decorated_pot",
+        "Properties": {
+          "facing": "north",
+          "cracked": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:red_carpet"
+      },
+      {
+        "Name": "minecraft:magenta_carpet"
+      },
+      {
+        "Name": "minecraft:lantern",
+        "Properties": {
+          "hanging": "false",
+          "waterlogged": "false"
+        }
+      }
+    ],
+    "style": "towered"
+  }
+}
