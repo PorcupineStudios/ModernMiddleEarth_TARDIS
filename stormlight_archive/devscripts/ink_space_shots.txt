@@ -1,5 +1,5 @@
-# The ink map zoomed out past Roshar's painted map: the globe, then the Rosharan system (an orrery). Same save as
-# ink_map_shots.txt (run/saves/kholinar, GUI scale 2).
+# The ink map zoomed out past Roshar's painted map: the globe, the Rosharan system tilted like an orrery (names on
+# hover), then the Cosmere. Same save as ink_map_shots.txt (run/saves/kholinar, GUI scale 2, 1600x900).
 wait 100
 /gamemode creative
 /time set 6000
@@ -12,36 +12,48 @@ scroll -1
 scroll -1
 scroll -1
 scroll -1
-wait 20
-shot space_globe_near
 scroll -1
 scroll -1
 scroll -1
 wait 30
-mouse 330 200
+mouse 660 400
 wait 10
 shot space_globe
-drag 400 225 -120 40
-wait 20
-shot space_globe_turned
 scroll -1
 scroll -1
 wait 30
-mouse 5 5
+# Roshar on /time set 6000 (day 0.25), yaw 0.4, pitch 0.6: about (481, 268) in GUI pixels; mouse takes window pixels (x2)
+mouse 962 536
 wait 10
 shot space_system
-# Roshar on /time set 6000 (day 0.25): about (504, 263) in GUI pixels at 1600x900, GUI scale 2
-click 504 263
-wait 20
-shot space_entered
-scroll -1
-scroll -1
-wait 20
 scroll 1
 scroll 1
 scroll 1
-wait 20
+wait 10
+mouse 5 5
+wait 10
 shot space_system_zoomed
+drag 400 225 140 0
+wait 10
+drag 400 225 0 -40
+wait 10
+shot space_system_turned
+scroll -1
+scroll -1
+scroll -1
+scroll -1
+scroll -1
+scroll -1
+wait 20
+# Roshar's star in the middle of the Cosmere: about (390, 232)
+mouse 780 464
+wait 10
+shot space_galaxy
+click 390 232
+wait 20
+mouse 5 5
+wait 10
+shot space_back_to_system
 key 256
 wait 10
 quit

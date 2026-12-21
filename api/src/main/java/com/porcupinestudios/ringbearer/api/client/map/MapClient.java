@@ -45,6 +45,7 @@ public final class MapClient {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> {
             e.registerReloadListener(MapStyles.INSTANCE);
             e.registerReloadListener(MapSystems.INSTANCE);
+            e.registerReloadListener(MapGalaxies.INSTANCE);
         });
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(TELEPORT_KEY));
         MapKeyNet.rulesHandler = r -> rules = r;

@@ -30,6 +30,8 @@ mockups: the Claude Doc "Ink map system: themes, layers and markings"
 | 5 | Middle-earth: LOTR's painted map and labels as a `MapAtlas` instead of LOTR's own screen | Not started |
 | 6 | Compass HUD; underground view (scan a slice below the player's y in caves and the Nether) | Planned only |
 | 1b | Globes and star systems (Aaron 2026-12-17: "work universally with future mods like Star Wars and Star Trek"): zoom out from the flat map to a planet's globe, then to its system as an orrery; click a planet to go in. From code (`MapSystems`, TARDIS planets and systems) or JSON (`assets/<ns>/map_systems`); Roshar is a globe in the Rosharan system | Built 2026-12-17 |
+| 1c | Outer Wilds-style system view (Aaron 2026-12-20): the orrery tilted, turned and tipped by dragging, names on hover, stations as their own kind, heights off the plane; a flat galaxy chart above it for hyperdrives (stars, lanes, regions; `MapGalaxies`, `assets/<ns>/map_galaxies`); Roshar in a small Cosmere chart | Built 2026-12-20 |
+| 8 | Space, later: ships and stations from code shown live in the system view (positions that move, not only orbits), lanes that need a drive or a chart to show (a `MapAccess` gate), plotting a jump from the galaxy chart for mods that have hyperdrives | Planned only |
 | 7 | More styles (Roshar's own, a Hoth survey look), players' own style packs | Not started |
 
 ## Done-when for slice 1

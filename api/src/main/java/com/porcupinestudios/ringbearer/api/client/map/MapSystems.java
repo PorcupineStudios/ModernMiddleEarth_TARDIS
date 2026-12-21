@@ -55,6 +55,10 @@ public final class MapSystems extends SimpleJsonResourceReloadListener {
         return new ArrayList<>(m.values());
     }
 
+    public static Optional<MapSystem> byId(ResourceLocation id) {
+        return all().stream().filter(s -> s.id().equals(id)).findFirst();
+    }
+
     /** The system a dimension is a body of (or is, for a space dimension), if any. */
     public static Optional<MapSystem> of(ResourceKey<Level> dimension) {
         for (MapSystem s : all()) {

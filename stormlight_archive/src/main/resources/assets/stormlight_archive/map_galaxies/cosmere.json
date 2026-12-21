@@ -1,0 +1,16 @@
+{
+  "name": "map.stormlight_archive.galaxy.cosmere",
+  "stars": [
+    {"id": "roshar", "system": "stormlight_archive:rosharan_system", "x": 0, "y": 0, "size": 1.6, "color": "#fff0c0"},
+    {"id": "scadrial", "name": "Scadrial", "x": -260, "y": -140, "color": "#ffd9a0"},
+    {"id": "sel", "name": "Sel", "x": 210, "y": -190, "color": "#fff6e0"},
+    {"id": "nalthis", "name": "Nalthis", "x": -150, "y": 170, "color": "#ffe0f0"},
+    {"id": "taldain", "name": "Taldain", "x": 320, "y": 90, "size": 1.3, "color": "#ffffff"},
+    {"id": "threnody", "name": "Threnody", "x": -380, "y": 60, "size": 0.8, "color": "#c8b8a0"},
+    {"id": "yolen", "name": "Yolen", "x": 40, "y": -330, "size": 1.2, "color": "#fff0d0"},
+    {"id": "first_of_the_sun", "name": "First of the Sun", "x": 120, "y": 300, "size": 0.9, "color": "#ffe8b0"},
+    {"id": "lumar", "name": "Lumar", "x": -330, "y": -300, "size": 0.9, "color": "#e0f0c0"},
+    {"id": "canticle", "name": "Canticle", "x": 420, "y": -60, "size": 1.4, "color": "#ffcf80"},
+    {"id": "komashi", "name": "Komashi", "x": 360, "y": 260, "size": 0.9, "color": "#ffd8c0"}
+  ]
+}

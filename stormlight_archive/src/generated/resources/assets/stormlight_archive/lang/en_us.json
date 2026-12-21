@@ -241,6 +241,7 @@
   "message.stormlight_archive.axehound.unguard": "Your axehound stops guarding",
   "screen.stormlight_archive.map.roshar": "Roshar",
   "map.stormlight_archive.system.rosharan": "The Rosharan system",
+  "map.stormlight_archive.galaxy.cosmere": "The Cosmere",
   "screen.stormlight_archive.map.shadesmar": "Shadesmar",
   "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map",
   "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",

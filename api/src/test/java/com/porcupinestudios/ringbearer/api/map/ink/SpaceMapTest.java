@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.porcupinestudios.ringbearer.api.client.map.MapGalaxy;
 import com.porcupinestudios.ringbearer.api.client.map.MapGlobe;
 import com.porcupinestudios.ringbearer.api.client.map.MapSystem;
 import java.util.Optional;
@@ -83,5 +84,39 @@ class SpaceMapTest {
         assertEquals(h10[0], s.orbitCenter(moon, 10)[0], 1e-9);
         assertEquals(-50, s.position(rock, 123)[1], 1e-9, "no orbit_days: it stays put");
         assertTrue(s.bodyOf(net.minecraft.world.level.Level.OVERWORLD).isPresent());
+    }
+
+    @Test
+    void stationsAndHeightsFollowTheirPlanet() {
+        String json = """
+                {"bodies": [
+                  {"id": "home", "x": 100, "y": 20},
+                  {"id": "dock", "kind": "station", "around": "home", "x": 5, "y": 7}
+                ]}""";
+        MapSystem s = MapSystem.FILE.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow()
+                .withId(ResourceLocation.fromNamespaceAndPath("test", "dock"));
+        MapSystem.Body dock = s.bodies().get(1);
+        assertTrue(dock.station());
+        assertTrue(!s.bodies().get(0).station(), "planet is the default kind");
+        double[] p = s.position(dock, 0);
+        assertEquals(105, p[0], 1e-9);
+        assertEquals(27, p[2], 1e-9, "height adds up from the planet");
+    }
+
+    @Test
+    void aGalaxyFindsTheStarOfASystem() {
+        String json = """
+                {"name": "Test", "stars": [
+                  {"id": "a", "x": 0, "y": 0, "system": "test:alpha"},
+                  {"id": "b", "name": "Bee", "x": 10, "y": 5, "size": 2}
+                ], "lanes": [{"from": "a", "to": "b", "kind": "hyperlane"}],
+                "regions": [{"name": "Rim", "x": 5, "y": 5}]}""";
+        MapGalaxy g = MapGalaxy.FILE.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow()
+                .withId(ResourceLocation.fromNamespaceAndPath("test", "g"));
+        assertEquals("a", g.starOf(ResourceLocation.fromNamespaceAndPath("test", "alpha")).orElseThrow().id());
+        assertTrue(g.starOf(ResourceLocation.fromNamespaceAndPath("test", "beta")).isEmpty());
+        assertEquals(2, g.star("b").orElseThrow().size(), 1e-9);
+        assertEquals("hyperlane", g.lanes().get(0).kind());
+        assertEquals(2, g.regions().get(0).scale(), 1e-9, "regions default to twice ordinary text");
     }
 }

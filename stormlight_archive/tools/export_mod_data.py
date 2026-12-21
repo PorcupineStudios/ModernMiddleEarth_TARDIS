@@ -3119,6 +3119,7 @@ write(os.path.join(ASSETS, "map", "labels.json"), {
 lang.update({"key.categories.stormlight_archive": "Stormlight Archive",
              "screen.stormlight_archive.map.roshar": "Roshar",
              "map.stormlight_archive.system.rosharan": "The Rosharan system",
+             "map.stormlight_archive.galaxy.cosmere": "The Cosmere",
              "screen.stormlight_archive.map.shadesmar": "Shadesmar",
              "map.stormlight_archive.layer.plains": "Shattered Plains",
              "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map"})

@@ -86,9 +86,13 @@ world's own (`MapAtlas.style()`), else `ringbearer_api:ink`.
 ## Globes and star systems
 
 Zoom out past a dimension's widest flat map and, if the dimension is a planet, it turns into a **globe** you can drag
-round; zoom out again (or press the ▲ button) and you get its **star system** drawn as an orrery: the star, dotted
-orbits, each body a small lit globe with its name. Click a body that is a dimension to open its globe, then zoom in to
-its map. A space dimension that is a system (the TARDIS mod's) opens straight on the orrery.
+round. Zoom out again (or press ▲) and you get its **star system**, tilted like an orrery on a table (Aaron
+2026-12-20: "an Outer Wilds-like space map"): the star, orbits as dotted ellipses, each body a small lit globe, stations
+as inked diamonds, and a body off the plane standing on a dotted line down to it. Drag to turn it round and tip it
+(straight down from above at most), right-drag or WASD to move it, hover a body for its name, click one that is a
+dimension to open its globe and then its map. Zoom out once more, if the system is charted in one, to its **galaxy**:
+a flat chart of systems, lanes between them (hyperspace lanes, warp corridors) and region names. Click a star with a
+system to open it. A space dimension that is a system (the TARDIS mod's) opens straight on its orrery.
 
 - **A planet**: either override `MapAtlas.globe()` (Roshar: its painted map is the whole planet, pole to pole) or call
   `MapSystems.globe(dimension, () -> new MapGlobe(minX, minZ, width, height, Optional.of(texture)))` from client code.
@@ -114,10 +118,34 @@ its map. A space dimension that is a system (the TARDIS mod's) opens straight on
 }
 ```
 
+  Bodies may also have `"y"` (height above the system's plane, from their parent like `x`/`z`; the TARDIS mod passes
+  its 3D layout this way) and `"kind"`: `planet` (default), `moon`, or `station` (drawn as a small diamond, never
+  smaller than 3 pixels, named on hover like the rest).
+
   Positions are in the system's own units (the screen fits the whole system); `around` makes a moon (its `x`/`z` from
   its planet); `orbit_days` turns a body round its parent as the world's days pass (0 keeps it still) and `phase` (degrees) is how far round it starts. A body without a
   `texture` wears its dimension's globe picture, else its `color`. Roshar ships one:
   `stormlight_archive/.../assets/stormlight_archive/map_systems/rosharan_system.json`.
+- **A galaxy** (for hyperdrives: Star Wars' galaxy, Star Trek's quadrants): `MapGalaxies.register` from code or a
+  client resource `assets/<ns>/map_galaxies/<name>.json`:
+
+```json
+{
+  "name": "map.mymod.galaxy.main",
+  "stars": [
+    {"id": "tatoo", "system": "mymod:tatoo", "x": 820, "y": 410, "color": "#ffe0a0"},
+    {"id": "coruscant", "name": "Coruscant", "x": 0, "y": 0, "size": 1.5},
+    {"id": "hoth", "name": "Hoth", "x": 760, "y": -380, "size": 0.8, "color": "#d8ecff"}
+  ],
+  "lanes": [{"from": "coruscant", "to": "tatoo", "kind": "hyperlane"}],
+  "regions": [{"name": "map.mymod.region.outer_rim", "x": 700, "y": 0, "scale": 3}]
+}
+```
+
+  `x`/`y` are the galaxy's own units (the screen fits the whole chart); `system` links a star to a map system (its
+  orrery opens on a click; without one the star is only a named point); a system is in the galaxy that charts it.
+  `kind` on a lane is kept for mods that style or gate routes later (it isn't drawn differently yet). Stormlight ships
+  `map_galaxies/cosmere.json`.
 - **The look** comes from the style's `"space"` block: `sky` (the paper behind space), `orbit` (orbit ink), `ambient`
   (how bright night sides stay), `graticule` (strength of the latitude and longitude lines) and `min_body` (the
   smallest a body is drawn, in GUI pixels).

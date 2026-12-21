@@ -41,16 +41,18 @@ final class InkMapSpace {
         }
     }
 
-    /** A TARDIS system seen from above: the sun at its place, each planet where the system file puts it (x, z). */
+    /** A TARDIS system as the map draws it: the sun at its place, each planet where the system file puts it. */
     static MapSystem system(StarSystem s) {
         List<MapSystem.Star> stars = new ArrayList<>();
         if (s.sun().radius() > 0) {
-            stars.add(new MapSystem.Star("", s.sun().x(), s.sun().z(), s.sun().radius(), 0xFF000000 | s.sun().color()));
+            stars.add(new MapSystem.Star("", s.sun().x(), s.sun().z(), s.sun().radius(), 0xFF000000 | s.sun().color(),
+                    0));
         }
         List<MapSystem.Body> bodies = new ArrayList<>();
         for (StarSystem.Body b : s.bodies()) {
             bodies.add(new MapSystem.Body(b.planet().id().toString(), "", Optional.of(b.planet().link().dimension()),
-                    b.center().x, b.center().z, b.radius(), 0xFF8A9AA8, Optional.empty(), 0, 0, Optional.empty()));
+                    b.center().x, b.center().z, b.radius(), 0xFF8A9AA8, Optional.empty(), 0, 0, Optional.empty(),
+                    "planet", b.center().y - s.sun().y())); // heights from the sun's plane
         }
         return new MapSystem(s.id(), "", Optional.of(s.dimension()), stars, bodies);
     }

@@ -23,13 +23,14 @@ import net.minecraft.world.level.Level;
  */
 public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<Level>> space, List<Star> stars,
         List<Body> bodies) {
-    public record Star(String name, double x, double z, double radius, int color) {
+    public record Star(String name, double x, double z, double radius, int color, double y) {
         public static final Codec<Star> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("name", "").forGetter(Star::name),
                 Codec.DOUBLE.optionalFieldOf("x", 0.0).forGetter(Star::x),
                 Codec.DOUBLE.optionalFieldOf("z", 0.0).forGetter(Star::z),
                 Codec.doubleRange(0, 1e9).optionalFieldOf("radius", 600.0).forGetter(Star::radius),
-                InkStyle.COLOR.optionalFieldOf("color", 0xFFFFE9A0).forGetter(Star::color))
+                InkStyle.COLOR.optionalFieldOf("color", 0xFFFFE9A0).forGetter(Star::color),
+                Codec.DOUBLE.optionalFieldOf("y", 0.0).forGetter(Star::y))
                 .apply(i, Star::new));
     }
 
@@ -38,12 +39,14 @@ public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<L
      * @param x         where it is (from its parent body's centre if it has one), in the system's units
      * @param around    a body it circles (a moon), else the system's centre
      * @param orbitDays days for one orbit; 0 stays where x, z put it
+     * @param y         height above (or below) the system's plane, from its parent like x and z; the tilted view shows it
+     * @param kind      what it is: {@code planet}, {@code moon} (drawn as globes) or {@code station} (an inked marker)
      * @param phase     degrees it has already gone round at day 0 (so bodies don't all start in a line)
      * @param texture   a picture to wrap round it; none: the dimension's globe, else its colour
      */
     public record Body(String id, String name, Optional<ResourceKey<Level>> dimension, double x, double z,
             double radius, int color, Optional<String> around, double orbitDays, double phase,
-            Optional<ResourceLocation> texture) {
+            Optional<ResourceLocation> texture, String kind, double y) {
         public static final Codec<Body> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Body::id),
                 Codec.STRING.optionalFieldOf("name", "").forGetter(Body::name),
@@ -55,8 +58,14 @@ public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<L
                 Codec.STRING.optionalFieldOf("around").forGetter(Body::around),
                 Codec.DOUBLE.optionalFieldOf("orbit_days", 0.0).forGetter(Body::orbitDays),
                 Codec.DOUBLE.optionalFieldOf("phase", 0.0).forGetter(Body::phase),
-                ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(Body::texture))
+                ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(Body::texture),
+                Codec.STRING.optionalFieldOf("kind", "planet").forGetter(Body::kind),
+                Codec.DOUBLE.optionalFieldOf("y", 0.0).forGetter(Body::y))
                 .apply(i, Body::new));
+
+        public boolean station() {
+            return "station".equals(kind);
+        }
 
         public Component title() {
             if (!name.isEmpty()) {
@@ -89,7 +98,7 @@ public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<L
         return bodies.stream().filter(b -> b.dimension().filter(dimension::equals).isPresent()).findFirst();
     }
 
-    /** Where a body is on a given day (orbits turned by the days), in the system's units. */
+    /** Where a body is on a given day (orbits turned by the days), in the system's units: x, z, then height y. */
     public double[] position(Body b, double day) {
         return position(b, day, 0);
     }
@@ -100,10 +109,10 @@ public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<L
             Optional<Body> parent = bodies.stream().filter(p -> p.id().equals(b.around().get())).findFirst();
             if (parent.isPresent()) {
                 double[] p = position(parent.get(), day, depth + 1);
-                return new double[] {p[0] + r[0], p[1] + r[1]};
+                return new double[] {p[0] + r[0], p[1] + r[1], p[2] + b.y()};
             }
         }
-        return r;
+        return new double[] {r[0], r[1], b.y()};
     }
 
     /** Where a body's orbit is centred on a given day: its parent body, else the system's centre. */
@@ -114,7 +123,7 @@ public record MapSystem(ResourceLocation id, String name, Optional<ResourceKey<L
                 return position(parent.get(), day);
             }
         }
-        return new double[] {0, 0};
+        return new double[] {0, 0, 0};
     }
 
     private static double[] turn(double x, double z, double orbitDays, double phase, double day) {
