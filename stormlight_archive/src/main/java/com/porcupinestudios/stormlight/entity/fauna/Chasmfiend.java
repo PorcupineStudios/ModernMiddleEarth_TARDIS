@@ -893,7 +893,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            if (life != Life.PROWL || toppled > 0 || tickCount % 10 != 0) {
+            // goals are only offered a start every other tick, on even or odd ticks by the entity id, so every 10
+            // ticks is counted in pairs of ticks: a bare tickCount % 10 never comes round for an odd parity
+            if (life != Life.PROWL || toppled > 0 || (tickCount >> 1) % 5 != 0) {
                 return false;
             }
             List<ItemEntity> baits = level().getEntitiesOfClass(ItemEntity.class,
@@ -980,7 +982,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            return life == Life.PROWL && getTarget() == null && tickCount % 20 == 0
+            return life == Life.PROWL && getTarget() == null && (tickCount >> 1) % 10 == 0
                     && StormSense.storming(level(), getX(), getZ());
         }
 
@@ -1020,7 +1022,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return true;
             }
             if (!grownUp() || grown < T.num("mature_ticks", 48000) || getTarget() != null || toppled > 0
-                    || tickCount % 100 != 0) {
+                    || (tickCount >> 1) % 50 != 0) {
                 return false;
             }
             if (!StormSense.coming(level(), getX(), getZ(), T.num("pupate_lead_ticks", 9000))

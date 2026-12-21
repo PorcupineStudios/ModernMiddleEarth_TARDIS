@@ -770,7 +770,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || isOrderedToSit() || tickCount % 10 != 0
+            if (getTarget() != null || isOrderedToSit() || (tickCount >> 1) % 5 != 0
                     || hunger < T.num("hunger_ticks", 12000) * 0.25 && !isTame()) {
                 return false;
             }
@@ -926,7 +926,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (!isTame() || isOrderedToSit() || tickCount % 10 != 0) {
+            if (!isTame() || isOrderedToSit() || (tickCount >> 1) % 5 != 0) {
                 return false;
             }
             BlockPos centre = guardPost != null ? guardPost : getOwner() != null ? getOwner().blockPosition() : null;
@@ -962,7 +962,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || tickCount % 20 != 0) {
+            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || (tickCount >> 1) % 10 != 0) {
                 return false;
             }
             double r = T.num("hunt_radius", 28);
