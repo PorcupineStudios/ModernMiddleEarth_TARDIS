@@ -1,0 +1,20 @@
+# Pass 32: flamespren dancing over campfires at night. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2500
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 18000
+/weather clear
+wait 300
+/tp @s -900 220 2500
+wait 400
+/execute positioned -900 100 2500 positioned over world_surface run setblock ~ ~ ~ minecraft:campfire
+/execute positioned -898 100 2500 positioned over world_surface run setblock ~ ~ ~ minecraft:campfire
+/execute positioned -899 100 2502 positioned over world_surface run setblock ~ ~ ~ minecraft:campfire
+/execute positioned -899 100 2504 positioned over world_surface run tp @s ~ ~1.2 ~ 180 30
+wait 60
+shot kr_flamespren
+wait 15
+shot kr_flamespren_2
+quit

@@ -22,9 +22,7 @@ passed, forty times as often and in any wind (flying west with the storm in stil
 for two minutes once the storm is over, three times as often (both canon, Coppermind). The client works out the
 storm's timing from the front it already draws (client/HighstormSky). Not seen in a shot yet (needs a forced storm).
 
-Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren preferring
-puddles and their melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (flamespren in
-fires, rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.
+Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren's melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.
 
 ## Luckspren (pass 26)
 Canon (Coppermind, Mandra): luckspren are mandras seen in the Physical Realm. They bond creatures far lighter than
@@ -32,3 +30,13 @@ their size suggests (greatshells, chasmfiends, skyeels, larkins), and look like 
 the creature the way it moves, vanishing like a puff of smoke. Ours: particles round every living member of the entity
 tag `luckspren_hosts` (santhid, larkin, and the fauna branch's chasmfiend and skyeel as optional entries), within 40
 blocks of the player, more for bigger bodies, carried along with the host's motion.
+
+## Flamespren and puddles (pass 32)
+- Flamespren (canon, Coppermind) are small figures of fire that dance in flames and keep changing shape. Ours are tiny
+  flame figures (four poses, switching every few ticks) that dance just over any burning block in the block tag
+  `flamespren_fires`: fire, campfires, candles and torches only while lit, and lava. Fires are small, so the client
+  samples them separately, close to the player (`flamespren_samples_per_tick`, `flamespren_radius`, `flamespren_chance`
+  in nature.json).
+- Rainspren gather where water lies. On ground with water at or beside it, their chance is multiplied by
+  `rainspren_puddle_boost` (4), and they can stand on the water too.
+- GameTest natureSprenChooseTheirPlaces covers both. Shot: devscripts/flamespren_shots.txt.

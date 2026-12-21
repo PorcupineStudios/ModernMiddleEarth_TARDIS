@@ -99,6 +99,16 @@ public final class NatureSprenFx {
             }
         }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        // fires are few and small, so flamespren get their own close sampling round the player
+        for (int i = 0; i < s.flameSamples(); i++) {
+            p.set(player.getBlockX() + RANDOM.nextInt(2 * s.flameRadius() + 1) - s.flameRadius(),
+                    player.getBlockY() + RANDOM.nextInt(6) - 2,
+                    player.getBlockZ() + RANDOM.nextInt(2 * s.flameRadius() + 1) - s.flameRadius());
+            if (level.isLoaded(p) && NatureSpren.flameAt(level, p, RANDOM.nextDouble(), s)) {
+                level.addParticle(NatureSpren.FLAMESPREN.get(), p.getX() + 0.3 + RANDOM.nextDouble() * 0.4,
+                        p.getY() + 0.55 + RANDOM.nextDouble() * 0.4, p.getZ() + 0.3 + RANDOM.nextDouble() * 0.4, 0, 0.01, 0);
+            }
+        }
         for (int i = 0; i < s.samples(); i++) {
             p.set(player.getBlockX() + RANDOM.nextInt(2 * s.radius() + 1) - s.radius(),
                     player.getBlockY() + RANDOM.nextInt(9) - 3,
@@ -137,6 +147,7 @@ public final class NatureSprenFx {
                 }
                 case STEAM -> level.addParticle(NatureSpren.STEAM.get(), x, p.getY() + 0.1, z,
                         east * 0.002, 0.02, south * 0.002);
+                case FLAME -> { }                   // sampled above, close to the player
             }
         }
     }
@@ -152,11 +163,13 @@ public final class NatureSprenFx {
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 3));
         e.registerSpriteSet(NatureSpren.LUCKSPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 5));
+        e.registerSpriteSet(NatureSpren.FLAMESPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
+                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 6));
         e.registerSpriteSet(NatureSpren.STEAM.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 4));
     }
 
-    /** One spren: kind 0 life, 1 wind, 2 rain, 3 river, 5 luck; 4 is warm steam (not a spren: lit by the world, grows, fades). */
+    /** One spren: kind 0 life, 1 wind, 2 rain, 3 river, 5 luck, 6 flame (changes shape as it dances); 4 is warm steam (not a spren: lit by the world, grows, fades). */
     static final class Spren extends TextureSheetParticle {
         private final int kind;
         private final float phase;
@@ -179,6 +192,7 @@ public final class NatureSprenFx {
                 case 3 -> { lifetime = 60 + random.nextInt(60); quadSize = 0.3f + random.nextFloat() * 0.15f; }
                 case 4 -> { lifetime = 60 + random.nextInt(50); quadSize = 0.25f + random.nextFloat() * 0.15f; }
                 case 5 -> { lifetime = 20 + random.nextInt(25); quadSize = 0.07f + random.nextFloat() * 0.04f; }
+                case 6 -> { lifetime = 25 + random.nextInt(30); quadSize = 0.13f + random.nextFloat() * 0.06f; }
                 default -> { lifetime = 80 + random.nextInt(120); quadSize = 0.18f; }
             }
             this.alpha = 0;
@@ -196,6 +210,14 @@ public final class NatureSprenFx {
                 case 3 -> yd = 0;
                 case 4 -> quadSize += 0.006f;
                 case 5 -> { }                       // keeps the darting velocity it was given
+                case 6 -> {                         // a little dance; a new shape every few ticks (canon: they shift form)
+                    xd = Mth.sin(phase + age * 0.6f) * 0.012;
+                    zd = Mth.cos(phase + age * 0.5f) * 0.012;
+                    yd = 0.006;
+                    if (age % 4 == 0) {
+                        pickSprite(sprites);
+                    }
+                }
                 default -> { xd = 0; yd = 0; zd = 0; }
             }
             if (kind == 1 || kind == 3) {

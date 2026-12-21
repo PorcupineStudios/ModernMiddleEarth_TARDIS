@@ -16,5 +16,10 @@
   "after_storm_lifespren_boost": 3,
   "_comment_water": "riverspren_chance: per sampled water block with air above; warm_steam_chance: per spot over water in a biome tagged stormlight_archive:warm_water (the Horneater lakes).",
   "riverspren_chance": 0.08,
-  "warm_steam_chance": 0.2
+  "warm_steam_chance": 0.2,
+  "_comment_flame": "flamespren get their own close sampling (flamespren_samples_per_tick within flamespren_radius); flamespren_chance: per sampled spot in a fire or over a lit campfire, candle or lava (block tag flamespren_fires); rainspren_puddle_boost: rainspren_chance is multiplied by this where water lies at or beside the ground",
+  "flamespren_chance": 0.6,
+  "rainspren_puddle_boost": 4,
+  "flamespren_samples_per_tick": 48,
+  "flamespren_radius": 6
 }

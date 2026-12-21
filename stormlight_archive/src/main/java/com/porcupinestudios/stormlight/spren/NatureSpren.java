@@ -43,6 +43,9 @@ public final class NatureSpren {
     /** Luckspren: the mandras that bond great beasts, seen as tiny blue arrowhead fish darting round them. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUCKSPREN =
             PARTICLES.register("luckspren", () -> new SimpleParticleType(false));
+    /** Flamespren: little dancing figures of light in fires that keep changing shape (canon, Coppermind). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAMESPREN =
+            PARTICLES.register("flamespren", () -> new SimpleParticleType(false));
     /** Not a spren: steam off the Horneater Peaks' warm crater lakes. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
             PARTICLES.register("warm_steam", () -> new SimpleParticleType(false));
@@ -71,7 +74,10 @@ public final class NatureSpren {
         PARTICLES.register(modBus);
     }
 
-    public enum Kind { LIFE, WIND, RAIN, RIVER, STEAM }
+    public enum Kind { LIFE, WIND, RAIN, RIVER, STEAM, FLAME }
+
+    /** Fires flamespren dance in (data tag, written by the export): a spot in one, or over one. Lit ones only. */
+    public static final TagKey<Block> FLAMESPREN_FIRES = TagKey.create(Registries.BLOCK, StormlightArchive.id("flamespren_fires"));
 
     /**
      * What the spot is like: sky over it, its sky light (0-15), the wind's speed there (m/s), rain falling on it, and
@@ -98,9 +104,18 @@ public final class NatureSpren {
      */
     public record Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
             double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
-            int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance) {
+            int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance,
+            double flameChance, double puddleBoost, int flameSamples, int flameRadius) {
         public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3,
-                0.08, 0.2);
+                0.08, 0.2, 0.6, 4, 48, 6);
+
+        public Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
+                double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
+                int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance) {
+            this(samples, radius, lifeChance, lifeMinSkyLight, windChance, windMinSpeed, rainChance, frontLeadTicks,
+                    wallTicks, frontWindBoost, riddensTicks, afterStormTicks, afterStormLifeBoost, riverChance,
+                    steamChance, DEFAULT.flameChance(), DEFAULT.puddleBoost(), DEFAULT.flameSamples(), DEFAULT.flameRadius());
+        }
 
         public static Settings of(JsonObject o) {
             Settings d = DEFAULT;
@@ -118,7 +133,11 @@ public final class NatureSpren {
                     Math.max(0, GsonHelper.getAsInt(o, "after_storm_ticks", d.afterStormTicks())),
                     GsonHelper.getAsDouble(o, "after_storm_lifespren_boost", d.afterStormLifeBoost()),
                     GsonHelper.getAsDouble(o, "riverspren_chance", d.riverChance()),
-                    GsonHelper.getAsDouble(o, "warm_steam_chance", d.steamChance()));
+                    GsonHelper.getAsDouble(o, "warm_steam_chance", d.steamChance()),
+                    GsonHelper.getAsDouble(o, "flamespren_chance", d.flameChance()),
+                    GsonHelper.getAsDouble(o, "rainspren_puddle_boost", d.puddleBoost()),
+                    Math.max(0, GsonHelper.getAsInt(o, "flamespren_samples_per_tick", d.flameSamples())),
+                    Math.max(1, GsonHelper.getAsInt(o, "flamespren_radius", d.flameRadius())));
         }
     }
 
@@ -134,6 +153,10 @@ public final class NatureSpren {
         if (here.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
             return level.getBlockState(p.above()).isAir() && roll < s.riverChance() ? Kind.RIVER : null;
         }
+        // flamespren (canon: they dance in fires) in a fire or just over a lit campfire, candle or lava
+        if (fire(here) || (here.isAir() && fire(level.getBlockState(below)))) {
+            return roll < s.flameChance() ? Kind.FLAME : null;
+        }
         if (!here.isAir()) {
             return null;
         }
@@ -141,7 +164,10 @@ public final class NatureSpren {
             return Kind.STEAM;
         }
         if (c.raining() && c.openSky()) {
-            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && roll < s.rainChance()) {
+            // rainspren stand on the ground, and gather where water lies (puddles, pools, the edge of a lake)
+            boolean wet = puddle(level, below);
+            boolean ground = wet || level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+            if (ground && roll < s.rainChance() * (wet ? s.puddleBoost() : 1)) {
                 return Kind.RAIN;
             }
             return null;
@@ -161,6 +187,34 @@ public final class NatureSpren {
             return Kind.WIND;
         }
         return null;
+    }
+
+    /** Whether a flamespren shows at the spot: in a fire or just over one, by the flame chance. */
+    public static boolean flameAt(BlockGetter level, BlockPos p, double roll, Settings s) {
+        BlockState here = level.getBlockState(p);
+        return (fire(here) || (here.isAir() && fire(level.getBlockState(p.below())))) && roll < s.flameChance();
+    }
+
+    /** Water at {@code ground}, or beside it on the same level: a puddle or a pool's edge. */
+    static boolean puddle(BlockGetter level, BlockPos ground) {
+        if (level.getFluidState(ground).is(net.minecraft.tags.FluidTags.WATER)) {
+            return true;
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (level.getFluidState(ground.relative(d)).is(net.minecraft.tags.FluidTags.WATER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A burning block flamespren dance in (a campfire or candle only when lit). */
+    static boolean fire(BlockState s) {
+        if (!s.is(FLAMESPREN_FIRES)) {
+            return false;
+        }
+        return !s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                || s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT);
     }
 
     /** A plant under the spot or beside it. */

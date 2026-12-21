@@ -4069,6 +4069,29 @@ for y in range(16):
         d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
         _st.putpixel((x, y), (240, 244, 248, int(255 * max(0.0, 1 - d) ** 1.4)))
 _st.save(os.path.join(ASSETS, "textures", "particle", "warm_steam.png"))
+# flamespren (canon, Coppermind: small figures of fire that dance in flames and keep changing shape): four frames of a
+# tiny flame-figure, each a different pose; the particle picks a new one every few ticks
+_FL_POSES = (  # tiny dancing figures, 8x8: head, flame body, arms in a new pose each frame (# body, o head, + arm)
+    ["...o....", "..ooo...", "+..#...+", ".+###.+.", "..###...", "..#.#...", ".##.##..", "........"],
+    [".....o..", "....ooo.", "+...#...", ".+.###..", "..####+.", "...#.#.+", "..##.##.", "........"],
+    ["..o.....", ".ooo...+", "..#...+.", ".###.+..", "+####...", ".+#.#...", ".##.##..", "........"],
+    ["+..o...+", ".+ooo.+.", "..+#.+..", "..###...", "..###...", "..#.#...", ".##..##.", "........"],
+)
+for _f, _rows in enumerate(_FL_POSES):
+    _fl = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    for _y, _row in enumerate(_rows):
+        for _x, _ch in enumerate(_row):
+            if _ch == "o":
+                _fl.putpixel((_x, _y), (255, 248, 210, 255))
+            elif _ch == "#":
+                _fl.putpixel((_x, _y), (255, int(190 - 14 * _y), int(70 - 6 * _y), 255))
+            elif _ch == "+":
+                _fl.putpixel((_x, _y), (255, 150, 50, 220))
+    _fl.save(os.path.join(ASSETS, "textures", "particle", f"flamespren_{_f}.png"))
+write(os.path.join(ASSETS, "particles", "flamespren.json"), {"textures": [f"{NS}:flamespren_{f}" for f in range(4)]})
+write(os.path.join(DATA, "tags", "block", "flamespren_fires.json"), {"replace": False, "values": [
+    "minecraft:fire", "minecraft:soul_fire", "minecraft:campfire", "minecraft:soul_campfire", "minecraft:lava",
+    "#minecraft:candles", "minecraft:torch", "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch"]})
 # luckspren (canon, Coppermind: Mandra: tiny blue arrowhead-like fish darting round a great beast the way it travels):
 # a small blue arrowhead, paler at its point
 _ls = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
@@ -4104,7 +4127,10 @@ write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren r
     "storm_riddens_ticks": 3100, "after_storm_ticks": 2400, "after_storm_lifespren_boost": 3,
     "_comment_water": "riverspren_chance: per sampled water block with air above; warm_steam_chance: per spot over water in "
     "a biome tagged stormlight_archive:warm_water (the Horneater lakes).",
-    "riverspren_chance": 0.08, "warm_steam_chance": 0.2})
+    "riverspren_chance": 0.08, "warm_steam_chance": 0.2,
+    "_comment_flame": "flamespren get their own close sampling (flamespren_samples_per_tick within flamespren_radius); flamespren_chance: per sampled spot in a fire or over a lit campfire, candle or lava (block tag "
+    "flamespren_fires); rainspren_puddle_boost: rainspren_chance is multiplied by this where water lies at or beside the ground",
+    "flamespren_chance": 0.6, "rainspren_puddle_boost": 4, "flamespren_samples_per_tick": 48, "flamespren_radius": 6})
 write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
     [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
     + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})

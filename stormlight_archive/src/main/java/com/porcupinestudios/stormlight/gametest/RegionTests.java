@@ -468,6 +468,11 @@ public final class RegionTests {
         BlockPos byLeaves = ground.offset(1, 1, 0), bare = ground.offset(-2, 1, -2);
         BlockPos pool = ground.offset(-2, 0, 2);
         level.setBlock(pool, Blocks.WATER.defaultBlockState(), 2);
+        BlockPos fireAt = pool.offset(0, 0, 4), coldAt = pool.offset(4, 0, 0);
+        level.setBlock(fireAt, Blocks.CAMPFIRE.defaultBlockState(), 2);
+        level.setBlock(coldAt, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false), 2);
+        level.setBlock(fireAt.above(), Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(coldAt.above(), Blocks.AIR.defaultBlockState(), 2);
         helper.succeedIf(() -> {
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, day)
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren by a plant by day");
@@ -514,6 +519,16 @@ public final class RegionTests {
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "steam over warm water");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), 0, S, day)
                     != com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "no steam over cold water");
+            // rainspren gather where water lies; flamespren dance over a lit campfire, not an unlit one
+            double wetRoll = S.rainChance() * 2;
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), wetRoll, S, rain)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.RAIN, "rainspren crowd a puddle");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, wetRoll, S, rain) == null,
+                    "fewer rainspren on dry rock");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, fireAt.above(), 0, S, day)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.FLAME, "flamespren over a lit campfire");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, coldAt.above(), 0, S, day)
+                    != com.porcupinestudios.stormlight.spren.NatureSpren.Kind.FLAME, "none over an unlit one");
             // luckspren swarm round santhids (great shelled beasts), not round a pig
             var santhid = com.porcupinestudios.stormlight.entity.SAEntities.SANTHID.get().create(level);
             var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
