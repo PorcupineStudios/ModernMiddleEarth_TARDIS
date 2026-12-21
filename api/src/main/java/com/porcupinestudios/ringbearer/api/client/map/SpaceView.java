@@ -33,6 +33,7 @@ final class SpaceView {
     Scale scale = Scale.SYSTEM;
     MapSystem system;
     MapGalaxy galaxy;
+    private List<MapGalaxy.Lane> lanes = List.of();
     /** Pixels per system unit; 0 until the window is known means fit the system. */
     private double zoom;
     private double panX;
@@ -64,6 +65,7 @@ final class SpaceView {
             return false;
         }
         galaxy = g.get();
+        lanes = galaxy.allLanes();
         scale = Scale.GALAXY;
         galaxyZoom = 0;
         galaxyPanX = 0;
@@ -366,7 +368,7 @@ final class SpaceView {
             g.drawString(font, t, -font.width(t) / 2, -font.lineHeight / 2, faint, false);
             g.pose().popPose();
         }
-        for (MapGalaxy.Lane l : galaxy.lanes()) {
+        for (MapGalaxy.Lane l : lanes) {
             Optional<MapGalaxy.Star> a = galaxy.star(l.from());
             Optional<MapGalaxy.Star> b = galaxy.star(l.to());
             if (a.isPresent() && b.isPresent()) {

@@ -138,13 +138,15 @@ system to open it. A space dimension that is a system (the TARDIS mod's) opens s
     {"id": "hoth", "name": "Hoth", "x": 760, "y": -380, "size": 0.8, "color": "#d8ecff"}
   ],
   "lanes": [{"from": "coruscant", "to": "tatoo", "kind": "hyperlane"}],
+  "auto_lanes": 2,
   "regions": [{"name": "map.mymod.region.outer_rim", "x": 700, "y": 0, "scale": 3}]
 }
 ```
 
   `x`/`y` are the galaxy's own units (the screen fits the whole chart); `system` links a star to a map system (its
   orrery opens on a click; without one the star is only a named point); a system is in the galaxy that charts it.
-  `kind` on a lane is kept for mods that style or gate routes later (it isn't drawn differently yet). Stormlight ships
+  `auto_lanes` (0 to 8) also joins every star to that many of its nearest neighbours and then bridges any clusters
+  left apart with the shortest lanes, so every system is connected without listing each lane. `kind` on a lane is kept for mods that style or gate routes later (it isn't drawn differently yet). Stormlight ships
   `map_galaxies/cosmere.json`.
 - **The look** comes from the style's `"space"` block: `sky` (the paper behind space), `orbit` (orbit ink), `ambient`
   (how bright night sides stay), `graticule` (strength of the latitude and longitude lines) and `min_body` (the

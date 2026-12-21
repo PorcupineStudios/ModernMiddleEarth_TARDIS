@@ -1,5 +1,6 @@
 {
   "name": "map.stormlight_archive.galaxy.cosmere",
+  "auto_lanes": 2,
   "stars": [
     {"id": "roshar", "system": "stormlight_archive:rosharan_system", "x": 0, "y": 0, "size": 1.6, "color": "#fff0c0"},
     {"id": "scadrial", "name": "Scadrial", "x": -260, "y": -140, "color": "#ffd9a0"},

@@ -119,4 +119,31 @@ class SpaceMapTest {
         assertEquals("hyperlane", g.lanes().get(0).kind());
         assertEquals(2, g.regions().get(0).scale(), 1e-9, "regions default to twice ordinary text");
     }
+
+    @Test
+    void autoLanesJoinEachStarToItsNearestOnce() {
+        String json = """
+                {"auto_lanes": 1, "stars": [
+                  {"id": "a", "x": 0, "y": 0}, {"id": "b", "x": 1, "y": 0}, {"id": "c", "x": 10, "y": 0}
+                ], "lanes": [{"from": "c", "to": "a"}]}""";
+        MapGalaxy g = MapGalaxy.FILE.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow()
+                .withId(ResourceLocation.fromNamespaceAndPath("test", "auto"));
+        // listed c-a; a's nearest b (new); b's nearest a (same pair); c's nearest b (new)
+        assertEquals(3, g.allLanes().size(), g.allLanes().toString());
+        assertEquals("c", g.allLanes().get(0).from(), "listed lanes come first");
+    }
+
+    @Test
+    void autoLanesLeaveNoClusterApart() {
+        String json = """
+                {"auto_lanes": 1, "stars": [
+                  {"id": "a", "x": 0, "y": 0}, {"id": "b", "x": 1, "y": 0},
+                  {"id": "c", "x": 50, "y": 0}, {"id": "d", "x": 51, "y": 0}
+                ]}""";
+        MapGalaxy g = MapGalaxy.FILE.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow()
+                .withId(ResourceLocation.fromNamespaceAndPath("test", "apart"));
+        // a-b and c-d from nearest neighbours, then b-c (the shortest bridge) joins the two
+        assertEquals(3, g.allLanes().size(), g.allLanes().toString());
+        assertTrue(g.allLanes().stream().anyMatch(l -> l.from().equals("b") && l.to().equals("c")));
+    }
 }
