@@ -924,6 +924,14 @@ public final class WorldTests {
                 helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
             }
         }
+        // a pen round the plot, so a wandering disc stays within sight of the grain (it used to stroll off: flaky)
+        for (int a = -1; a <= 8; a++) {
+            for (int y = 2; y <= 3; y++) {
+                for (BlockPos p : new BlockPos[] {new BlockPos(a, y, -1), new BlockPos(a, y, 8), new BlockPos(-1, y, a), new BlockPos(8, y, a)}) {
+                    helper.setBlock(p, net.minecraft.world.level.block.Blocks.BARRIER);
+                }
+            }
+        }
         BlockPos grain = new BlockPos(5, 2, 4);
         helper.setBlock(grain, SAContent.MARAT_GRAIN.get());
         var disc = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.MARAT_DISC.get(), new BlockPos(2, 2, 4));
