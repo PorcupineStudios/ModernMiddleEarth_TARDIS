@@ -9,6 +9,7 @@ import com.porcupinestudios.stormlight.entity.fauna.Chasmfiend;
 import com.porcupinestudios.stormlight.entity.fauna.Fauna;
 import com.porcupinestudios.stormlight.entity.fauna.RigBits;
 import com.porcupinestudios.stormlight.entity.fauna.Skyeel;
+import com.porcupinestudios.stormlight.entity.fauna.Whitespine;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -46,6 +47,8 @@ public final class FaunaClient {
                     f -> tex("chasmfiend"), tex("chasmfiend_glow")));
             e.registerEntityRenderer(Fauna.SKYEEL.get(), c -> new RigEntityRenderer<Skyeel>(c, 0.35f,
                     s -> tex("skyeel"), null));
+            e.registerEntityRenderer(Fauna.WHITESPINE.get(), c -> new RigEntityRenderer<Whitespine>(c, 0.9f,
+                    w -> tex("whitespine"), null));
         });
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(Fauna.LUCKSPREN.get(), sprites -> {

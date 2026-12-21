@@ -1264,6 +1264,46 @@ def skyeel_sounds(rng):
     }
 
 
+def whitespine_sounds(rng):
+    def roar(dur, f0):
+        """A rasping bellow through big nasal cavities: a low saw, rough, with a nasal formant."""
+        n = int(dur * RATE)
+        t = np.arange(n) / RATE
+        f = curve(n, (0, f0 * 0.8), (0.25, f0 * 1.15), (0.7, f0), (1, f0 * 0.7))
+        rough = 0.65 + 0.35 * np.abs(np.sin(2 * math.pi * 31 * t))
+        src = osc(f, "saw") * rough + 0.5 * band(noise(rng, n), 150, 1800)
+        return formant(src, [(260, 1.0), (620, 0.8), (1300, 0.35)], q=4) * env(n, 0.06, 0.3)
+
+    def snort(dur=0.25):
+        """A huff through the nostrils (how it scents)."""
+        n = int(dur * RATE)
+        return band(noise(rng, n), 300, 2400) * curve(n, (0, 0), (0.15, 1), (1, 0)) * 0.8
+
+    def rattle(dur):
+        """The spines raised and shaken: a dry clatter."""
+        return mix(clicks(rng, int(dur * 26), 0.035, 0.9, (1500, 3200)) * 0.7,
+                   band(noise(rng, int(dur * RATE)), 2500, 6000) * 0.15)
+
+    def growl(dur):
+        n = int(dur * RATE)
+        t = np.arange(n) / RATE
+        f = 70 * (1 + 0.06 * np.sin(2 * math.pi * 2.5 * t))
+        g = osc(f, "saw") * (0.55 + 0.45 * np.abs(np.sin(2 * math.pi * 19 * t))) + 0.45 * band(noise(rng, n), 80, 600)
+        return formant(g, [(240, 1.0), (560, 0.6)]) * env(n, 0.12, 0.25)
+    return {
+        "roar": [roar(1.4, 110), roar(1.7, 96), roar(1.2, 124)],
+        "ambient": [growl(0.9) * 0.6, mix(snort(), snort(0.2), at=[0, 0.35]), mix(snort(0.3), growl(0.5) * 0.4, at=[0, 0.2])],
+        "sniff": [mix(snort(0.18), snort(0.18), snort(0.22), at=[0, 0.22, 0.44]) for _ in range(2)],
+        "rattle": [rattle(0.9), rattle(1.2)],
+        "growl": [growl(1.1), growl(1.4)],
+        "hurt": [roar(0.35, 170), roar(0.4, 150)],
+        "death": [roar(2.0, 100) * np.linspace(1, 0.2, int(2.0 * RATE))],
+        "step": [thud(rng, 0.3, 58) * 0.6 for _ in range(3)],
+        "gore": [mix(band(noise(rng, int(0.3 * RATE)), 400, 3000) * env(int(0.3 * RATE), 0.005, 0.2), thud(rng, 0.3, 70),
+                     at=[0, 0.02]) for _ in range(2)],
+    }
+
+
 SUBTITLES = {
     "axehound": {"trumpet": "Axehound trumpets", "ambient": "Axehound chuffs", "whine": "Axehound whines",
                  "growl": "Axehound growls", "hurt": "Axehound yelps", "death": "Axehound dies",
@@ -1271,9 +1311,279 @@ SUBTITLES = {
     "chasmfiend": {"trumpet": "Chasmfiend trumpets", "ambient": "Chasmfiend rumbles", "click": "Mandibles click",
                    "hurt": "Chasmfiend bellows", "death": "Chasmfiend dies", "step": "Chasmfiend treads",
                    "feed": "Chasmfiend tears flesh", "slam": "Claws strike"},
+    "whitespine": {"roar": "Whitespine roars", "ambient": "Whitespine snorts", "sniff": "Whitespine scents",
+                   "rattle": "Whitespine spines rattle", "growl": "Whitespine growls", "hurt": "Whitespine bellows",
+                   "death": "Whitespine dies", "step": "Whitespine treads", "gore": "Tusks gore"},
     "skyeel": {"call": "Skyeel chirrups", "hiss": "Skyeel vents its gas", "fill": "Skyeel fills its pouches",
                "flap": "Skyeel fins beat", "hurt": "Skyeel squeals", "death": "Skyeel dies"},
 }
+
+
+# ================================================================ the whitespine
+# Canon (paraphrased from the Stormlight wiki: TWoK 31 and 41, WoR 55, Shallan's sketchbook): a reptilian creature as big
+# as a horse with carapace across its back and stark white spines along it; a square face with sharpened mandibles and
+# two pairs of tusks on the upper jaw pointing down; claws on two powerful hind legs and four smaller forelimbs; tiny
+# eyes in recessed cavities and large nasal cavities (it hunts by smell); dens of them attack travellers; the tusks are
+# prized and can break off in a wound; captive, it lies still and goes dormant in a crystal shell that water washes off;
+# designed as a landshark with spikes. Ours: 32 model pixels a block (rig scale 0.5); about 3.6 blocks nose to tail,
+# 1.35 blocks at the back.
+def whitespine():
+    r = Rig("whitespine", 0.5)
+    # the trunk: a deep, shark-like chest (the root) and the hips, carapace across the back of both
+    r.bone("torso", None, (0, -4, -6))
+    r.abox("torso", (-13, -18, -27), (26, 23, 35), "hide")
+    r.abox("torso", (-10, 4, -24), (20, 4, 28), "belly")
+    r.abox("torso", (-11.5, -19, -30), (23, 16, 5), "hide")                  # the shoulders' front, under the neck
+    for k, z in enumerate((-27, -19, -11, -3)):                               # overlapping carapace across the back
+        w = 25 - k * 0.5
+        r.abox("torso", (-w / 2, -20.2, z), (w, 4, 9.5), "carapace", 0.2)
+        r.abox("torso", (-w / 2 - 0.6, -17, z + 1), (1.6, 7, 8), "carapace", 0.1)   # the plates' sides, down the flank
+        r.abox("torso", (w / 2 - 1, -17, z + 1), (1.6, 7, 8), "carapace", 0.1)
+    r.bone("hips", "torso", (0, -4, 7))
+    r.abox("hips", (-12, -16.5, 6), (24, 20, 17), "hide")
+    r.abox("hips", (-9, 3, 7), (18, 3, 14), "belly")
+    for z in (6, 14):
+        r.abox("hips", (-11.5, -18.6, z), (23, 4, 9), "carapace", 0.2)
+    # the tail: thick at the root, tapering, with a shark's upright fin at the end (our guess from the landshark brief)
+    prev, pt = "hips", np.array([0, -7.0, 22])
+    for k, (L, w, h) in enumerate(((11, 17, 16), (11, 13, 12), (10, 9.5, 9), (9, 6.5, 6.5), (8, 4.5, 4.5))):
+        nxt = pt + np.array([0, 1.2, L])
+        r.bone(f"tail{k + 1}", "hips" if k == 0 else prev, pt, facing(nxt - pt), [
+            ((-w / 2, 0, -h / 2), (w, L + 1, h), "hide"),
+            ((-w / 2 + 1, 0.5, -h / 2 - 1.6), (w - 2, L - 1, 2), "carapace", 0.1)])
+        prev, pt = f"tail{k + 1}", nxt
+    r.box("tail5", (-0.8, 2, -11), (1.6, 7, 9), "fin")                         # the upright fin, above
+    r.box("tail5", (-0.8, 3, 2), (1.6, 6, 5), "fin")                           # and its lower lobe
+    # spines: stark white, in a row along the spine (each its own bone, to bristle and quiver)
+    spines = []
+    for k, (par, z, hgt) in enumerate((("torso", -24, 7), ("torso", -18, 9), ("torso", -12, 10), ("torso", -6, 10),
+                                       ("torso", 0, 9), ("hips", 8, 9), ("hips", 15, 8), ("tail1", 24, 6),
+                                       ("tail1", 29, 5), ("tail2", 35, 4))):
+        y = -20.5 if par != "tail1" and par != "tail2" else (-15.5 if par == "tail1" else -12)
+        base = np.array([0, y, z])
+        tip = base + np.array([0, -hgt, hgt * 0.55])
+        name = f"spine{k + 1}"
+        r.limb(name, par, base, tip, 2.2, 1.6, role="spine", taper=1.0)
+        spines.append(name)
+        if par in ("torso", "hips"):                                           # a lesser row down each side
+            for sx in (-1, 1):
+                r.abox(par, (sx * 9 - 0.7, y - 3.5, z - 0.7), (1.4, 4, 1.4), "spine")
+    # neck and head: short and thick, a square face, held low and forward (a shark's carriage)
+    r.bone("neck", "torso", (0, -9, -28), facing((0, 0.25, -1)))
+    r.box("neck", (-9, -1, -8), (18, 9, 15), "hide")
+    r.box("neck", (-8.5, -1, -9.2), (17, 6, 2), "carapace", 0.1)
+    head = r.tip("neck", (0, 8, 0))
+    r.bone("head", "neck", head)
+    r.abox("head", head + (-10.5, -7, -17), (21, 15, 17), "hide")                 # the square skull
+    r.abox("head", head + (-11, -8.2, -16), (22, 3.5, 15), "carapace", 0.2)      # brow plate
+    r.abox("head", head + (-9.5, -5.5, -20), (19, 11, 3.5), "snout")            # the blunt face
+    for sx in (-1, 1):
+        r.abox("head", head + (sx * 4.5 - 1.75, 0.5, -20.4), (3.5, 2.2, 1), "nostril")  # big nasal cavities
+        r.abox("head", head + (sx * 9.4 - 1.2, -4.6, -13), (2.4, 2.4, 2.4), "socket")
+        r.abox("head", head + (sx * 9.9 - 0.4, -4, -12.6), (0.8, 1.2, 1.2), "eye")  # tiny, recessed
+    r.bone("jaw", "head", head + (0, 5, -4))
+    r.abox("jaw", head + (-9, 5, -19.5), (18, 4.5, 16), "belly")
+    r.abox("jaw", head + (-8.5, 4.2, -19.5), (17, 1, 14), "teeth")
+    r.abox("head", head + (-8.5, 7.6, -19.5), (17, 1, 14), "teeth")
+    # two pairs of tusks on the upper jaw, pointing down; and sharpened mandibles closing in from the corners
+    tusks = []
+    for pair, (z, L) in (("front", (-18.5, 11)), ("back", (-12.5, 9))):
+        for side, sx in (("left", 1), ("right", -1)):
+            root = head + np.array([sx * 7.5, 6, z])
+            tip = root + np.array([sx * 0.8, L, -2.2])
+            r.limb(f"tusk_{pair}_{side}", "head", root, tip, 2.4, 2.4, role="tusk", taper=1.3)
+            tusks.append(f"tusk_{pair}_{side}")
+    for side, sx in (("left", 1), ("right", -1)):
+        root = head + np.array([sx * 8.5, 7, -19])
+        tip = root + np.array([-sx * 4.5, 1.5, -5])
+        r.limb(f"mandible_{side}", "head", root, tip, 2.2, 2.2, role="mandible", taper=1.2)
+    # legs: two powerful hind legs; four smaller forelimbs in two pairs (all six walk, the hind ones carry the weight)
+    legs = []
+    spec = (("hind", "hips", (12.5, -2, 15), (16, 9, 5), (15, 24, 14), 9, 6.5, 0),
+            ("fore", "torso", (11.5, 3, -22), (17, 12, -25), (17, 24, -20), 4.5, 3.4, 1),
+            ("mid", "torso", (12, 4, -11), (17.5, 13, -13), (17.5, 24, -8), 4.5, 3.4, 0))
+    for end, par, hip, knee, foot, tw, sw, g in spec:
+        for side, sx in (("left", 1), ("right", -1)):
+            hp, kn, ft = (np.array([p[0] * sx, p[1], p[2]]) for p in (hip, knee, foot))
+            r.limb(f"{end}_thigh_{side}", par, hp, kn, tw, tw * 1.15, role="hide")
+            L = float(np.linalg.norm(ft - kn))
+            fw = sw + 1.5
+            r.limb(f"{end}_shin_{side}", f"{end}_thigh_{side}", kn, ft, sw, role="leg", extra=[
+                ((-fw / 2, L - 1.8, -fw * 0.9), (fw, 1.8, fw * 1.4), "foot"),
+                *[((cx - 0.5, L - 1.3, -fw * 0.9 - 1.6), (1, 1.3, 1.8), "claw")
+                  for cx in ((-fw * 0.3, fw * 0.3) if end != "hind" else (-fw * 0.36, 0, fw * 0.36))]])
+            if end == "hind":
+                r.box(f"hind_thigh_{side}", (-tw / 2 - 0.3, -0.5, -tw * 0.6), (tw + 0.6, 7, 1.4), "carapace", 0.1)
+            legs.append({"upper": f"{end}_thigh_{side}", "lower": f"{end}_shin_{side}",
+                         "foot": r.foot(f"{end}_shin_{side}", L),
+                         "group": g if side == "left" else 1 - g, "spread": 1.0})
+    return r, legs, spines, tusks
+
+
+WHITESPINE_PAL = {
+    # muted: a weathered grey-brown hide, a darker slate carapace with pale seams, bone-white spines and tusks
+    "hide": {"top": (128, 120, 107), "side": (118, 110, 98), "bottom": (150, 141, 125), "scales": 2, "mottle": 0.12,
+             "shade": 0.3},
+    "belly": {"top": (158, 149, 130), "side": (150, 141, 123), "bottom": (166, 157, 138), "scales": 2, "shade": 0.1},
+    "carapace": {"top": (92, 89, 85), "side": (84, 81, 77), "bottom": (108, 104, 96), "seams": (5, 0.8), "edge": 0.25,
+                 "mottle": 0.14, "spots": (0.012, (150, 144, 132))},
+    "snout": {"top": (88, 82, 75), "side": (82, 76, 70), "bottom": (120, 112, 100), "shade": 0.2, "mottle": 0.1},
+    "nostril": {"top": (22, 19, 18), "side": (16, 14, 13), "bottom": (22, 19, 18), "rim": 0},
+    "socket": {"top": (40, 36, 33), "side": (30, 27, 25), "bottom": (40, 36, 33), "rim": 0},
+    "eye": {"top": (14, 12, 12), "side": (14, 12, 12), "bottom": (14, 12, 12), "eye": (18, 16, 18), "eye_all": True,
+            "rim": 0},
+    "teeth": {"top": (222, 214, 194), "side": (206, 198, 178), "bottom": (196, 188, 168), "rim": 0},
+    "tusk": {"top": (232, 226, 210), "side": (218, 212, 196), "bottom": (196, 188, 170), "grain": 0.06, "rim": 0.05},
+    "mandible": {"top": (196, 186, 162), "side": (178, 168, 146), "bottom": (150, 140, 120), "edge": 0.3},
+    "spine": {"top": (236, 232, 222), "side": (224, 220, 208), "bottom": (196, 190, 176), "grain": 0.05, "rim": 0.04},
+    "leg": {"top": (116, 109, 98), "side": (108, 101, 91), "bottom": (136, 127, 113), "scales": 2},
+    "foot": {"top": (74, 70, 64), "side": (68, 64, 58), "bottom": (56, 52, 48)},
+    "claw": {"top": (52, 48, 44), "side": (44, 41, 38), "bottom": (36, 33, 30), "edge": 0.4},
+    "fin": {"top": (84, 80, 74), "side": (78, 74, 68), "bottom": (84, 80, 74), "veins": (3, 0.85)},
+}
+
+
+def whitespine_rig(r, legs, spines, tusks):
+    def pose(**kw):
+        return {k: list(v) for k, v in kw.items()}
+
+    def bristle(deg):
+        return {n: [-deg * (1 - 0.06 * k), 0, 0] for k, n in enumerate(spines)}
+    head_tip = r.bb_point("head", (0, 4, -20))
+    tusk_tip = r.bb_point("head", (0, 15, -19))
+    tail_tip = r.bb_point("tail3", (0, 9, 0))
+    actions = {
+        # sniff: nose down, the head swinging, the big nostrils working (how it finds anything)
+        "sniff": {"ticks": 40, "lock": False, "keys": [
+            {"t": 8, "pose": pose(neck=(24, 0, 0), head=(18, 0, 0))},
+            {"t": 18, "pose": pose(neck=(26, 14, 0), head=(20, 8, 0))},
+            {"t": 28, "pose": pose(neck=(26, -14, 0), head=(20, -8, 0))},
+            {"t": 36, "pose": pose(neck=(18, 0, 0), head=(10, 0, 0))}]},
+        # bristle: the threat: spines raised and rattling, head low, mandibles flared, the tail lashing slow
+        "bristle": {"ticks": 34, "lock": False, "keys": [
+            {"t": 6, "pose": {**bristle(28), **pose(neck=(10, 0, 0), head=(6, 0, 0), jaw=(14, 0, 0),
+                                                   mandible_left=(0, -25, 0), mandible_right=(0, 25, 0),
+                                                   tail1=(0, 12, 0)), "torso": [-3, 0, 0]}, "move": [0, -1, 0]},
+            {"t": 12, "pose": {**bristle(40), **pose(neck=(12, 0, 0), head=(4, 0, 0), jaw=(10, 0, 0),
+                                                    mandible_left=(0, -30, 0), mandible_right=(0, 30, 0),
+                                                    tail1=(0, -14, 0))}, "move": [0, -1.5, 0]},
+            {"t": 26, "pose": {**bristle(38), **pose(neck=(12, 0, 0), head=(4, 0, 0), jaw=(12, 0, 0),
+                                                    mandible_left=(0, -28, 0), mandible_right=(0, 28, 0),
+                                                    tail1=(0, 12, 0))}, "move": [0, -1.5, 0]}]},
+        # roar: head up and back, jaw wide, every spine up (the den's call)
+        "roar": {"ticks": 34, "lock": True, "keys": [
+            {"t": 6, "pose": {**bristle(30), **pose(neck=(-26, 0, 0), head=(-16, 0, 0), jaw=(10, 0, 0),
+                                                   torso=(-6, 0, 0))}, "move": [0, -2, 0]},
+            {"t": 12, "pose": {**bristle(45), **pose(neck=(-34, 0, 0), head=(-20, 0, 0), jaw=(42, 0, 0),
+                                                    torso=(-8, 0, 0), mandible_left=(0, -35, 0),
+                                                    mandible_right=(0, 35, 0))}, "move": [0, -3, 0]},
+            {"t": 26, "pose": {**bristle(40), **pose(neck=(-30, 0, 0), head=(-18, 0, 0), jaw=(36, 0, 0),
+                                                    torso=(-7, 0, 0))}, "move": [0, -2.5, 0]}]},
+        # lunge: down on the hind legs, then the spring forward, tusks driving down into what it hits
+        "lunge": {"ticks": 20, "lock": False, "keys": [
+            {"t": 5, "pose": pose(torso=(8, 0, 0), hips=(-6, 0, 0), neck=(16, 0, 0), head=(-6, 0, 0)),
+             "move": [0, 4, 3]},
+            {"t": 9, "pose": pose(torso=(-10, 0, 0), hips=(6, 0, 0), neck=(-6, 0, 0), head=(22, 0, 0), jaw=(30, 0, 0),
+                                  mandible_left=(0, -30, 0), mandible_right=(0, 30, 0)), "move": [0, -3, -6]},
+            {"t": 13, "pose": pose(torso=(2, 0, 0), neck=(8, 0, 0), head=(26, 0, 0), jaw=(0, 0, 0),
+                                   mandible_left=(0, 10, 0), mandible_right=(0, -10, 0)), "move": [0, 0, -3]}],
+            "cues": [{"t": 10, "shake": 0.0, "at": tusk_tip}]},
+        # gore: the head down then tossed up and to the side, the tusks raking
+        "gore": {"ticks": 16, "lock": False, "keys": [
+            {"t": 4, "pose": pose(neck=(24, 0, 0), head=(26, 0, 0), jaw=(16, 0, 0))},
+            {"t": 8, "pose": pose(neck=(-14, -10, 0), head=(-20, -8, 12), jaw=(4, 0, 0))},
+            {"t": 12, "pose": pose(neck=(-4, -4, 0), head=(-6, -3, 4))}],
+            "cues": [{"t": 7, "shake": 0.0, "at": tusk_tip}]},
+        # snap: the mandibles scissor shut and the jaw with them
+        "snap": {"ticks": 10, "lock": False, "keys": [
+            {"t": 2, "pose": pose(jaw=(30, 0, 0), mandible_left=(0, -35, 0), mandible_right=(0, 35, 0),
+                                  neck=(-4, 0, 0))},
+            {"t": 5, "pose": pose(jaw=(0, 0, 0), mandible_left=(0, 18, 0), mandible_right=(0, -18, 0),
+                                  neck=(6, 0, 0)), "move": [0, 0, -2]}],
+            "cues": [{"t": 5, "shake": 0.0, "at": head_tip}]},
+        # lash: the tail swung hard to one side, at whatever comes round behind
+        "lash": {"ticks": 18, "lock": False, "keys": [
+            {"t": 4, "pose": pose(hips=(0, -10, 0), tail1=(0, -25, 0), tail2=(0, -20, 0), tail3=(0, -15, 0))},
+            {"t": 9, "pose": pose(hips=(0, 14, 0), tail1=(0, 40, 0), tail2=(0, 35, 0), tail3=(0, 30, 0),
+                                  tail4=(0, 25, 0))},
+            {"t": 14, "pose": pose(hips=(0, 4, 0), tail1=(0, 10, 0), tail2=(0, 8, 0))}],
+            "cues": [{"t": 9, "shake": 0.0, "at": tail_tip}]},
+        # eat: head down, tearing, the mandibles working
+        "eat": {"ticks": 48, "lock": True, "keys": [
+            {"t": 6, "pose": pose(neck=(30, 0, 0), head=(24, 0, 0), jaw=(24, 0, 0), mandible_left=(0, -20, 0),
+                                  mandible_right=(0, 20, 0)), "move": [0, 1, 0]},
+            {"t": 12, "pose": pose(neck=(26, 4, 0), head=(14, 0, -10), jaw=(4, 0, 0), mandible_left=(0, 12, 0),
+                                   mandible_right=(0, -12, 0)), "move": [0, 0.5, 0]},
+            {"t": 20, "pose": pose(neck=(30, -4, 0), head=(24, 0, 8), jaw=(24, 0, 0), mandible_left=(0, -20, 0),
+                                   mandible_right=(0, 20, 0)), "move": [0, 1, 0]},
+            {"t": 30, "pose": pose(neck=(26, 0, 0), head=(12, 0, 0), jaw=(2, 0, 0)), "move": [0, 0.5, 0]},
+            {"t": 40, "pose": pose(neck=(28, 0, 0), head=(22, 0, 0), jaw=(20, 0, 0))}]},
+        # shake: a shudder down the back, the spines clattering (after a storm, or to settle)
+        "shake": {"ticks": 22, "lock": True, "keys": [
+            {"t": 3, "pose": {**bristle(18), **pose(torso=(0, 0, 8), hips=(0, 0, -10), neck=(0, 0, -10),
+                                                   tail1=(0, 20, 0))}},
+            {"t": 7, "pose": {**bristle(8), **pose(torso=(0, 0, -8), hips=(0, 0, 10), neck=(0, 0, 10),
+                                                  tail1=(0, -20, 0))}},
+            {"t": 11, "pose": {**bristle(16), **pose(torso=(0, 0, 6), hips=(0, 0, -7), neck=(0, 0, -6),
+                                                    tail1=(0, 15, 0))}},
+            {"t": 16, "pose": pose(torso=(0, 0, -3), hips=(0, 0, 3))}]},
+    }
+    parts = [
+        {"name": "snout", "bone": "head", "center": r.bb_point("head", (0, -1, -18)), "width": 0.55, "height": 0.5,
+         "damage": 1.4},
+        {"name": "head", "bone": "head", "center": r.bb_point("head", (0, -1, -8)), "width": 0.75, "height": 0.6,
+         "damage": 1.1},
+        {"name": "body", "bone": "torso", "center": r.bb_point("torso", (0, -5, -8)), "width": 0.95, "height": 0.85,
+         "damage": 0.7, "solid": True},
+        {"name": "hips", "bone": "hips", "center": r.bb_point("hips", (0, -4, 8)), "width": 0.85, "height": 0.75,
+         "damage": 0.8, "solid": True},
+        {"name": "tail", "bone": "tail2", "center": r.bb_point("tail2", (0, 5, 0)), "width": 0.5, "height": 0.45,
+         "damage": 0.8},
+        *[x for s in ("left", "right") for x in (r.limb_boxes(f"hind_{s}", f"hind_thigh_{s}", 1, 1.0)
+                                                 + r.limb_boxes(f"hind_{s}", f"hind_shin_{s}", 2, 1.0))],
+        *[x for e in ("fore", "mid") for s in ("left", "right") for x in r.limb_boxes(f"forelimb", f"{e}_shin_{s}", 1, 1.0)],
+    ]
+    # dormant (captive, or penned too long): it lies still and a crystal shell grows over it (canon), here as blocks
+    cells = []
+    for x in range(-2, 3):
+        for z in range(-3, 4):
+            for y in range(0, 3):
+                ex = (x / 2.4) ** 2 + (z / 3.6) ** 2 + ((y + 0.3) / 2.5) ** 2
+                if ex <= 1:
+                    cells.append([x, y, z, 2 if (x + z + y) % 3 == 0 and y > 0 else 1])
+    hide = {"block": "minecraft:calcite", "palette": ["minecraft:calcite", "minecraft:smooth_quartz"],
+            "blocks": cells, "ticks": 60, "drop": 12, "wake": 0, "settle": 1000000, "pose": {
+                **{f"{e}_thigh_{s}": [0, 0, (-50 if s == "left" else 50)] for e in ("fore", "mid", "hind")
+                   for s in ("left", "right")},
+                "neck": [20, 0, 0], "head": [10, 0, 0], "tail1": [0, 30, 0], "tail2": [0, 30, 0], "tail3": [0, 30, 0]}}
+    return {
+        "_comment": "Written by stormlight_archive/tools/fauna.py: the whitespine (32 model pixels a block).",
+        "scale": r.scale, "bones": r.bone_json(), "body": "torso", "look": "head", "legs": legs,
+        # a heavy, rolling walk: the hind legs carry it, the small forelimbs patter (numbers in rig blocks)
+        "gait": {"step_distance": 1.1, "step_ticks": 5, "step_height": 0.35, "lead": 2.5, "reach_up": 1.4,
+                 "reach_down": 2.2, "max_tilt": 20, "body_spring": 0.3, "heavy": 0.15, "stomp": 0, "overlap": 0.6},
+        "sways": [{"bone": "torso", "axis": "x", "amount": 0.8, "speed": 0.07, "walk": 0},          # breathing
+                  {"bone": "hips", "axis": "y", "amount": 1.5, "speed": 0.45, "walk": 5},          # the shark's swing
+                  {"bone": "torso", "axis": "y", "amount": -1.0, "speed": 0.45, "walk": 3},
+                  {"bone": "neck", "axis": "x", "amount": 1.2, "speed": 0.45, "phase": 1.2, "walk": 2},
+                  {"bone": "head", "axis": "y", "amount": 2.0, "speed": 0.03},                      # nosing the air
+                  {"bone": "jaw", "axis": "x", "amount": 1.5, "speed": 0.11},
+                  {"bone": "mandible_left", "axis": "y", "amount": 4, "speed": 0.17},
+                  {"bone": "mandible_right", "axis": "y", "amount": -4, "speed": 0.17},
+                  {"bone": "tail1", "axis": "y", "amount": 5, "speed": 0.05, "walk": 4},
+                  *[{"bone": n, "axis": "x", "amount": 1.5, "speed": 0.09, "phase": k * 0.5}
+                    for k, n in enumerate(spines)]],
+        "chains": [{"bones": ["tail1", "tail2", "tail3", "tail4", "tail5"], "drag": 0.55, "stiffness": 0.12,
+                    "droop": 2, "wobble": 0.5, "bounce": 2, "clear": 0.3, "follow": 0.6},
+                   {"bones": ["neck", "head"], "drag": 0.6, "stiffness": 0.25, "clear": 0.3, "anticipate": 1.0},
+                   *[{"bones": [n], "drag": 0.3, "stiffness": 0.2, "wobble": 0.9, "bounce": 6} for n in spines]],
+        "parts": parts, "hide": hide, "actions": actions,
+        "flinch": {"degrees": 8, "ticks": 10, "body_bone": "torso"},
+        # lying up in the den: down on its folded legs, head on its forelimbs, the tail curled round
+        "seat": {"ticks": 20, "drop": 13, "back": 0, "feet": [1, 0, 0], "reach": 1, "pose": {
+            "neck": [16, -10, 0], "head": [8, -6, 0], "tail1": [0, 30, 0], "tail2": [0, 30, 0], "tail3": [0, 25, 0],
+            "tail4": [0, 20, 0], **{n: [12, 0, 0] for n in spines}},
+            "rise": {"torso": [-4, 0, 0]}}}
 
 
 # ================================================================ export
@@ -1324,10 +1634,17 @@ def export(res):
     size = write_rig(res, "skyeel", r, data)
     rgb, _ = paint(r, size, SKYEEL_PAL, 5001)
     save_skin(res, "skyeel", rgb)
+    # whitespine
+    r, legs, spines, tusks = whitespine()
+    data = whitespine_rig(r, legs, spines, tusks)
+    size = write_rig(res, "whitespine", r, data)
+    rgb, _ = paint(r, size, WHITESPINE_PAL, 6001)
+    save_skin(res, "whitespine", rgb)
     spren_textures(os.path.join(res, "assets", NS, "textures", "particle"))
     # sounds
     rng = np.random.default_rng(2026)
-    for name, fn in (("axehound", axehound_sounds), ("chasmfiend", chasmfiend_sounds), ("skyeel", skyeel_sounds)):
+    for name, fn in (("axehound", axehound_sounds), ("chasmfiend", chasmfiend_sounds), ("skyeel", skyeel_sounds),
+                     ("whitespine", whitespine_sounds)):
         sdir = os.path.join(res, "assets", NS, "sounds", "entity", name)
         os.makedirs(sdir, exist_ok=True)
         for kind, sigs in fn(rng).items():
@@ -1353,6 +1670,9 @@ STATS = {  # attributes, read at startup (entity/CreatureStats)
     "chasmfiend": {"max_health": 600.0, "movement_speed": 0.2, "attack_damage": 24.0, "armor": 18.0,
                    "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 1.0},
     "skyeel": {"max_health": 10.0, "movement_speed": 0.18, "flying_speed": 0.45, "attack_damage": 6.0},
+    # as big as a horse, armoured across the back: a match for one armed man, and they come in dens
+    "whitespine": {"max_health": 40.0, "movement_speed": 0.27, "attack_damage": 7.0, "armor": 7.0,
+                   "knockback_resistance": 0.5, "follow_range": 40.0, "step_height": 1.1},
 }
 TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game ticks (20 a second, 1000 an hour)
     "axehound": {
@@ -1400,6 +1720,44 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "dive_ticks": 60, "eat_ticks": 100, "crawl_speed": 0.6, "crawl_give_up": 400, "refill_ticks": 1500,
         "range": 28, "soar_min": 5, "soar_max": 16, "soar_speed": 1.0, "storm_sense_ticks": 1800,
         "shelter_radius": 32},
+    "whitespine": {
+        "scale_min": 0.85, "scale_max": 1.15,
+        # the pack: one leader (the strongest), up to pack_max, round one den
+        "pack_radius": 32, "pack_max": 6, "join_radius": 24, "rally_radius": 20,
+        # the reckoning: strength (health share x scale^2 x tusks, tusk_strength the tusks' share) over threat
+        # (health/20 x (1 + armour x armor_threat) x (1 + (attack - 1) x weapon_threat), friends near add ally_threat
+        # each, beasts weigh beast_threat); the bands it falls in: flee, stalk, harass, assault
+        "tusk_strength": 0.35, "armor_threat": 0.05, "weapon_threat": 0.12, "ally_radius": 10, "ally_threat": 0.8,
+        "beast_threat": 0.5, "avoid_ratio": 0.5, "harass_ratio": 0.9, "assault_ratio": 1.6, "mood_hold_ticks": 40,
+        # what spurs and checks them
+        "den_radius": 12, "den_boldness": 1.6, "hunger_boldness": 0.3, "night_boldness": 1.15,
+        "wounded_boldness": 1.3, "provoked_boldness": 1.2, "provoked_ticks": 400, "blind_boldness": 0.8,
+        "storm_boldness": 0.6, "storm_sense_ticks": 3000, "break_share": 0.5, "leader_break": 0.25,
+        "rout_ticks": 300, "give_up_range": 40,
+        # senses: poor eyes, a great nose (ScentTrails: marks every scent_drop_ticks, gone after scent_mark_ticks,
+        # carried scent_wind_carry further downwind at scent_wind_full m/s and as much less upwind)
+        "sight_range": 8, "player_range": 14, "scent_range": 24, "scent_sneak": 0.45, "scent_rain": 0.6,
+        "scent_drop_ticks": 10, "scent_mark_ticks": 1200, "scent_wind_carry": 0.8, "scent_wind_full": 8,
+        "scent_blind_ticks": 400, "scent_blind_factor": 0.2, "asleep_factor": 0.4, "track_ticks": 600,
+        "track_speed": 1.0, "hunger_ticks": 18000, "hunt_radius": 28, "kill_feeds": 6000, "meal_feeds": 6000,
+        # moving together: a column two abreast behind the leader, waiting for stragglers; a ring at the den
+        "roam_radius": 24, "roam_pause": 120, "wander_speed": 0.8, "straggle_distance": 10, "formation_spacing": 2.6,
+        "slot_tolerance": 2.5, "regroup_distance": 12, "catch_speed": 1.35, "den_ring": 4.0, "den_arrive": 2.2, "huddle_radius": 1.6,
+        "den_speed": 1.3, "watch_ticks": 3000, "rest_at_night": 1, "rest_always": 0,
+        # the fight (distances in blocks at scale 1)
+        "stalk_radius": 11, "stalk_close": 5, "warn_snap": 2.6, "stalk_spread": 25, "stalk_speed": 0.9,
+        "back_speed": 1.1, "harass_radius": 7, "circle_speed": 1.15, "dart_speed": 1.55, "dart_ticks": 50,
+        "dart_wait": 20, "ring_radius": 4.5, "ring_tolerance": 2.5, "encircle_ticks": 100, "charge_speed": 1.4,
+        "flee_speed": 1.5, "rear_dot": -0.2, "rear_bonus": 1.5,
+        "snap_reach": 2.0, "lunge_reach": 5.5, "lunge_min": 2.5, "lash_reach": 2.4, "gore_share": 0.5,
+        "snap_damage": 0.8, "gore_damage": 1.0, "lunge_damage": 1.3, "lash_damage": 0.6, "lunge_push": 0.9,
+        "lash_knock": 0.9, "snap_cooldown": 16, "gore_cooldown": 24, "lunge_cooldown": 50, "lash_cooldown": 30,
+        # tusks: break off in a wound (TuskWound: bleeds wound_bleed_damage every wound_bleed_ticks, halved for each
+        # more tusk in it); the dead drop theirs
+        "tusk_break_chance": 0.12, "wound_ticks": 600, "wound_bleed_ticks": 50, "wound_bleed_damage": 1.0,
+        "tusk_drop_chance": 0.75,
+        # dormancy: still within pen_radius for pen_ticks (leashed counts double), it goes dormant in a shell
+        "pen_radius": 5, "pen_ticks": 6000, "dormant_armor": 14, "dormant_damage": 0.25},
 }
 
 
@@ -1415,6 +1773,9 @@ def points(name, rig):
             out[f"claw_{nm}_grip"] = rig.bb_point(f"claw_{nm}", (0, L * 0.55, 0))  # in the pincer: who it holds
         out["jaws"] = rig.bb_point("head", (0, 2, -40))
         return out
+    if name == "whitespine":
+        return {"head_tip": rig.bb_point("head", (0, 4, -20)), "tusk_tip": rig.bb_point("head", (0, 15, -19)),
+                "tail_tip": rig.bb_point("tail4", (0, 9, 0))}
     return {}
 
 
@@ -1436,6 +1797,44 @@ def gem_icon(path, r, light, dark):
     Image.fromarray(img, "RGBA").save(path)
 
 
+def tusk_icon(path):
+    """A whitespine tusk: a curved, tapering ivory hook, darker at the broken root."""
+    img = np.zeros((16, 16, 4), np.uint8)
+    rng = np.random.default_rng(61)
+    for i in range(60):
+        t = i / 59
+        # a curve from the root (lower left) up and over to the point (right)
+        x = 3 + 10 * t
+        y = 13 - 11 * math.sin(t * math.pi * 0.62)
+        w = 2.4 * (1 - t) + 0.5
+        for yy in range(16):
+            for xx in range(16):
+                d = math.hypot(xx + 0.5 - x, yy + 0.5 - y)
+                if d < w:
+                    shade = 0.82 + 0.18 * (1 - (yy + 0.5 - y + w) / (2 * w)) + rng.normal(0, 0.02)
+                    base = np.array((226, 218, 196)) * (0.7 + 0.3 * t if t < 0.15 else 1)
+                    img[yy, xx, :3] = np.clip(base * shade, 0, 255)
+                    img[yy, xx, 3] = 255
+    a = img[..., 3] > 0
+    edge = a & ~(np.roll(a, 1, 0) & np.roll(a, -1, 0) & np.roll(a, 1, 1) & np.roll(a, -1, 1))
+    img[edge, :3] = (img[edge, :3] * 0.62).astype(np.uint8)
+    Image.fromarray(img, "RGBA").save(path)
+
+
+def tusk_wound_icon(path):
+    """The tusk wound's effect icon (18 px): a pale tusk point driven into a dark red gash."""
+    img = np.zeros((18, 18, 4), np.uint8)
+    yy, xx = np.mgrid[0:18, 0:18] + 0.5
+    gash = np.abs((yy - 11) - 0.35 * (xx - 9)) < 1.6 - np.abs(xx - 9) / 9
+    img[gash] = (120, 22, 26, 255)
+    tusk = (np.abs(xx - 8 - (yy - 2) * 0.12) < (11 - yy) * 0.28) & (yy > 2) & (yy < 11)
+    img[tusk] = (230, 222, 202, 255)
+    img[tusk & (xx > 8.2 + (yy - 2) * 0.12)] = (196, 186, 164, 255)
+    drip = (np.abs(xx - 11) < 0.8) & (yy > 11) & (yy < 15)
+    img[drip] = (150, 30, 32, 255)
+    Image.fromarray(img, "RGBA").save(path)
+
+
 def chrysalis_texture(path):
     """The chrysalis shell: rockbud-like, grey-mauve, ridged in rings, crusted pale."""
     rng = np.random.default_rng(91)
@@ -1454,7 +1853,7 @@ def export_data(res, write, lang):
     """The rest each creature needs beside its rig: numbers, tags, navigation, particles, items, the chrysalis, lang."""
     data = os.path.join(res, "data", NS)
     assets = os.path.join(res, "assets", NS)
-    rigs = {"axehound": axehound()[0], "chasmfiend": chasmfiend()[0], "skyeel": skyeel()}
+    rigs = {"axehound": axehound()[0], "chasmfiend": chasmfiend()[0], "skyeel": skyeel(), "whitespine": whitespine()[0]}
     for name, s in STATS.items():
         write(os.path.join(data, "creature", name + ".json"),
               {"_comment": "Read at startup (attributes can't change while the game runs). Written by tools/fauna.py.", **s})
@@ -1474,6 +1873,11 @@ def export_data(res, write, lang):
     write(os.path.join(data, "tags", "entity_type", "skyeel_prey.json"), {"values": [
         "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:rabbit", "minecraft:silverfish",
         "minecraft:endermite"]})
+    write(os.path.join(data, "tags", "entity_type", "whitespine_prey.json"), {"values": [
+        "minecraft:rabbit", "minecraft:sheep", "minecraft:goat", "minecraft:pig", "minecraft:chicken",
+        {"id": f"{NS}:mink", "required": False}, {"id": f"{NS}:kurl", "required": False}]})
+    write(os.path.join(data, "tags", "item", "whitespine_food.json"), {"values": [
+        "minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"]})
     write(os.path.join(data, "tags", "item", "skyeel_prey_items.json"), {"values": [
         "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish"]})
     # it climbs straight over anything up to "step" x its scale (a grown one over 5 blocks, a young one 2.5): a wall it
@@ -1493,6 +1897,14 @@ def export_data(res, write, lang):
         {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"},
                                     {"condition": "minecraft:random_chance", "chance": 0.06}],
          "entries": [{"type": "minecraft:item", "name": f"{NS}:tiny_gemheart"}]}]})
+    # whitespines: tough meat (mutton stands in); the tusks come from the entity (only those it still has)
+    write(os.path.join(data, "loot_table", "entities", "whitespine.json"), {"type": "minecraft:entity", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:mutton", "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+            {"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties",
+             "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]},
+            {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+             "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}]})
     # particles
     write(os.path.join(assets, "particles", "luckspren.json"),
           {"textures": [f"{NS}:luckspren_{n}" for n in range(4)]})
@@ -1503,11 +1915,18 @@ def export_data(res, write, lang):
     os.makedirs(items, exist_ok=True)
     gem_icon(os.path.join(items, "large_gemheart.png"), 6.2, (120, 240, 160), (8, 92, 44))
     gem_icon(os.path.join(items, "great_gemheart.png"), 7.4, (150, 255, 180), (6, 84, 40))
-    for n, title in (("large_gemheart", "Large Gemheart"), ("great_gemheart", "Great Gemheart")):
+    tusk_icon(os.path.join(items, "whitespine_tusk.png"))
+    effects = os.path.join(assets, "textures", "mob_effect")
+    os.makedirs(effects, exist_ok=True)
+    tusk_wound_icon(os.path.join(effects, "tusk_wound.png"))
+    lang[f"effect.{NS}.tusk_wound"] = "Tusk Wound"
+    for n, title in (("large_gemheart", "Large Gemheart"), ("great_gemheart", "Great Gemheart"),
+                     ("whitespine_tusk", "Whitespine Tusk")):
         write(os.path.join(assets, "models", "item", n + ".json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
         lang[f"item.{NS}.{n}"] = title
-    for n, title in (("axehound", "Axehound"), ("chasmfiend", "Chasmfiend"), ("skyeel", "Skyeel")):
+    for n, title in (("axehound", "Axehound"), ("chasmfiend", "Chasmfiend"), ("skyeel", "Skyeel"),
+                     ("whitespine", "Whitespine")):
         write(os.path.join(assets, "models", "item", n + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
         lang[f"entity.{NS}.{n}"] = title
         lang[f"item.{NS}.{n}_spawn_egg"] = title + " Spawn Egg"

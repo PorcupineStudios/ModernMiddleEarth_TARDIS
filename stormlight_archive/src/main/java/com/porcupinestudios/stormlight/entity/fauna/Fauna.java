@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The fauna pass (docs/plans/roshar-fauna.md): axehounds, chasmfiends and skyeels, on the API's rigs. Their types,
+ * The fauna pass (docs/plans/roshar-fauna.md): axehounds, chasmfiends, skyeels and whitespines, on the API's rigs. Their types,
  * attributes, spawn rules, sounds, spren particles, gemhearts and spawn eggs; tuning {@code fauna/<name>.json}.
  */
 public final class Fauna {
@@ -34,6 +34,8 @@ public final class Fauna {
             DeferredRegister.create(Registries.SOUND_EVENT, StormlightArchive.MOD_ID);
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, StormlightArchive.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS =
+            DeferredRegister.create(Registries.MOB_EFFECT, StormlightArchive.MOD_ID);
 
     // sizes at scale 1: the rig's own scale multiplies them (RigDriver.dimensions)
     public static final DeferredHolder<EntityType<?>, EntityType<Axehound>> AXEHOUND = TYPES.register("axehound",
@@ -45,6 +47,9 @@ public final class Fauna {
     public static final DeferredHolder<EntityType<?>, EntityType<Skyeel>> SKYEEL = TYPES.register("skyeel",
             () -> EntityType.Builder.of(Skyeel::new, MobCategory.AMBIENT).sized(1.8f, 0.8f).eyeHeight(0.5f)
                     .clientTrackingRange(10).build("skyeel"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Whitespine>> WHITESPINE = TYPES.register("whitespine",
+            () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(2.6f, 2.6f).eyeHeight(1.6f)
+                    .clientTrackingRange(10).build("whitespine"));
 
     public static final DeferredItem<Item> AXEHOUND_SPAWN_EGG = SAContent.ITEMS.register("axehound_spawn_egg",
             () -> new DeferredSpawnEggItem(AXEHOUND, 0x6E5F55, 0xA8977F, new Item.Properties()));
@@ -52,6 +57,14 @@ public final class Fauna {
             () -> new DeferredSpawnEggItem(CHASMFIEND, 0x3E3248, 0x5AA070, new Item.Properties()));
     public static final DeferredItem<Item> SKYEEL_SPAWN_EGG = SAContent.ITEMS.register("skyeel_spawn_egg",
             () -> new DeferredSpawnEggItem(SKYEEL, 0x6C7880, 0xB89C6C, new Item.Properties()));
+    public static final DeferredItem<Item> WHITESPINE_SPAWN_EGG = SAContent.ITEMS.register("whitespine_spawn_egg",
+            () -> new DeferredSpawnEggItem(WHITESPINE, 0x7A7262, 0xE6E0D0, new Item.Properties()));
+    /** A whitespine's tusk: prized (canon); from a dead one, or worked out of a wound. */
+    public static final DeferredItem<Item> WHITESPINE_TUSK = SAContent.ITEMS.register("whitespine_tusk",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    /** A whitespine's tusk broken off in a wound (TuskWound). */
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, TuskWound> TUSK_WOUND =
+            EFFECTS.register("tusk_wound", TuskWound::new);
     /** A young chasmfiend's gemheart: already larger than any chull's. */
     public static final DeferredItem<Item> LARGE_GEMHEART = SAContent.ITEMS.register("large_gemheart",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -77,6 +90,12 @@ public final class Fauna {
     /** ...and lying about (fish on the docks). */
     public static final TagKey<Item> SKYEEL_PREY_ITEMS = TagKey.create(Registries.ITEM, StormlightArchive.id("skyeel_prey_items"));
 
+    /** What a hungry whitespine pack hunts. */
+    public static final TagKey<EntityType<?>> WHITESPINE_PREY =
+            TagKey.create(Registries.ENTITY_TYPE, StormlightArchive.id("whitespine_prey"));
+    /** What it eats lying about (the meat of a kill). */
+    public static final TagKey<Item> WHITESPINE_FOOD = TagKey.create(Registries.ITEM, StormlightArchive.id("whitespine_food"));
+
     // sounds (the files and subtitles: sounds.json, from tools/fauna.py)
     public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_TRUMPET = sound("axehound.trumpet");
     public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_AMBIENT = sound("axehound.ambient");
@@ -99,6 +118,15 @@ public final class Fauna {
     public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_FLAP = sound("skyeel.flap");
     public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_HURT = sound("skyeel.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SKYEEL_DEATH = sound("skyeel.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_ROAR = sound("whitespine.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_AMBIENT = sound("whitespine.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_SNIFF = sound("whitespine.sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_RATTLE = sound("whitespine.rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_GROWL = sound("whitespine.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_HURT = sound("whitespine.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_DEATH = sound("whitespine.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_STEP = sound("whitespine.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_GORE = sound("whitespine.gore");
 
     private Fauna() {
     }
@@ -112,10 +140,12 @@ public final class Fauna {
         TYPES.register(modBus);
         SOUNDS.register(modBus);
         PARTICLES.register(modBus);
+        EFFECTS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(AXEHOUND.get(), Axehound.createAttributes().build());
             e.put(CHASMFIEND.get(), Chasmfiend.createAttributes().build());
             e.put(SKYEEL.get(), Skyeel.createAttributes().build());
+            e.put(WHITESPINE.get(), Whitespine.createAttributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             e.register(AXEHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -124,9 +154,13 @@ public final class Fauna {
                     Skyeel::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(CHASMFIEND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Chasmfiend::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(WHITESPINE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Whitespine::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FaunaTuning.Loader()));
         Chasmfiend.registerEvents();
         ChasmfiendSpawner.register();
+        ScentTrails.register();
+        TuskWound.register();
     }
 }

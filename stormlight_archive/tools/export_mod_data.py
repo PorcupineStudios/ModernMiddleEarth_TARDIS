@@ -1704,6 +1704,11 @@ AXEHOUND = (f"{NS}:axehound", 2, 3, 5)
 for _b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "northern_highlands", "natanatan",
            "marat_steppe", "iri_plains", "herdaz_crags", "shattered_plains", "shattered_plains_rockbud_fields"):
     CREATURES[_b] = list(CREATURES.get(_b, [])) + [AXEHOUND]
+# whitespines: dens of one to four in the eastern hills (canon: Alethkar and the hills by the Shattered Plains; the
+# rest our guess); a group spawn shares one den and one leader (entity/fauna/Whitespine)
+WHITESPINE = (f"{NS}:whitespine", 2, 1, 4)
+for _b in ("alethkar", "unclaimed_hills", "natanatan", "northern_highlands", "jah_keved"):
+    CREATURES[_b] = list(CREATURES.get(_b, [])) + [WHITESPINE]
 SKYEEL = (f"{NS}:skyeel", 10, 2, 4)
 AMBIENT = {b: [SKYEEL] for b in ("kharbranth_cliffs", "reshi_coast", "reshi_isles", "steen_coast", "shallow_sea",
                                  "uncharted_isles", "thaylen_highlands")}
@@ -3245,7 +3250,7 @@ paint_items()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chull as chull_tool
 sound_entries, sound_lang = chull_tool.export(RES)
-import fauna as fauna_tool  # axehounds, chasmfiends, skyeels: rigs, skins, sounds, numbers
+import fauna as fauna_tool  # axehounds, chasmfiends, skyeels, whitespines: rigs, skins, sounds, numbers
 _fe, _fl = fauna_tool.export(RES)
 sound_entries.update(_fe)
 sound_lang.update(_fl)

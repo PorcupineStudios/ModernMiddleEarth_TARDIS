@@ -182,5 +182,70 @@
     "sounds": [
       "stormlight_archive:entity/skyeel/death1"
     ]
+  },
+  "entity.whitespine.roar": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.roar",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/roar1",
+      "stormlight_archive:entity/whitespine/roar2",
+      "stormlight_archive:entity/whitespine/roar3"
+    ]
+  },
+  "entity.whitespine.ambient": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.ambient",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/ambient1",
+      "stormlight_archive:entity/whitespine/ambient2",
+      "stormlight_archive:entity/whitespine/ambient3"
+    ]
+  },
+  "entity.whitespine.sniff": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.sniff",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/sniff1",
+      "stormlight_archive:entity/whitespine/sniff2"
+    ]
+  },
+  "entity.whitespine.rattle": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.rattle",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/rattle1",
+      "stormlight_archive:entity/whitespine/rattle2"
+    ]
+  },
+  "entity.whitespine.growl": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.growl",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/growl1",
+      "stormlight_archive:entity/whitespine/growl2"
+    ]
+  },
+  "entity.whitespine.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.hurt",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/hurt1",
+      "stormlight_archive:entity/whitespine/hurt2"
+    ]
+  },
+  "entity.whitespine.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.death",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/death1"
+    ]
+  },
+  "entity.whitespine.step": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.step",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/step1",
+      "stormlight_archive:entity/whitespine/step2",
+      "stormlight_archive:entity/whitespine/step3"
+    ]
+  },
+  "entity.whitespine.gore": {
+    "subtitle": "subtitles.stormlight_archive.entity.whitespine.gore",
+    "sounds": [
+      "stormlight_archive:entity/whitespine/gore1",
+      "stormlight_archive:entity/whitespine/gore2"
+    ]
   }
 }
