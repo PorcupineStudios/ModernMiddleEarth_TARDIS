@@ -228,9 +228,10 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; the Truthwatchers' quests; moving the Palantír seeing core and race selection into `api`;
-  the Lightweavers' truths; then
-  the other six orders, each adding only its layer to the shared Surges.
+- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; the
+  Truthwatchers' quests; the Lightweavers' truths.
+- Move the Palantír seeing core and race selection into `api`.
+- The other five orders, each adding only its layer to the shared Surges.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
