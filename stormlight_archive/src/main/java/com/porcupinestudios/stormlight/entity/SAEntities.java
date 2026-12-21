@@ -30,6 +30,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Lurg>> LURG = TYPES.register("lurg",
             () -> EntityType.Builder.of(Lurg::new, MobCategory.CREATURE).sized(0.4f, 0.25f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("lurg"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Kurl>> KURL = TYPES.register("kurl",
+            () -> EntityType.Builder.of(Kurl::new, MobCategory.CREATURE).sized(0.9f, 0.55f).eyeHeight(0.4f)
+                    .clientTrackingRange(8).build("kurl"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -45,6 +48,9 @@ public final class SAEntities {
 
     public static final DeferredItem<Item> LURG_SPAWN_EGG = SAContent.ITEMS.register("lurg_spawn_egg",
             () -> new DeferredSpawnEggItem(LURG, 0x5A5434, 0x6E8A4A, new Item.Properties()));
+
+    public static final DeferredItem<Item> KURL_SPAWN_EGG = SAContent.ITEMS.register("kurl_spawn_egg",
+            () -> new DeferredSpawnEggItem(KURL, 0x6A6458, 0xB0905C, new Item.Properties()));
 
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
@@ -70,6 +76,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CHULL.get(), Chull.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(CREMLING.get(), Cremling.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LURG.get(), Lurg.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(KURL.get(), Kurl.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -77,6 +84,8 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Cremling::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(LURG.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Lurg::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(KURL.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Kurl::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }

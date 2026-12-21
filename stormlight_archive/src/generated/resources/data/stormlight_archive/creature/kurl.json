@@ -1,0 +1,17 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. A kurl tucks into its shell for a coming highstorm or a person within tuck_distance (fathers by their clutch fight instead); tucked it takes shell_damage_reduction less harm. father_chance of natural spawns lay a clutch and guard it (guard_radius); a clutch hatches hatch_min-hatch_max young on a random tick with hatch_chance.",
+  "max_health": 14.0,
+  "movement_speed": 0.18,
+  "armor": 6.0,
+  "attack_damage": 3.0,
+  "charge_speed": 1.3,
+  "wander_speed": 0.7,
+  "tuck_distance": 5.0,
+  "scared_ticks": 100,
+  "shell_damage_reduction": 0.75,
+  "father_chance": 0.35,
+  "guard_radius": 6,
+  "hatch_chance": 0.02,
+  "hatch_min": 2,
+  "hatch_max": 4
+}

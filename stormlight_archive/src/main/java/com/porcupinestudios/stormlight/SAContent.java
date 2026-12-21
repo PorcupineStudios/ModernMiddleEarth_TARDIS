@@ -431,6 +431,10 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.TruthberrySprigItem> TRUTHBERRY_SPRIG =
             ITEMS.register("truthberry_sprig", com.porcupinestudios.stormlight.block.TruthberrySprigItem::new);
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
+    /** A kurl clutch (entity/Kurl): the father keeps near it until it hatches. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.KurlEggsBlock> KURL_EGGS =
+            BLOCKS.registerBlock("kurl_eggs", com.porcupinestudios.stormlight.block.KurlEggsBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.TURTLE_EGG).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion());
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.LurgCocoonBlock> LURG_COCOON =
             BLOCKS.registerBlock("lurg_cocoon", com.porcupinestudios.stormlight.block.LurgCocoonBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.WOOL).sound(SoundType.WOOL));
@@ -534,6 +538,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LEE_VINES);
         ITEMS.registerSimpleBlockItem(BRITTLES);
         ITEMS.registerSimpleBlockItem(LURG_COCOON);
+        ITEMS.registerSimpleBlockItem(KURL_EGGS);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
         ITEMS.registerSimpleBlockItem(CREM);

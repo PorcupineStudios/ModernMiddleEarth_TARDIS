@@ -23,6 +23,12 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:kurl",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "ambient": [

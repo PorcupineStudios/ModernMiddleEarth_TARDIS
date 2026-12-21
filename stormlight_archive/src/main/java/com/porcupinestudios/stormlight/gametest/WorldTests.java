@@ -607,6 +607,36 @@ public final class WorldTests {
     }
 
     /**
+     * Kurls: in the shell a kurl takes a quarter of the harm and can't be pushed; a father lays a clutch and keeps to
+     * it; the clutch hatches into young, and once it's gone the father wanders free again.
+     */
+    @GameTest(template = "empty", timeoutTicks = 80)
+    public static void kurlsHideInShellsAndFathersGuardClutches(GameTestHelper helper) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var type = com.porcupinestudios.stormlight.entity.SAEntities.KURL.get();
+        var hiding = helper.spawn(type, new BlockPos(2, 2, 2));
+        hiding.setTucked(true);
+        float before = hiding.getHealth();
+        hiding.hurt(helper.getLevel().damageSources().generic(), 8);
+        float lost = before - hiding.getHealth();
+        helper.assertTrue(lost > 0 && lost <= 2.5f, "a tucked kurl should take about a quarter of 8 harm, took " + lost);
+        helper.assertTrue(!hiding.isPushable(), "a tucked kurl should not be pushed");
+        var father = helper.spawn(type, new BlockPos(6, 2, 6));
+        helper.assertTrue(father.layClutch(helper.getLevel()), "no room for a clutch");
+        BlockPos clutch = father.clutch();
+        helper.assertTrue(helper.getLevel().getBlockState(clutch).is(SAContent.KURL_EGGS.get()), "no eggs at the clutch");
+        helper.assertTrue(father.guarding(), "the father should keep to his clutch");
+        com.porcupinestudios.stormlight.block.KurlEggsBlock.hatch(helper.getLevel(), clutch, helper.getLevel().random);
+        long young = helper.getEntities(type).stream().filter(k -> k.isBaby()).count();
+        helper.assertTrue(young >= 2, "the clutch should hatch at least two young, got " + young);
+        helper.succeedWhen(() -> helper.assertTrue(!father.guarding(), "the father still guards a hatched clutch"));
+    }
+
+    /**
      * Marat's grain cycle (canon): a disc creature walks to Marat grain and eats it, then leaves a polyp where it stands;
      * the polyp creeps west.
      */

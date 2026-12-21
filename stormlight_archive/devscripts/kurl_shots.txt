@@ -1,0 +1,26 @@
+# Kurls close up (entity/Kurl): a father by his clutch, pincers out; one tucked into its shell; hatchlings.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 2000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:tuff
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/setblock 41 201 45 stormlight_archive:kurl_eggs
+/summon stormlight_archive:kurl 40.5 201 43.5 {Rotation:[200f,0f],NoAI:1b}
+/summon stormlight_archive:kurl 42.8 201 42.2 {Rotation:[140f,0f],NoAI:1b,Tucked:1b}
+/summon stormlight_archive:kurl 39.2 201 41.8 {Rotation:[170f,0f],NoAI:1b,Age:-24000}
+/summon stormlight_archive:kurl 39.8 201 41.2 {Rotation:[230f,0f],NoAI:1b,Age:-24000}
+/tp @s 40.5 202.6 38.4 0 25
+wait 80
+shot kr_kurls
+/tp @s 41.5 201.6 40.4 0 20
+wait 40
+shot kr_kurls_close
+quit

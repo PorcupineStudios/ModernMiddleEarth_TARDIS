@@ -684,6 +684,11 @@ SHIN_ANIMALS = [("minecraft:horse", 5, 2, 6), ("minecraft:chicken", 8, 2, 4), ("
 CREATURES["shinovar"] = SHIN_ANIMALS
 # Marat's disc creatures (canon, Coppermind: Marat) graze the grain: entity/MaratDisc, block/MaratPolypBlock
 CREATURES["marat_steppe"] = CREATURES["marat_steppe"] + [(f"{NS}:marat_disc", 10, 2, 4)]
+# kurls (canon, WoR 41: crab-tortoise crustaceans the size of a small axehound, none round the Shattered Plains; where
+# else they live is our guess): rocky hill country west of the Plains, singly or in pairs
+KURL_SPAWN = (f"{NS}:kurl", 5, 1, 2)
+for _b in ("unclaimed_hills", "jah_keved", "northern_highlands", "herdaz_crags", "frostlands"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -2288,6 +2293,8 @@ RAMPS = {
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "kurl": [(46, 42, 38), (104, 96, 82), (168, 150, 112)],          # kurls' weathered slate-and-ochre shell (a guess)
+    "kurl_egg": [(118, 108, 96), (176, 166, 146), (222, 214, 196)],   # kurl eggs: pale ridged shell (a guess)
     "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
     "crustspine": [(112, 84, 58), (172, 140, 100), (222, 202, 164)],   # crustspine: sandstone-like branches (canon)
     "frostleaf": [(58, 80, 76), (118, 148, 134), (204, 224, 212)],   # frostleaf: a frosted grey-green, pale-tipped (a guess)
@@ -2496,6 +2503,7 @@ THIRD_PARTY = {
     "glassfern_amber": (PPCE, "large_fern_top", dict(ramp="glassfern_amber", contrast=1.3), "cross"),
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
+    "kurl_eggs": (PPCE, "tube_coral_block", dict(ramp="kurl_egg", contrast=1.2), "texture"),
     "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
     "eyes_of_ishi": (PPCE, "sweet_berry_bush_stage3", dict(hue=0.13, sat=0.85, val=1.05), "cross"),
     "valaplume_log": (PPCE, "birch_log", dict(ramp="valaplume_bark", contrast=1.2), "log"),
@@ -2683,6 +2691,27 @@ _md_rgb[24:28, 20:32] = _md_rgb[24:28, 20:32] * 0.55        # claws and legs
 Image.fromarray(np.concatenate([np.clip(_md_rgb, 0, 255), np.full(_md.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "marat_disc.png"))
 credits.append(f"| `{NS}:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# kurls (client/KurlModel, 64x64): Pixel Perfection CE's tube coral block, pixels shuffled, ramped to a weathered
+# slate-and-ochre shell; the dome and crown get darker seams between plates (a tortoise's scutes), the rim is paler,
+# head, pincers and legs a darker reddish brown
+_ku = np.array(Image.open(os.path.join(TP, PPCE, "tube_coral_block.png")).convert("RGBA"))
+_ku = np.tile(_ku, (4, 4, 1))[:64, :64]
+_ku = np.random.default_rng(13).permutation(_ku.reshape(-1, 4)).reshape(_ku.shape)
+_ku_rgb = _ramp(_ku[..., :3].astype(float), np.full(_ku.shape[:2], 255.0), "kurl", 1.15)
+_ku_rgb[20:37, 0:60] = _ku_rgb[20:37, 0:60] * 0.85 + np.array([180, 160, 120]) * 0.15      # the rim
+for _v0, _v1, _u0, _u1 in ((0, 19, 0, 52), (38, 49, 0, 36)):                                 # dome and crown
+    for _v in range(_v0, _v1):
+        for _u in range(_u0, _u1):
+            if (_u - _u0) % 5 == 0 or (_v - _v0) % 4 == 0:
+                _ku_rgb[_v, _u] = _ku_rgb[_v, _u] * 0.6
+_ku_rgb[38:53, 36:64] = _ku_rgb[38:53, 36:64] * np.array([0.75, 0.6, 0.5])                 # head and pincers
+_ku_rgb[50:52, 0:12] = _ku_rgb[50:52, 0:12] * np.array([0.7, 0.58, 0.5])                   # legs
+_ku_rgb[39:41, 37:39] = (16, 14, 12)                                                         # eyes
+_ku_rgb[39:41, 41:43] = (16, 14, 12)
+Image.fromarray(np.concatenate([np.clip(_ku_rgb, 0, 255), np.full(_ku.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "kurl.png"))
+credits.append(f"| `{NS}:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
 # of each texture's pixels (the leaves drawn in against the twigs), a little darker still
@@ -2971,6 +3000,20 @@ for name in ("glassfern", "glassfern_black", "glassfern_rose", "glassfern_amber"
                         "faces": {f1: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}, f2: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}}}
                        for a, b, f1, f2 in (([3, 0, 8], [13, h, 8], "north", "south"), ([8, 0, 3], [8, h, 13], "west", "east"))]})
     state(name, {"shattered=false": {"model": f"{NS}:block/{name}"}, "shattered=true": {"model": f"{NS}:block/{name}_shattered"}})
+# kurl eggs: three ridged eggs in a huddle, one half sunk behind the others
+def _egg(x, z, w, h):
+    face = {"uv": [0, 0, w, h], "texture": "#egg"}
+    top = {"uv": [0, 0, w, w], "texture": "#egg"}
+    return {"from": [x, 0, z], "to": [x + w, h, z + w], "faces": {"north": face, "south": face, "east": face, "west": face,
+                                                              "up": top, "down": top}}
+model("kurl_eggs", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/kurl_eggs", "egg": f"{NS}:block/kurl_eggs"},
+                    "elements": [_egg(3, 4, 4, 5), _egg(8, 3, 4, 4), _egg(6, 9, 5, 4)]})
+state("kurl_eggs", {"": {"model": f"{NS}:block/kurl_eggs"}})
+item("kurl_eggs")
+write(os.path.join(DATA, "loot_table", "blocks", "kurl_eggs.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:kurl_eggs"}],
+     "conditions": [{"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+         {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]})
 # lurg cocoons: a small silk lump on the rock face instead of a flat crust (multiface blockstate as for lee vines)
 model("lurg_cocoon", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/lurg_cocoon", "silk": f"{NS}:block/lurg_cocoon"},
       "elements": [{"from": [5, 3, 0], "to": [11, 10, 3.5], "faces": {d: {"uv": uv, "texture": "#silk"} for d, uv in (
@@ -3374,6 +3417,13 @@ write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + "
       "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
       "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
       "east_bias": 0.6})
+write(os.path.join(DATA, "creature", "kurl.json"), {"_comment": _small + " A kurl tucks into its shell for a coming "
+      "highstorm or a person within tuck_distance (fathers by their clutch fight instead); tucked it takes "
+      "shell_damage_reduction less harm. father_chance of natural spawns lay a clutch and guard it (guard_radius); a "
+      "clutch hatches hatch_min-hatch_max young on a random tick with hatch_chance.",
+      "max_health": 14.0, "movement_speed": 0.18, "armor": 6.0, "attack_damage": 3.0, "charge_speed": 1.3,
+      "wander_speed": 0.7, "tuck_distance": 5.0, "scared_ticks": 100, "shell_damage_reduction": 0.75,
+      "father_chance": 0.35, "guard_radius": 6, "hatch_chance": 0.02, "hatch_min": 2, "hatch_max": 4})
 write(os.path.join(DATA, "creature", "lurg.json"), {"_comment": _small, "max_health": 3.0, "movement_speed": 0.25,
       "panic_speed": 1.5, "flee_distance": 4.0, "hop_interval": 6})
 # big chulls (over two blocks): the shared large navigation (ringbearer_api navigation/SizeProfile)
@@ -3394,6 +3444,8 @@ lang.update({f"entity.{NS}.cremling": "Cremling", f"item.{NS}.cremling_spawn_egg
 write(os.path.join(ASSETS, "models", "item", "cremling_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.lurg": "Lurg", f"item.{NS}.lurg_spawn_egg": "Lurg Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "lurg_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+lang.update({f"entity.{NS}.kurl": "Kurl", f"item.{NS}.kurl_spawn_egg": "Kurl Spawn Egg", f"block.{NS}.kurl_eggs": "Kurl Eggs"})
+write(os.path.join(ASSETS, "models", "item", "kurl_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 lang.update({f"entity.{NS}.marat_disc": "Marat Disc", f"item.{NS}.marat_disc_spawn_egg": "Marat Disc Spawn Egg"})
 write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
