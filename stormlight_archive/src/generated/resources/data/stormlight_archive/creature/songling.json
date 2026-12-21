@@ -1,0 +1,10 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Songlings (block/SonglingBlock): a beat every beat_ticks while a player is within hear_radius (else they check every idle_ticks), each its own 8-beat rhythm and pitches between pitch_low and pitch_high; quiet with anyone within quiet_radius.",
+  "beat_ticks": 4,
+  "idle_ticks": 60,
+  "hear_radius": 20,
+  "quiet_radius": 3,
+  "volume": 0.35,
+  "pitch_low": 1.2,
+  "pitch_high": 1.9
+}

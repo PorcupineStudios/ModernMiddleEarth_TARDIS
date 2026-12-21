@@ -102,6 +102,8 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:lee_vines` | Pixel Perfection CE `vine.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lurg_cocoon` | Pixel Perfection CE `white_wool.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:kurl_eggs` | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:hasper_cluster` | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:songling` | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:snarlbrush_wet` | Pixel Perfection CE `dead_bush.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:eyes_of_ishi` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:valaplume_log` | Pixel Perfection CE `birch_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

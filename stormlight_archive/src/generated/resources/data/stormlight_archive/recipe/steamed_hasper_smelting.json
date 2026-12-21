@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "stormlight_archive:hasper"
+  },
+  "result": {
+    "id": "stormlight_archive:steamed_hasper"
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

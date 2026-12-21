@@ -1,0 +1,8 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Hasper clusters (block/HasperBlock): on a random tick in the rain a cluster spreads with spread_chance until crowd_max clusters stand within crowd_radius; in the dry one dies with dry_die_chance while more than dry_keep are near.",
+  "spread_chance": 0.35,
+  "crowd_radius": 3,
+  "crowd_max": 10,
+  "dry_die_chance": 0.05,
+  "dry_keep": 2
+}

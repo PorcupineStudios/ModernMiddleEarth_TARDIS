@@ -785,7 +785,21 @@ NEAR_MARKEL = {"type": "minecraft:any_of", "predicates": [
     {"type": "minecraft:matching_blocks", "offset": [dx, 0, dz], "blocks": f"{NS}:markel_log"}
     for dx in range(-2, 3) for dz in range(-2, 3) if (dx, dz) != (0, 0) and abs(dx) + abs(dz) <= 3]}
 SNARL = state(f"{NS}:snarlbrush")
+HASPER = state(f"{NS}:hasper_cluster", {"down": "true", "up": "false", "north": "false", "south": "false", "east": "false",
+                                       "west": "false", "waterlogged": "false"})
+SONGLING_BIOMES = ("alethkar", "unclaimed_hills", "jah_keved", "kharbranth_cliffs", "herdaz_crags", "central_highlands",
+                   "northern_highlands")
+HASPER_BIOMES = ("alethkar", "jah_keved", "purelake_shores", "steen_coast", "thaylen_highlands", "kharbranth_cliffs",
+                 "reshi_coast", "herdaz_crags", "rira_woods", "iri_plains")
 F.update({
+    # hasper clusters on the ground's rock (block/HasperBlock spreads them in the rain)
+    # songlings on the lee faces of boulders and outcrops (canon: held to rock walls)
+    "songlings": feature("songlings", {"type": f"{NS}:faced_crust", "config": {
+        "block": state(f"{NS}:songling", {"down": "false", "up": "false", "north": "false", "south": "false", "east": "false",
+                                          "west": "false", "waterlogged": "false"}), "side": "west", "spread": 4, "tries": 8}},
+        rare_surface(4)),
+    "hasper_clusters": feature("hasper_clusters", {"type": f"{NS}:faced_crust", "config": {
+        "block": HASPER, "side": "up", "spread": 3, "tries": 10}}, rare_surface(3)),
     "markel_trees": feature("markel_trees", MARKEL, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
     "snarlbrush_thickets": feature("snarlbrush_thickets", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 3, "y_spread": 1, "feature": {
         "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(SNARL)}},
@@ -1893,6 +1907,12 @@ COLD = {"pack_ice": steps(local=["minecraft:iceberg_packed", "minecraft:iceberg_
 for _b, _st in COLD.items():
     _st[10] = ["minecraft:freeze_top_layer"]
 PLAINS_FEATURES.update(COLD)
+# haspers (canon: clusters on stone that swell in the rains) where the rain is reliable and the rock bare: last in each
+# list, so the order holds
+for _b in HASPER_BIOMES:
+    PLAINS_FEATURES[_b][9].append(F["hasper_clusters"])
+for _b in SONGLING_BIOMES:       # after the haspers wherever both are
+    PLAINS_FEATURES[_b][9].append(F["songlings"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
@@ -2281,6 +2301,8 @@ RAMPS = {
     "cremling": [(62, 30, 34), (132, 62, 58), (196, 128, 112)],      # cremlings' reddish, half-clear shells
     "lurg": [(44, 40, 24), (88, 92, 50), (134, 150, 84)],            # lurgs' slick brown-green skin
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
+    "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
+    "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
     "kurl": [(46, 42, 38), (104, 96, 82), (168, 150, 112)],          # kurls' weathered slate-and-ochre shell (a guess)
     "kurl_egg": [(118, 108, 96), (176, 166, 146), (222, 214, 196)],   # kurl eggs: pale ridged shell (a guess)
     "marat_polyp": [(150, 90, 80), (214, 150, 130), (244, 210, 190)],  # the polyps: pale and fleshy, unlike the grain (a guess)
@@ -2492,6 +2514,8 @@ THIRD_PARTY = {
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
     "kurl_eggs": (PPCE, "tube_coral_block", dict(ramp="kurl_egg", contrast=1.2), "texture"),
+    "hasper_cluster": (PPCE, "horn_coral_block", dict(ramp="hasper", contrast=1.25), "multiface"),
+    "songling": (PPCE, "horn_coral_block", dict(ramp="songling", contrast=1.3), "multiface"),
     "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
     "eyes_of_ishi": (PPCE, "sweet_berry_bush_stage3", dict(hue=0.13, sat=0.85, val=1.05), "cross"),
     "valaplume_log": (PPCE, "birch_log", dict(ramp="valaplume_bark", contrast=1.2), "log"),
@@ -2988,6 +3012,28 @@ for name in ("glassfern", "glassfern_black", "glassfern_rose", "glassfern_amber"
                         "faces": {f1: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}, f2: {"uv": [3, 16 - h, 13, 16], "texture": "#cross"}}}
                        for a, b, f1, f2 in (([3, 0, 8], [13, h, 8], "north", "south"), ([8, 0, 3], [8, h, 13], "west", "east"))]})
     state(name, {"shattered=false": {"model": f"{NS}:block/{name}"}, "shattered=true": {"model": f"{NS}:block/{name}_shattered"}})
+# songlings: a peaked disc on the face with four thin arms reaching from its sides over the top
+def _box(f, t, uv):
+    face = {"uv": uv, "texture": "#shell"}
+    return {"from": f, "to": t, "faces": {d: face for d in ("south", "up", "down", "east", "west", "north")}}
+model("songling", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/songling", "shell": f"{NS}:block/songling"},
+                   "elements": [_box([4, 4, 0], [12, 12, 2], [4, 4, 12, 12]), _box([5.5, 5.5, 2], [10.5, 10.5, 3.5], [5, 5, 10, 10]),
+                                _box([7, 7, 3.5], [9, 9, 4.5], [7, 7, 9, 9]),
+                                _box([2, 7.5, 1], [6, 8.5, 3], [0, 0, 4, 1]), _box([10, 7.5, 1], [14, 8.5, 3], [0, 2, 4, 3]),
+                                _box([7.5, 2, 1], [8.5, 6, 3], [0, 4, 1, 8]), _box([7.5, 10, 1], [8.5, 14, 3], [2, 4, 3, 8])]})
+# hasper clusters: a few small two-part shells on the face (multiface blockstate as for lee vines, model replaced)
+def _shell(x, y, w, h):
+    f = {"uv": [x, y, x + w, y + h], "texture": "#shell"}
+    return {"from": [x, y, 0], "to": [x + w, y + h, 1.5], "faces": {d: f for d in ("south", "up", "down", "east", "west")}}
+model("hasper_cluster", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/hasper_cluster", "shell": f"{NS}:block/hasper_cluster"},
+                         "elements": [_shell(2, 3, 3, 2), _shell(6, 2, 3, 3), _shell(10, 4, 3, 2), _shell(4, 8, 3, 2),
+                                      _shell(9, 9, 4, 3), _shell(3, 12, 3, 2), _shell(11, 13, 2, 2)]})
+for _kind, _t in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+    write(os.path.join(DATA, "recipe", f"steamed_hasper_{_kind}.json"), {"type": f"minecraft:{_kind}", "category": "food",
+          "ingredient": {"item": f"{NS}:hasper"}, "result": {"id": f"{NS}:steamed_hasper"}, "experience": 0.2, "cookingtime": _t})
+lang.update({f"item.{NS}.hasper": "Hasper", f"item.{NS}.steamed_hasper": "Steamed Hasper"})
+for _n in ("hasper", "steamed_hasper"):
+    write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{_n}"}})
 # kurl eggs: three ridged eggs in a huddle, one half sunk behind the others
 def _egg(x, z, w, h):
     face = {"uv": [0, 0, w, h], "texture": "#egg"}
@@ -3110,6 +3156,11 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
+# hasper clusters give haspers (by hand: no shears needed)
+write(os.path.join(DATA, "loot_table", "blocks", "hasper_cluster.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:hasper",
+                              "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 # breachtree leaves sometimes give cotton (canon: spun into a scratchy cloth); four make a block of white wool
 write(os.path.join(DATA, "loot_table", "blocks", "breachtree_leaves.json"), {"type": "minecraft:block", "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:breachtree_leaves", "conditions": [SHEARS_OR_SILK]}],
@@ -3326,6 +3377,23 @@ def paint_items():
         hl = inside & (np.abs(xx - (8 - r * 0.35)) < 1) & (np.abs(yy - (8.5 - r * 0.35)) < 1)
         img[hl, :3] = 255
         Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    def hasper(name, light, dark, open_):
+        """A two-shelled hasper: a ridged oval shell, the two halves parted a little when steamed."""
+        img = np.zeros((16, 16, 4), np.uint8)
+        for half, oy in ((0, -1.2 - open_), (1, 1.2 + open_)):
+            d = ((xx - 8) / 5.5) ** 2 + ((yy - 8 - oy) / 2.6) ** 2
+            inside = d < 1
+            ridge = (np.floor(xx) % 2 == 0)
+            col = np.where(ridge[..., None], np.array(dark), np.array(light))
+            img[inside, :3] = col[inside]
+            img[inside & (d > 0.7), :3] = (np.array(dark) * 0.7).astype(np.uint8)
+            img[inside, 3] = 255
+        if open_:
+            meat = (np.abs(xx - 8) < 3.5) & (np.abs(yy - 8) < 1)
+            img[meat] = (232, 186, 150, 255)
+        Image.fromarray(img, "RGBA").save(os.path.join(out, name + ".png"))
+    hasper("hasper", (150, 118, 118), (70, 46, 52), 0)
+    hasper("steamed_hasper", (196, 140, 110), (110, 66, 52), 1.0)
     gem("tiny_gemheart", 3.4, (150, 230, 170), (20, 90, 50))
     gem("small_gemheart", 5.0, (130, 245, 165), (10, 100, 45))
     img = np.zeros((16, 16, 4), np.uint8)  # the shell: a curved plate with segment lines
@@ -3405,6 +3473,14 @@ write(os.path.join(DATA, "creature", "marat_disc.json"), {"_comment": _small + "
       "east_bias is the share of wanders aimed east.", "max_health": 6.0, "movement_speed": 0.18, "armor": 4.0,
       "panic_speed": 1.4, "wander_speed": 0.8, "search_radius": 6, "hunger_interval": 60, "digest_ticks": 1200,
       "east_bias": 0.6})
+write(os.path.join(DATA, "creature", "songling.json"), {"_comment": _small + " Songlings (block/SonglingBlock): a beat "
+      "every beat_ticks while a player is within hear_radius (else they check every idle_ticks), each its own 8-beat "
+      "rhythm and pitches between pitch_low and pitch_high; quiet with anyone within quiet_radius.",
+      "beat_ticks": 4, "idle_ticks": 60, "hear_radius": 20, "quiet_radius": 3, "volume": 0.35, "pitch_low": 1.2, "pitch_high": 1.9})
+write(os.path.join(DATA, "creature", "hasper.json"), {"_comment": _small + " Hasper clusters (block/HasperBlock): on a "
+      "random tick in the rain a cluster spreads with spread_chance until crowd_max clusters stand within crowd_radius; "
+      "in the dry one dies with dry_die_chance while more than dry_keep are near.",
+      "spread_chance": 0.35, "crowd_radius": 3, "crowd_max": 10, "dry_die_chance": 0.05, "dry_keep": 2})
 write(os.path.join(DATA, "creature", "kurl.json"), {"_comment": _small + " A kurl tucks into its shell for a coming "
       "highstorm or a person within tuck_distance (fathers by their clutch fight instead); tucked it takes "
       "shell_damage_reduction less harm. father_chance of natural spawns lay a clutch and guard it (guard_radius); a "

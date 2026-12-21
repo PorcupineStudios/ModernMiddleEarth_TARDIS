@@ -1,0 +1,20 @@
+{
+  "type": "stormlight_archive:faced_crust",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:songling",
+      "Properties": {
+        "down": "false",
+        "up": "false",
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "waterlogged": "false"
+      }
+    },
+    "side": "west",
+    "spread": 4,
+    "tries": 8
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "stormlight_archive:faced_crust",
+  "config": {
+    "block": {
+      "Name": "stormlight_archive:hasper_cluster",
+      "Properties": {
+        "down": "true",
+        "up": "false",
+        "north": "false",
+        "south": "false",
+        "east": "false",
+        "west": "false",
+        "waterlogged": "false"
+      }
+    },
+    "side": "up",
+    "spread": 3,
+    "tries": 10
+  }
+}

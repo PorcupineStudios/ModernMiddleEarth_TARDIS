@@ -1,0 +1,31 @@
+# Haspers (clusters on the rock) and songlings (on the boulder's west face) close up.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 minecraft:andesite
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/fill 42 201 42 43 203 44 minecraft:andesite
+/setblock 41 201 42 stormlight_archive:songling[east=true]
+/setblock 41 202 43 stormlight_archive:songling[east=true]
+/setblock 41 201 44 stormlight_archive:songling[east=true]
+/setblock 38 201 41 stormlight_archive:hasper_cluster[down=true]
+/setblock 39 201 41 stormlight_archive:hasper_cluster[down=true]
+/setblock 38 201 42 stormlight_archive:hasper_cluster[down=true]
+/setblock 39 201 43 stormlight_archive:hasper_cluster[down=true]
+/setblock 37 201 42 stormlight_archive:hasper_cluster[down=true]
+/setblock 40 201 42 stormlight_archive:hasper_cluster[down=true]
+/tp @s 37.5 203.2 39 -60 30
+wait 80
+shot kr_haspers_songlings
+/tp @s 39.2 202.2 43 -90 10
+wait 40
+shot kr_songlings_close
+quit

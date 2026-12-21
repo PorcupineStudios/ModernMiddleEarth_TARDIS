@@ -606,6 +606,74 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {
+        java.util.Set<Integer> rhythms = new java.util.HashSet<>();
+        for (int i = 0; i < 64; i++) {
+            int r = com.porcupinestudios.stormlight.block.SonglingBlock.rhythm(new BlockPos(i * 7, 64, i * 13));
+            helper.assertTrue(Integer.bitCount(r & 0xFF) >= 3, "a songling with fewer than three beats: " + r);
+            rhythms.add(r);
+        }
+        helper.assertTrue(rhythms.size() > 20, "songlings should play many rhythms, got " + rhythms.size());
+        BlockPos rock = new BlockPos(4, 2, 4), at = rock.west();
+        helper.setBlock(rock, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(at, SAContent.SONGLING.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.EAST), true));
+        helper.assertTrue(helper.getLevel().getBlockTicks().hasScheduledTick(helper.absolutePos(at), SAContent.SONGLING.get()),
+                "a placed songling should start its song");
+        helper.succeed();
+    }
+
+    /**
+     * Haspers: a cluster on bare rock spreads over the stone in the rain, but no further than its crowding allows, and
+     * thins out in the dry.
+     */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void haspersSwellInTheRainAndThinInTheDry(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.AIR);
+            }
+        }
+        var block = SAContent.HASPER_CLUSTER.get();
+        BlockPos at = new BlockPos(4, 2, 4);
+        helper.setBlock(at, block.defaultBlockState().setValue(
+                net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.DOWN), true));
+        java.util.function.IntSupplier count = () -> {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 2, 0)), helper.absolutePos(new BlockPos(8, 2, 8)))) {
+                n += level.getBlockState(p).is(block) ? 1 : 0;
+            }
+            return n;
+        };
+        net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(5);
+        for (int i = 0; i < 400; i++) {
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 2, 0)), helper.absolutePos(new BlockPos(8, 2, 8)))) {
+                var st = level.getBlockState(p);
+                if (st.is(block) && rnd.nextInt(8) == 0) {
+                    block.grow(st, level, p.immutable(), rnd, true);
+                }
+            }
+        }
+        int wet = count.getAsInt();
+        for (int i = 0; i < 400; i++) {
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 2, 0)), helper.absolutePos(new BlockPos(8, 2, 8)))) {
+                var st = level.getBlockState(p);
+                if (st.is(block) && rnd.nextInt(8) == 0) {
+                    block.grow(st, level, p.immutable(), rnd, false);
+                }
+            }
+        }
+        int dry = count.getAsInt();
+        helper.assertTrue(wet > 3, "haspers should spread in the rain, got " + wet);
+        helper.assertTrue(wet <= 30, "haspers should stop at their crowding, got " + wet);
+        helper.assertTrue(dry < wet || wet <= 3, "haspers should thin in the dry: " + wet + " wet, " + dry + " dry");
+        helper.succeed();
+    }
+
     /**
      * Kurls: in the shell a kurl takes a quarter of the harm and can't be pushed; a father lays a clutch and keeps to
      * it; the clutch hatches into young, and once it's gone the father wanders free again.

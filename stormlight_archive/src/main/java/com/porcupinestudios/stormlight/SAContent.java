@@ -431,6 +431,23 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<com.porcupinestudios.stormlight.block.TruthberrySprigItem> TRUTHBERRY_SPRIG =
             ITEMS.register("truthberry_sprig", com.porcupinestudios.stormlight.block.TruthberrySprigItem::new);
     /** Lurg cocoons (docs/plans/roshar-regions/alethkar.md): silk lumps lurgs spin into the cracks of rocks. */
+    /** Hasper clusters (block/HasperBlock): two-shelled creatures clinging to stone, spreading in the rain. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.HasperBlock> HASPER_CLUSTER =
+            BLOCKS.registerBlock("hasper_cluster", com.porcupinestudios.stormlight.block.HasperBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.TERRACOTTA_BROWN)
+                            .sound(SoundType.BASALT));
+    /** Songlings (block/SonglingBlock): small shelled creatures on rock walls that scrape rhythms on their shells. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.SonglingBlock> SONGLING =
+            BLOCKS.registerBlock("songling", com.porcupinestudios.stormlight.block.SonglingBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.TERRACOTTA_YELLOW)
+                            .sound(SoundType.BASALT));
+    /** Haspers out of the shell cluster (canon OB 13: steamed in the shell and eaten). */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> HASPER = ITEMS.register("hasper",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).build())));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> STEAMED_HASPER = ITEMS.register("steamed_hasper",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).build())));
     /** A kurl clutch (entity/Kurl): the father keeps near it until it hatches. */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.KurlEggsBlock> KURL_EGGS =
             BLOCKS.registerBlock("kurl_eggs", com.porcupinestudios.stormlight.block.KurlEggsBlock::new,
@@ -538,6 +555,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LEE_VINES);
         ITEMS.registerSimpleBlockItem(BRITTLES);
         ITEMS.registerSimpleBlockItem(LURG_COCOON);
+        ITEMS.registerSimpleBlockItem(HASPER_CLUSTER);
+        ITEMS.registerSimpleBlockItem(SONGLING);
         ITEMS.registerSimpleBlockItem(KURL_EGGS);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);
