@@ -3274,10 +3274,100 @@ def _draw_bellbloom(r):
             for dx in range(-1 - (dy > 0), 2 + (dy > 0)):
                 _pp(im, r, bx + dx, by + dy, 0.95 - 0.2 * dy - 0.15 * (dx < 0))
     return im
+# pass 30: the rest of the plants still drawn from vanilla shapes
+#   longroot:    a pale root snaking along the stone crack it grows in, a few long low leaves (TWoK 37: stone cracks
+#                where storm water pools)
+#   fourleaf:    four broad round leaves on short stems, a cross of two pairs (ours)
+#   truthberry:  a bundle of stiff stalks with clusters of small berries (Azir; the stalks are what's smoked)
+#   eyes_of_ishi: a spiky bush with big yellow flowers, dark-eyed (world guide picture of a Vedeny garden, Coppermind)
+#   frostleaf:   a low hardy bush of small thick leaves all swept one way, downwind (WoR 17 as read in frostlands.md);
+#                fallen, a few loose leaves on the ground
+#   marat_grain: a stalk out of its burrow with a fat segmented seed head, not an ear of wheat (Marat grain, Coppermind)
+#   glassferns:  Shadesmar's ferns as straight glass shards with bright facet edges (Coppermind: plants there are glass)
+def _draw_longroot(r):
+    im = _plant_canvas()
+    for x in range(1, 15):                                       # the root along the crack
+        y = 14 + (1 if (x // 3) % 2 else 0)
+        _pp(im, r, x, y, 0.9); _pp(im, r, x, y - 1, 0.7 if x % 4 == 0 else 0.0) if x % 4 == 0 else None
+    for bx, tx, ty in ((5, 1, 8), (7, 6, 4), (9, 13, 7), (8, 10, 3)):
+        _line(im, r, bx, 13, tx, ty, 0.3, 0.6)
+        _line(im, r, bx + (1 if tx > bx else -1), 13, tx + (1 if tx > bx else -1) * 0.5, ty + 1, 0.2, 0.45)
+    return im
+def _draw_fourleaf(r):
+    im = _plant_canvas()
+    _line(im, r, 8, 15, 8, 9, 0.25, 0.35)
+    for cx, cy in ((4, 7), (12, 7), (6, 4), (10, 4)):
+        _line(im, r, 8, 10, cx, cy + 2, 0.3)
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                if dx * dx + dy * dy <= 5:
+                    _pp(im, r, cx + dx, cy + dy, 0.75 - 0.12 * dy - (0.25 if dx == 0 else 0) * (dy > -2))
+    return im
+def _draw_truthberry(r):
+    im = _plant_canvas()
+    for bx, tx, ty in ((7, 3, 2), (8, 7, 1), (8, 11, 2), (7, 13, 5), (8, 2, 6)):
+        _line(im, r, bx, 15, tx, ty, 0.2, 0.45)
+    for cx, cy in ((3, 3), (11, 3), (6, 7), (12, 8), (3, 9)):
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)):
+            _pp(im, r, cx + dx, cy + dy, 0.95 if (dx + dy) % 2 == 0 else 0.8)
+    return im
+def _draw_eyes_of_ishi(r):
+    im = _plant_canvas()
+    for bx, tx, ty in ((8, 1, 6), (8, 4, 2), (8, 12, 2), (8, 15, 7), (8, 8, 4), (8, 3, 11), (8, 14, 11)):
+        _line(im, "ishi_bush", bx, 15, tx, ty, 0.25, 0.6)
+    for cx, cy in ((5, 5), (11, 6)):
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                d = dx * dx + dy * dy
+                if d <= 5:
+                    _pp(im, "ishi_flower", cx + dx, cy + dy, 0.0 if d == 0 else (0.75 + 0.2 * (dy < 0)))
+    return im
+def _draw_frostleaf(r):
+    im = _plant_canvas()
+    _line(im, r, 8, 15, 6, 8, 0.2, 0.35); _line(im, r, 8, 15, 11, 10, 0.2, 0.35)
+    for cx, cy in ((6, 8), (4, 10), (8, 6), (11, 10), (9, 12), (3, 13), (12, 7)):
+        for dx in range(-2, 1):                                  # leaves swept to the left (downwind)
+            _pp(im, r, cx + dx, cy + (1 if dx == -2 else 0), 0.85 + 0.1 * (dx == 0))
+            _pp(im, r, cx + dx, cy + 1, 0.5)
+    return im
+def _draw_frostleaf_fallen(r):
+    im = _plant_canvas()
+    for cx, cy in ((3, 14), (9, 15), (12, 13), (6, 12)):
+        for dx in range(3):
+            _pp(im, r, cx + dx, cy, 0.85 - 0.2 * (dx == 2))
+    return im
+def _draw_marat_grain(r):
+    im = _plant_canvas()
+    for x in range(5, 11):
+        _pp(im, r, x, 15, 0.0)
+    for bx, tx, ty in ((7, 4, 4), (8, 8, 1), (9, 12, 3)):
+        _line(im, r, bx, 14, tx, ty + 4, 0.3, 0.5)
+        for k in range(4):                                       # the segmented head
+            y = ty + k
+            for dx in (-1, 0, 1):
+                _pp(im, r, tx + dx, y, (0.95 if k % 2 == 0 else 0.7) - 0.15 * (dx == 1))
+    return im
+def _draw_glassfern(r):
+    im = _plant_canvas()
+    for bx, tx, ty in ((8, 2, 3), (8, 7, 0), (8, 13, 2), (8, 4, 8), (8, 12, 7)):
+        _line(im, r, bx, 15, tx, ty, 0.35, 0.55)
+        n = 4
+        for k in range(1, n):                                    # shard barbs off each spine, bright on one edge
+            f = k / n
+            x, y = 8 + (tx - 8) * f, 15 + (ty - 15) * f
+            side = 1 if tx >= 8 else -1
+            _line(im, r, x, y, x + side * 2, y - 1, 0.95, 0.6)
+    return im
+RAMPS["ishi_bush"] = [(36, 52, 36), (66, 90, 58), (110, 132, 86)]
+RAMPS["ishi_flower"] = [(70, 40, 20), (226, 178, 40), (252, 226, 110)]
+PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "truthberry_bush": _draw_truthberry,
+                   "eyes_of_ishi": _draw_eyes_of_ishi, "frostleaf": _draw_frostleaf, "frostleaf_fallen": _draw_frostleaf_fallen,
+                   "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
+                   "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom}
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
-    Image.fromarray(draw(THIRD_PARTY[name][2]["ramp"]), "RGBA").save(os.path.join(tex, name + ".png"))
+    Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]
 credits.extend(f"| `{NS}:{n}` | drawn by tools/export_mod_data.py | this project |" for n in sorted(PLANT_DRAW))
 _bo = np.zeros((16, 16, 4), np.uint8)

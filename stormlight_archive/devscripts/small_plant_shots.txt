@@ -1,0 +1,32 @@
+# Passes 29-30: the redrawn small plants in two rows, shot close. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2400
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2400
+wait 400
+/execute positioned -904 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:knobweed
+/execute positioned -903 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:blackbane
+/execute positioned -902 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:frillbloom
+/execute positioned -901 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:winterwort
+/execute positioned -900 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:goldgrass
+/execute positioned -899 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:bellbloom
+/execute positioned -898 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:longroot
+/execute positioned -897 100 2400 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:fourleaf
+/execute positioned -904 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:truthberry_bush
+/execute positioned -903 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:eyes_of_ishi
+/execute positioned -902 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:frostleaf
+/execute positioned -901 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:marat_grain
+/execute positioned -900 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:glassfern
+/execute positioned -899 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:glassfern_black
+/execute positioned -898 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:glassfern_rose
+/execute positioned -897 100 2402 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:glassfern_amber
+wait 40
+/execute positioned -900 100 2405 positioned over world_surface run tp @s ~ ~1.6 ~ 180 25
+wait 80
+shot kr_small_plants
+quit

@@ -35,5 +35,16 @@ Six small plants were recoloured vanilla silhouettes: frillbloom (fern), blackba
 - Goldgrass: curved blades growing out of a dark burrow mouth.
 - Bellbloom: a grey stalk with pale bells shaped like shells.
 
-The last four are our own designs. Still from vanilla shapes: longroot and fourleaf (crop stages), truthberry, Eyes of
-Ishi and frostleaf (berry bushes), marat grain (wheat), the glass ferns (large fern), and the coral-shaped plants.
+The last four are our own designs.
+
+Pass 30 redrew the rest:
+- Longroot: a pale root along its stone crack (TWoK 37).
+- Fourleaf: four round leaves.
+- Truthberry: stiff stalks with berry clusters.
+- Eyes of Ishi: a spiky bush with big dark-eyed yellow flowers (Coppermind, from the world guide).
+- Frostleaf: small thick leaves swept downwind. Fallen frostleaf: loose leaves on the ground.
+- Marat grain: a segmented seed head on a stalk out of its burrow.
+- Glass ferns: straight shards with bright edges.
+
+Shot: devscripts/small_plant_shots.txt. Only the coral-shaped plants (shalebark fans, fingermoss, spirebud, emberbloom,
+marat polyp) still keep vanilla silhouettes. Coral reads as reef life, which suits Roshar.
