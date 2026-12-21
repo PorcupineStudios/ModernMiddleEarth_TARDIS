@@ -111,3 +111,10 @@ rest are guesses, chosen so each region is a different colour: brown earth in Al
 Misted foothills, tan in the central highlands and the Unclaimed Hills, rust in Jah Keved, white in Hexi, slate in the
 Horneater foothills, yellow in Marat, teal-grey on the Uncharted Isles. Before and after:
 /mnt/project-files/stormlight/biomes/_ground_before_after.jpg.
+
+## Pass 43: sub-biome ground (claude/roshar-pass43-variant-ground)
+`VARIANT_PATCH` gives 27 sub-biomes a second ground of their own, chosen to fit what grows there and to differ from
+the parent's colour. Some examples: moss in Marat's grain sea, red terracotta on the firemoss flats, mud in Iri's
+dripgrass fens, blackstone among the storm pillars, dark red in Emul's badlands. Before and after for 8 of them:
+/mnt/project-files/stormlight/biomes/_variant_ground_before_after.jpg. The Plains shalebark patches (light grey) and
+the Marat tors (granite) were too faint; I changed them to grey terracotta and andesite, but haven't retaken those shots.
