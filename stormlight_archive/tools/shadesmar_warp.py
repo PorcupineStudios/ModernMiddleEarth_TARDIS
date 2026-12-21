@@ -5,6 +5,10 @@ builds an attention field over the physical globe (cities, coasts, rivers, wilds
 runs a Gastner-Newman diffusion cartogram on the cylinder (x wraps), then scales the result so
 crowded country is close to 1:1 and everything emptier shrinks.
 
+The tables are made on a cylinder, but in the mod Shadesmar does not wrap (Aaron 2026-12-19): it is cut at its own
+map x 0, which lands in Roshar's far ocean, and world/ShadesmarMap holds Shadesmar x at the cut instead of wrapping it
+(the inverse table's x is read clamped; the forward table's answers near the cut are compared round the circle).
+
     python3 shadesmar_warp.py <globe_dir> <out_dir>
 
 Reads from globe_dir (roshar_globe_gen.py output): roshar_biomes.png, shadesmar_biomes.png,

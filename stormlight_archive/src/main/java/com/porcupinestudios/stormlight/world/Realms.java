@@ -81,43 +81,42 @@ public final class Realms {
         return server.getLevel(SHADESMAR);
     }
 
+    /** Why a crossing failed, for the command's message. */
+    public enum CrossResult {
+        CROSSED, NO_REALM, NOTHING_MATCHES
+    }
+
     /**
-     * Sends a player into the other realm at the matching place: x and z through the warp tables, y through
-     * {@link HeightMapping}, then up to the first open block above the ground (the top of the beads in Shadesmar).
+     * Sends a player into the other realm at the matching place, through the one mapping ({@link ShadesmarMap#toShadesmar}
+     * and {@link ShadesmarMap#toRoshar}), then up to the first open block above the ground (the top of the beads in
+     * Shadesmar). From any other level a player crosses into Shadesmar at Kholinar's match. Off Roshar's Shadesmar (the
+     * Expanses' band and the plain between worlds) nothing in the Physical matches, so nobody crosses.
      */
-    public static boolean cross(ServerPlayer player) {
+    public static CrossResult cross(ServerPlayer player) {
         MinecraftServer server = player.server;
-        RosharMap roshar = RosharMap.get();
         ShadesmarMap sm = ShadesmarMap.get();
-        double hv = sm.hv();
-        int sea = roshar.seaLevel();
         ServerLevel target;
-        double x;
-        double z;
-        double y;
+        net.minecraft.world.phys.Vec3 to;
         if (isShadesmar(player.level())) {
             target = roshar(server);
-            double[] p = sm.toPhysicalMap(sm.mapX(player.getX()), sm.mapZ(player.getZ()));
-            x = roshar.blockX(p[0]);
-            z = roshar.blockZ(p[1]);
-            y = HeightMapping.toPhysical(player.getY(), sea, hv);
+            to = sm.toRoshar(player.getX(), player.getY(), player.getZ());
+            if (to == null) {
+                return CrossResult.NOTHING_MATCHES;
+            }
         } else {
             target = shadesmar(server);
-            double mx = isRoshar(player.level()) ? roshar.mapX(player.getX()) : roshar.mapX(0);
-            double mz = isRoshar(player.level()) ? roshar.mapZ(player.getZ()) : roshar.mapZ(0);
-            double[] s = sm.toShadesmarMap(mx, mz);
-            x = sm.blockX(s[0]);
-            z = sm.blockZ(s[1]);
-            y = HeightMapping.toShadesmar(player.getY(), sea, hv);
+            to = isRoshar(player.level()) ? sm.toShadesmar(player.getX(), player.getY(), player.getZ())
+                    : sm.toShadesmar(0, player.getY(), 0);
         }
         if (target == null) {
-            return false;
+            return CrossResult.NO_REALM;
         }
-        BlockPos column = BlockPos.containing(x, 0, z);
+        BlockPos column = BlockPos.containing(to.x, 0, to.z);
         target.getChunk(column); // generates it, so the surface is known
         int surface = target.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
-        double ty = Math.max(y, surface + 0.1);
+        double ty = Math.max(to.y, surface + 0.1);
         ty = Mth.clamp(ty, target.getMinBuildHeight() + 1, target.getMaxBuildHeight() - 2);
-        return player.teleportTo(target, x, ty, z, java.util.Set.of(), player.getYRot(), player.getXRot());
+        return player.teleportTo(target, to.x, ty, to.z, java.util.Set.of(), player.getYRot(), player.getXRot())
+                ? CrossResult.CROSSED : CrossResult.NO_REALM;
     }
 }

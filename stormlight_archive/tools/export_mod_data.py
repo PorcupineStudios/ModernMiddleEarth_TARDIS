@@ -338,6 +338,10 @@ BEAD_PREFIXES = ("sea_", "bead_", "luminous", "radiant", "empyrean", "astral", "
                  "lost_bead")
 sm_legend = [{"color": c, "biome": f"{NS}:shadesmar/{b}", "beads": b.startswith(BEAD_PREFIXES)}
              for c, b in meta["shadesmar_biomes"].items()]
+# Shadesmar is flat and doesn't wrap (Aaron 2026-12-19, world/ShadesmarMap): past its edges a band of the edge's own
+# land (beads turned to shore), then the dark obsidian plain between worlds, which no map pixel paints.
+SM_BEYOND = "between_worlds"
+SM_BEYOND_LOOK = dict(colour=(14, 12, 22), sky=(0, 0, 2), fog=(8, 6, 16))
 write(os.path.join(mapdir, "roshar_map.json"), {
     "_comment": "Written by stormlight_archive/tools/export_mod_data.py. origin = Roshar map pixel at world 0, 0 (Kholinar).",
     "blocks_per_pixel": BLOCKS_PER_PIXEL, "origin": [round(kholinar["x"], 2), round(kholinar["z"], 2)], "sea_level": SEA,
@@ -364,8 +368,13 @@ write(os.path.join(mapdir, "roshar_map.json"), {
                   {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
                   {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
     "rivers": RIVERS,
+    "poles": {"_comment": "Over a pole, as on a globe (world/WorldWrap): past this many map pixels inside the map's north or south edge you come out on the far side of the pole, half a world round.",
+              "flip_margin_pixels": 0.5},
     "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
-                  "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend},
+                  "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend,
+                  "beyond": {"_comment": "Shadesmar doesn't wrap: band_pixels past its edges the edge's land carries on (beads become shore_biome), then biome goes on forever.",
+                             "band_pixels": 8, "shore_biome": f"{NS}:shadesmar/obsidian_shore",
+                             "biome": f"{NS}:shadesmar/{SM_BEYOND}"}},
 })
 
 # ------------------------------------------------------------------ biomes
@@ -375,7 +384,8 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "stormlight_archive.configuration.world": "World",
         "stormlight_archive.configuration.rendering": "Rendering",
         "stormlight_archive.configuration.stonegrass_motion": "Stonegrass pulls in near movement",
-        "stormlight_archive.configuration.wrap_world": "Roshar and Shadesmar loop",
+        "stormlight_archive.configuration.wrap_world": "Roshar loops east to west",
+        "commands.stormlight_archive.realm.beyond": "Could not cross: nothing in the Physical Realm matches this place, past Roshar's Shadesmar",
         "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
         "stormlight_archive.configuration.weather": "Weather",
         "stormlight_archive.configuration.weather_simulated": "Simulated weather and highstorms",
@@ -1843,6 +1853,10 @@ for c, b in meta["shadesmar_biomes"].items():
           biome_json(0.5, 0.0, rgb, (4, 3, 10), (34, 26, 60), water=rgb, water_fog=(20, 16, 40), precip=False,
                      features=SM_FEATURES.get(b)))
     lang[f"biome.{NS}.shadesmar.{b}"] = title(b)
+write(os.path.join(DATA, "worldgen", "biome", "shadesmar", f"{SM_BEYOND}.json"),
+      biome_json(0.5, 0.0, SM_BEYOND_LOOK["colour"], SM_BEYOND_LOOK["sky"], SM_BEYOND_LOOK["fog"],
+                 water=SM_BEYOND_LOOK["colour"], water_fog=(4, 3, 10), precip=False))
+lang[f"biome.{NS}.shadesmar.{SM_BEYOND}"] = "Between Worlds"
 
 # ------------------------------------------------------------------ noise settings, dimensions, world type
 ground_r = {b: v for b, v in GROUND.items()}
@@ -1875,6 +1889,9 @@ for c, b in meta["shadesmar_biomes"].items():
                                                    "min_threshold": 0.45, "max_threshold": 1e9},
                                        "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:crying_obsidian"}}},
                                       {"type": "minecraft:block", "result_state": {"Name": top}}]}}})
+# the plain between worlds: bare obsidian, no crying obsidian, nothing grows
+sm_rules.append({"type": "minecraft:condition", "if_true": {"type": "minecraft:biome", "biome_is": [f"{NS}:shadesmar/{SM_BEYOND}"]},
+                 "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:obsidian"}}})
 write(os.path.join(DATA, "worldgen", "noise_settings", "shadesmar.json"), {
     "sea_level": SEA, "disable_mob_generation": True, "aquifers_enabled": False, "ore_veins_enabled": False,
     "legacy_random_source": False, "default_block": {"Name": "minecraft:obsidian"},

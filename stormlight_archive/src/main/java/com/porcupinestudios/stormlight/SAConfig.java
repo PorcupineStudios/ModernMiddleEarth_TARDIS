@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class SAConfig {
     public static final ModConfigSpec SPEC;
-    /** Players crossing the seam are moved round, so Roshar and Shadesmar loop. */
+    /** Players crossing Roshar's seam are moved round, so Roshar loops east to west (Shadesmar never loops). */
     public static final ModConfigSpec.BooleanValue WRAP_WORLD;
     /** Permission level for /stormlight realm (crossing between Roshar and Shadesmar before perpendicularities). */
     public static final ModConfigSpec.IntValue REALM_COMMAND_LEVEL;
@@ -20,7 +20,8 @@ public final class SAConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("World").push("world");
-        WRAP_WORLD = b.comment("Roshar and Shadesmar loop: walking or sailing past the far side's seam brings you round.")
+        WRAP_WORLD = b.comment("Roshar loops east to west: walking or sailing past the far side's seam brings you round.",
+                        "Shadesmar is flat and never loops; Roshar's poles can't be crossed either way.")
                 .translation("stormlight_archive.configuration.wrap_world")
                 .define("wrap_world", true);
         REALM_COMMAND_LEVEL = b.comment("Permission level needed for /stormlight realm (0 lets every player cross).")

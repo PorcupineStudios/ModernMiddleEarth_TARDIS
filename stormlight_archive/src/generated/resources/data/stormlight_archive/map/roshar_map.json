@@ -370,6 +370,10 @@
       "bump": 5
     }
   },
+  "poles": {
+    "_comment": "Over a pole, as on a globe (world/WorldWrap): past this many map pixels inside the map's north or south edge you come out on the far side of the pole, half a world round.",
+    "flip_margin_pixels": 0.5
+  },
   "shadesmar": {
     "biomes": "shadesmar_biomes.png",
     "warp": "shadesmar_warp.bin",
@@ -502,6 +506,12 @@
         "biome": "stormlight_archive:shadesmar/obsidian_wastes",
         "beads": false
       }
-    ]
+    ],
+    "beyond": {
+      "_comment": "Shadesmar doesn't wrap: band_pixels past its edges the edge's land carries on (beads become shore_biome), then biome goes on forever.",
+      "band_pixels": 8,
+      "shore_biome": "stormlight_archive:shadesmar/obsidian_shore",
+      "biome": "stormlight_archive:shadesmar/between_worlds"
+    }
   }
 }

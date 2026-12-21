@@ -164,9 +164,10 @@ public final class RosharAtlas {
             return shadesmar() ? ShadesmarMap.get().mapZ(0) : RosharMap.get().mapZ(0);
         }
 
+        /** Roshar loops east and west; Shadesmar is flat and stops at its edges (world/ShadesmarMap). */
         @Override
         public boolean wrapX() {
-            return true;
+            return !shadesmar();
         }
 
         /** Roshar's painted map is the whole planet (equirectangular, pole to pole), so it wraps round a globe. */

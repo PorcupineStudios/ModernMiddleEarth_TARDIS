@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.slf4j.Logger;
 
 /**
- * The Stormlight Archive: Roshar, a world that loops round its globe, and Shadesmar, where empty lands shrink.
+ * The Stormlight Archive: Roshar, a world that loops round its globe, and Shadesmar, flat, where empty lands shrink.
  * Depends only on the shared API. Read {@code stormlight_archive/CLAUDE.md} first; the roadmap is
  * {@code docs/plans/stormlight-archive.md}.
  */

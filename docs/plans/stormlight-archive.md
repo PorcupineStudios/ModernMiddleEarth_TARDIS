@@ -12,8 +12,16 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 - **The world loops.** A globe players can walk and sail round. Equidistant cylindrical map with its standard
   parallel at 28.8 S (the atlas's centre), so blocks are square at Roshar's latitudes. Terrain repeats every
   circumference; players crossing the seam are moved round (`WorldWrap`). Seam in open sea opposite Kholinar.
-- **Poles.** Pack ice, then a walkable ice sheet. Over a pole, a real globe sends you back on the same edge at x + W/2;
-  not built yet.
+- **Poles.** Pack ice, then a walkable ice sheet. Over a pole, as on a real globe, you come out on the far side at
+  x + W/2, heading away from the pole (Aaron 2026-12-20 chose this over a barrier, decided the day before). Built:
+  `WorldWrap`, at `poles.flip_margin_pixels` (0.5) inside the map's edges. A cube-sphere world was raised as the other
+  way and is not built.
+- **Shadesmar is flat** (Aaron 2026-12-19; Sanderson: the Cognitive Realm is flat but distorted, you can walk from
+  planet to planet). It doesn't wrap: one patch cut at its map x 0, in Roshar's far ocean. Past its four edges the
+  Expanses (a band of the edge's land, no beads), then the dark obsidian plain between worlds, forever; Braize, Ashyn
+  and other systems go on it later, in the same dimension. One mapping function crosses between the realms
+  (`ShadesmarMap.toShadesmar`/`toRoshar`); everything uses it. Design notes: the Shadesmar notes doc
+  (https://claude.ai/artifact/DuWUyCeK41hZFpUJDvpXy9).
 - **Ground is stone, not soil.** Only Shinovar has soil. Elsewhere: bare biome rock, crem, and stonegrass. Design
   targets (field guide, not canon): bare stone never under 20% of a biome; stonegrass 0% (Kharbranth, Storm Barrens)
   to 50% (Marat), average 20%.
@@ -41,12 +49,12 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 ## Phases
 | Phase | What | Done when | Status |
 |---|---|---|---|
-| 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
+| 1 | The world: map pipeline, Roshar and Shadesmar dimensions (world type removed 2026-12-08: always dimensions), the loop, stone ground, crem layers, rockbuds, beads, `/stormlight realm` | GameTests `WorldTests` (biomes registered, Kholinar at 0, 0, exact repeat and seam moves (Roshar), walking over the poles, Shadesmar flat with the plain between worlds past its edges, heights and places cross and come back, empty lands shrink more, real chunks in both dimensions, crem stacks, rockbuds need rock) | Built 2026-12-04 |
 | 2 | Stonegrass tufts and their retraction renderer; crem deposition and drying; navigable rivers (built 2026-12-10: see Rivers below). (Shattered Plains chasms are built: see below) | A highstorm adds layers on east faces; tufts retract client-side with no block updates; rivers are still deep water at their reaches' levels (GameTest `riversAreStillDeepWater`) | Rivers built; rest planned |
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Slice 1 built 2026-12-10 (on the API's weather model, moved there from the LOTR port; GameTests `HighstormTests`; the wall as seen reworked 2026-12-10 after Aaron found it blurry: towering hard-edged cloud, blue lightning, works under shader packs and Distant Horizons); the Weeping and crem from storms to come; how it all should play: `docs/plans/highstorm-gameplay.md` |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
 | 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
-| 6 | Pole crossing; spren and Surgebinding; links to the TARDIS through the API's providers | | Later |
+| 6 | Spren and Surgebinding (pole crossing built early, 2026-12-20); links to the TARDIS through the API's providers | | Later |
 
 ## Field guide
 Biomes by country with block palettes and wildlife, and the ground-mix chart:
@@ -161,7 +169,7 @@ then carved. So rivers are for boats first:
 ## Map screen (built, 2026-12-04)
 The LOTR port's map, rebuilt for Roshar (`client/MapScreen`, `net/MapNet`): the shared map key M (the API's `client/MapKey`
 and `MapProvider`: M opens Middle-earth's map in Middle-earth, Roshar's on Roshar, Shadesmar's in Shadesmar), T teleports operators and creative players to the cursor (`map_teleport_level`),
-coordinates and biome under the map. It loops with the world, switches between Roshar and Shadesmar, and draws the
+coordinates and biome under the map. Roshar's loops with the world (Shadesmar's stops at its edges), switches between Roshar and Shadesmar, and draws the
 world's own Shattered Plains (`world/PlainsOverlay`). Checked headless with `devscripts/map_shots.txt`: the map opens,
 zooms, shows the plains' chasms, T moved the player to the block under the cursor (`/stormlight where` agreed),
 fullscreen and the Shadesmar view draw. The same run found and fixed a crash: the chasm pools used `minecraft:lake`,

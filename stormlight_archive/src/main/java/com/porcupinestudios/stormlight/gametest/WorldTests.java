@@ -34,8 +34,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Phase 1's done-when (docs/plans/stormlight-archive.md): the map loads and every biome in it is registered; Kholinar
- * is at world 0, 0 in Alethkar; Roshar and Shadesmar repeat exactly once round, and players crossing the seam are
- * moved round; heights and positions cross between the realms and back; Shadesmar shrinks the empty lands more than
+ * is at world 0, 0 in Alethkar; Roshar repeats exactly once round east to west, players crossing the seam are moved
+ * round, and walking over a pole brings you out on its far side; Shadesmar is flat (no repeat), with the Expanses and the plain between worlds
+ * past its edges; heights and positions cross between the realms and back; Shadesmar shrinks the empty lands more than
  * the settled ones; both dimensions' terrain generates from the maps; the Shattered Plains are deep chasms between
  * plateaus of every kind, with the Stormseat at Narak; crem layers stack, rockbuds need rock.
  */
@@ -86,18 +87,13 @@ public final class WorldTests {
     @GameTest(template = "empty")
     public static void theWorldRepeatsOnceRound(GameTestHelper helper) {
         RosharMap map = RosharMap.get();
-        ShadesmarMap sm = ShadesmarMap.get();
         int c = map.circumference();
-        int cs = sm.circumference();
         for (int i = 0; i < 400; i++) {
             int x = (int) (map.seamX() + (long) i * 977 % c);
             int z = (i * 613 % 2000 - 1000) * map.blocksPerPixel() / 4;
             helper.assertTrue(map.biomeIndexAt(x, z) == map.biomeIndexAt(x + c, z), "biome differs a circumference on");
             helper.assertTrue(Math.abs(map.surfaceAt(x, z) - map.surfaceAt(x + c, z)) < 1e-3,
                     "Roshar's ground differs a circumference on at " + x + ", " + z);
-            int xs = (int) (sm.seamX() + (long) i * 331 % cs);
-            helper.assertTrue(Math.abs(sm.groundAt(xs, z) - sm.groundAt(xs + cs, z)) < 1e-3,
-                    "Shadesmar's ground differs a circumference on at " + xs + ", " + z);
         }
         // the seam itself joins: the last column before it and the first after are close in height
         double before = map.surfaceAt(map.seamX() + c - 1, 0);
@@ -106,7 +102,77 @@ public final class WorldTests {
         helper.assertTrue(WorldWrap.wrapShift(map.seamX() - 5, map.seamX(), c) == c, "crossing west is not moved east");
         helper.assertTrue(WorldWrap.wrapShift(map.seamX() + c + 5, map.seamX(), c) == -c, "crossing east is not moved west");
         helper.assertTrue(WorldWrap.wrapShift(0, map.seamX(), c) == 0, "the middle of the world is moved");
+        // checked here rather than as tests of their own: more tests shift the test grid, and ShelterTests' plots
+        // then land in the lee of other tests' leftover builds (the server never clears earlier batches)
+        rosharsPolesCanBeWalkedOver(helper);
+        shadesmarIsFlatWithExpansesPastItsEdges(helper);
         helper.succeed();
+    }
+
+    /** Over a pole, as on a globe: half a world round, as far back from the pole as you went past it. */
+    private static void rosharsPolesCanBeWalkedOver(GameTestHelper helper) {
+        RosharMap map = RosharMap.get();
+        double north = map.northPoleZ();
+        double south = map.southPoleZ();
+        int c = map.circumference();
+        helper.assertTrue(north < 0 && south > 0 && south - north > map.height() * map.blocksPerPixel() * 0.98,
+                "the poles are not at the map's edges: " + north + " / " + south);
+        helper.assertTrue(WorldWrap.overPole(100, 0, north, south, c) == null, "the middle of the world is sent over a pole");
+        double[] n = WorldWrap.overPole(100, north - 40, north, south, c);
+        helper.assertTrue(n != null && Math.abs(n[1] - (north + 40)) < 1e-6 && Math.abs(n[0] - (100 + c / 2.0)) < 1e-6,
+                "40 blocks past the north pole doesn't come out 40 back, half a world round: " + java.util.Arrays.toString(n));
+        double[] s = WorldWrap.overPole(100, south + 40, north, south, c);
+        helper.assertTrue(s != null && Math.abs(s[1] - (south - 40)) < 1e-6, "the south pole doesn't send you back over it");
+        // the ground on either side of the pole line is the same place: same biome at the pole's two meeting columns
+        int z = (int) Math.ceil(north) + 1;
+        int same = 0;
+        for (int i = 0; i < 50; i++) {
+            int x = (int) (map.seamX() + (long) i * 4057 % c);
+            if (map.biomeIndexAt(x, z) == map.biomeIndexAt(x + c / 2, z)) {
+                same++;
+            }
+        }
+        helper.assertTrue(same >= 40, "the two sides of the north pole differ (" + same + " of 50 alike)");
+    }
+
+    /**
+     * Shadesmar is flat (Aaron 2026-12-19): it doesn't repeat; past its edges the Expanses' band carries the edge's land
+     * on without beads, then the dark plain between worlds goes on; nothing there crosses to Roshar.
+     */
+    private static void shadesmarIsFlatWithExpansesPastItsEdges(GameTestHelper helper) {
+        ShadesmarMap sm = ShadesmarMap.get();
+        int span = sm.span();
+        double west = sm.westEdgeX();
+        int differ = 0;
+        for (int i = 0; i < 400; i++) {
+            int x = (int) (west + (long) i * 331 % span);
+            int z = (int) sm.blockZ(sm.height() * (0.05 + 0.9 * ((i * 0.618) % 1)));
+            helper.assertTrue(sm.onPatch(x, z), "a column on the patch is off it: " + x + ", " + z);
+            helper.assertTrue(!sm.onPatch(x + span, z) && !sm.onPatch(x - span, z), "Shadesmar repeats east or west");
+            if (sm.biomeIndexAt(x, z) != sm.biomeIndexAt(x + span, z)) {
+                differ++;
+            }
+        }
+        helper.assertTrue(differ > 200, "Shadesmar's land repeats a span on (" + differ + " of 400 differ)");
+        int bpp = RosharMap.get().blocksPerPixel();
+        double z0 = sm.blockZ(sm.height() / 2.0);
+        double zn = sm.blockZ(0);
+        double zs = sm.blockZ(sm.height());
+        int[][] beyond = {{(int) west - 200 * bpp, (int) z0}, {(int) (west + span) + 200 * bpp, (int) z0},
+                {(int) (west + span / 2.0), (int) zn - 200 * bpp}, {(int) (west + span / 2.0), (int) zs + 200 * bpp}};
+        for (int[] p : beyond) {
+            ResourceLocation b = sm.entries().get(sm.biomeIndexAt(p[0], p[1])).biome();
+            helper.assertTrue(b.equals(sm.beyondBiome()), "not the plain between worlds far past an edge: " + b);
+            helper.assertTrue(sm.groundAt(p[0], p[1]) > RosharMap.get().seaLevel(), "the plain between worlds is under the beads");
+            helper.assertTrue(sm.toRoshar(p[0], 70, p[1]) == null, "a place between worlds crosses to Roshar");
+        }
+        // just past the edges, the band: never beads
+        for (int i = 0; i < 200; i++) {
+            int z = (int) (zn + (zs - zn) * i / 200.0);
+            for (int x : new int[] {(int) west - bpp, (int) (west + span) + bpp}) {
+                helper.assertTrue(!sm.entries().get(sm.biomeIndexAt(x, z)).beads(), "beads past Shadesmar's edge at " + x + ", " + z);
+            }
+        }
     }
 
     @GameTest(template = "empty")
@@ -127,19 +193,25 @@ public final class WorldTests {
         RosharMap map = RosharMap.get();
         ShadesmarMap sm = ShadesmarMap.get();
         double worst = 0;
+        int c = map.circumference();
         for (int i = 0; i < 200; i++) {
-            double mx = (i * 37.7) % map.width();
-            double mz = map.height() * (0.25 + 0.5 * ((i * 0.618) % 1));
-            double[] s = sm.toShadesmarMap(mx, mz);
-            double[] p = sm.toPhysicalMap(s[0], s[1]);
-            double dx = Math.abs(p[0] - mx);
-            dx = Math.min(dx, map.width() - dx);
-            worst = Math.max(worst, Math.hypot(dx, p[1] - mz));
+            // any copy of the looping world crosses to the same place
+            double x = map.blockX((i * 37.7) % map.width()) + (i % 3 - 1) * (double) c;
+            double z = map.blockZ(map.height() * (0.25 + 0.5 * ((i * 0.618) % 1)));
+            double y = 40 + i % 200;
+            var s = sm.toShadesmar(x, y, z);
+            helper.assertTrue(sm.onPatch(s.x, s.z), "a Roshar place crossed off Shadesmar's patch: " + s);
+            var p = sm.toRoshar(s.x, s.y, s.z);
+            helper.assertTrue(p != null, "a Shadesmar place from Roshar doesn't cross back: " + s);
+            double dx = Math.abs(p.x - x) % c;
+            dx = Math.min(dx, c - dx);
+            worst = Math.max(worst, Math.hypot(dx, p.z - z));
+            helper.assertTrue(Math.abs(p.y - y) < 1e-6, "height " + y + " came back as " + p.y);
         }
         // there and back: within a tenth of a map pixel (a few blocks)
-        helper.assertTrue(worst < 0.1, "a place came back " + worst + " map pixels away");
-        helper.assertTrue(sm.circumference() < map.circumference() * 0.45,
-                "Shadesmar is not much smaller round: " + sm.circumference() + " vs " + map.circumference());
+        helper.assertTrue(worst < 0.1 * map.blocksPerPixel(), "a place came back " + worst + " blocks away");
+        helper.assertTrue(sm.span() < map.circumference() * 0.45,
+                "Shadesmar is not much smaller across: " + sm.span() + " vs " + map.circumference());
         helper.succeed();
     }
 
@@ -155,11 +227,11 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Blocks in Shadesmar across ten Roshar map pixels east from a map position (never across the cut there). */
     private static double spanInShadesmar(ShadesmarMap sm, RosharMap map, double mx, double mz) {
-        double[] a = sm.toShadesmarMap(mx, mz);
-        double[] b = sm.toShadesmarMap((mx + 10) % map.width(), mz);
-        double dx = Math.abs(b[0] - a[0]);
-        return Math.hypot(Math.min(dx, sm.width() - dx), b[1] - a[1]);
+        var a = sm.toShadesmar(map.blockX(mx), 63, map.blockZ(mz));
+        var b = sm.toShadesmar(map.blockX(mx) + 10 * map.blocksPerPixel(), 63, map.blockZ(mz));
+        return Math.hypot(b.x - a.x, b.z - a.z);
     }
 
     /**
@@ -278,10 +350,9 @@ public final class WorldTests {
         search:
         for (int d = 1024; d <= 4096; d += 512) {
             for (int k = 0; k < 8; k++) {
-                double[] s = sm.toShadesmarMap(RosharMap.get().mapX(Math.cos(k * Math.PI / 4) * d),
-                        RosharMap.get().mapZ(Math.sin(k * Math.PI / 4) * d));
-                x = (int) sm.blockX(s[0]);
-                z = (int) sm.blockZ(s[1]);
+                var s = sm.toShadesmar(Math.cos(k * Math.PI / 4) * d, 63, Math.sin(k * Math.PI / 4) * d);
+                x = (int) s.x;
+                z = (int) s.z;
                 if (sm.entries().get(sm.biomeIndexAt(x, z)).beads()) {
                     break search;
                 }
@@ -291,10 +362,9 @@ public final class WorldTests {
                 "no beads over the land round Kholinar: " + shadesmar.at(x, 62, z));
         helper.assertTrue(shadesmar.surface(x, z) <= 64, "the beads over Kholinar's land are not at the bead line");
         // over the far ocean: obsidian ground above the bead line
-        double[] o = sm.toShadesmarMap((RosharMap.get().mapX(0) + RosharMap.get().width() / 2.0)
-                % RosharMap.get().width(), RosharMap.get().mapZ(0));
-        int ox = (int) sm.blockX(o[0]);
-        int oz = (int) sm.blockZ(o[1]);
+        var o = sm.toShadesmar(RosharMap.get().circumference() / 2.0, 63, 0);
+        int ox = (int) o.x;
+        int oz = (int) o.z;
         helper.assertTrue(shadesmar.at(ox, 64, oz).is(Blocks.OBSIDIAN), "no obsidian over the far ocean: "
                 + shadesmar.at(ox, 64, oz));
         helper.succeed();
