@@ -1,0 +1,70 @@
+# biome portraits batch 5
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -42188 220 1472
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -42188 220 1472
+wait 520
+/execute positioned -42188 100 1472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_coast_tidecup_strand
+/tp @s -35276 220 -16192
+wait 520
+/execute positioned -35276 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_isles
+/tp @s -34508 220 -13888
+wait 520
+/execute positioned -34508 100 -13888 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_tidecup_flats
+/tp @s -52556 220 -12352
+wait 520
+/execute positioned -52556 100 -12352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_rira_lily_fens
+/tp @s -49868 220 -12352
+wait 520
+/execute positioned -49868 100 -12352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_rira_woods
+/tp @s 94131 220 -47296
+wait 520
+/execute positioned 94131 100 -47296 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shallow_sea
+/tp @s 7347 220 12224
+wait 520
+/execute positioned 7347 100 12224 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains
+/tp @s 7731 220 10304
+wait 520
+/execute positioned 7731 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains_chasm
+/tp @s 7347 220 11072
+wait 520
+/execute positioned 7347 100 11072 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains_crem_crust
+/tp @s 7731 220 11840
+wait 520
+/execute positioned 7731 100 11840 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains_rockbud_fields
+/tp @s 7731 220 10688
+wait 520
+/execute positioned 7731 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains_shalebark
+/tp @s -63308 220 8384
+wait 520
+/execute positioned -63308 100 8384 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shinovar
+quit

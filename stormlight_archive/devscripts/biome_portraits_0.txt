@@ -1,0 +1,70 @@
+# biome portraits batch 0
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -77516 220 2240
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -77516 220 2240
+wait 520
+/execute positioned -77516 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_aimia
+/tp @s -78668 220 1472
+wait 520
+/execute positioned -78668 100 1472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_aimia_shell_graveyard
+/tp @s -78668 220 2240
+wait 520
+/execute positioned -78668 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_aimia_spire_fields
+/tp @s -9164 220 2240
+wait 520
+/execute positioned -9164 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar
+/tp @s -7244 220 704
+wait 520
+/execute positioned -7244 100 704 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_farmland
+/tp @s -8012 220 3392
+wait 520
+/execute positioned -8012 100 3392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_markel_groves
+/tp @s -8396 220 3008
+wait 520
+/execute positioned -8396 100 3008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_stonegrass_downs
+/tp @s -8396 220 2240
+wait 520
+/execute positioned -8396 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_vivim_vale
+/tp @s -54476 220 14528
+wait 520
+/execute positioned -54476 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_azir_brittle_flats
+/tp @s -45260 220 13760
+wait 520
+/execute positioned -45260 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_azir_scrubland
+/tp @s -54092 220 14528
+wait 520
+/execute positioned -54092 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_azir_truthberry_scrub
+/tp @s -55244 220 4544
+wait 520
+/execute positioned -55244 100 4544 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_babatharnam_hinge_thickets
+quit

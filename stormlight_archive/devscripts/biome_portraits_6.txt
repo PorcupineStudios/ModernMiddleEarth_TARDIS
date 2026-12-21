@@ -1,0 +1,70 @@
+# biome portraits batch 6
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -67916 220 8000
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -67916 220 8000
+wait 520
+/execute positioned -67916 100 8000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shinovar_meadows
+/tp @s -67532 220 6848
+wait 520
+/execute positioned -67532 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shinovar_woodland
+/tp @s -67532 220 10688
+wait 520
+/execute positioned -67532 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_steen_breachtree_woods
+/tp @s -63692 220 18368
+wait 520
+/execute positioned -63692 100 18368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_steen_coast
+/tp @s -67916 220 10304
+wait 520
+/execute positioned -67916 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_steen_winterwort_downs
+/tp @s 12339 220 -6208
+wait 520
+/execute positioned 12339 100 -6208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_storm_barrens
+/tp @s 7731 220 -9280
+wait 520
+/execute positioned 7731 100 -9280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_storm_barrens_pillar_fields
+/tp @s 7731 220 -9664
+wait 520
+/execute positioned 7731 100 -9664 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_storm_barrens_ridge_fields
+/tp @s -17612 220 26816
+wait 520
+/execute positioned -17612 100 26816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_thaylen_highlands
+/tp @s -17228 220 27200
+wait 520
+/execute positioned -17228 100 27200 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_thaylen_mastwood_forest
+/tp @s -17228 220 27584
+wait 520
+/execute positioned -17228 100 27584 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_thaylen_moss_downs
+/tp @s -6476 220 27200
+wait 520
+/execute positioned -6476 100 27200 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_thaylen_peaks
+quit

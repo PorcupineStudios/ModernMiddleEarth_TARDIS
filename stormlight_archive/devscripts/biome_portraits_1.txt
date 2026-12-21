@@ -1,0 +1,70 @@
+# biome portraits batch 1
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -53324 220 2624
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -53324 220 2624
+wait 520
+/execute positioned -53324 100 2624 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_babatharnam_jungle
+/tp @s -41804 220 12992
+wait 520
+/execute positioned -41804 100 12992 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_dendrolith_fields
+/tp @s -25676 220 4160
+wait 520
+/execute positioned -25676 100 4160 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_highlands
+/tp @s -41804 220 12224
+wait 520
+/execute positioned -41804 100 12224 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_stumpweight_groves
+/tp @s -57548 220 22208
+wait 520
+/execute positioned -57548 100 22208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_emul_redrock_badlands
+/tp @s -51788 220 23360
+wait 520
+/execute positioned -51788 100 23360 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_emul_rocklands
+/tp @s -56780 220 21824
+wait 520
+/execute positioned -56780 100 21824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_emul_runoff_flats
+/tp @s 15411 220 12608
+wait 520
+/execute positioned 15411 100 12608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands
+/tp @s -3020 220 20288
+wait 520
+/execute positioned -3020 100 20288 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands_crustspine_brakes
+/tp @s -3404 220 20288
+wait 520
+/execute positioned -3404 100 20288 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands_rime_flats
+/tp @s -14540 220 -10816
+wait 520
+/execute positioned -14540 100 -10816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_herdaz_boulder_fields
+/tp @s -10316 220 -8512
+wait 520
+/execute positioned -10316 100 -8512 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_herdaz_crags
+quit

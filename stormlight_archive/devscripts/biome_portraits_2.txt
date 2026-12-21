@@ -1,0 +1,70 @@
+# biome portraits batch 2
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -14540 220 -10048
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -14540 220 -10048
+wait 520
+/execute positioned -14540 100 -10048 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_herdaz_lavis_terraces
+/tp @s -37196 220 18368
+wait 520
+/execute positioned -37196 100 18368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_hexi_grove_hollows
+/tp @s -25292 220 14912
+wait 520
+/execute positioned -25292 100 14912 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_hexi_highlands
+/tp @s -37580 220 17984
+wait 520
+/execute positioned -37580 100 17984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_hexi_open_ripples
+/tp @s -16460 220 2624
+wait 520
+/execute positioned -16460 100 2624 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_foothills
+/tp @s -10700 220 6464
+wait 520
+/execute positioned -10700 100 6464 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_peaks
+/tp @s -16460 220 3776
+wait 520
+/execute positioned -16460 100 3776 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_slate_ridges
+/tp @s -16460 220 3008
+wait 520
+/execute positioned -16460 100 3008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_snowfields
+/tp @s -59084 220 -8512
+wait 520
+/execute positioned -59084 100 -8512 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_dripgrass_fens
+/tp @s -58700 220 -8896
+wait 520
+/execute positioned -58700 100 -8896 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_goldgrass_prairie
+/tp @s -55628 220 -10048
+wait 520
+/execute positioned -55628 100 -10048 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_plains
+/tp @s -20300 220 8000
+wait 520
+/execute positioned -20300 100 8000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_jah_keved
+quit

@@ -1,0 +1,45 @@
+# biome portraits batch 7
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -160844 220 -49600
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -160844 220 -49600
+wait 520
+/execute positioned -160844 100 -49600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_uncharted_isles
+/tp @s -161228 220 -61120
+wait 520
+/execute positioned -161228 100 -61120 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_uncharted_ochre_reefs
+/tp @s 5811 220 -3904
+wait 520
+/execute positioned 5811 100 -3904 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_unclaimed_hills
+/tp @s 2355 220 -6208
+wait 520
+/execute positioned 2355 100 -6208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_unclaimed_hills_brushland
+/tp @s -39116 220 15296
+wait 520
+/execute positioned -39116 100 15296 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_foothills
+/tp @s -37964 220 13760
+wait 520
+/execute positioned -37964 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_peaks
+/tp @s -38732 220 14144
+wait 520
+/execute positioned -38732 100 14144 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_scree
+quit

@@ -1,0 +1,70 @@
+# biome portraits batch 4
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -64076 220 12224
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 2000
+/weather clear
+wait 200
+/tp @s -64076 220 12224
+wait 520
+/execute positioned -64076 100 12224 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_misted_open_slopes
+/tp @s 16947 220 7232
+wait 520
+/execute positioned 16947 100 7232 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_natanatan
+/tp @s 16947 220 6464
+wait 520
+/execute positioned 16947 100 6464 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_natanatan_hunting_grounds
+/tp @s 16947 220 6848
+wait 520
+/execute positioned 16947 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_natanatan_stormbent_thickets
+/tp @s -26060 220 -1984
+wait 520
+/execute positioned -26060 100 -1984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_firemoss_flats
+/tp @s -26444 220 -2368
+wait 520
+/execute positioned -26444 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_highlands
+/tp @s -26060 220 -2368
+wait 520
+/execute positioned -26060 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_ridgebark_scrub
+/tp @s -37964 220 3392
+wait 520
+/execute positioned -37964 100 3392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake
+/tp @s -40268 220 5312
+wait 520
+/execute positioned -40268 100 5312 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_gnarled_shallows
+/tp @s -43340 220 10304
+wait 520
+/execute positioned -43340 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_shores
+/tp @s -45644 220 6848
+wait 520
+/execute positioned -45644 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_stagm_beds
+/tp @s -38348 220 1472
+wait 520
+/execute positioned -38348 100 1472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_coast
+quit
