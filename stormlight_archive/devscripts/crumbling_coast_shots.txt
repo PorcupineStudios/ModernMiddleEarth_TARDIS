@@ -1,0 +1,18 @@
+# Pass 41: Natanatan's crumbling east coast (generates naturally in fresh chunks). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 22780 220 10000
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s 22780 220 10000
+wait 500
+/execute positioned 22770 100 10000 positioned over world_surface run tp @s ~ ~14 ~ -90 22
+wait 120
+shot kr_crumbling_coast
+/execute positioned 22800 100 9960 positioned over world_surface run tp @s ~ ~10 ~ -20 15
+wait 120
+shot kr_crumbling_coast_side
+quit

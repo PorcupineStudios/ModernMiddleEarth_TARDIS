@@ -71,6 +71,7 @@ public final class SAWorldgen {
         FEATURES.register("vivim_thicket", VivimThicketFeature::new);
         FEATURES.register("mine_head", MineHeadFeature::new);
         FEATURES.register("yu_nerig_pupa", YuNerigPupaFeature::new);
+        FEATURES.register("crumbling_coast", CrumblingCoastFeature::new);
         FEATURES.register("watch_post", WatchPostFeature::new);
         PLACEMENTS.register("biome_to_west", () -> {
             BiomeUpwindPlacement.TYPE = () -> BiomeUpwindPlacement.CODEC;

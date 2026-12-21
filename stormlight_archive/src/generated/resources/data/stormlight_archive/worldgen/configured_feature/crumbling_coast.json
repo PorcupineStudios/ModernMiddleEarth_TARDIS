@@ -1,0 +1,23 @@
+{
+  "type": "stormlight_archive:crumbling_coast",
+  "config": {
+    "stack": {
+      "Name": "minecraft:tuff"
+    },
+    "band": {
+      "Name": "minecraft:granite"
+    },
+    "rubble": {
+      "Name": "minecraft:cobbled_deepslate"
+    },
+    "storm_side": "east",
+    "shore_reach": 12,
+    "min_stacks": 1,
+    "max_stacks": 4,
+    "min_height": 4,
+    "max_height": 11,
+    "spread": 7,
+    "notch_chance": 0.45,
+    "rubble_tries": 14
+  }
+}

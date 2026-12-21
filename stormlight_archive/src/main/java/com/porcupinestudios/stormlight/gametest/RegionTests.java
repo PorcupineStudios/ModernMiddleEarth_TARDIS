@@ -2753,4 +2753,35 @@ public final class RegionTests {
             helper.assertTrue(drops.isEmpty(), "broken by hand it gives nothing (" + drops + ")");
         });
     }
+
+    /** Natanatan: where the sea lies east, toward the storms, the coast is broken into tuff stacks standing in the water. */
+    @GameTest(template = "empty", batch = "regions_crumbling_coast", timeoutTicks = 60)
+    public static void natanatanCoastCrumblesToStacks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (int dx = 3; dx <= 14; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = 0; dy >= -3; dy--) {
+                    level.setBlock(ground.offset(dx, dy, dz), Blocks.WATER.defaultBlockState(), 2);
+                }
+            }
+        }
+        boolean inland = place(level, "crumbling_coast", ground.offset(-14, 1, 0), 5100);
+        boolean coast = false;
+        for (int i = 0; i < 4 && !coast; i++) {
+            coast = place(level, "crumbling_coast", ground.offset(0, 1, 0), 5101 + i)
+                    && count(level, ground, 14, p -> p.getX() >= ground.getX() + 3 && p.getY() > ground.getY()
+                            && level.getBlockState(p).is(Blocks.TUFF)) > 0;
+        }
+        int stack = count(level, ground, 14, p -> p.getX() >= ground.getX() + 3 && p.getY() > ground.getY()
+                && (level.getBlockState(p).is(Blocks.TUFF) || level.getBlockState(p).is(Blocks.GRANITE)));
+        boolean c = coast;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-24, -6, -24), ground.offset(24, 14, 24))) {   // the stacks reach past this plot
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> {
+            helper.assertTrue(!inland, "no stacks far from the sea");
+            helper.assertTrue(c && stack >= 6, "rock stacks stand out of the eastern water (" + stack + ")");
+        });
+    }
 }
