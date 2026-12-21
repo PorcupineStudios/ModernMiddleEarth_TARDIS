@@ -548,7 +548,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
-        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); printVolume(40); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); printJerks(40); printVolume(40); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
         if (curve) { System.out.println("frames " + frame); return; }
         if (frame > UPTO && System.getenv("SIZES") == null) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
@@ -616,6 +616,8 @@ public class Plains {
         return c1.distance(c2);
     }
     static final Vector3d[][] jerkHist = new Vector3d[2][2];
+    static final java.util.Map<String, int[]> shakes = new java.util.LinkedHashMap<>();
+    static void printJerks(int width) { jerks.forEach((t, c) -> System.out.printf("%-" + width + "s head jerks %4d head shakes %4d tail jerks %4d%n", t, c[0], shakes.getOrDefault(t, new int[1])[0], c[1])); }
     static void metrics(Fiend f, float partial, String title) {
         RigState.Body b = f.bodyAt(partial);
         f.pose.pose(f.state, b, partial, true);
@@ -661,8 +663,16 @@ public class Plains {
                 if (h[0] != null && h[1] != null) {
                     double acc = new Vector3d(now).sub(new Vector3d(h[0]).mul(2)).add(h[1]).length();
                     if (acc > 0.12 * b.scale) c[k]++;
+                    // shakes: the point turns back on itself (moving more than 0.01 blocks a frame, scaled, both
+                    // frames): a head knocked back and forth by the rock
+                    Vector3d v1 = new Vector3d(now).sub(h[0]), v0 = new Vector3d(h[0]).sub(h[1]);
+                    if (k == 0 && v1.length() > 0.01 * b.scale && v0.length() > 0.01 * b.scale && v1.dot(v0) < -0.5 * v1.length() * v0.length()) { shakes.computeIfAbsent(title, t -> new int[1])[0]++; if (System.getenv("SHAKELOG") != null) System.out.printf("  SHAKE %s%n", title); }
                 }
                 h[1] = h[0]; h[0] = now;
+            }
+            if (System.getenv("SHAKELOG") != null && title.startsWith(System.getenv("SHAKELOG"))) {
+                RigState st = f.state; int hc = 1;
+                System.out.printf("  H pitch %.3f %.3f clear %.3f %.3f yaw %.3f %.3f cyaw %.3f %.3f lift %.3f pitchB %.3f%n", st.chainPitch[hc][0], st.chainPitch[hc][1], st.chainClear[hc][0], st.chainClear[hc][1], st.chainYaw[hc][0], st.chainYaw[hc][1], st.chainClearYaw[hc][0], st.chainClearYaw[hc][1], st.lift, st.pitch);
             }
             if (System.getenv("JERKLOG") != null) {
                 float cl = 0, pi = 0, ya = 0; for (int i = 0; i < f.state.chainClear[0].length; i++) { cl += Math.abs(f.state.chainClear[0][i]); pi += f.state.chainPitch[0][i]; ya += f.state.chainYaw[0][i]; }
