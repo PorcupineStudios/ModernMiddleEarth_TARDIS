@@ -22,20 +22,26 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
  * wall. How long before and how strong a storm keeps them shut: {@code fold_lead_ticks}, {@code fold_intensity} in
  * {@code data/stormlight_archive/stormlight/highstorms.json}.
  */
-public class StormFoldingLeavesBlock extends LeavesBlock {
-    public static final MapCodec<StormFoldingLeavesBlock> CODEC = simpleCodec(StormFoldingLeavesBlock::new);
+public class StormFoldingLeavesBlock extends FoliageBlock {
+    public static final MapCodec<StormFoldingLeavesBlock> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+            Form.CODEC.fieldOf("form").forGetter(FoliageBlock::form), propertiesCodec()).apply(i, StormFoldingLeavesBlock::new));
     public static final BooleanProperty FOLDED = BooleanProperty.create("folded");
     /** Per chunk: game tick it was last asked (high 1 bit = folded), so a grove asks the weather once a second. */
     private static final Long2LongOpenHashMap ASKED = new Long2LongOpenHashMap();
 
-    public StormFoldingLeavesBlock(Properties properties) {
-        super(properties);
+    public StormFoldingLeavesBlock(Form form, Properties properties) {
+        super(form, properties);
         registerDefaultState(defaultBlockState().setValue(FOLDED, false));
     }
 
     @Override
     public MapCodec<? extends LeavesBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected boolean folded(BlockState state) {
+        return state.getValue(FOLDED);
     }
 
     @Override

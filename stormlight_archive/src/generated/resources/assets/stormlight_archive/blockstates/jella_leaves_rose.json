@@ -1,10 +1,53 @@
 {
   "variants": {
-    "folded=false": {
-      "model": "stormlight_archive:block/jella_leaves_rose"
-    },
-    "folded=true": {
-      "model": "stormlight_archive:block/jella_leaves_rose_folded"
-    }
+    "folded=false": [
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_0"
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_0",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_0",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_0",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_1"
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_1",
+        "y": 270
+      }
+    ],
+    "folded=true": [
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_folded_0"
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_folded_0",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_folded_0",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/jella_leaves_rose_folded_0",
+        "y": 270
+      }
+    ]
   }
 }

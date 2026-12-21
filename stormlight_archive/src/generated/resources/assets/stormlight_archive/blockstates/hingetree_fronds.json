@@ -1,10 +1,53 @@
 {
   "variants": {
-    "folded=false": {
-      "model": "stormlight_archive:block/hingetree_fronds"
-    },
-    "folded=true": {
-      "model": "stormlight_archive:block/hingetree_fronds_folded"
-    }
+    "folded=false": [
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_0"
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_0",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_0",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_0",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_1"
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_1",
+        "y": 270
+      }
+    ],
+    "folded=true": [
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_folded_0"
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_folded_0",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_folded_0",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/hingetree_fronds_folded_0",
+        "y": 270
+      }
+    ]
   }
 }

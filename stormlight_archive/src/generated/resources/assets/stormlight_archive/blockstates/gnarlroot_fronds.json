@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "stormlight_archive:block/gnarlroot_fronds"
-    }
+    "": [
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_0"
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_0",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_0",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_0",
+        "y": 270
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_1"
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_1",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_1",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/gnarlroot_fronds_1",
+        "y": 270
+      }
+    ]
   }
 }

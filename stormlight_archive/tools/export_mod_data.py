@@ -3110,20 +3110,96 @@ Image.fromarray(np.concatenate([np.clip(_ku_rgb, 0, 255), np.full(_ku.shape[:2] 
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "kurl.png"))
 credits.append(f"| `{NS}:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
-# leaves that fold in for a highstorm (block/StormFoldingLeavesBlock): the folded look keeps the darker, inner share
-# of each texture's pixels (the leaves drawn in against the twigs), a little darker still
+# leaves that fold in for a highstorm (block/StormFoldingLeavesBlock)
 FOLDING = ("jella_leaves_gold", "jella_leaves_rose", "hingetree_fronds", "stumpweight_leaves", "scalespray_fronds", "markel_leaves")
-FOLD_KEEP = 0.4
-for name in FOLDING:
-    arr = np.array(Image.open(os.path.join(tex, name + ".png")).convert("RGBA"))
-    lum = arr[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
-    solid = arr[..., 3] > 0
-    cut = np.percentile(lum[solid], FOLD_KEEP * 100)
-    out = arr.copy()
-    out[..., :3] = (arr[..., :3] * 0.8).astype(np.uint8)
-    out[..., 3] = np.where(solid & (lum <= cut), 255, 0)
-    Image.fromarray(out, "RGBA").save(os.path.join(tex, name + "_folded.png"))
-    credits.append(f"| `{NS}:{name}` (folded) | the block's own texture above, thinned and darkened | as above |")
+# ------------------------------------------------------------------ Rosharan foliage (block/FoliageBlock)
+# Aaron 2026-12-21: standard leaves aren't viable on Roshar and a recoloured leaf cube reads as a cheap copy of
+# vanilla. So no tree here grows a cube of leaves: each grows one of three storm-proof forms, each with its own model
+# and its own texture drawn here from the species' colour ramp (docs/plans/roshar-regions/foliage.md):
+#   frond:   a few stiff, ribbed blades out of a stony knob (they snap shut round the knob when they fold)
+#   pad:     flat plates in tiers with a shell rim and growth rings, like bracket fungus (they fold into a dome)
+#   tendril: a tuft of thin banded stalks with bulbed tips, like tube worms (nothing bumps into them); jella's long
+#            thin retracting leaves (canon, Coppermind) pull down into stubs
+#   banner:  stumpweight's long leaves in ladder rows on one side only (canon, TWoK 37), hanging against the trunk
+#            when folded
+# Canon check 2026-12-21: markel's branch-end shells that open and close (sketchbook art) fit the pads.
+FOLIAGE = {
+    "gnarlroot_fronds": "frond", "frondtree_fronds": "frond", "scalespray_fronds": "frond", "dendrolith_fronds": "frond",
+    "hingetree_fronds": "frond", "stormbent_leaves": "frond",
+    "markel_leaves": "pad", "lakefruit_leaves": "pad", "sinkwood_leaves": "pad", "breachtree_leaves": "pad",
+    "stumpweight_leaves": "banner", "jella_leaves_gold": "tendril", "jella_leaves_rose": "tendril",
+    "mastwood_needles": "tendril", "thistle_leaves": "tendril", "valaplume_leaves": "tendril", "dropdead_leaves": "tendril",
+    "vivim_leaves": "tendril",
+}
+assert set(FOLIAGE) == {n for n, v in THIRD_PARTY.items() if v[3] == "leaves"}, "every leaves block needs a foliage form"
+_STALK = np.array((92, 90, 84), float)          # the stony knob and stalks: a grey with the species' shadow mixed in
+def _fol_colour(ramp, t, stone=0.0):
+    c = np.array(RAMPS[ramp], float)
+    t = min(1.0, max(0.0, t))
+    col = c[0] + (c[1] - c[0]) * t * 2 if t < 0.5 else c[1] + (c[2] - c[1]) * (t * 2 - 1)
+    return col * (1 - stone) + (_STALK * 0.6 + c[0] * 0.4) * stone
+def _fol_draw(form, ramp, seed):
+    """One 16x16 texture. frond: a blade, tip up, stalk in the bottom rows. pad: rows 0-11 the plate's top (growth
+    rings fanning out from the stalk at the bottom middle), rows 12-13 its rim, 14-15 its underside. tendril: eight
+    two-pixel stalks side by side, ringed, each with a pale bulb on top."""
+    rnd = np.random.default_rng(seed)
+    im = np.zeros((16, 16, 4), np.uint8)
+    put = lambda x, y, col, a=255: im.__setitem__((y, x), (*np.clip(col, 0, 255).astype(int), a))
+    if form in ("frond", "banner"):
+        for y in range(16):
+            v = y / 15                                    # 0 at the tip, 1 at the base
+            half = 0.4 + 3.9 * math.sin(math.pi * min(1.0, v / 0.82)) ** 0.7 if v < 0.82 else 1.0
+            for x in range(16):
+                dx = abs(x - 7.5)
+                if dx > half:
+                    continue
+                seg = (y + int(dx * 0.7)) % 3             # leaflets: veins sweeping up from the rib
+                if seg == 0 and dx > half - 1.2 and dx > 1.5:
+                    continue                              # notches between leaflets
+                if v >= 0.82:
+                    put(x, y, _fol_colour(ramp, 0.35 + 0.2 * (dx < 0.6), stone=0.8))
+                    continue
+                t = 0.62 - 0.38 * dx / max(half, 1) + (0.28 if dx < 0.6 else 0) - (0.16 if seg == 0 else 0)
+                t += 0.18 * (1 - v) * (dx < 2) + rnd.normal(0, 0.03)
+                put(x, y, _fol_colour(ramp, t))
+    elif form == "pad":
+        for y in range(12):
+            for x in range(16):
+                r = ((x - 7.5) ** 2 + ((y - 13) * 1.15) ** 2) ** 0.5
+                band = int(r) % 3
+                t = 0.42 + 0.22 * (band == 0) - 0.1 * (band == 2) + 0.25 * (r > 11.5) + rnd.normal(0, 0.03)
+                put(x, y, _fol_colour(ramp, t, stone=0.15 if r > 11.5 else 0.0))
+        for x in range(16):
+            put(x, 12, _fol_colour(ramp, 0.9 + rnd.normal(0, 0.03), stone=0.25))
+            put(x, 13, _fol_colour(ramp, 0.55 + rnd.normal(0, 0.04), stone=0.35))
+            put(x, 14, _fol_colour(ramp, 0.2, stone=0.5))
+            put(x, 15, _fol_colour(ramp, 0.08 + 0.1 * (x % 3 == 0), stone=0.6))
+    else:
+        for k in range(8):
+            top = int(rnd.integers(0, 4))
+            for y in range(top, 16):
+                for i in range(2):
+                    x = 2 * k + i
+                    if y < top + 3:                       # the bulb, palest on its lit side
+                        put(x, y, _fol_colour(ramp, 0.9 + 0.1 * (i == 0) - 0.1 * (y == top + 2)))
+                    else:
+                        ring = (y - top) % 3 == 0
+                        t = 0.5 - 0.22 * ring + 0.1 * (i == 0) - 0.2 * (y - top) / 16
+                        put(x, y, _fol_colour(ramp, t, stone=0.45 * y / 15))
+    return im
+def _fol_folded(form, im):
+    """The folded look: darker, the rim and knob greyer (drawn in against the bark)."""
+    out = im.copy()
+    out[..., :3] = (im[..., :3].astype(float) * 0.72 + _STALK * 0.12).astype(np.uint8)
+    return out
+for _i, (name, form) in enumerate(sorted(FOLIAGE.items())):
+    _im = _fol_draw(form, THIRD_PARTY[name][2]["ramp"], 9100 + _i)
+    Image.fromarray(_im, "RGBA").save(os.path.join(tex, name + ".png"))
+    if name in FOLDING:
+        Image.fromarray(_fol_folded(form, _im), "RGBA").save(os.path.join(tex, name + "_folded.png"))
+credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in FOLIAGE)]
+credits.extend(f"| `{NS}:{n}` ({FOLIAGE[n]}{', and folded' if n in FOLDING else ''}) | drawn by tools/export_mod_data.py | this project |"
+               for n in sorted(FOLIAGE))
 # blocks adapted from free 3D models (tools/mesh_to_block.py; models in tools/third_party/models/)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mesh_to_block
@@ -3152,6 +3228,113 @@ def item(name, parent=None):
 
 def state(name, variants):
     write(os.path.join(ASSETS, "blockstates", f"{name}.json"), {"variants": variants})
+
+def _plane(a, b, facing, uv, rot=None):
+    """A flat two-sided element (a blade or a stalk side)."""
+    faces = {f: {"uv": uv, "texture": "#t"} for f in facing}
+    e = {"from": a, "to": b, "faces": faces}
+    if rot:
+        e["rotation"] = {"origin": rot[0], "axis": rot[1], "angle": rot[2]}
+    return e
+def _box(a, b, side_uv, top_uv=None, bottom_uv=None, rot=None):
+    faces = {f: {"uv": side_uv, "texture": "#t"} for f in ("north", "south", "east", "west")}
+    faces["up"] = {"uv": top_uv or side_uv, "texture": "#t"}
+    faces["down"] = {"uv": bottom_uv or side_uv, "texture": "#t"}
+    e = {"from": a, "to": b, "faces": faces}
+    if rot:
+        e["rotation"] = {"origin": rot[0], "axis": rot[1], "angle": rot[2]}
+    return e
+def _blade(direction, tilt, length=11, width=8, base=3):
+    """A frond blade out of the knob, leaning tilt degrees (22.5 or 45, or 0 upright) towards north/south/east/west."""
+    lo, hi = 8 - width / 2, 8 + width / 2
+    if direction in ("north", "south"):
+        e = _plane([lo, base, 8], [hi, base + length, 8], ("north", "south"), [0, 0, 16, 16])
+        ang = -tilt if direction == "north" else tilt
+        if tilt:
+            e["rotation"] = {"origin": [8, base, 8], "axis": "x", "angle": ang}
+    else:
+        e = _plane([8, base, lo], [8, base + length, hi], ("east", "west"), [0, 0, 16, 16])
+        ang = tilt if direction == "west" else -tilt
+        if tilt:
+            e["rotation"] = {"origin": [8, base, 8], "axis": "z", "angle": ang}
+    return e
+FOLIAGE_SHAPES = {
+    "frond": [
+        [_box([5, 0, 5], [11, 4, 11], [5, 13, 11, 16], [5, 12, 11, 16]), _blade("north", 45), _blade("south", 45),
+         _blade("east", 45), _blade("west", 45), _blade("north", 0, length=8, width=5)],
+        [_box([6, 0, 6], [10, 3, 10], [6, 13, 10, 16]), _blade("north", 22.5, length=12), _blade("east", 45, width=7),
+         _blade("west", 22.5, length=10, width=6), _blade("south", 45, length=9, width=6)],
+    ],
+    "frond_folded": [
+        [_box([5, 0, 5], [11, 4, 11], [5, 13, 11, 16], [5, 12, 11, 16])]
+        + [_plane([5.5, 3, z], [10.5, 12, z], ("north", "south"), [3, 0, 13, 16]) for z in (6.5, 9.5)]
+        + [_plane([x, 3, 5.5], [x, 12, 10.5], ("east", "west"), [3, 0, 13, 16]) for x in (6.5, 9.5)],
+    ],
+    "pad": [
+        [_box([7, 0, 7], [9, 10, 9], [0, 14, 2, 16]),
+         _box([1, 3, 3], [15, 5, 13], [0, 12, 16, 14], [1, 1, 15, 11], [0, 14, 16, 16]),
+         _box([3, 3, 1], [13, 5, 15], [0, 12, 16, 14], [3, 0, 13, 12], [0, 14, 16, 16]),
+         _box([4, 9, 3], [12, 11, 11], [0, 12, 16, 14], [4, 2, 12, 10], [0, 14, 16, 16])],
+        [_box([7, 0, 7], [9, 12, 9], [0, 14, 2, 16]),
+         _box([2, 6, 2], [14, 8, 12], [0, 12, 16, 14], [2, 1, 14, 11], [0, 14, 16, 16]),
+         _box([4, 6, 1], [12, 8, 14], [0, 12, 16, 14], [4, 0, 12, 12], [0, 14, 16, 16]),
+         _box([6, 11, 7], [14, 13, 14], [0, 12, 16, 14], [6, 4, 14, 11], [0, 14, 16, 16]),
+         _box([1, 1, 8], [7, 3, 15], [0, 12, 16, 14], [1, 5, 7, 12], [0, 14, 16, 16])],
+    ],
+    "pad_folded": [
+        [_box([4, 0, 4], [12, 5, 12], [0, 12, 16, 14], [4, 2, 12, 10], [0, 14, 16, 16]),
+         _box([5, 5, 5], [11, 7, 11], [0, 12, 16, 14], [5, 4, 11, 10], [0, 14, 16, 16])],
+    ],
+}
+def _banner_row(y, length=12, width=6):
+    e = _plane([8 - width / 2, y, 8], [8 + width / 2, y, 8 + length * 0.5], ("up", "down"), [0, 0, 16, 16])
+    e["to"][2] = min(16, 8 + length * 0.66)
+    e["rotation"] = {"origin": [8, y, 8], "axis": "x", "angle": -22.5}
+    return e
+FOLIAGE_SHAPES["banner"] = [
+    [_box([7, 0, 6], [9, 16, 8], [5, 13, 7, 16]), _banner_row(3), _banner_row(8), _banner_row(13)],
+    [_box([7, 0, 6], [9, 16, 8], [5, 13, 7, 16]), _banner_row(2, width=5), _banner_row(6), _banner_row(10, width=7), _banner_row(14, width=5)],
+]
+FOLIAGE_SHAPES["banner_folded"] = [
+    [_box([7, 0, 6], [9, 16, 8], [5, 13, 7, 16])]
+    + [_plane([4, 1, z], [12, 15, z], ("north", "south"), [0, 0, 16, 16]) for z in (8.5, 9.5)],
+]
+def _stalks(spots):
+    """Tendril tufts: (x, z, height, lean axis, lean angle) per stalk, each a thin box using one texture column."""
+    out = []
+    for k, (x, z, h, ax, ang) in enumerate(spots):
+        c = 2 * (k % 8)
+        rot = ([x + 0.75, 0, z + 0.75], ax, ang) if ang else None
+        out.append(_box([x, 0, z], [x + 1.5, h, z + 1.5], [c, 16 - h, c + 2, 16], [c, 0, c + 2, 2], None, rot))
+    return out
+FOLIAGE_SHAPES["tendril"] = [
+    _stalks([(3, 4, 11, "x", 22.5), (7, 2, 14, None, 0), (11, 5, 9, "z", -22.5), (5, 9, 13, "z", 22.5),
+             (9, 8, 12, None, 0), (12, 11, 10, "x", -22.5), (6, 12, 8, None, 0), (2, 11, 6, "x", -22.5)]),
+    _stalks([(4, 3, 9, "z", 22.5), (8, 5, 13, "x", 22.5), (12, 3, 11, None, 0), (3, 8, 12, None, 0),
+             (8, 10, 14, "z", -22.5), (12, 9, 8, "x", -22.5), (5, 12, 10, "x", -22.5)]),
+]
+FOLIAGE_SHAPES["tendril_folded"] = [
+    _stalks([(3, 4, 3, None, 0), (7, 2, 4, None, 0), (11, 5, 3, None, 0), (5, 9, 4, None, 0), (9, 8, 3, None, 0),
+             (12, 11, 3, None, 0), (6, 12, 2, None, 0)]),
+]
+def foliage_models(name):
+    """Models and blockstate for one foliage block: two shapes, each turned four ways, picked per position."""
+    form = FOLIAGE[name]
+    def write_set(suffix, shapes, texture):
+        names = []
+        for i, els in enumerate(shapes):
+            mname = f"{name}{suffix}_{i}"
+            model(mname, {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                          "textures": {"particle": f"{NS}:block/{texture}", "t": f"{NS}:block/{texture}"}, "elements": els})
+            names.append(mname)
+        return [{"model": f"{NS}:block/{m}", **({"y": y} if y else {})} for m in names for y in (0, 90, 180, 270)]
+    open_ = write_set("", FOLIAGE_SHAPES[form], name)
+    item(name, f"{NS}:block/{name}_0")
+    if name in FOLDING:
+        shut = write_set("_folded", FOLIAGE_SHAPES[form + "_folded"], name + "_folded")
+        state(name, {"folded=false": open_, "folded=true": shut})
+    else:
+        state(name, {"": open_})
 
 # stonegrass: a tinted cross (tint 0 = the biome's grass colour, client/SAClient), and shorter ones for pulling in
 # (pull 1 right down, 2 and 3 rising: client/StonegrassMotion). The tips sink into the ground: the texture's base stays.
@@ -3368,19 +3551,14 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     elif kind == "leaves":
-        model(name, {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
-                     "textures": {"all": f"{NS}:block/{name}"}})
-        item(name)
+        foliage_models(name)
+        continue
     else:
         model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
                      "textures": {"cross": f"{NS}:block/{name}"}})
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
-for name in FOLDING:
-    model(name + "_folded", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
-                             "textures": {"all": f"{NS}:block/{name}_folded"}})
-    state(name, {"folded=false": {"model": f"{NS}:block/{name}"}, "folded=true": {"model": f"{NS}:block/{name}_folded"}})
 # the hinge at a hinge tree's foot (block/HingeFootBlock): looks like the trunk standing; drops a hinge tree log
 model("hingetree_foot", {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/hingetree_log", "end": f"{NS}:block/hingetree_log_top"}})
 state("hingetree_foot", {"": {"model": f"{NS}:block/hingetree_foot"}})

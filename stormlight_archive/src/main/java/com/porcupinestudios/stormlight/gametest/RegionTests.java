@@ -2605,4 +2605,39 @@ public final class RegionTests {
             helper.assertTrue(cg >= 2, "cargo on the pier (" + cg + ")");
         });
     }
+
+    /**
+     * Roshar's foliage is never a cube of leaves (Aaron 2026-12-21; block/FoliageBlock): every leaves block of ours
+     * is a foliage form with a smaller shape; tufts let you through, pads hold you up, folded foliage shrinks.
+     */
+    @GameTest(template = "empty", batch = "regions_foliage", timeoutTicks = 40)
+    public static void rosharFoliageIsNeverALeafCube(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        int count = 0;
+        for (var holder : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getTagOrEmpty(net.minecraft.tags.BlockTags.LEAVES)) {
+            var id = holder.unwrapKey().orElseThrow().location();
+            if (!id.getNamespace().equals(com.porcupinestudios.stormlight.StormlightArchive.MOD_ID)) {
+                continue;
+            }
+            count++;
+            var block = holder.value();
+            helper.assertTrue(block instanceof com.porcupinestudios.stormlight.block.FoliageBlock, id + " is a foliage form");
+            var foliage = (com.porcupinestudios.stormlight.block.FoliageBlock) block;
+            var state = block.defaultBlockState();
+            helper.assertTrue(!net.minecraft.world.level.block.Block.isShapeFullBlock(state.getShape(level, pos)), id + " isn't a cube");
+            var collision = state.getCollisionShape(level, pos);
+            switch (foliage.form()) {
+                case TENDRIL -> helper.assertTrue(collision.isEmpty(), id + ": tufts let you through");
+                case PAD -> helper.assertTrue(collision.max(net.minecraft.core.Direction.Axis.Y) > 0.5, id + ": pads hold you up");
+                default -> helper.assertTrue(!collision.isEmpty(), id + ": a knob or rib to bump into");
+            }
+            if (state.hasProperty(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED)) {
+                var shut = state.setValue(com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock.FOLDED, true);
+                helper.assertTrue(shut.getShape(level, pos).max(net.minecraft.core.Direction.Axis.Y) < 0.5, id + " shrinks when folded");
+            }
+        }
+        helper.assertTrue(count >= 18, "all our leaves were checked (" + count + ")");
+        helper.succeed();
+    }
 }

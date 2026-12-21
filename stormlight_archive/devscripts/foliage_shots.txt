@@ -1,0 +1,46 @@
+# Rosharan foliage (pass 27): one group of trees per foliage form, placed and shot close. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2112
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2112
+wait 450
+/execute positioned -966 100 2194 positioned over world_surface run place feature stormlight_archive:markel_trees ~ ~ ~
+/execute positioned -954 100 2194 positioned over world_surface run place feature stormlight_archive:jella_trees ~ ~ ~
+/execute positioned -960 100 2288 positioned over world_surface run place feature stormlight_archive:stumpweight_groves ~ ~ ~
+/execute positioned -966 100 2206 positioned over world_surface run place feature stormlight_archive:lakefruit_trees ~ ~ ~
+/execute positioned -954 100 2206 positioned over world_surface run place feature stormlight_archive:breachtree_groves ~ ~ ~
+/execute positioned -906 100 2194 positioned over world_surface run place feature stormlight_archive:frondtrees ~ ~ ~
+/execute positioned -894 100 2194 positioned over world_surface run place feature stormlight_archive:hinge_trees ~ ~ ~
+/execute positioned -900 100 2288 positioned over world_surface run place feature stormlight_archive:dendroliths ~ ~ ~
+/execute positioned -906 100 2206 positioned over world_surface run place feature stormlight_archive:scalespray_trees ~ ~ ~
+/execute positioned -894 100 2206 positioned over world_surface run place feature stormlight_archive:stormbent_lone ~ ~ ~
+/execute positioned -846 100 2194 positioned over world_surface run place feature stormlight_archive:mastwood_lone ~ ~ ~
+/execute positioned -834 100 2194 positioned over world_surface run place feature stormlight_archive:valaplumes ~ ~ ~
+/execute positioned -840 100 2288 positioned over world_surface run place feature stormlight_archive:dropdeads ~ ~ ~
+/execute positioned -846 100 2206 positioned over world_surface run place feature stormlight_archive:vivim_thickets ~ ~ ~
+/execute positioned -834 100 2206 positioned over world_surface run place feature stormlight_archive:sinkwood_dry ~ ~ ~
+wait 60
+/execute positioned -975 100 2273 positioned over world_surface run tp @s ~ ~6 ~ -45 18
+wait 100
+shot kr_foliage_pads
+/execute positioned -965 100 2195 positioned over world_surface run tp @s ~ ~3 ~ -45 12
+wait 80
+shot kr_foliage_pads_close
+/execute positioned -915 100 2273 positioned over world_surface run tp @s ~ ~6 ~ -45 18
+wait 100
+shot kr_foliage_fronds
+/execute positioned -905 100 2195 positioned over world_surface run tp @s ~ ~3 ~ -45 12
+wait 80
+shot kr_foliage_fronds_close
+/execute positioned -855 100 2273 positioned over world_surface run tp @s ~ ~6 ~ -45 18
+wait 100
+shot kr_foliage_tendrils
+/execute positioned -845 100 2195 positioned over world_surface run tp @s ~ ~3 ~ -45 12
+wait 80
+shot kr_foliage_tendrils_close
+quit

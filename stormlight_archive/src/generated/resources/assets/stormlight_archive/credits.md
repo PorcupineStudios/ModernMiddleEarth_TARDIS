@@ -30,7 +30,6 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:lakebed_stone` | Pixel Perfection CE `diorite.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:gnarlroot_log` | Pixel Perfection CE `jungle_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:gnarlroot_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:gnarlroot_fronds` | Pixel Perfection CE `jungle_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:ribbonfrond` | Pixel Perfection CE `kelp_plant.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:strawberry_plant_stage0` | Pixel Perfection CE `sweet_berry_bush_stage0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:strawberry_plant_stage1` | Pixel Perfection CE `sweet_berry_bush_stage1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -40,17 +39,14 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:greatshell_carapace` | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frondtree_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frondtree_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:frondtree_fronds` | Pixel Perfection CE `acacia_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:rimefrost` | Pixel Perfection CE `frosted_ice_0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:markel_log` | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:markel_log_top` | Pixel Perfection CE `dark_oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:markel_leaves` | Pixel Perfection CE `oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:snarlbrush` | Pixel Perfection CE `dead_bush.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:horneater_slate` | Minetest Game `default_stone.png` | Cisoun's texture pack (CC BY-SA 3.0) |
 | `stormlight_archive:thaylen_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px and recoloured (inverted) |
 | `stormlight_archive:mastwood_log` | Pixel Perfection CE `spruce_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mastwood_log_top` | Pixel Perfection CE `spruce_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:mastwood_needles` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:fingermoss` | Pixel Perfection CE `bubble_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frillbloom` | Pixel Perfection CE `fern.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dripgrass` | Pixel Perfection CE `seagrass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -66,24 +62,19 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:hexi_flatgrass` | Pixel Perfection CE `grass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hunchwood_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hunchwood_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:thistle_leaves` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stumpweight_log` | Pixel Perfection CE `jungle_log1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:stumpweight_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:stumpweight_leaves` | Pixel Perfection CE `jungle_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:scalespray_log` | Pixel Perfection CE `crimson_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:scalespray_log_top` | Pixel Perfection CE `crimson_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:scalespray_fronds` | Pixel Perfection CE `birch_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:scalespray_fruit` | Pixel Perfection CE `sweet_berries.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dendrolith_log` | Pixel Perfection CE `stripped_warped_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dendrolith_log_top` | Pixel Perfection CE `stripped_warped_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:dendrolith_fronds` | Pixel Perfection CE `dark_oak_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:knobweed` | Pixel Perfection CE `lily_of_the_valley.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:blackbane` | Pixel Perfection CE `fern1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:firemoss` | Pixel Perfection CE `nether_sprouts.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:ridgebark` | Minetest Game `default_dry_shrub.png` | Extex101 (CC BY-SA 3.0); Derived from the original texture by celeron55 |
 | `stormlight_archive:breachtree_log` | Pixel Perfection CE `oak_log1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:breachtree_log_top` | Pixel Perfection CE `oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:breachtree_leaves` | Pixel Perfection CE `oak_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:longroot` | Pixel Perfection CE `beetroots_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:fourleaf` | Pixel Perfection CE `potatoes_stage2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:winterwort` | Pixel Perfection CE `oxeye_daisy.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -92,9 +83,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:spirebud_tip` | Pixel Perfection CE `horn_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dropdead_log` | Pixel Perfection CE `warped_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dropdead_log_top` | Pixel Perfection CE `warped_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:dropdead_leaves` | Pixel Perfection CE `acacia_leaves2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:vivim` | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:vivim_leaves` | Pixel Perfection CE `birch_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:truthberry_bush` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sea_frond` | Pixel Perfection CE `tall_seagrass_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:glassfern` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -111,10 +100,8 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:eyes_of_ishi` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:valaplume_log` | Pixel Perfection CE `birch_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:valaplume_log_top` | Pixel Perfection CE `birch_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:valaplume_leaves` | Pixel Perfection CE `spruce_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lakefruit_log` | Pixel Perfection CE `jungle_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lakefruit_log_top` | Pixel Perfection CE `jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:lakefruit_leaves` | Pixel Perfection CE `oak_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:lakefruit` | Pixel Perfection CE `sweet_berries.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:knobweed_sap` | Pixel Perfection CE `honey_bottle.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:blackbane_leaf` | Pixel Perfection CE `kelp_item.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -131,21 +118,16 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:frostleaf` | Pixel Perfection CE `sweet_berry_bush_stage2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:frostleaf_fallen` | Pixel Perfection CE `sweet_berry_bush_stage0.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:brushgrass` | Minetest Game `default_dry_grass_3.png` | paramat (CC BY-SA 3.0) |
-| `stormlight_archive:stormbent_leaves` | Pixel Perfection CE `acacia_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dead_carapace` | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:goldgrass` | Pixel Perfection CE `grass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hingetree_log` | Pixel Perfection CE `stripped_jungle_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hingetree_log_top` | Pixel Perfection CE `stripped_jungle_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:hingetree_fronds` | Pixel Perfection CE `jungle_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_log` | Pixel Perfection CE `birch_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sinkwood_log_top` | Pixel Perfection CE `birch_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:sinkwood_leaves` | Pixel Perfection CE `dark_oak_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:bellbloom` | Pixel Perfection CE `lily_of_the_valley.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:veden_marble` | ambientCG `Marble006` (https://ambientcg.com/view?id=Marble006) | ambientCG (CC0), downscaled to 16 px and recoloured (inverted) |
 | `stormlight_archive:jella_log` | Pixel Perfection CE `oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_log_top` | Pixel Perfection CE `oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:jella_leaves_gold` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:jella_leaves_rose` | Pixel Perfection CE `birch_leaves.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:emberbloom` | Pixel Perfection CE `fire_coral.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:crustspine` (bare and leafed) | Pixel Perfection CE `dead_bush.png`, green tips added | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:cremling` (entity) | Pixel Perfection CE `entity/endermite.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
@@ -160,12 +142,24 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:santhid` (entity) | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mink` (entity) | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
-| `stormlight_archive:jella_leaves_gold` (folded) | the block's own texture above, thinned and darkened | as above |
-| `stormlight_archive:jella_leaves_rose` (folded) | the block's own texture above, thinned and darkened | as above |
-| `stormlight_archive:hingetree_fronds` (folded) | the block's own texture above, thinned and darkened | as above |
-| `stormlight_archive:stumpweight_leaves` (folded) | the block's own texture above, thinned and darkened | as above |
-| `stormlight_archive:scalespray_fronds` (folded) | the block's own texture above, thinned and darkened | as above |
-| `stormlight_archive:markel_leaves` (folded) | the block's own texture above, thinned and darkened | as above |
+| `stormlight_archive:breachtree_leaves` (pad) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:dendrolith_fronds` (frond) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:dropdead_leaves` (tendril) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:frondtree_fronds` (frond) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:gnarlroot_fronds` (frond) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:hingetree_fronds` (frond, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:jella_leaves_gold` (tendril, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:jella_leaves_rose` (tendril, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:lakefruit_leaves` (pad) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:markel_leaves` (pad, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:mastwood_needles` (tendril) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:scalespray_fronds` (frond, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:sinkwood_leaves` (pad) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:stormbent_leaves` (frond) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:stumpweight_leaves` (banner, and folded) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:thistle_leaves` (tendril) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:valaplume_leaves` (tendril) | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:vivim_leaves` (tendril) | drawn by tools/export_mod_data.py | this project |
 
 Sources: https://github.com/minetest/minetest_game (textures CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), https://github.com/Athemis/PixelPerfectionCE (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Changes: recoloured onto a colour ramp (or hue, saturation and brightness adjusted), and the first frame only of animated textures.
 

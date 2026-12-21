@@ -147,8 +147,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> GNARLROOT_LOG =
             BLOCKS.registerBlock("gnarlroot_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> GNARLROOT_FRONDS =
-            BLOCKS.registerBlock("gnarlroot_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> GNARLROOT_FRONDS =
+            BLOCKS.registerBlock("gnarlroot_fronds", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_LEAVES).mapColor(MapColor.WARPED_STEM));
     /** Ribbons swaying in the Purelake's clear water. */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingWaterPlantBlock> RIBBONFROND = BLOCKS.registerBlock("ribbonfrond",
@@ -173,8 +173,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> FRONDTREE_LOG =
             BLOCKS.registerBlock("frondtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FRONDTREE_FRONDS =
-            BLOCKS.registerBlock("frondtree_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> FRONDTREE_FRONDS =
+            BLOCKS.registerBlock("frondtree_fronds", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     public static final DeferredBlock<RockPlantBlock> TIDECUP = BLOCKS.registerBlock("tidecup", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion()
@@ -191,7 +191,7 @@ public final class SAContent {
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.STONE).strength(3.0f)
                             .sound(SoundType.STONE));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> MARKEL_LEAVES =
-            BLOCKS.registerBlock("markel_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("markel_leaves", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.PAD, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.WettingPlantBlock> SNARLBRUSH = BLOCKS.registerBlock("snarlbrush", com.porcupinestudios.stormlight.block.WettingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion()
@@ -200,8 +200,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MASTWOOD_LOG =
             BLOCKS.registerBlock("mastwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LOG).mapColor(MapColor.COLOR_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> MASTWOOD_NEEDLES =
-            BLOCKS.registerBlock("mastwood_needles", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> MASTWOOD_NEEDLES =
+            BLOCKS.registerBlock("mastwood_needles", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.WARPED_NYLIUM));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> FINGERMOSS = BLOCKS.registerBlock("fingermoss", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion()
@@ -214,17 +214,17 @@ public final class SAContent {
             BLOCKS.registerBlock("jella_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> JELLA_LEAVES_GOLD =
-            BLOCKS.registerBlock("jella_leaves_gold", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("jella_leaves_gold", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> JELLA_LEAVES_ROSE =
-            BLOCKS.registerBlock("jella_leaves_rose", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("jella_leaves_rose", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_RED));
     /** Jah Keved: valaplumes (a tree with thin red leaves) and Eyes of Ishi (a spiky bush with big yellow flowers). */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> VALAPLUME_LOG =
             BLOCKS.registerBlock("valaplume_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> VALAPLUME_LEAVES =
-            BLOCKS.registerBlock("valaplume_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> VALAPLUME_LEAVES =
+            BLOCKS.registerBlock("valaplume_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.COLOR_RED));
     public static final DeferredBlock<RockPlantBlock> EYES_OF_ISHI = BLOCKS.registerBlock("eyes_of_ishi", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion()
@@ -244,15 +244,15 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SINKWOOD_LOG =
             BLOCKS.registerBlock("sinkwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.COLOR_LIGHT_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> SINKWOOD_LEAVES =
-            BLOCKS.registerBlock("sinkwood_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> SINKWOOD_LEAVES =
+            BLOCKS.registerBlock("sinkwood_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.PAD, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.COLOR_GREEN));
     /** Babatharnam (docs/plans/roshar-regions/babatharnam.md): hinge trees that lie down for storms, and its snails. */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HINGETREE_LOG =
             BLOCKS.registerBlock("hingetree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> HINGETREE_FRONDS =
-            BLOCKS.registerBlock("hingetree_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("hingetree_fronds", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.HingeFootBlock> HINGETREE_FOOT =
             BLOCKS.registerBlock("hingetree_foot", com.porcupinestudios.stormlight.block.HingeFootBlock::new,
@@ -270,8 +270,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> STORMBENT_LOG =
             BLOCKS.registerBlock("stormbent_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> STORMBENT_LEAVES =
-            BLOCKS.registerBlock("stormbent_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> STORMBENT_LEAVES =
+            BLOCKS.registerBlock("stormbent_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     /** The Storm Barrens (docs/plans/roshar-regions/stormbarrens.md): stonebiters, crimson rockbuds that eat stone. */
     public static final DeferredBlock<RockPlantBlock> STONEBITER = BLOCKS.registerBlock("stonebiter", RockPlantBlock::new,
@@ -285,8 +285,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> HUNCHWOOD_LOG =
             BLOCKS.registerBlock("hunchwood_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> THISTLE_LEAVES =
-            BLOCKS.registerBlock("thistle_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> THISTLE_LEAVES =
+            BLOCKS.registerBlock("thistle_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.TERRACOTTA_PURPLE));
     /** Marat (docs/plans/roshar-regions/hexi.md): brushgrass, the steppe's tall brown grass. */
     public static final DeferredBlock<RockPlantBlock> BRUSHGRASS = BLOCKS.registerBlock("brushgrass", RockPlantBlock::new,
@@ -317,20 +317,20 @@ public final class SAContent {
             BLOCKS.registerBlock("stumpweight_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> STUMPWEIGHT_LEAVES =
-            BLOCKS.registerBlock("stumpweight_leaves", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("stumpweight_leaves", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.BANNER, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES).mapColor(MapColor.PLANT));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.ScalesprayLogBlock> SCALESPRAY_LOG =
             BLOCKS.registerBlock("scalespray_log", com.porcupinestudios.stormlight.block.ScalesprayLogBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LOG).mapColor(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock> SCALESPRAY_FRONDS =
-            BLOCKS.registerBlock("scalespray_fronds", com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock::new,
+            BLOCKS.registerBlock("scalespray_fronds", p -> new com.porcupinestudios.stormlight.block.StormFoldingLeavesBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_CYAN));
     /** Horneater Peaks: lakefruit trees in the warm ring round the emerald pools (canon fruit trees; the kind is ours). */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LAKEFRUIT_LOG =
             BLOCKS.registerBlock("lakefruit_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> LAKEFRUIT_LEAVES =
-            BLOCKS.registerBlock("lakefruit_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> LAKEFRUIT_LEAVES =
+            BLOCKS.registerBlock("lakefruit_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.PAD, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.PLANT));
     public static final DeferredBlock<HangingVineBlock> LAKEFRUIT = BLOCKS.registerBlock("lakefruit", HangingVineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
@@ -341,8 +341,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DENDROLITH_LOG =
             BLOCKS.registerBlock("dendrolith_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2.0f).mapColor(MapColor.STONE));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DENDROLITH_FRONDS =
-            BLOCKS.registerBlock("dendrolith_fronds", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> DENDROLITH_FRONDS =
+            BLOCKS.registerBlock("dendrolith_fronds", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.FROND, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES).mapColor(MapColor.GRASS));
     /** The northern highlands: knobweed in the lee of rocks, blackbane, firemoss and ridgebark (canon plants). */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.RetractingPlantBlock> KNOBWEED = BLOCKS.registerBlock("knobweed", com.porcupinestudios.stormlight.block.RetractingPlantBlock::new,
@@ -361,8 +361,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BREACHTREE_LOG =
             BLOCKS.registerBlock("breachtree_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LOG).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> BREACHTREE_LEAVES =
-            BLOCKS.registerBlock("breachtree_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> BREACHTREE_LEAVES =
+            BLOCKS.registerBlock("breachtree_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.PAD, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.WOOL));
     public static final DeferredBlock<UnderwaterPlantBlock> LONGROOT = BLOCKS.registerBlock("longroot", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
@@ -384,8 +384,8 @@ public final class SAContent {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DROPDEAD_LOG =
             BLOCKS.registerBlock("dropdead_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.TERRACOTTA_BROWN));
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> DROPDEAD_LEAVES =
-            BLOCKS.registerBlock("dropdead_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> DROPDEAD_LEAVES =
+            BLOCKS.registerBlock("dropdead_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     public static final DeferredBlock<RockPlantBlock> TRUTHBERRY_BUSH = BLOCKS.registerBlock("truthberry_bush", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion()
@@ -451,8 +451,8 @@ public final class SAContent {
             BLOCKS.registerBlock("vivim", com.porcupinestudios.stormlight.block.VivimBlock::new,
                     BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(1.5f).noOcclusion()
                             .sound(SoundType.WOOD).ignitedByLava());
-    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> VIVIM_LEAVES =
-            BLOCKS.registerBlock("vivim_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FoliageBlock> VIVIM_LEAVES =
+            BLOCKS.registerBlock("vivim_leaves", p -> new com.porcupinestudios.stormlight.block.FoliageBlock(com.porcupinestudios.stormlight.block.FoliageBlock.Form.TENDRIL, p),
                     BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     /** Haspers out of the shell cluster (canon OB 13: steamed in the shell and eaten). */
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> HASPER = ITEMS.register("hasper",
