@@ -252,8 +252,9 @@ public final class MapScreen extends Screen {
             ShadesmarMap sm = ShadesmarMap.get();
             return new int[] {Mth.floor(sm.blockX(mapX)), Mth.floor(sm.blockZ(mapZ))};
         }
-        RosharMap map = RosharMap.get();
-        return new int[] {Mth.floor(map.blockX(mapX)), Mth.floor(map.blockZ(mapZ))};
+        // Roshar's map is latitude and longitude; the world is the cube-sphere (world/RosharGlobe)
+        double[] b = RosharMap.get().blockAt(mapX, mapZ);
+        return new int[] {Mth.floor(b[0]), Mth.floor(b[1])};
     }
 
     // ------------------------------------------------------------------ drawing
@@ -342,8 +343,10 @@ public final class MapScreen extends Screen {
         }
         mc.getTextureManager().getTexture(PLAINS_TEX).setFilter(false, false);
         RosharMap map = RosharMap.get();
-        float mx0 = (float) map.mapX(plains.originX());
-        float mz0 = (float) map.mapZ(plains.originZ());
+        // the plains are a square in the world; near their middle the map's pixels are near square too
+        double[] corner = map.mapAt(plains.originX(), plains.originZ());
+        float mx0 = (float) corner[0];
+        float mz0 = (float) corner[1];
         float span = (float) plains.size() * plains.cell() / map.blocksPerPixel();
         float sx = screenX(mx0, vx);
         float sy = screenY(mz0, vz);

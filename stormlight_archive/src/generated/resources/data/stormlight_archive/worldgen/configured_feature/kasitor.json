@@ -2,7 +2,7 @@
   "type": "stormlight_archive:kasitor",
   "config": {
     "x": -54989,
-    "z": -11648,
+    "z": -11627,
     "radius": 120,
     "brick": {
       "Name": "minecraft:bricks"

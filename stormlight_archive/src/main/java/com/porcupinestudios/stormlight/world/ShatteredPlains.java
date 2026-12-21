@@ -96,8 +96,9 @@ public final class ShatteredPlains {
         this.seed = seed;
         JsonObject j = map.json().getAsJsonObject("shattered_plains");
         JsonArray centre = j.getAsJsonArray("center");
-        this.cx = map.blockX(centre.get(0).getAsDouble());
-        this.cz = map.blockZ(centre.get(1).getAsDouble());
+        double[] c = map.blockAt(centre.get(0).getAsDouble(), centre.get(1).getAsDouble());
+        this.cx = c[0];
+        this.cz = c[1];
         this.radius = j.get("radius_blocks").getAsDouble();
         this.core = j.get("core_radius").getAsDouble() * radius;
         JsonArray fade = j.getAsJsonArray("rim_fade");

@@ -12,7 +12,10 @@ Weathers.register(new WeatherWorld(MY_DIMENSION, MyMod.id("my_world"), "mymod_we
         MyWeather::map, MyConfig.WEATHER_SIMULATED::get));
 ```
 - `map`: a `WeatherMap` (size in pixels, blocks per pixel, origin, ground height and biome at a block, sea level,
-  volcanoes, `circumference()` if the world loops). Middle-earth: `lotr/.../weather/MiddleEarthWeather`; Roshar:
+  volcanoes, `circumference()` if the world loops; `toModel`/`toWorldVector` when the world isn't laid out as the
+  map is: Roshar's world is a cube-sphere and its map latitude and longitude, so the lookups by level and position in
+  `Weathers` take a world column to the model's place, turn the wind back into the world, and move the storms and
+  cloud map sent for the sky back round the player). Middle-earth: `lotr/.../weather/MiddleEarthWeather`; Roshar:
   `stormlight_archive/.../weather/RosharWeather`.
 - Settings: `data/<ns>/weather/<path>.json`, named by the id (`lotr_port:settings`, `stormlight_archive:roshar`).
   Every number has Middle-earth's default (`WeatherSettings`); a world sets what differs (scale, wind bands by z,

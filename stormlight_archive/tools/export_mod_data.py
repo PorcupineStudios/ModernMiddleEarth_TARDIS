@@ -247,11 +247,65 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
                                   "marat_steppe", "iri_plains", "shattered_plains", "shattered_plains_rockbud_fields",
                                   "shattered_plains_crem_crust", "shattered_plains_shalebark")}
 
+# Roshar's world is a cube-sphere (world/RosharGlobe; written to roshar_map.json as "cube"): a map pixel's world block
+# is where its point on the planet lies on the cube's faces, laid out as a cross with Kholinar at 0, 0. Keep this in
+# step with RosharGlobe.block (CubeSphereTest.theExportPlacesAsTheGameDoes holds a few of these values).
+CUBE_FACE0_LON_DEG = 67.0
+ROSHAR_MAP_W, ROSHAR_MAP_H, ROSHAR_BPP = 4096, 2337, 64
+KHOLINAR_PX = (2519.2, 1447.0)
+
+
+def _cube_axes():
+    phi = math.radians(CUBE_FACE0_LON_DEG)
+    n, e, s = [], [], []
+    for k in range(4):
+        lam = phi + k * math.pi / 2
+        n.append((math.cos(lam), 0.0, math.sin(lam)))
+        e.append((-math.sin(lam), 0.0, math.cos(lam)))
+        s.append((0.0, -1.0, 0.0))
+    n.append((0.0, 1.0, 0.0)); e.append(e[0]); s.append(n[0])
+    n.append((0.0, -1.0, 0.0)); e.append(e[0]); s.append(tuple(-v for v in n[0]))
+    return n, e, s
+
+
+def _px_point(px, pz):
+    lon = (px / ROSHAR_MAP_W - 0.5) * 2 * math.pi
+    lat = (0.5 - pz / ROSHAR_MAP_H) * math.pi
+    return (math.cos(lat) * math.cos(lon), math.sin(lat), math.cos(lat) * math.sin(lon))
+
+
+def cube_block(px, pz, as_int=round):
+    """World (x, z) of a Roshar map pixel on the cube-sphere (the first copy east of the seam)."""
+    n, e, s = _cube_axes()
+    dot = lambda a, b: a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    circ = ROSHAR_MAP_W * ROSHAR_BPP
+    radius = circ / (2 * math.pi)
+    face = circ / 4
+    k = _px_point(*KHOLINAR_PX)
+    x0 = -math.atan2(dot(k, e[0]), dot(k, n[0])) * radius
+    z0 = -math.atan2(dot(k, s[0]), dot(k, n[0])) * radius
+    cx = [x0, x0 + face, x0 + 2 * face, x0 - face, x0, x0]
+    cz = [z0, z0, z0, z0, z0 - face, z0 + face]
+    p = _px_point(px, pz)
+    f = max(range(6), key=lambda i: dot(p, n[i]))
+    d = dot(p, n[f])
+    x = cx[f] + math.atan2(dot(p, e[f]), d) * radius
+    z = cz[f] + math.atan2(dot(p, s[f]), d) * radius
+    seam = -KHOLINAR_PX[0] / ROSHAR_MAP_W * circ
+    x = seam + (x - seam) % circ
+    return as_int(x), as_int(z)
+
+
+def cube_block_of_old(x, z, as_int=round):
+    """A place given in the old flat map's blocks (map pixel from Kholinar's times 64) on the cube-sphere."""
+    return cube_block(x / ROSHAR_BPP + KHOLINAR_PX[0], z / ROSHAR_BPP + KHOLINAR_PX[1], as_int)
+
+
 # Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
-YEDDAW = (round((1747.4 - 2519.2) * 64), round((1690.5 - 1447.0) * 64))
+YEDDAW = cube_block(1747.4, 1690.5)
 # Sesemalex Dar's middle, from its map label (1734.3, 1742.7 px), on the Azir-Emul border
 # Vedenar's middle, from its map label (2286.8, 1696.8 px), on Jah Keved's south coast
-VEDENAR = (round((2286.8 - 2519.2) * 64), round((1696.8 - 1447.0) * 64))
+VEDENAR = cube_block(2286.8, 1696.8)
 # Akinah: the map has no small northern Aimian isle, so it sits near the northern shore of the main island
 # Kholinar sits at world 0, 0 (the map's origin); its windblades' bands also line its scooped districts
 KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 20, "gate": 8, "fins": 9, "fin_height": 36,
@@ -259,11 +313,11 @@ KHOLINAR = {"x": 0, "z": 0, "radius": 200, "wall_thickness": 3, "wall_height": 2
 # Thaylen City: on the coast north of its map label (2314.0, 1882.9 px; the map puts the label inland), on the east
 # shore of the bay round (2318, 1844 px): the docks reach into the bay at the north-west, the Royal Ward's north edge
 # looks over the sea, and the city backs onto the rising ground south and east
-THAYLEN_CITY = (round((2324 - 2519.2) * 64), round((1850.7 - 1447.0) * 64))
+THAYLEN_CITY = cube_block(2324, 1850.7)
 # Azimir's middle, from its map label (1786.4, 1685.0 px), in the Azir scrubland
-AZIMIR = (round((1786.4 - 2519.2) * 64), round((1685.0 - 1447.0) * 64))
+AZIMIR = cube_block(1786.4, 1685.0)
 # Kasitor: on the shore of the bay north-west of its map label (1674.3, 1269.8 px; the label sits inland)
-KASITOR = (round((1660 - 2519.2) * 64), round((1265 - 1447) * 64))
+KASITOR = cube_block(1660, 1265)
 # The ten Monasteries of Truth (Shinovar), one per Herald. Canon places (Coppermind, via search; canon-checked
 # 2026-12-16): the Windrunners' in the north on the mountains' leeward slopes south of Ayabiza; the Bondsmiths' a natural
 # rock formation in the northern highlands, half a day east of Ayabiza; the Lightweavers' in the west (by the western
@@ -279,17 +333,17 @@ SHIN_MONASTERIES = [
     ("willshaper", "watch", 1460, 1600, "purple"), ("elsecaller", "city", 1529, 1620, "cyan"),
 ]
 # Urithiru, at the map's label (1969.5, 1678.2 px)
-URITHIRU = (int((1969.5 - 2519.2) * 64), int((1678.2 - 1447) * 64))
+URITHIRU = cube_block(1969.5, 1678.2, int)
 # The Skybreakers' stronghold on the Purelake's northern edge, in Marabethia (pixel 1944, 1492, its gate near the water)
-SKYBREAKER_COMPOUND = (int((1944 - 2519.2) * 64), int((1492 - 1447) * 64))
+SKYBREAKER_COMPOUND = cube_block(1944, 1492, int)
 # where the remains of the Purelake's legendary obsidian fortress lie scattered (our guess: near the lake's middle)
-PURELAKE_FORTRESS = (int((1929.3 - 2519.2) * 64), int((1526.1 - 1447) * 64))
+PURELAKE_FORTRESS = cube_block(1929.3, 1526.1, int)
 # Rossen Dar, Marat's port on the Southern Depths near the Tukari border (no map label: our place, on Marat's south
 # coast towards its western end, pixel 1866, 1843)
-ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
-KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
-AKINAH = (-75885, -96)
-SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
+ROSSEN_DAR = cube_block(1866, 1843, int)
+KHARBRANTH = cube_block(2224.3, 1796.8)   # its map label; the city faces the nearest shore
+AKINAH = cube_block_of_old(-75885, -96)
+SESEMALEX = cube_block(1734.3, 1742.7)
 # cremlings (canon: small crustacean scavengers, everywhere crem falls, thickest by fresh water): ambient, so they
 # fill their own small cap and never crowd out chulls. Not in Shinovar (no crem there), the ice or the open sea.
 CREMLING_WEIGHTS = {"purelake": 14, "purelake_shores": 14, "shattered_plains_chasm": 16, "shattered_plains_crem_crust": 12,
@@ -368,8 +422,8 @@ write(os.path.join(mapdir, "roshar_map.json"), {
                   {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
                   {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
     "rivers": RIVERS,
-    "poles": {"_comment": "Over a pole, as on a globe (world/WorldWrap): past this many map pixels inside the map's north or south edge you come out on the far side of the pole, half a world round.",
-              "flip_margin_pixels": 0.5},
+    "cube": {"_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (Kholinar's face); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
+             "face0_lon_deg": CUBE_FACE0_LON_DEG},
     "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
                   "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend,
                   "beyond": {"_comment": "Shadesmar doesn't wrap: band_pixels past its edges the edge's land carries on (beads become shore_biome), then biome goes on forever.",
@@ -710,7 +764,7 @@ F.update({
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
             {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
             {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
-        rare_surface(6)[:-1] + [{"type": f"{NS}:near_point", "x": 3060, "z": 18240, "radius": 3200, "fade": 4000}, {"type": "minecraft:biome"}]),
+        rare_surface(6)[:-1] + [{"type": f"{NS}:near_point", "x": cube_block_of_old(3060, 18240)[0], "z": cube_block_of_old(3060, 18240)[1], "radius": 3200, "fade": 4000}, {"type": "minecraft:biome"}]),
     "frost_snow": feature("frost_snow", patch(simple(state("minecraft:snow", {"layers": "1"})), 24, 5, state("minecraft:snow", {"layers": "1"})), rare_surface(2)),
 })
 # ------------------------------------------------------------------ Alethkar (docs/plans/roshar-regions/alethkar.md)
@@ -1311,7 +1365,7 @@ F.update({
     # Bondsmiths' a rock formation; Willshapers' a watchtower). In the local step, before the trees, so none grow on roofs. Stone is the holy place's own;
     # the way to the door and the towns are earth and timber (the Shin will not walk on stone). Tuff is our guess.
     "shin_monasteries": feature("shin_monasteries", {"type": f"{NS}:shin_monastery", "config": {
-        "sites": [{"order": o, "kind": k, "x": int((px - 2519.2) * 64), "z": int((pz - 1447) * 64),
+        "sites": [{"order": o, "kind": k, "x": cube_block(px, pz, int)[0], "z": cube_block(px, pz, int)[1],
                    "mural": [state(f"minecraft:{g}_concrete"), state(f"minecraft:{g}_concrete"), state("minecraft:calcite")]}
                   for o, k, px, pz, g in SHIN_MONASTERIES],
         "wall": state("minecraft:tuff_bricks"), "floor": state("minecraft:polished_tuff"), "trim": state("minecraft:chiseled_tuff_bricks"),

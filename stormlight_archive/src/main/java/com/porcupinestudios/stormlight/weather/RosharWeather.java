@@ -106,7 +106,12 @@ public final class RosharWeather {
         return m;
     }
 
-    /** The painted map (heights without the hills' noise; biomes before the Shattered Plains place theirs). */
+    /**
+     * The painted map (heights without the hills' noise; biomes before the Shattered Plains place theirs), flat in
+     * latitude and longitude as it is painted: the model's blocks are map pixels from Kholinar's times blocks per
+     * pixel. World columns on the cube-sphere come to it through {@link RosharMap#modelAt}, so on the equatorial faces
+     * model x is world x (highstorm walls cross the world where the model has them) and only z differs.
+     */
     private record Adapter(RosharMap r, List<ResourceLocation> biomes) implements WeatherMap {
         @Override
         public int width() {
@@ -125,22 +130,24 @@ public final class RosharWeather {
 
         @Override
         public int originX() {
-            return (int) Math.floor(r.seamX());
+            return (int) Math.floor(r.seamX()); // map x 0
         }
 
         @Override
         public int originZ() {
-            return (int) Math.floor(r.blockZ(0));
+            return (int) Math.floor(-r.mapOfModel(0, 0)[1] * r.blocksPerPixel());
         }
 
         @Override
         public double heightAt(int x, int z) {
-            return r.groundAt(r.unwrapX(x), z);
+            double[] m = r.mapOfModel(x, z);
+            return r.groundAtMap(m[0], m[1]);
         }
 
         @Override
         public int biomeAt(int x, int z) {
-            return r.mapBiomeIndexAt(x, z);
+            double[] m = r.mapOfModel(x + 0.5, z + 0.5);
+            return r.mapBiomeIndexAtMap(m[0], m[1]);
         }
 
         @Override
@@ -151,6 +158,28 @@ public final class RosharWeather {
         @Override
         public int circumference() {
             return r.circumference();
+        }
+
+        @Override
+        public double[] toModel(double x, double z) {
+            return r.modelAt(x, z);
+        }
+
+        @Override
+        public double[] toWorldVector(double x, double z, double u, double v) {
+            // the model's east and south at this column, as world vectors: a block's step each way, read back
+            double[] o = r.modelAt(x, z);
+            double[] e = r.modelAt(x + 1, z);
+            double[] s = r.modelAt(x, z + 1);
+            double ex = e[0] - o[0], ez = e[1] - o[1], sx = s[0] - o[0], sz = s[1] - o[1];
+            double det = ex * sz - ez * sx;
+            if (Math.abs(det) < 1e-9) {
+                return new double[] {u, v};
+            }
+            // invert the 2x2 map (world step -> model step), then keep the vector's length
+            double wx = (sz * u - sx * v) / det, wz = (-ez * u + ex * v) / det;
+            double len = Math.hypot(wx, wz), want = Math.hypot(u, v);
+            return len < 1e-12 ? new double[] {u, v} : new double[] {wx / len * want, wz / len * want};
         }
     }
 }

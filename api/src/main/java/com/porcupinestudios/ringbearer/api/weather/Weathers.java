@@ -170,9 +170,23 @@ public final class Weathers {
         if (sim == null) {
             return LocalWeather.CLEAR;
         }
-        return withWalls(level, sim, traits(level, x, y, z,
-                LocalWeather.at(sim.snapshot(), x, y, z, sim.t.map.seaLevel(), level.getGameTime())), x, z,
+        double[] m = sim.t.map.toModel(x, z);
+        return withWalls(level, sim, traits(level, x, y, z, inWorld(sim.t.map, x, z,
+                LocalWeather.at(sim.snapshot(), m[0], y, m[1], sim.t.map.seaLevel(), level.getGameTime()))), x, z,
                 level.getGameTime());
+    }
+
+    /** The model's weather at a world column with its wind turned as the world lies there ({@link WeatherMap#toWorldVector}). */
+    static LocalWeather inWorld(WeatherMap map, double x, double z, LocalWeather w) {
+        if (w == LocalWeather.CLEAR || (w.windU() == 0 && w.windV() == 0)) {
+            return w;
+        }
+        double[] v = map.toWorldVector(x, z, w.windU(), w.windV());
+        if (v[0] == w.windU() && v[1] == w.windV()) {
+            return w;
+        }
+        return new LocalWeather(w.rain(), w.thunder(), (float) v[0], (float) v[1], w.cloud(), w.temperature(), w.dust(),
+                w.ash(), w.fog(), w.blizzard());
     }
 
     /** The land's own weather near the ground ({@code biome_weather}): forests' still air, marsh fog, plains' wind. */
@@ -207,7 +221,8 @@ public final class Weathers {
         if (sim == null) {
             return false;
         }
-        return sunHidden(sim.snapshot(), x, z);
+        double[] m = sim.t.map.toModel(x, z);
+        return sunHidden(sim.snapshot(), m[0], m[1]);
     }
 
     /** {@link #sunHidden(Level, double, double)} on a snapshot of the model. */
@@ -221,7 +236,8 @@ public final class Weathers {
         if (sim == null) {
             return false;
         }
-        if (LocalWeather.raining(sim.snapshot(), x, z, level.getGameTime())) {
+        double[] m = sim.t.map.toModel(x, z);
+        if (LocalWeather.raining(sim.snapshot(), m[0], m[1], level.getGameTime())) {
             return true;
         }
         StormWalls.Settings w = sim.t.settings().stormWalls;
@@ -255,7 +271,8 @@ public final class Weathers {
         if (sim == null || sim.t.settings().stormWalls == null) {
             return List.of();
         }
-        List<StormWalls.Passage> all = StormWalls.at(sim.t.settings(), sim.t.map, sim.seed(), x, z, t,
+        double[] m = sim.t.map.toModel(x, z);
+        List<StormWalls.Passage> all = StormWalls.at(sim.t.settings(), sim.t.map, sim.seed(), m[0], m[1], t,
                 FORCED.getOrDefault(level.dimension(), List.of()));
         if (all.isEmpty()) {
             return all;
@@ -294,7 +311,8 @@ public final class Weathers {
                 return java.util.Optional.empty();
             }
             LocalWeather w = at(level, x, y, z);
-            float water = sim.t.sample(sim.t.water, x, z);
+            double[] m = sim.t.map.toModel(x, z);
+            float water = sim.t.sample(sim.t.water, m[0], m[1]);
             double gust = Math.min(1, 0.2 + 0.5 * w.thunder() + 0.05 * Math.min(4, w.rain()));
             return java.util.Optional.of(new com.porcupinestudios.ringbearer.api.provider.Wind(w.windU(), w.windV(),
                     gust, water > 0.5 ? 0.0002 : 0.05));
@@ -734,13 +752,24 @@ public final class Weathers {
             if (snap == null) {
                 continue;
             }
+            // the model's place for the player; what is sent for the sky is moved back round them (cube-sphere worlds)
+            double[] m = sim.t.map.toModel(p.getX(), p.getZ());
             if (sky) {
-                PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, p.getX(), p.getZ())));
-                PacketDistributor.sendToPlayer(p, cloudMap(snap, p.getX(), p.getZ(), s));
+                float ox = (float) (p.getX() - m[0]);
+                float oz = (float) (p.getZ() - m[1]);
+                PacketDistributor.sendToPlayer(p, new WeatherNet.Storms(stormsInSight(snap, m[0], m[1]).stream()
+                        .map(v -> ox == 0 && oz == 0 ? v : new WeatherNet.StormView(v.kind(), v.x() + ox, v.z() + oz,
+                                v.radius(), v.depth(), v.age(), v.life(), v.mx(), v.mz(), v.id()))
+                        .toList()));
+                WeatherNet.CloudMap clouds = cloudMap(snap, m[0], m[1], s);
+                PacketDistributor.sendToPlayer(p, ox == 0 && oz == 0 ? clouds
+                        : new WeatherNet.CloudMap(clouds.n(), clouds.x0() + ox, clouds.z0() + oz, clouds.cell(),
+                                clouds.cells()));
             }
             long when = com.porcupinestudios.ringbearer.api.provider.Providers.timeOf(p).orElse(level.getGameTime());
-            LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), LocalWeather.at(snap, p.getX(), p.getY(),
-                    p.getZ(), sim.t.map.seaLevel(), level.getGameTime(), blizzardBoost(level, p.blockPosition(), s)));
+            LocalWeather w = traits(level, p.getX(), p.getY(), p.getZ(), inWorld(sim.t.map, p.getX(), p.getZ(),
+                    LocalWeather.at(snap, m[0], p.getY(), m[1], sim.t.map.seaLevel(), level.getGameTime(),
+                            blizzardBoost(level, p.blockPosition(), s))));
             List<StormWalls.Passage> walls = s.stormWalls == null ? List.of()
                     : stormWalls(level, p.getX(), p.getZ(), when);
             StormWalls.Passage wall = walls.isEmpty() ? null : walls.get(0);
@@ -892,7 +921,9 @@ public final class Weathers {
     private static void tellForecast(ServerPlayer p, Forecast.Result r) {
         p.sendSystemMessage(net.minecraft.network.chat.Component.literal("The forecast here (" + r.members() + " runs of the weather):")
                 .withStyle(net.minecraft.ChatFormatting.GOLD));
-        for (String line : Forecast.describe(r, p.getX(), p.getZ(), p.serverLevel().getDayTime())) {
+        WeatherSim sim = sim(p.serverLevel());
+        double[] m = sim == null ? new double[] {p.getX(), p.getZ()} : sim.t.map.toModel(p.getX(), p.getZ());
+        for (String line : Forecast.describe(r, m[0], m[1], p.serverLevel().getDayTime())) {
             p.sendSystemMessage(net.minecraft.network.chat.Component.literal(" " + line));
         }
     }

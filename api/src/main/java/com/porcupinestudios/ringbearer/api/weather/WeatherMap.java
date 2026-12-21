@@ -47,4 +47,21 @@ public interface WeatherMap {
     default int circumference() {
         return 0;
     }
+
+    /**
+     * Where a world column is on this map, in the map's own blocks ({x, z}, the model's coordinates). The same place
+     * unless the world isn't laid out as the map is: Roshar's world is a cube-sphere while its map (and so its weather
+     * model) is latitude and longitude. {@link Weathers}' lookups by level and position go through this.
+     */
+    default double[] toModel(double x, double z) {
+        return new double[] {x, z};
+    }
+
+    /**
+     * A horizontal vector of the model at a world column ({u east, v south} on the map, a wind) as it lies in the
+     * world. The same unless {@link #toModel} turns the ground there.
+     */
+    default double[] toWorldVector(double x, double z, double u, double v) {
+        return new double[] {u, v};
+    }
 }

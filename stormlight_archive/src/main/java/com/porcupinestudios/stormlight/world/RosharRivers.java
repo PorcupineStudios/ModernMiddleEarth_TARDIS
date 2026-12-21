@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import java.util.ArrayList;
 import java.util.List;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.util.Mth;
 
 /**
@@ -21,6 +22,11 @@ import net.minecraft.util.Mth;
  * fluid level switches from {@code L1} to {@code L2} in the weir's middle, where every cell corner the game
  * interpolates between is rock, so no water stands against air except in the spillway, where
  * {@link RiverSpillFeature} sets it flowing: a small fall from each weir into the reach below.
+ *
+ * <p>On the cube-sphere ({@link RosharGlobe}) a river is a line on the planet, sampled every {@code SAMPLE} blocks
+ * along it. Each sample has a place on every face whose plane reaches it ({@code fx}, {@code fz}: NaN where not), and a
+ * column looks only at the river's line as laid on the face that owns it, so a river runs on across an edge that
+ * meets nothing in the world, in that face's carried-on ground, as it does on the face beyond.
  */
 public final class RosharRivers {
     private static volatile RosharRivers instance;
@@ -42,22 +48,31 @@ public final class RosharRivers {
     private static final double SAMPLE = 16; // blocks between a river's samples
     private static final int GRID = 64; // blocks per lookup cell
 
+    /** How far (blocks) past a face's square its plane carries a river's line: past view distance from the edge. */
+    private static final double FACE_MARGIN = 1024;
+
     /** One river, sampled along its course. */
     private static final class River {
-        final double[] x;
-        final double[] z;
+        final int[] face; // the face each sample lies on
+        final double[][] fx; // [face][sample] world x of the sample laid on that face's plane, NaN where it isn't
+        final double[][] fz;
         final double[] s;
         final double[] w;
         final int into;
         double[] stepS = new double[0]; // weirs, ascending s (source first)
         int[] reach = new int[0]; // fluid level of each reach: reach k lies between weirs k-1 and k
 
-        River(double[] x, double[] z, double[] s, double[] w, int into) {
-            this.x = x;
-            this.z = z;
+        River(int[] face, double[][] fx, double[][] fz, double[] s, double[] w, int into) {
+            this.face = face;
+            this.fx = fx;
+            this.fz = fz;
             this.s = s;
             this.w = w;
             this.into = into;
+        }
+
+        int size() {
+            return s.length;
         }
 
         double length() {
@@ -99,13 +114,13 @@ public final class RosharRivers {
     // the valley sides, varied along each river and between its banks so no two slopes match
     private final double sideLo, sideHi, shapeLo, shapeHi, slopeLength, wiggle, wiggleScale, benchShare, bump;
     private final double reachRadius;
-    // segments (sample i to i + 1 of a river) in a grid that wraps east-west like the world
+    // segments (sample i to i + 1 of a river, laid on one face) by grid cell; x wraps east-west like the world
+    private final RosharGlobe globe;
     private final int gridW;
-    private final int gridZ0;
-    private final int gridH;
-    private final int[][] cells;
+    private final Long2ObjectOpenHashMap<int[]> cells;
     private final int[] segRiver;
     private final int[] segIndex;
+    private final int[] segFace;
     private final int maxLevel;
 
     private RosharRivers(RosharMap map, JsonObject params, JsonObject data) {
@@ -139,53 +154,64 @@ public final class RosharRivers {
         this.benchShare = sides.get("bench_share").getAsDouble();
         this.bump = sides.get("bump").getAsDouble();
 
-        int bpp = map.blocksPerPixel();
-        double ox = map.mapX(0); // map pixel at world 0
-        double oz = map.mapZ(0);
+        this.globe = map.globe();
+        double radius = globe.radius();
         List<River> list = new ArrayList<>();
         double widest = 0;
         for (JsonElement e : data.getAsJsonArray("rivers")) {
             JsonObject o = e.getAsJsonObject();
             JsonArray pts = o.getAsJsonArray("points");
-            // resample the line every SAMPLE blocks
+            // the line on the planet (unit vectors, width), resampled every SAMPLE blocks along it
             List<double[]> raw = new ArrayList<>();
             for (JsonElement pe : pts) {
                 JsonArray p = pe.getAsJsonArray();
-                raw.add(new double[] {(p.get(0).getAsDouble() - ox) * bpp, (p.get(1).getAsDouble() - oz) * bpp,
-                        p.get(2).getAsDouble() * widthScale});
+                double[] v = CubeSphere.fromLonLat(globe.lonOfMap(p.get(0).getAsDouble()),
+                        globe.latOfMap(p.get(1).getAsDouble()));
+                raw.add(new double[] {v[0], v[1], v[2], p.get(2).getAsDouble() * widthScale});
             }
             List<double[]> out = new ArrayList<>();
-            out.add(new double[] {raw.get(0)[0], raw.get(0)[1], raw.get(0)[2], 0});
+            out.add(new double[] {raw.get(0)[0], raw.get(0)[1], raw.get(0)[2], raw.get(0)[3], 0});
             double carried = 0; // arc length since the last sample
             double total = 0;
             for (int i = 1; i < raw.size(); i++) {
                 double[] a = raw.get(i - 1);
                 double[] b = raw.get(i);
-                double len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                double len = radius * Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])
+                        + (b[2] - a[2]) * (b[2] - a[2]));
                 double t = SAMPLE - carried;
                 while (t < len) {
                     double f = t / len;
-                    out.add(new double[] {Mth.lerp(f, a[0], b[0]), Mth.lerp(f, a[1], b[1]), Mth.lerp(f, a[2], b[2]),
-                            total + t});
+                    double px = Mth.lerp(f, a[0], b[0]), py = Mth.lerp(f, a[1], b[1]), pz = Mth.lerp(f, a[2], b[2]);
+                    double l = Math.sqrt(px * px + py * py + pz * pz);
+                    out.add(new double[] {px / l, py / l, pz / l, Mth.lerp(f, a[3], b[3]), total + t});
                     t += SAMPLE;
                 }
                 carried = len - (t - SAMPLE);
                 total += len;
             }
             double[] last = raw.get(raw.size() - 1);
-            if (total - out.get(out.size() - 1)[3] > 1e-6) {
-                out.add(new double[] {last[0], last[1], last[2], total});
+            if (total - out.get(out.size() - 1)[4] > 1e-6) {
+                out.add(new double[] {last[0], last[1], last[2], last[3], total});
             }
             int n = out.size();
-            double[] x = new double[n], z = new double[n], s = new double[n], w = new double[n];
+            int[] face = new int[n];
+            double[][] fx = new double[CubeSphere.FACES][n];
+            double[][] fz = new double[CubeSphere.FACES][n];
+            double[] s = new double[n], w = new double[n];
             for (int i = 0; i < n; i++) {
-                x[i] = out.get(i)[0];
-                z[i] = out.get(i)[1];
-                w[i] = out.get(i)[2];
-                s[i] = out.get(i)[3];
+                double[] q = out.get(i);
+                double[] p = {q[0], q[1], q[2]};
+                face[i] = globe.cube().face(p);
+                for (int f = 0; f < CubeSphere.FACES; f++) {
+                    double[] b = globe.blockOnFace(f, p);
+                    fx[f][i] = b == null ? Double.NaN : b[0];
+                    fz[f][i] = b == null ? Double.NaN : b[1];
+                }
+                w[i] = q[3];
+                s[i] = q[4];
                 widest = Math.max(widest, w[i]);
             }
-            list.add(new River(x, z, s, w, o.get("into").getAsInt()));
+            list.add(new River(face, fx, fz, s, w, o.get("into").getAsInt()));
         }
         this.rivers = List.copyOf(list);
         this.reachRadius = widest / 2 + Math.max(shore + maxValley + wiggle, levee) + 2;
@@ -197,8 +223,9 @@ public final class RosharRivers {
             int mouth = seaLevel;
             if (river.into >= 0 && river.into < r) {
                 River parent = rivers.get(river.into);
-                int n = river.x.length - 1;
-                Near near = nearestOn(river.into, parent, river.x[n], river.z[n], Double.MAX_VALUE);
+                int n = river.size() - 1;
+                int f = river.face[n];
+                Near near = nearestOn(river.into, parent, f, river.fx[f][n], river.fz[f][n], Double.MAX_VALUE);
                 mouth = level(parent, near.s()).fluid();
             }
             levels(map, river, mouth);
@@ -208,51 +235,46 @@ public final class RosharRivers {
         }
         this.maxLevel = top;
 
-        // the lookup grid
+        // the lookup grid: each segment on every face whose square it lies within FACE_MARGIN of
         this.gridW = (int) Math.ceil(circumference / GRID);
-        double zMin = Double.MAX_VALUE, zMax = -Double.MAX_VALUE;
-        for (River river : rivers) {
-            for (double v : river.z) {
-                zMin = Math.min(zMin, v);
-                zMax = Math.max(zMax, v);
-            }
-        }
-        this.gridZ0 = (int) Math.floor((zMin - reachRadius) / GRID);
-        this.gridH = (int) Math.floor((zMax + reachRadius) / GRID) - gridZ0 + 1;
-        List<List<Integer>> build = new ArrayList<>(gridW * gridH);
-        for (int i = 0; i < gridW * gridH; i++) {
-            build.add(null);
-        }
+        Long2ObjectOpenHashMap<List<Integer>> build = new Long2ObjectOpenHashMap<>();
         List<Integer> sr = new ArrayList<>();
         List<Integer> si = new ArrayList<>();
+        List<Integer> sf = new ArrayList<>();
         for (int r = 0; r < rivers.size(); r++) {
             River river = rivers.get(r);
-            for (int i = 0; i + 1 < river.x.length; i++) {
-                int id = sr.size();
-                sr.add(r);
-                si.add(i);
-                double rad = Math.max(river.w[i], river.w[i + 1]) / 2 + Math.max(shore + maxValley + wiggle, levee) + 2;
-                int cx0 = (int) Math.floor((Math.min(river.x[i], river.x[i + 1]) - rad - seamX) / GRID);
-                int cx1 = (int) Math.floor((Math.max(river.x[i], river.x[i + 1]) + rad - seamX) / GRID);
-                int cz0 = (int) Math.floor((Math.min(river.z[i], river.z[i + 1]) - rad) / GRID) - gridZ0;
-                int cz1 = (int) Math.floor((Math.max(river.z[i], river.z[i + 1]) + rad) / GRID) - gridZ0;
-                for (int cz = cz0; cz <= cz1; cz++) {
-                    for (int cx = cx0; cx <= cx1; cx++) {
-                        int cell = cz * gridW + Math.floorMod(cx, gridW);
-                        List<Integer> l = build.get(cell);
-                        if (l == null) {
-                            build.set(cell, l = new ArrayList<>());
+            for (int f = 0; f < CubeSphere.FACES; f++) {
+                double[] fx = river.fx[f], fz = river.fz[f];
+                for (int i = 0; i + 1 < river.size(); i++) {
+                    if (Double.isNaN(fx[i]) || Double.isNaN(fx[i + 1])
+                            || Math.min(globe.outside(f, fx[i], fz[i]), globe.outside(f, fx[i + 1], fz[i + 1]))
+                            > FACE_MARGIN) {
+                        continue;
+                    }
+                    int id = sr.size();
+                    sr.add(r);
+                    si.add(i);
+                    sf.add(f);
+                    double rad = Math.max(river.w[i], river.w[i + 1]) / 2 + Math.max(shore + maxValley + wiggle, levee)
+                            + 2;
+                    int cx0 = (int) Math.floor((Math.min(fx[i], fx[i + 1]) - rad - seamX) / GRID);
+                    int cx1 = (int) Math.floor((Math.max(fx[i], fx[i + 1]) + rad - seamX) / GRID);
+                    int cz0 = (int) Math.floor((Math.min(fz[i], fz[i + 1]) - rad) / GRID);
+                    int cz1 = (int) Math.floor((Math.max(fz[i], fz[i + 1]) + rad) / GRID);
+                    for (int cz = cz0; cz <= cz1; cz++) {
+                        for (int cx = cx0; cx <= cx1; cx++) {
+                            build.computeIfAbsent(cellKey(cx, cz), k -> new ArrayList<>()).add(id);
                         }
-                        l.add(id);
                     }
                 }
             }
         }
-        this.cells = new int[gridW * gridH][];
-        for (int i = 0; i < cells.length; i++) {
-            List<Integer> l = build.get(i);
-            cells[i] = l == null ? null : l.stream().mapToInt(Integer::intValue).toArray();
+        this.cells = new Long2ObjectOpenHashMap<>(build.size());
+        for (var en : build.long2ObjectEntrySet()) {
+            // by river, so each river's segments in a cell come together (near() takes one point per river)
+            cells.put(en.getLongKey(), en.getValue().stream().mapToInt(Integer::intValue).sorted().toArray());
         }
+        this.segFace = sf.stream().mapToInt(Integer::intValue).toArray();
         this.segRiver = sr.stream().mapToInt(Integer::intValue).toArray();
         this.segIndex = si.stream().mapToInt(Integer::intValue).toArray();
     }
@@ -279,7 +301,7 @@ public final class RosharRivers {
      * or less where land further upstream is lower.
      */
     private void levels(RosharMap map, River river, int mouth) {
-        int n = river.x.length;
+        int n = river.size();
         List<Double> steps = new ArrayList<>();
         List<Integer> reach = new ArrayList<>();
         double[] land = new double[n];
@@ -316,17 +338,25 @@ public final class RosharRivers {
         }
     }
 
-    /** The lowest land at a sample: on the line and just past each shore. */
+    /** The lowest land at a sample: on the line and just past each shore (on the sample's own face). */
     private double landBeside(RosharMap map, River river, int i) {
-        int n = river.x.length;
+        int n = river.size();
+        int f = river.face[i];
+        double[] x = river.fx[f], z = river.fz[f];
         int a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
-        double dx = river.x[b] - river.x[a], dz = river.z[b] - river.z[a];
+        if (Double.isNaN(x[a])) {
+            a = i;
+        }
+        if (Double.isNaN(x[b])) {
+            b = i;
+        }
+        double dx = x[b] - x[a], dz = z[b] - z[a];
         double len = Math.max(1e-9, Math.hypot(dx, dz));
         double off = river.w[i] / 2 + shore + 2;
         double nx = -dz / len * off, nz = dx / len * off;
-        double land = map.baseSurfaceAt(river.x[i], river.z[i]);
-        land = Math.min(land, map.baseSurfaceAt(river.x[i] + nx, river.z[i] + nz));
-        return Math.min(land, map.baseSurfaceAt(river.x[i] - nx, river.z[i] - nz));
+        double land = map.baseSurfaceAt(x[i], z[i]);
+        land = Math.min(land, map.baseSurfaceAt(x[i] + nx, z[i] + nz));
+        return Math.min(land, map.baseSurfaceAt(x[i] - nx, z[i] - nz));
     }
 
     /** The water at arc length {@code s} of a river. */
@@ -357,12 +387,18 @@ public final class RosharRivers {
         return level(rivers.get(r), s);
     }
 
-    /** The nearest point of one river's line to (x, z), x compared across the seam; null past {@code within}. */
-    private Near nearestOn(int r, River river, double x, double z, double within) {
+    /**
+     * The nearest point of one river's line, laid on face {@code f}, to (x, z), x compared across the seam; null past
+     * {@code within}.
+     */
+    private Near nearestOn(int r, River river, int f, double x, double z, double within) {
         double best = within * within;
         Near near = null;
-        for (int i = 0; i + 1 < river.x.length; i++) {
-            Near q = segment(r, river, i, x, z, best);
+        for (int i = 0; i + 1 < river.size(); i++) {
+            if (Double.isNaN(river.fx[f][i]) || Double.isNaN(river.fx[f][i + 1])) {
+                continue;
+            }
+            Near q = segment(r, river, i, f, x, z, best);
             if (q != null) {
                 best = q.distance() * q.distance();
                 near = q;
@@ -371,8 +407,8 @@ public final class RosharRivers {
         return near;
     }
 
-    private Near segment(int r, River river, int i, double x, double z, double bestSq) {
-        double ax = river.x[i], az = river.z[i], bx = river.x[i + 1], bz = river.z[i + 1];
+    private Near segment(int r, River river, int i, int f, double x, double z, double bestSq) {
+        double ax = river.fx[f][i], az = river.fz[f][i], bx = river.fx[f][i + 1], bz = river.fz[f][i + 1];
         double shift = circumference * Math.round(((ax + bx) / 2 - x) / circumference);
         ax -= shift;
         bx -= shift;
@@ -397,11 +433,15 @@ public final class RosharRivers {
         if (ids == null) {
             return List.of();
         }
+        int face = globe.owner(blockX, blockZ);
         List<Near> out = new ArrayList<>(2);
         int current = -1;
         Near best = null;
         double bestSq = reachRadius * reachRadius;
         for (int id : ids) {
+            if (segFace[id] != face) {
+                continue;
+            }
             int r = segRiver[id];
             if (r != current) {
                 if (best != null) {
@@ -411,7 +451,7 @@ public final class RosharRivers {
                 best = null;
                 bestSq = reachRadius * reachRadius;
             }
-            Near q = segment(r, rivers.get(r), segIndex[id], blockX, blockZ, bestSq);
+            Near q = segment(r, rivers.get(r), segIndex[id], face, blockX, blockZ, bestSq);
             if (q != null) {
                 best = q;
                 bestSq = q.distance() * q.distance();
@@ -427,12 +467,11 @@ public final class RosharRivers {
     }
 
     private int[] cellAt(double blockX, double blockZ) {
-        int cz = (int) Math.floor(blockZ / GRID) - gridZ0;
-        if (cz < 0 || cz >= gridH) {
-            return null;
-        }
-        int cx = Math.floorMod((int) Math.floor((blockX - seamX) / GRID), gridW);
-        return cells[cz * gridW + cx];
+        return cells.get(cellKey((int) Math.floor((blockX - seamX) / GRID), (int) Math.floor(blockZ / GRID)));
+    }
+
+    private long cellKey(int cx, int cz) {
+        return ((long) cz << 32) | (Math.floorMod(cx, gridW) & 0xFFFFFFFFL);
     }
 
     /** The water depth of a channel this wide. */
@@ -629,7 +668,7 @@ public final class RosharRivers {
         return rivers.get(r).length();
     }
 
-    /** The world position and width at arc length {@code s} of river {@code r}. */
+    /** The world position (on the face it lies on) and width at arc length {@code s} of river {@code r}. */
     public double[] at(int r, double s) {
         River river = rivers.get(r);
         int i = 0;
@@ -637,8 +676,11 @@ public final class RosharRivers {
             i++;
         }
         double t = Mth.clamp((s - river.s[i]) / Math.max(1e-9, river.s[i + 1] - river.s[i]), 0, 1);
-        return new double[] {Mth.lerp(t, river.x[i], river.x[i + 1]), Mth.lerp(t, river.z[i], river.z[i + 1]),
-                Mth.lerp(t, river.w[i], river.w[i + 1])};
+        int f = river.face[t < 0.5 ? i : i + 1];
+        double[] x = river.fx[f], z = river.fz[f];
+        double x0 = Double.isNaN(x[i]) ? x[i + 1] : x[i], x1 = Double.isNaN(x[i + 1]) ? x[i] : x[i + 1];
+        double z0 = Double.isNaN(z[i]) ? z[i + 1] : z[i], z1 = Double.isNaN(z[i + 1]) ? z[i] : z[i + 1];
+        return new double[] {Mth.lerp(t, x0, x1), Mth.lerp(t, z0, z1), Mth.lerp(t, river.w[i], river.w[i + 1])};
     }
 
     /** The river river {@code r} flows into, or -1 for the sea. */

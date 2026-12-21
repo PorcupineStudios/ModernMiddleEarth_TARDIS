@@ -21,12 +21,11 @@ import net.minecraft.util.Mth;
 
 /**
  * Roshar's map, bundled in {@code data/stormlight_archive/map/} (made by {@code stormlight_archive/tools/}): one biome
- * per map pixel and a ground height, on a globe that wraps east to west. World x runs round the planet: a column's map
- * x is {@code x / blocks_per_pixel + origin} modulo the map's width, so terrain repeats every {@link #circumference()}
- * blocks and {@link WorldWrap} moves players across the seam without a visible join. Over a pole it works as a globe
- * does: a player who passes {@link #northPoleZ()} or {@link #southPoleZ()} ({@code poles.flip_margin_pixels} inside the
- * map's edges) comes out on the far side of the pole, half a world round, heading the other way. Past those lines the
- * edge rows (polar ice) carry on, but nobody stays there.
+ * per map pixel and a ground height, in latitude and longitude. The world is the planet laid on a cube
+ * ({@link RosharGlobe}, {@code cube} in {@code roshar_map.json}): a column's place on the planet, and so its map pixel,
+ * comes from {@link #mapAt}; the other way is {@link #blockAt}. The equatorial row of faces repeats every
+ * {@link #circumference()} blocks in x, so {@link WorldWrap} moves players across the seam without a visible join, and
+ * moves them over the cube's edges that don't meet in the world.
  */
 public final class RosharMap {
     public record Entry(ResourceLocation biome, double variation) {
@@ -39,7 +38,7 @@ public final class RosharMap {
     private final double originX;
     private final double originZ;
     private final int seaLevel;
-    private final double poleMargin;
+    private final RosharGlobe globe;
     private final int width;
     private final int height;
     private final byte[] biomes;
@@ -52,7 +51,7 @@ public final class RosharMap {
     private final int hh;
     private final float[] ground;
     private final float[] variation;
-    private final PeriodicNoise noise;
+    private final SphereNoise noise;
 
     public static RosharMap get() {
         RosharMap m = instance;
@@ -110,7 +109,6 @@ public final class RosharMap {
         this.originX = origin.get(0).getAsDouble();
         this.originZ = origin.get(1).getAsDouble();
         this.seaLevel = json.get("sea_level").getAsInt();
-        this.poleMargin = json.has("poles") ? json.getAsJsonObject("poles").get("flip_margin_pixels").getAsDouble() : 0;
         JsonObject roshar = json.getAsJsonObject("roshar");
 
         List<Entry> list = new ArrayList<>();
@@ -196,7 +194,9 @@ public final class RosharMap {
         }
         this.variation = boxBlur(raw, hw, hh, json.getAsJsonObject("noise").get("blend_pixels").getAsInt());
         JsonObject n = json.getAsJsonObject("noise");
-        this.noise = new PeriodicNoise(n.get("seed").getAsLong(), circumference(), n.get("scale_blocks").getAsDouble(),
+        this.globe = new RosharGlobe(json.getAsJsonObject("cube").get("face0_lon_deg").getAsDouble(), circumference(),
+                width, height, originX, originZ);
+        this.noise = new SphereNoise(n.get("seed").getAsLong(), globe.radius(), n.get("scale_blocks").getAsDouble(),
                 n.get("octaves").getAsInt());
     }
 
@@ -263,44 +263,54 @@ public final class RosharMap {
         return width * bpp;
     }
 
+    /** Where the planet lies in the world: faces, seams, longitude and latitude of a column. */
+    public RosharGlobe globe() {
+        return globe;
+    }
+
     /** World x where map x is 0: players who cross it, or its copy one circumference east, are moved round. */
     public double seamX() {
-        return -originX * bpp;
+        return globe.seamX();
     }
 
-    /** World z of the north pole: whoever goes further north (smaller z) comes back over it (WorldWrap). */
-    public double northPoleZ() {
-        return blockZ(poleMargin);
+    /** The map pixel {x, z} a column shows (x in [0, width)). */
+    public double[] mapAt(double blockX, double blockZ) {
+        return globe.mapAt(blockX, blockZ);
     }
 
-    /** World z of the south pole: whoever goes further south (larger z) comes back over it (WorldWrap). */
-    public double southPoleZ() {
-        return blockZ(height - poleMargin);
+    /** World {x, z} of a map pixel position, on its own face (the first copy east of the seam). */
+    public double[] blockAt(double mapX, double mapZ) {
+        return globe.blockOfMap(mapX, mapZ);
     }
 
-    /** Map x (unwrapped, in map pixels) of a world x. */
-    public double mapX(double blockX) {
-        return blockX / bpp + originX;
+    /**
+     * Where a column lies on the flat latitude-longitude map in its blocks ({x, z}: map pixels from Kholinar's, times
+     * blocks per pixel), as the weather model sees the world. x is the copy nearest the column's own x, so on the
+     * equatorial faces it is the column's x exactly.
+     */
+    public double[] modelAt(double blockX, double blockZ) {
+        double[] m = mapAt(blockX, blockZ);
+        double x = (m[0] - originX) * bpp;
+        x += circumference() * Math.floor((blockX - x) / circumference() + 0.5);
+        return new double[] {x, (m[1] - originZ) * bpp};
     }
 
-    public double mapZ(double blockZ) {
-        return blockZ / bpp + originZ;
+    /** {@link #modelAt}'s inverse for map lookups: the map pixel of a model block. */
+    public double[] mapOfModel(double modelX, double modelZ) {
+        return new double[] {modelX / bpp + originX, modelZ / bpp + originZ};
     }
 
-    /** World x and z of a map pixel position (the first copy east of the seam). */
-    public double blockX(double mapX) {
-        return (Math.floorMod((long) Math.floor(mapX * 1024), (long) width * 1024) / 1024.0 - originX) * bpp;
-    }
-
-    public double blockZ(double mapZ) {
-        return (mapZ - originZ) * bpp;
+    /** The painted biome at a map pixel (x wraps, z is held to the map). */
+    public int mapBiomeIndexAtMap(double mapX, double mapZ) {
+        int px = Math.floorMod((int) Math.floor(mapX), width);
+        int pz = Mth.clamp((int) Math.floor(mapZ), 0, height - 1);
+        return biomes[pz * width + px] & 0xFF;
     }
 
     /** The map's own biome (what is painted), before systems like the Shattered Plains place theirs. */
     public int mapBiomeIndexAt(int blockX, int blockZ) {
-        int px = Math.floorMod(Math.floorDiv(blockX, bpp) + (int) Math.floor(originX), width);
-        int pz = Mth.clamp(Math.floorDiv(blockZ, bpp) + (int) Math.floor(originZ), 0, height - 1);
-        return biomes[pz * width + px] & 0xFF;
+        double[] m = mapAt(blockX + 0.5, blockZ + 0.5);
+        return mapBiomeIndexAtMap(m[0], m[1]);
     }
 
     /** Whether the painted map has the Shattered Plains here (before the plains place their own biomes). */
@@ -336,23 +346,29 @@ public final class RosharMap {
     }
 
     public double groundAt(double blockX, double blockZ) {
-        return groundAtMap(mapX(blockX), mapZ(blockZ));
+        double[] m = mapAt(blockX, blockZ);
+        return groundAtMap(m[0], m[1]);
     }
 
     public double variationAt(double blockX, double blockZ) {
-        return bilinear(variation, mapX(blockX) * hw / width - 0.5, mapZ(blockZ) * hh / height - 0.5);
+        double[] m = mapAt(blockX, blockZ);
+        return bilinear(variation, m[0] * hw / width - 0.5, m[1] * hh / height - 0.5);
     }
 
-    /** The land before the Shattered Plains shape it: ground height plus hills that repeat once round the world. */
+    /** The land before the Shattered Plains shape it: ground height plus hills read on the planet's surface. */
     public double baseSurfaceAt(double blockX, double blockZ) {
-        double g = groundAt(blockX, blockZ);
-        double v = variationAt(blockX, blockZ);
+        double[] p = globe.point(blockX, blockZ);
+        double[] ll = CubeSphere.lonLat(p);
+        double mx = globe.mapXOfLon(ll[0]);
+        double mz = globe.mapZOfLat(ll[1]);
+        double g = groundAtMap(mx, mz);
+        double v = bilinear(variation, mx * hw / width - 0.5, mz * hh / height - 0.5);
         if (v <= 0.01) {
             return g;
         }
         // hills fade out towards the coast so beaches stay low
         double fade = Mth.clamp((g - seaLevel) / 6.0, 0, 1);
-        return g + v * fade * noise.sample(blockX - seamX(), blockZ);
+        return g + v * fade * noise.sample(p);
     }
 
     /** The land with the rivers' channels and valleys cut in ({@link RosharRivers}), before the Shattered Plains. */

@@ -142,7 +142,7 @@ public final class ShadesmarMap {
         } catch (IOException e) {
             throw new IllegalStateException("Could not read the Shadesmar warp table", e);
         }
-        double[] o = toShadesmarMap(roshar.mapX(0), roshar.mapZ(0));
+        double[] o = toShadesmarMap(roshar.mapAt(0, 0)[0], roshar.mapAt(0, 0)[1]);
         this.originX = o[0];
         this.originZ = o[1];
         JsonObject n = roshar.json().getAsJsonObject("noise");
@@ -182,11 +182,11 @@ public final class ShadesmarMap {
     // ------------------------------------------------------------------ the mapping between the realms
 
     /**
-     * Roshar to Shadesmar: a Roshar block position (any copy of the looping world; z past the map's edges is held to
-     * them) to the matching Shadesmar block position, its height through {@link HeightMapping}. Always on the patch.
+     * Roshar to Shadesmar: a Roshar block position (anywhere on the cube-sphere, any copy of the looping row) to the matching Shadesmar block position, its height through {@link HeightMapping}. Always on the patch.
      */
     public Vec3 toShadesmar(double x, double y, double z) {
-        double[] s = toShadesmarMap(roshar.mapX(x), Mth.clamp(roshar.mapZ(z), 0, roshar.height()));
+        double[] m = roshar.mapAt(x, z);
+        double[] s = toShadesmarMap(m[0], Mth.clamp(m[1], 0, roshar.height()));
         return new Vec3(blockX(s[0]), HeightMapping.toShadesmar(y, roshar.seaLevel(), hv), blockZ(s[1]));
     }
 
@@ -201,7 +201,8 @@ public final class ShadesmarMap {
             return null;
         }
         double[] p = toPhysicalMap(mapX(x), mapZ(z));
-        return new Vec3(roshar.blockX(p[0]), HeightMapping.toPhysical(y, roshar.seaLevel(), hv), roshar.blockZ(p[1]));
+        double[] b = roshar.blockAt(p[0], p[1]);
+        return new Vec3(b[0], HeightMapping.toPhysical(y, roshar.seaLevel(), hv), b[1]);
     }
 
     public double hv() {

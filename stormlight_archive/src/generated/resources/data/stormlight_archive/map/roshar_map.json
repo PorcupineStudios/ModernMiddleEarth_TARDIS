@@ -370,9 +370,9 @@
       "bump": 5
     }
   },
-  "poles": {
-    "_comment": "Over a pole, as on a globe (world/WorldWrap): past this many map pixels inside the map's north or south edge you come out on the far side of the pole, half a world round.",
-    "flip_margin_pixels": 0.5
+  "cube": {
+    "_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (Kholinar's face); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
+    "face0_lon_deg": 67.0
   },
   "shadesmar": {
     "biomes": "shadesmar_biomes.png",

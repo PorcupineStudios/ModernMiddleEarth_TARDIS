@@ -6,7 +6,7 @@
         "order": "windrunner",
         "kind": "hall",
         "x": -59532,
-        "z": -8192,
+        "z": -8309,
         "mural": [
           {
             "Name": "minecraft:light_blue_concrete"
@@ -23,7 +23,7 @@
         "order": "bondsmith",
         "kind": "rock",
         "x": -59084,
-        "z": -8128,
+        "z": -8279,
         "mural": [
           {
             "Name": "minecraft:yellow_concrete"
@@ -40,7 +40,7 @@
         "order": "lightweaver",
         "kind": "ravine",
         "x": -65228,
-        "z": 512,
+        "z": 427,
         "mural": [
           {
             "Name": "minecraft:magenta_concrete"
@@ -57,7 +57,7 @@
         "order": "truthwatcher",
         "kind": "hall",
         "x": -59532,
-        "z": -4736,
+        "z": -5154,
         "mural": [
           {
             "Name": "minecraft:green_concrete"
@@ -74,7 +74,7 @@
         "order": "dustbringer",
         "kind": "pond",
         "x": -57804,
-        "z": -3200,
+        "z": -3904,
         "mural": [
           {
             "Name": "minecraft:red_concrete"
@@ -91,7 +91,7 @@
         "order": "skybreaker",
         "kind": "broken",
         "x": -58124,
-        "z": -576,
+        "z": -1512,
         "mural": [
           {
             "Name": "minecraft:gray_concrete"
@@ -108,7 +108,7 @@
         "order": "edgedancer",
         "kind": "hall",
         "x": -59020,
-        "z": 1920,
+        "z": 828,
         "mural": [
           {
             "Name": "minecraft:light_gray_concrete"
@@ -125,7 +125,7 @@
         "order": "stoneward",
         "kind": "hall",
         "x": -59980,
-        "z": 4288,
+        "z": 3083,
         "mural": [
           {
             "Name": "minecraft:orange_concrete"
@@ -142,7 +142,7 @@
         "order": "willshaper",
         "kind": "watch",
         "x": -67788,
-        "z": 9792,
+        "z": 9623,
         "mural": [
           {
             "Name": "minecraft:purple_concrete"
@@ -159,7 +159,7 @@
         "order": "elsecaller",
         "kind": "city",
         "x": -63372,
-        "z": 11072,
+        "z": 9766,
         "mural": [
           {
             "Name": "minecraft:cyan_concrete"

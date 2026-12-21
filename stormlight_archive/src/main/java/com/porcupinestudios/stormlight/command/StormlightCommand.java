@@ -116,9 +116,12 @@ public final class StormlightCommand {
                     sm.entries().get(i).biome(), sm.onPatch(x, z) ? "" : " · past Roshar's Shadesmar");
         } else if (Realms.isRoshar(src.getLevel())) {
             RosharMap m = RosharMap.get();
-            text = String.format("Roshar map %.1f, %.1f · %s · ground %.0f", Math.floorMod((long) m.mapX(x), m.width())
-                    + (m.mapX(x) - Math.floor(m.mapX(x))), m.mapZ(z), m.biomeAt(Mth.floor(x), Mth.floor(z)),
-                    m.groundAt(x, z));
+            double[] mp = m.mapAt(x, z);
+            double[] ll = m.globe().lonLat(x, z);
+            int face = m.globe().owner(x, z);
+            text = String.format("Roshar map %.1f, %.1f · %.2f°%s %.2f°%s · face %d · %s · ground %.0f", mp[0], mp[1],
+                    Math.abs(Math.toDegrees(ll[1])), ll[1] >= 0 ? "N" : "S", Math.abs(Math.toDegrees(ll[0])),
+                    ll[0] >= 0 ? "E" : "W", face, m.biomeAt(Mth.floor(x), Mth.floor(z)), m.groundAt(x, z));
         } else {
             text = "Not in Roshar or Shadesmar";
         }

@@ -112,11 +112,6 @@ public final class MapNet {
             return false;
         }
         ServerLevel level = player.serverLevel();
-        if (realm(player) == REALM_ROSHAR) {
-            // not past the poles (world/WorldWrap would only send you over them)
-            RosharMap map = RosharMap.get();
-            z = net.minecraft.util.Mth.clamp(z, (int) Math.ceil(map.northPoleZ()), (int) Math.floor(map.southPoleZ()) - 1);
-        }
         level.getChunk(x >> 4, z >> 4); // generated if it isn't yet
         Heightmap.Types type = realm(player) == REALM_SHADESMAR ? Heightmap.Types.WORLD_SURFACE
                 : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
@@ -136,9 +131,9 @@ public final class MapNet {
             px = (float) sm.mapX(player.getX());
             pz = (float) sm.mapZ(player.getZ());
         } else {
-            RosharMap map = RosharMap.get();
-            px = (float) map.mapX(player.getX());
-            pz = (float) map.mapZ(player.getZ());
+            double[] m = RosharMap.get().mapAt(player.getX(), player.getZ());
+            px = (float) m[0];
+            pz = (float) m[1];
         }
         PlainsOverlay overlay = PlainsOverlay.current();
         Plains plains = overlay == null ? Plains.NONE

@@ -2,8 +2,10 @@ package com.porcupinestudios.stormlight.gametest;
 
 import com.porcupinestudios.stormlight.SAContent;
 import com.porcupinestudios.stormlight.StormlightArchive;
+import com.porcupinestudios.stormlight.world.CubeSphere;
 import com.porcupinestudios.stormlight.world.HeightMapping;
 import com.porcupinestudios.stormlight.world.Realms;
+import com.porcupinestudios.stormlight.world.RosharGlobe;
 import com.porcupinestudios.stormlight.world.RosharMap;
 import com.porcupinestudios.stormlight.world.ShadesmarMap;
 import com.porcupinestudios.stormlight.world.ShatteredPlains;
@@ -104,35 +106,57 @@ public final class WorldTests {
         helper.assertTrue(WorldWrap.wrapShift(0, map.seamX(), c) == 0, "the middle of the world is moved");
         // checked here rather than as tests of their own: more tests shift the test grid, and ShelterTests' plots
         // then land in the lee of other tests' leftover builds (the server never clears earlier batches)
-        rosharsPolesCanBeWalkedOver(helper);
+        rosharIsACubeSphere(helper);
         shadesmarIsFlatWithExpansesPastItsEdges(helper);
         helper.succeed();
     }
 
-    /** Over a pole, as on a globe: half a world round, as far back from the pole as you went past it. */
-    private static void rosharsPolesCanBeWalkedOver(GameTestHelper helper) {
+    /**
+     * Roshar is a cube-sphere (Aaron 2026-12-21): where faces meet in the world the ground runs straight on; past an
+     * edge that meets nothing a player is moved onto the face beyond, onto the ground the carried-on plane showed
+     * them; both poles are ground on their own faces.
+     */
+    private static void rosharIsACubeSphere(GameTestHelper helper) {
         RosharMap map = RosharMap.get();
-        double north = map.northPoleZ();
-        double south = map.southPoleZ();
-        int c = map.circumference();
-        helper.assertTrue(north < 0 && south > 0 && south - north > map.height() * map.blocksPerPixel() * 0.98,
-                "the poles are not at the map's edges: " + north + " / " + south);
-        helper.assertTrue(WorldWrap.overPole(100, 0, north, south, c) == null, "the middle of the world is sent over a pole");
-        double[] n = WorldWrap.overPole(100, north - 40, north, south, c);
-        helper.assertTrue(n != null && Math.abs(n[1] - (north + 40)) < 1e-6 && Math.abs(n[0] - (100 + c / 2.0)) < 1e-6,
-                "40 blocks past the north pole doesn't come out 40 back, half a world round: " + java.util.Arrays.toString(n));
-        double[] s = WorldWrap.overPole(100, south + 40, north, south, c);
-        helper.assertTrue(s != null && Math.abs(s[1] - (south - 40)) < 1e-6, "the south pole doesn't send you back over it");
-        // the ground on either side of the pole line is the same place: same biome at the pole's two meeting columns
-        int z = (int) Math.ceil(north) + 1;
-        int same = 0;
-        for (int i = 0; i < 50; i++) {
-            int x = (int) (map.seamX() + (long) i * 4057 % c);
-            if (map.biomeIndexAt(x, z) == map.biomeIndexAt(x + c / 2, z)) {
-                same++;
+        RosharGlobe globe = map.globe();
+        double half = globe.faceSize() / 2;
+        double[] c0 = globe.centre(0);
+        int joins = 0;
+        for (int i = 0; i < 40; i++) {
+            double t = -0.9 + 1.8 * i / 39.0;
+            // face 0 with the north and south faces, and with face 1: a block either side
+            double[][] q = {{c0[0] + t * half, c0[1] - half - 1, c0[0] + t * half, c0[1] - half + 1},
+                    {c0[0] + t * half, c0[1] + half - 1, c0[0] + t * half, c0[1] + half + 1},
+                    {c0[0] + half - 1, c0[1] + t * half, c0[0] + half + 1, c0[1] + t * half}};
+            for (double[] e : q) {
+                double a = map.baseSurfaceAt(e[0], e[1]);
+                double b = map.baseSurfaceAt(e[2], e[3]);
+                helper.assertTrue(Math.abs(a - b) < 4, "a step at a face's edge: " + a + " / " + b + " at "
+                        + e[0] + ", " + e[1]);
+                joins++;
             }
         }
-        helper.assertTrue(same >= 40, "the two sides of the north pole differ (" + same + " of 50 alike)");
+        // past an edge that meets nothing: moved onto the same ground
+        int moved = 0;
+        for (int f : new int[] {1, 2, 3}) {
+            double[] c = globe.centre(f);
+            for (int i = 0; i < 20; i++) {
+                double x = c[0] + (-0.9 + 1.8 * i / 19.0) * half;
+                for (double z : new double[] {c[1] - half - 5, c[1] + half + 5}) {
+                    double[] m = globe.seamMove(x, z);
+                    helper.assertTrue(m != null, "not moved past face " + f + "'s edge at " + x + ", " + z);
+                    helper.assertTrue(Math.abs(map.baseSurfaceAt(x, z) - map.baseSurfaceAt(m[0], m[1])) < 1,
+                            "moved onto other ground at " + x + ", " + z);
+                    moved++;
+                }
+            }
+        }
+        double[] north = globe.blockOfLonLat(0, Math.PI / 2);
+        double[] south = globe.blockOfLonLat(0, -Math.PI / 2);
+        helper.assertTrue(globe.owner(north[0], north[1]) == CubeSphere.NORTH
+                && globe.owner(south[0], south[1]) == CubeSphere.SOUTH, "the poles are not on their faces");
+        helper.assertTrue(map.globe().seamMove(north[0], north[1]) == null, "the north pole moves you");
+        helper.assertTrue(joins > 0 && moved == 120, "checked " + joins + " joins, " + moved + " moves");
     }
 
     /**
@@ -196,8 +220,9 @@ public final class WorldTests {
         int c = map.circumference();
         for (int i = 0; i < 200; i++) {
             // any copy of the looping world crosses to the same place
-            double x = map.blockX((i * 37.7) % map.width()) + (i % 3 - 1) * (double) c;
-            double z = map.blockZ(map.height() * (0.25 + 0.5 * ((i * 0.618) % 1)));
+            double[] b = map.blockAt((i * 37.7) % map.width(), map.height() * (0.25 + 0.5 * ((i * 0.618) % 1)));
+            double x = b[0] + (i % 3 - 1) * (double) c;
+            double z = b[1];
             double y = 40 + i % 200;
             var s = sm.toShadesmar(x, y, z);
             helper.assertTrue(sm.onPatch(s.x, s.z), "a Roshar place crossed off Shadesmar's patch: " + s);
@@ -220,7 +245,7 @@ public final class WorldTests {
         RosharMap map = RosharMap.get();
         ShadesmarMap sm = ShadesmarMap.get();
         // ten map pixels east from Kholinar, and ten east across the far ocean, measured in Shadesmar
-        double kx = map.mapX(0), kz = map.mapZ(0);
+        double kx = map.mapAt(0, 0)[0], kz = map.mapAt(0, 0)[1];
         double settled = spanInShadesmar(sm, map, kx, kz);
         double ocean = spanInShadesmar(sm, map, (kx + map.width() / 2.0) % map.width(), kz);
         helper.assertTrue(settled > ocean * 3, "settled " + settled + " vs far ocean " + ocean);
@@ -229,8 +254,9 @@ public final class WorldTests {
 
     /** Blocks in Shadesmar across ten Roshar map pixels east from a map position (never across the cut there). */
     private static double spanInShadesmar(ShadesmarMap sm, RosharMap map, double mx, double mz) {
-        var a = sm.toShadesmar(map.blockX(mx), 63, map.blockZ(mz));
-        var b = sm.toShadesmar(map.blockX(mx) + 10 * map.blocksPerPixel(), 63, map.blockZ(mz));
+        double[] p = map.blockAt(mx, mz);
+        var a = sm.toShadesmar(p[0], 63, p[1]);
+        var b = sm.toShadesmar(p[0] + 10 * map.blocksPerPixel(), 63, p[1]);
         return Math.hypot(b.x - a.x, b.z - a.z);
     }
 

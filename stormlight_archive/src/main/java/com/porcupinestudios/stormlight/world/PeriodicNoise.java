@@ -4,7 +4,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 /**
- * Fractal simplex noise that repeats exactly every {@code period} blocks in x: x is wrapped onto a circle and the
+ * Fractal simplex noise that repeats exactly every {@code period} blocks in x (Shadesmar's hills; Roshar's are
+ * {@link SphereNoise}): x is wrapped onto a circle and the
  * noise is read on the cylinder it makes, so the hills match at the world's seam. Values roughly -1 to 1.
  */
 public final class PeriodicNoise {
