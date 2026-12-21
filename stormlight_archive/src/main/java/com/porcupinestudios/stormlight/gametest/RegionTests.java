@@ -466,6 +466,8 @@ public final class RegionTests {
         var gale = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 14, false);
         var galeCovered = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(false, 15, 14, false);
         BlockPos byLeaves = ground.offset(1, 1, 0), bare = ground.offset(-2, 1, -2);
+        BlockPos pool = ground.offset(-2, 0, 2);
+        level.setBlock(pool, Blocks.WATER.defaultBlockState(), 2);
         helper.succeedIf(() -> {
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, day)
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren by a plant by day");
@@ -473,7 +475,8 @@ public final class RegionTests {
                     "no lifespren over bare rock");
             var lit = new com.porcupinestudios.stormlight.spren.NatureSpren.Settings(S.samples(), S.radius(),
                     S.lifeChance(), 10, S.windChance(), S.windMinSpeed(), S.rainChance(), S.frontLeadTicks(),
-                    S.wallTicks(), S.frontWindBoost(), S.riddensTicks(), S.afterStormTicks(), S.afterStormLifeBoost());
+                    S.wallTicks(), S.frontWindBoost(), S.riddensTicks(), S.afterStormTicks(), S.afterStormLifeBoost(),
+                    S.riverChance(), S.steamChance());
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, night)
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren at night too");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, lit, night) == null,
@@ -503,6 +506,14 @@ public final class RegionTests {
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren gather after a storm");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, l, S, day) == null,
                     "fewer lifespren on an ordinary day");
+            // riverspren swim just under the water's surface; steam rises only off warm water
+            var warm = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 1, false, Double.NaN, true);
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool, 0, S, day)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.RIVER, "riverspren in the water");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), 0, S, warm)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "steam over warm water");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), 0, S, day)
+                    != com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "no steam over cold water");
         });
     }
 

@@ -91,7 +91,7 @@ public final class NatureSprenFx {
             }
             boolean sky = level.canSeeSky(p);
             var c = new NatureSpren.Conditions(sky, level.getBrightness(LightLayer.SKY, p) - level.getSkyDarken(),
-                    speed, level.isRainingAt(p), stormTicks);
+                    speed, level.isRainingAt(p), stormTicks, level.getBiome(p).is(NatureSpren.WARM_WATER));
             NatureSpren.Kind k = NatureSpren.pick(level, p, RANDOM.nextDouble(), s, c);
             if (k == null) {
                 continue;
@@ -113,6 +113,13 @@ public final class NatureSprenFx {
                             ex / n * v, 0, sz / n * v);
                 }
                 case RAIN -> level.addParticle(NatureSpren.RAINSPREN.get(), x, p.getY(), z, 0, 0, 0);
+                case RIVER -> {
+                    double a = RANDOM.nextDouble() * Math.PI * 2;
+                    level.addParticle(NatureSpren.RIVERSPREN.get(), x, p.getY() + 0.92, z,
+                            Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03);
+                }
+                case STEAM -> level.addParticle(NatureSpren.STEAM.get(), x, p.getY() + 0.1, z,
+                        east * 0.002, 0.02, south * 0.002);
             }
         }
     }
@@ -124,9 +131,13 @@ public final class NatureSprenFx {
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 1));
         e.registerSpriteSet(NatureSpren.RAINSPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 2));
+        e.registerSpriteSet(NatureSpren.RIVERSPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
+                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 3));
+        e.registerSpriteSet(NatureSpren.STEAM.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
+                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 4));
     }
 
-    /** One spren: kind 0 life, 1 wind, 2 rain. */
+    /** One spren: kind 0 life, 1 wind, 2 rain, 3 river; 4 is warm steam (not a spren: lit by the world, grows, fades). */
     static final class Spren extends TextureSheetParticle {
         private final int kind;
         private final float phase;
@@ -146,6 +157,8 @@ public final class NatureSprenFx {
             switch (kind) {
                 case 0 -> { lifetime = 50 + random.nextInt(60); quadSize = 0.07f + random.nextFloat() * 0.05f; }
                 case 1 -> { lifetime = 30 + random.nextInt(30); quadSize = 0.12f + random.nextFloat() * 0.08f; }
+                case 3 -> { lifetime = 60 + random.nextInt(60); quadSize = 0.3f + random.nextFloat() * 0.15f; }
+                case 4 -> { lifetime = 60 + random.nextInt(50); quadSize = 0.25f + random.nextFloat() * 0.15f; }
                 default -> { lifetime = 80 + random.nextInt(120); quadSize = 0.18f; }
             }
             this.alpha = 0;
@@ -156,13 +169,15 @@ public final class NatureSprenFx {
         public void tick() {
             super.tick();
             float t = age / (float) lifetime;
-            alpha = Math.min(1, Math.min(t * 6, (1 - t) * 4)) * (kind == 1 ? 0.75f : 0.9f);
+            alpha = Math.min(1, Math.min(t * 6, (1 - t) * 4)) * (kind == 1 ? 0.75f : kind == 3 ? 0.9f : kind == 4 ? 0.35f : 0.9f);
             switch (kind) {
                 case 0 -> { xd = Mth.sin(phase + age * 0.15f) * 0.006; zd = Mth.cos(phase + age * 0.13f) * 0.006; }
                 case 1 -> yd = Mth.sin(phase + age * 0.35f) * 0.05;
+                case 3 -> yd = 0;
+                case 4 -> quadSize += 0.006f;
                 default -> { xd = 0; yd = 0; zd = 0; }
             }
-            if (kind == 1) {
+            if (kind == 1 || kind == 3) {
                 setSpriteFromAge(sprites);
             }
         }
@@ -174,7 +189,7 @@ public final class NatureSprenFx {
 
         @Override
         protected int getLightColor(float partialTick) {
-            return 0xF000F0;
+            return kind == 4 ? super.getLightColor(partialTick) : 0xF000F0;
         }
     }
 }

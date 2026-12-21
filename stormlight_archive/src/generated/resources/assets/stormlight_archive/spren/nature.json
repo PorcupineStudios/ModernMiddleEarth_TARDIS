@@ -13,5 +13,8 @@
   "storm_front_windspren_boost": 40,
   "storm_riddens_ticks": 3100,
   "after_storm_ticks": 2400,
-  "after_storm_lifespren_boost": 3
+  "after_storm_lifespren_boost": 3,
+  "_comment_water": "riverspren_chance: per sampled water block with air above; warm_steam_chance: per spot over water in a biome tagged stormlight_archive:warm_water (the Horneater lakes).",
+  "riverspren_chance": 0.08,
+  "warm_steam_chance": 0.2
 }

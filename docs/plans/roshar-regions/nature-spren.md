@@ -7,10 +7,15 @@ Roshar's small spren drawn to the world itself, as glowing particles round the p
 | Lifespren | tiny glowing green specks drifting round living plants, zigzagging up and falling | green motes over or beside any plant in tag `lifespren_plants` (Roshar's plants and every leaf block), day and night, bobbing and rising |
 | Windspren | usually streams or ribbons of light riding the wind; can change shape; gather at a highstorm's front | pale rippling ribbons streaking along the wind under open sky once it blows 6 m/s or more, commoner the stronger it blows |
 | Rainspren | glowing blue, candle-like, ankle-high, a single eye near the top; stand still in the rain, often in puddles | blue candles standing on open ground in rain |
+| Riverspren | eel-like, common in bodies of water such as rivers and the Purelake (TWoK Interlude 1); can mimic faces and voices | pale translucent eels wriggling just at the surface of any water with open air above (pass 23) |
+
+Warm steam (pass 23, not a spren): soft white puffs rise off the water in the Horneater biomes (tag `warm_water`), whose
+crater lakes are warm (horneater.md).
 
 Code: `spren/NatureSpren` (particle types, the pure `pick` rule), `client/NatureSprenFx` (sampling and drawing). Numbers:
 `assets/stormlight_archive/spren/nature.json` (client resource pack, so `F3+T` reloads it). GameTest
-natureSprenChooseTheirPlaces. Shots: devscripts/nature_spren_shots.txt.
+natureSprenChooseTheirPlaces. Shots: devscripts/nature_spren_shots.txt, water_spren_shots.txt (riverspren show faint; steam not shot yet: needs a
+warm pool's coordinates).
 
 Highstorms (pass 22, claude/roshar-pass22-storm-spren): windspren crowd the front, from half a minute before it arrives until the wall has
 passed, forty times as often and in any wind (flying west with the storm in still air); lifespren gather on the plants
@@ -18,5 +23,5 @@ for two minutes once the storm is over, three times as often (both canon, Copper
 storm's timing from the front it already draws (client/HighstormSky). Not seen in a shot yet (needs a forced storm).
 
 Not built yet: windspren's other shapes (leaves, small figures) and their trail behind a storm; rainspren preferring
-puddles and their melting look; lifespren thinning in towns; other nature spren (flamespren in
+puddles and their melting look; lifespren thinning in towns; riverspren mimicking faces; other nature spren (flamespren in
 fires, rotspren on wounds and rot, gloryspren, creationspren, painspren, fearspren) belong with combat and crafting.

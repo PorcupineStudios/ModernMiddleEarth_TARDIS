@@ -23,7 +23,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * ride the wind (they can change shape; ribbons are their usual look); rainspren, blue and candle-like with a single eye
  * near the top, ankle-high, stand on the ground in the rain. Only the
  * looks are drawn here (particles, client/NatureSprenFx); which spren a spot draws is {@link #pick}, kept pure so a
- * GameTest can check it. Numbers come from {@code assets/stormlight_archive/spren/nature.json}.
+ * GameTest can check it. Riverspren, eel-like, swim in rivers and the Purelake; and (not a spren) steam rises off the
+ * Horneater Peaks' warm crater lakes. Numbers come from {@code assets/stormlight_archive/spren/nature.json}.
  */
 public final class NatureSpren {
     private NatureSpren() {
@@ -37,6 +38,15 @@ public final class NatureSpren {
             PARTICLES.register("windspren", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RAINSPREN =
             PARTICLES.register("rainspren", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIVERSPREN =
+            PARTICLES.register("riverspren", () -> new SimpleParticleType(false));
+    /** Not a spren: steam off the Horneater Peaks' warm crater lakes. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
+            PARTICLES.register("warm_steam", () -> new SimpleParticleType(false));
+
+    /** Biomes whose water is warm and steams (the Horneater Peaks' crater lakes; data tag written by the export). */
+    public static final TagKey<net.minecraft.world.level.biome.Biome> WARM_WATER =
+            TagKey.create(Registries.BIOME, StormlightArchive.id("warm_water"));
 
     /** Plants lifespren gather round (data tag, written by the export: Roshar's plants and every leaf block). */
     public static final TagKey<Block> LIFESPREN_PLANTS = TagKey.create(Registries.BLOCK, StormlightArchive.id("lifespren_plants"));
@@ -45,15 +55,20 @@ public final class NatureSpren {
         PARTICLES.register(modBus);
     }
 
-    public enum Kind { LIFE, WIND, RAIN }
+    public enum Kind { LIFE, WIND, RAIN, RIVER, STEAM }
 
     /**
      * What the spot is like: sky over it, its sky light (0-15), the wind's speed there (m/s), rain falling on it, and
      * where a highstorm is: ticks since its front passed (negative while it is still coming), NaN when none is known.
      */
-    public record Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining, double stormTicks) {
+    public record Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining, double stormTicks,
+            boolean warmWater) {
+        public Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining, double stormTicks) {
+            this(openSky, skyLight, windSpeed, raining, stormTicks, false);
+        }
+
         public Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining) {
-            this(openSky, skyLight, windSpeed, raining, Double.NaN);
+            this(openSky, skyLight, windSpeed, raining, Double.NaN, false);
         }
     }
 
@@ -67,8 +82,9 @@ public final class NatureSpren {
      */
     public record Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
             double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
-            int riddensTicks, int afterStormTicks, double afterStormLifeBoost) {
-        public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3);
+            int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance) {
+        public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3,
+                0.08, 0.2);
 
         public static Settings of(JsonObject o) {
             Settings d = DEFAULT;
@@ -84,7 +100,9 @@ public final class NatureSpren {
                     GsonHelper.getAsDouble(o, "storm_front_windspren_boost", d.frontWindBoost()),
                     Math.max(0, GsonHelper.getAsInt(o, "storm_riddens_ticks", d.riddensTicks())),
                     Math.max(0, GsonHelper.getAsInt(o, "after_storm_ticks", d.afterStormTicks())),
-                    GsonHelper.getAsDouble(o, "after_storm_lifespren_boost", d.afterStormLifeBoost()));
+                    GsonHelper.getAsDouble(o, "after_storm_lifespren_boost", d.afterStormLifeBoost()),
+                    GsonHelper.getAsDouble(o, "riverspren_chance", d.riverChance()),
+                    GsonHelper.getAsDouble(o, "warm_steam_chance", d.steamChance()));
         }
     }
 
@@ -95,10 +113,17 @@ public final class NatureSpren {
      */
     public static Kind pick(BlockGetter level, BlockPos p, double roll, Settings s, Conditions c) {
         BlockState here = level.getBlockState(p);
+        BlockPos below = p.below();
+        // riverspren (canon: eel-like, common in rivers and the Purelake, TWoK Interlude 1) swim just under the surface
+        if (here.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+            return level.getBlockState(p.above()).isAir() && roll < s.riverChance() ? Kind.RIVER : null;
+        }
         if (!here.isAir()) {
             return null;
         }
-        BlockPos below = p.below();
+        if (c.warmWater() && level.getFluidState(below).is(net.minecraft.tags.FluidTags.WATER) && roll < s.steamChance()) {
+            return Kind.STEAM;
+        }
         if (c.raining() && c.openSky()) {
             if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && roll < s.rainChance()) {
                 return Kind.RAIN;

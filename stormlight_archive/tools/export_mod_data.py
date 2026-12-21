@@ -3619,6 +3619,31 @@ for x, y in ((3, 4), (4, 4), (3, 5), (4, 5)):
     _rs.putpixel((x, y), (235, 245, 255, 255))
 _rs.putpixel((3, 4), (30, 40, 80, 255))
 _rs.save(os.path.join(ASSETS, "textures", "particle", "rainspren.png"))
+# riverspren (canon: eel-like, common in rivers and the Purelake, TWoK Interlude 1): a translucent aqua eel in four
+# wriggle frames, a pale eye at its head (ours); warm steam (Horneater crater lakes): a soft white puff
+for f in range(4):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(1, 15):
+        yc = 8 + 2.2 * _m.sin(x / 14 * _m.pi * 2.2 + f * _m.pi / 2)
+        thick = 1.8 if x > 4 else 1.0 + 0.2 * x
+        for y in range(16):
+            a = max(0.0, 1 - abs(y - yc) / thick)
+            if a > 0.05:
+                im.putpixel((x, y), (190, 250, 255, int(235 * a)))
+    hx, hy = 13, int(round(8 + 2.2 * _m.sin(13 / 14 * _m.pi * 2.2 + f * _m.pi / 2)))
+    im.putpixel((hx, hy), (240, 255, 255, 255))
+    im.save(os.path.join(ASSETS, "textures", "particle", f"riverspren_{f}.png"))
+_st = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+for y in range(16):
+    for x in range(16):
+        d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
+        _st.putpixel((x, y), (240, 244, 248, int(255 * max(0.0, 1 - d) ** 1.4)))
+_st.save(os.path.join(ASSETS, "textures", "particle", "warm_steam.png"))
+write(os.path.join(ASSETS, "particles", "riverspren.json"), {"textures": [f"{NS}:riverspren_{f}" for f in range(4)]})
+write(os.path.join(ASSETS, "particles", "warm_steam.json"), {"textures": [f"{NS}:warm_steam"]})
+write(os.path.join(DATA, "tags", "worldgen", "biome", "warm_water.json"), {"replace": False, "values":
+    [f"{NS}:{b}" for b in ("horneater_foothills", "horneater_peaks")]
+    + [f"{NS}:{v}" for v, d in VARIANTS.items() if d["parent"] in ("horneater_foothills", "horneater_peaks")]})
 write(os.path.join(ASSETS, "particles", "lifespren.json"), {"textures": [f"{NS}:lifespren"]})
 write(os.path.join(ASSETS, "particles", "windspren.json"), {"textures": [f"{NS}:windspren_{f}" for f in range(4)]})
 write(os.path.join(ASSETS, "particles", "rainspren.json"), {"textures": [f"{NS}:rainspren"]})
@@ -3631,7 +3656,10 @@ write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren r
     "storm_wall_ticks after, windspren_chance x storm_front_windspren_boost in any wind; lifespren gather on plants after "
     "the storm (canon): x after_storm_lifespren_boost for after_storm_ticks, starting storm_riddens_ticks after the front.",
     "storm_front_lead_ticks": 600, "storm_wall_ticks": 100, "storm_front_windspren_boost": 40,
-    "storm_riddens_ticks": 3100, "after_storm_ticks": 2400, "after_storm_lifespren_boost": 3})
+    "storm_riddens_ticks": 3100, "after_storm_ticks": 2400, "after_storm_lifespren_boost": 3,
+    "_comment_water": "riverspren_chance: per sampled water block with air above; warm_steam_chance: per spot over water in "
+    "a biome tagged stormlight_archive:warm_water (the Horneater lakes).",
+    "riverspren_chance": 0.08, "warm_steam_chance": 0.2})
 write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
     [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
     + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})
