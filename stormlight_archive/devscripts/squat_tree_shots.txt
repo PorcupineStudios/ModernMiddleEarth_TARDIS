@@ -1,0 +1,26 @@
+# Squat trees retakes (pass 19). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -40704 220 -15712
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -40704 220 -15712
+wait 450
+/execute positioned -40744 100 -15752 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_rira_lily_fens
+/execute positioned -40716 100 -15724 positioned over world_surface run tp @s ~ ~5 ~ -45 15
+wait 100
+shot kr_rira_lily_fens_close
+/tp @s -25984 220 -608
+wait 450
+/execute positioned -26024 100 -648 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_central_dendrolith_fields
+/execute positioned -25996 100 -620 positioned over world_surface run tp @s ~ ~5 ~ -45 15
+wait 100
+shot kr_central_dendrolith_fields_close
+quit

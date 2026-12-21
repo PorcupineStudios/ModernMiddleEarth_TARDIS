@@ -355,10 +355,19 @@ public final class RegionTests {
         }
         int water = count(level, ground, 12, p -> p.getY() <= ground.getY() && level.getFluidState(p).is(Fluids.WATER));
         int logs = count(level, ground, 15, p -> level.getBlockState(p).is(SAContent.SINKWOOD_LOG.get()));
+        // sinkwood stays squat (no tall trees outside Shinovar)
+        int tallest = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-15, 0, -15), ground.offset(15, 14, 15))) {
+            if (level.getBlockState(p).is(SAContent.SINKWOOD_LOG.get())) {
+                tallest = Math.max(tallest, p.getY() - ground.getY());
+            }
+        }
+        final int top = tallest;
         final boolean g = grove;
         helper.succeedIf(() -> {
             helper.assertTrue(g && water >= 20, "a sunken grove floods the hollow (" + water + " water)");
             helper.assertTrue(logs >= 6, "sinkwoods stand (" + logs + " logs)");
+            helper.assertTrue(top <= 5, "sinkwood stays squat (" + top + " high)");
         });
     }
 

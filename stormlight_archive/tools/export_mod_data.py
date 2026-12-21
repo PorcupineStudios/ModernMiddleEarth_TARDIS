@@ -958,9 +958,9 @@ NEAR_POOL = {"type": "minecraft:any_of", "predicates": [
     for dx in range(-8, 9, 2) for dz in range(-8, 9, 2) for dy in (-1, -2) if 2 <= max(abs(dx), abs(dz))]}
 LAKEFRUIT = {"type": "minecraft:tree", "config": {
     "trunk_provider": simple(state(f"{NS}:lakefruit_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 0},
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 0},
     "foliage_provider": simple(state(f"{NS}:lakefruit_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
-    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+    "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
     "dirt_provider": simple(state(SLATE)),
     "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1},
     "decorators": [{"type": "minecraft:attached_to_leaves", "probability": 0.15, "exclusion_radius_xz": 1, "exclusion_radius_y": 0,
@@ -1135,7 +1135,7 @@ STUMPWEIGHT = {"type": f"{NS}:lee_tree", "config": {"trunk": state(f"{NS}:stumpw
                "min_height": 2, "max_height": 3, "knob_chance": 0.35}}
 SCALESPRAY = {"type": "minecraft:tree", "config": {
     "trunk_provider": simple(state(f"{NS}:scalespray_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 1, "height_rand_b": 0},
+    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 3, "height_rand_a": 1, "height_rand_b": 0},
     "foliage_provider": simple(leaf("scalespray_fronds")),
     "foliage_placer": {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
     "dirt_provider": simple(state("minecraft:andesite")),
@@ -1145,7 +1145,7 @@ SCALESPRAY = {"type": "minecraft:tree", "config": {
     "ignore_vines": True, "force_dirt": False}}
 DENDROLITH = {"type": "minecraft:tree", "config": {
     "trunk_provider": simple(state(f"{NS}:dendrolith_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 1},
+    "trunk_placer": {"type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1},
     "foliage_provider": simple(leaf("dendrolith_fronds")),
     "foliage_placer": {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 2},
     "dirt_provider": simple(state("minecraft:andesite")),
@@ -1848,24 +1848,20 @@ BABATH_LOOK = {"grass": (84, 156, 70), "fog": (196, 212, 190), "water": (54, 138
 
 # ------------------------------------------------------------------ Rira (docs/plans/roshar-regions/rira.md)
 # Warm, lush north-west; canon names its "sunken forests". Here: broad shallow flooded hollows with sinkwood (a guess)
-# standing in them, tall pale water-stained trunks under wide crowns that trail hanging leaves, lily pads between; a
-# few sinkwoods on dry ground too.
-SINKWOOD = {"type": "minecraft:tree", "config": {
-    "trunk_provider": simple(state(f"{NS}:sinkwood_log", {"axis": "y"})),
-    "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 1},
-    "foliage_provider": simple(state(f"{NS}:sinkwood_leaves", {"persistent": "false", "distance": "1", "waterlogged": "false"})),
-    "foliage_placer": {"type": "minecraft:cherry_foliage_placer", "radius": 4, "offset": 0, "height": 5,
-                       "wide_bottom_layer_hole_chance": 0.25, "corner_hole_chance": 0.25,
-                       "hanging_leaves_chance": 0.35, "hanging_leaves_extension_chance": 0.5},
-    "dirt_provider": simple(state("minecraft:stone")),
-    "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2},
-    "decorators": [], "ignore_vines": True, "force_dirt": False}}
+# standing in them, lily pads between; a few sinkwoods on dry ground too. Sinkwood is squat like every tree outside
+# Shinovar (Aaron 2026-12-21: no tall trees, sturdy short wood; our storm_tree): a thick pale water-stained bole two or
+# three high on a splay of prop roots, like a mangrove's, braced against the storm surge, and low wide limbs ending in
+# flat dark crowns that lean to the lee.
+SINKWOOD = storm_tree(f"{NS}:sinkwood_log", simple(state(f"{NS}:sinkwood_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"})),
+    height=(2, 3), limbs=(3, 4), limb_len=(2, 3), pad=(1, 2), girth=2, roots=(4, 6), root_len=(2, 3), rise=0.15,
+    lee_bias=0.5, start=0.6, lee_shift=1, cut=1, domed=False)
 F.update({
     "sunken_groves": feature("sunken_groves", {"type": "minecraft:waterlogged_vegetation_patch", "config": {
         "replaceable": f"#{NS}:pool_replaceable", "ground_state": simple(state("minecraft:mud")),
         "vegetation_feature": {"feature": SINKWOOD, "placement": []},
-        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.2, "vegetation_chance": 0.05,
-        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 10}, "extra_edge_column_chance": 0.6}},
+        "surface": "floor", "depth": 2, "vertical_range": 5, "extra_bottom_block_chance": 0.2, "vegetation_chance": 0.012,
+        # radius 4-7: a squat sinkwood reaches 6 out from its trunk, and the whole must stay within 23 of the chunk's centre
+        "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 7}, "extra_edge_column_chance": 0.6}},
         on_surface(1)),
     "sinkwood_dry": feature("sinkwood_dry", SINKWOOD, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
 })

@@ -80,7 +80,9 @@ public class StormTreeFeature extends Feature<StormTreeFeature.Config> {
         RandomSource r = ctx.random();
         Config c = ctx.config();
         BlockPos base = ctx.origin();
-        if (!level.isEmptyBlock(base) || !level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) {
+        // in air, or standing in shallow water (Rira's sinkwood in its flooded hollows)
+        boolean open = level.isEmptyBlock(base) || level.getBlockState(base).is(net.minecraft.world.level.block.Blocks.WATER);
+        if (!open || !level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) {
             return false;
         }
         int height = c.height().sample(r);
