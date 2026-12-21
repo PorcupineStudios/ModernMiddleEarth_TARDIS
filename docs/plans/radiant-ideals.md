@@ -1,0 +1,93 @@
+# Knights Radiant: orders, Ideals and oaths (2026-12-21, design)
+
+How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
+`docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
+first (nor, 2026-12-21); the other nine orders follow the same frame and get their own sections later.
+
+## The rules for every order
+- **A bond is a spren, not a class.** The player meets a spren of one order and earns its interest before any oath.
+  The spren is a companion entity (Syl-sized, follows the player, talks), and the bond lives in the player's saved data
+  (Codec with a `dataVersion`).
+- **Five Ideals per order.** The First Ideal is the same for all ten orders: *"Life before death. Strength before
+  weakness. Journey before destination."* The Second to Fifth are the order's own.
+- **Ideals are earned by moral quests, never XP.** Each Ideal opens when the player does the thing the words are about,
+  in a situation the world sets up, and then speaks the words. No grinding kills or Stormlight use unlocks one. The
+  quests are conditions in the API's `condition` registry, so FTB Quests and the story engine can show and track them.
+- **Every number and list is data**: `data/stormlight_archive/radiant/orders/<order>.json` (Surges, spren, Ideals,
+  what each unlocks, lapse rules, amends), reloadable. A pack maker can move an unlock to another Ideal without Java.
+- **Book first, game second.** Where the game moves something from where the books put it, this doc says so.
+
+## The ten orders and their Surges
+Each order uses two of the ten Surges; neighbours share one, so the orders form a ring.
+
+| Order | Spren | Surges |
+|---|---|---|
+| Windrunners | honorspren | Adhesion, Gravitation |
+| Skybreakers | highspren | Gravitation, Division |
+| Dustbringers | ashspren | Division, Abrasion |
+| Edgedancers | cultivationspren | Abrasion, Progression |
+| Truthwatchers | mistspren | Progression, Illumination |
+| Lightweavers | cryptics | Illumination, Transformation |
+| Elsecallers | inkspren | Transformation, Transportation |
+| Willshapers | Reachers | Transportation, Cohesion |
+| Stonewards | peakspren | Cohesion, Tension |
+| Bondsmiths | the Stormfather, Nightwatcher, Sibling | Tension, Adhesion |
+
+Bondsmiths are capped at three in the world, one per great spren; the game keeps that cap per world.
+
+## Windrunners (first order designed)
+Honorspren; Adhesion and Gravitation. Their theme is protection.
+
+| Ideal | Words (paraphrased where unsure) | Moral quest | Unlocks |
+|---|---|---|---|
+| 1 | Life before death, strength before weakness, journey before destination | Keep a dying stranger alive at a cost to yourself (give up food, shelter or loot to do it) | Breathe in Stormlight from spheres: heal over time, more stamina, no hunger drain while glowing; the Stormlight bar |
+| 2 | "I will protect those who cannot protect themselves" | Defend a helpless NPC (a bridge crew, a caravan, a village) through a fight you could walk away from | **Lashings**: Basic (change your own gravity: fall sideways or up, i.e. flight and wall-running), Full (stick a mob or object to a surface), Reverse (things pull toward a point: deflect arrows, draw a foe in) |
+| 3 | "I will protect even those I hate, so long as it is right" | Protect an enemy: someone the player has fought or who wronged them, when letting them die would be easy | **Living Shardblade**: the spren becomes a weapon that changes shape at will (sword, spear, shield, hammer); **squires**: NPC companions or other players who draw Stormlight and use lesser Lashings while near the Radiant |
+| 4 | "I accept that there will be those I cannot protect" | Fail to save someone despite trying, and carry on rather than give up (a scripted loss the player can't prevent) | **Living Shardplate**, made of windspren, forms round the player when summoned; regrows cracked sections from Stormlight |
+| 5 | Kaladin's Ideal in *Wind and Truth*: protecting himself too, so he can keep protecting others | Stop and look after yourself: walk away from a fight you can't win, rest, let others carry the load | **The Fifth Ideal rule** (below): the spren stops policing so strictly |
+
+Canon notes:
+- In the books Kaladin uses Lashings before he says the Second Ideal; the game holds them to the Second so the First
+  has a clear reward of its own.
+- Plate at the Fourth Ideal is book-accurate (end of *Rhythm of War*). nor asked whether it was the Fifth; it isn't,
+  and the game follows the books.
+- Squires drew Stormlight once Kaladin had sworn the Third Ideal (*Oathbringer*).
+- The Fifth Ideal's exact words should be checked against *Wind and Truth* (chapter 139) before they go in game text.
+
+## The Fifth Ideal rule (all orders)
+Swearing the Fifth Ideal means the Radiant has become what the oaths describe, so the spren stops judging them to the
+letter. Mechanically:
+- Minor lapses (below) no longer dim the bond; only true betrayal still counts.
+- The order's own restrictions loosen: each order's data lists which lapse rules the Fifth Ideal turns off or lets the
+  player rewrite.
+- **Skybreakers** write their own code: at the Fifth Ideal (the Ideal of Law, becoming law yourself) the player picks
+  the rules the spren holds them to from a list of conditions, instead of following a set code.
+- **Windrunners**: failing to protect someone, or putting their own wellbeing first, no longer weakens the bond.
+
+## Breaking oaths: two tiers
+1. **Lapse** (minor): acting against an Ideal already sworn, e.g. a Windrunner standing by while a helpless NPC is
+   killed, or attacking a surrendered foe. The spren goes quiet and dim: Stormlight intake slows, then the highest
+   unlocks go dark one Ideal at a time as lapses add up (Plate first, then Blade, then Lashings). Nothing is lost for
+   good. **Amends** are a quest of their own (protect someone again, speak to the spren); powers return as the bond
+   heals. This is Kaladin's slump in *Oathbringer*.
+2. **Betrayal** (true): renouncing the oaths or a deliberate act the data marks as a betrayal (killing the spren's
+   charge in cold blood, siding with Odium). The spren dies and becomes a **deadeye**, its eyes scratched out, as at the
+   Recreance. The player keeps a **dead Shardblade**: it takes ten heartbeats to summon (a living Blade comes at once),
+   it screams in the player's head when summoned, and in Shadesmar the deadeye follows whoever holds it. No more Surges
+   from that order.
+   - Open question for nor: is betrayal permanent for the save, or can a player later bond a *different* spren
+     (as some Radiants do in the books)? Recommended: a new spren is possible but slow, and the deadeye stays.
+
+## Built on
+- `api` `condition`: the moral quests and lapse checks are condition types, so quests, the story engine and FTB
+  Quests share them.
+- Stormlight in spheres and highstorm refilling: `docs/plans/highstorm-gameplay.md`.
+- Shadesmar (where deadeyes and living spren are seen as they are): `docs/plans/stormlight-archive.md`.
+- Squires as companions could reuse Ring Realms' hired units later, as data only (`stormlight_archive` never depends on
+  `ringrealms`).
+
+## Next
+- The other nine orders, Skybreakers next (nor's likely pick), in the same table shape.
+- Decide betrayal permanence (above).
+- A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
+  speaking the First Ideal with the quest done grants the Stormlight bar and without it does nothing.
